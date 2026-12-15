@@ -27,6 +27,7 @@ from ._ids import global_id
 from ._model import Element, Model
 from ._out import Out
 from ._ui import UI
+from ._ref import Refs
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
@@ -35,6 +36,7 @@ __all__ = [
     "create_body", "set_body", "global_id", "selected", "measure", "measure_value", "remove_measure", "watch", "unwatch",
     "bodies", "from_topologic", "to_topologic", "topologic_adjacency", "room_adjacency",
     "out", "Out",
+    "ref", "Refs",
 ]
 
 _default: Lapin | None = None
@@ -44,6 +46,9 @@ ui = UI(lambda: client())
 
 #: A notebook cell's result (docs/plan-python-notebook-2.md §1.4): ``lapin.out.value(...)``, ``.table``, ``.md``, ``.chart``, ``.view``, ``.to``.
 out = Out()
+
+#: References picked in the model (decision 3504): ``lapin.ref.elements(...)``, ``edge``, ``face``, ``point``; see lapinbim._ref.
+ref = Refs(lambda: client())
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:

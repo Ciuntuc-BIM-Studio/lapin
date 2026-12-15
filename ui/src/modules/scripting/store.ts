@@ -22,6 +22,7 @@ import {
   combineCodeCells,
   createCell,
   insertCellAt,
+  isRunnable,
   moveCell,
   ownedAnswerIds,
   parseNotebook,
@@ -437,7 +438,7 @@ export async function runCell(cellId: string): Promise<void> {
   if (engineInBrowser || s.running != null) return;
   const idx = s.cells.findIndex((c) => c.id === cellId);
   const cell = s.cells[idx];
-  if (!cell || cell.kind !== 'code' || !cell.source.trim()) return;
+  if (!cell || !isRunnable(cell) || !cell.source.trim()) return;
 
   const nextSeq = s.execSeq + 1;
   const cells = s.cells.map((c) => (c.id === cellId ? { ...c, execCount: nextSeq, stale: false, outputs: [], errorLine: null, lastError: null } : c));
@@ -456,13 +457,13 @@ export async function runAllCells(): Promise<void> {
   if (!combined.trim()) return;
   let seq = s.execSeq;
   const cells = s.cells.map((c) =>
-    c.kind === 'code' && c.source.trim()
+    isRunnable(c) && c.source.trim()
       ? { ...c, execCount: ++seq, stale: false, outputs: [], errorLine: null, lastError: null }
       : c,
   );
   set({ cells, execSeq: seq, graphWarning: null });
   // Each cell run in turn in the one step, so the engine knows what each made and replaces it (decision 3502).
-  const parts = s.cells.flatMap((c, i) => (c.kind === 'code' && c.source.trim() ? [{ id: c.id, code: c.source, mode: c.runMode ?? 'replace' as const, result: defaultResultId(s.cells, i) }] : []));
+  const parts = s.cells.flatMap((c, i) => (isRunnable(c) && c.source.trim() ? [{ id: c.id, code: c.source, mode: c.runMode ?? 'replace' as const, result: defaultResultId(s.cells, i) }] : []));
   await run(combined, false, { echo: true, outputs: { cells: parts } });
 }
 

@@ -49,7 +49,8 @@ Rules:
 - Prefer variables already defined in the live Python kernel when relevant.
 - Keep key dimensions as clean variables at the top of the cell so the cell is easy to tweak or convert to a Visual Graph.
 - Normally answer with one code cell. Only when the task clearly has separate steps, separate cells with a line \`# %%\`; a text cell starts with \`# %% [markdown]\` and its lines start with \`# \`.
-- The notebook above the prompt is given in order: earlier requests with the code that answered them, notes and code. Follow their style and reuse their variables.`;
+- The notebook above the prompt is given in order: earlier requests with the code that answered them, notes and code. Follow their style and reuse their variables.
+- References picked in the model (\`name = lapin.ref.elements(...)\`, \`.edge\`, \`.face\`, \`.point\`) are variables already defined: use them by their names, never repeat their GlobalIds.`;
 
 const CODE_TOOLS = [
   {
@@ -186,7 +187,7 @@ export async function generateCellCode(opts: GenerateCodeOptions): Promise<Gener
     prompt: effectivePrompt,
     catalogue: opts.catalogue,
     contextAbove: opts.contextCells && opts.contextCellId
-      ? promptContext(opts.contextCells, opts.contextCellId, contextBudgetFor(model))
+      ? promptContext(opts.contextCells, opts.contextCellId, contextBudgetFor(model), (id) => useSession.getState().nodes.get(id))
       : opts.contextAbove,
     kernelVars: opts.kernelVars,
   });

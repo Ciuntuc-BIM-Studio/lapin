@@ -22,6 +22,7 @@ from ._frame import Obj as Obj
 from ._model import Element as Element, Model as _Model
 from ._ui import UI as UI
 from ._out import Out as Out
+from ._ref import Refs as Refs
 
 __version__: str
 __all__: list[str]
@@ -83,6 +84,7 @@ def command(name: str) -> Any: ...
 model: Model
 ui: UI
 out: Out
+ref: Refs
 {modules}
 '''
 

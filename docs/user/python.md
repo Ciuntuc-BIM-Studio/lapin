@@ -150,6 +150,30 @@ for e in lapin.selection():
 
 An element's fields read by their names and change by assignment: `wall.height = 3` changes the wall (one undo step, or part of the Run). `with lapin.step("Name"):` makes several commands one undo step while each still answers at once, so a later one can use what an earlier one made.
 
+## References picked in the model
+
+A script can name what you pick with the mouse instead of ids typed by hand. On a code cell, **Pick** (or Ctrl+Shift+R in the cell) starts picking in the plan or the 3D view; the bar over the notebook says what you pick:
+
+- **Elements**: click them (Shift adds), then **Done** or Enter;
+- **Point**: click a point, with the snaps;
+- **Part**: hover an element and its named part under the cursor lights up (a wall's axis or exterior face, a roof's ridge); click it. The dialog that follows lists the element's other parts too.
+
+Esc cancels. Lapin then proposes a name from what you picked (`walls`, `beam_1`, `roof_ridge`, `p1`), which you may change, and writes the line at the cursor:
+
+```python
+north_walls = lapin.ref.elements("2O2Fr$t4X7Zf8NOew3FLOH", "1hOSvn6df7F8_7GcBWlRGQ")
+ridge = lapin.ref.edge("3Bx…", "ridge")
+roof_top = lapin.ref.face("0Kq…", "top")
+p1 = lapin.ref.point(12.400, 3.050, 0.000, storey="Ground floor")
+```
+
+**+ Reference** under the cells, or **Pick** on it, puts the line into the notebook's **references cell** instead (`# %% [refs]`, made at the top the first time): Python like any other cell, which runs from a terminal too, shown with a chip for each reference. **Use selection** turns what is selected now into a reference.
+
+- `north_walls` is a list of the elements, as `lapin.selection()` gives them. `ridge.points`, `ridge.start`, `ridge.length` give an edge; `roof_top.outline`, `.normal`, `.plane`, `.area` a face; a point is `(x, y, z)` in metres, z over its storey.
+- A part is named by what it means: a wall's `axis`, `exterior`, `interior`, `top`, `bottom`, `start`, `end`; a floor's `top`, `bottom`, `outline`, `side[0]`…; a beam's `axis`, `top`, `left`…; a column's `axis`, `top`, `side[0]`…; a pitched roof's `ridge`, `eave`, `top`. So it is still the same part after the element is changed. Where no name fits, the pick takes a raw face (`face:3`), marked fragile: its number changes when the element is rebuilt.
+- Hover a chip and what the reference holds lights up in the views. A reference whose element was deleted shows red, with **Re-pick**; run, its cell says which name and how many are gone (`north_walls: 1 of 2 walls no longer exists`).
+- An AI prompt below the references cell sees what each name holds (class, count, the elements' main fields), so it can say *a lintel over each opening of `north_walls`*.
+
 ## A script as a tool
 
 A script can be a **tool**: a button in **My tools** that runs it, for anyone, with Developer extras on or off. Say it in the script's first lines, its *header*:
