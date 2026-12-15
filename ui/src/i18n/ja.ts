@@ -18944,6 +18944,9 @@ export const JA: Record<string, string> = {
   "Edit space layout": "空間レイアウトを編集",
   "Delete space layout": "空間レイアウトを削除",
   "Undo the last gesture on this cell (Ctrl+Z)": "このセルの最後の操作を元に戻す (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "屋根なし",
+  "The roof Build puts on the top storey's outline": "「作成」が最上階の外形に載せる屋根",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "屋根付き",
   "Floor under it": "下のスラブ",

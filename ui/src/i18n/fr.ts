@@ -12396,6 +12396,9 @@ export const FR: Record<string, string> = {
   "Edit space layout": "Modifier la distribution",
   "Delete space layout": "Supprimer la distribution",
   "Undo the last gesture on this cell (Ctrl+Z)": "Annuler le dernier geste dans cette cellule (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Sans toiture",
+  "The roof Build puts on the top storey's outline": "La toiture que Construire pose sur le contour du dernier niveau",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Couvert",
   "Floor under it": "Dalle dessous",

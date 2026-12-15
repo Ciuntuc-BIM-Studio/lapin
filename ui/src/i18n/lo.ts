@@ -12488,6 +12488,9 @@ export const LO: Record<string, string> = {
   "Edit space layout": "ແກ້ໄຂການຈັດວາງພື້ນທີ່",
   "Delete space layout": "ລຶບການຈັດວາງພື້ນທີ່",
   "Undo the last gesture on this cell (Ctrl+Z)": "ຍົກເລີກທ່າທາງສຸດທ້າຍໃນເຊລນີ້ (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "ບໍ່ມີຫຼັງຄາ",
+  "The roof Build puts on the top storey's outline": "ຫຼັງຄາທີ່ ກໍ່ສ້າງ ວາງເທິງຂອບຂອງຊັ້ນເທິງສຸດ",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "ມີຫຼັງຄາ",
   "Floor under it": "ພື້ນລຸ່ມ",

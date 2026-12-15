@@ -18554,6 +18554,9 @@ export const EL: Record<string, string> = {
   "Edit space layout": "Επεξεργασία διάταξης χώρων",
   "Delete space layout": "Διαγραφή διάταξης χώρων",
   "Undo the last gesture on this cell (Ctrl+Z)": "Αναίρεση της τελευταίας κίνησης σε αυτό το κελί (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Χωρίς στέγη",
+  "The roof Build puts on the top storey's outline": "Η στέγη που βάζει η Κατασκευή στο περίγραμμα του τελευταίου ορόφου",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Στεγασμένος",
   "Floor under it": "Πλάκα από κάτω",

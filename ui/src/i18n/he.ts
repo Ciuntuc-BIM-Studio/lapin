@@ -18711,6 +18711,9 @@ export const HE: Record<string, string> = {
   "Edit space layout": "עריכת תכנון חללים",
   "Delete space layout": "מחיקת תכנון חללים",
   "Undo the last gesture on this cell (Ctrl+Z)": "ביטול המחווה האחרונה בתא זה (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "ללא גג",
+  "The roof Build puts on the top storey's outline": "הגג שבנייה מניחה על קו המתאר של הקומה העליונה",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "מקורה",
   "Floor under it": "תקרה מתחתיו",

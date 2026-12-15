@@ -18579,6 +18579,9 @@ export const LT: Record<string, string> = {
   "Edit space layout": "Redaguoti patalpų išdėstymą",
   "Delete space layout": "Ištrinti patalpų išdėstymą",
   "Undo the last gesture on this cell (Ctrl+Z)": "Atšaukti paskutinį gestą šiame langelyje (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Be stogo",
+  "The roof Build puts on the top storey's outline": "Stogas, kurį Statyti uždeda ant viršutinio aukšto kontūro",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Uždengta",
   "Floor under it": "Plokštė po ja",

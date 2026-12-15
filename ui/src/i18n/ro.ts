@@ -12388,6 +12388,9 @@ export const RO: Record<string, string> = {
   "Edit space layout": "Editează compartimentarea",
   "Delete space layout": "Șterge compartimentarea",
   "Undo the last gesture on this cell (Ctrl+Z)": "Anulează ultimul gest din această celulă (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Fără acoperiș",
+  "The roof Build puts on the top storey's outline": "Acoperișul pe care Construiește îl pune pe conturul ultimului etaj",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Acoperit",
   "Floor under it": "Placa de sub el",

@@ -12429,6 +12429,9 @@ export const DA: Record<string, string> = {
   "Edit space layout": "Rediger rumplan",
   "Delete space layout": "Slet rumplan",
   "Undo the last gesture on this cell (Ctrl+Z)": "Fortryd den sidste bevægelse i denne celle (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Intet tag",
+  "The roof Build puts on the top storey's outline": "Taget, som Byg lægger på den øverste etages omrids",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Overdækket",
   "Floor under it": "Dæk under det",

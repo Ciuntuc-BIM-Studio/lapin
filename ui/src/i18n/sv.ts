@@ -18611,6 +18611,9 @@ export const SV: Record<string, string> = {
   "Edit space layout": "Redigera rumsplanering",
   "Delete space layout": "Ta bort rumsplanering",
   "Undo the last gesture on this cell (Ctrl+Z)": "Ångra den senaste gesten i den här cellen (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Inget tak",
+  "The roof Build puts on the top storey's outline": "Taket som Bygg lägger på den översta våningens kontur",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Täckt",
   "Floor under it": "Bjälklag under",

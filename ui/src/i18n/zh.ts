@@ -12427,6 +12427,9 @@ export const ZH: Record<string, string> = {
   "Edit space layout": "编辑空间布局",
   "Delete space layout": "删除空间布局",
   "Undo the last gesture on this cell (Ctrl+Z)": "撤销此单元格中的上一个手势 (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "无屋顶",
+  "The roof Build puts on the top storey's outline": "“构建”放在顶层轮廓上的屋顶",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "有顶",
   "Floor under it": "其下楼板",

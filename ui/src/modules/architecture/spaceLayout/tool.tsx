@@ -35,9 +35,15 @@ interface ToolState extends EditorState {
   readOf: string;
   message: string | null;
   proposal: { text: string; read: LayoutRead; adjust: LayoutAdjust } | null;
+  /** The roof Build puts on the top storey's outline (`rules.roof`): none, or a shape the roof engine makes. */
+  roof: RoofChoice;
 }
 
-export const useSpaceLayout = create<ToolState>(() => ({ ...EDITOR_DEFAULTS, layoutId: null, read: null, readOf: '', message: null, proposal: null }));
+/** The roofs Build offers beside it (stage 6): none, or `rules.roof`'s shapes. */
+export const ROOF_CHOICES = [['none', 'No roof'], ['hipped', 'Hip'], ['gable', 'Gable'], ['shed', 'Shed'], ['flat', 'Flat']] as const;
+export type RoofChoice = typeof ROOF_CHOICES[number][0];
+
+export const useSpaceLayout = create<ToolState>(() => ({ ...EDITOR_DEFAULTS, layoutId: null, read: null, readOf: '', message: null, proposal: null, roof: 'none' }));
 
 export const spaceLayoutOn = () => useScope.getState().scope?.kind === SCOPE;
 
@@ -114,12 +120,12 @@ export async function applyEdit(r: EditResult): Promise<void> {
   await refresh();
 }
 
-/** Build: the layout made into walls, floors and rooms (again: replaced, keeping their GlobalIds). */
+/** Build: the layout made into walls, floors and rooms, the roof chosen beside it on top (again: replaced, keeping their GlobalIds). */
 export async function buildLayout(): Promise<void> {
-  const { layoutId } = useSpaceLayout.getState();
+  const { layoutId, roof } = useSpaceLayout.getState();
   const node = layoutId ? useSession.getState().nodes.get(layoutId) : null;
   if (!node) return;
-  const r = await execute('architecture.buildLayout', { text: textOf(layoutId), name: node.name }) as { counts?: Record<string, number>; warnings?: string[] } | null;
+  const r = await execute('architecture.buildLayout', { text: textOf(layoutId), name: node.name, ...(roof !== 'none' ? { rules: { roof } } : {}) }) as { counts?: Record<string, number>; warnings?: string[] } | null;
   if (!r) return;
   const made = Object.entries(r.counts ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${k}`).join(', ');
   const warnings = (r.warnings ?? []).filter((w) => !/is in the programme but on no storey/.test(w));
@@ -172,6 +178,10 @@ export function SpaceLayoutPanel() {
             read={st.read} text={text} state={st} setState={setEditor} onEdit={(r) => void applyEdit(r)} message={st.message}
             actions={<>
               <button type="button" className="btn small primary" data-testid="sl-build" title="Walls, floors and rooms from the layout; built again, they keep their IDs" onClick={() => void buildLayout()} disabled={!st.read?.ok}><Hammer size={12} />Build</button>
+              <select value={st.roof} data-testid="sl-roof" aria-label={t('Roof')} title={t('The roof Build puts on the top storey\'s outline')}
+                onChange={(e) => useSpaceLayout.setState({ roof: e.target.value as RoofChoice })}>
+                {ROOF_CHOICES.map(([v, label]) => <option key={v} value={v}>{t(label)}</option>)}
+              </select>
               <button type="button" className="btn small" data-testid="sl-adjust" title="Straighten the drawing onto the axes and the module, toward the target areas (shown first as a proposal)" onClick={() => void adjustLayout()} disabled={!st.read?.ok}><WandSparkles size={12} />Adjust</button>
               {st.proposal && <>
                 <button type="button" className="btn small" data-testid="sl-accept" onClick={() => void applyEdit({ text: st.proposal!.text })}>Accept</button>
