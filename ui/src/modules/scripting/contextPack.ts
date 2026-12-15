@@ -5,7 +5,7 @@
  * Instead of dumping the 197 KB command catalogue or relying solely on multi-round tool calls,
  * this module proactively builds a tight, high-signal context pack (~2,000–3,000 tokens):
  *   1. Bilingual RO + EN BIM term expansion → pre-retrieves top 10 exact `lapin.*` signatures
- *   2. Curated mini-cookbook (17 verified `lapinbim` recipes) → injects top 2–3 few-shot examples
+ *   2. Curated mini-cookbook (18 verified `lapinbim` recipes) → injects top 2–3 few-shot examples
  *   3. Live BIM model summary (storeys, classes, types, and exact `props` of selected elements)
  *   4. Live Python kernel variables (from `script.inspect`) + code cells above
  */
@@ -269,6 +269,32 @@ lapin.out.table(rows, columns=["Wall", "Length (m)", "Volume (m³)"], total=True
 lapin.out.chart(x=[r[0] for r in rows], y=[r[2] for r in rows], kind="bar", title="Volume per wall")
 lapin.out.md(f"{len(walls)} walls checked")`,
   },
+  {
+    // docs/plan-space-layout.md (decisions 3581–3591): a house from a cut tree on the axes, built in one step.
+    id: 'space-layout',
+    title: 'A house from a space layout: axes, a programme, a cut tree per storey, then build it',
+    tags: ['layout', 'house', 'plan', 'floor', 'rooms', 'room', 'storey', 'axes', 'programme', 'bedroom', 'living', 'kitchen', 'stair', 'terrace', 'apartment', 'build'],
+    code: `# x@B cuts at axis B (parts west to east), y@2.40,4.80 cuts twice (parts south to north); names are the programme's ids
+house = layout_from_text("""
+x: A=0, B=+4.20, C=+3.60
+y: 1=0, 2=+3.60, 3=+4.20
+living  = room Living 16 "Living room"
+kitchen = room Kitchen 13
+hall    = room Circulation 7
+wc      = room WC 4
+stair   = stair
+bed1    = room Bedroom 13
+terrace = outdoor terrace
+P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
+P edge kitchen|living: open
+E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [wc, hall, stair] ]
+""")
+for s in shell(house):
+    print(s["storey"], s["area"], s["terraces"])
+built = build(house, {"types": {"shell": 0.38, "structural": 0.25, "partition": 0.10}, "slab": 0.20,
+                      "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S"}]}})
+print(built["counts"], built["roomArea"], built["outdoorArea"])`,
+  },
 ];
 
 /** The short API the notebook has ready (lapinbim.easy; docs/python.md): what the assistant writes first. */
@@ -284,6 +310,7 @@ export function shortApiBlock(): string {
     '- walls() slabs() columns() beams() doors() windows() rooms(): the elements, each with storey="Ground floor" (a name, an elevation or storey()) and where=function',
     '- elements("IfcWall", storey=…, where=…), selected() / selected(walls), storey(name) / storey() the current one, storeys()',
     '- creators build on the current storey unless storey= is given, with the default type unless type= (a name) is given; each returns the new element',
+    '- layout_from_text(text) shell(layout) build(layout, rules): a house from a space layout\'s text (axes, programme, cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]); a [layout] cell binds its id to the layout',
     '- units are plain numbers in SI: 30*cm, 5*m, 12*kN/m, 25*MPa, 90*deg (m cm mm km m2 m3 deg rad N kN kg t Pa kPa MPa)',
   ].join('\n');
 }

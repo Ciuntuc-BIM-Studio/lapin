@@ -12395,6 +12395,17 @@ export const LO: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "ການຄຳນວນ",
   "+ Calculation": "+ ການຄຳນວນ",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "ການຈັດວາງພື້ນທີ່",
+  "+ Layout": "+ ການຈັດວາງ",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "ຫ້ອງເທິງແກນຈາກຂໍ້ຄວາມສັ້ນ (ການຕັດ ແລະ ບລັອກ), ແຕ້ມເປັນແຜນຜັງ; ເຊວລະຫັດຂ້າງລຸ່ມສ້າງມັນ",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "ອ່ານການຈັດວາງ ແລະ ແຕ້ມມັນ (Shift+Enter): ເມື່ອ Python ເລີ່ມແລ້ວ, ຊື່ຂອງມັນຖືການຈັດວາງ",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "ແກນ, ໂປຣແກຣມ, ຕົ້ນໄມ້ການຕັດຕໍ່ຊັ້ນ: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "ແກ້ໄຂແລ້ວຕັ້ງແຕ່ຖືກແຕ້ມ: Run ເພື່ອແຕ້ມໃໝ່.",
+  "Double-click to write a layout…": "ຄລິກສອງເທື່ອເພື່ອຂຽນການຈັດວາງ…",
+  "Shell wall": "ຝາພາຍນອກ",
+  "Open (no wall)": "ເປີດ (ບໍ່ມີຝາ)",
+  "Outdoor space": "ພື້ນທີ່ພາຍນອກ",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "ແຖວທີ່ມີຫົວໜ່ວຍທີ່ Lapin ຄຳນວນ: L = 6.0 m, M = q·L²/8 (ບໍ່ຕ້ອງໃຊ້ Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "ຄຳນວນແຖວ (Shift+Enter): ເມື່ອ Python ເລີ່ມແລ້ວ ຊື່ຂອງມັນຈະເຂົ້າໄປໃນ Python ເປັນຕົວເລກໃນ SI",
   "Double-click to write a calculation…": "ກົດສອງເທື່ອເພື່ອຂຽນການຄຳນວນ…",

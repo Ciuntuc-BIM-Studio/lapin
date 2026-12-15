@@ -1,0 +1,136 @@
+using System.Text.Json.Nodes;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Architecture.SpaceLayout;
+
+/// <summary>
+/// The space layout in the architecture module (docs/plan-space-layout.md, decisions 3581–3591, stage 1): read a layout's text
+/// and say what it makes (<c>architecture.readLayout</c>), write it back (<c>architecture.layoutText</c>), and build it
+/// (<c>architecture.buildLayout</c>, <see cref="LayoutBuild"/>).
+/// </summary>
+public static class SpaceLayouts
+{
+    public static void Register(IModuleRegistry r)
+    {
+        // A layout's text read and worked out, with the notebook's values ({text, inputs?: {name: number}}): its axes, programme,
+        // each storey's spaces (cells, outline, area), boundary pieces with their roles, runs (what becomes a wall), silhouette
+        // and comparison with the storey below; its errors and warnings with their lines. Never fails on a bad text: it says so.
+        r.Query("readLayout", (q, a) => ToJson(LayoutPlan.Of((string?)a["text"] ?? "", Inputs(a["inputs"]))));
+
+        // The text written back the one way ({text, inputs?, form?: "tree" | "blocks"}): as given (a cut tree), or each storey's
+        // cells as blocks, what an editor writes (stage 2). {text, ok, errors}.
+        r.Query("layoutText", (q, a) =>
+        {
+            var layout = LayoutText.Parse((string?)a["text"] ?? "");
+            var plan = LayoutPlan.Of(layout, Inputs(a["inputs"]));
+            var blocks = (string?)a["form"] == "blocks";
+            return new JsonObject
+            {
+                ["ok"] = plan.Ok,
+                ["text"] = plan.Ok ? (blocks ? LayoutText.WriteBlocks(layout, plan) : LayoutText.Write(layout)) : null,
+                ["errors"] = Diagnostics(plan.Diagnostics.Where(d => d.Error)),
+            };
+        });
+
+        // A layout built into the model, one undo step ({text, inputs?, rules?, name?}; LayoutBuild): walls on its runs by role,
+        // floors on each storey's silhouette with the stair's void, rooms found in their walls, outdoor spaces (IfcSpace EXTERNAL),
+        // room separation lines, curtain walls and railings where the roles say; built again, what it made before is replaced and
+        // keeps its GlobalIds (by the spaces each element lies between).
+        r.Command("buildLayout", "Build space layout", (ctx, a) => LayoutBuild.Build(ctx, a));
+    }
+
+    /// <summary>The notebook's values a layout may name: {name: number} (SI), or {name: {si, unit}} as the calc cells give them.</summary>
+    public static Dictionary<string, double> Inputs(JsonNode? n)
+    {
+        var o = new Dictionary<string, double>(StringComparer.Ordinal);
+        if (n is not JsonObject obj) return o;
+        foreach (var (k, v) in obj)
+        {
+            var x = Json.Number(v) ?? (v is JsonObject vo ? Json.Number(vo["si"]) : null);
+            if (x is { } d && double.IsFinite(d)) o[k] = d;
+        }
+        return o;
+    }
+
+    static JsonArray P(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
+    static JsonArray Loop(Loop l) => new([.. l.Points.Select(p => (JsonNode)P(p))]);
+
+    public static JsonArray Diagnostics(IEnumerable<LayoutDiagnostic> ds) =>
+        new([.. ds.Select(d => (JsonNode)new JsonObject { ["line"] = d.Line, ["col"] = d.Col, ["message"] = d.Message })]);
+
+    static string NameOf(LayoutPlan plan, int owner) => owner < 0 ? LayoutText.Outside : plan.Layout.Programme[owner].Id;
+
+    /// <summary>What <c>architecture.readLayout</c> answers.</summary>
+    public static JsonObject ToJson(LayoutPlan plan)
+    {
+        var l = plan.Layout;
+        var o = new JsonObject
+        {
+            ["ok"] = plan.Ok,
+            ["errors"] = Diagnostics(plan.Diagnostics.Where(d => d.Error)),
+            ["warnings"] = Diagnostics(plan.Diagnostics.Where(d => !d.Error)),
+            ["title"] = l.Title,
+            ["module"] = Mm.M(l.Module),
+            ["axes"] = new JsonObject
+            {
+                ["x"] = new JsonArray([.. plan.AxesX.Select(x => (JsonNode)new JsonObject { ["name"] = x.Name, ["at"] = Mm.M(x.At) })]),
+                ["y"] = new JsonArray([.. plan.AxesY.Select(x => (JsonNode)new JsonObject { ["name"] = x.Name, ["at"] = Mm.M(x.At) })]),
+            },
+            ["programme"] = new JsonArray([.. l.Programme.Select(p => (JsonNode)new JsonObject
+            {
+                ["id"] = p.Id, ["kind"] = p.Kind, ["function"] = p.RoomFunction, ["name"] = p.DisplayName, ["target"] = p.Target, ["declared"] = p.Declared,
+            })]),
+        };
+        if (!plan.Ok) { o["storeys"] = new JsonArray(); return o; }
+        o["text"] = LayoutText.Write(l);
+        var storeys = new JsonArray();
+        foreach (var s in plan.Storeys)
+        {
+            var so = new JsonObject
+            {
+                ["name"] = s.Name,
+                ["bounds"] = s.Xs.Length > 1 && s.Ys.Length > 1 ? new JsonArray(Mm.M(s.Xs[0]), Mm.M(s.Ys[0]), Mm.M(s.Xs[^1]), Mm.M(s.Ys[^1])) : null,
+                ["roomArea"] = Math.Round(s.RoomArea, 4),
+                ["outdoorArea"] = Math.Round(s.OutdoorArea, 4),
+                ["spaces"] = new JsonArray([.. s.Spaces.Select(sp => (JsonNode)new JsonObject
+                {
+                    ["id"] = sp.Space.Id, ["kind"] = sp.Space.Kind, ["function"] = sp.Space.RoomFunction, ["name"] = sp.Space.DisplayName,
+                    ["target"] = sp.Space.Target, ["area"] = Math.Round(sp.Area, 4), ["connected"] = sp.Connected,
+                    ["rects"] = new JsonArray([.. sp.Rects.Select(r => (JsonNode)new JsonArray(Mm.M(r.X1), Mm.M(r.Y1), Mm.M(r.X2), Mm.M(r.Y2)))]),
+                    ["outline"] = new JsonArray([.. sp.Outline.Select(x => (JsonNode)Loop(x))]),
+                    ["seed"] = P(sp.Seed),
+                })]),
+                ["segments"] = new JsonArray([.. s.Pieces.Select(p => (JsonNode)new JsonObject
+                {
+                    ["a"] = P(p.Vertical ? new Pt(p.C, p.From) : new Pt(p.From, p.C)),
+                    ["b"] = P(p.Vertical ? new Pt(p.C, p.To) : new Pt(p.To, p.C)),
+                    ["low"] = NameOf(plan, p.Low), ["high"] = NameOf(plan, p.High), ["role"] = p.Role, ["override"] = p.Override,
+                })]),
+                ["runs"] = new JsonArray([.. s.Runs.Select(x => (JsonNode)new JsonObject
+                {
+                    ["a"] = P(x.A), ["b"] = P(x.B), ["role"] = x.Role, ["key"] = x.Key, ["length"] = Math.Round(x.Length, 4),
+                })]),
+                ["silhouette"] = new JsonObject
+                {
+                    ["loops"] = new JsonArray([.. s.Silhouette.Loops.Select(x => (JsonNode)new JsonObject { ["points"] = Loop(x), ["hole"] = x.Hole, ["area"] = Math.Round(x.Area, 4) })]),
+                    ["area"] = Math.Round(s.Silhouette.Area, 4),
+                    ["tees"] = new JsonArray([.. s.Silhouette.Tees.Select(t => (JsonNode)P(t))]),
+                },
+            };
+            if (s.Comparison is { } c)
+                so["below"] = new JsonObject
+                {
+                    ["storey"] = c.Below,
+                    ["terraces"] = new JsonArray([.. c.Terraces.Select(t => (JsonNode)new JsonObject
+                    {
+                        ["points"] = Loop(t.Loop), ["area"] = Math.Round(t.Loop.Area, 4), ["outdoor"] = new JsonArray([.. t.Outdoor.Select(x => (JsonNode)x)]),
+                    })]),
+                    ["cantilevers"] = new JsonArray([.. c.Cantilevers.Select(t => (JsonNode)new JsonObject { ["points"] = Loop(t), ["area"] = Math.Round(t.Area, 4) })]),
+                };
+            storeys.Add((JsonNode)so);
+        }
+        o["storeys"] = storeys;
+        return o;
+    }
+}

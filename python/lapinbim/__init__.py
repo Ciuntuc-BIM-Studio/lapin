@@ -29,6 +29,7 @@ from ._out import Out
 from ._ui import UI
 from ._ref import Refs
 from ._calc import Calc, CalcError
+from ._layout import Layout, LayoutError, Layouts
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
@@ -39,6 +40,7 @@ __all__ = [
     "out", "Out",
     "ref", "Refs",
     "calc", "Calc", "CalcError",
+    "layout", "Layout", "Layouts", "LayoutError",
 ]
 
 _default: Lapin | None = None
@@ -54,6 +56,9 @@ ref = Refs(lambda: client())
 
 #: Calculation cells (decision 3506): ``lapin.calc.values`` (each name with its unit), ``lapin.calc.run(...)``; see lapinbim._calc.
 calc = Calc(lambda: client())
+
+#: Space layouts (docs/plan-space-layout.md): ``lapin.layout.from_text(...)``, ``.shell``, ``.build``, the notebook's layout cells.
+layout = Layouts(lambda: client())
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:

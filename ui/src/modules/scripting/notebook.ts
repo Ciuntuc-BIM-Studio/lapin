@@ -8,6 +8,7 @@
  *   # %% [result] id="loads"           → a result cell (decision 3503): only its marker; what fills it (`lapin.out`) is kept by the engine
  *   # %% [refs]                        → references picked in the model (`lapin.ref.*` lines Lapin writes; Python, runnable: refs.ts)
  *   # %% [calc] id="beam"              → calculation lines with units (lines prefixed with `# `; decision 3506: calc.ts), evaluated by the engine
+ *   # %% [layout] id="house"           → a space layout's text (lines prefixed with `# `; docs/plan-space-layout.md: layout.ts), read by the engine
  *
  * A marker may carry Jupytext-style metadata (docs/plan-python-notebook-2.md §1.1, decision 3500):
  * `# %% id="k7f2"`, `# %% [prompt] id="p1" wrote="a1,a2"`, and the flags `nocontext`, `replace`, `append`.
@@ -19,8 +20,9 @@
 
 import { describeRefs, parseRefs, type RefLookup } from './refs';
 import { calcNames, calcPython, calcSummary, type CalcInputs, type CalcResult } from './calc';
+import { layoutPython, layoutSummary, type LayoutRead } from './layout';
 
-export type CellKind = 'code' | 'markdown' | 'prompt' | 'result' | 'refs' | 'calc';
+export type CellKind = 'code' | 'markdown' | 'prompt' | 'result' | 'refs' | 'calc' | 'layout';
 
 /** Whether a cell is Python that runs: a code cell, or a reference cell (decision 3504). */
 export const isRunnable = (c: Pick<NotebookCell, 'kind'>): boolean => c.kind === 'code' || c.kind === 'refs';
@@ -63,6 +65,8 @@ export interface NotebookCell {
   /** A calc cell: what its lines gave at its last evaluation (calc.ts), and the values from Python it read; never written into the file. */
   calc?: CalcResult | null;
   calcInputs?: CalcInputs;
+  /** A layout cell: what the engine read of it at its last Run (layout.ts); never written into the file. */
+  layout?: LayoutRead | null;
 }
 
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -86,7 +90,7 @@ export function createCell(kind: CellKind, source = '', taken: Iterable<string> 
 export const isValidCellId = (id: string): boolean => ID_RE.test(id);
 
 /** Matches a percent-format cell delimiter line: `# %%`, `# %% [markdown]`, `# %% [prompt] id="p1"`, `# %% [code]`. */
-const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result|refs|calc)\])?(?:\s+(.*))?$/i;
+const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result|refs|calc|layout)\])?(?:\s+(.*))?$/i;
 
 interface MarkerMeta {
   id?: string;
@@ -242,7 +246,7 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
 export function runCode(c: NotebookCell): string | null {
   if (!c.source.trim()) return null;
   if (isRunnable(c)) return c.source;
-  return c.kind === 'calc' ? calcPython(c) : null;
+  return c.kind === 'calc' ? calcPython(c) : c.kind === 'layout' ? layoutPython(c) : null;
 }
 
 /** Combine all non-empty code cells (and calc cells, as their call) into a single executable Python script (for Run All in one undo step). */
@@ -325,6 +329,9 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
         full: `Calculation (its names are Python floats in SI below it${names.length ? `: ${names.join(', ')}` : ''}):\n${calcSummary(c)}`,
         short: `Calculation: ${names.join(', ') || firstLine(c.source)}`,
       });
+    } else if (c.kind === 'layout') {
+      // A space layout (docs/plan-space-layout.md): its text, the name it binds, its spaces' areas when read.
+      entries.push({ full: layoutSummary(c), short: `Space layout ${c.id}: ${firstLine(c.source)}` });
     } else if (c.kind === 'refs') {
       // A reference cell: what each name holds (decision 3504), so a prompt may name them.
       const about = describeRefs(c.source, lookup);

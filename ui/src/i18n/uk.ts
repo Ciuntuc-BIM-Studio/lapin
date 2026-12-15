@@ -18496,6 +18496,17 @@ export const UK: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Розрахунок",
   "+ Calculation": "+ Розрахунок",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Планування",
+  "+ Layout": "+ Планування",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Приміщення на осях з короткого тексту (розрізи та блоки), намальовані як план; комірки коду нижче його будують",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Прочитати планування й намалювати його (Shift+Enter): коли Python запущено, його ім'я містить планування",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Осі, програма, дерево розрізів на поверх: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Змінено після малювання: Run, щоб намалювати знову.",
+  "Double-click to write a layout…": "Двічі клацніть, щоб написати планування…",
+  "Shell wall": "Зовнішня стіна",
+  "Open (no wall)": "Відкрито (без стіни)",
+  "Outdoor space": "Зовнішній простір",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Рядки з одиницями, обчислені Lapin: L = 6.0 m, M = q·L²/8 (без Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Обчислити рядки (Shift+Enter): коли Python запущено, їхні імена потрапляють у Python як числа в СІ",
   "Double-click to write a calculation…": "Двічі клацніть, щоб написати розрахунок…",

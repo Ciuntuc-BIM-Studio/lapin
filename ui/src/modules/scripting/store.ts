@@ -45,6 +45,7 @@ import { openDocuments } from '../core/documents/documents';
 import { t, useLang } from '../../i18n';
 import { noteCells, remadeMessage } from './note';
 import { calcInputsAbove, calcPython, kernelNumbers, type CalcInputs, type CalcResult } from './calc';
+import { layoutPython, type LayoutRead } from './layout';
 
 export const VIEW_KIND = 'scripting';
 
@@ -372,7 +373,7 @@ export function setActiveCell(id: string | null): void {
 
 export function updateCell(id: string, source: string): void {
   const cells = get().cells.map((c) =>
-    c.id === id ? { ...c, source, stale: c.execCount != null || c.calc ? true : c.stale } : c,
+    c.id === id ? { ...c, source, stale: c.execCount != null || c.calc || c.layout ? true : c.stale } : c,
   );
   syncCells(cells);
 }
@@ -473,6 +474,7 @@ export async function runAllCells(): Promise<void> {
   // Without Python the calc cells are still computed, one after the other, by the engine.
   if (engineInBrowser || s.status?.ok === false) {
     await evaluateAllCalc();
+    await readAllLayouts();
     if (engineInBrowser || !s.cells.some((c) => isRunnable(c) && c.source.trim())) return;
   }
   const combined = combineCodeCells(s.cells);
@@ -490,6 +492,7 @@ export async function runAllCells(): Promise<void> {
     return code != null ? [{ id: c.id, code, mode: c.runMode ?? 'replace' as const, result: defaultResultId(s.cells, i) }] : [];
   });
   await run(combined, false, { echo: true, outputs: { cells: parts } });
+  await readAllLayouts();
 }
 
 // ------------------------------------------------------------ calc cells (decision 3506)
@@ -536,6 +539,46 @@ export async function evaluateCalc(cellId: string): Promise<CalcResult | null> {
 /** Every calc cell computed by the engine, top to bottom (each reading those above). */
 export async function evaluateAllCalc(): Promise<void> {
   for (const c of get().cells) if (c.kind === 'calc' && c.source.trim()) await evaluateCalc(c.id);
+}
+
+// ------------------------------------------------------------ layout cells (docs/plan-space-layout.md, stage 1)
+
+/**
+ * A layout cell read by the engine (`architecture.readLayout`) and drawn: the values of the calc cells above (and Python's
+ * numbers, when it is idle) are the names its positions may use. Kept on the cell, never in the file.
+ */
+export async function readLayout(cellId: string): Promise<LayoutRead | null> {
+  const cells = get().cells;
+  const idx = cells.findIndex((c) => c.id === cellId);
+  const cell = cells[idx];
+  if (!cell || cell.kind !== 'layout') return null;
+  const python = kernelNumbers(await inspectKernel());
+  const inputs: CalcInputs = { ...python, ...calcInputsAbove(cells, idx) };
+  try {
+    const r = await query<LayoutRead>('architecture.readLayout', { text: cell.source, inputs });
+    if (r) set({ cells: get().cells.map((c) => (c.id === cellId ? { ...c, layout: r, stale: false } : c)) });
+    return r ?? null;
+  } catch (e) { say('err', message(e)); return null; }
+}
+
+/** Run a layout cell: read and drawn; with Python started and idle, also run in the kernel, its layout bound to the cell's id. */
+export async function runLayoutCell(cellId: string): Promise<void> {
+  const s = get();
+  const idx = s.cells.findIndex((c) => c.id === cellId);
+  const cell = s.cells[idx];
+  if (!cell || cell.kind !== 'layout' || !cell.source.trim()) return;
+  set({ activeCellId: cellId });
+  if (!engineInBrowser && s.status?.alive && s.running == null) {
+    set({ cells: s.cells.map((c) => (c.id === cellId ? { ...c, outputs: [], errorLine: null, lastError: null } : c)) });
+    const base = stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, false);
+    await run(layoutPython(cell), false, { cellId, label: `${base} [#${idx + 1}]` });
+  }
+  await readLayout(cellId);
+}
+
+/** Every layout cell read again (after a Run all: the calc values it names may have changed). */
+export async function readAllLayouts(): Promise<void> {
+  for (const c of get().cells) if (c.kind === 'layout' && c.source.trim()) await readLayout(c.id);
 }
 
 export async function restartAndRunAll(): Promise<void> {

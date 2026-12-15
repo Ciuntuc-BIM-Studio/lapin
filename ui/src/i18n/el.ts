@@ -18461,6 +18461,17 @@ export const EL: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Υπολογισμός",
   "+ Calculation": "+ Υπολογισμός",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Διάταξη χώρων",
+  "+ Layout": "+ Διάταξη",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Χώροι πάνω στους άξονες από ένα σύντομο κείμενο (τομές και μπλοκ), σχεδιασμένοι ως κάτοψη· τα κελιά κώδικα από κάτω τους κατασκευάζουν",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Διάβασε τη διάταξη και σχεδίασέ τη (Shift+Enter): με την Python σε λειτουργία, το όνομά της κρατά τη διάταξη",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Άξονες, ένα κτιριολογικό πρόγραμμα, ένα δέντρο τομών ανά όροφο: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Τροποποιήθηκε από τότε που σχεδιάστηκε: Run για να σχεδιαστεί ξανά.",
+  "Double-click to write a layout…": "Διπλό κλικ για να γράψεις μια διάταξη…",
+  "Shell wall": "Εξωτερικός τοίχος",
+  "Open (no wall)": "Ανοιχτό (χωρίς τοίχο)",
+  "Outdoor space": "Εξωτερικός χώρος",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Γραμμές με μονάδες που υπολογίζει το Lapin: L = 6.0 m, M = q·L²/8 (χωρίς Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Υπολογισμός των γραμμών (Shift+Enter): με την Python σε λειτουργία, τα ονόματά τους περνούν στην Python ως αριθμοί σε SI",
   "Double-click to write a calculation…": "Διπλό κλικ για να γράψετε έναν υπολογισμό…",

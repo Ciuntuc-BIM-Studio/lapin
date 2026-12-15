@@ -18851,6 +18851,17 @@ export const JA: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "計算",
   "+ Calculation": "+ 計算",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "空間レイアウト",
+  "+ Layout": "+ レイアウト",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "短いテキスト(分割とブロック)から通り芯上に部屋を配置し、平面図として描画します。下のコードセルがそれを建てます",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "レイアウトを読み込んで描画します (Shift+Enter): Python 起動中は、その名前がレイアウトを保持します",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "通り芯、所要室、階ごとの分割ツリー: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "描画後に編集されました: Run で描き直します。",
+  "Double-click to write a layout…": "ダブルクリックしてレイアウトを書く…",
+  "Shell wall": "外壁",
+  "Open (no wall)": "開放(壁なし)",
+  "Outdoor space": "屋外スペース",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Lapin が計算する単位付きの行: L = 6.0 m, M = q·L²/8 (Python 不要)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "行を計算 (Shift+Enter): Python が起動していれば、その名前は SI の数値として Python に入ります",
   "Double-click to write a calculation…": "ダブルクリックして計算を書く…",

@@ -18518,6 +18518,17 @@ export const TH: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "การคำนวณ",
   "+ Calculation": "+ การคำนวณ",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "ผังพื้นที่",
+  "+ Layout": "+ ผังพื้นที่",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "ห้องบนเส้นแกนจากข้อความสั้น ๆ (การตัดและบล็อก) วาดเป็นแปลน; เซลล์โค้ดด้านล่างสร้างมัน",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "อ่านผังพื้นที่และวาด (Shift+Enter): เมื่อเริ่ม Python แล้ว ชื่อของมันเก็บผังไว้",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "แกน โปรแกรม ต้นไม้การตัดต่อชั้น: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "แก้ไขแล้วหลังจากวาด: Run เพื่อวาดใหม่.",
+  "Double-click to write a layout…": "ดับเบิลคลิกเพื่อเขียนผังพื้นที่…",
+  "Shell wall": "ผนังภายนอก",
+  "Open (no wall)": "เปิด (ไม่มีผนัง)",
+  "Outdoor space": "พื้นที่ภายนอก",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "บรรทัดที่มีหน่วยซึ่ง Lapin คำนวณ: L = 6.0 m, M = q·L²/8 (ไม่ต้องใช้ Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "คำนวณบรรทัด (Shift+Enter): เมื่อเริ่ม Python แล้ว ชื่อจะเข้าไปใน Python เป็นตัวเลขในหน่วย SI",
   "Double-click to write a calculation…": "ดับเบิลคลิกเพื่อเขียนการคำนวณ…",

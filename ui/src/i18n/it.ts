@@ -12302,6 +12302,17 @@ export const IT: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Calcolo",
   "+ Calculation": "+ Calcolo",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Distribuzione",
+  "+ Layout": "+ Distribuzione",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Locali sugli assi da un breve testo (tagli e blocchi), disegnati come pianta; le celle di codice sotto la costruiscono",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Leggi la distribuzione e disegnala (Shift+Invio): con Python avviato, il suo nome contiene la distribuzione",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Assi, un programma, un albero di tagli per piano: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Modificata da quando è stata disegnata: Run per ridisegnarla.",
+  "Double-click to write a layout…": "Doppio clic per scrivere una distribuzione…",
+  "Shell wall": "Muro d'involucro",
+  "Open (no wall)": "Aperto (senza muro)",
+  "Outdoor space": "Spazio esterno",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Righe con unità calcolate da Lapin: L = 6.0 m, M = q·L²/8 (senza Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Calcola le righe (Maiusc+Invio): con Python avviato, i loro nomi passano in Python come numeri in SI",
   "Double-click to write a calculation…": "Doppio clic per scrivere un calcolo…",

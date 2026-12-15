@@ -12295,6 +12295,17 @@ export const RO: Record<string, string> = {
   // Calculation cells in the notebook (decision 3506).
   "Calculation": "Calcul",
   "+ Calculation": "+ Calcul",
+  // Space layout cells (docs/plan-space-layout.md, stage 1).
+  "Space layout": "Compartimentare",
+  "+ Layout": "+ Compartimentare",
+  "Rooms on the axes from a short text (cuts and blocks), drawn as a plan; code cells below build it": "Încăperi pe axe dintr-un text scurt (tăieturi și blocuri), desenate ca plan; celulele de cod de dedesubt le construiesc",
+  "Read the layout and draw it (Shift+Enter): with Python started, its name holds the layout": "Citește compartimentarea și desenează-o (Shift+Enter): cu Python pornit, numele ei ține compartimentarea",
+  "Axes, a programme, a cut tree per storey: P: x@B [living, y@2 [kitchen, hall]]": "Axe, un program, un arbore de tăieturi pe etaj: P: x@B [living, y@2 [kitchen, hall]]",
+  "Edited since it was drawn: Run to draw it again.": "Modificată de când a fost desenată: Run ca s-o desenezi din nou.",
+  "Double-click to write a layout…": "Dublu clic ca să scrii o compartimentare…",
+  "Shell wall": "Perete de anvelopă",
+  "Open (no wall)": "Deschis (fără perete)",
+  "Outdoor space": "Spațiu exterior",
   "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Rânduri cu unități calculate de Lapin: L = 6.0 m, M = q·L²/8 (fără Python)",
   "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Calculează rândurile (Shift+Enter): cu Python pornit, numele lor intră în Python ca numere în SI",
   "Double-click to write a calculation…": "Dublu clic pentru a scrie un calcul…",
