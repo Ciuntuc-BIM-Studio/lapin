@@ -164,6 +164,21 @@ Formulele pot folosi `counted`, `exempt`, `excluded`, `total`, `areas` (câte su
 
 ![O arie ajustată de mână: o ghenă scoasă, eticheta o spune](shots/area-adjusted.webp)
 
+## Compartimentare: încăperi pe axe
+
+**Arhitectură → Compartimentare** (SY) schițează încăperile unei case înainte să existe vreun perete, apoi le construiește. Planul se estompează, compartimentarea se desenează peste el, iar comenzile ei iau locul Proprietăților; **Done** (sau Esc) o închide. **Compartimentare nouă** pornește de la trei travei pe două (axele A–D, 1–3) cu programul unei case mici și parterul ca o singură încăpere de tăiat. Compartimentarea se păstrează în proiect ca un text scurt (același text ca într-o celulă de compartimentare a unui notebook, vezi Python): fiecare gest e un pas pe care **Anulare** îl ia înapoi.
+
+- **Aranjează**: tragi o linie dintre două încăperi ca s-o muți (una crește, cealaltă scade; se oprește unde începe o a treia); tragi o încăpere peste alta de mărime apropiată ca să le schimbi; clic pe o încăpere o selectează.
+- **Taie**: desenezi o linie peste o încăpere. Se prinde de cea mai apropiată axă (un perete structural) sau de modulul de 10 cm și împarte încăperea; partea mai mică devine încăperea aleasă din program (alegi *Kitchen*, apoi o tai din living) sau o încăpere nouă.
+- **Pictează** și **Șterge**: pătrate (de la 0,30 la 1,20 m) adăugate încăperii selectate sau scoase din orice încăpere, pentru forme în L și T.
+- **Linii**: clic pe o linie ca să-i dai un rol (perete de anvelopă, structural, compartimentare, deschis, vitrat, balustradă); cu Shift, toată limita dintre cele două încăperi; *Din cod* o readuce la rolul dat de compartimentare (conturul perete de anvelopă, o linie pe axă structural, celelalte compartimentări).
+- **Programul**: fiecare încăpere cu aria ei între linii față de țintă (roșie când diferă cu peste 15 %). Butonul pătrat îi **plasează** blocul: dimensionat după aria țintă, se așază pe celulele libere unde dai clic (o terasă lângă casă). Lacătul **blochează** o încăpere: niciun gest n-o mută, nici Ajustează (cuvântul `locked` pe rândul ei din text).
+- **Etaje**: o filă pe etaj; **+ Etaj** adaugă unul deasupra, cu scara unde este și restul o încăpere de tăiat. Etajul de dedesubt apare ca o fantomă punctată, ca să suprapui băile și pereții. Scara e un singur bloc pe toate etajele: mutată pe unul, se mută pe toate.
+
+Sub program: ariile încăperilor și ale spațiilor exterioare ale etajului, silueta (conturul clădirii), terasele lăsate de etajul de deasupra și consolele peste etajul de dedesubt, avertismentele compartimentării. **Construiește** face pereții, planșeele, încăperile și spațiile exterioare; reconstruite după o schimbare, își păstrează ID-urile. **Ajustează** propune liniile mutate spre aria țintă a fiecărei încăperi, păstrând cine cu cine se învecinează: propunerea e desenată punctat până o **Accepți** sau **Renunți** la ea.
+
+Într-un notebook, o celulă de compartimentare arată același desen și aceleași unelte: fiecare gest rescrie textul celulei, **Anulare** de sub ea dă înapoi, **Text** deschide textul.
+
 ## Cotele încăperilor
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) cotează dintr-o dată interiorul încăperilor de pe un plan. Fiecare latură a unei încăperi primește un lanț de cote aliniat, chiar în interiorul ei. Lanțul are câte un punct la fiecare colț al laturii și la golurile fiecărei uși și ferestre din ea.

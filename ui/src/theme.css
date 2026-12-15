@@ -3000,6 +3000,54 @@ mark.doc-missing.flash { animation: doc-flash 1.2s ease-out 2; }
 .nb-layout-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; color: var(--ink-muted, #666); }
 .nb-layout-key { display: inline-flex; align-items: center; gap: 4px; }
 .nb-layout-warnings p, .nb-layout-errors p { margin: 2px 0; }
+/* The space layout editor (docs/plan-space-layout.md stage 2): the drawing (plan tool and notebook cell) and its panel. */
+.nb-layout-editor { outline: none; }
+.nb-layout-svg.sl-svg { max-width: 640px; max-height: 560px; touch-action: none; user-select: none; }
+.sl-canvas text { font-family: inherit; }
+.sl-cell { stroke: none; fill-opacity: 0.85; }
+.sl-active { fill: none; stroke: var(--accent, #2f6fdf); stroke-width: 2.5; stroke-dasharray: 8 3; }
+.sl-ghost { fill: none; stroke: #9aa4b2; stroke-width: 1; stroke-dasharray: 3 3; }
+.sl-ghost-outline { fill: none; stroke: #9aa4b2; stroke-width: 2; stroke-dasharray: 6 4; }
+.sl-axis { stroke: #c0392b; stroke-width: 0.7; stroke-dasharray: 10 3 2 3; }
+.sl-axis-name { font-size: 10px; fill: #c0392b; }
+.sl-silhouette { fill: none; stroke: var(--ink, #222); stroke-width: 3.5; stroke-linejoin: miter; }
+.sl-terrace { fill: none; stroke: #6aa84f; stroke-width: 1.2; stroke-dasharray: 5 3; }
+.sl-cantilever { fill: rgba(214, 69, 65, 0.12); stroke: #d64541; stroke-width: 1; stroke-dasharray: 4 3; }
+.sl-override { fill: var(--accent, #2f6fdf); }
+.sl-name { font-size: 11px; fill: var(--ink, #222); font-weight: 600; }
+.sl-area { font-size: 9.5px; fill: #555; }
+.sl-lock path { stroke: #555; } .sl-lock rect { fill: #555; }
+.sl-preview { stroke: var(--accent, #2f6fdf); stroke-width: 3; stroke-dasharray: 6 3; }
+.sl-preview-text { font-size: 10px; fill: var(--accent, #2f6fdf); }
+.sl-stroke { stroke: #888; stroke-width: 1; }
+.sl-brush { fill-opacity: 0.7; stroke: var(--accent, #2f6fdf); stroke-width: 0.5; }
+.sl-swap-target { fill: rgba(47, 111, 223, 0.18); stroke: var(--accent, #2f6fdf); stroke-width: 2; stroke-dasharray: 5 3; }
+.sl-drop { fill-opacity: 0.6; stroke: var(--accent, #2f6fdf); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.sl-proposal { stroke: #e67e22; stroke-width: 1; stroke-dasharray: 5 3; opacity: 0.45; }
+.sl-proposal.moved { stroke-width: 2.4; opacity: 1; }
+.sl-tool { min-width: 0; max-width: 100%; overflow-x: hidden; box-sizing: border-box; }
+.sl-tool > .row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.sl-tool select { max-width: 100%; }
+.sl-panel { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; min-width: 0; }
+.sl-panel .row { display: flex; flex-wrap: wrap; align-items: center; }
+.sl-readouts { overflow-wrap: anywhere; }
+.sl-panel.compact { max-width: 640px; }
+.sl-panel.compact .sl-modes .sl-label-text { display: none; }
+.sl-panel .btn.small { display: inline-flex; align-items: center; gap: 4px; }
+.sl-tabs, .sl-modes, .sl-roles, .sl-actions { gap: 4px; }
+.sl-programme { display: flex; flex-direction: column; gap: 1px; }
+.sl-entry { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+.sl-entry:hover { background: var(--hover, rgba(0,0,0,0.05)); }
+.sl-entry.on { background: var(--selected-bg, rgba(47, 111, 223, 0.12)); }
+.sl-swatch { width: 12px; height: 12px; border-radius: 2px; border: 1px solid rgba(0,0,0,0.2); flex: none; }
+.sl-entry-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-entry-area { color: var(--ink-muted, #666); }
+.sl-entry-area.off { color: #c0392b; }
+.sl-entry .icon.on { color: var(--accent, #2f6fdf); }
+.sl-readouts div { margin: 1px 0; }
+.sl-warn { color: #c0392b; }
+.sl-message { color: var(--accent, #2f6fdf); margin: 0; }
+.sl-warnings p { margin: 2px 0; }
 .nb-layout-proposal { margin-top: 6px; padding: 4px 6px; border-left: 3px solid #e67e22; }
 .nb-layout-proposal p { margin: 2px 0; }
 .nb-layout-report { border-collapse: collapse; margin: 4px 0; }

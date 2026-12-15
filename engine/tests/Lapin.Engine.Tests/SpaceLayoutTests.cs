@@ -416,4 +416,34 @@ public class SpaceLayoutTests
         var blocks = (string?)f.Session.Query("architecture.layoutText", new JsonObject { ["text"] = Ground, ["form"] = "blocks" })!["text"];
         Assert.Contains("P + stair: B..C, 4.8..3", blocks);
     }
+
+    // ─── Stage 2: locks and the project's layouts ───────────────────────
+
+    [Fact]
+    public void ReadLayout_lists_the_locked_spaces_for_the_editor()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var r = f.Session.Query("architecture.readLayout", new JsonObject { ["text"] = Ground.Replace("stair   = stair", "stair   = stair locked") })!.AsObject();
+        Assert.Equal("stair", (string?)r["locked"]!.AsArray().Single());
+        Assert.True((bool)r["programme"]!.AsArray().Single(p => (string?)p!["id"] == "stair")!["locked"]!);
+    }
+
+    [Fact]
+    public void A_project_layout_is_a_resource_each_edit_one_undo_step()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var made = f.Run("architecture.saveLayout", new JsonObject { ["text"] = Ground })!.AsObject();
+        var id = (string)made["id"]!;
+        Assert.Equal("Layout 1", (string?)made["name"]);
+        Assert.Equal(Ground, f.Model.Get(id)!.Str("text"));
+        f.Run("architecture.saveLayout", new JsonObject { ["id"] = id, ["text"] = Ground + "\n# edited\n" });
+        Assert.EndsWith("# edited\n", f.Model.Get(id)!.Str("text"));
+        f.Session.Undo();
+        Assert.Equal(Ground, f.Model.Get(id)!.Str("text"));
+        f.Run("architecture.deleteLayout", new JsonObject { ["id"] = id });
+        Assert.Null(f.Model.Get(id));
+        f.Session.Undo();
+        Assert.NotNull(f.Model.Get(id));
+        Assert.Throws<CommandException>(() => f.Run("architecture.saveLayout", new JsonObject { ["id"] = "nope", ["text"] = "" }));
+    }
 }

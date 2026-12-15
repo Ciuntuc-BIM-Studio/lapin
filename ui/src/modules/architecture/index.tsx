@@ -48,6 +48,7 @@ import { FloorSlopesSection } from './FloorSlopesSection';
 import { floorChannel, floorDrain, floorEdgeSlope, floorSlopeArrow, floorSlopeLine, floorSlopePoint, floorSlopeRegion, slopeRoom } from './floorSlopes';
 import { LayerExtentsSection, hasLayerExtents } from './LayerExtentsSection';
 import { editLayers, editingLayersOf, layerGrips } from './layerEdit';
+import { SpaceLayoutPlan, spaceLayoutTool } from './spaceLayout/tool';
 import { wallHeightGrip } from './wallHeightGrip';
 import { LayerEditDrawing, LayerEditPlan, LayerEditWatcher } from './LayerEditOverlays';
 import { RoofSection } from './RoofSection';
@@ -1044,7 +1045,7 @@ const architecture: LapinModule = {
       // Profiles swept along a wall's face: added (a cornice, a band) or taken out (a reveal), decision 297.
       { label: 'Sweeps', tools: [sweepTools, revealTools], small: [wallSweepSchedule] },
       { label: 'Joins', tools: [joinTools], small: [filletChamferTools, attachRoofTools, attachBottomTools, editLayers] },
-      { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag, escapeCapacities] },
+      { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag, escapeCapacities, spaceLayoutTool] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
       { label: 'Area', tools: [area], small: [areaEditTools, areaSchemes, areaLegend] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
@@ -1128,7 +1129,7 @@ const architecture: LapinModule = {
   },
   // A door's, window's or wall opening's temporary dimensions (decision 511).
   // And a wall's (decision 693), selected or being drawn.
-  planOverlays: [OpeningDims, WallDims, LayerEditPlan],
+  planOverlays: [OpeningDims, WallDims, LayerEditPlan, SpaceLayoutPlan],
   overlays: [FinishPainterPanel],
   drawingOverlays: [OpeningDimsInView, LayerEditDrawing],
   grips3d: architectureGrips3d,

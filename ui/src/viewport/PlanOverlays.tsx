@@ -13,7 +13,8 @@ export const onOverlayHit = (target: EventTarget | null): boolean => target inst
 export function PlanOverlays(props: PlanOverlayProps) {
   const list = planOverlays();
   if (!list.length) return null;
-  const keep = (e: React.SyntheticEvent) => { if (onOverlayHit(e.target)) e.stopPropagation(); };
+  // A middle or right button goes on to the plan (pan, its menu) even over what an overlay takes.
+  const keep = (e: React.SyntheticEvent) => { if (onOverlayHit(e.target) && !((e as React.PointerEvent).button > 0)) e.stopPropagation(); };
   return (
     <g className="plan-overlays" style={{ pointerEvents: 'none' }} onPointerDown={keep} onPointerUp={keep} onDoubleClick={keep} onContextMenu={keep}>
       {list.map((Overlay, k) => <Overlay key={k} {...props} />)}

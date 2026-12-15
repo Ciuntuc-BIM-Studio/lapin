@@ -164,6 +164,21 @@ The **area schedule** gives the site area, the footprint, the coefficients, the 
 
 ![An area adjusted by hand: a shaft taken out, its tag says so](shots/area-adjusted.webp)
 
+## Space layout: rooms on the axes
+
+**Architecture → Space layout** (SY) sketches a house's rooms before any wall exists, then builds them. The plan fades, the layout is drawn over it and its controls take the place of Properties; **Done** (or Esc) leaves it. **New layout** starts from three bays by two (axes A–D, 1–3) with a small house's programme and the ground floor as one room to cut. The layout is kept in the project as a short text (the same text as a notebook's layout cell, see Python): every gesture is one step that **Undo** takes back.
+
+- **Arrange**: drag a line between two rooms to move it (one grows, the other shrinks; it stops where a third room begins); drag a room onto another of similar size to swap them; click a room to select it.
+- **Cut**: draw a line across a room. It snaps to the nearest axis (a structural wall) or to the 10 cm module, and splits the room; the smaller part becomes the room chosen in the programme (choose *Kitchen*, then cut it off the living room) or a new room.
+- **Paint** and **Erase**: brush squares (0.30 to 1.20 m) into the selected room or out of every room, for L and T shapes.
+- **Lines**: click a line to give it a role (shell wall, structural, partition, open, glazed, railing); with Shift, the whole boundary between its two rooms; *From code* takes it back to the role the layout gives it (the outline a shell wall, a line on an axis structural, the others partitions).
+- **The programme**: each room with its area between the lines against its target (red when more than 15 % off). The square button **places** its block: sized to its target area, it goes on the free cells where you click (a terrace beside the house). The padlock **locks** a room: no gesture moves it, nor does Adjust (the word `locked` on its line in the text).
+- **Storeys**: a tab per storey; **+ Storey** adds one on top with the stair where it is and the rest one room to cut. The storey below shows as a dashed ghost, to stack bathrooms and walls. The stair is one block through all floors: moved on one, it moves on all.
+
+Under the programme: the storey's room and outdoor areas, the silhouette (the building's outline), terraces the floor above leaves and cantilevers over the floor below, and the layout's warnings. **Build** makes the walls, floors, rooms and outdoor spaces; built again after a change, they keep their IDs. **Adjust** proposes the lines moved toward each room's target area, keeping who touches whom: the proposal is drawn dashed until you **Accept** or **Discard** it.
+
+In a notebook, a layout cell shows the same drawing and the same tools: each gesture rewrites the cell's text, **Undo** under it steps back, **Text** opens the text.
+
 ## Room dimensions
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) dimensions the inside of the rooms on a plan at once. Each side of a room gets an aligned dimension string just inside it. The string has a point at each corner of the side and at the jambs of each door and window in it.
