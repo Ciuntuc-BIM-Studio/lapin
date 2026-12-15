@@ -8,7 +8,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useSession } from '../engine/session';
-import { useCamera, type Vec3 } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { guideSegment, guidesOf } from './sketch/edges';
 
 /** A segment in the model clipped to what lies in front of the camera, on the screen; null when it is all behind. */
@@ -26,9 +26,9 @@ function onScreen(a: Vec3, b: Vec3, cam: THREE.Camera, w: number, h: number): [n
 }
 
 export function Guides3D({ camera, canvas }: { camera: React.RefObject<THREE.Camera | null>; canvas: React.RefObject<HTMLElement | null> }) {
-  useCamera();
   const nodes = useSession((s) => s.nodes);
   const guides = useMemo(() => guidesOf(nodes), [nodes]);
+  useCameraWhile(guides.length > 0);
   const cam = camera.current, r = canvas.current?.getBoundingClientRect();
   if (!guides.length || !cam || !r) return null;
   return (

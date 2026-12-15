@@ -327,9 +327,10 @@ export class RoomLight {
 
   /**
    * Before a frame: whether the bounced light is on (`wanted`: the mode and the lamps), the slots given to the rooms nearest
-   * the eye, a few probes baked, the table set. True while more is to bake.
+   * the eye, a few probes baked, the table set. True while more is to bake. `hold` (the camera moving, decision 3552): turned
+   * on or off as asked, but the rooms' slots and their light kept as they are, nothing baked until the camera stops.
    */
-  step(eye: Vec3, wanted: boolean, prepare: GiPrepare): boolean {
+  step(eye: Vec3, wanted: boolean, prepare: GiPrepare, hold = false): boolean {
     const budget = this.budget;
     const on = wanted && !!budget && this.on && !this.failed && !!this.atlas && this.mode !== 'off';
     if (on !== this.active) {
@@ -338,6 +339,7 @@ export class RoomLight {
       if (on) this.scene.add(this.volume); else this.scene.remove(this.volume);
     }
     if (!on || !budget) { ROOM_UNIFORMS.lapinGI[0] = 0; return false; }
+    if (hold) return false;
     try {
       const slots = assignSlots(this.slots, this.rooms.map((r) => ({ key: r.id, min: r.min, max: r.max })), eye, budget.rooms);
       for (let i = 0; i < slots.length; i++) {

@@ -8057,7 +8057,7 @@ export const JA: Record<string, string> = {
   "Always the full resolution, even while the camera moves.": "カメラ移動中も常に完全な解像度。",
   "Kept on this computer. A still view, pictures, renders and exports are always drawn at the full resolution.": "このコンピュータに保存されます。静止ビュー、画像、レンダリング、書き出しは常に完全な解像度で描画されます。",
   "Effects while moving": "移動中のエフェクト",
-  "While the camera moves and a large model’s frames take long to make, the shade in corners is left out first, then the glow and, far away, small elements as at Fast; all of it again as soon as the camera stops.": "カメラ移動中に大規模モデルのフレーム生成に時間がかかる場合、まずコーナーの陰影を省き、次にグロー、遠方では高速と同様に小さな要素を省きます。カメラが止まるとすべて元に戻ります。",
+  "While the camera moves, the shade in corners and the glow are left out and, when a large model’s frames take long to make, far small elements are drawn as at Fast; all of it again as soon as the camera stops.": "カメラ移動中はコーナーの陰影とグローを省き、大規模モデルのフレーム生成に時間がかかる場合は遠方の小さな要素を高速と同様に描画します。カメラが止まるとすべて元に戻ります。",
   "Every effect drawn while the camera moves too.": "カメラ移動中もすべてのエフェクトを描画します。",
   "Kept on this computer. A still view is always drawn with every effect: the same picture either way.": "このコンピュータに保存されます。静止ビューは常にすべてのエフェクトで描画されるため、どちらでも同じ画像になります。",
   "How the 3D view draws parts of many triangles (an imported plant, furniture, pipes) when they are far away. The model, its drawings, exports and quantities keep their full precision.": "多数の三角形を持つ部品（読み込んだプラント、家具、配管）が遠くにあるときの3Dビューでの描画方法。モデル、図面、書き出し、数量は完全な精度を保ちます。",

@@ -969,3 +969,46 @@ merged drawing instances it, finest level only. A diff is also cut by bytes (`Se
 
 The road bridge of `python/examples/bridge_rebar.py` (14,069 bars): 3.1 GB of render in one frame before (it failed), 31 MB after;
 it opens in 5–8 s and turns at 60 fps, JS heap about 330 MB, renderer process about 1.4 GB.
+
+## Orbiting: what waits for the still frame (decision 3552, 15.12.2026)
+
+Measured first on the 28-storey stress tower of the scale guard (6,247 elements, 95,000 scene objects; M1 Max, Chrome on
+Metal, vsync off, canvas 1886 × 1247, a production build, a Release engine, a real 500 Hz drag of 3 s from the same pose):
+the moving frame was held back in Medium and Realistic by the reflection probes baking again while the camera moved (each
+orbit moves the nearest probes: two cube faces a frame, each a full render of the tower, 50 ms), by every baking frame
+calling `invalidate`, so the merged drawing compared all 6,247 elements' states on the next frame (30 ms), and in Diagram by
+the occlusion pass, whose normals redraw the whole scene. Step 1 of the plan, the low-risk changes (`orbitFrame.ts`):
+
+- **Bakes wait for the camera to stop.** `ReflectionProbes.step` and `RoomLight.step` take `hold`; a moving frame keeps the
+  slots and pictures baked, and a still frame is owed (`StillWork`). A bake asks for the next frame with `schedule`, not
+  `invalidate` (a bake is no change of the model: no state comparison, no shadow redraw). The captures' list of lines, meshes
+  and grids is found once for a run of bakes (one walk of the scene, then kept until `invalidate`), not with `traverseVisible`
+  and two `getObjectByName` per bake.
+- **No shade in corners nor glow while moving.** The Automatic setting of *Effects while moving* now always leaves them out of
+  a moving frame (`MOVING_EFFECTS[1]`); its controller only decides the next step (far small elements as at Fast). Off keeps
+  every effect. `Realism.setMovingEffects` says whether a moving frame differs from the still one, and only then is a still
+  frame drawn after the move (no extra frame in Drawing).
+- **The camera published once a frame** (`perFrame`: the orbit's moves ask, `draw` flushes, the api's jumps publish at once),
+  one `change` per move in the orbit about a point, and the overlays that place themselves from the camera subscribe only
+  while they show something (`useCameraWhile`: reference planes, guides, location, 3D drafting); the key plan finds its storeys
+  and sections once per model change.
+- **The glass keeps its order while moving** (`ThroughBatch.order`): sorted again only after a turn over 12° or a move over a
+  tenth of the distance to the glass, and exactly on the still frame.
+- Found on the way: after the Fast step of a move, `MergedLod.update` kept its hysteresis from the Fast limits, so a few far
+  lines stayed hidden on the still frame; it now decides afresh when its options change, as the instances' levels did.
+
+| Frame interval while orbiting, p50 (p95), ms | Drawing | Diagram | Medium | Realistic |
+|---|---|---|---|---|
+| Before (3 runs each, medians) | 8.0 (11.4) | 18.2 (28.0) | 85.8 (92.6) | 91.6 (111.9) |
+| After | 8.0 (12.9) | 9.9 (16.3) | 11.9 (23.3) | 24.7 (42.1) |
+| Draw calls before → after | 397 → 397 | 721 → 398 | 1,056 → 399 | 1,460 → 787 |
+| Multi-draw ranges before → after | 24,200 → 24,200 | 47,800 → 24,400 | 117,800 → 24,400 | 195,000 → 52,000 |
+| Main thread of a frame (`draw`), p50 | 5.3 → 5.4 | 15.2 → 7.8 | 82.9 → 9.7 | 86.4 → 22.5 |
+
+React commits fell from about 1.6 to 1.02–1.06 a frame; the glass's index upload from 150 KB every moving frame to about
+20 KB on average. Still pictures (the pose before the drag, and the same pose after it) match the base build within the
+run-to-run noise of the occlusion (the same build differs by that much between two runs), in every display.
+
+Left for step 2 (waiting for a Windows log): Drawing is now bound by the GPU process executing about 24,000 multi-draw ranges
+(the instances), which is also what remains of Diagram and Medium; true instancing (one instanced draw per batch × geometry,
+157 geometries on the tower) is the next gain there, then merging across plan chunks and the per-frame matrix walk.

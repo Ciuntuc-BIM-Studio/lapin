@@ -141,7 +141,11 @@ export class MergedLod {
 
   update(cam: LodCamera, pose: CameraPose, batches: Iterable<LodBatch>, o: LodOptions): boolean {
     const ok = `${o.quality}|${o.edges}|${o.faces}|${o.protectFaces}`;
-    if (ok !== this.optionsKey) { this.optionsKey = ok; this.stale = true; }
+    // Options changed (the effects while moving at their Fast step, then still again): each batch decided afresh, not from what
+    // the other limits left out (their hysteresis kept a few far lines hidden on the still frame after a move; decision 3552),
+    // as the instances' levels do (mergedInstances.ts).
+    const fresh = ok !== this.optionsKey;
+    if (fresh) { this.optionsKey = ok; this.stale = true; }
     if (!this.stale && !poseMoved(this.pose, pose)) return false;
     this.stale = false;
     this.pose = pose;
@@ -151,7 +155,7 @@ export class MergedLod {
     for (const b of batches) {
       seen.add(b.key);
       const was = this.shown.get(b.key) ?? true;
-      const now = batchShown(was, batchPixels(cam, b), b, o);
+      const now = batchShown(fresh || was, batchPixels(cam, b), b, o);
       if (now !== was) changed = true;
       this.shown.set(b.key, now);
       if (!now) { if (b.lines) lines++; else faces++; }

@@ -61,6 +61,15 @@ export const useCamera = create<CameraState & { api: CameraApi | null }>(() => (
   azimuth: Math.PI / 4, pitch: -0.5, distance: 30, target: { x: 0, y: 0, z: 0 }, position: { x: -20, y: -20, z: 15 }, fov: (45 * Math.PI) / 180, ortho: false, zoom: 1, aspect: 16 / 9, twoPoint: false, api: null,
 }));
 
+/**
+ * Drawn again on every camera move only while `on` (decision 3552): an overlay that places itself on screen from the camera
+ * follows it while it shows something, and is left alone by an orbit while it shows nothing (its scans of the model not run
+ * again on each frame).
+ */
+export function useCameraWhile(on: boolean): void {
+  useCamera((s) => (on ? s : null));
+}
+
 /** The look direction of a pose (unit). */
 export const lookOf = (p: { azimuth: number; pitch: number }): Vec3 => ({ x: Math.cos(p.azimuth) * Math.cos(p.pitch), y: Math.sin(p.azimuth) * Math.cos(p.pitch), z: Math.sin(p.pitch) });
 

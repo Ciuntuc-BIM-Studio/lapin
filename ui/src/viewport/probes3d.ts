@@ -415,9 +415,10 @@ export class ReflectionProbes {
 
   /**
    * Before a frame: the slots given to the probes nearest the eye, a few faces baked, the shader's uniforms set. True
-   * while more is to bake (the view asks for another frame).
+   * while more is to bake (the view asks for another frame). `hold` (the camera moving, decision 3552): the probes kept as
+   * they are, slots and pictures, nothing baked until the camera stops (a bake is two full renders of the model a frame).
    */
-  step(eye: Vec3, prepare: CapturePrepare): boolean {
+  step(eye: Vec3, prepare: CapturePrepare, hold = false): boolean {
     const budget = this.budget;
     if (!budget || this.failed || !this.atlas || !this.cube || !this.cubeCamera || !this.pmrem) return false;
     try {
@@ -425,6 +426,7 @@ export class ReflectionProbes {
         if (this.fallback) this.toLayer(this.fallback as THREE.CubeTexture, 0);
         this.fallbackDone = true;
       }
+      if (hold) return false;
       const slots = assignSlots(this.slots, this.probes, eye, budget.slots);
       for (let i = 0; i < slots.length; i++) {
         if (slots[i] === (this.slots[i] ?? null)) continue;

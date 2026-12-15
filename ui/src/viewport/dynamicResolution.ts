@@ -65,7 +65,7 @@ export class DynamicResolution {
   /** The last moving frame's time (ms). */
   private lastFrame = 0;
 
-  /** `steps`: how many steps there are (the scales of SCALES by default; the effects of MOVING_EFFECTS for that controller). */
+  /** `steps`: how many steps there are (the scales of SCALES by default; MOVING_STEPS for the effects' controller). */
   constructor(private readonly tuning: DynResTuning = TUNING, private readonly steps: number = SCALES.length) {}
 
   /** The camera moved at `now`. */
@@ -171,15 +171,17 @@ export function dynResWanted(): boolean {
   return f ?? useDynRes.getState().mode === 'auto';
 }
 
-// ─── The effects while moving (forum topic 391, decision 2347) ───
+// ─── The effects while moving (forum topic 391, decision 2347; decision 3552) ───
 // The resolution's steps help a view held back by the pixels it fills; a large model's view is held back by what the page
 // sends the graphics chip each frame (a tower's 2,000 batches drawn twice in Medium: once for the picture, once more for the
-// occlusion's normals), which fewer pixels do not change. So a second controller, fed with the main thread's time for each
-// moving frame (not the time between frames), steps through the effects instead: first the shade in corners (the occlusion
-// pass), then the glow and, far away, the small elements drawn as at the Fast display quality. A still view always has them
-// all: the frame drawn once the camera stops is the same picture as with the setting off.
+// occlusion's normals), which fewer pixels do not change. So while the camera moves (the setting on Automatic) a frame leaves out
+// the shade in corners (the occlusion pass redraws the whole scene for its normals) and the glow: measured on the stress tower,
+// Diagram's moving frame went from 18 to 9 ms, and the controller's steps never took it (its main thread stayed under 20 ms
+// while the GPU process drew the second pass). A second controller, fed with the main thread's time for each moving frame (not
+// the time between frames), then decides whether far small elements are drawn as at the Fast display quality too. A still view
+// always has them all: the frame drawn once the camera stops is the same picture as with the setting off.
 
-/** What a moving frame leaves out, step by step (the first: nothing). */
+/** What a frame leaves out: nothing when still; while moving, by the controller's step (MOVING_EFFECTS[1 + step]). */
 export interface MovingEffects {
   /** The shade in corners (GTAO). */
   ao: boolean;
@@ -189,10 +191,18 @@ export interface MovingEffects {
   fastLod: boolean;
 }
 export const MOVING_EFFECTS: readonly MovingEffects[] = [
+  // Still, or the setting off: everything.
   { ao: true, glow: true, fastLod: false },
-  { ao: false, glow: true, fastLod: false },
+  // Moving: the controller's first step.
+  { ao: false, glow: false, fastLod: false },
   { ao: false, glow: false, fastLod: true },
 ];
+/** The controller's steps while moving (MOVING_EFFECTS without the still frame's). */
+export const MOVING_STEPS = MOVING_EFFECTS.length - 1;
+/** The effects of a frame: everything when not `moving` (still, or the setting off), else the controller's step `level`. */
+export function effectsIndex(moving: boolean, level: number): number {
+  return moving ? 1 + Math.max(0, Math.min(MOVING_STEPS - 1, level)) : 0;
+}
 /** The effects' steps follow the main thread's time a moving frame took (ms): a step down over 20 ms (under 50 frames a second), up under 10. */
 export const EFFECTS_TUNING: DynResTuning = { dropMs: 20, raiseMs: 10, window: 8, quickMs: 300, slowHoldMs: 5000, minGain: 0.1, noGainHoldMs: 20_000 };
 

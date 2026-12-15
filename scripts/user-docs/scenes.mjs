@@ -11574,7 +11574,8 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=precision-moved]').count() === 1, 'Precision said to be the project\'s, with a button to it');
       // Resolution while moving (decision 1229): Automatic until it is changed, kept on this computer.
       t.expect(await t.page.locator('[data-testid=dynamic-resolution] input[type=radio]').first().isChecked(), 'the resolution while moving Automatic');
-      // Effects while moving (decision 2347): Automatic too; a still view keeps every effect.
+      // Effects while moving (decisions 2347, 3552): Automatic too, no shade in corners nor glow while the camera moves (its note
+      // says so, in the picture); a still view keeps every effect.
       t.expect(await t.page.locator('[data-testid=moving-effects] input[type=radio]').first().isChecked(), 'the effects while moving Automatic');
       await t.shot('display-quality', { of: '.dialog', pad: 0 });
       await t.tool('manage.displayPrecision');

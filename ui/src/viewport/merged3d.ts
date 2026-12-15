@@ -558,6 +558,8 @@ export class MergedLayer {
    */
   captureSkip: ((id: string) => boolean) | null = null;
   private holding = false;
+  /** The camera moving in this frame (Viewport3D sets it): the glass keeps its order until a large turn (decision 3552). */
+  moving = false;
   private held: THREE.Object3D[] = [];
   /** What the last rebuild and the last frame did, for the run's measures and the tests. */
   readonly stats = { merged: 0, alone: 0, batches: 0, rebuildMs: 0, left: 0, workerMs: 0, linesHidden: 0, facesHidden: 0, mainMs: 0, sends: 0, applied: 0, sendMs: 0,
@@ -864,7 +866,7 @@ export class MergedLayer {
       const { batch, ranges } = buildBatch(k, 'through', list.map((x) => x.leaf), Infinity, k.includes('#t#'));
       const members: Owned[] = list.map((x, i) => ({ rec: x.rec.id, owner: x.rec, start: ranges[i].start, count: ranges[i].count, centre: centreOf(x.leaf), id: x.leaf.id }));
       batch.object.name = 'merged-through';
-      const tb = new ThroughBatch(k, batch.object as THREE.Mesh, batch.pristine, members, active, version);
+      const tb = new ThroughBatch(k, batch.object as THREE.Mesh, batch.pristine, members, active, version, () => this.moving);
       this.through.set(k, tb);
       this.group.add(tb.object);
       for (const x of list) x.rec.thrPlaced.push({ leaf: x.leaf, batch: tb });
@@ -1068,6 +1070,12 @@ export class MergedLayer {
     scene.onBeforeRender = (...x) => { this.begin(); b.apply(scene, x); };
     scene.onAfterRender = (...x) => { a.apply(scene, x); this.end(); };
     scene.add(this.group);
+  }
+
+  /** Whether a moving frame kept a glass batch's last order: the still frame is owed (decision 3552). */
+  throughDeferred(): boolean {
+    for (const b of this.through.values()) if (b.on && b.deferred) return true;
+    return false;
   }
 
   /** How many draws the merged meshes make (those with something in them). */
