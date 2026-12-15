@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acceptTerms, FULL_ACCESS, moduleStatus, type EngineExtension } from './moduleKind';
+import { acceptTerms, FULL_ACCESS, moduleStatus, sideloadOff, useEngineModules, type EngineExtension } from './moduleKind';
 
 const e = (o: Partial<EngineExtension>): EngineExtension => ({ id: 'ro.test.x', status: 'loaded', enabled: true, pendingRemoval: false, ...o });
 
@@ -45,5 +45,17 @@ describe('the terms at install', () => {
     let n = 0;
     expect(await acceptTerms({ name: 'P' }, { license: 'L' }, () => { n++; return true; })).toBe(true);
     expect(n).toBe(1);
+  });
+});
+
+describe("the edition's \"sideload\" (decision 3580)", () => {
+  it('hides Install from file… only when the engine said false', () => {
+    expect(sideloadOff({ sideload: false })).toBe(true);
+    expect(sideloadOff({ sideload: true })).toBe(false);
+    // Before the engine's list is read, nothing is hidden (the engine refuses with why anyway).
+    expect(sideloadOff()).toBe(false);
+    useEngineModules.setState({ sideload: false, read: true });
+    expect(sideloadOff()).toBe(true);
+    useEngineModules.setState({ sideload: true, read: false });
   });
 });

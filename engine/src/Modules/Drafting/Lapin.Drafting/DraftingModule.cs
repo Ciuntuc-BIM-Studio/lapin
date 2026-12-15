@@ -301,7 +301,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 var (drawing, spec, _) = Views.Generate(ctx.Query, target);
                 var tolerance = Tolerance(target);
                 Func<Vec2, Vec2, DimEndRef?> hold = drawing == null || spec == null ? (_, _) => null : (p, u) => Dimensions.Associate(ctx.Model, spec.Kind, drawing, p, tolerance, u);
-                var (rc, sc) = RoomDimensions.Add(ctx, target, only, offset, hold, drawing, DimensionRules.Rooms(ctx.Model, a["settings"]));
+                var (rc, sc) = RoomDimensions.Add(ctx, target, only, offset, hold, drawing, DimensionRules.Rooms(ctx.Model, a["settings"]), settings: a["settings"]);
                 (rooms, strings) = (rooms + rc, strings + sc);
             }
             var result = new JsonObject { ["rooms"] = rooms, ["strings"] = strings };
@@ -311,6 +311,56 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
 
         // The rules of the dimensions made at once (forum topic 78): which strings, their order, distances, style.
         DimensionRules.Register(r);
+        // Generated dimensions kept up to date (forum topic 413, D4): after the angle locks, which may turn walls.
+        r.Service<ICommandFollowUp>(new DimensionGroups.Live());
+
+        // Dimension lines moved off what they measure (forum topic 415, D3; AutoCAD's dimension stretch): {ids, distance (plan m,
+        // negative: towards it)}: each string's line, square to it; in a group, the chain and those beyond it (the whole group
+        // when its first is selected). The measured points stay; one undo step.
+        r.Command("offsetDimensions", "Offset dimensions", (ctx, a) =>
+        {
+            var dims = Args.Ids(a).Select(id => ctx.Model.Get(id)).Where(Dimensions.IsLinear).Cast<Entity>().DistinctBy(x => x.Id).ToList();
+            if (dims.Count == 0) throw new CommandException("Select linear or aligned dimensions.");
+            var distance = Json.Number(a["distance"]) is { } dd && double.IsFinite(dd) ? dd : throw new CommandException("How far? A distance, negative towards what they measure.");
+            if (Math.Abs(distance) < 1e-9) return new JsonObject { ["ids"] = new JsonArray() };
+            var moved = DimensionGroups.Offset(ctx, dims, distance, d => Current(ctx.Query, d).Select(s => s.P).ToList());
+            return new JsonObject { ["ids"] = new JsonArray(moved.Select(x => (JsonNode)x).ToArray()) };
+        });
+
+        // Strings made one group (forum topic 415, D3): {ids} parallel strings of one view, on one side of what they measure.
+        r.Command("groupDimensions", "Group dimensions", (ctx, a) =>
+        {
+            var dims = Args.Ids(a).Select(id => ctx.Model.Get(id)).Where(Dimensions.IsLinear).Cast<Entity>().DistinctBy(x => x.Id).ToList();
+            return new JsonObject { ["group"] = DimensionGroups.Group(ctx, dims) };
+        });
+
+        // Strings taken out of their group (forum topic 415, D3): {ids}. A generated one becomes the user's, and the group made
+        // again leaves it alone.
+        r.Command("ungroupDimensions", "Take out of group", (ctx, a) =>
+        {
+            var dims = Args.Ids(a).Select(id => ctx.Model.Get(id)).Where(Dimensions.IsLinear).Cast<Entity>().DistinctBy(x => x.Id).ToList();
+            if (dims.Count == 0) throw new CommandException("Select dimension strings in a group.");
+            return new JsonObject { ["ids"] = new JsonArray(DimensionGroups.Ungroup(ctx, dims).Select(x => (JsonNode)x).ToArray()) };
+        });
+
+        // A string's group as it lies now (forum topic 415, D3: the temporary dimensions of a selected chain): {id} → {group?, u, n,
+        // chains: [{id, line, ref, lo, hi, distance}]} from the reference outward, `line` and `ref` along n, `lo` and `hi` along u.
+        r.Query("drafting.dimensionGroup", (q, a) =>
+        {
+            if (q.Model.Get((string?)a["id"] ?? "") is not { } dim || !Dimensions.IsLinear(dim)) return null;
+            var chains = DimensionGroups.Chains(DimensionGroups.Members(q.Model, dim), d => Current(q, d).Select(s => s.P).ToList());
+            if (chains.Count == 0) return null;
+            var (u, n) = (chains[0].Lie.U, chains[0].Lie.N);
+            return new JsonObject
+            {
+                ["group"] = DimensionGroups.GroupOf(dim), ["u"] = J(u), ["n"] = J(n),
+                ["chains"] = new JsonArray(chains.Select((c, i) => (JsonNode)new JsonObject
+                {
+                    ["id"] = c.Dim.Id, ["line"] = c.Lie.Line, ["ref"] = c.Lie.Ref, ["lo"] = Vec2.Dot(c.Lie.U, u) < 0 ? -c.Lie.Hi : c.Lie.Lo,
+                    ["hi"] = Vec2.Dot(c.Lie.U, u) < 0 ? -c.Lie.Lo : c.Lie.Hi, ["distance"] = DimensionGroups.Distance(chains, i),
+                }).ToArray()),
+            };
+        });
 
         // A building's exterior dimensions (forum topic 78): {viewId (a plan), wallIds? (those walls' facades; none: every
         // exterior wall of the plan), settings? (the rules for this run over the project's)}. A site plan sends them to its
@@ -330,7 +380,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 target = FloorPlan(ctx.Model, st);
             }
             var (drawing, _, _) = Views.Generate(ctx.Query, target);
-            var (facades, strings) = ExteriorDimensions.Add(ctx, target, walls, rules, drawing, Tolerance(target));
+            var (facades, strings) = ExteriorDimensions.Add(ctx, target, walls, rules, drawing, Tolerance(target), settings: a["settings"]);
             var result = new JsonObject { ["facades"] = facades, ["strings"] = strings };
             if (target != view) result["views"] = new JsonArray(JsonValue.Create(target.Name)!);
             return result;
@@ -504,6 +554,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 else { texts.RemoveAt(i - 1); texts.InsertRange(i - 1, [null, null]); offsets.RemoveAt(i - 1); offsets.InsertRange(i - 1, [null, null]); }
                 DimensionSegments.Insert(looks, i, st.Count);
                 added.Add((JsonNode)(r != null));
+                // A point the user took out of a generated string, put back (forum topic 413).
+                if (DimensionGroups.IsGenerated(dim) && dim.Attrs[DimensionGroups.OutKey] is JsonArray) { var ga = dim.CloneAttrs(); DimensionGroups.PutBack(ga, r); dim = dim.With(attrs: ga); }
             }
             if (added.Count == 0) throw new CommandException("The string measures that point already.");
             // An aligned string measures from its first point to its last: a new end off that line keeps the direction it had.
@@ -524,6 +576,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var st = Current(ctx.Query, dim);
             var i = Index(a, st.Count);
             if (st.Count <= 2) throw new CommandException("A dimension keeps two points at least.");
+            // A generated string's point taken out stays out when its group is made again (forum topic 413, D4).
+            if (DimensionGroups.IsGenerated(dim)) { var ga = dim.CloneAttrs(); DimensionGroups.TookOut(ga, st[i].Ref); dim = dim.With(attrs: ga); }
             var texts = Dimensions.TextsOf(dim.Attrs, st.Count - 1);
             var offsets = Dimensions.OffsetsOf(dim.Attrs, st.Count - 1);
             var looks = DimensionSegments.Of(dim.Attrs, st.Count - 1);
@@ -652,6 +706,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 // Its points where the view draws them now (each on what it holds on), and what each holds on (null: a free point).
                 ["points"] = new JsonArray(pts.Select(p => (JsonNode)J(p)).ToArray()),
                 ["holds"] = new JsonArray(refs.Select(r => (JsonNode?)(r == null ? null : JsonValue.Create(r.Kind))).ToArray()),
+                // Its group (forum topic 415, D3): its place in it and its distance (the first's from the reference, another's from the chain before).
+                ["group"] = DimensionGroups.Info(q.Model, dim, d => d.Id == dim.Id ? pts : Dimensions.Points(q.Model, spec.Kind, d, drawing).Pts),
             };
         });
 

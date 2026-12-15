@@ -323,6 +323,99 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
     /// <summary><c>{id}</c>: not loaded from the next start, kept installed.</summary>
     public JsonObject Disable(JsonObject p) => Change(p, e => e with { Enabled = false });
 
+    /// <summary>The most a Python tool's file may hold to be handed to My tools.</summary>
+    public const int MaxPythonSource = 1024 * 1024;
+
+    /// <summary>An installed extension's line in modules.json, by the call's <c>id</c>; one being uninstalled is not.</summary>
+    ExtensionEntry InstalledEntry(JsonObject p)
+    {
+        var id = Str(p, "id");
+        if (!ExtensionPackage.IsId(id)) throw new ExtensionException("Name the extension by its id.");
+        var e = ExtensionLoader.ReadList(host.Root).FirstOrDefault(x => x.Id == id);
+        if (e is null || e.PendingRemoval) throw new ExtensionException($"„{id}” is not an installed extension.");
+        return e;
+    }
+
+    /// <summary>
+    /// <c>{id}</c> (docs/plan-extension-sideload.md §7, decision 3580): the Python tools of an installed extension, for My tools, as
+    /// <c>{id, version, sources: [{file, label, icon?, group?, code}]}</c>, label, icon and group from its manifest's <c>python</c>.
+    /// Only the files the manifest lists, read from its own folder (<see cref="ExtensionSideload.ReadInside"/>: no way out, no link),
+    /// each as its package lists it; and only while what is installed still holds: a store extension's signature, a side-loaded
+    /// package's pinned SHA-256 (else <see cref="ExtensionSideload.ReplacedProblem"/>), the edition's <c>"sideload"</c>, the user's
+    /// acceptance, the reserved ids, the revocation list in force. A turned-off extension gives none.
+    /// </summary>
+    public JsonObject PythonSources(JsonObject p)
+    {
+        var e = InstalledEntry(p);
+        if (!e.Enabled) throw new ExtensionException($"„{e.Id}” is turned off: turn it on to use its Python tools.");
+        string root;
+        ExtensionPackage.Checked c;
+        if (e.Sideload)
+        {
+            if (!host.SideloadAllowed) throw new ExtensionException(ExtensionSideload.OffProblem);
+            if (!e.Accepted) throw new ExtensionException(ExtensionSideload.NotAcceptedProblem);
+            if (e.Folder)
+            {
+                if (e.FolderPath is not { } folder || !Directory.Exists(folder)) throw new ExtensionException($"Its folder „{e.FolderPath}” is gone: install it again, or uninstall it.");
+                root = Path.GetFullPath(folder);
+                c = ExtensionSideload.Check(ExtensionSideload.PackFolder(root), host.Keys).Checked;
+                if (c.Manifest.Id != e.Id) throw new ExtensionException($"Its folder now holds another extension („{c.Manifest.Id}”): install that one, or uninstall this one.");
+            }
+            else
+            {
+                root = Path.Combine(host.Root, e.Id, e.Version);
+                var zipPath = Path.Combine(root, ExtensionPackage.KeptZip);
+                if (!File.Exists(zipPath)) throw new ExtensionException("Its package is missing: install it again from its file.");
+                var zip = File.ReadAllBytes(zipPath);
+                // The pin first, as at a start: a zip replaced on disk is never read further.
+                if (e.Sha256 is null || ExtensionPackage.Sha256Hex(zip) != e.Sha256) throw new ExtensionException(ExtensionSideload.ReplacedProblem);
+                c = ExtensionSideload.Check(zip, host.Keys).Checked;
+                if (c.Manifest.Id != e.Id || c.Manifest.Version != e.Version) throw new ExtensionException("Its folder holds another extension or version.");
+            }
+            ExtensionSideload.Refuse(c, ExtensionSideload.StoreIds(host.Root, ExtensionLoader.ReadList(host.Root)));
+        }
+        else
+        {
+            root = Path.Combine(host.Root, e.Id, e.Version);
+            var signed = ExtensionLoader.KeptManifest(host.Root, e) ?? throw new ExtensionException("Its manifest is missing or damaged: install it again.");
+            var zipPath = Path.Combine(root, ExtensionPackage.KeptZip);
+            if (!File.Exists(zipPath)) throw new ExtensionException("Its package is missing: install it again.");
+            c = ExtensionPackage.Check(File.ReadAllBytes(zipPath), signed, host.Keys);
+            if (c.Manifest.Id != e.Id || c.Manifest.Version != e.Version) throw new ExtensionException("Its folder holds another extension or version.");
+        }
+        var m = c.Manifest;
+        if (_revoked?.Match(m.Id, m.Version, e.Sha256 ?? (e.Folder ? null : m.Sha256)) is { } r)
+            throw new ExtensionException($"„{m.Name}” {m.Version}: {ExtensionRevocations.Problem(r)}");
+        var strict = new System.Text.UTF8Encoding(false, throwOnInvalidBytes: true);
+        var sources = new JsonArray();
+        foreach (var t in m.Python ?? [])
+        {
+            if (!c.Files.TryGetValue(t.File, out var want)) throw new ExtensionException($"Its manifest names „{t.File}”, which its package does not hold.");
+            var bytes = ExtensionSideload.ReadInside(root, t.File, MaxPythonSource);
+            if (bytes.LongLength != want.Size || ExtensionPackage.Sha256Hex(bytes) != want.Sha256)
+                throw new ExtensionException($"Its file „{t.File}” was changed after it was installed: install it again.");
+            string code;
+            try { code = strict.GetString(bytes); }
+            catch (System.Text.DecoderFallbackException) { throw new ExtensionException($"Its file „{t.File}” is not UTF-8 text."); }
+            var o = t.ToJson();
+            o["code"] = code.StartsWith('﻿') ? code[1..] : code;
+            sources.Add((JsonNode)o);
+        }
+        return new JsonObject { ["id"] = e.Id, ["version"] = m.Version, ["sources"] = sources };
+    }
+
+    /// <summary>
+    /// <c>{id}</c> (decision 3580): where an installed extension lives on this computer, for the desktop shell to show in the file manager
+    /// (the engine starts no program): <c>{id, path, folder, source}</c>, a folder install's own folder or the installed version's.
+    /// </summary>
+    public JsonObject Reveal(JsonObject p)
+    {
+        var e = InstalledEntry(p);
+        var path = e.Folder ? e.FolderPath : Path.Combine(host.Root, e.Id, e.Version);
+        if (path is null || !Directory.Exists(path)) throw new ExtensionException($"Its folder „{path}” is gone: install it again, or uninstall it.");
+        return new JsonObject { ["id"] = e.Id, ["path"] = Path.GetFullPath(path), ["folder"] = e.Folder, ["source"] = e.Source };
+    }
+
     /// <summary>
     /// The installed extension modules. <c>modules</c>: the interface halves of those this start loaded, as the interface loader
     /// takes them before boot (ui/src/platform/extensions/plugins.ts: <c>{id, version, sdk, js, css?, phrases?}</c>, phrases by
@@ -407,6 +500,8 @@ public sealed class ExtensionInstaller(ExtensionHostInfo host, IReadOnlyList<Ext
                 plugins.Add((JsonNode)plugin);
             }
         }
-        return new JsonObject { ["contract"] = LapinContract.Version, ["restart"] = restart, ["modules"] = plugins, ["installed"] = installed };
+        // sideload: whether this edition installs and loads extensions from a file (its product's "sideload"; decision 3580: the
+        // interface hides Install from file… when it is false).
+        return new JsonObject { ["contract"] = LapinContract.Version, ["restart"] = restart, ["sideload"] = host.SideloadAllowed, ["modules"] = plugins, ["installed"] = installed };
     }
 }

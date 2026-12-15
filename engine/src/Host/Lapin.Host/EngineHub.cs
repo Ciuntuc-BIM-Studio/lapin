@@ -635,7 +635,8 @@ public sealed class EngineHub
                 // and listed with what this start loaded; the catalogue's revocation list verified and kept (extensions.revoked). The host's
                 // own, never a guest's; the desktop's only (the browser engine has none). installLocal and inspectLocal (decision 3512,
                 // docs/plan-extension-sideload.md E1): a .lapinext or .zip file, or a folder, on this computer, installed by the user's own act.
-                case "extensions.installLocal" or "extensions.inspectLocal" or "extensions.install" or "extensions.inspect" or "extensions.uninstall" or "extensions.enable" or "extensions.disable" or "extensions.modules" or "extensions.revoked":
+                // pythonSources and reveal (decision 3580): an installed extension's Python tools for My tools, and its folder for the shell to show.
+                case "extensions.pythonSources" or "extensions.reveal" or "extensions.installLocal" or "extensions.inspectLocal" or "extensions.install" or "extensions.inspect" or "extensions.uninstall" or "extensions.enable" or "extensions.disable" or "extensions.modules" or "extensions.revoked":
                 {
                     if (caller.Remote) throw new CommandException("Only the host can do that.");
                     var installer = Extensions ?? throw new CommandException("Extension modules are installed in the desktop app only.");
@@ -647,6 +648,8 @@ public sealed class EngineHub
                             "extensions.inspect" => await Task.Run(() => installer.Inspect(p)),
                             "extensions.installLocal" => await Task.Run(() => installer.InstallLocal(p)),
                             "extensions.inspectLocal" => await Task.Run(() => installer.InspectLocal(p)),
+                            "extensions.pythonSources" => await Task.Run(() => installer.PythonSources(p)),
+                            "extensions.reveal" => installer.Reveal(p),
                             "extensions.uninstall" => installer.Uninstall(p),
                             "extensions.enable" => installer.Enable(p),
                             "extensions.disable" => installer.Disable(p),

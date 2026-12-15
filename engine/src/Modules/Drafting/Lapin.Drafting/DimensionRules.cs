@@ -121,6 +121,12 @@ public sealed record DimensionRules(IReadOnlyList<(string Kind, bool On)> String
 
     static JsonObject? Stored(IModelView m) => Spatial.Project(m)?.Attrs[Key] as JsonObject;
 
+    /// <summary>The project's switch (forum topic 413, D4; off by default): the generated groups made again by the commands that change what they measure.</summary>
+    public const string LiveKey = "liveGenerated";
+
+    /// <summary>Whether the project keeps its generated dimensions up to date (<see cref="DimensionGroups.Live"/>).</summary>
+    public static bool Live(IModelView m) => Stored(m)?[LiveKey] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
     /// <summary>The project's exterior rules (the defaults where it gives none), with <paramref name="over"/> on top for one run.</summary>
     public static DimensionRules Exterior(IModelView m, JsonNode? over = null) => Read(over, Safe(Stored(m)?["exterior"], ExteriorDefault, true), true);
 
@@ -141,10 +147,12 @@ public sealed record DimensionRules(IReadOnlyList<(string Kind, bool On)> String
         {
             ["exterior"] = Exterior(q.Model).ToJson(true),
             ["rooms"] = Rooms(q.Model).ToJson(false),
-            ["defaults"] = new JsonObject { ["exterior"] = ExteriorDefault.ToJson(true), ["rooms"] = RoomDefaultOf(q.Model).ToJson(false) },
+            [LiveKey] = Live(q.Model),
+            ["defaults"] = new JsonObject { ["exterior"] = ExteriorDefault.ToJson(true), ["rooms"] = RoomDefaultOf(q.Model).ToJson(false), [LiveKey] = false },
         });
 
-        // The rules set, one undo step: {exterior?, rooms?} (null: back to the built-in rules), each checked.
+        // The rules set, one undo step: {exterior?, rooms?} (null: back to the built-in rules), each checked; liveGenerated? (forum
+        // topic 413): the generated dimensions kept up to date.
         r.Command("setDimensionRules", "Dimension rules", (ctx, a) =>
         {
             var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
@@ -156,6 +164,12 @@ public sealed record DimensionRules(IReadOnlyList<(string Kind, bool On)> String
                 if (given is null) { stored.Remove(part); continue; }
                 var basis = exterior ? Exterior(ctx.Model) : Rooms(ctx.Model);
                 stored[part] = Read(given, basis, exterior).ToJson(exterior);
+            }
+            if (a.ContainsKey("liveGenerated"))
+            {
+                if (a["liveGenerated"] is null) stored.Remove(LiveKey);
+                else if (a["liveGenerated"] is JsonValue lv && lv.TryGetValue<bool>(out var live)) { if (live) stored[LiveKey] = true; else stored.Remove(LiveKey); }
+                else throw new CommandException("liveGenerated is on or off (true or false).");
             }
             if (stored.Count > 0) attrs[Key] = stored; else attrs.Remove(Key);
             ctx.Replace(project.With(attrs: attrs));
