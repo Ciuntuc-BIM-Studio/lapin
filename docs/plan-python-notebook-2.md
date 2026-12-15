@@ -125,3 +125,49 @@ Each stage: tests (vitest, `python/tests`, xUnit), the strings in every language
 5. **EngineeringPAD**: stay separate with ideas taken (proposed), or become the notebook's calculation cells, and under which licence?
 
 **Answers (15.12.2026):** the user agreed with every proposal: 1. ask each time; 2. in the project only, no property set; 3. session only; 4. Update only opens the notebook and runs the cell; 5. EngineeringPAD stays separate, ideas taken.
+
+## 5. Recommendations: a simpler way to write (15.12.2026)
+
+The user asked whether Python's syntax could be simplified, or Lapin get a language of its own with a simple syntax. Recommended answer, recorded at the user's request as recommendations for after stages 1–2 (decisions 3506–3507, proposed):
+
+**No new general language, and no preprocessor over Python.** The assistant's local models write Python well and would invent mistakes in a language they never saw; a language of Lapin's own needs its parser, errors, editor, debugger and documentation kept forever; what users learn would be useful nowhere else. A preprocessor (`5 m` for `5*m`) would make the file no longer Python: it would not run from a terminal or open cleanly in other editors, and would confuse the models. Simplicity comes from two places instead.
+
+### 5.1 Calculation cells on Lapin's formula language (3506)
+
+A new cell kind `# %% [calc]`, one assignment per line, as in CalcPAD and EngineeringPAD:
+
+```
+# %% [calc] id="beam"
+# L = 6.0 m
+# q = 12 kN/m
+# M = q·L²/8
+```
+
+shown as `M = q·L²/8 = 12 kN/m · (6.0 m)² / 8 = 54.0 kNm`.
+
+- The language is the one Lapin already has (`engine/src/Platform/Lapin.Platform/Expressions.cs`, used by parameter formulas, live text `{= …}` and schedules), extended with **units** (checked, converted, shown in the project's units) and the rendered form with values substituted. One expression language for the whole application, not a second one.
+- The names it defines are seen by the Python cells below (as plain floats in SI, or values with units) and it reads the Python namespace's numbers and the model's fields (`{Wall.Length}` as in formulas). No loops, no conditions beyond what formulas have: what needs logic is a Python cell.
+- Evaluated by the engine, so a calc cell works without Python and in the browser edition; it is what the calculation-note view (stage 6) prints.
+- EngineeringPAD stays separate (answer 5); its unit rules and rendered form are the reference, rewritten, not copied.
+
+### 5.2 A shorter Python API over `lapinbim` (3507)
+
+Python's syntax is already simple; what is long is the calls. A thin layer, `lapinbim.easy` (pre-imported in the notebook as plain names), over the unchanged `lapinbim`:
+
+| Today | Shorter |
+|---|---|
+| `lapin.architecture.create_wall(storey_id=s, start=[0,0], end=[5,0], height=3.0)` | `wall((0, 0), (5, 0), h=3)` |
+| filtering `lapin.elements()` by class and storey | `for w in walls(storey="Ground floor"):` |
+| a storey id looked up first | the current storey by default, a name or an elevation accepted |
+| numbers in metres only | units as values: `30*cm`, `5*m`, `12*kN/m` (converted to SI) |
+| `lapin.selection()` | `selected()`, `selected(walls)` |
+
+- Generated from the command catalogue where it can be (short name, the usual arguments positional, defaults from the current storey and type), plus a few hand-written helpers; documented in `docs/python.md` and fed to the assistant's context pack, so prompts produce the short form.
+- `lapinbim` and every script written so far stay valid; the short names are an extra, the full calls the reference.
+
+### 5.3 Stages
+
+| Stage | What | Model |
+|---|---|---|
+| **7. Calc cells** | units in `Expressions.cs`, `calc.evaluate` (rendered lines), the cell, names shared with the kernel | Opus (engine), Sonnet (UI) |
+| **8. Short API** | `lapinbim.easy`, units, generation from the catalogue, the context pack's recipes in the short form | Sonnet (Python), Opus if the engine changes |
