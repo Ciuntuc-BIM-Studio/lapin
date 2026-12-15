@@ -52,6 +52,15 @@ class CalcTests(unittest.TestCase):
         ns["M"] = 1.0
         self.assertEqual(calc.inputs(ns)["M"], 1.0)
 
+    def test_the_short_apis_units_are_not_read_as_names(self):
+        from lapinbim import easy
+        calc = Calc(lambda: _Fake(ANSWER))
+        ns = {**easy.exports(), "L": 6.0}
+        given = calc.inputs(ns)
+        self.assertEqual(given, {"L": 6.0})  # cm, m, kN… stay units in `30 cm`
+        ns["m"] = 5.0  # a name the user set themselves is read
+        self.assertEqual(calc.inputs(ns)["m"], 5.0)
+
     def test_a_failing_line_raises_after_the_window_was_told(self):
         fake = _Fake({"lines": [{"line": 2, "kind": "error", "text": "x = 2 m + 1", "error": {"message": "the units do not match", "column": 9}}],
                       "values": {}, "errors": 1})

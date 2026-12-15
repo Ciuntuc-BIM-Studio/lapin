@@ -48,7 +48,11 @@ class Calc:
     def inputs(self, namespace: dict) -> dict:
         """The numbers of ``namespace`` a cell may read: plain ones as they are (SI), the calculation cells' own with their unit."""
         out: dict[str, Any] = {}
+        from . import easy  # the short API's units (``cm = 0.01``) are units to a calculation cell, not names it reads
+        units = {n: getattr(easy, n) for n in easy.UNITS}
         for name, value in namespace.items():
+            if name in units and value == units[name]:
+                continue
             if len(out) >= MAX_INPUTS:
                 break
             if name.startswith("_") or not _NAME.match(name) or isinstance(value, bool) or not isinstance(value, (int, float)):
