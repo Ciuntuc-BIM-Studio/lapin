@@ -9,7 +9,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, Crosshair, X } from 'lucide-react';
 import { useSession } from '../engine/session';
-import { scanModelHealth } from '../app/modelHealth';
+import { scanModelHealth, withWallOverlaps, type WallOverlapPair } from '../app/modelHealth';
+import { query } from '../engine/session';
 import { select } from '../app/store';
 import { runCommand } from '../app/commands';
 import { playSound } from '../app/sounds';
@@ -17,7 +18,16 @@ import { playSound } from '../app/sounds';
 export function HealthRadar() {
   const nodes = useSession((s) => s.nodes);
   const [open, setOpen] = useState(false);
-  const issues = useMemo(() => scanModelHealth(nodes), [nodes]);
+  // Walls on top of each other, worked out by the engine (in-app report #314): asked again a moment after the model changes.
+  const [pairs, setPairs] = useState<WallOverlapPair[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    const t = setTimeout(() => {
+      void query<{ pairs: WallOverlapPair[] }>('architecture.wallOverlaps').then((r) => { if (live) setPairs(r?.pairs ?? null); }, () => { if (live) setPairs(null); });
+    }, 400);
+    return () => { live = false; clearTimeout(t); };
+  }, [nodes]);
+  const issues = useMemo(() => withWallOverlaps(scanModelHealth(nodes), pairs, nodes), [nodes, pairs]);
   const count = issues.length;
   const pill = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
@@ -37,9 +47,10 @@ export function HealthRadar() {
     return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); };
   }, [open]);
 
-  const focusIssue = (nodeId: string) => {
+  const focusIssue = (ids: string[]) => {
     playSound('click');
-    select(nodeId);
+    select(ids[0] ?? null);
+    for (const id of ids.slice(1)) select(id, true);
     setTimeout(() => runCommand('app.zoomSelection'), 0);
   };
 
@@ -68,7 +79,7 @@ export function HealthRadar() {
                     <b data-no-i18n>{it.label}</b>
                     <span className="muted small">{it.detail}</span>
                   </span>
-                  <button type="button" className="icon mini" title="Select and zoom" onClick={() => focusIssue(it.nodeId)}><Crosshair size={13} /></button>
+                  <button type="button" className="icon mini" title={it.nodeIds && it.nodeIds.length > 1 ? 'Select both and zoom' : 'Select and zoom'} onClick={() => focusIssue(it.nodeIds ?? [it.nodeId])}><Crosshair size={13} /></button>
                 </li>
               ))}
             </ul>

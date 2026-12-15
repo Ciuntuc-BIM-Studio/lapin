@@ -239,6 +239,7 @@ describe('the languages', () => {
     '3 model health issues: click to inspect',
     '4 issues',
     'Very short wall (20 mm)',
+    'Walls on top of each other over 6.00 m',
     'Save camera bookmark 2',
     'Jump to camera bookmark 3',
     'Camera bookmark 1 saved: Alt+1 jumps back to it.',

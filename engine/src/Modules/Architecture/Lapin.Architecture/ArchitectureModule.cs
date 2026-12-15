@@ -1838,6 +1838,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return null;
         });
 
+        // Walls lying on top of each other (in-app report #314), each pair once: {} → {pairs: [{a, b, aName, bName, length, storeyId}]}.
+        r.Query("wallOverlaps", (q, _) => new JsonObject
+        {
+            ["pairs"] = new JsonArray([.. WallOverlaps.Pairs(q.Model).Select(p => (JsonNode)new JsonObject
+            {
+                ["a"] = p.A.Id, ["b"] = p.B.Id, ["aName"] = p.A.Name, ["bName"] = p.B.Name, ["length"] = Math.Round(p.Length, 4), ["storeyId"] = p.StoreyId,
+            })]),
+        });
+
         // A wall's top as worked out now: {id} → {top, topOffset, height, base, level, storey (the one it goes to), problem}.
         r.Query("wallTop", (q, a) =>
         {
