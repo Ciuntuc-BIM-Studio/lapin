@@ -12273,6 +12273,15 @@ export const RO: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Nota de calcul a fost refăcută din notebook.",
   "Blocks you added, kept:": "Blocurile adăugate de tine, păstrate:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Celulele al căror text l-ai editat în document, păstrate cum le-ai scris:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Calcul",
+  "+ Calculation": "+ Calcul",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Rânduri cu unități calculate de Lapin: L = 6.0 m, M = q·L²/8 (fără Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Calculează rândurile (Shift+Enter): cu Python pornit, numele lor intră în Python ca numere în SI",
+  "Double-click to write a calculation…": "Dublu clic pentru a scrie un calcul…",
+  "Double-click to edit": "Dublu clic pentru a edita",
+  "Edited since it was computed: Run to compute it again.": "Modificat după ce a fost calculat: Rulează pentru a-l calcula din nou.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Câte unul pe rând: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # o notă",
 };
 
 /** Phrases with a number or a name in them. */

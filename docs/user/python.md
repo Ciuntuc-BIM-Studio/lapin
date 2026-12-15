@@ -89,11 +89,33 @@ lapin.out.view("Ground floor", scale=100)       # a picture of the view, drawn b
 - **Clear the result** takes it away (one undo step); the cell stays, empty, until the next run.
 - A project's result can be shown in a written document: **Insert → Notebook result…** in the document editor ([Notebook results in a document](documents.md#notebook-results-in-a-document)). The document shows it as saved, marks it when stale, and its **Update** opens this notebook and runs the cell.
 
+### Calculation cells
+
+**+ Calculation** adds a cell of calculation lines with units, one per line, as on paper:
+
+```
+# Beam B1
+L = 6.0 m
+q = 12 kN/m        # from the slab
+M = q·L²/8 | kNm
+```
+
+Run it (**Run** or **Shift+Enter**) and each line is shown with its values put in: `M = q·L²/8 = 12 kN/m · (6.0 m)² / 8 = 54.0 kNm`. Double-click the lines to edit them.
+
+- **Units**: lengths (m, cm, mm, km), areas and volumes (`m²`, `m³`), second moments (`cm⁴`, `mm⁴`), masses (kg, t), forces (N, kN, MN), stresses (Pa, kPa, MPa, GPa, `N/mm²`), moments (kNm, `kN·m`), loads (`kN/m`, `kN/m²`, `kN/m³`), times (s, min, h), angles (°, rad) and `%`. Write `²` or `^2`, `·` or `*`, `√x` or `sqrt(x)`.
+- **Checked**: adding a length to a force is an error that says so; the line is marked in red with where, and the lines after it go on.
+- **Shown in a sensible unit**: a result takes the unit of what made it (`kN/m · m²` gives `kNm`); ask for another after a bar: `σ = F/A | MPa`, or a number of decimals: `| kNm 0.00`.
+- A line starting with `#` is a note; `#` after a formula is its comment; a line without `=` is shown with its value.
+- **No Python needed**: Lapin computes the lines itself, so a calculation cell works without Python too. A calculation cell reads the names of the calculation cells above it.
+- **With Python**: in **Run all** (and Run, once Python is started) the names it defines become Python numbers in SI for the cells below (`M` is `54000.0`, in N·m); `lapin.calc.values["M"]` holds its unit and how it is shown. It reads numbers from the Python cells above it; a Python number has no unit, so give it one in the line: `L = span · m`.
+- The formulas are those of parameters and live text, with units added; units work in calculation cells only.
+- The **Note view** shows the lines with their values, and **Make a document** writes each line into the document as it is shown. An AI prompt below a calculation cell sees its lines and values.
+
 ### A calculation note
 
-**Note view**, at the top of the notebook, shows it as a reviewer reads it: the text cells rendered, each code cell folded to its first line (**Show code** opens it), the reference cells as a short list of their names, the result cells in full, the AI prompts hidden. **Note view** again brings the cells back.
+**Note view**, at the top of the notebook, shows it as a reviewer reads it: the text cells rendered, each code cell folded to its first line (**Show code** opens it), the reference cells as a short list of their names, the calculation and result cells in full, the AI prompts hidden. **Note view** again brings the cells back.
 
-**Make a document** turns a notebook saved in the project into a written document, opened in the document editor (Manage → Documents…): its text cells become the document's headings, paragraphs and lists, its result cells [result blocks](documents.md#notebook-results-in-a-document) with the line saying which cell made each one and when. From there it prints and exports to PDF, DOCX and ODT as any document. The code and the prompts stay in the notebook.
+**Make a document** turns a notebook saved in the project into a written document, opened in the document editor (Manage → Documents…): its text cells become the document's headings, paragraphs and lists, its calculation cells a paragraph per line with the values put in, its result cells [result blocks](documents.md#notebook-results-in-a-document) with the line saying which cell made each one and when. From there it prints and exports to PDF, DOCX and ODT as any document. The code and the prompts stay in the notebook.
 
 Press **Make a document** again after changing the notebook and the same document is made again: what you added to it by hand (a table of contents, a paragraph, a picture) stays after the part it followed, and a part you rewrote in the document keeps your text (Lapin says which). A copy of the document (Duplicate) is yours alone and is not made again.
 

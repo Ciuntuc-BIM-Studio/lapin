@@ -18829,6 +18829,15 @@ export const JA: Record<string, string> = {
   "The calculation note was made again from the notebook.": "計算書をノートブックから作り直しました。",
   "Blocks you added, kept:": "追加したブロック (保持)：",
   "Cells whose text you edited in the document, kept as you wrote them:": "ドキュメントで編集したテキストのセル (書いたとおり保持)：",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "計算",
+  "+ Calculation": "+ 計算",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Lapin が計算する単位付きの行: L = 6.0 m, M = q·L²/8 (Python 不要)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "行を計算 (Shift+Enter): Python が起動していれば、その名前は SI の数値として Python に入ります",
+  "Double-click to write a calculation…": "ダブルクリックして計算を書く…",
+  "Double-click to edit": "ダブルクリックして編集",
+  "Edited since it was computed: Run to compute it again.": "計算後に編集されました: 実行して再計算します。",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "1 行に 1 つ: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # メモ",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

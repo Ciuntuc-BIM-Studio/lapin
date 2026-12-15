@@ -28,6 +28,7 @@ from ._model import Element, Model
 from ._out import Out
 from ._ui import UI
 from ._ref import Refs
+from ._calc import Calc, CalcError
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
@@ -37,6 +38,7 @@ __all__ = [
     "bodies", "from_topologic", "to_topologic", "topologic_adjacency", "room_adjacency",
     "out", "Out",
     "ref", "Refs",
+    "calc", "Calc", "CalcError",
 ]
 
 _default: Lapin | None = None
@@ -49,6 +51,9 @@ out = Out()
 
 #: References picked in the model (decision 3504): ``lapin.ref.elements(...)``, ``edge``, ``face``, ``point``; see lapinbim._ref.
 ref = Refs(lambda: client())
+
+#: Calculation cells (decision 3506): ``lapin.calc.values`` (each name with its unit), ``lapin.calc.run(...)``; see lapinbim._calc.
+calc = Calc(lambda: client())
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:

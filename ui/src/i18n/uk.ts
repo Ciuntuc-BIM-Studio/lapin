@@ -18474,6 +18474,15 @@ export const UK: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Розрахункову записку створено знову з блокнота.",
   "Blocks you added, kept:": "Додані вами блоки збережено:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Комірки, текст яких ви редагували в документі, збережено так, як ви їх написали:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Розрахунок",
+  "+ Calculation": "+ Розрахунок",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Рядки з одиницями, обчислені Lapin: L = 6.0 m, M = q·L²/8 (без Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Обчислити рядки (Shift+Enter): коли Python запущено, їхні імена потрапляють у Python як числа в СІ",
+  "Double-click to write a calculation…": "Двічі клацніть, щоб написати розрахунок…",
+  "Double-click to edit": "Двічі клацніть, щоб редагувати",
+  "Edited since it was computed: Run to compute it again.": "Змінено після розрахунку: виконайте, щоб перерахувати.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "По одному в рядку: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # примітка",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

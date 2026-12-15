@@ -18474,6 +18474,15 @@ export const RU: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Расчётная записка создана заново из блокнота.",
   "Blocks you added, kept:": "Добавленные вами блоки сохранены:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Ячейки, текст которых вы правили в документе, сохранены так, как вы их написали:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Расчёт",
+  "+ Calculation": "+ Расчёт",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Строки с единицами, вычисляемые Lapin: L = 6.0 m, M = q·L²/8 (без Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Вычислить строки (Shift+Enter): при запущенном Python их имена попадают в Python как числа в СИ",
+  "Double-click to write a calculation…": "Дважды щёлкните, чтобы написать расчёт…",
+  "Double-click to edit": "Дважды щёлкните, чтобы изменить",
+  "Edited since it was computed: Run to compute it again.": "Изменено после расчёта: выполните, чтобы пересчитать.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "По одной в строке: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # заметка",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

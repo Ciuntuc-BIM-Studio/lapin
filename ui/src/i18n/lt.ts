@@ -18464,6 +18464,15 @@ export const LT: Record<string, string> = {
   "The calculation note was made again from the notebook.": "Skaičiavimo pastaba sukurta iš naujo pagal užrašų knygelę.",
   "Blocks you added, kept:": "Jūsų pridėti blokai, išsaugoti:",
   "Cells whose text you edited in the document, kept as you wrote them:": "Langeliai, kurių tekstą redagavote dokumente, išsaugoti taip, kaip parašėte:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "Skaičiavimas",
+  "+ Calculation": "+ Skaičiavimas",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "Eilutės su vienetais, kurias apskaičiuoja Lapin: L = 6.0 m, M = q·L²/8 (be Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "Apskaičiuoti eilutes (Shift+Enter): kai Python paleistas, jų pavadinimai patenka į Python kaip skaičiai SI",
+  "Double-click to write a calculation…": "Dukart spustelėkite, kad parašytumėte skaičiavimą…",
+  "Double-click to edit": "Dukart spustelėkite, kad redaguotumėte",
+  "Edited since it was computed: Run to compute it again.": "Pakeista po skaičiavimo: Vykdykite, kad apskaičiuotumėte iš naujo.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "Po vieną eilutėje: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # pastaba",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

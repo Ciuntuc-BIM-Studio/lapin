@@ -23,6 +23,7 @@ from ._model import Element as Element, Model as _Model
 from ._ui import UI as UI
 from ._out import Out as Out
 from ._ref import Refs as Refs
+from ._calc import Calc as Calc, CalcError as CalcError
 
 __version__: str
 __all__: list[str]
@@ -85,6 +86,7 @@ model: Model
 ui: UI
 out: Out
 ref: Refs
+calc: Calc
 {modules}
 '''
 

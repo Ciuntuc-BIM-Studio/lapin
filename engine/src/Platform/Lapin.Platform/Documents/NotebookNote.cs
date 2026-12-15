@@ -9,7 +9,8 @@ namespace Lapin.Platform.Documents;
 /// A notebook as a calculation note (docs/plan-python-notebook-2.md §2 and stage 6, decision 3513): <c>document.fromNotebook</c>
 /// makes a <see cref="Documents"/> document of a project's notebook, so it prints, and goes to PDF and DOCX, through the
 /// documents' one export path. Its Markdown cells become the document's headings, paragraphs and lists (<see cref="DocMarkdown"/>),
-/// its result cells result blocks (decision 3505, each with its provenance line); code, prompts and references stay in the
+/// its result cells result blocks (decision 3505, each with its provenance line), its calculation cells a paragraph per line with
+/// the values put in (decision 3506, <see cref="CalcLines"/>); code, prompts and references stay in the
 /// notebook (a document has no code block). Each block made from a cell carries the cell's id (<c>nb</c>) and a hash of what was
 /// made (<c>nbHash</c>).
 /// <para>
@@ -23,8 +24,12 @@ public static class NotebookNote
     /// <summary>The attribute of a document made from a notebook: the notebook's key (<c>project:&lt;script&gt;</c>).</summary>
     public const string NotebookKey = "notebook";
 
-    /// <summary>A cell as the Script panel sends it: its kind (<c>code</c>, <c>markdown</c>, <c>result</c>, <c>refs</c>, <c>prompt</c>), id and text.</summary>
-    public sealed record Cell(string Kind, string Id, string Source);
+    /// <summary>
+    /// A cell as the Script panel sends it: its kind (<c>code</c>, <c>markdown</c>, <c>result</c>, <c>refs</c>, <c>prompt</c>,
+    /// <c>calc</c>), id and text; a calculation cell also the values it read from Python at its last run (<c>inputs</c>, as
+    /// <c>calc.evaluate</c> takes them).
+    /// </summary>
+    public sealed record Cell(string Kind, string Id, string Source, JsonObject? Inputs = null);
 
     public const int MaxCells = 2000;
 
@@ -39,18 +44,23 @@ public static class NotebookNote
             if (x is not JsonObject c) throw new CommandException("A cell is {kind, id, source}.");
             var id = (string?)c["id"];
             if (!NotebookResults.IsId(id)) throw new CommandException("A cell's id is made of letters, digits, _ and -.");
-            o.Add(new Cell((string?)c["kind"] ?? "code", id!, (string?)c["source"] ?? ""));
+            o.Add(new Cell((string?)c["kind"] ?? "code", id!, (string?)c["source"] ?? "", c["inputs"] is JsonObject inputs ? (JsonObject)inputs.DeepClone() : null));
         }
         return o;
     }
 
-    /// <summary>The blocks a cell makes in the note: a Markdown cell its text's blocks, a result cell its result block; nothing for the others.</summary>
-    public static JsonArray BlocksOf(Cell c, string notebook)
+    /// <summary>
+    /// The blocks a cell makes in the note: a Markdown cell its text's blocks, a result cell its result block, a calculation cell
+    /// a paragraph per line with its values put in (decision 3506; <paramref name="calc"/>: the values of the calculation cells
+    /// above, which it reads beside its own inputs, and to which it adds its own); nothing for the others.
+    /// </summary>
+    public static JsonArray BlocksOf(Cell c, string notebook, Dictionary<string, UnitValue>? calc = null)
     {
         var blocks = c.Kind switch
         {
             "markdown" => DocMarkdown.ToBlocks(c.Source),
             "result" => [new JsonObject { ["kind"] = "result", ["source"] = DocumentResults.SourceOf(notebook, c.Id) }],
+            "calc" => CalcBlocks(c, calc ??= []),
             _ => new JsonArray(),
         };
         foreach (var b in blocks.OfType<JsonObject>())
@@ -59,6 +69,34 @@ public static class NotebookNote
             b["nbHash"] = Hash(b);
         }
         return blocks;
+    }
+
+    /// <summary>
+    /// A calculation cell as paragraphs: each note line as its text, each formula as it is shown in the notebook
+    /// (<c>M = q·L²/8 = 12 kN/m · (6.0 m)² / 8 = 54.0 kNm</c>, its comment after a dash), a line that fails as a note saying why.
+    /// </summary>
+    static JsonArray CalcBlocks(Cell c, Dictionary<string, UnitValue> calc)
+    {
+        var inputs = new Dictionary<string, UnitValue>(calc, StringComparer.Ordinal);
+        foreach (var (k, v) in CalcLines.Inputs(c.Inputs)) inputs[k] = v;
+        var r = CalcLines.Evaluate(c.Source, inputs);
+        foreach (var (k, v) in CalcLines.AsInputs(r)) calc[k] = v;
+        var o = new JsonArray();
+        foreach (var l in r.Lines)
+        {
+            switch (l.Kind)
+            {
+                case "blank": break;
+                case "text": o.Add((JsonNode)new JsonObject { ["kind"] = "paragraph", ["text"] = DocMarkdown.Inline(l.Text) }); break;
+                case "error":
+                    o.Add((JsonNode)new JsonObject { ["kind"] = "paragraph", ["style"] = "note", ["text"] = $"{l.Source.Trim()} — {l.Error}" });
+                    break;
+                default:
+                    o.Add((JsonNode)new JsonObject { ["kind"] = "paragraph", ["text"] = l.Text + (l.Comment is { Length: > 0 } note ? " — " + note : "") });
+                    break;
+            }
+        }
+        return o;
     }
 
     /// <summary>A block's content as a short hash, its <c>nb</c> marks left out and its keys in order (the editor may write them in another order).</summary>
@@ -156,7 +194,9 @@ public static class NotebookNote
             if (!ScriptOutputs.Persists(notebook))
                 throw new CommandException("A notebook saved nowhere keeps its results for this session only: save it in the project first, then make its document.");
             var cells = Cells(a["cells"]);
-            var fresh = cells.Select(c => (c.Id, BlocksOf(c, notebook))).Where(x => x.Item2.Count > 0).ToList();
+            // The calculation cells read the values of those above them, in the notebook's order.
+            var calc = new Dictionary<string, UnitValue>(StringComparer.Ordinal);
+            var fresh = cells.Select(c => (c.Id, BlocksOf(c, notebook, calc))).Where(x => x.Item2.Count > 0).ToList();
             if (Documents.All(ctx.Model).FirstOrDefault(d => d.Str(NotebookKey) == notebook) is { } doc)
             {
                 var merged = Merge(doc.Attrs["blocks"] as JsonArray ?? [], fresh);

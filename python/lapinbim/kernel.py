@@ -21,6 +21,8 @@ A notebook cell's run (``"outputs"``, and ``"result"``: the result cell below it
 ``"result"``) collects what the cells write with ``lapin.out`` and sends it before the commit, in the step
 (``scripting.writeResults``, docs/plan-python-notebook-2.md §1.4), then says which results it wrote:
 ``{"type": "results", "id", "source", "results": [id], "cells": {result: cell}}``.
+A calculation cell run in Python (``lapin.calc.run``, decision 3506) sends what its lines gave:
+``{"type": "calc", "id", "cell", "result": {lines, values, errors}, "inputs": {name: value}}``.
 
 Stage 4: a run may be a script's tool's (``"tool": {"name", "call", "main"}``): the script runs in a namespace of its
 own, as ``__main__`` when the tool is the whole script (a header's ``tool=`` with no ``run=``), else as a module
@@ -364,6 +366,8 @@ def main() -> None:
     sys.stdout = _Stream("out")
     sys.stderr = _Stream("err")
     builtins.input = _no_input
+    # A calculation cell (decision 3506): what its lines gave goes to the window, which shows them under the cell.
+    lapinbim.calc._sink = lambda cell, result, inputs: _emit({"type": "calc", "id": _current, "cell": cell, "result": result, "inputs": inputs})
     step = bool(os.environ.get("LAPIN_PORT"))
     jobs: queue.Queue = queue.Queue()
     threading.Thread(target=_reader, args=(jobs,), name="lapinbim-kernel-stdin", daemon=True).start()

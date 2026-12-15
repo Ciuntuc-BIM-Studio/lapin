@@ -182,6 +182,9 @@ Peste stilurile proprii de acoperiș și biblioteca de mobilier: **orice configu
 
 Parametrii utilizatorului (`Params.cs`) primesc **expresii**: `+ − × ÷`, `min`, `max`, `round`, `if`, unități, referințe la alți parametri și la cantitățile elementului (`{Length}`, `{NetArea}`, `{type.Thickness}`). Se evaluează la fiecare cerere (nu se stochează rezultatul), deci apar în etichete, extrase, filtrele `VisibilityGraphics` și deviz. **Etapa a doua**: o expresie conduce un parametru al tipului („lățimea foii = lățimea golului − 2 × tocul”). Geometria condusă de constrângeri rămâne pentru §5.6.
 
+
+**Unitățile (15.12.2026, decizia 3506).** Limbajul formulelor are unități doar în celulele de calcul ale notebook-ului (`# %% [calc]`, `CalcLines.cs`, `CalcUnits.cs`, interogarea `calc.evaluate`; `Expr.EvalQuantity` pentru codul care le vrea): `6.0 m`, `12 kN/m`, verificate la adunare, ținute în SI, arătate în unitatea din care vin (`docs/python.md`, Calculation cells). Formulele parametrilor, textul viu `{= …}`, extrasele și tabelele de desen nu citesc unități: trec prin `Expr` neschimbat, iar o formulă cu o unitate dă tot eroare acolo, ca înainte; aceleași formule fără unități dau aceleași numere în ambele (`CalcLinesTests`).
+
 ### 5.4 Pachete de reguli (normele ca date)
 
 `.lapinrules` (JSON, mereu `indicative: true` pentru ce livrează Lapin): **regulile scărilor** (pe categorii de clădire: treapta, contratreapta, Blondel, înălțimea liberă, balustrada), **armătura** (diametrele, mărcile oțelului, raza de îndoire după diametru, acoperirile pe clasă de expunere, lungimile de ancoraj și de suprapunere), **șuruburile** (clasele, găurile), **învelitorile** (pantele minime), **accesibilitatea** (rampe, uși), mai târziu **incendiul** și **încărcările** (zăpadă, vânt pe zone, ca date ale utilizatorului).

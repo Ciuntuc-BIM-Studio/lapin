@@ -28,6 +28,7 @@ import {
   parseNotebook,
   removeCell,
   renameCellId,
+  runCode,
   serializeNotebook,
   splitAnswer,
   type CellKind,
@@ -43,6 +44,7 @@ import { openGraph, openPanel as openGraphsPanel, projectGraphs } from '../graph
 import { openDocuments } from '../core/documents/documents';
 import { t, useLang } from '../../i18n';
 import { noteCells, remadeMessage } from './note';
+import { calcInputsAbove, calcPython, kernelNumbers, type CalcInputs, type CalcResult } from './calc';
 
 export const VIEW_KIND = 'scripting';
 
@@ -211,6 +213,12 @@ export function listen(): void {
     const kept = (e as { type?: string; kept?: unknown[] }).type === 'outputs' ? (e as { kept?: unknown[] }).kept ?? [] : [];
     if (kept.length) say('info', 'Values the cell changed that were changed again since were kept as they are.');
     // What the cells wrote with lapin.out (decision 3503): a result cell under each cell whose result the notebook has none for.
+    // A calculation cell run in Python (decision 3506): what its lines gave, and the values it read, shown under it.
+    if ((e as { type?: string }).type === 'calc') {
+      const c = e as unknown as { cell?: string; result?: CalcResult; inputs?: CalcInputs };
+      if (c.cell && c.result) setCalc(c.cell, c.result, c.inputs ?? {});
+      return;
+    }
     if ((e as { type?: string }).type === 'results') {
       const madeBy = (e as { cells?: Record<string, string> }).cells ?? {};
       const withResults = insertResultCells(s.cells, madeBy);
@@ -361,7 +369,7 @@ export function setActiveCell(id: string | null): void {
 
 export function updateCell(id: string, source: string): void {
   const cells = get().cells.map((c) =>
-    c.id === id ? { ...c, source, stale: c.execCount != null ? true : c.stale } : c,
+    c.id === id ? { ...c, source, stale: c.execCount != null || c.calc ? true : c.stale } : c,
   );
   syncCells(cells);
 }
@@ -455,22 +463,76 @@ export async function runCell(cellId: string): Promise<void> {
   await run(cell.source, false, { cellId, echo: true, label: `${base} [#${idx + 1}]`, outputs: { cell: cell.id, mode: cell.runMode ?? 'replace', result: defaultResultId(s.cells, idx) } });
 }
 
-/** Run all code cells in the notebook as a single atomic undo step. */
+/** Run all code cells in the notebook as a single atomic undo step (calc cells in their place, in the kernel: decision 3506). */
 export async function runAllCells(): Promise<void> {
   const s = get();
-  if (engineInBrowser || s.running != null) return;
+  if (s.running != null) return;
+  // Without Python the calc cells are still computed, one after the other, by the engine.
+  if (engineInBrowser || s.status?.ok === false) {
+    await evaluateAllCalc();
+    if (engineInBrowser || !s.cells.some((c) => isRunnable(c) && c.source.trim())) return;
+  }
   const combined = combineCodeCells(s.cells);
   if (!combined.trim()) return;
   let seq = s.execSeq;
   const cells = s.cells.map((c) =>
     isRunnable(c) && c.source.trim()
       ? { ...c, execCount: ++seq, stale: false, outputs: [], errorLine: null, lastError: null }
-      : c,
+      : c.kind === 'calc' ? { ...c, outputs: [], errorLine: null, lastError: null } : c,
   );
   set({ cells, execSeq: seq, graphWarning: null });
   // Each cell run in turn in the one step, so the engine knows what each made and replaces it (decision 3502).
-  const parts = s.cells.flatMap((c, i) => (isRunnable(c) && c.source.trim() ? [{ id: c.id, code: c.source, mode: c.runMode ?? 'replace' as const, result: defaultResultId(s.cells, i) }] : []));
+  const parts = s.cells.flatMap((c, i) => {
+    const code = runCode(c);
+    return code != null ? [{ id: c.id, code, mode: c.runMode ?? 'replace' as const, result: defaultResultId(s.cells, i) }] : [];
+  });
   await run(combined, false, { echo: true, outputs: { cells: parts } });
+}
+
+// ------------------------------------------------------------ calc cells (decision 3506)
+
+/** What a calc cell's lines gave, and the values from Python it read: kept on the cell (never in the file). */
+function setCalc(cellId: string, result: CalcResult, inputs: CalcInputs): void {
+  set({ cells: get().cells.map((c) => (c.id === cellId ? { ...c, calc: result, calcInputs: inputs, stale: false } : c)) });
+}
+
+/**
+ * Run a calc cell. With Python started and idle, in the kernel (`lapin.calc.run`): it reads the namespace's numbers and its
+ * names go into it as floats in SI. Otherwise the engine alone computes it (`calc.evaluate`), reading the calc cells above.
+ */
+export async function runCalcCell(cellId: string): Promise<void> {
+  const s = get();
+  const idx = s.cells.findIndex((c) => c.id === cellId);
+  const cell = s.cells[idx];
+  if (!cell || cell.kind !== 'calc' || !cell.source.trim()) return;
+  set({ activeCellId: cellId });
+  if (!engineInBrowser && s.status?.alive && s.running == null) {
+    set({ cells: s.cells.map((c) => (c.id === cellId ? { ...c, outputs: [], errorLine: null, lastError: null } : c)) });
+    const base = stepName(s.projectId ? projectScript(s.projectId)?.name ?? null : s.file, false);
+    await run(calcPython(cell), false, { cellId, label: `${base} [#${idx + 1}]` });
+    return;
+  }
+  await evaluateCalc(cellId);
+}
+
+/** A calc cell computed by the engine alone: the values of the calc cells above it (and Python's numbers, when it is idle) as its inputs. */
+export async function evaluateCalc(cellId: string): Promise<CalcResult | null> {
+  const cells = get().cells;
+  const idx = cells.findIndex((c) => c.id === cellId);
+  const cell = cells[idx];
+  if (!cell || cell.kind !== 'calc') return null;
+  const python = kernelNumbers(await inspectKernel());
+  const inputs: CalcInputs = { ...python, ...calcInputsAbove(cells, idx) };
+  try {
+    const r = await query<CalcResult>('calc.evaluate', { source: cell.source, inputs });
+    if (r) setCalc(cellId, r, python);
+    return r ?? null;
+  } catch (e) { say('err', message(e)); return null; }
+}
+
+/** Every calc cell computed by the engine, top to bottom (each reading those above). */
+export async function evaluateAllCalc(): Promise<void> {
+  for (const c of get().cells) if (c.kind === 'calc' && c.source.trim()) await evaluateCalc(c.id);
 }
 
 export async function restartAndRunAll(): Promise<void> {

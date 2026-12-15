@@ -12373,6 +12373,15 @@ export const LO: Record<string, string> = {
   "The calculation note was made again from the notebook.": "ບັນທຶກການຄຳນວນຖືກສ້າງຄືນໃໝ່ຈາກໂນດບຸກແລ້ວ.",
   "Blocks you added, kept:": "ບລັອກທີ່ທ່ານເພີ່ມ, ເກັບໄວ້:",
   "Cells whose text you edited in the document, kept as you wrote them:": "ເຊວທີ່ທ່ານແກ້ໄຂຂໍ້ຄວາມໃນເອກະສານ, ເກັບໄວ້ຕາມທີ່ທ່ານຂຽນ:",
+  // Calculation cells in the notebook (decision 3506).
+  "Calculation": "ການຄຳນວນ",
+  "+ Calculation": "+ ການຄຳນວນ",
+  "Lines with units computed by Lapin: L = 6.0 m, M = q·L²/8 (no Python needed)": "ແຖວທີ່ມີຫົວໜ່ວຍທີ່ Lapin ຄຳນວນ: L = 6.0 m, M = q·L²/8 (ບໍ່ຕ້ອງໃຊ້ Python)",
+  "Compute the lines (Shift+Enter): with Python started, its names go into Python as numbers in SI": "ຄຳນວນແຖວ (Shift+Enter): ເມື່ອ Python ເລີ່ມແລ້ວ ຊື່ຂອງມັນຈະເຂົ້າໄປໃນ Python ເປັນຕົວເລກໃນ SI",
+  "Double-click to write a calculation…": "ກົດສອງເທື່ອເພື່ອຂຽນການຄຳນວນ…",
+  "Double-click to edit": "ກົດສອງເທື່ອເພື່ອແກ້ໄຂ",
+  "Edited since it was computed: Run to compute it again.": "ແກ້ໄຂຫຼັງຈາກຄຳນວນແລ້ວ: ແລ່ນເພື່ອຄຳນວນໃໝ່.",
+  "One per line: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # a note": "ແຖວລະອັນ: L = 6.0 m, q = 12 kN/m, M = q·L²/8 | kNm; # ໝາຍເຫດ",
 };
 
 /** Phrases with a number or a name in them. */
