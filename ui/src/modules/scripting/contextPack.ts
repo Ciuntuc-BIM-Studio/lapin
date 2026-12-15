@@ -5,7 +5,7 @@
  * Instead of dumping the 197 KB command catalogue or relying solely on multi-round tool calls,
  * this module proactively builds a tight, high-signal context pack (~2,000–3,000 tokens):
  *   1. Bilingual RO + EN BIM term expansion → pre-retrieves top 10 exact `lapin.*` signatures
- *   2. Curated mini-cookbook (16 verified `lapinbim` recipes) → injects top 2–3 few-shot examples
+ *   2. Curated mini-cookbook (17 verified `lapinbim` recipes) → injects top 2–3 few-shot examples
  *   3. Live BIM model summary (storeys, classes, types, and exact `props` of selected elements)
  *   4. Live Python kernel variables (from `script.inspect`) + code cells above
  */
@@ -264,6 +264,18 @@ if to_remove:
     code: `vals = lapin.ui.ask("Parameters", fields={"height": 2.8, "count": 5})
 if vals:
     print(vals["height"], vals["count"])`,
+  },
+  {
+    // Decision 3503: a cell's results go into the result cell below it, kept with the project.
+    id: 'write-results',
+    title: 'Show results (values with units, a table, a chart, a view) in the result cell below',
+    tags: ['result', 'results', 'report', 'table', 'chart', 'value', 'out', 'show', 'summary', 'calculation', 'check'],
+    code: `walls = lapin.model.walls
+rows = [[w.name, w.quantity("Length", 0.0), w.quantity("NetVolume", 0.0)] for w in walls]
+lapin.out.value("V_walls", sum(r[2] for r in rows), "m³", label="Wall volume")
+lapin.out.table(rows, columns=["Wall", "Length (m)", "Volume (m³)"], total=True)
+lapin.out.chart(x=[r[0] for r in rows], y=[r[2] for r in rows], kind="bar", title="Volume per wall")
+lapin.out.md(f"{len(walls)} walls checked")`,
   },
 ];
 

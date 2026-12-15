@@ -139,10 +139,10 @@ public static class LapinPackage
 
     /// <summary>
     /// The top-level folders a module writes text into (<see cref="ModuleText"/>): copies of what its entities hold, for
-    /// whoever opens the zip without Lapin (a project's scripts as <c>scripts/&lt;name&gt;.py</c>, decision 489; its graphs as <c>graphs/&lt;name&gt;.json</c>, decision 527). The model's
+    /// whoever opens the zip without Lapin (a project's scripts as <c>scripts/&lt;name&gt;.py</c>, decision 489; its graphs as <c>graphs/&lt;name&gt;.json</c>, decision 527; its notebooks' results as <c>results/&lt;script&gt;#&lt;id&gt;.json</c>, decision 3503). The model's
     /// Arrow tables stay what Lapin reads; another tool's entries in the same folder are kept beside them (<see cref="PackageForeign"/>).
     /// </summary>
-    public static readonly IReadOnlyList<string> TextFolders = ["scripts", "graphs"];
+    public static readonly IReadOnlyList<string> TextFolders = ["scripts", "graphs", "results"];
 
     /// <summary>Whether a module may write a text part at <paramref name="path"/>: one plain file name in one of <see cref="TextFolders"/>.</summary>
     public static bool IsTextPath(string path)

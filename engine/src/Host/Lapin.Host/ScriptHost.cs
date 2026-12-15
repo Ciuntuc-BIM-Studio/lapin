@@ -328,6 +328,8 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             {
                 ["op"] = "run", ["id"] = id, ["code"] = code, ["name"] = name, ["console"] = console, ["echo"] = echo, ["tool"] = tool?.DeepClone(), ["source"] = source,
                 ["outputs"] = outputs?.DeepClone(), ["cells"] = cells,
+                // Where lapin.out writes by default (docs/plan-python-notebook-2.md §1.4): the result cell below the cell, or the one the window makes for it.
+                ["result"] = outputs != null && cells == null ? ResultOf(p["result"]) : null,
             });
         }
         finally { _lock.Release(); }
@@ -372,7 +374,10 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
 
     /// <summary>A Run all's cells for the kernel, each its id and code, run one after the other in the one step (<c>doc.cell</c> before each).</summary>
     static JsonArray CellsOf(JsonObject p) =>
-        new([.. (p["cells"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonNode)new JsonObject { ["id"] = ((string?)c["id"])?.Trim(), ["code"] = (string?)c["code"] ?? "" })]);
+        new([.. (p["cells"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonNode)new JsonObject { ["id"] = ((string?)c["id"])?.Trim(), ["code"] = (string?)c["code"] ?? "", ["result"] = ResultOf(c["result"]) })]);
+
+    /// <summary>A cell's default result id (<c>lapin.out</c>'s target, decision 3503) when it is one: <c>[A-Za-z0-9_-]</c>, at most 100 characters.</summary>
+    static string? ResultOf(JsonNode? n) => (string?)n is { } id && NotebookResults.IsId(id) ? id : null;
 
     async Task<JsonObject> Inspect()
     {

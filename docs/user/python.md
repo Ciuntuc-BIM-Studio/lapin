@@ -69,6 +69,25 @@ A cell run a second time does not add a second copy: in its one undo step it fir
 - On a code cell, **Select what this cell made** selects its elements in the views, and **Delete what this cell made** deletes them (one undo step).
 - What each cell made is kept in the project for its own scripts (saved with the file, never written on the elements or into an IFC export); for a notebook from your folder or a new one, for this session only.
 
+### Result cells
+
+A cell can show what it worked out in a **result cell** under it: values with their units, tables, notes, small charts and pictures of views, written with `lapin.out`:
+
+```python
+lapin.out.value("A_slab", 84.2, "m²", label="Floor area")
+lapin.out.table(rows, columns=["Mark", "Length", "Volume"], total=True)
+lapin.out.md("All 12 beams pass")
+lapin.out.chart(x=spans, y=moments, kind="bar", title="M_max per span")
+lapin.out.view("Ground floor", scale=100)       # a picture of the view, drawn by Lapin as it prints
+```
+
+- The first run makes the result cell under the code cell; each run after clears it and fills it again, in the cell's one undo step, so **Undo** brings back the result before. `lapin.out.to("loads")` writes into another result cell.
+- A length in metres (unit `m`) is shown in the project's units; other units as you write them.
+- Hover the result's bar to see which cell made it, when, with which Lapin and which code. **Stale** marks a result whose cell's code or model changed since it was made: run the cell again.
+- A project's notebook keeps its results with the project (saved in the file, readable without Python, never in an IFC export); a notebook from your folder or a new one keeps them for this session only.
+- An AI prompt below a result cell sees its summary (its first line, its values with units, the size of its tables), never the whole table.
+- **Clear the result** takes it away (one undo step); the cell stays, empty, until the next run.
+
 ## AI cells
 
 An **AI prompt** cell asks a model of **Ollama** on this computer for the Python of the cell below it: write what it should do (*six columns 4 m apart along X on the ground floor*), then **Generate** (**Shift+Enter**). The code is written into the cell below as it comes; it is **never run by itself**: read it, then run it. **Stop** stops the model.

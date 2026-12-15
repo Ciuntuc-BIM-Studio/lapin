@@ -67,6 +67,25 @@ O celulă rulată a doua oară nu adaugă o a doua copie: în singurul ei pas de
 - Pe o celulă de cod, **Selectează ce a făcut celula** îi selectează elementele în vederi, iar **Șterge ce a făcut celula** le șterge (un singur pas de anulare).
 - Ce a făcut fiecare celulă se păstrează în proiect pentru scripturile proiectului (salvat cu fișierul, niciodată scris pe elemente sau într-un export IFC); pentru un notebook din dosarul tău sau unul nou, doar în sesiunea aceasta.
 
+### Celule de rezultat
+
+O celulă poate arăta ce a calculat într-o **celulă de rezultat** sub ea: valori cu unitățile lor, tabele, note, grafice mici și imagini ale vederilor, scrise cu `lapin.out`:
+
+```python
+lapin.out.value("A_slab", 84.2, "m²", label="Arie planșeu")
+lapin.out.table(rows, columns=["Marcaj", "Lungime", "Volum"], total=True)
+lapin.out.md("Toate cele 12 grinzi verifică")
+lapin.out.chart(x=deschideri, y=momente, kind="bar", title="M_max pe deschidere")
+lapin.out.view("Parter", scale=100)       # o imagine a vederii, desenată de Lapin cum se tipărește
+```
+
+- Prima rulare face celula de rezultat sub celula de cod; fiecare rulare de după o golește și o umple din nou, în singurul pas de anulare al celulei, așa că **Anulează** aduce înapoi rezultatul de dinainte. `lapin.out.to("incarcari")` scrie în altă celulă de rezultat.
+- O lungime în metri (unitatea `m`) apare în unitățile proiectului; celelalte unități, cum le scrii.
+- Ține mouse-ul pe bara rezultatului ca să vezi ce celulă l-a făcut, când, cu ce Lapin și cu ce cod. **Învechit** marchează un rezultat al cărui cod de celulă sau model s-a schimbat de când a fost făcut: rulează celula din nou.
+- Notebook-ul unui proiect își păstrează rezultatele cu proiectul (salvate în fișier, citibile fără Python, niciodată într-un export IFC); un notebook din dosarul tău sau unul nou le păstrează doar în sesiunea aceasta.
+- Un prompt AI de sub o celulă de rezultat vede rezumatul ei (primul rând, valorile cu unități, mărimea tabelelor), niciodată tot tabelul.
+- **Golește rezultatul** îl ia (un singur pas de anulare); celula rămâne, goală, până la rularea următoare.
+
 ## Celulele AI
 
 O celulă **Prompt AI** cere unui model **Ollama** de pe acest calculator Python-ul celulei de sub ea: scrii ce trebuie să facă (*șase stâlpi la 4 m unul de altul, pe X, la parter*), apoi **Generează** (**Shift+Enter**). Codul se scrie în celula de dedesubt pe măsură ce vine; **nu rulează niciodată singur**: citește-l, apoi rulează-l. **Oprește** oprește modelul.
