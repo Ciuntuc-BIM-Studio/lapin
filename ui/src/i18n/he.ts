@@ -31,6 +31,7 @@ export const HE: Record<string, string> = {
   "Install from file": "התקנה מקובץ",
   "Install extension from file…": "התקנת הרחבה מקובץ…",
   "Extensions are installed from a file in the desktop app only.": "הרחבות מותקנות מקובץ רק ביישום שולחני.",
+  "This edition of Lapin does not install extensions from a file.": "מהדורה זו של Lapin אינה מתקינה הרחבות מקובץ.",
   "A Python tool": "כלי Python",
   "Python tools": "כלי Python",
   "An interface part": "חלק ממשק",

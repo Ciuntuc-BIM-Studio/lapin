@@ -50,19 +50,26 @@ export interface EngineExtension {
   sha256?: string;
 }
 
-export interface ModulesAnswer { contract: string; restart: boolean; installed: EngineExtension[] }
+export interface ModulesAnswer {
+  contract: string; restart: boolean; installed: EngineExtension[];
+  /** Whether this edition installs extensions from a file (its product's `"sideload"`, decision 3512); false hides Install from file…. */
+  sideload: boolean;
+}
 
 /** What the engine says of the installed extension modules; none in the browser, or from an engine without them. */
 export async function engineModules(): Promise<ModulesAnswer> {
-  if (engineInBrowser) return { contract: '', restart: false, installed: [] };
+  if (engineInBrowser) return { contract: '', restart: false, installed: [], sideload: false };
   try {
     const r = await engine.call<Partial<ModulesAnswer>>('extensions.modules', {});
-    return { contract: r.contract ?? '', restart: !!r.restart, installed: Array.isArray(r.installed) ? r.installed : [] };
-  } catch { return { contract: '', restart: false, installed: [] }; }
+    return { contract: r.contract ?? '', restart: !!r.restart, installed: Array.isArray(r.installed) ? r.installed : [], sideload: r.sideload !== false };
+  } catch { return { contract: '', restart: false, installed: [], sideload: true }; }
 }
 
 /** The engine's list, kept for Extensions → Installed. */
-export const useEngineModules = create<ModulesAnswer & { read: boolean }>(() => ({ contract: '', restart: false, installed: [], read: false }));
+export const useEngineModules = create<ModulesAnswer & { read: boolean }>(() => ({ contract: '', restart: false, installed: [], sideload: true, read: false }));
+
+/** The edition said `"sideload": false` (once the engine's list was read): no Install from file…, no drop, no Update from file…. */
+export const sideloadOff = (s: Pick<ModulesAnswer, 'sideload'> = useEngineModules.getState()): boolean => s.sideload === false;
 export async function refreshEngineModules(): Promise<void> {
   useEngineModules.setState({ ...(await engineModules()), read: true });
 }

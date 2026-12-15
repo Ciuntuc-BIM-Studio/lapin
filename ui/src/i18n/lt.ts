@@ -25,6 +25,7 @@ export const LT: Record<string, string> = {
   "Install from file": "Įdiegti iš failo",
   "Install extension from file…": "Įdiegti plėtinį iš failo…",
   "Extensions are installed from a file in the desktop app only.": "Plėtiniai iš failo diegiami tik darbalaukio programoje.",
+  "This edition of Lapin does not install extensions from a file.": "Šis Lapin leidimas nediegia plėtinių iš failo.",
   "A Python tool": "Python įrankis",
   "Python tools": "Python įrankiai",
   "An interface part": "Sąsajos dalis",

@@ -12,6 +12,7 @@ import { useUi } from '../app/store';
 import { importDxf, importIfc, linkDxf, linkPointCloud, newProject, openProject, saveProject, importFragments, importBos, importSdnf, linkLapin, importMesh, importTrace, importProjectTypes, isDesktop } from '../engine/files';
 import { openOptimize } from '../engine/ifcOptimize';
 import { engineInBrowser } from '../engine/session';
+import { sideloadOff } from '../platform/extensions/moduleKind';
 import { hasModule } from '../platform/brand';
 import { leave } from '../engine/share';
 import { getLatest } from '../engine/remote';
@@ -84,7 +85,7 @@ export function baseFileActions(): FileAction[] {
     // Lapin Extensions (docs/plan-extensions.md): content packs from the catalogue, into Lapin's own libraries.
     { id: 'file.extensions', label: 'Extensions…', menu: 'extensions', run: dialog('extensions') },
     // A package or folder from the user's own disk, installed after the dialog says what it holds (decision 3512).
-    { id: 'file.installExtension', label: 'Install extension from file…', menu: 'install-extension', shown: () => !engineInBrowser, run: () => { void import('../platform/extensions/sideload').then((m) => m.installFromFile()); } },
+    { id: 'file.installExtension', label: 'Install extension from file…', menu: 'install-extension', shown: () => !engineInBrowser && !sideloadOff(), run: () => { void import('../platform/extensions/sideload').then((m) => m.installFromFile()); } },
     // Server and collaboration (docs/remote.md): the project's history and its remote, a server or a folder.
     // In the browser they reach the CDE server the page is served by (its engine's remote is asynchronous, the same client as the
     // desktop's: Atrium docs/plan-cde-web.md, W2; same origin, so no other server); without one they stay in the desktop app.

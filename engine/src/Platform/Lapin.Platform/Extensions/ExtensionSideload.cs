@@ -170,6 +170,32 @@ public static class ExtensionSideload
     }
 
     /// <summary>
+    /// A file of an installed extension read from its folder (E2's engine side, decision 3580: a Python tool's text for My tools): <paramref name="rel"/> a safe
+    /// package path (<see cref="ExtensionPackage.SafePath"/>: no "..", no drive, no backslash), every step of it beneath
+    /// <paramref name="root"/> a plain folder or file (a symbolic link, or a Windows junction, is refused: it could lead out of the folder),
+    /// the result inside <paramref name="root"/>, at most <paramref name="max"/> bytes.
+    /// </summary>
+    public static byte[] ReadInside(string root, string rel, long max)
+    {
+        if (ExtensionPackage.SafePath(rel) is null) throw new ExtensionException($"„{rel}” is not a path inside an extension Lapin reads.");
+        var top = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var at = top;
+        foreach (var part in rel.Split('/'))
+        {
+            at = Path.Combine(at, part);
+            FileSystemInfo info = Directory.Exists(at) ? new DirectoryInfo(at) : new FileInfo(at);
+            if (info.LinkTarget != null || (info.Exists && (info.Attributes & FileAttributes.ReparsePoint) != 0))
+                throw new ExtensionException($"„{rel}” goes through a link in the extension's folder: Lapin reads only the folder's own files.");
+            if (!info.Exists) throw new ExtensionException($"Its file „{rel}” is missing: install it again.");
+        }
+        var full = Path.GetFullPath(at);
+        if (!full.StartsWith(top + Path.DirectorySeparatorChar, StringComparison.Ordinal) || !File.Exists(full))
+            throw new ExtensionException($"„{rel}” is not a file inside the extension's folder.");
+        if (new FileInfo(full).Length > max) throw new ExtensionException($"Its file „{rel}” is too large ({max / 1024} KB at most).");
+        return File.ReadAllBytes(full);
+    }
+
+    /// <summary>
     /// Safe mode's start: nothing loads and nothing is removed; each installed extension says why, and those installed from a file are
     /// turned off in modules.json, to stay off until the user turns them on (docs/plan-extension-sideload.md §3).
     /// </summary>

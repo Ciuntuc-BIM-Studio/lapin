@@ -26,6 +26,7 @@ export const JA: Record<string, string> = {
   "Install from file": "ファイルからインストール",
   "Install extension from file…": "ファイルから拡張機能をインストール…",
   "Extensions are installed from a file in the desktop app only.": "拡張機能のファイルからのインストールは、デスクトップアプリでのみできます。",
+  "This edition of Lapin does not install extensions from a file.": "この Lapin のエディションでは、ファイルから拡張機能をインストールできません。",
   "A Python tool": "Python ツール",
   "Python tools": "Python ツール",
   "An interface part": "インターフェイス部分",
