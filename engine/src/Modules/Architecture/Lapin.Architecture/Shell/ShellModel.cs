@@ -172,12 +172,15 @@ public static class ShellModel
             case "push":
                 if (Json.Number(e["by"]) is not { } by || !double.IsFinite(by)) throw new CommandException("A push says how far: by, in metres.");
                 if ((string?)e["dir"] is not ("N" or "S" or "E" or "W")) throw new CommandException("A push names the way its side faced: N, S, E or W.");
-                return new JsonObject
+                var pe = new JsonObject
                 {
                     ["kind"] = "push", ["segment"] = (string?)e["segment"] ?? "", ["dir"] = (string)e["dir"]!,
                     ["at"] = e["at"] is JsonArray { Count: 2 } at ? new JsonArray(Json.Number(at[0]) ?? 0, Json.Number(at[1]) ?? 0) : new JsonArray(0, 0),
                     ["by"] = Math.Round(by, 6),
                 };
+                // Part of the side only (decision 3751): from, to along it.
+                if (Json.Number(e["from"]) is { } pf && Json.Number(e["to"]) is { } pt && double.IsFinite(pf) && double.IsFinite(pt)) { pe["from"] = Math.Round(Math.Min(pf, pt), 6); pe["to"] = Math.Round(Math.Max(pf, pt), 6); }
+                return pe;
             case "outline":
                 var loops = Loops(e["loops"]);
                 if (loops.Count == 0 || ShellFootprints.FromLoops(loops).Count == 0) throw new CommandException("An outline has a ring of three corners at least, with an area.");
@@ -424,7 +427,9 @@ public static class ShellModel
                     problems.Add($"On {storey}: a push of the side facing {(string?)e["dir"]} finds no such side any more, so it is left out.");
                     continue;
                 }
-                rings = ShellFootprints.Push(rings, side.Ring, side.Side, by);
+                rings = Json.Number(e["from"]) is { } f && Json.Number(e["to"]) is { } t
+                    ? ShellFootprints.PushPart(rings, side.Ring, side.Side, by, f, t)
+                    : ShellFootprints.Push(rings, side.Ring, side.Side, by);
             }
             catch (CommandException ex) { problems.Add($"On {storey}: {ex.Message} The edit is left out."); }
         }
@@ -468,8 +473,8 @@ public static class ShellModel
     /// An edit made to a spec, with the shell as read before it (<paramref name="read"/>): nothing in the model changes, so edit mode
     /// works on a draft and the command <c>architecture.editShell</c> on the shell itself. Ops:
     /// <list type="bullet">
-    /// <item><c>{op: "push", storeyId, segment, by, above?}</c>: a side moved along its outward normal on that storey (a setback when
-    /// negative); <c>above</c> (Shift) on every storey above it too, else the storey above keeps what it had;</item>
+    /// <item><c>{op: "push", storeyId, segment, by, above?, from?, to?}</c>: a side moved along its outward normal on that storey (a setback when
+    /// negative), or only the part of it between from and to (a step); <c>above</c> (Shift) on every storey above it too, else the storey above keeps what it had;</item>
     /// <item><c>{op: "outline", storeyId, loops, above?}</c>: the storey's own footprint drawn;</item>
     /// <item><c>{op: "reset", storeyId}</c>: back to "as below";</item>
     /// <item><c>{op: "values", values}</c>: the source's parameters (null takes one's own value away);</item>
@@ -507,13 +512,19 @@ public static class ShellModel
                 var side = (string?)op["segment"] is { } seg && Find(s.Rings, seg, FacingOfId(s.Rings, seg), null) is { } f ? f : throw new CommandException("There is no such side on that storey.");
                 var (p, q) = (s.Rings[side.Ring].Points[side.Side], s.Rings[side.Ring].Points[(side.Side + 1) % s.Rings[side.Ring].Points.Count]);
                 var dir = ShellFootprints.Facing(ShellFootprints.Outward(p, q)) ?? throw new CommandException("Only an orthogonal footprint's sides are pushed or pulled in this stage.");
-                ShellFootprints.Push(s.Rings, side.Ring, side.Side, by); // throws, saying why, when it cannot be pushed that far
+                // Part of the side (decision 3751): from, to along it (x for a side facing N or S, y for E or W); the whole side otherwise.
+                var part = Json.Number(op["from"]) is { } pf && Json.Number(op["to"]) is { } pt ? (Math.Min(pf, pt), Math.Max(pf, pt)) : ((double, double)?)null;
+                // Throws, saying why, when it cannot be pushed that far.
+                if (part is { } pp) ShellFootprints.PushPart(s.Rings, side.Ring, side.Side, by, pp.Item1, pp.Item2);
+                else ShellFootprints.Push(s.Rings, side.Ring, side.Side, by);
                 var mid = (p + q) * 0.5;
-                Set(s, new JsonObject
+                var edit = new JsonObject
                 {
                     ["kind"] = "push", ["segment"] = SegmentId(side.Ring, side.Side), ["dir"] = dir,
                     ["at"] = new JsonArray(Math.Round(mid.X, 6), Math.Round(mid.Y, 6)), ["by"] = Math.Round(by, 6),
-                }, replace: false);
+                };
+                if (part is { } pq) { edit["from"] = Math.Round(pq.Item1, 6); edit["to"] = Math.Round(pq.Item2, 6); }
+                Set(s, edit, replace: false);
                 return o;
             }
             case "outline":

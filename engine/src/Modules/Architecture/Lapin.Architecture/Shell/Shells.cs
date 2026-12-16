@@ -161,6 +161,33 @@ public static class Shells
         // What the shell's last build made that was changed by hand since ({id}): [{id, class, name}] (the conflict question).
         r.Query("shellEdited", (q, a) => new JsonObject { ["edited"] = Edited(q.Model, Find(q.Model, (string?)a["id"], required: true)!) });
 
+        // The shell's body opened in the Parts editor (decision 3752): a source kept inside the shell becomes a project part, so the
+        // editor's sketch, constraints and steps edit it as any part; the shell reads it live from then on. One undo step
+        // ({id, spec?, name?}: spec, edit mode's draft, written with it). A source already a project part stays. {partId, made}.
+        r.Command("shellSourceToPart", "Shell body to a part", (ctx, a) =>
+        {
+            var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
+            var spec = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : ShellModel.SpecOf(shell);
+            var source = spec["source"] as JsonObject ?? throw new CommandException("The shell has no source.");
+            if ((string?)source["partId"] is { Length: > 0 } had)
+            {
+                if (!JsonNode.DeepEquals(spec, ShellModel.SpecOf(shell))) Write(ctx, shell, spec, null);
+                return new JsonObject { ["partId"] = had, ["made"] = false };
+            }
+            var def = source["def"] as JsonObject ?? throw new CommandException("The shell's source is no part.");
+            var create = (ctx.Services as ModuleCatalog)?.Command("studio.createPart") ?? throw new CommandException("The Parts editor is Studio's, not in this product.");
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"{shell.Name} body";
+            var made = create.Handler(ctx, new JsonObject { ["name"] = name, ["def"] = def.DeepClone(), ["constrain"] = true });
+            var partId = (string?)made?["id"] ?? throw new CommandException("The part was not made.");
+            var next = (JsonObject)spec.DeepClone();
+            var src = (JsonObject)source.DeepClone();
+            src.Remove("def");
+            src["partId"] = partId;
+            next["source"] = src;
+            Write(ctx, shell, ShellModel.Check(next, ctx.Model), null);
+            return new JsonObject { ["partId"] = partId, ["made"] = true };
+        });
+
         // {id}: a shell taken away; what it built stays (as a space layout's does). Undo brings it back.
         r.Command("deleteShell", "Delete shell", (ctx, a) =>
         {
@@ -357,6 +384,7 @@ public static class Shells
     {
         var shell = read.Id != null ? m.Get(read.Id) : null;
         var made = read.Id != null ? BuiltBy(m, read.Id) : [];
+        var plan = PlanOf(read);
         var storeys = new JsonArray();
         foreach (var s in read.Storeys)
         {
@@ -395,6 +423,7 @@ public static class Shells
                     ["void"] = (read.Spec["voids"]?[s.Storey.Id] as JsonArray)?.Any(x => (string?)x == c.Id) == true,
                 })]),
                 ["attic"] = s.Heights.Count == 0 ? null : AtticJson(s),
+                ["roles"] = RolesJson(plan, ShellLayout.Label(read.Storeys.IndexOf(s))),
             };
             if (made.Count > 0) so["built"] = BuiltOn(m, s, made, read.Storeys.IndexOf(s));
             storeys.Add((JsonNode)so);
@@ -419,6 +448,37 @@ public static class Shells
             ["builtCount"] = made.Count,
             ["upToDate"] = shell != null && read.Problems.Count == 0 && UpToDate(m, read, shell),
         };
+    }
+
+    /// <summary>The space layout's plan of the shell's text, or null when it does not read (a shell with no footprint, an error).</summary>
+    static LayoutPlan? PlanOf(ShellRead read)
+    {
+        try
+        {
+            if (read.Storeys.Count == 0 || read.Storeys.All(s => s.Grid == null)) return null;
+            var text = ShellLayout.Text(read);
+            var plan = LayoutPlan.Of(text.Text, SpaceLayouts.Inputs(text.Inputs));
+            return plan.Ok ? plan : null;
+        }
+        catch (CommandException) { return null; }
+    }
+
+    /// <summary>
+    /// A grid storey's boundaries with their roles (the segment brush's, decision 3749): each piece of a line between two spaces
+    /// (or a space and outside, <c>out</c>), its role (from code, or the shell's own edge when <c>override</c>). Null on a cut storey
+    /// (stage 6: built by the shell itself, no brush yet).
+    /// </summary>
+    static JsonArray? RolesJson(LayoutPlan? plan, string label)
+    {
+        var s = plan?.Storeys.FirstOrDefault(x => x.Name == label);
+        if (plan == null || s == null) return null;
+        string Name(int owner) => owner < 0 ? Lapin.Architecture.SpaceLayout.LayoutText.Outside : plan.Layout.Programme[owner].Id;
+        return new JsonArray([.. s.Pieces.Where(p => p.Role != "none").Select(p => (JsonNode)new JsonObject
+        {
+            ["a"] = p.Vertical ? new JsonArray(Mm.M(p.C), Mm.M(p.From)) : new JsonArray(Mm.M(p.From), Mm.M(p.C)),
+            ["b"] = p.Vertical ? new JsonArray(Mm.M(p.C), Mm.M(p.To)) : new JsonArray(Mm.M(p.To), Mm.M(p.C)),
+            ["low"] = Name(p.Low), ["high"] = Name(p.High), ["role"] = p.Role, ["override"] = p.Override,
+        })]);
     }
 
     /// <summary>A storey's areas by clear height (stage 7): full height, between the limits, under the lower one, and the rest at full height.</summary>

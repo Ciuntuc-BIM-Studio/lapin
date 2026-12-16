@@ -1,0 +1,198 @@
+/**
+ * The shell's edit mode, its later gestures (decisions 3749–3752; docs/plan-shell-volume.md): the pure helpers behind the
+ * segment brush (roles on the boundaries), a side split and pushed in part (a step), a diagonal knife dragged by its ends or
+ * its body, and the body in 3D (its faces by storey band, the face under a ray, a face dragged along its normal).
+ */
+
+import { knifeAt, outward, pushTo, type ShellKnife, type ShellRead, type ShellRolePiece, type ShellSegment, type ShellStorey, type XY } from './read';
+
+// ─── Roles (the segment brush) ─────────────────────────────────────────
+
+/** The roles a boundary can take, as the space layout's (`ROLES`), and `default`: back to the role from code. */
+export const SHELL_ROLES = ['shell', 'structural', 'partition', 'open', 'glazed', 'railing'] as const;
+export type ShellRole = typeof SHELL_ROLES[number];
+export type ShellBrush = ShellRole | 'default';
+
+export const OUTSIDE = 'outside';
+
+/** The piece under a point within `reach` (m), the nearest; null when none is. */
+export function rolePieceAt(storey: ShellStorey, p: { x: number; y: number }, reach: number): ShellRolePiece | null {
+  let best: ShellRolePiece | null = null, d = reach;
+  for (const s of storey.roles ?? []) {
+    const [ax, ay] = s.a, [bx, by] = s.b;
+    const ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey || 1;
+    const t = Math.max(0, Math.min(1, ((p.x - ax) * ex + (p.y - ay) * ey) / l2));
+    const dd = Math.hypot(p.x - (ax + t * ex), p.y - (ay + t * ey));
+    if (dd <= d) { d = dd; best = s; }
+  }
+  return best;
+}
+
+/**
+ * The edit the brush makes on a piece: the piece itself (`dir`, `at`, `from`, `to`), or with `whole` (Shift) every piece between
+ * its two spaces (`a`, `b`); `default` takes the piece's own role away. An error when nothing would change or the line has no
+ * space on either side.
+ */
+export function roleOp(storey: ShellStorey, piece: ShellRolePiece, brush: ShellBrush, whole: boolean): { op: Record<string, unknown> } | { error: string } {
+  const role = brush === 'default' ? null : brush;
+  if (whole) {
+    if (piece.low === OUTSIDE && piece.high === OUTSIDE) return { error: 'That line has no space on either side.' };
+    if (role && (storey.roles ?? []).filter((x) => same(x, piece)).every((x) => x.role === role && x.override)) return { error: 'The line has that role already.' };
+    return { op: { op: 'edge', storeyId: storey.storeyId, a: piece.low, b: piece.high, role } };
+  }
+  if (role && piece.role === role) return { error: 'The line has that role already.' };
+  if (!role && !piece.override) return { error: 'The line has its role from code already.' };
+  const dir = Math.abs(piece.a[0] - piece.b[0]) < 1e-9 ? 'x' : 'y';
+  const [c, o] = dir === 'x' ? [0, 1] : [1, 0];
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  return { op: { op: 'edge', storeyId: storey.storeyId, dir, at: r(piece.a[c]!), from: r(Math.min(piece.a[o]!, piece.b[o]!)), to: r(Math.max(piece.a[o]!, piece.b[o]!)), role } };
+}
+
+const same = (x: ShellRolePiece, p: ShellRolePiece) => (x.low === p.low && x.high === p.high) || (x.low === p.high && x.high === p.low);
+
+/** The pieces a Shift-click would paint: every piece between the two spaces. */
+export const wholeBoundary = (storey: ShellStorey, piece: ShellRolePiece): ShellRolePiece[] => (storey.roles ?? []).filter((x) => same(x, piece));
+
+// ─── Part of a side ───────────────────────────────────────────────────
+
+/** A side's coordinate along itself: x for a side facing N or S, y for one facing E or W. */
+const alongX = (seg: Pick<ShellSegment, 'a' | 'b'>) => Math.abs(seg.a[1] - seg.b[1]) < 1e-9;
+export const along = (seg: Pick<ShellSegment, 'a' | 'b'>, p: { x: number; y: number }) => (alongX(seg) ? p.x : p.y);
+
+/**
+ * Where a click with Alt splits a side: the coordinate along it, snapped to a grid axis across it within `reach`, else to the
+ * module; null when it falls within a module of either end.
+ */
+export function splitAt(seg: ShellSegment, p: { x: number; y: number }, axes: ShellRead['axes'], module = 0.1, reach = 0.3): number | null {
+  const x = alongX(seg);
+  const raw = x ? p.x : p.y;
+  let at = Math.round(raw / module) * module;
+  let best = reach;
+  for (const a of x ? axes.x : axes.y) if (Math.abs(a.at - raw) <= best) { best = Math.abs(a.at - raw); at = a.at; }
+  at = Math.round(at * 1e6) / 1e6;
+  const [lo, hi] = [Math.min(along(seg, { x: seg.a[0], y: seg.a[1] }), along(seg, { x: seg.b[0], y: seg.b[1] })), Math.max(along(seg, { x: seg.a[0], y: seg.a[1] }), along(seg, { x: seg.b[0], y: seg.b[1] }))];
+  return at - lo < module - 1e-9 || hi - at < module - 1e-9 ? null : at;
+}
+
+/** A side's parts between its split points (from low to high along it). */
+export function sideParts(seg: ShellSegment, splits: readonly number[] = []): [number, number][] {
+  const ends = [along(seg, { x: seg.a[0], y: seg.a[1] }), along(seg, { x: seg.b[0], y: seg.b[1] })].sort((a, b) => a - b) as [number, number];
+  const cuts = [...new Set(splits)].filter((v) => v > ends[0] + 1e-9 && v < ends[1] - 1e-9).sort((a, b) => a - b);
+  const pts = [ends[0], ...cuts, ends[1]];
+  return pts.slice(1).map((v, i) => [pts[i]!, v]);
+}
+
+/** The part of a side under a point (its from and to), or the whole side when it has no split. */
+export function partAt(seg: ShellSegment, splits: readonly number[] | undefined, p: { x: number; y: number }): [number, number] {
+  const parts = sideParts(seg, splits);
+  const v = along(seg, p);
+  return parts.find(([f, t]) => v >= f - 1e-9 && v <= t + 1e-9) ?? (v < parts[0]![0] ? parts[0]! : parts[parts.length - 1]!);
+}
+
+/** A part's two ends on the plan. */
+export function partEnds(seg: ShellSegment, part: [number, number]): [XY, XY] {
+  return alongX(seg) ? [[part[0], seg.a[1]], [part[1], seg.a[1]]] : [[seg.a[0], part[0]], [seg.a[0], part[1]]];
+}
+
+/** The push a part makes (the whole side when the part is all of it). */
+export function pushOp(storey: ShellStorey, seg: ShellSegment, by: number, above: boolean, part?: [number, number] | null): Record<string, unknown> {
+  const whole = !part || sideParts(seg).every(([f, t]) => Math.abs(f - part[0]) < 1e-9 && Math.abs(t - part[1]) < 1e-9);
+  return { op: 'push', storeyId: storey.storeyId, segment: seg.id, by, above, ...(whole ? {} : { from: part![0], to: part![1] }) };
+}
+
+// ─── Diagonal knives dragged ───────────────────────────────────────────
+
+export type DiagonalGrip = 'a' | 'b' | 'body';
+
+/** The grip of a diagonal knife under a point: an end within `reach`, else the body when on the line. */
+export function diagonalGrip(k: ShellKnife, p: { x: number; y: number }, reach: number): DiagonalGrip | null {
+  if (k.dir !== 'd') return null;
+  if (Math.hypot(p.x - k.pa![0], p.y - k.pa![1]) <= reach) return 'a';
+  if (Math.hypot(p.x - k.pb![0], p.y - k.pb![1]) <= reach) return 'b';
+  const [ax, ay] = k.a, [bx, by] = k.b, ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - ax) * ex + (p.y - ay) * ey) / l2));
+  return Math.hypot(p.x - (ax + t * ex), p.y - (ay + t * ey)) <= reach ? 'body' : null;
+}
+
+const mod = (v: number, m = 0.1) => Math.round(Math.round(v / m) * m * 1e6) / 1e6;
+
+/**
+ * A diagonal knife dragged: an end moved to the pointer (on the module; dropped on another knife, the knife stops there, a T),
+ * or the body moved by the drag (both points by the same step on the module). The op, or null when nothing moves.
+ */
+export function diagonalDrop(k: ShellKnife, grip: DiagonalGrip, p0: { x: number; y: number }, p: { x: number; y: number }, storey: ShellStorey, reach: number):
+  { op: Record<string, unknown>; a: XY; b: XY } | null {
+  const pa = k.pa ?? k.a, pb = k.pb ?? k.b;
+  if (grip === 'body') {
+    const dx = mod(p.x - p0.x), dy = mod(p.y - p0.y);
+    if (dx === 0 && dy === 0) return null;
+    const a: XY = [mod(pa[0] + dx), mod(pa[1] + dy)], b: XY = [mod(pb[0] + dx), mod(pb[1] + dy)];
+    return { op: { op: 'setKnife', id: k.id, a, b }, a, b };
+  }
+  const others: ShellStorey = { ...storey, knives: (storey.knives ?? []).filter((x) => x.id !== k.id) };
+  const near = knifeAt(others, p, reach);
+  let to: XY = [mod(p.x), mod(p.y)];
+  // Snapped onto an orthogonal knife's line (it lies on the module); a diagonal's crossing is left to the engine's T.
+  if (near && near.dir === 'x') to = [near.at, mod(p.y)];
+  if (near && near.dir === 'y') to = [mod(p.x), near.at];
+  const a: XY = grip === 'a' ? to : pa, b: XY = grip === 'b' ? to : pb;
+  if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.1) return null;
+  if (Math.abs(a[0] - pa[0]) < 1e-9 && Math.abs(a[1] - pa[1]) < 1e-9 && Math.abs(b[0] - pb[0]) < 1e-9 && Math.abs(b[1] - pb[1]) < 1e-9) return null;
+  const end = grip === 'a' ? 'from' : 'to';
+  return { op: { op: 'setKnife', id: k.id, a, b, [end]: near ? near.id : null }, a, b };
+}
+
+// ─── The body in 3D ───────────────────────────────────────────────────
+
+/** A face of the body: one side of one storey's footprint, between the storey's level and the next. */
+export interface BodyFace { storey: number; seg: ShellSegment; z0: number; z1: number }
+
+/** The body's side faces, storey by storey (each storey's band: its level to its level plus its height). */
+export function bodyFaces(read: ShellRead): BodyFace[] {
+  return read.storeys.flatMap((s, i) => s.segments.map((seg) => ({ storey: i, seg, z0: s.elevation, z1: s.elevation + s.height })));
+}
+
+type V3 = { x: number; y: number; z: number };
+
+/** The nearest face a ray meets (from the camera, `dir` need not be unit), with the point it meets it at; null when none. */
+export function faceAtRay(faces: readonly BodyFace[], origin: V3, dir: V3): { face: BodyFace; point: V3; t: number } | null {
+  let best: { face: BodyFace; point: V3; t: number } | null = null;
+  for (const f of faces) {
+    const [ax, ay] = f.seg.a, [bx, by] = f.seg.b;
+    const [nx, ny] = outward(f.seg);
+    const den = dir.x * nx + dir.y * ny;
+    if (Math.abs(den) < 1e-12) continue;
+    const t = ((ax - origin.x) * nx + (ay - origin.y) * ny) / den;
+    if (t <= 0 || (best && t >= best.t)) continue;
+    const q = { x: origin.x + dir.x * t, y: origin.y + dir.y * t, z: origin.z + dir.z * t };
+    if (q.z < f.z0 - 1e-9 || q.z > f.z1 + 1e-9) continue;
+    const ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey || 1;
+    const u = ((q.x - ax) * ex + (q.y - ay) * ey) / l2;
+    if (u < -1e-9 || u > 1 + 1e-9) continue;
+    best = { face: f, point: q, t };
+  }
+  return best;
+}
+
+/**
+ * Where a face dragged from `hit` lies when the pointer's ray is (origin, dir): the point of the line through the hit along the
+ * face's outward normal nearest to the ray, read in plan, then snapped as the plan's drag snaps it (`pushTo`). Null when the ray
+ * runs along that line.
+ */
+export function faceDrag(face: BodyFace, hit: V3, origin: V3, dir: V3, axes: ShellRead['axes'], reach = 0.3): { by: number; at: number; axis: string | null; plan: { x: number; y: number } } | null {
+  const [nx, ny] = outward(face.seg);
+  // Closest points of the line hit + s·n and the ray origin + t·dir.
+  const w = { x: hit.x - origin.x, y: hit.y - origin.y, z: hit.z - origin.z };
+  const a = 1, b = nx * dir.x + ny * dir.y, c = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
+  const d = nx * w.x + ny * w.y, e = dir.x * w.x + dir.y * w.y + dir.z * w.z;
+  const den = a * c - b * b;
+  if (den < 1e-9 * c) return null;
+  const s = (b * e - c * d) / den;
+  const plan = { x: hit.x + nx * s, y: hit.y + ny * s };
+  return { ...pushTo(face.seg, plan, axes, 0.1, reach), plan };
+}
+
+/** The knives drawn as vertical planes on their storeys' bands: [a, b, z0, z1] (user knives and the grid's alike). */
+export function knifePlanes(read: ShellRead): { id: string; a: XY; b: XY; z0: number; z1: number; storey: number }[] {
+  return read.storeys.flatMap((s, i) => (s.knives ?? []).map((k) => ({ id: k.id, a: k.a, b: k.b, z0: s.elevation, z1: s.elevation + s.height, storey: i })));
+}

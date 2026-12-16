@@ -6,7 +6,7 @@ summary: Modelezi o singură dată corpul clădirii, pe etaje, dintr-o piesă pa
 
 **Anvelopa** e corpul clădirii înainte de încăperi: câte o amprentă pe etaj, tăiată dintr-o piesă parametrică la înălțimea de secționare a planului fiecărui etaj. Rămâne doar în proiect și nu se scrie niciodată în IFC; pereții, planșeele și încăperile pe care le construiește sunt elemente obișnuite și se exportă ca de obicei.
 
-Ce merge acum: corpul, etajele lui, retragerile și consolele, cuțitele care taie fiecare etaj în celule, încăperile făcute din celule, cerințele și verificările, Ajustează pe cuțite, stilurile, celulele de compartimentare ale notebook-ului desenate dintr-o anvelopă și construirea a tot. Pașii care urmează se văd estompați.
+Ce merge acum: corpul, etajele lui, retragerile, decroșurile și consolele, cuțitele care taie fiecare etaj în celule, încăperile făcute din celule, rolurile limitelor, cerințele și verificările, Ajustează pe cuțite, stilurile, corpul în 3D, schița corpului în editorul de piese, celulele de compartimentare ale notebook-ului desenate dintr-o anvelopă și construirea a tot.
 
 ## Pornești o anvelopă
 
@@ -20,15 +20,32 @@ Modul de editare funcționează ca în Blender: editezi modelul abstract, iar mo
 
 - Planul se estompează, iar peste el se desenează amprenta anvelopei pe etajul ales, cu etajul de dedesubt ca fantomă punctată.
 - În panglică apare o filă proprie, **Anvelopă**, cât timp e deschis modul de editare. Are pașii, *Revino la „Ca dedesubt”*, *Construiește*, *Aplică* și *Renunță*.
-- Panoul din dreapta arată pașii (Corp, Cuțite, Încăperi, Ajustare, Stil, Construire, Acoperiș), filele etajelor, aria amprentei și parametrii piesei.
+- Panoul din dreapta arată pașii (Corp, Cuțite, Încăperi, Roluri, Ajustare, Stil, Construire, Acoperiș), filele etajelor, aria amprentei și parametrii piesei.
+- *Revino la „Ca dedesubt”* din panglică e activ doar pe un etaj cu modificări proprii și se actualizează imediat după fiecare modificare.
 
 **Muți o latură:** tragi de o latură a amprentei. Se prinde de axe, altfel la 10 cm. Poți și să dai clic pe latură și să scrii cu cât o muți (pozitiv înseamnă în afară). Mutarea se aplică doar etajului acela; ține apăsat <kbd>Shift</kbd> când tragi sau apasă *Și cele de deasupra* ca să se aplice și tuturor etajelor de deasupra.
+
+**Muți o parte dintr-o latură:** dai <kbd>Alt</kbd>-clic pe latură unde vrei s-o împarți; punctul se prinde de o axă, altfel la 10 cm, și e marcat peste latură. O mai împarți o dată și tragi de partea dintre cele două puncte: se mută doar partea aceea, iar amprenta capătă un decroș. O parte de la un colț are nevoie de o singură împărțire. Clic pe o parte ca s-o alegi, apoi scrii cu cât o muți, ca pentru o latură întreagă; *Toată latura* revine la latura întreagă.
+
+![Latura de sud împărțită de două ori și partea din mijloc împinsă înăuntru cu 1,50 m: un decroș la parter](shots/shell-step.webp)
 
 **Ca dedesubt:** un etaj fără modificări proprii le preia pe cele ale etajului de dedesubt (o iconiță de legătură pe fila lui). Când modifici un etaj, cel de deasupra rămâne cum era. *Revino la „Ca dedesubt”* îi redă unui etaj legătura.
 
 **Terase și console:** unde un etaj e retras, acoperișul rămas dedesubt apare cu verde, ca terasă; unde iese peste etajul de dedesubt, apare cu roșu, ca consolă, pentru structură.
 
 **Parametri:** scrii o nouă *Lățime* sau *Adâncime*. Modificările tale urmează, fiindcă fiecare își amintește încotro e orientată latura ei.
+
+**Editează corpul…** deschide corpul în **editorul de piese** din Studio: schița cu constrângerile ei, pașii și parametrii, ca la orice piesă. Un corp ținut în anvelopă (cum e al unei anvelope noi) devine întâi o piesă a proiectului, numită după anvelopă (*Shell 1 body*), într-un singur pas de anulare împreună cu ce schimbaseși; de atunci anvelopa citește piesa aceea. Editezi schița, adaugi un pas (o împingere/tragere, o operație booleană), schimbi o valoare implicită, apoi *Termină piesa*: revii în modul de editare al anvelopei, citită din nou din piesă. Piesa apare printre piesele proiectului, deci poate fi exportată sau folosită din nou.
+
+![Corpul anvelopei în editorul de piese: schița complet constrânsă, parametrii ei](shots/shell-body-part.webp)
+
+## Corpul în 3D
+
+Deschide vederea 3D cât timp e deschis modul de editare: corpul e desenat pe etaje, translucid, conturat la nivelul fiecărui etaj, unde e tăiat, cuțitele ca planuri verticale, iar etajul pe care îl editezi mai luminos. Ce a construit anvelopa e estompat, ca în plan.
+
+În pasul *Corp*, tragi de o față a fațadei: se mută pe normala ei, doar în banda etajului ei, cu prinderile din plan (axe, altfel 10 cm), iar etajul de deasupra rămâne cum era. Ține <kbd>Shift</kbd> când dai drumul ca s-o muți pe acest etaj și pe toate cele de deasupra. Un clic pe o față alege etajul și latura ei în panou.
+
+![Fața de sud a etajului de sus trasă în afară cu 1,50 m în 3D: etajul evidențiat, consola lui spusă în panou](shots/shell-3d.webp)
 
 ## Cuțite
 
@@ -62,6 +79,10 @@ O amprentă cu o latură înclinată (o fațadă în unghi) se taie în **celule
 
 ![O fațadă estică înclinată, un cuțit peste x și un cuțit oblic care se oprește la el: trei celule tăiate](shots/shell-cut.webp)
 
+**Muți un cuțit oblic:** îl selectezi, apoi tragi de unul din capete (mânerele rotunde) sau de corpul lui. Capetele rămân pe modulul de 10 cm; un capăt lăsat pe alt cuțit trece pe linia lui și se oprește acolo, un T. Tras de corp, se mută ambele capete împreună.
+
+![Capătul unui cuțit oblic lăsat pe axa de la x 6, apoi corpul lui mutat cu jumătate de metru](shots/shell-diagonal.webp)
+
 Celulele tăiate primesc încăperi, cerințe și stiluri ca celelalte. Anvelopa le construiește singură: un perete pe fiecare latură a amprentei (și pe cea înclinată), un perete unde se întâlnesc două încăperi (pe o axă unul structural, altfel un perete despărțitor), o încăpere pentru fiecare încăpere din program și planșeul pe amprentă.
 
 ![Construit: peretele înclinat, peretele despărțitor oblic și o încăpere pe celulă](shots/shell-cut-built.webp)
@@ -79,6 +100,18 @@ Alege **Încăperi** ca să dai celulele încăperilor dorite. Panoul arată **p
 ![Pasul Încăperi: programul ca paletă, livingul pe două celule, celulele neatribuite hașurate, cerințele verificate](shots/shell-rooms.webp)
 
 Odată ce o încăpere are celule, construirea îi pune ușile și ferestrele după funcție, prin configuratorul de încăperi, ca la compartimentare. O scară din program se construiește ca scară.
+
+## Roluri
+
+Pasul **Roluri** e [pensula de segmente a compartimentării](space-layout.md) pe anvelopă. Limitele sunt desenate cu stilurile de linie ale rolurilor lor din plan: linie groasă pentru anvelopă, gri pentru structural, subțire pentru un perete despărțitor, punctată pentru deschis (fără perete), albastră și dublă pentru vitrat, cu liniuțe pentru o balustradă. Implicit, conturul anvelopei e perete de anvelopă, o linie pe o axă e structurală, iar celelalte sunt despărțitoare.
+
+- Alegi un rol: *Perete de anvelopă*, *Structural*, *Partiție*, *Deschis (fără perete)*, *Vitrate* sau *Balustradă*, apoi dai clic pe o limită: bucata aceea îl primește.
+- Ține <kbd>Shift</kbd> ca să-l dai întregii limite dintre cele două încăperi (sau celule) de o parte și de alta.
+- *Din cod* ia înapoi rolul propriu al unei bucăți. O bucată cu rol propriu are un punct la mijloc.
+
+Rolurile se păstrează în anvelopă și se construiesc: o limită vitrată devine perete cortină, o balustradă devine balustradă, una deschisă o linie de separare a încăperilor. Pe un etaj tăiat de o latură înclinată sau de un cuțit oblic, limitele își iau deocamdată rolurile din cod.
+
+![Pasul Roluri: o bucată vitrată și, cu Shift, toată limita dintre două încăperi deschisă](shots/shell-roles.webp)
 
 ## Mansarde, acoperișuri și spații pe două niveluri
 
@@ -145,12 +178,11 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 
 ## Ce nu există încă
 
-- Rolurile (deschis, vitrat) se stabilesc în Python sau cu linii `edge` într-o celulă de compartimentare; planul nu are încă o pensulă pentru ele.
+- Pe un etaj de celule tăiate (o latură înclinată, un cuțit oblic), limitele își iau rolurile din cod; pensula merge pe celelalte etaje.
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
 - Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
-- Pe un etaj de celule tăiate, Ajustează nu mută nimic, ușile și ferestrele nu se pun încă după funcție, o scară nu se construiește, iar planșeul urmează linia amprentei (nu fața exterioară a pereților). Un cuțit oblic se mută ștergându-l și desenându-l din nou.
-- O latură se mută întreagă: încă nu poți muta doar o parte din ea.
-- Împingerea și tragerea în 3D nu există încă. Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte. Un spațiu pe două niveluri pe un etaj de celule tăiate nu are încă gol în placă.
-- Schița corpului se editează deocamdată doar prin parametrii ei. Editarea în editorul de piese vine mai târziu.
+- Pe un etaj de celule tăiate, Ajustează nu mută nimic, ușile și ferestrele nu se pun încă după funcție, o scară nu se construiește, iar planșeul urmează linia amprentei (nu fața exterioară a pereților).
+- Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte. Un spațiu pe două niveluri pe un etaj de celule tăiate nu are încă gol în placă.
+- În 3D o față se mută pe normala ei, în banda etajului ei; o parte de față (o împărțire) se mută în plan.
 
 În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

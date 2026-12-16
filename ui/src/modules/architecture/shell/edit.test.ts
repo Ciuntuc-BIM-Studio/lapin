@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { bodyFaces, diagonalDrop, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
+import type { ShellKnife, ShellRead, ShellRolePiece, ShellSegment, ShellStorey } from './read';
+
+const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
+  ({ id, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), facing, hole: false, axis: null });
+const SIDES = [seg('l0s0', [0, 0], [12, 0], 'S'), seg('l0s1', [12, 0], [12, 9], 'E'), seg('l0s2', [12, 9], [0, 9], 'N'), seg('l0s3', [0, 9], [0, 0], 'W')];
+const piece = (a: [number, number], b: [number, number], low: string, high: string, role: string, override = false): ShellRolePiece => ({ a, b, low, high, role, override });
+const ROLES = [
+  piece([6, 0], [6, 4.5], 'u1_a', 'u1_b', 'partition'),
+  piece([6, 4.5], [6, 9], 'u1_c', 'u1_d', 'partition'),
+  piece([6, 9], [6, 12], 'u1_c', 'u1_d', 'glazed', true),
+  piece([0, 0], [6, 0], 'outside', 'u1_a', 'shell'),
+];
+const knife = (k: Partial<ShellKnife>): ShellKnife => ({
+  id: 'k', dir: 'x', at: 0, kind: 'free', axis: null, offset: null, value: null, ref: '', label: '', auto: false, every: false, from: 0, to: 9,
+  fromKnife: null, toKnife: null, a: [0, 0], b: [0, 9], ...k,
+});
+const storey = (extra: Partial<ShellStorey> = {}): ShellStorey => ({
+  id: 's/P', storeyId: 'P', name: 'P', elevation: 0, height: 3, cut: 1.2, own: false, from: null, edits: [], orthogonal: true, base: [], rings: [],
+  area: 108, segments: SIDES, terraces: [], cantilevers: [], problems: [], roles: ROLES, ...extra,
+});
+const AXES = { x: [{ name: 'A', at: 0 }, { name: 'B', at: 4.2 }], y: [{ name: '1', at: 0 }] };
+
+describe('the segment brush in the shell (decision 3749)', () => {
+  it('finds the piece under the pointer and paints it, or with Shift the whole boundary between its spaces', () => {
+    const s = storey();
+    const p = rolePieceAt(s, { x: 6.1, y: 2 }, 0.3)!;
+    expect(p.low).toBe('u1_a');
+    expect(rolePieceAt(s, { x: 3, y: 4 }, 0.3)).toBeNull();
+    expect(roleOp(s, p, 'glazed', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 0, to: 4.5, role: 'glazed' } });
+    // A piece across y: at its y, from and to along x.
+    expect(roleOp(s, ROLES[3]!, 'structural', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'y', at: 0, from: 0, to: 6, role: 'structural' } });
+    // Shift: the spaces' whole boundary; two pieces lie between u1_c and u1_d.
+    expect(roleOp(s, ROLES[1]!, 'open', true)).toEqual({ op: { op: 'edge', storeyId: 'P', a: 'u1_c', b: 'u1_d', role: 'open' } });
+    expect(wholeBoundary(s, ROLES[1]!)).toHaveLength(2);
+    // From code: only a piece with a role of its own; the same role again changes nothing.
+    expect(roleOp(s, ROLES[2]!, 'default', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 9, to: 12, role: null } });
+    expect('error' in roleOp(s, p, 'default', false)).toBe(true);
+    expect('error' in roleOp(s, p, 'partition', false)).toBe(true);
+    expect('error' in roleOp(s, piece([0, 0], [1, 0], 'outside', 'outside', 'none'), 'open', true)).toBe(true);
+  });
+});
+
+describe('part of a side pushed (decision 3751)', () => {
+  it('splits a side on the module or an axis, finds the part under the pointer and pushes only it', () => {
+    const south = SIDES[0]!;
+    expect(splitAt(south, { x: 4.13, y: 0 }, AXES)).toBe(4.2); // onto axis B
+    expect(splitAt(south, { x: 7.04, y: 0 }, AXES)).toBe(7);
+    expect(splitAt(south, { x: 0.04, y: 0 }, AXES)).toBeNull(); // at an end
+    expect(sideParts(south, [7, 4.2])).toEqual([[0, 4.2], [4.2, 7], [7, 12]]);
+    expect(partAt(south, [4.2, 7], { x: 5, y: 0.1 })).toEqual([4.2, 7]);
+    expect(partEnds(south, [4.2, 7])).toEqual([[4.2, 0], [7, 0]]);
+    expect(partEnds(SIDES[1]!, [2, 3])).toEqual([[12, 2], [12, 3]]);
+    const s = storey();
+    expect(pushOp(s, south, -2, false, [4.2, 7])).toEqual({ op: 'push', storeyId: 'P', segment: 'l0s0', by: -2, above: false, from: 4.2, to: 7 });
+    // The whole side: an ordinary push.
+    expect(pushOp(s, south, 1, true, [0, 12])).toEqual({ op: 'push', storeyId: 'P', segment: 'l0s0', by: 1, above: true });
+    expect(pushOp(s, south, 1, true, null)).toEqual({ op: 'push', storeyId: 'P', segment: 'l0s0', by: 1, above: true });
+  });
+});
+
+describe('a diagonal knife dragged (decision 3751)', () => {
+  const d = knife({ id: 'k3', dir: 'd', a: [0, 0], b: [6, 6], pa: [1, 1], pb: [5, 5] });
+  const x = knife({ id: 'k1', dir: 'x', at: 8, a: [8, 0], b: [8, 9] });
+  const s = storey({ knives: [d, x] });
+  it('takes an end or the body', () => {
+    expect(diagonalGrip(d, { x: 1.1, y: 1 }, 0.3)).toBe('a');
+    expect(diagonalGrip(d, { x: 5, y: 4.9 }, 0.3)).toBe('b');
+    expect(diagonalGrip(d, { x: 3, y: 3.1 }, 0.3)).toBe('body');
+    expect(diagonalGrip(d, { x: 3, y: 5 }, 0.3)).toBeNull();
+  });
+  it('moves an end on the module, onto another knife as a T, or the body by a step on the module', () => {
+    expect(diagonalDrop(d, 'b', { x: 5, y: 5 }, { x: 6.33, y: 4.96 }, s, 0.3)!.op).toEqual({ op: 'setKnife', id: 'k3', a: [1, 1], b: [6.3, 5], to: null });
+    // Dropped near the knife at x 8: onto its line, stopping there.
+    expect(diagonalDrop(d, 'b', { x: 5, y: 5 }, { x: 7.85, y: 6.04 }, s, 0.3)!.op).toEqual({ op: 'setKnife', id: 'k3', a: [1, 1], b: [8, 6], to: 'k1' });
+    expect(diagonalDrop(d, 'a', { x: 1, y: 1 }, { x: 0.52, y: 2.01 }, s, 0.3)!.op).toEqual({ op: 'setKnife', id: 'k3', a: [0.5, 2], b: [5, 5], from: null });
+    expect(diagonalDrop(d, 'body', { x: 3, y: 3 }, { x: 4.04, y: 2.49 }, s, 0.3)!.op).toEqual({ op: 'setKnife', id: 'k3', a: [2, 0.5], b: [6, 4.5] });
+    expect(diagonalDrop(d, 'body', { x: 3, y: 3 }, { x: 3.02, y: 3.01 }, s, 0.3)).toBeNull();
+    // Both ends on one point: refused.
+    expect(diagonalDrop(d, 'b', { x: 5, y: 5 }, { x: 1.02, y: 1.01 }, s, 0.3)).toBeNull();
+  });
+});
+
+describe('the body in 3D (decision 3750)', () => {
+  const read = {
+    axes: AXES,
+    storeys: [storey(), storey({ storeyId: 'E', name: 'E', elevation: 3, height: 3, knives: [knife({ id: 'k1', at: 6, a: [6, 0], b: [6, 9] })] })],
+  } as unknown as ShellRead;
+  it('gives each storey band its faces and the knives their planes', () => {
+    const faces = bodyFaces(read);
+    expect(faces).toHaveLength(8);
+    expect(faces[5]).toMatchObject({ storey: 1, z0: 3, z1: 6 });
+    expect(knifePlanes(read)).toEqual([{ id: 'k1', a: [6, 0], b: [6, 9], z0: 3, z1: 6, storey: 1 }]);
+  });
+  it('finds the face a ray meets first, on its storey band', () => {
+    const faces = bodyFaces(read);
+    // From the south, looking north at 4.5 m high: the upper storey's south face.
+    const hit = faceAtRay(faces, { x: 5, y: -20, z: 4.5 }, { x: 0, y: 1, z: 0 })!;
+    expect(hit.face.seg.id).toBe('l0s0');
+    expect(hit.face.storey).toBe(1);
+    expect(hit.point).toEqual({ x: 5, y: 0, z: 4.5 });
+    // Past the body's end: nothing.
+    expect(faceAtRay(faces, { x: 20, y: -20, z: 1 }, { x: 0, y: 1, z: 0 })).toBeNull();
+    expect(faceAtRay(faces, { x: 5, y: -20, z: 7 }, { x: 0, y: 1, z: 0 })).toBeNull();
+  });
+  it('drags a face along its normal where the pointer\'s ray meets its vertical plane, snapped as in plan', () => {
+    const face = bodyFaces(read)[4]!; // the upper south face
+    // A ray from above the south, crossing the face's normal line 2 m out: pulled out 2 m.
+    const r = faceDrag(face, { x: 5, y: 0, z: 4.5 }, { x: 5, y: -12, z: 14 }, { x: 0, y: 10, z: -9.5 }, AXES)!;
+    expect(r.by).toBeCloseTo(2, 6);
+    expect(r.at).toBeCloseTo(-2, 6);
+    // A ray along the normal's line: no answer.
+    expect(faceDrag(face, { x: 5, y: 0, z: 4.5 }, { x: 5, y: -9, z: 4.5 }, { x: 0, y: 1, z: 0 }, AXES)).toBeNull();
+  });
+});
