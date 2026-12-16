@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { releaseMaterial } from './materialRelease';
 import { resortWhileMoving, type SortedFor } from './orbitFrame';
 
 /** A member: one see-through object's triangles in the batch. */
@@ -227,6 +228,7 @@ export class ThroughBatch {
   dispose(): void {
     this.object.removeFromParent();
     this.object.geometry.dispose();
-    (this.object.material as THREE.Material).dispose();
+    // A moment later (in-app report #330): the batches made again at once keep its shader program compiled.
+    releaseMaterial(this.object.material as THREE.Material);
   }
 }

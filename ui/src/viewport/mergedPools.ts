@@ -26,6 +26,7 @@
  */
 
 import * as THREE from 'three';
+import { releaseMaterial } from './materialRelease';
 import { MAX_16, type MergedArrays } from './mergeArrays';
 
 /** A pool's cell: chunk bands of height (CHUNK_Z each) and chunk cells a side in plan (CHUNK_XY each). */
@@ -307,6 +308,7 @@ export class MergedPool {
     this.parts.clear();
     this.object.removeFromParent();
     this.object.geometry.dispose();
-    if (this.ownMaterial) (this.object.material as THREE.Material).dispose();
+    // A moment later (in-app report #330): a batch made again keeps its shader program compiled.
+    if (this.ownMaterial) releaseMaterial(this.object.material as THREE.Material);
   }
 }

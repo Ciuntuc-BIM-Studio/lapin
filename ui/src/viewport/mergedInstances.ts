@@ -32,6 +32,7 @@
  */
 
 import * as THREE from 'three';
+import { releaseMaterial } from './materialRelease';
 import { batchShown, sizeClassOf, type CameraPose, type LodOptions, poseMoved } from './mergedLod';
 import { pixelsPerMetre, type LodCamera } from './lod';
 
@@ -227,7 +228,7 @@ export class MergedInstances {
     for (const s of b.shapes.values()) if (s.mesh) s.mesh.dispose();
     b.shapes.clear();
     this.root.remove(b.object);
-    b.material.dispose();
+    releaseMaterial(b.material);
   }
 
   /** An element's instances drawn (true) or not (it draws as itself). */

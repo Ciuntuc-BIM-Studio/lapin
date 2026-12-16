@@ -12,6 +12,7 @@ import { setSunlight, useSunlight } from '../platform/sunlight';
 import { pickable, pickHandlers } from '../platform/scope';
 import { doubleClickEdit } from './doubleClickEdit';
 import * as THREE from 'three';
+import { releaseMaterial } from './materialRelease';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
@@ -568,7 +569,8 @@ function dispose(o: THREE.Object3D) {
     if (m.userData.shared) return;
     const map = (m as THREE.MeshStandardMaterial).map;
     if (map && !map.userData.shared) map.dispose();
-    m.dispose();
+    // A moment later (in-app report #330): the new elements drawn first keep its shader program compiled.
+    releaseMaterial(m);
   };
   o.traverse((c) => {
     const m = c as THREE.Mesh;
