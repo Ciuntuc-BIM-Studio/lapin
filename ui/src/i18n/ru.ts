@@ -30,6 +30,10 @@ export const RU: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: не проверяется. Измеряется по внутреннему краю или на таком расстоянии от него, как требуют ваши нормы.",
   "Smooth underside (a helical slab)": "Гладкий низ (винтовая плита)",
   "Tread at the inner side": "Проступь с внутренней стороны",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Слои сверху вниз: последний — нижняя поверхность потолка.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Многослойная конструкция (например, плита под утеплителем) вместо одной плиты; каждый слой чертится, штрихуется и считается отдельно",
+  "The layer that carries the ceiling (the board)": "Слой, который несёт потолок (плита)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Закрепить ленту: она остаётся открытой под вкладками",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Открепить ленту: она скрывается после инструмента или щелчка снаружи и открывается из своей вкладки",

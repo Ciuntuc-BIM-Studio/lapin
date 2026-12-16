@@ -30,6 +30,10 @@ export const IT: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: non verificata. Misurata sul bordo interno, o alla distanza da esso richiesta dalla tua normativa.",
   "Smooth underside (a helical slab)": "Intradosso liscio (soletta elicoidale)",
   "Tread at the inner side": "Pedata sul lato interno",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Strati dall'alto in basso: l'ultimo è l'intradosso del controsoffitto.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Una stratigrafia (una lastra sotto l'isolante, per esempio) invece di una sola lastra; ogni strato disegnato, campito e computato a sé",
+  "The layer that carries the ceiling (the board)": "Lo strato che regge il controsoffitto (la lastra)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fissa la barra multifunzione: resta aperta sotto le schede",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Sblocca la barra multifunzione: si nasconde dopo uno strumento o un clic fuori e si apre dalla sua scheda",

@@ -30,6 +30,10 @@ export const UK: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: не перевіряється. Вимірюється по внутрішньому краю або на такій відстані від нього, як вимагають ваші норми.",
   "Smooth underside (a helical slab)": "Гладкий низ (гвинтова плита)",
   "Tread at the inner side": "Проступ з внутрішнього боку",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Шари згори вниз: останній — нижня поверхня стелі.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Багатошарова конструкція (наприклад, плита під утеплювачем) замість однієї плити; кожен шар креслиться, штрихується й рахується окремо",
+  "The layer that carries the ceiling (the board)": "Шар, що несе стелю (плита)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Закріпити стрічку: вона залишається відкритою під вкладками",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Відкріпити стрічку: вона ховається після інструмента або клацання поза нею й відкривається зі своєї вкладки",

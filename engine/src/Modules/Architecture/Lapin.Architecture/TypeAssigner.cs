@@ -10,7 +10,7 @@ namespace Lapin.Architecture;
 /// </summary>
 public sealed class TypeAssigner : ITypeAssigner
 {
-    public IReadOnlyCollection<string> TypeClasses { get; } = [IfcClass.WallType, IfcClass.SlabType, IfcClass.DoorType, IfcClass.WindowType, Roofs.RoofTypes.Class];
+    public IReadOnlyCollection<string> TypeClasses { get; } = [IfcClass.WallType, IfcClass.SlabType, IfcClass.DoorType, IfcClass.WindowType, Roofs.RoofTypes.Class, Ceilings.TypeClass];
 
     public void Assign(IEdit edit, IServices services, Entity element, Entity type)
     {
@@ -30,6 +30,9 @@ public sealed class TypeAssigner : ITypeAssigner
                 break;
             case IfcClass.Slab:
                 Slabs.SetType(edit, element, type);
+                break;
+            case Ceilings.Class:
+                Ceilings.SetType(edit, element, type);
                 break;
             case IfcClass.Door or IfcClass.Window:
                 Openings.SetType(edit, element, type);
@@ -51,6 +54,7 @@ public sealed class TypeAssigner : ITypeAssigner
                 WallSweepTypes.Rebuild(edit, edit.Model.Get(e.Id)!);
             }
             else if (type.Class == IfcClass.SlabType && e.Class == IfcClass.Slab) Slabs.SetType(edit, e, edit.Model.Get(type.Id)!);
+            else if (type.Class == Ceilings.TypeClass && e.Class == Ceilings.Class) Ceilings.SetType(edit, e, edit.Model.Get(type.Id)!);
         }
     }
 }

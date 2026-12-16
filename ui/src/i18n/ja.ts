@@ -39,6 +39,10 @@ export const JA: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0：チェックしません。内側の縁で、または規準が定める距離だけ内側の縁から離れた位置で測ります。",
   "Smooth underside (a helical slab)": "滑らかな下面（らせん状スラブ）",
   "Tread at the inner side": "内側の踏面",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "層は上から下へ：最後の層が天井の下面です。",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "1枚のボードの代わりに層構成（断熱材の下のボードなど）。各層を個別に作図・ハッチング・数量算出します",
+  "The layer that carries the ceiling (the board)": "天井を支える層（ボード）",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "リボンを固定: タブの下で開いたままになります",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "リボンの固定を解除: ツールを使うか外をクリックすると隠れ、タブから開きます",

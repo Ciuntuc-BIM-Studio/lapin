@@ -28,6 +28,10 @@ export const RO: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: nu se verifică. Măsurată pe marginea interioară sau cât de departe de ea cer normele tale.",
   "Smooth underside (a helical slab)": "Intrados neted (placă elicoidală)",
   "Tread at the inner side": "Treapta pe latura interioară",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Straturile de sus în jos: ultimul e fața de dedesubt a tavanului.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "O stratificație (o placă sub izolație, de pildă) în locul unei singure plăci; fiecare strat desenat, hașurat și măsurat separat",
+  "The layer that carries the ceiling (the board)": "Stratul care poartă tavanul (placa)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fixează ribbonul: rămâne deschis sub file",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Eliberează ribbonul: se ascunde după o unealtă sau un clic în afară și se deschide din filă",

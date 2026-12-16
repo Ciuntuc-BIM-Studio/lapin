@@ -38,6 +38,10 @@ export const LT: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: netikrinama. Matuojama ties vidiniu kraštu arba tokiu atstumu nuo jo, kokio reikalauja jūsų normos.",
   "Smooth underside (a helical slab)": "Lygi apačia (sraigtinė plokštė)",
   "Tread at the inner side": "Pakopa vidinėje pusėje",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Sluoksniai iš viršaus į apačią: paskutinis yra lubų apatinė pusė.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Sluoksnių sandara (pvz., plokštė po izoliacija) vietoj vienos plokštės; kiekvienas sluoksnis braižomas, užbrūkšniuojamas ir skaičiuojamas atskirai",
+  "The layer that carries the ceiling (the board)": "Sluoksnis, laikantis lubas (plokštė)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Prisegti juostą: ji lieka atvira po kortelėmis",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Atsegti juostą: ji paslepiama po įrankio ar paspaudimo šalia ir atsidaro iš savo kortelės",

@@ -9,12 +9,17 @@
 import { EllipseShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Fan, Grid3x3, LayoutGrid, Lightbulb, Plus, Settings2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Fan, Grid3x3, LayoutGrid, Lightbulb, Plus, Settings2, Trash2, X } from 'lucide-react';
 import type { NodeDto } from '../../engine/protocol';
 import type { ToolDef } from '../../platform/module';
 import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
-import { ofClass, relatedOf, typeOf } from '../../engine/model';
+import { materialName, ofClass, relatedOf, typeLayers, typeOf } from '../../engine/model';
+import { CATEGORY_TIP, LayerCategory } from './LayerCategory';
+import { flagsJson, flagsOf } from './layerFlags';
+import { moveLayer } from './reverseLayers';
+import { totalThickness } from '../../shell/layerStackOps';
+import { formatLength } from '../../engine/unitsStore';
 import { LengthField, NumberField } from '../../shell/cells';
 import { gridFrame, gridSpecOf, normTurn } from './ceilingGrid';
 import { MaterialPicker } from '../core/MaterialPicker';
@@ -73,6 +78,17 @@ function Mm({ label, value, onChange }: { label: string; value: number; onChange
   );
 }
 
+/**
+ * A plain ceiling's layer as the dialog holds it (in-app report #328): its material, thickness and category; what the
+ * engine keeps besides (a note, a priority, its own graphics) passed back as it came.
+ */
+interface CeilingLayerRow { material: string; thickness: number; core: boolean; category: string | null; rest?: Record<string, unknown> }
+
+/** The ceiling's layers from the top down, as `createCeilingType` and `updateCeilingType` take them. */
+function ceilingLayersJson(rows: readonly CeilingLayerRow[]): Record<string, unknown>[] {
+  return rows.map((r) => ({ ...(r.rest ?? {}), material: r.material.trim(), thickness: r.thickness, core: r.core, ...flagsJson({ category: r.category, down: false, up: false }, false) }));
+}
+
 /** The project's ceiling types, one being edited. */
 export function CeilingTypesDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -84,6 +100,8 @@ export function CeilingTypesDialog() {
   const catalog = info?.catalogs['architecture.ceilings'] as unknown as { spec: CeilingSpec; plain: CeilingSpec } | undefined;
   const [editing, setEditing] = useState<string | null>(typeToEdit('ceilingTypes') ?? types[0]?.id ?? null);
   const [spec, setSpec] = useState<CeilingSpec | null>(null);
+  // Its layers (report #328): none, a single board of the type's thickness; else its build-up from the top down.
+  const [layers, setLayers] = useState<CeilingLayerRow[] | null>(null);
   // What a new type starts from (a new object on each New…, so the editor reloads).
   const [fresh, setFresh] = useState<{ system: 'grid' | 'plain' }>({ system: 'grid' });
   // A new type's mark and parameters (issues #146, #147), sent with it by Create type.
@@ -94,14 +112,20 @@ export function CeilingTypesDialog() {
     const t = editing ? modelRef.current.nodes.get(editing) : undefined;
     const s = (t?.props.spec as unknown as CeilingSpec | undefined) ?? (fresh.system === 'plain' ? catalog?.plain : catalog?.spec) ?? null;
     setSpec(s ? structuredClone(s) : null);
+    const own = editing ? typeLayers(modelRef.current, editing) : [];
+    setLayers(own.length ? own.map((l) => ({ material: materialName(modelRef.current, l.material), thickness: l.thickness, core: l.core === true, category: flagsOf(l).category,
+      rest: { ...(l.note ? { note: l.note } : {}), ...(typeof l.priority === 'number' ? { priority: l.priority } : {}), ...(l.graphics ? { graphics: l.graphics } : {}) } })) : null);
   }, [editing, catalog, fresh]);
   if (!spec || !catalog) return <PendingDialog title="Ceiling types" />;
   const set = (patch: Partial<CeilingSpec>) => setSpec({ ...spec, ...patch });
   const close = () => useUi.setState({ dialog: null });
+  const layered = spec.system === 'plain' && layers != null;
+  const layerArgs = { layers: layered ? ceilingLayersJson(layers) : [] };
   const save = async () => {
-    if (editing) await execute('architecture.updateCeilingType', { id: editing, spec });
-    else { const r = await execute('architecture.createCeilingType', { spec, ...draft.args() }) as { id?: string } | null; if (r?.id) { draft.reset(); setEditing(r.id); } }
+    if (editing) await execute('architecture.updateCeilingType', { id: editing, spec, ...layerArgs });
+    else { const r = await execute('architecture.createCeilingType', { spec, ...layerArgs, ...draft.args() }) as { id?: string } | null; if (r?.id) { draft.reset(); setEditing(r.id); } }
   };
+  const setRow = (i: number, patch: Partial<CeilingLayerRow>) => setLayers((layers ?? []).map((r, k) => (k === i ? { ...r, ...patch } : r)));
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Ceiling types">
       <div className="dialog">
@@ -127,9 +151,38 @@ export function CeilingTypesDialog() {
               </select></label>
             <Mm label={spec.system === 'grid' ? 'Tile width' : 'Module width'} value={spec.tileWidth} onChange={(v) => set({ tileWidth: v })} />
             <Mm label={spec.system === 'grid' ? 'Tile length' : 'Module length'} value={spec.tileLength} onChange={(v) => set({ tileLength: v })} />
-            <Mm label="Thickness" value={spec.thickness} onChange={(v) => set({ thickness: v })} />
-            <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.tileMaterial} onChange={(tileMaterial) => set({ tileMaterial })} /></label>
-            <label className="field-line"><span className="eyebrow">Colour</span><ColourField value={spec.tileColor} onChange={(v) => set({ tileColor: v })} /></label>
+            {spec.system === 'plain' && (
+              <label className="field-line check" title="A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own"><input type="checkbox" data-field="ceiling-layered" checked={layers != null}
+                onChange={(e) => setLayers(e.target.checked ? [{ material: 'Insulation', thickness: 0.1, core: false, category: 'Insulation' }, { material: spec.tileMaterial, thickness: spec.thickness, core: true, category: null }] : null)} /><span>Layers</span></label>
+            )}
+            {layered ? (<>
+              <p className="muted small">Layers from the top down: the last one is the ceiling's underside.</p>
+              <table className="layer-edit" data-testid="ceiling-layers">
+                <thead><tr><th>Material</th><th>Thickness</th><th title="The layer that carries the ceiling (the board)">Core</th><th title={CATEGORY_TIP}>Category</th><th /></tr></thead>
+                <tbody>
+                  {layers.map((r, i) => (
+                    <tr key={i}>
+                      <td><MaterialPicker value={r.material} onChange={(material) => setRow(i, { material })} /></td>
+                      <td className="num"><LengthField metres={r.thickness} min={0} onCommit={(m) => { if (m != null) setRow(i, { thickness: m }); }} /></td>
+                      <td><input type="radio" name="ceiling-core" checked={r.core} onChange={() => setLayers(layers.map((x, k) => ({ ...x, core: k === i })))} /></td>
+                      <td><LayerCategory value={r.category} onChange={(category) => setRow(i, { category })} /></td>
+                      <td className="row-tools">
+                        <button type="button" className="icon mini" title="Move layer up" aria-label="Move layer up" disabled={i === 0} onClick={() => setLayers(moveLayer(layers, i, -1))}><ArrowUp size={12} /></button>
+                        <button type="button" className="icon mini" title="Move layer down" aria-label="Move layer down" disabled={i === layers.length - 1} onClick={() => setLayers(moveLayer(layers, i, 1))}><ArrowDown size={12} /></button>
+                        <button type="button" className="icon mini" title="Remove" aria-label="Remove" disabled={layers.length < 2} onClick={() => setLayers(layers.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="row">
+                <button type="button" className="btn" onClick={() => setLayers([{ material: 'Insulation', thickness: 0.05, core: false, category: 'Insulation' }, ...layers])}><Plus size={14} />Layer</button>
+                <span className="grow" /><span className="muted small">Total {formatLength(totalThickness(layers))}</span>
+              </div>
+            </>) : <Mm label="Thickness" value={spec.thickness} onChange={(v) => set({ thickness: v })} />}
+            {!layered && <>
+              <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.tileMaterial} onChange={(tileMaterial) => set({ tileMaterial })} /></label>
+              <label className="field-line"><span className="eyebrow">Colour</span><ColourField value={spec.tileColor} onChange={(v) => set({ tileColor: v })} /></label>
+            </>}
             {spec.system === 'grid' && <>
               <p className="eyebrow">Grid</p>
               <Mm label="Face width" value={spec.gridWidth} onChange={(v) => set({ gridWidth: v })} />

@@ -30,6 +30,10 @@ export const DA: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: kontrolleres ikke. Målt på inderkanten eller så langt fra den, som dine regler kræver.",
   "Smooth underside (a helical slab)": "Glat underside (skrueformet plade)",
   "Tread at the inner side": "Grund på indersiden",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Lag fra oven og ned: det sidste er loftets underside.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "En lagopbygning (fx en plade under isolering) i stedet for en enkelt plade; hvert lag tegnes, skraveres og måles for sig",
+  "The layer that carries the ceiling (the board)": "Laget der bærer loftet (pladen)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fastgør båndet: det forbliver åbent under fanerne",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Frigør båndet: det skjules efter et værktøj eller et klik udenfor og åbnes fra sin fane",

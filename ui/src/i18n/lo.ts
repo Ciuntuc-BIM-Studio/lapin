@@ -30,6 +30,10 @@ export const LO: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: ບໍ່ກວດສອບ. ວັດແທກທີ່ຂອບດ້ານໃນ ຫຼື ຫ່າງຈາກມັນຕາມທີ່ລະບຽບຂອງທ່ານກຳນົດ.",
   "Smooth underside (a helical slab)": "ກ້ອງຂັ້ນໄດລຽບ (ແຜ່ນກ້ຽວວຽນ)",
   "Tread at the inner side": "ລູກນອນດ້ານໃນ",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "ຊັ້ນຈາກເທິງລົງລຸ່ມ: ຊັ້ນສຸດທ້າຍແມ່ນໜ້າລຸ່ມຂອງເພດານ.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "ຊັ້ນປະກອບ (ເຊັ່ນ ແຜ່ນໃຕ້ສະນວນ) ແທນແຜ່ນດຽວ; ແຕ່ລະຊັ້ນຖືກແຕ້ມ, ລາຍເສັ້ນ ແລະ ວັດແທກແຍກກັນ",
+  "The layer that carries the ceiling (the board)": "ຊັ້ນທີ່ຮັບເພດານ (ແຜ່ນ)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ປັກໝຸດ ribbon: ມັນເປີດຄ້າງໄວ້ໃຕ້ແຖບ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "ຖອດໝຸດ ribbon: ມັນຖືກເຊື່ອງຫຼັງໃຊ້ເຄື່ອງມື ຫຼື ກົດພາຍນອກ ແລະ ເປີດຈາກແຖບຂອງມັນ",

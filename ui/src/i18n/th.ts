@@ -28,6 +28,10 @@ export const TH: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: ไม่ตรวจสอบ วัดที่ขอบด้านใน หรือห่างจากขอบตามที่ข้อกำหนดของคุณระบุ.",
   "Smooth underside (a helical slab)": "ท้องบันไดเรียบ (พื้นเกลียว)",
   "Tread at the inner side": "ลูกนอนด้านใน",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "ชั้นจากบนลงล่าง: ชั้นสุดท้ายคือผิวล่างของฝ้าเพดาน.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "ชั้นประกอบ (เช่น แผ่นบอร์ดใต้ฉนวน) แทนแผ่นเดียว; แต่ละชั้นวาด แรเงา และวัดปริมาณแยกกัน",
+  "The layer that carries the ceiling (the board)": "ชั้นที่รับฝ้าเพดาน (แผ่นบอร์ด)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ปักหมุดริบบิน: เปิดค้างไว้ใต้แท็บ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "เลิกปักหมุดริบบิน: ซ่อนหลังใช้เครื่องมือหรือคลิกด้านนอก และเปิดจากแท็บของมัน",

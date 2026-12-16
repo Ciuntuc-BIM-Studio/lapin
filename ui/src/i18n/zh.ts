@@ -30,6 +30,10 @@ export const ZH: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0：不检查。在内边缘处测量，或按您的规范要求距内边缘一定距离处测量。",
   "Smooth underside (a helical slab)": "底面平滑（螺旋板）",
   "Tread at the inner side": "内侧踏步宽度",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "各层自上而下：最后一层是吊顶的底面。",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "用分层构造（例如保温层下的一块板）代替单块板；每层分别绘制、填充和计量",
+  "The layer that carries the ceiling (the board)": "承托吊顶的层（板）",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "固定功能区：它在选项卡下方保持打开",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "取消固定功能区：使用工具或在外部单击后它会隐藏，并从其选项卡打开",

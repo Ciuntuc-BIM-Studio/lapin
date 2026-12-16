@@ -30,6 +30,10 @@ export const PL: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: nie sprawdzane. Mierzona na krawędzi wewnętrznej lub w odległości od niej, jakiej wymagają Twoje przepisy.",
   "Smooth underside (a helical slab)": "Gładki spód (płyta śrubowa)",
   "Tread at the inner side": "Stopień po stronie wewnętrznej",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Warstwy od góry do dołu: ostatnia to spód sufitu.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Układ warstw (np. płyta pod izolacją) zamiast jednej płyty; każda warstwa rysowana, kreskowana i liczona osobno",
+  "The layer that carries the ceiling (the board)": "Warstwa, która niesie sufit (płyta)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Przypnij wstążkę: pozostaje otwarta pod kartami",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Odepnij wstążkę: chowa się po narzędziu lub kliknięciu poza nią i otwiera się z karty",

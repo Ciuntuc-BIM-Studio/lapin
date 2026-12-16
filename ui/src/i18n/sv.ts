@@ -28,6 +28,10 @@ export const SV: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: kontrolleras inte. Mätt vid innerkanten eller så långt från den som dina regler kräver.",
   "Smooth underside (a helical slab)": "Slät undersida (spiralformad platta)",
   "Tread at the inner side": "Steglängd på insidan",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Skikt uppifrån och ned: det sista är takets undersida.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "En skiktuppbyggnad (t.ex. en skiva under isolering) i stället för en enda skiva; varje skikt ritas, skrafferas och mäts för sig",
+  "The layer that carries the ceiling (the board)": "Skiktet som bär taket (skivan)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fäst menyfliken: den förblir öppen under flikarna",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Lossa menyfliken: den döljs efter ett verktyg eller ett klick utanför och öppnas från sin flik",

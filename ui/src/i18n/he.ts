@@ -44,6 +44,10 @@ export const HE: Record<string, string> = {
   "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: לא נבדק. נמדד בקצה הפנימי, או במרחק ממנו שהתקנות שלך קובעות.",
   "Smooth underside (a helical slab)": "תחתית חלקה (פלטה סלילית)",
   "Tread at the inner side": "שלח בצד הפנימי",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "שכבות מלמעלה למטה: האחרונה היא הפן התחתון של התקרה.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "הרכב שכבות (למשל לוח מתחת לבידוד) במקום לוח יחיד; כל שכבה משורטטת, מקווקוות ונמדדת בנפרד",
+  "The layer that carries the ceiling (the board)": "השכבה שנושאת את התקרה (הלוח)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "הצמד את הסרט: הוא נשאר פתוח מתחת ללשוניות",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "בטל הצמדה של הסרט: הוא מוסתר אחרי כלי או לחיצה מחוצה לו ונפתח מהלשונית שלו",
