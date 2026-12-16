@@ -12452,6 +12452,9 @@ export const RO: Record<string, string> = {
   "Hide the views on this sheet": "Ascunde vederile de pe această planșă",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Trage pe o planșă deschisă ca s-o pui acolo; Ctrl-clic sau Shift-clic alege mai multe, de tras împreună",
   "Views that are on a sheet already were left where they are.": "Vederile care sunt deja pe o planșă au rămas unde sunt.",
+  "Edit symbol…": "Editează simbolul…",
+  "This symbol is not in the project any more.": "Simbolul acesta nu mai e în proiect.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Simbolurile proprii ale Lapin sunt doar pentru citire: acesta folosește acum o copie din proiect, deschisă în editorul de simboluri.",
 };
 
 /** Phrases with a number or a name in them. */

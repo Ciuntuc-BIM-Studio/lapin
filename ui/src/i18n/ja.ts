@@ -19008,6 +19008,9 @@ export const JA: Record<string, string> = {
   "Hide the views on this sheet": "このシートのビューを隠す",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "開いているシートにドラッグして配置します。Ctrl クリックまたは Shift クリックで複数を選び、まとめてドラッグできます",
   "Views that are on a sheet already were left where they are.": "すでにシート上にあるビューはそのままにしました。",
+  "Edit symbol…": "シンボルを編集…",
+  "This symbol is not in the project any more.": "このシンボルはもうプロジェクトにありません。",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapin 標準のシンボルは読み取り専用です。このシンボルはプロジェクト内のコピーを使うようになり、シンボルエディターで開きました。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

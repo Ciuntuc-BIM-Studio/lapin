@@ -18653,6 +18653,9 @@ export const UK: Record<string, string> = {
   "Hide the views on this sheet": "Сховати вигляди на цьому аркуші",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Перетягніть на відкритий аркуш, щоб розмістити там; Ctrl-клацання або Shift-клацання вибирає кілька для спільного перетягування",
   "Views that are on a sheet already were left where they are.": "Вигляди, що вже на аркуші, залишено на місці.",
+  "Edit symbol…": "Редагувати символ…",
+  "This symbol is not in the project any more.": "Цього символу вже немає в проєкті.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Власні символи Lapin доступні лише для читання: цей тепер використовує копію в проєкті, відкриту в редакторі символів.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

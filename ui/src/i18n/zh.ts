@@ -12491,6 +12491,9 @@ export const ZH: Record<string, string> = {
   "Hide the views on this sheet": "隐藏此图纸上的视图",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "拖到已打开的图纸上即可放置；按住 Ctrl 或 Shift 点击可选多个一起拖动",
   "Views that are on a sheet already were left where they are.": "已在图纸上的视图保持原位。",
+  "Edit symbol…": "编辑符号…",
+  "This symbol is not in the project any more.": "此符号已不在项目中。",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapin 自带的符号是只读的：此符号现在使用项目中的一个副本，并已在符号编辑器中打开。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -18775,6 +18775,9 @@ export const HE: Record<string, string> = {
   "Hide the views on this sheet": "הסתר את התצוגות שבגיליון זה",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "גרור לגיליון פתוח כדי למקם שם; Ctrl-לחיצה או Shift-לחיצה בוחרת כמה לגרירה משותפת",
   "Views that are on a sheet already were left where they are.": "תצוגות שכבר נמצאות על גיליון נשארו במקומן.",
+  "Edit symbol…": "ערוך סמל…",
+  "This symbol is not in the project any more.": "הסמל הזה כבר אינו בפרויקט.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "הסמלים של Lapin הם לקריאה בלבד: סמל זה משתמש כעת בעותק בפרויקט, שנפתח בעורך הסמלים.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

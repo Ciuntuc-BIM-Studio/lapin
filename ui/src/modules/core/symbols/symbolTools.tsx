@@ -15,7 +15,7 @@ import { useSession } from '../../../engine/session';
 import { cadHost, cadLog, registerCommand, startCommand, useCad, withSelection, type Step } from '../../../viewport/cad/session';
 import type { Shape } from '../../../viewport/cad/shapes';
 import { explodeSymbol, flipSymbol, getSymbol, lastSymbol, listSymbols, placeSymbol, previewSymbol, rememberSymbol, type SymList } from './symbols';
-import { byCategory, defaultValues, ghostFactor, ghostShapes, toggled, turned, type SymAttr, type SymScale } from './symbolModel';
+import { byCategory, defaultValues, ghostFactor, placedSymbolOf, ghostShapes, toggled, turned, type SymAttr, type SymScale } from './symbolModel';
 import type { PenDto } from '../../../viewport/drawing';
 import { draftMenuItems } from '../../../viewport/draftMenu';
 import { registerConvertHandoff } from '../convertHandoffs';
@@ -202,6 +202,9 @@ export function symbolMenuItems(ids: string[], nodes: Map<string, NodeDto>): Men
   }
   out.push(...draftMenuItems(ids, nodes));
   const placed = ids.filter((id) => nodes.get(id)?.props.predefinedType === 'SYMBOL');
+  // One placed symbol: its symbol in the Symbol Editor (in-app idea #291); a built-in one as a copy in the project.
+  const one = placed.length === 1 ? placedSymbolOf(nodes.get(placed[0])) : null;
+  if (one) out.push({ label: 'Edit symbol…', onSelect: () => void import('./symbolEdit').then((m) => m.editPlacedSymbol(placed[0], one)) });
   if (placed.length) {
     out.push(
       { label: 'Flip symbol left ↔ right', onSelect: () => void flipSymbol(placed, 'x') },

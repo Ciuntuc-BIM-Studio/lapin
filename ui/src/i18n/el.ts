@@ -18618,6 +18618,9 @@ export const EL: Record<string, string> = {
   "Hide the views on this sheet": "Απόκρυψη των όψεων του φύλλου",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Σύρετε σε ανοιχτό φύλλο για να τοποθετηθεί εκεί· με Ctrl-κλικ ή Shift-κλικ επιλέγετε πολλές για να τις σύρετε μαζί",
   "Views that are on a sheet already were left where they are.": "Οι όψεις που βρίσκονται ήδη σε φύλλο έμειναν εκεί που είναι.",
+  "Edit symbol…": "Επεξεργασία συμβόλου…",
+  "This symbol is not in the project any more.": "Αυτό το σύμβολο δεν υπάρχει πια στο έργο.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Τα δικά του σύμβολα του Lapin είναι μόνο για ανάγνωση: αυτό χρησιμοποιεί τώρα ένα αντίγραφο στο έργο, ανοιχτό στον επεξεργαστή συμβόλων.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

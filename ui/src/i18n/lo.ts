@@ -12552,6 +12552,9 @@ export const LO: Record<string, string> = {
   "Hide the views on this sheet": "ເຊື່ອງມຸມມອງໃນແຜ່ນນີ້",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "ລາກໄປໃສ່ແຜ່ນທີ່ເປີດຢູ່ເພື່ອວາງ; Ctrl-ຄລິກ ຫຼື Shift-ຄລິກ ເພື່ອເລືອກຫຼາຍອັນແລ້ວລາກພ້ອມກັນ",
   "Views that are on a sheet already were left where they are.": "ມຸມມອງທີ່ຢູ່ໃນແຜ່ນແລ້ວຖືກປະໄວ້ບ່ອນເດີມ.",
+  "Edit symbol…": "ແກ້ໄຂສັນຍາລັກ…",
+  "This symbol is not in the project any more.": "ສັນຍາລັກນີ້ບໍ່ຢູ່ໃນໂຄງການອີກແລ້ວ.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "ສັນຍາລັກຂອງ Lapin ອ່ານໄດ້ຢ່າງດຽວ: ອັນນີ້ຕອນນີ້ໃຊ້ສຳເນົາໃນໂຄງການ, ເປີດໃນຕົວແກ້ໄຂສັນຍາລັກ.",
 };
 
 /** Phrases with a number or a name in them. */

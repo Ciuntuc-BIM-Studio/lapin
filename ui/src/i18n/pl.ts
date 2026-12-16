@@ -12498,6 +12498,9 @@ export const PL: Record<string, string> = {
   "Hide the views on this sheet": "Ukryj widoki na tym arkuszu",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Przeciągnij na otwarty arkusz, aby tam umieścić; Ctrl-klik lub Shift-klik wybiera kilka do wspólnego przeciągnięcia",
   "Views that are on a sheet already were left where they are.": "Widoki, które już są na arkuszu, zostały tam, gdzie są.",
+  "Edit symbol…": "Edytuj symbol…",
+  "This symbol is not in the project any more.": "Tego symbolu nie ma już w projekcie.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Własne symbole Lapin są tylko do odczytu: ten używa teraz kopii w projekcie, otwartej w edytorze symboli.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

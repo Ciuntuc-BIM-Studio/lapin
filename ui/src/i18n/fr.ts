@@ -12460,6 +12460,9 @@ export const FR: Record<string, string> = {
   "Hide the views on this sheet": "Masquer les vues de cette planche",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Faites-la glisser sur une planche ouverte pour l'y placer ; Ctrl-clic ou Maj-clic en choisit plusieurs à faire glisser ensemble",
   "Views that are on a sheet already were left where they are.": "Les vues déjà sur une planche sont restées où elles sont.",
+  "Edit symbol…": "Modifier le symbole…",
+  "This symbol is not in the project any more.": "Ce symbole n'est plus dans le projet.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Les symboles propres à Lapin sont en lecture seule : celui-ci utilise maintenant une copie dans le projet, ouverte dans l'éditeur de symboles.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

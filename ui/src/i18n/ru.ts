@@ -18653,6 +18653,9 @@ export const RU: Record<string, string> = {
   "Hide the views on this sheet": "Скрыть виды на этом листе",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Перетащите на открытый лист, чтобы разместить там; Ctrl-щелчок или Shift-щелчок выбирает несколько для совместного перетаскивания",
   "Views that are on a sheet already were left where they are.": "Виды, которые уже на листе, оставлены на месте.",
+  "Edit symbol…": "Редактировать символ…",
+  "This symbol is not in the project any more.": "Этого символа больше нет в проекте.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Собственные символы Lapin доступны только для чтения: этот теперь использует копию в проекте, открытую в редакторе символов.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

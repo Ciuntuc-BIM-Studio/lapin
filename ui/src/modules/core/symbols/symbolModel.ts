@@ -367,5 +367,9 @@ export function parsePack(text: string): { name: string; def: SymDef }[] | null 
 /** Which symbol the Symbols dialog opens on, and whether in the editor (Properties → Edit symbol). */
 export const symbolsDialog = { open: null as string | null, edit: false };
 
+/** Whether a node is a symbol placed in a drawing (an annotation of the SYMBOL kind), with its symbol's id. */
+export const placedSymbolOf = (n: { type: string; props: Record<string, unknown> } | null | undefined): string | null =>
+  n && n.type === 'IfcAnnotation' && n.props.predefinedType === 'SYMBOL' && typeof n.props.symbolId === 'string' && n.props.symbolId ? n.props.symbolId : null;
+
 /** What a double-click on a symbol does (in-app idea #291): the editor for one that is the user's; a built-in one is read only, so a copy is made in the project and opened. */
 export const symbolOpenAction = (origin: 'builtin' | 'project' | 'library'): 'edit' | 'copy-and-edit' => (origin === 'builtin' ? 'copy-and-edit' : 'edit');

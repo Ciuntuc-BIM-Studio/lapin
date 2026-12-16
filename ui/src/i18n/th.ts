@@ -18675,6 +18675,9 @@ export const TH: Record<string, string> = {
   "Hide the views on this sheet": "ซ่อนมุมมองบนแผ่นนี้",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "ลากไปวางบนแผ่นที่เปิดอยู่; Ctrl-คลิกหรือ Shift-คลิกเพื่อเลือกหลายรายการแล้วลากพร้อมกัน",
   "Views that are on a sheet already were left where they are.": "มุมมองที่อยู่บนแผ่นอยู่แล้วถูกปล่อยไว้ที่เดิม.",
+  "Edit symbol…": "แก้ไขสัญลักษณ์…",
+  "This symbol is not in the project any more.": "สัญลักษณ์นี้ไม่อยู่ในโครงการแล้ว.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "สัญลักษณ์ของ Lapin เป็นแบบอ่านอย่างเดียว: สัญลักษณ์นี้ใช้สำเนาในโครงการแทน และเปิดในตัวแก้ไขสัญลักษณ์แล้ว.",
 };
 
 /** Phrases with a number or a name in them. */

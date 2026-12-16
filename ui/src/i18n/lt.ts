@@ -18643,6 +18643,9 @@ export const LT: Record<string, string> = {
   "Hide the views on this sheet": "Slėpti šio lapo vaizdus",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Nuvilkite ant atidaryto lapo, kad ten būtų padėta; Ctrl-spustelėjimu arba Shift-spustelėjimu pasirenkama keli, kad būtų nuvilkti kartu",
   "Views that are on a sheet already were left where they are.": "Vaizdai, kurie jau yra lape, palikti ten, kur yra.",
+  "Edit symbol…": "Redaguoti simbolį…",
+  "This symbol is not in the project any more.": "Šio simbolio projekte nebėra.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Pačios Lapin simboliai yra tik skaitomi: šis dabar naudoja kopiją projekte, atidarytą simbolių redaktoriuje.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -12493,6 +12493,9 @@ export const DA: Record<string, string> = {
   "Hide the views on this sheet": "Skjul visningerne på dette ark",
   "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Træk over på et åbent ark for at placere den der; Ctrl-klik eller Skift-klik vælger flere, der trækkes sammen",
   "Views that are on a sheet already were left where they are.": "Visninger, der allerede er på et ark, blev, hvor de er.",
+  "Edit symbol…": "Rediger symbol…",
+  "This symbol is not in the project any more.": "Dette symbol findes ikke længere i projektet.",
+  "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapins egne symboler er skrivebeskyttede: dette bruger nu en kopi i projektet, åbnet i symbolEditoren.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
