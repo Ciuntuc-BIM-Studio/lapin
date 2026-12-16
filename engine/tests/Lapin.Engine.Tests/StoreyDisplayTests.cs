@@ -112,6 +112,76 @@ public sealed class StoreyDisplayTests
         Assert.NotNull(belowWall);
     }
 
+    /// <summary>A wall on the ground floor with a door and a window, a first floor over it and a plan of the first floor (in-app report #329).</summary>
+    static (Fixture F, string Ground, string Door, string Window, string Plan) Openings()
+    {
+        var f = new Fixture();
+        var ground = f.Storey;
+        var wall = f.Wall(0, 0, 6, 0);
+        var door = (string)f.Run("architecture.addDoor", new JsonObject { ["wallId"] = wall, ["along"] = 1.5 })!["id"]!;
+        var window = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall, ["along"] = 4.5 })!["id"]!;
+        var first = (string)f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        var plan = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = first })!["id"]!;
+        return (f, ground, door, window, plan);
+    }
+
+    static List<DLine> LinesOf(Fixture f, string view, string element)
+    {
+        var (d, _, problem) = Views.Generate(new Q(f), Views.Find(f.Model, view)!);
+        Assert.True(d != null, problem);
+        return d!.Lines.Where(l => l.Element == element).ToList();
+    }
+
+    static void ReachDown(Fixture f, string plan) => f.Run("view.setRange", new JsonObject
+    {
+        ["id"] = plan, ["bottom"] = new JsonObject { ["level"] = "unlimited", ["offset"] = 0 }, ["depth"] = new JsonObject { ["level"] = "unlimited", ["offset"] = 0 },
+    });
+
+    [Fact]
+    public void Doors_and_windows_of_a_storey_shown_draw_their_symbols_halftone()
+    {
+        var (f, ground, door, window, plan) = Openings();
+        // Neither shown nor in the range: nothing of them.
+        Assert.Empty(LinesOf(f, plan, door));
+        Assert.Empty(LinesOf(f, plan, window));
+        f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["mode"] = "some", ["ids"] = new JsonArray(ground), ["halftone"] = true });
+        var doorLines = LinesOf(f, plan, door);
+        var windowLines = LinesOf(f, plan, window);
+        Assert.NotEmpty(doorLines);
+        Assert.NotEmpty(windowLines);
+        // As the ground floor's own plan draws them, seen (never cut by this plan): the door's swing out of the wall too.
+        Assert.All(doorLines.Concat(windowLines), l => Assert.NotEqual(LineRole.Cut, l.Role));
+        Assert.Contains(doorLines, l => Math.Abs(l.A.Y) > 0.3 || Math.Abs(l.B.Y) > 0.3);
+        Assert.Equal(LinesOf(f, "plan:" + ground, door).Count, doorLines.Count);
+        Assert.Equal(LinesOf(f, "plan:" + ground, window).Count, windowLines.Count);
+        // Halftone, as the storey's other elements.
+        var view = Views.Find(f.Model, plan)!;
+        Assert.True(Views.ShowsByStorey(f.Model, view, f.Model.Get(door)!));
+        var rendered = Views.Render(new Q(f), view, print: true);
+        Assert.Contains(rendered.Pens.Where(p => p.Stroke == Links.Halftone).SelectMany(p => p.Segments), s => Math.Abs(s.A.Y) > 0.3 || Math.Abs(s.B.Y) > 0.3);
+        // A range reaching down besides changes nothing of them: still whole, the plan's own floor hides nothing the user asked to see.
+        ReachDown(f, plan);
+        Assert.Equal(doorLines.Count, LinesOf(f, plan, door).Count);
+        Assert.Equal(windowLines.Count, LinesOf(f, plan, window).Count);
+        // Nor does the first floor's slab over them (decision 2390's hiding is for what the range alone shows).
+        var first = f.Model.Get(plan)!.Str("storeyId")!;
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = first, ["points"] = new JsonArray(new JsonArray(-1, -2), new JsonArray(7, -2), new JsonArray(7, 2), new JsonArray(-1, 2)) });
+        Assert.Equal(doorLines.Count, LinesOf(f, plan, door).Count);
+        Assert.Equal(windowLines.Count, LinesOf(f, plan, window).Count);
+    }
+
+    [Fact]
+    public void Doors_and_windows_a_range_reaching_down_holds_draw_their_symbols()
+    {
+        var (f, _, door, window, plan) = Openings();
+        ReachDown(f, plan);
+        var doorLines = LinesOf(f, plan, door);
+        Assert.NotEmpty(doorLines);
+        Assert.All(doorLines, l => Assert.Equal(LineRole.Projection, l.Role));
+        Assert.Contains(doorLines, l => Math.Abs(l.A.Y) > 0.3 || Math.Abs(l.B.Y) > 0.3);
+        Assert.All(LinesOf(f, plan, window), l => Assert.Equal(LineRole.Projection, l.Role));
+    }
+
     [Fact]
     public void Storeys_shown_are_refused_for_what_is_not_a_plan_or_a_storey()
     {
