@@ -12544,6 +12544,19 @@ export const DE: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Gespeichert, dann allein als BCF-Datei geschrieben (ohne Anmerkung): BCF importieren… in einem anderen Projekt liest das Team und die Auswahl",
   "Lists…": "Listen…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Die Personen, denen Anmerkungen zugewiesen werden, und die angebotenen Typen, Status, Prioritäten, Labels und Phasen; sie reisen in den BCF-Dateien mit",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Zwischen den Wänden, die auf diese treffen, entlang ihrer Fläche",
+  "Flight from the lower storey in upper plans": "Lauf aus dem unteren Geschoss in oberen Grundrissen",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "In einem Grundriss des Geschosses darüber: der Teil der Treppe unter dem Schnitt ihres eigenen Geschosses, vor der Bruchlinie",
+  "Sets this choice on every stair type of the project (one undo step)": "Setzt diese Wahl für alle Treppentypen des Projekts (ein Rückgängig-Schritt)",
+  "Apply to all stair types": "Auf alle Treppentypen anwenden",
+  "EQ: space equally": "EQ: gleich verteilen",
+  "EQ: show the values": "EQ: Werte anzeigen",
+  "EQ needs a string of three points or more.": "EQ braucht eine Kette aus drei oder mehr Punkten.",
+  "Choose continuous, dashed or halftone.": "Wähle durchgezogen, gestrichelt oder halbtonig.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Ein Punkt zwischen den Enden hängt an nichts: dort gibt es nichts zu verschieben.",
+  "A point between the ends holds on the same element as an end, which stays.": "Ein Punkt zwischen den Enden hängt am selben Element wie ein Ende, das stehen bleibt.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Ein Punkt zwischen den Enden hängt an einem Element, das auch an einem anderen Punkt hängt: es kann sich nicht zweifach bewegen.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

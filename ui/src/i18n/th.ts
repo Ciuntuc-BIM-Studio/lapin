@@ -18763,6 +18763,19 @@ export const TH: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "บันทึกแล้ว จากนั้นเขียนเป็นไฟล์ BCF เพียงลำพัง (ไม่มีข้อสังเกต): นำเข้า BCF… ในอีกโครงการหนึ่งจะอ่านทีมและตัวเลือก",
   "Lists…": "รายการ…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "บุคคลที่ได้รับมอบหมายข้อสังเกต และประเภท สถานะ ลำดับความสำคัญ ป้ายกำกับ และระยะที่มีให้ ทั้งหมดเดินทางไปกับไฟล์ BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "ระหว่างผนังที่มาบรรจบกับผนังนี้ ตามผิวของมัน",
+  "Flight from the lower storey in upper plans": "ช่วงบันไดจากชั้นล่างในแปลนชั้นบน",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "ในแปลนของชั้นที่อยู่เหนือ: ส่วนของบันไดที่อยู่ใต้ระนาบตัดของชั้นของมันเอง ก่อนเส้นตัด",
+  "Sets this choice on every stair type of the project (one undo step)": "ตั้งตัวเลือกนี้ให้บันไดทุกประเภทในโครงการ (ย้อนกลับได้ในขั้นเดียว)",
+  "Apply to all stair types": "ใช้กับบันไดทุกประเภท",
+  "EQ: space equally": "EQ: เว้นระยะเท่ากัน",
+  "EQ: show the values": "EQ: แสดงค่า",
+  "EQ needs a string of three points or more.": "EQ ต้องการสายมิติที่มีสามจุดขึ้นไป.",
+  "Choose continuous, dashed or halftone.": "เลือกเส้นทึบ เส้นประ หรือสีจาง.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "จุดหนึ่งระหว่างปลายทั้งสองไม่ได้ยึดกับสิ่งใด: ไม่มีอะไรให้ย้ายที่นั่น.",
+  "A point between the ends holds on the same element as an end, which stays.": "จุดหนึ่งระหว่างปลายทั้งสองยึดกับองค์ประกอบเดียวกับปลายข้างหนึ่ง ซึ่งอยู่กับที่.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "จุดหนึ่งระหว่างปลายทั้งสองยึดกับองค์ประกอบที่ยึดกับอีกจุดหนึ่งด้วย: มันย้ายสองทางไม่ได้.",
 };
 
 /** Phrases with a number or a name in them. */

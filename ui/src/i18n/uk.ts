@@ -18741,6 +18741,19 @@ export const UK: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Зберігаються, потім записуються самі у файл BCF (без зауважень): Імпорт BCF… в іншому проєкті читає команду й варіанти",
   "Lists…": "Списки…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Особи, яким призначаються зауваження, і запропоновані типи, статуси, пріоритети, мітки та стадії; вони передаються у файлах BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Між стінами, що примикають до цієї, уздовж її грані",
+  "Flight from the lower storey in upper plans": "Марш з нижнього поверху на верхніх планах",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "На плані поверху вище: частина сходів нижче січної площини їхнього власного поверху, до лінії обриву",
+  "Sets this choice on every stair type of the project (one undo step)": "Застосовує цей вибір до всіх типів сходів проєкту (один крок скасування)",
+  "Apply to all stair types": "Застосувати до всіх типів сходів",
+  "EQ: space equally": "EQ: розставити порівну",
+  "EQ: show the values": "EQ: показати значення",
+  "EQ needs a string of three points or more.": "Для EQ потрібен ланцюжок із трьох точок або більше.",
+  "Choose continuous, dashed or halftone.": "Виберіть суцільну, штрихову або напівтонову.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Точка між кінцями ні до чого не прив'язана: там нічого рухати.",
+  "A point between the ends holds on the same element as an end, which stays.": "Точка між кінцями прив'язана до того самого елемента, що й кінець, який лишається на місці.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка між кінцями прив'язана до елемента, прив'язаного й в іншій точці: він не може зрушити двома способами.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

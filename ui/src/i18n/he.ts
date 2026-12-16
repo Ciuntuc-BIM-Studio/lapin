@@ -18863,6 +18863,19 @@ export const HE: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "נשמרות, ואז נכתבות לבדן לקובץ BCF (ללא הערות): ייבוא BCF… בפרויקט אחר קורא את הצוות ואת האפשרויות",
   "Lists…": "רשימות…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "האנשים שהערות מוקצות להם והסוגים, המצבים, העדיפויות, התוויות והשלבים המוצעים; הם עוברים בקובצי ה-BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "בין הקירות הפוגשים קיר זה, לאורך פניו",
+  "Flight from the lower storey in upper plans": "מהלך מהקומה התחתונה בתוכניות העליונות",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "בתוכנית של הקומה שמעל: חלק המדרגות שמתחת לחתך של הקומה שלהן, לפני קו השבירה",
+  "Sets this choice on every stair type of the project (one undo step)": "מחיל בחירה זו על כל סוגי המדרגות בפרויקט (צעד ביטול אחד)",
+  "Apply to all stair types": "החל על כל סוגי המדרגות",
+  "EQ: space equally": "EQ: ריווח שווה",
+  "EQ: show the values": "EQ: הצג את הערכים",
+  "EQ needs a string of three points or more.": "EQ דורש שרשרת של שלוש נקודות או יותר.",
+  "Choose continuous, dashed or halftone.": "בחר רציף, מקווקו או חצי-גוון.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "נקודה בין הקצוות אינה מחוברת לשום דבר: אין שם מה להזיז.",
+  "A point between the ends holds on the same element as an end, which stays.": "נקודה בין הקצוות מחוברת לאותו רכיב כמו קצה, שנשאר במקומו.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "נקודה בין הקצוות מחוברת לרכיב המחובר גם בנקודה אחרת: הוא לא יכול לזוז בשתי דרכים.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

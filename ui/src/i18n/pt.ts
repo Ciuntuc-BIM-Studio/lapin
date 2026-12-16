@@ -12584,6 +12584,19 @@ export const PT: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Salvas e depois gravadas sozinhas em um arquivo BCF (sem observações): Importar BCF… em outro projeto lê a equipe e as opções",
   "Lists…": "Listas…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "As pessoas a quem as observações são atribuídas e os tipos, status, prioridades, rótulos e etapas oferecidos; eles viajam nos arquivos BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Entre as paredes que encontram esta, ao longo da sua face",
+  "Flight from the lower storey in upper plans": "Lance do pavimento inferior nas plantas superiores",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Em uma planta do pavimento acima: a parte da escada sob o corte do seu próprio pavimento, antes da linha de interrupção",
+  "Sets this choice on every stair type of the project (one undo step)": "Aplica esta escolha a todos os tipos de escada do projeto (um só passo de desfazer)",
+  "Apply to all stair types": "Aplicar a todos os tipos de escada",
+  "EQ: space equally": "EQ: espaçar igualmente",
+  "EQ: show the values": "EQ: mostrar os valores",
+  "EQ needs a string of three points or more.": "EQ precisa de uma cadeia de três pontos ou mais.",
+  "Choose continuous, dashed or halftone.": "Escolha contínua, tracejada ou meio-tom.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Um ponto entre as extremidades não se prende a nada: não há nada para mover ali.",
+  "A point between the ends holds on the same element as an end, which stays.": "Um ponto entre as extremidades se prende ao mesmo elemento que uma extremidade, que fica no lugar.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Um ponto entre as extremidades se prende a um elemento preso também em outro ponto: ele não pode se mover de dois jeitos.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

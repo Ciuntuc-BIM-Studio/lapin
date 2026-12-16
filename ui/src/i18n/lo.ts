@@ -12640,6 +12640,19 @@ export const LO: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "ບັນທຶກແລ້ວ, ຈາກນັ້ນຂຽນຢ່າງດຽວເປັນໄຟລ໌ BCF (ບໍ່ມີຂໍ້ສັງເກດ): ນຳເຂົ້າ BCF… ໃນໂຄງການອື່ນຈະອ່ານທີມ ແລະ ຕົວເລືອກ",
   "Lists…": "ລາຍການ…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "ບຸກຄົນທີ່ໄດ້ຮັບມອບໝາຍຂໍ້ສັງເກດ ແລະ ປະເພດ, ສະຖານະ, ຄວາມສຳຄັນ, ປ້າຍ ແລະ ໄລຍະທີ່ສະເໜີ; ພວກມັນໄປພ້ອມໄຟລ໌ BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "ລະຫວ່າງຝາທີ່ມາພົບກັບຝານີ້, ຕາມໜ້າຂອງມັນ",
+  "Flight from the lower storey in upper plans": "ຊ່ວງຂັ້ນໄດຈາກຊັ້ນລຸ່ມໃນແຜນຜັງຊັ້ນເທິງ",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "ໃນແຜນຜັງຂອງຊັ້ນເທິງ: ສ່ວນຂອງຂັ້ນໄດທີ່ຢູ່ລຸ່ມການຕັດຂອງຊັ້ນຂອງມັນເອງ, ກ່ອນເສັ້ນຕັດ",
+  "Sets this choice on every stair type of the project (one undo step)": "ຕັ້ງຕົວເລືອກນີ້ໃຫ້ທຸກປະເພດຂັ້ນໄດຂອງໂຄງການ (ຍົກເລີກໄດ້ໃນຂັ້ນດຽວ)",
+  "Apply to all stair types": "ນຳໃຊ້ກັບທຸກປະເພດຂັ້ນໄດ",
+  "EQ: space equally": "EQ: ຈັດໄລຍະເທົ່າກັນ",
+  "EQ: show the values": "EQ: ສະແດງຄ່າ",
+  "EQ needs a string of three points or more.": "EQ ຕ້ອງການສາຍຂອງສາມຈຸດຂຶ້ນໄປ.",
+  "Choose continuous, dashed or halftone.": "ເລືອກເສັ້ນຕໍ່ເນື່ອງ, ເສັ້ນປະ ຫຼື ເສັ້ນຈາງ.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງບໍ່ໄດ້ຕິດກັບຫຍັງ: ບໍ່ມີຫຍັງໃຫ້ຍ້າຍຢູ່ບ່ອນນັ້ນ.",
+  "A point between the ends holds on the same element as an end, which stays.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງຕິດກັບອົງປະກອບດຽວກັນກັບປາຍໜຶ່ງ, ເຊິ່ງຢູ່ກັບທີ່.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງຕິດກັບອົງປະກອບທີ່ຕິດຢູ່ຈຸດອື່ນນຳ: ມັນບໍ່ສາມາດຍ້າຍໄດ້ສອງທາງ.",
 };
 
 /** Phrases with a number or a name in them. */

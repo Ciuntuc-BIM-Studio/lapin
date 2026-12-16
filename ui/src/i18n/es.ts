@@ -12586,6 +12586,19 @@ export const ES: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Guardadas, y luego escritas solas en un archivo BCF (sin observaciones): Importar BCF… en otro proyecto lee el equipo y las opciones",
   "Lists…": "Listas…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Las personas a las que se asignan las observaciones y los tipos, estados, prioridades, etiquetas y etapas ofrecidos; viajan en los archivos BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Entre los muros que se encuentran con este, a lo largo de su cara",
+  "Flight from the lower storey in upper plans": "Tramo desde la planta inferior en las plantas superiores",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "En una planta del nivel superior: la parte de la escalera bajo el corte de su propia planta, antes de la línea de rotura",
+  "Sets this choice on every stair type of the project (one undo step)": "Aplica esta opción a todos los tipos de escalera del proyecto (un solo paso de deshacer)",
+  "Apply to all stair types": "Aplicar a todos los tipos de escalera",
+  "EQ: space equally": "EQ: espaciar por igual",
+  "EQ: show the values": "EQ: mostrar los valores",
+  "EQ needs a string of three points or more.": "EQ necesita una cadena de tres puntos o más.",
+  "Choose continuous, dashed or halftone.": "Elige continua, discontinua o atenuada.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Un punto entre los extremos no se apoya en nada: no hay nada que mover allí.",
+  "A point between the ends holds on the same element as an end, which stays.": "Un punto entre los extremos se apoya en el mismo elemento que un extremo, que se queda.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punto entre los extremos se apoya en un elemento sujeto también en otro punto: no puede moverse de dos maneras.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

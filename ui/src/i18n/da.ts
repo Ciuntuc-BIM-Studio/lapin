@@ -12581,6 +12581,19 @@ export const DA: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Gemt, derefter skrevet alene som en BCF-fil (ingen bemærkning): Importér BCF… i et andet projekt læser holdet og valgene",
   "Lists…": "Lister…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "De personer, bemærkninger tildeles, og de typer, statusser, prioriteter, etiketter og faser, der tilbydes; de følger med i BCF-filerne",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Mellem væggene, der møder denne, langs dens flade",
+  "Flight from the lower storey in upper plans": "Løb fra etagen under i planer ovenover",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "I en plan af etagen ovenover: den del af trappen, der ligger under snittet i dens egen etage, før brudlinjen",
+  "Sets this choice on every stair type of the project (one undo step)": "Sætter dette valg på alle projektets trappetyper (ét fortryd-trin)",
+  "Apply to all stair types": "Anvend på alle trappetyper",
+  "EQ: space equally": "EQ: fordel ligeligt",
+  "EQ: show the values": "EQ: vis værdierne",
+  "EQ needs a string of three points or more.": "EQ kræver en kæde med tre punkter eller flere.",
+  "Choose continuous, dashed or halftone.": "Vælg fuldt optrukket, stiplet eller halvtone.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Et punkt mellem enderne hænger ikke på noget: der er intet at flytte der.",
+  "A point between the ends holds on the same element as an end, which stays.": "Et punkt mellem enderne hænger på samme element som en ende, der bliver stående.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Et punkt mellem enderne hænger på et element, der også hænger på et andet punkt: det kan ikke flytte sig på to måder.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

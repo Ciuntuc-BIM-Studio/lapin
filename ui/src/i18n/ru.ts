@@ -18741,6 +18741,19 @@ export const RU: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Сохраняются, затем записываются одни в файл BCF (без замечаний): Импорт BCF… в другом проекте читает команду и варианты",
   "Lists…": "Списки…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Люди, которым назначаются замечания, и предлагаемые типы, статусы, приоритеты, метки и стадии; они передаются в файлах BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Между стенами, примыкающими к этой, вдоль её грани",
+  "Flight from the lower storey in upper plans": "Марш с нижнего этажа на верхних планах",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "На плане этажа выше: часть лестницы ниже секущей плоскости её собственного этажа, до линии обрыва",
+  "Sets this choice on every stair type of the project (one undo step)": "Применяет этот выбор ко всем типам лестниц проекта (один шаг отмены)",
+  "Apply to all stair types": "Применить ко всем типам лестниц",
+  "EQ: space equally": "EQ: расставить поровну",
+  "EQ: show the values": "EQ: показать значения",
+  "EQ needs a string of three points or more.": "Для EQ нужна цепочка из трёх точек или больше.",
+  "Choose continuous, dashed or halftone.": "Выберите сплошную, штриховую или полутоновую.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Точка между концами ни к чему не привязана: там нечего двигать.",
+  "A point between the ends holds on the same element as an end, which stays.": "Точка между концами привязана к тому же элементу, что и конец, который остаётся на месте.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка между концами привязана к элементу, привязанному и в другой точке: он не может сдвинуться двумя способами.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

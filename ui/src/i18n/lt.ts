@@ -18731,6 +18731,19 @@ export const LT: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Įrašomi, tada vieni įrašomi į BCF failą (be pastabų): Importuoti BCF… kitame projekte nuskaito komandą ir pasirinkimus",
   "Lists…": "Sąrašai…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Asmenys, kuriems priskiriamos pastabos, ir siūlomi tipai, būsenos, prioritetai, žymos bei etapai; jie keliauja BCF failuose",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Tarp sienų, kurios susikerta su šia, palei jos paviršių",
+  "Flight from the lower storey in upper plans": "Maršas iš žemesnio aukšto viršutinių aukštų planuose",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Aukščiau esančio aukšto plane: laiptų dalis po jų pačių aukšto pjūvio plokštuma, prieš nutraukimo liniją",
+  "Sets this choice on every stair type of the project (one undo step)": "Nustato šį pasirinkimą visiems projekto laiptų tipams (vienas atšaukimo žingsnis)",
+  "Apply to all stair types": "Taikyti visiems laiptų tipams",
+  "EQ: space equally": "EQ: išdėstyti vienodai",
+  "EQ: show the values": "EQ: rodyti reikšmes",
+  "EQ needs a string of three points or more.": "EQ reikia trijų ar daugiau taškų grandinės.",
+  "Choose continuous, dashed or halftone.": "Pasirinkite ištisinę, brūkšninę arba pustonę.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Taškas tarp galų nieko nelaiko: ten nėra ką perkelti.",
+  "A point between the ends holds on the same element as an end, which stays.": "Taškas tarp galų laiko tą patį elementą kaip galas, kuris lieka vietoje.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Taškas tarp galų laiko elementą, laikomą ir kitame taške: jis negali judėti dviem būdais.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

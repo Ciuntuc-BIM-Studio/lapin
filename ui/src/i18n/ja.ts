@@ -19096,6 +19096,19 @@ export const JA: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "保存してから、それだけを BCF ファイル（指摘なし）に書き出します：別のプロジェクトで「BCF をインポート…」するとチームと選択肢が読み込まれます",
   "Lists…": "リスト…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "指摘の担当者と、提示する種類、状態、優先度、ラベル、段階。BCF ファイルと一緒に渡ります",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "この壁に接する壁の間、その面に沿って",
+  "Flight from the lower storey in upper plans": "上階平面図での下階からの階段",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "上の階の平面図で：階段のうち、自身の階の切断面より下、破断線より手前の部分",
+  "Sets this choice on every stair type of the project (one undo step)": "この選択をプロジェクトのすべての階段タイプに適用します（1 回で元に戻せます）",
+  "Apply to all stair types": "すべての階段タイプに適用",
+  "EQ: space equally": "EQ：等間隔にする",
+  "EQ: show the values": "EQ：値を表示",
+  "EQ needs a string of three points or more.": "EQ には 3 点以上の寸法列が必要です。",
+  "Choose continuous, dashed or halftone.": "実線、破線、ハーフトーンから選んでください。",
+  "A point between the ends holds on nothing: there is nothing to move there.": "両端の間の点が何にも付いていません：そこには動かすものがありません。",
+  "A point between the ends holds on the same element as an end, which stays.": "両端の間の点が、動かない端と同じ要素に付いています。",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "両端の間の点が、別の点にも付いている要素に付いています：2 通りには動かせません。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

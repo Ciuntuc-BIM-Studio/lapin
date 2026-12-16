@@ -12579,6 +12579,19 @@ export const ZH: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "已保存，然后单独写成 BCF 文件（不含批注）：在另一个项目中“导入 BCF…”即可读取团队和选项",
   "Lists…": "列表…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "批注所指派的人员以及提供的类型、状态、优先级、标签和阶段；它们随 BCF 文件一起传递",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "在与此墙相交的墙之间，沿其表面",
+  "Flight from the lower storey in upper plans": "上层平面中来自下层楼层的梯段",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "在上一楼层的平面中：楼梯位于其所在楼层剖切面以下、折断线之前的部分",
+  "Sets this choice on every stair type of the project (one undo step)": "将此选项应用于项目的所有楼梯类型（一步撤销）",
+  "Apply to all stair types": "应用于所有楼梯类型",
+  "EQ: space equally": "EQ：等距分布",
+  "EQ: show the values": "EQ：显示数值",
+  "EQ needs a string of three points or more.": "EQ 需要三个或更多点的尺寸串。",
+  "Choose continuous, dashed or halftone.": "请选择实线、虚线或淡显。",
+  "A point between the ends holds on nothing: there is nothing to move there.": "两端之间的某个点未附着于任何对象：那里没有可移动的东西。",
+  "A point between the ends holds on the same element as an end, which stays.": "两端之间的某个点附着于与一端相同的元素，而该端保持不动。",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "两端之间的某个点附着于一个在另一点也被附着的元素：它无法朝两个方向移动。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

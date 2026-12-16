@@ -12586,6 +12586,19 @@ export const PL: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Zapisane, a potem zapisane same w pliku BCF (bez uwag): Importuj BCF… w innym projekcie wczytuje zespół i wybory",
   "Lists…": "Listy…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Osoby, którym przypisuje się uwagi, oraz oferowane typy, statusy, priorytety, etykiety i etapy; podróżują w plikach BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Między ścianami, które spotykają tę ścianę, wzdłuż jej lica",
+  "Flight from the lower storey in upper plans": "Bieg z niższej kondygnacji na rzutach wyższych",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Na rzucie kondygnacji powyżej: część schodów pod przekrojem ich własnej kondygnacji, przed linią przerwania",
+  "Sets this choice on every stair type of the project (one undo step)": "Ustawia ten wybór dla wszystkich typów schodów w projekcie (jeden krok cofania)",
+  "Apply to all stair types": "Zastosuj do wszystkich typów schodów",
+  "EQ: space equally": "EQ: rozstaw równo",
+  "EQ: show the values": "EQ: pokaż wartości",
+  "EQ needs a string of three points or more.": "EQ wymaga łańcucha z trzech punktów lub więcej.",
+  "Choose continuous, dashed or halftone.": "Wybierz ciągłą, przerywaną lub półtonową.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Punkt między końcami nie jest do niczego przypięty: nie ma tam czego przesunąć.",
+  "A point between the ends holds on the same element as an end, which stays.": "Punkt między końcami jest przypięty do tego samego elementu co koniec, który zostaje na miejscu.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Punkt między końcami jest przypięty do elementu przypiętego też w innym punkcie: nie może przesunąć się na dwa sposoby.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

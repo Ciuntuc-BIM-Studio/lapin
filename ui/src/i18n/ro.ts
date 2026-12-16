@@ -12540,6 +12540,19 @@ export const RO: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Salvate, apoi scrise singure într-un fișier BCF (fără observații): Importă BCF… în alt proiect citește echipa și opțiunile",
   "Lists…": "Liste…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Persoanele cărora li se atribuie observațiile și tipurile, stările, prioritățile, etichetele și etapele oferite; ele circulă în fișierele BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Între pereții care îl întâlnesc, de-a lungul feței",
+  "Flight from the lower storey in upper plans": "Rampa de la nivelul inferior în planurile de sus",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Într-un plan al nivelului de deasupra: partea scării de sub secționarea propriului nivel, înainte de linia de întrerupere",
+  "Sets this choice on every stair type of the project (one undo step)": "Pune această alegere pe toate tipurile de scară din proiect (un singur pas de anulare)",
+  "Apply to all stair types": "Aplică la toate tipurile de scară",
+  "EQ: space equally": "EQ: distanțe egale",
+  "EQ: show the values": "EQ: arată valorile",
+  "EQ needs a string of three points or more.": "EQ are nevoie de un lanț de trei puncte sau mai multe.",
+  "Choose continuous, dashed or halftone.": "Alege continuu, întrerupt sau estompat.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Un punct dintre capete nu e legat de nimic: nu are ce muta acolo.",
+  "A point between the ends holds on the same element as an end, which stays.": "Un punct dintre capete e legat de același element ca un capăt, care rămâne pe loc.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punct dintre capete e legat de un element legat și în alt punct: nu se poate mișca în două feluri.",
 };
 
 /** Phrases with a number or a name in them. */

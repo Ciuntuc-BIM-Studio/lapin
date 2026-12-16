@@ -18763,6 +18763,19 @@ export const SV: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Sparade, sedan skrivna ensamma som en BCF-fil (ingen anmärkning): Importera BCF… i ett annat projekt läser teamet och valen",
   "Lists…": "Listor…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Personerna som anmärkningar tilldelas och de typer, statusar, prioriteter, etiketter och skeden som erbjuds; de följer med i BCF-filerna",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Mellan väggarna som möter denna, längs dess yta",
+  "Flight from the lower storey in upper plans": "Lopp från våningen under i planer ovanför",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "I en plan av våningen ovanför: den del av trappan som ligger under snittet i dess egen våning, före brytlinjen",
+  "Sets this choice on every stair type of the project (one undo step)": "Sätter detta val på alla trapptyper i projektet (ett ångra-steg)",
+  "Apply to all stair types": "Använd för alla trapptyper",
+  "EQ: space equally": "EQ: fördela lika",
+  "EQ: show the values": "EQ: visa värdena",
+  "EQ needs a string of three points or more.": "EQ behöver en kedja med tre punkter eller fler.",
+  "Choose continuous, dashed or halftone.": "Välj heldragen, streckad eller halvton.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "En punkt mellan ändarna hänger inte på något: det finns inget att flytta där.",
+  "A point between the ends holds on the same element as an end, which stays.": "En punkt mellan ändarna hänger på samma element som en ände, som står kvar.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "En punkt mellan ändarna hänger på ett element som även hänger på en annan punkt: det kan inte flyttas på två sätt.",
 };
 
 /** Phrases with a number or a name in them. */

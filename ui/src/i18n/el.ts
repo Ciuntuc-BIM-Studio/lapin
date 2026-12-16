@@ -18706,6 +18706,19 @@ export const EL: Record<string, string> = {
   "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Αποθηκεύονται και μετά γράφονται μόνες σε αρχείο BCF (χωρίς παρατηρήσεις): η Εισαγωγή BCF… σε άλλο έργο διαβάζει την ομάδα και τις επιλογές",
   "Lists…": "Λίστες…",
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Τα άτομα στα οποία ανατίθενται οι παρατηρήσεις και οι τύποι, καταστάσεις, προτεραιότητες, ετικέτες και στάδια που προσφέρονται· ταξιδεύουν στα αρχεία BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Ανάμεσα στους τοίχους που συναντούν αυτόν, κατά μήκος της όψης του",
+  "Flight from the lower storey in upper plans": "Σκέλος από τον κάτω όροφο στις κατόψεις των πάνω ορόφων",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Σε κάτοψη του ορόφου από πάνω: το τμήμα της σκάλας κάτω από την τομή του δικού της ορόφου, πριν από τη γραμμή διακοπής",
+  "Sets this choice on every stair type of the project (one undo step)": "Ορίζει αυτή την επιλογή σε όλους τους τύπους σκάλας του έργου (ένα βήμα αναίρεσης)",
+  "Apply to all stair types": "Εφαρμογή σε όλους τους τύπους σκάλας",
+  "EQ: space equally": "EQ: ίσες αποστάσεις",
+  "EQ: show the values": "EQ: εμφάνιση τιμών",
+  "EQ needs a string of three points or more.": "Το EQ χρειάζεται αλυσίδα τριών σημείων ή περισσότερων.",
+  "Choose continuous, dashed or halftone.": "Επιλέξτε συνεχής, διακεκομμένη ή ημιτονική.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Ένα σημείο ανάμεσα στα άκρα δεν είναι δεμένο σε τίποτα: δεν υπάρχει κάτι να μετακινηθεί εκεί.",
+  "A point between the ends holds on the same element as an end, which stays.": "Ένα σημείο ανάμεσα στα άκρα είναι δεμένο στο ίδιο στοιχείο με ένα άκρο, που μένει στη θέση του.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Ένα σημείο ανάμεσα στα άκρα είναι δεμένο σε στοιχείο δεμένο και σε άλλο σημείο: δεν μπορεί να κινηθεί με δύο τρόπους.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
