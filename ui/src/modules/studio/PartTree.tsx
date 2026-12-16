@@ -9,13 +9,14 @@ import * as THREE from 'three';
 import { ArrowDown, ArrowUp, Box, CircleCheckBig, Eye, EyeOff, Pencil, PenTool, PencilRuler, Spline, X } from 'lucide-react';
 import { create } from 'zustand';
 import type { Overlay3DProps } from '../../platform/module';
-import { notify } from '../../app/store';
+import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { modelBounds } from '../../viewport/sectionBox';
 import { useCamera } from '../../viewport/camera';
 import { useScope } from '../../platform/scope';
 import type { NodeDto } from '../../engine/protocol';
 import { editedPartId, editPart, finishPart } from './editMode';
+import { bodyId, bodyKeyOf, selectedBodyKey } from './bodyPick';
 import { usePartTree } from './partTreeStore';
 import { PartMembersSection } from './PartMembersSection';
 import { editSketch } from './sketch';
@@ -87,11 +88,15 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
   const send = async (command: string, args: Record<string, unknown>) => { await execute(command, args); const e = useSession.getState().error; if (e) notify(e); };
   const mode = entry.body?.mode && entry.body.mode !== 'new' ? entry.body.mode : null;
   const free = isFreeBody(entry.body);
+  // The body picked in 3D (a click on it, in-app idea #327) or by its row: lit in the view and marked here.
+  const key = bodyKeyOf(entry.body?.mode, name);
+  const picked = useUi((s) => selectedBodyKey(s.selected, tree.id) === key);
+  const pick = () => useUi.setState({ selected: picked ? [tree.id] : [bodyId(tree.id, key)], selection: tree.id });
   return (
     <>
-      <li className={entry.step.suppressed ? 'off' : ''} data-part-step={entry.step.index} data-part-body={name}>
+      <li className={`${entry.step.suppressed ? 'off' : ''}${picked ? ' on' : ''}`.trim()} data-part-step={entry.step.index} data-part-body={name}>
         {free ? <Spline size={12} /> : <Box size={12} />}
-        <span data-no-i18n>{entry.step.label}</span>
+        <button type="button" className="link" data-part-body-pick={name} aria-pressed={picked} title="Select the body: it lights up in the 3D view, where a click on a body does the same" onClick={pick}><span data-no-i18n>{entry.step.label}</span></button>
         {free ? <span className="badge small">Free form</span> : entry.body?.op && entry.body.op !== 'extrude' && <span className="badge small">{OP_LABEL[entry.body.op]}</span>}
         {mode && <span className={`badge small${mode === 'cutter' ? ' cutter' : ''}`} data-part-body-mode={mode}>{mode === 'join' ? 'Join' : mode === 'cutter' ? 'Cutter' : mode === 'driving' ? 'Driving body' : 'Cut'}</span>}
         {entry.step.when != null && <span className="muted small">made when <span data-no-i18n>{entry.step.when}</span></span>}

@@ -18830,6 +18830,8 @@ export const HE: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "הסמלים של Lapin הם לקריאה בלבד: סמל זה משתמש כעת בעותק בפרויקט, שנפתח בעורך הסמלים.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "תווית הציר",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "בחירת הגוף: הוא מואר בתצוגה התלת־ממדית, שבה לחיצה על גוף עושה את אותו הדבר",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

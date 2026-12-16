@@ -18730,6 +18730,8 @@ export const SV: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapins egna symboler är skrivskyddade: den här använder nu en kopia i projektet, öppnad i symbolredigeraren.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Axelns beteckning",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Markera kroppen: den lyser upp i 3D-vyn, där ett klick på en kropp gör detsamma",
 };
 
 /** Phrases with a number or a name in them. */

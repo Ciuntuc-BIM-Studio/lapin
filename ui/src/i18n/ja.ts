@@ -19063,6 +19063,8 @@ export const JA: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapin 標準のシンボルは読み取り専用です。このシンボルはプロジェクト内のコピーを使うようになり、シンボルエディターで開きました。",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "通り芯の符号",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "ボディを選択します。3D ビューで強調表示され、3D ビューでボディをクリックしても同じ操作になります",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

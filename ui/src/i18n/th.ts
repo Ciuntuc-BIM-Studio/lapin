@@ -18730,6 +18730,8 @@ export const TH: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "สัญลักษณ์ของ Lapin เป็นแบบอ่านอย่างเดียว: สัญลักษณ์นี้ใช้สำเนาในโครงการแทน และเปิดในตัวแก้ไขสัญลักษณ์แล้ว.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "ป้ายชื่อแกน",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "เลือกตัวชิ้นงาน: จะสว่างขึ้นในมุมมอง 3 มิติ ซึ่งการคลิกที่ตัวชิ้นงานก็ทำเช่นเดียวกัน",
 };
 
 /** Phrases with a number or a name in them. */

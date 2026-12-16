@@ -13,7 +13,8 @@ import { activePartSketch, sketchHooks, usePartSketch } from './partSketchStore'
 import { editingCage, enterPartCage } from './subdStore';
 import { allFree, freeBodies } from './partsEditorModel';
 import type { PartTree } from './partTreeModel';
-import { doubleClickHandlers, enterScope, exitScope, tabHandlers, useScope, type Scope } from '../../platform/scope';
+import { doubleClickHandlers, enterScope, exitScope, pickHandlers, tabHandlers, useScope, type Scope } from '../../platform/scope';
+import { pickBodySelection } from './bodyPick';
 import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
 import { editOutline, isOutlineElement } from './outlineSketch';
 
@@ -154,6 +155,15 @@ export function registerEditMode(): void {
     if (intent === 'enter') return editPart(ui.selection);
     if (intent === 'leave') { void finishPart(); return true; }
     return false;
+  });
+  // A click in 3D on one of the edited part's bodies selects that body alone (in-app idea #327); the part stays the primary selection.
+  pickHandlers.add((nodeId, part) => {
+    if (useUi.getState().tool || editingCage() || activePartSketch()) return false;
+    const partId = editedPartId();
+    const next = pickBodySelection(partId, nodeId, part, useUi.getState().selected);
+    if (!next || !partId) return false;
+    useUi.setState({ selected: next, selection: partId });
+    return true;
   });
   doubleClickHandlers.add((id, view) => {
     // A floor's, a ceiling's, an opening's, a drawn room's, a platform's or a hardscape's outline opens as a sketch (forum topic 383).

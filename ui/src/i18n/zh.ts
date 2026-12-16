@@ -12546,6 +12546,8 @@ export const ZH: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapin 自带的符号是只读的：此符号现在使用项目中的一个副本，并已在符号编辑器中打开。",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "轴线标签",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "选择实体：它会在三维视图中高亮，在三维视图中点击实体效果相同",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

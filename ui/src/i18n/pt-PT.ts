@@ -12596,6 +12596,8 @@ export const PT_PT: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Os símbolos próprios do Lapin são só de leitura: este usa agora uma cópia no projeto, aberta no editor de símbolos.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Etiqueta do eixo",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Selecionar o corpo: ilumina-se na vista 3D, onde um clique num corpo faz o mesmo",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

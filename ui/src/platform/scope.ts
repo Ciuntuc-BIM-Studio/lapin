@@ -95,5 +95,5 @@ export type DoubleClickView = 'plan' | 'drawing' | '3d';
  */
 export const doubleClickHandlers = new Set<(id: string | null, view: DoubleClickView) => boolean>();
 
-/** A plain click on the 3D view, before it picks: a handler returns true when it took the click (an edit mode that owns the picking, as the SubD cage's). */
-export const pickHandlers = new Set<(nodeId: string | null) => boolean>();
+/** A plain click on the 3D view, before it picks (`part`: the key of the element's mesh part under the cursor, when it has one): a handler returns true when it took the click (an edit mode that owns the picking, as the SubD cage's). */
+export const pickHandlers = new Set<(nodeId: string | null, part?: string) => boolean>();

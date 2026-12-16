@@ -18698,6 +18698,8 @@ export const LT: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Pačios Lapin simboliai yra tik skaitomi: šis dabar naudoja kopiją projekte, atidarytą simbolių redaktoriuje.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Ašies žymė",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Pasirinkti kūną: jis nušvinta 3D rodinyje, kur tą patį daro spustelėjimas ant kūno",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -140,7 +140,7 @@ Adâncimea, unghiul și decalările primesc o valoare în unitatea proiectului s
 ![Navigatorul: origine, corpuri cu schițele lor, pași](shots/studio-part-tree.webp)
 
 - **Origine**: cele trei planuri ale piesei, sus (xy), față (xz) și dreapta (yz). Du cursorul pe unul ca să-l vezi în 3D, sau dă clic ca să rămână afișat.
-- **Corpuri**, în ordine, fiecare cu schița lui dedesubt. Butoanele unui corp îl schimbă (operație, adâncime, material, nume), îl mută mai devreme sau mai târziu ori îl scot. Un corp făcut doar când se îndeplinește o condiție o arată (*făcut când HasShelf*) și e cenușiu cât timp e oprit. Un clic pe o schiță o redeschide; lângă ea sunt decalarea, redenumirea și eliminarea.
+- **Corpuri**, în ordine, fiecare cu schița lui dedesubt. Butoanele unui corp îl schimbă (operație, adâncime, material, nume), îl mută mai devreme sau mai târziu ori îl scot. Un corp făcut doar când se îndeplinește o condiție o arată (*făcut când HasShelf*) și e cenușiu cât timp e oprit. Un clic pe o schiță o redeschide; lângă ea sunt decalarea, redenumirea și eliminarea. Dă clic pe numele unui corp, sau pe corpul însuși în vederea 3D, ca să-l selectezi singur: se luminează în vedere și rândul lui e marcat; un clic din nou te întoarce la piesa întreagă. (Într-un plan sau o secțiune piesa e un singur desen: corpurile se aleg în 3D sau în browser.)
 - **Pași**: ce au făcut uneltele 3D. Poți opri sau porni un pas, îl muți sau îl scoți; numerele lui se editează în rândul lui.
 - **Elemente**: ce ține piesa (mai jos).
 

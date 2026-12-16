@@ -12515,6 +12515,8 @@ export const FR: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Les symboles propres à Lapin sont en lecture seule : celui-ci utilise maintenant une copie dans le projet, ouverte dans l'éditeur de symboles.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Libellé de l'axe",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Sélectionner le corps : il s'éclaire dans la vue 3D, où un clic sur un corps fait de même",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

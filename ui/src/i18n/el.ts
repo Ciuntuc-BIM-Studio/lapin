@@ -18673,6 +18673,8 @@ export const EL: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Τα δικά του σύμβολα του Lapin είναι μόνο για ανάγνωση: αυτό χρησιμοποιεί τώρα ένα αντίγραφο στο έργο, ανοιχτό στον επεξεργαστή συμβόλων.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Ετικέτα άξονα",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Επιλογή του σώματος: φωτίζεται στην τρισδιάστατη προβολή, όπου το ίδιο κάνει ένα κλικ σε ένα σώμα",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -18708,6 +18708,8 @@ export const RU: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Собственные символы Lapin доступны только для чтения: этот теперь использует копию в проекте, открытую в редакторе символов.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Подпись оси",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Выбрать тело: оно подсвечивается в 3D-виде, где то же делает щелчок по телу",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

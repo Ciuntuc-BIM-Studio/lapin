@@ -12507,6 +12507,8 @@ export const RO: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Simbolurile proprii ale Lapin sunt doar pentru citire: acesta folosește acum o copie din proiect, deschisă în editorul de simboluri.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Eticheta axei",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Selectează corpul: se luminează în vederea 3D, unde un clic pe corp face la fel",
 };
 
 /** Phrases with a number or a name in them. */

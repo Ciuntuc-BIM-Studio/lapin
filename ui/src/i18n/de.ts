@@ -12511,6 +12511,8 @@ export const DE: Record<string, string> = {
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Die eigenen Symbole von Lapin sind schreibgeschützt: dieses verwendet jetzt eine Kopie im Projekt, geöffnet im Symbol-Editor.",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Achsbezeichnung",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Körper auswählen: Er leuchtet in der 3D-Ansicht auf, wo ein Klick auf einen Körper dasselbe tut",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
