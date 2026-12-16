@@ -19054,6 +19054,12 @@ export const SV: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Ramen kring varje maskering i projektet: Av (dold, skrivs inte ut; visas medan den är vald), På (visas och skrivs ut), Endast skärm (visas, skrivs inte ut)",
   "wipeout": "maskering",
   "Display only": "Endast skärm",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Platåer och diken",
+  "Hardscapes": "Hårdgjorda ytor",
+  "Site levels": "Marknivåer",
+  "Hidden with": "Dold tillsammans med",
+  "Hide its label in plans (platform)": "Dölj etiketten i planer (platå)",
 };
 
 /** Phrases with a number or a name in them. */

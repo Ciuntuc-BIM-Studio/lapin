@@ -30,6 +30,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         r.Class(new(IfcClass.EarthworksCut, "Earthwork",
         [
             new("elevation", "Elevation (platform)", "length"),
+            // Its name and level in plans (forum topic 546): shown unless ticked; the Site levels annotations hide them per view.
+            new(HideLabelKey, "Hide its label in plans (platform)", "bool"),
             new("depth", "Depth under the ground (ditch)", "length", Min: 0.05),
             new("bottomWidth", "Bottom width (ditch)", "length", Min: 0.05),
             new("slope", "Side slope 1:n (ditch)", "number", Min: 0, Max: 10),
@@ -470,12 +472,17 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
                     }
                 }
             }
+            // Each platform's name and level at its outline's middle: a mark of its own, owned by the platform (forum topic 546), so it
+            // goes with the platform hidden by category, class or element, and with the Site levels annotations; its Show label off, none.
+            var padLabels = new List<ViewMark>();
             foreach (var pad in Terrains.Pads(c.Model, e.Id))
             {
                 var o = ArcOutline.BuiltOf(pad);
-                if (o.Count < 3) continue;
+                if (o.Count < 3 || !ShowsLabel(pad)) continue;
                 var mid = new Vec2(o.Average(p => p.X), o.Average(p => p.Y));
-                mk.Text(new PenText(mid, $"{pad.Name} {LevelDatum.Text(c, pad.Num("elevation"))}", text.Height, 0, "middle", "middle", true, text.Font), "#000000");
+                var label = VisibilityGraphics.SiteLevel(new ViewMark(pad.Id));
+                label.Text(new PenText(mid, $"{pad.Name} {LevelDatum.Text(c, pad.Num("elevation"))}", text.Height, 0, "middle", "middle", true, text.Font), "#000000");
+                padLabels.Add(label);
             }
             // Feature lines crossing at different heights (Î7): a red cross at each, the height that holds and the other's.
             foreach (var (cl, _, _) in FeatureLines.Clashes(e))
@@ -557,8 +564,15 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             if (e.Str("analysis") is { } kind && kind != "none" && Analysis.Of(c.Model, e, kind) is { } analysis)
                 foreach (var (loops, color) in Analysis.Fills(analysis)) mk.Fills.Add((loops, color));
             yield return mk;
+            foreach (var label in padLabels) yield return label;
         }
     }
+
+    /// <summary>The attribute a platform's plan label is switched off by (forum topic 546; absent or false: shown, as before).</summary>
+    public const string HideLabelKey = "hideLabel";
+
+    /// <summary>Whether a platform writes its name and level in plans (unless <see cref="HideLabelKey"/> is true).</summary>
+    public static bool ShowsLabel(Entity pad) => !(pad.Attrs[HideLabelKey] is JsonValue v && v.TryGetValue<bool>(out var b) && b);
 
     static (Vec2 Pos, Vec2 Dir, double Length)? MidpointTangent(IReadOnlyList<Vec2> line)
     {
@@ -607,7 +621,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             var mk = new ViewMark(null) { Under = true, Top = top.Max };
             if (Hardscapes.LayersOf(m, e).FirstOrDefault() is { } layer) PavingHatch(c, mk, [top.Points], layer.Material, patterns, standard, minSpacing);
             if (mk.Lines.Count > 0) yield return mk;
-            var label = new ViewMark(e.Id);
+            // Its level, its fall and its corners' levels: the Site levels annotations (forum topic 546), owned by the hardscape.
+            var label = VisibilityGraphics.SiteLevel(new ViewMark(e.Id));
             var mid = Polygon2.InteriorPoint(top.Points);
             var spec = TopSurface.Read(e.Attrs, Hardscapes.Corners(e).Count);
             if (spec.Mode == TopSurface.Plane && Math.Abs(spec.Grade) > 1e-9)

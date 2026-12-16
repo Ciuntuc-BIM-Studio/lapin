@@ -18997,6 +18997,12 @@ export const EL: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Το πλαίσιο κάθε κάλυψης του έργου: Ανενεργό (κρυφό, δεν τυπώνεται· εμφανίζεται όσο είναι επιλεγμένο), Ενεργό (εμφανίζεται και τυπώνεται), Μόνο οθόνη (εμφανίζεται, δεν τυπώνεται)",
   "wipeout": "κάλυψη",
   "Display only": "Μόνο οθόνη",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Πλατφόρμες και τάφροι",
+  "Hardscapes": "Πλακόστρωτα",
+  "Site levels": "Υψόμετρα εδάφους",
+  "Hidden with": "Κρυμμένο μαζί με",
+  "Hide its label in plans (platform)": "Απόκρυψη ετικέτας στις κατόψεις (πλατφόρμα)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

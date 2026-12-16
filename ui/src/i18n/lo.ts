@@ -12931,6 +12931,12 @@ export const LO: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "ກອບຂອງພື້ນທີ່ປິດບັງທຸກອັນໃນໂຄງການ: ປິດ (ເຊື່ອງ, ບໍ່ພິມ; ສະແດງເມື່ອເລືອກ), ເປີດ (ສະແດງ ແລະ ພິມ), ສະແດງເທິງຈໍເທົ່ານັ້ນ (ສະແດງ, ບໍ່ພິມ)",
   "wipeout": "ພື້ນທີ່ປິດບັງ",
   "Display only": "ສະແດງເທິງຈໍເທົ່ານັ້ນ",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "ລານພື້ນປັບລະດັບ ແລະ ຮ່ອງ",
+  "Hardscapes": "ພື້ນປູ",
+  "Site levels": "ລະດັບພື້ນທີ່",
+  "Hidden with": "ເຊື່ອງພ້ອມກັບ",
+  "Hide its label in plans (platform)": "ເຊື່ອງປ້າຍໃນແຜນຜັງ (ລານພື້ນ)",
 };
 
 /** Phrases with a number or a name in them. */

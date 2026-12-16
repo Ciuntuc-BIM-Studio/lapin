@@ -12877,6 +12877,12 @@ export const PL: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Ramka każdej maski w projekcie: Wył. (ukryta, niedrukowana; widoczna, gdy zaznaczona), Wł. (widoczna i drukowana), Tylko ekran (widoczna, niedrukowana)",
   "wipeout": "maska",
   "Display only": "Tylko ekran",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Platformy i rowy",
+  "Hardscapes": "Nawierzchnie",
+  "Site levels": "Rzędne terenu",
+  "Hidden with": "Ukryte razem z",
+  "Hide its label in plans (platform)": "Ukryj etykietę w rzutach (platforma)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

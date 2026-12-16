@@ -36,7 +36,23 @@ public sealed class VisibilityGraphics
     public static readonly string[] LinkDisplays = ["host", "custom"];
 
     /// <summary>The annotation categories, by what owns a mark (stage B).</summary>
-    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", "legends", "symbols", "keys"];
+    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", "legends", "symbols", "keys", SiteLevels];
+
+    /// <summary>
+    /// The site's level labels (forum topic 546): a platform's name and level, a hardscape's level, its fall and its corners'
+    /// levels. A mark says it is one by <see cref="AnnotationKey"/> in its data, owned by its element, so hiding the element hides it too.
+    /// </summary>
+    public const string SiteLevels = "siteLevels";
+
+    /// <summary>What a mark's data names its annotation category by, when its owner's class does not say it (<see cref="SiteLevels"/>).</summary>
+    public const string AnnotationKey = "annotation";
+
+    /// <summary>A mark marked as one of the site's level labels (<see cref="SiteLevels"/>).</summary>
+    public static ViewMark SiteLevel(ViewMark mk)
+    {
+        (mk.Data ??= [])[AnnotationKey] = SiteLevels;
+        return mk;
+    }
 
     readonly IModelView m;
     readonly bool in3d;
@@ -283,7 +299,8 @@ public sealed class VisibilityGraphics
     public JsonObject? ImportRow(string? id) => id == null ? null : Graphics?["imports"]?[id] as JsonObject;
 
     /// <summary>The annotation category of a mark's owner (a dimension, a grid, a level, a room's stamp…), or null when it is not an annotation.</summary>
-    public static string? AnnotationOf(Entity e, ViewMark? mk = null) => mk?.Owner is { } ow && ow.Contains(":partdim:", StringComparison.Ordinal) ? "dimensions" : e.Class switch
+    public static string? AnnotationOf(Entity e, ViewMark? mk = null) => mk?.Owner is { } ow && ow.Contains(":partdim:", StringComparison.Ordinal) ? "dimensions"
+        : mk?.Data?[AnnotationKey] is JsonValue av && av.TryGetValue<string>(out var said) && said == SiteLevels ? SiteLevels : e.Class switch
     {
         IfcClass.Annotation => e.PredefinedType switch { "DIMENSION" => "dimensions", "TEXT" or "TABLE" or "TABLEPART" => "texts", "TAG" => "tags", "LEGEND" => "legends", "SYMBOL" => "symbols", DrawingKeys.NorthArrow or DrawingKeys.ScaleBar => "keys", _ => null },
         IfcClass.Grid => "grids",
@@ -300,7 +317,18 @@ public sealed class VisibilityGraphics
     /// <summary>The first value a field has in the rows of the filters that take an element (the view's order: the first that says gives it).</summary>
     JsonNode? FromFilters(Entity e, string field) => FilterRows(e).Select(r => r[field]).FirstOrDefault(x => x != null);
 
-    JsonObject? CategoryRow(Entity e) => ReferenceLayers.CategoryOf(e) is { } c ? RulesFor(e)?["categories"]?[c] as JsonObject : null;
+    JsonObject? CategoryRow(Entity e)
+    {
+        if (ReferenceLayers.CategoryOf(e) is not { } c) return null;
+        var rows = RulesFor(e)?["categories"];
+        var own = rows?[c] as JsonObject;
+        // A platform's own row field by field over Topography's (forum topic 546), so a halftone given Topography still greys it.
+        if (LineStyles.ParentOf(c) is not { } p || rows?[p] is not JsonObject parent) return own;
+        if (own == null) return parent;
+        var merged = (JsonObject)parent.DeepClone();
+        foreach (var (k, v) in own) merged[k] = v?.DeepClone();
+        return merged;
+    }
 
     /// <summary>Whether anything in the view's graphics draws an element otherwise than its styles (a filter's colour or lines, a halftone, a transparency).</summary>
     public bool HasOverrides =>
@@ -445,7 +473,7 @@ public sealed class VisibilityGraphics
 
     /// <summary>Whether a mark is an annotation that does not belong to this view (<see cref="OwnAnnotationsOnly"/>): another view's, or the model's (a grid, a level, a room's stamp).</summary>
     public bool Foreign(Entity e, ViewMark mk) =>
-        ViewId != null && AnnotationOf(e, mk) != null && e.Str("viewId") is var on && on != ViewId && on != Components.DetailView && mk.Data?["via"] == null;
+        ViewId != null && AnnotationOf(e, mk) is { } ac && ac != SiteLevels && e.Str("viewId") is var on && on != ViewId && on != Components.DetailView && mk.Data?["via"] == null;
 
     /// <summary>The subcategories an element's category hides in this view (null: none, so its parts need not be asked).</summary>
     public JsonObject? HiddenSubs(Entity e)

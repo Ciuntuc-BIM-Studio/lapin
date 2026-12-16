@@ -19022,6 +19022,12 @@ export const LT: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Kiekvienos projekto uždangos rėmelis: Išjungtas (paslėptas, nespausdinamas; rodomas, kol pažymėtas), Įjungtas (rodomas ir spausdinamas), Tik ekrane (rodomas, nespausdinamas)",
   "wipeout": "uždanga",
   "Display only": "Tik ekrane",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Aikštelės ir grioviai",
+  "Hardscapes": "Kietosios dangos",
+  "Site levels": "Sklypo altitudės",
+  "Hidden with": "Paslėpta kartu su",
+  "Hide its label in plans (platform)": "Slėpti etiketę planuose (aikštelė)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

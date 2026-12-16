@@ -12877,6 +12877,12 @@ export const ES: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "El marco de cada cobertura del proyecto: Desactivado (oculto, no se imprime; visible mientras está seleccionado), Activado (visible e impreso), Solo pantalla (visible, no se imprime)",
   "wipeout": "cobertura",
   "Display only": "Solo pantalla",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Plataformas y zanjas",
+  "Hardscapes": "Pavimentos",
+  "Site levels": "Cotas del terreno",
+  "Hidden with": "Oculto con",
+  "Hide its label in plans (platform)": "Ocultar la etiqueta en planta (plataforma)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -66,8 +66,8 @@ public sealed class Pen(string layer, string? stroke, double width, string? fill
 /// </summary>
 public sealed record PenSource(string? Element, string Class)
 {
-    /// <summary>The Visibility / Graphics category of the class (walls, doors…); null when it has none.</summary>
-    public string? Category => LineStyles.CategoryOf(Class);
+    /// <summary>The category of the class for a DXF layer map (walls, doors…; <see cref="LineStyles.ExportCategoryOf"/>); null when it has none.</summary>
+    public string? Category => LineStyles.ExportCategoryOf(Class);
     /// <summary>The element's insertion frame in the pen's coordinates (a door's, a piece of furniture's: decision 1515), for a DXF block; null: none.</summary>
     public PenFrame? Frame { get; init; }
     /// <summary>A layered element's band the pen draws (its part key, <c>layer:&lt;n&gt;</c>) and its material (an IfcMaterial id), for component layers (decision 1516); null: the element as a whole.</summary>
@@ -422,6 +422,19 @@ public sealed record CategoryGraphics(string? LineColor = null, string? LineWeig
         ? new((string?)o["lineColor"], Weight(o["lineWeight"]), (string?)o["fillColor"], (string?)o["cutHatch"], o["hidden"] is JsonValue h && h.TryGetValue<bool>(out var b) && b)
         : null;
 
+    /// <summary>This row field by field over its parent category's (forum topic 546: a platform's own over Topography's).</summary>
+    public CategoryGraphics Over(CategoryGraphics parent) =>
+        new(LineColor ?? parent.LineColor, LineWeight ?? parent.LineWeight, FillColor ?? parent.FillColor, CutHatch ?? parent.CutHatch, Hidden || parent.Hidden);
+
+    /// <summary>A view's category rows with each child's own over its parent's (<see cref="LineStyles.ParentOf"/>).</summary>
+    public static Dictionary<string, CategoryGraphics>? WithParents(Dictionary<string, CategoryGraphics>? rows)
+    {
+        if (rows == null) return null;
+        foreach (var (c, row) in rows.ToList())
+            if (LineStyles.ParentOf(c) is { } p && rows.TryGetValue(p, out var parent)) rows[c] = row.Over(parent);
+        return rows;
+    }
+
     /// <summary>The weight as written: a name or a number (as text or as a JSON number).</summary>
     static string? Weight(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s
         : Json.Number(n) is { } mm ? mm.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
@@ -520,7 +533,7 @@ public static class Pens
             pen.Source ??= new PenSource(el, cls) { Frame = el != null ? o.Frames?.Invoke(el) : null, Component = component, Material = material };
             return pen;
         }
-        CategoryGraphics? Cat(string cls) => LineStyles.CategoryOf(cls) is { } c && o.Categories != null && o.Categories.TryGetValue(c, out var g) ? g : null;
+        CategoryGraphics? Cat(string cls) => LineStyles.RowOf(o.Categories, LineStyles.CategoryOf(cls));
         string DashKey(double[]? dash) => dash == null ? "" : string.Join(" ", dash);
 
         // Fills: the material's (or the category's), none when neither gives one.

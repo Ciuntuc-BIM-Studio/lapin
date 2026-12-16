@@ -12831,6 +12831,12 @@ export const RO: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Conturul fiecărui wipeout din proiect: Oprit (ascuns, netipărit; arătat cât e selectat), Pornit (arătat și tipărit), Doar pe ecran (arătat, netipărit)",
   "wipeout": "wipeout",
   "Display only": "Doar pe ecran",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Platforme și șanțuri",
+  "Hardscapes": "Pavaje",
+  "Site levels": "Cote de teren",
+  "Hidden with": "Ascuns împreună cu",
+  "Hide its label in plans (platform)": "Ascunde eticheta în planuri (platformă)",
 };
 
 /** Phrases with a number or a name in them. */
