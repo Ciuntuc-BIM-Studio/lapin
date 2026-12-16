@@ -18668,6 +18668,9 @@ export const SV: Record<string, string> = {
   "balcony": "balkong",
   "porch": "veranda",
   "railing": "räcke",
+  "Open-end marks": "Markeringar för öppna ändar",
+  "Open-end marks now show for every system in MEP plans.": "Markeringar för öppna ändar visas nu för alla system i MEP-planer.",
+  "Open-end marks now show for the edited system only.": "Markeringar för öppna ändar visas nu bara för det system som redigeras.",
 };
 
 /** Phrases with a number or a name in them. */

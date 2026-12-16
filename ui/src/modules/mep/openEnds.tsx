@@ -1,6 +1,6 @@
 /**
- * What is left open, always in sight: while a system is edited (and in any
- * plan of the MEP discipline) a small red mark on every free port and every
+ * What is left open, always in sight: while a system is edited (and, when the
+ * user chose "every system", in any plan of the MEP discipline) a small red mark on every free port and every
  * run end on nothing, on the screen only (a plan overlay: drawings, sheets
  * and the PDF are the engine's and never show it); the edit's bar counts them
  * ("3 open ends") and selects them on a click, as Open ports does.
@@ -12,6 +12,7 @@ import type { PlanOverlayProps } from '../../platform/module';
 import { useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import { useScope } from '../../platform/scope';
+import { marksShown, useMep } from './prefs';
 import { openPortsQuery, type OpenItem } from './network';
 
 /** The open items last asked for: for what (a system, or "*": all) and at which version of the model. */
@@ -50,7 +51,8 @@ export function OpenEndsOverlay({ toScreen, view }: PlanOverlayProps) {
   const edited = useEdited();
   const discipline = useSession((s) => (view.id ? s.nodes.get(view.id)?.props.discipline : undefined));
   const nodes = useSession((s) => s.nodes);
-  const on = !!edited || String(discipline ?? '').toLowerCase() === 'mep';
+  const marks = useMep((s) => s.openMarks);
+  const on = marksShown(marks, edited, discipline);
   const items = useOpenItems(edited, on);
   if (!on || !items.length) return null;
   const here = items.filter((i) => !view.storeyId || !nodes.get(i.id)?.storeyId || nodes.get(i.id)?.storeyId === view.storeyId);

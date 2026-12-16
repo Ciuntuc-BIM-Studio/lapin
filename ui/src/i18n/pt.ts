@@ -12489,6 +12489,9 @@ export const PT: Record<string, string> = {
   "balcony": "sacada",
   "porch": "alpendre",
   "railing": "guarda-corpo",
+  "Open-end marks": "Marcas de extremidades abertas",
+  "Open-end marks now show for every system in MEP plans.": "As marcas de extremidades abertas agora aparecem para todos os sistemas nas plantas MEP.",
+  "Open-end marks now show for the edited system only.": "As marcas de extremidades abertas agora aparecem apenas para o sistema em edição.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -12445,6 +12445,9 @@ export const RO: Record<string, string> = {
   "balcony": "balcon",
   "porch": "pridvor",
   "railing": "balustradă",
+  "Open-end marks": "Marcaje de capete deschise",
+  "Open-end marks now show for every system in MEP plans.": "Marcajele capetelor deschise se văd acum pentru toate sistemele în planurile MEP.",
+  "Open-end marks now show for the edited system only.": "Marcajele capetelor deschise se văd acum doar pentru sistemul editat.",
 };
 
 /** Phrases with a number or a name in them. */

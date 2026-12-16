@@ -18636,6 +18636,9 @@ export const LT: Record<string, string> = {
   "balcony": "balkonas",
   "porch": "prieangis",
   "railing": "turėklai",
+  "Open-end marks": "Atvirų galų žymės",
+  "Open-end marks now show for every system in MEP plans.": "Atvirų galų žymės dabar rodomos visoms sistemoms MEP planuose.",
+  "Open-end marks now show for the edited system only.": "Atvirų galų žymės dabar rodomos tik redaguojamai sistemai.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

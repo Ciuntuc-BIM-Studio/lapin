@@ -12484,6 +12484,9 @@ export const ZH: Record<string, string> = {
   "balcony": "阳台",
   "porch": "门廊",
   "railing": "栏杆",
+  "Open-end marks": "开口端标记",
+  "Open-end marks now show for every system in MEP plans.": "开口端标记现在在 MEP 平面图中显示所有系统的。",
+  "Open-end marks now show for the edited system only.": "开口端标记现在仅显示正在编辑的系统的。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

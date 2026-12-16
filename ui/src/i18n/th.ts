@@ -18668,6 +18668,9 @@ export const TH: Record<string, string> = {
   "balcony": "ระเบียง",
   "porch": "มุขทางเข้า",
   "railing": "ราวกันตก",
+  "Open-end marks": "เครื่องหมายปลายเปิด",
+  "Open-end marks now show for every system in MEP plans.": "ตอนนี้แสดงเครื่องหมายปลายเปิดของทุกระบบในแปลน MEP.",
+  "Open-end marks now show for the edited system only.": "ตอนนี้แสดงเครื่องหมายปลายเปิดเฉพาะระบบที่กำลังแก้ไข.",
 };
 
 /** Phrases with a number or a name in them. */

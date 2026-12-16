@@ -57,7 +57,7 @@ A run lies in its plane (floor, ceiling, wall) or at its elevation and goes up o
 
 To move a run's end to **another port** of the same node, select the run: in the properties panel each end on a node has a list of the node's ports it may go to (the free ones, and those that take several runs); choose one and the run follows it, in one undo step. Scripts do the same with `mep.connect` and the port named.
 
-While a system is in its edit mode, and in any plan of the MEP discipline, every free port and every run end that is not connected has a small red mark. The edit bar counts them (**2 open ends**); click the count to select them. The marks are shown on the screen only. Sheets, the PDF and exports never show them.
+While a system is in its edit mode, every free port and every run end that is not connected has a small red mark. The edit bar counts them (**2 open ends**); click the count to select them. Other systems' open ends are not marked in your plans, so unfinished work elsewhere does not clutter them; **Open-end marks** (System group) switches to every system's marks in the plans of the MEP discipline, and back. The marks are shown on the screen only. Sheets, the PDF and exports never show them.
 
 ![A system in its edit mode: its two open ends marked, their count in the bar](shots/mep-open-ends.webp)
 

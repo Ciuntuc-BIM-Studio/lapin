@@ -12545,6 +12545,9 @@ export const LO: Record<string, string> = {
   "balcony": "ລະບຽງຍື່ນ",
   "porch": "ໂຖງທາງເຂົ້າ",
   "railing": "ລາວກັນຕົກ",
+  "Open-end marks": "ເຄື່ອງໝາຍປາຍເປີດ",
+  "Open-end marks now show for every system in MEP plans.": "ເຄື່ອງໝາຍປາຍເປີດສະແດງຕອນນີ້ສຳລັບທຸກລະບົບໃນແຜນ MEP.",
+  "Open-end marks now show for the edited system only.": "ເຄື່ອງໝາຍປາຍເປີດສະແດງຕອນນີ້ສະເພາະລະບົບທີ່ກຳລັງແກ້ໄຂ.",
 };
 
 /** Phrases with a number or a name in them. */

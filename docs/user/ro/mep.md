@@ -57,7 +57,7 @@ Un traseu stă în planul lui (pardoseală, tavan, perete) sau la cota lui și u
 
 Ca să muți capătul unui traseu pe **alt port** al aceluiași nod, selectează traseul: în panoul de proprietăți fiecare capăt aflat pe un nod are o listă cu porturile nodului pe care poate merge (cele libere și cele care primesc mai multe trasee); alege unul și traseul îl urmează, într-un singur pas de anulare. Scripturile fac același lucru cu `mep.connect` și portul numit.
 
-Cât un sistem e în modul de editare, și în orice plan al disciplinei instalații, fiecare port liber și fiecare capăt de traseu neconectat are un mic semn roșu. Bara de editare le numără (**2 capete libere**); dă clic pe număr ca să le selectezi. Semnele apar doar pe ecran: planșele, PDF-ul și exporturile nu le arată niciodată.
+Cât un sistem e în modul de editare, fiecare port liber și fiecare capăt de traseu neconectat are un mic semn roșu. Bara de editare le numără (**2 capete libere**); dă clic pe număr ca să le selectezi. Capetele deschise ale altor sisteme nu se marchează în planuri, ca lucrul neterminat în altă parte să nu le încarce; **Marcaje de capete deschise** (grupul Sistem) trece la semnele tuturor sistemelor în planurile disciplinei instalații, și înapoi. Semnele apar doar pe ecran: planșele, PDF-ul și exporturile nu le arată niciodată.
 
 ![Un sistem în modul de editare: cele două capete libere marcate, numărul lor în bară](shots/mep-open-ends.webp)
 

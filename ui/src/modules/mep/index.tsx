@@ -29,7 +29,7 @@ import { bypass, onLeg, runNear, squareOff } from './route';
 import { PICKABLE, RUN_CLASSES, endSpec, isNode, isRun, nearerEnd, nearestRun, networkQuery, openPortsQuery, runPoints, systemFor, systemMaterial } from './network';
 import { runSystem, schedule } from './tools';
 import { mepHooks } from './hooks';
-import { runFlags, setMep, useMep } from './prefs';
+import { runFlags, setMep, useMep, writeOpenMarks } from './prefs';
 import { LevelCells, RunLevelOptions, endLegs, levelInfo, levelLetters, systemDefaults, trackLegs, type LevelSource } from './DrawLevel';
 import { redrawLegs, runHeights, squared, useDrawLevel, type Level } from './levels';
 import { useLive } from '../../viewport/liveInput';
@@ -422,6 +422,17 @@ const openPorts: ToolDef = {
   }),
 };
 
+/** Whose open-end marks the plans draw: the edited system's alone (the default), or every system's in MEP plans (in-app report #285). */
+const openMarks: ToolDef = {
+  id: 'mep.openMarks', label: 'Open-end marks', icon: ScanSearch,
+  run: () => {
+    const next = useMep.getState().openMarks === 'all' ? 'edited' : 'all';
+    writeOpenMarks(next);
+    setMep({ openMarks: next });
+    notify(next === 'all' ? 'Open-end marks now show for every system in MEP plans.' : 'Open-end marks now show for the edited system only.');
+  },
+};
+
 /** A plan of the MEP discipline for the storey shown, opened in the pane (it lands in the browser's MEP set). */
 const mepPlan: ToolDef = {
   id: 'mep.plan', label: 'MEP plan', icon: MapIcon,
@@ -598,7 +609,7 @@ const mep: LapinModule = {
       {
         label: 'System',
         tools: [pulldownTool('mep.more.newSystem', 'New system', Workflow, newSystems), edit],
-        small: [systems, symbolSets, electricalSettings, plumbingSettings, ventilationSettings, heatingSettings, mepPlan, openPorts, convertRuns, tagSystem, mepLegend,
+        small: [systems, symbolSets, electricalSettings, plumbingSettings, ventilationSettings, heatingSettings, mepPlan, openPorts, openMarks, convertRuns, tagSystem, mepLegend,
           pulldownTool('mep.more.schedules', 'Schedules', ListOrdered, [equipmentSchedule, deviceSchedule, frameSchedule, circuitSchedule, waterSchedule, drainageSchedule, ductSchedule, airRoomSchedule, heatLossSchedule, heatingSchedule, emitterSchedule, runSchedule, gasSchedule, fireSchedule, carrierSchedule, fanSchedule, fanRoomCheck])],
       },
       {

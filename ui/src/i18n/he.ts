@@ -18768,6 +18768,9 @@ export const HE: Record<string, string> = {
   "balcony": "מרפסת",
   "porch": "סככת כניסה",
   "railing": "מעקה",
+  "Open-end marks": "סימוני קצוות פתוחים",
+  "Open-end marks now show for every system in MEP plans.": "סימוני קצוות פתוחים מוצגים כעת עבור כל המערכות בתוכניות MEP.",
+  "Open-end marks now show for the edited system only.": "סימוני קצוות פתוחים מוצגים כעת רק עבור המערכת הנערכת.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

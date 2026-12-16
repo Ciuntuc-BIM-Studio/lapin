@@ -24,9 +24,11 @@ interface MepPrefs {
   mainDepth: number;
   /** Service connection: the main picked first, waiting for the meter box. */
   pendingMain: string | null;
+  /** Whose open-end marks the plans show (report #285). */
+  openMarks: OpenMarks;
 }
 
-export const useMep = create<MepPrefs>(() => ({ systemId: null, pair: null, plane: null, elevation: null, square: true, direct: false, pending: null, mainOffset: 1, mainDepth: 0.9, pendingMain: null }));
+export const useMep = create<MepPrefs>(() => ({ systemId: null, pair: null, plane: null, elevation: null, square: true, direct: false, pending: null, mainOffset: 1, mainDepth: 0.9, pendingMain: null, openMarks: readOpenMarks() }));
 
 export const setMep = (patch: Partial<MepPrefs>): void => useMep.setState(patch);
 
@@ -34,3 +36,20 @@ export const setMep = (patch: Partial<MepPrefs>): void => useMep.setState(patch)
 export const runFlags = (p: Pick<MepPrefs, 'pair' | 'direct'>): { pair?: boolean; direct?: true } => ({
   ...(p.pair != null ? { pair: p.pair } : {}), ...(p.direct ? { direct: true as const } : {}),
 });
+
+const MARKS_KEY = 'lapin.mep.openMarks';
+/** Whose open-end marks a plan shows (in-app report #285): the system being edited only, or every system in a plan of the MEP discipline. */
+export type OpenMarks = 'edited' | 'all';
+
+/** The choice kept on this machine; the edited system's own marks are the default, so other systems' unfinished work does not clutter every plan. */
+export function readOpenMarks(): OpenMarks {
+  try { return localStorage.getItem(MARKS_KEY) === 'all' ? 'all' : 'edited'; } catch { return 'edited'; }
+}
+export function writeOpenMarks(m: OpenMarks): void {
+  try { localStorage.setItem(MARKS_KEY, m); } catch { /* a convenience only */ }
+}
+
+/** Whether a plan draws open-end marks: while a system is edited (its own), or with "all" in a plan of the MEP discipline. */
+export function marksShown(marks: OpenMarks, edited: string | null, discipline: unknown): boolean {
+  return !!edited || (marks === 'all' && String(discipline ?? '').toLowerCase() === 'mep');
+}

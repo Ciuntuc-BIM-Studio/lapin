@@ -12486,6 +12486,9 @@ export const DA: Record<string, string> = {
   "balcony": "altan",
   "porch": "veranda",
   "railing": "rækværk",
+  "Open-end marks": "Markeringer af åbne ender",
+  "Open-end marks now show for every system in MEP plans.": "Markeringer af åbne ender vises nu for alle systemer i MEP-planer.",
+  "Open-end marks now show for the edited system only.": "Markeringer af åbne ender vises nu kun for det redigerede system.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

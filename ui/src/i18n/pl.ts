@@ -12491,6 +12491,9 @@ export const PL: Record<string, string> = {
   "balcony": "balkon",
   "porch": "ganek",
   "railing": "balustrada",
+  "Open-end marks": "Znaczniki otwartych końców",
+  "Open-end marks now show for every system in MEP plans.": "Znaczniki otwartych końców są teraz pokazywane dla wszystkich systemów na planach MEP.",
+  "Open-end marks now show for the edited system only.": "Znaczniki otwartych końców są teraz pokazywane tylko dla edytowanego systemu.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
