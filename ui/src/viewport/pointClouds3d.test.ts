@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { chooseNodes, fitBox, pointBudget, type NodeRow } from './pointClouds3d';
+import { describe, expect, it, vi } from 'vitest';
+import { chooseNodes, fitBox, pointBudget, PointCloudLayer, type CloudSource, type CloudSpec, type Hierarchy, type NodeRow } from './pointClouds3d';
 import { cloudSpecs, statusText, viewClouds } from './pointClouds';
 import type { NodeDto } from '../engine/protocol';
 
@@ -90,5 +90,46 @@ describe('what Fit frames of a cloud', () => {
     expect(fitBox({ box, core })).toEqual(core);
     expect(fitBox({ box })).toEqual(box);
     expect(fitBox({ box, core: [1, 2] })).toEqual(box);
+  });
+});
+
+describe('a cloud the engine could not answer for at first', () => {
+  const spec: CloudSpec = { id: 'c1', rev: '[]', shown: true, halftone: false, colorMode: 'rgb', pointSize: 2, hiddenClasses: [], splats: false, splatColor: 'full' };
+  const h: Hierarchy = { id: 'c1', points: 10, nodes: [], box: [0, 0, 0, 1, 1, 1], intensityRange: [0, 1], color: true, intensity: false, classification: false };
+  const settle = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
+
+  it('asks again, a null status or hierarchy not taken as the last word', async () => {
+    vi.useFakeTimers();
+    try {
+      const status = vi.fn().mockResolvedValueOnce(null).mockResolvedValue({ state: 'ready' });
+      const hierarchy = vi.fn().mockResolvedValueOnce(null).mockResolvedValue(h);
+      const source: CloudSource = { status, hierarchy, tiles: async () => [] };
+      const layer = new PointCloudLayer(source, () => undefined);
+      layer.sync([spec]);
+      await settle();
+      expect(hierarchy).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(700);
+      await settle();
+      expect(hierarchy).toHaveBeenCalledTimes(1);
+      expect(layer.box()).toBeNull();
+      await vi.advanceTimersByTimeAsync(700);
+      await settle();
+      expect(hierarchy).toHaveBeenCalledTimes(2);
+      expect(layer.box()).not.toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('says failed once its tries are spent', async () => {
+    vi.useFakeTimers();
+    try {
+      const status = vi.fn().mockResolvedValue(null);
+      const states: string[] = [];
+      const layer = new PointCloudLayer({ status, hierarchy: async () => null, tiles: async () => [] }, () => undefined);
+      layer.onStatus = (_id, st) => states.push(st.state);
+      layer.sync([spec]);
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(status).toHaveBeenCalledTimes(11);
+      expect(states).toEqual(['failed']);
+    } finally { vi.useRealTimers(); }
   });
 });

@@ -202,6 +202,8 @@ interface Cloud {
   hierarchy: Hierarchy | null;
   /** Asking for the hierarchy (or polling the index's status): not again until it lands. */
   asking: boolean;
+  /** The asks in a row the engine could not answer (a null status or hierarchy): tried again up to `RETRIES` times. */
+  misses: number;
   status: { state: string; stage?: string; done?: number; error?: string } | null;
   group: THREE.Group;
   mat: THREE.ShaderMaterial;
@@ -218,6 +220,8 @@ export interface CloudSource {
 }
 
 const POLL_MS = 600;
+/** How often an ask the engine could not answer is tried again before the cloud is said failed. */
+const RETRIES = 10;
 const BATCH = 12;
 const IN_FLIGHT = 3;
 
@@ -248,7 +252,7 @@ export class PointCloudLayer {
       if (!c) {
         const group = new THREE.Group();
         group.name = `point-cloud:${spec.id}`;
-        c = { spec, hierarchy: null, asking: false, status: null, group, mat: material(), tiles: new Map(), loading: new Set(), boxes: new Map() };
+        c = { spec, hierarchy: null, asking: false, misses: 0, status: null, group, mat: material(), tiles: new Map(), loading: new Set(), boxes: new Map() };
         this.clouds.set(spec.id, c);
         this.group.add(group);
         void this.ask(c);
@@ -292,29 +296,41 @@ export class PointCloudLayer {
     this.clouds.delete(id);
   }
 
-  /** The index's state, and its hierarchy once ready (polled while it is being made). */
+  /**
+   * The index's state, and its hierarchy once ready (polled while it is being made). An ask the engine could not answer
+   * (a null status or hierarchy: busy, or a part of it still coming) is tried again a few times, else the cloud stayed
+   * undrawn until it was linked again.
+   */
   private async ask(c: Cloud): Promise<void> {
     if (c.asking) return;
     c.asking = true;
+    let again = false;
     try {
       const st = await this.source.status(c.spec.id);
       if (this.clouds.get(c.spec.id) !== c) return;
       c.status = st;
-      this.onStatus(c.spec.id, st ?? { state: 'failed' });
-      if (st?.state === 'ready') {
+      if (!st) {
+        again = c.misses++ < RETRIES;
+        if (!again) this.onStatus(c.spec.id, { state: 'failed' });
+        return;
+      }
+      this.onStatus(c.spec.id, st);
+      if (st.state === 'ready') {
         const h = await this.source.hierarchy(c.spec.id);
-        if (this.clouds.get(c.spec.id) !== c || !h) return;
+        if (this.clouds.get(c.spec.id) !== c) return;
+        if (!h) { again = c.misses++ < RETRIES; return; }
+        c.misses = 0;
         c.hierarchy = h;
         c.boxes.clear();
         for (const n of h.nodes) c.boxes.set(n[0], new THREE.Box3(new THREE.Vector3(n[2], n[3], n[4]), new THREE.Vector3(n[5], n[6], n[7])));
         this.style(c);
         this.invalidate();
-      } else if (st?.state === 'indexing') {
-        setTimeout(() => { c.asking = false; void this.ask(c); }, POLL_MS);
-        return;
-      }
+      } else if (st.state === 'indexing') again = true;
+    } catch {
+      again = this.clouds.get(c.spec.id) === c && c.misses++ < RETRIES;
     } finally {
-      if (c.hierarchy || c.status?.state !== 'indexing') c.asking = false;
+      if (again) setTimeout(() => { c.asking = false; if (this.clouds.get(c.spec.id) === c) void this.ask(c); }, POLL_MS);
+      else c.asking = false;
     }
   }
 

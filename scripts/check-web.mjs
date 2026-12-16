@@ -384,7 +384,11 @@ try {
       await ev(`[...document.querySelectorAll('.view-tab')].find(x => /^3D/.test(x.textContent))?.click()`);
       let drawn = 0;
       for (let k = 0; k < 80 && !(drawn > 0); k++) { await sleep(250); drawn = Number(await ev(`document.querySelector('[data-testid=view3d]')?.dataset.cloudPoints ?? 0`)); }
-      if (!(drawn > 0)) fail(`the point cloud linked in the browser is not drawn in 3D. ${errors.join(' | ')}`);
+      if (!(drawn > 0)) {
+        // What the page shows then, and what it wrote to the console: a failure seen once on CI (16.12.2026) said nothing more.
+        const state = await ev(`JSON.stringify({ askBox: ${box}, tabs: [...document.querySelectorAll('.view-tab')].map((x) => x.textContent), view3d: { ...(document.querySelector('[data-testid=view3d]')?.dataset ?? {}) }, notice: document.querySelector('.notice-status')?.textContent ?? '', dialogs: [...document.querySelectorAll('[role=dialog]')].map((x) => x.textContent.slice(0, 120)) })`);
+        fail(`the point cloud linked in the browser is not drawn in 3D. ${errors.join(' | ')}\n  page: ${state}\n  ${logs.slice(-20).join('\n  ')}`);
+      }
       else console.log(`▸ File → Link point cloud…: a LAS of 5 000 points indexed in the page, ${drawn} drawn in 3D`);
       if (!(await parts()).includes('Lapin.PointClouds')) fail('the point cloud was linked without fetching Lapin.PointClouds: is it still a lazy part?');
     }
