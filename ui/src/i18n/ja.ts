@@ -19006,6 +19006,8 @@ export const JA: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "開放端のマークを編集中のシステムのみに表示します。",
   "Show the views on this sheet": "このシートのビューを表示",
   "Hide the views on this sheet": "このシートのビューを隠す",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "開いているシートにドラッグして配置します。Ctrl クリックまたは Shift クリックで複数を選び、まとめてドラッグできます",
+  "Views that are on a sheet already were left where they are.": "すでにシート上にあるビューはそのままにしました。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

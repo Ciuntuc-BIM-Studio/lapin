@@ -12458,6 +12458,8 @@ export const FR: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Les repères d'extrémités ouvertes s'affichent maintenant pour le seul système en édition.",
   "Show the views on this sheet": "Afficher les vues de cette planche",
   "Hide the views on this sheet": "Masquer les vues de cette planche",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Faites-la glisser sur une planche ouverte pour l'y placer ; Ctrl-clic ou Maj-clic en choisit plusieurs à faire glisser ensemble",
+  "Views that are on a sheet already were left where they are.": "Les vues déjà sur une planche sont restées où elles sont.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

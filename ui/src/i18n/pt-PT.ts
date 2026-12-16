@@ -12539,6 +12539,8 @@ export const PT_PT: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "As marcas de extremidades abertas aparecem agora apenas para o sistema em edição.",
   "Show the views on this sheet": "Mostrar as vistas desta folha",
   "Hide the views on this sheet": "Ocultar as vistas desta folha",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Arraste para uma folha aberta para a colocar lá; Ctrl-clique ou Shift-clique escolhe várias para arrastar juntas",
+  "Views that are on a sheet already were left where they are.": "As vistas que já estão numa folha ficaram onde estão.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

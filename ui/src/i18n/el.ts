@@ -18616,6 +18616,8 @@ export const EL: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Οι σημάνσεις ανοιχτών άκρων εμφανίζονται τώρα μόνο για το σύστημα που επεξεργάζεστε.",
   "Show the views on this sheet": "Εμφάνιση των όψεων του φύλλου",
   "Hide the views on this sheet": "Απόκρυψη των όψεων του φύλλου",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Σύρετε σε ανοιχτό φύλλο για να τοποθετηθεί εκεί· με Ctrl-κλικ ή Shift-κλικ επιλέγετε πολλές για να τις σύρετε μαζί",
+  "Views that are on a sheet already were left where they are.": "Οι όψεις που βρίσκονται ήδη σε φύλλο έμειναν εκεί που είναι.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

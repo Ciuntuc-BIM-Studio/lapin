@@ -12491,6 +12491,8 @@ export const DA: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Markeringer af åbne ender vises nu kun for det redigerede system.",
   "Show the views on this sheet": "Vis visningerne på dette ark",
   "Hide the views on this sheet": "Skjul visningerne på dette ark",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Træk over på et åbent ark for at placere den der; Ctrl-klik eller Skift-klik vælger flere, der trækkes sammen",
+  "Views that are on a sheet already were left where they are.": "Visninger, der allerede er på et ark, blev, hvor de er.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

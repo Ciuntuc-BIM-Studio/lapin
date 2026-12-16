@@ -31,7 +31,7 @@ import { countOpen, remarksOf, useRemarkUi } from '../modules/core/cde/pdfRemark
 import { DrawingLayer } from './DrawingLayer';
 import type { PenDto } from './drawing';
 import { printSheet } from './printSheet';
-import { VIEW_DRAG } from '../shell/browserSets';
+import { droppedViews, VIEW_DRAG, VIEWS_DRAG } from '../shell/browserSets';
 import { ScalePicker, StructurePicker } from './ScaleChip';
 import { openContextMenu } from '../shell/ContextMenu';
 import { currentDxfProfile, dxfProfiles, profileArg, profileItems } from './dxfProfiles';
@@ -365,6 +365,17 @@ export function SheetView() {
           if (!viewId) return;
           e.preventDefault();
           const p = paperAt(e);
+          // Several views picked in the browser (GitHub issue 235): each goes on this sheet, a step apart from the one before; a view
+          // that is on a sheet already goes on one (decision 236), so it is left where it is and said.
+          const many = droppedViews(e.dataTransfer.getData(VIEWS_DRAG), viewId);
+          if (many.length > 1) {
+            const free = many.filter((id) => !((id.startsWith('plan:') || nodes.get(id)?.type === 'LapinView') && sheetOfWholeView(nodes, id)));
+            void (async () => {
+              for (const [k, id] of free.entries()) await execute('sheet.addViewport', { id: sheet.id, viewId: id, x: p.x + k * 15, y: p.y + k * 15 });
+              if (free.length < many.length) notify('Views that are on a sheet already were left where they are.');
+            })();
+            return;
+          }
           // A view on a sheet already goes on one sheet (decision 236): a copy of it placed here instead, or its sheet opened (decision 1231).
           const on = sheetOfWholeView(nodes, viewId);
           if (on && (viewId.startsWith('plan:') || nodes.get(viewId)?.type === 'LapinView')) {

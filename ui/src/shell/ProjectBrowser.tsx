@@ -18,7 +18,7 @@ import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/
 import { ownPlanOf, storeyPlanView } from '../viewport/storeyPlan';
 import { num, storeys } from '../engine/model';
 import { useCamera } from '../viewport/camera';
-import { disciplineOf, groupItems, implicitPlan, itemOf, setsOf, SHEETABLE, THREE_D, VIEW_DRAG, type BrowserItem, type BrowserSet } from './browserSets';
+import { disciplineOf, groupItems, implicitPlan, itemOf, setsOf, SHEETABLE, THREE_D, VIEW_DRAG, VIEWS_DRAG, pickRows, type BrowserItem, type BrowserSet } from './browserSets';
 import { IfcTree } from './IfcTree';
 import { openContextMenu } from './ContextMenu';
 import { toggleSection3d, useSection3d } from '../viewport/section3d';
@@ -83,6 +83,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const [collapsed, setCollapsed] = useState<Set<string>>(loadCollapsed);
   // The row whose name is being typed in place (Rename, F2; a view just saved from the default 3D).
   const [renaming, setRenaming] = useState<string | null>(null);
+  // The views picked with Ctrl/⌘ or Shift, dragged onto a sheet together (GitHub issue 235).
+  const [picked, setPicked] = useState<string[]>([]);
   const readOnly = useRenameReadOnly();
   const [kept, setTab] = useState<'project' | 'ifc' | 'catalog'>(() => { try { const t = localStorage.getItem(TAB_KEY); return t === 'ifc' || t === 'catalog' ? t : 'project'; } catch { return 'project'; } });
   const [shown, setShown] = useState(show);
@@ -268,12 +270,27 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   };
   const Row = useStable(({ item, on, open, children }: { item: BrowserItem; on: boolean; open: () => void; children?: React.ReactNode }) => (
     // The drag handle is the row, not the button: Firefox does not start a drag from a <button> (forum topic 206).
-    <span className={`tree-row${found === item.id ? ' found' : ''}`} data-browser-row={item.id}
-      {...(SHEETABLE.has(item.kind) ? { draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData(VIEW_DRAG, item.id); e.dataTransfer.effectAllowed = 'copy'; }, title: 'Drag onto an open sheet to place it there' } : {})}>
+    <span className={`tree-row${found === item.id ? ' found' : ''}${picked.includes(item.id) ? ' picked' : ''}`} data-browser-row={item.id}
+      {...(SHEETABLE.has(item.kind) ? { draggable: true, onDragStart: (e: DragEvent) => {
+        e.dataTransfer.setData(VIEW_DRAG, item.id);
+        // A row among the picked ones takes them all along; any other row goes alone and the picking is dropped.
+        if (picked.length > 1 && picked.includes(item.id)) e.dataTransfer.setData(VIEWS_DRAG, JSON.stringify(picked));
+        else if (picked.length) setPicked([]);
+        e.dataTransfer.effectAllowed = 'copy';
+      }, title: 'Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together' } : {})}>
       {renaming === item.id && renameTargetId(item)
         // A sheet's number stays: only its name is typed; a level's own plan is renamed through its level.
         ? <NameEdit value={item.node?.name ?? item.name} label="Name" onDone={(typed) => { setRenaming(null); commitRename(renameTargetId(item) ?? item.id, item.node?.name ?? item.name, typed); }} />
-        : <button type="button" className={`tree-item${on ? ' on' : ''}`} onClick={open} onContextMenu={viewMenu(item)}
+        : <button type="button" className={`tree-item${on ? ' on' : ''}`} onContextMenu={viewMenu(item)}
+            onClick={(e) => {
+              if (SHEETABLE.has(item.kind) && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+                const order = [...(navRef.current?.querySelectorAll<HTMLElement>('[data-browser-row][draggable="true"]') ?? [])].map((el) => el.dataset.browserRow ?? '');
+                setPicked((p) => pickRows(p, order, item.id, { toggle: e.ctrlKey || e.metaKey, range: e.shiftKey }));
+                return;
+              }
+              if (picked.length) setPicked([]);
+              open();
+            }}
             onKeyDown={(e) => { if (e.key === 'F2' && canRenameItem(item, readOnly)) { e.preventDefault(); setRenaming(item.id); } }}>
             {/* On a sheet: Revit's small square before the name, the sheets in its tooltip (forum topic 207). */}
             {onSheets.has(item.id) && <span className="on-sheet-mark" data-testid="on-sheet-mark" title={onSheetTitle(onSheets.get(item.id)!)} aria-label={onSheetTitle(onSheets.get(item.id)!)} />}

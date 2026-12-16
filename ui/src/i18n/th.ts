@@ -18673,6 +18673,8 @@ export const TH: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "ตอนนี้แสดงเครื่องหมายปลายเปิดเฉพาะระบบที่กำลังแก้ไข.",
   "Show the views on this sheet": "แสดงมุมมองบนแผ่นนี้",
   "Hide the views on this sheet": "ซ่อนมุมมองบนแผ่นนี้",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "ลากไปวางบนแผ่นที่เปิดอยู่; Ctrl-คลิกหรือ Shift-คลิกเพื่อเลือกหลายรายการแล้วลากพร้อมกัน",
+  "Views that are on a sheet already were left where they are.": "มุมมองที่อยู่บนแผ่นอยู่แล้วถูกปล่อยไว้ที่เดิม.",
 };
 
 /** Phrases with a number or a name in them. */

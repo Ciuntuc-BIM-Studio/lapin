@@ -12550,6 +12550,8 @@ export const LO: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "ເຄື່ອງໝາຍປາຍເປີດສະແດງຕອນນີ້ສະເພາະລະບົບທີ່ກຳລັງແກ້ໄຂ.",
   "Show the views on this sheet": "ສະແດງມຸມມອງໃນແຜ່ນນີ້",
   "Hide the views on this sheet": "ເຊື່ອງມຸມມອງໃນແຜ່ນນີ້",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "ລາກໄປໃສ່ແຜ່ນທີ່ເປີດຢູ່ເພື່ອວາງ; Ctrl-ຄລິກ ຫຼື Shift-ຄລິກ ເພື່ອເລືອກຫຼາຍອັນແລ້ວລາກພ້ອມກັນ",
+  "Views that are on a sheet already were left where they are.": "ມຸມມອງທີ່ຢູ່ໃນແຜ່ນແລ້ວຖືກປະໄວ້ບ່ອນເດີມ.",
 };
 
 /** Phrases with a number or a name in them. */

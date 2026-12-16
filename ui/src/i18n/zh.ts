@@ -12489,6 +12489,8 @@ export const ZH: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "开口端标记现在仅显示正在编辑的系统的。",
   "Show the views on this sheet": "显示此图纸上的视图",
   "Hide the views on this sheet": "隐藏此图纸上的视图",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "拖到已打开的图纸上即可放置；按住 Ctrl 或 Shift 点击可选多个一起拖动",
+  "Views that are on a sheet already were left where they are.": "已在图纸上的视图保持原位。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

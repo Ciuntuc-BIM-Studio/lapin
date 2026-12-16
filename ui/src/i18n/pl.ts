@@ -12496,6 +12496,8 @@ export const PL: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Znaczniki otwartych końców są teraz pokazywane tylko dla edytowanego systemu.",
   "Show the views on this sheet": "Pokaż widoki na tym arkuszu",
   "Hide the views on this sheet": "Ukryj widoki na tym arkuszu",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Przeciągnij na otwarty arkusz, aby tam umieścić; Ctrl-klik lub Shift-klik wybiera kilka do wspólnego przeciągnięcia",
+  "Views that are on a sheet already were left where they are.": "Widoki, które już są na arkuszu, zostały tam, gdzie są.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

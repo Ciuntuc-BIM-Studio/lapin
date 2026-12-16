@@ -18773,6 +18773,8 @@ export const HE: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "סימוני קצוות פתוחים מוצגים כעת רק עבור המערכת הנערכת.",
   "Show the views on this sheet": "הצג את התצוגות שבגיליון זה",
   "Hide the views on this sheet": "הסתר את התצוגות שבגיליון זה",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "גרור לגיליון פתוח כדי למקם שם; Ctrl-לחיצה או Shift-לחיצה בוחרת כמה לגרירה משותפת",
+  "Views that are on a sheet already were left where they are.": "תצוגות שכבר נמצאות על גיליון נשארו במקומן.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

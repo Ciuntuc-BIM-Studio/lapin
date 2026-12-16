@@ -18641,6 +18641,8 @@ export const LT: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Atvirų galų žymės dabar rodomos tik redaguojamai sistemai.",
   "Show the views on this sheet": "Rodyti šio lapo vaizdus",
   "Hide the views on this sheet": "Slėpti šio lapo vaizdus",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Nuvilkite ant atidaryto lapo, kad ten būtų padėta; Ctrl-spustelėjimu arba Shift-spustelėjimu pasirenkama keli, kad būtų nuvilkti kartu",
+  "Views that are on a sheet already were left where they are.": "Vaizdai, kurie jau yra lape, palikti ten, kur yra.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

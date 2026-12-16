@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../engine/protocol';
-import { DEFAULT_SETS, disciplineOf, groupItems, implicitPlan, itemOf, matches, setsOf, THREE_D, type BrowserItem } from './browserSets';
+import { DEFAULT_SETS, disciplineOf, droppedViews, pickRows, groupItems, implicitPlan, itemOf, matches, setsOf, THREE_D, type BrowserItem } from './browserSets';
 
 const node = (id: string, type: string, name: string, props: Record<string, unknown> = {}): NodeDto =>
   ({ id, type, name, parentId: null, px: 0, py: 0, props, editable: true }) as unknown as NodeDto;
@@ -56,5 +56,30 @@ describe('the browser sets', () => {
     expect(disciplineOf(sets[0])).toBe('Architecture');
     expect(disciplineOf(sets[1])).toBe('Structure');
     expect(disciplineOf(null)).toBe('Architecture');
+  });
+});
+
+describe('several views dragged onto a sheet (GitHub issue 235)', () => {
+  const order = ['a', 'b', 'c', 'd', 'e'];
+  it('takes the picked list, else the one view dragged', () => {
+    expect(droppedViews(JSON.stringify(['a', 'c', 'a']), 'a')).toEqual(['a', 'c']);
+    expect(droppedViews('', 'b')).toEqual(['b']);
+    expect(droppedViews('not json', 'b')).toEqual(['b']);
+    expect(droppedViews(JSON.stringify([1, '', 'z']), 'b')).toEqual(['z']);
+    expect(droppedViews('', '')).toEqual([]);
+  });
+  it('picks a row with Ctrl or Command and takes it off with the same click', () => {
+    expect(pickRows([], order, 'b', { toggle: true, range: false })).toEqual(['b']);
+    expect(pickRows(['b'], order, 'd', { toggle: true, range: false })).toEqual(['b', 'd']);
+    expect(pickRows(['b', 'd'], order, 'b', { toggle: true, range: false })).toEqual(['d']);
+  });
+  it('picks the rows between the last one and this with Shift', () => {
+    expect(pickRows(['b'], order, 'd', { toggle: false, range: true })).toEqual(['b', 'c', 'd']);
+    expect(pickRows(['d'], order, 'b', { toggle: false, range: true })).toEqual(['b', 'c', 'd']);
+    expect(pickRows(['a', 'c'], order, 'e', { toggle: false, range: true })).toEqual(['a', 'c', 'd', 'e']);
+  });
+  it('a plain click, or a Shift-click with nothing picked, picks none', () => {
+    expect(pickRows(['b', 'c'], order, 'd', { toggle: false, range: false })).toEqual([]);
+    expect(pickRows([], order, 'd', { toggle: false, range: true })).toEqual([]);
   });
 });

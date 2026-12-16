@@ -16307,6 +16307,13 @@ export const scenes = [
       t.expect(await t.page.locator(`nav.browser [data-sheet-view="${target.id}"]`).count() === 1, 'a sheet lists the views placed on it');
       t.expect(await t.page.locator(`nav.browser [data-sheet-view="${other.id}"]`).count() === 0, 'and not the others');
       await t.page.locator(`nav.browser [data-sheet-views-toggle="${a101.id}"]`).click();
+      // Ctrl-click (⌘ on a Mac) picks several views to drag onto a sheet together (GitHub issue 235); a plain click drops the picking.
+      await t.page.locator(`nav.browser [data-browser-row="${target.id}"] .tree-item`).click({ modifiers: ['ControlOrMeta'] });
+      await t.page.locator(`nav.browser [data-browser-row="${other.id}"] .tree-item`).click({ modifiers: ['ControlOrMeta'] });
+      t.expect(await t.page.locator('nav.browser .tree-row.picked').count() === 2, 'two views picked with Ctrl-click');
+      await t.page.locator(`nav.browser [data-browser-row="${other.id}"] .tree-item`).click({ modifiers: ['ControlOrMeta'] });
+      t.expect(await t.page.locator('nav.browser .tree-row.picked').count() === 1, 'a second Ctrl-click takes the view off');
+      await t.page.locator(`nav.browser [data-browser-row="${target.id}"] .tree-item`).click({ modifiers: ['ControlOrMeta'] });
       // The plan shown, its set folded in the browser, the browser folded too.
       await t.ui({ view: 'plan', storeyId, planViewId: target.id, selection: null, selected: [] });
       await t.page.locator('nav.browser .tree-set .tree-label.set .fold').first().click();

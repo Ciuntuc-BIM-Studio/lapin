@@ -18673,6 +18673,8 @@ export const SV: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Markeringar för öppna ändar visas nu bara för det system som redigeras.",
   "Show the views on this sheet": "Visa vyerna på det här bladet",
   "Hide the views on this sheet": "Dölj vyerna på det här bladet",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Dra till ett öppet blad för att placera den där; Ctrl-klick eller Skift-klick väljer flera att dra tillsammans",
+  "Views that are on a sheet already were left where they are.": "Vyer som redan ligger på ett blad lämnades där de är.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -18651,6 +18651,8 @@ export const UK: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Позначки відкритих кінців тепер показуються лише для системи, що редагується.",
   "Show the views on this sheet": "Показати вигляди на цьому аркуші",
   "Hide the views on this sheet": "Сховати вигляди на цьому аркуші",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Перетягніть на відкритий аркуш, щоб розмістити там; Ctrl-клацання або Shift-клацання вибирає кілька для спільного перетягування",
+  "Views that are on a sheet already were left where they are.": "Вигляди, що вже на аркуші, залишено на місці.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

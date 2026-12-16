@@ -12450,6 +12450,8 @@ export const RO: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Marcajele capetelor deschise se văd acum doar pentru sistemul editat.",
   "Show the views on this sheet": "Arată vederile de pe această planșă",
   "Hide the views on this sheet": "Ascunde vederile de pe această planșă",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Trage pe o planșă deschisă ca s-o pui acolo; Ctrl-clic sau Shift-clic alege mai multe, de tras împreună",
+  "Views that are on a sheet already were left where they are.": "Vederile care sunt deja pe o planșă au rămas unde sunt.",
 };
 
 /** Phrases with a number or a name in them. */

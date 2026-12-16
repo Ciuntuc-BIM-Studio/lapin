@@ -12496,6 +12496,8 @@ export const ES: Record<string, string> = {
   "Open-end marks now show for the edited system only.": "Las marcas de extremos abiertos se muestran ahora solo para el sistema en edición.",
   "Show the views on this sheet": "Mostrar las vistas de esta lámina",
   "Hide the views on this sheet": "Ocultar las vistas de esta lámina",
+  "Drag onto an open sheet to place it there; Ctrl-click or Shift-click picks several to drag together": "Arrástrela a una lámina abierta para colocarla allí; Ctrl-clic o Mayús-clic elige varias para arrastrarlas juntas",
+  "Views that are on a sheet already were left where they are.": "Las vistas que ya están en una lámina se dejaron donde están.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

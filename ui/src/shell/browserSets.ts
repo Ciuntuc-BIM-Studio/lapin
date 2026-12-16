@@ -125,5 +125,33 @@ export const disciplineOf = (set: BrowserSet | null): string => (set?.filter.dis
 
 /** A view or schedule dragged from the project browser onto a sheet (decision 287): its id under this type. */
 export const VIEW_DRAG = 'application/x-lapin-view';
+/** Several views dragged at once (GitHub issue 235): their ids, as a JSON list, beside the first one under `VIEW_DRAG`. */
+export const VIEWS_DRAG = 'application/x-lapin-views';
+
+/** The views a drop carries: the picked list when it has one, else the single view; ids only, each once. */
+export function droppedViews(list: string, single: string): string[] {
+  let ids: unknown;
+  try { ids = list ? JSON.parse(list) : null; } catch { ids = null; }
+  const many = Array.isArray(ids) ? ids.filter((i): i is string => typeof i === 'string' && i !== '') : [];
+  const out = [...new Set(many)];
+  return out.length ? out : single ? [single] : [];
+}
+
+/**
+ * The rows a click picks in the browser (GitHub issue 235): Ctrl or ⌘ adds or takes off the row, Shift takes the rows between the
+ * last one picked and this one (`order`: the sheetable rows as the browser lists them); a plain click picks none.
+ */
+export function pickRows(picked: readonly string[], order: readonly string[], id: string, how: { toggle: boolean; range: boolean }): string[] {
+  if (how.range && picked.length > 0) {
+    const a = order.indexOf(picked[picked.length - 1]), b = order.indexOf(id);
+    if (a >= 0 && b >= 0) {
+      const between = order.slice(Math.min(a, b), Math.max(a, b) + 1);
+      return [...picked.filter((p) => !between.includes(p)), ...between];
+    }
+  }
+  if (how.toggle) return picked.includes(id) ? picked.filter((p) => p !== id) : [...picked, id];
+  return [];
+}
+
 /** What the browser lets one drag onto a sheet: drawings and schedules (a 3D view and a sheet are not placed). */
 export const SHEETABLE = new Set<BrowserItem['kind']>(['plan', 'site', 'section', 'elevation', 'plane', 'schedule', 'profile']);
