@@ -75,6 +75,23 @@ Cerut de utilizator la 02.11.2026: un modul independent, numit `wood`, pentru co
 - **Capetele** de perete au montant dublu sau simplu.
 - **Panourile prefabricate** (etapa a doua): peretele se împarte în panouri de transport (lungimea și înălțimea maximă din regulă), cu rosturile pe montanți, niciodată deasupra unui gol. Fiecare panou are marca lui și o elevație de atelier cotată.
 
+## Pereți cu mai multe rânduri de montanți (forumul, subiectul 519; decizia 3740)
+
+Cererea: pereții dubli cu montanți (pereții despărțitori dintre apartamente și pereții fonici din țările nordice, Norgips W115 / SD din oțel, TD din lemn) au două rânduri de montanți, fiecare cu tălpile, king-urile, jack-urile, buiandrugii, pervazurile și izolația lui. Până acum era încadrat doar miezul (`WoodModule` lua `bands.First(b => b.Core)`), iar al doilea rând rămânea un strat simplu, măsurat doar pe arie.
+
+- **Pe tip**, regulile cadrului primesc o listă opțională `rows` de rânduri în plus: `{layer, studSection?, spacing?, grade?, offset?, insulation?}`. Primul rând e miezul, cu regulile de până acum, neschimbate; un tip fără `rows` se salvează și se construiește exact ca înainte (nu e nevoie de `IProjectUpgrade`: cheia lipsește în proiectele vechi).
+- **Un rând în plus** stă într-un alt strat al alcătuirii (nu miezul, nu un strat pus ca plăci). Ia de la tip tot ce nu spune el: tălpile, montanții de capăt, riglele, colțurile și T-urile, regulile golurilor. Secțiunea, interaxul și clasa sunt ale lui când le dă (gol: ale tipului). `offset` decalează modulul lui față de al primului rând (montanți decalați, pentru fonică), între 0 și interax.
+- **Distanța dintre rânduri** e chiar stratul dintre ele din alcătuire (aer, o placă de izolație): grosimea lui o dă, nu un câmp separat.
+- **Golurile** sunt aceleași prin toate rândurile: fiecare rând își are king-urile, jack-urile, buiandrugul (potrivit la grosimea stratului lui, cu avertismentul existent) și pervazul. Un gol cu regulă proprie (`woodFraming`) o aplică în toate rândurile.
+- **Rularea** fiecărui rând e a stratului lui, din corpul lui așa cum l-au tăiat îmbinările (ca la miez). Avertismentele lui sunt numite: „Row 2 (stratul) is 70 mm thick and its studs 95 mm deep.”
+- **Izolația**: golurile unui rând se umplu cu materialul stratului lui (partea `wood-insulation:{layer}`), măsurată în extrasul pe materiale sub acel material; `insulation: false` lasă rândul gol (un gol de instalații). Rândul miezului rămâne `wood-insulation`.
+- **Panourile prefabricate**: rândurile în plus se taie la rosturile primului rând, ca un panou să le țină pe amândouă; extrasul de panouri numără piesele tuturor rândurilor.
+- **Extrasul Timber**: pe un perete cu mai multe rânduri, fiecare piesă își spune rândul („Stud (row 2)”), rândurile unul după altul, fiecare cu clasa lui; câmpul `timberRow` („Row”) e disponibil ca coloană în tabelul pe câmpuri. Un perete cu un rând se listează ca înainte.
+- **IFC**: piesele fiecărui rând sunt `IfcMember` sub `IfcWall`, cu rolul lor, iar setul `Lapin_Timber` primește `Row`; izolația unui rând e `IfcCovering` INSULATION.
+- **Termic**: stratul fiecărui rând e punte termică prin montanții lui (lățimea și interaxul rândului), ca miezul (decizia 1880).
+- **Configuratorul**: sub „Boards”, „Further rows of studs” listează straturile alcătuirii care nu sunt miezul sau plăci; bifat, un strat devine un rând, cu secțiunea, interaxul, decalajul, clasa și izolația lui; elevația de probă desenează fiecare rând sub primul.
+- **Rămâne**: legăturile între rânduri (*cross-ties*, plăcuțe peste golul dintre tălpi) nu sunt cerute în subiect și nu sunt făcute; elevația de cadru și gripurile montanților rămân ale primului rând; un tabel cu coloana Row implicită ar schimba extrasul pentru toți, de aceea e doar câmp.
+
 ## Planșeele, acoperișul și CLT
 
 - **Planșeele pe grinzi** (grinzi masive sau în I, cu interax, centura perimetrală, rigle):

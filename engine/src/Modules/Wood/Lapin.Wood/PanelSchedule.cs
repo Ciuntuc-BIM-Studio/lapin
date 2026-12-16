@@ -27,7 +27,8 @@ public sealed class PanelSchedule : IScheduleSource
             if (WoodModule.Of(q.Model, wall, q.Geometry(wall.Id), q.Services) is not { Result.Panels: { } panels } f) continue;
             for (var i = 0; i < panels.Count; i++)
             {
-                var mine = f.Result.Members.Where(m => m.Panel == i + 1).ToList();
+                // Every row's members on the panel (a double stud wall, decision 3740): a panel holds both rows.
+                var mine = f.AllRows.SelectMany(r => r.Result.Members).Where(m => m.Panel == i + 1).ToList();
                 if (mine.Count == 0) continue;
                 var volume = mine.Sum(m => m.Volume);
                 o.Add(new Row(WoodModule.PanelMark(wall, i + 1), wall.Name, panels[i].U1 - panels[i].U0, mine.Max(m => m.Z1),

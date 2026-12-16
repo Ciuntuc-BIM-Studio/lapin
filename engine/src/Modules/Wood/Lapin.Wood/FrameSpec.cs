@@ -13,6 +13,32 @@ public sealed record BoardRule(int Layer, double Width, double Height)
         ? new BoardRule((int)l, Json.Number(o["width"]) ?? 1.2, Json.Number(o["height"]) ?? 2.7) : null;
 }
 
+/// <summary>
+/// A second (third…) row of studs on another layer of the build-up (forum topic 519, decision 3740): a double stud wall's
+/// other frame. Its layer's index; its own stud section, spacing and grade (null: the type's); how far its module is shifted
+/// from the first row's (staggered studs for sound walls); whether its cavities take the layer's material as insulation.
+/// Everything else (plates, end studs, noggins, corners, the openings' rules) is the type's.
+/// </summary>
+public sealed record FrameRow(int Layer, string? StudSection = null, double? Spacing = null, string? Grade = null, double Offset = 0, bool Insulation = true)
+{
+    public JsonObject ToJson()
+    {
+        var o = new JsonObject { ["layer"] = Layer };
+        if (StudSection != null) o["studSection"] = StudSection;
+        if (Spacing != null) o["spacing"] = Spacing;
+        if (Grade != null) o["grade"] = Grade;
+        if (Offset != 0) o["offset"] = Offset;
+        if (!Insulation) o["insulation"] = false;
+        return o;
+    }
+
+    public static FrameRow? From(JsonNode? n) => n is JsonObject o && Json.Number(o["layer"]) is { } l
+        ? new FrameRow((int)l, string.IsNullOrWhiteSpace((string?)o["studSection"]) ? null : ((string?)o["studSection"])!.Trim(), Json.Number(o["spacing"]),
+            string.IsNullOrWhiteSpace((string?)o["grade"]) ? null : (string?)o["grade"], Json.Number(o["offset"]) ?? 0,
+            !(o["insulation"] is JsonValue v && v.TryGetValue<bool>(out var b) && !b))
+        : null;
+}
+
 /// <summary>A header over an opening: none (a flat member, on a wall carrying nothing), sawn timber, LVL or glulam; its section and how many plies side by side.</summary>
 public sealed record HeaderRule(string Kind, string Section, int Plies);
 
@@ -49,8 +75,17 @@ public sealed record OpeningRule(double MaxWidth, int Kings, int Jacks, HeaderRu
 public sealed record FrameSpec(
     string StudSection, double Spacing, string Grade, int BottomPlates, int TopPlates, int EndStuds, double[] Noggins,
     string LayoutFrom, bool LoadBearing, double GapSide, double GapTop, double GapBottom, double MinGap, double MinPier, OpeningRule[] Openings,
-    string Corner = "three", string Tee = "double", BoardRule[]? Boards = null, double PanelMax = 0, double PanelMin = 0.6)
+    string Corner = "three", string Tee = "double", BoardRule[]? Boards = null, double PanelMax = 0, double PanelMin = 0.6, FrameRow[]? Rows = null)
 {
+    /// <summary>
+    /// The spec a further row is framed by (decision 3740): the type's, with the row's own section, spacing and grade, its module
+    /// shifted by its offset; no boards (they are the type's) and no further rows.
+    /// </summary>
+    public FrameSpec ForRow(FrameRow row) => this with
+    {
+        StudSection = row.StudSection ?? StudSection, Spacing = row.Spacing ?? Spacing, Grade = row.Grade ?? Grade, Boards = [], Rows = null,
+    };
+
     // PanelMax: the longest prefabricated panel (decision 245), 0 for a frame built on site; PanelMin: the shortest one.
     /// <summary>
     /// How a corner is built where another wall stops against this one's end: "three" (a stud past the other wall's inner
@@ -84,6 +119,7 @@ public sealed record FrameSpec(
             if (e.Attrs[Key] is JsonObject o)
             {
                 Add((string?)o["studSection"]);
+                foreach (var r in (o["rows"] as JsonArray)?.OfType<JsonObject>() ?? []) Add((string?)r["studSection"]);
                 Add((string?)o["section"]);
                 foreach (var r in (o["openings"] as JsonArray)?.OfType<JsonObject>() ?? []) Add((string?)(r["header"] as JsonObject)?["section"]);
             }
@@ -141,7 +177,7 @@ public sealed record FrameSpec(
     /// <summary>The rule for an opening of this rough width: the first band it fits in, else the last.</summary>
     public OpeningRule RuleFor(double width) => Openings.FirstOrDefault(r => width <= r.MaxWidth + 1e-9) ?? Openings[^1];
 
-    public JsonObject ToJson() => new()
+    public JsonObject ToJson() => new JsonObject
     {
         ["construction"] = "timberFrame", ["studSection"] = StudSection, ["spacing"] = Spacing, ["grade"] = Grade,
         ["bottomPlates"] = BottomPlates, ["topPlates"] = TopPlates, ["endStuds"] = EndStuds,
@@ -151,7 +187,7 @@ public sealed record FrameSpec(
         ["corner"] = Corner, ["tee"] = Tee,
         ["boards"] = new JsonArray([.. (Boards ?? []).Select(b => (JsonNode)b.ToJson())]),
         ["panelMax"] = PanelMax, ["panelMin"] = PanelMin,
-    };
+    }.WithRows(Rows);
 
     public static FrameSpec From(JsonNode? n)
     {
@@ -170,7 +206,8 @@ public sealed record FrameSpec(
             Json.Number(o["minGap"]) ?? d.MinGap, Json.Number(o["minPier"]) ?? d.MinPier, rules,
             Corners.Contains((string?)o["corner"] ?? "") ? (string)o["corner"]! : d.Corner, Tees.Contains((string?)o["tee"] ?? "") ? (string)o["tee"]! : d.Tee,
             (o["boards"] as JsonArray)?.Select(BoardRule.From).OfType<BoardRule>().ToArray() ?? [],
-            Json.Number(o["panelMax"]) ?? 0, Json.Number(o["panelMin"]) ?? 0.6);
+            Json.Number(o["panelMax"]) ?? 0, Json.Number(o["panelMin"]) ?? 0.6,
+            (o["rows"] as JsonArray)?.Select(FrameRow.From).OfType<FrameRow>().ToArray() is { Length: > 0 } rows ? rows : null);
     }
 
     /// <summary>Refused when it cannot build: the spacing, the counts, the gaps, the sections.</summary>
@@ -185,6 +222,14 @@ public sealed record FrameSpec(
         if (!(PanelMin >= 0.3) || (PanelMax > 0 && PanelMin > PanelMax / 2)) return "The shortest panel is 300 mm and at most half the longest.";
         foreach (var b in Boards ?? [])
             if (!(b.Width >= 0.3 && b.Width <= 3.5) || !(b.Height >= 0.3 && b.Height <= 6)) return "A sheet is 300 to 3500 mm wide and 300 to 6000 mm high.";
+        var layers = new HashSet<int>();
+        foreach (var row in Rows ?? [])
+        {
+            if (row.Layer < 0 || !layers.Add(row.Layer)) return "Each further row of studs is on its own layer of the build-up.";
+            if (row.StudSection != null && Size(row.StudSection, (0, 0)).W <= 0) return $"„{row.StudSection}” is not a section (write it as 45x70 mm).";
+            if (row.Spacing is { } sp && !(sp >= 0.2 && sp <= 1.5)) return "The studs are 200 to 1500 mm apart.";
+            if (!(row.Offset >= 0 && row.Offset < (row.Spacing ?? Spacing) - 1e-9)) return "A row's module is shifted by 0 up to its spacing.";
+        }
         foreach (var r in Openings)
         {
             if (r.Kings is < 0 or > 4 || r.Jacks is < 0 or > 4 || r.Sill is < 0 or > 3) return "An opening has 0 to 4 king and jack studs and 0 to 3 sill plies.";
@@ -195,4 +240,14 @@ public sealed record FrameSpec(
     }
 
     public static FrameSpec? Of(Entity? wallType) => wallType?.Attrs[Key] is JsonObject o && (string?)o["construction"] == "timberFrame" ? From(o) : null;
+}
+
+static class FrameSpecJson
+{
+    /// <summary>The further rows written only when there are some (decision 3740): a type with one row saves as before.</summary>
+    public static JsonObject WithRows(this JsonObject o, FrameRow[]? rows)
+    {
+        if (rows is { Length: > 0 }) o["rows"] = new JsonArray([.. rows.Select(r => (JsonNode)r.ToJson())]);
+        return o;
+    }
 }
