@@ -163,8 +163,10 @@ class Layouts:
         return out
 
     def checks(self, layout: Layout | str, walls: dict | None = None, north: float | None = None, failing: bool = False) -> list[dict]:
-        """The layout's requirements checked (stage 4): each ``need`` line, the programme's target net areas (within 10 %), the
-        stair in one place, the indicative minimums a space misses (``level == "indicative"``: warnings, not a norm). Each is
+        """The layout's requirements checked (stage 4): the brief's (``brief P: …`` lines, ``level == "brief"``: the storeys,
+        each storey's rooms by function and count, nothing else on it, the stair on every storey), each ``need`` line, the
+        programme's target net areas (within 10 %), the stair in one place, the indicative minimums a space misses
+        (``level == "indicative"``: warnings, not a norm). Each is
         ``{need, kind, ok, why, spaces, storeys, line, level}``. ``walls``: each role's thickness for the net sizes
         (``{"shell": 0.38, "partition": 0.10}``, as ``build``'s ``types``); ``north``: true north in degrees (else the
         project's); ``failing``: only those not met. ``LayoutError`` when the text does not read."""

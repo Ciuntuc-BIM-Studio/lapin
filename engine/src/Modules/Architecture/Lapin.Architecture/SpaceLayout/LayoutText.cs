@@ -21,6 +21,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// P edge living|kitchen: open       the pieces between two spaces (or a space and outside) given a role
 /// P edge x=A 1..2: glazed           the pieces on a line between two positions given a role
 /// need kitchen ~ living: open       a requirement, checked against the layout (<see cref="LayoutNeed"/>, stage 4)
+/// brief E: 2 bedroom 13, bath, stair the brief, summarised: what a storey is asked to hold (<see cref="LayoutBrief"/>)
 /// </code>
 /// A cut <c>x@B,C [a, b, c]</c> cuts its part with vertical lines at x = B and x = C into three parts, west to east;
 /// <c>y@…</c> with horizontal lines, south to north; <c>.</c> leaves a part empty. A position is an axis's name, metres, a
@@ -44,6 +45,8 @@ public static class LayoutText
     static readonly Regex TreeLine = new(@"^" + StoreyName + @"\s*(?:\(([^)]*)\))?\s*:\s*(.*)$");
     static readonly Regex Ident = new(@"^[\p{L}_][\p{L}\p{N}_-]*$");
     static readonly Regex NeedLine = new(@"^need\s+(?!=)(.+)$", RegexOptions.IgnoreCase);
+    static readonly Regex BriefLine = new(@"^brief\s+(?!=)" + StoreyName + @"\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex BriefItemRx = new(@"^(?:(\d+)\s*[x×]?\s+)?([\p{L}_][\p{L}\p{N}_-]*)(?:\s*[x×]\s*(\d+))?(?:\s+(\d+(?:\.\d+)?)\s*(?:m2|m²|sqm)?)?$", RegexOptions.IgnoreCase);
     const string Id = @"[\p{L}_][\p{L}\p{N}_-]*";
     const string Number = @"(?:\d+(?:\.\d+)?|\.\d+)";
     static readonly Regex NeedPair = new(@"^(" + Id + @")\s*(!~|~|->)\s*(" + Id + @")\s*(?::\s*(\S+))?$");
@@ -67,6 +70,8 @@ public static class LayoutText
         var module = DefaultModule;
         var programme = new List<LayoutSpace>();
         var needs = new List<LayoutNeed>();
+        var brief = new List<LayoutBrief>();
+        string? briefRoof = null;
         var storeys = new List<(string Name, int Line, Range2? Region, CutNode? Tree, List<StoreyOp> Ops)>();
         int StoreyIndex(string name, int line)
         {
@@ -91,6 +96,20 @@ public static class LayoutText
             if ((m = NeedLine.Match(line)).Success)
             {
                 if (ParseNeed(m.Groups[1].Value.Trim(), no, diags) is { } need) needs.Add(need);
+                continue;
+            }
+            if ((m = BriefLine.Match(line)).Success)
+            {
+                var name = Unquote(m.Groups[1].Value);
+                if (name.Equals("roof", StringComparison.OrdinalIgnoreCase))
+                {
+                    var r = m.Groups[2].Value.Trim().ToLowerInvariant();
+                    if (r.Length == 0) Err(no, 1, "brief roof: takes the roof's kind (hipped, gable, shed, flat or none).");
+                    else briefRoof = r;
+                    continue;
+                }
+                if (brief.Any(b => b.Storey == name)) { Err(no, 1, $"The brief for {name} is given twice: one brief line per storey."); continue; }
+                if (ParseBrief(name, m.Groups[2].Value, no, diags) is { } b) brief.Add(b);
                 continue;
             }
             if ((m = AxisLine.Match(line)).Success)
@@ -154,7 +173,7 @@ public static class LayoutText
                 if (ParseRange(m.Groups[2].Value, no, diags) is { } r) storeys[si].Ops.Add(new ClearOp(r, no));
                 continue;
             }
-            Err(no, 1, $"Not understood: „{Short(line)}”. A line is an axis line (x: …, y: …), module: …, a programme entry (id = room …), a requirement (need a ~ b), or a storey's tree, block (P + id: …), clearing (P - …) or edge (P edge a|b: role).");
+            Err(no, 1, $"Not understood: „{Short(line)}”. A line is an axis line (x: …, y: …), module: …, a programme entry (id = room …), a requirement (need a ~ b), the brief (brief P: living, kitchen, stair), or a storey's tree, block (P + id: …), clearing (P - …) or edge (P edge a|b: role).");
         }
 
         // Spaces named only in a storey: taken by their id (living, bed2, terrace), and said.
@@ -168,8 +187,60 @@ public static class LayoutText
                     diags.Add(new(line, 1, $"„{id}” is not in the programme: taken as {(guess.Kind == SpaceKinds.Room ? $"a room{(guess.Function is { Length: > 0 } f ? $" ({f})" : "")}" : guess.Kind == SpaceKinds.Stair ? "the stair" : $"an outdoor space ({guess.Function})")}.", false));
                 }
         return new Layout(title, axesX, axesY, module, programme,
-            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs };
+            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof };
     }
+
+    /// <summary>
+    /// A storey's brief after <c>brief P:</c>: items split at commas, each <c>[count] word [area]</c> (<c>2 bedroom 13</c>,
+    /// <c>bedroom x2</c>, <c>living 28</c>, <c>stair</c>); the word read as an id is (<see cref="Guess"/>), plurals too.
+    /// </summary>
+    public static LayoutBrief? ParseBrief(string storey, string text, int line, List<LayoutDiagnostic> diags)
+    {
+        var items = new List<BriefItem>();
+        foreach (var raw in SplitTop(text, ','))
+        {
+            var t = raw.Trim();
+            if (t.Length == 0) continue;
+            var m = BriefItemRx.Match(t);
+            if (!m.Success) { Fail(diags, line, 1, $"Not a brief item: „{Short(t)}”. An item is [count] function [m²]: 2 bedroom 13, living 28, bath, stair."); return null; }
+            var count = m.Groups[1].Success ? int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) : m.Groups[3].Success ? int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture) : 1;
+            if (count < 1) { Fail(diags, line, 1, $"„{t}”: a count is 1 or more."); return null; }
+            double? area = m.Groups[4].Success ? double.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture) : null;
+            if (area is <= 0) { Fail(diags, line, 1, $"„{t}”: a target area is more than 0 m²."); return null; }
+            var (kind, function) = BriefWord(m.Groups[2].Value);
+            if (kind == SpaceKinds.Room && function == null)
+            {
+                function = char.ToUpperInvariant(m.Groups[2].Value[0]) + m.Groups[2].Value[1..].ToLowerInvariant();
+                diags.Add(new(line, 1, $"„{m.Groups[2].Value}” is not a usual function (living, kitchen, dining, bedroom, bath, wc, hall, storage, office, technical, stair, terrace): matched to spaces of function {function}.", false));
+            }
+            items.Add(new BriefItem(m.Groups[2].Value.ToLowerInvariant(), kind, function, count, area));
+        }
+        if (items.Count == 0) { Fail(diags, line, 1, $"brief {storey}: lists what the storey holds: living, kitchen, 2 bedroom, bath, stair."); return null; }
+        return new LayoutBrief(storey, items, line);
+    }
+
+    /// <summary>A brief's word as a kind and function: as an id is read, singular or plural; <c>outdoor</c> any outdoor space, <c>circulation</c> a hall.</summary>
+    public static (string Kind, string? Function) BriefWord(string word)
+    {
+        var w = word.ToLowerInvariant();
+        if (w is "outdoor" or "outdoors") return (SpaceKinds.Outdoor, null);
+        if (w is "circulation") return (SpaceKinds.Room, "Circulation");
+        foreach (var form in new[] { w, w.EndsWith("ies") ? w[..^3] + "y" : w, w.EndsWith("es") ? w[..^2] : w, w.EndsWith('s') ? w[..^1] : w })
+        {
+            var g = Guess(form, 0);
+            if (g.Kind != SpaceKinds.Room || g.Function != null) return (g.Kind, g.Kind == SpaceKinds.Stair ? null : g.Function);
+            if (IndicativeFunctions.FirstOrDefault(f => f.Equals(form, StringComparison.OrdinalIgnoreCase)) is { } f) return (SpaceKinds.Room, f);
+        }
+        return (SpaceKinds.Room, null);
+    }
+
+    static readonly string[] IndicativeFunctions = ["Living", "Kitchen", "Dining", "Bedroom", "Bath", "WC", "Circulation", "Storage", "Office", "Technical", "Garage"];
+
+    /// <summary>A brief's item as the text writes it: <c>2 bedroom 13</c>.</summary>
+    public static string BriefItemText(BriefItem i) => $"{(i.Count > 1 ? $"{i.Count} " : "")}{i.Word}{(i.Area is { } a ? $" {Num(a)}" : "")}";
+
+    /// <summary>A storey's brief as the text writes it, after <c>brief</c>: <c>E: 2 bedroom 13, bath, stair</c>.</summary>
+    public static string BriefText(LayoutBrief b) => $"{(Regex.IsMatch(b.Storey, @"^[\p{L}\p{N}_.]+$") ? b.Storey : $"\"{b.Storey}\"")}: {string.Join(", ", b.Items.Select(BriefItemText))}";
 
     const string NeedForms = "need a ~ b, need a ~ b: open, need a !~ b, need a door b, need a facade S, need a over b, need a width 1.20, need a area 25..30, need a ratio 1.5";
 
@@ -236,6 +307,12 @@ public static class LayoutText
 
     static void WriteNeeds(StringBuilder sb, Layout l)
     {
+        if (l.Brief.Count > 0 || l.BriefRoof != null)
+        {
+            if (sb.Length > 0) sb.Append('\n');
+            foreach (var b in l.Brief) sb.Append("brief ").Append(BriefText(b)).Append('\n');
+            if (l.BriefRoof != null) sb.Append("brief roof: ").Append(l.BriefRoof).Append('\n');
+        }
         if (l.Needs.Count == 0) return;
         if (sb.Length > 0) sb.Append('\n');
         foreach (var n in l.Needs) sb.Append("need ").Append(NeedText(n)).Append('\n');

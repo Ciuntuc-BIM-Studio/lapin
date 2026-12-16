@@ -24,6 +24,10 @@ public sealed record Layout(
     public LayoutSpace? Space(string id) => Programme.FirstOrDefault(s => s.Id == id);
     /// <summary>The requirements (<c>need …</c> lines, stage 4): checked against the layout by <see cref="LayoutChecks"/>, in the text's order.</summary>
     public IReadOnlyList<LayoutNeed> Needs { get; init; } = [];
+    /// <summary>The brief, summarised (<c>brief P: …</c> lines): what each storey is asked to hold, checked by <see cref="LayoutChecks"/> (level <c>brief</c>).</summary>
+    public IReadOnlyList<LayoutBrief> Brief { get; init; } = [];
+    /// <summary>The roof the brief asks for (<c>brief roof: hipped</c>), if any: said, not checked (the roof is the build's rules).</summary>
+    public string? BriefRoof { get; init; }
     public IReadOnlyList<LayoutAxis> Axes(char dir) => dir == 'x' ? AxesX : AxesY;
 }
 
@@ -110,6 +114,29 @@ public sealed record LayoutNeed(string Kind, string A, string? B, int Line)
     public IReadOnlyList<string> Facades { get; init; } = [];
     /// <summary>The line as the text writes it, without <c>need</c>.</summary>
     public override string ToString() => LayoutText.NeedText(this);
+}
+
+/// <summary>
+/// One storey of the brief, summarised (docs/plan-space-layout.md, stage 6 follow-up): what the person asked that storey to
+/// hold, by function and count, with a target net area when the brief states one. Written by the notebook's prompt (the model
+/// summarises the brief, the code compares) or by hand, and checked against the layout's spaces:
+/// <code>
+/// brief P: living 28, kitchen, bath, hall, stair
+/// brief E: 2 bedroom 13, bath, hall, stair, terrace
+/// brief roof: hipped
+/// </code>
+/// </summary>
+public sealed record LayoutBrief(string Storey, IReadOnlyList<BriefItem> Items, int Line);
+
+/// <summary>
+/// What a brief asks for on a storey: <paramref name="Count"/> spaces of a kind and function (the word as written, read as an id
+/// is: bedroom, bath, shower, wc, hall, study, stair, terrace), each about <paramref name="Area"/> m² net when given.
+/// <paramref name="Function"/> null for a stair, or an outdoor space of any kind (<c>outdoor</c>).
+/// </summary>
+public sealed record BriefItem(string Word, string Kind, string? Function, int Count, double? Area)
+{
+    /// <summary>Circulation is asked "at least": a hall and a landing both meet "hall".</summary>
+    public bool AtLeast => Kind == SpaceKinds.Room && string.Equals(Function, "Circulation", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>The kinds of requirement.</summary>

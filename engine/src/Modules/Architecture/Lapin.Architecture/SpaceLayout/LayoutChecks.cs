@@ -6,7 +6,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// A requirement checked (✓/✗): the line it comes from (<see cref="Need"/> as the text writes it, or what the programme or the
 /// plan asks), whether the layout meets it, why, and the spaces and storeys it is about (lit in the drawing). <see cref="Level"/>:
 /// <c>need</c> (a <c>need …</c> line), <c>target</c> (a programme's target net area), <c>stair</c> (the stair in one place
-/// through the floors), <c>indicative</c> (Lapin's indicative minimum for a function: a warning, never a norm).
+/// through the floors), <c>brief</c> (what a <c>brief …</c> line asks a storey to hold), <c>indicative</c> (Lapin's indicative minimum for a function: a warning, never a norm).
 /// </summary>
 public sealed record LayoutCheck(string Need, string Kind, bool Ok, string Why, IReadOnlyList<string> Spaces, IReadOnlyList<string> Storeys, int Line, string Level)
 {
@@ -23,7 +23,10 @@ public sealed record LayoutCheck(string Need, string Kind, bool Ok, string Why, 
 /// </summary>
 public static class LayoutChecks
 {
-    public const string LevelNeed = "need", LevelTarget = "target", LevelStair = "stair", LevelIndicative = "indicative";
+    public const string LevelNeed = "need", LevelTarget = "target", LevelStair = "stair", LevelIndicative = "indicative", LevelBrief = "brief";
+
+    /// <summary>How far a space's net area may be from the area the brief states and still meet it: 15 % (a brief is rougher than a programme's target).</summary>
+    public const double BriefTolerance = 0.15;
 
     /// <summary>A side a door (or a window toward a façade) fits in: 0.90 m (indicative: a 0.80 m leaf and its frame).</summary>
     public const double MinOpening = 0.90;
@@ -45,7 +48,8 @@ public static class LayoutChecks
     };
 
     /// <summary>
-    /// Every check of the layout: its <c>need</c> lines in order, then the programme's targets, the stair, and the indicative
+    /// Every check of the layout: the brief's (<c>brief …</c> lines: the storeys, each storey's spaces by function and count,
+    /// nothing else on it, the stair on every storey), its <c>need</c> lines in order, then the programme's targets, the stair, and the indicative
     /// minimums a space misses. <paramref name="northAngle"/>: the project's true north (degrees, anticlockwise from +y, as the
     /// base point's); <paramref name="walls"/>: each role's wall thickness (m), else the build's defaults.
     /// </summary>
@@ -53,7 +57,7 @@ public static class LayoutChecks
     {
         if (!plan.Ok) return [];
         var c = new Checker(plan, northAngle, walls);
-        var o = new List<LayoutCheck>();
+        var o = new List<LayoutCheck>(c.Brief());
         foreach (var n in plan.Layout.Needs) o.Add(c.Need(n));
         o.AddRange(c.Targets());
         o.AddRange(c.Stairs());
@@ -410,6 +414,95 @@ public static class LayoutChecks
             var bad = all.Where(t => t.r > n.Max!.Value + 1e-6).ToList();
             return Check(n, bad.Count == 0, Join((bad.Count > 0 ? bad : all).Select(t => $"{Where(t.x)} is {M(t.w)} × {M(t.h)} m: {t.r.ToString("0.0#", CultureInfo.InvariantCulture)} to 1")),
                 all.Select(t => t.x.Sp.Space.Id), (bad.Count > 0 ? bad : all).Select(t => t.x.S.Name));
+        }
+
+        // ─── What the brief asks ─────────────────────────────────────────
+
+        static bool Matches(BriefItem i, LayoutSpace s) => i.Kind switch
+        {
+            SpaceKinds.Stair => s.Kind == SpaceKinds.Stair,
+            SpaceKinds.Outdoor => s.Kind == SpaceKinds.Outdoor && (i.Function == null || string.Equals(s.Function, i.Function, StringComparison.OrdinalIgnoreCase)),
+            _ => s.Kind == SpaceKinds.Room && string.Equals(s.Function, i.Function, StringComparison.OrdinalIgnoreCase),
+        };
+
+        static string Listed(IEnumerable<SpacePlan> sps) => string.Join(", ", sps.Select(x => x.Space.Id));
+
+        /// <summary>
+        /// The brief's checks: the storeys it names against the layout's, each item (so many spaces of a function on its storey,
+        /// each within <see cref="BriefTolerance"/> of a stated area), nothing on a storey the brief does not ask for (circulation
+        /// aside, and the stair when the brief has several storeys), and the stair on every storey of a brief with several.
+        /// Each says what the brief asked and what the layout has: the repair round of a prompt is told exactly that.
+        /// </summary>
+        public IEnumerable<LayoutCheck> Brief()
+        {
+            var brief = L.Brief;
+            if (brief.Count == 0) yield break;
+            var asked = brief.Select(b => b.Storey).ToList();
+            var have = plan.Storeys.Select(s => s.Name).ToList();
+            var missing = asked.Where(a => !have.Contains(a)).ToList();
+            var extra = have.Where(h => !asked.Contains(h)).ToList();
+            var storeyWhy = missing.Count == 0 && extra.Count == 0
+                ? $"the layout has {string.Join(", ", have)}"
+                : $"the brief asks for {string.Join(", ", asked)}; the layout has {(have.Count > 0 ? string.Join(", ", have) : "no storey")}{(missing.Count > 0 ? $" ({string.Join(", ", missing)} missing)" : "")}{(extra.Count > 0 ? $" ({string.Join(", ", extra)} not in the brief)" : "")}";
+            yield return new LayoutCheck($"brief storeys {string.Join(", ", asked)}", LevelBrief, missing.Count == 0 && extra.Count == 0, storeyWhy, [], [.. missing.Count > 0 || extra.Count > 0 ? extra : have], brief[0].Line, LevelBrief);
+
+            var several = brief.Count > 1;
+            foreach (var b in brief)
+            {
+                var s = plan.Storeys.FirstOrDefault(x => x.Name == b.Storey);
+                foreach (var i in b.Items)
+                {
+                    var need = $"brief {b.Storey}: {LayoutText.BriefItemText(i)}";
+                    var asks = $"the brief asks for {i.Count} {i.Word}{(i.AtLeast ? " (at least)" : "")} on {b.Storey}";
+                    var elsewhere = plan.Storeys.Where(x => x.Name != b.Storey).Select(x => (x, sps: x.Spaces.Where(sp => Matches(i, sp.Space)).ToList())).Where(t => t.sps.Count > 0).ToList();
+                    var also = elsewhere.Count > 0 ? $"; on {string.Join(", ", elsewhere.Select(t => $"{t.x.Name}: {Listed(t.sps)}"))}" : "";
+                    var otherSpaces = elsewhere.SelectMany(t => t.sps.Select(sp => sp.Space.Id)).ToList();
+                    if (s == null)
+                    {
+                        yield return new LayoutCheck(need, LevelBrief, false, $"{asks}; the layout has no storey {b.Storey}{also}", otherSpaces, [.. elsewhere.Select(t => t.x.Name)], b.Line, LevelBrief);
+                        continue;
+                    }
+                    var found = s.Spaces.Where(sp => Matches(i, sp.Space)).ToList();
+                    var countOk = i.AtLeast ? found.Count >= i.Count : found.Count == i.Count;
+                    var whys = new List<string>();
+                    if (!countOk) whys.Add($"{asks}; the layout has {(found.Count == 0 ? "none" : $"{found.Count} ({Listed(found)})")} there{also}");
+                    var areaOk = true;
+                    if (i.Area is { } target)
+                        foreach (var sp in found)
+                        {
+                            var net = NetArea(s, sp);
+                            var off = Math.Abs(net - target) > BriefTolerance * target + 1e-6;
+                            areaOk &= !off;
+                            if (off) whys.Add($"the brief asks for about {LayoutText.Num(target)} m²; {sp.Space.Id} is {M(net)} m² net ({(net >= target ? "+" : "−")}{Math.Abs((net - target) / target * 100):0} %, more than {BriefTolerance * 100:0} %)");
+                        }
+                    var ok = countOk && areaOk;
+                    var why = ok
+                        ? $"{(found.Count == 1 ? found[0].Space.Id : $"{found.Count}: {Listed(found)}")} on {b.Storey}{(i.Area is { } t2 ? $", about {LayoutText.Num(t2)} m² each" : "")}"
+                        : string.Join("; ", whys);
+                    yield return new LayoutCheck(need, LevelBrief, ok, why, [.. found.Select(sp => sp.Space.Id), .. ok ? [] : otherSpaces],
+                        [b.Storey, .. ok ? [] : elsewhere.Select(t => t.x.Name)], b.Line, LevelBrief);
+                }
+                if (s == null) continue;
+                // Nothing on the storey that the brief does not ask for (copied from an example, or made up), circulation aside.
+                var unasked = s.Spaces.Where(sp => !b.Items.Any(i => Matches(i, sp.Space))
+                    && !(sp.Space.Kind == SpaceKinds.Room && string.Equals(sp.Space.Function, "Circulation", StringComparison.OrdinalIgnoreCase))
+                    && !(several && sp.Space.Kind == SpaceKinds.Stair)).ToList();
+                yield return new LayoutCheck($"brief {b.Storey}: nothing else", LevelBrief, unasked.Count == 0,
+                    unasked.Count == 0 ? $"every space on {b.Storey} is in the brief (halls aside)"
+                        : $"not in the brief for {b.Storey}: {string.Join(", ", unasked.Select(sp => $"{sp.Space.Id} ({(sp.Space.Kind == SpaceKinds.Room ? sp.Space.Function ?? "no function" : sp.Space.RoomFunction.ToLowerInvariant())})"))}",
+                    [.. unasked.Select(sp => sp.Space.Id)], [b.Storey], b.Line, LevelBrief);
+            }
+            // A brief of several storeys: a stair on each (the stair "in one place" is the stair check's).
+            if (several)
+            {
+                var on = brief.Select(b => (b.Storey, s: plan.Storeys.FirstOrDefault(x => x.Name == b.Storey))).Where(t => t.s != null).ToList();
+                var without = on.Where(t => !t.s!.Spaces.Any(sp => sp.Space.Kind == SpaceKinds.Stair)).Select(t => t.Storey).ToList();
+                var stairs = on.SelectMany(t => t.s!.Spaces.Where(sp => sp.Space.Kind == SpaceKinds.Stair).Select(sp => sp.Space.Id)).Distinct().ToList();
+                yield return new LayoutCheck("brief stair on every storey", LevelBrief, without.Count == 0,
+                    without.Count == 0 ? $"{string.Join(", ", stairs)} on {string.Join(", ", on.Select(t => t.Storey))}"
+                        : $"the brief has {brief.Count} storeys, so a stair on each; the layout has no stair on {string.Join(", ", without)}",
+                    stairs, without.Count > 0 ? without : [.. on.Select(t => t.Storey)], brief[0].Line, LevelBrief);
+            }
         }
 
         // ─── What the programme and the plan ask ─────────────────────────
