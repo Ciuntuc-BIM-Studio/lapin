@@ -19,8 +19,10 @@ namespace Lapin.Architecture.SpaceLayout;
 /// Each space's <b>net</b> area is worked out as <see cref="LayoutBuild"/> builds it: the cells' area less, along each boundary
 /// piece, half its wall's thickness by role (open, glazed and railing sides none), with each corner's square given back (convex)
 /// or taken (concave). The score adds, for each space, the square of its error to its target (a space with no target: its change),
-/// its least width under the minimum and its proportion over the maximum of its function (<see cref="Defaults"/>, indicative),
-/// a room's widest wall with a circulation space under a door's width (<see cref="AdjustOptions.Door"/>), and how far lines moved.
+/// its least width (its narrowest row or column run: an L's legs each count) under the minimum and the proportion of any of its
+/// rectangles over the maximum of its function (<see cref="Defaults"/>, indicative), a room's widest wall with a circulation
+/// space under a door's width (<see cref="AdjustOptions.Door"/>), the layout's requirements moving lines can meet (the
+/// <c>need</c> lines, the targets' bands, the indicative minimums: LayoutAdjust.Needs.cs), and how far lines moved.
 /// </para>
 /// <para>
 /// The search: each line's candidate places (axes, module positions within <see cref="AdjustOptions.MaxMove"/>), then coordinate
@@ -28,7 +30,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// at once) until nothing improves. Deterministic: lines, candidates and ties always in the same order.
 /// </para>
 /// </summary>
-public static class LayoutAdjust
+public static partial class LayoutAdjust
 {
     /// <summary>Indicative defaults by function: a space's least net width (m) and its largest long-to-short ratio. Not a norm: the programme's <c>width=</c> and <c>ratio=</c> or the options override them.</summary>
     public static readonly IReadOnlyDictionary<string, (double Width, double Ratio)> Defaults = new Dictionary<string, (double, double)>(StringComparer.OrdinalIgnoreCase)
@@ -44,6 +46,11 @@ public static class LayoutAdjust
     // A minimum (a width, a door) is nearly hard: a linear and a steep square term, so 10 cm short costs as much as several m² off target.
     const double WArea = 1.0, WKeep = 0.2, WKeepStair = 50, WWidth = 20, WWidth2 = 200, WRatio = 5, WDoor = 50, WDoor2 = 500,
         WMove = 0.02, WMoveLinear = 0.002, WOrder = 1e5;
+    // A requirement (a need line) is nearly hard: missing it at all costs a step, then steeply by how far; a programme target's
+    // 10 % band (its check) a smaller step; Lapin's indicative minimums a soft pull.
+    const double WNeedFail = 40, WNeed = 100, WNeed2 = 1000, WBand = 8, WBandLinear = 10, WInd = 10, WInd2 = 50;
+    static double Hard(double miss) => WNeedFail + WNeed * miss + WNeed2 * miss * miss;
+    static double Proportion(double w, double h) => Math.Min(w, h) > 0.01 ? Math.Max(w, h) / Math.Min(w, h) : 99;
     const double OffAxis = 1.0, AxisChange = 0.5;
 
     /// <summary>A layout's text adjusted (never throws on a bad text: it says so).</summary>
@@ -53,14 +60,17 @@ public static class LayoutAdjust
         var plan = LayoutPlan.Of(text, inputs);
         if (!plan.Ok) return AdjustResult.Failed(plan.Diagnostics.Where(d => d.Error).ToList());
         if (plan.Storeys.Count == 0) return AdjustResult.Failed([new LayoutDiagnostic(0, 1, "The layout has no storey.", true)]);
-        var solver = new Solver(plan, options);
+        var checksBefore = LayoutChecks.Of(plan, options.North, options.Thickness);
+        var solver = new Solver(plan, options, checksBefore);
         solver.Solve();
         var newLayout = solver.Rewrite();
         var newText = LayoutText.Write(newLayout);
         var after = LayoutPlan.Of(newText, inputs);
         var same = after.Ok && Topology(plan).SequenceEqual(Topology(after));
+        var checksAfter = after.Ok ? LayoutChecks.Of(after, options.North, options.Thickness) : [];
+        var result = solver.Result(newText, same, checksBefore, checksAfter);
         watch.Stop();
-        return solver.Result(newText, same, watch.Elapsed.TotalMilliseconds);
+        return result with { Ms = Math.Round(watch.Elapsed.TotalMilliseconds, 1) };
     }
 
     /// <summary>Who shares a segment with whom, through which role, per storey (sorted): what Adjust keeps.</summary>
@@ -107,7 +117,10 @@ public static class LayoutAdjust
         public abstract double Cost(Solver s);
     }
 
-    /// <summary>A space on a storey: its cells, its boundary's unit edges with their walls' half thickness, its corners, its largest rectangle.</summary>
+    /// <summary>
+    /// A space on a storey: its cells, its boundary's unit edges with their walls' half thickness, its corners, its rectangles
+    /// (each read for its proportion) and its row and column runs (each read for its width: an L's narrow leg too).
+    /// </summary>
     sealed class SpaceTerm : Term
     {
         public int S, K;
@@ -117,11 +130,19 @@ public static class LayoutAdjust
         public bool Locked;
         public bool Stair;
         public readonly List<(int I, int J)> Cells = [];
-        /// <summary>Vertical: on x line <c>Line</c>, across y cells <c>A</c>; else on y line, across x cell A.</summary>
-        public readonly List<(bool Vertical, int Line, int A, double D, int Other)> Units = [];
+        /// <summary>Vertical: on x line <c>Line</c>, across y cells <c>A</c>; else on y line, across x cell A. <c>Low</c>: the space is west (south) of it.</summary>
+        public readonly List<(bool Vertical, int Line, int A, double D, int Other, string Role, bool Low)> Units = [];
         public double Corners;
-        public (int I0, int I1, int J0, int J1, double DL, double DR, double DB, double DT) Rect;
+        public readonly List<(int I0, int I1, int J0, int J1, double DL, double DR, double DB, double DT)> Rects = [];
+        /// <summary>A row run (cells A0..A1-1 on row <c>At</c>, between x lines A0 and A1) or a column run, with its ends' half thicknesses.</summary>
+        public readonly List<(bool Row, int At, int A0, int A1, double D0, double D1)> Runs = [];
+        /// <summary>The cells' bounding lines (the <c>ratio</c> need reads its proportion on them).</summary>
+        public (int I0, int I1, int J0, int J1) Box;
         public double Net0;
+        // What the requirements ask of it (stage 4's checks): a need's width, area, ratio, the programme target's band, the indicative minimums.
+        public double? NeedWidth, NeedAreaMin, NeedAreaMax, NeedRatio, Band, IndWidth, IndArea;
+        /// <summary>The check was met as drawn: kept nearly hard.</summary>
+        public bool BandHeld, IndWidthHeld, IndAreaHeld;
 
         public double Net(Solver s)
         {
@@ -133,11 +154,34 @@ public static class LayoutAdjust
             return a + Corners;
         }
 
-        public (double W, double H) Dims(Solver s)
+        /// <summary>Its narrowest net width: the least of its row and column runs, inside the walls (as the checks read it).</summary>
+        public double Width(Solver s)
         {
             var (X, Y) = (s.Xc[S], s.Yc[S]);
-            var r = Rect;
-            return ((X[r.I1] - X[r.I0]) / 1000.0 - r.DL - r.DR, (Y[r.J1] - Y[r.J0]) / 1000.0 - r.DB - r.DT);
+            var w = double.MaxValue;
+            foreach (var r in Runs)
+                w = Math.Min(w, (r.Row ? X[r.A1] - X[r.A0] : Y[r.A1] - Y[r.A0]) / 1000.0 - r.D0 - r.D1);
+            return w == double.MaxValue ? 0 : w;
+        }
+
+        /// <summary>Its largest proportion, long to short, over its rectangles (net).</summary>
+        public double Ratio(Solver s)
+        {
+            var (X, Y) = (s.Xc[S], s.Yc[S]);
+            double worst = 1;
+            foreach (var r in Rects)
+            {
+                var (w, h) = ((X[r.I1] - X[r.I0]) / 1000.0 - r.DL - r.DR, (Y[r.J1] - Y[r.J0]) / 1000.0 - r.DB - r.DT);
+                worst = Math.Max(worst, Proportion(w, h));
+            }
+            return worst;
+        }
+
+        /// <summary>The proportion of its bounding box on the lines (the <c>ratio</c> need's reading).</summary>
+        public double BoxRatio(Solver s)
+        {
+            var (X, Y) = (s.Xc[S], s.Yc[S]);
+            return Proportion((X[Box.I1] - X[Box.I0]) / 1000.0, (Y[Box.J1] - Y[Box.J0]) / 1000.0);
         }
 
         public override double Cost(Solver s)
@@ -145,10 +189,19 @@ public static class LayoutAdjust
             if (Locked) return 0;
             var net = Net(s);
             var c = Target is { } t ? WArea * (net - t) * (net - t) : (Stair ? WKeepStair : WKeep) * (net - Net0) * (net - Net0);
-            var (w, h) = Dims(s);
-            var (lo, hi) = (Math.Min(w, h), Math.Max(w, h));
+            var lo = Width(s);
             if (lo < MinWidth) c += WWidth * (MinWidth - lo) + WWidth2 * (MinWidth - lo) * (MinWidth - lo);
-            if (lo > 0.01 && hi / lo > MaxRatio) c += WRatio * (hi / lo - MaxRatio) * (hi / lo - MaxRatio);
+            var ratio = Ratio(s);
+            if (ratio > MaxRatio) c += WRatio * (ratio - MaxRatio) * (ratio - MaxRatio);
+            // The requirements: a need nearly hard, the target's band and the indicative minimums softer.
+            if (NeedWidth is { } nw && lo < nw - 1e-9) c += Hard(nw - lo);
+            if (NeedAreaMin is { } amin && net < amin - 1e-9) c += Hard(amin - net);
+            if (NeedAreaMax is { } amax && net > amax + 1e-9) c += Hard(net - amax);
+            if (NeedRatio is { } nr && BoxRatio(s) is var br && br > nr + 1e-9) c += Hard(br - nr);
+            if (Band is { } band && Plan.Space.Target is { } pt && Math.Abs(net - pt) > band + 1e-9)
+                c += BandHeld ? Hard(Math.Abs(net - pt) - band) : WBand + WBandLinear * (Math.Abs(net - pt) - band);
+            if (IndWidth is { } iw && lo < iw - 1e-9) c += IndWidthHeld ? Hard(iw - lo) : WInd * (iw - lo) + WInd2 * (iw - lo) * (iw - lo);
+            if (IndArea is { } ia && net < ia - 1e-9) c += IndAreaHeld ? Hard(ia - net) : WInd * (ia - net);
             return c;
         }
     }
@@ -196,7 +249,7 @@ public static class LayoutAdjust
         }
     }
 
-    sealed class Solver
+    sealed partial class Solver
     {
         readonly LayoutPlan _plan;
         readonly AdjustOptions _o;
@@ -211,10 +264,11 @@ public static class LayoutAdjust
         double _scoreBefore;
         readonly Dictionary<string, double> _thick;
 
-        public Solver(LayoutPlan plan, AdjustOptions o)
+        public Solver(LayoutPlan plan, AdjustOptions o, IReadOnlyList<LayoutCheck> checks)
         {
             _plan = plan;
             _o = o;
+            _checksBefore = checks;
             _thick = o.Thickness;
             var n = plan.Storeys.Count;
             _xVar = new int[n][];
@@ -276,6 +330,7 @@ public static class LayoutAdjust
 
             // The terms.
             for (var s = 0; s < n; s++) StoreyTerms(s);
+            NeedTerms();
             foreach (var t in _spaces.Where(t => t.Locked))
                 foreach (var u in t.Units) _vars[LineVar(t.S, u.Vertical, u.Line)].Fixed = true;
 
@@ -306,7 +361,7 @@ public static class LayoutAdjust
             foreach (var (s, d, i) in v.Members) (d == 'x' ? Xc : Yc)[s][i] = value;
         }
 
-        double Half(string role) => SegmentRoles.IsWall(role) || role == SegmentRoles.Glazed ? (_thick.TryGetValue(role, out var t) ? t : 0) / 2 : 0;
+        double Half(string role) => SegmentRoles.IsWall(role) || role == SegmentRoles.Glazed ? (_thick.TryGetValue(role, out var t) ? t : role == SegmentRoles.Glazed ? LayoutChecks.GlazedThickness : 0) / 2 : 0;
 
         void StoreyTerms(int s)
         {
@@ -323,6 +378,7 @@ public static class LayoutAdjust
                 for (var a = Array.BinarySearch(along, p.From); a < along.Length - 1 && along[a] < p.To; a++) role[(p.Vertical, line, a)] = p.Role;
             }
             double D(bool v, int line, int a) => role.TryGetValue((v, line, a), out var r) ? Half(r) : 0;
+            string RoleAt(bool v, int line, int a) => role.TryGetValue((v, line, a), out var r) ? r : SegmentRoles.None;
 
             foreach (var space in sp.Spaces)
             {
@@ -345,14 +401,14 @@ public static class LayoutAdjust
                     {
                         var (w, e) = (O(i - 1, j), O(i, j));
                         if (w == e || (w != k && e != k)) continue;
-                        t.Units.Add((true, i, j, D(true, i, j), w == k ? e : w));
+                        t.Units.Add((true, i, j, D(true, i, j), w == k ? e : w, RoleAt(true, i, j), w == k));
                     }
                 for (var j = 0; j <= ny; j++)
                     for (var i = 0; i < nx; i++)
                     {
                         var (so, no) = (O(i, j - 1), O(i, j));
                         if (so == no || (so != k && no != k)) continue;
-                        t.Units.Add((false, j, i, D(false, j, i), so == k ? no : so));
+                        t.Units.Add((false, j, i, D(false, j, i), so == k ? no : so, RoleAt(false, j, i), so == k));
                     }
                 // Corners: at each grid point, one of four cells the space's (convex), three (concave), two across (two convex).
                 for (var i = 0; i <= nx; i++)
@@ -378,18 +434,39 @@ public static class LayoutAdjust
                         }
                         else if (c == 2 && sw == ne) t.Corners += sw ? dS * dW + dN * dE : dS * dE + dN * dW;
                     }
-                // Its largest rectangle, for its width and proportion; each side's half thickness where it bounds the space.
-                var big = space.Rects.MaxBy(r => (double)(r.X2 - r.X1) * (r.Y2 - r.Y1));
-                var (i0, i1, j0, j1) = (Array.BinarySearch(X, big.X1), Array.BinarySearch(X, big.X2), Array.BinarySearch(Y, big.Y1), Array.BinarySearch(Y, big.Y2));
+                // Its rectangles, for its proportion; each side's half thickness where it bounds the space.
                 double Side(bool v, int line, int from, int to)
                 {
                     double d = 0;
                     foreach (var u in t.Units) if (u.Vertical == v && u.Line == line && u.A >= from && u.A < to) d = Math.Max(d, u.D);
                     return d;
                 }
-                t.Rect = (i0, i1, j0, j1, Side(true, i0, j0, j1), Side(true, i1, j0, j1), Side(false, j0, i0, i1), Side(false, j1, i0, i1));
+                foreach (var rc in space.Rects)
+                {
+                    var (i0, i1, j0, j1) = (Array.BinarySearch(X, rc.X1), Array.BinarySearch(X, rc.X2), Array.BinarySearch(Y, rc.Y1), Array.BinarySearch(Y, rc.Y2));
+                    t.Rects.Add((i0, i1, j0, j1, Side(true, i0, j0, j1), Side(true, i1, j0, j1), Side(false, j0, i0, i1), Side(false, j1, i0, i1)));
+                }
+                // Its row and column runs, for its width (each leg of an L or T read on its own).
+                for (var j = 0; j < ny; j++)
+                    for (var i = 0; i < nx; i++)
+                    {
+                        if (sp.Owner[i, j] != k) continue;
+                        var i0 = i;
+                        while (i < nx && sp.Owner[i, j] == k) i++;
+                        t.Runs.Add((true, j, i0, i, D(true, i0, j), D(true, i, j)));
+                        i--;
+                    }
+                for (var i = 0; i < nx; i++)
+                    for (var j = 0; j < ny; j++)
+                    {
+                        if (sp.Owner[i, j] != k) continue;
+                        var j0 = j;
+                        while (j < ny && sp.Owner[i, j] == k) j++;
+                        t.Runs.Add((false, i, j0, j, D(false, j0, i), D(false, j, i)));
+                        j--;
+                    }
+                t.Box = (t.Cells.Min(c => c.I), t.Cells.Max(c => c.I) + 1, t.Cells.Min(c => c.J), t.Cells.Max(c => c.J) + 1);
                 foreach (var u in t.Units) vars.UnionWith(u.Vertical ? [_xVar[s][u.Line], _yVar[s][u.A], _yVar[s][u.A + 1]] : [_yVar[s][u.Line], _xVar[s][u.A], _xVar[s][u.A + 1]]);
-                vars.UnionWith([_xVar[s][i0], _xVar[s][i1], _yVar[s][j0], _yVar[s][j1]]);
                 t.Vars = [.. vars.OrderBy(x => x)];
                 _spaces.Add(t);
                 _terms.Add(t);
@@ -402,7 +479,7 @@ public static class LayoutAdjust
             {
                 var me = t.Plan.Space;
                 if (me.Kind == SpaceKinds.Outdoor) continue;
-                var ways = t.Units.Where(u => u.Other >= 0 && u.D > 0 && SegmentRoles.IsWall(RoleOf(sp, u)))
+                var ways = t.Units.Where(u => u.Other >= 0 && u.D > 0 && SegmentRoles.IsWall(u.Role))
                     .Where(u => (!IsCirculation(me) && IsCirculation(prog[u.Other]) && prog[u.Other].Kind != SpaceKinds.Outdoor)
                         || access.Any(p => (p.A == me.Id && p.B == prog[u.Other].Id) || (p.B == me.Id && p.A == prog[u.Other].Id)))
                     .GroupBy(u => u.Other).OrderBy(g => g.Key).ToList();
@@ -423,13 +500,6 @@ public static class LayoutAdjust
             foreach (var (d, arr, map) in new[] { ('x', X, _xVar[s]), ('y', Y, _yVar[s]) })
                 for (var i = 0; i + 1 < arr.Length; i++)
                     _terms.Add(new OrderTerm { S = s, D = d, I = i, MinGap = Math.Min(Math.Max(1, _plan.Layout.Module), arr[i + 1] - arr[i]), Vars = [map[i], map[i + 1]] });
-        }
-
-        static string RoleOf(StoreyPlan sp, (bool Vertical, int Line, int A, double D, int Other) u)
-        {
-            var c = (u.Vertical ? sp.Xs : sp.Ys)[u.Line];
-            var at = (u.Vertical ? sp.Ys : sp.Xs)[u.A];
-            return sp.Pieces.FirstOrDefault(p => p.Vertical == u.Vertical && p.C == c && p.From <= at && p.To > at)?.Role ?? SegmentRoles.None;
         }
 
         /// <summary>Whether a line of the grid carries a shell or structural piece (it belongs on an axis).</summary>
@@ -675,7 +745,7 @@ public static class LayoutAdjust
         static double R(double x, int d = 2) => Math.Round(x, d);
         static string F(double x) => x.ToString("0.00", CultureInfo.InvariantCulture);
 
-        public AdjustResult Result(string text, bool sameTopology, double ms)
+        public AdjustResult Result(string text, bool sameTopology, IReadOnlyList<LayoutCheck> checksBefore, IReadOnlyList<LayoutCheck> checksAfter)
         {
             var reports = new List<AdjustSpace>();
             var unmet = new List<AdjustUnmet>();
@@ -683,7 +753,7 @@ public static class LayoutAdjust
             // "Before" with the drawn lines.
             var keep = _vars.Select(v => v.Value).ToArray();
             foreach (var v in _vars) Set(v, v.Orig);
-            var before = _spaces.Select(t => (Net: t.Net(this), Dims: t.Dims(this))).ToList();
+            var before = _spaces.Select(t => (Net: t.Net(this), Width: t.Width(this), Ratio: t.Ratio(this))).ToList();
             var doorsBefore = _doors.Select(d => d.Clear(this, out _)).ToList();
             for (var v = 0; v < _vars.Count; v++) Set(_vars[v], keep[v]);
             for (var q = 0; q < _spaces.Count; q++)
@@ -692,18 +762,16 @@ public static class LayoutAdjust
                 var sp = t.Plan.Space;
                 var storey = _plan.Storeys[t.S].Name;
                 var net = t.Net(this);
-                var (w, h) = t.Dims(this);
-                var (bw, bh) = before[q].Dims;
+                var (lo, ratio) = (t.Width(this), t.Ratio(this));
                 reports.Add(new AdjustSpace(storey, sp.Id, sp.DisplayName, sp.Kind, sp.RoomFunction, t.Target, R(before[q].Net), R(net),
-                    R(Math.Min(bw, bh)), R(Math.Min(w, h)), t.MinWidth, R(Ratio(bw, bh)), R(Ratio(w, h)), t.MaxRatio, t.Locked));
+                    R(before[q].Width), R(lo), t.MinWidth, R(before[q].Ratio), R(ratio), t.MaxRatio, t.Locked));
                 if (t.Locked) continue;
-                var lo = Math.Min(w, h);
                 if (t.Target is { } target && Math.Abs(net - target) > Math.Max(0.5, 0.05 * target))
                     unmet.Add(new AdjustUnmet(storey, sp.Id, "area", $"{sp.DisplayName} on {storey}: {F(net)} m² net for a target of {Num(target)} m² ({(net < target ? "short" : "over")} by {F(Math.Abs(net - target))} m²): {Why(t, net < target)}."));
                 if (lo < t.MinWidth - 0.005)
-                    unmet.Add(new AdjustUnmet(storey, sp.Id, "width", $"{sp.DisplayName} on {storey}: {F(lo)} m wide net, under the {Num(t.MinWidth)} m asked for {Asked(sp)}."));
-                if (Ratio(w, h) > t.MaxRatio + 0.005)
-                    unmet.Add(new AdjustUnmet(storey, sp.Id, "ratio", $"{sp.DisplayName} on {storey}: {F(Ratio(w, h))} long to wide, over the {Num(t.MaxRatio)} asked for {Asked(sp)}."));
+                    unmet.Add(new AdjustUnmet(storey, sp.Id, "width", $"{sp.DisplayName} on {storey}: {F(lo)} m wide net at its narrowest{(t.Rects.Count > 1 ? " (its narrowest part)" : "")}, under the {Num(t.MinWidth)} m asked for {Asked(sp)}."));
+                if (ratio > t.MaxRatio + 0.005)
+                    unmet.Add(new AdjustUnmet(storey, sp.Id, "ratio", $"{sp.DisplayName} on {storey}: {F(ratio)} long to wide{(t.Rects.Count > 1 ? " (in one of its parts)" : "")}, over the {Num(t.MaxRatio)} asked for {Asked(sp)}."));
             }
             for (var q = 0; q < _doors.Count; q++)
             {
@@ -740,10 +808,10 @@ public static class LayoutAdjust
                 foreach (var (s, d, _) in v.Members.OrderBy(m => m.S).ThenBy(m => m.D))
                     moved.Add(new AdjustMove(_plan.Storeys[s].Name, d, Mm.M(v.Orig), Mm.M(v.Value)));
             moved = [.. moved.Distinct().OrderBy(m => _plan.Storeys.ToList().FindIndex(x => x.Name == m.Storey)).ThenBy(m => m.Dir).ThenBy(m => m.From)];
-            return new AdjustResult(true, text, reports, unmet, moved, R(_scoreBefore, 4), R(Score(), 4), sameTopology, R(ms, 1), Rounds, []);
+            var checks = AdjustChecks.Compare(checksBefore, checksAfter);
+            unmet.AddRange(NeedsUnmet(checks));
+            return new AdjustResult(true, text, reports, unmet, moved, R(_scoreBefore, 4), R(Score(), 4), sameTopology, 0, Rounds, [], checks);
         }
-
-        static double Ratio(double w, double h) => Math.Min(w, h) > 0.01 ? Math.Max(w, h) / Math.Min(w, h) : 99;
         static string Num(double v) => LayoutText.Num(v);
         static string Asked(LayoutSpace sp) => sp.Kind == SpaceKinds.Stair ? "the stair" : sp.Kind == SpaceKinds.Outdoor ? "an outdoor space" : sp.Function is { Length: > 0 } f ? $"a {f.ToLowerInvariant()}" : "a room";
 
@@ -767,8 +835,10 @@ public static class LayoutAdjust
 /// <summary>What Adjust holds a layout to beyond its programme (decision 3588): the walls' thicknesses by role, axes, moves, doors, locks.</summary>
 public sealed class AdjustOptions
 {
-    /// <summary>Each role's wall thickness (m), as <see cref="LayoutBuild"/> builds them; glazed 0 unless given.</summary>
-    public Dictionary<string, double> Thickness { get; } = new(LayoutBuild.DefaultThickness) { [SegmentRoles.Glazed] = 0 };
+    /// <summary>Each role's wall thickness (m), as <see cref="LayoutBuild"/> builds them and the checks count them (glazed 0.10 unless given).</summary>
+    public Dictionary<string, double> Thickness { get; } = new(LayoutBuild.DefaultThickness) { [SegmentRoles.Glazed] = LayoutChecks.GlazedThickness };
+    /// <summary>True north (degrees anticlockwise from +y), for the <c>facade</c> requirements; the query gives the project's.</summary>
+    public double North { get; set; }
     /// <summary>Shell and structural lines may go to another axis.</summary>
     public bool AllowAxisChange { get; set; }
     /// <summary>How far a line may move (m).</summary>
@@ -802,6 +872,7 @@ public sealed class AdjustOptions
             }
         }
         if (o == null) return x;
+        if (Json.Number(o["north"]) is { } north) x.North = north;
         if (o["allowAxisChange"] is JsonValue ac && ac.TryGetValue<bool>(out var b)) x.AllowAxisChange = b;
         if (Json.Number(o["maxMove"]) is { } mm && mm >= 0 && mm <= 20) x.MaxMove = mm;
         if (Json.Number(o["door"]) is { } door && door >= 0 && door <= 5) x.Door = door;
@@ -831,16 +902,17 @@ public sealed record AdjustSpace(string Storey, string Id, string Name, string K
     double WidthBefore, double WidthAfter, double MinWidth, double RatioBefore, double RatioAfter, double MaxRatio, bool Locked);
 
 /// <summary>What could not be met, and why: <c>area</c>, <c>width</c>, <c>ratio</c>, <c>door</c>, <c>axis</c>, <c>stair</c>, <c>storey</c>.</summary>
-public sealed record AdjustUnmet(string? Storey, string? Space, string Kind, string Message);
+/// <c>cut</c> and <c>role</c>: a requirement (<see cref="Need"/>) that moving lines cannot meet (a different cut, another role on a side); <c>need</c>: one they could, held by the rest.
+public sealed record AdjustUnmet(string? Storey, string? Space, string Kind, string Message, string? Need = null);
 
 /// <summary>A line moved: on a storey, across x (a vertical line) or y, from and to (m).</summary>
 public sealed record AdjustMove(string Storey, char Dir, double From, double To);
 
 /// <summary>Adjust's proposal: the layout's text with its lines moved (not applied), each space's report, what was not met, the lines moved.</summary>
 public sealed record AdjustResult(bool Ok, string? Text, IReadOnlyList<AdjustSpace> Spaces, IReadOnlyList<AdjustUnmet> Unmet, IReadOnlyList<AdjustMove> Moved,
-    double ScoreBefore, double ScoreAfter, bool SameTopology, double Ms, int Rounds, IReadOnlyList<LayoutDiagnostic> Errors)
+    double ScoreBefore, double ScoreAfter, bool SameTopology, double Ms, int Rounds, IReadOnlyList<LayoutDiagnostic> Errors, AdjustChecks Checks)
 {
-    public static AdjustResult Failed(IReadOnlyList<LayoutDiagnostic> errors) => new(false, null, [], [], [], 0, 0, false, 0, 0, errors);
+    public static AdjustResult Failed(IReadOnlyList<LayoutDiagnostic> errors) => new(false, null, [], [], [], 0, 0, false, 0, 0, errors, AdjustChecks.None);
 
     /// <summary>What <c>architecture.adjustLayout</c> answers.</summary>
     public JsonObject ToJson() => new()
@@ -854,10 +926,11 @@ public sealed record AdjustResult(bool Ok, string? Text, IReadOnlyList<AdjustSpa
             ["before"] = s.Before, ["after"] = s.After, ["width"] = new JsonObject { ["before"] = s.WidthBefore, ["after"] = s.WidthAfter, ["min"] = s.MinWidth },
             ["ratio"] = new JsonObject { ["before"] = s.RatioBefore, ["after"] = s.RatioAfter, ["max"] = s.MaxRatio }, ["locked"] = s.Locked,
         })]),
-        ["unmet"] = new JsonArray([.. Unmet.Select(u => (JsonNode)new JsonObject { ["storey"] = u.Storey, ["space"] = u.Space, ["kind"] = u.Kind, ["message"] = u.Message })]),
+        ["unmet"] = new JsonArray([.. Unmet.Select(u => (JsonNode)new JsonObject { ["storey"] = u.Storey, ["space"] = u.Space, ["kind"] = u.Kind, ["message"] = u.Message, ["need"] = u.Need })]),
         ["moved"] = new JsonArray([.. Moved.Select(m => (JsonNode)new JsonObject { ["storey"] = m.Storey, ["dir"] = m.Dir.ToString(), ["from"] = m.From, ["to"] = m.To })]),
         ["score"] = new JsonObject { ["before"] = ScoreBefore, ["after"] = ScoreAfter },
         ["sameTopology"] = SameTopology,
+        ["checks"] = Checks.ToJson(),
         ["ms"] = Ms,
     };
 }

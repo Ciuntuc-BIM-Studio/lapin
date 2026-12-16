@@ -1233,7 +1233,7 @@
     {"name":"archicad.status","module":"archicad","args":[{"name":"full","type":"bool"},{"name":"port","type":"float"},{"name":"origin","type":"str"},{"name":"storeys","type":"str"}]},
     {"name":"archicad.survey","module":"archicad","args":[{"name":"origin","type":"str"},{"name":"storeys","type":"str"},{"name":"port","type":"float"}]},
     {"name":"archicad.translators","module":"archicad","args":[]},
-    {"name":"architecture.adjustLayout","module":"architecture","args":[{"name":"text","type":"str"},{"name":"inputs"},{"name":"options","type":"dict"},{"name":"rules","type":"dict"}]},
+    {"name":"architecture.adjustLayout","module":"architecture","args":[{"name":"options","type":"dict"},{"name":"rules","type":"dict"},{"name":"north","type":"float"},{"name":"text","type":"str"},{"name":"inputs"}]},
     {"name":"architecture.areaInfo","module":"architecture","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.areaSchemes","module":"architecture","args":[{"name":"viewId","type":"str"}]},
     {"name":"architecture.balconyPreview","module":"architecture","args":[{"name":"id","type":"str"},{"name":"style","type":"str"},{"name":"attrs","type":"dict"}]},

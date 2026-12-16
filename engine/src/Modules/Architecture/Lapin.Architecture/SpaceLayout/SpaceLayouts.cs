@@ -42,10 +42,17 @@ public static class SpaceLayouts
         });
 
         // Adjust (decision 3588, LayoutAdjust): the layout's lines moved, its topology kept, toward each space's target net area
-        // with its widths, proportions and doors ({text, inputs?, rules?, options?}). Not applied: {ok, text, spaces, unmet, moved,
-        // score, sameTopology, ms}; applying is writing that text (the layout cell, the plan tool).
+        // with its widths, proportions and doors ({text, inputs?, rules?, options?, north?}). Not applied: {ok, text, spaces, unmet,
+        // moved, score, sameTopology, checks, ms}; applying is writing that text (the layout cell, the plan tool).
+        // Its requirements are in the score where moving lines can meet them (door, width, area, ratio, a side shared, a façade
+        // side, stacking kept) and said in unmet where they need a different cut; checks: {before, after, fixed, stillFailing,
+        // broken} compares the layout's checks before and after (north?: true north, else the project's).
         r.Query("adjustLayout", (q, a) =>
-            LayoutAdjust.Run((string?)a["text"] ?? "", Inputs(a["inputs"]), AdjustOptions.From(a["options"] as JsonObject, a["rules"] as JsonObject, q.Model)).ToJson());
+        {
+            var o = AdjustOptions.From(a["options"] as JsonObject, a["rules"] as JsonObject, q.Model);
+            o.North = Json.Number(a["north"]) ?? Json.Number((a["options"] as JsonObject)?["north"]) ?? Location.Base(q.Model).NorthAngle ?? 0;
+            return LayoutAdjust.Run((string?)a["text"] ?? "", Inputs(a["inputs"]), o).ToJson();
+        });
 
         // A layout built into the model, one undo step ({text, inputs?, rules?, name?}; LayoutBuild): walls on its runs by role,
         // floors on each storey's silhouette with the stair's void, rooms found in their walls, outdoor spaces (IfcSpace EXTERNAL)
@@ -210,12 +217,15 @@ public static class SpaceLayouts
         o["storeys"] = storeys;
         o["needs"] = new JsonArray([.. l.Needs.Select(n => (JsonNode)new JsonObject { ["need"] = LayoutText.NeedText(n), ["kind"] = n.Kind, ["line"] = n.Line })]);
         if (checks != null)
-            o["checks"] = new JsonArray([.. checks.Select(c => (JsonNode)new JsonObject
-            {
-                ["need"] = c.Need, ["kind"] = c.Kind, ["ok"] = c.Ok, ["why"] = c.Why, ["level"] = c.Level, ["line"] = c.Line,
-                ["spaces"] = new JsonArray([.. c.Spaces.Select(x => (JsonNode)x)]),
-                ["storeys"] = new JsonArray([.. c.Storeys.Select(x => (JsonNode)x)]),
-            })]);
+            o["checks"] = new JsonArray([.. checks.Select(c => (JsonNode)CheckJson(c))]);
         return o;
     }
+
+    /// <summary>A check as the queries answer it: {need, kind, ok, why, level, line, spaces, storeys}.</summary>
+    public static JsonObject CheckJson(LayoutCheck c) => new()
+    {
+        ["need"] = c.Need, ["kind"] = c.Kind, ["ok"] = c.Ok, ["why"] = c.Why, ["level"] = c.Level, ["line"] = c.Line,
+        ["spaces"] = new JsonArray([.. c.Spaces.Select(x => (JsonNode)x)]),
+        ["storeys"] = new JsonArray([.. c.Storeys.Select(x => (JsonNode)x)]),
+    };
 }

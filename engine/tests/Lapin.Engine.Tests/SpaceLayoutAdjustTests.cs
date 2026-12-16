@@ -204,12 +204,12 @@ public class SpaceLayoutAdjustTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>A bedroom that touches the hall only along its own width, its target small: the door keeps it wide enough.</summary>
+    /// <summary>A room (a function with no indicative minimum) that touches the hall only along its own width, its target small: the door keeps it wide enough.</summary>
     const string Narrow = """
         x: A=0, B=+6
         y: 1=0, 2=+6
         hall  = room Circulation 10.3
-        bed   = room Bedroom 2 width=0.3 ratio=99
+        bed   = room Garage 2 width=0.3 ratio=99
         store = room Storage 20
         P: y@2.00 [ hall, x@3.00 [bed, store] ]
         """;
