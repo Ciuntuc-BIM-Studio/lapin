@@ -1136,6 +1136,8 @@ export const scenes = [
       await t.shot('wall-selected', { clip: { x: 250, y: 120, width: 1190, height: 700 } });
       // Each wall's own length and thickness (report #107).
       t.expect(await t.page.locator('[data-field=wall-length]').count() === 1 && await t.page.locator('[data-field=wall-thickness]').count() === 1, 'the wall\'s length and thickness are fields');
+      // GitHub #233: its arc rise, measured off the reference line it keeps.
+      t.expect(await t.page.locator('[data-field=wall-arc-rise]').count() === 1, 'the wall\'s arc rise is a field of its Wall section');
       await t.shot('wall-properties', { of: 'aside.props', pad: 0, maxHeight: 620 });
       // Each end joining by itself or not (the forum's topic #50, decision 546): two toggles, on for a drawn wall.
       await propsAdvanced(t);
@@ -9957,6 +9959,8 @@ export const scenes = [
       t.expect(await t.page.locator('[data-field=prefs-grid-step]').count() > 0, 'a fixed grid asks for its step');
       // Forum topic 151: Tangent and Wall axis among the object snaps, both on.
       t.expect(await t.page.locator('[data-field=prefs-snap-tangent]').isChecked() && await t.page.locator('[data-field=prefs-snap-wallAxis]').isChecked(), 'Tangent and Wall axis are listed, and on');
+      // GitHub #230: the Origin snap (the internal origin, the base and survey points), listed and on.
+      t.expect(await t.page.locator('[data-field=prefs-snap-origin]').isChecked(), 'the Origin snap is listed, and on');
       // Decision 733: where temporary dimensions measure from (core faces, faces, axis, reference line).
       // Decision 738: the same as Annotate → Temporary dimensions…: five for walls, two for doors and windows.
       t.expect(await t.page.locator('[data-testid=prefs-temp-dim-ref] input[type=radio]').count() === 7, 'the temporary dimensions\' references, five for walls and two for doors and windows');
