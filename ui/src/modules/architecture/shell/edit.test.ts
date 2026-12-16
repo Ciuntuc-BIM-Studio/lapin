@@ -115,7 +115,7 @@ describe('the body in 3D (decision 3750)', () => {
   });
 });
 
-describe('the roles brush on a cut storey (decision 3766)', () => {
+describe('the roles brush on a cut storey (decision 3773)', () => {
   it('paints a piece of a leaning line by its two points, and the whole boundary as on a grid storey', () => {
     const lean = piece([12, 2.25], [10.5, 6.75], 'liv', 'outside', 'shell');
     const s = storey({ orthogonal: false, roles: [{ ...lean, dir: 'd' }] });
@@ -125,7 +125,7 @@ describe('the roles brush on a cut storey (decision 3766)', () => {
   });
 });
 
-describe('a face split in 3D (decision 3767)', () => {
+describe('a face split in 3D (decision 3774)', () => {
   it('splits a face where Alt-click hit it, on an axis within reach, and drags only the part under the pointer', () => {
     const face = { storey: 0, seg: SIDES[0]!, z0: 0, z1: 3 };
     const axes = { x: [{ name: 'B', at: 4.2 }], y: [] };

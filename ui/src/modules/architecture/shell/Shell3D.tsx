@@ -4,7 +4,7 @@
  * knives as vertical planes on their storeys, the storey being edited brighter. The built elements are the scope's faded ghosts
  * (ScopeBar), as in plan. In the Body step a façade face is pushed or pulled by dragging it: limited to its storey's band, through
  * the plan's own push (Shift: this storey and above); Alt-click splits a face where it is clicked, as in plan, and a part dragged
- * pushes only that part (decision 3767). Nothing is drawn outside edit mode, and the few meshes it adds are rebuilt
+ * pushes only that part (decision 3774). Nothing is drawn outside edit mode, and the few meshes it adds are rebuilt
  * only when the draft changes, so the view of a large model is not slowed.
  */
 
@@ -54,7 +54,7 @@ export function bodyGroup(read: ShellRead, current: number, preview: { face: Bod
   read.storeys.forEach((s) => {
     for (const seg of s.segments) {
       for (const z of [s.elevation, s.elevation + s.height]) lines.push(seg.a[0], seg.a[1], z, seg.b[0], seg.b[1], z);
-      // Where the side is split (Alt-click, in plan or here: decision 3767), a vertical line up its face.
+      // Where the side is split (Alt-click, in plan or here: decision 3774), a vertical line up its face.
       for (const at of splits[`${s.storeyId}:${seg.id}`] ?? []) {
         const [p] = partEnds(seg, [at, at]);
         lines.push(p[0], p[1], s.elevation, p[0], p[1], s.elevation + s.height);
@@ -126,7 +126,7 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
       e.stopPropagation(); e.preventDefault();
       const storeyId = r.storeys[hit.face.storey]?.storeyId ?? '';
       const st = useShell.getState();
-      // Alt: the face split where it was clicked, as Alt-click splits a side in plan (decision 3767); a part is then pushed alone.
+      // Alt: the face split where it was clicked, as Alt-click splits a side in plan (decision 3774); a part is then pushed alone.
       if (e.altKey) {
         const next = splitFace(hit.face, storeyId, st.splits, hit.point, r.axes);
         if (next) useShell.setState({ splits: next, storey: hit.face.storey, selected: hit.face.seg.id, part: null, knife: null, message: null });

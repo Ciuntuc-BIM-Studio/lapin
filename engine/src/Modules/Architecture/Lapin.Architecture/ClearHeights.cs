@@ -182,7 +182,7 @@ public static class ClearHeights
     /// when it has none.
     /// </summary>
     /// <summary>
-    /// The top a room drawn by hand is measured under (decision 3763): the sloped top a shell's last build recorded for the room's
+    /// The top a room drawn by hand is measured under (decision 3770): the sloped top a shell's last build recorded for the room's
     /// storey (<c>built.clearHeights[storeyId]</c>), when the room's outline lies under the body (a point inside it is under one of
     /// the top's faces); null otherwise. Read on every ask, so a room drawn after the build, or moved, counts at once.
     /// </summary>

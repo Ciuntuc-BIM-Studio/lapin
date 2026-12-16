@@ -11,9 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Šio aukšto ribų nepavyksta nuskaityti: žr. kevalo problemas.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "Jo grindys pagal šviesųjį aukštį ir ką skaičiuoja grynasis plotas",
   "Net area counted": "Skaičiuojamas grynasis plotas",
   "The rooms' net areas count": "Patalpų grynieji plotai skaičiuojami",
@@ -22,7 +22,7 @@ export const LT: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Orientacinė Lapin taisyklė: skaičiuojamos dalys",
   "Back to Lapin's indicative rule": "Grįžti prie orientacinės Lapin taisyklės",
   "Back to Lapin's indicative limits": "Grįžti prie orientacinių Lapin ribų",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "šiaurinė pusė",
   "the south side": "pietinė pusė",
   "the east side": "rytinė pusė",

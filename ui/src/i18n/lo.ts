@@ -3,9 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "ບໍ່ສາມາດອ່ານຂອບເຂດຂອງຊັ້ນນີ້ໄດ້: ເບິ່ງບັນຫາຂອງເປືອກອາຄານ.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "ພື້ນຕາມຄວາມສູງສຸດທິ ແລະ ສິ່ງທີ່ນັບໃນພື້ນທີ່ສຸດທິ",
   "Net area counted": "ພື້ນທີ່ສຸດທິທີ່ນັບ",
   "The rooms' net areas count": "ພື້ນທີ່ສຸດທິຂອງຫ້ອງນັບເປັນ",
@@ -14,7 +14,7 @@ export const LO: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "ກົດໂດຍປະມານຂອງ Lapin: ສັດສ່ວນທີ່ນັບ",
   "Back to Lapin's indicative rule": "ກັບຄືນສູ່ກົດໂດຍປະມານຂອງ Lapin",
   "Back to Lapin's indicative limits": "ກັບຄືນສູ່ຂີດຈຳກັດໂດຍປະມານຂອງ Lapin",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "ດ້ານເໜືອ",
   "the south side": "ດ້ານໃຕ້",
   "the east side": "ດ້ານຕາເວັນອອກ",

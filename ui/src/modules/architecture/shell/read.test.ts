@@ -172,7 +172,7 @@ describe('double heights (stage 7)', () => {
   });
 });
 
-describe('an attic room by clear height (decision 3765)', () => {
+describe('an attic room by clear height (decision 3772)', () => {
   it('says its bands with the limits, leaving out the empty ones', () => {
     const lim = { low: 1.8, high: 2.2 };
     expect(bandsLine({ full: 12.96, reduced: 17.28, low: 25.92 }, lim)).toBe('13.0 m² ≥ 2.20 · 17.3 m² 1.80–2.20 · 25.9 m² < 1.80');

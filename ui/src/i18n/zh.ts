@@ -3,9 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "无法读取此楼层的边界:请查看外壳的问题。",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "按净高划分的地板,以及净面积计入的部分",
   "Net area counted": "计入的净面积",
   "The rooms' net areas count": "房间的净面积计为",
@@ -14,7 +14,7 @@ export const ZH: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Lapin 的参考规则:计入比例",
   "Back to Lapin's indicative rule": "恢复为 Lapin 的参考规则",
   "Back to Lapin's indicative limits": "恢复为 Lapin 的参考限值",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "北侧",
   "the south side": "南侧",
   "the east side": "东侧",

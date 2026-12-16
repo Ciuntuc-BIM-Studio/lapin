@@ -51,7 +51,7 @@ public static class Shells
             var spec = a["spec"] as JsonObject ?? (shell != null ? ShellModel.SpecOf(shell) : throw new CommandException("Which shell?"));
             var op = a["op"] as JsonObject ?? throw new CommandException("Which edit? {op: push | outline | reset | values | source | rules, …}.");
             // {op: "follow"}: the walls moved by hand on free and offset knives taken into the draft (decision 3756).
-            // {op: "follow", exact?}: exact keeps free knives where their walls were put (decision 3763).
+            // {op: "follow", exact?}: exact keeps free knives where their walls were put (decision 3770).
             var next = (string?)op["op"] == "follow" && shell != null
                 ? Follow(q.Model, q.Services, shell, spec, new JsonObject { ["exact"] = op["exact"]?.DeepClone() }).Spec
                 : ShellModel.Apply(spec, op, ShellModel.Read(q.Model, q.Services, shell, spec), q.Model);
@@ -325,7 +325,7 @@ public static class Shells
         var shell = c.Shell;
         var spec = (JsonObject)c.Spec.DeepClone();
         if (rules is { Count: > 0 }) spec["rules"] = rules.DeepClone();
-        // Walls moved by hand go back into the shell as Apply takes them (decision 3763): a free or offset knife's, a footprint
+        // Walls moved by hand go back into the shell as Apply takes them (decision 3770): a free or offset knife's, a footprint
         // side's; one on an axis is still asked ({axes}), as is anything else changed by hand.
         var plan = Follow(ctx.Model, ctx.Services, shell, spec, args ?? new JsonObject());
         if (conflict == "ask" && (plan.Edited.Count > 0 || plan.Unanswered.Count > 0) && (plan.Unanswered.Count > 0 || WouldBuild(ctx.Model, ctx.Services, shell, plan.Spec)))
@@ -357,7 +357,7 @@ public static class Shells
     /// <summary>What an apply does with the walls moved by hand (decision 3756).</summary>
     sealed record FollowPlan(JsonObject Spec, List<ShellFollow.Move> Taken, List<ShellFollow.Move> AxisMoves, List<ShellFollow.Move> Unanswered, List<string> Keep, JsonArray Edited)
     {
-        /// <summary>A free knife would be taken off the 10 cm module and <c>exact</c> was not answered (decision 3763).</summary>
+        /// <summary>A free knife would be taken off the 10 cm module and <c>exact</c> was not answered (decision 3770).</summary>
         public bool OffModule { get; init; }
     }
 
@@ -375,13 +375,13 @@ public static class Shells
         List<string> stretched;
         try { moves = ShellFollow.Moves(m, shell, ShellModel.Read(m, services, shell), out stretched); }
         catch (CommandException) { return new(spec, [], [], [], [], edited); }
-        // exact (decision 3763): true keeps free knives where their walls were put, false rounds them to the module; unanswered, rounded.
+        // exact (decision 3770): true keeps free knives where their walls were put, false rounds them to the module; unanswered, rounded.
         var exactGiven = a["exact"] is JsonValue xv && xv.TryGetValue<bool>(out var xb) ? xb : (bool?)null;
         var stored = ShellModel.SpecOf(shell);
         var (next, taken) = ShellFollow.Take(spec, moves, stored, exactGiven == true);
         JsonNode? KnifeIn(JsonObject sp, string id) => (sp["knives"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == id);
         var offModule = exactGiven == null && ShellFollow.OffModule(spec, taken.Where(x => JsonNode.DeepEquals(KnifeIn(spec, x.Knife), KnifeIn(stored, x.Knife))));
-        // The footprint's sides moved by hand pushed (decision 3763).
+        // The footprint's sides moved by hand pushed (decision 3770).
         var (pushed, sides) = ShellFollow.TakeSides(m, services, shell, next, moves);
         next = pushed;
         taken.AddRange(sides);
@@ -439,7 +439,7 @@ public static class Shells
             // What each wall was built for, and its ends (decision 3756): a wall moved by hand goes back into its knife.
             ["walls"] = ShellFollow.Record(ctx.Model, read, [.. BuiltBy(ctx.Model, shell.Id).Where(e => !kept.Contains(e.Id))]),
         };
-        // The attic storeys' tops by storey (decision 3763): a room drawn by hand under the body is measured under them too.
+        // The attic storeys' tops by storey (decision 3770): a room drawn by hand under the body is measured under them too.
         if (rules[ClearHeights.Key] is JsonObject tops && tops.Count > 0)
         {
             var byStorey = new JsonObject();
@@ -617,7 +617,7 @@ public static class Shells
             // Under a sloped top (decision 3755): the area its rooms' net area counts, by the bands' shares.
             foreach (var c in s.Cells.Where(c => c.Space == p.Id))
                 counted -= s.Heights.TryGetValue(c.Id, out var h) ? h.Low * (1 - cl) + h.Reduced * (1 - cr) : 0;
-            // Its cells' areas by band on an attic storey (decision 3765): what the Rooms step shows under the entry.
+            // Its cells' areas by band on an attic storey (decision 3772): what the Rooms step shows under the entry.
             if (a > 0 && s.Heights.Count > 0)
             {
                 var mine = s.Cells.Where(c => c.Space == p.Id).ToList();

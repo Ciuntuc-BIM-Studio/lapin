@@ -43,7 +43,7 @@ export function roleOp(storey: ShellStorey, piece: ShellRolePiece, brush: ShellB
   if (role && piece.role === role) return { error: 'The line has that role already.' };
   if (!role && !piece.override) return { error: 'The line has its role from code already.' };
   const r = (v: number) => Math.round(v * 1000) / 1000;
-  // A piece of a leaning line (a cut storey's leaning side or diagonal knife, decision 3766): its two points.
+  // A piece of a leaning line (a cut storey's leaning side or diagonal knife, decision 3773): its two points.
   if (piece.dir === 'd' || (Math.abs(piece.a[0] - piece.b[0]) > 1e-9 && Math.abs(piece.a[1] - piece.b[1]) > 1e-9))
     return { op: { op: 'edge', storeyId: storey.storeyId, p: [r(piece.a[0]), r(piece.a[1])], q: [r(piece.b[0]), r(piece.b[1])], role } };
   const dir = Math.abs(piece.a[0] - piece.b[0]) < 1e-9 ? 'x' : 'y';
@@ -183,7 +183,7 @@ export function faceAtRay(faces: readonly BodyFace[], origin: V3, dir: V3): { fa
  * runs along that line.
  */
 /**
- * A face's part in 3D (decision 3767): the part of its side the plan's splits cut it into under the point hit, or null for the
+ * A face's part in 3D (decision 3774): the part of its side the plan's splits cut it into under the point hit, or null for the
  * whole face (no split); the splits are kept by `storeyId:sideId`, the same as the plan's Alt-click.
  */
 export function facePart(face: BodyFace, storeyId: string, splits: Record<string, number[]>, hit: { x: number; y: number }): [number, number] | null {

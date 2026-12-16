@@ -154,7 +154,7 @@ export async function applyShell(build = true): Promise<void> {
   const { shellId, spec } = useShell.getState();
   if (!shellId || !spec) return;
   let r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: 'ask' }) as Applied;
-  // Walls moved by hand (decisions 3756, 3764): a wall on an axis asks Move the axis / Keep the wall, knives moved off the module
+  // Walls moved by hand (decisions 3756, 3771): a wall on an axis asks Move the axis / Keep the wall, knives moved off the module
   // whether to stay exact, the rest changed by hand Replace / Keep mine; the walls that follow their knives by themselves are listed.
   if (asks(r)) {
     const a = await ask(t('Changed by hand since the last build'), followFields(r!), { message: followMessage(r!, storeyName) });
@@ -173,7 +173,7 @@ export async function applyShell(build = true): Promise<void> {
 }
 
 /**
- * Edit mode opened on a shell whose walls were moved by hand (decision 3764): the moves taken into the draft (`shellOp {op:
+ * Edit mode opened on a shell whose walls were moved by hand (decision 3771): the moves taken into the draft (`shellOp {op:
  * "follow"}`), so the abstract model shows the knives and sides where the walls are; knives that would leave the module ask first.
  */
 async function takeMovesIn(shellId: string): Promise<void> {

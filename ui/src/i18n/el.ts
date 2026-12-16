@@ -1,9 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Τα όρια αυτού του ορόφου δεν μπορούν να διαβαστούν: δείτε τα προβλήματα του κελύφους.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "Το δάπεδό του ανά ελεύθερο ύψος και τι μετράει η καθαρή του επιφάνεια",
   "Net area counted": "Καθαρή επιφάνεια που μετράται",
   "The rooms' net areas count": "Οι καθαρές επιφάνειες των χώρων μετράνε",
@@ -12,7 +12,7 @@ export const EL: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Ενδεικτικός κανόνας του Lapin: ποσοστά που μετράνε",
   "Back to Lapin's indicative rule": "Επιστροφή στον ενδεικτικό κανόνα του Lapin",
   "Back to Lapin's indicative limits": "Επιστροφή στα ενδεικτικά όρια του Lapin",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "η βόρεια πλευρά",
   "the south side": "η νότια πλευρά",
   "the east side": "η ανατολική πλευρά",

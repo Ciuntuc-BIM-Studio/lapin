@@ -3,9 +3,9 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Границы этажа не удаётся прочитать: см. проблемы оболочки.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "Его пол по высоте в свету и что входит в площадь нетто",
   "Net area counted": "Учтённая площадь нетто",
   "The rooms' net areas count": "Площадь нетто помещений учитывается",
@@ -14,7 +14,7 @@ export const RU: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Ориентировочное правило Lapin: учитываемые доли",
   "Back to Lapin's indicative rule": "Вернуться к ориентировочному правилу Lapin",
   "Back to Lapin's indicative limits": "Вернуться к ориентировочным пределам Lapin",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "северная сторона",
   "the south side": "южная сторона",
   "the east side": "восточная сторона",

@@ -8303,7 +8303,7 @@ export const scenes = [
       await click(6, 3.0, ['Shift']);
       await t.until(async () => ((await st()).spec?.edges ?? []).some((e) => e.role === 'open' && e.a), 'the whole boundary open (Shift)');
       await t.shot('shell-roles', { pad: 0 });
-      // On the ground floor, cut by the diagonal knife, the brush too (decision 3766): a piece of the leaning line glazed by its points.
+      // On the ground floor, cut by the diagonal knife, the brush too (decision 3773): a piece of the leaning line glazed by its points.
       await page.locator('[data-testid=shell-storeys] button').nth(0).click();
       await t.wait(400);
       const dk = (await st()).knives.find((x) => x.id === d.id);
@@ -8341,7 +8341,7 @@ export const scenes = [
     },
   },
   {
-    // Walls moved by hand going back into the shell (docs/plan-shell-volume.md, decisions 3763, 3764, 3767): a free knife's wall
+    // Walls moved by hand going back into the shell (docs/plan-shell-volume.md, decisions 3770, 3771, 3774): a free knife's wall
     // moved off the module and a wall on an axis moved; edit mode takes the knife's move in (asked: exact), Build asks Move the
     // axis / Keep the wall with the walls that follow listed; then in 3D a face split with Alt and its part pushed alone.
     id: 'shell-hand',
@@ -8484,7 +8484,7 @@ export const scenes = [
       const [a] = [await t.planPoint(west.seed[0], west.seed[1])];
       await page.mouse.click(a[0], a[1]);
       await t.until(async () => (await st()).cells.some((c) => c.void), 'the west cell is a double height');
-      // The east half a bedroom: its floor by clear height under it, the share each band counts editable (decision 3765).
+      // The east half a bedroom: its floor by clear height under it, the share each band counts editable (decision 3772).
       await page.locator('[data-testid=shell-room-add]').click();
       await t.wait(400);
       const east = (await st()).cells.find((c) => c.seed[0] > 6);

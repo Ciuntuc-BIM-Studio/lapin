@@ -1,8 +1,8 @@
 /**
- * The question an apply or a build asks about walls moved by hand (docs/plan-shell-volume.md, decisions 3756 and 3764): the engine
+ * The question an apply or a build asks about walls moved by hand (docs/plan-shell-volume.md, decisions 3756 and 3771): the engine
  * answers `{conflict, axes, follows, offModule}` with `conflict: "ask"`; the ask box asks, in one box,
  * - per axis a moved wall stands on: *Move the axis* (what is on the axis follows) or *Keep the wall* (kept as it was put, for good);
- * - whether free knives moved off the 10 cm module stay exactly where their walls were put (decision 3763);
+ * - whether free knives moved off the 10 cm module stay exactly where their walls were put (decision 3770);
  * - Replace / Keep mine for what else was changed by hand;
  * and its message lists the walls that will follow their knives or push their side by themselves, so the user sees what changes.
  */

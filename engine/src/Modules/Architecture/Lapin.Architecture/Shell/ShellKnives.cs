@@ -71,7 +71,7 @@ public static class ShellKnives
         var dir = (string?)k["dir"];
         if (dir is not ("x" or "y" or "d")) throw new CommandException("A knife is a line across x (dir: x, a line at an x), across y, or a diagonal (dir: d, from a to b).");
         var o = new JsonObject { ["id"] = id, ["dir"] = dir };
-        // Exact (decision 3763): a free knife kept where it was put, to the millimetre, not on the 10 cm module.
+        // Exact (decision 3770): a free knife kept where it was put, to the millimetre, not on the 10 cm module.
         var exact = k["exact"] is JsonValue ev && ev.TryGetValue<bool>(out var eb) && eb;
         if (exact) o["exact"] = true;
         if (dir == "d")

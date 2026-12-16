@@ -3,9 +3,9 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Dette etages afgrænsninger kan ikke læses: se skallens problemer.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "Dets gulv efter frihøjde, og hvad dets nettoareal tæller",
   "Net area counted": "Nettoareal medregnet",
   "The rooms' net areas count": "Rummenes nettoarealer tæller",
@@ -14,7 +14,7 @@ export const DA: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Lapins vejledende regel: andele der tælles",
   "Back to Lapin's indicative rule": "Tilbage til Lapins vejledende regel",
   "Back to Lapin's indicative limits": "Tilbage til Lapins vejledende grænser",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "nordsiden",
   "the south side": "sydsiden",
   "the east side": "østsiden",

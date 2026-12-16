@@ -39,7 +39,7 @@ export interface ShellKnife {
   pb?: XY;
 }
 /** A piece of a boundary on a grid storey (the segment brush, decision 3749): between two spaces (or a space and `outside`), its role. */
-/** A boundary's piece with its role (decision 3757); `dir` `x`, `y` or `d` (a leaning line, on a cut storey: decision 3766). */
+/** A boundary's piece with its role (decision 3757); `dir` `x`, `y` or `d` (a leaning line, on a cut storey: decision 3773). */
 export interface ShellRolePiece { a: XY; b: XY; low: string; high: string; role: string; override: boolean; dir?: 'x' | 'y' | 'd' }
 /** A cell: a piece of the footprint between knives (§2.4). Its id names what bounds its south-west corner (`B.1`). */
 export interface ShellCell {
@@ -82,7 +82,7 @@ export interface ShellStorey {
 }
 export interface ShellParam { key: string; label: string; kind: string; value: number | null; derived: boolean; project: boolean; own: boolean }
 export interface ShellKnifeSpec { id: string; dir: 'x' | 'y'; axis?: string; offset?: number; value?: string; at?: number; storeys: 'all' | string[]; from?: string; to?: string;
-  /** Kept where it was put, to the millimetre, not on the 10 cm module (decision 3763). */
+  /** Kept where it was put, to the millimetre, not on the 10 cm module (decision 3770). */
   exact?: boolean }
 export interface ShellSpec {
   source: Record<string, unknown>;
@@ -94,7 +94,7 @@ export interface ShellSpec {
   [key: string]: unknown;
 }
 /** A programme entry with the cells' area it has (gross), stage 4. */
-/** A room's areas by clear height on an attic storey (decision 3765): at the higher limit or more, between the limits, under the lower; what its net area counts. */
+/** A room's areas by clear height on an attic storey (decision 3772): at the higher limit or more, between the limits, under the lower; what its net area counts. */
 export interface ShellBands { full: number; reduced: number; low: number; counted?: number }
 export interface ShellRoom {
   id: string; kind: 'room' | 'stair' | 'outdoor'; function: string | null; name: string; target: number | null; area: number; storeys: Record<string, number>; style?: string | null;
@@ -105,7 +105,7 @@ export interface ShellRoom {
 }
 
 /**
- * A line of areas by clear height (decision 3765): "12.96 m² ≥ 2.20 · 17.28 m² 1.80–2.20 · 25.92 m² < 1.80", the bands with
+ * A line of areas by clear height (decision 3772): "12.96 m² ≥ 2.20 · 17.28 m² 1.80–2.20 · 25.92 m² < 1.80", the bands with
  * nothing left out (a room all at full height says only its full band).
  */
 export function bandsLine(b: ShellBands, limits: { low: number; high: number }): string {
@@ -122,7 +122,7 @@ export interface ShellRead {
   checks?: ShellCheck[];
   /** The roof the body's sloped faces propose (stage 7). */
   roof?: { kind: string; pitch: number; faces: number; why: string } | null;
-  /** The clear heights an attic is counted by, and the share of each band a room's net area counts (decisions 3755, 3765); `own`: the user's, else Lapin's indicative. */
+  /** The clear heights an attic is counted by, and the share of each band a room's net area counts (decisions 3755, 3772); `own`: the user's, else Lapin's indicative. */
   atticLimits?: { low: number; high: number; own: boolean; count?: { low: number; reduced: number; own: boolean } };
   name: string;
   ok: boolean;

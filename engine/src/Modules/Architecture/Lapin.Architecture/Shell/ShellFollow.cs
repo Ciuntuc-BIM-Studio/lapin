@@ -21,7 +21,7 @@ public static class ShellFollow
 {
     /// <summary>A wall moved by hand onto a new line: what it was built for and how far it moved across it.</summary>
     /// <remarks>
-    /// <c>Kind</c> <c>side</c> (decision 3763): a wall on the footprint's side, moved across it; <c>Knife</c> is then the side's id
+    /// <c>Kind</c> <c>side</c> (decision 3770): a wall on the footprint's side, moved across it; <c>Knife</c> is then the side's id
     /// when it was built, <c>Axis</c> its facing (N, S, E, W), <c>A</c>, <c>B</c> the wall's ends as built (where the side is found again).
     /// </remarks>
     public sealed record Move(string Wall, string Storey, string Knife, string Kind, double By, string? Axis, char Dir)
@@ -52,7 +52,7 @@ public static class ShellFollow
     }
 
     /// <summary>
-    /// The footprint's side a wall was built on (decision 3763): an orthogonal side parallel to it, within its thickness (0.6 m) and
+    /// The footprint's side a wall was built on (decision 3770): an orthogonal side parallel to it, within its thickness (0.6 m) and
     /// along it; null when none (a leaning side, or no side there).
     /// </summary>
     static (string Id, string Facing)? SideOf(List<FootRing> rings, Vec2 a, Vec2 b)
@@ -109,7 +109,7 @@ public static class ShellFollow
             var by = Vec2.Cross(d, a1 - a0); // across: to the left of a0 → b0
             if (Math.Abs(by) < 1e-4) { stretched.Add(id); continue; }
             var storey = (string?)rec["storey"] ?? "";
-            // A wall on the footprint's side (decision 3763): the side pushed by as far, along its outward normal.
+            // A wall on the footprint's side (decision 3770): the side pushed by as far, along its outward normal.
             if ((string?)rec["side"] is { } side && (string?)rec["facing"] is { } facing)
             {
                 var nf = facing switch { "N" => new Vec2(0, 1), "S" => new Vec2(0, -1), "E" => new Vec2(1, 0), _ => new Vec2(-1, 0) };
@@ -132,7 +132,7 @@ public static class ShellFollow
     /// The moves a spec takes in (free, offset and diagonal knives); a knife two walls moved differently is left to the question.
     /// A knife the draft has already changed from <paramref name="stored"/> (the shell as written: edit mode took the moves in, or
     /// the user moved it there) is left as the draft has it, its moves counted as taken, so taking them in twice moves nothing twice.
-    /// <paramref name="exact"/> (decision 3763): a free or diagonal knife goes exactly where its walls were put (to the millimetre,
+    /// <paramref name="exact"/> (decision 3770): a free or diagonal knife goes exactly where its walls were put (to the millimetre,
     /// marked exact) instead of onto the 10 cm module; a knife already exact always does.
     /// </summary>
     public static (JsonObject Spec, List<Move> Taken) Take(JsonObject spec, IEnumerable<Move> moves, JsonObject? stored = null, bool exact = false)
@@ -176,7 +176,7 @@ public static class ShellFollow
 
     /// <summary>
     /// Whether taking a move in would put a free or diagonal knife off the 10 cm module (the walls moved by a distance that is not a
-    /// whole number of modules), so the user may choose to keep it exact (decision 3763).
+    /// whole number of modules), so the user may choose to keep it exact (decision 3770).
     /// </summary>
     public static bool OffModule(JsonObject spec, IEnumerable<Move> moves)
     {
@@ -191,7 +191,7 @@ public static class ShellFollow
     }
 
     /// <summary>
-    /// The footprint's sides moved by hand taken in (decision 3763): the walls of one side moved alike push the side (a <c>push</c>
+    /// The footprint's sides moved by hand taken in (decision 3770): the walls of one side moved alike push the side (a <c>push</c>
     /// edit on that storey), the whole side when they were the whole of it, else the part between their ends (a step); a side
     /// whose walls moved differently, a leaning side, or a push the footprint refuses is left to the question.
     /// </summary>

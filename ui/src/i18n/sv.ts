@@ -1,9 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Det här planets gränser kan inte läsas: se skalets problem.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "Dess golv efter fri höjd och vad dess nettoarea räknar",
   "Net area counted": "Medräknad nettoarea",
   "The rooms' net areas count": "Rummens nettoareor räknar",
@@ -12,7 +12,7 @@ export const SV: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Lapins vägledande regel: räknade andelar",
   "Back to Lapin's indicative rule": "Tillbaka till Lapins vägledande regel",
   "Back to Lapin's indicative limits": "Tillbaka till Lapins vägledande gränser",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "norra sidan",
   "the south side": "södra sidan",
   "the east side": "östra sidan",

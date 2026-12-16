@@ -1,9 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Limitele acestui etaj nu pot fi citite: vezi problemele anvelopei.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "Pardoseala ei după înălțimea liberă și cât numără aria ei utilă",
   "Net area counted": "Arie utilă numărată",
   "The rooms' net areas count": "Ariile utile ale încăperilor numără",
@@ -12,7 +12,7 @@ export const RO: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Regula indicativă a lui Lapin: ponderile numărate",
   "Back to Lapin's indicative rule": "Înapoi la regula indicativă a lui Lapin",
   "Back to Lapin's indicative limits": "Înapoi la limitele indicative ale lui Lapin",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "latura de nord",
   "the south side": "latura de sud",
   "the east side": "latura de est",

@@ -1,9 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "อ่านขอบเขตของชั้นนี้ไม่ได้: ดูปัญหาของเปลือกอาคาร.",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "พื้นตามความสูงสุทธิ และสิ่งที่นับในพื้นที่สุทธิ",
   "Net area counted": "พื้นที่สุทธิที่นับ",
   "The rooms' net areas count": "พื้นที่สุทธิของห้องนับเป็น",
@@ -12,7 +12,7 @@ export const TH: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "กฎโดยประมาณของ Lapin: สัดส่วนที่นับ",
   "Back to Lapin's indicative rule": "กลับไปใช้กฎโดยประมาณของ Lapin",
   "Back to Lapin's indicative limits": "กลับไปใช้ขีดจำกัดโดยประมาณของ Lapin",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "ด้านเหนือ",
   "the south side": "ด้านใต้",
   "the east side": "ด้านตะวันออก",

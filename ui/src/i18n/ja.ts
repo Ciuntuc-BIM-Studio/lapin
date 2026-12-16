@@ -12,9 +12,9 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
-  // The shell's roles brush on cut storeys (decision 3766).
+  // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "このフロアの境界を読み取れません:シェルの問題を参照してください。",
-  // The shell's attic in the Rooms step (decision 3765).
+  // The shell's attic in the Rooms step (decision 3772).
   "Its floor by clear height, and what its net area counts": "有効高さ別の床と、正味面積に算入されるもの",
   "Net area counted": "算入される正味面積",
   "The rooms' net areas count": "室の正味面積の合計",
@@ -23,7 +23,7 @@ export const JA: Record<string, string> = {
   "Lapin's indicative rule: shares counted": "Lapinの目安の規則:算入割合",
   "Back to Lapin's indicative rule": "Lapinの目安の規則に戻す",
   "Back to Lapin's indicative limits": "Lapinの目安の制限値に戻す",
-  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
   "the north side": "北側",
   "the south side": "南側",
   "the east side": "東側",
