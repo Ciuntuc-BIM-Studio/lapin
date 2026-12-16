@@ -1621,6 +1621,7 @@ export function registerCommand(c: CommandDef): void {
 export const cadLog = log;
 export const cadHost = host;
 export { moved as movedShape };
+export { draw as drawShapes };
 
 // ─── Input ─────────────────────────────────────────────────────────────────
 

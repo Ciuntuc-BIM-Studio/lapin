@@ -18786,6 +18786,15 @@ export const SV: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ett klick döljer objektets hela lager (visa det igen i lagermenyn i statusfältet)",
   "A click locks the object's whole layer: it stays shown": "Ett klick låser objektets hela lager: det förblir synligt",
   "A click shows and unlocks the object's whole layer": "Ett klick visar och låser upp objektets hela lager",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Frihand",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Rita med musen utan att hålla ned en knapp: klicka, flytta, klicka igen; en punkt sparas för varje segmentlängd, med utjämning",
+  "Low": "Låg",
+  "High": "Hög",
+  "A shorter segment: more points, closer to the hand": "Ett kortare segment: fler punkter, närmare handen",
+  "Segment length: a point is kept each time the mouse has moved this far": "Segmentlängd: en punkt sparas varje gång musen har rört sig så långt",
+  "A longer segment: fewer points, a simpler line": "Ett längre segment: färre punkter, en enklare linje",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Utjämning: hur nära linjen följer musen (ingen: en polylinje som ritad; mer: en spline genom färre punkter)",
 };
 
 /** Phrases with a number or a name in them. */

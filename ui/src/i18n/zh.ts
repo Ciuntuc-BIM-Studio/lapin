@@ -12602,6 +12602,15 @@ export const ZH: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "点击会隐藏该对象的整个图层(可在状态栏的图层弹出菜单中重新显示)",
   "A click locks the object's whole layer: it stays shown": "点击会锁定该对象的整个图层:它仍然显示",
   "A click shows and unlocks the object's whole layer": "点击会显示并解锁该对象的整个图层",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "手绘",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "无需按住按钮即可用鼠标绘制:点击、移动、再次点击;每隔一个线段长度保留一个点,可平滑",
+  "Low": "低",
+  "High": "高",
+  "A shorter segment: more points, closer to the hand": "更短的线段:点更多,更贴近手的轨迹",
+  "Segment length: a point is kept each time the mouse has moved this far": "线段长度:鼠标每移动这么远就保留一个点",
+  "A longer segment: fewer points, a simpler line": "更长的线段:点更少,线条更简单",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "平滑:线条跟随鼠标的紧密程度(无:按所画的多段线;更强:穿过更少点的样条)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

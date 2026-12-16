@@ -18764,6 +18764,15 @@ export const UK: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Клацання ховає весь шар об'єкта (показати знову можна у спливному меню шарів у рядку стану)",
   "A click locks the object's whole layer: it stays shown": "Клацання блокує весь шар об'єкта: він залишається видимим",
   "A click shows and unlocks the object's whole layer": "Клацання показує й розблоковує весь шар об'єкта",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Від руки",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Малюйте мишею, не утримуючи кнопку: клацання, рух, ще клацання; точка зберігається через кожну довжину сегмента, зі згладжуванням",
+  "Low": "Низьке",
+  "High": "Високе",
+  "A shorter segment: more points, closer to the hand": "Коротший сегмент: більше точок, ближче до руки",
+  "Segment length: a point is kept each time the mouse has moved this far": "Довжина сегмента: точка зберігається щоразу, коли миша перемістилась на стільки",
+  "A longer segment: fewer points, a simpler line": "Довший сегмент: менше точок, простіша лінія",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Згладжування: наскільки точно лінія слідує за мишею (немає: полілінія як намальована; більше: сплайн через менше точок)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -18729,6 +18729,15 @@ export const EL: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ένα κλικ κρύβει ολόκληρο το επίπεδο του αντικειμένου (εμφανίστε το ξανά από το αναδυόμενο μενού επιπέδων της γραμμής κατάστασης)",
   "A click locks the object's whole layer: it stays shown": "Ένα κλικ κλειδώνει ολόκληρο το επίπεδο του αντικειμένου: παραμένει ορατό",
   "A click shows and unlocks the object's whole layer": "Ένα κλικ εμφανίζει και ξεκλειδώνει ολόκληρο το επίπεδο του αντικειμένου",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Ελεύθερο χέρι",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Σχεδιάστε με το ποντίκι χωρίς να κρατάτε πλήκτρο: κλικ, μετακίνηση, ξανά κλικ· κρατιέται ένα σημείο ανά μήκος τμήματος, με εξομάλυνση",
+  "Low": "Χαμηλή",
+  "High": "Υψηλή",
+  "A shorter segment: more points, closer to the hand": "Μικρότερο τμήμα: περισσότερα σημεία, πιο κοντά στο χέρι",
+  "Segment length: a point is kept each time the mouse has moved this far": "Μήκος τμήματος: κρατιέται ένα σημείο κάθε φορά που το ποντίκι μετακινείται τόσο",
+  "A longer segment: fewer points, a simpler line": "Μεγαλύτερο τμήμα: λιγότερα σημεία, απλούστερη γραμμή",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Εξομάλυνση: πόσο στενά ακολουθεί η γραμμή το ποντίκι (καμία: πολυγραμμή όπως σχεδιάστηκε· περισσότερη: καμπύλη μέσα από λιγότερα σημεία)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

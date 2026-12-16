@@ -12663,6 +12663,15 @@ export const LO: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "ການກົດຈະເຊື່ອງທັງຊັ້ນຂອງວັດຖຸ (ສະແດງຄືນໄດ້ໃນເມນູຊັ້ນຢູ່ແຖບສະຖານະ)",
   "A click locks the object's whole layer: it stays shown": "ການກົດຈະລັອກທັງຊັ້ນຂອງວັດຖຸ: ຍັງສະແດງຢູ່",
   "A click shows and unlocks the object's whole layer": "ການກົດຈະສະແດງ ແລະ ປົດລັອກທັງຊັ້ນຂອງວັດຖຸ",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "ຂີດດ້ວຍມື",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "ແຕ້ມດ້ວຍເມົາສ໌ໂດຍບໍ່ຕ້ອງກົດຄ້າງ: ກົດ, ເລື່ອນ, ກົດອີກຄັ້ງ; ເກັບຈຸດໜຶ່ງທຸກໆຄວາມຍາວສ່ວນ, ມີການເຮັດໃຫ້ລຽບ",
+  "Low": "ຕ່ຳ",
+  "High": "ສູງ",
+  "A shorter segment: more points, closer to the hand": "ສ່ວນສັ້ນລົງ: ຈຸດຫຼາຍຂຶ້ນ, ໃກ້ມືຂຶ້ນ",
+  "Segment length: a point is kept each time the mouse has moved this far": "ຄວາມຍາວສ່ວນ: ເກັບຈຸດໜຶ່ງທຸກຄັ້ງທີ່ເມົາສ໌ເລື່ອນໄປໄກເທົ່ານີ້",
+  "A longer segment: fewer points, a simpler line": "ສ່ວນຍາວຂຶ້ນ: ຈຸດໜ້ອຍລົງ, ເສັ້ນງ່າຍຂຶ້ນ",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "ການເຮັດໃຫ້ລຽບ: ເສັ້ນຕາມເມົາສ໌ໃກ້ຊິດພຽງໃດ (ບໍ່ມີ: ເສັ້ນຫຼາຍຂ້ອຍຕາມທີ່ແຕ້ມ; ຫຼາຍຂຶ້ນ: ສະໄປລນ໌ຜ່ານຈຸດໜ້ອຍລົງ)",
 };
 
 /** Phrases with a number or a name in them. */

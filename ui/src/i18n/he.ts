@@ -18886,6 +18886,15 @@ export const HE: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "לחיצה מסתירה את כל השכבה של האובייקט (להצגה מחדש: חלון השכבות בשורת המצב)",
   "A click locks the object's whole layer: it stays shown": "לחיצה נועלת את כל השכבה של האובייקט: היא נשארת גלויה",
   "A click shows and unlocks the object's whole layer": "לחיצה מציגה ומשחררת את כל השכבה של האובייקט",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "יד חופשית",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "ציור בעכבר בלי להחזיק כפתור: לחיצה, תנועה, לחיצה נוספת; נשמרת נקודה בכל אורך מקטע, עם החלקה",
+  "Low": "נמוכה",
+  "High": "גבוהה",
+  "A shorter segment: more points, closer to the hand": "מקטע קצר יותר: יותר נקודות, קרוב יותר ליד",
+  "Segment length: a point is kept each time the mouse has moved this far": "אורך מקטע: נשמרת נקודה בכל פעם שהעכבר נע כל כך",
+  "A longer segment: fewer points, a simpler line": "מקטע ארוך יותר: פחות נקודות, קו פשוט יותר",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "החלקה: עד כמה הקו עוקב אחר העכבר (ללא: פוליליין כפי שנצייר; יותר: ספליין דרך פחות נקודות)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

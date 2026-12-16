@@ -12609,6 +12609,15 @@ export const PL: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Kliknięcie ukrywa całą warstwę obiektu (pokaż ją ponownie w oknie Warstwy na pasku stanu)",
   "A click locks the object's whole layer: it stays shown": "Kliknięcie blokuje całą warstwę obiektu: pozostaje widoczna",
   "A click shows and unlocks the object's whole layer": "Kliknięcie pokazuje i odblokowuje całą warstwę obiektu",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Odręcznie",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Rysuj myszą bez przytrzymywania przycisku: kliknij, przesuń, kliknij ponownie; punkt jest zachowywany co długość odcinka, z wygładzaniem",
+  "Low": "Niska",
+  "High": "Wysoka",
+  "A shorter segment: more points, closer to the hand": "Krótszy odcinek: więcej punktów, wierniej niż ręka",
+  "Segment length: a point is kept each time the mouse has moved this far": "Długość odcinka: punkt jest zachowywany za każdym razem, gdy mysz przesunie się tak daleko",
+  "A longer segment: fewer points, a simpler line": "Dłuższy odcinek: mniej punktów, prostsza linia",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Wygładzanie: jak wiernie linia podąża za myszą (brak: polilinia jak narysowana; więcej: krzywa przez mniej punktów)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

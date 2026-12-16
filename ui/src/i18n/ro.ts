@@ -12563,6 +12563,15 @@ export const RO: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic ascunde tot layerul obiectului (arată-l din nou în meniul Layere din bara de stare)",
   "A click locks the object's whole layer: it stays shown": "Un clic blochează tot layerul obiectului: rămâne vizibil",
   "A click shows and unlocks the object's whole layer": "Un clic arată și deblochează tot layerul obiectului",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Mână liberă",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Desenează cu mouse-ul fără să ții un buton apăsat: clic, mișcare, încă un clic; se păstrează un punct la fiecare lungime de segment, cu netezire",
+  "Low": "Mică",
+  "High": "Mare",
+  "A shorter segment: more points, closer to the hand": "Un segment mai scurt: mai multe puncte, mai aproape de mână",
+  "Segment length: a point is kept each time the mouse has moved this far": "Lungimea segmentului: se păstrează un punct de fiecare dată când mouse-ul s-a mișcat atât",
+  "A longer segment: fewer points, a simpler line": "Un segment mai lung: mai puține puncte, o linie mai simplă",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Netezire: cât de aproape urmează linia mouse-ul (fără: o polilinie așa cum a fost desenată; mai multă: o spline prin mai puține puncte)",
 };
 
 /** Phrases with a number or a name in them. */

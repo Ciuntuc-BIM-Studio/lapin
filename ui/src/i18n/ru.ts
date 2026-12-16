@@ -18764,6 +18764,15 @@ export const RU: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Щелчок скрывает весь слой объекта (показать снова можно во всплывающем меню слоёв в строке состояния)",
   "A click locks the object's whole layer: it stays shown": "Щелчок блокирует весь слой объекта: он остаётся видимым",
   "A click shows and unlocks the object's whole layer": "Щелчок показывает и разблокирует весь слой объекта",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "От руки",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Рисуйте мышью, не удерживая кнопку: щелчок, движение, ещё щелчок; точка сохраняется через каждую длину сегмента, со сглаживанием",
+  "Low": "Низкое",
+  "High": "Высокое",
+  "A shorter segment: more points, closer to the hand": "Короче сегмент: больше точек, ближе к движению руки",
+  "Segment length: a point is kept each time the mouse has moved this far": "Длина сегмента: точка сохраняется каждый раз, когда мышь переместилась на столько",
+  "A longer segment: fewer points, a simpler line": "Длиннее сегмент: меньше точек, проще линия",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Сглаживание: насколько точно линия следует за мышью (нет: полилиния как нарисована; больше: сплайн через меньше точек)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

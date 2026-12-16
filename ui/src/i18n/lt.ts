@@ -18754,6 +18754,15 @@ export const LT: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Spustelėjus paslepiamas visas objekto sluoksnis (vėl parodykite būsenos juostos sluoksnių meniu)",
   "A click locks the object's whole layer: it stays shown": "Spustelėjus užrakinamas visas objekto sluoksnis: jis lieka matomas",
   "A click shows and unlocks the object's whole layer": "Spustelėjus parodomas ir atrakinamas visas objekto sluoksnis",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Laisva ranka",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Piešti pele nelaikant mygtuko: spustelėkite, judinkite, spustelėkite dar kartą; po tašką kas atkarpos ilgį, su glotninimu",
+  "Low": "Maža",
+  "High": "Didelė",
+  "A shorter segment: more points, closer to the hand": "Trumpesnė atkarpa: daugiau taškų, arčiau rankos judesio",
+  "Segment length: a point is kept each time the mouse has moved this far": "Atkarpos ilgis: taškas išsaugomas, kai pelė pajuda tiek",
+  "A longer segment: fewer points, a simpler line": "Ilgesnė atkarpa: mažiau taškų, paprastesnė linija",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Glotninimas: kiek tiksliai linija seka pelę (jokio: laužtė kaip nupiešta; didesnis: splainas per mažiau taškų)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

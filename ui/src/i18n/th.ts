@@ -18786,6 +18786,15 @@ export const TH: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "คลิกเพื่อซ่อนทั้งเลเยอร์ของวัตถุ (แสดงอีกครั้งได้ในเมนูเลเยอร์บนแถบสถานะ)",
   "A click locks the object's whole layer: it stays shown": "คลิกเพื่อล็อกทั้งเลเยอร์ของวัตถุ: ยังคงแสดงอยู่",
   "A click shows and unlocks the object's whole layer": "คลิกเพื่อแสดงและปลดล็อกทั้งเลเยอร์ของวัตถุ",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "วาดอิสระ",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "วาดด้วยเมาส์โดยไม่ต้องกดค้าง: คลิก เลื่อน คลิกอีกครั้ง; เก็บจุดทุกระยะความยาวช่วง พร้อมการทำให้เรียบ",
+  "Low": "ต่ำ",
+  "High": "สูง",
+  "A shorter segment: more points, closer to the hand": "ช่วงสั้นลง: จุดมากขึ้น ใกล้มือมากขึ้น",
+  "Segment length: a point is kept each time the mouse has moved this far": "ความยาวช่วง: เก็บหนึ่งจุดทุกครั้งที่เมาส์เคลื่อนไปไกลเท่านี้",
+  "A longer segment: fewer points, a simpler line": "ช่วงยาวขึ้น: จุดน้อยลง เส้นง่ายขึ้น",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "การทำให้เรียบ: เส้นตามเมาส์ใกล้เพียงใด (ไม่มี: โพลีไลน์ตามที่วาด; มากขึ้น: สไปลน์ผ่านจุดที่น้อยลง)",
 };
 
 /** Phrases with a number or a name in them. */

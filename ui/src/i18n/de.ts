@@ -12567,6 +12567,15 @@ export const DE: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ein Klick blendet den ganzen Layer des Objekts aus (wieder einblenden im Layer-Menü der Statusleiste)",
   "A click locks the object's whole layer: it stays shown": "Ein Klick sperrt den ganzen Layer des Objekts: er bleibt sichtbar",
   "A click shows and unlocks the object's whole layer": "Ein Klick blendet den ganzen Layer des Objekts ein und entsperrt ihn",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Freihand",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Mit der Maus zeichnen, ohne eine Taste zu halten: klicken, bewegen, noch einmal klicken; je Segmentlänge wird ein Punkt behalten, mit Glättung",
+  "Low": "Niedrig",
+  "High": "Hoch",
+  "A shorter segment: more points, closer to the hand": "Ein kürzeres Segment: mehr Punkte, näher an der Hand",
+  "Segment length: a point is kept each time the mouse has moved this far": "Segmentlänge: ein Punkt wird behalten, sooft die Maus sich so weit bewegt hat",
+  "A longer segment: fewer points, a simpler line": "Ein längeres Segment: weniger Punkte, eine einfachere Linie",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Glättung: wie genau die Linie der Maus folgt (keine: Polylinie wie gezeichnet; mehr: ein Spline durch weniger Punkte)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

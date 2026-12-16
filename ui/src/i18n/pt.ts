@@ -12607,6 +12607,15 @@ export const PT: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Um clique oculta toda a camada do objeto (mostre-a de novo no menu Camadas da barra de status)",
   "A click locks the object's whole layer: it stays shown": "Um clique bloqueia toda a camada do objeto: ela continua visível",
   "A click shows and unlocks the object's whole layer": "Um clique mostra e desbloqueia toda a camada do objeto",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "À mão livre",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Desenhe com o mouse sem segurar um botão: clique, mova, clique de novo; um ponto é mantido a cada comprimento de segmento, com suavização",
+  "Low": "Baixa",
+  "High": "Alta",
+  "A shorter segment: more points, closer to the hand": "Um segmento mais curto: mais pontos, mais fiel à mão",
+  "Segment length: a point is kept each time the mouse has moved this far": "Comprimento do segmento: um ponto é mantido cada vez que o mouse se move tanto",
+  "A longer segment: fewer points, a simpler line": "Um segmento mais longo: menos pontos, uma linha mais simples",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Suavização: o quanto a linha segue o mouse (nenhuma: uma polilinha como desenhada; mais: uma spline por menos pontos)",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

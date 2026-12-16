@@ -19119,6 +19119,15 @@ export const JA: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "クリックするとオブジェクトのレイヤー全体を非表示にします(再表示はステータスバーのレイヤーポップアップから)",
   "A click locks the object's whole layer: it stays shown": "クリックするとオブジェクトのレイヤー全体をロックします。表示されたままです",
   "A click shows and unlocks the object's whole layer": "クリックするとオブジェクトのレイヤー全体を表示してロック解除します",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "フリーハンド",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "ボタンを押し続けずにマウスで描きます。クリック、移動、もう一度クリック。セグメント長ごとに点を残し、平滑化もできます",
+  "Low": "低",
+  "High": "高",
+  "A shorter segment: more points, closer to the hand": "短いセグメント:点が増え、手の動きに近づきます",
+  "Segment length: a point is kept each time the mouse has moved this far": "セグメント長:マウスがこれだけ動くたびに点を残します",
+  "A longer segment: fewer points, a simpler line": "長いセグメント:点が減り、単純な線になります",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "平滑化:線がマウスにどれだけ忠実に従うか(なし:描いたままのポリライン、強め:より少ない点を通るスプライン)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

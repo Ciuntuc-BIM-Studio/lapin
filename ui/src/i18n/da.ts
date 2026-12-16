@@ -12604,6 +12604,15 @@ export const DA: Record<string, string> = {
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Et klik skjuler objektets hele lag (vis det igen i statuslinjens lagmenu)",
   "A click locks the object's whole layer: it stays shown": "Et klik låser objektets hele lag: det forbliver synligt",
   "A click shows and unlocks the object's whole layer": "Et klik viser og låser hele objektets lag op",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Frihånd",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Tegn med musen uden at holde en knap nede: klik, flyt, klik igen; et punkt gemmes for hver segmentlængde, med udjævning",
+  "Low": "Lav",
+  "High": "Høj",
+  "A shorter segment: more points, closer to the hand": "Et kortere segment: flere punkter, tættere på hånden",
+  "Segment length: a point is kept each time the mouse has moved this far": "Segmentlængde: et punkt gemmes hver gang musen har bevæget sig så langt",
+  "A longer segment: fewer points, a simpler line": "Et længere segment: færre punkter, en enklere linje",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Udjævning: hvor tæt linjen følger musen (ingen: en polylinje som tegnet; mere: en spline gennem færre punkter)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
