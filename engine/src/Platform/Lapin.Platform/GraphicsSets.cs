@@ -55,7 +55,8 @@ public static class GraphicsSets
     public static bool Hides(JsonObject? g, Entity e)
     {
         var (cats, classes) = Hidden(g);
-        return classes.Contains(e.Class) || (ReferenceLayers.CategoryOf(e) is { } c && cats.Contains(c));
+        // A category hidden, or the one it is part of (forum topic 546: Topography hides the platforms as it always did).
+        return classes.Contains(e.Class) || (cats.Count > 0 && LineStyles.Chain(ReferenceLayers.CategoryOf(e)).Any(cats.Contains));
     }
 
     /// <summary>
@@ -437,6 +438,8 @@ public static class GraphicsSets
                 }).ToArray()),
                 ["sets"] = new JsonArray(Sets(Spatial.Project(q.Model)).OfType<JsonObject>().Select(s => (JsonNode)new JsonObject { ["id"] = s["id"]?.DeepClone(), ["name"] = s["name"]?.DeepClone() }).ToArray()),
                 ["categories"] = new JsonArray(LineStyles.Categories.Select(c => (JsonNode)c).ToArray()),
+                // A category part of another (forum topic 546: Platforms of Topography), hidden with it.
+                ["parents"] = new JsonObject(LineStyles.Categories.Where(c => LineStyles.ParentOf(c) != null).Select(c => KeyValuePair.Create(c, (JsonNode?)LineStyles.ParentOf(c)))),
                 // Hidden until the view's graphics show them (rooms, in 3D).
                 ["hiddenByDefault"] = new JsonArray((v.Str("kind") == "3d" ? LineStyles.Categories.Where(HiddenByDefault3d) : []).Select(c => (JsonNode)c).ToArray()),
             };

@@ -12857,6 +12857,12 @@ export const DA: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Rammen om hver afdækning i projektet: Fra (skjult, udskrives ikke; vises mens den er valgt), Til (vises og udskrives), Kun skærm (vises, udskrives ikke)",
   "wipeout": "afdækning",
   "Display only": "Kun skærm",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Plateauer og grøfter",
+  "Hardscapes": "Belægninger",
+  "Site levels": "Terrænkoter",
+  "Hidden with": "Skjult sammen med",
+  "Hide its label in plans (platform)": "Skjul etiketten i planer (plateau)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

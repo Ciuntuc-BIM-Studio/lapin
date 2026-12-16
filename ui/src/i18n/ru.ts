@@ -19017,6 +19017,12 @@ export const RU: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Рамка каждой маскировки в проекте: Выкл. (скрыта, не печатается; видна, пока выбрана), Вкл. (видна и печатается), Только экран (видна, не печатается)",
   "wipeout": "маскировка",
   "Display only": "Только экран",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Площадки и канавы",
+  "Hardscapes": "Твёрдые покрытия",
+  "Site levels": "Отметки участка",
+  "Hidden with": "Скрыто вместе с",
+  "Hide its label in plans (platform)": "Скрыть подпись на планах (площадка)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

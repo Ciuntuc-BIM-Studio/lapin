@@ -19372,6 +19372,12 @@ export const JA: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "プロジェクトの全ワイプアウトの枠：オフ（非表示・印刷しない。選択中は表示）、オン（表示・印刷）、表示のみ（表示・印刷しない）",
   "wipeout": "ワイプアウト",
   "Display only": "表示のみ",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "プラットフォームと側溝",
+  "Hardscapes": "舗装面",
+  "Site levels": "敷地の高さ",
+  "Hidden with": "次と一緒に非表示",
+  "Hide its label in plans (platform)": "平面図でラベルを隠す（プラットフォーム）",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

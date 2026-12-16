@@ -145,7 +145,7 @@ public static class SurfaceHatches
         var diagram = DiagramLook.View.Of(m, style);
         // Whether the faces keep their materials' hatches: by the style's switch (a diagram's off, unless the view turns it on).
         var hatches = floors != null ? style.FloorHatch : style.SurfaceHatch;
-        CategoryGraphics? Cat(string cls) => LineStyles.CategoryOf(cls) is { } c && options.Categories != null && options.Categories.TryGetValue(c, out var cg) ? cg : null;
+        CategoryGraphics? Cat(string cls) => LineStyles.RowOf(options.Categories, LineStyles.CategoryOf(cls));
         ResolvedMaterial? GraphicsOf(DrawPart p)
         {
             if (floors != null && !floors(p)) return null;
@@ -222,7 +222,7 @@ public static class SurfaceHatches
                 groups[keys[k]] = (min, true);
             }
             Pen Get(string key, Func<Pen> make) => pens.TryGetValue(key, out var p) ? p : pens[key] = make();
-            CategoryGraphics? Cat(string cls) => LineStyles.CategoryOf(cls) is { } c && options.Categories != null && options.Categories.TryGetValue(c, out var cg) ? cg : null;
+            CategoryGraphics? Cat(string cls) => LineStyles.RowOf(options.Categories, LineStyles.CategoryOf(cls));
             // What each element's faces reach lowest and leftmost in the view (decision 679): a real-size hatch's courses start at its base,
             // an element's own hatch origin (HatchOrigins) is measured from there.
             Dictionary<string, Vec2>? lowest = null;
