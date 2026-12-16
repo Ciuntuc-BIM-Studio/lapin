@@ -45,6 +45,10 @@ Deschide vederea 3D cât timp e deschis modul de editare: corpul e desenat pe et
 
 În pasul *Corp*, tragi de o față a fațadei: se mută pe normala ei, doar în banda etajului ei, cu prinderile din plan (axe, altfel 10 cm), iar etajul de deasupra rămâne cum era. Ține <kbd>Shift</kbd> când dai drumul ca s-o muți pe acest etaj și pe toate cele de deasupra. Un clic pe o față alege etajul și latura ei în panou.
 
+<kbd>Alt</kbd>+clic pe o față o împarte unde ai dat clic, ca în plan (pe o axă din apropiere, altfel pe modulul de 10 cm): o linie verticală subțire arată împărțirea. Tragi de o parte și se mută doar partea aceea, făcând un decroș în fațadă; împărțirile sunt cele din plan, așa că poți împărți într-o vedere și trage în cealaltă.
+
+![Fața de nord a parterului împărțită de două ori în 3D și partea din mijloc trasă singură în afară](shots/shell-hand-3d.webp)
+
 ![Fața de sud a etajului de sus trasă în afară cu 1,50 m în 3D: etajul evidențiat, consola lui spusă în panou](shots/shell-3d.webp)
 
 ## Cuțite
@@ -214,6 +218,6 @@ Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc di
 ## Ce nu există încă
 
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
-- În 3D o față se mută pe normala ei, în banda etajului ei; o parte de față (o împărțire) se mută în plan.
+- În 3D o față se mută în banda etajului ei (sau, cu <kbd>Shift</kbd>, pe acest etaj și pe cele de deasupra); fețele mai multor etaje nu se trag deodată.
 
 În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

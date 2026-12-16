@@ -45,6 +45,10 @@ Open the 3D view while edit mode is on: the body is drawn by storeys, translucen
 
 In the *Body* step, drag a façade face: it moves along its normal on that storey's band only, snapped as in plan (axes, else 10 cm), and the storey above keeps what it had. Hold <kbd>Shift</kbd> when you let go to move it on this storey and every one above. A click on a face picks its storey and side in the panel.
 
+<kbd>Alt</kbd>-click a face to split it where you clicked, as in plan (on an axis nearby, else on the 10 cm module): a thin vertical line shows the split. Drag one part and only that part moves, making a step in the façade; the splits are the plan's, so you can split in one view and drag in the other.
+
+![The ground floor's north face split twice in 3D and its middle part pulled out alone](shots/shell-hand-3d.webp)
+
 ![The upper storey's south face pulled out 1.50 m in 3D: the storey highlighted, its cantilever said in the panel](shots/shell-3d.webp)
 
 ## Knives
@@ -216,6 +220,6 @@ Walls only stretched along their own line beside it are built again with it. A w
 ## What is not there yet
 
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
-- In 3D a face moves along its normal on its storey's band; a face's part (a split) is moved in plan.
+- In 3D a face moves on its own storey's band (or with <kbd>Shift</kbd>, this storey and those above); several storeys' faces are not dragged at once.
 
 In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

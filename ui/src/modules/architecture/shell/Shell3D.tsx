@@ -3,7 +3,8 @@
  * footprint drawn as a translucent band from its level to the next, outlined at the storeys' levels (where the body is cut), the
  * knives as vertical planes on their storeys, the storey being edited brighter. The built elements are the scope's faded ghosts
  * (ScopeBar), as in plan. In the Body step a façade face is pushed or pulled by dragging it: limited to its storey's band, through
- * the plan's own push (Shift: this storey and above). Nothing is drawn outside edit mode, and the few meshes it adds are rebuilt
+ * the plan's own push (Shift: this storey and above); Alt-click splits a face where it is clicked, as in plan, and a part dragged
+ * pushes only that part (decision 3767). Nothing is drawn outside edit mode, and the few meshes it adds are rebuilt
  * only when the draft changes, so the view of a large model is not slowed.
  */
 
@@ -13,21 +14,22 @@ import type { Overlay3DProps } from '../../../platform/module';
 import { useScope } from '../../../platform/scope';
 import { useUi } from '../../../app/store';
 import { insideView, rayAt, type ViewRefs } from '../../../viewport/scene3d';
-import { bodyFaces, faceAtRay, faceDrag, knifePlanes, pushOp, type BodyFace } from './edit';
+import { bodyFaces, faceAtRay, faceDrag, facePart, knifePlanes, partEnds, pushOp, splitFace, type BodyFace } from './edit';
 import { outward, type ShellRead } from './read';
 import { shellOp, useShell } from './tool';
 
 const BODY = 0xb98a5c, CURRENT = 0xe07b2a, KNIFE = 0x7a3e9d, PREVIEW = 0x2f7de1;
 
-/** A face moved `by` along its outward normal: its four corners. */
-function quad(f: BodyFace, by = 0): number[] {
+/** A face (or a part of it, from–to along its side) moved `by` along its outward normal: its two triangles. */
+function quad(f: BodyFace, by = 0, part: [number, number] | null = null): number[] {
   const [nx, ny] = outward(f.seg);
-  const [ax, ay] = [f.seg.a[0] + nx * by, f.seg.a[1] + ny * by], [bx, by2] = [f.seg.b[0] + nx * by, f.seg.b[1] + ny * by];
+  const [a, b] = part ? partEnds(f.seg, part) : [f.seg.a, f.seg.b];
+  const [ax, ay] = [a[0] + nx * by, a[1] + ny * by], [bx, by2] = [b[0] + nx * by, b[1] + ny * by];
   return [ax, ay, f.z0, bx, by2, f.z0, bx, by2, f.z1, ax, ay, f.z0, bx, by2, f.z1, ax, ay, f.z1];
 }
 
 /** The body as objects of the scene: two translucent meshes (the other storeys, the current one), the cut outlines, the knives. */
-export function bodyGroup(read: ShellRead, current: number, preview: { face: BodyFace; by: number } | null): THREE.Group {
+export function bodyGroup(read: ShellRead, current: number, preview: { face: BodyFace; by: number; part?: [number, number] | null } | null, splits: Record<string, number[]> = {}): THREE.Group {
   const group = new THREE.Group();
   group.name = 'shell-body';
   const mats: THREE.Material[] = [];
@@ -46,11 +48,18 @@ export function bodyGroup(read: ShellRead, current: number, preview: { face: Bod
   mesh(faces.filter((f) => f.storey !== current).flatMap((f) => quad(f)), BODY, 0.16);
   mesh(faces.filter((f) => f.storey === current).flatMap((f) => quad(f)), CURRENT, 0.3);
   mesh(knifePlanes(read).flatMap((k) => [k.a[0], k.a[1], k.z0, k.b[0], k.b[1], k.z0, k.b[0], k.b[1], k.z1, k.a[0], k.a[1], k.z0, k.b[0], k.b[1], k.z1, k.a[0], k.a[1], k.z1]), KNIFE, 0.18);
-  if (preview) mesh(quad(preview.face, preview.by), PREVIEW, 0.45);
+  if (preview) mesh(quad(preview.face, preview.by, preview.part ?? null), PREVIEW, 0.45);
   // The outlines at the storeys' levels: each footprint at its floor and at its top, where the body is cut.
   const lines: number[] = [];
   read.storeys.forEach((s) => {
-    for (const seg of s.segments) for (const z of [s.elevation, s.elevation + s.height]) lines.push(seg.a[0], seg.a[1], z, seg.b[0], seg.b[1], z);
+    for (const seg of s.segments) {
+      for (const z of [s.elevation, s.elevation + s.height]) lines.push(seg.a[0], seg.a[1], z, seg.b[0], seg.b[1], z);
+      // Where the side is split (Alt-click, in plan or here: decision 3767), a vertical line up its face.
+      for (const at of splits[`${s.storeyId}:${seg.id}`] ?? []) {
+        const [p] = partEnds(seg, [at, at]);
+        lines.push(p[0], p[1], s.elevation, p[0], p[1], s.elevation + s.height);
+      }
+    }
   });
   const lg = new THREE.BufferGeometry();
   lg.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
@@ -72,7 +81,8 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
   const read = useShell((s) => s.read);
   const current = useShell((s) => s.storey);
   const step = useShell((s) => s.step);
-  const [preview, setPreview] = useState<{ face: BodyFace; by: number } | null>(null);
+  const splits = useShell((s) => s.splits);
+  const [preview, setPreview] = useState<{ face: BodyFace; by: number; part: [number, number] | null } | null>(null);
   // The view makes its scene after its overlays first mount: wait for it.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -85,7 +95,7 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
   useEffect(() => {
     const s = scene?.current;
     if (!on || !ready || !s || !read) return;
-    const group = bodyGroup(read, current, preview);
+    const group = bodyGroup(read, current, preview, splits);
     s.add(group);
     const host = canvas.current;
     // For the guide's scenes: how many faces the body shows.
@@ -97,14 +107,14 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
       (group.userData.dispose as () => void)();
       invalidate?.current?.();
     };
-  }, [on, ready, scene, canvas, invalidate, read, current, preview]);
+  }, [on, ready, scene, canvas, invalidate, read, current, preview, splits]);
 
   // The Body step: a façade face pressed is dragged along its normal, on its storey's band.
   const refs = useRef<ViewRefs>({ camera, canvas, scene: scene ?? { current: null } });
   refs.current = { camera, canvas, scene: scene ?? { current: null } };
   useEffect(() => {
     if (!on || step !== 'body') return;
-    let press: { face: BodyFace; hit: { x: number; y: number; z: number }; x: number; y: number; moved: boolean; by: number } | null = null;
+    let press: { face: BodyFace; hit: { x: number; y: number; z: number }; x: number; y: number; moved: boolean; by: number; part: [number, number] | null } | null = null;
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !insideView(canvas.current, e.clientX, e.clientY) || useUi.getState().tool) return;
       if ((e.target as Element | null)?.closest?.('input, button, select, textarea, .scope-bar')) return;
@@ -114,8 +124,17 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
       const hit = faceAtRay(bodyFaces(r), ray.origin, ray.dir);
       if (!hit) return;
       e.stopPropagation(); e.preventDefault();
-      press = { face: hit.face, hit: hit.point, x: e.clientX, y: e.clientY, moved: false, by: 0 };
-      useShell.setState({ storey: hit.face.storey, selected: hit.face.seg.id, part: null, knife: null, message: null });
+      const storeyId = r.storeys[hit.face.storey]?.storeyId ?? '';
+      const st = useShell.getState();
+      // Alt: the face split where it was clicked, as Alt-click splits a side in plan (decision 3767); a part is then pushed alone.
+      if (e.altKey) {
+        const next = splitFace(hit.face, storeyId, st.splits, hit.point, r.axes);
+        if (next) useShell.setState({ splits: next, storey: hit.face.storey, selected: hit.face.seg.id, part: null, knife: null, message: null });
+        return;
+      }
+      const part = facePart(hit.face, storeyId, st.splits, hit.point);
+      press = { face: hit.face, hit: hit.point, x: e.clientX, y: e.clientY, moved: false, by: 0, part };
+      useShell.setState({ storey: hit.face.storey, selected: hit.face.seg.id, part, knife: null, message: null });
     };
     const onMove = (e: PointerEvent) => {
       if (!press) return;
@@ -128,7 +147,7 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
       const d = faceDrag(press.face, press.hit, ray.origin, ray.dir, r.axes);
       if (!d) return;
       press.by = d.by;
-      setPreview({ face: press.face, by: d.by });
+      setPreview({ face: press.face, by: d.by, part: press.part });
     };
     const onUp = (e: PointerEvent) => {
       if (!press || e.button !== 0) return;
@@ -138,7 +157,7 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
       setPreview(null);
       const r = useShell.getState().read;
       const st = r?.storeys[p.face.storey];
-      if (p.moved && st && Math.abs(p.by) >= 0.001) void shellOp(pushOp(st, p.face.seg, p.by, e.shiftKey, null));
+      if (p.moved && st && Math.abs(p.by) >= 0.001) void shellOp(pushOp(st, p.face.seg, p.by, e.shiftKey, p.part));
     };
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointermove', onMove, true);

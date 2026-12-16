@@ -8341,6 +8341,78 @@ export const scenes = [
     },
   },
   {
+    // Walls moved by hand going back into the shell (docs/plan-shell-volume.md, decisions 3763, 3764, 3767): a free knife's wall
+    // moved off the module and a wall on an axis moved; edit mode takes the knife's move in (asked: exact), Build asks Move the
+    // axis / Keep the wall with the walls that follow listed; then in 3D a face split with Alt and its part pushed alone.
+    id: 'shell-hand',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const sc = (await import('/src/platform/scope.ts')).useScope.getState().scope;
+        return { message: s.message, scope: sc?.kind ?? null, spec: s.spec, areas: (s.read?.storeys ?? []).map((x) => x.area),
+          elevations: (s.read?.storeys ?? []).map((x) => x.elevation), axes: s.read?.axes ?? null, splits: s.splits,
+          built: s.read?.storeys[0]?.built ?? null };
+      });
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [9] });
+      const made = await t.cmd('architecture.createShell', {});
+      await t.cmd('architecture.editShell', { id: made.id, op: { op: 'knife', id: 'k1', dir: 'y', at: 4, every: true } });
+      await t.cmd('architecture.applyShell', { id: made.id });
+      const read = await page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.readShell', { id }), made.id);
+      const knives = read.storeys[0].built.knives;
+      const axisB = Object.keys(knives).find((k) => k.startsWith('ax.') && k !== 'ax.1');
+      // By hand, in model mode: the free knife's wall moved 0.37 north, the wall on the axis 0.50 east.
+      await t.cmd('architecture.updateWall', { id: knives.k1[0], y1: 4.37, y2: 4.37 });
+      const wall = (await t.nodes()).find((n) => n.id === knives[axisB][0]);
+      t.expect(!!wall, 'the wall on the axis');
+      const x = read.axes.x.find((a) => `ax.${a.name}` === axisB).at;
+      await t.cmd('architecture.updateWall', { id: knives[axisB][0], x1: x + 0.5, x2: x + 0.5 });
+      // Edit mode opened: the knife's move taken into the draft, asked first whether to keep it exact.
+      await t.tool('architecture.shell');
+      await page.waitForSelector('.ask-box', { timeout: 20_000 });
+      await t.fit();
+      await t.shot('shell-hand-exact', { of: '.ask-box', pad: 8 });
+      await page.locator('.ask-box select[data-field=exact]').selectOption('exact');
+      await page.locator('.ask-box .btn.primary').click();
+      await t.until(async () => Math.abs(((await st()).spec?.knives ?? []).find((k) => k.id === 'k1')?.at - 4.37) < 1e-6, 'the knife exactly where its wall is: 4.37');
+      // Build: the wall on the axis asks, the walls that follow listed.
+      await page.locator('[data-testid=shell-build]').click();
+      await page.waitForSelector('.ask-box select[data-field^="axis:"]', { timeout: 20_000 });
+      await t.shot('shell-hand-axis', { of: '.ask-box', pad: 8 });
+      await page.locator('.ask-box .btn.primary').click();
+      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built', 90_000);
+      await t.until(async () => Math.abs((await st()).axes.x.find((a) => `ax.${a.name}` === axisB).at - (x + 0.5)) < 1e-6, 'the axis moved with its wall');
+      // In 3D (seen from the north): the ground floor's north face split twice with Alt, its middle pulled out alone.
+      await t.ui({ view: '3d', keyPlan: false });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 4.5, z: 3 }, azimuth: -Math.PI * 0.62, pitch: -0.35, distance: 34 }, false));
+      await t.wait(1200);
+      const z = (await st()).elevations[0] + 1.5;
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      for (const sx of [4, 8]) {
+        const p = await screen({ x: sx, y: 9, z });
+        await page.keyboard.down('Alt');
+        await page.mouse.click(p.x, p.y);
+        await page.keyboard.up('Alt');
+        await t.wait(300);
+      }
+      await t.until(async () => Object.values((await st()).splits).some((v) => v.length === 2), 'the north face split twice in 3D');
+      const before = (await st()).areas[0];
+      const [a, b] = [await screen({ x: 6, y: 9, z }), await screen({ x: 6, y: 10.5, z })];
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      for (let i = 1; i <= 12; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 12, a.y + (b.y - a.y) * i / 12);
+      await page.mouse.up();
+      await t.wait(1500);
+      { const x2 = await st(); t.expect(Math.abs(x2.areas[0] - (before + 6)) < 1e-6, `only the middle part pulled out 1.50: 6 m² more (${before} → ${JSON.stringify(x2.areas)}, splits ${JSON.stringify(x2.splits)}, edits ${JSON.stringify(x2.spec?.storeys)})`); }
+      await t.shot('shell-hand-3d', { pad: 0 });
+      await page.locator('[data-testid=shell-apply]').click();
+      await t.wait(1500);
+    },
+  },
+  {
     // Cut cells and diagonal knives (docs/plan-shell-volume.md stage 6): a body whose east façade leans, cut by a knife across x
     // and a diagonal stroke into polygon cells, built with its leaning wall and a room per cell.
     id: 'shell-cut',
@@ -8412,6 +8484,17 @@ export const scenes = [
       const [a] = [await t.planPoint(west.seed[0], west.seed[1])];
       await page.mouse.click(a[0], a[1]);
       await t.until(async () => (await st()).cells.some((c) => c.void), 'the west cell is a double height');
+      // The east half a bedroom: its floor by clear height under it, the share each band counts editable (decision 3765).
+      await page.locator('[data-testid=shell-room-add]').click();
+      await t.wait(400);
+      const east = (await st()).cells.find((c) => c.seed[0] > 6);
+      await page.evaluate(async ({ cell, storeyId }) => {
+        const m = await import('/src/modules/architecture/shell/tool.tsx');
+        await m.shellOp({ op: 'assign', storeyId, space: m.useShell.getState().space, cells: [cell] });
+      }, { cell: east.id, storeyId: first.id });
+      await page.evaluate(() => document.querySelectorAll('*').forEach((el) => { if (el.scrollLeft) el.scrollLeft = 0; }));
+      await t.until(async () => await page.locator('[data-testid^=shell-room-bands-]').count() > 0, 'the room\'s areas by clear height');
+      t.expect(await page.locator('[data-testid=shell-attic-count-low]').count() > 0, 'the shares counted, editable');
       await t.shot('shell-attic', { pad: 0 });
       await page.locator('[data-testid=shell-stack] [data-step=roof]').click();
       await t.until(async () => (await st()).roof?.kind === 'gable', 'the body proposes a gable roof');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyFaces, diagonalDrop, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
+import { bodyFaces, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
 import type { ShellKnife, ShellRead, ShellRolePiece, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
@@ -122,5 +122,20 @@ describe('the roles brush on a cut storey (decision 3766)', () => {
     expect(rolePieceAt(s, { x: 11.3, y: 4.5 }, 0.3)).not.toBeNull();
     expect(roleOp(s, s.roles![0]!, 'glazed', false)).toEqual({ op: { op: 'edge', storeyId: 'P', p: [12, 2.25], q: [10.5, 6.75], role: 'glazed' } });
     expect(roleOp(s, s.roles![0]!, 'glazed', true)).toEqual({ op: { op: 'edge', storeyId: 'P', a: 'liv', b: 'outside', role: 'glazed' } });
+  });
+});
+
+describe('a face split in 3D (decision 3767)', () => {
+  it('splits a face where Alt-click hit it, on an axis within reach, and drags only the part under the pointer', () => {
+    const face = { storey: 0, seg: SIDES[0]!, z0: 0, z1: 3 };
+    const axes = { x: [{ name: 'B', at: 4.2 }], y: [] };
+    const once = splitFace(face, 'P', {}, { x: 4.1, y: 0 }, axes)!;
+    expect(once['P:l0s0']).toEqual([4.2]);
+    const twice = splitFace(face, 'P', once, { x: 8.04, y: 0 }, axes)!;
+    expect(twice['P:l0s0']).toEqual([4.2, 8]);
+    expect(splitFace(face, 'P', twice, { x: 0.04, y: 0 }, axes)).toBeNull();
+    expect(facePart(face, 'P', twice, { x: 6, y: 0 })).toEqual([4.2, 8]);
+    expect(facePart(face, 'P', {}, { x: 6, y: 0 })).toBeNull();
+    expect(pushOp(storey(), face.seg, 1.5, false, facePart(face, 'P', twice, { x: 6, y: 0 }))).toEqual({ op: 'push', storeyId: 'P', segment: 'l0s0', by: 1.5, above: false, from: 4.2, to: 8 });
   });
 });
