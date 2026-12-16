@@ -18751,6 +18751,18 @@ export const TH: Record<string, string> = {
   "Axis label": "ป้ายชื่อแกน",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "เลือกตัวชิ้นงาน: จะสว่างขึ้นในมุมมอง 3 มิติ ซึ่งการคลิกที่ตัวชิ้นงานก็ทำเช่นเดียวกัน",
+  // The remark lists (forum topic 500).
+  "Remark lists": "รายการข้อสังเกต",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "ตัวเลือกที่ข้อสังเกตของโครงการนี้มีให้ ตัวเลือกเหล่านี้จะถูกเขียนลงในไฟล์ BCF ที่ส่งออกและอ่านจากไฟล์ที่นำเข้า เพื่อให้โปรแกรมอื่นมีตัวเลือกเดียวกัน รายการประเภท สถานะ หรือลำดับความสำคัญที่ว่างจะคืนค่าของ Lapin เอง.",
+  "Add person": "เพิ่มบุคคล",
+  "Statuses": "สถานะ",
+  "Priorities": "ลำดับความสำคัญ",
+  "Stages": "ระยะ",
+  "One per line": "หนึ่งรายการต่อบรรทัด",
+  "Save as BCF…": "บันทึกเป็น BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "บันทึกแล้ว จากนั้นเขียนเป็นไฟล์ BCF เพียงลำพัง (ไม่มีข้อสังเกต): นำเข้า BCF… ในอีกโครงการหนึ่งจะอ่านทีมและตัวเลือก",
+  "Lists…": "รายการ…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "บุคคลที่ได้รับมอบหมายข้อสังเกต และประเภท สถานะ ลำดับความสำคัญ ป้ายกำกับ และระยะที่มีให้ ทั้งหมดเดินทางไปกับไฟล์ BCF",
 };
 
 /** Phrases with a number or a name in them. */

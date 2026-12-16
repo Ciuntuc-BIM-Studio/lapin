@@ -12574,6 +12574,18 @@ export const PL: Record<string, string> = {
   "Axis label": "Etykieta osi",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Zaznacz bryłę: podświetla się w widoku 3D, gdzie to samo robi kliknięcie bryły",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Listy uwag",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Wybory oferowane przez uwagi tego projektu. Są zapisywane w eksportowanych plikach BCF i odczytywane z importowanych, aby inne programy oferowały te same. Pusta lista typów, statusów lub priorytetów przywraca listy Lapina.",
+  "Add person": "Dodaj osobę",
+  "Statuses": "Statusy",
+  "Priorities": "Priorytety",
+  "Stages": "Etapy",
+  "One per line": "Jeden w wierszu",
+  "Save as BCF…": "Zapisz jako BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Zapisane, a potem zapisane same w pliku BCF (bez uwag): Importuj BCF… w innym projekcie wczytuje zespół i wybory",
+  "Lists…": "Listy…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Osoby, którym przypisuje się uwagi, oraz oferowane typy, statusy, priorytety, etykiety i etapy; podróżują w plikach BCF",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -18729,6 +18729,18 @@ export const UK: Record<string, string> = {
   "Axis label": "Підпис осі",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Вибрати тіло: воно підсвічується в 3D-вигляді, де те саме робить клацання по тілу",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Списки зауважень",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Варіанти, які пропонують зауваження цього проєкту. Вони записуються у файли BCF, що експортуються, і читаються з тих, що імпортуються, щоб інші програми пропонували ті самі. Порожній список типів, статусів або пріоритетів повертає списки Lapin.",
+  "Add person": "Додати особу",
+  "Statuses": "Статуси",
+  "Priorities": "Пріоритети",
+  "Stages": "Стадії",
+  "One per line": "По одному в рядку",
+  "Save as BCF…": "Зберегти як BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Зберігаються, потім записуються самі у файл BCF (без зауважень): Імпорт BCF… в іншому проєкті читає команду й варіанти",
+  "Lists…": "Списки…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Особи, яким призначаються зауваження, і запропоновані типи, статуси, пріоритети, мітки та стадії; вони передаються у файлах BCF",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -18851,6 +18851,18 @@ export const HE: Record<string, string> = {
   "Axis label": "תווית הציר",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "בחירת הגוף: הוא מואר בתצוגה התלת־ממדית, שבה לחיצה על גוף עושה את אותו הדבר",
+  // The remark lists (forum topic 500).
+  "Remark lists": "רשימות הערות",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "האפשרויות שהערות הפרויקט הזה מציעות. הן נכתבות לקובצי ה-BCF שהוא מייצא ונקראות מאלה שהוא מייבא, כך שתוכנות אחרות יציעו את אותן אפשרויות. רשימה ריקה של סוגים, מצבים או עדיפויות מחזירה את אלה של Lapin.",
+  "Add person": "הוספת אדם",
+  "Statuses": "מצבים",
+  "Priorities": "עדיפויות",
+  "Stages": "שלבים",
+  "One per line": "אחד בכל שורה",
+  "Save as BCF…": "שמירה כ-BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "נשמרות, ואז נכתבות לבדן לקובץ BCF (ללא הערות): ייבוא BCF… בפרויקט אחר קורא את הצוות ואת האפשרויות",
+  "Lists…": "רשימות…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "האנשים שהערות מוקצות להם והסוגים, המצבים, העדיפויות, התוויות והשלבים המוצעים; הם עוברים בקובצי ה-BCF",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

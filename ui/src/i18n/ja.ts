@@ -19084,6 +19084,18 @@ export const JA: Record<string, string> = {
   "Axis label": "通り芯の符号",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "ボディを選択します。3D ビューで強調表示され、3D ビューでボディをクリックしても同じ操作になります",
+  // The remark lists (forum topic 500).
+  "Remark lists": "指摘リスト",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "このプロジェクトの指摘が提示する選択肢です。エクスポートする BCF ファイルに書き込まれ、インポートするファイルから読み込まれるので、ほかのプログラムでも同じ選択肢が使えます。種類、状態、優先度のリストを空にすると Lapin の既定に戻ります。",
+  "Add person": "人を追加",
+  "Statuses": "状態",
+  "Priorities": "優先度",
+  "Stages": "段階",
+  "One per line": "1 行に 1 つ",
+  "Save as BCF…": "BCF として保存…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "保存してから、それだけを BCF ファイル（指摘なし）に書き出します：別のプロジェクトで「BCF をインポート…」するとチームと選択肢が読み込まれます",
+  "Lists…": "リスト…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "指摘の担当者と、提示する種類、状態、優先度、ラベル、段階。BCF ファイルと一緒に渡ります",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

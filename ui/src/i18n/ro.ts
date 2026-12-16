@@ -12528,6 +12528,18 @@ export const RO: Record<string, string> = {
   "Axis label": "Eticheta axei",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Selectează corpul: se luminează în vederea 3D, unde un clic pe corp face la fel",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Liste de observații",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Opțiunile pe care le oferă observațiile acestui proiect. Sunt scrise în fișierele BCF pe care le exportă și citite din cele pe care le importă, ca alte programe să ofere aceleași. O listă goală de tipuri, stări sau priorități readuce listele Lapin.",
+  "Add person": "Adaugă o persoană",
+  "Statuses": "Stări",
+  "Priorities": "Priorități",
+  "Stages": "Etape",
+  "One per line": "Câte unul pe rând",
+  "Save as BCF…": "Salvează ca BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Salvate, apoi scrise singure într-un fișier BCF (fără observații): Importă BCF… în alt proiect citește echipa și opțiunile",
+  "Lists…": "Liste…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Persoanele cărora li se atribuie observațiile și tipurile, stările, prioritățile, etichetele și etapele oferite; ele circulă în fișierele BCF",
 };
 
 /** Phrases with a number or a name in them. */

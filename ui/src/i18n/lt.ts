@@ -18719,6 +18719,18 @@ export const LT: Record<string, string> = {
   "Axis label": "Ašies žymė",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Pasirinkti kūną: jis nušvinta 3D rodinyje, kur tą patį daro spustelėjimas ant kūno",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Pastabų sąrašai",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Pasirinkimai, kuriuos siūlo šio projekto pastabos. Jie įrašomi į eksportuojamus BCF failus ir skaitomi iš importuojamų, kad kitos programos siūlytų tuos pačius. Tuščias tipų, būsenų ar prioritetų sąrašas grąžina Lapin sąrašus.",
+  "Add person": "Pridėti asmenį",
+  "Statuses": "Būsenos",
+  "Priorities": "Prioritetai",
+  "Stages": "Etapai",
+  "One per line": "Po vieną eilutėje",
+  "Save as BCF…": "Įrašyti kaip BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Įrašomi, tada vieni įrašomi į BCF failą (be pastabų): Importuoti BCF… kitame projekte nuskaito komandą ir pasirinkimus",
+  "Lists…": "Sąrašai…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Asmenys, kuriems priskiriamos pastabos, ir siūlomi tipai, būsenos, prioritetai, žymos bei etapai; jie keliauja BCF failuose",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

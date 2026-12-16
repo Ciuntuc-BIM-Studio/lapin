@@ -12628,6 +12628,18 @@ export const LO: Record<string, string> = {
   "Axis label": "ປ້າຍແກນ",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "ເລືອກຕົວແບບ: ມັນຈະສະຫວ່າງໃນມຸມມອງ 3D ເຊິ່ງການຄລິກໃສ່ຕົວແບບກໍເຮັດຄືກັນ",
+  // The remark lists (forum topic 500).
+  "Remark lists": "ລາຍການຂໍ້ສັງເກດ",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "ຕົວເລືອກທີ່ຂໍ້ສັງເກດຂອງໂຄງການນີ້ສະເໜີ. ພວກມັນຖືກຂຽນໃສ່ໄຟລ໌ BCF ທີ່ມັນສົ່ງອອກ ແລະ ອ່ານຈາກໄຟລ໌ທີ່ມັນນຳເຂົ້າ, ເພື່ອໃຫ້ໂປຣແກຣມອື່ນສະເໜີອັນດຽວກັນ. ລາຍການປະເພດ, ສະຖານະ ຫຼື ຄວາມສຳຄັນທີ່ຫວ່າງເປົ່າຈະໃຫ້ລາຍການຂອງ Lapin ຄືນ.",
+  "Add person": "ເພີ່ມບຸກຄົນ",
+  "Statuses": "ສະຖານະ",
+  "Priorities": "ລຳດັບຄວາມສຳຄັນ",
+  "Stages": "ໄລຍະ",
+  "One per line": "ໜຶ່ງອັນຕໍ່ແຖວ",
+  "Save as BCF…": "ບັນທຶກເປັນ BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "ບັນທຶກແລ້ວ, ຈາກນັ້ນຂຽນຢ່າງດຽວເປັນໄຟລ໌ BCF (ບໍ່ມີຂໍ້ສັງເກດ): ນຳເຂົ້າ BCF… ໃນໂຄງການອື່ນຈະອ່ານທີມ ແລະ ຕົວເລືອກ",
+  "Lists…": "ລາຍການ…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "ບຸກຄົນທີ່ໄດ້ຮັບມອບໝາຍຂໍ້ສັງເກດ ແລະ ປະເພດ, ສະຖານະ, ຄວາມສຳຄັນ, ປ້າຍ ແລະ ໄລຍະທີ່ສະເໜີ; ພວກມັນໄປພ້ອມໄຟລ໌ BCF",
 };
 
 /** Phrases with a number or a name in them. */

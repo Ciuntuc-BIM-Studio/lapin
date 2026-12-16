@@ -12532,6 +12532,18 @@ export const DE: Record<string, string> = {
   "Axis label": "Achsbezeichnung",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Körper auswählen: Er leuchtet in der 3D-Ansicht auf, wo ein Klick auf einen Körper dasselbe tut",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Anmerkungslisten",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Die Auswahl, die die Anmerkungen dieses Projekts anbieten. Sie wird in die exportierten BCF-Dateien geschrieben und aus den importierten gelesen, damit andere Programme dieselbe anbieten. Eine leere Liste von Typen, Status oder Prioritäten stellt die von Lapin wieder her.",
+  "Add person": "Person hinzufügen",
+  "Statuses": "Status",
+  "Priorities": "Prioritäten",
+  "Stages": "Phasen",
+  "One per line": "Eine pro Zeile",
+  "Save as BCF…": "Als BCF speichern…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Gespeichert, dann allein als BCF-Datei geschrieben (ohne Anmerkung): BCF importieren… in einem anderen Projekt liest das Team und die Auswahl",
+  "Lists…": "Listen…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Die Personen, denen Anmerkungen zugewiesen werden, und die angebotenen Typen, Status, Prioritäten, Labels und Phasen; sie reisen in den BCF-Dateien mit",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

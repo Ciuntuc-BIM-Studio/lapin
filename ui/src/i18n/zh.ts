@@ -12567,6 +12567,18 @@ export const ZH: Record<string, string> = {
   "Axis label": "轴线标签",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "选择实体：它会在三维视图中高亮，在三维视图中点击实体效果相同",
+  // The remark lists (forum topic 500).
+  "Remark lists": "批注列表",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "本项目批注提供的选项。它们写入导出的 BCF 文件，并从导入的文件中读取，使其他程序提供相同的选项。类型、状态或优先级列表为空时恢复 Lapin 自带的列表。",
+  "Add person": "添加人员",
+  "Statuses": "状态",
+  "Priorities": "优先级",
+  "Stages": "阶段",
+  "One per line": "每行一项",
+  "Save as BCF…": "另存为 BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "已保存，然后单独写成 BCF 文件（不含批注）：在另一个项目中“导入 BCF…”即可读取团队和选项",
+  "Lists…": "列表…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "批注所指派的人员以及提供的类型、状态、优先级、标签和阶段；它们随 BCF 文件一起传递",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

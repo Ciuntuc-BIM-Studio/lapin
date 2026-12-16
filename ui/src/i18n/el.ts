@@ -18694,6 +18694,18 @@ export const EL: Record<string, string> = {
   "Axis label": "Ετικέτα άξονα",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Επιλογή του σώματος: φωτίζεται στην τρισδιάστατη προβολή, όπου το ίδιο κάνει ένα κλικ σε ένα σώμα",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Λίστες παρατηρήσεων",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Οι επιλογές που προσφέρουν οι παρατηρήσεις αυτού του έργου. Γράφονται στα αρχεία BCF που εξάγει και διαβάζονται από όσα εισάγει, ώστε άλλα προγράμματα να προσφέρουν τις ίδιες. Μια κενή λίστα τύπων, καταστάσεων ή προτεραιοτήτων επαναφέρει αυτές του Lapin.",
+  "Add person": "Προσθήκη ατόμου",
+  "Statuses": "Καταστάσεις",
+  "Priorities": "Προτεραιότητες",
+  "Stages": "Στάδια",
+  "One per line": "Ένα ανά γραμμή",
+  "Save as BCF…": "Αποθήκευση ως BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Αποθηκεύονται και μετά γράφονται μόνες σε αρχείο BCF (χωρίς παρατηρήσεις): η Εισαγωγή BCF… σε άλλο έργο διαβάζει την ομάδα και τις επιλογές",
+  "Lists…": "Λίστες…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Τα άτομα στα οποία ανατίθενται οι παρατηρήσεις και οι τύποι, καταστάσεις, προτεραιότητες, ετικέτες και στάδια που προσφέρονται· ταξιδεύουν στα αρχεία BCF",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

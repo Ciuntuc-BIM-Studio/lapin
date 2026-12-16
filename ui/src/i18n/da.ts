@@ -12569,6 +12569,18 @@ export const DA: Record<string, string> = {
   "Axis label": "Aksens etiket",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Vælg legemet: det lyser op i 3D-visningen, hvor et klik på et legeme gør det samme",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Bemærkningslister",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "De valg, dette projekts bemærkninger tilbyder. De skrives i de BCF-filer, det eksporterer, og læses fra dem, det importerer, så andre programmer tilbyder de samme. En tom liste over typer, statusser eller prioriteter giver Lapins egne tilbage.",
+  "Add person": "Tilføj person",
+  "Statuses": "Statusser",
+  "Priorities": "Prioriteter",
+  "Stages": "Faser",
+  "One per line": "Én pr. linje",
+  "Save as BCF…": "Gem som BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Gemt, derefter skrevet alene som en BCF-fil (ingen bemærkning): Importér BCF… i et andet projekt læser holdet og valgene",
+  "Lists…": "Lister…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "De personer, bemærkninger tildeles, og de typer, statusser, prioriteter, etiketter og faser, der tilbydes; de følger med i BCF-filerne",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

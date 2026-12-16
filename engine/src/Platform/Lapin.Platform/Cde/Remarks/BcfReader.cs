@@ -39,8 +39,35 @@ public static class BcfReader
                 if (doc?.Root == null || topicEl == null) continue;
                 topics.Add(Topic(doc.Root, topicEl, folder, files));
             }
-            return new BcfFile(version, topics);
+            return new BcfFile(version, topics, Extensions(files));
         }
+    }
+
+    /// <summary>
+    /// The project's lists: 3.0's extensions.xml, else the schema 2.1's project.bcfp names (extensions.xsd when it names none), its
+    /// simple types' enumerations by type name. None (null) when the file has neither, or they list nothing.
+    /// </summary>
+    static BcfExtensions? Extensions(Files files)
+    {
+        List<string> Values(IEnumerable<XElement> els) => [.. els.Select(e => e.Value.Trim()).Where(v => v.Length > 0).Distinct()];
+        BcfExtensions? x = null;
+        if (files.TryGetValue("extensions.xml", out var xe) && Parse(xe)?.Root is { } root)
+        {
+            List<string> L(string outer, string inner) => Child(root, outer) is { } o ? Values(Children(o, inner)) : [];
+            x = new(L("TopicTypes", "TopicType"), L("TopicStatuses", "TopicStatus"), L("Priorities", "Priority"), L("TopicLabels", "TopicLabel"), L("Users", "User"), L("Stages", "Stage"));
+        }
+        else
+        {
+            var schema = files.TryGetValue("project.bcfp", out var pe) && Parse(pe)?.Root is { } project
+                && project.Descendants().FirstOrDefault(e => e.Name.LocalName == "ExtensionSchema")?.Value.Trim() is { Length: > 0 } named
+                ? named.Replace('\\', '/').TrimStart('/') : "extensions.xsd";
+            if (!files.TryGetValue(schema, out var se) || Parse(se)?.Root is not { } xsd) return null;
+            var types = xsd.Descendants().Where(e => e.Name.LocalName == "simpleType").ToList();
+            List<string> T(string name) => types.FirstOrDefault(t => Attr(t, "name") == name) is { } t
+                ? [.. t.Descendants().Where(e => e.Name.LocalName == "enumeration").Select(e => Attr(e, "value")).OfType<string>().Distinct()] : [];
+            x = new(T("TopicType"), T("TopicStatus"), T("Priority"), T("TopicLabel"), T("UserIdType"), T("Stage"));
+        }
+        return x.IsEmpty ? null : x;
     }
 
     static XDocument? Parse(ZipArchiveEntry entry)

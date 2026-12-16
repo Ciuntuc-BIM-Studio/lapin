@@ -18729,6 +18729,18 @@ export const RU: Record<string, string> = {
   "Axis label": "Подпись оси",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Выбрать тело: оно подсвечивается в 3D-виде, где то же делает щелчок по телу",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Списки замечаний",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Варианты, которые предлагают замечания этого проекта. Они записываются в экспортируемые файлы BCF и читаются из импортируемых, чтобы другие программы предлагали те же. Пустой список типов, статусов или приоритетов возвращает списки Lapin.",
+  "Add person": "Добавить человека",
+  "Statuses": "Статусы",
+  "Priorities": "Приоритеты",
+  "Stages": "Стадии",
+  "One per line": "По одному в строке",
+  "Save as BCF…": "Сохранить как BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Сохраняются, затем записываются одни в файл BCF (без замечаний): Импорт BCF… в другом проекте читает команду и варианты",
+  "Lists…": "Списки…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Люди, которым назначаются замечания, и предлагаемые типы, статусы, приоритеты, метки и стадии; они передаются в файлах BCF",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

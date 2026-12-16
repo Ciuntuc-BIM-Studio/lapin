@@ -138,8 +138,19 @@ public sealed record BcfTopic(Guid Guid, string Title, string? Description, stri
         (o["viewpoints"] as JsonArray ?? []).Select(BcfViewpoint.From).OfType<BcfViewpoint>().ToList(), Bcf.Strings(o["referenceLinks"]));
 }
 
-/// <summary>A BCF file: its version ("2.1" or "3.0") and its topics.</summary>
-public sealed record BcfFile(string Version, IReadOnlyList<BcfTopic> Topics);
+/// <summary>
+/// A BCF project's lists (forum topic 500): the topic types, statuses, priorities, labels, users (their ids, e-mail addresses as the
+/// schema recommends) and stages a tool offers for the file's topics. BCF 2.1 writes them to the schema <c>project.bcfp</c> names
+/// (<c>extensions.xsd</c>: a redefinition of markup.xsd's simple types by enumerations), 3.0 to <c>extensions.xml</c>.
+/// </summary>
+public sealed record BcfExtensions(IReadOnlyList<string> Types, IReadOnlyList<string> Statuses, IReadOnlyList<string> Priorities, IReadOnlyList<string> Labels,
+    IReadOnlyList<string> Users, IReadOnlyList<string> Stages)
+{
+    public bool IsEmpty => Types.Count + Statuses.Count + Priorities.Count + Labels.Count + Users.Count + Stages.Count == 0;
+}
+
+/// <summary>A BCF file: its version ("2.1" or "3.0"), its topics, and its project's lists when it has them.</summary>
+public sealed record BcfFile(string Version, IReadOnlyList<BcfTopic> Topics, BcfExtensions? Extensions = null);
 
 public static class Bcf
 {

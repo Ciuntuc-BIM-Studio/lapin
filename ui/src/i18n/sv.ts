@@ -18751,6 +18751,18 @@ export const SV: Record<string, string> = {
   "Axis label": "Axelns beteckning",
   // Pick one body of a part in the Parts editor (in-app idea #327)
   "Select the body: it lights up in the 3D view, where a click on a body does the same": "Markera kroppen: den lyser upp i 3D-vyn, där ett klick på en kropp gör detsamma",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Anmärkningslistor",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "De val som projektets anmärkningar erbjuder. De skrivs till de BCF-filer det exporterar och läses från dem det importerar, så att andra program erbjuder samma. En tom lista med typer, statusar eller prioriteter ger tillbaka Lapins egna.",
+  "Add person": "Lägg till person",
+  "Statuses": "Statusar",
+  "Priorities": "Prioriteter",
+  "Stages": "Skeden",
+  "One per line": "En per rad",
+  "Save as BCF…": "Spara som BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Sparade, sedan skrivna ensamma som en BCF-fil (ingen anmärkning): Importera BCF… i ett annat projekt läser teamet och valen",
+  "Lists…": "Listor…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Personerna som anmärkningar tilldelas och de typer, statusar, prioriteter, etiketter och skeden som erbjuds; de följer med i BCF-filerna",
 };
 
 /** Phrases with a number or a name in them. */
