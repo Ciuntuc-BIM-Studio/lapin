@@ -69,7 +69,7 @@ public static class ShellLayout
             foreach (var c in s.Cells)
             {
                 // A double height (stage 7): the cell is the room below rising through; no room of its own, a void in the floor.
-                if (voidCells.Contains(c.Id) && s.Grid != null) { var vid = $"v{i + 1}_" + Regex.Replace(c.Id, @"[^A-Za-z0-9]", "_"); map[c.Id] = vid; unassigned.Add((vid, "Void")); continue; }
+                if (voidCells.Contains(c.Id)) { var vid = $"v{i + 1}_" + Regex.Replace(c.Id, @"[^A-Za-z0-9]", "_"); map[c.Id] = vid; unassigned.Add((vid, "Void")); continue; }
                 if (c.Space is { } sp && programme.Any(p => p.Id == sp)) { map[c.Id] = sp; used.Add(sp); anyAssigned = true; continue; }
                 var id = UnassignedId(i, c.Id, only);
                 map[c.Id] = id;
@@ -92,7 +92,7 @@ public static class ShellLayout
             if (s.Grid == null)
             {
                 // A cut storey (a leaning side, a diagonal knife): its walls, rooms and floor given to the build as they are.
-                raw[label] = Raw(s, label, cellSpaces[s.Storey.Id], programme);
+                raw[label] = ShellRaw.Of(read, i, label, cellSpaces[s.Storey.Id], programme);
                 continue;
             }
             var g = s.Grid;
@@ -138,39 +138,13 @@ public static class ShellLayout
                           .Append(Pos('y', y1, s, read)).Append("..").Append(Pos('y', y2, s, read)).Append('\n');
         }
         foreach (var line in voidEdges) sb.Append(line).Append('\n');
-        foreach (var line in ShellRooms.Lines(read)) sb.Append(line).Append('\n');
+        foreach (var line in ShellRooms.Lines(read, read.Storeys.Where(x => x.Grid == null).Select(x => x.Storey.Id).ToHashSet())) sb.Append(line).Append('\n');
         if (extra != null) foreach (var line in extra) sb.Append(line).Append('\n');
         var inputs = read.Spec["inputs"]?.DeepClone() as JsonObject ?? new JsonObject();
         return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw, Voids = voidLoops };
     }
 
     static JsonArray Pt(Lapin.Geometry.Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));
-
-    /// <summary>
-    /// A cut storey as the build takes it: the footprint's sides as shell walls and the stretches between cells of different
-    /// spaces as partitions (structural on an axis), a room per space placed in its largest cell, the floor on the footprint.
-    /// </summary>
-    static JsonObject Raw(ShellStorey s, string label, Dictionary<string, string> spaces, List<LayoutSpace> programme)
-    {
-        var walls = ShellPolygons.Walls(s.Rings, s.Cells, c => spaces[c.Id], s.Knives);
-        var rooms = new JsonArray();
-        foreach (var g in s.Cells.GroupBy(c => spaces[c.Id]))
-        {
-            var big = g.OrderByDescending(c => c.Area).First();
-            var p = programme.FirstOrDefault(x => x.Id == g.Key);
-            var room = new JsonObject { ["key"] = $"{label}|space|{g.Key}", ["space"] = g.Key, ["at"] = Pt(big.Seed), ["name"] = p?.DisplayName ?? (s.Cells.Count == 1 ? s.Storey.Name : big.Id) };
-            if (p?.RoomFunction is { Length: > 0 } f) room["function"] = f;
-            if (p?.Kind == SpaceKinds.Outdoor) room["outdoor"] = true;
-            rooms.Add((JsonNode)room);
-        }
-        return new JsonObject
-        {
-            ["storeyId"] = s.Storey.Id,
-            ["walls"] = new JsonArray([.. walls.Select(w => (JsonNode)new JsonObject { ["key"] = $"{label}|{w.Key}", ["a"] = Pt(w.A), ["b"] = Pt(w.B), ["role"] = w.Role })]),
-            ["rooms"] = rooms,
-            ["floor"] = new JsonObject { ["key"] = $"{label}|slab", ["loops"] = new JsonArray([.. s.Rings.Select(r => (JsonNode)new JsonArray([.. r.Points.Select(q => (JsonNode)Pt(q))]))]) },
-        };
-    }
 
     /// <summary>A position on a storey as the text writes it: a knife's reference when one lies there, an axis's name, else metres.</summary>
     static string Pos(char dir, double v, ShellStorey s, ShellRead read)

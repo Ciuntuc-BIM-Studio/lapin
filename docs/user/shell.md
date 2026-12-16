@@ -62,7 +62,14 @@ A footprint with a leaning side (a façade at an angle) is cut into **polygon ce
 
 ![A leaning east façade, a knife across x and a diagonal knife stopping at it: three cut cells](shots/shell-cut.webp)
 
-Cut cells take rooms, needs and styles as the others do. They are built by the shell itself: a wall on each side of the footprint (the leaning one too), a wall where two rooms meet (on an axis a structural one, else a partition), a room per room of the programme, and the floor on the footprint.
+Cut cells take rooms, needs and styles as the others do. They are built by the shell itself, and get what the grid's storeys get:
+
+- a wall on each side of the footprint (the leaning one too) where a room is inside, a wall where two rooms meet (on an axis a structural one, else a partition), a shell wall between a room and an outdoor space, a railing round a double height;
+- the floor out to the outer face of the shell walls' core, with a void over each double height and over the stair coming up from below;
+- the rooms' doors and windows by function, or as the rules or a style ask (`toward` a room, or on a `facade`: a leaning side faces the way nearest to it);
+- the stair through to the storey above, fitted in its cell;
+- outdoor spaces with their floors and edges (a parapet or a railing on their open sides), and the terraces a setback leaves when the rules build them;
+- **Adjust**: the free knives and those at an offset from an axis move on the 10 cm module toward the rooms' targets (never further than Adjust's limit); a diagonal knife stays through its two points.
 
 ![Built: the leaning wall, the diagonal partition and a room per cell](shots/shell-cut-built.webp)
 
@@ -148,9 +155,9 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 - Roles (open, glazed) are set in Python or with `edge` lines in a layout cell; the plan has no brush for them yet.
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
 - A wall moved by hand is kept or replaced; it does not move its knife yet.
-- On a storey of cut cells, Adjust moves nothing, doors and windows are not placed by function yet, a stair is not built, and the floor follows the footprint's line (not the walls' outer face). A diagonal knife is moved by deleting and drawing it again.
+- A diagonal knife is moved by deleting and drawing it again.
 - A side moves as a whole: you cannot yet move part of a side.
-- Push and pull in 3D is not there yet. The clear heights are sampled every 10 cm, so the areas by band are close, not exact. A double height on a storey of cut cells has no void yet.
+- Push and pull in 3D is not there yet. The clear heights are sampled every 10 cm, so the areas by band are close, not exact.
 - The body's own sketch is edited through its parameters only. Editing it in the Parts editor comes later.
 
 In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

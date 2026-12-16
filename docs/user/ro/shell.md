@@ -62,7 +62,14 @@ O amprentă cu o latură înclinată (o fațadă în unghi) se taie în **celule
 
 ![O fațadă estică înclinată, un cuțit peste x și un cuțit oblic care se oprește la el: trei celule tăiate](shots/shell-cut.webp)
 
-Celulele tăiate primesc încăperi, cerințe și stiluri ca celelalte. Anvelopa le construiește singură: un perete pe fiecare latură a amprentei (și pe cea înclinată), un perete unde se întâlnesc două încăperi (pe o axă unul structural, altfel un perete despărțitor), o încăpere pentru fiecare încăpere din program și planșeul pe amprentă.
+Celulele tăiate primesc încăperi, cerințe și stiluri ca celelalte. Anvelopa le construiește singură și le dă tot ce primesc etajele pe grilă:
+
+- un perete pe fiecare latură a amprentei (și pe cea înclinată) unde înăuntru e o încăpere, un perete unde se întâlnesc două încăperi (pe o axă unul structural, altfel un perete despărțitor), un perete de anvelopă între o încăpere și un spațiu exterior, o balustradă în jurul unui spațiu pe două niveluri;
+- planșeul până la fața exterioară a miezului pereților de anvelopă, cu un gol peste fiecare spațiu pe două niveluri și peste scara care urcă de dedesubt;
+- ușile și ferestrele încăperilor după funcțiune sau cum cer regulile ori un stil (`toward` spre o încăpere sau pe o fațadă, `facade`: o latură înclinată privește în direcția cea mai apropiată de ea);
+- scara până la etajul de deasupra, așezată în celula ei;
+- spațiile exterioare cu pardoseala și marginile lor (un atic sau o balustradă pe laturile deschise) și terasele lăsate de o retragere, când regulile le construiesc;
+- **Ajustează**: cuțitele libere și cele la o distanță de o axă se mută pe modulul de 10 cm spre ariile țintă ale încăperilor (niciodată mai departe decât limita lui Ajustează); un cuțit oblic rămâne prin cele două puncte ale lui.
 
 ![Construit: peretele înclinat, peretele despărțitor oblic și o încăpere pe celulă](shots/shell-cut-built.webp)
 
@@ -148,9 +155,9 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 - Rolurile (deschis, vitrat) se stabilesc în Python sau cu linii `edge` într-o celulă de compartimentare; planul nu are încă o pensulă pentru ele.
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
 - Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
-- Pe un etaj de celule tăiate, Ajustează nu mută nimic, ușile și ferestrele nu se pun încă după funcție, o scară nu se construiește, iar planșeul urmează linia amprentei (nu fața exterioară a pereților). Un cuțit oblic se mută ștergându-l și desenându-l din nou.
+- Un cuțit oblic se mută ștergându-l și desenându-l din nou.
 - O latură se mută întreagă: încă nu poți muta doar o parte din ea.
-- Împingerea și tragerea în 3D nu există încă. Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte. Un spațiu pe două niveluri pe un etaj de celule tăiate nu are încă gol în placă.
+- Împingerea și tragerea în 3D nu există încă. Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte.
 - Schița corpului se editează deocamdată doar prin parametrii ei. Editarea în editorul de piese vine mai târziu.
 
 În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

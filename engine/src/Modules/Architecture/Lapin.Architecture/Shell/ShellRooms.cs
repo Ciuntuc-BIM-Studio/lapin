@@ -107,12 +107,13 @@ public static class ShellRooms
             MinWidth: Json.Number(e["width"]), MaxRatio: Json.Number(e["ratio"]), Locked: e["locked"] is JsonValue lv && lv.TryGetValue<bool>(out var b) && b) { Style = (string?)e["style"] })];
 
     /// <summary>The lines the shell adds after its storeys: its needs and edges.</summary>
-    public static IEnumerable<string> Lines(ShellRead read)
+    public static IEnumerable<string> Lines(ShellRead read, IReadOnlySet<string>? cut = null)
     {
         foreach (var n in (read.Spec["needs"] as JsonArray ?? []).Select(x => (string?)x).Where(x => x is { Length: > 0 })) yield return "need " + n;
         var labels = read.Storeys.Select((s, i) => (s.Storey.Id, Label: ShellLayout.Label(i))).ToDictionary(x => x.Id, x => x.Label);
         foreach (var e in (read.Spec["edges"] as JsonArray ?? []).OfType<JsonObject>())
-            if (labels.TryGetValue((string?)e["storeyId"] ?? "", out var label))
+            // A cut storey's edges are the shell's own (ShellRaw): the text has no such storey.
+            if (labels.TryGetValue((string?)e["storeyId"] ?? "", out var label) && cut?.Contains((string?)e["storeyId"] ?? "") != true)
                 yield return $"{label} edge {(string?)e["a"]}|{(string?)e["b"]}: {(string?)e["role"]}";
     }
 
