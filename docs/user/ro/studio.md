@@ -24,6 +24,19 @@ Poți schița pe patru feluri de vederi:
 - **O secțiune** desenează pe linia ei de tăiere, vertical.
 - **O elevație** sau **un plan de referință**: vezi *Planuri de referință* mai jos.
 
+### Desen pe o fațadă, pas cu pas
+
+Lapin nu are un plan de lucru global (UCS) pe care să-l setezi și apoi să-l resetezi. Fiecare schiță își ia planul ei. Când ieși din schiță, uneltele revin la nivelul etajului, deci nu ai ce reseta. Poți desena un solid pe o fațadă în trei feluri:
+
+1. **Direct pe fațadă.** Deschide fațada din navigator și desenează un contur închis cu uneltele din **Desen**. Apoi pornește **Studio → Extrudare**, alege conturul și scrie adâncimea: o adâncime pozitivă vine spre tine, una negativă intră în clădire. Planul fațadei stă în fața modelului. Ca să-l muți, împreună cu solidele lui, schimbă **Adâncimea planului de schiță** în proprietățile fațadei.
+2. **Un plan de lucru temporar pe o față, în 3D.** E cel mai apropiat de un UCS din CAD.
+   - Pornește **Schiță pe față** (KF) și dă clic pe fațadă. Fațada se luminează: ea e acum planul de lucru.
+   - Pornește **Privește planul** (KP) ca s-o vezi drept.
+   - Desenează cu **Linie**, **Dreptunghi** sau **Cerc**, ori scrie comenzile. Coordonatele sunt ale planului: x merge spre dreapta, y în sus pe față, deci `@1500,0` merge 1,5 m spre dreapta.
+   - Pornește **Termină schița** (<kbd>Enter</kbd>) și trage săgeata de împingere/tragere sau scrie o distanță.
+   - Apasă <kbd>Esc</kbd> ca să ieși din schiță. Așa revii la planul general. Vezi *Schițare în 3D* mai jos.
+3. **Un plan de referință pe care îl păstrezi.** La **Studio → Planuri de lucru** ▾ alege **Plan din vedere** (paralel cu fațada, la distanța pe care o scrii), **Plan pe față** sau **Plan prin 3 puncte**. Planul se deschide în vederea lui, unde desenezi și extrudezi ca pe o fațadă. În 3D, selectează planul și folosește **Schiță pe plan**. Planul rămâne la **Planuri de referință** în navigator. Ce desenezi pe el se mută odată cu el. Vezi *Planuri de referință* mai jos.
+
 ## Cum faci un solid
 
 - **Extrudare** (EXTRUDE) împinge conturul drept în afară. Scrie S pentru ambele sensuri față de schiță, T pentru o înclinare care strânge laturile spre interior, și Cut ca să taie elementele selectate înainte. Ca să meargă până la fața altui element, folosește **Până la → o față…** din proprietățile lui, sau **Extrudează până la față**. Adâncimea, înălțimile și grosimile se scriu în unitatea proiectului, cum spune mesajul (`Depth (mm)`: `2000` înseamnă 2 m).

@@ -24,6 +24,19 @@ You can sketch on four kinds of view:
 - **A section** draws on its cut line, upright.
 - **An elevation** or **a reference plane**: see *Reference planes* below.
 
+### Drawing on a facade, step by step
+
+Lapin has no global work plane (UCS) that you set and reset afterwards. Each sketch takes its own plane. When you leave the sketch, the tools go back to the storey's level, so there is nothing to reset. There are three ways to draw a solid on a facade:
+
+1. **On the elevation itself.** Open the elevation from the project browser and draw a closed outline with the **Draft** tools. Then run **Studio → Extrude**, pick the outline and type the depth: a positive depth comes towards you, a negative one goes into the building. The elevation's plane sits at the front of the model. To move it, and its solids, change **Sketch plane depth** in the elevation's properties.
+2. **A temporary work plane on a face, in 3D.** This is the closest to a CAD UCS.
+   - Run **Sketch on face** (KF) and click the facade. It lights up as the work plane.
+   - Run **Look at plane** (KP) to see it square.
+   - Draw with **Line**, **Rectangle** or **Circle**, or type the commands. The coordinates are the plane's: x runs to the right, y runs up the face, so `@1500,0` goes 1.5 m to the right.
+   - Run **Finish sketch** (<kbd>Enter</kbd>) and drag the push/pull arrow, or type a distance.
+   - Press <kbd>Esc</kbd> to leave the sketch. This is your return to "World". See *Sketching in 3D* below.
+3. **A reference plane you keep.** Under **Studio → Work planes** ▾ choose **Plane from view** (parallel to the elevation, at the offset you type), **Plane on face** or **Plane by 3 points**. The plane opens in its own view, where you draw and extrude as on an elevation. In 3D, use **Sketch on plane** with the plane selected. The plane stays under **Reference planes** in the project browser. What is drawn on it moves with it. See *Reference planes* below.
+
 ## Making a solid
 
 - **Extrude** (EXTRUDE) pushes the outline straight out. Type S for both ways from the sketch, T for a taper that leans the sides in, and Cut to make it cut the elements you selected before. To run it up to another element's face, use **Up to → a face…** in its properties, or **Extrude up to face**. The depth, the heights and the thicknesses are typed in the project's unit, as the prompt says (`Depth (mm)`: `2000` is 2 m).
