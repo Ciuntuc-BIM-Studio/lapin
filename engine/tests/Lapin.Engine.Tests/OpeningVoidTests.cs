@@ -45,6 +45,15 @@ public class OpeningVoidTests
         e.Replace(x.With(attrs: a));
     });
 
+    /// <summary>The run's own insulation thickness; null: its system's.</summary>
+    static void Insulate(MepFixture f, string run, double? thickness) => f.Session.Edit("insulation", e =>
+    {
+        var x = e.Model.Get(run)!;
+        var a = x.CloneAttrs();
+        if (thickness is { } t) a["insulation"] = t; else a.Remove("insulation");
+        e.Replace(x.With(attrs: a));
+    });
+
     /// <summary>A pipe as an imported IFC reference: a vertical cylinder from its stored triangles.</summary>
     static string Riser(MepFixture f, double x, double y, double z0, double z1, double d)
     {
@@ -188,6 +197,8 @@ public class OpeningVoidTests
         var f = new MepFixture();
         var wall = Wall(f);
         var pipe = Pipe(f, 0.16);
+        // A bare pipe first: its heating system's 20 mm of insulation (decision 3710) would make it 200 mm outside; measured at the end.
+        Insulate(f, pipe, 0);
 
         // No opening: a clash.
         var r = Assert.Single(Check(f));
@@ -215,6 +226,21 @@ public class OpeningVoidTests
         r = Assert.Single(Check(f));
         Assert.Equal(OpeningClashes.TooSmall, r.Status);
         Assert.InRange(r.By, 0.02, 0.0255);
+
+        // Insulated as its system says (20 mm round it, decision 3710), the 160 mm pipe is 200 mm outside: it just fits the
+        // 200 mm opening, and keeping 30 mm clear it lacks 20 + 10 mm.
+        Resize(f, pipe, 0.16);
+        Insulate(f, pipe, null);
+        Assert.Equal(OpeningClashes.Ok, Assert.Single(Check(f)).Status);
+        r = Assert.Single(Check(f, 0.03));
+        Assert.Equal(OpeningClashes.TooSmall, r.Status);
+        Assert.InRange(r.By, 0.028, 0.0305);
+        // Its own 9 mm over the system's: 178 mm outside, 11 mm clear on every side.
+        Insulate(f, pipe, 0.009);
+        Assert.Equal(OpeningClashes.Ok, Assert.Single(Check(f, 0.01)).Status);
+        Assert.Equal(OpeningClashes.TooSmall, Assert.Single(Check(f, 0.02)).Status);
+        Insulate(f, pipe, 0);
+        Resize(f, pipe, 0.25);
 
         // As the project's settings and the query say it.
         f.Run("coordination.setSettings", new JsonObject { ["clearance"] = 0.01, ["empty"] = true });
