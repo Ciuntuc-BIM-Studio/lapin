@@ -6,9 +6,10 @@
  * frame draws: the elements whose drawn objects are plain (one material each, no level of detail, nothing lit, no hook of
  * their own) are copied, in world coordinates, into a few merged meshes and line sets, one per material and part of the
  * model (a chunk: a band of 6 m in height by 48 m cells in plan, so an edit or a storey's change merges a chunk again, not
- * the model). While the scene is drawn (`scene.onBeforeRender` to `onAfterRender`) the merged elements are hidden and the
- * merged meshes shown; outside it, the scene is as it was, so every reader of the scene (picking, snaps, the tools, the
- * path tracer's scene, region selection, fit) sees the elements themselves.
+ * the model). A chunk's batches are drawn as parts of pools, one mesh per material and kind over several chunks (mergedPools.ts,
+ * decision 3593: a draw per pool, not per chunk). While the scene is drawn (`scene.onBeforeRender` to `onAfterRender`) the
+ * merged elements are hidden and the merged meshes shown; outside it, the scene is as it was, so every reader of the scene
+ * (picking, snaps, the tools, the path tracer's scene, region selection, fit) sees the elements themselves.
  *
  * How it keeps up: each merged element's state (what is visible in it, its materials, their colours, glow and opacity, its
  * place) is recorded when it is merged. After any change but the camera's (`stale`), the next frame compares: an element
@@ -23,6 +24,7 @@ import { MergedLod, sizeClassOf, type CameraPose, type LodBatch, type LodOptions
 import type { LodCamera } from './lod';
 import { centreOf, ThroughBatch, type ThroughMember } from './mergedThrough';
 import { INSTANCE_FROM, instanceWanted, MergedInstances, sharedLeaf, type InstPlaced } from './mergedInstances';
+import { MergedPool, poolCell, type PartMember, type PoolPart } from './mergedPools';
 
 /** A chunk's size: a band of height and a cell in plan (m). */
 export const CHUNK_Z = 6;
@@ -92,7 +94,7 @@ interface Gathered {
 }
 
 type Leaf = THREE.Mesh | THREE.LineSegments;
-interface Placed { leaf: Leaf; batch: Batch; start: number; count: number }
+interface Placed { leaf: Leaf; batch: ChunkBatch; start: number; count: number }
 
 /** A through batch's member and its element's record. */
 type Owned = ThroughMember & { owner: Rec };
@@ -127,6 +129,19 @@ interface Rec {
   why: MergeWhy | null;
 }
 
+/**
+ * A chunk's batch: what its elements of one material, kind and size class merge into, drawn as a part of its pool (one mesh
+ * per material and kind over several chunks: mergedPools.ts, decision 3593). Its levels are still its own.
+ */
+export interface ChunkBatch extends LodBatch {
+  key: string;
+  chunk: string;
+  part: PoolPart;
+  /** Its elements are left out of the light's captures (`MergedLayer.captureSkip`). */
+  skip: boolean;
+}
+
+/** A batch made whole (a through batch's, buildBatch's): its own mesh. */
 export interface Batch extends LodBatch {
   key: string;
   chunk: string;
@@ -524,7 +539,9 @@ function whyAlone(r: Rec, enabled: boolean): MergeWhy | null {
 export class MergedLayer {
   readonly group = new THREE.Group();
   readonly records = new Map<string, Rec>();
-  readonly batches = new Map<string, Batch>();
+  readonly batches = new Map<string, ChunkBatch>();
+  /** The chunks' batches drawn together, per material and kind over a pool cell (mergedPools.ts, decision 3593). */
+  readonly pools = new Map<string, MergedPool>();
   /** The see-through meshes merged in drawing order, per material over the whole view (mergedThrough.ts, decision 1210). */
   readonly through = new Map<string, ThroughBatch>();
   /** The objects many elements share drawn as instances, per material over the whole view (mergedInstances.ts, decision 2407). */
@@ -573,7 +590,9 @@ export class MergedLayer {
      * The copies of a shared mesh merged (copies3d.ts: furniture, doors, windows; decisions 2407, 2432), and those of them merged per
      * chunk instead of instanced because fewer than INSTANCE_FROM elements draw their mesh.
      */
-    copies: 0, copiesFew: 0 };
+    copies: 0, copiesFew: 0,
+    /** The chunks' batches (each a part of a pool, drawn by its pool's draw: decision 3593). */
+    parts: 0 };
 
   /**
    * `changed`: drawn again (a chunk merged anew); `now`: the clock (the tests' own); `worker`: makes the merge's worker
@@ -607,7 +626,7 @@ export class MergedLayer {
     // render guard's tolerance follows).
     const inst = this.inst.batches.size > 0 && this.inst.relevel(cam, pose, o);
     const changed = this.batches.size > 0 && this.lod.update(cam, pose, this.batches.values(), o);
-    if (changed) for (const b of this.batches.values()) b.object.visible = this.lod.isShown(b.key);
+    if (changed) for (const b of this.batches.values()) b.part.pool.show(b.part, this.lod.isShown(b.key));
     this.stats.linesHidden = this.lod.stats.lines + (this.inst.batches.size ? this.inst.stats.linesHidden : 0);
     this.stats.facesHidden = this.lod.stats.faces;
     return changed || inst;
@@ -664,13 +683,7 @@ export class MergedLayer {
 
   /** Its ranges made degenerate: the merged meshes draw nothing of it. */
   private leave(r: Rec): void {
-    for (const p of r.placed) {
-      const a = p.batch.object.geometry.index!;
-      const arr = a.array as Uint32Array;
-      arr.fill(arr[p.start], p.start, p.start + p.count);
-      a.addUpdateRange(p.start, p.count);
-      a.needsUpdate = true;
-    }
+    for (const p of r.placed) p.batch.part.pool.leave(p.batch.part, p.start, p.count);
     if (r.inst.length) this.inst.setIn(r.inst, false);
     r.in = false;
     this.version++;
@@ -679,14 +692,9 @@ export class MergedLayer {
 
   /** Its ranges as built: drawn from the merged meshes again. */
   private back(r: Rec): void {
-    for (const p of r.placed) {
-      const a = p.batch.object.geometry.index!;
-      (a.array as Uint32Array).set(p.batch.pristine.subarray(p.start, p.start + p.count), p.start);
-      a.addUpdateRange(p.start, p.count);
-      a.needsUpdate = true;
-    }
-    if (r.inst.length) this.inst.setIn(r.inst, true);
     r.in = true;
+    for (const p of r.placed) p.batch.part.pool.back(p.batch.part, p.start, p.count);
+    if (r.inst.length) this.inst.setIn(r.inst, true);
     this.version++;
   }
 
@@ -804,7 +812,9 @@ export class MergedLayer {
 
   /** A chunk's batches made again from what was gathered and merged: the old ones let go, the members placed. */
   private apply(chunk: string, g: Gathered, merged: ReadonlyMap<string, MergedArrays>): void {
-    for (const [k, b] of this.batches) if (b.chunk === chunk) { this.disposeBatch(b); this.batches.delete(k); }
+    // The chunk's batches before: each new one written in its slot when it fits there (mergedPools.ts), the others let go.
+    const old = new Map<string, ChunkBatch>();
+    for (const [k, b] of this.batches) if (b.chunk === chunk) { old.set(k, b); this.batches.delete(k); }
     for (const m of g.members) {
       const r = m.rec;
       r.placed = []; r.in = false; r.baked = null; r.since = null;
@@ -820,12 +830,19 @@ export class MergedLayer {
     for (const [k, list] of g.byKey) {
       const a = merged.get(k);
       if (!a) continue;
-      const { batch, ranges } = batchFrom(k, chunk, list.map((x) => x.leaf), a, g.size.get(k));
-      batch.object.visible = this.lod.isShown(k);
+      const leaves = list.map((x) => x.leaf);
+      const pool = this.poolFor(k, chunk, leaves);
+      const members: PartMember[] = list.map((x, i) => ({ start: a.ranges[i * 2], count: a.ranges[i * 2 + 1], owner: x.rec }));
+      const prev = old.get(k);
+      old.delete(k);
+      const part = pool.place(a, prev?.part ?? null, this.lod.isShown(k), members);
+      const { lines } = kindOf(leaves);
+      const size = g.size.get(k) ?? Infinity;
+      const batch: ChunkBatch = { key: k, chunk, part, skip: k.includes('#k#'), lines, sizeClass: Number(/#z(\d)#/.exec(k)?.[1] ?? 2) as SizeClass, size: Number.isFinite(size) ? size : a.sphere[3] * 2, centre: [a.sphere[0], a.sphere[1], a.sphere[2]], radius: a.sphere[3] };
       this.batches.set(k, batch);
-      this.group.add(batch.object);
-      list.forEach((x, i) => x.rec.placed.push({ leaf: x.leaf, batch, start: ranges[i].start, count: ranges[i].count }));
+      list.forEach((x, i) => x.rec.placed.push({ leaf: x.leaf, batch, start: members[i].start, count: members[i].count }));
     }
+    for (const b of old.values()) this.disposeBatch(b);
     // The merged elements' own buffers let go on the graphics chip (kept in memory for picking; sent again if one draws alone).
     for (const m of g.members) if (m.rec.in) for (const p of m.rec.placed) p.leaf.geometry.dispose();
     if (!this.chunks.get(chunk)?.size) this.chunks.delete(chunk);
@@ -939,18 +956,40 @@ export class MergedLayer {
       drawn++;
       if (reason !== null) aloneDrawn++;
     }
-    this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.batches.size + this.through.size + this.inst.batches.size;
+    this.stats.merged = merged; this.stats.alone = alone; this.stats.batches = this.pools.size + this.through.size + this.inst.batches.size;
+    this.stats.parts = this.batches.size;
     this.stats.instanced = instanced; this.stats.instBatches = this.inst.batches.size;
     this.stats.copies = copies; this.stats.copiesFew = copiesFew;
     this.stats.why = why;
     this.stats.aloneShare = drawn ? aloneDrawn / drawn : 0;
   }
 
-  private disposeBatch(b: Batch): void {
-    this.group.remove(b.object);
-    b.object.geometry.dispose();
-    if (b.ownMaterial) (b.object.material as THREE.Material).dispose();
+  /** A chunk's batch let go: its part's range drawn as nothing, its pool let go once empty. */
+  private disposeBatch(b: ChunkBatch): void {
+    const pool = b.part.pool;
+    pool.free(b.part);
+    if (pool.empty && this.pools.get(pool.key) === pool) { this.pools.delete(pool.key); pool.dispose(); }
   }
+
+  /**
+   * A chunk batch's pool (mergedPools.ts): its key without the chunk and size class, in the chunk's pool cell; made from the
+   * batch's first leaf (its material, a copy unless shared, kind, shadows and render order) the first time.
+   */
+  private poolFor(key: string, chunk: string, leaves: readonly Leaf[]): MergedPool {
+    const pk = `${poolCell(chunk)}#${key.slice(chunk.length + 4)}`;
+    let pool = this.pools.get(pk);
+    if (pool) return pool;
+    const first = leaves[0];
+    const m = first.material as THREE.Material;
+    const shared = !!m.userData.shared;
+    pool = new MergedPool(pk, shared ? m : copyMaterial(m), kindOf(leaves), first, !shared, key.includes('#k#'));
+    this.pools.set(pk, pool);
+    this.group.add(pool.object);
+    return pool;
+  }
+
+  /** The part of a pool's index a chunk's batch holds, as drawn now (the tests'). */
+  indexOf(b: ChunkBatch): ArrayLike<number> { return b.part.pool.indexOf(b.part); }
 
   /**
    * A capture of the light (a reflection probe's faces, the bounced light's cube: Viewport3D's prepareCapture) is drawn
@@ -965,10 +1004,10 @@ export class MergedLayer {
 
   /** Before the scene is drawn: the merged elements hidden, the merged meshes shown (states compared first when stale). */
   before(): void {
-    if (!this.enabled_ || (!this.batches.size && !this.through.size && !this.inst.batches.size)) return;
+    if (!this.enabled_ || (!this.pools.size && !this.through.size && !this.inst.batches.size)) return;
     this.inst.frame();
     if (this.holding) {
-      for (const b of this.batches.values()) if ((b.lines || b.skip) && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
+      for (const p of this.pools.values()) if ((p.lines || p.skip) && p.object.visible) { p.object.visible = false; this.held.push(p.object); }
       for (const b of this.inst.batches.values()) if ((b.lines || b.skip) && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
       for (const b of this.through.values()) if (b.skip && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
     } else if (this.stale_ || this.now() - this.lastFull > 1000) this.check();
@@ -1079,11 +1118,11 @@ export class MergedLayer {
   }
 
   /** How many draws the merged meshes make (those with something in them). */
-  draws(): number { return this.batches.size + this.through.size + this.inst.draws(); }
+  draws(): number { return this.pools.size + this.through.size + this.inst.draws(); }
 
-  /** The merged meshes' objects, per chunk and through batches (a capture puts out their glow). */
+  /** The merged meshes' objects: the pools, the through batches, the instanced draws (a capture puts out their glow). */
   *objects(): IterableIterator<THREE.Mesh | THREE.LineSegments> {
-    for (const b of this.batches.values()) yield b.object;
+    for (const p of this.pools.values()) yield p.object;
     for (const b of this.through.values()) yield b.object;
     yield* this.inst.objects();
   }
@@ -1093,7 +1132,8 @@ export class MergedLayer {
     this.runner.dispose();
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
-    for (const b of this.batches.values()) this.disposeBatch(b);
+    for (const p of this.pools.values()) p.dispose();
+    this.pools.clear();
     this.batches.clear();
     for (const b of this.through.values()) b.dispose();
     this.through.clear();

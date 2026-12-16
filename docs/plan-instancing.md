@@ -1089,3 +1089,88 @@ twice (the shadow cascades): 1,026 real draws, and its uniform arrays (probes, l
 Next, ranked: merge across plan chunks (383 → about 142 batches: the chunk batches are now most of the draws); end the
 per-frame matrix walk (three's `updateMatrixWorld` over 95,000 objects); upload the realistic view's uniform arrays (probes,
 lights) once a frame instead of once a draw.
+
+## Orbiting, step 3: the chunks drawn together, matrices only when moved (decision 3593, 15.12.2026)
+
+Step 2 left the merged drawing's chunk batches as most of a moving frame's draws (383 of about 510 on the stress tower: its
+46 chunks, each with a mesh per material, kind and size class), and the main thread walking the elements' matrices on every
+frame (about 2 ms).
+
+**Why the chunks exist** (and what still needs them): a chunk (6 m high, 48 m cells in plan) is what an edit merges again.
+An element added, rebuilt or settled after a change marks its chunk dirty, and the chunk's elements are gathered, merged (on the
+page in slices of 24 ms, or in the worker) and placed again; nothing else in the model is touched. The levels of detail
+(mergedLod.ts) decide per chunk batch, by its sphere and its biggest element; three culled each batch by its own sphere. Picking,
+sections, shadows, captures and the glass (mergedThrough.ts, merged over the whole view already) do not depend on the chunks.
+
+**The chunks drawn together** (`mergedPools.ts`). A chunk still merges alone, but its batch is now a part of a pool: one mesh
+(one draw) per material and kind over a pool cell of four bands (24 m) by two cells a side in plan (96 m), the size class left
+out of the pool's key (the levels stay per part).
+
+- **An edit**: the chunk's new arrays go in its own slot when they fit (each slot keeps a 32nd more room, a wall moved keeps its
+  corners) and only that range is uploaded; a part that outgrows its slot goes after the others, and a pool that is full, or a
+  quarter holes, is copied once into buffers half again as large, its holes closed. The other chunks are never merged again.
+- **An element out of the batches** (lit, hidden, isolated, changed): its index range drawn as nothing in the pool, given back
+  from the part's own index, as in its chunk's mesh before.
+- **Levels**: a part left out is its whole range drawn as nothing, and comes back with its elements that are out still out; a
+  pool with no part shown is not drawn.
+- **Slots start on a whole triangle** (and a whole segment): a slot's index entries are a multiple of six. The draw reads its
+  index three at a time from the start, so a slot starting elsewhere joins the corners of its neighbours into fans; the render
+  guard found it at once (every Drawing case), the tests now read the pools that way.
+- **Culling**: three culls a pool by the sphere round its parts, so what a close view draws for nothing is bounded by the pool
+  cell, not the model (merging every chunk would draw the whole tower at every close view, and its shadow cascades again).
+- **Picking, sections, captures, shadows, the still frame, the glass**: unchanged (a pool is never picked, the view's clipping
+  planes cut it, a capture leaves out the pools of lines and of skipped elements as it did the batches).
+- `lapin.mergePool3d` = '0' draws each chunk on its own again (a pool per chunk).
+
+**Matrices only when an element moves** (`heldMatrices.ts`). Decision 2272 made each element's outer group compare its place and
+its parent's world matrix on every frame and pass its subtree by when nothing changed; on the tower that was still a call and 26
+numbers for each of 6,247 elements, about 2 ms a frame (the profile's `updateMatrixWorld`, read from all over the memory). Now an
+element's outer group says when it moves: its position and scale are written through accessors that mark it, its rotation and
+quaternion through their change callbacks (three's own keep them in step). The view's scene (`holdScene`) walks its children as
+three does but passes a held element by on one flag read unless it moved, the scene moved or it was asked for
+(`matrixWorldNeedsUpdate`); a moved element is updated whole on the next frame. Every other child (the camera's rig, gizmos,
+grips, previews, the merged drawing, lights) is updated as three does, forced as before; Move3D's carry needs nothing new.
+
+Measured as steps 1 and 2 were (M1 Max, Chrome 159 on Metal, vsync off, canvas 1886 × 1247, a production build, a Release
+engine, a real 500 Hz drag of 3 s, *Effects while moving* Automatic, resolution while moving off), from the reset pose and from
+a close one (the same direction at 0.15 of the distance: five storeys of the facade fill the view), base (step 2, 499644e4a)
+and this build one right after the other, each run started with the 1-minute load under 9. The machine was busier than for
+step 2 (its swap full, other builds in between), so the base's own times are slower than step 2's table: only each pair is
+compared. Drawing and Realistic: two pairs of two runs (four runs each); Diagram and Medium: one pair of two runs; medians.
+The graphics process is the GPU process's main thread per frame in a trace; the triangles are those of the plain draws (the
+instanced ones apart).
+
+| Orbiting the stress tower, base → now | Drawing | Diagram | Medium | Realistic |
+|---|---|---|---|---|
+| Frame interval p50 (p95), ms, reset pose | 6.5 (8.0) → 4.1 (5.3) | 8.9 (18.2) → 7.4 (24.0) | 14.5 (122) → 10.6 (108) | 17.1 (95) → 8.8 (99) |
+| Frame interval p50 (p95), ms, close pose | 6.2 (8.2) → 4.5 (8.9) | 9.6 (29.6) → 8.2 (31.1) | 12.6 (151) → 7.5 (154) | 17.6 (123) → 12.6 (98) |
+| Main thread of a frame (`draw`), p50, ms, reset / close | 4.6 / 4.4 → 2.2 / 2.4 | 6.2 / 7.0 → 3.9 / 4.7 | 9.8 / 9.6 → 5.6 / 4.4 | 12.9 / 15.0 → 4.9 / 9.4 |
+| Real draws, reset / close | 506 / 409 → 227 / 227 | 498 / 795 → 217 / 385 | 501 / 1,165 → 252 / 545 | 1,051 / 1,615 → 495 / 810 |
+| Graphics process, ms a frame, reset pose | 6.1 → 4.4 | 8.7 → 7.8 | 17.7 → 14.2 | 21.0 → 15.9 |
+| GPU time of a frame (timer query), ms, close pose | 3.6 → 2.7 | 5.8 → 5.1 | 12.9 → 11.0 | 33.7 → 25.4 |
+| Triangles of the plain draws, close pose | 282k → 346k | 600k → 662k | 916k → 968k | 1.18 M → 1.33 M |
+
+The close pose draws a tenth to a quarter more triangles (the pools cull by their cell, and their slots' room), yet every
+display is faster there too: the draws halve and the GPU time falls. Merging every chunk of the tower into one pool per
+material and kind (43 pools; measured as a variant) was a little faster still in Drawing (3.9 ms reset and close) but slower in
+Realistic's close pose (13.6 against 12.6 ms; its main thread 11.8 against 9.4 ms), its shadow cascades drawing the whole tower
+each, and it would draw a whole city at every close view; the pool cell stays 24 m by 96 m. The still frame after a drag is
+the same or faster (Medium 34 → 20 ms, the median of seven; Diagram 22 → 10 ms), and the still pictures, before and after a drag
+in every display and in the close pose, differ from the base build's only in the performance panel's numbers (at most 0.27 %
+of pixels faintly). The render guard passes its 42 cases.
+
+An edit (a wall of the tower moved 5 cm and back, three times, in two runs per build): the merge's time on the page per edit
+was 710 ms on the base (median of 11; 500–1,160) and 580 ms now (median of 12; 490–920, and one of 2.9 s, an edit whose frames
+stalled for 3 s as one of the base's did), from the view's new object to the merged drawing settled 5.0 s and 4.6 s (mostly the
+merge's own waits, SETTLE_MS and the slices); the engine's command itself took 3–44 s on that loaded machine.
+An edit still merges only the chunks its rebuilt elements fall in; writing them into their slots costs about what making their
+meshes did.
+
+The scale guard (perf-guard.mjs) now draws 194 / 367 / 390 / 591 real draws in its turning frames (461 / 865 / 878 / 1,346 on
+main); the budgets are 240 / 450 / 470 / 720.
+
+What remains: Realistic's uniform arrays (probes, lights) uploaded at every draw, the next item; Medium's still frame switching
+the occlusion's normal material between instanced and plain draws at each shape (step 2); the merged drawing's
+`throughFrame`, which walks the scene each frame for the glass's blockers (about 0.4 ms on the tower), and its state comparison
+every second (`check`, a walk of every element: the p95 of a turn); Realistic's close pose is now bound by its GPU time
+(shadow cascades and probes over a million triangles).

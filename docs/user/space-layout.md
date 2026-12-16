@@ -53,6 +53,8 @@ The list holds the `need` lines of the layout's text (a kitchen open to the livi
 
 **Adjust** straightens a rough drawing. It moves the lines toward each room's target net area, keeping who touches whom: walls on axes stay on their axes, the other lines go onto 10 cm steps, rooms keep a sensible least width and proportion and a door's width on their wall with the hall, locked rooms stay put. The proposal is drawn dashed orange over your layout, the lines that move thicker, with what could not be met and why. **Accept** writes it into the layout; **Discard** leaves it as it was.
 
+Adjust also aims at the **requirements** that moving lines can meet: a door's 0.90 m between two rooms (`need wc door hall`), a least width (read on each part of an L-shaped room, so a narrow leg is widened too), an area range, a proportion, a shared side kept long enough to use, a façade side, a room kept over the one below; and at each room's target within 10 % and Lapin's indicative minimums. Under the proposal it says how many requirements fail as drawn and with the proposal, which ones it fixes, and, for each it cannot meet, why: **Needs a different cut** (two rooms that should not touch, or should and do not, a room with no side on the façade asked for: moving lines keeps who touches whom, so cut again or move a block), **Needs another role on a side** (an `edge` line gives it), or **Held by the other requirements**. A requirement met as drawn is never broken by the proposal.
+
 ![Adjust's proposal over the ground floor: the line between the kitchen and the living room moved toward their targets](shots/space-layout-adjust.webp)
 
 ## Build

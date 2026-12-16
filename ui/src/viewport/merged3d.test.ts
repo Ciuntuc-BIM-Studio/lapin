@@ -30,7 +30,7 @@ const drawnTriangles = (layer: MergedLayer, kind: 'M' | 'L') => {
   let n = 0;
   for (const b of layer.batches.values()) {
     if (!b.key.includes(kind === 'M' ? '#M' : '#L#')) continue;
-    const a = b.object.geometry.index!.array as Uint32Array;
+    const a = layer.indexOf(b);
     const step = kind === 'M' ? 3 : 2;
     for (let i = 0; i + step - 1 < a.length; i += step) if (step === 3 ? a[i] !== a[i + 1] || a[i] !== a[i + 2] : a[i] !== a[i + 1]) n++;
   }
@@ -132,7 +132,7 @@ describe('MergedLayer', () => {
     expect(drawnTriangles(layer, 'M')).toBe(36);
     expect(drawnTriangles(layer, 'L')).toBe(6);
     // The edges' batch draws with the shared material itself.
-    expect([...layer.batches.values()].find((b) => b.key.includes('#L#'))!.object.material).toBe(EDGES);
+    expect([...layer.batches.values()].find((b) => b.key.includes('#L#'))!.part.pool.object.material).toBe(EDGES);
     expect(layer.group.visible).toBe(false);
     layer.before();
     expect(els.every((e) => !e.visible)).toBe(true);
@@ -163,7 +163,7 @@ describe('MergedLayer', () => {
     layer.check();
     expect(layer.records.get('a')!.in).toBe(true);
     expect(drawnTriangles(layer, 'M')).toBe(24);
-    for (const b of layer.batches.values()) expect(b.object.geometry.index!.array).toEqual(b.pristine);
+    for (const b of layer.batches.values()) expect(Array.from(layer.indexOf(b))).toEqual(Array.from(b.part.pristine, (v) => v + b.part.vStart));
   });
 
   it('an element that stays changed is merged again with its chunk once it settles', () => {
@@ -226,7 +226,7 @@ describe('MergedLayer', () => {
     layer.sync(live(...low, high));
     layer.tick(1e9);
     expect(chunkOf(high)).not.toBe(chunkOf(low[0]));
-    const highBatches = [...layer.batches.values()].filter((b) => b.chunk === chunkOf(high)).map((b) => b.object);
+    const highBatches = [...layer.batches.values()].filter((b) => b.chunk === chunkOf(high));
     expect(highBatches.length).toBe(2);
     // 'b' rebuilt (a new object), 'a' deleted.
     const b2 = element('b', 2, 0, 0x123456);
@@ -235,7 +235,7 @@ describe('MergedLayer', () => {
     layer.tick(1e9);
     expect(layer.records.get('b')!.object).toBe(b2);
     expect(layer.records.get('b')!.in).toBe(true);
-    expect([...layer.batches.values()].filter((b) => b.chunk === chunkOf(high)).map((b) => b.object)).toEqual(highBatches);
+    expect([...layer.batches.values()].filter((b) => b.chunk === chunkOf(high))).toEqual(highBatches);
     expect(drawnTriangles(layer, 'M')).toBe(24);
   });
 

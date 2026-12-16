@@ -183,11 +183,16 @@ class Layouts:
 
     def adjust(self, layout: Layout | str, rules: dict | None = None, **options: Any) -> dict:
         """Adjust (decision 3588): the layout's lines moved, who touches whom kept, toward each space's target net area with
-        its widths, proportions and doors; shell and structural lines on their axes, partitions on the module. Not applied:
-        ``{ok, text, layout, spaces, unmet, moved, score, sameTopology, ms}``, ``layout`` the proposal as a ``Layout`` (build
-        it, or write its ``text`` into the layout cell). ``rules`` as for ``build`` (its ``types`` give the thicknesses);
-        options: ``allow_axis_change``, ``max_move`` (m, 1.5), ``door`` (m, 0.90), ``locked`` (ids), ``spaces``
-        (``{id: {target, width, ratio, locked}}``), ``access`` (pairs needing a door), ``thickness`` (``{role: m}``)."""
+        its widths, proportions and doors, and toward its ``need`` lines that moving lines can meet (``door``, ``width``,
+        ``area``, ``ratio``, a side shared kept usable, a façade side, a stacking kept); shell and structural lines on their
+        axes, partitions on the module. Not applied: ``{ok, text, layout, spaces, unmet, moved, score, sameTopology, checks,
+        ms}``, ``layout`` the proposal as a ``Layout`` (build it, or write its ``text`` into the layout cell). ``checks`` is
+        ``{before: {passed, failed}, after: {passed, failed}, fixed, stillFailing, broken}``, each a list of checks as
+        ``checks()`` gives them; ``unmet`` says why each requirement still fails (``kind`` ``cut``: it needs a different cut,
+        ``role``: another role on a side, ``need``: held by the rest; ``need`` names the requirement). ``rules`` as for
+        ``build`` (its ``types`` give the thicknesses); options: ``allow_axis_change``, ``max_move`` (m, 1.5), ``door`` (m,
+        0.90), ``locked`` (ids), ``spaces`` (``{id: {target, width, ratio, locked}}``), ``access`` (pairs needing a door
+        beyond the ``door`` needs), ``thickness`` (``{role: m}``), ``north`` (degrees; else the project's true north)."""
         lay = layout if isinstance(layout, Layout) else Layout(layout, client=self._client)
         camel = {"allow_axis_change": "allowAxisChange", "max_move": "maxMove"}
         opts: dict = {}

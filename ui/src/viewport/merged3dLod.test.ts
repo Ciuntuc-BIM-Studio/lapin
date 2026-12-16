@@ -45,7 +45,7 @@ describe('size classes', () => {
     expect(keys.filter((k) => k.includes('#z2#'))).toHaveLength(2);
     const win = [...layer.batches.values()].find((b) => b.key.includes('#z0#') && b.lines)!;
     expect(win.size).toBeCloseTo(1.2);
-    expect(win.object.geometry.index!.array).toBeInstanceOf(Uint16Array);
+    expect(win.part.pool.object.geometry.index!.array).toBeInstanceOf(Uint16Array);
   });
 });
 
@@ -58,12 +58,16 @@ describe('relevel', () => {
     const winFaces = [...layer.batches.values()].find((b) => b.key.includes('#z0#') && !b.lines)!;
     const facadeLines = [...layer.batches.values()].find((b) => b.key.includes('#z2#') && b.lines)!;
     expect(layer.relevel(...cam(200), ON)).toBe(true);
-    expect(winLines.object.visible).toBe(false);
-    expect(winFaces.object.visible).toBe(true);
-    expect(facadeLines.object.visible).toBe(true);
+    expect(winLines.part.shown).toBe(false);
+    expect(Array.from(layer.indexOf(winLines)).every((i) => i === 0)).toBe(true); // drawn as nothing in its pool
+    expect(winFaces.part.shown).toBe(true);
+    expect(facadeLines.part.shown).toBe(true);
+    expect(facadeLines.part.pool).toBe(winLines.part.pool); // one draw for both classes' edges
+    expect(facadeLines.part.pool.object.visible).toBe(true);
     expect(layer.stats.linesHidden).toBe(1);
     expect(layer.relevel(...cam(8), ON)).toBe(true);
-    expect(winLines.object.visible).toBe(true);
+    expect(winLines.part.shown).toBe(true);
+    expect(Array.from(layer.indexOf(winLines))).toEqual(Array.from(winLines.part.pristine, (v) => v + winLines.part.vStart));
   });
 
   it('a selected (lit) element is drawn as itself with all its edges, whatever the distance', () => {
