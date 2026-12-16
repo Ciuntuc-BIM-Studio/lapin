@@ -47,7 +47,7 @@ Sub program, **Cerințe** arată ce trebuie să îndeplinească planul, ✓ înd
 
 ![O cerință sub mouse: baia de sus deasupra dușului de jos](shots/space-layout-checks.webp)
 
-Lista cuprinde rândurile `need` din textul compartimentării (o bucătărie deschisă spre living, un dormitor cu ușă spre hol, livingul spre sud, baia deasupra celei de dedesubt, o lățime minimă, un interval de arie: vezi [Scripturi Python](python.md#cerinte-ce-trebuie-sa-indeplineasca-compartimentarea)), aria țintă a fiecărei încăperi (îndeplinită la 10 %, socotită **utilă**, între pereți), scara în același loc pe fiecare etaj și, marcate *orientativ*, dimensiunile la care o încăpere nu ajunge după minimele aproximative ale lui Lapin: sunt doar avertismente, niciodată un normativ.
+Lista cuprinde rândurile `need` din textul compartimentării (o bucătărie deschisă spre living, un dormitor cu ușă spre hol, livingul spre sud, baia deasupra celei de dedesubt, o lățime minimă, un interval de arie: vezi [Scripturi Python](python.md#cerinte-ce-trebuie-sa-indeplineasca-compartimentarea)), aria țintă a fiecărei încăperi (îndeplinită la 10 %, socotită **utilă**, între pereți), scara în același loc pe fiecare etaj și, marcate *orientativ*, dimensiunile la care o încăpere nu ajunge după minimele aproximative ale lui Lapin: sunt doar avertismente, niciodată un normativ. Când compartimentarea are rânduri `brief` (le scrie promptul unui notebook: vezi [mai jos](#tema-verificata)), lista începe cu verificările temei, marcate *temă*.
 
 ## Ajustează
 
@@ -85,6 +85,19 @@ Notebook-ul de exemplu `python/examples/house_p1e.py` merge tot drumul pentru un
 4. **Ajustează**, în celulă sau în cod;
 5. **construirea** cu regulile ei;
 6. o celulă de **rezultat** cu ariile utile față de cele țintă, vitrarea fiecărei încăperi și cerințele, păstrată cu proiectul.
+
+### Tema, verificată
+
+Un model local mic poate scrie o compartimentare care se citește bine și totuși ignoră tema: dormitoarele la parter, fără scară, o încăpere luată din exemplul lui Lapin. De aceea, înainte să scrie compartimentarea, modelul rezumă tema în câteva rânduri `brief`, câte unul pe nivel, iar Lapin verifică compartimentarea față de ele:
+
+```
+brief P: living, kitchen, bath, hall, stair
+brief E: 2 bedroom, bath, hall, stair, terrace
+```
+
+Un element este un număr (când sunt mai multe), funcțiunea încăperii (living, kitchen, dining, bedroom, bath, wc, hall, storage, office, technical, stair, terrace…, în engleză, ca în restul textului) și, când tema o dă, o arie în m². Unde tema spune un număr limpede (P+1E, casă parter, trei dormitoare, *three bedrooms*), Lapin corectează rezumatul după el și adaugă scara și un hol pe fiecare nivel al unei case cu mai multe. Rândurile stau în capul celulei de compartimentare, unde le citești și le modifici ca pe orice alt rând.
+
+Lista de cerințe începe apoi cu verificările temei, marcate *temă*: nivelurile, fiecare încăpere cerută pe nivelul ei (și aria ei utilă la 15 % când tema o dă), nimic pe un nivel în plus față de ce cere tema (holurile nu se socotesc) și scara pe fiecare nivel. Treci cu mouse-ul peste una ca să-i luminezi încăperile. Când compartimentarea modelului nu le îndeplinește, Lapin îl mai întreabă o dată, spunându-i ce a cerut tema și ce are compartimentarea („the brief asks for 2 bedroom on E; the layout has none there; on P: bed1, bed2”), și păstrează răspunsul care ratează mai puține. Modelele mici tot mai ratează unele: corectează arborii de tăieturi de mână sau scrie dedesubt un prompt care cere repararea verificărilor neîndeplinite.
 
 ![Celula de compartimentare a exemplului: parterul desenat sub textul lui, cerințele îndeplinite](shots/space-layout-cell.webp)
 

@@ -47,7 +47,7 @@ Below the programme, **Requirements** lists what the plan must meet, ✓ met or 
 
 ![A requirement hovered: the bathroom upstairs over the shower room below](shots/space-layout-checks.webp)
 
-The list holds the `need` lines of the layout's text (a kitchen open to the living room, a bedroom with a door on the hall, the living room facing south, the bathroom over the one below, a least width, an area range: see [Python scripts](python.md#requirements-what-the-layout-must-meet)), each room's target area (met within 10 %, counted **net**, inside the walls), the stair in the same place on every storey, and, marked *indicative*, the sizes a room falls short of by Lapin's own rough minimums: these are only warnings, never a norm.
+The list holds the `need` lines of the layout's text (a kitchen open to the living room, a bedroom with a door on the hall, the living room facing south, the bathroom over the one below, a least width, an area range: see [Python scripts](python.md#requirements-what-the-layout-must-meet)), each room's target area (met within 10 %, counted **net**, inside the walls), the stair in the same place on every storey, and, marked *indicative*, the sizes a room falls short of by Lapin's own rough minimums: these are only warnings, never a norm. When the layout has `brief` lines (a notebook's prompt writes them: see [below](#the-brief-checked)), the list starts with the brief's checks, tagged *brief*.
 
 ## Adjust
 
@@ -85,6 +85,19 @@ The example notebook `python/examples/house_p1e.py` goes the whole way for a gro
 4. **Adjust**, in the cell or in code;
 5. the **build** with its rules;
 6. a **result** cell with the net areas against their targets, the glazing of each room and the requirements, kept with the project.
+
+### The brief, checked
+
+A small local model can write a layout that reads well and still ignores the brief: the bedrooms downstairs, no stair, a room taken from Lapin's own example. So before it writes the layout, the model sums the brief up in a few `brief` lines, one per storey, and Lapin checks the layout against them:
+
+```
+brief P: living, kitchen, bath, hall, stair
+brief E: 2 bedroom, bath, hall, stair, terrace
+```
+
+An item is a count (when more than one), a room's function (living, kitchen, dining, bedroom, bath, wc, hall, storage, office, technical, stair, terrace…) and, when the brief gives one, an area in m². Where the brief states a number plainly (P+1E, a single-storey house, three bedrooms, *trei dormitoare*), Lapin corrects the summary with it, and it adds the stair and a hall to every storey of a house with several. The lines go at the top of the layout cell, where you read and edit them like any other line.
+
+The requirements list then starts with the brief's checks, tagged *brief*: the storeys, each room the brief asks for on its storey (and its net area within 15 % when the brief gives one), nothing on a storey that the brief did not ask for (halls aside), and the stair on every storey. Hover one to light the rooms it is about. When the model's layout misses them, Lapin asks it once more, telling it what the brief asked and what the layout has ("the brief asks for 2 bedroom on E; the layout has none there; on P: bed1, bed2"), and keeps the answer that misses fewer. Small models still miss some: fix the cut trees by hand, or write a prompt below that asks to fix the failing checks.
 
 ![The example's layout cell: the ground floor drawn under its text, the requirements met](shots/space-layout-cell.webp)
 

@@ -180,7 +180,7 @@ need bed1 ratio 1.5             latura lungă cel mult de 1,5 ori cea scurtă
 
 #### Cere o compartimentare
 
-O celulă prompt poate scrie compartimentarea pentru tine. Descrie casa: *o casă P+1E pentru 4, trei dormitoare la etaj, livingul spre sud*. Răspunsul e o celulă de compartimentare (axe, încăperile cu ariile lor, cerințe, o primă tăiere a fiecărui etaj) și o celulă de cod care o construiește; Lapin citește compartimentarea înainte s-o păstreze și, dacă un rând nu se citește, îi cere modelului o dată să-l corecteze. Sub o compartimentare, un prompt ca *repară verificările care nu trec* rescrie pe loc acea celulă, păstrându-i cerințele. Verifică rezultatul: prima tăiere a unui model mic e un început, pe care îl muți apoi de mână.
+O celulă prompt poate scrie compartimentarea pentru tine. Descrie casa: *o casă P+1E pentru 4, trei dormitoare la etaj, livingul spre sud*. Răspunsul e o celulă de compartimentare (axe, încăperile cu ariile lor, cerințe, o primă tăiere a fiecărui etaj) și o celulă de cod care o construiește; Lapin citește compartimentarea înainte s-o păstreze și, dacă un rând nu se citește, îi cere modelului o dată să-l corecteze. Întâi modelul rezumă tema în rânduri `brief` în capul celulei de compartimentare (`brief E: 3 bedroom, bath, hall, stair`: ce trebuie să conțină fiecare nivel), iar cerințele încep cu verificările temei; o compartimentare care le ratează mai e cerută o dată, cu ce a cerut tema și ce are compartimentarea ([tema, verificată](space-layout.md#tema-verificata)). Sub o compartimentare, un prompt ca *repară verificările care nu trec* rescrie pe loc acea celulă, păstrându-i cerințele. Verifică rezultatul: prima tăiere a unui model mic e un început, pe care îl muți apoi de mână.
 
 ### O notă de calcul
 
