@@ -1,12 +1,12 @@
 ---
 title: Anvelopă
 order: 46.5
-summary: Modelezi o singură dată corpul clădirii, pe etaje, dintr-o piesă parametrică: amprenta fiecărui etaj e tăiată la înălțimea planului lui, urmează cotele etajelor, preia etajul de dedesubt până când retragi sau scoți o fațadă și se construiește în pereți, planșee și o încăpere pe etaj.
+summary: Modelezi o singură dată corpul clădirii, pe etaje, dintr-o piesă parametrică, îl tai în celule cu cuțite care își păstrează referințele (o axă, o distanță față de axă, o valoare din notebook) și îl construiești în pereți, planșee și încăperi cu aceleași ID-uri de fiecare dată.
 ---
 
 **Anvelopa** e corpul clădirii înainte de încăperi: câte o amprentă pe etaj, tăiată dintr-o piesă parametrică la înălțimea de secționare a planului fiecărui etaj. Rămâne doar în proiect și nu se scrie niciodată în IFC; pereții, planșeele și încăperile pe care le construiește sunt elemente obișnuite și se exportă ca de obicei.
 
-Aceasta e prima parte a unei unelte mai mari. Ce merge acum: corpul, etajele lui, retragerile și consolele și construirea cu o încăpere pe etaj. Tăierea corpului în încăperi cu cuțite, alocarea încăperilor, Ajustarea și stilurile vin în etapele următoare; pașii lor se văd deja, estompați.
+Ce merge acum: corpul, etajele lui, retragerile și consolele, cuțitele care taie fiecare etaj în celule, încăperile făcute din celule, cerințele și verificările, Ajustează pe cuțite, stilurile, celulele de compartimentare ale notebook-ului desenate dintr-o anvelopă și construirea a tot. Pașii care urmează se văd estompați.
 
 ## Pornești o anvelopă
 
@@ -30,20 +30,127 @@ Modul de editare funcționează ca în Blender: editezi modelul abstract, iar mo
 
 **Parametri:** scrii o nouă *Lățime* sau *Adâncime*. Modificările tale urmează, fiindcă fiecare își amintește încotro e orientată latura ei.
 
+## Cuțite
+
+Un **cuțit** e o tăietură verticală prin corp, desenată în plan ca o linie. Cuțitele taie amprenta fiecărui etaj în **celule**, iar fiecare celulă devine o încăpere cu pereți pe cuțite. Alegi **Cuțite** în pașii panoului sau în fila *Anvelopă*.
+
+- **Axele grilei taie singure fiecare etaj.** Ele sunt structura, desenată o singură dată. Un etaj peste o grilă de două travee pe două pornește cu patru celule. Debifează *Axele grilei taie fiecare etaj* ca să lucrezi fără ele.
+- **Desenezi un cuțit:** tragi o linie peste amprentă. Lângă o axă, cuțitul se așază pe axă și o păstrează; în alt loc e liber, pe modulul de 10 cm. Un capăt care se oprește pe alt cuțit face un **T**: cuțitul merge doar până la acel cuțit, ca un perete despărțitor care se oprește la coridor. Altfel merge peste toată amprenta.
+- **Pe ce etaje:** un cuțit nou taie etajul pe care îl editezi. Bifează *Cuțite noi pe fiecare etaj*, sau apasă *Fiecare etaj* pe un cuțit selectat, ca să taie toate etajele.
+- **Referința lui:** fiecare cuțit își amintește de la ce e măsurat, niciodată o coordonată izolată:
+
+| Referință | Arătată ca | Când se mută referința |
+|---|---|---|
+| O axă | B | cuțitul rămâne pe axă |
+| O axă și o distanță față de axă | B + 1.20 | urmează axa și păstrează distanța |
+| O valoare din notebook | B + hall_w | Run all din notebook îl mută |
+| Liber | 5.40 | rămâne unde e; Ajustează îl poate muta |
+
+![Un cuțit la o distanță față de axa 2: cota până la axa lui se vede sub plan](shots/shell-knife-offset.webp)
+
+- **Selectezi și muți:** dai clic pe un cuțit ca să-l selectezi. Cota lui până la axă se vede sub plan, iar panoul arată referința, distanța față de axă, etajele și capetele lui. Tragi cuțitul selectat ca să-l muți: un cuțit pe o axă păstrează axa și își schimbă distanța; unul liber se mută pe modulul de 10 cm. Ține apăsat <kbd>Alt</kbd> când tragi ca să-l desprinzi de axă; lasă-l pe o axă ca să-l legi de ea. Un gest care începe pe un cuțit neselectat desenează de acolo un cuțit nou.
+- **Îl scrii:** în panou, alegi axa (sau *Liber (pe modul)*), scrii distanța față de axă sau poziția, ori numești o **valoare din notebook** (`hall_w`). Până rulează notebook-ul, scrie lângă ea numărul valorii.
+- **Celule:** fiecare celulă are ID-ul și aria. ID-ul numește ce mărginește colțul ei de sud-vest, de exemplu `2.A` (la est de axa 2, la nord de axa A) sau `k1.k2`. Rămâne la fel cât timp cuțitele se mută fără să se încrucișeze.
+
+![Cuțitele taie parterul în șapte celule: axele, un cuțit la o distanță față de axa 2 și un T care se oprește la el](shots/shell-knives.webp)
+
+**Ajustează** propune locuri mai bune pentru cuțite, spre ariile țintă, lățimile și proporțiile încăperilor, ca [Ajustează din compartimentare](space-layout.md). Se mută doar cuțitele libere și cele cu distanță față de axă. Un cuțit pe o axă, un cuțit la o valoare din notebook și laturile amprentei rămân unde sunt. Cuțitele care s-ar muta sunt listate cu locul unde merg și desenate punctat, cu verde. *Acceptă* le păstrează în schiță, iar *Renunță la el* le abandonează.
+
+## Fațade înclinate și cuțite oblice
+
+O amprentă cu o latură înclinată (o fațadă în unghi) se taie în **celule poligonale**: fiecare celulă ia forma pe care i-o dau fațada și cuțitele. Un gest desenat la mai mult de 15° față de ambele axe trasează un **cuțit oblic** prin cele două capete ale lui, pe modulul de 10 cm; un capăt pe alt cuțit se oprește acolo, ca un T. Un etaj cu un cuțit oblic se taie tot în poligoane.
+
+![O fațadă estică înclinată, un cuțit peste x și un cuțit oblic care se oprește la el: trei celule tăiate](shots/shell-cut.webp)
+
+Celulele tăiate primesc încăperi, cerințe și stiluri ca celelalte. Anvelopa le construiește singură: un perete pe fiecare latură a amprentei (și pe cea înclinată), un perete unde se întâlnesc două încăperi (pe o axă unul structural, altfel un perete despărțitor), o încăpere pentru fiecare încăpere din program și planșeul pe amprentă.
+
+![Construit: peretele înclinat, peretele despărțitor oblic și o încăpere pe celulă](shots/shell-cut-built.webp)
+
+## Încăperi
+
+Alege **Încăperi** ca să dai celulele încăperilor dorite. Panoul arată **programul** ca o paletă: fiecare încăpere cu culoarea ei, aria ei pe etajul acesta și aria țintă.
+
+- **Adaugi o încăpere:** alegi *Încăpere* și funcția ei (Living, Dormitor, Baie…), *Scară* sau *Spațiu exterior*, scrii o arie țintă dacă ai una și apeși *Adaugă*. Încăperea nouă devine pensula.
+- **Îi dai celule:** dai clic pe o celulă sau tragi peste mai multe. Celulele aceleiași încăperi formează o singură încăpere, fără perete între ele, așa că două celule fac un L. Un clic pe o celulă pe care încăperea o are deja o eliberează. *Radieră (neatribuit)* eliberează fiecare celulă pe care o pictezi.
+- **Celulele neatribuite** sunt hașurate cu roșu și listate sub paletă, cu aria lor. Verificările o spun și ele (*27.0 m² neatribuit la Parter*). La construire, fiecare rămâne o încăpere separată, așa că amprenta rămâne întreagă.
+- **Spațiu exterior:** o celulă dată unui spațiu exterior (o terasă, o logie) rămâne în afara conturului încălzit. Pereții anvelopei o ocolesc.
+- **Cerințe:** scrii cerințele, câte una pe rând, ca în [compartimentare](space-layout.md#cerinte): `kitchen ~ living`, `bed1 facade S`, `bath over bath`. Verificările de sub ele arată ✓ sau ✗ după fiecare modificare, cu țintele și minimele orientative ale lui Lapin.
+
+![Pasul Încăperi: programul ca paletă, livingul pe două celule, celulele neatribuite hașurate, cerințele verificate](shots/shell-rooms.webp)
+
+Odată ce o încăpere are celule, construirea îi pune ușile și ferestrele după funcție, prin configuratorul de încăperi, ca la compartimentare. O scară din program se construiește ca scară.
+
+## Mansarde, acoperișuri și spații pe două niveluri
+
+**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale. Verificările spun și ele cele trei arii.
+
+![O mansardă sub un corp cu două ape: ariile după înălțimea liberă și celula de vest deschisă ca spațiu pe două niveluri](shots/shell-attic.webp)
+
+**Acoperișul.** Pasul **Acoperiș** arată acoperișul propus de fețele înclinate ale corpului: într-o apă când ele privesc într-o singură parte, în două ape pentru două, în patru ape pentru mai multe, cu panta lor medie. *Folosește acoperișul corpului* îl scrie în regulile anvelopei, iar Construiește îl face pe ultimul etaj prin unealta de acoperiș. Un stil sau regulile pot cere altul.
+
+![Acoperișul propus de corp](shots/shell-roof.webp)
+
+**Spațiul pe două niveluri.** În pasul Încăperi al unui etaj superior, pensula *Dublă înălțime (gol)* deschide celulele spre încăperea de dedesubt: planșeul etajului primește un gol peste ele, cu o balustradă spre încăperile vecine. Pictează din nou aceleași celule ca să le închizi.
+
+## Stiluri
+
+Un **stil** e un set de reguli de construire cu un nume, păstrat în proiect: tipurile de pereți pe roluri, planșeul, ușile și ferestrele după funcție, scara, spațiile exterioare, acoperișul. Alegi **Stil** în pași, alegi unul pentru anvelopă sau apeși *Editează stilurile…* ca să le faci și să le schimbi.
+
+![Dialogul Stiluri de compartimentare: numele unui stil și regulile lui](shots/shell-styles.webp)
+
+Regulile se scriu ca la construirea dintr-un notebook (vezi [Scripturi Python](python.md)), de exemplu:
+
+```json
+{ "types": { "shell": 0.38, "partition": 0.10 }, "slab": 0.2, "roof": { "kind": "hipped", "pitch": 35 } }
+```
+
+Regulile proprii ale anvelopei au prioritate față de stilul ei, cheie cu cheie. Dacă schimbi un stil, fiecare anvelopă care îl folosește devine depășită: aplicarea o construiește din nou. O încăpere poate avea un stil al ei pe linia ei din program (`living = room Living 25 style=glazed-south`): ia ușile și ferestrele acelui stil.
+
+## Într-un notebook
+
+O **celulă de compartimentare** din notebook poate fi desenată dintr-o anvelopă. Prima ei linie o numește, iar celula conține doar ce adaugă: încăperile, celulele pe care le iau, cerințele și rolurile. Cuțitele rămân ale anvelopei.
+
+```
+shell: Shell 1
+living  = room Living 50 "Living room"
+kitchen = room Kitchen 25
+assign L1 living: 1.A, 1.B
+assign L1 kitchen: 2.A
+need kitchen ~ living
+```
+
+`assign` numește un etaj (numele lui sau `L1`, `L2`… de la cel mai de jos etaj al anvelopei), o încăpere și celulele ei. Celula se desenează doar pentru citire; *Editează anvelopa* de lângă ea deschide modul de editare al anvelopei. Un cuțit la o valoare din notebook (`hall_w`) ia numărul din notebook la Run all. Construirea celulei scrie încăperile și cerințele ei în anvelopă și construiește anvelopa, cu aceleași ID-uri: anvelopa e legătura dintre proiect și notebook.
+
+![Celula de compartimentare a unui notebook, desenată dintr-o anvelopă, cu încăperile date prin linii assign](shots/shell-notebook.webp)
+
+În cod, `style("Brick house", roof={"pitch": 30})` dă un stil al proiectului cu o schimbare locală, iar `lapin.styles.save(name, rules)` scrie unul.
+
 ## Aplici, construiești, renunți
 
-- **Aplică**, **Gata**, <kbd>Tab</kbd> sau <kbd>Esc</kbd> ies din modul de editare și aplică ce ai schimbat într-un **singur pas de anulare**. Anvelopa construiește pereți pe amprente, un planșeu pe fiecare etaj și o încăpere pe etaj, prin aceeași construire ca [compartimentarea](space-layout.md). La reconstruire, fiecare element își păstrează ID-ul. Dacă nu s-a schimbat nimic de la ultima construire, nu se reconstruiește nimic.
+- **Aplică**, **Gata**, <kbd>Tab</kbd> sau <kbd>Esc</kbd> ies din modul de editare și aplică ce ai schimbat într-un **singur pas de anulare**. Anvelopa construiește pereți pe amprente și pe cuțite (pe o axă un perete structural, în alt loc un perete despărțitor), un planșeu pe fiecare etaj și o încăpere pe celulă, prin aceeași construire ca [compartimentarea](space-layout.md). La reconstruire, fiecare element își păstrează ID-ul. Dacă nu s-a schimbat nimic de la ultima construire, nu se reconstruiește nimic.
 - **Construiește** aplică și construiește acum și rămâne în modul de editare.
 - **Renunță** iese fără să aplice nimic.
 
-Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab</kbd>, sau folosești din nou unealta.
+![Construită: pereți pe amprentă și pe cuțite, o încăpere pe celulă](shots/shell-built.webp)
+
+Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab</kbd>, sau folosești din nou unealta. Fiecare element știe pentru ce a fost construit: un perete, cuțitul sau latura lui; o încăpere, celulele ei.
+
+**Modificate manual:** dacă editezi un element construit de anvelopă (redenumești un perete, îi schimbi tipul), următoarea construire întreabă mai întâi, ca la celulele unui notebook:
+
+- *Înlocuiește (construiește-le din nou)* le construiește din nou din anvelopă, cu același ID; modificarea ta se pierde.
+- *Le păstrez pe ale mele (așa cum sunt)* le lasă cum sunt, iar orice construire de după nu le mai atinge.
+- <kbd>Esc</kbd> oprește: nu se aplică nimic.
+
+![Un perete modificat manual: anvelopa întreabă înainte să-l construiască din nou](shots/shell-conflict.webp)
 
 ## Ce nu există încă
 
-- Cuțitele, încăperile, rolurile, cerințele, Ajustarea și stilurile: etapele următoare. Deocamdată fiecare etaj se construiește ca o singură încăpere. Ca să împarți încăperile, folosește [compartimentarea](space-layout.md).
-- Se construiesc doar amprentele ortogonale. O latură înclinată e citită și semnalată, dar etajul acela nu se construiește.
+- Rolurile (deschis, vitrat) se stabilesc în Python sau cu linii `edge` într-o celulă de compartimentare; planul nu are încă o pensulă pentru ele.
+- Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
+- Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
+- Pe un etaj de celule tăiate, Ajustează nu mută nimic, ușile și ferestrele nu se pun încă după funcție, o scară nu se construiește, iar planșeul urmează linia amprentei (nu fața exterioară a pereților). Un cuțit oblic se mută ștergându-l și desenându-l din nou.
 - O latură se mută întreagă: încă nu poți muta doar o parte din ea.
-- Împingerea și tragerea în 3D, acoperișurile în pantă (mansardele) și dublele înălțimi vin mai târziu.
+- Împingerea și tragerea în 3D nu există încă. Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte. Un spațiu pe două niveluri pe un etaj de celule tăiate nu are încă gol în placă.
 - Schița corpului se editează deocamdată doar prin parametrii ei. Editarea în editorul de piese vine mai târziu.
 
-În Python, `lapin.shell.get("Shell 1")` citește amprentele pe etaje; vezi [Scripturi Python](python.md).
+În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

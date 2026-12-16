@@ -1,0 +1,97 @@
+using System.Text.Json.Nodes;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Architecture.SpaceLayout;
+
+/// <summary>
+/// Layout styles (docs/plan-shell-volume.md §2.5, decision 3672; stage 5): named sets of the space layout's build rules (wall
+/// types by role, the slab, heights, openings by function, the stair, outdoor spaces, the roof), kept in the project as
+/// <c>LapinLayoutStyle</c> resources and edited in a dialog, read and written by the notebook (<c>style("Brick house")</c>).
+/// A build's <c>rules.style</c> takes a style's rules under its own (the build's own win, key by key, objects merged); a space's
+/// <c>style=</c> on its programme line gives it that style's openings (an <c>openings</c> list, or the entry of its id or
+/// function in an <c>openings</c> object). The rules stay plain data, so code keeps full control.
+/// </summary>
+public static class LayoutStyles
+{
+    public const string Class = "LapinLayoutStyle";
+
+    public static void Register(IModuleRegistry r)
+    {
+        r.Class(new(Class, "Layout style", [], "#8a6d3b", Kind: "resource", Template: false));
+
+        // The project's styles: [{id, name, rules}].
+        r.Query("layoutStyles", (q, _) => new JsonObject
+        {
+            ["styles"] = new JsonArray([.. q.Model.OfClass(Class).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(e => (JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["rules"] = e.Attrs["rules"]?.DeepClone() ?? new JsonObject() })]),
+        });
+
+        // A style saved ({id?, name, rules}): a new one without an id, else that one changed. One undo step. {id, name}.
+        r.Command("saveLayoutStyle", "Layout style", (ctx, a) =>
+        {
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : throw new CommandException("A style has a name.");
+            var rules = a["rules"] as JsonObject ?? throw new CommandException("A style's rules are an object: {types, slab, openings, roof, …}.");
+            if (rules.ContainsKey("style")) throw new CommandException("A style does not name another style.");
+            var existing = (string?)a["id"] is { Length: > 0 } id ? ctx.Model.Get(id) is { Class: Class } e ? e : throw new CommandException("There is no such style.") : null;
+            if (ctx.Model.OfClass(Class).Any(x => x.Id != existing?.Id && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)))
+                throw new CommandException($"There is a style called „{name}” already.");
+            var attrs = existing?.CloneAttrs() ?? [];
+            attrs["rules"] = rules.DeepClone();
+            if (existing == null)
+            {
+                var made = new Entity(ctx.NewId(), Class, name, attrs);
+                ctx.Add(made);
+                return new JsonObject { ["id"] = made.Id, ["name"] = name };
+            }
+            ctx.Replace(existing.With(name: name, attrs: attrs));
+            return new JsonObject { ["id"] = existing.Id, ["name"] = name };
+        });
+
+        r.Command("deleteLayoutStyle", "Delete layout style", (ctx, a) =>
+        {
+            if (ctx.Model.Get((string?)a["id"] ?? "") is not { Class: Class } e) throw new CommandException("There is no such style.");
+            ctx.Remove(e.Id);
+            return null;
+        });
+    }
+
+    /// <summary>A style by its name (or id), or null.</summary>
+    public static Entity? Find(IModelView m, string nameOrId) =>
+        m.Get(nameOrId) is { Class: Class } byId ? byId : m.OfClass(Class).FirstOrDefault(e => string.Equals(e.Name, nameOrId, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// A build's rules with the styles they name worked in: <c>style</c> (the rules over the style's), then each space's
+    /// <c>style=</c> (its openings). Throws when a style named is not in the project.
+    /// </summary>
+    public static JsonObject Resolve(IModelView m, JsonObject rules, Layout layout)
+    {
+        var o = (JsonObject)rules.DeepClone();
+        if ((string?)o["style"] is { Length: > 0 } name)
+        {
+            var style = Find(m, name) ?? throw new CommandException($"The project has no layout style „{name}”.");
+            o.Remove("style");
+            o = Merge((JsonObject)(style.Attrs["rules"]?.DeepClone() ?? new JsonObject()), o);
+        }
+        foreach (var sp in layout.Programme.Where(p => p.Style is { Length: > 0 }))
+        {
+            var style = Find(m, sp.Style!) ?? throw new CommandException($"„{sp.Id}” has the style „{sp.Style}”, which the project does not have.");
+            var openings = style.Attrs["rules"]?["openings"];
+            var mine = openings is JsonArray ? openings
+                : openings is JsonObject byKey ? byKey[sp.Id] ?? (sp.Function is { } f ? byKey[f] ?? byKey[f.ToLowerInvariant()] : null)
+                : null;
+            if (mine == null) continue;
+            var into = o["openings"] as JsonObject ?? (JsonObject)(o["openings"] = new JsonObject());
+            if (!into.ContainsKey(sp.Id)) into[sp.Id] = mine.DeepClone();
+        }
+        return o;
+    }
+
+    /// <summary><paramref name="over"/> merged over <paramref name="under"/>: objects key by key, anything else replaced.</summary>
+    public static JsonObject Merge(JsonObject under, JsonObject over)
+    {
+        foreach (var (k, v) in over)
+            under[k] = v is JsonObject vo && under[k] is JsonObject uo ? Merge((JsonObject)uo.DeepClone(), vo) : v?.DeepClone();
+        return under;
+    }
+}

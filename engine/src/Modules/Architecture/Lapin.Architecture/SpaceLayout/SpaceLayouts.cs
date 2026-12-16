@@ -21,15 +21,22 @@ public static class SpaceLayouts
         // walls?: {shell: 0.38, structural: 0.25, partition: 0.10} the thicknesses net sizes are counted with.
         r.Query("readLayout", (q, a) =>
         {
-            var plan = LayoutPlan.Of((string?)a["text"] ?? "", Inputs(a["inputs"]));
+            // A layout drawn from a shell (shell: Body, docs/plan-shell-volume.md stage 5): the shell's text with the layout's additions.
+            Shell.ShellCompose.Composed? c;
+            try { c = Shell.ShellCompose.Expand(q.Model, q.Services, (string?)a["text"] ?? "", a["inputs"]); }
+            catch (CommandException ex) { return Failed(ex.Message); }
+            var plan = c != null ? LayoutPlan.Of(c.Text, Inputs(c.Inputs)) : LayoutPlan.Of((string?)a["text"] ?? "", Inputs(a["inputs"]));
             var north = Json.Number(a["north"]) ?? Location.Base(q.Model).NorthAngle ?? 0;
-            return ToJson(plan, LayoutChecks.Of(plan, north, Walls(a["walls"])));
+            var o = ToJson(plan, LayoutChecks.Of(plan, north, Walls(a["walls"])));
+            if (c != null) o["shell"] = new JsonObject { ["id"] = c.Shell.Id, ["name"] = c.Shell.Name, ["storeys"] = c.Storeys.DeepClone(), ["text"] = c.Text };
+            return o;
         });
 
         // The text written back the one way ({text, inputs?, form?: "tree" | "blocks"}): as given (a cut tree), or each storey's
         // cells as blocks, what an editor writes (stage 2). {text, ok, errors}.
         r.Query("layoutText", (q, a) =>
         {
+            if (LayoutText.Parse((string?)a["text"] ?? "").Shell != null) return new JsonObject { ["ok"] = true, ["text"] = (string?)a["text"], ["errors"] = new JsonArray() };
             var layout = LayoutText.Parse((string?)a["text"] ?? "");
             var plan = LayoutPlan.Of(layout, Inputs(a["inputs"]));
             var blocks = (string?)a["form"] == "blocks";
@@ -49,6 +56,8 @@ public static class SpaceLayouts
         // broken} compares the layout's checks before and after (north?: true north, else the project's).
         r.Query("adjustLayout", (q, a) =>
         {
+            if (LayoutText.Parse((string?)a["text"] ?? "").Shell is { } shellName)
+                return Failed($"A layout drawn from a shell is adjusted on the shell's knives: lapin.shell.get(\"{shellName}\").adjust(), or Adjust in the shell's edit mode.");
             var o = AdjustOptions.From(a["options"] as JsonObject, a["rules"] as JsonObject, q.Model);
             o.North = Json.Number(a["north"]) ?? Json.Number((a["options"] as JsonObject)?["north"]) ?? Location.Base(q.Model).NorthAngle ?? 0;
             return LayoutAdjust.Run((string?)a["text"] ?? "", Inputs(a["inputs"]), o).ToJson();
@@ -64,7 +73,13 @@ public static class SpaceLayouts
         // from, count, glazing, sill, key}]}, openingDefaults, glazing, entrance, doorType, windowType, stair: false | {shape,
         // width, type}, outdoor: {id | kind: {kind, covered, slab, fall, edge, edgeHeight}}, terraces, roof: {kind, pitch,
         // overhang, gableOverhang, type, style}}.
-        r.Command("buildLayout", "Build space layout", (ctx, a) => LayoutBuild.Build(ctx, a));
+        r.Command("buildLayout", "Build space layout", (ctx, a) =>
+        {
+            // From a shell: the layout's additions written into the shell, built as the shell is (its elements, its ids).
+            if (Shell.ShellCompose.Expand(ctx.Model, ctx.Services, (string?)a["text"] ?? "", a["inputs"]) is { } c)
+                return Shell.Shells.ApplyComposed(ctx, c, a["rules"] as JsonObject, (string?)a["conflict"]);
+            return LayoutBuild.Build(ctx, a);
+        });
 
         // A layout kept in the project for the plan view's Space layout tool (stage 2, decision 3589): a resource holding its
         // text, so each gesture of the editor is one undo step ({id?, name?, text}; a new one without an id). The notebook's
@@ -99,6 +114,8 @@ public static class SpaceLayouts
         });
         // An outdoor space's settings changed in Properties: its floor and railings or parapet made again (OutdoorSpaces).
         OutdoorSpaces.Register(r);
+        // Layout styles (docs/plan-shell-volume.md §2.5, stage 5): named rules, in the project and in code.
+        LayoutStyles.Register(r);
     }
 
     /// <summary>The class of a layout kept in the project (its text in <c>text</c>).</summary>
@@ -137,6 +154,13 @@ public static class SpaceLayouts
 
     static JsonArray P(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
     static JsonArray Loop(Loop l) => new([.. l.Points.Select(p => (JsonNode)P(p))]);
+
+    /// <summary>What a read answers for a layout that cannot be read at all (its shell missing): one error, nothing drawn.</summary>
+    static JsonObject Failed(string message) => new()
+    {
+        ["ok"] = false, ["errors"] = new JsonArray(new JsonObject { ["line"] = 0, ["col"] = 1, ["message"] = message, ["error"] = true }),
+        ["warnings"] = new JsonArray(), ["storeys"] = new JsonArray(), ["checks"] = new JsonArray(), ["programme"] = new JsonArray(),
+    };
 
     public static JsonArray Diagnostics(IEnumerable<LayoutDiagnostic> ds) =>
         new([.. ds.Select(d => (JsonNode)new JsonObject { ["line"] = d.Line, ["col"] = d.Col, ["message"] = d.Message })]);

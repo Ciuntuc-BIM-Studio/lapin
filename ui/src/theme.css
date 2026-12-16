@@ -4601,6 +4601,39 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-preview { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 3; }
 .shell-preview-text { fill: var(--accent); font-size: 12px; font-weight: 600; }
 .shell-warn { fill: #cc4125; font-size: 12px; }
+.shell-knife-line { stroke: #7a3e9d; stroke-width: 2; }
+.shell-knife-line.auto { stroke: #c0504d; stroke-width: 1.2; stroke-dasharray: 10 3 2 3; }
+.shell-knife-line.on { stroke: var(--accent); stroke-width: 3.5; }
+.shell-knife-hit { stroke: transparent; stroke-width: 12; cursor: crosshair; }
+.shell-knife-hit.on { cursor: move; }
+.shell-knife-hit:hover { stroke: color-mix(in srgb, var(--accent) 30%, transparent); }
+.shell-knife-pad { fill: transparent; cursor: crosshair; }
+.shell-knife-proposal { stroke: #2e7d32; stroke-width: 2; stroke-dasharray: 6 3; }
+.shell-cell-label { fill: #6b4320; font-size: 10px; opacity: 0.85; pointer-events: none; }
+.shell-dim-line { stroke: var(--accent); stroke-width: 1; marker-start: none; }
+.shell-dim-text { fill: var(--accent); font-size: 11px; font-weight: 600; }
+.shell-dim:not(.bound) .shell-dim-line { stroke-dasharray: 3 2; }
+.shell-panel .shell-knife-list { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+.shell-panel .shell-knife-list .btn { width: auto; flex: 0 0 auto; }
+.shell-panel .shell-knife, .shell-panel .shell-adjust { border-top: 1px solid var(--line, #ddd); margin-top: 6px; padding-top: 4px; }
+.shell-panel .shell-step[role=button] { cursor: pointer; }
+.shell-cell { opacity: 0.55; stroke: none; cursor: cell; }
+.shell-cell.unassigned { fill: color-mix(in srgb, #cc4125 10%, transparent); stroke: #cc4125; stroke-width: 1; stroke-dasharray: 2 3; opacity: 1; }
+.shell-panel .shell-palette { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
+.shell-panel .shell-room { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+.shell-panel .shell-room.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.shell-panel .shell-swatch { width: 12px; height: 12px; border-radius: 2px; flex: 0 0 auto; }
+.shell-panel .shell-swatch.unassigned { border: 1px dashed #cc4125; }
+.shell-panel .shell-swatch.void { border: 1px solid #3c78d8; background: repeating-linear-gradient(45deg, #3c78d8 0 2px, transparent 2px 5px); }
+.shell-cell.void { fill: color-mix(in srgb, #3c78d8 12%, transparent); stroke: #3c78d8; stroke-dasharray: 5 3; opacity: 1; }
+.shell-panel .shell-checks { list-style: none; padding: 0; margin: 6px 0; }
+.shell-panel .shell-checks li.bad { color: #a61c00; }
+.shell-panel .shell-checks li.ok { color: #38761d; }
+.shell-panel textarea { width: 100%; font-family: var(--mono, monospace); }
+.layout-styles { align-items: flex-start; gap: 12px; }
+.layout-styles-list { display: flex; flex-direction: column; gap: 3px; min-width: 160px; }
+.layout-style-edit { display: flex; flex-direction: column; gap: 6px; }
+.layout-style-rules { width: 100%; font-family: var(--mono, monospace); min-height: 260px; }
 .shell-panel .shell-stack { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
 .shell-panel .shell-step { display: flex; justify-content: space-between; padding: 2px 6px; border-left: 3px solid var(--line, #ccc); opacity: 0.55; }
 .shell-panel .shell-step.live { opacity: 1; border-left-color: #e0a458; }

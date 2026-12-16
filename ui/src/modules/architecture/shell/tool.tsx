@@ -17,7 +17,9 @@ import type { PlanOverlayProps, RibbonTabDef, ToolDef } from '../../../platform/
 import { enterScope, exitScope, tabHandlers, useScope } from '../../../platform/scope';
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
-import { changed, inheritance, pushTo, SHELL_CLASS, shellOf, STACK, type ShellRead, type ShellSegment, type ShellSpec } from './read';
+import { ask } from '../../../shell/AskBox';
+import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
+import { cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
 export const SHELL_TAB_ID = 'shell-edit';
@@ -33,9 +35,42 @@ interface ShellState {
   message: string | null;
   /** Whether Shift holds a push for every storey above too (the panel's switch; Shift while dragging does the same). */
   above: boolean;
+  /** The step of the stack being edited (stage 3: Body, Knives; the others follow). */
+  step: StackStep;
+  /** The knife selected (its id) in the Knives step. */
+  knife: string | null;
+  /** Whether a new knife cuts every storey (else the one edited, the default). */
+  every: boolean;
+  /** The Rooms step's brush: the programme entry cells are given to (null: the eraser). */
+  space: string | null;
+  /** Adjust's proposal over the draft, shown as a ghost until accepted. */
+  proposal: { spec: ShellSpec; read: ShellRead; knives: { id: string; from: number; to: number }[]; message?: string | null } | null;
 }
 
-export const useShell = create<ShellState>(() => ({ shellId: null, spec: null, kept: '', read: null, storey: 0, selected: null, message: null, above: false }));
+export const useShell = create<ShellState>(() => ({
+  shellId: null, spec: null, kept: '', read: null, storey: 0, selected: null, message: null, above: false,
+  step: 'body', knife: null, every: false, proposal: null, space: null,
+}));
+
+/** A step of the stack opened (its own tools on the plan, its part of the panel). */
+export function setStep(step: StackStep) { useShell.setState({ step, selected: null, knife: null, message: null }); }
+
+/** Adjust on the draft (a query): free knives and knives at an offset moved toward the rooms' targets, shown before it is kept. */
+export async function adjustShell(): Promise<void> {
+  const { shellId, spec } = useShell.getState();
+  if (!shellId || !spec) return;
+  try {
+    const r = await engine.call<{ ok: boolean; spec?: ShellSpec; read?: ShellRead; knives?: { id: string; from: number; to: number }[]; message?: string | null; adjust?: { errors?: { message: string }[] } }>('doc.query', { name: 'architecture.adjustShell', args: { id: shellId, spec } });
+    if (!r.ok || !r.spec || !r.read) { useShell.setState({ proposal: null, message: r.message ?? r.adjust?.errors?.[0]?.message ?? t('Adjust found nothing to do.') }); return; }
+    useShell.setState({ proposal: { spec: r.spec, read: r.read, knives: r.knives ?? [], message: r.message }, message: null });
+  } catch (e) { useShell.setState({ message: errorOf(e) }); }
+}
+
+/** Adjust's proposal kept as the draft (still applied only on leaving edit mode). */
+export function acceptAdjust() {
+  const p = useShell.getState().proposal;
+  if (p) useShell.setState({ spec: p.spec, read: p.read, proposal: null });
+}
 
 export const shellEditOn = () => useScope.getState().scope?.kind === SCOPE;
 
@@ -60,7 +95,7 @@ export async function shellOp(op: Record<string, unknown>): Promise<boolean> {
   if (!shellId || !spec) return false;
   try {
     const r = await engine.call<{ spec: ShellSpec; read: ShellRead }>('doc.query', { name: 'architecture.shellOp', args: { id: shellId, spec, op } });
-    useShell.setState({ spec: r.spec, read: r.read, message: null });
+    useShell.setState({ spec: r.spec, read: r.read, message: null, proposal: null });
     return true;
   } catch (e) {
     useShell.setState({ message: errorOf(e) });
@@ -81,7 +116,7 @@ export async function editShell(id?: string | null): Promise<boolean> {
   if (!read) return false;
   const viewStorey = useUi.getState().storeyId;
   const at = read.storeys.findIndex((s) => s.storeyId === viewStorey);
-  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at >= 0 ? at : 0, selected: null, message: null });
+  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at >= 0 ? at : 0, selected: null, message: null, knife: null, proposal: null });
   enterScope({
     id: 'shell:' + shellId, kind: SCOPE, label: read.name,
     includes: () => false,
@@ -93,10 +128,22 @@ export async function editShell(id?: string | null): Promise<boolean> {
 }
 
 /** The draft applied (one undo step) and built from the footprints; nothing rebuilt when it is what was built. */
+type Applied = { built?: boolean; counts?: Record<string, number>; warnings?: string[]; conflict?: { id: string; class: string; name: string }[] } | null;
+
 export async function applyShell(build = true): Promise<void> {
   const { shellId, spec } = useShell.getState();
   if (!shellId || !spec) return;
-  const r = await execute('architecture.applyShell', { id: shellId, spec, build }) as { built?: boolean; counts?: Record<string, number>; warnings?: string[] } | null;
+  let r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: 'ask' }) as Applied;
+  // Elements the shell built and someone changed since (§2.6a): asked as a notebook's cells ask, Replace / Keep mine / Stop.
+  if (r?.conflict?.length) {
+    const names = r.conflict.slice(0, 6).map((x) => x.name).join(', ') + (r.conflict.length > 6 ? '…' : '');
+    const a = await ask(t('Changed by hand since the last build'), [{
+      key: 'answer', label: t('What to do'), value: 'replace',
+      choices: [{ value: 'replace', label: t('Replace (build them again)') }, { value: 'keep', label: t('Keep mine (as they are)') }],
+    }], { message: `${r.conflict.length} · ${names}` });
+    if (!a) { useShell.setState({ message: t('Stopped: nothing was applied.') }); return; }
+    r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: String(a.answer) }) as Applied;
+  }
   if (!r) return;
   const made = Object.entries(r.counts ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${k}`).join(', ');
   useShell.setState({ kept: JSON.stringify(spec), message: r.built ? `${t('Built')}${made ? `: ${made}` : ''}.` : t('Nothing to build: the model is what the shell makes.') });
@@ -112,7 +159,7 @@ export async function cancelShell(): Promise<void> {
 /** Leave edit mode, applying (Done, Esc and Tab do the same). */
 export const finishShell = () => void exitScope(true);
 
-function setStorey(i: number) { useShell.setState({ storey: i, selected: null }); }
+function setStorey(i: number) { useShell.setState({ storey: i, selected: null, knife: null }); }
 
 export const shellTool: ToolDef = {
   id: 'architecture.shell', label: 'Building shell', icon: Box, shortcut: 'AV',
@@ -131,10 +178,13 @@ export const SHELL_TAB: RibbonTabDef = {
     {
       label: 'Steps',
       tools: [
-        { id: 'architecture.shell.body', label: 'Body', icon: Box, tooltip: 'The body by storeys: push or pull a side, "As below", the source\'s parameters', run: () => useShell.setState({ message: null }) },
-        later('knives', 'Knives', Slice), later('rooms', 'Rooms', LayoutGrid),
+        { id: 'architecture.shell.body', label: 'Body', icon: Box, tooltip: 'The body by storeys: push or pull a side, "As below", the source\'s parameters', run: () => setStep('body') },
+        { id: 'architecture.shell.knives', label: 'Knives', icon: Slice, tooltip: 'Cut the storeys into cells: draw a line; it keeps its reference (an axis, an offset, a notebook value, or free on the module)', run: () => setStep('knives') },
+        { id: 'architecture.shell.rooms', label: 'Rooms', icon: LayoutGrid, tooltip: 'Give the cells to the programme\'s rooms: pick a room, click or paint cells (several cells make one room)', run: () => setStep('rooms') },
       ],
-      small: [later('roles', 'Roles', PenLine), later('needs', 'Needs', ListChecks), later('adjust', 'Adjust', WandSparkles), later('style', 'Style', Palette)],
+      small: [later('roles', 'Roles', PenLine), { id: 'architecture.shell.needs', label: 'Needs', icon: ListChecks, tooltip: 'The requirements and the checks, in the Rooms step', run: () => setStep('rooms') },
+        { id: 'architecture.shell.adjust', label: 'Adjust', icon: WandSparkles, tooltip: 'Propose the free knives and offsets moved toward the rooms\' targets; axes and the body stay', run: () => void adjustShell() },
+        { id: 'architecture.shell.style', label: 'Style', icon: Palette, tooltip: 'The layout style the shell builds with: named rules kept in the project and in code', run: () => setStep('style') }],
     },
     {
       label: 'Storey',
@@ -145,7 +195,7 @@ export const SHELL_TAB: RibbonTabDef = {
     {
       label: 'Edit mode',
       tools: [
-        { id: 'architecture.shell.build', label: 'Build', icon: Hammer, tooltip: 'Apply now and build the walls, floors and a room per storey (the same IDs when built again)', run: () => void applyShell() },
+        { id: 'architecture.shell.build', label: 'Build', icon: Hammer, tooltip: 'Apply now and build the walls on the footprint and the knives, the floors and a room per cell (the same IDs when built again)', run: () => void applyShell() },
         { id: 'architecture.shell.apply', label: 'Apply', icon: Check, tooltip: 'Leave edit mode, applying the changes in one undo step', run: finishShell },
         { id: 'architecture.shell.cancel', label: 'Cancel', icon: X, tooltip: 'Leave edit mode without applying', run: () => void cancelShell() },
       ],
@@ -195,9 +245,11 @@ export function ShellPanel() {
       <b data-no-i18n>{node?.name ?? read.name}</b>{dirty && <span className="muted small"> · {t('changed, applied on leaving')}</span>}
       <div className="shell-stack" data-testid="shell-stack">
         {STACK.map((s) => (
-          <div key={s.id} className={`shell-step${s.live ? ' live' : ''}${s.id === 'body' ? ' on' : ''}`} data-step={s.id} title={s.live ? undefined : t('Not built yet')}>
+          <div key={s.id} className={`shell-step${s.live ? ' live' : ''}${s.id === st.step ? ' on' : ''}`} data-step={s.id} title={s.live ? undefined : t('Not built yet')}
+            role={s.live && s.id !== 'build' ? 'button' : undefined}
+            onClick={s.live ? () => (s.id === 'adjust' ? void adjustShell() : s.id === 'build' ? undefined : setStep(s.id)) : undefined}>
             <span>{t(s.label)}</span>
-            <span className="muted small">{s.id === 'build' ? (read.upToDate ? t('built') : read.builtCount ? t('out of date') : t('one room per storey')) : s.live ? '' : `${t('Stage')} ${s.stage}`}</span>
+            <span className="muted small">{s.id === 'build' ? (read.upToDate ? t('built') : read.builtCount ? t('out of date') : t('a room per cell')) : s.live ? '' : `${t('Stage')} ${s.stage}`}</span>
           </div>
         ))}
       </div>
@@ -209,7 +261,12 @@ export function ShellPanel() {
           </button>
         ))}
       </div>
-      {storey && <>
+      {st.proposal && <AdjustProposal />}
+      {storey && st.step === 'knives' && <KnivesPanel />}
+      {storey && st.step === 'rooms' && <RoomsPanel />}
+      {st.step === 'style' && <StylePanel />}
+      {st.step === 'roof' && <RoofPanel />}
+      {storey && st.step === 'body' && <>
         <p className="small" data-testid="shell-inheritance">
           {inh.kind === 'own' ? t('Edits of its own') : inh.kind === 'below' && inh.from ? `${t('As below')} (${inh.from})` : inh.kind === 'below' ? t('As below') : t('The body as cut')}
           {' · '}<span data-no-i18n>{storey.area.toFixed(2)} m²</span>
@@ -230,7 +287,7 @@ export function ShellPanel() {
           </div>
         ) : <p className="muted small">{t('Click a side of the footprint to move it, or drag it (Shift: this storey and above).')}</p>}
       </>}
-      {read.params.length > 0 && (
+      {st.step === 'body' && read.params.length > 0 && (
         <div className="shell-params" data-testid="shell-params">
           <div className="small"><b>{t('Parameters')}</b></div>
           {read.params.map((p) => (
@@ -252,6 +309,230 @@ export function ShellPanel() {
       {st.message && <p className="small" data-testid="shell-message">{st.message}</p>}
     </div>
   );
+}
+
+/** The Knives step: a new knife's storeys, the axes, the knives on the storey and the one selected with its reference. */
+function KnivesPanel() {
+  const st = useShell();
+  const read = st.read!;
+  const storey = read.storeys[st.storey]!;
+  const knives = storey.knives ?? [];
+  const k = knives.find((x) => x.id === st.knife) ?? null;
+  const spec = (st.spec?.knives ?? []).find((x) => x.id === st.knife) ?? null;
+  const axesOn = st.spec?.axes !== false;
+  const set = (fields: Record<string, unknown>) => k && void shellOp({ op: 'setKnife', id: k.id, ...fields });
+  const axisNames = k ? (k.dir === 'x' ? read.axes.x : read.axes.y).map((a) => a.name) : [];
+  const across = knives.filter((x) => k && x.dir !== k.dir);
+  return (
+    <div className="shell-knives" data-testid="shell-knives">
+      <p className="muted small">{t('Draw a line across the footprint to cut it; near an axis it keeps the axis, and an end on another knife stops there. Click a knife to select it, then drag it to move it: Alt detaches it, dropped on an axis it is bound to it.')}</p>
+      <label className="row small"><input type="checkbox" checked={st.every} onChange={(e) => useShell.setState({ every: e.target.checked })} data-testid="shell-knife-every" />{t('New knives on every storey')}</label>
+      <label className="row small"><input type="checkbox" checked={axesOn} onChange={(e) => void shellOp({ op: 'axes', on: e.target.checked })} data-testid="shell-axes" />{t('The grid\'s axes cut every storey')}</label>
+      <div className="small"><b>{t('Cells')}</b> <span data-no-i18n>{(storey.cells ?? []).length}</span></div>
+      <div className="shell-knife-list">
+        {knives.map((x) => (
+          <button key={x.id} type="button" className={`btn small${x.id === st.knife ? ' primary' : ''}`} disabled={x.auto} data-knife={x.id}
+            onClick={() => useShell.setState({ knife: x.id })} title={x.auto ? t('A grid axis: it cuts every storey') : undefined}>
+            <span data-no-i18n>{x.auto ? x.label : `${x.id} · ${x.label}`}</span>
+          </button>
+        ))}
+      </div>
+      {k && spec && k.dir === 'd' && (
+        <div className="shell-knife" data-testid="shell-knife">
+          <div className="small"><b>{t('Knife')}</b> <span data-no-i18n>{k.id} · {k.label}</span></div>
+          <div className="row small">
+            <button type="button" className={`btn small${spec.storeys !== 'all' ? ' primary' : ''}`} onClick={() => set({ every: false, storeyId: storey.storeyId })}>{t('This storey')}</button>
+            <button type="button" className={`btn small${spec.storeys === 'all' ? ' primary' : ''}`} onClick={() => set({ every: true })}>{t('Every storey')}</button>
+          </div>
+          <button type="button" className="btn small" onClick={() => void shellOp({ op: 'deleteKnife', id: k.id }).then(() => useShell.setState({ knife: null }))}><X size={12} />{t('Delete knife')}</button>
+        </div>
+      )}
+      {k && spec && k.dir !== 'd' && (
+        <div className="shell-knife" data-testid="shell-knife">
+          <div className="small"><b>{t('Knife')}</b> <span data-no-i18n>{k.id} · {k.dir === 'x' ? 'x' : 'y'} = {k.at.toFixed(2)} m</span></div>
+          <label className="row small"><span className="grow">{t('Reference')}</span>
+            <select className="input small" value={spec.axis ?? ''} data-testid="shell-knife-axis"
+              onChange={(e) => set(e.target.value ? { axis: e.target.value, at: null } : { axis: null, offset: null })}>
+              <option value="">{t('Free (on the module)')}</option>
+              {axisNames.map((n) => <option key={n} value={n} data-no-i18n>{n}</option>)}
+            </select>
+          </label>
+          {spec.axis && !spec.value && <label className="row small"><span className="grow">{t('Offset from the axis (m)')}</span>
+            <ParamInput value={spec.offset ?? 0} onSet={(v) => set({ offset: v })} testId="shell-knife-offset" /></label>}
+          {!spec.axis && !spec.value && <label className="row small"><span className="grow">{t('Position (m)')}</span>
+            <ParamInput value={spec.at ?? k.at} onSet={(v) => set({ at: v })} testId="shell-knife-at" /></label>}
+          <label className="row small"><span className="grow">{t('Notebook value')}</span>
+            <TextInput value={spec.value ?? ''} onSet={(v) => set({ value: v || null })} testId="shell-knife-value" /></label>
+          {spec.value && <label className="row small"><span className="grow">{t('Its value until Run all (m)')}</span>
+            <ParamInput value={st.spec?.inputs?.[spec.value] ?? null} onSet={(v) => void shellOp({ op: 'inputs', inputs: { [spec.value!]: v } })} testId="shell-knife-input" /></label>}
+          <div className="row small">
+            <button type="button" className={`btn small${spec.storeys !== 'all' ? ' primary' : ''}`} onClick={() => set({ every: false, storeyId: storey.storeyId })} data-testid="shell-knife-this">{t('This storey')}</button>
+            <button type="button" className={`btn small${spec.storeys === 'all' ? ' primary' : ''}`} onClick={() => set({ every: true })} data-testid="shell-knife-all">{t('Every storey')}</button>
+          </div>
+          <label className="row small"><span className="grow">{t('From')}</span>
+            <select className="input small" value={spec.from ?? ''} onChange={(e) => set({ from: e.target.value || null })} data-testid="shell-knife-from">
+              <option value="">{t('the footprint')}</option>
+              {across.map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.auto ? x.label : `${x.id} · ${x.label}`}</option>)}
+            </select>
+          </label>
+          <label className="row small"><span className="grow">{t('To')}</span>
+            <select className="input small" value={spec.to ?? ''} onChange={(e) => set({ to: e.target.value || null })} data-testid="shell-knife-to">
+              <option value="">{t('the footprint')}</option>
+              {across.map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.auto ? x.label : `${x.id} · ${x.label}`}</option>)}
+            </select>
+          </label>
+          <button type="button" className="btn small" onClick={() => void shellOp({ op: 'deleteKnife', id: k.id }).then(() => useShell.setState({ knife: null }))} data-testid="shell-knife-delete"><X size={12} />{t('Delete knife')}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The Rooms step: the programme as a palette (each entry's area against its target), adding an entry, the needs, the checks. */
+function RoomsPanel() {
+  const st = useShell();
+  const read = st.read!;
+  const storey = read.storeys[st.storey]!;
+  const programme = read.programme ?? [];
+  const [fn, setFn] = useState<string>('Bedroom');
+  const [kind, setKind] = useState<'room' | 'stair' | 'outdoor'>('room');
+  const [target, setTarget] = useState('');
+  const needs = ((st.spec?.needs as string[] | undefined) ?? []).join('\n');
+  const [needText, setNeedText] = useState(needs);
+  useEffect(() => setNeedText(needs), [needs]);
+  const add = () => {
+    const v = Number(target.replace(',', '.'));
+    const op: Record<string, unknown> = { op: 'room', kind, ...(kind === 'outdoor' ? { function: 'terrace' } : kind === 'room' ? { function: fn } : {}) };
+    if (Number.isFinite(v) && v > 0) op.target = v;
+    if (kind === 'stair') op.id = 'stair';
+    const before = new Set(programme.map((p) => p.id));
+    void shellOp(op).then((ok) => {
+      if (!ok) return;
+      const made = (useShell.getState().read?.programme ?? []).find((p) => !before.has(p.id));
+      if (made) useShell.setState({ space: made.id });
+      setTarget('');
+    });
+  };
+  const free = (storey.cells ?? []).filter((c) => !c.space && !c.void);
+  const checks = read.checks ?? [];
+  return (
+    <div className="shell-rooms" data-testid="shell-rooms">
+      <p className="muted small">{t('Pick a room, then click a cell or paint across several: they make one room. A click on a cell of the same room frees it.')}</p>
+      <div className="shell-palette" data-testid="shell-palette">
+        {programme.map((p) => (
+          <div key={p.id} className={`shell-room${st.space === p.id ? ' on' : ''}`} data-room={p.id} role="button" onClick={() => useShell.setState({ space: p.id })}>
+            <span className="shell-swatch" style={{ background: roomColour(p.id, p.kind) }} />
+            <span className="grow" data-no-i18n>{p.name} <span className="muted">({p.id})</span></span>
+            <span className="small" data-no-i18n>{(p.storeys[storey.storeyId] ?? 0).toFixed(1)}{p.target ? ` / ${p.target}` : ''} m²</span>
+            <button type="button" className="btn small icon" title={t('Take it off the programme')} onClick={(e) => { e.stopPropagation(); void shellOp({ op: 'deleteRoom', id: p.id }); }} data-testid={`shell-room-delete-${p.id}`}><X size={11} /></button>
+          </div>
+        ))}
+        <div className={`shell-room${st.space === null ? ' on' : ''}`} role="button" data-room="" onClick={() => useShell.setState({ space: null })}>
+          <span className="shell-swatch unassigned" /><span className="grow">{t('Eraser (unassigned)')}</span>
+        </div>
+        {st.storey > 0 && <div className={`shell-room${st.space === VOID_BRUSH ? ' on' : ''}`} role="button" data-room={VOID_BRUSH} data-testid="shell-void-brush" onClick={() => useShell.setState({ space: VOID_BRUSH })}
+          title={t('Open cells to the room below: a void in this storey\'s floor with a railing round it')}>
+          <span className="shell-swatch void" /><span className="grow">{t('Double height (void)')}</span>
+        </div>}
+      </div>
+      <div className="row wrap small shell-room-add">
+        <select className="input small" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} data-testid="shell-room-kind">
+          <option value="room">{t('Room')}</option><option value="stair">{t('Stair')}</option><option value="outdoor">{t('Outdoor space')}</option>
+        </select>
+        {kind === 'room' && <select className="input small" value={fn} onChange={(e) => setFn(e.target.value)} data-testid="shell-room-function">
+          {FUNCTIONS.map((f) => <option key={f} value={f}>{t(f)}</option>)}
+        </select>}
+        <input className="input small" style={{ width: 60 }} value={target} onChange={(e) => setTarget(e.target.value)} placeholder="m²" data-testid="shell-room-target" />
+        <button type="button" className="btn small" onClick={add} data-testid="shell-room-add"><Plus size={12} />{t('Add')}</button>
+      </div>
+      {storey.attic && read.atticLimits && (
+        <div className="small shell-attic" data-testid="shell-attic">
+          <b>{t('Clear height')}</b>{' '}
+          <span data-no-i18n>{`${storey.attic.full.toFixed(1)} m² ≥ ${read.atticLimits.high.toFixed(2)} · ${storey.attic.reduced.toFixed(1)} m² ${read.atticLimits.low.toFixed(2)}–${read.atticLimits.high.toFixed(2)} · ${storey.attic.low.toFixed(1)} m² < ${read.atticLimits.low.toFixed(2)}`}</span>
+          <div className="row">
+            <span className="grow muted">{read.atticLimits.own ? t('Your limits (m)') : t('Lapin\'s indicative limits (m)')}</span>
+            <ParamInput value={read.atticLimits.low} onSet={(v) => void shellOp({ op: 'attic', low: v })} testId="shell-attic-low" />
+            <ParamInput value={read.atticLimits.high} onSet={(v) => void shellOp({ op: 'attic', high: v })} testId="shell-attic-high" />
+          </div>
+        </div>
+      )}
+      {free.length > 0 && <p className="small warn" data-testid="shell-unassigned">{t('Unassigned')}: <span data-no-i18n>{free.reduce((a, c) => a + c.area, 0).toFixed(1)} m² ({free.map((c) => c.id).join(', ')})</span></p>}
+      <label className="small"><b>{t('Needs', 'envelope')}</b> <span className="muted">{t('one per line, as the space layout\'s: kitchen ~ living')}</span></label>
+      <textarea className="input small" rows={3} value={needText} onChange={(e) => setNeedText(e.target.value)} data-testid="shell-needs" data-no-i18n
+        onBlur={() => { const lines = needText.split('\n').map((x) => x.trim()).filter(Boolean); if (lines.join('\n') !== needs) void shellOp({ op: 'needs', needs: lines }); }} />
+      {checks.length > 0 && (
+        <ul className="shell-checks small" data-testid="shell-checks">
+          {checks.filter((c) => c.level !== 'indicative' || !c.ok).map((c, i) => (
+            <li key={i} className={c.ok ? 'ok' : 'bad'} title={c.why} data-check={c.kind}><span data-no-i18n>{c.ok ? '✓' : '✗'} {c.need}</span>{!c.ok && <div className="muted" data-no-i18n>{c.why}</div>}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** The Roof step (stage 7): the roof the body's sloped faces propose, and the roof the rules ask for. */
+function RoofPanel() {
+  const st = useShell();
+  const read = st.read!;
+  const roof = (st.spec?.rules as { roof?: { kind?: string; pitch?: number } } | undefined)?.roof;
+  return (
+    <div className="shell-roof" data-testid="shell-roof">
+      {read.roof ? <>
+        <p className="small"><b>{t('Proposed by the body')}</b>: <span data-no-i18n>{read.roof.kind}, {read.roof.pitch.toFixed(1)}°</span></p>
+        <p className="muted small" data-no-i18n>{read.roof.why}</p>
+        <button type="button" className="btn small primary" onClick={() => void shellOp({ op: 'roofFromBody' })} data-testid="shell-roof-use">{t('Use the body\'s roof')}</button>
+      </> : <p className="muted small">{t('The body\'s top is flat: it proposes no roof. A style or the rules may ask for one.')}</p>}
+      <p className="small"><b>{t('Roof built')}</b>: <span data-no-i18n>{roof?.kind ? `${roof.kind}${roof.pitch != null ? `, ${roof.pitch}°` : ''}` : '—'}</span></p>
+    </div>
+  );
+}
+
+/** The Style step: the project's style the shell builds with, and the dialog that edits the styles. */
+function StylePanel() {
+  const st = useShell();
+  const nodes = useSession((s) => s.nodes);
+  const [styles, setStyles] = useState<LayoutStyle[]>([]);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { void layoutStyles().then(setStyles); }, [nodes]);
+  const current = (st.spec?.style as string | undefined) ?? '';
+  return (
+    <div className="shell-style" data-testid="shell-style">
+      <p className="muted small">{t('A style is a set of build rules kept in the project: wall types by role, the slab, doors and windows, the stair, the roof. The shell\'s own rules win over it.')}</p>
+      <label className="row small"><span className="grow">{t('Style')}</span>
+        <select className="input small" value={current} onChange={(e) => void shellOp({ op: 'style', style: e.target.value || null })} data-testid="shell-style-select">
+          <option value="">{t('None (Lapin\'s defaults)')}</option>
+          {styles.map((x) => <option key={x.id} value={x.name} data-no-i18n>{x.name}</option>)}
+        </select>
+      </label>
+      <button type="button" className="btn small" onClick={() => setOpen(true)} data-testid="shell-styles-edit"><Palette size={12} />{t('Edit styles…')}</button>
+      {open && <StylesDialog initial={current || null} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/** Adjust's proposal: the knives it moves, kept as the draft or dropped. */
+function AdjustProposal() {
+  const p = useShell((s) => s.proposal)!;
+  return (
+    <div className="shell-adjust" data-testid="shell-adjust">
+      <div className="small"><b>{t('Adjust')}</b></div>
+      {p.knives.length === 0
+        ? <p className="small muted">{t('Adjust moves free knives and knives at an offset only; none of them needed to move.')}</p>
+        : <ul className="small">{p.knives.map((k) => <li key={k.id} data-no-i18n>{`${k.id}: ${k.from.toFixed(2)} → ${k.to.toFixed(2)} m`}</li>)}</ul>}
+      <div className="row">
+        <button type="button" className="btn small primary" disabled={p.knives.length === 0} onClick={acceptAdjust} data-testid="shell-adjust-accept"><Check size={12} />{t('Accept')}</button>
+        <button type="button" className="btn small" onClick={() => useShell.setState({ proposal: null })} data-testid="shell-adjust-discard"><X size={12} />{t('Discard')}</button>
+      </div>
+    </div>
+  );
+}
+
+function TextInput({ value, onSet, testId }: { value: string; onSet: (v: string) => void; testId: string }) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  const commit = () => { const v = text.trim(); if (v !== value) onSet(v); };
+  return <input className="input small" style={{ width: 90 }} value={text} data-testid={testId} data-no-i18n onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />;
 }
 
 function ParamInput({ value, onSet, testId }: { value: number | null; onSet: (v: number) => void; testId: string }) {
@@ -305,10 +586,13 @@ function ShellOutlines({ toScreen, view }: PlanOverlayProps) {
 }
 
 type Drag = { seg: ShellSegment; at: { x: number; y: number } | null; above: boolean } | null;
+/** A knife being drawn (from where the stroke started) or moved (the knife and where it is dropped, Alt to detach). */
+type KnifeDrag = { kind: 'draw'; p0: { x: number; y: number }; p: { x: number; y: number } } | { kind: 'move'; knife: ShellKnife; p: { x: number; y: number } | null; alt: boolean } | null;
 
 function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   const st = useShell();
   const [drag, setDrag] = useState<Drag>(null);
+  const [kdrag, setKdrag] = useState<KnifeDrag>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const read = st.read;
   // The plan's storey picks the storey edited when the plan moves to another storey (as the space layout's tool does); a storey
@@ -325,8 +609,6 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   if (!s) return null;
   const below = st.storey > 0 ? read.storeys[st.storey - 1] : null;
   const px = 1 / scale;
-  const all = read.storeys.flatMap((x) => x.rings.flatMap((r) => r.points));
-  const [x0, y0] = [Math.min(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])) - 1];
   const world = (e: { clientX: number; clientY: number }) => {
     const m = svgRef.current?.getScreenCTM();
     if (!m) return null;
@@ -359,6 +641,59 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
   };
+  const knivesStep = st.step === 'knives';
+  // The Knives step: a stroke on the footprint draws a knife; a knife pressed is selected and dragged.
+  const drawKnife = (e: React.PointerEvent<SVGElement>, short: () => void = () => useShell.setState({ knife: null })) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    svgRef.current = e.currentTarget.ownerSVGElement;
+    const p0 = world(e);
+    if (!p0) return;
+    let cur: KnifeDrag = { kind: 'draw', p0, p: p0 };
+    setKdrag(cur);
+    const move = (ev: PointerEvent) => { const p = world(ev); if (p) { cur = { kind: 'draw', p0, p }; setKdrag(cur); } };
+    const up = () => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      setKdrag(null);
+      if (cur?.kind !== 'draw') return;
+      const k = knifeFromStroke(cur.p0, cur.p, s, read.axes, 12 * px, 20 * px);
+      if (!k) { short(); return; }
+      const ids = new Set((useShell.getState().spec?.knives ?? []).map((x) => x.id));
+      void shellOp({ op: 'knife', ...k, ...(useShell.getState().every ? { every: true } : { storeyId: s.storeyId }) }).then((ok) => {
+        const made = (useShell.getState().spec?.knives ?? []).find((x) => !ids.has(x.id));
+        if (ok && made) useShell.setState({ knife: made.id });
+      });
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+  };
+  // A knife not selected: a click selects it, a stroke from it draws a new knife (a T from it). Selected: dragged, it moves.
+  const pressKnife = (e: React.PointerEvent<SVGLineElement>, k: ShellKnife) => {
+    if (e.button !== 0) return;
+    if (k.auto || useShell.getState().knife !== k.id) { drawKnife(e, () => useShell.setState({ knife: k.auto ? null : k.id, message: null })); return; }
+    e.stopPropagation();
+    svgRef.current = e.currentTarget.ownerSVGElement;
+    useShell.setState({ knife: k.id, message: null });
+    const p0 = world(e);
+    let cur: KnifeDrag = { kind: 'move', knife: k, p: null, alt: e.altKey };
+    const move = (ev: PointerEvent) => {
+      const p = world(ev);
+      if (!p || !p0 || Math.hypot(p.x - p0.x, p.y - p0.y) < 6 * px) return;
+      cur = { kind: 'move', knife: k, p, alt: ev.altKey };
+      setKdrag(cur);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      setKdrag(null);
+      if (cur?.kind !== 'move' || !cur.p) return;
+      const op = knifeDrop(k, cur.p, read.axes, cur.alt, 12 * px);
+      if (op) void shellOp(op);
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+  };
   const line = (a: [number, number], b: [number, number]) => { const [p, q] = [toScreen({ x: a[0], y: a[1] }), toScreen({ x: b[0], y: b[1] })]; return { x1: p.x, y1: p.y, x2: q.x, y2: q.y }; };
   let preview: React.ReactNode = null;
   if (drag?.at) {
@@ -374,22 +709,118 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       <text x={mid.x + 6} y={mid.y - 6} className="shell-preview-text" data-no-i18n>{`${r.by > 0 ? '+' : ''}${r.by.toFixed(2)} m${r.axis ? ` → ${r.axis}` : ''}${drag.above ? ' ⇡' : ''}`}</text>
     </g>;
   }
+  const allPts = s.rings.flatMap((r) => r.points);
+  const [bx0, by0, bx1, by1] = [Math.min(...allPts.map((p) => p[0])), Math.min(...allPts.map((p) => p[1])), Math.max(...allPts.map((p) => p[0])), Math.max(...allPts.map((p) => p[1]))];
+  const knifeLines = (s.knives ?? []).map((k) => (
+    <g key={k.id}>
+      <line {...line(k.a, k.b)} className={`shell-knife-line${k.auto ? ' auto' : ''}${k.id === st.knife ? ' on' : ''}`} data-knife={k.id} />
+      {knivesStep && <line {...line(k.a, k.b)} className={`shell-knife-hit${k.id === st.knife ? ' on' : ''}`} data-overlay-hit data-knife-hit={k.id} pointerEvents="all" onPointerDown={(e) => pressKnife(e, k)} />}
+    </g>
+  ));
+  const roomsStep = st.step === 'rooms';
+  const kindOf = (id: string | null) => (read.programme ?? []).find((p) => p.id === id)?.kind ?? 'room';
+  // The Rooms step: a click gives a cell to the palette's room, a stroke paints every cell it crosses, in one edit.
+  const paint = (e: React.PointerEvent<SVGElement>) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    svgRef.current = e.currentTarget.ownerSVGElement;
+    const first = world(e);
+    if (!first) return;
+    const pts = [first];
+    const move = (ev: PointerEvent) => { const p = world(ev); if (p) pts.push(p); };
+    const up = () => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', up, true);
+      const op = paintOp(s, cellsAlong(s, pts), useShell.getState().space);
+      if (op) void shellOp(op);
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', up, true);
+  };
+  const cellFills = roomsStep ? (s.cells ?? []).flatMap((c) => c.rings ? [
+    <path key={c.id} d={c.rings.map((r) => 'M' + ringPts(r, toScreen).replace(/ /g, ' L') + ' Z').join(' ')} fillRule="evenodd"
+      className={`shell-cell${c.space ? '' : ' unassigned'}`} style={c.space ? { fill: roomColour(c.space, kindOf(c.space)) } : undefined}
+      data-cell-fill={c.id} data-space={c.space ?? ''} data-overlay-hit pointerEvents="all" onPointerDown={paint} />,
+  ] : c.rects.map(([x1, y1, x2, y2], i) => {
+    const a = toScreen({ x: x1, y: y2 }), b = toScreen({ x: x2, y: y1 });
+    return <rect key={`${c.id}-${i}`} x={Math.min(a.x, b.x)} y={Math.min(a.y, b.y)} width={Math.abs(b.x - a.x)} height={Math.abs(b.y - a.y)}
+      className={`shell-cell${c.void ? ' void' : c.space ? '' : ' unassigned'}`} style={c.space && !c.void ? { fill: roomColour(c.space, kindOf(c.space)) } : undefined}
+      data-cell-fill={c.id} data-space={c.space ?? ''} data-overlay-hit pointerEvents="all" onPointerDown={paint} />;
+  })) : null;
+  const cellLabels = (st.step !== 'body' ? s.cells ?? [] : []).map((c) => {
+    const q = toScreen({ x: c.seed[0], y: c.seed[1] });
+    const room = c.space ? (read.programme ?? []).find((p) => p.id === c.space) : null;
+    const h = c.height ? ` · h ${c.height.min.toFixed(2)}–${c.height.max.toFixed(2)}` : '';
+    return <text key={c.id} x={q.x} y={q.y} className="shell-cell-label" textAnchor="middle" data-cell={c.id} data-no-i18n>{c.void ? `⇣ ${c.id}` : room ? `${room.name} · ${c.area.toFixed(1)} m²${h}` : `${c.id} · ${c.area.toFixed(1)} m²${h}`}</text>;
+  });
+  const sel = (s.knives ?? []).find((k) => k.id === st.knife);
+  let dim: React.ReactNode = null;
+  if (sel && knivesStep) {
+    const d = knifeDimension(sel, read.axes);
+    if (d) {
+      // Drawn just outside the footprint, at the knife's start.
+      const off = 0.8;
+      const [a, b]: [[number, number], [number, number]] = sel.dir === 'x' ? [[d.from, by0 - off], [d.to, by0 - off]] : [[bx0 - off, d.from], [bx0 - off, d.to]];
+      const mid = toScreen({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 });
+      dim = <g data-testid="shell-knife-dim" className={`shell-dim${d.bound ? ' bound' : ''}`}>
+        <line {...line(a, b)} className="shell-dim-line" />
+        <text x={mid.x} y={mid.y - 4} textAnchor="middle" className="shell-dim-text" data-no-i18n>{d.text}</text>
+      </g>;
+    }
+  }
+  let kpreview: React.ReactNode = null;
+  if (kdrag?.kind === 'draw' && Math.hypot(kdrag.p.x - kdrag.p0.x, kdrag.p.y - kdrag.p0.y) > 6 * px) {
+    const k = knifeFromStroke(kdrag.p0, kdrag.p, s, read.axes, 12 * px, 0);
+    if (k?.dir === 'd' && k.a && k.b) {
+      const q = toScreen({ x: k.b[0], y: k.b[1] });
+      kpreview = <g data-testid="shell-knife-preview"><line {...line(k.a, k.b)} className="shell-preview" />
+        <text x={q.x + 6} y={q.y - 6} className="shell-preview-text" data-no-i18n>{`${k.a[0].toFixed(1)},${k.a[1].toFixed(1)} → ${k.b[0].toFixed(1)},${k.b[1].toFixed(1)}`}</text></g>;
+    } else if (k) {
+      const at = k.axis ? (k.dir === 'x' ? read.axes.x : read.axes.y).find((x) => x.name === k.axis)!.at : k.at!;
+      const [lo, hi] = k.dir === 'x' ? [Math.min(kdrag.p0.y, kdrag.p.y), Math.max(kdrag.p0.y, kdrag.p.y)] : [Math.min(kdrag.p0.x, kdrag.p.x), Math.max(kdrag.p0.x, kdrag.p.x)];
+      const ends: [[number, number], [number, number]] = k.dir === 'x' ? [[at, lo], [at, hi]] : [[lo, at], [hi, at]];
+      const q = toScreen({ x: ends[1][0], y: ends[1][1] });
+      kpreview = <g data-testid="shell-knife-preview"><line {...line(ends[0], ends[1])} className="shell-preview" />
+        <text x={q.x + 6} y={q.y - 6} className="shell-preview-text" data-no-i18n>{k.axis ?? at.toFixed(2)}{k.from ? ` ⊢${k.from}` : ''}{k.to ? ` ⊣${k.to}` : ''}</text></g>;
+    }
+  } else if (kdrag?.kind === 'move' && kdrag.p) {
+    const op = knifeDrop(kdrag.knife, kdrag.p, read.axes, kdrag.alt, 12 * px);
+    const raw = kdrag.knife.dir === 'x' ? kdrag.p.x : kdrag.p.y;
+    const at = op && typeof op.bind === 'string' ? (kdrag.knife.dir === 'x' ? read.axes.x : read.axes.y).find((x) => x.name === op.bind)!.at : typeof op?.to === 'number' ? op.to : raw;
+    const k = kdrag.knife;
+    const ends: [[number, number], [number, number]] = k.dir === 'x' ? [[at, k.a[1]], [at, k.b[1]]] : [[k.a[0], at], [k.b[0], at]];
+    const q = toScreen({ x: ends[1][0], y: ends[1][1] });
+    const text = op && typeof op.bind === 'string' ? `→ ${op.bind}` : kdrag.alt ? `${at.toFixed(2)} ✂` : k.axis && k.kind !== 'value' ? `${k.axis} ${at - ((k.dir === 'x' ? read.axes.x : read.axes.y).find((x) => x.name === k.axis)?.at ?? 0) >= 0 ? '+' : '−'} ${Math.abs(at - ((k.dir === 'x' ? read.axes.x : read.axes.y).find((x) => x.name === k.axis)?.at ?? 0)).toFixed(2)}` : at.toFixed(2);
+    kpreview = <g data-testid="shell-knife-preview"><line {...line(ends[0], ends[1])} className="shell-preview" />
+      <text x={q.x + 6} y={q.y - 6} className="shell-preview-text" data-no-i18n>{text}</text></g>;
+  }
+  const ghostKnives = st.proposal ? (st.proposal.read.storeys.find((x) => x.storeyId === s.storeyId)?.knives ?? []).filter((k) => st.proposal!.knives.some((m) => m.id === k.id))
+    .map((k) => <line key={`p${k.id}`} {...line(k.a, k.b)} className="shell-knife-proposal" data-testid="shell-knife-proposal" />) : null;
+  const tl = toScreen({ x: bx0 - 2, y: by1 + 2 }), br = toScreen({ x: bx1 + 2, y: by0 - 2 });
   return (
-    <g className="shell-edit" data-testid="shell-edit" data-storey={s.name}>
+    <g className="shell-edit" data-testid="shell-edit" data-storey={s.name} data-step={st.step}>
       {/* The axes are the project's grid, which the plan draws already: snapped to, not drawn again. */}
       {below?.rings.map((r, i) => <polygon key={`g${i}`} points={ringPts(r.points, toScreen)} className="shell-ghost" data-testid="shell-ghost" />)}
       <path d={s.rings.map((r) => 'M' + ringPts(r.points, toScreen).replace(/ /g, ' L') + ' Z').join(' ')} className="shell-body" fillRule="evenodd" data-testid="shell-footprint" />
       {s.terraces.map((r, i) => <polygon key={`t${i}`} points={ringPts(r.points, toScreen)} className="shell-terrace-area" />)}
       {s.cantilevers.map((r, i) => <polygon key={`c${i}`} points={ringPts(r.points, toScreen)} className="shell-cantilever-area" />)}
+      {knivesStep && <rect x={Math.min(tl.x, br.x)} y={Math.min(tl.y, br.y)} width={Math.abs(br.x - tl.x)} height={Math.abs(br.y - tl.y)} className="shell-knife-pad"
+        data-overlay-hit data-testid="shell-knife-pad" pointerEvents="all" onPointerDown={drawKnife} />}
+      {cellFills}
+      {cellLabels}
+      {knifeLines}
+      {ghostKnives}
       {s.segments.map((seg) => (
         <g key={seg.id}>
           <line {...line(seg.a, seg.b)} className={`shell-side-line${seg.id === st.selected ? ' on' : ''}`} />
-          <line {...line(seg.a, seg.b)} className="shell-side-hit" data-overlay-hit data-segment={seg.id} data-facing={seg.facing ?? ''} pointerEvents="all"
-            onPointerDown={(e) => press(e, seg)} />
+          {st.step === 'body' && <line {...line(seg.a, seg.b)} className="shell-side-hit" data-overlay-hit data-segment={seg.id} data-facing={seg.facing ?? ''} pointerEvents="all"
+            onPointerDown={(e) => press(e, seg)} />}
         </g>
       ))}
       {preview}
-      {!s.orthogonal && (() => { const q = toScreen({ x: x0, y: y0 }); return <text x={q.x} y={q.y + 14} className="shell-warn">{t('Not orthogonal: read, not built in this stage')}</text>; })()}
+      {kpreview}
+      {dim}
     </g>
   );
 }
+

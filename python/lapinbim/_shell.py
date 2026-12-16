@@ -12,6 +12,14 @@ drawn. ::
     body.push("E1", "S", -2.0)       # the south side set back 2 m on E1 (one undo step); above=True for every storey above
     body.build()                     # walls, floors and a room per storey, through the space layout's build (same GlobalIds)
 
+Knives (stage 3) cut a storey's footprint into cells; each keeps its reference, never a loose coordinate::
+
+    body.knife("x", axis="B", offset=1.20)            # B + 1.20 on the storey edited… every storey by default here
+    body.knife("y", at=4.20, storey="E1", to="k1")   # free on the 10 cm module, on E1 only, as far as k1 (a T)
+    body.knife("x", axis="A", value="hall_w")        # where the notebook's value puts it: body.inputs(hall_w=1.5)
+    body.cells("P")                                   # [{id: "B.1", area, rects, space}, ...]: the grid's axes cut every storey
+    print(body.layout_text())                         # the space layout's text the shell builds from (layout_from_shell)
+
 The engine works the footprints out on every ask (``architecture.readShell``); a storey's height changed in the project and the
 shell follows, nothing is copied.
 """
@@ -117,14 +125,174 @@ class Shell:
         """The source's parameters set (``None`` takes a value of the shell's own away)."""
         return self._edit({"op": "values", "values": values})
 
-    def build(self) -> dict:
-        """Built through the space layout's build: walls, floors and one room per storey, again with the same GlobalIds."""
-        r = self._client().execute("architecture.applyShell", {"id": self.id}) or {}
+    def build(self, on_conflict: str = "replace") -> dict:
+        """Built through the space layout's build: walls on the footprint and the knives, floors, a room per cell (or per room
+        of the programme its cells are given to), again with the same GlobalIds. An element built before and changed by hand
+        since: ``on_conflict="replace"`` builds it again, ``"keep"`` keeps it as it is (for good), ``"ask"`` builds nothing
+        and answers ``{"conflict": [{id, class, name}]}``."""
+        r = self._client().execute("architecture.applyShell", {"id": self.id, "conflict": on_conflict}) or {}
         self._read = None
+        return r
+
+    def edited(self) -> list[dict]:
+        """What the last build made that was changed by hand since: ``[{id, class, name}]``."""
+        return list((self._client().query("architecture.shellEdited", {"id": self.id}) or {}).get("edited") or [])
+
+    # ─── Rooms (stage 4) ────────────────────────────────────────────────
+
+    @property
+    def programme(self) -> list[dict]:
+        """The programme: ``id``, ``kind`` (room, stair, outdoor), ``function``, ``name``, ``target`` (net m²), ``area`` (the
+        cells' gross m² it has), ``storeys`` ({storeyId: m²})."""
+        return list(self._r().get("programme") or [])
+
+    @property
+    def checks(self) -> list[dict]:
+        """The checks: cells no room is given (``kind: assigned``), each ``need``, each target, the stair, the indicative minimums."""
+        return list(self._r().get("checks") or [])
+
+    def room(self, id: str, function: str | None = None, target: float | None = None, kind: str = "room",
+             name: str | None = None, **more: Any) -> "Shell":
+        """A programme entry added or changed: ``room("living", "Living", 28)``; ``kind="stair"`` or ``"outdoor"``
+        (function terrace, loggia, balcony, porch); ``width=``, ``ratio=``, ``locked=``, ``style=`` as the layout's."""
+        op: dict[str, Any] = {"op": "room", "id": id, "kind": kind}
+        for k, v in (("function", function), ("target", target), ("name", name), *more.items()):
+            if v is not None:
+                op[k] = v
+        return self._edit(op)
+
+    def delete_room(self, id: str) -> "Shell":
+        """A programme entry taken away; its cells are unassigned."""
+        return self._edit({"op": "deleteRoom", "id": id})
+
+    def assign(self, storey: str, cells: str | list[str], space: str | None) -> "Shell":
+        """Cells of a storey given to a programme entry (several cells make one room, no wall between them); None frees them."""
+        return self._edit({"op": "assign", "storeyId": self.storey(storey)["storeyId"],
+                           "cells": [cells] if isinstance(cells, str) else list(cells), "space": space})
+
+    def needs(self, *lines: str) -> "Shell":
+        """The requirements, as the layout's ``need`` lines: ``needs("kitchen ~ living", "bed1 facade S")``."""
+        return self._edit({"op": "needs", "needs": list(lines)})
+
+    # ─── Sloped tops and double heights (stage 7) ───────────────────────
+
+    @property
+    def roof(self) -> dict | None:
+        """The roof the body's sloped faces propose: ``{kind, pitch, faces, why}``, or None when its top is flat."""
+        return self._r().get("roof")
+
+    def roof_from_body(self) -> "Shell":
+        """The proposed roof written into the shell's rules (``rules["roof"]``: kind and pitch)."""
+        return self._edit({"op": "roofFromBody"})
+
+    def attic(self, storey: str) -> dict | None:
+        """A storey's areas by clear height under a sloped body: ``{full, reduced, low}`` (m²), or None at full height."""
+        return self.storey(storey).get("attic")
+
+    def attic_limits(self, low: float | None = None, high: float | None = None) -> "Shell":
+        """The clear heights the attic's areas are counted by (Lapin's indicative 1.80 and 2.20 m unless set; None resets)."""
+        return self._edit({"op": "attic", "low": low, "high": high})
+
+    def void(self, storey: str, cells: str | list[str], on: bool = True) -> "Shell":
+        """Cells of a storey left open to the room below (a double height: a void in its floor, a railing round it)."""
+        return self._edit({"op": "void", "storeyId": self.storey(storey)["storeyId"], "cells": [cells] if isinstance(cells, str) else list(cells), "on": on})
+
+    def style(self, name: str | None) -> "Shell":
+        """The project's layout style the shell builds with (its rules under the shell's own); None: none."""
+        return self._edit({"op": "style", "style": name})
+
+    def edge(self, storey: str, a: str, b: str, role: str | None) -> "Shell":
+        """The pieces between two rooms (or a room and ``outside``) given a role (open, glazed, railing, …); None: the default."""
+        return self._edit({"op": "edge", "storeyId": self.storey(storey)["storeyId"], "a": a, "b": b, "role": role})
+
+    # ─── Knives (stage 3) ───────────────────────────────────────────────
+
+    def knives(self, storey: str) -> list[dict]:
+        """The knives on a storey (the grid's axes first, ``auto``): ``id``, ``dir`` (``x``: a line at an x), ``at``, ``kind``
+        (axis, offset, value, free), ``label`` (``B + 1.20``), ``ref`` (as the layout's text writes it), ``from``/``to``."""
+        return list(self.storey(storey).get("knives") or [])
+
+    def cells(self, storey: str) -> list[dict]:
+        """The cells the knives cut a storey into: ``id`` (``B.1``: what bounds its south-west corner), ``area``, ``rects``
+        ([x1, y1, x2, y2]), ``seed`` (a point inside), ``space`` (the programme entry it is given to, or None)."""
+        return list(self.storey(storey).get("cells") or [])
+
+    def knife(self, dir: str, at: float | None = None, axis: str | None = None, offset: float | None = None,
+              value: str | None = None, storey: str | None = None, storeys: list[str] | None = None,
+              to: str | None = None, from_: str | None = None, id: str | None = None,
+              a: tuple[float, float] | None = None, b: tuple[float, float] | None = None) -> "Shell":
+        """A knife: across ``dir`` (``"x"``: a line at an x, running north–south; ``"y"``: at a y). On an ``axis`` (and an
+        ``offset`` from it), at a notebook ``value`` (from the axis, or from 0), else free ``at`` (on the 10 cm module).
+        On one ``storey`` (its name), the ``storeys`` named, else every storey. ``from_``/``to``: the knives it stops at (a T).
+        ``dir="d"`` with ``a`` and ``b``: a diagonal knife through two points (its storey is then cut into polygons)."""
+        op: dict[str, Any] = {"op": "knife", "dir": dir}
+        if a is not None and b is not None:
+            op["a"], op["b"] = list(a), list(b)
+        for k, v in (("at", at), ("axis", axis), ("offset", offset), ("value", value), ("to", to), ("from", from_), ("id", id)):
+            if v is not None:
+                op[k] = v
+        if storeys is not None:
+            op["storeys"] = [self.storey(n)["storeyId"] for n in storeys]
+        elif storey is not None:
+            op["storeyId"] = self.storey(storey)["storeyId"]
+        else:
+            op["every"] = True
+        return self._edit(op)
+
+    def move_knife(self, knife: str, to: float | None = None, detach: bool = False, bind: str | None = None) -> "Shell":
+        """A knife moved to ``to`` (m) as its reference allows: a free one there (on the module), one on an axis by its offset;
+        ``detach`` frees it from its axis or value; ``bind`` puts it on an axis."""
+        op: dict[str, Any] = {"op": "moveKnife", "id": knife}
+        if to is not None:
+            op["to"] = to
+        if detach:
+            op["detach"] = True
+        if bind:
+            op["bind"] = bind
+        return self._edit(op)
+
+    def set_knife(self, knife: str, **fields: Any) -> "Shell":
+        """A knife's reference or extent set (``axis``, ``offset``, ``value``, ``at``, ``to``, ``from``; None takes one away;
+        ``every=True`` for every storey)."""
+        return self._edit({"op": "setKnife", "id": knife, **{("from" if k == "from_" else k): v for k, v in fields.items()}})
+
+    def delete_knife(self, knife: str) -> "Shell":
+        return self._edit({"op": "deleteKnife", "id": knife})
+
+    def axes(self, on: bool = True) -> "Shell":
+        """Whether the grid's axes cut every storey (they do unless turned off)."""
+        return self._edit({"op": "axes", "on": on})
+
+    def inputs(self, **values: float) -> "Shell":
+        """The notebook's values the knives name (``hall_w=1.5``), so Run all moves them; None takes one away."""
+        return self._edit({"op": "inputs", "inputs": values})
+
+    def layout_text(self) -> str:
+        """The space layout's text the shell builds from: the axes, the programme, each storey's cells as a cut tree on the
+        knives' references (``x@B,B+1.2 [...]``). ``layout_from_shell(shell)`` says the same."""
+        r = self._client().query("architecture.shellLayout", {"id": self.id}) or {}
+        if not r.get("ok"):
+            raise ValueError(r.get("message") or "The shell makes no layout.")
+        return r["text"]
+
+    def adjust(self, apply: bool = False, **options: Any) -> dict:
+        """Adjust's proposal on the shell: free knives and knives at an offset moved toward the rooms' targets, axes and the
+        footprint kept. ``{ok, knives: [{id, from, to}], adjust: {...}}``; ``apply=True`` writes the moved knives (one undo step)."""
+        r = self._client().query("architecture.adjustShell", {"id": self.id, "options": options} if options else {"id": self.id}) or {}
+        if apply and r.get("ok") and r.get("knives"):
+            self._client().execute("architecture.applyShell", {"id": self.id, "spec": r["spec"], "build": False})
+            self._read = None
         return r
 
     def __repr__(self) -> str:
         return f"<Shell {self.name!r}: {len(self.storeys)} storeys>"
+
+
+def layout_from_shell(shell: "Shell | str") -> str:
+    """The space layout's text a shell makes (its axes, programme and a cut tree per storey on its knives' references):
+    a shell or its name."""
+    from . import shell as _shells
+    return (shell if isinstance(shell, Shell) else _shells.get(shell)).layout_text()
 
 
 class Shells:

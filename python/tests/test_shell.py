@@ -77,8 +77,76 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(made.id, "s2")
         self.assertEqual(fake.asked[-1][2], {"name": "Other", "rectangle": [0, 0, 10, 8]})
 
+    def test_styles_merge_local_overrides_over_the_projects(self):
+        # Stage 5: style(name, **overrides): objects merged key by key, the rest replaced.
+        from lapinbim._styles import Styles, merge
+
+        self.assertEqual(merge({"roof": {"kind": "hipped", "pitch": 35}, "slab": 0.2}, {"roof": {"pitch": 30}}),
+                         {"roof": {"kind": "hipped", "pitch": 30}, "slab": 0.2})
+
+        class F:
+            asked: list = []
+
+            def query(self, name, args=None):
+                return {"styles": [{"id": "st1", "name": "Brick house", "rules": {"roof": {"kind": "hipped", "pitch": 35}}}]}
+
+            def execute(self, name, args=None):
+                F.asked.append((name, args))
+                return {"id": "st1"}
+
+        styles = Styles(lambda: F())
+        self.assertEqual(styles("brick house", roof={"pitch": 30}), {"roof": {"kind": "hipped", "pitch": 30}})
+        styles.save("Brick house", {"slab": 0.25})
+        self.assertEqual(F.asked[-1], ("architecture.saveLayoutStyle", {"name": "Brick house", "rules": {"slab": 0.25}, "id": "st1"}))
+        with self.assertRaises(KeyError):
+            styles.get("Nope")
+        self.assertIs(lapinbim.style, lapinbim.styles)
+
     def test_the_module_has_lapin_shell(self):
         self.assertIsInstance(lapinbim.shell, Shells)
+        self.assertTrue(callable(lapinbim.layout_from_shell))
+
+    def test_knives_go_to_the_engine_with_their_references(self):
+        # Stage 3: a knife on an axis with an offset on every storey, a free one on one storey stopping at another knife.
+        fake = _Fake()
+        body = Shells(lambda: fake).get("s1")
+        body.knife("x", axis="B", offset=1.2)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "x", "axis": "B", "offset": 1.2, "every": True})
+        body.knife("y", at=4.2, storey="E", to="k1")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "y", "at": 4.2, "to": "k1", "storeyId": "e"})
+        body.move_knife("k1", 7.0)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "moveKnife", "id": "k1", "to": 7.0})
+        body.move_knife("k1", 2.0, detach=True)
+        self.assertTrue(fake.asked[-1][2]["op"]["detach"])
+        body.set_knife("k2", from_="k1", every=True)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "setKnife", "id": "k2", "from": "k1", "every": True})
+        body.inputs(hall_w=1.5)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "inputs", "inputs": {"hall_w": 1.5}})
+        body.delete_knife("k2")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "deleteKnife", "id": "k2"})
+        body.void("E", "A.1")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "void", "storeyId": "e", "cells": ["A.1"], "on": True})
+        body.attic_limits(1.5, 2.0)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "attic", "low": 1.5, "high": 2.0})
+        body.roof_from_body()
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "roofFromBody"})
+        body.knife("d", a=(0, 0), b=(12, 9), storey="P")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "d", "a": [0, 0], "b": [12, 9], "storeyId": "p"})
+
+    def test_rooms_go_to_the_engine(self):
+        # Stage 4: the programme, cells given to it, needs, an edge's role, the conflict answer.
+        fake = _Fake()
+        body = Shells(lambda: fake).get("s1")
+        body.room("living", "Living", 28)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "room", "id": "living", "kind": "room", "function": "Living", "target": 28})
+        body.assign("P", ["A.1", "B.1"], "living")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "assign", "storeyId": "p", "cells": ["A.1", "B.1"], "space": "living"})
+        body.needs("kitchen ~ living")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "needs", "needs": ["kitchen ~ living"]})
+        body.edge("P", "kitchen", "living", "open")
+        self.assertEqual(fake.asked[-1][2]["op"]["role"], "open")
+        body.build(on_conflict="keep")
+        self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "keep"})
 
 
 class LiveShellTests(unittest.TestCase):
@@ -121,6 +189,40 @@ class LiveShellTests(unittest.TestCase):
         body.build()
         self.assertEqual(self.made(), first)
         self.assertAlmostEqual(body.area(names[0]), 117.0, places=6)
+
+    def test_knives_cut_the_storeys_into_cells_and_the_shell_writes_its_layout(self):
+        # Stage 3: a knife at a notebook value on every storey, one free knife on the ground floor only.
+        self.lapin.execute("storey.create", {"name": "Top floor", "height": 3})
+        body = lapinbim.shell.create("Body", rectangle=(0, 0, 12, 9))
+        names = [s["name"] for s in body.storeys]
+        body.knife("x", value="hall_w").inputs(hall_w=5.0)
+        body.knife("y", at=4.2, storey=names[0])
+        self.assertEqual(len(body.cells(names[0])), 4)
+        self.assertEqual(len(body.cells(names[-1])), 2)
+        self.assertEqual([k["label"] for k in body.knives(names[0])], ["hall_w", "4.20"])
+        text = lapinbim.layout_from_shell("Body")
+        self.assertIn("x@hall_w [", text)
+        r = body.build()
+        self.assertTrue(r["built"])
+        # The notebook's value changed: the knife follows, and the rooms with it.
+        body.inputs(hall_w=6.0)
+        cells = {c["id"]: c["area"] for c in body.cells(names[-1])}
+        self.assertAlmostEqual(min(cells.values()), 54.0, places=6)
+        # Stage 4: the west cell is the living room on every storey; the rest is said unassigned.
+        body.room("living", "Living", 50)
+        given = 0.0
+        for n in names:
+            west = min(body.cells(n), key=lambda c: (c["seed"][0], c["seed"][1]))
+            body.assign(n, west["id"], "living")
+            given += west["area"]
+        self.assertTrue(any(c["kind"] == "assigned" and not c["ok"] for c in body.checks))
+        self.assertAlmostEqual(body.programme[0]["area"], given, places=4)
+        self.assertTrue(body.build()["built"])
+        # Stage 5: a [layout] cell drawn from the shell, read and built through lapin.layout.
+        layout = lapinbim.layout.from_text("shell: Body\nkitchen = room Kitchen 20\nneed kitchen ~ living\n")
+        r = lapinbim.layout.build(layout)
+        self.assertTrue(r.get("built") or r.get("upToDate"))
+        self.assertIn("kitchen", [p["id"] for p in lapinbim.shell.get("Body").programme])
 
 
 if __name__ == "__main__":

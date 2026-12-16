@@ -158,13 +158,13 @@ public class ShellTests
         var r = Read(f, id);
         var ex = Assert.Throws<CommandException>(() => Op(f, id, new JsonObject { ["op"] = "push", ["storeyId"] = e.Id, ["segment"] = Side(StoreyOf(r, e.Id), "S"), ["by"] = -9.5 }));
         Assert.Contains("Pushed that far", ex.Message);
-        // A footprint drawn with a leaning side: read and said, never built in this stage.
+        // A footprint drawn with a leaning side: read as cut cells and built since stage 6 (ShellCutTests).
         Op(f, id, new JsonObject { ["op"] = "outline", ["storeyId"] = e.Id, ["loops"] = new JsonArray(new JsonArray(new JsonArray(0, 0), new JsonArray(12, 0), new JsonArray(10, 9), new JsonArray(0, 9))) });
         r = Read(f, id);
         Assert.False((bool)StoreyOf(r, e.Id)["orthogonal"]!);
-        Assert.Contains("not orthogonal", (string)StoreyOf(r, e.Id)["problems"]!.AsArray().First()!);
-        var build = Assert.Throws<CommandException>(() => f.Run("architecture.buildShell", new JsonObject { ["id"] = id }));
-        Assert.Contains("not orthogonal", build.Message);
+        Assert.Empty(StoreyOf(r, e.Id)["problems"]!.AsArray());
+        Assert.NotNull(StoreyOf(r, e.Id)["cells"]![0]!["rings"]);
+        Assert.True((bool)f.Run("architecture.buildShell", new JsonObject { ["id"] = id })!["built"]!);
     }
 
     [Fact]

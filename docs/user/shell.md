@@ -1,12 +1,12 @@
 ---
 title: Shell
 order: 46.5
-summary: Model a building's body once, by storeys, from a parametric part: each storey's footprint is cut at its plan height, follows the storeys' levels, inherits the storey below until you set a façade back or out, and builds into walls, floors and a room per storey.
+summary: Model a building's body once, by storeys, from a parametric part, cut it into cells with knives that keep their references (an axis, an offset, a notebook value), and build it into walls, floors and rooms with the same IDs every time.
 ---
 
 The **shell** (*Anvelopă*) is the building's body before its rooms: one footprint per storey, cut from a parametric part at each storey's plan cut height. It is kept in the project only, never written to IFC; the walls, floors and rooms it builds are ordinary elements and are exported as usual.
 
-This is the first part of a larger tool. What works now: the body, its storeys, setbacks and cantilevers, and building it with one room per storey. Cutting the body into rooms with knives, assigning the rooms, Adjust and styles come in the next stages; their steps are already shown, greyed out.
+What works now: the body, its storeys, setbacks and cantilevers, knives that cut each storey into cells, rooms made of cells, needs and checks, Adjust on the knives, styles, the notebook's layout cells drawn from a shell, and building it all. The steps still to come are shown greyed out.
 
 ## Start a shell
 
@@ -30,20 +30,127 @@ Edit mode works like Blender's: you edit the abstract model, and the model chang
 
 **Parameters:** type a new *Width* or *Depth*. Your changes follow, because each one remembers which way its side faces.
 
+## Knives
+
+A **knife** is a vertical cut through the body, drawn in plan as a line. The knives cut each storey's footprint into **cells**, and each cell becomes a room with walls on the knives. Choose **Knives** in the panel's steps or in the *Shell* tab.
+
+- **The grid's axes cut every storey by themselves.** They are the structure, drawn once. A storey over a grid of two bays by two starts as four cells. Untick *The grid's axes cut every storey* to work without them.
+- **Draw a knife:** drag a line across the footprint. Near an axis, the knife is placed on the axis and keeps it; elsewhere it is free, on the 10 cm module. An end that stops on another knife makes a **T**: the knife runs only as far as that knife, like a partition that stops at the corridor. Otherwise it runs across the whole footprint.
+- **On which storeys:** a new knife cuts the storey you are editing. Tick *New knives on every storey*, or press *Every storey* on a selected knife, to cut every storey.
+- **Its reference:** every knife remembers what it is measured from, never a loose coordinate:
+
+| Reference | Shown as | When the reference moves |
+|---|---|---|
+| An axis | B | the knife stays on the axis |
+| An axis and an offset | B + 1.20 | it follows the axis and keeps the distance |
+| A notebook value | B + hall_w | Run all in the notebook moves it |
+| Free | 5.40 | it stays where it is; Adjust may move it |
+
+![A knife at an offset from axis 2: the dimension to its axis is shown under the plan](shots/shell-knife-offset.webp)
+
+- **Select and move:** click a knife to select it. Its dimension to its axis is shown under the plan, and the panel shows its reference, offset, storeys and ends. Drag the selected knife to move it: a knife on an axis keeps the axis and changes its offset; a free one moves on the 10 cm module. Hold <kbd>Alt</kbd> while dragging to detach it from its axis; drop it on an axis to bind it there. A stroke that starts on a knife that is not selected draws a new knife from it.
+- **Type it:** in the panel, choose the axis (or *Free*), type the offset or the position, or name a **notebook value** (`hall_w`). Until the notebook runs, type the value's number beside it.
+- **Cells:** each cell is labelled with its ID and area. The ID names what bounds its south-west corner, for example `2.A` (east of axis 2, north of axis A) or `k1.k2`. It stays the same while knives move without crossing each other.
+
+![Knives cut the ground floor into seven cells: the axes, a knife at an offset from axis 2 and a T stopping at it](shots/shell-knives.webp)
+
+**Adjust** proposes better places for the knives, toward the rooms' target areas, widths and proportions, as the [space layout's Adjust](space-layout.md) does. Only free knives and knives at an offset move. A knife on an axis, a knife at a notebook value and the footprint's sides stay where they are. The knives that would move are listed with where they go, and drawn dashed in green. *Accept* keeps them in the draft, and *Discard* drops them.
+
+## Leaning façades and diagonal knives
+
+A footprint with a leaning side (a façade at an angle) is cut into **polygon cells**: each cell takes the shape the façade and the knives give it. A stroke drawn more than 15° off both axes draws a **diagonal knife** through its two ends, on the 10 cm module; an end on another knife stops it there, as a T. A storey with a diagonal knife is cut into polygons too.
+
+![A leaning east façade, a knife across x and a diagonal knife stopping at it: three cut cells](shots/shell-cut.webp)
+
+Cut cells take rooms, needs and styles as the others do. They are built by the shell itself: a wall on each side of the footprint (the leaning one too), a wall where two rooms meet (on an axis a structural one, else a partition), a room per room of the programme, and the floor on the footprint.
+
+![Built: the leaning wall, the diagonal partition and a room per cell](shots/shell-cut-built.webp)
+
+## Rooms
+
+Choose **Rooms** to give the cells to the rooms you want. The panel holds the **programme** as a palette: each room with its colour, its area on this storey and its target.
+
+- **Add a room:** choose *Room* and its function (Living, Bedroom, Bath…), *Stair* or *Outdoor space*, type a target area if you have one, and press *Add*. The new room becomes the brush.
+- **Give it cells:** click a cell, or drag across several. Cells of one room make one room, with no wall between them, so two cells make an L. A click on a cell the room already has frees it. The *Eraser* frees every cell you paint.
+- **Unassigned cells** are hatched in red and listed under the palette, with their area. The checks say it too (*27.0 m² unassigned on Ground floor*). When you build, each one is still a room of its own, so the footprint stays whole.
+- **Outdoor space:** a cell given to an outdoor space (a terrace, a loggia) is left out of the heated outline. The shell walls go round it.
+- **Needs:** type requirements, one per line, as in the [space layout](space-layout.md#requirements): `kitchen ~ living`, `bed1 facade S`, `bath over bath`. The checks under them show ✓ or ✗ after each change, with the targets and Lapin's indicative minimums.
+
+![The Rooms step: the programme as a palette, the living room on two cells, the unassigned cells hatched, the needs checked](shots/shell-rooms.webp)
+
+Once a room is given cells, the build places its doors and windows by function, through the room configurator, as the space layout does. A stair in the programme is built as a stair.
+
+## Attics, roofs and double heights
+
+**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too.
+
+![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
+
+**Roof.** The **Roof** step shows the roof the body's sloped faces propose: a shed when they face one way, a gable for two, hipped for more, with their mean pitch. *Use the body's roof* writes it into the shell's rules, and Build makes it on the top storey through the roof tool. A style or the rules may ask for another.
+
+![The roof the body proposes](shots/shell-roof.webp)
+
+**Double height.** In the Rooms step of an upper storey, the *Double height (void)* brush opens cells to the room below: the storey's floor gets a void over them, with a railing toward the rooms beside it. Paint the same cells again to close them.
+
+## Styles
+
+A **style** is a set of build rules with a name, kept in the project: wall types by role, the slab, doors and windows by function, the stair, outdoor spaces, the roof. Choose **Style** in the steps, pick one for the shell, or press *Edit styles…* to make and change them.
+
+![The Layout styles dialog: a style's name and its rules](shots/shell-styles.webp)
+
+The rules are written as in a notebook's build (see [Python scripts](python.md)), for example:
+
+```json
+{ "types": { "shell": 0.38, "partition": 0.10 }, "slab": 0.2, "roof": { "kind": "hipped", "pitch": 35 } }
+```
+
+The shell's own rules win over its style, key by key. Change a style and every shell that uses it is out of date: applying it builds again. A room can carry a style of its own on its programme line (`living = room Living 25 style=glazed-south`): it takes that style's doors and windows.
+
+## In a notebook
+
+A notebook's **layout cell** can be drawn from the shell. Its first line names it, and the cell holds only what it adds: rooms, which cells they take, needs and roles. The knives stay the shell's.
+
+```
+shell: Shell 1
+living  = room Living 50 "Living room"
+kitchen = room Kitchen 25
+assign L1 living: 1.A, 1.B
+assign L1 kitchen: 2.A
+need kitchen ~ living
+```
+
+`assign` names a storey (its name, or `L1`, `L2`… from the shell's lowest storey), a room and its cells. The cell is drawn read-only; *Edit shell* beside it opens the shell's edit mode. A knife at a notebook value (`hall_w`) takes the notebook's number on Run all. Building the cell writes its rooms and needs into the shell and builds the shell, with the same IDs: the shell is the link between the project and the notebook.
+
+![A notebook's layout cell drawn from the shell, its rooms given by assign lines](shots/shell-notebook.webp)
+
+In code, `style("Brick house", roof={"pitch": 30})` gives a project style with a local change, and `lapin.styles.save(name, rules)` writes one.
+
 ## Apply, build, cancel
 
-- **Apply**, **Done**, <kbd>Tab</kbd> or <kbd>Esc</kbd> leave edit mode and apply what you changed in **one undo step**. The shell builds walls on its footprints, a floor on each storey and one room per storey, through the same build as the [space layout](space-layout.md). Built again, every element keeps its ID. When nothing changed since the last build, nothing is rebuilt.
+- **Apply**, **Done**, <kbd>Tab</kbd> or <kbd>Esc</kbd> leave edit mode and apply what you changed in **one undo step**. The shell builds walls on its footprints and its knives (on an axis a structural wall, elsewhere a partition), a floor on each storey and a room per cell, through the same build as the [space layout](space-layout.md). Built again, every element keeps its ID. When nothing changed since the last build, nothing is rebuilt.
 - **Build** applies and builds now, and stays in edit mode.
 - **Cancel** leaves without applying anything.
 
-To come back, select any element the shell built and press <kbd>Tab</kbd>, or use the tool again.
+![Built: walls on the footprint and the knives, a room per cell](shots/shell-built.webp)
+
+To come back, select any element the shell built and press <kbd>Tab</kbd>, or use the tool again. Each element knows what it was built for: a wall its knife or side, a room its cells.
+
+**Changed by hand:** if you edit an element the shell built (rename a wall, change its type), the next build asks first, as a notebook's cells do:
+
+- *Replace* builds it again from the shell, with the same ID; your edit is lost.
+- *Keep mine* keeps it as it is, and every later build leaves it alone.
+- *Esc* stops: nothing is applied.
+
+![A wall changed by hand: the shell asks before building it again](shots/shell-conflict.webp)
 
 ## What is not there yet
 
-- Knives, rooms, roles, needs, Adjust and styles: the next stages. For now each storey builds as one room. To split rooms, use the [space layout](space-layout.md).
-- Only orthogonal footprints are built. A leaning side is read and reported, but that storey is not built.
+- Roles (open, glazed) are set in Python or with `edge` lines in a layout cell; the plan has no brush for them yet.
+- Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
+- A wall moved by hand is kept or replaced; it does not move its knife yet.
+- On a storey of cut cells, Adjust moves nothing, doors and windows are not placed by function yet, a stair is not built, and the floor follows the footprint's line (not the walls' outer face). A diagonal knife is moved by deleting and drawing it again.
 - A side moves as a whole: you cannot yet move part of a side.
-- Push and pull in 3D, sloped tops (attics) and double heights come later.
+- Push and pull in 3D is not there yet. The clear heights are sampled every 10 cm, so the areas by band are close, not exact. A double height on a storey of cut cells has no void yet.
 - The body's own sketch is edited through its parameters only. Editing it in the Parts editor comes later.
 
-In Python, `lapin.shell.get("Shell 1")` reads the footprints per storey; see [Python scripts](python.md).
+In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

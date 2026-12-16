@@ -334,6 +334,11 @@ public static partial class LayoutAdjust
             foreach (var t in _spaces.Where(t => t.Locked))
                 foreach (var u in t.Units) _vars[LineVar(t.S, u.Vertical, u.Line)].Fixed = true;
 
+            // Lines the caller keeps (a shell's footprint and axes).
+            if (_o.FixedLines.Count > 0)
+                foreach (var v in _vars)
+                    if (v.Members.Any(mb => _o.FixedLines.Contains((plan.Storeys[mb.S].Name, mb.D, (mb.D == 'x' ? plan.Storeys[mb.S].Xs : plan.Storeys[mb.S].Ys)[mb.I])))) v.Fixed = true;
+
             // Where each line may go.
             foreach (var v in _vars) Candidates(v);
             _termCost = new double[_terms.Count];
@@ -851,6 +856,8 @@ public sealed class AdjustOptions
     public Dictionary<string, SpaceRule> Spaces { get; } = new(StringComparer.Ordinal);
     /// <summary>Pairs of spaces that need a door between them, beyond rooms and circulation spaces.</summary>
     public List<(string A, string B)> Access { get; } = [];
+    /// <summary>Lines that stay where they are: on a storey (its name in the text), across x or y, at a position (mm). A shell's footprint, its axes and its knives at a notebook's value (docs/plan-shell-volume.md, stage 3).</summary>
+    public HashSet<(string Storey, char Dir, long At)> FixedLines { get; } = [];
 
     /// <summary>Options as the query takes them: <c>{types | thickness: {shell, structural, partition, glazed}, allowAxisChange, maxMove, door, locked: [id], spaces: {id: {target, width, ratio, locked}}, access: [[a, b] | "a|b"]}</c>; the build's rules give the thicknesses too.</summary>
     public static AdjustOptions From(JsonObject? o, JsonObject? rules, IModelView? model)
@@ -882,6 +889,9 @@ public sealed class AdjustOptions
                 if (s is JsonObject so)
                     x.Spaces[id] = new SpaceRule(Json.Number(so["target"]), Json.Number(so["width"]), Json.Number(so["ratio"]),
                         so["locked"] is JsonValue lv && lv.TryGetValue<bool>(out var lb) ? lb : null);
+        if (o["fixed"] is JsonArray fixedLines)
+            foreach (var fl in fixedLines.OfType<JsonObject>())
+                if ((string?)fl["storey"] is { } fs && (string?)fl["dir"] is "x" or "y" && Json.Number(fl["at"]) is { } fa) x.FixedLines.Add((fs, ((string)fl["dir"]!)[0], Mm.Of(fa)));
         if (o["access"] is JsonArray access)
             foreach (var a in access)
             {
