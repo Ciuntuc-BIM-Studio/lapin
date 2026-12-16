@@ -674,6 +674,11 @@ export const LO: Record<string, string> = {
   "No section.": "ບໍ່ມີຮູບຕັດ.",
   "Length along reference line": "ຄວາມຍາວຕາມເສັ້ນອ້າງອີງ",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "ຄວາມຍາວຂອງຝາຕາມເສັ້ນອ້າງອີງຂອງມັນ, ລະຫວ່າງປາຍທັງສອງຕາມທີ່ການຕໍ່ປະໄວ້ (ຮອດມຸມທີ່ໜ້າຂອງມັນພົບກັບໜ້າຂອງຝາຖັດໄປ); ຂອງຝາໂຄ້ງແມ່ນຕາມເສັ້ນໂຄ້ງອ້າງອີງຂອງມັນ. ພິມຄ່າໃໝ່ ແລ້ວປາຍຂອງມັນຈະເລື່ອນໄປຕາມມັນ. ຄວາມຍາວແມ່ນຂອງແກນ, ກາງຂອງແກນກາງ.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "ຄວາມຍາວຂອງຝາຕາມເສັ້ນອ້າງອີງຂອງມັນ, ລະຫວ່າງປາຍທັງສອງຕາມທີ່ການຕໍ່ປະໄວ້ (ຮອດມຸມທີ່ໜ້າຂອງມັນພົບກັບໜ້າຂອງຝາຖັດໄປ); ຂອງຝາໂຄ້ງແມ່ນຕາມເສັ້ນໂຄ້ງອ້າງອີງຂອງມັນ. ພິມຄ່າໃໝ່ ແລ້ວປາຍຂອງມັນຈະເລື່ອນໄປຕາມມັນ.",
+  "Axis length": "ຄວາມຍາວແກນ",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "ຄວາມຍາວຂອງແກນຝາ, ກາງຂອງແກນກາງ: ສິ່ງທີ່ຕາຕະລາງ ແລະ ປະລິມານນັບ.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "ສ່ວນໂຄ້ງຂອງຝາສູງຈາກຄອດເທົ່າໃດ (0: ຊື່). ຝາທີ່ຮັກສາເສັ້ນອ້າງອີງຈະໂຄ້ງຈາກເສັ້ນນັ້ນ, ປາຍທັງສອງຢູ່ບ່ອນເດີມ.",
   "Their own (or the height below)": "ຂອງເສັ້ນເອງ (ຫຼື ຄວາມສູງຂ້າງລຸ່ມ)",
   "Along a line drawn across them": "ຕາມເສັ້ນທີ່ແຕ້ມຕັດຜ່ານພວກມັນ",
   "From the number in each layer's name": "ຈາກຕົວເລກໃນຊື່ຂອງແຕ່ລະເລເຢີ",

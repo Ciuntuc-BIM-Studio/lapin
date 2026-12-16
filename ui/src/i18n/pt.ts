@@ -674,6 +674,11 @@ export const PT: Record<string, string> = {
   "No section.": "Sem corte.",
   "Length along reference line": "Comprimento ao longo da linha de referência",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "O comprimento da parede ao longo da sua linha de referência, entre as suas extremidades tal como as ligações as deixam (até ao canto onde a sua face encontra a da parede seguinte); o de uma parede curva, ao longo do seu arco de referência. Escreva um e a sua extremidade move-se ao longo dela. Comprimento é o do seu eixo, o centro do núcleo.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "O comprimento da parede ao longo da sua linha de referência, entre as suas extremidades tal como as ligações as deixam (até ao canto onde a sua face encontra a da parede seguinte); o de uma parede curva, ao longo do seu arco de referência. Escreva um e a sua extremidade move-se ao longo dela.",
+  "Axis length": "Comprimento do eixo",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "O comprimento do eixo da parede, o centro do núcleo: o que as tabelas e as quantidades contam.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Quanto o arco da parede se eleva sobre a sua corda (0: reta). Uma parede que mantém uma linha de referência eleva-se sobre essa linha, cujas extremidades ficam onde estão.",
   "Their own (or the height below)": "As delas (ou a cota abaixo)",
   "Along a line drawn across them": "Ao longo de uma linha traçada através delas",
   "From the number in each layer's name": "Do número no nome de cada camada",

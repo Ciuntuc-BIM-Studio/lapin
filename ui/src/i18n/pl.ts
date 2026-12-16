@@ -674,6 +674,11 @@ export const PL: Record<string, string> = {
   "No section.": "Brak przekroju.",
   "Length along reference line": "Długość wzdłuż linii odniesienia",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Długość ściany wzdłuż jej linii odniesienia, między jej końcami takimi, jakie zostawiają połączenia (do narożnika, w którym jej lico spotyka lico następnej ściany); ściany łukowej wzdłuż jej łuku odniesienia. Wpisz wartość, a jej koniec przesunie się wzdłuż niej. Długość to długość jej osi, środka rdzenia.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Długość ściany wzdłuż jej linii odniesienia, między jej końcami takimi, jakie zostawiają połączenia (do narożnika, w którym jej lico spotyka lico następnej ściany); ściany łukowej wzdłuż jej łuku odniesienia. Wpisz wartość, a jej koniec przesunie się wzdłuż niej.",
+  "Axis length": "Długość osi",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Długość osi ściany, środka rdzenia: to, co liczą zestawienia i ilości.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Jak wysoko łuk ściany wznosi się nad jej cięciwą (0: prosta). Ściana, która zachowuje linię odniesienia, wznosi się nad tą linią, a jej końce zostają na miejscu.",
   "Their own (or the height below)": "Ich własne (lub wysokość poniżej)",
   "Along a line drawn across them": "Wzdłuż linii przeciągniętej w poprzek nich",
   "From the number in each layer's name": "Z liczby w nazwie każdej warstwy",

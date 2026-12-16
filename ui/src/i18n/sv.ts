@@ -672,6 +672,11 @@ export const SV: Record<string, string> = {
   "No section.": "Inget snitt.",
   "Length along reference line": "Längd längs referenslinjen",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Väggens längd längs dess referenslinje, mellan dess ändar så som anslutningarna lämnar dem (till hörnet där dess yta möter nästa väggs); för en böjd vägg längs dess referensbåge. Skriv en, så flyttas dess ände längs den. Längd är dess axels, kärnans mitt.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Väggens längd längs dess referenslinje, mellan dess ändar så som anslutningarna lämnar dem (till hörnet där dess yta möter nästa väggs); för en böjd vägg längs dess referensbåge. Skriv en, så flyttas dess ände längs den.",
+  "Axis length": "Axellängd",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Längden på väggens axel, kärnans mitt: det som förteckningar och mängder räknar.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Hur högt väggens båge reser sig över dess korda (0: rak). En vägg som behåller en referenslinje reser sig över den linjen, vars ändar stannar där de är.",
   "Their own (or the height below)": "Deras egna (eller höjden nedan)",
   "Along a line drawn across them": "Längs en linje dragen tvärs över dem",
   "From the number in each layer's name": "Från talet i varje lagers namn",

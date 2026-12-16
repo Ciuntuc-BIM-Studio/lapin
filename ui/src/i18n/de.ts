@@ -674,6 +674,11 @@ export const DE: Record<string, string> = {
   "No section.": "Kein Schnitt.",
   "Length along reference line": "Länge entlang der Bezugslinie",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Die Länge der Wand entlang ihrer Bezugslinie, zwischen ihren Enden, wie die Anschlüsse sie lassen (bis zur Ecke, an der ihre Fläche auf die der nächsten Wand trifft); bei einer gebogenen Wand entlang ihres Bezugsbogens. Geben Sie eine ein, und ihr Ende verschiebt sich entlang der Wand. Länge ist die ihrer Achse, der Kernmitte.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Die Länge der Wand entlang ihrer Bezugslinie, zwischen ihren Enden, wie die Anschlüsse sie lassen (bis zur Ecke, an der ihre Fläche auf die der nächsten Wand trifft); bei einer gebogenen Wand entlang ihres Bezugsbogens. Geben Sie eine ein, und ihr Ende verschiebt sich entlang der Wand.",
+  "Axis length": "Achslänge",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Die Länge der Wandachse, der Kernmitte: was Listen und Mengen zählen.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Wie weit sich der Bogen der Wand über ihre Sehne erhebt (0: gerade). Eine Wand mit Bezugslinie erhebt sich über diese Linie, deren Enden bleiben, wo sie sind.",
   "Their own (or the height below)": "Ihre eigenen (oder die Höhe unten)",
   "Along a line drawn across them": "Entlang einer Linie quer über sie",
   "From the number in each layer's name": "Aus der Zahl im Namen jedes Layers",

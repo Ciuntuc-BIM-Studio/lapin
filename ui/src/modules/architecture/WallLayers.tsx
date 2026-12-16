@@ -22,7 +22,7 @@ import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
 import { useEngineQuery } from '../../engine/useEngineQuery';
-import { keepsReference, REFERENCE_LENGTH_TIP, referenceLengthField, type ReferenceLength } from './wallReferenceLength';
+import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcRise, type ReferenceLength } from './wallReferenceLength';
 
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
@@ -54,6 +54,7 @@ export function WallLayers({ node }: { node: NodeDto }) {
   const kept = keepsReference(node);
   const along = useEngineQuery<ReferenceLength>(kept ? 'architecture.wallReferenceLength' : null, { id: node.id }, [node.id, kept], [nodes]);
   const alongField = referenceLengthField(node, along);
+  const rows = lengthRows(node, along);
   return (
     <div className="layers">
       <label className="type-pick">
@@ -86,19 +87,26 @@ export function WallLayers({ node }: { node: NodeDto }) {
         </>
       )}
       <dl className="fields">
-        {/* Each wall's own length (report #107): a straight wall's end moved along it; an arc's measured here, changed by its grips. */}
-        <dt title="Its end moves along it">Length</dt>
-        {straight && node.editable
-          ? <dd><LengthField metres={wallLength(node)} min={1e-3} testId="wall-length" onCommit={(l) => { if (l != null) void setLength(node, l); }} /></dd>
-          : <dd className="num">{lengthText(wallLength(node))}</dd>}
-        {/* GitHub #207: its length along the reference line it keeps, as its joins leave it; typed, its end moves until the line is that long. */}
-        {along && alongField !== 'none' && <>
-          <dt title={REFERENCE_LENGTH_TIP}>Length along reference line</dt>
+        {/* Each wall's own length (report #107): a straight wall's end moved along it; an arc's measured here, changed by its grips.
+            GitHub #233: one Length, along the reference line a wall keeps (#207's measure: as its joins leave it); its axis's then apart, read only. */}
+        {rows.length === 'axis' ? <>
+          <dt title="Its end moves along it">Length</dt>
+          {straight && node.editable
+            ? <dd><LengthField metres={wallLength(node)} min={1e-3} testId="wall-length" onCommit={(l) => { if (l != null) void setLength(node, l); }} /></dd>
+            : <dd className="num" data-testid="wall-length">{lengthText(wallLength(node))}</dd>}
+        </> : along && <>
+          <dt title={REFERENCE_LENGTH_TIP}>Length</dt>
           {alongField === 'edit'
-            ? <dd><LengthField metres={along.length} min={1e-3} testId="wall-reference-length" title={REFERENCE_LENGTH_TIP}
+            ? <dd><LengthField metres={along.length} min={1e-3} testId="wall-length" title={REFERENCE_LENGTH_TIP}
                 onCommit={(l) => { if (l != null) void execute('architecture.setWallReferenceLength', { id: node.id, length: l }); }} /></dd>
-            : <dd className="num" data-testid="wall-reference-length" title={REFERENCE_LENGTH_TIP}>{lengthText(along.length)}</dd>}
+            : <dd className="num" data-testid="wall-length" title={REFERENCE_LENGTH_TIP}>{lengthText(along.length)}</dd>}
+          <dt title={AXIS_LENGTH_TIP}>Axis length</dt>
+          <dd className="num" data-testid="wall-axis-length" title={AXIS_LENGTH_TIP}>{lengthText(wallLength(node))}</dd>
         </>}
+        {/* GitHub #233: its arc rise, off the reference line it keeps (its ends kept), else off its axis; several walls at once. */}
+        <dt title={ARC_RISE_TIP}>Arc rise</dt>
+        <dd><LengthField metres={shownArcRise(node)} readOnly={!node.editable} testId="wall-arc-rise" title={ARC_RISE_TIP}
+          onCommit={(v) => void execute('architecture.setWallArcRise', { ids: sameKind(node), rise: v ?? 0 })} /></dd>
         {/* Its thickness (report #107): its type's build-up; a new one gives it the type with that thickness, made when the project has none. */}
         <dt title={THICKNESS_TIP}>Thickness</dt>
         {node.editable

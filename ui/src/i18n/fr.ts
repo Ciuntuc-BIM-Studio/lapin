@@ -674,6 +674,11 @@ export const FR: Record<string, string> = {
   "No section.": "Pas de coupe.",
   "Length along reference line": "Longueur le long de la ligne de référence",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "La longueur du mur le long de sa ligne de référence, entre ses extrémités telles que les jonctions les laissent (jusqu'à l'angle où sa face rencontre celle du mur suivant) ; celle d'un mur courbe le long de son arc de référence. Saisissez-en une et son extrémité se déplace le long du mur. Longueur est celle de son axe, le centre du noyau.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "La longueur du mur le long de sa ligne de référence, entre ses extrémités telles que les jonctions les laissent (jusqu'à l'angle où sa face rencontre celle du mur suivant) ; celle d'un mur courbe le long de son arc de référence. Saisissez-en une et son extrémité se déplace le long du mur.",
+  "Axis length": "Longueur de l'axe",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "La longueur de l'axe du mur, le centre du noyau : ce que comptent les nomenclatures et les quantités.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "De combien l'arc du mur s'élève au-dessus de sa corde (0 : droit). Un mur qui garde une ligne de référence s'élève au-dessus de cette ligne, dont les extrémités restent en place.",
   "Their own (or the height below)": "Les leurs (ou la hauteur ci-dessous)",
   "Along a line drawn across them": "Le long d'une ligne tracée à travers elles",
   "From the number in each layer's name": "D'après le nombre dans le nom de chaque calque",

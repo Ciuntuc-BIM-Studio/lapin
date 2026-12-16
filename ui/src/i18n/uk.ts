@@ -674,6 +674,11 @@ export const UK: Record<string, string> = {
   "No section.": "Немає розрізу.",
   "Length along reference line": "Довжина по опорній лінії",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Довжина стіни по її опорній лінії, між її кінцями, як їх залишають з'єднання (до кута, де її грань зустрічається з гранню наступної стіни); у криволінійної стіни — по її опорній дузі. Введіть значення, і її кінець зміститься вздовж неї. Довжина — це довжина її осі, середини ядра.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Довжина стіни по її опорній лінії, між її кінцями, як їх залишають з'єднання (до кута, де її грань зустрічається з гранню наступної стіни); у криволінійної стіни — по її опорній дузі. Введіть значення, і її кінець зміститься вздовж неї.",
+  "Axis length": "Довжина осі",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Довжина осі стіни, середини ядра: те, що рахують специфікації та обсяги.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Наскільки дуга стіни піднімається над її хордою (0: пряма). Стіна з опорною лінією піднімається над цією лінією, кінці якої залишаються на місці.",
   "Their own (or the height below)": "Їхні власні (або висота нижче)",
   "Along a line drawn across them": "Уздовж лінії, проведеної впоперек них",
   "From the number in each layer's name": "За числом у назві кожного шару",

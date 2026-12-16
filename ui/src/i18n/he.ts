@@ -760,6 +760,11 @@ export const HE: Record<string, string> = {
   "No section.": "אין חתך.",
   "Length along reference line": "אורך לאורך קו הייחוס",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "אורך הקיר לאורך קו הייחוס שלו, בין קצותיו כפי שהחיבורים משאירים אותם (עד הפינה שבה פן שלו פוגש את זה של הקיר הבא); של קיר מעוקל לאורך קשת הייחוס שלו. הקלד אחד וקצה הקיר זז לאורכו. האורך הוא של הציר שלו, מרכז הליבה.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "אורך הקיר לאורך קו הייחוס שלו, בין קצותיו כפי שהחיבורים משאירים אותם (עד הפינה שבה פן שלו פוגש את זה של הקיר הבא); של קיר מעוקל לאורך קשת הייחוס שלו. הקלד אחד וקצה הקיר זז לאורכו.",
+  "Axis length": "אורך הציר",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "אורך ציר הקיר, מרכז הליבה: מה שטבלאות וכמויות סופרות.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "כמה קשת הקיר מתרוממת מעל המיתר שלה (0: ישר). קיר ששומר קו ייחוס מתרומם מעל הקו הזה, שקצותיו נשארים במקומם.",
   "Their own (or the height below)": "שלהם עצמם (או הגובה שלמטה)",
   "Along a line drawn across them": "לאורך קו שנמתח מעליהם",
   "From the number in each layer's name": "ממספר שבשם של כל שכבה",

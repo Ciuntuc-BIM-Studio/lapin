@@ -672,6 +672,11 @@ export const RO: Record<string, string> = {
   "No section.": "Fără secțiune.",
   "Length along reference line": "Lungime pe linia de referință",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Lungimea peretelui pe linia lui de referință, între capetele lui așa cum le lasă îmbinările (până la colțul unde fața lui o întâlnește pe a peretelui următor); a unui perete curb, pe arcul lui de referință. Scrie una și capătul lui se mută în lungul lui. Lungime e a axei lui, axul miezului.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Lungimea peretelui pe linia lui de referință, între capetele lui așa cum le lasă îmbinările (până la colțul unde fața lui o întâlnește pe a peretelui următor); a unui perete curb, pe arcul lui de referință. Scrie una și capătul lui se mută în lungul lui.",
+  "Axis length": "Lungimea axei",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Lungimea axei peretelui, axul miezului: ce numără extrasele și cantitățile.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Cât se ridică arcul peretelui față de coarda lui (0: drept). Un perete care își păstrează linia de referință se ridică față de acea linie, ale cărei capete rămân pe loc.",
   "Their own (or the height below)": "Ale lor (sau cota de mai jos)",
   "Along a line drawn across them": "De-a lungul unei linii trasate peste ele",
   "From the number in each layer's name": "Din numărul din numele fiecărui strat",

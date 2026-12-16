@@ -12,7 +12,7 @@ import { keptReference } from '../../viewport/wallReference';
 export interface ReferenceLength { length: number; axis: number; kind: string; arc: boolean }
 
 /** The tip of the field, one phrase for the translations. */
-export const REFERENCE_LENGTH_TIP = 'The wall\'s length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall\'s); a curved wall\'s along its reference arc. Type one and its end moves along it. Length is its axis\'s, the core\'s centre.';
+export const REFERENCE_LENGTH_TIP = 'The wall\'s length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall\'s); a curved wall\'s along its reference arc. Type one and its end moves along it.';
 
 /** Whether to ask the engine: only a wall that keeps a reference line other than its core's centre has one apart from Length. */
 export const keepsReference = (node: NodeDto): boolean => keptReference(node.props) != null;
@@ -25,4 +25,29 @@ export function referenceLengthField(node: NodeDto, along: ReferenceLength | nul
   if (!keepsReference(node) || !along) return 'none';
   const straight = !node.props.arc && !along.arc && Array.isArray(node.props.start) && Array.isArray(node.props.end);
   return straight && node.editable ? 'edit' : 'read';
+}
+
+/** The tip of the axis's length, shown apart once Length is the reference line's (GitHub #233). */
+export const AXIS_LENGTH_TIP = 'The length of the wall\'s axis, the core\'s centre: what schedules and quantities count.';
+
+/** The tip of the arc rise, one phrase for the translations. */
+export const ARC_RISE_TIP = 'How far the wall\'s arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.';
+
+/**
+ * Which length Properties calls Length (GitHub #233: one length, along the reference line): a wall that keeps a reference
+ * line, once the engine has measured it, shows the line's as Length and its axis's apart, read only; any other wall its axis's.
+ */
+export function lengthRows(node: NodeDto, along: ReferenceLength | null): { length: 'axis' | 'reference'; axisRow: boolean } {
+  return referenceLengthField(node, along) === 'none' ? { length: 'axis', axisRow: false } : { length: 'reference', axisRow: true };
+}
+
+/**
+ * The arc rise Properties shows (GitHub #233): a wall that keeps a reference line, its reference arc's, off that line's own
+ * chord (the engine's `referenceAxis.arc`); any other wall its axis's (`arc`). Typed, `architecture.setWallArcRise` keeps the
+ * reference line's ends where they are.
+ */
+export function shownArcRise(node: NodeDto): number {
+  const ref = keepsReference(node) ? node.props.referenceAxis as { arc?: unknown } | undefined : undefined;
+  const v = ref ? ref.arc : node.props.arc;
+  return typeof v === 'number' ? v : 0;
 }

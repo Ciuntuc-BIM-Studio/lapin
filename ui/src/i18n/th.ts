@@ -672,6 +672,11 @@ export const TH: Record<string, string> = {
   "No section.": "ไม่มีภาพตัด.",
   "Length along reference line": "ความยาวตามเส้นอ้างอิง",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "ความยาวของผนังตามเส้นอ้างอิง ระหว่างปลายทั้งสองตามที่รอยต่อทิ้งไว้ (ถึงมุมที่ผิวของผนังพบกับผิวของผนังถัดไป) ส่วนผนังโค้งวัดตามส่วนโค้งอ้างอิง พิมพ์ค่าใหม่แล้วปลายผนังจะเลื่อนไปตามแนวผนัง ความยาวคือความยาวของแกน ซึ่งอยู่กลางแกนกลาง.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "ความยาวของผนังตามเส้นอ้างอิง ระหว่างปลายทั้งสองตามที่รอยต่อทิ้งไว้ (ถึงมุมที่ผิวของผนังพบกับผิวของผนังถัดไป) ส่วนผนังโค้งวัดตามส่วนโค้งอ้างอิง พิมพ์ค่าใหม่แล้วปลายผนังจะเลื่อนไปตามแนวผนัง.",
+  "Axis length": "ความยาวแกน",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "ความยาวของแกนผนัง ซึ่งอยู่กลางแกนกลาง: สิ่งที่ตารางและปริมาณนับ.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "ส่วนโค้งของผนังสูงจากคอร์ดเท่าใด (0: ตรง) ผนังที่เก็บเส้นอ้างอิงจะโค้งจากเส้นนั้น โดยปลายทั้งสองอยู่ที่เดิม.",
   "Their own (or the height below)": "ของเส้นเอง (หรือความสูงด้านล่าง)",
   "Along a line drawn across them": "ตามเส้นที่ลากตัดผ่านเส้นเหล่านั้น",
   "From the number in each layer's name": "จากตัวเลขในชื่อของแต่ละเลเยอร์",

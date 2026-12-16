@@ -674,6 +674,11 @@ export const ZH: Record<string, string> = {
   "No section.": "无剖面。",
   "Length along reference line": "沿参照线的长度",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "墙沿其参照线的长度，在连接处理后的两端之间（直到其墙面与相邻墙面相交的转角）；弧形墙沿其参照弧测量。输入数值后，墙端会沿墙移动。长度是其轴线（核心层中心）的长度。",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "墙沿其参照线的长度，在连接处理后的两端之间（直到其墙面与相邻墙面相交的转角）；弧形墙沿其参照弧测量。输入数值后，墙端会沿墙移动。",
+  "Axis length": "轴线长度",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "墙轴线（核心层中心）的长度：明细表和工程量统计所用的长度。",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "墙的弧线离其弦的拱高（0：直线）。保留参照线的墙以该线起拱，其两端保持不动。",
   "Their own (or the height below)": "它们自身的（或下面的高程）",
   "Along a line drawn across them": "沿一条穿过它们的直线",
   "From the number in each layer's name": "取自每个图层名称中的数字",

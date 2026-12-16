@@ -771,6 +771,11 @@ export const JA: Record<string, string> = {
   "No section.": "断面なし。",
   "Length along reference line": "基準線に沿った長さ",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "壁の基準線に沿った長さ。接合部が残す両端の間（その面が隣の壁と出合う角まで）で測る。曲線壁は基準円弧に沿う。入力すると端がそれに沿って移動する。長さは壁の軸、つまり芯の中心のもの。",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "壁の基準線に沿った長さ。接合部が残す両端の間（その面が隣の壁と出合う角まで）で測る。曲線壁は基準円弧に沿う。入力すると端がそれに沿って移動する。",
+  "Axis length": "軸の長さ",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "壁の軸（芯の中心）の長さ。集計表と数量が数えるもの。",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "壁の円弧が弦からどれだけ膨らむか（0: 直線）。基準線を保つ壁はその線から膨らみ、線の両端はそのまま残る。",
   "Their own (or the height below)": "それぞれの高さ（または下の高さ）",
   "Along a line drawn across them": "横切って描いた線に沿って",
   "From the number in each layer's name": "各レイヤー名の数字から",

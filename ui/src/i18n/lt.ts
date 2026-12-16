@@ -682,6 +682,11 @@ export const LT: Record<string, string> = {
   "No section.": "Pjūvio nėra.",
   "Length along reference line": "Ilgis išilgai atskaitos linijos",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Sienos ilgis išilgai jos atskaitos linijos, tarp jos galų, kaip juos palieka sujungimai (iki kampo, kur jos paviršius susitinka su kitos sienos); lenktos sienos – išilgai jos atskaitos lanko. Įveskite reikšmę, ir jos galas pasislinks išilgai jos. Ilgis yra jos ašies, šerdies vidurio.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Sienos ilgis išilgai jos atskaitos linijos, tarp jos galų, kaip juos palieka sujungimai (iki kampo, kur jos paviršius susitinka su kitos sienos); lenktos sienos – išilgai jos atskaitos lanko. Įveskite reikšmę, ir jos galas pasislinks išilgai jos.",
+  "Axis length": "Ašies ilgis",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Sienos ašies, šerdies vidurio, ilgis: tai, ką skaičiuoja žiniaraščiai ir kiekiai.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Kiek sienos lankas pakyla virš savo stygos (0: tiesi). Siena, išlaikanti atskaitos liniją, pakyla virš tos linijos, kurios galai lieka vietoje.",
   "Their own (or the height below)": "Jų pačių (arba aukštis žemiau)",
   "Along a line drawn across them": "Išilgai linijos, nubrėžtos skersai jų",
   "From the number in each layer's name": "Iš skaičiaus kiekvieno sluoksnio pavadinime",

@@ -674,6 +674,11 @@ export const RU: Record<string, string> = {
   "No section.": "Нет разреза.",
   "Length along reference line": "Длина по опорной линии",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Длина стены по её опорной линии, между её концами, как их оставляют соединения (до угла, где её грань встречается с гранью следующей стены); у криволинейной стены — по её опорной дуге. Введите значение, и её конец сместится вдоль неё. Длина — это длина её оси, середины ядра.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Длина стены по её опорной линии, между её концами, как их оставляют соединения (до угла, где её грань встречается с гранью следующей стены); у криволинейной стены — по её опорной дуге. Введите значение, и её конец сместится вдоль неё.",
+  "Axis length": "Длина оси",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Длина оси стены, середины ядра: то, что считают спецификации и объёмы.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Насколько дуга стены поднимается над её хордой (0: прямая). Стена с опорной линией поднимается над этой линией, концы которой остаются на месте.",
   "Their own (or the height below)": "Их собственные (или высота ниже)",
   "Along a line drawn across them": "Вдоль линии, проведённой поперёк них",
   "From the number in each layer's name": "По числу в имени каждого слоя",

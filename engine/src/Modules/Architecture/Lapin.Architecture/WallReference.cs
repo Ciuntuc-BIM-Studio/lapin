@@ -340,6 +340,42 @@ public static class WallReference
     }
 
     /// <summary>
+    /// The walls' arc rise as Properties types it (GitHub #233): a wall that keeps a reference line rises off that line's own chord,
+    /// its ends staying where they are, and its axis (concentric, what the wall stores in <see cref="PathCurve.Key"/> as before) follows,
+    /// its joined neighbours' ends with it; so a rise of 3 on a 6 m reference line is a half circle of radius 3 centred on the line.
+    /// A wall without one rises off its axis, its ends kept, as <c>element.update</c> did. All in one command (one undo step).
+    /// </summary>
+    public static void SetRise(ICommandContext ctx, IPathElements paths, IEnumerable<string> ids, double rise)
+    {
+        var list = ids.Distinct().ToList();
+        if (list.Count == 0) throw new CommandException("Which wall?");
+        foreach (var id in list)
+        {
+            var wall = Spatial.Require(ctx.Model, id, IfcClass.Wall);
+            var axis = PathCurve.Of(wall);
+            PathCurve next;
+            if (Stored(wall) is { } r)
+            {
+                var y = SafeLeft(Walls.Section(ctx.Model, wall), r);
+                var line = Offset(axis, y);
+                next = Offset(new PathCurve(line.Start, line.End, PathCurve.CheckRise(rise, line.Chord)), -y);
+            }
+            else next = axis with { Rise = PathCurve.CheckRise(rise, axis.Chord) };
+            var newRise = Math.Abs(next.Rise) < 1e-6 ? 0 : Math.Round(next.Rise, 9);
+            var (start, end) = (Round(next.Start), Round(next.End));
+            var attrs = wall.CloneAttrs();
+            if (newRise != 0) attrs[PathCurve.Key] = newRise; else attrs.Remove(PathCurve.Key);
+            var moved = (start - axis.Start).Length > 1e-12 || (end - axis.End).Length > 1e-12;
+            var places = Openings.PlacesOnRecognised(ctx.Model, Joins.Of(ctx.Model, id).Select(j => Joins.Other(j, id)).Prepend(id));
+            ctx.Replace(wall.With(attrs: attrs));
+            if (moved) Joins.MoveEnds(ctx, paths, ctx.Model.Get(id)!, start, end);
+            var now = ctx.Model.Get(id)!;
+            foreach (var o in Openings.PlacedOn(ctx.Model, id)) Openings.CheckFits(ctx.Model, now, o.Along, o.Sill, o.Width, o.Height, o.Opening.Id);
+            Openings.KeepPlaces(ctx, places);
+        }
+    }
+
+    /// <summary>
     /// What the interface is told of a wall that keeps a reference line: the line itself (start, end, arc: its rise) and how far
     /// left of the axis it lies, so its snaps, grips and dimensions use it. Derived, never stored.
     /// </summary>

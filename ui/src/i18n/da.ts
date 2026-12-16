@@ -674,6 +674,11 @@ export const DA: Record<string, string> = {
   "No section.": "Intet snit.",
   "Length along reference line": "Længde langs referencelinjen",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Vægens længde langs dens referencelinje, mellem dens ender som samlingerne efterlader dem (til hjørnet, hvor dens flade møder den næste vægs); en buet vægs langs dens referencebue. Skriv en, og dens ende flyttes langs den. Længde er dens akses, kernens midte.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Vægens længde langs dens referencelinje, mellem dens ender som samlingerne efterlader dem (til hjørnet, hvor dens flade møder den næste vægs); en buet vægs langs dens referencebue. Skriv en, og dens ende flyttes langs den.",
+  "Axis length": "Akselængde",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Længden af væggens akse, kernens midte: det, som skemaer og mængder tæller.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Hvor meget væggens bue hæver sig over dens korde (0: lige). En væg, der beholder en referencelinje, hæver sig over den linje, hvis ender bliver, hvor de er.",
   "Their own (or the height below)": "Deres egne (eller højden nedenfor)",
   "Along a line drawn across them": "Langs en linje tegnet hen over dem",
   "From the number in each layer's name": "Fra tallet i hvert lags navn",

@@ -141,7 +141,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new(OpeningSills.FinishedFloorKey, "Finished floor above base", "length", Min: 0, Max: 1),
             // Its top's offset: a length (IFC writes it so), set in the Wall section with the top (architecture.setWallTop), never here.
             new(WallTop.OffsetKey, "Top offset", "length", ShowIf: FieldDescriptor.When(WallTop.OffsetKey, "\u0001never")),
-            new(PathCurve.Key, "Arc rise", "length"),
+            // Its axis's rise (what IFC's Axis and the joins read); typed in its Wall section, off the reference line it keeps (GitHub #233,
+            // architecture.setWallArcRise), never here.
+            new(PathCurve.Key, "Arc rise", "length", ShowIf: FieldDescriptor.When(PathCurve.Key, "\u0001never")),
             new("cutPriority", "Cut priority", "number", Min: 0, Max: 100),
             new("roofTop", "Top under a roof", "choice", Choices: RoofTop.Modes),
             // Its bands' hatch, over its materials' alignment (decision 369): along its axis, or from the view's origin.
@@ -1741,6 +1743,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setWallReferenceLength", "Wall length along reference line", (ctx, a) =>
         {
             WallReference.SetLength(ctx, Paths(ctx), (string?)a["id"] ?? "", Json.Number(a["length"]) ?? throw new CommandException("Give the length along the reference line."));
+            return null;
+        });
+
+        // The walls' arc rise (GitHub #233): {ids, rise}; a wall that keeps a reference line rises off that line, its ends kept.
+        r.Command("setWallArcRise", "Wall arc rise", (ctx, a) =>
+        {
+            WallReference.SetRise(ctx, Paths(ctx), Ids(a), Json.Number(a["rise"]) ?? throw new CommandException("Give the arc's rise."));
             return null;
         });
 

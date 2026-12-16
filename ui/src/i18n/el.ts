@@ -672,6 +672,11 @@ export const EL: Record<string, string> = {
   "No section.": "Χωρίς τομή.",
   "Length along reference line": "Μήκος κατά τη γραμμή αναφοράς",
   "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it. Length is its axis's, the core's centre.": "Το μήκος του τοίχου κατά τη γραμμή αναφοράς του, ανάμεσα στα άκρα του όπως τα αφήνουν οι συνδέσεις (ως τη γωνία όπου η όψη του συναντά του επόμενου τοίχου)· ενός καμπύλου τοίχου κατά το τόξο αναφοράς του. Πληκτρολογήστε ένα και το άκρο του μετακινείται κατά μήκος του. Το Μήκος είναι του άξονά του, του κέντρου του πυρήνα.",
+  // One Length along the reference line, the axis apart, the arc rise off the line (GitHub #233).
+  "The wall's length along its reference line, between its ends as its joins leave them (to the corner where its face meets the next wall's); a curved wall's along its reference arc. Type one and its end moves along it.": "Το μήκος του τοίχου κατά τη γραμμή αναφοράς του, ανάμεσα στα άκρα του όπως τα αφήνουν οι συνδέσεις (ως τη γωνία όπου η όψη του συναντά του επόμενου τοίχου)· ενός καμπύλου τοίχου κατά το τόξο αναφοράς του. Πληκτρολογήστε ένα και το άκρο του μετακινείται κατά μήκος του.",
+  "Axis length": "Μήκος άξονα",
+  "The length of the wall's axis, the core's centre: what schedules and quantities count.": "Το μήκος του άξονα του τοίχου, του κέντρου του πυρήνα: αυτό που μετρούν οι πίνακες και οι ποσότητες.",
+  "How far the wall's arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.": "Πόσο υψώνεται το τόξο του τοίχου πάνω από τη χορδή του (0: ευθύς). Ένας τοίχος που κρατά γραμμή αναφοράς υψώνεται πάνω από αυτή τη γραμμή, της οποίας τα άκρα μένουν στη θέση τους.",
   "Their own (or the height below)": "Τα δικά τους (ή το υψόμετρο παρακάτω)",
   "Along a line drawn across them": "Κατά μήκος μιας γραμμής που τις διασχίζει",
   "From the number in each layer's name": "Από τον αριθμό στο όνομα κάθε επιπέδου",
