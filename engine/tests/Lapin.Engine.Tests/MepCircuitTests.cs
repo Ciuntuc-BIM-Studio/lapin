@@ -63,7 +63,7 @@ public sealed class MepCircuitTests
         // The trunk lists both circuits; nothing on the board is derived any more (each of its runs carries a record).
         Assert.Equal([k.C1, k.C2], Circuits.Listed(f.Model.Get(k.Trunk)!));
         var b = ElectricalCalc.Of(f.Model, f.Model.Get(k.S)!).Boards.Single();
-        Assert.Equal([k.C1, k.C2], b.Circuits.Select(c => c.Id).Order());
+        Assert.Equal(new[] { k.C1, k.C2 }.Order(), b.Circuits.Select(c => c.Id).Order());
         Assert.All(b.Circuits, c => Assert.True(c.Record));
         var lights = C(f, k.C1);
         var oven = C(f, k.C2);
