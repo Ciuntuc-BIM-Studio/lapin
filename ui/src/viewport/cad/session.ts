@@ -1300,7 +1300,7 @@ function splitElement(): Step {
  */
 function corner(kind: 'fillet' | 'chamfer', connect = false): Step {
   const fillet = kind === 'fillet';
-  // CONNECT is FILLET with a radius of nothing (report #320, decision 3713): each piece cut back or carried on to where they cross,
+  // CONNECT is FILLET with a radius of nothing (report #320, decision 3716): each piece cut back or carried on to where they cross,
   // the remembered radius untouched; Combine (C) then joins the two into one polyline.
   let combine = false;
   const size = () => (connect ? 0 : fillet ? useCad.getState().radius : useCad.getState().chamfer);
@@ -1587,7 +1587,7 @@ export const COMMANDS: CommandDef[] = [
   { names: ['SPLITELEMENT', 'SPLIT'], label: 'Split element', start: splitElement },
   { names: ['FILLET', 'F'], label: 'Fillet', start: () => corner('fillet') },
   { names: ['CHAMFER', 'CHA'], label: 'Chamfer', start: () => corner('chamfer') },
-  // Connect two lines (or walls) at their intersection, trimming or extending each: FILLET with no radius (in-app idea #320, decision 3713).
+  // Connect two lines (or walls) at their intersection, trimming or extending each: FILLET with no radius (in-app idea #320, decision 3716).
   { names: ['CONNECT', 'CORNER', 'CON'], label: 'Connect', start: () => corner('fillet', true) },
   { names: ['HATCH', 'H', 'BHATCH'], label: 'Hatch', start: () => hatch() },
   { names: ['HATCHDRAW', 'HATCHPOINTS'], label: 'Hatch by points', start: () => hatch(true) },
