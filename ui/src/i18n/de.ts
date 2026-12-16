@@ -12713,6 +12713,19 @@ export const DE: Record<string, string> = {
   "This project: cards": "Dieses Projekt: Karten",
   "Faces the camera": "Schaut zur Kamera",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Ein PNG mit transparentem Hintergrund steht als Ausschnitt; jede Figur eines Typs übernimmt seine Höhe und Breite. Ein Billboard dreht sich in 3D zur Kamera. Ein Bild einfügen (Strg+V) oder aus einer Datei hinzufügen.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Weitere Ständerreihen",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Eine zweite Ständerreihe in dieser Schicht (Doppelständerwand): eigene Schwellen, Ständer und Öffnungsrahmung; die Gefache mit dem Material der Schicht gedämmt",
+  "Its studs' section; blank: the type's": "Querschnitt ihrer Ständer; leer: der des Typs",
+  "Its spacing; blank: the type's": "Ihr Achsabstand; leer: der des Typs",
+  "How far its module is shifted from the first row's (staggered studs)": "Wie weit ihr Raster gegenüber der ersten Reihe versetzt ist (versetzte Ständer)",
+  "Its grade; blank: the type's": "Ihre Festigkeitsklasse; leer: die des Typs",
+  "Its cavities filled with the layer's material": "Ihre Gefache mit dem Material der Schicht gefüllt",
+  "Insulated": "Gedämmt",
+  "Each further row of studs is on its own layer of the build-up.": "Jede weitere Ständerreihe steht in einer eigenen Schicht des Aufbaus.",
+  "A row's module is shifted by 0 up to its spacing.": "Das Raster einer Reihe wird um 0 bis zu ihrem Achsabstand versetzt.",
+  "The core is the first row of studs: a further row stands in another layer.": "Der Kern ist die erste Ständerreihe: eine weitere Reihe steht in einer anderen Schicht.",
+  "A layer laid as boards cannot hold a row of studs too.": "Eine als Platten verlegte Schicht kann nicht zugleich eine Ständerreihe aufnehmen.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13402,4 +13415,8 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Spalten (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Ausgelassen (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Ein anderer Plan hat die Nummer ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Reihe ${m[1]} (${m[2]}) ist ${m[3]} mm dick und ihre Ständer ${m[4]} mm tief.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Reihe ${m[1]}: Schicht ${m[2]} kann den Rahmen nicht aufnehmen (fehlt, ist der Kern oder als Platten verlegt).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Der Typ hat keine Schicht ${m[1]} für eine weitere Ständerreihe.`],
 ];

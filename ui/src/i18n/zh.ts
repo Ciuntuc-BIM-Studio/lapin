@@ -12748,6 +12748,19 @@ export const ZH: Record<string, string> = {
   "This project: cards": "此项目：卡片",
   "Faces the camera": "面向相机",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "背景透明的 PNG 作为剪影显示；类型的每个人物采用其高度和宽度。广告牌在 3D 中转向相机。粘贴图片 (Ctrl+V) 或从文件添加。",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "附加立柱排",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "在此层中的第二排立柱（双立柱墙）：自有的底梁、顶梁、立柱和洞口框架；空腔用该层材料保温",
+  "Its studs' section; blank: the type's": "其立柱截面；留空：采用类型的",
+  "Its spacing; blank: the type's": "其间距；留空：采用类型的",
+  "How far its module is shifted from the first row's (staggered studs)": "其模数相对第一排的偏移量（错列立柱）",
+  "Its grade; blank: the type's": "其等级；留空：采用类型的",
+  "Its cavities filled with the layer's material": "其空腔用该层材料填充",
+  "Insulated": "保温",
+  "Each further row of studs is on its own layer of the build-up.": "每一附加立柱排位于构造中各自的层。",
+  "A row's module is shifted by 0 up to its spacing.": "一排的模数偏移量为 0 至其间距。",
+  "The core is the first row of studs: a further row stands in another layer.": "核心层是第一排立柱：附加排位于其他层。",
+  "A layer laid as boards cannot hold a row of studs too.": "以板材铺设的层不能同时容纳一排立柱。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -13434,4 +13447,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `列 (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `已排除 (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `另一张图纸的编号是 ${m[1]}。`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `第 ${m[1]} 排（${m[2]}）厚 ${m[3]} mm，其立柱深 ${m[4]} mm。`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `第 ${m[1]} 排：第 ${m[2]} 层无法容纳框架（不存在、为核心层或以板材铺设）。`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `该类型没有用于附加立柱排的第 ${m[1]} 层。`],
 ];

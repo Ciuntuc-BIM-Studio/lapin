@@ -12717,6 +12717,19 @@ export const FR: Record<string, string> = {
   "This project: cards": "Ce projet : cartes",
   "Faces the camera": "Fait face à la caméra",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Un PNG à fond transparent se découpe ; chaque figure d’un type prend sa hauteur et sa largeur. Un billboard se tourne vers la caméra en 3D. Collez une image (Ctrl+V) ou ajoutez-la depuis un fichier.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Rangées de montants supplémentaires",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Une deuxième rangée de montants dans cette couche (cloison à double ossature) : ses lisses, ses montants et l’encadrement des baies ; ses vides isolés avec le matériau de la couche",
+  "Its studs' section; blank: the type's": "Section de ses montants ; vide : celle du type",
+  "Its spacing; blank: the type's": "Son entraxe ; vide : celui du type",
+  "How far its module is shifted from the first row's (staggered studs)": "Décalage de sa trame par rapport à la première rangée (montants décalés)",
+  "Its grade; blank: the type's": "Sa classe ; vide : celle du type",
+  "Its cavities filled with the layer's material": "Ses vides remplis avec le matériau de la couche",
+  "Insulated": "Isolée",
+  "Each further row of studs is on its own layer of the build-up.": "Chaque rangée de montants supplémentaire occupe sa propre couche de la composition.",
+  "A row's module is shifted by 0 up to its spacing.": "La trame d’une rangée est décalée de 0 jusqu’à son entraxe.",
+  "The core is the first row of studs: a further row stands in another layer.": "L’âme est la première rangée de montants : une rangée supplémentaire occupe une autre couche.",
+  "A layer laid as boards cannot hold a row of studs too.": "Une couche posée en panneaux ne peut pas recevoir aussi une rangée de montants.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -13406,4 +13419,8 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Colonnes (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Omis (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Une autre planche porte le numéro ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `La rangée ${m[1]} (${m[2]}) fait ${m[3]} mm d’épaisseur et ses montants ${m[4]} mm de profondeur.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rangée ${m[1]} : la couche ${m[2]} ne peut pas recevoir l’ossature (absente, âme ou posée en panneaux).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Le type n’a pas de couche ${m[1]} pour une rangée de montants supplémentaire.`],
 ];

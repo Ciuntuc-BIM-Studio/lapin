@@ -18900,6 +18900,19 @@ export const LT: Record<string, string> = {
   "This project: cards": "Šis projektas: kortelės",
   "Faces the camera": "Žiūri į kamerą",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG su permatomu fonu stovi kaip iškarpa; kiekviena tipo figūra perima jo aukštį ir plotį. Reklaminis skydas 3D pasisuka į kamerą. Įklijuokite paveikslėlį (Ctrl+V) arba pridėkite jį iš failo.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Papildomos stovų eilės",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Antra stovų eilė šiame sluoksnyje (dvigubo karkaso siena): savi apatiniai ir viršutiniai rėmai, stovai ir angų apvadai; tarpai apšiltinti sluoksnio medžiaga",
+  "Its studs' section; blank: the type's": "Jos stovų skerspjūvis; tuščia: tipo",
+  "Its spacing; blank: the type's": "Jos žingsnis; tuščia: tipo",
+  "How far its module is shifted from the first row's (staggered studs)": "Kiek jos modulis paslinktas nuo pirmosios eilės (pakaitomis išdėstyti stovai)",
+  "Its grade; blank: the type's": "Jos klasė; tuščia: tipo",
+  "Its cavities filled with the layer's material": "Jos tarpai užpildyti sluoksnio medžiaga",
+  "Insulated": "Apšiltinta",
+  "Each further row of studs is on its own layer of the build-up.": "Kiekviena papildoma stovų eilė stovi savame konstrukcijos sluoksnyje.",
+  "A row's module is shifted by 0 up to its spacing.": "Eilės modulis paslenkamas nuo 0 iki jos žingsnio.",
+  "The core is the first row of studs: a further row stands in another layer.": "Šerdis yra pirmoji stovų eilė: papildoma eilė stovi kitame sluoksnyje.",
+  "A layer laid as boards cannot hold a row of studs too.": "Plokštėmis klojamas sluoksnis negali turėti ir stovų eilės.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -19534,4 +19547,8 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Stulpeliai (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Neįtraukta (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Kitas lapas jau turi numerį ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `${m[1]} eilė (${m[2]}) yra ${m[3]} mm storio, o jos stovai ${m[4]} mm gylio.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `${m[1]} eilė: ${m[2]} sluoksnyje karkaso negali būti (jo nėra, tai šerdis arba jis klojamas plokštėmis).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Tipas neturi ${m[1]} sluoksnio papildomai stovų eilei.`],
 ];

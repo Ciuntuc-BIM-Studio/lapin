@@ -19265,6 +19265,19 @@ export const JA: Record<string, string> = {
   "This project: cards": "このプロジェクト：カード",
   "Faces the camera": "カメラを向く",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "背景が透明な PNG は切り抜きとして立ちます。種類の各人物はその高さと幅を取ります。ビルボードは 3D でカメラの方を向きます。画像を貼り付ける (Ctrl+V) か、ファイルから追加します。",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "追加の間柱列",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "この層に2列目の間柱（ダブルスタッド壁）：独自の土台・頭つなぎ、間柱、開口部の枠組み。空洞は層の材料で断熱",
+  "Its studs' section; blank: the type's": "間柱の断面。空欄：タイプの値",
+  "Its spacing; blank: the type's": "間隔。空欄：タイプの値",
+  "How far its module is shifted from the first row's (staggered studs)": "1列目に対するモジュールのずらし量（千鳥配置の間柱）",
+  "Its grade; blank: the type's": "等級。空欄：タイプの値",
+  "Its cavities filled with the layer's material": "空洞を層の材料で充填",
+  "Insulated": "断熱あり",
+  "Each further row of studs is on its own layer of the build-up.": "追加の間柱列はそれぞれ構成の別の層に置きます。",
+  "A row's module is shifted by 0 up to its spacing.": "列のモジュールのずらしは0から間隔までです。",
+  "The core is the first row of studs: a further row stands in another layer.": "コアが1列目の間柱です。追加の列は別の層に置きます。",
+  "A layer laid as boards cannot hold a row of studs too.": "ボードとして張る層には間柱列を置けません。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19949,4 +19962,8 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Columns \((\d+)\)$/, (m) => `列（${m[1]}）`],
   [/^Left out \((\d+)\)$/, (m) => `除外（${m[1]}）`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `別のシートが既に${m[1]}の番号を使っています。`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `${m[1]}列目（${m[2]}）は厚さ${m[3]} mm、間柱の奥行きは${m[4]} mmです。`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `${m[1]}列目：層${m[2]}には枠組みを置けません（存在しない、コア、またはボード張り）。`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `タイプに追加の間柱列用の層${m[1]}がありません。`],
 ];

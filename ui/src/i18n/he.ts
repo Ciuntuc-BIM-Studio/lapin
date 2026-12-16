@@ -19032,6 +19032,19 @@ export const HE: Record<string, string> = {
   "This project: cards": "פרויקט זה: כרטיסים",
   "Faces the camera": "פונה אל המצלמה",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG עם רקע שקוף עומד כגזיר; כל דמות מסוג מקבלת את הגובה והרוחב שלו. שלט פרסום פונה אל המצלמה בתלת־ממד. הדביקו תמונה (Ctrl+V) או הוסיפו מקובץ.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "שורות נוספות של קורות זקופות",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "שורה שנייה של קורות זקופות בשכבה זו (קיר בשלד כפול): פלטות, קורות ומסגרות פתחים משלה; החללים מבודדים בחומר השכבה",
+  "Its studs' section; blank: the type's": "חתך הקורות שלה; ריק: של הסוג",
+  "Its spacing; blank: the type's": "המרווח שלה; ריק: של הסוג",
+  "How far its module is shifted from the first row's (staggered studs)": "בכמה המודול שלה מוסט מהשורה הראשונה (קורות מוסטות)",
+  "Its grade; blank: the type's": "הדרגה שלה; ריק: של הסוג",
+  "Its cavities filled with the layer's material": "החללים שלה ממולאים בחומר השכבה",
+  "Insulated": "מבודדת",
+  "Each further row of studs is on its own layer of the build-up.": "כל שורה נוספת של קורות זקופות נמצאת בשכבה משלה במבנה.",
+  "A row's module is shifted by 0 up to its spacing.": "המודול של שורה מוסט מ-0 ועד המרווח שלה.",
+  "The core is the first row of studs: a further row stands in another layer.": "הליבה היא השורה הראשונה של הקורות: שורה נוספת נמצאת בשכבה אחרת.",
+  "A layer laid as boards cannot hold a row of studs too.": "שכבה המונחת כלוחות אינה יכולה להכיל גם שורת קורות.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19716,4 +19729,8 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Columns \((\d+)\)$/, (m) => `עמודות (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `הושמטו (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `גיליון אחר ממוספר ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `שורה ${m[1]} (${m[2]}) בעובי ${m[3]} מ״מ והקורות שלה בעומק ${m[4]} מ״מ.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `שורה ${m[1]}: שכבה ${m[2]} אינה יכולה להכיל את השלד (חסרה, היא הליבה או מונחת כלוחות).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `לסוג אין שכבה ${m[1]} לשורה נוספת של קורות זקופות.`],
 ];

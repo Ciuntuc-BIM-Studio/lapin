@@ -12753,6 +12753,19 @@ export const PT: Record<string, string> = {
   "This project: cards": "Este projeto: cartões",
   "Faces the camera": "Encara a câmera",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Um PNG com fundo transparente fica recortado; cada figura de um tipo assume sua altura e largura. Um billboard vira para a câmera em 3D. Cole uma imagem (Ctrl+V) ou adicione-a de um arquivo.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Fileiras adicionais de montantes",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Uma segunda fileira de montantes nesta camada (parede de estrutura dupla): suas guias, montantes e o enquadramento das aberturas; as cavidades isoladas com o material da camada",
+  "Its studs' section; blank: the type's": "Seção dos seus montantes; vazio: a do tipo",
+  "Its spacing; blank: the type's": "Seu espaçamento; vazio: o do tipo",
+  "How far its module is shifted from the first row's (staggered studs)": "Quanto seu módulo é deslocado em relação à primeira fileira (montantes desencontrados)",
+  "Its grade; blank: the type's": "Sua classe; vazio: a do tipo",
+  "Its cavities filled with the layer's material": "Suas cavidades preenchidas com o material da camada",
+  "Insulated": "Isolada",
+  "Each further row of studs is on its own layer of the build-up.": "Cada fileira adicional de montantes fica em sua própria camada da composição.",
+  "A row's module is shifted by 0 up to its spacing.": "O módulo de uma fileira é deslocado de 0 até o seu espaçamento.",
+  "The core is the first row of studs: a further row stands in another layer.": "O núcleo é a primeira fileira de montantes: uma fileira adicional fica em outra camada.",
+  "A layer laid as boards cannot hold a row of studs too.": "Uma camada assentada em placas não pode receber também uma fileira de montantes.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13441,4 +13454,8 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Colunas (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Deixados de fora (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Outra folha tem o número ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `A fileira ${m[1]} (${m[2]}) tem ${m[3]} mm de espessura e seus montantes ${m[4]} mm de profundidade.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Fileira ${m[1]}: a camada ${m[2]} não pode receber a estrutura (ausente, é o núcleo ou assentada em placas).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `O tipo não tem a camada ${m[1]} para uma fileira adicional de montantes.`],
 ];

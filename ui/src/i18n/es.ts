@@ -12755,6 +12755,19 @@ export const ES: Record<string, string> = {
   "This project: cards": "Este proyecto: tarjetas",
   "Faces the camera": "Mira a la cámara",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Un PNG con fondo transparente queda recortado; cada figura de un tipo toma su altura y anchura. Un billboard gira hacia la cámara en 3D. Pega una imagen (Ctrl+V) o añádela desde un archivo.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Filas de montantes adicionales",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Una segunda fila de montantes en esta capa (tabique de doble estructura): sus durmientes, montantes y el entramado de los huecos; sus cavidades aisladas con el material de la capa",
+  "Its studs' section; blank: the type's": "Sección de sus montantes; vacío: la del tipo",
+  "Its spacing; blank: the type's": "Su separación; vacío: la del tipo",
+  "How far its module is shifted from the first row's (staggered studs)": "Cuánto se desplaza su módulo respecto a la primera fila (montantes al tresbolillo)",
+  "Its grade; blank: the type's": "Su clase; vacío: la del tipo",
+  "Its cavities filled with the layer's material": "Sus cavidades rellenas con el material de la capa",
+  "Insulated": "Aislada",
+  "Each further row of studs is on its own layer of the build-up.": "Cada fila de montantes adicional va en su propia capa de la composición.",
+  "A row's module is shifted by 0 up to its spacing.": "El módulo de una fila se desplaza de 0 hasta su separación.",
+  "The core is the first row of studs: a further row stands in another layer.": "El núcleo es la primera fila de montantes: una fila adicional va en otra capa.",
+  "A layer laid as boards cannot hold a row of studs too.": "Una capa colocada en placas no puede llevar también una fila de montantes.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13444,4 +13457,8 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Columnas (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Omitidos (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Otro plano tiene el número ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `La fila ${m[1]} (${m[2]}) tiene ${m[3]} mm de espesor y sus montantes ${m[4]} mm de canto.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Fila ${m[1]}: la capa ${m[2]} no puede llevar la estructura (falta, es el núcleo o va en placas).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `El tipo no tiene capa ${m[1]} para una fila de montantes adicional.`],
 ];

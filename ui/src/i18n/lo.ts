@@ -12809,6 +12809,19 @@ export const LO: Record<string, string> = {
   "This project: cards": "ໂຄງການນີ້: ບັດ",
   "Faces the camera": "ຫັນໜ້າຫາກ້ອງ",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG ທີ່ມີພື້ນຫຼັງໂປ່ງໃສຈະເປັນຮູບຕັດ; ແຕ່ລະຮູບຂອງປະເພດໃຊ້ຄວາມສູງ ແລະ ຄວາມກວ້າງຂອງມັນ. ປ້າຍຮູບຫັນໄປຫາກ້ອງໃນ 3D. ວາງຮູບ (Ctrl+V) ຫຼື ເພີ່ມຈາກໄຟລ໌.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "ແຖວເສົາຕັ້ງເພີ່ມເຕີມ",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "ແຖວເສົາຕັ້ງທີສອງໃນຊັ້ນນີ້ (ຝາໂຄງຄູ່): ມີຄານລຸ່ມ, ຄານເທິງ, ເສົາຕັ້ງ ແລະ ກອບຊ່ອງເປີດຂອງຕົນເອງ; ຊ່ອງຫວ່າງບຸສນວນດ້ວຍວັດສະດຸຂອງຊັ້ນ",
+  "Its studs' section; blank: the type's": "ໜ້າຕັດເສົາຕັ້ງຂອງແຖວ; ຫວ່າງ: ຕາມປະເພດ",
+  "Its spacing; blank: the type's": "ໄລຍະຫ່າງຂອງແຖວ; ຫວ່າງ: ຕາມປະເພດ",
+  "How far its module is shifted from the first row's (staggered studs)": "ໂມດູນເລື່ອນຈາກແຖວທຳອິດເທົ່າໃດ (ເສົາຕັ້ງສະຫຼັບ)",
+  "Its grade; blank: the type's": "ເກຣດຂອງແຖວ; ຫວ່າງ: ຕາມປະເພດ",
+  "Its cavities filled with the layer's material": "ຊ່ອງຫວ່າງເຕີມດ້ວຍວັດສະດຸຂອງຊັ້ນ",
+  "Insulated": "ມີສນວນ",
+  "Each further row of studs is on its own layer of the build-up.": "ແຕ່ລະແຖວເສົາຕັ້ງເພີ່ມເຕີມຢູ່ໃນຊັ້ນຂອງຕົນເອງ.",
+  "A row's module is shifted by 0 up to its spacing.": "ໂມດູນຂອງແຖວເລື່ອນໄດ້ແຕ່ 0 ຫາໄລຍະຫ່າງຂອງມັນ.",
+  "The core is the first row of studs: a further row stands in another layer.": "ແກນກາງແມ່ນແຖວເສົາຕັ້ງທຳອິດ: ແຖວເພີ່ມເຕີມຢູ່ໃນຊັ້ນອື່ນ.",
+  "A layer laid as boards cannot hold a row of studs too.": "ຊັ້ນທີ່ປູເປັນແຜ່ນບໍ່ສາມາດມີແຖວເສົາຕັ້ງນຳໄດ້.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -13496,4 +13509,8 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `ຖັນ (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `ບໍ່ລວມ (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `ແຜ່ນແບບອື່ນມີເລກ ${m[1]} ແລ້ວ.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `ແຖວ ${m[1]} (${m[2]}) ໜາ ${m[3]} mm ແລະ ເສົາຕັ້ງເລິກ ${m[4]} mm.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `ແຖວ ${m[1]}: ຊັ້ນ ${m[2]} ຮັບໂຄງບໍ່ໄດ້ (ບໍ່ມີ, ເປັນແກນກາງ ຫຼື ປູເປັນແຜ່ນ).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `ປະເພດນີ້ບໍ່ມີຊັ້ນ ${m[1]} ສຳລັບແຖວເສົາຕັ້ງເພີ່ມເຕີມ.`],
 ];

@@ -12716,6 +12716,19 @@ export const IT: Record<string, string> = {
   "This project: cards": "Questo progetto: sagome",
   "Faces the camera": "Guarda la camera",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Un PNG con sfondo trasparente diventa una sagoma; ogni figura di un tipo ne prende altezza e larghezza. Un billboard si gira verso la camera in 3D. Incolla un’immagine (Ctrl+V) o aggiungila da un file.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "File di montanti aggiuntive",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Una seconda fila di montanti in questo strato (parete a doppia orditura): i suoi correnti, montanti e il telaio delle aperture; le cavità isolate con il materiale dello strato",
+  "Its studs' section; blank: the type's": "Sezione dei suoi montanti; vuoto: quella del tipo",
+  "Its spacing; blank: the type's": "Il suo interasse; vuoto: quello del tipo",
+  "How far its module is shifted from the first row's (staggered studs)": "Di quanto è sfalsato il suo modulo rispetto alla prima fila (montanti sfalsati)",
+  "Its grade; blank: the type's": "La sua classe; vuoto: quella del tipo",
+  "Its cavities filled with the layer's material": "Le sue cavità riempite con il materiale dello strato",
+  "Insulated": "Isolata",
+  "Each further row of studs is on its own layer of the build-up.": "Ogni fila di montanti aggiuntiva sta in un proprio strato della stratigrafia.",
+  "A row's module is shifted by 0 up to its spacing.": "Il modulo di una fila si sfalsa da 0 fino al suo interasse.",
+  "The core is the first row of studs: a further row stands in another layer.": "Il nucleo è la prima fila di montanti: una fila aggiuntiva sta in un altro strato.",
+  "A layer laid as boards cannot hold a row of studs too.": "Uno strato posato a lastre non può contenere anche una fila di montanti.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13404,4 +13417,8 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Colonne (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Esclusi (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Un'altra tavola ha il numero ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `La fila ${m[1]} (${m[2]}) è spessa ${m[3]} mm e i suoi montanti sono profondi ${m[4]} mm.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Fila ${m[1]}: lo strato ${m[2]} non può contenere il telaio (mancante, è il nucleo o posato a lastre).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Il tipo non ha lo strato ${m[1]} per una fila di montanti aggiuntiva.`],
 ];

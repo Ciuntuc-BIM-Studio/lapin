@@ -18875,6 +18875,19 @@ export const EL: Record<string, string> = {
   "This project: cards": "Αυτό το έργο: κάρτες",
   "Faces the camera": "Κοιτά την κάμερα",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Ένα PNG με διαφανές φόντο στέκεται ως αποκομμένο· κάθε φιγούρα ενός τύπου παίρνει το ύψος και το πλάτος του. Μια πινακίδα στρέφεται προς την κάμερα στο 3D. Επικολλήστε μια εικόνα (Ctrl+V) ή προσθέστε μία από αρχείο.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Επιπλέον σειρές ορθοστατών",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Δεύτερη σειρά ορθοστατών σε αυτή τη στρώση (τοίχος διπλού σκελετού): δικά της πέλματα, ορθοστάτες και πλαίσια ανοιγμάτων· τα κενά μονωμένα με το υλικό της στρώσης",
+  "Its studs' section; blank: the type's": "Διατομή των ορθοστατών της· κενό: του τύπου",
+  "Its spacing; blank: the type's": "Η απόστασή της· κενό: του τύπου",
+  "How far its module is shifted from the first row's (staggered studs)": "Πόσο μετατοπίζεται ο κάναβός της από την πρώτη σειρά (εναλλασσόμενοι ορθοστάτες)",
+  "Its grade; blank: the type's": "Η κατηγορία της· κενό: του τύπου",
+  "Its cavities filled with the layer's material": "Τα κενά της γεμάτα με το υλικό της στρώσης",
+  "Insulated": "Μονωμένη",
+  "Each further row of studs is on its own layer of the build-up.": "Κάθε επιπλέον σειρά ορθοστατών βρίσκεται σε δική της στρώση της διάταξης.",
+  "A row's module is shifted by 0 up to its spacing.": "Ο κάναβος μιας σειράς μετατοπίζεται από 0 έως την απόστασή της.",
+  "The core is the first row of studs: a further row stands in another layer.": "Ο πυρήνας είναι η πρώτη σειρά ορθοστατών: μια επιπλέον σειρά βρίσκεται σε άλλη στρώση.",
+  "A layer laid as boards cannot hold a row of studs too.": "Μια στρώση από πλάκες δεν μπορεί να έχει και σειρά ορθοστατών.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -19529,4 +19542,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Columns \((\d+)\)$/, (m) => `Στήλες (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Παραλείπονται (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Άλλο φύλλο έχει τον αριθμό ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Η σειρά ${m[1]} (${m[2]}) έχει πάχος ${m[3]} mm και οι ορθοστάτες της βάθος ${m[4]} mm.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Σειρά ${m[1]}: η στρώση ${m[2]} δεν μπορεί να φέρει τον σκελετό (λείπει, είναι ο πυρήνας ή είναι από πλάκες).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Ο τύπος δεν έχει στρώση ${m[1]} για επιπλέον σειρά ορθοστατών.`],
 ];

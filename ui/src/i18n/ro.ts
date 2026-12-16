@@ -12709,6 +12709,19 @@ export const RO: Record<string, string> = {
   "This project: cards": "Acest proiect: cartoane",
   "Faces the camera": "Privește camera",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Un PNG cu fundal transparent stă ca decupaj; fiecare figură a unui tip îi ia înălțimea și lățimea. Un billboard se întoarce spre cameră în 3D. Lipește o imagine (Ctrl+V) sau adaug-o dintr-un fișier.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Rânduri suplimentare de montanți",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Un al doilea rând de montanți în acest strat (perete dublu): tălpile, montanții și încadrarea golurilor lui; golurile dintre ei izolate cu materialul stratului",
+  "Its studs' section; blank: the type's": "Secțiunea montanților lui; gol: a tipului",
+  "Its spacing; blank: the type's": "Interaxul lui; gol: al tipului",
+  "How far its module is shifted from the first row's (staggered studs)": "Cât e decalat modulul lui față de al primului rând (montanți decalați)",
+  "Its grade; blank: the type's": "Clasa lui; gol: a tipului",
+  "Its cavities filled with the layer's material": "Golurile lui umplute cu materialul stratului",
+  "Insulated": "Izolat",
+  "Each further row of studs is on its own layer of the build-up.": "Fiecare rând suplimentar de montanți stă în stratul lui din alcătuire.",
+  "A row's module is shifted by 0 up to its spacing.": "Modulul unui rând se decalează între 0 și interaxul lui.",
+  "The core is the first row of studs: a further row stands in another layer.": "Miezul e primul rând de montanți: un rând suplimentar stă în alt strat.",
+  "A layer laid as boards cannot hold a row of studs too.": "Un strat pus ca plăci nu poate avea și un rând de montanți.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -13396,4 +13409,8 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Columns \((\d+)\)$/, (m) => `Coloane (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Lăsate deoparte (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Altă planșă are numărul ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Rândul ${m[1]} (${m[2]}) are ${m[3]} mm grosime și montanții lui ${m[4]} mm adâncime.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rândul ${m[1]}: stratul ${m[2]} nu poate ține cadrul (lipsește, e miezul sau e pus ca plăci).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Tipul nu are stratul ${m[1]} pentru un rând suplimentar de montanți.`],
 ];

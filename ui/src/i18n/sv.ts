@@ -18932,6 +18932,19 @@ export const SV: Record<string, string> = {
   "This project: cards": "Detta projekt: kort",
   "Faces the camera": "Vänd mot kameran",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "En PNG med genomskinlig bakgrund står som en urklippt figur; varje figur av en typ tar dess höjd och bredd. En billboard vänder sig mot kameran i 3D. Klistra in en bild (Ctrl+V) eller lägg till en från en fil.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Fler reglrader",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "En andra reglrad i detta skikt (dubbel regelvägg): egna syllar, reglar och inramning av öppningar; facken isolerade med skiktets material",
+  "Its studs' section; blank: the type's": "Reglarnas tvärsnitt; tomt: typens",
+  "Its spacing; blank: the type's": "Centrumavståndet; tomt: typens",
+  "How far its module is shifted from the first row's (staggered studs)": "Hur mycket modulen är förskjuten mot första raden (förskjutna reglar)",
+  "Its grade; blank: the type's": "Hållfasthetsklassen; tomt: typens",
+  "Its cavities filled with the layer's material": "Facken fyllda med skiktets material",
+  "Insulated": "Isolerad",
+  "Each further row of studs is on its own layer of the build-up.": "Varje extra reglrad står i ett eget skikt i uppbyggnaden.",
+  "A row's module is shifted by 0 up to its spacing.": "En rads modul förskjuts från 0 upp till dess centrumavstånd.",
+  "The core is the first row of studs: a further row stands in another layer.": "Kärnan är första reglraden: en extra rad står i ett annat skikt.",
+  "A layer laid as boards cannot hold a row of studs too.": "Ett skikt lagt som skivor kan inte också rymma en reglrad.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -19618,4 +19631,8 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Columns \((\d+)\)$/, (m) => `Kolumner (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Utelämnade (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Ett annat blad har numret ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Rad ${m[1]} (${m[2]}) är ${m[3]} mm tjock och dess reglar ${m[4]} mm djupa.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rad ${m[1]}: skikt ${m[2]} kan inte rymma stommen (saknas, är kärnan eller lagt som skivor).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Typen har inget skikt ${m[1]} för en extra reglrad.`],
 ];

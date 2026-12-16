@@ -18932,6 +18932,19 @@ export const TH: Record<string, string> = {
   "This project: cards": "โครงการนี้: การ์ด",
   "Faces the camera": "หันหน้าเข้าหากล้อง",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG ที่มีพื้นหลังโปร่งใสจะเป็นภาพตัด แต่ละตัวของชนิดใช้ความสูงและความกว้างของชนิด ป้ายภาพหันเข้าหากล้องใน 3D วางภาพ (Ctrl+V) หรือเพิ่มจากไฟล์.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "แถวเสาเคร่าเพิ่มเติม",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "แถวเสาเคร่าแถวที่สองในชั้นนี้ (ผนังโครงคู่): มีคานพื้น คานบน เสาเคร่า และกรอบช่องเปิดของตัวเอง ช่องว่างบุฉนวนด้วยวัสดุของชั้น",
+  "Its studs' section; blank: the type's": "หน้าตัดเสาเคร่าของแถว ว่าง: ตามชนิด",
+  "Its spacing; blank: the type's": "ระยะห่างของแถว ว่าง: ตามชนิด",
+  "How far its module is shifted from the first row's (staggered studs)": "ระยะเลื่อนโมดูลจากแถวแรก (เสาเคร่าสลับ)",
+  "Its grade; blank: the type's": "เกรดของแถว ว่าง: ตามชนิด",
+  "Its cavities filled with the layer's material": "ช่องว่างเติมด้วยวัสดุของชั้น",
+  "Insulated": "มีฉนวน",
+  "Each further row of studs is on its own layer of the build-up.": "แถวเสาเคร่าเพิ่มเติมแต่ละแถวอยู่ในชั้นของตัวเองในโครงสร้างผนัง.",
+  "A row's module is shifted by 0 up to its spacing.": "โมดูลของแถวเลื่อนได้ตั้งแต่ 0 จนถึงระยะห่างของแถว.",
+  "The core is the first row of studs: a further row stands in another layer.": "แกนกลางคือเสาเคร่าแถวแรก: แถวเพิ่มเติมอยู่ในชั้นอื่น.",
+  "A layer laid as boards cannot hold a row of studs too.": "ชั้นที่ปูเป็นแผ่นไม่สามารถมีแถวเสาเคร่าได้ด้วย.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -19618,4 +19631,8 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Columns \((\d+)\)$/, (m) => `คอลัมน์ (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `ไม่รวม (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `แผ่นงานอื่นมีหมายเลข ${m[1]} แล้ว.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `แถว ${m[1]} (${m[2]}) หนา ${m[3]} มม. และเสาเคร่าลึก ${m[4]} มม.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `แถว ${m[1]}: ชั้น ${m[2]} รับโครงไม่ได้ (ไม่มี เป็นแกนกลาง หรือปูเป็นแผ่น).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `ชนิดนี้ไม่มีชั้น ${m[1]} สำหรับแถวเสาเคร่าเพิ่มเติม.`],
 ];

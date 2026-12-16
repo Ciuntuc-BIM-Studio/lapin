@@ -12755,6 +12755,19 @@ export const PL: Record<string, string> = {
   "This project: cards": "Ten projekt: karty",
   "Faces the camera": "Patrzy na kamerę",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG z przezroczystym tłem stoi jako wycinanka; każda figura typu bierze jego wysokość i szerokość. Billboard obraca się do kamery w 3D. Wklej obraz (Ctrl+V) lub dodaj go z pliku.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Dodatkowe rzędy słupków",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Drugi rząd słupków w tej warstwie (ściana o podwójnym szkielecie): własne podwaliny, słupki i obramienie otworów; przestrzenie ocieplone materiałem warstwy",
+  "Its studs' section; blank: the type's": "Przekrój jego słupków; puste: typu",
+  "Its spacing; blank: the type's": "Jego rozstaw; puste: typu",
+  "How far its module is shifted from the first row's (staggered studs)": "O ile jego moduł jest przesunięty względem pierwszego rzędu (słupki mijankowe)",
+  "Its grade; blank: the type's": "Jego klasa; puste: typu",
+  "Its cavities filled with the layer's material": "Jego przestrzenie wypełnione materiałem warstwy",
+  "Insulated": "Ocieplony",
+  "Each further row of studs is on its own layer of the build-up.": "Każdy dodatkowy rząd słupków stoi we własnej warstwie przegrody.",
+  "A row's module is shifted by 0 up to its spacing.": "Moduł rzędu przesuwa się od 0 do jego rozstawu.",
+  "The core is the first row of studs: a further row stands in another layer.": "Rdzeń jest pierwszym rzędem słupków: dodatkowy rząd stoi w innej warstwie.",
+  "A layer laid as boards cannot hold a row of studs too.": "Warstwa układana z płyt nie może mieścić także rzędu słupków.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -13449,4 +13462,8 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Kolumny (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Pominięte (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Inny arkusz ma numer ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Rząd ${m[1]} (${m[2]}) ma ${m[3]} mm grubości, a jego słupki ${m[4]} mm głębokości.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rząd ${m[1]}: warstwa ${m[2]} nie może mieścić szkieletu (brak jej, jest rdzeniem lub ułożona z płyt).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Typ nie ma warstwy ${m[1]} na dodatkowy rząd słupków.`],
 ];

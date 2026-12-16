@@ -18910,6 +18910,19 @@ export const RU: Record<string, string> = {
   "This project: cards": "Этот проект: карточки",
   "Faces the camera": "Смотрит на камеру",
   "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG с прозрачным фоном стоит как вырезка; каждая фигура типа берёт его высоту и ширину. Билборд поворачивается к камере в 3D. Вставьте изображение (Ctrl+V) или добавьте его из файла.",
+  // A timber frame over more than one layer, double stud walls (forum topic 519, decision 3740)
+  "Further rows of studs": "Дополнительные ряды стоек",
+  "A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material": "Второй ряд стоек в этом слое (стена с двойным каркасом): свои обвязки, стойки и обрамление проёмов; полости утеплены материалом слоя",
+  "Its studs' section; blank: the type's": "Сечение его стоек; пусто: как у типа",
+  "Its spacing; blank: the type's": "Его шаг; пусто: как у типа",
+  "How far its module is shifted from the first row's (staggered studs)": "Насколько его модуль смещён относительно первого ряда (стойки вразбежку)",
+  "Its grade; blank: the type's": "Его класс; пусто: как у типа",
+  "Its cavities filled with the layer's material": "Его полости заполнены материалом слоя",
+  "Insulated": "Утеплён",
+  "Each further row of studs is on its own layer of the build-up.": "Каждый дополнительный ряд стоек стоит в своём слое конструкции.",
+  "A row's module is shifted by 0 up to its spacing.": "Модуль ряда смещается от 0 до его шага.",
+  "The core is the first row of studs: a further row stands in another layer.": "Сердцевина — первый ряд стоек: дополнительный ряд стоит в другом слое.",
+  "A layer laid as boards cannot hold a row of studs too.": "Слой, уложенный листами, не может одновременно содержать ряд стоек.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -19601,4 +19614,8 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Columns \((\d+)\)$/, (m) => `Столбцы (${m[1]})`],
   [/^Left out \((\d+)\)$/, (m) => `Исключено (${m[1]})`],
   [/^Another sheet is numbered (.+)\.$/, (m) => `Другой лист уже имеет номер ${m[1]}.`],
+  // Double stud walls (forum topic 519, decision 3740).
+  [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Ряд ${m[1]} (${m[2]}) толщиной ${m[3]} мм, а его стойки глубиной ${m[4]} мм.`],
+  [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Ряд ${m[1]}: слой ${m[2]} не может вместить каркас (отсутствует, это сердцевина или он уложен листами).`],
+  [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `У типа нет слоя ${m[1]} для дополнительного ряда стоек.`],
 ];
