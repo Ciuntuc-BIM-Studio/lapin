@@ -35,7 +35,14 @@ export interface LayoutRead {
   programme?: { id: string; kind: 'room' | 'stair' | 'outdoor'; function: string; name: string; target?: number | null; declared: boolean; locked?: boolean }[];
   locked?: string[];
   title?: string | null;
+  /** The brief, summarised (`brief P: …` lines): what each storey is asked to hold, and the roof asked for. */
+  brief?: LayoutBrief;
 }
+
+/** One item of a storey's brief: so many spaces of a function, each about `area` m² net when given. */
+export interface BriefItem { word: string; kind: 'room' | 'stair' | 'outdoor'; function?: string | null; count: number; area?: number | null }
+/** The brief as `architecture.readLayout` read it from the layout's `brief …` lines. */
+export interface LayoutBrief { storeys: { storey: string; line: number; text: string; items: BriefItem[] }[]; roof?: string | null }
 
 /** The roles' strokes in the drawing (decision 3582's table): width in screen pixels, colour, dash. */
 export const ROLE_STYLE: Record<string, { width: number; color: string; dash?: string; double?: boolean }> = {

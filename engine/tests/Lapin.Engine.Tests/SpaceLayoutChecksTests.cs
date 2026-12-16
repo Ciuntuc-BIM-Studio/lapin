@@ -298,17 +298,20 @@ public class SpaceLayoutChecksTests
         Assert.DoesNotContain(LayoutChecks.Of(Plan(Ground)), c => c.Indicative && c.Spaces.Contains("living"));
     }
 
-    /// <summary>The worked example the notebook's prompts are given (ui/src/modules/scripting/layoutPrompt.ts): it reads, and every check of it is met.</summary>
-    [Fact]
-    public void The_prompts_worked_example_meets_all_its_checks()
+    /// <summary>The worked examples the notebook's prompts are given (ui/src/modules/scripting/layoutPrompt.ts): each reads, and every check of it is met, its brief's too.</summary>
+    [Theory]
+    [InlineData("LAYOUT_EXAMPLE", new[] { "P", "E" }, 9)]
+    [InlineData("LAYOUT_EXAMPLE_2", new[] { "P" }, 5)]
+    public void The_prompts_worked_examples_meet_all_their_checks(string name, string[] storeys, int needs)
     {
         var ts = File.ReadAllText(Path.Combine(RepoRoot(), "ui", "src", "modules", "scripting", "layoutPrompt.ts"));
-        var m = System.Text.RegularExpressions.Regex.Match(ts, @"LAYOUT_EXAMPLE = `([^`]*)`");
+        var m = System.Text.RegularExpressions.Regex.Match(ts, name + @" = `([^`]*)`");
         Assert.True(m.Success);
         var p = Plan(m.Groups[1].Value);
-        Assert.Equal(["P", "E"], p.Storeys.Select(s => s.Name));
+        Assert.Equal(storeys, p.Storeys.Select(s => s.Name));
         var checks = LayoutChecks.Of(p);
-        Assert.Equal(9, checks.Count(c => c.Level == LayoutChecks.LevelNeed));
+        Assert.Equal(needs, checks.Count(c => c.Level == LayoutChecks.LevelNeed));
+        Assert.Contains(checks, c => c.Level == LayoutChecks.LevelBrief);
         Assert.All(checks, c => Assert.True(c.Ok, $"{c.Need}: {c.Why}"));
         Assert.DoesNotContain(p.Diagnostics, d => !d.Error);
     }

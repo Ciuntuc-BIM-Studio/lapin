@@ -19,8 +19,8 @@ export interface LayoutCheck {
   /** The storeys it was found on (empty: every storey). */
   storeys: string[];
   line: number;
-  /** `need` (a need line), `target` (a target area), `stair`, `indicative` (Lapin's indicative minimum: a warning). */
-  level: 'need' | 'target' | 'stair' | 'indicative';
+  /** `brief` (what a `brief …` line asks a storey to hold), `need` (a need line), `target` (a target area), `stair`, `indicative` (Lapin's indicative minimum: a warning). */
+  level: 'brief' | 'need' | 'target' | 'stair' | 'indicative';
 }
 
 /** A read layout with its checks (the engine answers both). */
@@ -66,6 +66,13 @@ export function checksSummary(read: LayoutReadChecked | null | undefined): strin
   if (failing.length) {
     lines.push('Failing checks (fix them by changing the cut tree, blocks or programme; keep the need lines):');
     for (const c of failing) lines.push(`- ${c.level === 'indicative' ? '(indicative) ' : ''}${c.need}: ${c.why}`);
+    if (failing.some((c) => c.level === 'brief')) lines.push('The brief lines say what each storey must hold: move, add or remove rooms to match them; keep the brief lines.');
   }
   return lines.join('\n');
+}
+
+/** The brief's checks of a read layout (`brief …` lines), and how many are met. */
+export function briefCounts(read: LayoutReadChecked | null | undefined): { met: number; total: number } {
+  const brief = layoutChecks(read).filter((c) => c.level === 'brief');
+  return { met: brief.filter((c) => c.ok).length, total: brief.length };
 }
