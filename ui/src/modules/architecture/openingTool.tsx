@@ -75,6 +75,9 @@ export function openingTool(parts: Record<OpeningKind, ToolDef>): { tool: ToolDe
     get gesture() { return part().gesture; },
     get typed() { return part().typed; },
     get space() { return part().space; },
+    // The kind's insertion anchor (forum topics 226, 528): F4 steps the door's, the window's or the opening's, as the bar shows.
+    get anchor() { return part().anchor; },
+    get anchorTool() { return part().id; },
     mode: () => openingKind(),
     options: Options,
     properties: Properties,

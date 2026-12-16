@@ -65,7 +65,8 @@ export function gestureFree(): boolean {
 function stepToolAnchor(by: number): void {
   const tool = findTool(useUi.getState().tool);
   if (!tool?.anchor) { notify('Start a tool that places by an anchor (Column, Door, Window), then press this key to step through its anchors.'); return; }
-  setAnchor(tool.id, stepAnchor(anchorFor(tool.id), tool.anchor, by), tool.anchor);
+  const key = tool.anchorTool ?? tool.id;
+  setAnchor(key, stepAnchor(anchorFor(key), tool.anchor, by), tool.anchor);
 }
 
 const dialog = (id: string) => () => useUi.setState({ dialog: id });
