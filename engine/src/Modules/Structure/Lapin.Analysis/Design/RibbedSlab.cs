@@ -1,0 +1,222 @@
+using Lapin.Analysis.Solver;
+using static Lapin.Analysis.Design.Checks;
+
+namespace Lapin.Analysis.Design;
+
+/// <summary>
+/// A one-way ribbed slab's rib (EN 1992-1-1 5.3.1(6), Figure 5.1 of the Código Estructural's Anejo 19): the ribs' axis-to-axis
+/// <see cref="Spacing"/>, the <see cref="Width"/> of one between the chords (the narrowest, where shear is read), the
+/// <see cref="Flange"/> over them, the slab's overall <see cref="Depth"/>, and whether permanent blocks lie between the ribs
+/// (the flange may then be 40 mm). All in metres.
+/// </summary>
+public sealed record RibSection(double Spacing, double Width, double Flange, double Depth, bool PermanentBlocks = false)
+{
+    /// <summary>The clear distance between two ribs.</summary>
+    public double ClearSpacing => Spacing - Width;
+    /// <summary>The rib's depth below the flange.</summary>
+    public double BelowFlange => Depth - Flange;
+    /// <summary>b/bw of 7.4.2(2): the flange breadth a rib carries (its spacing) over the rib's width.</summary>
+    public double FlangeRatio => Spacing / Width;
+    /// <summary>One rib's strip of the section: its web and the flange over its spacing (m²).</summary>
+    public double Area => Width * Depth + (Spacing - Width) * Flange;
+}
+
+/// <summary>
+/// One of 5.3.1(6)'s conditions for a ribbed slab to be taken as a slab and not as discrete ribs: the <see cref="Value"/> the slab
+/// has against the <see cref="Limit"/> of the profile, which is a least value (<see cref="LimitIsMinimum"/>, the flange) or a
+/// greatest one.
+/// </summary>
+public sealed record RibCondition(string Key, string Name, double Value, double Limit, bool LimitIsMinimum, string Unit)
+{
+    // Lengths are given to the millimetre; a limit met exactly (the 50 mm flange against 50 mm) must not fail on the last binary digit.
+    const double Tolerance = 1e-9;
+    public bool Ok => LimitIsMinimum ? Value >= Limit - Tolerance : Value <= Limit + Tolerance;
+    /// <summary>The value over its limit (or the limit over the value for a least value): above 1 the condition is not met.</summary>
+    public double Utilisation => LimitIsMinimum ? Limit / Math.Max(Value, 1e-12) : Value / Limit;
+}
+
+/// <summary>A rib's bars (m²) for a moment: tension, compression, K, the arm z (m), and whether the stress block lies in the flange.</summary>
+public sealed record RibBending(double As, double As2, double K, double Z, bool InFlange);
+
+/// <summary>A rib's shear (kN a rib) against VRd,c without links, and the ratio.</summary>
+public sealed record RibShear(double VEd, double VRdc, double Utilisation);
+
+/// <summary>
+/// What a slab's checks need to know of its ribs: the section, the way they run (degrees from +x, 0 to 180), their span (m), the
+/// span system's K (Table 7.4N) and the clear spacing of the cross ribs, when stated.
+/// </summary>
+public sealed record RibInput(RibSection Section, double AngleDegrees, double Span, string System, double K, double? TransverseClear);
+
+/// <summary>
+/// The checks of a one-way ribbed floor (issue #120; docs/plan-fem.md §12.3): the slab is a solid shell for weight and stiffness,
+/// as before, and its moments and shears a metre are read along the ribs and taken a rib (×spacing): the conditions of 5.3.1(6) for
+/// it to be a slab, the bars a rib needs (sagging as a T-section on the spacing, hogging on the web alone, 6.1), its shear without
+/// links on the web (6.2.2) and its span/depth ratio with the 0.8 of 7.4.2(2). The books' numbers are in <c>Ec2RibbedSlabTests</c>.
+/// </summary>
+public static class RibbedSlab
+{
+    /// <summary>The conditions of EN 1992-1-1 5.3.1(6) with the profile's limits, the cross ribs' only when their clear spacing is stated.</summary>
+    public static IReadOnlyList<RibCondition> Conditions(RibSection s, double? transverseClear, ConcreteNdp ndp)
+    {
+        var flangeMin = Math.Max(ndp.RibFlangeFraction * s.ClearSpacing, s.PermanentBlocks ? ndp.RibFlangeMinBlocks : ndp.RibFlangeMin);
+        var list = new List<RibCondition>
+        {
+            new("spacing", "Rib spacing", s.Spacing, ndp.RibSpacingMax, false, "m"),
+            new("depth", "Rib depth below the flange", s.BelowFlange, ndp.RibDepthRatio * s.Width, false, "m"),
+            new("flange", "Flange thickness", s.Flange, flangeMin, true, "m"),
+        };
+        if (transverseClear is { } t) list.Add(new("transverse", "Cross ribs' clear spacing", t, ndp.RibTransverseRatio * s.Depth, false, "m"));
+        return list;
+    }
+
+    /// <summary>
+    /// The bars of a rib in sagging for its moment <paramref name="mRib"/> (kN·m): the flange is in compression, so the section is a
+    /// rectangle the width of the spacing while the stress block stays in the flange (the books' "by inspection, the neutral axis is in
+    /// the flange"), else a T: the flange's outstands take their block at its own arm, the web the rest as a rectangle (doubly
+    /// reinforced past K'). <paramref name="d"/> and <paramref name="d2"/> are the depths of the tension and compression bars.
+    /// </summary>
+    public static RibBending Sagging(double mRib, RibSection s, double d, double d2, ConcreteValues c)
+    {
+        var (a, a2, k, z) = ConcreteDesign.Bending(mRib, s.Spacing, d, d2, c);
+        if (mRib <= 0) return new(0, 0, 0, z, true);
+        var stress = c.BlockRatio * c.Fck / 1000;
+        var mFlange = stress * s.Spacing * s.Flange * (d - s.Flange / 2);
+        if (mRib <= mFlange) return new(a, a2, k, z, true);
+        var arm = d - s.Flange / 2;
+        var m1 = stress * (s.Spacing - s.Width) * s.Flange * arm;
+        var web = ConcreteDesign.Bending(mRib - m1, s.Width, d, d2, c);
+        return new(m1 / (c.Fyd * arm) + web.As, web.As2, k, web.Z, false);
+    }
+
+    /// <summary>The bars of a rib in hogging: the flange is in tension, so the rectangle is the rib's web alone (as a T-beam's hogging).</summary>
+    public static RibBending Hogging(double mRib, RibSection s, double d, double d2, ConcreteValues c)
+    {
+        var (a, a2, k, z) = ConcreteDesign.Bending(mRib, s.Width, d, d2, c);
+        return new(a, a2, k, z, false);
+    }
+
+    /// <summary>
+    /// A rib's shear (6.2.2): the slab's shear a metre over a rib's spacing against VRd,c of its web with the tension bars
+    /// <paramref name="asl"/> (m²) that reach the section.
+    /// </summary>
+    public static RibShear Shear(double vPerMetre, RibSection s, double d, double asl, ConcreteValues c)
+    {
+        var vEd = Math.Abs(vPerMetre) * s.Spacing;
+        var (vrdc, _, _) = ConcreteDesign.VRdc(s.Width, d, asl, c);
+        return new(vEd, vrdc, vrdc > 0 ? vEd / vrdc : double.PositiveInfinity);
+    }
+
+    /// <summary>7.4.2(2)'s factor on the span/depth limit of a ribbed slab: 0.8 where the flange breadth over the rib's is above 3 (the profile's own limits).</summary>
+    public static double SpanDepthFactor(RibSection s, ConcreteNdp ndp) => s.FlangeRatio > ndp.RibWideFlangeRatio + 1e-9 ? ndp.RibWideFlangeFactor : 1.0;
+
+    /// <summary>
+    /// The limiting span/depth of a rib (7.4.2, eq. 7.16a/b with the factor above), with ρ from the bars <paramref name="asRib"/> a rib
+    /// needs over the spacing and the depth, as the JRC's worked example takes it (page 95; PD 6687's area above the bars' centroid,
+    /// which the Concrete Centre's example uses, gives a higher ρ and a lower limit).
+    /// </summary>
+    public static double SpanDepth(RibSection s, double asRib, double d, double k, ConcreteValues c) =>
+        SpanDepthFactor(s, c.Ndp) * ConcreteDesign.SpanDepth(asRib / (s.Spacing * d), 0, c.FckMpa, k);
+
+    /// <summary>
+    /// A ribbed slab's reinforcement and checks from its nodes' moments and shears (a metre, in the slab's axes, the +z face in
+    /// tension positive): at each node the bars a rib needs in each combination along the ribs' way, the layers the slab reports a metre
+    /// (the ribs' bars over their spacing along the ribs' way, the flange's minimum across), and the four checks. Where the ribs run
+    /// closer to y than to x the ribs' layers are the y ones.
+    /// </summary>
+    public static (double[][] Layers, List<Check> Checks) Design(RibInput r, ConcreteValues c, int[] nodes, int[] idx, HashSet<int> supported,
+        IReadOnlyList<ShellForces[]> nodal, IReadOnlyList<(string Key, string Name)> sets)
+    {
+        var s = r.Section;
+        var n = idx.Length;
+        var (cos, sin) = (Math.Cos(r.AngleDegrees * Math.PI / 180), Math.Sin(r.AngleDegrees * Math.PI / 180));
+        var d = s.Depth - c.Edge;
+        var asMin = ConcreteDesign.MinAs(s.Width, d, c);
+        var asMax = 0.04 * s.Area;
+        var bottom = new double[n];
+        var top = new double[n];
+        var worstSag = (M: 0.0, Set: -1, K: 0.0);
+        var worstHog = (M: 0.0, Set: -1, K: 0.0);
+        var worstV = (Util: 0.0, V: 0.0, Vrd: 0.0, Set: -1);
+        for (var j = 0; j < n; j++)
+        {
+            double b = asMin, t = asMin;
+            for (var si = 0; si < nodal.Count; si++)
+            {
+                var f = nodal[si][idx[j]];
+                // The moment about the rib's own axis: mu = mx cos² + my sin² + 2 mxy sin cos, positive when the top is in tension.
+                var mu = f.Mx * cos * cos + f.My * sin * sin + 2 * f.Mxy * sin * cos;
+                var sag = Sagging(Math.Max(0, -mu) * s.Spacing, s, d, c.Edge, c);
+                var hog = Hogging(Math.Max(0, mu) * s.Spacing, s, d, c.Edge, c);
+                b = Math.Max(b, Math.Max(sag.As, hog.As2));
+                t = Math.Max(t, Math.Max(hog.As, sag.As2));
+                if (-mu * s.Spacing > worstSag.M) worstSag = (-mu * s.Spacing, si, sag.K);
+                if (mu * s.Spacing > worstHog.M) worstHog = (mu * s.Spacing, si, hog.K);
+                // Off the supports' lines, where the slab hands its shear over (the nodes' values there are the mesh's singularity).
+                if (!supported.Contains(nodes[j]))
+                {
+                    var shear = Shear(f.Qx * cos + f.Qy * sin, s, d, Math.Max(asMin, Math.Max(sag.As, hog.As)), c);
+                    if (shear.Utilisation > worstV.Util) worstV = (shear.Utilisation, shear.VEd, shear.VRdc, si);
+                }
+            }
+            bottom[j] = b;
+            top[j] = t;
+        }
+        var alongX = Math.Abs(cos) >= Math.Abs(sin);
+        // Across the ribs, the flange's mesh at its mid-depth carries the least 9.2.1.1(1) asks of a metre (the JRC lays 6 mm bars at
+        // 200 mm there, page 90); it takes nothing the ribs do not, and sits in the top layer across the ribs.
+        var flangeMin = ConcreteDesign.MinAs(1, s.Flange / 2, c);
+        var layers = new[] { new double[n], new double[n], new double[n], new double[n] };
+        for (var j = 0; j < n; j++)
+        {
+            var (lb, lt, ct) = alongX ? (0, 2, 3) : (1, 3, 2);
+            layers[lb][j] = bottom[j] / s.Spacing;
+            layers[lt][j] = top[j] / s.Spacing;
+            layers[ct][j] = flangeMin;
+        }
+
+        var checks = new List<Check>();
+        var ndp = c.Ndp;
+        var norm = ndp.Norm;
+        var conditions = Conditions(s, r.TransverseClear, ndp);
+        var shown = new List<Shown>();
+        foreach (var x in conditions)
+        {
+            var key = x.Key switch { "spacing" => ("s", "s,max"), "depth" => ("h−hf", "h−hf,max"), "flange" => ("hf", "hf,min"), _ => ("cross rib", "cross rib,max") };
+            shown.Add(new(key.Item1, x.Value, x.Unit));
+            shown.Add(new(key.Item2, x.Limit, x.Unit));
+        }
+        var stated = r.TransverseClear is not null;
+        checks.Add(new Check("concrete.ribConditions", "Ribbed slab taken as a slab", $"{norm} 5.3.1(6)", conditions.Max(x => x.Utilisation), shown,
+            "A ribbed slab need not be treated as discrete ribs where the ribs are at most " + F(ndp.RibSpacingMax, "0.###") + " m apart, their depth below the flange at most "
+            + F(ndp.RibDepthRatio, "0.###") + " their width, the flange at least " + F(ndp.RibFlangeFraction, "0.###") + " of the clear distance or " + F(1000 * (s.PermanentBlocks ? ndp.RibFlangeMinBlocks : ndp.RibFlangeMin), "0") + " mm"
+            + (s.PermanentBlocks ? " (permanent blocks)" : "") + ", and the cross ribs at most " + F(ndp.RibTransverseRatio, "0.###") + " the overall depth apart (clear). Utilisation: the largest of value over limit."
+            + (stated ? "" : " The cross ribs' clear spacing is not stated (the slab's cross-rib design value), so that condition is not read and the row is not verified."), stated));
+
+        var sagSet = worstSag.Set >= 0 ? sets[Math.Min(worstSag.Set, sets.Count - 1)] : default;
+        var maxB = bottom.Length > 0 ? bottom.Max() : asMin;
+        var maxT = top.Length > 0 ? top.Max() : asMin;
+        checks.Add(new Check("concrete.ribBars", "Rib reinforcement", $"{norm} 6.1, 9.2.1.1", (maxB + maxT) / asMax,
+            [new("MEd sag", worstSag.M, "kN·m/rib"), new("MEd hog", worstHog.M, "kN·m/rib"), new("K", worstSag.K, ""), new("K'", c.KPrime, ""),
+             new("As bottom", maxB * 1e4, "cm²/rib"), new("As top", maxT * 1e4, "cm²/rib"), new("As,min", asMin * 1e4, "cm²/rib"), new("As,max", asMax * 1e4, "cm²/rib"),
+             new("s", s.Spacing, "m"), new("bw", s.Width, "m"), new("hf", s.Flange, "m"), new("d", d, "m")],
+            "The slab's moments a metre about the ribs' axis times the rib spacing; sagging as a T-section on the spacing (the stress block in the flange is a rectangle), hogging on the web alone. "
+            + "The slab stays a solid shell for its weight and stiffness. Utilisation: the bars needed over As,max = 0.04 Ac of the rib's strip.")
+        { Combination = worstSag.Set >= 0 ? sagSet.Key : null, CombinationName = worstSag.Set >= 0 ? sagSet.Name : null, X = 0 });
+
+        if (worstV.Set >= 0)
+        {
+            var vSet = sets[Math.Min(worstV.Set, sets.Count - 1)];
+            checks.Add(new Check("concrete.ribShear", "Rib shear without links", $"{norm} 6.2.2", worstV.Util, [new("VEd", worstV.V, "kN/rib"), new("VRd,c", worstV.Vrd, "kN/rib")],
+                "The shear a metre along the ribs times their spacing, off the supports' lines, against VRd,c of the web with the bars the rib needs; over it, links are needed (6.2.3), which are not designed here.")
+            { Combination = vSet.Key, CombinationName = vSet.Name, X = 0 });
+        }
+
+        var ratio = r.Span / d;
+        var limit = SpanDepth(s, maxB, d, r.K, c);
+        checks.Add(new Check("concrete.ribDeflection", "Rib deflection (span/depth)", $"{norm} 7.4.2, eq. 7.16", ratio / limit,
+            [new("L", r.Span, "m"), new("L/d", ratio, ""), new("limit", limit, ""), new("K", r.K, ""), new("ρ", maxB / (s.Spacing * d) * 100, "%"),
+             new("ρ0", Math.Sqrt(c.FckMpa) * 0.1, "%"), new("b/bw", s.FlangeRatio, "")],
+            $"{r.System} (Table 7.4N); ρ over the rib spacing and d, with the factor {F(SpanDepthFactor(s, ndp), "0.###")} for b/bw above {F(ndp.RibWideFlangeRatio, "0.###")} (7.4.2(2)); without the 310/σs and long-span factors (7.17)."));
+        return (layers, checks);
+    }
+}

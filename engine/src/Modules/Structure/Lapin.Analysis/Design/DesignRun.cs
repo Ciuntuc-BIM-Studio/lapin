@@ -781,7 +781,7 @@ public sealed class DesignRun
             if (mm.Mat.Kind == "concrete" && mm.Mat.Fc is { } fc)
             {
                 nodal ??= Run.UlsShellNodal();
-                Surfaces.Add(Reinforcement(m, rebarCover, g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets));
+                Surfaces.Add(Reinforcement(m, rebarCover, g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets, srcShell?.Source));
             }
         }
         foreach (var (kind, names) in unchecked_)
@@ -939,6 +939,38 @@ public sealed class DesignRun
         return o;
     }
 
+    static readonly string[] RibNumbers = ["ribSpacing", "ribWidth", "ribFlange", "ribAngle", "ribSpan", "ribTransverse"];
+
+    /// <summary>
+    /// A slab's ribs for the one-way ribbed floor's checks (issue #120): the slab's own design values (<c>ribSpacing</c>, <c>ribWidth</c>,
+    /// <c>ribFlange</c>, <c>ribAngle</c>, <c>ribSpan</c>, <c>ribTransverse</c>, <c>ribBlocks</c>) one at a time over what its floor type
+    /// gives (a beam-and-block floor's joists), the ribs' way else the short way of the outline's box (as a joist floor lays them), and
+    /// their span else the slab's extent along them. Spacing, width and flange are needed together: a slab that names some and has no
+    /// type to give the rest is checked as a solid slab, and the note says so. Null with a note too when they do not make a section.
+    /// </summary>
+    static (RibInput? Ribs, string? Note) RibsOf(IModelView m, ConcreteValues c, string sourceId, AnalyticalShell? source, double depth)
+    {
+        var own = DesignSettings.Element(m, sourceId);
+        var type = source?.Ribs;
+        var (spacing, width, flange) = (DesignSettings.Num(own, "ribSpacing") ?? type?.Spacing, DesignSettings.Num(own, "ribWidth") ?? type?.Width, DesignSettings.Num(own, "ribFlange") ?? type?.Flange);
+        if (spacing is not { } sp || width is not { } bw || flange is not { } hf)
+            return (null, RibNumbers.Any(k => own?[k] != null) || own?[DesignSettings.RibBlocksKey] != null
+                ? "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange)."
+                : null);
+        if (bw >= sp || hf >= depth)
+            return (null, $"The slab's ribs do not make a section (the width {Checks.F(bw * 1000, "0.#")} mm must be under the spacing {Checks.F(sp * 1000, "0.#")} mm and the flange {Checks.F(hf * 1000, "0.#")} mm under the overall depth {Checks.F(depth * 1000, "0.#")} mm), so it is checked as a solid slab.");
+        var blocks = (string?)own?[DesignSettings.RibBlocksKey] is { } yn ? yn == "yes" : type?.PermanentBlocks ?? false;
+        var outline = source?.Outline;
+        var angle = DesignSettings.Num(own, "ribAngle") ?? type?.Angle
+            ?? (outline is { Count: > 0 } o && o.Max(q => q.X) - o.Min(q => q.X) > o.Max(q => q.Y) - o.Min(q => q.Y) + 1e-9 ? 90 : 0);
+        var (cos, sin) = (Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
+        var span = DesignSettings.Num(own, "ribSpan")
+            ?? (outline is { Count: > 0 } ol ? ol.Max(q => q.X * cos + q.Y * sin) - ol.Min(q => q.X * cos + q.Y * sin) : 0);
+        var system = (string?)own?["system"] is { } given && DesignSettings.Systems.Contains(given) ? given : "simple";
+        var name = system switch { "cantilever" => "cantilever", "end" => "end span of a continuous slab", "interior" => "interior span", "flat" => "flat slab", _ => "simply supported" };
+        return (new RibInput(new RibSection(sp, bw, hf, depth, blocks), angle, span, name, c.Ndp.KOf(system), DesignSettings.Num(own, "ribTransverse")), null);
+    }
+
     /// <summary>
     /// A slab's crack width under the quasi-permanent SLS combinations (EN 1992-1-1 7.3.4): at each node, each face's and
     /// direction's Wood–Armer moment, the required steel in that layer (at least As,min), the cracked section's steel stress
@@ -1033,7 +1065,7 @@ public sealed class DesignRun
     }
 
     SurfaceDesign Reinforcement(IModelView m, double rebarCover, string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
-        (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets)
+        (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, AnalyticalShell? source)
     {
         var p = Run.Problem.Problem;
         var t = p.Shells[shells[0]].Thickness;
@@ -1042,6 +1074,7 @@ public sealed class DesignRun
         var layers = Enumerable.Range(0, 4).Select(_ => new double[idx.Length]).ToArray();
         var (dx, dy) = (t - c.Edge, t - c.Edge - c.Bar);
         var slab = info.Kind == "slab";
+        var notes = new List<string>();
         var asMin = slab ? ConcreteDesign.MinAs(1, dx, c) : 0.001 * t;
         var fyd = c.Fyd;
         var (worstV, worstVAt, worstVSet) = (0.0, -1, -1);
@@ -1050,6 +1083,21 @@ public sealed class DesignRun
         // the values at a point support are the mesh's singularity, not a design shear (the column nodes get the punching check,
         // 6.4, after the reinforcement below).
         var supported = p.Elements.SelectMany(e => new[] { e.I, e.J }).Concat(p.Shells.Where(x => x.Group != g).SelectMany(x => x.Nodes)).ToHashSet();
+        if (slab)
+        {
+            var (ribs, ribNote) = RibsOf(m, c, info.SourceId, source, t);
+            if (ribs != null)
+            {
+                var (ribLayers, ribChecks) = RibbedSlab.Design(ribs, c, nodes, idx, supported, nodal, sets.Select(x => (x.Key, x.Name)).ToList());
+                var ribNotes = new List<string>
+                {
+                    "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; "
+                    + "the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.",
+                };
+                return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, ribLayers, ribChecks, ribNotes);
+            }
+            if (ribNote != null) notes.Add(ribNote);
+        }
         for (var j = 0; j < idx.Length; j++)
         {
             for (var si = 0; si < nodal.Count; si++)
@@ -1078,7 +1126,6 @@ public sealed class DesignRun
             for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab ? asMin : l % 2 == 1 ? asMin : Math.Max(0.25 * asMin, 0.0005 * t));
         }
         var checks = new List<Check>();
-        var notes = new List<string>();
         var max = layers.Select(x => x.Length > 0 ? x.Max() : 0).ToArray();
         var asMax = 0.04 * t;
         checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{c.Ndp.Norm} 6.1, 9.3.1.1" : $"{c.Ndp.Norm} 9.6",
