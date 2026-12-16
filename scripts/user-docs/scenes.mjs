@@ -8211,6 +8211,46 @@ export const scenes = [
     },
   },
   {
+    // Cut cells and diagonal knives (docs/plan-shell-volume.md stage 6): a body whose east façade leans, cut by a knife across x
+    // and a diagonal stroke into polygon cells, built with its leaning wall and a room per cell.
+    id: 'shell-cut',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const storey = s.read?.storeys[s.storey];
+        return { message: s.message, knives: (storey?.knives ?? []).map((k) => ({ id: k.id, dir: k.dir })), cells: (storey?.cells ?? []).map((c) => ({ id: c.id, area: c.area, poly: !!c.rings })) };
+      });
+      const drag = async (from, to) => {
+        const [a, b] = [await t.planPoint(...from), await t.planPoint(...to)];
+        await page.mouse.move(a[0], a[1]);
+        await page.mouse.down();
+        for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12);
+        await page.mouse.up();
+        await t.wait(500);
+      };
+      await t.cmd('architecture.createShell', { footprint: [[0, 0], [12, 0], [10, 9], [0, 9]] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).cells.length === 1 && (await st()).cells[0].poly, 'a leaning façade: the footprint is one cut cell');
+      await t.fit();
+      await page.locator('[data-testid=shell-stack] [data-step=knives]').click();
+      await drag([5, -0.8], [5, 9.8]);
+      await drag([0.3, 4.6], [5.02, 8.6]);
+      await t.until(async () => (await st()).knives.some((k) => k.dir === 'd') && (await st()).cells.length === 3, 'a knife across x and a diagonal: three cut cells');
+      await t.shot('shell-cut', { of: '[data-testid=plan]', pad: 0 });
+      await page.locator('[data-testid=shell-build]').click();
+      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built', 60_000);
+      const walls = (await t.nodes()).filter((n) => n.type === 'IfcWall' && n.props?.spaceLayout?.layout?.startsWith('shell:'));
+      t.expect(walls.length >= 6, `walls on the leaning side and the knives (${walls.length})`);
+      await page.locator('[data-testid=shell-apply]').click();
+      await t.wait(1200);
+      await t.fit();
+      await t.shot('shell-cut-built', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A notebook's layout cell drawn from the shell (docs/plan-shell-volume.md stage 5): `shell: Shell 1` in a [layout] cell,
     // the cell holding its rooms, assign lines and needs; drawn read-only from the shell, with Edit shell beside it.
     id: 'shell-notebook',

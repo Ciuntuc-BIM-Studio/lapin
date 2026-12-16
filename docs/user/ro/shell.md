@@ -56,6 +56,16 @@ Un **cuțit** e o tăietură verticală prin corp, desenată în plan ca o linie
 
 **Ajustează** propune locuri mai bune pentru cuțite, spre ariile țintă, lățimile și proporțiile încăperilor, ca [Ajustează din compartimentare](space-layout.md). Se mută doar cuțitele libere și cele cu distanță față de axă. Un cuțit pe o axă, un cuțit la o valoare din notebook și laturile amprentei rămân unde sunt. Cuțitele care s-ar muta sunt listate cu locul unde merg și desenate punctat, cu verde. *Acceptă* le păstrează în schiță, iar *Renunță la el* le abandonează.
 
+## Fațade înclinate și cuțite oblice
+
+O amprentă cu o latură înclinată (o fațadă în unghi) se taie în **celule poligonale**: fiecare celulă ia forma pe care i-o dau fațada și cuțitele. Un gest desenat la mai mult de 15° față de ambele axe trasează un **cuțit oblic** prin cele două capete ale lui, pe modulul de 10 cm; un capăt pe alt cuțit se oprește acolo, ca un T. Un etaj cu un cuțit oblic se taie tot în poligoane.
+
+![O fațadă estică înclinată, un cuțit peste x și un cuțit oblic care se oprește la el: trei celule tăiate](shots/shell-cut.webp)
+
+Celulele tăiate primesc încăperi, cerințe și stiluri ca celelalte. Anvelopa le construiește singură: un perete pe fiecare latură a amprentei (și pe cea înclinată), un perete unde se întâlnesc două încăperi (pe o axă unul structural, altfel un perete despărțitor), o încăpere pentru fiecare încăpere din program și planșeul pe amprentă.
+
+![Construit: peretele înclinat, peretele despărțitor oblic și o încăpere pe celulă](shots/shell-cut-built.webp)
+
 ## Încăperi
 
 Alege **Încăperi** ca să dai celulele încăperilor dorite. Panoul arată **programul** ca o paletă: fiecare încăpere cu culoarea ei, aria ei pe etajul acesta și aria țintă.
@@ -126,8 +136,7 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 - Rolurile (deschis, vitrat) se stabilesc în Python sau cu linii `edge` într-o celulă de compartimentare; planul nu are încă o pensulă pentru ele.
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
 - Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
-- Cuțitele merg doar pe x sau pe y.
-- Se construiesc doar amprentele ortogonale. O latură înclinată e citită și semnalată, dar etajul acela nu se construiește.
+- Pe un etaj de celule tăiate, Ajustează nu mută nimic, ușile și ferestrele nu se pun încă după funcție, o scară nu se construiește, iar planșeul urmează linia amprentei (nu fața exterioară a pereților). Un cuțit oblic se mută ștergându-l și desenându-l din nou.
 - O latură se mută întreagă: încă nu poți muta doar o parte din ea.
 - Împingerea și tragerea în 3D, acoperișurile în pantă (mansardele) și dublele înălțimi vin mai târziu.
 - Schița corpului se editează deocamdată doar prin parametrii ei. Editarea în editorul de piese vine mai târziu.

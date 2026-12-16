@@ -196,11 +196,15 @@ class Shell:
 
     def knife(self, dir: str, at: float | None = None, axis: str | None = None, offset: float | None = None,
               value: str | None = None, storey: str | None = None, storeys: list[str] | None = None,
-              to: str | None = None, from_: str | None = None, id: str | None = None) -> "Shell":
+              to: str | None = None, from_: str | None = None, id: str | None = None,
+              a: tuple[float, float] | None = None, b: tuple[float, float] | None = None) -> "Shell":
         """A knife: across ``dir`` (``"x"``: a line at an x, running north–south; ``"y"``: at a y). On an ``axis`` (and an
         ``offset`` from it), at a notebook ``value`` (from the axis, or from 0), else free ``at`` (on the 10 cm module).
-        On one ``storey`` (its name), the ``storeys`` named, else every storey. ``from_``/``to``: the knives it stops at (a T)."""
+        On one ``storey`` (its name), the ``storeys`` named, else every storey. ``from_``/``to``: the knives it stops at (a T).
+        ``dir="d"`` with ``a`` and ``b``: a diagonal knife through two points (its storey is then cut into polygons)."""
         op: dict[str, Any] = {"op": "knife", "dir": dir}
+        if a is not None and b is not None:
+            op["a"], op["b"] = list(a), list(b)
         for k, v in (("at", at), ("axis", axis), ("offset", offset), ("value", value), ("to", to), ("from", from_), ("id", id)):
             if v is not None:
                 op[k] = v

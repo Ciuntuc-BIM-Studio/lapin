@@ -19,7 +19,12 @@ namespace Lapin.Architecture.Shell;
 /// <param name="Auto">A grid axis: it cuts every storey by itself (the structure, drawn once).</param>
 /// <param name="Every">On every storey (else on the storeys it lists).</param>
 public sealed record ShellKnife(string Id, char Dir, double At, double From, double To, string Kind, string? Axis, double Offset, string? Value,
-    string Ref, string Label, bool Auto, bool Every, string? FromKnife, string? ToKnife);
+    string Ref, string Label, bool Auto, bool Every, string? FromKnife, string? ToKnife)
+{
+    /// <summary>A diagonal knife's two points (<see cref="Dir"/> <c>'d'</c>, stage 6): its line runs through them; From and To are along it from A.</summary>
+    public Vec2 A { get; init; }
+    public Vec2 B { get; init; }
+}
 
 /// <summary>
 /// A cell of a storey (§2.4, decision 3671): a piece of the footprint between knives, as rectangles (x1, y1, x2, y2), with its
@@ -28,7 +33,11 @@ public sealed record ShellKnife(string Id, char Dir, double At, double From, dou
 /// </summary>
 public sealed record ShellCell(string Id, List<(double X1, double Y1, double X2, double Y2)> Rects, double Area, Vec2 Seed, string? Space)
 {
-    public bool Contains(Vec2 p) => Rects.Any(r => p.X >= r.X1 - 1e-9 && p.X <= r.X2 + 1e-9 && p.Y >= r.Y1 - 1e-9 && p.Y <= r.Y2 + 1e-9);
+    /// <summary>A cut cell's outline and holes (stage 6: a storey with a leaning side or a diagonal knife); null for the grid's rectangles.</summary>
+    public List<List<Vec2>>? Rings { get; init; }
+    public bool Contains(Vec2 p) => Rings is { } rs
+        ? Polygon2.Inside(rs.Select(r => r.ToArray()).ToList(), p)
+        : Rects.Any(r => p.X >= r.X1 - 1e-9 && p.X <= r.X2 + 1e-9 && p.Y >= r.Y1 - 1e-9 && p.Y <= r.Y2 + 1e-9);
 }
 
 /// <summary>
@@ -57,8 +66,23 @@ public static class ShellKnives
         var id = (string?)k["id"] ?? throw new CommandException("A knife has an id.");
         if (!IdRx.IsMatch(id) || id.StartsWith("ax.", StringComparison.Ordinal)) throw new CommandException($"„{id}” is not a knife's id: a letter, then letters or digits.");
         var dir = (string?)k["dir"];
-        if (dir is not ("x" or "y")) throw new CommandException("A knife is a line across x (dir: x, a line at an x) or y.");
+        if (dir is not ("x" or "y" or "d")) throw new CommandException("A knife is a line across x (dir: x, a line at an x), across y, or a diagonal (dir: d, from a to b).");
         var o = new JsonObject { ["id"] = id, ["dir"] = dir };
+        if (dir == "d")
+        {
+            // A diagonal knife: two points on the 10 cm module, free (stage 6).
+            JsonArray Pt(JsonNode? n) => n is JsonArray { Count: 2 } a && Json.Number(a[0]) is { } x && Json.Number(a[1]) is { } y
+                ? new JsonArray(Math.Round(Math.Round(x / Module) * Module, 4), Math.Round(Math.Round(y / Module) * Module, 4))
+                : throw new CommandException("A diagonal knife runs through two points: a: [x, y], b: [x, y].");
+            var (pa, pb) = (Pt(k["a"]), Pt(k["b"]));
+            if (Math.Abs((double)pa[0]! - (double)pb[0]!) < 1e-9 && Math.Abs((double)pa[1]! - (double)pb[1]!) < 1e-9) throw new CommandException("A diagonal knife's two points are apart.");
+            o["a"] = pa; o["b"] = pb;
+            if (k["storeys"] is JsonArray st0) o["storeys"] = new JsonArray([.. st0.Select(x => (string?)x).Where(x => x is { Length: > 0 }).Distinct().Select(x => (JsonNode)x!)]);
+            else o["storeys"] = "all";
+            if ((string?)k["from"] is { Length: > 0 } f0) o["from"] = f0;
+            if ((string?)k["to"] is { Length: > 0 } t0) o["to"] = t0;
+            return o;
+        }
         if ((string?)k["axis"] is { Length: > 0 } axis) o["axis"] = axis;
         if (Json.Number(k["offset"]) is { } off && Math.Abs(off) > 1e-9) o["offset"] = Math.Round(off, 4);
         if ((string?)k["value"] is { Length: > 0 } value)
@@ -116,6 +140,13 @@ public static class ShellKnives
             if (!every && !(k["storeys"] as JsonArray ?? []).Any(x => (string?)x == storeyId)) continue;
             var id = (string)k["id"]!;
             var dir = ((string?)k["dir"] ?? "x")[0];
+            if (dir == 'd')
+            {
+                var (pa, pb) = (Args.PointOf(k["a"]), Args.PointOf(k["b"]));
+                var lab = $"{pa.X.ToString("0.00", CultureInfo.InvariantCulture)},{pa.Y.ToString("0.00", CultureInfo.InvariantCulture)} → {pb.X.ToString("0.00", CultureInfo.InvariantCulture)},{pb.Y.ToString("0.00", CultureInfo.InvariantCulture)}";
+                mine.Add((new ShellKnife(id, 'd', 0, double.NegativeInfinity, double.PositiveInfinity, "free", null, 0, null, "", lab, false, every, null, null) { A = pa, B = pb }, (string?)k["from"], (string?)k["to"]));
+                continue;
+            }
             var axes = dir == 'x' ? axesX : axesY;
             var axis = (string?)k["axis"];
             double? axisAt = null;
@@ -157,8 +188,14 @@ public static class ShellKnives
         // The T-extents: as far as the knives named, when they are on this storey and run across this one.
         foreach (var (k, from, to) in mine)
         {
-            double Bound(string? other) => other == null ? double.NaN
-                : o.Concat(mine.Select(m => m.K)).FirstOrDefault(x => x.Id == other && x.Dir != k.Dir) is { } x ? x.At : double.NaN;
+            // Where the knife named crosses this one, along this one (NaN: it does not, or it is parallel).
+            double Bound(string? other)
+            {
+                if (other == null || o.Concat(mine.Select(m => m.K)).FirstOrDefault(x => x.Id == other) is not { } x) return double.NaN;
+                var (l, m) = (ShellPolygons.Lines([k])[0], ShellPolygons.Lines([x])[0]);
+                var den = Vec2.Cross(l.D, m.D);
+                return Math.Abs(den) < 1e-9 ? double.NaN : Vec2.Cross(m.P - l.P, m.D) / den;
+            }
             var (a, b) = (Bound(from), Bound(to));
             var (lo, hi) = (double.IsNaN(a) ? double.NegativeInfinity : a, double.IsNaN(b) ? double.PositiveInfinity : b);
             if (!double.IsNaN(a) && !double.IsNaN(b) && a > b) (lo, hi) = (b, a);
@@ -166,7 +203,7 @@ public static class ShellKnives
             if (to != null && double.IsNaN(b)) problems.Add($"On {storeyName}: the knife {k.Id} stops at {to}, which does not cross it here; it runs to the footprint.");
             if (hi - lo < 1e-6) { problems.Add($"On {storeyName}: the knife {k.Id} stops where it starts; it is left out."); continue; }
             var lim = k.Dir == 'x' ? (minX, maxX) : (minY, maxY);
-            if (k.At <= lim.Item1 + 1e-6 || k.At >= lim.Item2 - 1e-6) { problems.Add($"On {storeyName}: the knife {k.Id} ({k.Label}) is outside the footprint."); }
+            if (k.Dir != 'd' && (k.At <= lim.Item1 + 1e-6 || k.At >= lim.Item2 - 1e-6)) { problems.Add($"On {storeyName}: the knife {k.Id} ({k.Label}) is outside the footprint."); }
             o.Add(k with { From = lo, To = hi, FromKnife = double.IsNaN(a) ? null : from, ToKnife = double.IsNaN(b) ? null : to });
         }
         return o;

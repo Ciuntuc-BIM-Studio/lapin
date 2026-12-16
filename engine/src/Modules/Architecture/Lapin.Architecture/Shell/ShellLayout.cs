@@ -27,7 +27,11 @@ public static class ShellLayout
 
     /// <summary>What the text gives the build and Adjust beside itself.</summary>
     public sealed record Result(string Text, JsonObject Storeys, JsonObject Inputs, List<(string Storey, char Dir, double At)> Fixed,
-        Dictionary<string, Dictionary<string, string>> CellSpaces, bool AnyAssigned, bool HasStair);
+        Dictionary<string, Dictionary<string, string>> CellSpaces, bool AnyAssigned, bool HasStair)
+    {
+        /// <summary>The cut storeys (stage 6), built by the shell beside the text: <c>{label: {storeyId, walls, rooms, floor}}</c> (the build's <c>rules.raw</c>).</summary>
+        public JsonObject Raw { get; init; } = new();
+    }
 
     /// <summary>
     /// The text a shell builds from. Throws when a storey is not orthogonal (stage 6) or the shell has no footprint.
@@ -36,8 +40,6 @@ public static class ShellLayout
     public static Result Text(ShellRead read, IReadOnlyList<string>? extra = null)
     {
         if (read.Storeys.Count == 0) throw new CommandException(read.Problems.FirstOrDefault() ?? "The shell has no footprint on any storey.");
-        if (read.Storeys.FirstOrDefault(s => !s.Orthogonal) is { } bad)
-            throw new CommandException(bad.Problems.FirstOrDefault(p => p.Contains("orthogonal", StringComparison.Ordinal)) ?? $"The footprint on {bad.Storey.Name} is not orthogonal: this stage builds orthogonal shells only.");
         var sb = new StringBuilder();
         sb.Append("title: ").Append(read.Name).Append('\n');
         // The module: 10 cm unless a corner or a knife is off it.
@@ -74,12 +76,19 @@ public static class ShellLayout
 
         var storeys = new JsonObject();
         var fix = new List<(string, char, double)>();
+        var raw = new JsonObject();
         for (var i = 0; i < read.Storeys.Count; i++)
         {
             var s = read.Storeys[i];
             var label = Label(i);
             storeys[label] = s.Storey.Id;
-            var g = s.Grid!;
+            if (s.Grid == null)
+            {
+                // A cut storey (a leaning side, a diagonal knife): its walls, rooms and floor given to the build as they are.
+                raw[label] = Raw(s, label, cellSpaces[s.Storey.Id], programme);
+                continue;
+            }
+            var g = s.Grid;
             // Lines Adjust keeps: the footprint's sides (the body is the source), the axes, the knives at a notebook's value.
             foreach (var r in s.Rings)
                 for (var k = 0; k < r.Points.Count; k++)
@@ -108,7 +117,35 @@ public static class ShellLayout
         foreach (var line in ShellRooms.Lines(read)) sb.Append(line).Append('\n');
         if (extra != null) foreach (var line in extra) sb.Append(line).Append('\n');
         var inputs = read.Spec["inputs"]?.DeepClone() as JsonObject ?? new JsonObject();
-        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id)));
+        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw };
+    }
+
+    static JsonArray Pt(Lapin.Geometry.Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));
+
+    /// <summary>
+    /// A cut storey as the build takes it: the footprint's sides as shell walls and the stretches between cells of different
+    /// spaces as partitions (structural on an axis), a room per space placed in its largest cell, the floor on the footprint.
+    /// </summary>
+    static JsonObject Raw(ShellStorey s, string label, Dictionary<string, string> spaces, List<LayoutSpace> programme)
+    {
+        var walls = ShellPolygons.Walls(s.Rings, s.Cells, c => spaces[c.Id], s.Knives);
+        var rooms = new JsonArray();
+        foreach (var g in s.Cells.GroupBy(c => spaces[c.Id]))
+        {
+            var big = g.OrderByDescending(c => c.Area).First();
+            var p = programme.FirstOrDefault(x => x.Id == g.Key);
+            var room = new JsonObject { ["key"] = $"{label}|space|{g.Key}", ["space"] = g.Key, ["at"] = Pt(big.Seed), ["name"] = p?.DisplayName ?? (s.Cells.Count == 1 ? s.Storey.Name : big.Id) };
+            if (p?.RoomFunction is { Length: > 0 } f) room["function"] = f;
+            if (p?.Kind == SpaceKinds.Outdoor) room["outdoor"] = true;
+            rooms.Add((JsonNode)room);
+        }
+        return new JsonObject
+        {
+            ["storeyId"] = s.Storey.Id,
+            ["walls"] = new JsonArray([.. walls.Select(w => (JsonNode)new JsonObject { ["key"] = $"{label}|{w.Key}", ["a"] = Pt(w.A), ["b"] = Pt(w.B), ["role"] = w.Role })]),
+            ["rooms"] = rooms,
+            ["floor"] = new JsonObject { ["key"] = $"{label}|slab", ["loops"] = new JsonArray([.. s.Rings.Select(r => (JsonNode)new JsonArray([.. r.Points.Select(q => (JsonNode)Pt(q))]))]) },
+        };
     }
 
     /// <summary>A position on a storey as the text writes it: a knife's reference when one lies there, an axis's name, else metres.</summary>

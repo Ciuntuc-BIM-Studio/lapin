@@ -124,6 +124,8 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(fake.asked[-1][2]["op"], {"op": "inputs", "inputs": {"hall_w": 1.5}})
         body.delete_knife("k2")
         self.assertEqual(fake.asked[-1][2]["op"], {"op": "deleteKnife", "id": "k2"})
+        body.knife("d", a=(0, 0), b=(12, 9), storey="P")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "d", "a": [0, 0], "b": [12, 9], "storeyId": "p"})
 
     def test_rooms_go_to_the_engine(self):
         # Stage 4: the programme, cells given to it, needs, an edge's role, the conflict answer.

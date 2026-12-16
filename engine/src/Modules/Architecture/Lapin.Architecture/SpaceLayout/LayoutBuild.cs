@@ -44,7 +44,7 @@ public static partial class LayoutBuild
         var rules = a["rules"] as JsonObject ?? new JsonObject();
         var plan = LayoutPlan.Of(text, SpaceLayouts.Inputs(a["inputs"]));
         if (!plan.Ok) throw new CommandException("The layout has errors: " + string.Join(" ", plan.Diagnostics.Where(d => d.Error).Take(3)));
-        if (plan.Storeys.Count == 0) throw new CommandException("The layout has no storey.");
+        if (plan.Storeys.Count == 0 && a["rules"]?["raw"] is not JsonObject { Count: > 0 }) throw new CommandException("The layout has no storey.");
         var name = ((string?)a["name"] ?? (string?)rules["name"] ?? plan.Layout.Title)?.Trim() is { Length: > 0 } n ? n : "layout";
         // The styles the rules and the programme name (stage 5 of the shell): their rules under the build's own.
         rules = LayoutStyles.Resolve(ctx.Model, rules, plan.Layout);
@@ -151,6 +151,9 @@ public static partial class LayoutBuild
                 foreach (var sp in s.Spaces) Wanted.Add($"{s.Name}|space|{sp.Space.Id}");
             }
 
+            foreach (var (_, st) in rules["raw"] as JsonObject ?? [])
+                foreach (var list in new[] { "walls", "rooms" })
+                    foreach (var item in st?[list] as JsonArray ?? []) if ((string?)item?["key"] is { } rk) Wanted.Add(rk);
             var types = Types();
             var slabType = SlabType();
             _floorType = slabType;
@@ -271,6 +274,7 @@ public static partial class LayoutBuild
                 below = s;
                 _built[s.Name] = built;
             }
+            Raw(types, slabType, rooms);
             Roof();
             DropDetached();
             DropOrphanOutdoorParts();

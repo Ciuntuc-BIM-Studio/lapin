@@ -231,6 +231,7 @@ public static class Shells
     {
         var rules = read.Spec["rules"]?.DeepClone() as JsonObject ?? new JsonObject();
         rules["storeys"] = text.Storeys.DeepClone();
+        if (text.Raw.Count > 0) rules["raw"] = text.Raw.DeepClone();
         if (!rules.ContainsKey("style") && (string?)read.Spec["style"] is { Length: > 0 } style) rules["style"] = style;
         if (!rules.ContainsKey("openingDefaults") && !text.AnyAssigned) rules["openingDefaults"] = false;
         if (!rules.ContainsKey("stair") && !text.HasStair) rules["stair"] = false;
@@ -388,6 +389,7 @@ public static class Shells
                 {
                     ["id"] = c.Id, ["area"] = Math.Round(c.Area, 4), ["seed"] = P(c.Seed), ["space"] = c.Space,
                     ["rects"] = new JsonArray([.. c.Rects.Select(r => (JsonNode)new JsonArray(Math.Round(r.X1, 6), Math.Round(r.Y1, 6), Math.Round(r.X2, 6), Math.Round(r.Y2, 6)))]),
+                    ["rings"] = c.Rings is { } rs ? new JsonArray([.. rs.Select(r => (JsonNode)new JsonArray([.. r.Select(q => (JsonNode)P(q))]))]) : null,
                 })]),
             };
             if (made.Count > 0) so["built"] = BuiltOn(m, s, made, read.Storeys.IndexOf(s));
@@ -458,6 +460,31 @@ public static class Shells
     static JsonObject KnifeJson(ShellKnife k, ShellStorey s)
     {
         var pts = s.Rings.SelectMany(r => r.Points).ToList();
+        if (k.Dir == 'd')
+        {
+            // A diagonal: drawn across the footprint's extent, within its own stretch.
+            var l = ShellPolygons.Lines([k])[0];
+            // Drawn where the line crosses the footprint (its first and last crossing), within its own stretch.
+            var ts = new List<double>();
+            foreach (var r in s.Rings)
+                for (var i = 0; i < r.Points.Count; i++)
+                {
+                    var (a, b) = (r.Points[i], r.Points[(i + 1) % r.Points.Count]);
+                    var e = b - a;
+                    var den = Vec2.Cross(l.D, e);
+                    if (Math.Abs(den) < 1e-12) continue;
+                    var sv = Vec2.Cross(a - l.P, l.D) / den;
+                    if (sv >= -1e-9 && sv <= 1 + 1e-9) ts.Add(Vec2.Cross(a - l.P, e) / den);
+                }
+            if (ts.Count == 0) ts.AddRange(pts.Select(p => Vec2.Dot(p - l.P, l.D)));
+            var (t0, t1) = (Math.Max(k.From, ts.Min()), Math.Min(k.To, ts.Max()));
+            return new JsonObject
+            {
+                ["id"] = k.Id, ["dir"] = "d", ["at"] = 0, ["kind"] = k.Kind, ["axis"] = null, ["offset"] = null, ["value"] = null, ["ref"] = k.Ref, ["label"] = k.Label,
+                ["auto"] = false, ["every"] = k.Every, ["from"] = Math.Round(t0, 6), ["to"] = Math.Round(t1, 6), ["fromKnife"] = k.FromKnife, ["toKnife"] = k.ToKnife,
+                ["a"] = P(l.P + l.D * t0), ["b"] = P(l.P + l.D * t1), ["pa"] = P(k.A), ["pb"] = P(k.B),
+            };
+        }
         var (lo, hi) = k.Dir == 'x' ? (pts.Min(p => p.Y), pts.Max(p => p.Y)) : (pts.Min(p => p.X), pts.Max(p => p.X));
         var (from, to) = (Math.Max(k.From, lo), Math.Min(k.To, hi));
         return new JsonObject
@@ -506,6 +533,14 @@ public static class Shells
         var pts = s.Rings.SelectMany(r => r.Points).ToList();
         foreach (var k in s.Knives)
         {
+            if (k.Dir == 'd')
+            {
+                var l = ShellPolygons.Lines([k])[0];
+                var ts = pts.Select(p => Vec2.Dot(p - l.P, l.D)).ToList();
+                var onD = WallsOn(walls, l.P + l.D * Math.Max(k.From, ts.Min()), l.P + l.D * Math.Min(k.To, ts.Max()));
+                if (onD.Length > 0) knives[k.Id] = new JsonArray(onD);
+                continue;
+            }
             var (lo, hi) = k.Dir == 'x' ? (Math.Max(k.From, pts.Min(p => p.Y)), Math.Min(k.To, pts.Max(p => p.Y))) : (Math.Max(k.From, pts.Min(p => p.X)), Math.Min(k.To, pts.Max(p => p.X)));
             var on = k.Dir == 'x' ? WallsOn(walls, new Vec2(k.At, lo), new Vec2(k.At, hi)) : WallsOn(walls, new Vec2(lo, k.At), new Vec2(hi, k.At));
             if (on.Length > 0) knives[k.Id] = new JsonArray(on);

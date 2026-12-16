@@ -56,6 +56,16 @@ A **knife** is a vertical cut through the body, drawn in plan as a line. The kni
 
 **Adjust** proposes better places for the knives, toward the rooms' target areas, widths and proportions, as the [space layout's Adjust](space-layout.md) does. Only free knives and knives at an offset move. A knife on an axis, a knife at a notebook value and the footprint's sides stay where they are. The knives that would move are listed with where they go, and drawn dashed in green. *Accept* keeps them in the draft, and *Discard* drops them.
 
+## Leaning façades and diagonal knives
+
+A footprint with a leaning side (a façade at an angle) is cut into **polygon cells**: each cell takes the shape the façade and the knives give it. A stroke drawn more than 15° off both axes draws a **diagonal knife** through its two ends, on the 10 cm module; an end on another knife stops it there, as a T. A storey with a diagonal knife is cut into polygons too.
+
+![A leaning east façade, a knife across x and a diagonal knife stopping at it: three cut cells](shots/shell-cut.webp)
+
+Cut cells take rooms, needs and styles as the others do. They are built by the shell itself: a wall on each side of the footprint (the leaning one too), a wall where two rooms meet (on an axis a structural one, else a partition), a room per room of the programme, and the floor on the footprint.
+
+![Built: the leaning wall, the diagonal partition and a room per cell](shots/shell-cut-built.webp)
+
 ## Rooms
 
 Choose **Rooms** to give the cells to the rooms you want. The panel holds the **programme** as a palette: each room with its colour, its area on this storey and its target.
@@ -126,8 +136,7 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 - Roles (open, glazed) are set in Python or with `edge` lines in a layout cell; the plan has no brush for them yet.
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
 - A wall moved by hand is kept or replaced; it does not move its knife yet.
-- Knives run along x or y only.
-- Only orthogonal footprints are built. A leaning side is read and reported, but that storey is not built.
+- On a storey of cut cells, Adjust moves nothing, doors and windows are not placed by function yet, a stair is not built, and the floor follows the footprint's line (not the walls' outer face). A diagonal knife is moved by deleting and drawing it again.
 - A side moves as a whole: you cannot yet move part of a side.
 - Push and pull in 3D, sloped tops (attics) and double heights come later.
 - The body's own sketch is edited through its parameters only. Editing it in the Parts editor comes later.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../../engine/protocol';
-import { cellAt, cellsAlong, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
+import { cellAt, cellsAlong, insideRings, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
   ({ id, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), facing, hole: false, axis: null });
@@ -132,5 +132,31 @@ describe('the shell\'s Rooms step (stage 4, decision 3671)', () => {
     expect(roomColour('living')).toBe(roomColour('living'));
     expect(roomColour('living')).not.toBe(roomColour('kitchen'));
     expect(roomColour('t', 'outdoor')).toBe('hsl(120 35% 62%)');
+  });
+});
+
+describe('cut cells and diagonal knives (stage 6, decision 3674)', () => {
+  it('draws a diagonal knife from a stroke far from both axes, its ends on the module', () => {
+    const st: ShellStorey = { ...storey('P', false), knives: [] };
+    expect(knifeFromStroke({ x: 0.04, y: 0.02 }, { x: 12.03, y: 8.96 }, st, AXES)).toEqual({ dir: 'd', a: [0, 0], b: [12, 9] });
+    // Within 15° of x: still a knife across y.
+    expect(knifeFromStroke({ x: 1, y: 3 }, { x: 11, y: 4 }, st, AXES)?.dir).toBe('y');
+    // Ending on a knife across x at 5: a T.
+    const withK: ShellStorey = { ...storey('P', false), knives: [knife('k1', 'x', 5)] };
+    expect(knifeFromStroke({ x: 0.3, y: 4.6 }, { x: 5.1, y: 8.6 }, withK, AXES)).toEqual({ dir: 'd', a: [0.3, 4.6], b: [5.1, 8.6], to: 'k1' });
+  });
+
+  it('finds a point in a cut cell, and a diagonal knife under the pointer', () => {
+    const tri: [number, number][] = [[0, 0], [12, 0], [12, 9]];
+    expect(insideRings([tri], { x: 10, y: 2 })).toBe(true);
+    expect(insideRings([tri], { x: 2, y: 8 })).toBe(false);
+    const st: ShellStorey = {
+      ...storey('P', false),
+      cells: [{ id: 'k1.l0s0', area: 54, seed: [8, 3], space: null, rects: [], rings: [tri] }],
+      knives: [knife('k1', 'd' as never, 0, { a: [0, 0], b: [12, 9] })],
+    };
+    expect(cellAt(st, { x: 10, y: 2 })?.id).toBe('k1.l0s0');
+    expect(knifeAt(st, { x: 6.05, y: 4.5 }, 0.3)?.id).toBe('k1');
+    expect(knifeDrop(st.knives![0]!, { x: 7, y: 4 }, AXES, false)).toBeNull();
   });
 });

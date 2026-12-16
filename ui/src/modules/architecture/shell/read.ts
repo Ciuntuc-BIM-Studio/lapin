@@ -14,7 +14,8 @@ export interface ShellSegment { id: string; a: XY; b: XY; length: number; facing
 /** A knife on a storey (stage 3, decision 3670): a line across `dir` (`x`: at an x), with its reference. */
 export interface ShellKnife {
   id: string;
-  dir: 'x' | 'y';
+  /** x: a line at an x; y: at a y; d: a diagonal through two points (stage 6). */
+  dir: 'x' | 'y' | 'd';
   at: number;
   /** axis (on a grid axis), offset (an axis and a distance), value (a notebook's value), free (on the 10 cm module). */
   kind: 'axis' | 'offset' | 'value' | 'free';
@@ -35,7 +36,7 @@ export interface ShellKnife {
   b: XY;
 }
 /** A cell: a piece of the footprint between knives (§2.4). Its id names what bounds its south-west corner (`B.1`). */
-export interface ShellCell { id: string; area: number; seed: XY; space: string | null; rects: [number, number, number, number][] }
+export interface ShellCell { id: string; area: number; seed: XY; space: string | null; rects: [number, number, number, number][]; /** A cut cell's outline and holes (stage 6). */ rings?: XY[][] | null }
 export interface ShellStorey {
   /** The footprint's stable id: shellId/storeyId. */
   id: string;
@@ -185,9 +186,21 @@ export function snapLine(dir: 'x' | 'y', raw: number, axes: Axes, module = 0.1, 
  * perpendicular knife within reach is a T (`from`/`to`), else it runs to the footprint. Null when the stroke is too short.
  */
 export function knifeFromStroke(p: { x: number; y: number }, q: { x: number; y: number }, storey: ShellStorey, axes: Axes, reach = 0.3, min = 0.5):
-  { dir: 'x' | 'y'; axis?: string; at?: number; from?: string; to?: string } | null {
+  { dir: 'x' | 'y' | 'd'; axis?: string; at?: number; a?: XY; b?: XY; from?: string; to?: string } | null {
   const dx = q.x - p.x, dy = q.y - p.y;
   if (Math.hypot(dx, dy) < min) return null;
+  // Far from both axes (more than 15°): a diagonal knife through the stroke's ends, on the module (stage 6).
+  const angle = Math.atan2(Math.abs(dy), Math.abs(dx)) * 180 / Math.PI;
+  if (angle > 15 && angle < 75) {
+    const m = (v: number) => Math.round(Math.round(v / 0.1) * 0.1 * 1e6) / 1e6;
+    const out: { dir: 'd'; a: XY; b: XY; from?: string; to?: string } = { dir: 'd', a: [m(p.x), m(p.y)], b: [m(q.x), m(q.y)] };
+    // An end on another knife: the diagonal stops there (a T), else it runs to the footprint.
+    const near = (pt: { x: number; y: number }) => knifeAt(storey, pt, reach);
+    const f = near(p), t = near(q);
+    if (f && f !== t) out.from = f.id;
+    if (t && f !== t) out.to = t.id;
+    return out;
+  }
   const dir: 'x' | 'y' = Math.abs(dy) >= Math.abs(dx) ? 'x' : 'y';
   const snap = snapLine(dir, dir === 'x' ? (p.x + q.x) / 2 : (p.y + q.y) / 2, axes, 0.1, reach);
   const out: { dir: 'x' | 'y'; axis?: string; at?: number; from?: string; to?: string } = snap.axis ? { dir, axis: snap.axis } : { dir, at: snap.at };
@@ -209,6 +222,14 @@ export function knifeFromStroke(p: { x: number; y: number }, q: { x: number; y: 
 export function knifeAt(storey: ShellStorey, p: { x: number; y: number }, reach: number): ShellKnife | null {
   let best: ShellKnife | null = null, bestD = reach;
   for (const k of [...(storey.knives ?? [])].sort((a, b) => Number(a.auto) - Number(b.auto))) {
+    if (k.dir === 'd') {
+      const [ax, ay] = k.a, [bx, by] = k.b;
+      const ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey || 1;
+      const u = Math.max(0, Math.min(1, ((p.x - ax) * ex + (p.y - ay) * ey) / l2));
+      const d = Math.hypot(p.x - (ax + u * ex), p.y - (ay + u * ey));
+      if (d < bestD - 1e-9) { bestD = d; best = k; }
+      continue;
+    }
     const along = k.dir === 'x' ? p.y : p.x;
     if (along < k.from - reach || along > k.to + reach) continue;
     const d = Math.abs((k.dir === 'x' ? p.x : p.y) - k.at);
@@ -222,6 +243,7 @@ export function knifeAt(storey: ShellStorey, p: { x: number; y: number }, reach:
  * (free, on the module). Else the engine keeps its axis and changes its offset, or moves a free knife.
  */
 export function knifeDrop(k: ShellKnife, p: { x: number; y: number }, axes: Axes, alt: boolean, reach = 0.3): Record<string, unknown> | null {
+  if (k.dir === 'd') return null; // a diagonal is moved by its points, typed in the panel
   const raw = k.dir === 'x' ? p.x : p.y;
   const snap = snapLine(k.dir, raw, axes, 0.1, reach);
   if (snap.axis && !(k.kind === 'axis' && k.axis === snap.axis)) return { op: 'moveKnife', id: k.id, bind: snap.axis };
@@ -236,6 +258,7 @@ export function knifeDrop(k: ShellKnife, p: { x: number; y: number }, axes: Axes
 
 /** The dimension a selected knife shows: from its reference axis (or the nearest parallel axis) to it, with its text. */
 export function knifeDimension(k: ShellKnife, axes: Axes): { from: number; to: number; text: string; bound: boolean } | null {
+  if (k.dir === 'd') return null;
   const list = k.dir === 'x' ? axes.x : axes.y;
   const ref = k.axis ? list.find((a) => a.name === k.axis) : null;
   if (ref) return { from: ref.at, to: k.at, text: k.label, bound: true };
@@ -247,7 +270,18 @@ export function knifeDimension(k: ShellKnife, axes: Axes): { from: number; to: n
 
 /** The cell under a point on a storey, or null. */
 export function cellAt(storey: ShellStorey, p: { x: number; y: number }): ShellCell | null {
-  return (storey.cells ?? []).find((c) => c.rects.some(([x1, y1, x2, y2]) => p.x >= x1 && p.x <= x2 && p.y >= y1 && p.y <= y2)) ?? null;
+  return (storey.cells ?? []).find((c) => (c.rings ? insideRings(c.rings, p) : c.rects.some(([x1, y1, x2, y2]) => p.x >= x1 && p.x <= x2 && p.y >= y1 && p.y <= y2))) ?? null;
+}
+
+/** Even-odd: whether a point is inside an outline less its holes. */
+export function insideRings(rings: XY[][], p: { x: number; y: number }): boolean {
+  let inside = false;
+  for (const r of rings)
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const [xi, yi] = r[i]!, [xj, yj] = r[j]!;
+      if ((yi > p.y) !== (yj > p.y) && p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi) inside = !inside;
+    }
+  return inside;
 }
 
 // ─── Rooms (stage 4) ──────────────────────────────────────────────────

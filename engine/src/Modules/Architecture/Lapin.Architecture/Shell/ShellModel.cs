@@ -346,12 +346,6 @@ public static class ShellModel
             var sp = new List<string>();
             var rings = ApplyEdits(baseRings, mine, sp, st.Name);
             if (rings.Count == 0) continue;
-            foreach (var r in rings)
-                if (ShellFootprints.FirstLeaning(r) is { } lean)
-                {
-                    sp.Add($"The footprint on {st.Name} is not orthogonal (a side at {lean.Degrees.ToString(CultureInfo.InvariantCulture)}°): this stage reads and builds orthogonal shells only.");
-                    break;
-                }
             var terraces = below != null ? ShellFootprints.Subtract(below.Rings, rings) : [];
             var cantilevers = below != null ? ShellFootprints.Subtract(rings, below.Rings) : [];
             var s = new ShellStorey(st, cut, baseRings, rings, edits != null, edits != null ? null : from, (JsonArray)mine.DeepClone(), sp, terraces, cantilevers);
@@ -366,7 +360,12 @@ public static class ShellModel
         {
             var s = storeys[i];
             var knives = ShellKnives.On(spec, s.Storey.Id, s.Rings, ax, ay, s.Problems, s.Storey.Name);
-            if (!s.Orthogonal) { storeys[i] = s with { Knives = knives }; continue; }
+            // A leaning side or a diagonal knife: the cells are cut polygons (stage 6), built by the shell itself.
+            if (!s.Orthogonal || knives.Any(k => k.Dir == 'd'))
+            {
+                storeys[i] = s with { Knives = knives, Cells = ShellPolygons.Cells(s.Rings, knives, assign?[s.Storey.Id] as JsonObject, ax, ay) };
+                continue;
+            }
             var (cells, grid) = ShellKnives.Cells(s.Rings, knives, assign?[s.Storey.Id] as JsonObject, ax, ay);
             storeys[i] = s with { Knives = knives, Cells = cells, Grid = grid };
         }
@@ -522,7 +521,7 @@ public static class ShellModel
             {
                 var knives = o["knives"] as JsonArray ?? (JsonArray)(o["knives"] = new JsonArray());
                 var k = new JsonObject { ["id"] = (string?)op["id"] is { Length: > 0 } given ? given : ShellKnives.NextId(knives), ["dir"] = (string?)op["dir"] };
-                foreach (var key in new[] { "axis", "offset", "value", "at", "from", "to" }) if (op[key] is { } v) k[key] = v.DeepClone();
+                foreach (var key in new[] { "axis", "offset", "value", "at", "from", "to", "a", "b" }) if (op[key] is { } v) k[key] = v.DeepClone();
                 var every = op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var eb) && eb;
                 k["storeys"] = op["storeys"] is JsonArray st ? st.DeepClone()
                     : every ? "all"
@@ -569,7 +568,7 @@ public static class ShellModel
                     && read.Storeys.SelectMany(s => s.Knives).FirstOrDefault(x => x.Id == (string?)k["id"]) is { } was
                     && (was.Dir == 'x' ? read.AxesX : read.AxesY).FirstOrDefault(a => a.Name == newAxis) is { Name: not null } ax2)
                     op = new JsonObject(op.Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))) { ["offset"] = Math.Round(was.At - ax2.At, 4) };
-                foreach (var key in new[] { "axis", "offset", "value", "at", "storeys", "from", "to" })
+                foreach (var key in new[] { "axis", "offset", "value", "at", "storeys", "from", "to", "a", "b" })
                     if (op.ContainsKey(key)) { if (op[key] is null) k.Remove(key); else k[key] = op[key]!.DeepClone(); }
                 if (op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var every))
                     k["storeys"] = every ? "all" : (string?)op["storeyId"] is { Length: > 0 } sid ? new JsonArray(sid) : k["storeys"]?.DeepClone();

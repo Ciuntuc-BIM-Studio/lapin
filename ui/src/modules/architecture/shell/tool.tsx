@@ -336,7 +336,17 @@ function KnivesPanel() {
           </button>
         ))}
       </div>
-      {k && spec && (
+      {k && spec && k.dir === 'd' && (
+        <div className="shell-knife" data-testid="shell-knife">
+          <div className="small"><b>{t('Knife')}</b> <span data-no-i18n>{k.id} · {k.label}</span></div>
+          <div className="row small">
+            <button type="button" className={`btn small${spec.storeys !== 'all' ? ' primary' : ''}`} onClick={() => set({ every: false, storeyId: storey.storeyId })}>{t('This storey')}</button>
+            <button type="button" className={`btn small${spec.storeys === 'all' ? ' primary' : ''}`} onClick={() => set({ every: true })}>{t('Every storey')}</button>
+          </div>
+          <button type="button" className="btn small" onClick={() => void shellOp({ op: 'deleteKnife', id: k.id }).then(() => useShell.setState({ knife: null }))}><X size={12} />{t('Delete knife')}</button>
+        </div>
+      )}
+      {k && spec && k.dir !== 'd' && (
         <div className="shell-knife" data-testid="shell-knife">
           <div className="small"><b>{t('Knife')}</b> <span data-no-i18n>{k.id} · {k.dir === 'x' ? 'x' : 'y'} = {k.at.toFixed(2)} m</span></div>
           <label className="row small"><span className="grow">{t('Reference')}</span>
@@ -566,8 +576,6 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   if (!s) return null;
   const below = st.storey > 0 ? read.storeys[st.storey - 1] : null;
   const px = 1 / scale;
-  const all = read.storeys.flatMap((x) => x.rings.flatMap((r) => r.points));
-  const [x0, y0] = [Math.min(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])) - 1];
   const world = (e: { clientX: number; clientY: number }) => {
     const m = svgRef.current?.getScreenCTM();
     if (!m) return null;
@@ -696,7 +704,11 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
   };
-  const cellFills = roomsStep ? (s.cells ?? []).flatMap((c) => c.rects.map(([x1, y1, x2, y2], i) => {
+  const cellFills = roomsStep ? (s.cells ?? []).flatMap((c) => c.rings ? [
+    <path key={c.id} d={c.rings.map((r) => 'M' + ringPts(r, toScreen).replace(/ /g, ' L') + ' Z').join(' ')} fillRule="evenodd"
+      className={`shell-cell${c.space ? '' : ' unassigned'}`} style={c.space ? { fill: roomColour(c.space, kindOf(c.space)) } : undefined}
+      data-cell-fill={c.id} data-space={c.space ?? ''} data-overlay-hit pointerEvents="all" onPointerDown={paint} />,
+  ] : c.rects.map(([x1, y1, x2, y2], i) => {
     const a = toScreen({ x: x1, y: y2 }), b = toScreen({ x: x2, y: y1 });
     return <rect key={`${c.id}-${i}`} x={Math.min(a.x, b.x)} y={Math.min(a.y, b.y)} width={Math.abs(b.x - a.x)} height={Math.abs(b.y - a.y)}
       className={`shell-cell${c.space ? '' : ' unassigned'}`} style={c.space ? { fill: roomColour(c.space, kindOf(c.space)) } : undefined}
@@ -725,7 +737,11 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   let kpreview: React.ReactNode = null;
   if (kdrag?.kind === 'draw' && Math.hypot(kdrag.p.x - kdrag.p0.x, kdrag.p.y - kdrag.p0.y) > 6 * px) {
     const k = knifeFromStroke(kdrag.p0, kdrag.p, s, read.axes, 12 * px, 0);
-    if (k) {
+    if (k?.dir === 'd' && k.a && k.b) {
+      const q = toScreen({ x: k.b[0], y: k.b[1] });
+      kpreview = <g data-testid="shell-knife-preview"><line {...line(k.a, k.b)} className="shell-preview" />
+        <text x={q.x + 6} y={q.y - 6} className="shell-preview-text" data-no-i18n>{`${k.a[0].toFixed(1)},${k.a[1].toFixed(1)} → ${k.b[0].toFixed(1)},${k.b[1].toFixed(1)}`}</text></g>;
+    } else if (k) {
       const at = k.axis ? (k.dir === 'x' ? read.axes.x : read.axes.y).find((x) => x.name === k.axis)!.at : k.at!;
       const [lo, hi] = k.dir === 'x' ? [Math.min(kdrag.p0.y, kdrag.p.y), Math.max(kdrag.p0.y, kdrag.p.y)] : [Math.min(kdrag.p0.x, kdrag.p.x), Math.max(kdrag.p0.x, kdrag.p.x)];
       const ends: [[number, number], [number, number]] = k.dir === 'x' ? [[at, lo], [at, hi]] : [[lo, at], [hi, at]];
@@ -770,7 +786,6 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       {preview}
       {kpreview}
       {dim}
-      {!s.orthogonal && (() => { const q = toScreen({ x: x0, y: y0 }); return <text x={q.x} y={q.y + 14} className="shell-warn">{t('Not orthogonal: read, not built in this stage')}</text>; })()}
     </g>
   );
 }
