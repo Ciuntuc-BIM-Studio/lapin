@@ -184,6 +184,8 @@ export function DrawingView() {
     zoomWindow: (a, b) => go(framing([Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y)], size, 0.95, 2, maxScale)),
     actual: () => go({ ...v, scale: clampScale(actualScale(drawing?.scale ?? 100)) }),
     zoomBy: (f) => go({ ...v, scale: clampScale(v.scale * f) }),
+    visible: () => (size.w > 0 && size.h > 0 ? { view: v, w: size.w, h: size.h } : null),
+    setView: (nv) => go({ ...nv, scale: clampScale(nv.scale) }),
     previous: () => { const p = popHistory<View>(key); if (!p) return false; setView(p); return true; },
   };
   useZoomHost(active, host);

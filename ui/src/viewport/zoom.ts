@@ -9,7 +9,9 @@
 import { create } from 'zustand';
 import { useEffect, useRef } from 'react';
 import type { Vec2 } from '../platform/module';
-import { cadLog, registerCommand, type Step } from './cad/session';
+import { cadLog, registerCommand, shapesOf, type Step } from './cad/session';
+import { bounds as shapeBounds, type Shape } from './cad/shapes';
+import { tp } from './cad/prompts';
 
 /** A 2D view: its centre (metres) and pixels per metre. */
 export interface View2 { cx: number; cy: number; scale: number }
@@ -44,6 +46,10 @@ export interface ZoomHost {
   zoomBy(factor: number): void;
   /** The zoom before the last one; false when there is none. */
   previous(): boolean;
+  /** The view as it is and the pixels it fills, for the zooms that place the view box themselves (Left, Right, Dynamic); null where the view cannot (a turned plan, a sheet). */
+  visible?(): { view: View2; w: number; h: number } | null;
+  /** The view set as given (its scale kept within the view's limits), one step of the zoom history. */
+  setView?(v: View2): void;
 }
 
 export const useZoom = create<{ host: ZoomHost | null }>(() => ({ host: null }));
@@ -57,6 +63,7 @@ export function useZoomHost(active: boolean, host: ZoomHost): void {
     if (!active) return;
     const proxy: ZoomHost = {
       fitAll: () => ref.current.fitAll(), fitSelection: () => ref.current.fitSelection(), zoomWindow: (a, b) => ref.current.zoomWindow(a, b), zoomArea: ref.current.zoomArea ? () => ref.current.zoomArea?.() : undefined,
+      visible: ref.current.visible ? () => ref.current.visible?.() ?? null : undefined, setView: ref.current.setView ? (v) => ref.current.setView?.(v) : undefined,
       actual: () => ref.current.actual(), zoomBy: (f) => ref.current.zoomBy(f), previous: () => ref.current.previous(),
     };
     useZoom.setState({ host: proxy });
@@ -227,17 +234,125 @@ function withHost(f: (h: ZoomHost) => void): null {
   return null;
 }
 
+/**
+ * What ZOOM Scale takes: `2` is twice the whole drawing, `2X` twice the view as it is now (`relative`), as in CAD; a comma may be the
+ * decimal mark. Null when it is no number above 0.
+ */
+export function parseZoomScale(text: string): { factor: number; relative: boolean } | null {
+  const m = /^\s*(\d+(?:[.,]\d+)?|[.,]\d+)\s*(x)?\s*$/i.exec(text);
+  if (!m) return null;
+  const factor = Number(m[1].replace(',', '.'));
+  return factor > 0 && Number.isFinite(factor) ? { factor, relative: !!m[2] } : null;
+}
+
+/** The view that shows exactly `b` in `w` × `h` pixels (Left, Right, Dynamic). */
+export const viewOfBox = (b: Bounds, w: number, h: number): View2 => ({ cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2, scale: Math.min(w / Math.max(b[2] - b[0], 1e-9), h / Math.max(b[3] - b[1], 1e-9)) });
+
+/** The box of the view's shape, `height` high with its lower-left (`side` left) or lower-right (right) corner at `a`; `aspect` is width over height. */
+export function boxFromCorner(a: Vec2, height: number, aspect: number, side: 'left' | 'right'): Bounds {
+  const w = height * aspect;
+  return side === 'left' ? [a.x, a.y, a.x + w, a.y + height] : [a.x - w, a.y, a.x, a.y + height];
+}
+
+/** Dynamic's box: centred on `c`, the view's shape, as big as the pointer `p` makes it (its distance across or up, whichever asks more). */
+export function dynamicBox(c: Vec2, p: Vec2, aspect: number): Bounds {
+  const hw = Math.max(Math.abs(p.x - c.x), Math.abs(p.y - c.y) * aspect, 1e-9), hh = hw / aspect;
+  return [c.x - hw, c.y - hh, c.x + hw, c.y + hh];
+}
+
+const boxShape = (b: Bounds): Shape => ({ type: 'polyline', pts: [{ x: b[0], y: b[1] }, { x: b[2], y: b[1] }, { x: b[2], y: b[3] }, { x: b[0], y: b[3] }], closed: true });
+
+/** What the host's view is, or why it cannot say (logged). */
+function placing(): { host: ZoomHost; vis: { view: View2; w: number; h: number }; aspect: number } | null {
+  const host = zoomHost();
+  if (!host) { cadLog('Open a plan, section, elevation or sheet to zoom.'); return null; }
+  const vis = host.visible?.() ?? null;
+  if (!host.setView || !vis || !(vis.w > 0) || !(vis.h > 0)) { cadLog('This view cannot be zoomed that way (a turned plan or a sheet).'); return null; }
+  return { host, vis, aspect: vis.w / vis.h };
+}
+
+/** ZOOM Left or Right: the view's lower corner, then its height (a point or a value; Enter keeps the height it has). */
+function zoomCorner(side: 'left' | 'right'): Step | null {
+  const p = placing();
+  if (!p) return null;
+  const { vis, aspect } = p;
+  const now = vis.h / vis.view.scale;
+  const put = (a: Vec2, height: number): null => { withHost((h) => h.setView?.(viewOfBox(boxFromCorner(a, height, aspect, side), vis.w, vis.h))); return null; };
+  return {
+    prompt: side === 'left' ? 'Lower-left corner of the new view' : 'Lower-right corner of the new view', want: 'point',
+    point: (a) => ({
+      prompt: tp('Height of the new view (a point or a value; Enter keeps {0})', String(Math.round(now * 1000) / 1000)), want: 'point', base: a, lengthIsValue: true,
+      preview: (c) => [boxShape(boxFromCorner(a, Math.max(Math.abs(c.y - a.y), 1e-6), aspect, side))],
+      point: (c) => (Math.abs(c.y - a.y) > 1e-9 ? put(a, Math.abs(c.y - a.y)) : null),
+      value: (v) => (v > 0 ? put(a, v) : null),
+      enter: () => put(a, now),
+    }),
+  };
+}
+
+/** ZOOM Dynamic: the view box's centre (shown at the view's size), then its size; Enter keeps the size. */
+function zoomDynamic(): Step | null {
+  const p = placing();
+  if (!p) return null;
+  const { vis, aspect } = p;
+  const hw = vis.w / vis.view.scale / 2, hh = vis.h / vis.view.scale / 2;
+  const put = (b: Bounds): null => { withHost((h) => h.setView?.(viewOfBox(b, vis.w, vis.h))); return null; };
+  return {
+    prompt: 'Centre of the view box', want: 'point',
+    preview: (c) => [boxShape([c.x - hw, c.y - hh, c.x + hw, c.y + hh])],
+    point: (c) => ({
+      prompt: 'Size of the view box (a point; Enter keeps its size)', want: 'point', base: c,
+      preview: (q) => [boxShape(dynamicBox(c, q, aspect))],
+      point: (q) => (Math.hypot(q.x - c.x, q.y - c.y) > 1e-9 ? put(dynamicBox(c, q, aspect)) : null),
+      enter: () => put([c.x - hw, c.y - hh, c.x + hw, c.y + hh]),
+    }),
+  };
+}
+
+/** ZOOM Scale: a factor, `2` of the whole drawing or `2X` of the view as it is. */
+function zoomScale(): Step {
+  const apply = (text: string): Step | null => {
+    const f = parseZoomScale(text);
+    if (!f) { cadLog('The scale factor is a number above 0, as 2 or 0.5X.'); return zoomScale(); }
+    return withHost((h) => { if (!f.relative) h.fitAll(); h.zoomBy(f.factor); });
+  };
+  return { prompt: 'Scale factor (2 is twice the whole drawing, 2X twice the view as it is)', want: 'text', text: apply, enter: () => null };
+}
+
+/** ZOOM Entity: the view takes the one thing picked, in the plan or the drawing. */
+function zoomEntity(): Step {
+  const to = (shapes: Shape[]): Step | null => {
+    if (!shapes.length) { cadLog('Nothing to zoom to there.'); return zoomEntity(); }
+    const bs = shapes.map(shapeBounds);
+    const a = { x: Math.min(...bs.map((b) => b.min.x)), y: Math.min(...bs.map((b) => b.min.y)) }, b = { x: Math.max(...bs.map((q) => q.max.x)), y: Math.max(...bs.map((q) => q.max.y)) };
+    // A point-like entity (a text, a column's dot) gets a little room to be seen in.
+    const pad = Math.max(b.x - a.x, b.y - a.y) < 1e-6 ? 0.5 : 0;
+    return withHost((h) => h.zoomWindow({ x: a.x - pad, y: a.y - pad }, { x: b.x + pad, y: b.y + pad }));
+  };
+  return {
+    prompt: 'Entity to zoom to', want: 'pick', pickInViews: true,
+    pick: (hit) => to([hit.shape]),
+    pickElement: (id) => to(shapesOf([id])),
+  };
+}
+
 function zoomWindow(): Step | null {
   // In 3D the box is drawn over the screen (zoomArea.ts), the same ZOOM and ZW: the window's keywords have their own commands there (ZE, ZS, ZP).
   const host = zoomHost();
   if (host?.zoomArea) { host.zoomArea(); return null; }
   return {
-    prompt: 'Zoom: first corner [Extents/Selection/Previous/Actual size]', want: 'point',
+    prompt: 'Zoom: first corner [All/Extents/Selection/Previous/Actual size/Scale/Left/Right/Dynamic/Entity]', want: 'point',
     keywords: {
+      ALL: () => withHost((h) => h.fitAll()),
       E: () => withHost((h) => h.fitAll()),
       S: () => withHost((h) => { if (!h.fitSelection()) cadLog('Nothing is selected in this view.'); }),
       P: () => withHost((h) => { if (!h.previous()) cadLog('No zoom before this one.'); }),
       A: () => withHost((h) => h.actual()),
+      SC: zoomScale, SCALE: zoomScale,
+      L: () => zoomCorner('left'), LEFT: () => zoomCorner('left'),
+      R: () => zoomCorner('right'), RIGHT: () => zoomCorner('right'),
+      D: zoomDynamic, DYNAMIC: zoomDynamic,
+      EN: zoomEntity, ENTITY: zoomEntity,
     },
     point: (a) => ({
       prompt: 'Other corner', want: 'point', base: a,

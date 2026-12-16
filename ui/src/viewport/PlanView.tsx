@@ -423,6 +423,9 @@ export function PlanView() {
     zoomWindow: (a, b) => go(frameOn([a, b], 0.95, 0.02, planMaxScale(shownScale))),
     actual: () => go({ ...view, scale: clampScale(actualScale(drawing?.scale ?? 100)) }),
     zoomBy: (f) => go({ ...view, scale: clampScale(view.scale * f) }),
+    // A turned plan has its box on the screen's axes, not the plan's: Left, Right and Dynamic wait for it.
+    visible: () => (rot === 0 && size.w > 0 && size.h > 0 ? { view, w: size.w, h: size.h } : null),
+    setView: (v) => go({ ...v, scale: clampScale(v.scale) }),
     previous: () => { const p = popHistory<View>(key); if (!p) return false; setView(p); return true; },
   };
   useZoomHost(active, host);
