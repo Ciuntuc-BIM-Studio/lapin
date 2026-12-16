@@ -446,6 +446,28 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             return null;
         });
 
+        // EQ (in-app report #321, Revit's equality): {id, on}. On: the string's ends stay and what its points between hold on moves
+        // along it so its segments are equal, each then written "EQ" while they stay equal (a value given to a segment stays its
+        // own); off: the values again, nothing moves. One undo step. Nothing keeps them equal afterwards: moved apart, the
+        // values come back, and EQ again spaces them anew.
+        r.Command("setDimensionEq", "Dimension EQ", (ctx, a) =>
+        {
+            var dim = Linear(ctx.Model, a);
+            var on = a["on"] is not JsonValue ov || !ov.TryGetValue<bool>(out var o) || o;
+            if (!on)
+            {
+                var attrs = dim.CloneAttrs();
+                attrs.Remove(Dimensions.EqAttr);
+                ctx.Replace(dim.With(attrs: attrs));
+                return null;
+            }
+            var view = View(ctx.Model, dim);
+            var (drawing, spec, problem) = Views.Generate(ctx.Query, view);
+            if (drawing == null || spec == null) throw new CommandException(problem ?? "The view cannot be drawn.");
+            Dimensions.Equalize(ctx, dim, drawing, spec.Kind);
+            return null;
+        });
+
         // The text written over a segment instead of its measure (empty: the measure again); with <> or {value} in it, the
         // measure goes there, so a prefix or a suffix keeps the value live (forum topic 415).
         r.Command("setDimensionText", "Dimension text", (ctx, a) =>

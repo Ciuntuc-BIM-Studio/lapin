@@ -502,6 +502,79 @@ public static class Dimensions
         return o;
     }
 
+    /// <summary>A string set to show EQ (in-app report #321, Revit's equality display): <c>eq</c> true.</summary>
+    public const string EqAttr = "eq";
+
+    /// <summary>Two segments this near (m) are equal for EQ: half a millimetre, what a dimension rounds to.</summary>
+    public const double EqTolerance = 5e-4;
+
+    /// <summary>Whether a string is set to show EQ.</summary>
+    public static bool IsEq(JsonObject attrs) => attrs[EqAttr] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
+    /// <summary>
+    /// The texts a string is drawn with: its own (<see cref="TextsOf"/>), and on a string set to EQ whose segments are equal
+    /// now (within <see cref="EqTolerance"/>, measured along <paramref name="u"/>), "EQ" over each segment that has no text of its
+    /// own (in-app report #321). Worked out on every draw: once what it measures moves apart, the values come back.
+    /// </summary>
+    public static List<string?> ShownTexts(Entity dim, IReadOnlyList<Vec2> pts, Vec2 u)
+    {
+        var texts = TextsOf(dim.Attrs, pts.Count - 1);
+        if (!IsEq(dim.Attrs) || pts.Count < 3 || !AreEqual(pts, u)) return texts;
+        return texts.Select(t => (string?)(t ?? "EQ")).ToList();
+    }
+
+    /// <summary>Whether a string's segments, measured along <paramref name="u"/>, are all one length (and not none).</summary>
+    public static bool AreEqual(IReadOnlyList<Vec2> pts, Vec2 u)
+    {
+        var lengths = Enumerable.Range(0, pts.Count - 1).Select(i => Math.Abs(Vec2.Dot(pts[i + 1] - pts[i], u))).ToList();
+        return lengths.Count > 0 && lengths[0] > EqTolerance && lengths.All(l => Math.Abs(l - lengths[0]) <= EqTolerance);
+    }
+
+    /// <summary>
+    /// A string made equal (in-app report #321, Revit's EQ): its first and last points stay, and what each point between them holds
+    /// on moves along the string so that every segment is one length, the total over the count. An element held at two points
+    /// moves once when both go the same way, else it is refused, as is one held by an end that stays or a point holding on
+    /// nothing that would have to move. The stored points follow, as <see cref="Drive"/> keeps them.
+    /// </summary>
+    public static void Equalize(ICommandContext ctx, Entity dim, ViewDrawing d, string viewKind)
+    {
+        var stations = Stations(dim);
+        if (stations.Count < 3) throw new CommandException("EQ needs a string of three points or more.");
+        var (pts, orphan) = Points(ctx.Model, viewKind, dim, d);
+        if (orphan) throw new CommandException("The dimension lost its element: free it first.");
+        if (Along(dim, pts) is not { } u) throw new CommandException("The dimension measures nothing.");
+        var n = pts.Count - 1;
+        var (s0, sn) = (0.0, Vec2.Dot(pts[n] - pts[0], u));
+        if (Math.Abs(sn) < EqTolerance) throw new CommandException("The dimension measures nothing.");
+        var push = new Dictionary<string, (DimEndRef Ref, double By)>();
+        var by = new double[pts.Count];
+        for (var i = 1; i < n; i++)
+        {
+            by[i] = s0 + (sn - s0) * i / n - Vec2.Dot(pts[i] - pts[0], u);
+            if (Math.Abs(by[i]) < 1e-9) continue;
+            if (stations[i].Ref is not { } r) throw new CommandException("A point between the ends holds on nothing: there is nothing to move there.");
+            var key = Key(r);
+            if (stations[0].Ref is { } r0 && Key(r0) == key || stations[n].Ref is { } rn && Key(rn) == key)
+                throw new CommandException("A point between the ends holds on the same element as an end, which stays.");
+            if (push.TryGetValue(key, out var was) && Math.Abs(was.By - by[i]) > 1e-9)
+                throw new CommandException("A point between the ends holds on an element held at another point too: it cannot move two ways.");
+            push[key] = (r, by[i]);
+        }
+        // An element held at an interior point that does not move stays put: refuse when another of its points would move it.
+        for (var i = 1; i < n; i++)
+            if (stations[i].Ref is { } r && push.TryGetValue(Key(r), out var p) && Math.Abs(p.By - by[i]) > 1e-9)
+                throw new CommandException("A point between the ends holds on an element held at another point too: it cannot move two ways.");
+        foreach (var (r, b) in push.Values) Move(ctx, r, u * b);
+        var next = stations.Select((s, i) => (s.Ref is { } r && push.ContainsKey(Key(r)) ? pts[i] + u * push[Key(r)].By : pts[i], s.Ref)).ToList();
+        if (ctx.Model.Get(dim.Id) is { } now)
+        {
+            var attrs = now.CloneAttrs();
+            Write(attrs, next);
+            attrs[EqAttr] = true;
+            ctx.Replace(now.With(attrs: attrs));
+        }
+    }
+
     /// <summary>
     /// A string's points and texts written into <paramref name="attrs"/> (<c>pts</c>,
     /// <c>refs</c> when any point holds on something, <c>texts</c> when any segment
@@ -623,9 +696,9 @@ public static class Dimensions
         }
         var room = new TextRoom();
         foreach (var s in strings)
-            Obstacles(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), TextsOf(s.Dim.Attrs, s.Pts.Count - 1), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), room, ref openings, DimensionSegments.Of(s.Dim.Attrs, s.Pts.Count - 1));
+            Obstacles(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), ShownTexts(s.Dim, s.Pts, s.Lay.U), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), room, ref openings, DimensionSegments.Of(s.Dim.Attrs, s.Pts.Count - 1));
         foreach (var s in strings)
-            if (Draw(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), TextsOf(s.Dim.Attrs, s.Pts.Count - 1), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), s.Orphan, ref openings, room, DimensionSegments.Of(s.Dim.Attrs, s.Pts.Count - 1)) is { } mk) yield return mk;
+            if (Draw(c, s.Dim.Id, s.Pts, s.Lay, ParamsOf(s.Dim), ShownTexts(s.Dim, s.Pts, s.Lay.U), OffsetsOf(s.Dim.Attrs, s.Pts.Count - 1), s.Orphan, ref openings, room, DimensionSegments.Of(s.Dim.Attrs, s.Pts.Count - 1)) is { } mk) yield return mk;
     }
 
     /// <summary>One segment's value as its style places it: the text, its angle, its place and baseline, its opening's height rows.</summary>

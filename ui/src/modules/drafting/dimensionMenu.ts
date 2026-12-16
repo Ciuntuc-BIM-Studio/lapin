@@ -88,6 +88,17 @@ export function groupItems(dims: NodeDto[], nodes: Map<string, NodeDto>): MenuIt
   return items;
 }
 
+/**
+ * EQ (in-app report #321, Revit's equality): for one string of three points or more, its middle elements spaced equally and each
+ * segment written "EQ" (drafting.setDimensionEq, one undo step); checked, it turns the values back on, nothing moving.
+ */
+export function eqItems(dims: NodeDto[]): MenuItem[] {
+  const d = dims.length === 1 ? dims[0] : undefined;
+  if (!d || !Array.isArray(d.props.pts) || d.props.pts.length < 3 || d.editable === false) return [];
+  const on = d.props.eq === true;
+  return [{ label: on ? 'EQ: show the values' : 'EQ: space equally', checked: on, onSelect: () => void execute('drafting.setDimensionEq', { id: d.id, on: !on }) }];
+}
+
 /** Split into single dimensions, Join selected dimensions, Align selected dimensions: those that apply to the selection. */
 export function dimensionItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -121,6 +132,7 @@ export function dimensionItems(): MenuItem[] {
       },
     });
   }
+  items.push(...eqItems(dims));
   items.push(...groupItems(dims, nodes));
   return items;
 }
