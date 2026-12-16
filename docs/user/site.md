@@ -32,7 +32,7 @@ A survey comes in map coordinates: eastings and northings, hundreds of kilometre
 - the **project base point**, a circle with a cross: its elevation (where ±0.00 stands), its map coordinates when the project is tied to the map, and an arrow to **true north** with its angle when the project is turned from it (**True north** in Manage → Location);
 - the **survey point**, a triangle, with its eastings, northings and elevation.
 
-A plan snaps to all three. The 3D view draws them at their places at any zoom, over the model.
+A plan snaps to all three, shown or not (the **Origin** snap, see [Snaps and helpers](drafting.md#snaps-and-helpers)). The 3D view draws them at their places at any zoom, over the model.
 
 ![The internal origin, the base point turned 12.5° from true north and the survey point in 3D](shots/location-3d.webp)
 

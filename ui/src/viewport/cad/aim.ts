@@ -11,7 +11,7 @@ import type { Vec2 } from '../../platform/module';
 import type { DrawingDto } from '../drawing';
 import { SnapIndex, findSnap, isLineSnap, modesFor, snapsOn, type SnapMode } from './snaps';
 import { DEFAULT_PREFS, usePrefs } from '../../app/prefs';
-import { fromFrame, isIdentity, toFrame, ucsOf, useLocation, type Frame } from '../../app/location';
+import { fromFrame, isIdentity, projectPoints, toFrame, ucsOf, useLocation, type Frame } from '../../app/location';
 import { fromJson, intersectPrims, keyPoints, nearestOnShape, prims, type Shape } from './shapes';
 import { applyOrtho } from './input';
 import { hvHold, track, trackOnOrtho, type Guide } from './tracking';
@@ -377,7 +377,7 @@ export function useCadCanvas(o: {
     const near = snapping ? nearRef.current?.(raw, tol) ?? [] : [];
     const shapes = near.length ? indexed.concat(near) : indexed;
     const index = near.length ? { query: (lo: Vec2, hi: Vec2) => [...indexedIndex.query(lo, hi), ...near.map((_, i) => indexed.length + i)] } : indexedIndex;
-    const s = snapping ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance }) : null;
+    const s = snapping ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance, origins: planRef.current ? projectPoints(useLocation.getState().loc) : undefined }) : null;
     const modes = modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly);
     if (s && !isLineSnap(s)) {
       // Resting on a snap acquires it for the guide lines, and an end of a line or an arc for the Extension snap (issue #189).

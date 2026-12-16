@@ -196,7 +196,8 @@ export const FLOW_EXTRAS = ['viewCube', 'selectionToolbar', 'healthRadar', 'micr
 export type FlowExtra = (typeof FLOW_EXTRAS)[number];
 
 /** Extension (issue #189, decision 1133): on by default, as AutoCAD's; it offers nothing until an end is acquired by resting on it. */
-export const SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'intersection', 'center', 'quadrant', 'perpendicular', 'tangent', 'nearest', 'extension', 'wallAxis', 'gridAxis', 'division', 'distance'];
+/** Origin (GitHub #230): the internal origin and the project's base and survey points, on by default. */
+export const SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'intersection', 'center', 'quadrant', 'perpendicular', 'tangent', 'nearest', 'extension', 'wallAxis', 'gridAxis', 'origin', 'division', 'distance'];
 /** The object snaps before forum topic 151 added Tangent and Wall axis: what settings kept with no list of known snaps knew. */
 const FIRST_SNAP_MODES: readonly SnapMode[] = ['endpoint', 'midpoint', 'intersection', 'center', 'quadrant', 'perpendicular', 'nearest'];
 /** The object snaps on by default (all of them but the Division and Distance, which add points along every edge: none takes a point ahead of the drawn lines' ends and crossings). */

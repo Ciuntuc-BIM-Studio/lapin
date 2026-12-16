@@ -59,6 +59,26 @@ export const surveyPoint = (loc: LocationDto) => {
   return s ? { x: s.x ?? 0, y: s.y ?? 0, easting: s.easting ?? 0, northing: s.northing ?? 0, elevation: s.elevation ?? 0 } : null;
 };
 
+/**
+ * The points the Origin snap takes in a plan (GitHub #230): the internal origin, always (the plan's 0,0), and the project base
+ * point and the survey point where they lie elsewhere, whether the views show them or not.
+ */
+export function projectPoints(loc: LocationDto): Vec2[] {
+  const out: Vec2[] = [{ x: 0, y: 0 }];
+  const b = basePoint(loc), s = surveyPoint(loc);
+  for (const q of [{ x: b.x, y: b.y }, ...(s ? [{ x: s.x, y: s.y }] : [])])
+    if (!out.some((o) => Math.hypot(o.x - q.x, o.y - q.y) < 1e-9)) out.push(q);
+  return out;
+}
+
+/** What the Origin snap's marker calls the point it took: the internal origin first, then the base point, then the survey point. */
+export function projectPointName(p: Vec2, loc: LocationDto): 'origin' | 'base point' | 'survey point' {
+  const at = (q: { x: number; y: number }) => Math.hypot(q.x - p.x, q.y - p.y) < 1e-9;
+  if (at({ x: 0, y: 0 })) return 'origin';
+  const s = surveyPoint(loc);
+  return s && at(s) && !at(basePoint(loc)) ? 'survey point' : 'base point';
+}
+
 /** A plan point in map coordinates, as the engine's GeoRef.ToMap: through the survey point, turned by the angle to true north. */
 export function toMap(loc: LocationDto, p: Vec2): { e: number; n: number } {
   const s = surveyPoint(loc) ?? { x: 0, y: 0, easting: 0, northing: 0, elevation: 0 };

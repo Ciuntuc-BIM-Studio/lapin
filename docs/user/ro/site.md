@@ -30,7 +30,7 @@ O ridicare topo vine în coordonate de hartă: estică și nordică, la sute de 
 - **punctul de bază al proiectului**, un cerc cu o cruce: cota lui (unde stă ±0,00), coordonatele lui pe hartă când proiectul e legat de hartă și o săgeată spre **nordul geografic**, cu unghiul ei, când proiectul e rotit față de el (**Nordul geografic** din Gestionare → Amplasament);
 - **punctul topografic**, un triunghi, cu estul, nordul și cota lui.
 
-Un plan face snap la toate trei. Vederea 3D le desenează la locul lor, la orice zoom, deasupra modelului.
+Un plan face snap la toate trei, arătate sau nu (snap-ul **Origine**, vezi [Snap și ajutoare](drafting.md#snap-și-ajutoare)). Vederea 3D le desenează la locul lor, la orice zoom, deasupra modelului.
 
 ![Originea internă, punctul de bază rotit cu 12,5° față de nordul geografic și punctul topografic în 3D](shots/location-3d.webp)
 
