@@ -19,7 +19,7 @@ import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { ask } from '../../../shell/AskBox';
 import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
-import { cellsAlong, changed, FUNCTIONS, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
+import { cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
 export const SHELL_TAB_ID = 'shell-edit';
@@ -265,6 +265,7 @@ export function ShellPanel() {
       {storey && st.step === 'knives' && <KnivesPanel />}
       {storey && st.step === 'rooms' && <RoomsPanel />}
       {st.step === 'style' && <StylePanel />}
+      {st.step === 'roof' && <RoofPanel />}
       {storey && st.step === 'body' && <>
         <p className="small" data-testid="shell-inheritance">
           {inh.kind === 'own' ? t('Edits of its own') : inh.kind === 'below' && inh.from ? `${t('As below')} (${inh.from})` : inh.kind === 'below' ? t('As below') : t('The body as cut')}
@@ -412,7 +413,7 @@ function RoomsPanel() {
       setTarget('');
     });
   };
-  const free = (storey.cells ?? []).filter((c) => !c.space);
+  const free = (storey.cells ?? []).filter((c) => !c.space && !c.void);
   const checks = read.checks ?? [];
   return (
     <div className="shell-rooms" data-testid="shell-rooms">
@@ -429,6 +430,10 @@ function RoomsPanel() {
         <div className={`shell-room${st.space === null ? ' on' : ''}`} role="button" data-room="" onClick={() => useShell.setState({ space: null })}>
           <span className="shell-swatch unassigned" /><span className="grow">{t('Eraser (unassigned)')}</span>
         </div>
+        {st.storey > 0 && <div className={`shell-room${st.space === VOID_BRUSH ? ' on' : ''}`} role="button" data-room={VOID_BRUSH} data-testid="shell-void-brush" onClick={() => useShell.setState({ space: VOID_BRUSH })}
+          title={t('Open cells to the room below: a void in this storey\'s floor with a railing round it')}>
+          <span className="shell-swatch void" /><span className="grow">{t('Double height (void)')}</span>
+        </div>}
       </div>
       <div className="row wrap small shell-room-add">
         <select className="input small" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} data-testid="shell-room-kind">
@@ -440,6 +445,17 @@ function RoomsPanel() {
         <input className="input small" style={{ width: 60 }} value={target} onChange={(e) => setTarget(e.target.value)} placeholder="m²" data-testid="shell-room-target" />
         <button type="button" className="btn small" onClick={add} data-testid="shell-room-add"><Plus size={12} />{t('Add')}</button>
       </div>
+      {storey.attic && read.atticLimits && (
+        <div className="small shell-attic" data-testid="shell-attic">
+          <b>{t('Clear height')}</b>{' '}
+          <span data-no-i18n>{`${storey.attic.full.toFixed(1)} m² ≥ ${read.atticLimits.high.toFixed(2)} · ${storey.attic.reduced.toFixed(1)} m² ${read.atticLimits.low.toFixed(2)}–${read.atticLimits.high.toFixed(2)} · ${storey.attic.low.toFixed(1)} m² < ${read.atticLimits.low.toFixed(2)}`}</span>
+          <div className="row">
+            <span className="grow muted">{read.atticLimits.own ? t('Your limits (m)') : t('Lapin\'s indicative limits (m)')}</span>
+            <ParamInput value={read.atticLimits.low} onSet={(v) => void shellOp({ op: 'attic', low: v })} testId="shell-attic-low" />
+            <ParamInput value={read.atticLimits.high} onSet={(v) => void shellOp({ op: 'attic', high: v })} testId="shell-attic-high" />
+          </div>
+        </div>
+      )}
       {free.length > 0 && <p className="small warn" data-testid="shell-unassigned">{t('Unassigned')}: <span data-no-i18n>{free.reduce((a, c) => a + c.area, 0).toFixed(1)} m² ({free.map((c) => c.id).join(', ')})</span></p>}
       <label className="small"><b>{t('Needs', 'envelope')}</b> <span className="muted">{t('one per line, as the space layout\'s: kitchen ~ living')}</span></label>
       <textarea className="input small" rows={3} value={needText} onChange={(e) => setNeedText(e.target.value)} data-testid="shell-needs" data-no-i18n
@@ -451,6 +467,23 @@ function RoomsPanel() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** The Roof step (stage 7): the roof the body's sloped faces propose, and the roof the rules ask for. */
+function RoofPanel() {
+  const st = useShell();
+  const read = st.read!;
+  const roof = (st.spec?.rules as { roof?: { kind?: string; pitch?: number } } | undefined)?.roof;
+  return (
+    <div className="shell-roof" data-testid="shell-roof">
+      {read.roof ? <>
+        <p className="small"><b>{t('Proposed by the body')}</b>: <span data-no-i18n>{read.roof.kind}, {read.roof.pitch.toFixed(1)}°</span></p>
+        <p className="muted small" data-no-i18n>{read.roof.why}</p>
+        <button type="button" className="btn small primary" onClick={() => void shellOp({ op: 'roofFromBody' })} data-testid="shell-roof-use">{t('Use the body\'s roof')}</button>
+      </> : <p className="muted small">{t('The body\'s top is flat: it proposes no roof. A style or the rules may ask for one.')}</p>}
+      <p className="small"><b>{t('Roof built')}</b>: <span data-no-i18n>{roof?.kind ? `${roof.kind}${roof.pitch != null ? `, ${roof.pitch}°` : ''}` : '—'}</span></p>
     </div>
   );
 }
@@ -711,13 +744,14 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   ] : c.rects.map(([x1, y1, x2, y2], i) => {
     const a = toScreen({ x: x1, y: y2 }), b = toScreen({ x: x2, y: y1 });
     return <rect key={`${c.id}-${i}`} x={Math.min(a.x, b.x)} y={Math.min(a.y, b.y)} width={Math.abs(b.x - a.x)} height={Math.abs(b.y - a.y)}
-      className={`shell-cell${c.space ? '' : ' unassigned'}`} style={c.space ? { fill: roomColour(c.space, kindOf(c.space)) } : undefined}
+      className={`shell-cell${c.void ? ' void' : c.space ? '' : ' unassigned'}`} style={c.space && !c.void ? { fill: roomColour(c.space, kindOf(c.space)) } : undefined}
       data-cell-fill={c.id} data-space={c.space ?? ''} data-overlay-hit pointerEvents="all" onPointerDown={paint} />;
   })) : null;
   const cellLabels = (st.step !== 'body' ? s.cells ?? [] : []).map((c) => {
     const q = toScreen({ x: c.seed[0], y: c.seed[1] });
     const room = c.space ? (read.programme ?? []).find((p) => p.id === c.space) : null;
-    return <text key={c.id} x={q.x} y={q.y} className="shell-cell-label" textAnchor="middle" data-cell={c.id} data-no-i18n>{room ? `${room.name} · ${c.area.toFixed(1)} m²` : `${c.id} · ${c.area.toFixed(1)} m²`}</text>;
+    const h = c.height ? ` · h ${c.height.min.toFixed(2)}–${c.height.max.toFixed(2)}` : '';
+    return <text key={c.id} x={q.x} y={q.y} className="shell-cell-label" textAnchor="middle" data-cell={c.id} data-no-i18n>{c.void ? `⇣ ${c.id}` : room ? `${room.name} · ${c.area.toFixed(1)} m²${h}` : `${c.id} · ${c.area.toFixed(1)} m²${h}`}</text>;
   });
   const sel = (s.knives ?? []).find((k) => k.id === st.knife);
   let dim: React.ReactNode = null;

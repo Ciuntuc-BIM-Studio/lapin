@@ -124,6 +124,12 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(fake.asked[-1][2]["op"], {"op": "inputs", "inputs": {"hall_w": 1.5}})
         body.delete_knife("k2")
         self.assertEqual(fake.asked[-1][2]["op"], {"op": "deleteKnife", "id": "k2"})
+        body.void("E", "A.1")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "void", "storeyId": "e", "cells": ["A.1"], "on": True})
+        body.attic_limits(1.5, 2.0)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "attic", "low": 1.5, "high": 2.0})
+        body.roof_from_body()
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "roofFromBody"})
         body.knife("d", a=(0, 0), b=(12, 9), storey="P")
         self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "d", "a": [0, 0], "b": [12, 9], "storeyId": "p"})
 

@@ -18822,6 +18822,15 @@ export const TH: Record<string, string> = {
   "Dining": "ห้องรับประทานอาหาร",
   "Garage": "โรงรถ",
   "Technical": "ห้องเทคนิค",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "เปิดเซลล์ลงสู่ห้องด้านล่าง: ช่องว่างในพื้นของชั้นนี้พร้อมราวกันตกล้อมรอบ",
+  "Double height (void)": "ความสูงสองเท่า (ช่องว่าง)",
+  "Clear height": "ความสูงสุทธิ",
+  "Your limits (m)": "ขีดจำกัดของคุณ (ม.)",
+  "Lapin's indicative limits (m)": "ขีดจำกัดโดยประมาณของ Lapin (ม.)",
+  "Proposed by the body": "เสนอโดยตัวอาคาร",
+  "Use the body's roof": "ใช้หลังคาของตัวอาคาร",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "ด้านบนของตัวอาคารเรียบ: ไม่เสนอหลังคา ลักษณะหรือกฎอาจขอหลังคาได้.",
+  "Roof built": "สร้างหลังคาแล้ว",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "ป้ายชื่อแกน",
   // Pick one body of a part in the Parts editor (in-app idea #327)

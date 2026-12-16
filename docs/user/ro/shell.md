@@ -80,6 +80,18 @@ Alege **Încăperi** ca să dai celulele încăperilor dorite. Panoul arată **p
 
 Odată ce o încăpere are celule, construirea îi pune ușile și ferestrele după funcție, prin configuratorul de încăperi, ca la compartimentare. O scară din program se construiește ca scară.
 
+## Mansarde, acoperișuri și spații pe două niveluri
+
+**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale. Verificările spun și ele cele trei arii.
+
+![O mansardă sub un corp cu două ape: ariile după înălțimea liberă și celula de vest deschisă ca spațiu pe două niveluri](shots/shell-attic.webp)
+
+**Acoperișul.** Pasul **Acoperiș** arată acoperișul propus de fețele înclinate ale corpului: într-o apă când ele privesc într-o singură parte, în două ape pentru două, în patru ape pentru mai multe, cu panta lor medie. *Folosește acoperișul corpului* îl scrie în regulile anvelopei, iar Construiește îl face pe ultimul etaj prin unealta de acoperiș. Un stil sau regulile pot cere altul.
+
+![Acoperișul propus de corp](shots/shell-roof.webp)
+
+**Spațiul pe două niveluri.** În pasul Încăperi al unui etaj superior, pensula *Dublă înălțime (gol)* deschide celulele spre încăperea de dedesubt: planșeul etajului primește un gol peste ele, cu o balustradă spre încăperile vecine. Pictează din nou aceleași celule ca să le închizi.
+
 ## Stiluri
 
 Un **stil** e un set de reguli de construire cu un nume, păstrat în proiect: tipurile de pereți pe roluri, planșeul, ușile și ferestrele după funcție, scara, spațiile exterioare, acoperișul. Alegi **Stil** în pași, alegi unul pentru anvelopă sau apeși *Editează stilurile…* ca să le faci și să le schimbi.
@@ -138,7 +150,7 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 - Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
 - Pe un etaj de celule tăiate, Ajustează nu mută nimic, ușile și ferestrele nu se pun încă după funcție, o scară nu se construiește, iar planșeul urmează linia amprentei (nu fața exterioară a pereților). Un cuțit oblic se mută ștergându-l și desenându-l din nou.
 - O latură se mută întreagă: încă nu poți muta doar o parte din ea.
-- Împingerea și tragerea în 3D, acoperișurile în pantă (mansardele) și dublele înălțimi vin mai târziu.
+- Împingerea și tragerea în 3D nu există încă. Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte. Un spațiu pe două niveluri pe un etaj de celule tăiate nu are încă gol în placă.
 - Schița corpului se editează deocamdată doar prin parametrii ei. Editarea în editorul de piese vine mai târziu.
 
 În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

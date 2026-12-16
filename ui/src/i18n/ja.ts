@@ -19155,6 +19155,15 @@ export const JA: Record<string, string> = {
   "Dining": "ダイニング",
   "Garage": "ガレージ",
   "Technical": "設備室",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "セルを下の部屋に開く:この階の床に手すりで囲まれたボイドを作ります",
+  "Double height (void)": "吹き抜け(ボイド)",
+  "Clear height": "有効高さ",
+  "Your limits (m)": "自分の制限値(m)",
+  "Lapin's indicative limits (m)": "Lapinの目安の制限値(m)",
+  "Proposed by the body": "ボリュームからの提案",
+  "Use the body's roof": "ボリュームの屋根を使用",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "ボリュームの上面は平らです:屋根は提案されません。スタイルまたはルールで屋根を求めることができます。",
+  "Roof built": "屋根を作成済み",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "通り芯の符号",
   // Pick one body of a part in the Parts editor (in-app idea #327)

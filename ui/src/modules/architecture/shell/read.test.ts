@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../../engine/protocol';
-import { cellAt, cellsAlong, insideRings, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
+import { cellAt, cellsAlong, insideRings, VOID_BRUSH, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
   ({ id, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), facing, hole: false, axis: null });
@@ -50,7 +50,7 @@ describe('the shell edit mode\'s helpers (decision 3676)', () => {
 
   it('lists the transformation stack in order, the steps built so far live', () => {
     expect(STACK.map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'style', 'build', 'roof']);
-    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'style', 'build']);
+    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'style', 'build', 'roof']);
   });
 });
 
@@ -158,5 +158,16 @@ describe('cut cells and diagonal knives (stage 6, decision 3674)', () => {
     expect(cellAt(st, { x: 10, y: 2 })?.id).toBe('k1.l0s0');
     expect(knifeAt(st, { x: 6.05, y: 4.5 }, 0.3)?.id).toBe('k1');
     expect(knifeDrop(st.knives![0]!, { x: 7, y: 4 }, AXES, false)).toBeNull();
+  });
+});
+
+describe('double heights (stage 7)', () => {
+  it('opens cells to the room below with the void brush, and closes them when they all are', () => {
+    const st: ShellStorey = { ...storey('E', false), cells: [
+      { id: 'A.1', area: 21, seed: [2, 2], space: null, rects: [[0, 0, 4, 5]], void: true },
+      { id: 'B.1', area: 21, seed: [6, 2], space: null, rects: [[4, 0, 8, 5]], void: false },
+    ] };
+    expect(paintOp(st, ['A.1', 'B.1'], VOID_BRUSH)).toEqual({ op: 'void', storeyId: 'E', cells: ['A.1', 'B.1'], on: true });
+    expect(paintOp(st, ['A.1'], VOID_BRUSH)).toEqual({ op: 'void', storeyId: 'E', cells: ['A.1'], on: false });
   });
 });

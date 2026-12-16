@@ -18765,6 +18765,15 @@ export const EL: Record<string, string> = {
   "Dining": "Τραπεζαρία",
   "Garage": "Γκαράζ",
   "Technical": "Τεχνικός χώρος",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Άνοιγμα των κελιών προς τον χώρο από κάτω: ένα κενό στο δάπεδο αυτού του ορόφου με κιγκλίδωμα γύρω του",
+  "Double height (void)": "Διπλό ύψος (κενό)",
+  "Clear height": "Ελεύθερο ύψος",
+  "Your limits (m)": "Τα όριά σας (m)",
+  "Lapin's indicative limits (m)": "Ενδεικτικά όρια του Lapin (m)",
+  "Proposed by the body": "Προτείνεται από τον όγκο",
+  "Use the body's roof": "Χρήση της στέγης του όγκου",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Η κορυφή του όγκου είναι επίπεδη: δεν προτείνει στέγη. Ένα στιλ ή οι κανόνες μπορεί να ζητήσουν μία.",
+  "Roof built": "Η στέγη κατασκευάστηκε",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Ετικέτα άξονα",
   // Pick one body of a part in the Parts editor (in-app idea #327)

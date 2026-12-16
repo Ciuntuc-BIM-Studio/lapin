@@ -36,7 +36,15 @@ export interface ShellKnife {
   b: XY;
 }
 /** A cell: a piece of the footprint between knives (§2.4). Its id names what bounds its south-west corner (`B.1`). */
-export interface ShellCell { id: string; area: number; seed: XY; space: string | null; rects: [number, number, number, number][]; /** A cut cell's outline and holes (stage 6). */ rings?: XY[][] | null }
+export interface ShellCell {
+  id: string; area: number; seed: XY; space: string | null; rects: [number, number, number, number][];
+  /** A cut cell's outline and holes (stage 6). */
+  rings?: XY[][] | null;
+  /** Its clear heights under a sloped body and its area by band (stage 7); null at full height. */
+  height?: { min: number; max: number; full: number; reduced: number; low: number } | null;
+  /** Left open to the room below: a double height (stage 7). */
+  void?: boolean;
+}
 export interface ShellStorey {
   /** The footprint's stable id: shellId/storeyId. */
   id: string;
@@ -59,6 +67,8 @@ export interface ShellStorey {
   problems: string[];
   knives?: ShellKnife[];
   cells?: ShellCell[];
+  /** An attic's areas by clear height (stage 7). */
+  attic?: { full: number; reduced: number; low: number } | null;
   /** What the last build made here: its rooms, floors, each side's and knife's walls, each cell's room. */
   built?: { rooms: string[]; floors: string[]; walls: Record<string, string[]>; knives?: Record<string, string[]>; cells?: Record<string, string> };
 }
@@ -81,6 +91,9 @@ export interface ShellRead {
   id: string | null;
   programme?: ShellRoom[];
   checks?: ShellCheck[];
+  /** The roof the body's sloped faces propose (stage 7). */
+  roof?: { kind: string; pitch: number; faces: number; why: string } | null;
+  atticLimits?: { low: number; high: number; own: boolean };
   name: string;
   ok: boolean;
   problems: string[];
@@ -104,7 +117,7 @@ export const STACK = [
   { id: 'adjust', label: 'Adjust', stage: 3, live: true },
   { id: 'style', label: 'Style', stage: 5, live: true },
   { id: 'build', label: 'Build', stage: 2, live: true },
-  { id: 'roof', label: 'Roof', stage: 7, live: false },
+  { id: 'roof', label: 'Roof', stage: 7, live: true },
 ] as const;
 export type StackStep = typeof STACK[number]['id'];
 
@@ -308,6 +321,11 @@ export function cellsAlong(storey: ShellStorey, points: { x: number; y: number }
  */
 export function paintOp(storey: ShellStorey, cells: string[], space: string | null): Record<string, unknown> | null {
   if (cells.length === 0) return null;
+  // The double-height brush (stage 7): the cells open to the room below, or closed again when they all are.
+  if (space === VOID_BRUSH) {
+    const all = cells.every((id) => (storey.cells ?? []).find((c) => c.id === id)?.void);
+    return { op: 'void', storeyId: storey.storeyId, cells, on: !all };
+  }
   const has = (id: string) => (storey.cells ?? []).find((c) => c.id === id)?.space ?? null;
   if (space && cells.length === 1 && has(cells[0]!) === space) return { op: 'assign', storeyId: storey.storeyId, cells, space: null };
   const changing = cells.filter((c) => has(c) !== space);
@@ -316,3 +334,6 @@ export function paintOp(storey: ShellStorey, cells: string[], space: string | nu
 
 /** The functions offered when a room is added (the space layout's words; any other may be typed in code). */
 export const FUNCTIONS = ['Living', 'Kitchen', 'Dining', 'Bedroom', 'Bath', 'WC', 'Circulation', 'Storage', 'Office', 'Garage', 'Technical'] as const;
+
+/** The Rooms step's brush that opens cells to the room below (a double height, stage 7). */
+export const VOID_BRUSH = '__void';

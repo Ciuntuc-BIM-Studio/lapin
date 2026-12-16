@@ -18922,6 +18922,15 @@ export const HE: Record<string, string> = {
   "Dining": "פינת אוכל",
   "Garage": "מוסך",
   "Technical": "חדר טכני",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "פתח תאים אל החדר שמתחת: חלל ברצפת הקומה הזו עם מעקה מסביבו",
+  "Double height (void)": "גובה כפול (חלל)",
+  "Clear height": "גובה נקי",
+  "Your limits (m)": "הגבולות שלך (מ')",
+  "Lapin's indicative limits (m)": "הגבולות המשוערים של Lapin (מ')",
+  "Proposed by the body": "מוצע על ידי הגוף",
+  "Use the body's roof": "השתמש בגג של הגוף",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "החלק העליון של הגוף שטוח: הוא לא מציע גג. סגנון או הכללים עשויים לבקש גג.",
+  "Roof built": "הגג נבנה",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "תווית הציר",
   // Pick one body of a part in the Parts editor (in-app idea #327)

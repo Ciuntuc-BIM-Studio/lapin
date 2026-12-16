@@ -31,6 +31,8 @@ public static class ShellLayout
     {
         /// <summary>The cut storeys (stage 6), built by the shell beside the text: <c>{label: {storeyId, walls, rooms, floor}}</c> (the build's <c>rules.raw</c>).</summary>
         public JsonObject Raw { get; init; } = new();
+        /// <summary>The double heights' openings by storey label (stage 7): <c>{label: [loop…]}</c> (the build's <c>rules.voids</c>).</summary>
+        public JsonObject Voids { get; init; } = new();
     }
 
     /// <summary>
@@ -63,8 +65,11 @@ public static class ShellLayout
             var s = read.Storeys[i];
             var map = cellSpaces[s.Storey.Id] = new(StringComparer.Ordinal);
             var only = s.Cells.Count == 1 && s.Cells[0].Space == null;
+            var voidCells = (read.Spec["voids"]?[s.Storey.Id] as JsonArray)?.Select(x => (string?)x).ToHashSet() ?? [];
             foreach (var c in s.Cells)
             {
+                // A double height (stage 7): the cell is the room below rising through; no room of its own, a void in the floor.
+                if (voidCells.Contains(c.Id) && s.Grid != null) { var vid = $"v{i + 1}_" + Regex.Replace(c.Id, @"[^A-Za-z0-9]", "_"); map[c.Id] = vid; unassigned.Add((vid, "Void")); continue; }
                 if (c.Space is { } sp && programme.Any(p => p.Id == sp)) { map[c.Id] = sp; used.Add(sp); anyAssigned = true; continue; }
                 var id = UnassignedId(i, c.Id, only);
                 map[c.Id] = id;
@@ -77,6 +82,8 @@ public static class ShellLayout
         var storeys = new JsonObject();
         var fix = new List<(string, char, double)>();
         var raw = new JsonObject();
+        var voidEdges = new List<string>();
+        var voidLoops = new JsonObject();
         for (var i = 0; i < read.Storeys.Count; i++)
         {
             var s = read.Storeys[i];
@@ -104,6 +111,22 @@ public static class ShellLayout
                     lab[x, y] = g.Cell[x, y] >= 0 ? map[s.Cells[g.Cell[x, y]].Id] : null;
             string PX(int i2) => Pos('x', g.Xs[i2], s, read);
             string PY(int j2) => Pos('y', g.Ys[j2], s, read);
+            // The voids: a railing round each (toward the rooms beside it on this storey), an opening in this storey's floor.
+            var voidsHere = s.Cells.Where(c => map[c.Id].StartsWith($"v{i + 1}_", StringComparison.Ordinal)).ToList();
+            if (voidsHere.Count > 0)
+            {
+                var others = new SortedSet<string>(StringComparer.Ordinal);
+                for (var x = 0; x < g.Nx; x++)
+                    for (var y = 0; y < g.Ny; y++)
+                    {
+                        if (lab[x, y] is not { } me || !me.StartsWith($"v{i + 1}_", StringComparison.Ordinal)) continue;
+                        foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                            if (x + dx >= 0 && x + dx < g.Nx && y + dy >= 0 && y + dy < g.Ny && lab[x + dx, y + dy] is { } o && o != me) others.Add($"{me}|{o}");
+                    }
+                foreach (var pair in others) voidEdges.Add($"{label} edge {pair}: railing");
+                voidLoops[label] = new JsonArray([.. voidsHere.SelectMany(c => ShellFootprints.FromLoops(c.Rects.Select(r => (IReadOnlyList<Lapin.Geometry.Vec2>)new List<Lapin.Geometry.Vec2> { new(r.X1, r.Y1), new(r.X2, r.Y1), new(r.X2, r.Y2), new(r.X1, r.Y2) })))
+                    .Where(r => !r.Hole).Select(r => (JsonNode)new JsonArray([.. r.Points.Select(q => (JsonNode)Pt(q))]))]);
+            }
             var leaves = new List<string>();
             if (Tree(lab, 0, g.Nx, 0, g.Ny, PX, PY, leaves) is { } tree && leaves.Count == leaves.Distinct().Count())
                 sb.Append(label).Append(" (").Append(PX(0)).Append("..").Append(PX(g.Nx)).Append(", ").Append(PY(0)).Append("..").Append(PY(g.Ny)).Append("): ").Append(tree).Append('\n');
@@ -114,10 +137,11 @@ public static class ShellLayout
                           .Append(Pos('x', x1, s, read)).Append("..").Append(Pos('x', x2, s, read)).Append(", ")
                           .Append(Pos('y', y1, s, read)).Append("..").Append(Pos('y', y2, s, read)).Append('\n');
         }
+        foreach (var line in voidEdges) sb.Append(line).Append('\n');
         foreach (var line in ShellRooms.Lines(read)) sb.Append(line).Append('\n');
         if (extra != null) foreach (var line in extra) sb.Append(line).Append('\n');
         var inputs = read.Spec["inputs"]?.DeepClone() as JsonObject ?? new JsonObject();
-        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw };
+        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw, Voids = voidLoops };
     }
 
     static JsonArray Pt(Lapin.Geometry.Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));

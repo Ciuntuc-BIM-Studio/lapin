@@ -12638,6 +12638,15 @@ export const ZH: Record<string, string> = {
   "Dining": "餐厅",
   "Garage": "车库",
   "Technical": "设备间",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "将单元格向下方房间打开:在本层楼板上开洞,四周设栏杆",
+  "Double height (void)": "双层挑空(空洞)",
+  "Clear height": "净高",
+  "Your limits (m)": "您的限值(米)",
+  "Lapin's indicative limits (m)": "Lapin 的参考限值(米)",
+  "Proposed by the body": "由体量建议",
+  "Use the body's roof": "使用体量的屋顶",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "体量顶部是平的:不建议屋顶。样式或规则可以要求设置。",
+  "Roof built": "屋顶已建",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "轴线标签",
   // Pick one body of a part in the Parts editor (in-app idea #327)

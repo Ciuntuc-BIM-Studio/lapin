@@ -18790,6 +18790,15 @@ export const LT: Record<string, string> = {
   "Dining": "Valgomasis",
   "Garage": "Garažas",
   "Technical": "Techninė patalpa",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Atverti langelius į žemiau esančią patalpą: tuštuma šio aukšto perdangoje su turėklais aplink",
+  "Double height (void)": "Dvigubas aukštis (tuštuma)",
+  "Clear height": "Šviesusis aukštis",
+  "Your limits (m)": "Jūsų ribos (m)",
+  "Lapin's indicative limits (m)": "Orientacinės Lapin ribos (m)",
+  "Proposed by the body": "Siūlo tūris",
+  "Use the body's roof": "Naudoti tūrio stogą",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Tūrio viršus plokščias: jis nesiūlo stogo. Stilius ar taisyklės gali jo pareikalauti.",
+  "Roof built": "Stogas pastatytas",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Ašies žymė",
   // Pick one body of a part in the Parts editor (in-app idea #327)

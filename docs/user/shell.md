@@ -80,6 +80,18 @@ Choose **Rooms** to give the cells to the rooms you want. The panel holds the **
 
 Once a room is given cells, the build places its doors and windows by function, through the room configurator, as the space layout does. A stair in the programme is built as a stair.
 
+## Attics, roofs and double heights
+
+**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too.
+
+![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
+
+**Roof.** The **Roof** step shows the roof the body's sloped faces propose: a shed when they face one way, a gable for two, hipped for more, with their mean pitch. *Use the body's roof* writes it into the shell's rules, and Build makes it on the top storey through the roof tool. A style or the rules may ask for another.
+
+![The roof the body proposes](shots/shell-roof.webp)
+
+**Double height.** In the Rooms step of an upper storey, the *Double height (void)* brush opens cells to the room below: the storey's floor gets a void over them, with a railing toward the rooms beside it. Paint the same cells again to close them.
+
 ## Styles
 
 A **style** is a set of build rules with a name, kept in the project: wall types by role, the slab, doors and windows by function, the stair, outdoor spaces, the roof. Choose **Style** in the steps, pick one for the shell, or press *Edit styles…* to make and change them.
@@ -138,7 +150,7 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 - A wall moved by hand is kept or replaced; it does not move its knife yet.
 - On a storey of cut cells, Adjust moves nothing, doors and windows are not placed by function yet, a stair is not built, and the floor follows the footprint's line (not the walls' outer face). A diagonal knife is moved by deleting and drawing it again.
 - A side moves as a whole: you cannot yet move part of a side.
-- Push and pull in 3D, sloped tops (attics) and double heights come later.
+- Push and pull in 3D is not there yet. The clear heights are sampled every 10 cm, so the areas by band are close, not exact. A double height on a storey of cut cells has no void yet.
 - The body's own sketch is edited through its parameters only. Editing it in the Parts editor comes later.
 
 In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

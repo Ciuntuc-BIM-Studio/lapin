@@ -23,11 +23,17 @@ public sealed record ShellStorey(Entity Storey, double Cut, List<FootRing> Base,
     public List<ShellCell> Cells { get; init; } = [];
     /// <summary>The grid the cells were read on.</summary>
     public ShellKnives.Grid? Grid { get; init; }
+    /// <summary>The cells the body does not leave their full height (stage 7: an attic): their clear heights and areas by band.</summary>
+    public Dictionary<string, CellHeight> Heights { get; init; } = [];
 }
 
 /// <summary>A shell read: its storeys' footprints, the source's parameters, what is wrong.</summary>
 public sealed record ShellRead(string? Id, string Name, JsonObject Spec, List<ShellStorey> Storeys, List<string> Problems, JsonArray Params,
-    List<(string Name, double At)> AxesX, List<(string Name, double At)> AxesY);
+    List<(string Name, double At)> AxesX, List<(string Name, double At)> AxesY)
+{
+    /// <summary>The roof the body's sloped faces propose (stage 7), or null.</summary>
+    public JsonObject? Roof { get; init; }
+}
 
 /// <summary>
 /// The shell (Anvelopă, docs/plan-shell-volume.md, decisions 3668–3669, stage 1): a building's body by storeys, kept in the project
@@ -54,7 +60,7 @@ public static class ShellModel
     /// <summary>The parameter a source's body may name to reach the top of the highest storey.</summary>
     public const string TopParam = "Top";
 
-    static readonly string[] SpecKeys = ["source", "storeys", "rules", "knives", "axes", "inputs", "assign", "programme", "needs", "edges", "style"];
+    static readonly string[] SpecKeys = ["source", "storeys", "rules", "knives", "axes", "inputs", "assign", "programme", "needs", "edges", "style", "attic", "voids"];
     /// <summary>The keys a shell's spec holds (what <c>applyShell</c> writes and takes away).</summary>
     public static IReadOnlyList<string> Keys => SpecKeys;
 
@@ -115,6 +121,23 @@ public static class ShellModel
             if (io.Count > 0) o["inputs"] = io;
         }
         ShellRooms.Check(given, o, m);
+        // The attic's limits (stage 7): the user's, over Lapin's indicative 1.80 and 2.20 m.
+        if (given["attic"] is JsonObject attic)
+        {
+            var ao = new JsonObject();
+            foreach (var k in new[] { "low", "high" }) if (Json.Number(attic[k]) is { } v && v > 0 && v < 10) ao[k] = Math.Round(v, 3);
+            if (ao["low"] is { } lo && ao["high"] is { } hi && (double)lo > (double)hi) throw new CommandException("The attic's lower limit is under its higher one.");
+            if (ao.Count > 0) o["attic"] = ao;
+        }
+        // Double heights (stage 7): {storeyId: [cellId]}, cells of a storey left open to the room below (a void in its floor).
+        if (given["voids"] is JsonObject voids)
+        {
+            var vo = new JsonObject();
+            foreach (var (sid, cells) in voids)
+                if (m.Get(sid) is { Class: IfcClass.BuildingStorey } && cells is JsonArray ca && ca.Count > 0)
+                    vo[sid] = new JsonArray([.. ca.Select(x => (string?)x).Where(x => x is { Length: > 0 }).Distinct().Select(x => (JsonNode)x!)]);
+            if (vo.Count > 0) o["voids"] = vo;
+        }
     }
 
     static JsonObject CheckSource(JsonNode? n, IModelView m)
@@ -334,6 +357,7 @@ public static class ShellModel
         var own = spec["storeys"] as JsonObject ?? new JsonObject();
         var storeys = new List<ShellStorey>();
         ShellStorey? below = null;
+        // (bodies: the source's solids, read above; the sloped tops are read from them after the cells.)
         foreach (var st in Spatial.Storeys(m))
         {
             var cut = st.Num("elevation") + CutHeight(m, st);
@@ -369,7 +393,20 @@ public static class ShellModel
             var (cells, grid) = ShellKnives.Cells(s.Rings, knives, assign?[s.Storey.Id] as JsonObject, ax, ay);
             storeys[i] = s with { Knives = knives, Cells = cells, Grid = grid };
         }
-        return new ShellRead(shell?.Id, shell?.Name ?? "Shell", spec, storeys, problems, ps, ax, ay);
+        // Sloped tops (stage 7): each cell's clear height under the body; the roof its sloped faces propose.
+        var limits = ShellTops.Limits(spec);
+        for (var i = 0; i < storeys.Count && bodies.Count > 0; i++)
+        {
+            var s = storeys[i];
+            var level = s.Storey.Num("elevation");
+            if (!ShellTops.MayCut(bodies, level, s.Storey.Num("height", 3))) continue;
+            var heights = new Dictionary<string, CellHeight>(StringComparer.Ordinal);
+            foreach (var c in s.Cells)
+                if (ShellTops.Of(bodies, c, level, s.Storey.Num("height", 3), limits) is { } h) heights[c.Id] = h;
+            if (heights.Count > 0) storeys[i] = s with { Heights = heights };
+        }
+        var roof = bodies.Count > 0 && storeys.Count > 0 ? ShellTops.Roof(bodies, storeys[^1].Storey.Num("elevation")) : null;
+        return new ShellRead(shell?.Id, shell?.Name ?? "Shell", spec, storeys, problems, ps, ax, ay) { Roof = roof };
     }
 
     /// <summary>The edits replayed on a storey's base, in order; an edit that no longer applies is said and left out.</summary>

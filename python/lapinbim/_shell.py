@@ -174,6 +174,29 @@ class Shell:
         """The requirements, as the layout's ``need`` lines: ``needs("kitchen ~ living", "bed1 facade S")``."""
         return self._edit({"op": "needs", "needs": list(lines)})
 
+    # ─── Sloped tops and double heights (stage 7) ───────────────────────
+
+    @property
+    def roof(self) -> dict | None:
+        """The roof the body's sloped faces propose: ``{kind, pitch, faces, why}``, or None when its top is flat."""
+        return self._r().get("roof")
+
+    def roof_from_body(self) -> "Shell":
+        """The proposed roof written into the shell's rules (``rules["roof"]``: kind and pitch)."""
+        return self._edit({"op": "roofFromBody"})
+
+    def attic(self, storey: str) -> dict | None:
+        """A storey's areas by clear height under a sloped body: ``{full, reduced, low}`` (m²), or None at full height."""
+        return self.storey(storey).get("attic")
+
+    def attic_limits(self, low: float | None = None, high: float | None = None) -> "Shell":
+        """The clear heights the attic's areas are counted by (Lapin's indicative 1.80 and 2.20 m unless set; None resets)."""
+        return self._edit({"op": "attic", "low": low, "high": high})
+
+    def void(self, storey: str, cells: str | list[str], on: bool = True) -> "Shell":
+        """Cells of a storey left open to the room below (a double height: a void in its floor, a railing round it)."""
+        return self._edit({"op": "void", "storeyId": self.storey(storey)["storeyId"], "cells": [cells] if isinstance(cells, str) else list(cells), "on": on})
+
     def style(self, name: str | None) -> "Shell":
         """The project's layout style the shell builds with (its rules under the shell's own); None: none."""
         return self._edit({"op": "style", "style": name})

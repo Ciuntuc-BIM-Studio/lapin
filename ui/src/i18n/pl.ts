@@ -12645,6 +12645,15 @@ export const PL: Record<string, string> = {
   "Dining": "Jadalnia",
   "Garage": "Garaż",
   "Technical": "Pomieszczenie techniczne",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Otwórz komórki na pomieszczenie poniżej: otwór w stropie tej kondygnacji z balustradą dookoła",
+  "Double height (void)": "Podwójna wysokość (otwór)",
+  "Clear height": "Wysokość w świetle",
+  "Your limits (m)": "Twoje limity (m)",
+  "Lapin's indicative limits (m)": "Orientacyjne limity Lapin (m)",
+  "Proposed by the body": "Zaproponowane przez bryłę",
+  "Use the body's roof": "Użyj dachu bryły",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Góra bryły jest płaska: nie proponuje dachu. Styl lub reguły mogą go zażądać.",
+  "Roof built": "Dach zbudowany",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Etykieta osi",
   // Pick one body of a part in the Parts editor (in-app idea #327)

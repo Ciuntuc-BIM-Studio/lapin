@@ -8251,6 +8251,51 @@ export const scenes = [
     },
   },
   {
+    // Sloped tops and double heights (docs/plan-shell-volume.md stage 7): a ground floor box under a gable body; the attic's
+    // clear heights by band, the roof the body proposes, a double height opened in the attic's floor; built.
+    id: 'shell-attic',
+    touches: ['architecture', 'studio'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const storey = s.read?.storeys[s.storey];
+        return { message: s.message, storey: s.storey, attic: storey?.attic ?? null, roof: s.read?.roof ?? null, rules: s.spec?.rules ?? null,
+          cells: (storey?.cells ?? []).map((c) => ({ id: c.id, void: !!c.void, seed: c.seed })) };
+      });
+      const def = { bodies: [
+        { plane: 'xy', points: [[0, 0], [12, 0], [12, 9], [0, 9]], depth: 3 },
+        { plane: 'xz', points: [[0, 3], [12, 3], [6, 5.5]], depth: 9 },
+      ] };
+      const made = await t.cmd('architecture.createShell', { name: 'Attic', spec: { source: { def } } });
+      const first = (await t.nodes()).find((n) => n.type === 'IfcBuildingStorey' && n.name === 'First floor');
+      await t.cmd('architecture.editShell', { id: made.id, op: { op: 'knife', dir: 'x', at: 6, storeyId: first.id } });
+      await t.tool('architecture.shell');
+      await page.locator('[data-testid=shell-storeys] button[data-storey="First floor"]').click();
+      await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
+      await t.until(async () => (await st()).attic !== null && await page.locator('[data-testid=shell-attic]').count() > 0, 'the attic\'s areas by clear height');
+      await t.fit();
+      // The west half opened to the ground floor: a double height.
+      await page.locator('[data-testid=shell-void-brush]').click();
+      const west = (await st()).cells.find((c) => c.seed[0] < 6);
+      const [a] = [await t.planPoint(west.seed[0], west.seed[1])];
+      await page.mouse.click(a[0], a[1]);
+      await t.until(async () => (await st()).cells.some((c) => c.void), 'the west cell is a double height');
+      await t.shot('shell-attic', { pad: 0 });
+      await page.locator('[data-testid=shell-stack] [data-step=roof]').click();
+      await t.until(async () => (await st()).roof?.kind === 'gable', 'the body proposes a gable roof');
+      await page.locator('[data-testid=shell-roof-use]').click();
+      await t.until(async () => (await st()).rules?.roof?.kind === 'gable', 'the roof taken into the rules');
+      await t.shot('shell-roof', { of: '[data-testid=shell-roof]', pad: 8 });
+      await page.locator('[data-testid=shell-build]').click();
+      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built', 90_000);
+      const nodes = await t.nodes();
+      t.expect(nodes.some((n) => n.type === 'IfcRoof'), 'a roof');
+      t.expect(nodes.some((n) => n.type === 'IfcOpeningElement'), 'the double height\'s void in the floor');
+    },
+  },
+  {
     // A notebook's layout cell drawn from the shell (docs/plan-shell-volume.md stage 5): `shell: Shell 1` in a [layout] cell,
     // the cell holding its rooms, assign lines and needs; drawn read-only from the shell, with Edit shell beside it.
     id: 'shell-notebook',

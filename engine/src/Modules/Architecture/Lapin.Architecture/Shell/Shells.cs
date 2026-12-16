@@ -232,6 +232,7 @@ public static class Shells
         var rules = read.Spec["rules"]?.DeepClone() as JsonObject ?? new JsonObject();
         rules["storeys"] = text.Storeys.DeepClone();
         if (text.Raw.Count > 0) rules["raw"] = text.Raw.DeepClone();
+        if (text.Voids.Count > 0) rules["voids"] = text.Voids.DeepClone();
         if (!rules.ContainsKey("style") && (string?)read.Spec["style"] is { Length: > 0 } style) rules["style"] = style;
         if (!rules.ContainsKey("openingDefaults") && !text.AnyAssigned) rules["openingDefaults"] = false;
         if (!rules.ContainsKey("stair") && !text.HasStair) rules["stair"] = false;
@@ -390,7 +391,10 @@ public static class Shells
                     ["id"] = c.Id, ["area"] = Math.Round(c.Area, 4), ["seed"] = P(c.Seed), ["space"] = c.Space,
                     ["rects"] = new JsonArray([.. c.Rects.Select(r => (JsonNode)new JsonArray(Math.Round(r.X1, 6), Math.Round(r.Y1, 6), Math.Round(r.X2, 6), Math.Round(r.Y2, 6)))]),
                     ["rings"] = c.Rings is { } rs ? new JsonArray([.. rs.Select(r => (JsonNode)new JsonArray([.. r.Select(q => (JsonNode)P(q))]))]) : null,
+                    ["height"] = s.Heights.TryGetValue(c.Id, out var h) ? new JsonObject { ["min"] = h.Min, ["max"] = h.Max, ["full"] = h.Full, ["reduced"] = h.Reduced, ["low"] = h.Low } : null,
+                    ["void"] = (read.Spec["voids"]?[s.Storey.Id] as JsonArray)?.Any(x => (string?)x == c.Id) == true,
                 })]),
+                ["attic"] = s.Heights.Count == 0 ? null : AtticJson(s),
             };
             if (made.Count > 0) so["built"] = BuiltOn(m, s, made, read.Storeys.IndexOf(s));
             storeys.Add((JsonNode)so);
@@ -409,10 +413,20 @@ public static class Shells
             ["storeys"] = storeys,
             ["layout"] = read.Id != null ? LayoutName(read.Id) : null,
             ["programme"] = ProgrammeJson(read),
+            ["roof"] = read.Roof?.DeepClone(),
+            ["atticLimits"] = new JsonObject { ["low"] = ShellTops.Limits(read.Spec).Low, ["high"] = ShellTops.Limits(read.Spec).High, ["own"] = read.Spec["attic"] != null },
             ["checks"] = ChecksJson(read, m),
             ["builtCount"] = made.Count,
             ["upToDate"] = shell != null && read.Problems.Count == 0 && UpToDate(m, read, shell),
         };
+    }
+
+    /// <summary>A storey's areas by clear height (stage 7): full height, between the limits, under the lower one, and the rest at full height.</summary>
+    static JsonObject AtticJson(ShellStorey s)
+    {
+        var (full, reduced, low) = (s.Heights.Values.Sum(h => h.Full), s.Heights.Values.Sum(h => h.Reduced), s.Heights.Values.Sum(h => h.Low));
+        full += s.Cells.Where(c => !s.Heights.ContainsKey(c.Id)).Sum(c => c.Area);
+        return new JsonObject { ["full"] = Math.Round(full, 3), ["reduced"] = Math.Round(reduced, 3), ["low"] = Math.Round(low, 3) };
     }
 
     /// <summary>The programme with the cells' area each entry has on each storey (gross, on the knives' lines).</summary>
@@ -439,6 +453,19 @@ public static class Shells
     static JsonArray ChecksJson(ShellRead read, IModelView m)
     {
         var list = new List<LayoutCheck>(ShellRooms.Unassigned(read));
+        // An attic's areas by clear height (stage 7): said, with the limits counted (Lapin's indicative ones unless the user's).
+        var (lo, hi) = ShellTops.Limits(read.Spec);
+        string M(double v) => v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+        string M2(double v) => v.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        for (var i = 0; i < read.Storeys.Count; i++)
+        {
+            var s = read.Storeys[i];
+            if (s.Heights.Count == 0) continue;
+            var a = AtticJson(s);
+            list.Add(new LayoutCheck($"clear height on {s.Storey.Name}", "height", (double)a["low"]! < 1e-6 && (double)a["reduced"]! < 1e-6,
+                $"On {s.Storey.Name}: {M((double)a["full"]!)} m² at {M2(hi)} m or more, {M((double)a["reduced"]!)} m² between {M2(lo)} and {M2(hi)} m, {M((double)a["low"]!)} m² under {M2(lo)} m ({(read.Spec["attic"] != null ? "your limits" : "Lapin's indicative limits")}).",
+                [.. s.Heights.Keys], [ShellLayout.Label(i)], 0, "shell"));
+        }
         if (ShellRooms.Programme(read.Spec).Count > 0)
             try
             {

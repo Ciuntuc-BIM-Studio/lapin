@@ -12699,6 +12699,15 @@ export const LO: Record<string, string> = {
   "Dining": "ຫ້ອງກິນເຂົ້າ",
   "Garage": "ບ່ອນຈອດລົດ",
   "Technical": "ຫ້ອງເຕັກນິກ",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "ເປີດເຊວລົງຫາຫ້ອງດ້ານລຸ່ມ: ຊ່ອງວ່າງໃນພື້ນຂອງຊັ້ນນີ້ທີ່ມີຣາວກັນຕົກອ້ອມຮອບ",
+  "Double height (void)": "ຄວາມສູງສອງເທົ່າ (ຊ່ອງວ່າງ)",
+  "Clear height": "ຄວາມສູງສຸດທິ",
+  "Your limits (m)": "ຂີດຈຳກັດຂອງທ່ານ (m)",
+  "Lapin's indicative limits (m)": "ຂີດຈຳກັດໂດຍປະມານຂອງ Lapin (m)",
+  "Proposed by the body": "ສະເໜີໂດຍຕົວອາຄານ",
+  "Use the body's roof": "ໃຊ້ຫລັງຄາຂອງຕົວອາຄານ",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "ສ່ວນເທິງຂອງຕົວອາຄານຮາບພຽງ: ມັນບໍ່ສະເໜີຫລັງຄາ. ຮູບແບບ ຫຼື ກົດສາມາດຮ້ອງຂໍໄດ້.",
+  "Roof built": "ສ້າງຫລັງຄາແລ້ວ",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "ປ້າຍແກນ",
   // Pick one body of a part in the Parts editor (in-app idea #327)

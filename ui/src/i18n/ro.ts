@@ -12599,6 +12599,15 @@ export const RO: Record<string, string> = {
   "Dining": "Sufragerie",
   "Garage": "Garaj",
   "Technical": "Tehnic",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Deschide celulele spre încăperea de dedesubt: un gol în planșeul acestui etaj, cu un parapet în jur",
+  "Double height (void)": "Dublă înălțime (gol)",
+  "Clear height": "Înălțime liberă",
+  "Your limits (m)": "Limitele tale (m)",
+  "Lapin's indicative limits (m)": "Limitele indicative Lapin (m)",
+  "Proposed by the body": "Propus de corp",
+  "Use the body's roof": "Folosește acoperișul corpului",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Partea de sus a corpului este plată: nu propune acoperiș. Un stil sau regulile pot cere unul.",
+  "Roof built": "Acoperiș construit",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Eticheta axei",
   // Pick one body of a part in the Parts editor (in-app idea #327)

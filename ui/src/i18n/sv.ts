@@ -18822,6 +18822,15 @@ export const SV: Record<string, string> = {
   "Dining": "Matrum",
   "Garage": "Garage",
   "Technical": "Tekniskt utrymme",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Öppna cellerna mot rummet under: ett hål i den här våningens golv med ett räcke runt om",
+  "Double height (void)": "Dubbel höjd (hål)",
+  "Clear height": "Fri höjd",
+  "Your limits (m)": "Dina gränser (m)",
+  "Lapin's indicative limits (m)": "Lapins vägledande gränser (m)",
+  "Proposed by the body": "Föreslagen av volymen",
+  "Use the body's roof": "Använd volymens tak",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Volymens topp är platt: den föreslår inget tak. En stil eller reglerna kan begära ett.",
+  "Roof built": "Tak byggt",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Axelns beteckning",
   // Pick one body of a part in the Parts editor (in-app idea #327)

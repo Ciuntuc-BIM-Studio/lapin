@@ -18800,6 +18800,15 @@ export const RU: Record<string, string> = {
   "Dining": "Столовая",
   "Garage": "Гараж",
   "Technical": "Техническое помещение",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Открыть ячейки в помещение ниже: проём в перекрытии этого этажа с ограждением вокруг",
+  "Double height (void)": "Двойная высота (проём)",
+  "Clear height": "Высота в свету",
+  "Your limits (m)": "Ваши пределы (м)",
+  "Lapin's indicative limits (m)": "Ориентировочные пределы Lapin (м)",
+  "Proposed by the body": "Предложено объёмом",
+  "Use the body's roof": "Использовать кровлю объёма",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Верх объёма плоский: он не предлагает кровлю. Стиль или правила могут потребовать её.",
+  "Roof built": "Кровля построена",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Подпись оси",
   // Pick one body of a part in the Parts editor (in-app idea #327)

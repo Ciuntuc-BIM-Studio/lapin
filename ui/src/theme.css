@@ -4620,6 +4620,8 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-panel .shell-room.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .shell-panel .shell-swatch { width: 12px; height: 12px; border-radius: 2px; flex: 0 0 auto; }
 .shell-panel .shell-swatch.unassigned { border: 1px dashed #cc4125; }
+.shell-panel .shell-swatch.void { border: 1px solid #3c78d8; background: repeating-linear-gradient(45deg, #3c78d8 0 2px, transparent 2px 5px); }
+.shell-cell.void { fill: color-mix(in srgb, #3c78d8 12%, transparent); stroke: #3c78d8; stroke-dasharray: 5 3; opacity: 1; }
 .shell-panel .shell-checks { list-style: none; padding: 0; margin: 6px 0; }
 .shell-panel .shell-checks li.bad { color: #a61c00; }
 .shell-panel .shell-checks li.ok { color: #38761d; }

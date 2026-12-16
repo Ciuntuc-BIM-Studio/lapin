@@ -12640,6 +12640,15 @@ export const DA: Record<string, string> = {
   "Dining": "Spisestue",
   "Garage": "Garage",
   "Technical": "Teknikrum",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Åbn cellerne mod rummet nedenfor: et hul i denne etages gulv med et rækværk rundt om",
+  "Double height (void)": "Dobbelt højde (hul)",
+  "Clear height": "Frihøjde",
+  "Your limits (m)": "Dine grænser (m)",
+  "Lapin's indicative limits (m)": "Lapins vejledende grænser (m)",
+  "Proposed by the body": "Foreslået af bygningskroppen",
+  "Use the body's roof": "Brug bygningskroppens tag",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Bygningskroppens top er flad: den foreslår intet tag. En stil eller reglerne kan bede om et.",
+  "Roof built": "Tag bygget",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Aksens etiket",
   // Pick one body of a part in the Parts editor (in-app idea #327)

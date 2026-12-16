@@ -242,6 +242,20 @@ public static partial class LayoutBuild
                             Count("voids");
                         }
 
+                // Double heights (a shell's voids, stage 7): an opening in this storey's floor over each, keyed by the storey.
+                var nv = 0;
+                foreach (var loop in (rules["voids"]?[s.Name] as JsonArray ?? []).OfType<JsonArray>())
+                {
+                    var pts = loop.Select(Args.PointOf).ToList();
+                    var mid = new Vec2(pts.Average(p => p.X), pts.Average(p => p.Y));
+                    var slab = slabs.FirstOrDefault(id => Polygon2.Contains(Slabs.Contour(ctx.Model.Get(id)!), mid));
+                    if (slab == null) { _warnings.Add($"A double height on {s.Name} is over no floor: no void made."); continue; }
+                    var key = $"{s.Name}|void|{nv++}";
+                    Wanted.Add(key);
+                    Make(key, IfcClass.OpeningElement, () => Cmd("architecture.addSlabOpening", new JsonObject { ["slabId"] = slab, ["points"] = Points(pts) }));
+                    Count("voids");
+                }
+
                 // The rooms, found in their walls; the outdoor spaces, drawn, with their own floors and edges (stage 5).
                 foreach (var sp in s.Spaces)
                 {

@@ -168,6 +168,40 @@ public static class ShellRooms
                 if (assign.Count == 0) o.Remove("assign");
                 return o;
             }
+            case "attic":
+            {
+                var attic = o["attic"] as JsonObject ?? (JsonObject)(o["attic"] = new JsonObject());
+                foreach (var k in new[] { "low", "high" }) if (op.ContainsKey(k)) { if (op[k] is null) attic.Remove(k); else attic[k] = op[k]!.DeepClone(); }
+                if (attic.Count == 0) o.Remove("attic");
+                return o;
+            }
+            case "roofFromBody":
+            {
+                var proposal = read.Roof ?? throw new CommandException("The body's top is flat: it proposes no roof (set one in the rules, roof: {kind, pitch}).");
+                var rules = o["rules"] as JsonObject ?? (JsonObject)(o["rules"] = new JsonObject());
+                var roof = rules["roof"] as JsonObject ?? new JsonObject();
+                roof["kind"] = (string?)proposal["kind"];
+                roof["pitch"] = (double)proposal["pitch"]!;
+                rules["roof"] = roof;
+                return o;
+            }
+            case "void":
+            {
+                var s = read.Storeys.FirstOrDefault(x => x.Storey.Id == (string?)op["storeyId"]) ?? throw new CommandException("The shell has no footprint on that storey.");
+                if (read.Storeys.IndexOf(s) == 0) throw new CommandException("A double height opens a storey's floor to the room below: the lowest storey has none below it.");
+                var on = !(op["on"] is JsonValue ov && ov.TryGetValue<bool>(out var ob) && !ob);
+                var voids = o["voids"] as JsonObject ?? (JsonObject)(o["voids"] = new JsonObject());
+                var list = (voids[s.Storey.Id] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList() ?? [];
+                foreach (var c in (op["cells"] as JsonArray ?? throw new CommandException("Which cells?")).Select(x => (string?)x).OfType<string>())
+                {
+                    if (s.Cells.All(x => x.Id != c)) throw new CommandException($"There is no cell {c} on {s.Storey.Name}.");
+                    list.Remove(c);
+                    if (on) list.Add(c);
+                }
+                if (list.Count > 0) voids[s.Storey.Id] = new JsonArray([.. list.Select(x => (JsonNode)x)]); else voids.Remove(s.Storey.Id);
+                if (voids.Count == 0) o.Remove("voids");
+                return o;
+            }
             case "style":
                 if ((string?)op["style"] is { Length: > 0 } st) o["style"] = st; else o.Remove("style");
                 return o;
@@ -208,7 +242,8 @@ public static class ShellRooms
         for (var i = 0; i < read.Storeys.Count; i++)
         {
             var s = read.Storeys[i];
-            var free = s.Cells.Where(c => c.Space == null).ToList();
+            var voids = (read.Spec["voids"]?[s.Storey.Id] as JsonArray)?.Select(x => (string?)x).ToHashSet() ?? [];
+            var free = s.Cells.Where(c => c.Space == null && !voids.Contains(c.Id)).ToList();
             var area = free.Sum(c => c.Area);
             yield return new LayoutCheck($"cells on {s.Storey.Name}", "assigned", free.Count == 0,
                 free.Count == 0 ? $"Every cell on {s.Storey.Name} is a room's." : $"{area.ToString("0.0", CultureInfo.InvariantCulture)} m² unassigned on {s.Storey.Name} ({string.Join(", ", free.Select(c => c.Id))}).",

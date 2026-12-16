@@ -12607,6 +12607,15 @@ export const FR: Record<string, string> = {
   "Dining": "Salle à manger",
   "Garage": "Garage",
   "Technical": "Local technique",
+  "Open cells to the room below: a void in this storey's floor with a railing round it": "Ouvrir les cellules sur la pièce du dessous : une trémie dans le plancher de ce niveau avec un garde-corps autour",
+  "Double height (void)": "Double hauteur (trémie)",
+  "Clear height": "Hauteur libre",
+  "Your limits (m)": "Vos limites (m)",
+  "Lapin's indicative limits (m)": "Limites indicatives de Lapin (m)",
+  "Proposed by the body": "Proposé par le volume",
+  "Use the body's roof": "Utiliser le toit du volume",
+  "The body's top is flat: it proposes no roof. A style or the rules may ask for one.": "Le dessus du volume est plat : il ne propose aucun toit. Un style ou les règles peuvent en demander un.",
+  "Roof built": "Toit construit",
   // Double-click an axis to retype its label (forum topic 540)
   "Axis label": "Libellé de l'axe",
   // Pick one body of a part in the Parts editor (in-app idea #327)
