@@ -12853,6 +12853,17 @@ export const LO: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "ໂມດູນຂອງແຖວເລື່ອນໄດ້ແຕ່ 0 ຫາໄລຍະຫ່າງຂອງມັນ.",
   "The core is the first row of studs: a further row stands in another layer.": "ແກນກາງແມ່ນແຖວເສົາຕັ້ງທຳອິດ: ແຖວເພີ່ມເຕີມຢູ່ໃນຊັ້ນອື່ນ.",
   "A layer laid as boards cannot hold a row of studs too.": "ຊັ້ນທີ່ປູເປັນແຜ່ນບໍ່ສາມາດມີແຖວເສົາຕັ້ງນຳໄດ້.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "ພື້ນທີ່ປິດບັງ",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "ປິດບັງສິ່ງທີ່ຢູ່ລຸ່ມພື້ນທີ່ດ້ວຍສີເຈ້ຍ: ເລືອກຈຸດຂອງມັນ ຫຼື P ສຳລັບຮູບປິດ; ກອບຂອງມັນສະແດງ ຫຼື ເຊື່ອງໄດ້ (WIPEOUTFRAME)",
+  "Wipeout frames": "ກອບພື້ນທີ່ປິດບັງ",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "ຮູບນີ້ປິດບັງສິ່ງທີ່ຢູ່ລຸ່ມມັນດ້ວຍສີເຈ້ຍ (ພື້ນຫຼັງຂອງມຸມມອງ, ເຈ້ຍຂອງແຜ່ນ); DXF ຂຽນເປັນ WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "ທັງໝົດ: ຕາມທີ່ WIPEOUTFRAME ກຳນົດ. ສະແດງສະເໝີ: ກອບສະແດງ ແລະ ພິມ ບໍ່ວ່າ WIPEOUTFRAME ຈະກຳນົດແນວໃດ",
+  "By global": "ທັງໝົດ",
+  "Always on": "ສະແດງສະເໝີ",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "ກອບຂອງພື້ນທີ່ປິດບັງທຸກອັນໃນໂຄງການ: ປິດ (ເຊື່ອງ, ບໍ່ພິມ; ສະແດງເມື່ອເລືອກ), ເປີດ (ສະແດງ ແລະ ພິມ), ສະແດງເທິງຈໍເທົ່ານັ້ນ (ສະແດງ, ບໍ່ພິມ)",
+  "wipeout": "ພື້ນທີ່ປິດບັງ",
+  "Display only": "ສະແດງເທິງຈໍເທົ່ານັ້ນ",
 };
 
 /** Phrases with a number or a name in them. */

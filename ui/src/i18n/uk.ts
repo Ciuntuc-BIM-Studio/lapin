@@ -18954,6 +18954,17 @@ export const UK: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Модуль ряду зміщується від 0 до його кроку.",
   "The core is the first row of studs: a further row stands in another layer.": "Осердя — перший ряд стояків: додатковий ряд стоїть в іншому шарі.",
   "A layer laid as boards cannot hold a row of studs too.": "Шар, укладений плитами, не може водночас містити ряд стояків.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Маскування",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Приховує те, що під областю, кольором паперу: вкажіть її точки або P для замкненої форми; її рамка показується або ховається (WIPEOUTFRAME)",
+  "Wipeout frames": "Рамки маскувань",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Форма приховує те, що під нею, кольором паперу (тлом виду, папером аркуша); DXF записує WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Глобально: як задає WIPEOUTFRAME. Завжди видима: рамка показується й друкується, хоч би що задавав WIPEOUTFRAME",
+  "By global": "Глобально",
+  "Always on": "Завжди видима",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Рамка кожного маскування в проєкті: Вимк. (прихована, не друкується; видима, поки вибрана), Увімк. (видима й друкується), Лише екран (видима, не друкується)",
+  "wipeout": "маскування",
+  "Display only": "Лише екран",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

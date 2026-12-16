@@ -18919,6 +18919,17 @@ export const EL: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Ο κάναβος μιας σειράς μετατοπίζεται από 0 έως την απόστασή της.",
   "The core is the first row of studs: a further row stands in another layer.": "Ο πυρήνας είναι η πρώτη σειρά ορθοστατών: μια επιπλέον σειρά βρίσκεται σε άλλη στρώση.",
   "A layer laid as boards cannot hold a row of studs too.": "Μια στρώση από πλάκες δεν μπορεί να έχει και σειρά ορθοστατών.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Κάλυψη",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Καλύπτει ό,τι βρίσκεται κάτω από μια περιοχή με το χρώμα του χαρτιού: επιλέξτε τα σημεία της, ή P για κλειστό σχήμα· το πλαίσιό της εμφανίζεται ή κρύβεται (WIPEOUTFRAME)",
+  "Wipeout frames": "Πλαίσια καλύψεων",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Το σχήμα καλύπτει ό,τι βρίσκεται κάτω του με το χρώμα του χαρτιού (το φόντο της όψης, το χαρτί του φύλλου)· το DXF γράφει ένα WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Γενικά: όπως ορίζει το WIPEOUTFRAME. Πάντα ορατό: το πλαίσιο εμφανίζεται και τυπώνεται ό,τι κι αν ορίζει το WIPEOUTFRAME",
+  "By global": "Γενικά",
+  "Always on": "Πάντα ορατό",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Το πλαίσιο κάθε κάλυψης του έργου: Ανενεργό (κρυφό, δεν τυπώνεται· εμφανίζεται όσο είναι επιλεγμένο), Ενεργό (εμφανίζεται και τυπώνεται), Μόνο οθόνη (εμφανίζεται, δεν τυπώνεται)",
+  "wipeout": "κάλυψη",
+  "Display only": "Μόνο οθόνη",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

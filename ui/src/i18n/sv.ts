@@ -18976,6 +18976,17 @@ export const SV: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "En rads modul förskjuts från 0 upp till dess centrumavstånd.",
   "The core is the first row of studs: a further row stands in another layer.": "Kärnan är första reglraden: en extra rad står i ett annat skikt.",
   "A layer laid as boards cannot hold a row of studs too.": "Ett skikt lagt som skivor kan inte också rymma en reglrad.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Maskering",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Döljer det som ligger under en yta med papperets färg: välj dess punkter, eller P för en sluten form; dess ram visas eller döljs (WIPEOUTFRAME)",
+  "Wipeout frames": "Maskeringsramar",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Formen döljer det som ligger under den med papperets färg (vyns bakgrund, ritningsbladets papper); DXF skriver en WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Global: som WIPEOUTFRAME säger. Alltid på: ramen visas och skrivs ut vad WIPEOUTFRAME än säger",
+  "By global": "Global",
+  "Always on": "Alltid på",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Ramen kring varje maskering i projektet: Av (dold, skrivs inte ut; visas medan den är vald), På (visas och skrivs ut), Endast skärm (visas, skrivs inte ut)",
+  "wipeout": "maskering",
+  "Display only": "Endast skärm",
 };
 
 /** Phrases with a number or a name in them. */

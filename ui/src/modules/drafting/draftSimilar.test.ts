@@ -27,6 +27,8 @@ describe('Create similar on a drafted shape', () => {
     expect(s).toEqual({ command: 'SPLINE', layer: 'A-DET', role: 'profile', fill: { pattern: 'ANSI31', scale: 2, angle: 45, background: '#eeeeee' }, pen: { color: '#ff0000', weight: 0.35, lineType: 'dashed' } });
     // A see-through fill keeps its opacity (in-app report #257, decision 2180).
     expect(draftSimilar(node({ shape: { type: 'circle', c: [0, 0], r: 1 }, infill: { pattern: 'SOLID', background: '#3366cc', fillOpacity: 50 } }))?.fill).toEqual({ pattern: 'SOLID', background: '#3366cc', fillOpacity: 50 });
+    // A wipeout stays one, with its own frame (in-app report #310).
+    expect(draftSimilar(node({ shape: { type: 'polyline', pts: [[0, 0], [1, 0], [1, 1]], closed: true }, infill: { pattern: 'SOLID', wipeout: true, frame: 'on' } }))?.fill).toEqual({ pattern: 'SOLID', background: null, wipeout: true, frame: 'on' });
     expect(draftSimilar(node({ shape: { type: 'line', a: [0, 0], b: [1, 0] } }))).toEqual({ command: 'LINE', layer: '0', role: '', fill: null });
     expect(draftSimilar(node({ hatch: { pattern: 'CROSS', scale: 3, loops: [] }, layer: 'H' }))).toEqual({ command: 'HATCH', layer: 'H', pattern: 'CROSS', hatchScale: 3 });
   });

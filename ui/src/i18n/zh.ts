@@ -12792,6 +12792,17 @@ export const ZH: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "一排的模数偏移量为 0 至其间距。",
   "The core is the first row of studs: a further row stands in another layer.": "核心层是第一排立柱：附加排位于其他层。",
   "A layer laid as boards cannot hold a row of studs too.": "以板材铺设的层不能同时容纳一排立柱。",
+  // Wipeout (in-app report #310)
+  "Wipeout": "遮罩",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "用图纸颜色遮住区域下方的内容：拾取其点，或按 P 选择闭合图形；其边框可显示或隐藏（WIPEOUTFRAME）",
+  "Wipeout frames": "遮罩边框",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "该图形用图纸颜色（视图背景、图纸纸张）遮住其下方的内容；DXF 写为 WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "全局：按 WIPEOUTFRAME 设置。始终显示：无论 WIPEOUTFRAME 如何，边框都显示并打印",
+  "By global": "全局",
+  "Always on": "始终显示",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "项目中每个遮罩的边框：关（隐藏，不打印；选中时显示）、开（显示并打印）、仅显示（显示，不打印）",
+  "wipeout": "遮罩",
+  "Display only": "仅显示",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

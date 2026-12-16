@@ -12842,6 +12842,17 @@ export const PT_PT: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "O módulo de uma fiada é desfasado de 0 até ao seu afastamento.",
   "The core is the first row of studs: a further row stands in another layer.": "O núcleo é a primeira fiada de prumos: uma fiada adicional fica noutra camada.",
   "A layer laid as boards cannot hold a row of studs too.": "Uma camada assente em placas não pode receber também uma fiada de prumos.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Máscara",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Cobre o que está sob uma área com a cor do papel: escolha os seus pontos, ou P para uma forma fechada; a sua moldura mostra-se ou oculta-se (WIPEOUTFRAME)",
+  "Wipeout frames": "Molduras das máscaras",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "A forma cobre o que está por baixo com a cor do papel (o fundo da vista, o papel da folha); o DXF escreve um WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Global: como diz WIPEOUTFRAME. Sempre visível: a moldura mostra-se e imprime-se diga o que disser WIPEOUTFRAME",
+  "By global": "Global",
+  "Always on": "Sempre visível",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "A moldura de cada máscara do projeto: Desligada (oculta, não impressa; mostrada enquanto selecionada), Ligada (mostrada e impressa), Só no ecrã (mostrada, não impressa)",
+  "wipeout": "máscara",
+  "Display only": "Só no ecrã",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -21937,6 +21937,33 @@ export const scenes = [
     },
   },
   {
+    // A wipeout (in-app report #310): a hatched area and lines under it, a wipeout drawn over them with a text on top, its frame on;
+    // a second wipeout with no frame (WIPEOUTFRAME 0, the first one Always on).
+    id: 'wipeout',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      await t.cmd('drafting.draw', { viewId: plan, infill: { pattern: 'LINES45', scale: 1, angle: 0 }, shapes: [{ type: 'polyline', pts: [[0, 0], [8, 0], [8, 3], [0, 3]], closed: true }] });
+      await t.cmd('drafting.draw', { viewId: plan, shapes: [{ type: 'line', a: [0, 1.5], b: [8, 1.5] }, { type: 'line', a: [4, 0], b: [4, 3] }] });
+      const box = (x, frame) => t.cmd('drafting.draw', { viewId: plan, infill: { wipeout: true, ...(frame ? { frame: 'on' } : {}) }, shapes: [{ type: 'polyline', pts: [[x, 1], [x + 2.4, 1], [x + 2.4, 2], [x, 2]], closed: true }] });
+      await box(0.8, true);
+      await box(4.8, false);
+      await t.cmd('drafting.setWipeoutFrame', { value: 0 });
+      await t.cmd('drafting.addText', { viewId: plan, at: [2, 1.5], text: 'Wipeout' });
+      await t.cmd('drafting.addText', { viewId: plan, at: [6, 1.5], text: 'No frame' });
+      await t.ui({ keyPlan: false, selection: null, selected: [] });
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -0.5, y: -0.5 }, { x: 8.5, y: 3.5 }));
+      await t.wait(900);
+      const pens = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('view.drawing', { id }), plan);
+      t.expect((pens?.pens ?? []).some((p) => p.fill === '#ffffff'), 'the wipeouts drawn with the paper colour');
+      const [x0, y0] = await t.planPoint(-0.5, 3.5);
+      const [x1, y1] = await t.planPoint(8.5, -0.5);
+      await t.shot('wipeout', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
+    },
+  },
+  {
     // Labels edited part by part (decision 292): a door's marker selected shows a grip for each text (move, turn) and each
     // end of its line; the mark dragged and turned, the line drawn out by their grips; the texts along the tag line as the
     // tag type says; an opening void's label placed clear of the door's swing, then moved by its grip.

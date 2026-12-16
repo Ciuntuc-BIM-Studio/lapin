@@ -18976,6 +18976,17 @@ export const TH: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "โมดูลของแถวเลื่อนได้ตั้งแต่ 0 จนถึงระยะห่างของแถว.",
   "The core is the first row of studs: a further row stands in another layer.": "แกนกลางคือเสาเคร่าแถวแรก: แถวเพิ่มเติมอยู่ในชั้นอื่น.",
   "A layer laid as boards cannot hold a row of studs too.": "ชั้นที่ปูเป็นแผ่นไม่สามารถมีแถวเสาเคร่าได้ด้วย.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "พื้นที่ปิดบัง",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "ปิดบังสิ่งที่อยู่ใต้พื้นที่ด้วยสีกระดาษ: เลือกจุดของพื้นที่ หรือ P สำหรับรูปปิด; กรอบของมันแสดงหรือซ่อนได้ (WIPEOUTFRAME)",
+  "Wipeout frames": "กรอบพื้นที่ปิดบัง",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "รูปนี้ปิดบังสิ่งที่อยู่ใต้มันด้วยสีกระดาษ (พื้นหลังของมุมมอง กระดาษของแผ่นงาน); DXF เขียนเป็น WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "ทั้งหมด: ตามที่ WIPEOUTFRAME กำหนด แสดงเสมอ: กรอบแสดงและพิมพ์ไม่ว่า WIPEOUTFRAME จะกำหนดอย่างไร",
+  "By global": "ทั้งหมด",
+  "Always on": "แสดงเสมอ",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "กรอบของพื้นที่ปิดบังทุกอันในโครงการ: ปิด (ซ่อน ไม่พิมพ์; แสดงขณะเลือก), เปิด (แสดงและพิมพ์), แสดงบนจอเท่านั้น (แสดง ไม่พิมพ์)",
+  "wipeout": "พื้นที่ปิดบัง",
+  "Display only": "แสดงบนจอเท่านั้น",
 };
 
 /** Phrases with a number or a name in them. */

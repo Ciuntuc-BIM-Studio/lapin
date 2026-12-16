@@ -12794,6 +12794,17 @@ export const DA: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "En rækkes modul forskydes fra 0 op til dens afstand.",
   "The core is the first row of studs: a further row stands in another layer.": "Kernen er første stolperække: en ekstra række står i et andet lag.",
   "A layer laid as boards cannot hold a row of studs too.": "Et lag lagt som plader kan ikke også rumme en stolperække.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Afdækning",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Dækker det, der ligger under et område, med papirets farve: vælg dets punkter, eller P for en lukket form; dens ramme vises eller skjules (WIPEOUTFRAME)",
+  "Wipeout frames": "Afdækningsrammer",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Formen dækker det, der ligger under den, med papirets farve (visningens baggrund, arkets papir); DXF skriver en WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Global: som WIPEOUTFRAME siger. Altid til: rammen vises og udskrives, uanset hvad WIPEOUTFRAME siger",
+  "By global": "Global",
+  "Always on": "Altid til",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Rammen om hver afdækning i projektet: Fra (skjult, udskrives ikke; vises mens den er valgt), Til (vises og udskrives), Kun skærm (vises, udskrives ikke)",
+  "wipeout": "afdækning",
+  "Display only": "Kun skærm",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

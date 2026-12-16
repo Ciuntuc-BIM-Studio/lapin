@@ -18944,6 +18944,17 @@ export const LT: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Eilės modulis paslenkamas nuo 0 iki jos žingsnio.",
   "The core is the first row of studs: a further row stands in another layer.": "Šerdis yra pirmoji stovų eilė: papildoma eilė stovi kitame sluoksnyje.",
   "A layer laid as boards cannot hold a row of studs too.": "Plokštėmis klojamas sluoksnis negali turėti ir stovų eilės.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Uždanga",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Uždengia tai, kas yra po plotu, popieriaus spalva: pasirinkite jo taškus arba P uždarai formai; jo rėmelis rodomas arba slepiamas (WIPEOUTFRAME)",
+  "Wipeout frames": "Uždangų rėmeliai",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Forma uždengia tai, kas po ja, popieriaus spalva (vaizdo fonu, lapo popieriumi); DXF įrašo WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Bendrai: kaip nurodo WIPEOUTFRAME. Visada įjungtas: rėmelis rodomas ir spausdinamas, kad ir ką nurodytų WIPEOUTFRAME",
+  "By global": "Bendrai",
+  "Always on": "Visada įjungtas",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Kiekvienos projekto uždangos rėmelis: Išjungtas (paslėptas, nespausdinamas; rodomas, kol pažymėtas), Įjungtas (rodomas ir spausdinamas), Tik ekrane (rodomas, nespausdinamas)",
+  "wipeout": "uždanga",
+  "Display only": "Tik ekrane",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -19076,6 +19076,17 @@ export const HE: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "המודול של שורה מוסט מ-0 ועד המרווח שלה.",
   "The core is the first row of studs: a further row stands in another layer.": "הליבה היא השורה הראשונה של הקורות: שורה נוספת נמצאת בשכבה אחרת.",
   "A layer laid as boards cannot hold a row of studs too.": "שכבה המונחת כלוחות אינה יכולה להכיל גם שורת קורות.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "מסכה",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "מכסה את מה שמתחת לאזור בצבע הנייר: בחרו את נקודותיו, או P לצורה סגורה; המסגרת שלו מוצגת או מוסתרת (WIPEOUTFRAME)",
+  "Wipeout frames": "מסגרות מסכות",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "הצורה מכסה את מה שמתחתיה בצבע הנייר (רקע התצוגה, נייר הגיליון); DXF כותב WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "כללי: כפי ש-WIPEOUTFRAME קובע. תמיד מוצגת: המסגרת מוצגת ומודפסת בלי קשר ל-WIPEOUTFRAME",
+  "By global": "כללי",
+  "Always on": "תמיד מוצגת",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "המסגרת של כל מסכה בפרויקט: כבוי (מוסתרת, לא מודפסת; מוצגת כשנבחרה), מופעל (מוצגת ומודפסת), תצוגה בלבד (מוצגת, לא מודפסת)",
+  "wipeout": "מסכה",
+  "Display only": "תצוגה בלבד",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

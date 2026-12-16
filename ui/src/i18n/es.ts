@@ -12799,6 +12799,17 @@ export const ES: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "El módulo de una fila se desplaza de 0 hasta su separación.",
   "The core is the first row of studs: a further row stands in another layer.": "El núcleo es la primera fila de montantes: una fila adicional va en otra capa.",
   "A layer laid as boards cannot hold a row of studs too.": "Una capa colocada en placas no puede llevar también una fila de montantes.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Cobertura",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Oculta lo que hay bajo un área con el color del papel: elige sus puntos, o P para una forma cerrada; su marco se muestra u oculta (WIPEOUTFRAME)",
+  "Wipeout frames": "Marcos de cobertura",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "La forma oculta lo que hay debajo con el color del papel (el fondo de la vista, el papel del plano); DXF escribe un WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Global: según WIPEOUTFRAME. Siempre visible: el marco se muestra y se imprime diga lo que diga WIPEOUTFRAME",
+  "By global": "Global",
+  "Always on": "Siempre visible",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "El marco de cada cobertura del proyecto: Desactivado (oculto, no se imprime; visible mientras está seleccionado), Activado (visible e impreso), Solo pantalla (visible, no se imprime)",
+  "wipeout": "cobertura",
+  "Display only": "Solo pantalla",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

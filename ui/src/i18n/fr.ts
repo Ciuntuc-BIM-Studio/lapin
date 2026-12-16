@@ -12761,6 +12761,17 @@ export const FR: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "La trame d’une rangée est décalée de 0 jusqu’à son entraxe.",
   "The core is the first row of studs: a further row stands in another layer.": "L’âme est la première rangée de montants : une rangée supplémentaire occupe une autre couche.",
   "A layer laid as boards cannot hold a row of studs too.": "Une couche posée en panneaux ne peut pas recevoir aussi une rangée de montants.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Masque",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Masque ce qui se trouve sous une zone avec la couleur du papier : choisissez ses points, ou P pour une forme fermée ; son cadre s'affiche ou se masque (WIPEOUTFRAME)",
+  "Wipeout frames": "Cadres des masques",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "La forme masque ce qui est dessous avec la couleur du papier (le fond de la vue, le papier de la feuille) ; le DXF écrit un WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Global : comme le dit WIPEOUTFRAME. Toujours visible : le cadre s'affiche et s'imprime quoi que dise WIPEOUTFRAME",
+  "By global": "Global",
+  "Always on": "Toujours visible",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Le cadre de chaque masque du projet : Désactivé (caché, non imprimé ; affiché pendant la sélection), Activé (affiché et imprimé), Affichage seul (affiché, non imprimé)",
+  "wipeout": "masque",
+  "Display only": "Affichage seul",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

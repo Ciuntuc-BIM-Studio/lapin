@@ -19309,6 +19309,17 @@ export const JA: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "列のモジュールのずらしは0から間隔までです。",
   "The core is the first row of studs: a further row stands in another layer.": "コアが1列目の間柱です。追加の列は別の層に置きます。",
   "A layer laid as boards cannot hold a row of studs too.": "ボードとして張る層には間柱列を置けません。",
+  // Wipeout (in-app report #310)
+  "Wipeout": "ワイプアウト",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "領域の下にあるものを用紙の色で隠します：点を指定するか、閉じた図形には P；枠は表示または非表示（WIPEOUTFRAME）",
+  "Wipeout frames": "ワイプアウトの枠",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "図形の下にあるものを用紙の色（ビューの背景、シートの用紙）で隠します。DXF には WIPEOUT として書き出します",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "全体設定：WIPEOUTFRAME のとおり。常に表示：WIPEOUTFRAME に関係なく枠を表示・印刷します",
+  "By global": "全体設定",
+  "Always on": "常に表示",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "プロジェクトの全ワイプアウトの枠：オフ（非表示・印刷しない。選択中は表示）、オン（表示・印刷）、表示のみ（表示・印刷しない）",
+  "wipeout": "ワイプアウト",
+  "Display only": "表示のみ",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -12753,6 +12753,17 @@ export const RO: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Modulul unui rând se decalează între 0 și interaxul lui.",
   "The core is the first row of studs: a further row stands in another layer.": "Miezul e primul rând de montanți: un rând suplimentar stă în alt strat.",
   "A layer laid as boards cannot hold a row of studs too.": "Un strat pus ca plăci nu poate avea și un rând de montanți.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Wipeout",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Maschează ce se află sub o zonă cu culoarea hârtiei: alege-i punctele, sau P pentru o formă închisă; conturul se arată sau se ascunde (WIPEOUTFRAME)",
+  "Wipeout frames": "Contururi wipeout",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Forma maschează ce se află sub ea cu culoarea hârtiei (fundalul vederii, hârtia planșei); DXF scrie un WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Global: cum spune WIPEOUTFRAME. Mereu vizibil: conturul se arată și se tipărește orice ar spune WIPEOUTFRAME",
+  "By global": "Global",
+  "Always on": "Mereu vizibil",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Conturul fiecărui wipeout din proiect: Oprit (ascuns, netipărit; arătat cât e selectat), Pornit (arătat și tipărit), Doar pe ecran (arătat, netipărit)",
+  "wipeout": "wipeout",
+  "Display only": "Doar pe ecran",
 };
 
 /** Phrases with a number or a name in them. */

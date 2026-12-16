@@ -18954,6 +18954,17 @@ export const RU: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Модуль ряда смещается от 0 до его шага.",
   "The core is the first row of studs: a further row stands in another layer.": "Сердцевина — первый ряд стоек: дополнительный ряд стоит в другом слое.",
   "A layer laid as boards cannot hold a row of studs too.": "Слой, уложенный листами, не может одновременно содержать ряд стоек.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Маскировка",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Скрывает то, что под областью, цветом бумаги: укажите её точки или P для замкнутой формы; её рамка показывается или скрывается (WIPEOUTFRAME)",
+  "Wipeout frames": "Рамки маскировок",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Форма скрывает то, что под ней, цветом бумаги (фоном вида, бумагой листа); DXF записывает WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Глобально: как задаёт WIPEOUTFRAME. Всегда видна: рамка показывается и печатается, что бы ни задавал WIPEOUTFRAME",
+  "By global": "Глобально",
+  "Always on": "Всегда видна",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Рамка каждой маскировки в проекте: Выкл. (скрыта, не печатается; видна, пока выбрана), Вкл. (видна и печатается), Только экран (видна, не печатается)",
+  "wipeout": "маскировка",
+  "Display only": "Только экран",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

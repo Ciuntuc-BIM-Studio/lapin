@@ -12760,6 +12760,17 @@ export const IT: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Il modulo di una fila si sfalsa da 0 fino al suo interasse.",
   "The core is the first row of studs: a further row stands in another layer.": "Il nucleo è la prima fila di montanti: una fila aggiuntiva sta in un altro strato.",
   "A layer laid as boards cannot hold a row of studs too.": "Uno strato posato a lastre non può contenere anche una fila di montanti.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Maschera",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Copre ciò che sta sotto un'area con il colore della carta: scegli i suoi punti, o P per una forma chiusa; il suo bordo si mostra o si nasconde (WIPEOUTFRAME)",
+  "Wipeout frames": "Bordi delle maschere",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "La forma copre ciò che sta sotto con il colore della carta (lo sfondo della vista, la carta della tavola); il DXF scrive un WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Globale: come dice WIPEOUTFRAME. Sempre visibile: il bordo si mostra e si stampa qualunque cosa dica WIPEOUTFRAME",
+  "By global": "Globale",
+  "Always on": "Sempre visibile",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Il bordo di ogni maschera del progetto: Spento (nascosto, non stampato; mostrato mentre è selezionato), Acceso (mostrato e stampato), Solo schermo (mostrato, non stampato)",
+  "wipeout": "maschera",
+  "Display only": "Solo schermo",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

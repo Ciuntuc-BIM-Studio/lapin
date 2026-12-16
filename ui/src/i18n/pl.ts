@@ -12799,6 +12799,17 @@ export const PL: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Moduł rzędu przesuwa się od 0 do jego rozstawu.",
   "The core is the first row of studs: a further row stands in another layer.": "Rdzeń jest pierwszym rzędem słupków: dodatkowy rząd stoi w innej warstwie.",
   "A layer laid as boards cannot hold a row of studs too.": "Warstwa układana z płyt nie może mieścić także rzędu słupków.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Maska",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Zakrywa to, co leży pod obszarem, kolorem papieru: wskaż jego punkty lub P dla zamkniętego kształtu; jego ramka jest pokazywana lub ukrywana (WIPEOUTFRAME)",
+  "Wipeout frames": "Ramki masek",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Kształt zakrywa to, co jest pod nim, kolorem papieru (tło widoku, papier arkusza); DXF zapisuje WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Globalnie: jak mówi WIPEOUTFRAME. Zawsze włączona: ramka jest pokazywana i drukowana niezależnie od WIPEOUTFRAME",
+  "By global": "Globalnie",
+  "Always on": "Zawsze włączona",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Ramka każdej maski w projekcie: Wył. (ukryta, niedrukowana; widoczna, gdy zaznaczona), Wł. (widoczna i drukowana), Tylko ekran (widoczna, niedrukowana)",
+  "wipeout": "maska",
+  "Display only": "Tylko ekran",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

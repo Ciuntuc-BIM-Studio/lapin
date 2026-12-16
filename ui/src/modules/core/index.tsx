@@ -29,6 +29,8 @@ import '../../viewport/cad/arrange';
 import '../../viewport/cad/layerVisibility';
 // FREEHAND (Draft → Draw, in-app idea #311).
 import '../../viewport/cad/freehand';
+// WIPEOUT and WIPEOUTFRAME (Draft → Draw, in-app report #310).
+import '../../viewport/cad/wipeout';
 import type { GripView, LapinModule, ToolDef } from '../../platform/module';
 import { voidLabelGrips } from '../../platform/labelParts';
 import { HATCH_ORIGIN_TYPES } from './hatchOrigin';

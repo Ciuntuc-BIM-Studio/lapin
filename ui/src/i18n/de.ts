@@ -12757,6 +12757,17 @@ export const DE: Record<string, string> = {
   "A row's module is shifted by 0 up to its spacing.": "Das Raster einer Reihe wird um 0 bis zu ihrem Achsabstand versetzt.",
   "The core is the first row of studs: a further row stands in another layer.": "Der Kern ist die erste Ständerreihe: eine weitere Reihe steht in einer anderen Schicht.",
   "A layer laid as boards cannot hold a row of studs too.": "Eine als Platten verlegte Schicht kann nicht zugleich eine Ständerreihe aufnehmen.",
+  // Wipeout (in-app report #310)
+  "Wipeout": "Abdeckung",
+  "Mask what lies under an area with the paper colour: pick its points, or P for a closed shape; its frame shows or hides (WIPEOUTFRAME)": "Verdeckt, was unter einer Fläche liegt, mit der Papierfarbe: ihre Punkte wählen oder P für eine geschlossene Form; ihr Rahmen wird gezeigt oder ausgeblendet (WIPEOUTFRAME)",
+  "Wipeout frames": "Abdeckungsrahmen",
+  "The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT": "Die Form verdeckt, was unter ihr liegt, mit der Papierfarbe (Hintergrund der Ansicht, Papier des Plans); DXF schreibt ein WIPEOUT",
+  "By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says": "Global: wie WIPEOUTFRAME es sagt. Immer an: der Rahmen wird gezeigt und gedruckt, was auch immer WIPEOUTFRAME sagt",
+  "By global": "Global",
+  "Always on": "Immer an",
+  "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Der Rahmen jeder Abdeckung im Projekt: Aus (verborgen, nicht gedruckt; gezeigt solange ausgewählt), Ein (gezeigt und gedruckt), Nur Anzeige (gezeigt, nicht gedruckt)",
+  "wipeout": "Abdeckung",
+  "Display only": "Nur Anzeige",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
