@@ -231,7 +231,7 @@ const run: ToolDef = {
 };
 
 /** The class fields a run and a node have (one class may hold both: a stack is an IfcPipeSegment). */
-const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation', 'slope', 'material', 'cover', 'warningTape', 'direct'];
+const RUN_FIELDS = ['size', 'height', 'elevation', 'plane', 'pair', 'separation', 'slope', 'material', 'insulation', 'cover', 'warningTape', 'direct'];
 const NODE_FIELDS = ['role', 'x', 'y', 'rotation', 'elevation', 'width', 'depth', 'height', 'duty', 'toElevation', 'consumption', 'flue', 'placement', 'capacity', 'coverage', 'hoseLength', 'jetLength',
   // A hosted device's place on its host (decision 1500).
   'hostFace', 'along', 'faceOffset', 'mount', 'mountFrom', 'mountAt', 'recess', 'recessDepth',

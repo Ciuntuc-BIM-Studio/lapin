@@ -22,12 +22,35 @@ public static class Pipes
     {
         var d = b - a;
         if (d.Length < 1e-6) return null;
+        return Prism.Extrude(Rectangle(a, d, width, height), null, d, tag);
+    }
+
+    /// <summary>A ring round a tube from a to b (its insulation): <paramref name="outer"/> out, hollow to <paramref name="inner"/>; null when too short or thin.</summary>
+    public static Solid? Sleeve(Vec3 a, Vec3 b, double inner, double outer, string? tag = null)
+    {
+        var d = b - a;
+        if (d.Length < 1e-6 || inner < 1e-6 || outer - inner < 1e-6) return null;
+        var (u, v) = VecMath.PlaneBasis(d);
+        List<Vec3> Ring(double r) => [.. Chords.Ring(new Vec2(0, 0), r).Select(p => a + u * p.X + v * p.Y)];
+        return Prism.Extrude(Ring(outer), [Ring(inner)], d, tag);
+    }
+
+    /// <summary>A rectangular duct's box grown by <paramref name="thickness"/> on every side, hollow to the duct (its insulation).</summary>
+    public static Solid? HollowBox(Vec3 a, Vec3 b, double width, double height, double thickness, string? tag = null)
+    {
+        var d = b - a;
+        if (d.Length < 1e-6 || thickness < 1e-6) return null;
+        return Prism.Extrude(Rectangle(a, d, width + 2 * thickness, height + 2 * thickness), [Rectangle(a, d, width, height)], d, tag);
+    }
+
+    /// <summary>A duct's section at a, square to d: <paramref name="width"/> across (level), <paramref name="height"/> up.</summary>
+    static Vec3[] Rectangle(Vec3 a, Vec3 d, double width, double height)
+    {
         var flat = new Vec3(d.X, d.Y, 0);
         var across = flat.Length > 1e-9 ? Vec3.Cross(Vec3.UnitZ, flat).Normalized() : new Vec3(1, 0, 0);
         var up = Vec3.Cross(d.Normalized(), across).Normalized();
         if (up.Z < 0) up = -up;
-        Vec3[] profile = [a - across * (width / 2) - up * (height / 2), a + across * (width / 2) - up * (height / 2), a + across * (width / 2) + up * (height / 2), a - across * (width / 2) + up * (height / 2)];
-        return Prism.Extrude(profile, null, d, tag);
+        return [a - across * (width / 2) - up * (height / 2), a + across * (width / 2) - up * (height / 2), a + across * (width / 2) + up * (height / 2), a - across * (width / 2) + up * (height / 2)];
     }
 
     /// <summary>

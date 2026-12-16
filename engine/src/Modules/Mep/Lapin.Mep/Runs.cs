@@ -40,8 +40,11 @@ public static partial class Runs
 
     public static Entity? SystemOf(IModelView m, Entity run) => m.Get(run.Str("systemId") ?? "") is { Class: Systems.Class } s ? s : null;
 
-    /// <summary>What the run takes from its system, with its own values over it; the material by its id (<see cref="RunMaterials"/>).</summary>
-    public sealed record Setting(string Service, double Size, double Elevation, bool Pair, double Separation, double Slope, double BendRadius, string? Material);
+    /// <summary>
+    /// What the run takes from its system, with its own values over it; the material by its id (<see cref="RunMaterials"/>); the
+    /// insulation's thickness round each pipe or duct (report #284; a fuel pipe's never: it goes in sleeves; none known without a system).
+    /// </summary>
+    public sealed record Setting(string Service, double Size, double Elevation, bool Pair, double Separation, double Slope, double BendRadius, string? Material, double Insulation = 0);
 
     public static Setting SettingOf(IModelView m, Entity run)
     {
@@ -53,7 +56,7 @@ public static partial class Runs
         var bend = run.NumOrNull("bendRadius") ?? (Json.Number((system?.Attrs["defaults"] as JsonObject)?["bendRadius"]) is { } sb ? sb : MepHooks.Laying?.BendRadius(service, material) ?? d.BendRadius);
         return new(service, run.NumOrNull("size") ?? d.Size, run.NumOrNull("elevation") ?? d.ElevationOf(run.Str("plane")),
             run.Attrs["pair"] is JsonValue pv && pv.TryGetValue<bool>(out var pair) ? pair : d.Pair, run.NumOrNull("separation") ?? d.Separation,
-            run.NumOrNull("slope") ?? d.Slope, bend, material);
+            run.NumOrNull("slope") ?? d.Slope, bend, material, Services.IsFuel(service) ? 0 : Math.Max(0, run.NumOrNull("insulation") ?? (system != null ? d.Insulation : 0)));
     }
 
     // ─── Connections ────────────────────────────────────────────────────────
@@ -435,6 +438,7 @@ public static partial class Runs
                 for (var i = 1; i < bend.Count; i++)
                     if (Pipes.Tube(bend[i - 1], bend[i], radius, 0, "bend") is { } t) elbows.Add(t);
             if (elbows.Count > 0) parts.Add(new GeometryPart("Bends", color, Openings.Combine(elbows, "bend"), null, "bend:" + name));
+            if (Insulation(s, run, legs, bends, radius) is { } wrap) parts.Add(wrap with { Key = "insulation:" + name });
             var look = style.Of(name);
             foreach (var (piece, lo, hi) in PlanPieces(pts))
                 plan.Add(new PlanItem("symbol", false, piece, Style: look.Spec) { Heights = (lo, hi), AboveStyle = look.AboveSpec });
@@ -465,6 +469,25 @@ public static partial class Runs
         plan.AddRange(RiseMarks(m, line));
         plan.Add(new PlanItem("hit", false, Spots(line)));
         return new ElementGeometry(parts, plan, line.Select(p => p.Xy).ToList());
+    }
+
+    /// <summary>
+    /// The insulation round one pipe or duct (report #284): hollow round its legs and bends, the duct's box grown by it on every
+    /// side; an IfcCovering WRAPPING in IFC. The 3D view, sections and clash detection see the run's outside through it. Null: none.
+    /// </summary>
+    static GeometryPart? Insulation(Setting s, Entity run, List<(Vec3 A, Vec3 B)> legs, List<List<Vec3>> bends, double radius)
+    {
+        var t = s.Insulation;
+        if (t < 1e-6) return null;
+        var wrap = new List<Solid>();
+        var box = Services.IsAir(s.Service) ? run.NumOrNull("height") : null;
+        foreach (var (a, b) in legs)
+            if ((box is { } h ? Pipes.HollowBox(a, b, s.Size, h, t, "insulation") : Pipes.Sleeve(a, b, radius, radius + t, "insulation")) is { } w) wrap.Add(w);
+        foreach (var bend in bends)
+            for (var i = 1; i < bend.Count; i++)
+                if (Pipes.Sleeve(bend[i - 1], bend[i], radius, radius + t, "insulation") is { } w) wrap.Add(w);
+        return wrap.Count == 0 ? null : new GeometryPart("Insulation", "#e4ddc8", Openings.Combine(wrap, "insulation"))
+            { Ifc = new PartIfcClass("IfcCovering", "WRAPPING", "Insulation") };
     }
 
     /// <summary>
@@ -519,7 +542,9 @@ public static partial class Runs
         var line = Centreline(m, run, s, out _);
         double length = 0;
         for (var i = 1; i < line.Count; i++) length += (line[i] - line[i - 1]).Length;
-        yield return new QuantitySet("Lapin_Mep", [new("Length", length, "LENGTH"), new("PipeLength", s.Pair ? 2 * length : length, "LENGTH"), new("Size", s.Size, "LENGTH")]);
+        yield return new QuantitySet("Lapin_Mep", [new("Length", length, "LENGTH"), new("PipeLength", s.Pair ? 2 * length : length, "LENGTH"), new("Size", s.Size, "LENGTH"),
+            // Its insulation (report #284): the thickness, and the length of pipe it wraps (both pipes of a pair).
+            new("InsulationThickness", s.Insulation, "LENGTH"), new("InsulationLength", s.Insulation > 1e-6 ? (s.Pair ? 2 * length : length) : 0, "LENGTH")]);
     }
 
     // ─── Commands ───────────────────────────────────────────────────────────
@@ -632,6 +657,8 @@ public static partial class Runs
         new("elevation", "Elevation", "length"), new("plane", "Plane", "choice", Choices: ["floor", "ceiling", "wall"]),
         new("pair", "Pair (supply and return)", "bool"), new("separation", "Separation", "length", Min: 0), new("slope", "Slope", "number", Min: 0, Max: 0.5),
         new("material", "Material", "choice", Choices: [.. RunMaterials.All.Select(x => x.Id)]),
+        // Its insulation's thickness over the system's (report #284); 0: none.
+        new("insulation", "Insulation", "length", Min: 0),
         new("cover", "Depth (cover)", "length", Min: 0), new("warningTape", "Warning tape", "bool"),
         // Straight from port to port (forum topic 451): no drops to its plane at its ends.
         new("direct", "Straight from port to port", "bool"),

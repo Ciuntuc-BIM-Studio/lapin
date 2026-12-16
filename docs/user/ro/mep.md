@@ -218,6 +218,8 @@ Lapin calculează pierderile de căldură ale fiecărei camere și fiecare siste
 
 **Sisteme…** arată sistemele proiectului și valorile implicite ale celui curent: dimensiunea, planul și cota fiecărui plan, panta (canalizare), dacă traseele se desenează în pereche (încălzire: tur și retur) și la ce distanță, materialul și izolația. Schimbă o valoare implicită și fiecare nod și traseu fără o valoare proprie urmează.
 
+**Izolația.** Un traseu e îmbrăcat în izolația sistemului său sau în a lui: **Izolație** în panoul de proprietăți al unui traseu selectat dă grosimea din jurul fiecărei țevi sau tubulaturi (0: fără; golit din nou: a sistemului). Izolația e un corp separat în jurul țevii, gol pe interior, care îi urmează curbele, iar în jurul unei tubulaturi dreptunghiulare o cutie crescută pe toate laturile: vederea 3D, secțiunile și verificarea coliziunilor văd exteriorul real al traseului, ordinea de tăiere taie golul în jurul ei, iar exportul IFC o scrie ca **IfcCovering** (WRAPPING). Cantitățile traseului dau **InsulationThickness** și **InsulationLength**. O țeavă de combustibil nu ia izolație (trece prin tuburi de protecție), iar un traseu fără sistem nici el.
+
 Fiecare sistem are și **grafica de plan**: culoarea și tipul de linie al liniei lui (**Linia de tur** și **Linia de retur** la un sistem în pereche) și tipul de linie pe care traseele îl iau **peste planul de secționare**, pe tavan. Fiecare instalație pornește cu cele obișnuite, alese așa încât planul să se citească și tipărit alb-negru:
 
 | Instalație | Culoare | Linie | Peste planul de secționare |

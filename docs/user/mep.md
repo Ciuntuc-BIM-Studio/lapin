@@ -218,6 +218,8 @@ Lapin works out each room's heat loss and each heating system from the model, ev
 
 **Systems…** lists the systems of the project and the defaults of the current one: the size, the plane and the elevations of each plane, the slope (drainage), whether runs are drawn as a pair (heating: supply and return) and how far apart, the material and the insulation. Change a default and every node and run without a value of its own follows.
 
+**Insulation.** A run is wrapped in its system's insulation, or its own: a selected run's **Insulation** in the properties panel sets the thickness round each of its pipes or ducts (0: none; empty again: the system's). The insulation is a body of its own round the pipe, hollow, following its bends, and round a rectangular duct a box grown on every side: the 3D view, sections and the clash check see the run's real outside, the cut order cuts the opening round it, and the IFC export writes it as an **IfcCovering** (WRAPPING). The run's quantities give its **InsulationThickness** and **InsulationLength**. A fuel pipe takes no insulation (it goes in sleeves), and a run without a system none.
+
 Each system also has its **plan graphics**: the colour and line type of its line (**Supply line** and **Return line** for a paired system), and the line type its runs take **over the cut**, on the ceiling. Each service starts with the usual ones, chosen so that a plan still reads when printed in black and white:
 
 | Service | Colour | Line | Over the cut |
