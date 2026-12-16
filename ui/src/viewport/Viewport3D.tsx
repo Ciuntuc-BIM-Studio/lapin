@@ -105,7 +105,7 @@ import { CUT_LAYERS, cssColor, dashSegments, drawingPoint, penPixels, evenOddSha
 import { clampPitch, easeEye, exitWalk, lookVector, toggleFly, useWalk, walkStep, walkWish, EYE_HEIGHT, WALK_KEYS, type WalkStart } from './walk';
 import { TICK, Walker, worldOf } from './walkPhysics';
 import { MergedLayer, mergeWanted } from './merged3d';
-import { holdMatrices } from './heldMatrices';
+import { holdMatrices, holdScene } from './heldMatrices';
 import { DynamicResolution, dynResWanted, EFFECTS_TUNING, effectsIndex, MOVING_EFFECTS, MOVING_STEPS, movingFxWanted, SCALES, useDynRes, useMovingFx } from './dynamicResolution';
 import { perFrame, StillWork } from './orbitFrame';
 import { lodWanted, type CameraPose as LodPose } from './mergedLod';
@@ -878,6 +878,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     el.appendChild(renderer.domElement);
     THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
     const s = new THREE.Scene();
+    // Its elements' matrices worked out only when one moves (heldMatrices.ts, decisions 2272 and 3593).
+    holdScene(s);
     scene.current = s;
     // How the view renders: as a drawing, medium or realistic (render3d.ts), the passes made once.
     const realism = new Realism(renderer, s);

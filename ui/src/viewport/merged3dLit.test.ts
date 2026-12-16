@@ -50,15 +50,15 @@ describe('the light’s captures (hold)', () => {
     layer.stale();
     clock += 5000;
     layer.before();
-    expect(lines.every((b) => !b.object.visible)).toBe(true);
-    expect(skipped.every((b) => !b.object.visible)).toBe(true);
-    expect(faces.every((b) => b.object.visible)).toBe(true);
+    expect(lines.every((b) => !b.part.pool.object.visible)).toBe(true);
+    expect(skipped.every((b) => !b.part.pool.object.visible)).toBe(true);
+    expect(faces.every((b) => b.part.pool.object.visible)).toBe(true);
     expect(wall.visible).toBe(false); // drawn from its batch
     layer.after();
     release();
     wall.children[1].visible = true;
     room.visible = true;
-    expect([...layer.batches.values()].every((b) => b.object.visible)).toBe(true);
+    expect([...layer.batches.values()].every((b) => b.part.pool.object.visible)).toBe(true);
     // Back as it was: both still merged, nothing to merge again.
     layer.before();
     layer.after();
@@ -76,12 +76,13 @@ describe('the light’s captures (hold)', () => {
     layer.sync(live(wall));
     layer.tick(1e9);
     const line = [...layer.batches.values()].find((b) => b.lines)!;
-    line.object.visible = false; // as relevel leaves it
+    line.part.pool.show(line.part, false); // as relevel leaves it
+    expect(line.part.pool.object.visible).toBe(false);
     const release = layer.hold();
     layer.before();
     layer.after();
     release();
-    expect(line.object.visible).toBe(false);
+    expect(line.part.pool.object.visible).toBe(false);
   });
 });
 

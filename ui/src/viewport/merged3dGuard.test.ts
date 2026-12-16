@@ -44,7 +44,7 @@ describe('see-through parts', () => {
     scene.add(w);
     layer.sync(live(w));
     layer.tick(1e9);
-    expect([...layer.batches.values()].some((b) => (b.object.material as THREE.Material).transparent)).toBe(false);
+    expect([...layer.batches.values()].some((b) => (b.part.pool.object.material as THREE.Material).transparent)).toBe(false);
     layer.before();
     expect(w.visible).toBe(true);
     expect(w.children[0].visible).toBe(false); // the frame: from its batch
@@ -81,7 +81,7 @@ describe('a view drawn on every frame', () => {
     layer.sync(live(a, b));
     layer.tick(1e9);
     expect(layer.stats.merged).toBe(2);
-    const before = [...layer.batches.values()].map((x) => x.object);
+    const before = [...layer.batches.values()].map((x) => x.part);
     ((a.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial).color.setHex(0xff0000);
     for (let t = 0; t < 4000; t += 100) {
       clock = t;
@@ -93,7 +93,7 @@ describe('a view drawn on every frame', () => {
     expect(clock).toBeGreaterThan(SETTLE_MS);
     expect(layer.stats.merged).toBe(2);
     expect(layer.busy).toBe(false);
-    expect([...layer.batches.values()].map((x) => x.object)).not.toEqual(before);
+    expect([...layer.batches.values()].map((x) => x.part)).not.toEqual(before);
   });
 });
 
