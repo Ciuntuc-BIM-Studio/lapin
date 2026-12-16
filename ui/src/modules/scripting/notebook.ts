@@ -443,7 +443,10 @@ export function applyAnswer(
     taken.add(cell.id);
     return cell;
   });
-  const at = rest.findIndex((c) => c.id === promptId) + 1;
+  // A layout cell right below the prompt, rewritten in place: the answer's other cells (the code that builds it) go after it,
+  // so a Run all reads the layout before building it (docs/plan-space-layout.md, stage 6).
+  const below = rest.findIndex((c) => c.id === promptId) + 1;
+  const at = rest[below] && inPlace.has(rest[below].id) ? below + 1 : below;
   const ids = made.map((c) => c.id);
   const next = [...rest.slice(0, at), ...made, ...rest.slice(at)].map((c) => (c.id === promptId ? { ...c, wrote: ids } : c));
   return { cells: next, ids };
@@ -453,7 +456,9 @@ export function applyAnswer(
 export function ownedAnswerIds(cells: readonly NotebookCell[], promptIndex: number): string[] {
   const wrote = cells[promptIndex]?.wrote ?? [];
   const ids: string[] = [];
-  for (let j = promptIndex + 1; j < cells.length && wrote.includes(cells[j].id); j++) ids.push(cells[j].id);
+  // Past a layout cell right below the prompt that the answer rewrote in place (applyAnswer puts the rest after it).
+  const start = cells[promptIndex + 1]?.kind === 'layout' && !wrote.includes(cells[promptIndex + 1].id) && wrote.includes(cells[promptIndex + 2]?.id ?? '') ? promptIndex + 2 : promptIndex + 1;
+  for (let j = start; j < cells.length && wrote.includes(cells[j].id); j++) ids.push(cells[j].id);
   if (ids.length) return ids;
   const t = targetCodeCellIndex(cells, promptIndex);
   return t === null ? [] : [cells[t].id];

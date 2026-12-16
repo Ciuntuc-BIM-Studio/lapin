@@ -12434,6 +12434,9 @@ export const PL: Record<string, string> = {
   "Edit space layout": "Edytuj układ pomieszczeń",
   "Delete space layout": "Usuń układ pomieszczeń",
   "Undo the last gesture on this cell (Ctrl+Z)": "Cofnij ostatni gest w tej komórce (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Bez dachu",
+  "The roof Build puts on the top storey's outline": "Dach, który Buduj kładzie na obrysie najwyższej kondygnacji",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Zadaszona",
   "Floor under it": "Płyta pod nią",

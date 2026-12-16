@@ -18589,6 +18589,9 @@ export const RU: Record<string, string> = {
   "Edit space layout": "Изменить планировку",
   "Delete space layout": "Удалить планировку",
   "Undo the last gesture on this cell (Ctrl+Z)": "Отменить последний жест в этой ячейке (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "Без крыши",
+  "The roof Build puts on the top storey's outline": "Крыша, которую «Построить» кладёт на контур верхнего этажа",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "Крытое",
   "Floor under it": "Плита под ним",

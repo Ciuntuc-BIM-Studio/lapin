@@ -1,0 +1,93 @@
+---
+title: Compartimentare
+order: 46
+summary: Schițezi încăperile unei case pe axele structurii cu tăieturi, blocuri și o pensulă, le verifici după cerințele tale, le îndrepți spre ariile dorite, apoi construiești pereții, planșeele, încăperile, ușile, ferestrele, scara și acoperișul dintr-un singur pas.
+---
+
+O compartimentare e planul unei case înainte să existe vreun perete: axele structurii, încăperile pe care le vrei cu ariile lor țintă și conturul fiecărui etaj tăiat în încăperi. O desenezi aproximativ, ca din cuburi; Lapin citește cine cu cine se învecinează, o verifică după cerințele tale, o îndreaptă când îi ceri și o construiește. Compartimentarea se păstrează ca un text scurt, același în unealta din plan și într-o celulă de compartimentare a notebook-ului, așa că un model AI local îți poate scrie o primă variantă.
+
+O găsești în două locuri:
+
+- **Arhitectură → Compartimentare** (<kbd>SY</kbd>) într-o vedere în plan, ca să desenezi cu mouse-ul;
+- o **celulă de compartimentare** în notebook-ul Python, unde același desen stă sub textul lui, lângă calcule și cod (vezi [Scripturi Python](python.md#celule-de-compartimentare)).
+
+## Desenezi încăperile
+
+**Arhitectură → Compartimentare** estompează planul și pune comenzile compartimentării în locul Proprietăților; **Gata** (sau <kbd>Esc</kbd>) o închide. **Compartimentare nouă** pornește de la trei travei pe două (axele A–D, 1–3), programul unei case mici și parterul ca o singură încăpere de tăiat. Fiecare gest e un pas pe care **Anulare** îl ia înapoi.
+
+![Unealta de compartimentare: o casă cu două niveluri pe axele ei, programul și cerințele alături](shots/space-layout-tool.webp)
+
+- **Tăietură**: desenezi o linie peste o încăpere. Se prinde de cea mai apropiată axă sau de modulul de 10 cm și împarte încăperea; partea mai mică devine încăperea aleasă în program (alegi *Bucătărie*, apoi o tai din living) sau o încăpere nouă.
+- **Aranjează**: tragi linia dintre două încăperi ca s-o muți (una crește, cealaltă scade, iar linia se oprește unde începe o a treia încăpere); tragi o încăpere peste alta de mărime apropiată ca să le schimbi între ele; un clic pe o încăpere o selectează.
+- **Pictează** și **Șterge**: pătrate de 0,30–1,20 m adăugate încăperii selectate sau scoase din orice încăpere, pentru forme în L și în T.
+- **Plasează**: butonul pătrat de lângă un rând din program îi pune blocul, dimensionat după aria țintă, pe celulele libere unde dai clic; laturile lui se prind de o axă sau de linia unei încăperi din apropiere. Așa pui o terasă lângă casă.
+- **Blochează**: lacătul ține o încăpere pe loc: niciun gest n-o mută, nici Ajustează.
+- **Etaje**: câte un tab pe etaj; **+ Nivel** adaugă unul deasupra, cu scara unde este și restul o singură încăpere de tăiat. Etajul de dedesubt se vede punctat, ca să suprapui băile și pereții. Scara e un singur bloc prin toate etajele: mutată pe unul, se mută pe toate.
+
+![Etajul desenat peste fantoma parterului; terasa e un spațiu exterior](shots/space-layout-storeys.webp)
+
+## Liniile și rolurile lor
+
+Liniile dintre încăperi sunt liniile de referință ale pereților. Fiecare bucată de linie are un rol, pe care construirea îl face element:
+
+| Rol | Cum se desenează | Ce devine |
+|---|---|---|
+| Perete de anvelopă | gros, negru | un perete exterior, cu izolația spre exterior |
+| Structural | gros, gri | un perete interior portant |
+| Compartimentare | subțire | un perete de compartimentare |
+| Deschis | punctat | niciun perete: o linie de separare a încăperilor (bucătărie și living) |
+| Vitrat | dublu, albastru | un perete cortină |
+| Balustradă | cu liniuțe | o balustradă |
+
+Implicit conturul clădirii (**silueta**) e anvelopă, o linie pe o axă e structurală, celelalte sunt compartimentări. **Linii** pictează excepțiile: alegi un rol, dai clic pe o linie (cu <kbd>Shift</kbd>, toată limita dintre cele două încăperi); *Din cod* îi redă rolul implicit.
+
+## Cerințe
+
+Sub program, **Cerințe** arată ce trebuie să îndeplinească planul, ✓ îndeplinit sau ✗ nu, cu motivul, după fiecare gest. Treci cu mouse-ul peste una ca să-i luminezi încăperile în desen.
+
+![O cerință sub mouse: baia de sus deasupra dușului de jos](shots/space-layout-checks.webp)
+
+Lista cuprinde rândurile `need` din textul compartimentării (o bucătărie deschisă spre living, un dormitor cu ușă spre hol, livingul spre sud, baia deasupra celei de dedesubt, o lățime minimă, un interval de arie: vezi [Scripturi Python](python.md#cerinte-ce-trebuie-sa-indeplineasca-compartimentarea)), aria țintă a fiecărei încăperi (îndeplinită la 10 %, socotită **utilă**, între pereți), scara în același loc pe fiecare etaj și, marcate *orientativ*, dimensiunile la care o încăpere nu ajunge după minimele aproximative ale lui Lapin: sunt doar avertismente, niciodată un normativ.
+
+## Ajustează
+
+**Ajustează** îndreaptă un desen aproximativ. Mută liniile spre aria utilă țintă a fiecărei încăperi, păstrând cine cu cine se învecinează: pereții de pe axe rămân pe axele lor, celelalte linii merg pe pași de 10 cm, încăperile își păstrează o lățime minimă și o proporție potrivite și lățimea unei uși pe peretele spre hol, încăperile blocate rămân pe loc. Propunerea e desenată cu portocaliu punctat peste compartimentarea ta, liniile care se mută mai groase, cu ce nu s-a putut respecta și de ce. **Acceptă** o scrie în compartimentare; **Renunță la el** o lasă cum era.
+
+![Propunerea lui Ajustează peste parter: linia dintre bucătărie și living mutată spre ariile lor țintă](shots/space-layout-adjust.webp)
+
+## Construiește
+
+**Construiește** face casa într-un singur pas de anulare:
+
+- pereții după rol, cu axa pe liniile compartimentării și pereții exteriori cu fața spre afară;
+- un planșeu pe fiecare etaj, pe conturul anvelopei, cu golul scării;
+- încăperile între pereții lor, cu nume și funcțiuni;
+- scara în blocul ei, de la etajul ei la următorul: dreaptă într-un bloc lung și îngust, cu podest în rest;
+- ușile și ferestrele după funcțiunea fiecărei încăperi, ca [uși și ferestre ale încăperii](rooms.md#usi-si-ferestre-din-incapere): un dormitor o ușă spre hol și ferestre pe pereții exteriori până ajung la o optime din pardoseală, un living ferestre pe fațade, o baie o ușă îngustă și o fereastră mică sus, holul intrarea;
+- spațiile exterioare (terasă, logie, balcon, pridvor) ca [spații exterioare](rooms.md#spatii-exterioare), cu pardoseala lor și un parapet sau o balustradă pe laturile deschise;
+- acoperișul, ales lângă Construiește (*Fără acoperiș*, în patru ape, în două ape, într-o apă sau terasă), pe conturul ultimului etaj.
+
+![Casa construită: pereți, planșee, încăperi, uși, ferestre, scara și terasa](shots/space-layout-built.webp)
+
+Schimbi compartimentarea și **Construiești** din nou: casa se reface, iar elementele își păstrează ID-urile, așa că extrasele, etichetele și legăturile spre ele rămân. O ușă mutată sau întoarsă de mână rămâne unde ai pus-o.
+
+![Aceeași casă în 3D, sub acoperișul în patru ape](shots/space-layout-3d.webp)
+
+Proporțiile, înălțimile și alcătuirile folosite sunt orientative: verifică-le după normativul tău. Dintr-un notebook, construirea primește reguli (tipurile și grosimile pereților, ce ușă sau fereastră primește fiecare încăpere, latura intrării, forma scării, parapetul și panta terasei, panta și streașina acoperișului): vezi [Scripturi Python](python.md#celule-de-compartimentare).
+
+## Într-un notebook: de la temă la casă
+
+Notebook-ul de exemplu `python/examples/house_p1e.py` merge tot drumul pentru un parter, un etaj și acoperiș (P+1E):
+
+1. o celulă de **calcul** cu traveile axelor, înălțimea de nivel și grosimile pereților;
+2. o celulă **prompt** cu tema; **Generează** îi cere unui model Ollama local o celulă de compartimentare și o celulă care o construiește (`gemma4:12b` a scris cele mai bune compartimentări în încercările noastre);
+3. celula de **compartimentare**: programul, cerințele și arborele de tăieturi al fiecărui etaj, desenate sub ea cu aceleași unelte ca în plan;
+4. **Ajustează**, în celulă sau în cod;
+5. **construirea** cu regulile ei;
+6. o celulă de **rezultat** cu ariile utile față de cele țintă, vitrarea fiecărei încăperi și cerințele, păstrată cu proiectul.
+
+![Celula de compartimentare a exemplului: parterul desenat sub textul lui, cerințele îndeplinite](shots/space-layout-cell.webp)
+
+Schimbi o axă sau o grosime în calcul, **Rulează tot**, iar casa urmează, cu aceleași ID-uri.
+
+![Celula de rezultat: arii utile față de cele țintă, vitrare, cerințe](shots/space-layout-result.webp)

@@ -18611,6 +18611,9 @@ export const TH: Record<string, string> = {
   "Edit space layout": "แก้ไขผังพื้นที่",
   "Delete space layout": "ลบผังพื้นที่",
   "Undo the last gesture on this cell (Ctrl+Z)": "เลิกทำท่าทางล่าสุดในเซลล์นี้ (Ctrl+Z)",
+  // The space layout tool's roof beside Build (docs/plan-space-layout.md, stage 6).
+  "No roof": "ไม่มีหลังคา",
+  "The roof Build puts on the top storey's outline": "หลังคาที่ สร้าง วางบนเส้นรอบของชั้นบนสุด",
   // An outdoor space's configurator (docs/plan-space-layout.md §1.11, decision 3591).
   "Covered": "มีหลังคา",
   "Floor under it": "พื้นด้านล่าง",

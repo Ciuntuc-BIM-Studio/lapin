@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LayoutRead, LayoutSegment, LayoutStorey } from './read';
 import {
-  addStorey, blockSize, brushSquare, cut, drop, gridOf, lock, lockedOf, moveCut, paint, posText, rectsOf, runOf, segmentAt,
+  addStorey, blockSize, brushSquare, cut, drop, gridOf, snapRect, lock, lockedOf, moveCut, paint, posText, rectsOf, runOf, segmentAt,
   setRole, snap, statements, swap, writeStoreys, type Doc,
 } from './edit';
 
@@ -147,9 +147,21 @@ describe('the gestures', () => {
     expect(blockSize(12, 100)).toEqual({ w: 3500, h: 3400 });
     const r = drop(doc(), 0, 'terrace', { x: 9.5, y: 2 });
     expect(r.error).toBeUndefined();
-    expect(blocks(r.text!).at(-1)).toBe('P + terrace: C..11.3, 0.3..3.7');   // 12 m²: 3.50 × 3.40 round the point, on the module
+    // 12 m²: 3.50 × 3.40 round the point, on the module (C..11.3, 0.3..3.7), its south and north sides snapped onto axes 1 and 2 close by.
+    expect(blocks(r.text!).at(-1)).toBe('P + terrace: C..11.3, 1..2');
+    expect(blocks(drop(doc(), 0, 'terrace', { x: 9.5, y: 2 }, { reach: 50 }).text!).at(-1)).toBe('P + terrace: C..11.3, 0.3..3.7');
     expect(r.text).toContain('terrace = room');
     expect(drop(doc(), 0, 'wc', { x: 2, y: 2 }).error).toMatch(/No free cells/);
+  });
+
+  it('Drop: a block\'s sides snap to the axes and lines close by, never past each other', () => {
+    const g = { xs: [0, 4200, 7800], ys: [0, 3600, 7800], own: [] };
+    const axes = { x: [{ name: 'A', at: 0 }], y: [{ name: '3', at: 9 }] };
+    // A stair dropped by the top of the outline: 0.1 m past axis 3 and 0.3 m inside axis A, pulled onto them.
+    expect(snapRect({ x1: 300, y1: 7200, x2: 2700, y2: 9100 }, g, axes, 300)).toEqual({ x1: 0, y1: 7200, x2: 2700, y2: 9000 });
+    // Nothing within reach: as it was; a side that would pass the other: as it was.
+    expect(snapRect({ x1: 1000, y1: 1000, x2: 2000, y2: 2000 }, g, axes, 300)).toEqual({ x1: 1000, y1: 1000, x2: 2000, y2: 2000 });
+    expect(snapRect({ x1: 7700, y1: 1000, x2: 7900, y2: 2000 }, g, axes, 300)).toEqual({ x1: 7700, y1: 1000, x2: 7900, y2: 2000 });
   });
 
   it('Paint: squares brushed into a room make an L; a locked room\'s cells are left alone; erasing empties', () => {
