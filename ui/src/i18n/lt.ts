@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Šio aukšto ribų nepavyksta nuskaityti: žr. kevalo problemas.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "Jo grindys pagal šviesųjį aukštį ir ką skaičiuoja grynasis plotas",
   "Net area counted": "Skaičiuojamas grynasis plotas",

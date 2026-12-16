@@ -42,9 +42,12 @@ export function roleOp(storey: ShellStorey, piece: ShellRolePiece, brush: ShellB
   }
   if (role && piece.role === role) return { error: 'The line has that role already.' };
   if (!role && !piece.override) return { error: 'The line has its role from code already.' };
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  // A piece of a leaning line (a cut storey's leaning side or diagonal knife, decision 3766): its two points.
+  if (piece.dir === 'd' || (Math.abs(piece.a[0] - piece.b[0]) > 1e-9 && Math.abs(piece.a[1] - piece.b[1]) > 1e-9))
+    return { op: { op: 'edge', storeyId: storey.storeyId, p: [r(piece.a[0]), r(piece.a[1])], q: [r(piece.b[0]), r(piece.b[1])], role } };
   const dir = Math.abs(piece.a[0] - piece.b[0]) < 1e-9 ? 'x' : 'y';
   const [c, o] = dir === 'x' ? [0, 1] : [1, 0];
-  const r = (v: number) => Math.round(v * 1000) / 1000;
   return { op: { op: 'edge', storeyId: storey.storeyId, dir, at: r(piece.a[c]!), from: r(Math.min(piece.a[o]!, piece.b[o]!)), to: r(Math.max(piece.a[o]!, piece.b[o]!)), role } };
 }
 

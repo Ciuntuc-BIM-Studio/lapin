@@ -39,7 +39,8 @@ export interface ShellKnife {
   pb?: XY;
 }
 /** A piece of a boundary on a grid storey (the segment brush, decision 3749): between two spaces (or a space and `outside`), its role. */
-export interface ShellRolePiece { a: XY; b: XY; low: string; high: string; role: string; override: boolean }
+/** A boundary's piece with its role (decision 3757); `dir` `x`, `y` or `d` (a leaning line, on a cut storey: decision 3766). */
+export interface ShellRolePiece { a: XY; b: XY; low: string; high: string; role: string; override: boolean; dir?: 'x' | 'y' | 'd' }
 /** A cell: a piece of the footprint between knives (§2.4). Its id names what bounds its south-west corner (`B.1`). */
 export interface ShellCell {
   id: string; area: number; seed: XY; space: string | null; rects: [number, number, number, number][];

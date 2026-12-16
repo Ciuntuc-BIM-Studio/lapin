@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Limitele acestui etaj nu pot fi citite: vezi problemele anvelopei.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "Pardoseala ei după înălțimea liberă și cât numără aria ei utilă",
   "Net area counted": "Arie utilă numărată",

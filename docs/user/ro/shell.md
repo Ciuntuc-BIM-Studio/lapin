@@ -116,7 +116,11 @@ Pasul **Roluri** e [pensula de segmente a compartimentării](space-layout.md) pe
 - Ține <kbd>Shift</kbd> ca să-l dai întregii limite dintre cele două încăperi (sau celule) de o parte și de alta.
 - *Din cod* ia înapoi rolul propriu al unei bucăți. O bucată cu rol propriu are un punct la mijloc.
 
-Rolurile se păstrează în anvelopă și se construiesc: o limită vitrată devine perete cortină, o balustradă devine balustradă, una deschisă o linie de separare a încăperilor. Pe un etaj tăiat de o latură înclinată sau de un cuțit oblic, limitele își iau deocamdată rolurile din cod.
+Rolurile se păstrează în anvelopă și se construiesc: o limită vitrată devine perete cortină, o balustradă devine balustradă, una deschisă o linie de separare a încăperilor.
+
+Pe un etaj tăiat de o latură înclinată sau de un cuțit oblic pensula merge la fel, și de-a lungul liniilor înclinate: dai clic pe o bucată a fațadei înclinate sau a unui cuțit oblic și bucata aceea primește rolul (o bucată vitrată dintr-o fațadă înclinată se construiește ca perete cortină între doi pereți înclinați).
+
+![Pe un etaj tăiat de un cuțit oblic, o bucată a cuțitului vitrată](shots/shell-roles-cut.webp)
 
 ![Pasul Roluri: o bucată vitrată și, cu Shift, toată limita dintre două încăperi deschisă](shots/shell-roles.webp)
 
@@ -209,7 +213,6 @@ Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc di
 
 ## Ce nu există încă
 
-- Pe un etaj de celule tăiate (o latură înclinată, un cuțit oblic), limitele își iau rolurile din cod; pensula merge pe celelalte etaje.
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
 - În 3D o față se mută pe normala ei, în banda etajului ei; o parte de față (o împărțire) se mută în plan.
 

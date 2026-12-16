@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Nie można odczytać granic tej kondygnacji: zobacz problemy powłoki.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "Jego podłoga wg wysokości w świetle i co liczy się do powierzchni netto",
   "Net area counted": "Liczona powierzchnia netto",

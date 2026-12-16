@@ -580,7 +580,7 @@ function RolesPanel() {
     <div className="shell-roles" data-testid="shell-roles">
       <p className="muted small">{t('Click a boundary to give it the role chosen; Shift gives it to the whole boundary between its two spaces. From code takes a boundary\'s own role away.')}</p>
       {storey.roles == null
-        ? <p className="small warn">{t('This storey is cut by a leaning side or a diagonal knife: its boundaries take their roles from code for now.')}</p>
+        ? <p className="small warn">{t('This storey\'s boundaries cannot be read: see the shell\'s problems.')}</p>
         : <>
           <div className="row wrap sl-roles">
             {[...SHELL_ROLES, 'default' as const].map((r) => (

@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "无法读取此楼层的边界:请查看外壳的问题。",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "按净高划分的地板,以及净面积计入的部分",
   "Net area counted": "计入的净面积",

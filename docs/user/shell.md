@@ -116,7 +116,11 @@ The **Roles** step is the [space layout's segment brush](space-layout.md) on the
 - Hold <kbd>Shift</kbd> to give it to the whole boundary between the two rooms (or cells) on either side.
 - *From code* takes a piece's own role away. A piece with a role of its own has a dot in its middle.
 
-The roles are kept in the shell and built: a glazed boundary becomes a curtain wall, a railing a railing, an open one a room separation line. On a storey cut by a leaning side or a diagonal knife the boundaries take their roles from code for now.
+The roles are kept in the shell and built: a glazed boundary becomes a curtain wall, a railing a railing, an open one a room separation line.
+
+On a storey cut by a leaning side or a diagonal knife the brush works the same way, along the leaning lines too: click a piece of the leaning façade or of a diagonal knife and that stretch takes the role (a glazed stretch of a leaning façade is built as a curtain wall between two leaning walls).
+
+![On a storey cut by a diagonal knife, a piece of the knife glazed](shots/shell-roles-cut.webp)
 
 ![The Roles step: a piece glazed, and with Shift the whole boundary between two rooms open](shots/shell-roles.webp)
 
@@ -211,7 +215,6 @@ Walls only stretched along their own line beside it are built again with it. A w
 
 ## What is not there yet
 
-- On a storey of cut cells (a leaning side, a diagonal knife), the boundaries take their roles from code; the brush works on the other storeys.
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
 - In 3D a face moves along its normal on its storey's band; a face's part (a split) is moved in plan.
 

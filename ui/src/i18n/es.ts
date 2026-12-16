@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "No se pueden leer los límites de esta planta: consulta los problemas de la envolvente.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "Su suelo por altura libre y lo que cuenta su área neta",
   "Net area counted": "Área neta contada",

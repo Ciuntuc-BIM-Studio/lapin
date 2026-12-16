@@ -114,3 +114,13 @@ describe('the body in 3D (decision 3750)', () => {
     expect(faceDrag(face, { x: 5, y: 0, z: 4.5 }, { x: 5, y: -9, z: 4.5 }, { x: 0, y: 1, z: 0 }, AXES)).toBeNull();
   });
 });
+
+describe('the roles brush on a cut storey (decision 3766)', () => {
+  it('paints a piece of a leaning line by its two points, and the whole boundary as on a grid storey', () => {
+    const lean = piece([12, 2.25], [10.5, 6.75], 'liv', 'outside', 'shell');
+    const s = storey({ orthogonal: false, roles: [{ ...lean, dir: 'd' }] });
+    expect(rolePieceAt(s, { x: 11.3, y: 4.5 }, 0.3)).not.toBeNull();
+    expect(roleOp(s, s.roles![0]!, 'glazed', false)).toEqual({ op: { op: 'edge', storeyId: 'P', p: [12, 2.25], q: [10.5, 6.75], role: 'glazed' } });
+    expect(roleOp(s, s.roles![0]!, 'glazed', true)).toEqual({ op: { op: 'edge', storeyId: 'P', a: 'liv', b: 'outside', role: 'glazed' } });
+  });
+});

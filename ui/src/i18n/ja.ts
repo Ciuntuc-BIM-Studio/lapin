@@ -12,6 +12,8 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "このフロアの境界を読み取れません:シェルの問題を参照してください。",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "有効高さ別の床と、正味面積に算入されるもの",
   "Net area counted": "算入される正味面積",

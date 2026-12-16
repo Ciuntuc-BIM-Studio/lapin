@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Границы этажа не удаётся прочитать: см. проблемы оболочки.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "Его пол по высоте в свету и что входит в площадь нетто",
   "Net area counted": "Учтённая площадь нетто",

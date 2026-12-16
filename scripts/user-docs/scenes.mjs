@@ -8291,7 +8291,7 @@ export const scenes = [
       await drag([(k1.pa[0] + k1.pb[0]) / 2, (k1.pa[1] + k1.pb[1]) / 2], [(k1.pa[0] + k1.pb[0]) / 2, (k1.pa[1] + k1.pb[1]) / 2 - 0.5]);
       await t.until(async () => { const k = (await st()).knives.find((x) => x.id === d.id); return k && Math.abs(k.pa[1] - (k1.pa[1] - 0.5)) < 1e-6; }, 'its body moved half a metre south');
       await t.shot('shell-diagonal', { of: '[data-testid=plan]', pad: 0 });
-      // The segment brush, on the first floor (the ground floor, cut by the diagonal, takes its roles from code): the axis at x 6
+      // The segment brush, on the first floor: the axis at x 6
       // glazed south of 4.5; with Shift, the whole boundary between the two rooms there open.
       await page.locator('[data-testid=shell-stack] [data-step=roles]').click();
       await page.locator('[data-testid=shell-storeys] button').nth(1).click();
@@ -8303,6 +8303,14 @@ export const scenes = [
       await click(6, 3.0, ['Shift']);
       await t.until(async () => ((await st()).spec?.edges ?? []).some((e) => e.role === 'open' && e.a), 'the whole boundary open (Shift)');
       await t.shot('shell-roles', { pad: 0 });
+      // On the ground floor, cut by the diagonal knife, the brush too (decision 3766): a piece of the leaning line glazed by its points.
+      await page.locator('[data-testid=shell-storeys] button').nth(0).click();
+      await t.wait(400);
+      const dk = (await st()).knives.find((x) => x.id === d.id);
+      await page.locator('[data-testid=shell-role-glazed]').click();
+      await click((dk.pa[0] * 0.6 + dk.pb[0] * 0.4), (dk.pa[1] * 0.6 + dk.pb[1] * 0.4));
+      await t.until(async () => ((await st()).spec?.edges ?? []).some((e) => e.role === 'glazed' && e.p), 'a piece of the leaning knife glazed');
+      await t.shot('shell-roles-cut', { of: '[data-testid=plan]', pad: 0 });
       // The body in 3D: translucent by storey, the current storey brighter; the upper storey's south face pulled out 1.50.
       await page.locator('[data-testid=shell-stack] [data-step=body]').click();
       await page.locator('[data-testid=shell-storeys] button').nth(1).click();

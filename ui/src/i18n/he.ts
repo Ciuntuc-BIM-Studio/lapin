@@ -17,6 +17,8 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "לא ניתן לקרוא את גבולות הקומה הזו: ראה את בעיות הקליפה.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "הרצפה שלו לפי גובה נקי, ומה נספר בשטח הנטו שלו",
   "Net area counted": "שטח נטו שנספר",

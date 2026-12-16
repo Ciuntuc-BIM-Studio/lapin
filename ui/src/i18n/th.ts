@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "อ่านขอบเขตของชั้นนี้ไม่ได้: ดูปัญหาของเปลือกอาคาร.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "พื้นตามความสูงสุทธิ และสิ่งที่นับในพื้นที่สุทธิ",
   "Net area counted": "พื้นที่สุทธิที่นับ",

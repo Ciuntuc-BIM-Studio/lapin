@@ -1,6 +1,8 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Τα όρια αυτού του ορόφου δεν μπορούν να διαβαστούν: δείτε τα προβλήματα του κελύφους.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "Το δάπεδό του ανά ελεύθερο ύψος και τι μετράει η καθαρή του επιφάνεια",
   "Net area counted": "Καθαρή επιφάνεια που μετράται",

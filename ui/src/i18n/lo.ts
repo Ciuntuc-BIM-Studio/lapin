@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3766).
+  "This storey's boundaries cannot be read: see the shell's problems.": "ບໍ່ສາມາດອ່ານຂອບເຂດຂອງຊັ້ນນີ້ໄດ້: ເບິ່ງບັນຫາຂອງເປືອກອາຄານ.",
   // The shell's attic in the Rooms step (decision 3765).
   "Its floor by clear height, and what its net area counts": "ພື້ນຕາມຄວາມສູງສຸດທິ ແລະ ສິ່ງທີ່ນັບໃນພື້ນທີ່ສຸດທິ",
   "Net area counted": "ພື້ນທີ່ສຸດທິທີ່ນັບ",
