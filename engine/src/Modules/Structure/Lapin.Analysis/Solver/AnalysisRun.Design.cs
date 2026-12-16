@@ -19,6 +19,13 @@ public sealed record SupportReaction(string Key, string Name, bool Seismic, IRea
     /// <summary>+1 or −1 in a seismic bound's upper or lower side, and the static part's alone otherwise.</summary>
     public double Sign { get; init; } = 1;
 
+    /// <summary>
+    /// The factor the combination puts on its permanent cases (1.35 γG,sup, ξ γG,sup in 6.10b, 1.0 γG,inf in the wind-uplift
+    /// combination and in a seismic bound's G + ψ2 Q); null when it holds no permanent case. A footing's own weight is a permanent
+    /// action and takes it.
+    /// </summary>
+    public double? PermanentFactor { get; init; }
+
     /// <summary>The seismic action's AEd of a quantity formed from the nodes' signed reactions, each mode's value combined as the run combines them; null in a static combination.</summary>
     public Func<Func<IReadOnlyList<NodeReaction>, double[]>, double[]>? Spectral { get; init; }
 
@@ -116,7 +123,7 @@ public sealed partial class AnalysisRun
         {
             var state = u.States[i];
             var held = nodes.Select(n => new NodeReaction(at[n], StaticReactionOf(state, n))).ToList();
-            var reaction = new SupportReaction(u.Sets[i].Key, u.Sets[i].Name, u.Seismic[i], held);
+            var reaction = new SupportReaction(u.Sets[i].Key, u.Sets[i].Name, u.Seismic[i], held) { PermanentFactor = PermanentFactorOf(u.Sets[i].Terms) };
             if (state.Seismic is { } sp)
                 reaction = reaction with
                 {
@@ -124,6 +131,18 @@ public sealed partial class AnalysisRun
                     Spectral = quantity => sp.Run.Combine(mode => quantity(nodes.Select(n => new NodeReaction(at[n], mode.Reactions.TryGetValue(n, out var x) ? x : new double[6])).ToList())),
                 };
             o.Add(reaction);
+        }
+        return o;
+    }
+
+    /// <summary>The factor a combination's terms put on its permanent cases (the largest when they differ); null when it holds none.</summary>
+    double? PermanentFactorOf(List<(int Case, double Factor)> terms)
+    {
+        double? o = null;
+        foreach (var (ci, k) in Underlying(terms))
+        {
+            if (!(k > 1e-12) || !Report.Cases.First(x => x.Id == Solution!.Cases[ci].Id).Permanent) continue;
+            o = Math.Max(o ?? 0, k);
         }
         return o;
     }

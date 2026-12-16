@@ -59,8 +59,8 @@ public sealed partial class StructuralProblem
     public required Dictionary<AFrame, EndReleases> Releases { get; init; }
     /// <summary>The members working axially only (rods, ties: <see cref="FrameReleases.Axial"/>), by element id: their weight goes to their ends.</summary>
     public HashSet<string> Axial { get; init; } = [];
-    /// <summary>The solver's nodes of the walls not analysed as shells (S1: held in translation as a line support), whose own weight goes straight to what holds them, outside the loads.</summary>
-    public IReadOnlySet<int> LineWallNodes { get; init; } = new HashSet<int>();
+    /// <summary>The solver's nodes of the walls not analysed as shells (S1: held in translation as a line support), whose own weight goes straight to what holds them, outside the loads; the mesh nodes the line support holds along the wall's edges join them when the shells are meshed.</summary>
+    public HashSet<int> LineWallNodes { get; init; } = [];
 
     sealed class Piece
     {

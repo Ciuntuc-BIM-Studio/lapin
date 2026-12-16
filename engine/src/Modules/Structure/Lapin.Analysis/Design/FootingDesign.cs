@@ -17,6 +17,9 @@ public readonly record struct FootingPressure(double Sigma, double LEff, double 
 public sealed record FootingLoad(string Key, string Name, double N, double EL, double EB)
 {
     public bool Seismic { get; init; }
+
+    /// <summary>The factor on the footing's own weight that <see cref="N"/> holds, the combination's on its permanent load; γG = 1.35 when the combination gives none.</summary>
+    public double WeightFactor { get; init; } = FootingDesign.GammaG;
 }
 
 /// <summary>
@@ -31,17 +34,17 @@ public static class FootingDesign
     /// <summary>The weight of reinforced concrete, kN/m³ (EN 1991-1-1 Table A.1).</summary>
     public const double ConcreteWeight = 25;
 
-    /// <summary>γG on the footing's own weight in the effective pressure σ'Ed = σEd − γG γc h (the JRC's 1.35).</summary>
+    /// <summary>γG on the footing's own weight in the effective pressure σ'Ed = σEd − γG γc h (the JRC's 1.35), where a combination gives the permanent load no factor of its own.</summary>
     public const double GammaG = 1.35;
 
     /// <summary>e = 0.15 a of 9.8.2.2(3): the column's load acts that far inside its face.</summary>
     public const double EdgeFactor = 0.15;
 
-    /// <summary>The design weight per unit area of a footing h thick, kN/m²: the part of the soil pressure that its own weight takes back.</summary>
-    public static double SelfWeight(double h) => GammaG * ConcreteWeight * h;
+    /// <summary>The design weight per unit area of a footing h thick, kN/m², at the factor <paramref name="gamma"/>: the part of the soil pressure that its own weight takes back.</summary>
+    public static double SelfWeight(double h, double gamma = GammaG) => gamma * ConcreteWeight * h;
 
-    /// <summary>The design weight of the concrete a footing holds, kN (a strip's, per metre of its run: kN/m).</summary>
-    public static double Weight(AnalyticalFooting f) => GammaG * ConcreteWeight * f.Volume;
+    /// <summary>The design weight of the concrete a footing holds, kN (a strip's, per metre of its run: kN/m), at the factor <paramref name="gamma"/>.</summary>
+    public static double Weight(AnalyticalFooting f, double gamma = GammaG) => gamma * ConcreteWeight * f.Volume;
 
     /// <summary>
     /// σ = N / (L' B') over the effective area (EN 1997-2 Annex 1). Null when N does not press the footing on the soil (uplift),
@@ -145,7 +148,7 @@ public static class FootingDesign
             {
                 var p = SoilPressure(load.N, f.Length, f.Width, load.EL, load.EB);
                 if (p is not { } pp) continue;
-                var sigmaEff = pp.Sigma - SelfWeight(h);
+                var sigmaEff = pp.Sigma - SelfWeight(h, load.WeightFactor);
                 var (effSpan, effAcross) = dir == 0 ? (pp.LEff, pp.BEff) : (pp.BEff, pp.LEff);
                 var xc = Math.Max(0, CriticalX(span, a));
                 var fs = TensionForce(sigmaEff, effAcross, effSpan, xc, zi, xc);
@@ -171,7 +174,7 @@ public static class FootingDesign
                     new("x", worst.XCrit, "m"), new("zi", zi, "m"), new("Fs,max", worst.FsMax, "kN"), new("As,req", worst.AsReq * 1e4, "cm²"),
                     new("As,min", asMin * 1e4, "cm²"), new("bars", n, $"Ø{phi * 1000:0.##}"), new("As,prov", asProv * 1e4, "cm²"),
                 ],
-                $"{where} Fs = R ze/zi at x = b/2 − 0.35 a from the edge (e = 0.15 a), the soil's pressure less the footing's own weight ({SelfWeight(h):0.#} kN/m²) over the effective area; d = h − cnom − 1.5 φ = {d * 1000:0} mm, cnom {cnom * 1000:0.##} mm. The bars are as many whole Ø{phi * 1000:0.##} as the worst combination needs; top steel only where the actions put the top in tension, and the footing's shear and punching (6.2, 6.4) and the soil's bearing capacity are not checked here.")
+                $"{where} Fs = R ze/zi at x = b/2 − 0.35 a from the edge (e = 0.15 a), the soil's pressure less the footing's own weight at γG = {worst.Load.WeightFactor:0.###} ({SelfWeight(h, worst.Load.WeightFactor):0.#} kN/m²) over the effective area; d = h − cnom − 1.5 φ = {d * 1000:0} mm, cnom {cnom * 1000:0.##} mm. The bars are as many whole Ø{phi * 1000:0.##} as the worst combination needs; top steel only where the actions put the top in tension, and the footing's shear and punching (6.2, 6.4) and the soil's bearing capacity are not checked here.")
                 { Combination = worst.Load.Key, CombinationName = worst.Load.Name };
             // Anchorage under every combination, with the bars the worst one set.
             var xmin = h / 2;
@@ -206,10 +209,12 @@ public static class FootingDesign
         else checks.AddRange([tension, anchorage!, full!]);
         if (outside.Count > 0)
         {
+            // A strip gives a load for each of its stations, and the message counts combinations.
+            var (outsideCombinations, pressedCombinations) = (outside.Select(x => x.Key).Distinct().Count(), pressed.Select(x => x.Key).Distinct().Count());
             var worstOut = outside.MaxBy(x => Math.Max(Math.Abs(x.EL) / f.Length, Math.Abs(x.EB) / f.Width))!;
             checks.Add(new Check("footing.outside", "Footing: resultant past the base", "EN 1997-2 Annex 1", 0,
-                [new("combinations", outside.Count, ""), new("NEd", worstOut.N, "kN"), new("eL", worstOut.EL, "m"), new("eB", worstOut.EB, "m")],
-                $"{outside.Count} of the {pressed.Count} combinations that press the footing on the soil put their resultant at or past the base's edge (e ≥ L/2 or B/2), where no effective area is left: not verified. The worst is {worstOut.Name}.", false)
+                [new("combinations", outsideCombinations, ""), new("NEd", worstOut.N, "kN"), new("eL", worstOut.EL, "m"), new("eB", worstOut.EB, "m")],
+                $"{outsideCombinations} of the {pressedCombinations} combinations that press the footing on the soil put their resultant at or past the base's edge (e ≥ L/2 or B/2), where no effective area is left: not verified. The worst is {worstOut.Name}.", false)
                 { Combination = worstOut.Key, CombinationName = worstOut.Name });
         }
         return new Result(checks, asOf, barsOf);
@@ -218,10 +223,11 @@ public static class FootingDesign
     /// <summary>
     /// A footing's loads in each ultimate combination from the reactions the analysis gives where it holds the model: a pad takes
     /// the sum of its nodes' vertical reactions N, with the moments of all of them about the base's centre at the base's level
-    /// (e = M/N); a strip takes, at each station along its run, N per metre (the stations' shares half way to their neighbours,
-    /// the ends to the strip's) and its eccentricity across, the most loaded station of each combination. The footing is a support
-    /// in the analysis, so its reactions leave out its own weight: the load on the soil adds the footing's (and a strip's stem's)
-    /// at γG, which the effective pressure σ'Ed = σEd − γG γc h then takes back. Only the soil's compression counts: a combination
+    /// (e = M/N); a strip gives a load for each station along its run, N per metre (the stations' shares half way to their
+    /// neighbours, the ends to the strip's) and its eccentricity across, and the checks take the one that needs the most steel. The
+    /// footing is a support in the analysis, so its reactions leave out its own weight: the load on the soil adds the footing's
+    /// (and a strip's stem's) at the factor the combination gives its permanent load (<see cref="SupportReaction.PermanentFactor"/>;
+    /// γG = 1.35 where it gives none), which the effective pressure σ'Ed = σEd − γG γc h then takes back at the same factor. Only the soil's compression counts: a combination
     /// whose reactions and the footing's weight together do not press the footing down gives a load of N ≤ 0, which the checks
     /// leave out. A seismic bound's resultant is formed mode by mode from the signed reactions of the nodes, then combined
     /// (<see cref="SupportReaction.Resultant"/>): the nodes' own combined reactions are magnitudes, and opposite ones at two nodes
@@ -258,9 +264,10 @@ public static class FootingDesign
             {
                 var res = set.Resultant(Resultant, i => i > 0);
                 var (n, mL, mB) = (res[0], res[1], res[2]);
-                var onSoil = n + Weight(f);
-                if (!(onSoil > 1e-9)) { o.Add(new FootingLoad(set.Key, set.Name, onSoil, 0, 0) { Seismic = set.Seismic }); continue; }
-                o.Add(new FootingLoad(set.Key, set.Name, onSoil, mL / onSoil, mB / onSoil) { Seismic = set.Seismic });
+                var gamma = set.PermanentFactor ?? GammaG;
+                var onSoil = n + Weight(f, gamma);
+                if (!(onSoil > 1e-9)) { o.Add(new FootingLoad(set.Key, set.Name, onSoil, 0, 0) { Seismic = set.Seismic, WeightFactor = gamma }); continue; }
+                o.Add(new FootingLoad(set.Key, set.Name, onSoil, mL / onSoil, mB / onSoil) { Seismic = set.Seismic, WeightFactor = gamma });
             }
             return o;
         }
@@ -298,21 +305,17 @@ public static class FootingDesign
                 return v;
             }
             var res = set.Resultant(Resultant, i => i % 2 == 1);
-            FootingLoad? best = null;
-            var worstPressure = double.NegativeInfinity;
+            var gamma = set.PermanentFactor ?? GammaG;
+            // Every station is a load of its own: the one that presses the soil hardest need not be the one that needs the most steel
+            // (a station with a large eccentricity has a short effective span, and so a short crack), and the checks pick by the steel.
             for (var i = 0; i < stations.Count; i++)
             {
                 var (from, to) = (i == 0 ? 0 : (centres[i - 1] + centres[i]) / 2, i == stations.Count - 1 ? length : (centres[i] + centres[i + 1]) / 2);
                 var share = Math.Max(to - from, 0.05);
                 var (n, mAxis) = (res[2 * i], res[2 * i + 1]);
-                var onSoil = n / share + Weight(f);
-                var pressing = onSoil > 1e-9;
-                var load = new FootingLoad(set.Key, set.Name, onSoil, 0, pressing ? mAxis / share / onSoil : 0) { Seismic = set.Seismic };
-                // The station that presses the soil hardest: a resultant outside the base is the worst there is, no pressure the least.
-                var pressure = pressing ? SoilPressure(load.N, 1, f.Width, 0, load.EB)?.Sigma ?? double.PositiveInfinity : double.NegativeInfinity;
-                if (pressure > worstPressure || best == null) { worstPressure = pressure; best = load; }
+                var onSoil = n / share + Weight(f, gamma);
+                o.Add(new FootingLoad(set.Key, set.Name, onSoil, 0, onSoil > 1e-9 ? mAxis / share / onSoil : 0) { Seismic = set.Seismic, WeightFactor = gamma });
             }
-            if (best != null) o.Add(best);
         }
         return o;
     }

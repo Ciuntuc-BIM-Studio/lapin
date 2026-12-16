@@ -116,9 +116,91 @@ public class FootingDesignTests
         var strip = new AnalyticalFooting("strip", 1.0, 1.0, 0.4, 1.0, 0.2, 0, null, 0.68);
         var support = new AnalyticalSupport("strip", "Strip", SupportSpec.Fixed("test"), LineA: new Vec2(0, 0), LineB: new Vec2(0.96, 0), Width: 1.0, Bottom: -1.0, Top: 0.4) { Footing = strip };
         var nodes = Enumerable.Range(0, 21).Select(i => new NodeReaction(new Vec3(0.048 * i, 0, 0), [0, 0, i == 20 ? 36 : 0, 0, 0, 0])).ToArray();
-        var load = Assert.Single(FootingDesign.Loads(support, [Static("uls/1", nodes)]));
+        var loads = FootingDesign.Loads(support, [Static("uls/1", nodes)]);
         // The last station: 36 kN over 0.05 m is 720 kN/m, with the strip's 22.95 kN/m. The chained one read 36/0.96 = 37.5 kN/m + 22.95.
-        Assert.Equal(720 + 22.95, load.N, 6);
+        // Every station is passed on: the ten before it carry nothing of the foot's, the strip's weight alone.
+        Assert.Equal(11, loads.Count);
+        Assert.Equal(720 + 22.95, loads[^1].N, 6);
+        Assert.All(loads.Take(10), x => Assert.Equal(22.95, x.N, 9));
+    }
+
+    [Fact]
+    public void A_combination_that_takes_its_permanent_load_at_1_0_takes_the_pads_weight_at_1_0_too()
+    {
+        // The footing's weight is a permanent action, so it takes the factor the combination
+        // gives the permanent load (EN 1990 6.10: 1.0 in the wind-uplift combination where the weight holds the footing down), not
+        // always 1.35. The pad of 2.00 × 2.00 × 0.80 m weighs 25 · 3.2 = 80 kN. A foot that pulls it up 50 kN with 40 kN·m about x:
+        // at 1.0, N = −50 + 80 = 30 kN and the resultant is 40/30 = 1.333 m across, past B/2 = 1.00 m; at 1.35, 58 kN and 0.690 m.
+        var foot = new NodeReaction(new Vec3(0, 0, 0), [0, 0, -50, 40, 0, 0]);
+        var light = Assert.Single(FootingDesign.Loads(PadSupport(Pad), [Static("uls/wind-uplift", foot) with { PermanentFactor = 1.0 }]));
+        Assert.Equal(30, light.N, 9);
+        Assert.Equal(40.0 / 30, light.EB, 9);
+        Assert.Equal(1.0, light.WeightFactor, 12);
+        var usual = Assert.Single(FootingDesign.Loads(PadSupport(Pad), [Static("uls/1", foot)]));
+        Assert.Equal(58, usual.N, 9);
+        Assert.Equal(40.0 / 58, usual.EB, 9);
+        Assert.Equal(FootingDesign.GammaG, usual.WeightFactor, 12);
+        // The same at a strip's station: 0.68 m²/m of concrete weighs 25 · 0.68 = 17 kN/m at 1.0.
+        var strip = new AnalyticalFooting("strip", 1.0, 1.0, 0.4, 1.0, 0.2, 0, null, 0.68);
+        var support = new AnalyticalSupport("strip", "Strip", SupportSpec.Fixed("test"), LineA: new Vec2(0, 0), LineB: new Vec2(6, 0), Width: 1.0, Bottom: -1.0, Top: 0.4) { Footing = strip };
+        var held = Assert.Single(FootingDesign.Loads(support, [Static("uls/wind-uplift", new NodeReaction(new Vec3(3, 0, 0), [0, 0, -60, 0, 0, 0])) with { PermanentFactor = 1.0 }]));
+        Assert.Equal(-10 + 17, held.N, 9);
+    }
+
+    [Fact]
+    public void The_effective_pressure_takes_back_the_weight_at_the_factor_it_was_added_at()
+    {
+        // 1000 kN centred on the 2.00 × 2.00 m pad: σ = 1000/4 = 250 kN/m², and the pad's weight over its area takes back
+        // 25 · 0.8 = 20 kN/m² at 1.0 (σ'Ed = 230), where at 1.35 it takes 27 (223).
+        var at1 = FootingDesign.Check(Pad, [new FootingLoad("uls/wind-uplift", "Wind", 1000, 0, 0) { WeightFactor = 1.0 }], C25);
+        Assert.Equal(230, V(Get(at1.Checks, "footing.tension"), "σ'Ed"), 9);
+        var usual = FootingDesign.Check(Pad, [new FootingLoad("uls/1", "One", 1000, 0, 0)], C25);
+        Assert.Equal(223, V(Get(usual.Checks, "footing.tension"), "σ'Ed"), 9);
+        Assert.Contains("(20 kN/m²)", Get(at1.Checks, "footing.tension").Note);
+    }
+
+    [Fact]
+    public void A_strip_is_checked_at_the_station_that_needs_the_most_steel_not_at_the_one_pressing_the_soil_hardest()
+    {
+        // A strip 1.00 m wide and 0.40 m deep under a 0.30 m wall, Ø12, cover 40 mm:
+        // d = 0.40 − 0.04 − 1.5 · 0.012 = 0.342 m, zi = 0.3078 m, x = 0.50 − 0.35 · 0.30 = 0.395 m; its weight 1.35 · 25 · 0.4 = 13.5 kN/m².
+        // Station A, 1500 kN/m centred: σ = 1500, σ' = 1486.5, Fs = 1486.5 · 0.395 · 0.1975 / 0.3078 = 376.76 kN/m, 8.665 cm²/m: 8 bars.
+        // Station B, 320 kN/m with its resultant 0.40 m off the axis: B' = 0.20 m, σ = 1600 (the harder press), σ' = 1586.5, the
+        // effective span 0.20 m cuts the crack short: Fs = 1586.5 · 0.20 · 0.295 / 0.3078 = 304.10 kN/m, 6.994 cm²/m: 7 bars.
+        // The footing is built for the one that needs the most steel: A, with 8 bars (the harder-pressed station gave 7).
+        var strip = new AnalyticalFooting("strip", 1.0, 1.0, 0.4, 1.0, 0.3, 0, null, 0.4);
+        var support = new AnalyticalSupport("strip", "Strip", SupportSpec.Fixed("test"), LineA: new Vec2(0, 0), LineB: new Vec2(6, 0), Width: 1.0, Bottom: -1.0, Top: -0.6) { Footing = strip };
+        // Two feet, each taking half of the 6 m run (3 m); the second turns 0.4 · 320 · 3 = 384 kN·m about the strip's axis.
+        var feet = new[]
+        {
+            new NodeReaction(new Vec3(1.5, 0, -1.0), [0, 0, 3 * (1500 - 13.5), 0, 0, 0]),
+            new NodeReaction(new Vec3(4.5, 0, -1.0), [0, 0, 3 * (320 - 13.5), 384, 0, 0]),
+        };
+        var loads = FootingDesign.Loads(support, [Static("uls/1", feet)]);
+        Assert.Equal([1500, 320], loads.Select(x => Math.Round(x.N, 6)));
+        Assert.Equal(0.4, loads[1].EB, 9);
+        var r = FootingDesign.Check(strip, loads, C25 with { Bar = 0.012 });
+        var tension = Get(r.Checks, "footing.tension");
+        Assert.Equal(1500, V(tension, "NEd"), 6);
+        Assert.Equal(376.756, V(tension, "Fs,max"), 3);
+        Assert.Equal(8.665, V(tension, "As,req"), 3);
+        Assert.Equal(8, r.Bars[1]);
+    }
+
+    [Fact]
+    public void A_combination_with_one_station_past_the_base_counts_once_among_the_combinations_that_press_the_footing()
+    {
+        // Each station of a strip is a load, and the message counts combinations: uls/1 has a fine station and one at e = 0.60 m of
+        // a 1.00 m strip (past B/2), uls/2 has one fine station. One of the two combinations is not verified, where counting loads read 1 of 3.
+        var strip = new AnalyticalFooting("strip", 1.0, 1.0, 0.4, 1.0, 0.3, 0, null, 0.4);
+        var r = FootingDesign.Check(strip,
+        [
+            new FootingLoad("uls/1", "One", 500, 0, 0), new FootingLoad("uls/1", "One", 500, 0, 0.6), new FootingLoad("uls/2", "Two", 500, 0, 0),
+        ], C25);
+        var outside = Get(r.Checks, "footing.outside");
+        Assert.Equal(1, V(outside, "combinations"), 12);
+        Assert.Contains("1 of the 2 combinations", outside.Note);
+        Assert.Equal("uls/1", outside.Combination);
     }
 
     [Fact]

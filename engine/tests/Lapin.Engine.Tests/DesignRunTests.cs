@@ -206,10 +206,53 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains("wall's own weight", (string?)wall["note"]);
         Assert.Equal("SR EN 1992-1-1 9.8.2", (string?)wall["clause"]);
         // A profile that names its own norm is cited there too (third review of the footing pull request).
-        ConcreteNdp.Register(new ConcreteNdp("test-footing-wall-norm", "Test: UNE EN 1992-1-1", Norm: "UNE EN 1992-1-1:2013"));
-        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "test-footing-wall-norm" });
+        // The profile is the project's own, in its rule pack: the static registry is shared by tests that run in parallel.
+        var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })!["id"]!;
+        f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = new JsonObject { ["profiles"] = new JsonArray(new JsonObject { ["name"] = "office", ["norm"] = "UNE EN 1992-1-1:2013" }) },
+        });
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "office" });
         var named = FootingCheck(Q(f, "check", new JsonObject { ["id"] = strip })["footings"]!.AsArray().Single()!.AsObject(), "footing.wall");
         Assert.Equal("UNE EN 1992-1-1:2013 9.8.2", (string?)named["clause"]);
+    }
+
+    [Fact]
+    public void A_short_strip_under_the_middle_of_a_wall_left_out_of_the_shells_is_not_verified_as_the_whole_strip_is()
+    {
+        // A 1.5 m brick wall is a line support (not a shell), and the mesh nodes of the
+        // floor on it, along its top edge, are restrained like its corners. A strip 2 m long under the middle of the wall holds only
+        // those nodes, none of the wall's own, and the wall's weight is outside what they give it all the same.
+        var f = LoadCaseTests.F();
+        var floor = (string)f.Run("storey.create", new JsonObject { ["name"] = "Mezzanine", ["elevation"] = 1.5, ["height"] = 3.0 })!["id"]!;
+        var wt = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "Brick 250", ["layers"] = new JsonArray(new JsonObject { ["material"] = "Brick", ["thickness"] = 0.25, ["core"] = true }),
+        })!["id"]!;
+        var slabType = (string)f.Run("architecture.createSlabType", new JsonObject
+        {
+            ["name"] = "Floor 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        (double, double)[] o = [(0, 0), (6, 0), (6, 4), (0, 4)];
+        for (var i = 0; i < 4; i++)
+        {
+            var w = f.Wall(o[i].Item1, o[i].Item2, o[(i + 1) % 4].Item1, o[(i + 1) % 4].Item2, wt, height: 1.5);
+            f.Run("element.setParam", new JsonObject { ["id"] = w, ["pset"] = "Pset_WallCommon", ["name"] = "LoadBearing", ["value"] = true });
+        }
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = floor, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["typeId"] = slabType });
+        f.Run("analysis.defaultCases", []);
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = floor, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 2 });
+        f.Run("analysis.setOptions", new JsonObject { ["shells"] = "slabs", ["meshSize"] = 0.5 });
+        var st = (string)f.Run("structure.createStripType", new JsonObject
+        {
+            ["name"] = "Strip 1000", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+            ["footingWidth"] = 1.0, ["footingHeight"] = 0.4, ["stemHeight"] = 1.4, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        var strip = (string)f.Run("structure.addStripFooting", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 2, ["y1"] = 0, ["x2"] = 4, ["y2"] = 0, ["typeId"] = st })!["id"]!;
+        var one = Q(f, "check", new JsonObject { ["id"] = strip })["footings"]!.AsArray().Single()!.AsObject();
+        Assert.False((bool)one["done"]!);
+        Assert.Contains("wall's own weight", (string?)FootingCheck(one, "footing.wall")["note"]);
     }
 
     [Fact]
@@ -361,7 +404,8 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     public void A_pads_seismic_load_takes_the_feet_combined_reaction_in_the_vertical_and_checks_complete()
     {
         // One foot per pad: the footing's vertical force under a seismic bound is that foot's own, gravity ± AEd of its reaction (the
-        // run's own combination of the modes), whichever way its modes are summed first, and the pad's weight 1.35 · 25 · 3.2 = 108 kN goes on it.
+        // run's own combination of the modes), whichever way its modes are summed first, and the pad's weight goes on it at 1.0, as the seismic
+        // combination takes the permanent load (G + ψ2 Q + AEd): 25 · 3.2 = 80 kN.
         var t = AnalysisRunTests.Frame6x4(footings: false);
         var f = t.F;
         var pads = PadsUnderTheCorners(t);
@@ -380,7 +424,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         var seismic = reactions.Select((r, i) => (r, load: loads[i])).Where(x => x.r.Seismic).ToList();
         Assert.Equal(["seismic/+", "seismic/-"], seismic.Select(x => x.r.Key).Order());
         foreach (var (r, load) in seismic)
-            Assert.Equal(r.Nodes.Single().R[2] + r.Sign * aed + 108, load.N, 6);
+            Assert.Equal(r.Nodes.Single().R[2] + r.Sign * aed + 80, load.N, 6);
         // An earthquake of 0.30 g with no behaviour factor tips the frame over a 2.00 m pad: the resultant of a bound falls past the base,
         // where the soil's pressure is not worked out, and the footing says so instead of passing on the other combinations alone.
         var one = Q(f, "check", new JsonObject { ["id"] = pads[0] })["footings"]!.AsArray().Single()!.AsObject();
@@ -388,6 +432,37 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.StartsWith("seismic/", (string?)outside["combination"]);
         Assert.False((bool)outside["done"]!);
         Assert.False((bool)one["done"]!);
+    }
+
+    [Fact]
+    public void A_pads_weight_takes_the_factor_each_combination_gives_the_permanent_load()
+    {
+        // The footing's weight is a permanent action. With 6.10a and 6.10b (ξ = 0.85), a wind case and
+        // an earthquake the combinations give the permanent load 1.35 (6.10a), 0.85 · 1.35 = 1.1475 (6.10b), 1.0 (wind uplift, γG,inf)
+        // and 1.0 (the seismic bounds' G + ψ2 Q); the pad of 2.00 × 2.00 × 0.80 m weighs 25 · 3.2 = 80 kN, on its foot's own reaction.
+        var t = AnalysisRunTests.Frame6x4(footings: false);
+        var f = t.F;
+        var pads = PadsUnderTheCorners(t);
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 3, ["caseId"] = LoadCaseTests.IdOf(f, "Q-A") });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 1, ["caseId"] = LoadCaseTests.IdOf(f, "W") });
+        f.Run("analysis.setCombinationOptions", new JsonObject { ["expression"] = "6.10ab" });
+        SeismicOfTheFlatSlab(f);
+        var a = AnalysisRun.For(f.Session.Reader);
+        var support = a.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Distinct().Single(x => x.SourceId == pads[0]);
+        var reactions = a.UlsReactions(support);
+        var factors = reactions.ToDictionary(r => r.Key, r => r.PermanentFactor);
+        Assert.Equal(1.35, factors["uls/6.10a"]!.Value, 12);
+        Assert.Equal(1.1475, factors[$"uls/{LoadCaseTests.IdOf(f, "Q-A")}"]!.Value, 12);
+        Assert.Equal(1.0, factors["uls/wind-uplift"]!.Value, 12);
+        Assert.Equal(1.0, factors["seismic/+"]!.Value, 12);
+        var loads = FootingDesign.Loads(support, reactions);
+        for (var i = 0; i < reactions.Count; i++)
+        {
+            var factor = reactions[i].PermanentFactor ?? FootingDesign.GammaG;
+            Assert.Equal(factor, loads[i].WeightFactor, 12);
+            if (!reactions[i].Seismic) Assert.Equal(reactions[i].Nodes.Single().R[2] + 80 * factor, loads[i].N, 6);
+        }
     }
 
     [Fact]
