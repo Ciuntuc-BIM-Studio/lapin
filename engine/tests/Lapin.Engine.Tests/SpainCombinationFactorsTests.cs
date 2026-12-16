@@ -265,15 +265,45 @@ public class SpainCombinationFactorsTests
         var kinds = new JsonObject { ["earth"] = new JsonObject { ["unfavourable"] = 1.4, ["favourable"] = 0.6 } };
         JsonObject Pack(string set, JsonObject body) => new() { ["sets"] = new JsonObject { [set] = body } };
         // asce7 without a list takes its own formulas and a listed set its factors as written: neither reads a kind, so one is refused, with why.
-        var asce = Assert.Throws<CommandException>(() => s.Check(Pack("asce7", new JsonObject { ["permanentKinds"] = kinds.DeepClone() })));
+        var asce = Assert.Throws<CommandException>(() => s.CheckGiven(Pack("asce7", new JsonObject { ["permanentKinds"] = kinds.DeepClone() })));
         Assert.Contains("ASCE 7", asce.Message);
         var listed = new JsonObject { ["factors"] = new JsonObject { ["G"] = 1.35, ["Q"] = 1.5 } };
-        var withList = Assert.Throws<CommandException>(() => s.Check(Pack("mine", new JsonObject { ["combinations"] = new JsonArray(listed.DeepClone()), ["permanentKinds"] = kinds.DeepClone() })));
+        var withList = Assert.Throws<CommandException>(() => s.CheckGiven(Pack("mine", new JsonObject { ["combinations"] = new JsonArray(listed.DeepClone()), ["permanentKinds"] = kinds.DeepClone() })));
         Assert.Contains("list of combinations", withList.Message);
         // A listed set made from es keeps no kind it would only inherit, so the pack reads back as the generator uses it.
-        var fromEs = s.Check(Pack("es", new JsonObject { ["combinations"] = new JsonArray(listed.DeepClone()) }));
+        var fromEs = s.CheckGiven(Pack("es", new JsonObject { ["combinations"] = new JsonArray(listed.DeepClone()) }));
         Assert.Null(fromEs["sets"]!["es"]!["permanentKinds"]);
         // Lapin's own asce7 holds none, as before.
         Assert.Null(LoadRuleSection.Instance.Default["sets"]!["asce7"]!["permanentKinds"]);
+        // The refusal is of a pack as it is written: the command that makes one takes the same check.
+        var f = LoadCaseTests.F();
+        var made = Assert.Throws<CommandException>(() => f.Run("rules.create", new JsonObject { ["name"] = "Mixed", ["def"] = new JsonObject { ["loads"] = Pack("es", new JsonObject { ["combinations"] = new JsonArray(listed.DeepClone()), ["permanentKinds"] = kinds.DeepClone() }) } }));
+        Assert.Contains("list of combinations", made.Message);
+    }
+
+    [Fact]
+    public void Two_packs_that_each_pass_may_be_stacked_with_the_kinds_of_one_under_the_list_of_the_other()
+    {
+        // The lower pack gives es its earth pressure and an imposed load; the upper gives es a list of combinations. Each is fine alone,
+        // and the stack reads them together: the list is used (it reads no kind), and the imposed load is not lost with the loads section.
+        var f = LoadCaseTests.F();
+        string Make(string name, JsonObject loads) => (string)f.Run("rules.create", new JsonObject { ["name"] = name, ["def"] = new JsonObject { ["loads"] = loads } })!["id"]!;
+        var lower = Make("Earth under", new JsonObject
+        {
+            ["sets"] = new JsonObject { ["es"] = new JsonObject { ["permanentKinds"] = new JsonObject { ["earth"] = new JsonObject { ["unfavourable"] = 1.4, ["favourable"] = 0.6 } } } },
+            ["imposed"] = new JsonObject { ["A"] = 9 },
+        });
+        var upper = Make("List over", new JsonObject
+        {
+            ["sets"] = new JsonObject { ["es"] = new JsonObject { ["combinations"] = new JsonArray(new JsonObject { ["factors"] = new JsonObject { ["G"] = 1.6, ["Q"] = 1.7 } }) } },
+        });
+        f.Run("rules.setStack", new JsonObject { ["ids"] = new JsonArray(lower, upper) });
+
+        Assert.Equal(9.0, LoadRuleSection.Imposed(f.Model, "A"));
+        var es = LoadRuleSection.Sets(f.Model)["es"];
+        Assert.Single(es.Listed);
+        Assert.Empty(es.PermanentKinds);
+        var shown = RulePacks.Section(f.Model, f.Session.Reader.Services, "loads");
+        Assert.Equal(9.0, (double)shown["imposed"]!["A"]!);
     }
 }

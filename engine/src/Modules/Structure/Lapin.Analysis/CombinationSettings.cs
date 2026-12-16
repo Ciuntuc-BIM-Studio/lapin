@@ -109,9 +109,9 @@ public sealed record CombinationSettings
     /// unfavourable and 0.80 favourable for the self weight and the weight of the ground, γQ 1.5; earth pressure 1.35 and 0.70, water
     /// pressure 1.20 and 0.90 (<see cref="FactorSet.PermanentKinds"/>). Table 4.2 (SE-11), ψ: A and B 0.7/0.5/0.3 (Lapin's A, A-stairs,
     /// A-balcony and B); C and D 0.7/0.7/0.6 (C1 to C5, D1, D2); its E, traffic and parking of vehicles under 30 kN, 0.7/0.7/0.6
-    /// (Lapin's F); its G, roofs for maintenance only, 0/0/0 (Lapin's H); snow up to 1000 m 0.5/0.2/0 (above it 0.7/0.5/0.2, the
-    /// project's own ψ: the set's zones are by s0,k); wind 0.6/0.5/0. Storage (E1) and vehicles of 30 to 160 kN (G) have no row in the
-    /// table and keep EN's; its temperature and ground actions are not categories. The Código Estructural's application guide to
+    /// (Lapin's F); its G, roofs for maintenance only, 0/0/0 (Lapin's H); snow up to 1000 m 0.5/0.2/0 at every s0,k (the set has no
+    /// snow zones, so a site above 1000 m, 0.7/0.5/0.2, takes the project's own ψ); wind 0.6/0.5/0. Storage (E1) and vehicles of
+    /// 30 to 160 kN (G) have no row in the table and keep EN's; its temperature and ground actions are not categories. The Código Estructural's application guide to
     /// concrete buildings reprints both tables (1.6.4.a, 1.6.3.a) with two misprints in ψ (B's ψ1 and snow's ψ2 above 1000 m): the DB SE wins.
     /// </summary>
     public static readonly FactorSet EsSet = new(Es, "CTE DB SE (Spain)", 1.35, 0.80, 1.5, TableFrom(c => c switch
