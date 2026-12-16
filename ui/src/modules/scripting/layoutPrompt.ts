@@ -406,7 +406,7 @@ function briefFix(c: LayoutCheck): string {
   if (c.need.startsWith('brief storeys')) return 'give the layout exactly these storeys, each with its own cut tree';
   if (c.need === 'brief stair on every storey') return 'put the stair, and the hall beside it, in the same place in every storey\'s cut tree';
   if (c.need.endsWith(': nothing else')) return `take them out of the programme and of ${storey}'s cut tree, giving their part to a room the brief asks for`;
-  if (/m², more than/.test(c.why) && !/the layout has/.test(c.why)) return 'move a cut so that it is about that size';
+  if (/more than \d+ %\)/.test(c.why) && !/the layout has/.test(c.why)) return 'move a cut (its position in metres or the axes) so that the room is about that size';
   return `add or move rooms so that ${storey}'s cut tree holds exactly that (a room the brief puts on ${storey} is in ${storey}'s tree, never another storey's)`;
 }
 

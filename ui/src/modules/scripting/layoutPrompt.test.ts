@@ -196,14 +196,16 @@ describe('the brief, summarised and checked', () => {
       { need: 'brief E: 2 bedroom', ok: false, why: 'the brief asks for 2 bedroom on E; the layout has none there; on P: bed1, bed2' },
       { need: 'brief P: nothing else', ok: false, why: 'not in the brief for P: study (Office)' },
       { need: 'brief stair on every storey', ok: false, why: 'the brief has 2 storeys, so a stair on each; the layout has no stair on E' },
+      { need: 'brief P: living 25', ok: false, why: 'the brief asks for about 25 m²; living is 20.61 m² net (−18 %, more than 15 %)' },
     ]));
-    expect(briefFailures(v).map((c) => c.need)).toEqual(['brief E: 2 bedroom', 'brief P: nothing else', 'brief stair on every storey']);
+    expect(briefFailures(v).map((c) => c.need)).toEqual(['brief E: 2 bedroom', 'brief P: nothing else', 'brief stair on every storey', 'brief P: living 25']);
     const p = formatBriefRepairPrompt(ANSWER, v, ['brief P: living, kitchen, hall, stair', 'brief E: 2 bedroom, bath, hall, stair']);
     expect(p).toContain('brief E: 2 bedroom, bath, hall, stair');
     expect(p).toContain('- brief E: 2 bedroom: the brief asks for 2 bedroom on E; the layout has none there; on P: bed1, bed2. Fix: add or move rooms so that E\'s cut tree holds exactly that');
     expect(p).toContain('not in the brief for P: study (Office). Fix: take them out of the programme and of P\'s cut tree');
     expect(p).toContain('the same place in every storey\'s cut tree');
-    expect(briefVerdictLine(v)).toBe('Brief checks: 1 of 4 met.');
+    expect(briefVerdictLine(v)).toBe('Brief checks: 1 of 5 met.');
+    expect(p).toContain('more than 15 %). Fix: move a cut');
     expect(briefVerdictLine(await checkLayoutParts(ANSWER, async () => okRead([{ ok: true }])))).toBeNull();
     expect(briefTaskLines(['brief P: a', 'brief E: b', 'brief roof: flat'])).toContain('with the stair in the same place on every storey');
     expect(briefTaskLines(['brief P: a'])).not.toContain('same place on every storey');
