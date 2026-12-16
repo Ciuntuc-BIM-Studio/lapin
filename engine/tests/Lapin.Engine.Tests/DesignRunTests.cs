@@ -265,6 +265,38 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.All(after.Nodes.Where(n => n.Support is { ForFrame: not null }), n => Assert.NotNull(n.Restraints));
     }
 
+    [Fact]
+    public void A_strip_under_a_wall_between_two_steel_column_bases_holds_every_foot_of_the_wall_not_only_its_two_ends()
+    {
+        // Fourth review of the footing pull request: the bases of two steel columns replace the strip as the support of the wall's two
+        // end nodes, and the wall's intermediate foot nodes (restrained like its ends) were looked up among the supports the nodes carry,
+        // which no longer held the strip: the strip was checked with the two end reactions alone and none of the wall's own.
+        // The steel hall's first two columns on one line stand 6 m apart; a concrete wall and a strip run between their feet.
+        var f = new Fixture(new Lapin.Architecture.ArchitectureModule(), new Lapin.Structure.StructureModule(), new Lapin.Steel.SteelModule(), new Lapin.Drafting.DraftingModule(), new Lapin.Studio.StudioModule(), new AnalysisModule());
+        f.Run("steel.addHall", new JsonObject { ["storeyId"] = f.Storey, ["attrs"] = new JsonObject() });
+        f.Run("analysis.defaultCases", []);
+        var wt = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "C25 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        var st = (string)f.Run("structure.createStripType", new JsonObject
+        {
+            ["name"] = "Strip 1000", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+            ["footingWidth"] = 1.0, ["footingHeight"] = 0.4, ["stemHeight"] = 1.4, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        f.Wall(0, 0, 0, 6, wt, height: 3);
+        var strip = (string)f.Run("structure.addStripFooting", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 0, ["y2"] = 6, ["typeId"] = st })!["id"]!;
+        var structural = AnalysisRun.Of(f.Session.Reader).Problem;
+        var raw = structural.Problem;
+        var support = structural.Model.GroundSupports.Single(s => s.Footing?.Kind == "strip");
+        var held = structural.NodesHeldBy(support);
+        // Every restrained node at the wall's foot, ends and mesh nodes between them, is the strip's.
+        var onTheWall = Enumerable.Range(0, raw.Nodes.Count)
+            .Where(n => raw.Held[n] != null && Math.Abs(raw.Nodes[n].X) < 0.01 && raw.Nodes[n].Y > -0.01 && raw.Nodes[n].Y < 6.01 && Math.Abs(raw.Nodes[n].Z) < 0.01).ToList();
+        Assert.True(onTheWall.Count > 2, $"the wall's foot has {onTheWall.Count} restrained nodes");
+        Assert.Equal(onTheWall.OrderBy(n => n), held.OrderBy(n => n));
+    }
+
     /// <summary>A pad type of 2.00 × 2.00 m, <paramref name="height"/> deep, of C25/30.</summary>
     static string PadType(Fixture f, double height = 0.8) => (string)f.Run("structure.createPadType", new JsonObject
     {

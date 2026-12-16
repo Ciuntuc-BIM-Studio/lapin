@@ -76,6 +76,17 @@ describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', ()
     }
   });
 
+  it('puts a footing\'s name into the note as it was typed when the name holds a dollar sign (fourth review of the footing pull request)', () => {
+    // String.replace reads $&, $$, $` and $' in a replacement string: the translated note was put into the text as such, so a name
+    // like "P$&1" came out as the whole English note in its place.
+    const names = "P$&1 (on piles), P$$2 (on springs), P$'3 (not concrete), P$`4 (on piles)";
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const note = translate(notChecked(names), l)!;
+      for (const name of ['P$&1 (', 'P$$2 (', "P$'3 (", 'P$`4 (']) expect(note, `${l} ${name}`).toContain(name);
+      expect(note, l).not.toContain('Footings not checked');
+    }
+  });
+
   it('counts the bars in the plural of Russian, Ukrainian, Polish and Lithuanian (third review of the footing pull request)', () => {
     const bars = (count: number, l: 'ru' | 'uk' | 'pl' | 'lt') => translate(`${count} bars/m · 4.48 cm²/m required`, l)!;
     // Russian and Ukrainian: 1 and 21 take the singular, 2–4 and 22–24 the few form, 5, 11–14 and 20 the many form.

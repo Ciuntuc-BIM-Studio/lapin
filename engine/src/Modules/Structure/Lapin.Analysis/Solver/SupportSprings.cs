@@ -249,7 +249,9 @@ public sealed partial class StructuralProblem
     void RecordHolders()
     {
         var held = new Dictionary<AnalyticalSupport, List<int>>();
-        var supports = Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Distinct().ToList();
+        // The ground supports come after those the nodes carry: a strip whose both ends are steel column bases carries no node, and the
+        // wall's foot nodes between the ends (restrained like them) are found under it only through this list.
+        var supports = Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Concat(Model.GroundSupports).Distinct().ToList();
         var anode = NodeIndex.ToDictionary(x => x.Value, x => x.Key);
         for (var n = 0; n < Problem.Nodes.Count; n++)
         {
