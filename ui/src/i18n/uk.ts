@@ -31,6 +31,12 @@ export const UK: Record<string, string> = {
   "Walls moved by hand": "Стіни, переміщені вручну",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Лишається там, де поставлений, або там, де його стіни переміщено вручну, з точністю до міліметра; якщо вимкнено, переходить на модуль 10 см",
   "Exact (not on the 10 cm module)": "Точно (не на модулі 10 см)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Організація",
+  "Tool column: show or hide": "Колонка інструментів: показати або сховати",
+  "Show the tool column": "Показати колонку інструментів",
+  "Hide the tool column": "Сховати колонку інструментів",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Інструменти стрічки за функціями в колонці біля лівого краю: група розкривається, щоб показати свої інструменти. Стрічка лишається як є.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Показати інфопанель",
   "Fold the Info bar to one line": "Згорнути інфопанель в один рядок",

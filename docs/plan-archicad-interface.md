@@ -36,14 +36,18 @@ Stil de mouse ArchiCAD-like (status bar); paleta de metode a uneltei active (ca 
 - **A0. Cercetarea utilizatorilor.** Ce vor de fapt cei care cer varianta ArchiCAD: aspectul (coloană de unelte, bară de informații), tastele, pictogramele? Se întreabă în subiectul 539 și se adună din rapoarte. Fără cod.
 - **A1. Presetul de taste ArchiCAD** (mic): al treilea preset, pentru comenzile existente în Lapin; cele care lipsesc rămân nemapate și se spune. *Construit (decizia 3760): „ArchiCAD-like” în Keyboard shortcuts → Preset.*
 - **A2. Bara de informații** (mijlociu): un panou de sus, peste vedere, care arată și editează setările uneltei active (tipul, dimensiunile, metoda); aceleași câmpuri ca azi în bară și în Properties, un singur loc; de ascuns/arătat. *Construit (deciziile 3759 și 3762): cadrul aranjamentului opțional „Info bar layout” (`ui/src/app/layoutStyle.ts`, `ui/src/shell/layoutParts.tsx`) și bara (`ui/src/shell/InfoBar.tsx`). A3–A5 își adaugă piesa în `LAYOUT_PARTS`/`LAYOUT_COMPONENTS`.*
-- **A3. Coloana de unelte** (mare): unelte grupate pe funcții pe marginea stângă, cu aceleași comenzi ca ribbon-ul; un mod de interfață „Coloană” care ascunde ribbon-ul.
+- **A3. Coloana de unelte** (mare): unelte grupate pe funcții pe marginea stângă, cu aceleași comenzi ca ribbon-ul; un mod de interfață „Coloană” care ascunde ribbon-ul. *Construit (decizia 3763), fără modul care ascunde ribbon-ul (decizia 3765): ribbon-ul rămâne mereu.*
 - **A4. Navigatorul** (mijlociu): un panou cu harta proiectului, a vederilor și a foilor, peste ce arată deja browserul de proiect.
 - **A5. Meniuri clasice** (mijlociu), numai în modul fără ribbon.
-- **A6. Pictogramele proprii** (continuu): un set desenat de la zero, introdus treptat, cu verificare de lizibilitate la dimensiuni mici.
+- **A6. Pictogramele proprii** (continuu): un set desenat de la zero, introdus treptat, cu verificare de lizibilitate la dimensiuni mici. *Început construit (deciziile 3764 și 3765): 29 de pictograme în `ui/src/icons/column.json`, la grosimea setului vechi (1,5), rafinate după un tabel de contact la 16, 24 și 64 px.*
 
 ## 6. Decizii pentru Ionuț
 
-1. Ordinea etapelor și dacă A0 (întrebarea către utilizatori) se face întâi.
-2. Numele pieselor noi („Info bar”, „Tool column”, „Project map” sau altele).
-3. Cine desenează pictogramele (un designer, tu, sau generate și rafinate) și sub ce licență.
-4. Dacă varianta cu meniuri clasice (A5) merită, având în vedere părerea lui darlie.
+Răspunsurile lui Ionuț din 16.12.2026 (decizia 3765):
+
+1. **Numele rămân:** „Info bar layout”, „Project map”, „Tool column”, iar grupurile coloanei Select / Design / Document / Organise.
+2. **Pictogramele se rafinează din setul desenat** (`ui/src/icons/column.json` și `column.tsx`, 29 de pictograme), nu le redesenează altcineva.
+3. **Grosimile se aliniază:** pictogramele coloanei au grosimea setului existent (1,5 pe grila de 24, valoarea implicită din `ui/src/icons/index.tsx`), nu 2.
+4. **Ribbon-ul rămâne mereu, așa cum e construit:** nu există un mod „Coloană” care să-l ascundă. Meniurile clasice (A5, construite de altă sesiune) sunt cele care oferă meniuri în locul ribbon-ului.
+
+Ordinea etapelor, felul în care se întreabă utilizatorii (A0) și părerea lui darlie despre meniurile clasice rămân cum au fost hotărâte în deciziile 3759–3764.

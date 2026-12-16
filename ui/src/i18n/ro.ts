@@ -29,6 +29,12 @@ export const RO: Record<string, string> = {
   "Walls moved by hand": "Pereți mutați manual",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Rămâne unde e pus sau unde i-au fost mutați pereții manual, la milimetru; dezactivat, trece pe modulul de 10 cm",
   "Exact (not on the 10 cm module)": "Exact (nu pe modulul de 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organizare",
+  "Tool column: show or hide": "Coloana de unelte: arată sau ascunde",
+  "Show the tool column": "Arată coloana de unelte",
+  "Hide the tool column": "Ascunde coloana de unelte",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Uneltele ribbon-ului pe funcții, într-o coloană pe marginea din stânga: un grup se deschide ca să-și arate uneltele. Ribbon-ul rămâne cum este.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Arată bara de informații",
   "Fold the Info bar to one line": "Pliază bara de informații pe un rând",

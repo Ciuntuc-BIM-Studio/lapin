@@ -21,6 +21,7 @@ import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbon
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
 import { setProjectMapOpen, useProjectMapShown } from './projectMapState';
+import { setToolColumnOpen, useToolColumnShown } from './toolColumnState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
 import { LayoutStyleChoice } from './layoutParts';
 
@@ -60,6 +61,7 @@ export function InterfaceDialog() {
   const keys = bindingText('app.interface');
   const sides = usePanels((p) => layoutName(p));
   const mapOpen = useProjectMapShown();
+  const columnOpen = useToolColumnShown();
   const newFrame = useDialogFrames((f) => f.newFrame);
   const setNewFrame = useDialogFrames((f) => f.setNewFrame);
   const suggestOn = usePrefs((p) => p.suggestTools);
@@ -185,6 +187,13 @@ export function InterfaceDialog() {
                 ))}
                 {sides === 'custom' && <button type="button" role="radio" aria-checked className="seg-item on" disabled>Custom</button>}
               </div>
+            </div>
+            <div className="part-row" data-testid="tool-column-row">
+              <span className="part-label">Tool column</span>
+              <div className="seg small" role="group" aria-label="Tool column">
+                <label className="check small"><input type="checkbox" data-field="tool-column" checked={columnOpen} onChange={(e) => setToolColumnOpen(e.target.checked)} /> <span>Show the tool column</span></label>
+              </div>
+              <span className="muted small">The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.</span>
             </div>
             <div className="part-row" data-testid="project-map-row">
               <span className="part-label">Project map</span>

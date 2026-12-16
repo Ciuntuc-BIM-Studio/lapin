@@ -31,6 +31,12 @@ export const RU: Record<string, string> = {
   "Walls moved by hand": "Стены, перемещённые вручную",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Остаётся там, где поставлен, или там, где его стены перемещены вручную, с точностью до миллиметра; если выключено, переходит на модуль 10 см",
   "Exact (not on the 10 cm module)": "Точно (не на модуле 10 см)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Организация",
+  "Tool column: show or hide": "Колонка инструментов: показать или скрыть",
+  "Show the tool column": "Показать колонку инструментов",
+  "Hide the tool column": "Скрыть колонку инструментов",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Инструменты ленты по функциям в колонке у левого края: группа раскрывается, чтобы показать свои инструменты. Лента остаётся как есть.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Показать инфопанель",
   "Fold the Info bar to one line": "Свернуть инфопанель в одну строку",

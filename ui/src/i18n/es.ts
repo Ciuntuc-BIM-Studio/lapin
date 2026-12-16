@@ -31,6 +31,12 @@ export const ES: Record<string, string> = {
   "Walls moved by hand": "Muros movidos a mano",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Se queda donde se coloca o donde se movieron a mano sus muros, al milímetro; desactivado, pasa al módulo de 10 cm",
   "Exact (not on the 10 cm module)": "Exacto (no en el módulo de 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organizar",
+  "Tool column: show or hide": "Columna de herramientas: mostrar u ocultar",
+  "Show the tool column": "Mostrar la columna de herramientas",
+  "Hide the tool column": "Ocultar la columna de herramientas",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Las herramientas de la cinta por función en una columna en el borde izquierdo: un grupo se abre para mostrar sus herramientas. La cinta queda como está.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Mostrar la barra de información",
   "Fold the Info bar to one line": "Plegar la barra de información a una línea",

@@ -40,6 +40,12 @@ export const JA: Record<string, string> = {
   "Walls moved by hand": "手動で移動した壁",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "置いた位置、または壁を手動で移動した位置にミリ単位で保持。オフにすると10 cmモジュールに乗ります",
   "Exact (not on the 10 cm module)": "正確(10 cmモジュール上ではない)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "整理",
+  "Tool column: show or hide": "ツール列を表示または非表示",
+  "Show the tool column": "ツール列を表示",
+  "Hide the tool column": "ツール列を非表示",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "リボンのツールを機能別に左端の列に並べます。グループを開くとそのツールが表示されます。リボンはそのままです。",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "情報バーを表示",
   "Fold the Info bar to one line": "情報バーを1行にたたむ",

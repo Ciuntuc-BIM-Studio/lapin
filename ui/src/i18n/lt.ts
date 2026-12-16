@@ -39,6 +39,12 @@ export const LT: Record<string, string> = {
   "Walls moved by hand": "Rankiniu būdu perkeltos sienos",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Lieka ten, kur padėtas arba kur rankiniu būdu perkeltos jo sienos, milimetro tikslumu; išjungus, pereina į 10 cm modulį",
   "Exact (not on the 10 cm module)": "Tiksliai (ne 10 cm modulyje)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Tvarkyti",
+  "Tool column: show or hide": "Įrankių stulpelis: rodyti arba slėpti",
+  "Show the tool column": "Rodyti įrankių stulpelį",
+  "Hide the tool column": "Slėpti įrankių stulpelį",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Juostos įrankiai pagal paskirtį stulpelyje kairėje pusėje: grupė atsiveria parodyti savo įrankius. Juosta lieka tokia, kokia yra.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Rodyti informacijos juostą",
   "Fold the Info bar to one line": "Suskleisti informacijos juostą į vieną eilutę",

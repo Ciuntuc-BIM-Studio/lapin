@@ -87,6 +87,7 @@ import { openPlaceOnSheet, PlaceOnSheetDialog } from './shell/PlaceOnSheetDialog
 import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
 import { LayoutSlot } from './shell/layoutParts';
+import { ToolColumn } from './shell/ToolColumn';
 import { EdgePalette } from './shell/EdgePalette';
 import { OnboardingMissions } from './shell/OnboardingMissions';
 import { useOnboarding } from './app/onboarding';
@@ -629,6 +630,7 @@ function Workspace() {
       <div className="side-rails">
       <PartBoundary part="Quick tools rail" overlay><LeftRail /></PartBoundary>
       <LayoutSlot at="leftEdge" />
+      <PartBoundary part="Tool column" overlay><ToolColumn /></PartBoundary>
       <RibbonSide>
       <div className="body" style={{ gridTemplateColumns: columns(panels) }}>
         <SideColumn side="left" />

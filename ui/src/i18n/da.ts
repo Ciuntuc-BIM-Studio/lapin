@@ -31,6 +31,12 @@ export const DA: Record<string, string> = {
   "Walls moved by hand": "Manuelt flyttede vægge",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Bliver hvor den er placeret, eller hvor dens vægge er flyttet i hånden, på millimeteren; slået fra går den på 10 cm-modulet",
   "Exact (not on the 10 cm module)": "Præcis (ikke på 10 cm-modulet)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organisér",
+  "Tool column: show or hide": "Værktøjskolonne: vis eller skjul",
+  "Show the tool column": "Vis værktøjskolonnen",
+  "Hide the tool column": "Skjul værktøjskolonnen",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Båndets værktøjer efter funktion i en kolonne i venstre kant: en gruppe åbnes for at vise sine værktøjer. Båndet er uændret.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Vis infolinjen",
   "Fold the Info bar to one line": "Fold infolinjen sammen til én linje",

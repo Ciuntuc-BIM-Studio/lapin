@@ -17,8 +17,10 @@ import { InfoBar } from './InfoBar';
  * here: registering it offers it in View → Interface… and lets the layout show the window by default (`projectMapState.ts`).
  */
 const ProjectMapPart = () => null;
+/** The tool column (A3) likewise: the Workspace draws it beside the quick tools' rail, shown at any time from View → Panels (`toolColumnState.ts`). */
+const ToolColumnPart = () => null;
 
-export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { infoBar: InfoBar, projectMap: ProjectMapPart };
+export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { infoBar: InfoBar, toolColumn: ToolColumnPart, projectMap: ProjectMapPart };
 
 /** The parts built so far: those the Interface dialog offers. */
 export const builtLayoutParts = (): LayoutPartDef[] => LAYOUT_PARTS.filter((p) => !!LAYOUT_COMPONENTS[p.id]);

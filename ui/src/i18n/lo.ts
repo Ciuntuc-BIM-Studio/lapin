@@ -31,6 +31,12 @@ export const LO: Record<string, string> = {
   "Walls moved by hand": "ກຳແພງທີ່ຍ້າຍດ້ວຍມື",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "ຄົງຢູ່ບ່ອນທີ່ວາງໄວ້ ຫຼື ບ່ອນທີ່ກຳແພງຖືກຍ້າຍດ້ວຍມື ຕາມມິນລິແມັດ; ຖ້າປິດ ຈະຍ້າຍໄປຢູ່ໂມດູນ 10 cm",
   "Exact (not on the 10 cm module)": "ຕາມຈິງ (ບໍ່ຢູ່ໂມດູນ 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "ຈັດລະບຽບ",
+  "Tool column: show or hide": "ຖັນເຄື່ອງມື: ສະແດງ ຫຼື ເຊື່ອງ",
+  "Show the tool column": "ສະແດງຖັນເຄື່ອງມື",
+  "Hide the tool column": "ເຊື່ອງຖັນເຄື່ອງມື",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "ເຄື່ອງມືຂອງ ribbon ແຍກຕາມໜ້າທີ່ໃນຖັນທີ່ຂອບຊ້າຍ: ກຸ່ມຈະເປີດເພື່ອສະແດງເຄື່ອງມືຂອງມັນ. Ribbon ຍັງຄືເກົ່າ.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "ສະແດງແຖບຂໍ້ມູນ",
   "Fold the Info bar to one line": "ພັບແຖບຂໍ້ມູນໃຫ້ເຫຼືອແຖວດຽວ",

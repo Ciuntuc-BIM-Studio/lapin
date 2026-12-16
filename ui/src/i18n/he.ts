@@ -45,6 +45,12 @@ export const HE: Record<string, string> = {
   "Walls moved by hand": "קירות שהוזזו ידנית",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "נשאר במקום שבו הוצב או שבו הוזזו קירותיו ידנית, עד המילימטר; כבוי, הוא עובר למודול של 10 cm",
   "Exact (not on the 10 cm module)": "מדויק (לא על מודול 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "ארגון",
+  "Tool column: show or hide": "עמודת כלים: הצג או הסתר",
+  "Show the tool column": "הצג את עמודת הכלים",
+  "Hide the tool column": "הסתר את עמודת הכלים",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "כלי הסרט לפי תפקיד בעמודה בקצה השמאלי: קבוצה נפתחת כדי להציג את הכלים שלה. הסרט נשאר כפי שהוא.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "הצג את סרגל המידע",
   "Fold the Info bar to one line": "קפל את סרגל המידע לשורה אחת",

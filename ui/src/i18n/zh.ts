@@ -31,6 +31,12 @@ export const ZH: Record<string, string> = {
   "Walls moved by hand": "手动移动的墙",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "保持在放置的位置或其墙被手动移动到的位置,精确到毫米;关闭后则落到 10 cm 模数上",
   "Exact (not on the 10 cm module)": "精确(不在 10 cm 模数上)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "整理",
+  "Tool column: show or hide": "工具列：显示或隐藏",
+  "Show the tool column": "显示工具列",
+  "Hide the tool column": "隐藏工具列",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "功能区的工具按功能排在左边缘的一列中：展开一个分组即可看到其中的工具。功能区保持原样。",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "显示信息栏",
   "Fold the Info bar to one line": "将信息栏折叠为一行",
