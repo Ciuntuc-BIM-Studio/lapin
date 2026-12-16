@@ -11,6 +11,31 @@ export type Facing = 'N' | 'S' | 'E' | 'W';
 
 export interface ShellRing { points: XY[]; hole: boolean; area: number }
 export interface ShellSegment { id: string; a: XY; b: XY; length: number; facing: Facing | null; hole: boolean; axis: string | null }
+/** A knife on a storey (stage 3, decision 3670): a line across `dir` (`x`: at an x), with its reference. */
+export interface ShellKnife {
+  id: string;
+  dir: 'x' | 'y';
+  at: number;
+  /** axis (on a grid axis), offset (an axis and a distance), value (a notebook's value), free (on the 10 cm module). */
+  kind: 'axis' | 'offset' | 'value' | 'free';
+  axis: string | null;
+  offset: number | null;
+  value: string | null;
+  /** As the space layout's text writes it (`B+1.2`), and as the plan shows it (`B + 1.20`). */
+  ref: string;
+  label: string;
+  /** A grid axis: it cuts every storey by itself. */
+  auto: boolean;
+  every: boolean;
+  from: number;
+  to: number;
+  fromKnife: string | null;
+  toKnife: string | null;
+  a: XY;
+  b: XY;
+}
+/** A cell: a piece of the footprint between knives (§2.4). Its id names what bounds its south-west corner (`B.1`). */
+export interface ShellCell { id: string; area: number; seed: XY; space: string | null; rects: [number, number, number, number][] }
 export interface ShellStorey {
   /** The footprint's stable id: shellId/storeyId. */
   id: string;
@@ -31,11 +56,22 @@ export interface ShellStorey {
   terraces: ShellRing[];
   cantilevers: ShellRing[];
   problems: string[];
-  /** What the last build made here: its rooms, floors and each side's walls. */
-  built?: { rooms: string[]; floors: string[]; walls: Record<string, string[]> };
+  knives?: ShellKnife[];
+  cells?: ShellCell[];
+  /** What the last build made here: its rooms, floors, each side's and knife's walls, each cell's room. */
+  built?: { rooms: string[]; floors: string[]; walls: Record<string, string[]>; knives?: Record<string, string[]>; cells?: Record<string, string> };
 }
 export interface ShellParam { key: string; label: string; kind: string; value: number | null; derived: boolean; project: boolean; own: boolean }
-export interface ShellSpec { source: Record<string, unknown>; storeys?: Record<string, { edits: unknown[] }>; rules?: Record<string, unknown> }
+export interface ShellKnifeSpec { id: string; dir: 'x' | 'y'; axis?: string; offset?: number; value?: string; at?: number; storeys: 'all' | string[]; from?: string; to?: string }
+export interface ShellSpec {
+  source: Record<string, unknown>;
+  storeys?: Record<string, { edits: unknown[] }>;
+  rules?: Record<string, unknown>;
+  knives?: ShellKnifeSpec[];
+  axes?: boolean;
+  inputs?: Record<string, number>;
+  [key: string]: unknown;
+}
 export interface ShellRead {
   id: string | null;
   name: string;
@@ -56,9 +92,9 @@ export const SHELL_CLASS = 'LapinShell';
 /** The steps of the transformation stack (§2.6a), in order, and the stage that brings each; `live`: working in this build. */
 export const STACK = [
   { id: 'body', label: 'Body', stage: 1, live: true },
-  { id: 'knives', label: 'Knives', stage: 3, live: false },
+  { id: 'knives', label: 'Knives', stage: 3, live: true },
   { id: 'rooms', label: 'Rooms', stage: 4, live: false },
-  { id: 'adjust', label: 'Adjust', stage: 4, live: false },
+  { id: 'adjust', label: 'Adjust', stage: 3, live: true },
   { id: 'style', label: 'Style', stage: 5, live: false },
   { id: 'build', label: 'Build', stage: 2, live: true },
   { id: 'roof', label: 'Roof', stage: 7, live: false },
@@ -123,3 +159,87 @@ export function inheritance(read: ShellRead, i: number): { kind: 'own' | 'below'
 
 /** Whether the draft differs from what the shell holds (edit mode applies it on leaving). */
 export const changed = (draft: ShellSpec | null, kept: string): boolean => !!draft && JSON.stringify(draft) !== kept;
+
+// ─── Knives (stage 3) ─────────────────────────────────────────────────
+
+type Axes = ShellRead['axes'];
+
+/** A line's position snapped: to a grid axis within `reach` (m), else to the module. */
+export function snapLine(dir: 'x' | 'y', raw: number, axes: Axes, module = 0.1, reach = 0.3): { at: number; axis: string | null } {
+  let at = Math.round(Math.round(raw / module) * module * 1e6) / 1e6;
+  let axis: string | null = null;
+  let best = reach;
+  for (const a of dir === 'x' ? axes.x : axes.y) if (Math.abs(a.at - raw) <= best) { best = Math.abs(a.at - raw); at = a.at; axis = a.name; }
+  return { at, axis };
+}
+
+/**
+ * A knife drawn by a stroke from `p` to `q` (m): across x when the stroke runs north–south, else across y; placed where the
+ * stroke started, on an axis when one is within reach (its reference), else free on the module; each end that stops at a
+ * perpendicular knife within reach is a T (`from`/`to`), else it runs to the footprint. Null when the stroke is too short.
+ */
+export function knifeFromStroke(p: { x: number; y: number }, q: { x: number; y: number }, storey: ShellStorey, axes: Axes, reach = 0.3, min = 0.5):
+  { dir: 'x' | 'y'; axis?: string; at?: number; from?: string; to?: string } | null {
+  const dx = q.x - p.x, dy = q.y - p.y;
+  if (Math.hypot(dx, dy) < min) return null;
+  const dir: 'x' | 'y' = Math.abs(dy) >= Math.abs(dx) ? 'x' : 'y';
+  const snap = snapLine(dir, dir === 'x' ? (p.x + q.x) / 2 : (p.y + q.y) / 2, axes, 0.1, reach);
+  const out: { dir: 'x' | 'y'; axis?: string; at?: number; from?: string; to?: string } = snap.axis ? { dir, axis: snap.axis } : { dir, at: snap.at };
+  const along = (pt: { x: number; y: number }) => (dir === 'x' ? pt.y : pt.x);
+  const [lo, hi] = [Math.min(along(p), along(q)), Math.max(along(p), along(q))];
+  const across = (storey.knives ?? []).filter((k) => k.dir !== dir);
+  const near = (v: number) => {
+    let best: ShellKnife | null = null, d = reach;
+    for (const k of across) if (Math.abs(k.at - v) <= d) { d = Math.abs(k.at - v); best = k; }
+    return best;
+  };
+  const f = near(lo), t = near(hi);
+  if (f && f !== t) out.from = f.id;
+  if (t && f !== t) out.to = t.id;
+  return out;
+}
+
+/** The knife under the pointer within `reach` (m), user knives before the grid's axes. */
+export function knifeAt(storey: ShellStorey, p: { x: number; y: number }, reach: number): ShellKnife | null {
+  let best: ShellKnife | null = null, bestD = reach;
+  for (const k of [...(storey.knives ?? [])].sort((a, b) => Number(a.auto) - Number(b.auto))) {
+    const along = k.dir === 'x' ? p.y : p.x;
+    if (along < k.from - reach || along > k.to + reach) continue;
+    const d = Math.abs((k.dir === 'x' ? p.x : p.y) - k.at);
+    if (d < bestD - 1e-9) { bestD = d; best = k; }
+  }
+  return best;
+}
+
+/**
+ * A knife dropped at `p`: the op that moves it as its reference allows. Dropped on an axis: bound to it. With Alt: detached
+ * (free, on the module). Else the engine keeps its axis and changes its offset, or moves a free knife.
+ */
+export function knifeDrop(k: ShellKnife, p: { x: number; y: number }, axes: Axes, alt: boolean, reach = 0.3): Record<string, unknown> | null {
+  const raw = k.dir === 'x' ? p.x : p.y;
+  const snap = snapLine(k.dir, raw, axes, 0.1, reach);
+  if (snap.axis && !(k.kind === 'axis' && k.axis === snap.axis)) return { op: 'moveKnife', id: k.id, bind: snap.axis };
+  if (Math.abs(snap.at - k.at) < 1e-6) return null;
+  if (alt) return { op: 'moveKnife', id: k.id, to: snap.at, detach: true };
+  // Off an axis by an offset: the offset on the module (a typed offset may be finer), the module's place otherwise.
+  const axisAt = k.axis && k.kind !== 'value' ? (k.dir === 'x' ? axes.x : axes.y).find((a) => a.name === k.axis)?.at : undefined;
+  const to = axisAt != null ? Math.round((axisAt + Math.round((raw - axisAt) / 0.1) * 0.1) * 1e6) / 1e6 : snap.at;
+  if (Math.abs(to - k.at) < 1e-6) return null;
+  return { op: 'moveKnife', id: k.id, to };
+}
+
+/** The dimension a selected knife shows: from its reference axis (or the nearest parallel axis) to it, with its text. */
+export function knifeDimension(k: ShellKnife, axes: Axes): { from: number; to: number; text: string; bound: boolean } | null {
+  const list = k.dir === 'x' ? axes.x : axes.y;
+  const ref = k.axis ? list.find((a) => a.name === k.axis) : null;
+  if (ref) return { from: ref.at, to: k.at, text: k.label, bound: true };
+  if (list.length === 0) return null;
+  const near = list.reduce((a, b) => (Math.abs(b.at - k.at) < Math.abs(a.at - k.at) ? b : a));
+  const d = k.at - near.at;
+  return { from: near.at, to: k.at, text: `${near.name} ${d >= 0 ? '+' : '−'} ${Math.abs(d).toFixed(2)}`, bound: false };
+}
+
+/** The cell under a point on a storey, or null. */
+export function cellAt(storey: ShellStorey, p: { x: number; y: number }): ShellCell | null {
+  return (storey.cells ?? []).find((c) => c.rects.some(([x1, y1, x2, y2]) => p.x >= x1 && p.x <= x2 && p.y >= y1 && p.y <= y2)) ?? null;
+}

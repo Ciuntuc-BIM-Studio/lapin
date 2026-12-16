@@ -8085,6 +8085,85 @@ export const scenes = [
     },
   },
   {
+    // The building shell (docs/plan-shell-volume.md, stages 3–7): a 12 × 9 body over a grid of axes, the new project's storeys; its edit mode
+    // with the contextual Shell tab; knives drawn with their references (an axis and an offset, a T stopping at another knife),
+    // dragged by their offset, detached with Alt and bound to an axis again; the cells they cut; Adjust's proposal; Apply builds
+    // the walls on the knives and a room per cell with the same ids when built again.
+    id: 'shell',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const storey = s.read?.storeys[s.storey];
+        return { step: s.step, knife: s.knife, message: s.message, proposal: s.proposal?.knives.length ?? null, spec: s.spec,
+          knives: (storey?.knives ?? []).map((k) => ({ id: k.id, kind: k.kind, at: k.at, label: k.label, axis: k.axis, toKnife: k.toKnife })),
+          cells: (storey?.cells ?? []).map((c) => ({ id: c.id, area: c.area, space: c.space })), storeys: s.read?.storeys.length ?? 0 };
+      });
+      const drag = async (from, to, mods = []) => {
+        const [a, b] = [await t.planPoint(...from), await t.planPoint(...to)];
+        await page.mouse.move(a[0], a[1]);
+        for (const m of mods) await page.keyboard.down(m);
+        await page.mouse.down();
+        for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12);
+        await page.mouse.up();
+        for (const m of mods) await page.keyboard.up(m);
+        await t.wait(500);
+      };
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [4.5, 4.5] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).storeys >= 2, 'edit mode opens the new shell over the grid, on the project\'s storeys');
+      await t.fit();
+      // The grid's axes cut every storey by themselves: four cells.
+      await page.locator('[data-testid=shell-stack] [data-step=knives]').click();
+      await t.until(async () => (await st()).cells.length === 4, 'the axes cut the ground floor into four cells');
+      // A knife drawn north–south near axis 2: it keeps the axis... drawn at 7.2 it is free; given an offset from 2 in the panel.
+      await drag([7.23, -0.8], [7.23, 9.8]);
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k1' && k.kind === 'free' && Math.abs(k.at - 7.2) < 1e-6), 'a stroke draws a free knife on the module');
+      await page.locator('[data-testid=shell-knife-axis]').selectOption((await st()).knives.find((k) => k.auto && Math.abs(k.at - 6) < 1e-6)?.axis ?? '2');
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k1' && k.kind === 'offset'), 'bound to the axis with its offset');
+      // Dragged east: it keeps its axis and changes its offset.
+      await drag([7.2, 2], [7.82, 2]);
+      await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.label.endsWith('1.80'), 'dragged, the offset follows (+ 1.80)');
+      await t.shot('shell-knife-offset', { of: '[data-testid=plan]', pad: 0 });
+      // A T: from k1 east to the façade, at 3.0 (k1 not selected, a stroke from it draws a new knife).
+      await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ knife: null }));
+      await drag([7.8, 3.02], [12.6, 3.02]);
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k2' && k.kind === 'free'), 'a second knife, a T');
+      const k2 = (await st()).knives.find((k) => k.id === 'k2');
+      t.expect(Math.abs(k2.at - 3) < 1e-6, `the T is at 3.00 (${k2.at})`);
+      // Alt-dragged: detached from its axis; dropped on axis 2: bound again.
+      await page.locator('button[data-knife=k1]').click();
+      await drag([7.8, 1], [8.53, 1], ['Alt']);
+      await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.kind === 'free', 'Alt detaches the knife');
+      await drag([8.5, 1], [6.05, 1]);
+      await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.kind === 'axis', 'dropped on the axis, bound to it');
+      await drag([6, 1], [7.5, 1]);
+      await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.kind === 'offset', 'an offset again');
+      const cells = (await st()).cells.length;
+      t.expect(cells >= 6, `the knives cut more cells (${cells})`);
+      await t.shot('shell-knives', { pad: 0 });
+      // Adjust proposes; discarded.
+      await page.locator('[data-testid=shell-stack] [data-step=adjust]').click();
+      await t.until(async () => (await st()).proposal !== null || /Adjust/.test((await st()).message ?? ''), 'Adjust proposes');
+      if ((await st()).proposal) await page.locator('[data-testid=shell-adjust-discard]').click();
+      // Applied: walls on the knives, a room per cell.
+      await page.locator('[data-testid=shell-build]').click();
+      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'Build says what it made', 60_000);
+      const made = (list) => Object.fromEntries(list.filter((n) => n.props?.spaceLayout?.layout?.startsWith('shell:')).map((n) => [n.props.spaceLayout.key, n.id]));
+      const first = made(await t.nodes());
+      t.expect((await t.nodes()).filter((n) => n.type === 'IfcSpace').length >= cells, 'a room per cell');
+      await drag([7.5, 1], [7.7, 1]);
+      await page.locator('[data-testid=shell-apply]').click();
+      await t.wait(2000);
+      const again = made(await t.nodes());
+      t.expect(Object.keys(first).length > 10 && Object.keys(first).every((k) => !again[k] || again[k] === first[k]), 'built again, the elements keep their ids');
+      await t.fit();
+      await t.shot('shell-built', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // The example notebook (docs/plan-space-layout.md, stage 6): python/examples/house_p1e.py opened from Mine and run (Run all):
     // the layout cell drawn under its text with its requirements met, then the result cell's net areas, glazing and requirements.
     // Without Python the cells the engine computes alone (the calculation, the layout) are run and the result is left out.

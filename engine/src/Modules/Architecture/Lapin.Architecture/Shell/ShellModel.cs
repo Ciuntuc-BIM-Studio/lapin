@@ -17,6 +17,12 @@ public sealed record ShellStorey(Entity Storey, double Cut, List<FootRing> Base,
     List<string> Problems, List<FootRing> Terraces, List<FootRing> Cantilevers)
 {
     public bool Orthogonal => ShellFootprints.IsOrthogonal(Rings);
+    /// <summary>The knives on this storey (the grid's axes first), stage 3.</summary>
+    public List<ShellKnife> Knives { get; init; } = [];
+    /// <summary>The footprint cut by the knives into cells, stage 3; empty when the footprint is not orthogonal.</summary>
+    public List<ShellCell> Cells { get; init; } = [];
+    /// <summary>The grid the cells were read on.</summary>
+    public ShellKnives.Grid? Grid { get; init; }
 }
 
 /// <summary>A shell read: its storeys' footprints, the source's parameters, what is wrong.</summary>
@@ -48,7 +54,9 @@ public static class ShellModel
     /// <summary>The parameter a source's body may name to reach the top of the highest storey.</summary>
     public const string TopParam = "Top";
 
-    static readonly string[] SpecKeys = ["source", "storeys", "rules"];
+    static readonly string[] SpecKeys = ["source", "storeys", "rules", "knives", "axes", "inputs", "assign", "programme", "needs", "edges", "style"];
+    /// <summary>The keys a shell's spec holds (what <c>applyShell</c> writes and takes away).</summary>
+    public static IReadOnlyList<string> Keys => SpecKeys;
 
     /// <summary>The spec part of a shell's attributes (source, storeys, rules), copied.</summary>
     public static JsonObject SpecOf(Entity e)
@@ -74,7 +82,38 @@ public static class ShellModel
             }
         o["storeys"] = storeys;
         if (given["rules"] is JsonObject rules) o["rules"] = rules.DeepClone();
+        CheckKnives(given, o, m);
         return o;
+    }
+
+    /// <summary>The knives (stage 3) and what goes with them: <c>axes</c> (false: the grid's axes do not cut), <c>inputs</c> (the notebook's values), checked.</summary>
+    static void CheckKnives(JsonObject given, JsonObject o, IModelView m)
+    {
+        if (given["knives"] is JsonArray knives && knives.Count > 0)
+        {
+            var list = new JsonArray();
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var k in knives)
+            {
+                var c = ShellKnives.Check(k);
+                if (!ids.Add((string)c["id"]!)) throw new CommandException($"Two knives are called {(string)c["id"]!}.");
+                if (c["storeys"] is JsonArray st)
+                {
+                    var kept = st.Where(x => m.Get((string?)x ?? "") is { Class: IfcClass.BuildingStorey }).Select(x => (JsonNode)(string)x!).ToArray();
+                    if (kept.Length == 0) continue; // its storeys deleted since: it goes with them
+                    c["storeys"] = new JsonArray(kept);
+                }
+                list.Add((JsonNode)c);
+            }
+            if (list.Count > 0) o["knives"] = list;
+        }
+        if (given["axes"] is JsonValue av && av.TryGetValue<bool>(out var axes) && !axes) o["axes"] = false;
+        if (given["inputs"] is JsonObject inputs)
+        {
+            var io = new JsonObject();
+            foreach (var (k, v) in inputs) if (Json.Number(v) is { } d && double.IsFinite(d)) io[k] = d;
+            if (io.Count > 0) o["inputs"] = io;
+        }
     }
 
     static JsonObject CheckSource(JsonNode? n, IModelView m)
@@ -320,6 +359,16 @@ public static class ShellModel
         }
         if (bodies.Count > 0 && storeys.Count == 0 && problems.Count == 0) problems.Add("The shell's body reaches no storey's plan cut: the project's storeys are above or below it.");
         var (ax, ay) = Axes(m);
+        // The knives on each storey and the cells they cut (stage 3).
+        var assign = spec["assign"] as JsonObject;
+        for (var i = 0; i < storeys.Count; i++)
+        {
+            var s = storeys[i];
+            var knives = ShellKnives.On(spec, s.Storey.Id, s.Rings, ax, ay, s.Problems, s.Storey.Name);
+            if (!s.Orthogonal) { storeys[i] = s with { Knives = knives }; continue; }
+            var (cells, grid) = ShellKnives.Cells(s.Rings, knives, assign?[s.Storey.Id] as JsonObject, ax, ay);
+            storeys[i] = s with { Knives = knives, Cells = cells, Grid = grid };
+        }
         return new ShellRead(shell?.Id, shell?.Name ?? "Shell", spec, storeys, problems, ps, ax, ay);
     }
 
@@ -468,9 +517,110 @@ public static class ShellModel
             case "rules":
                 if (op["rules"] is JsonObject rules) o["rules"] = rules.DeepClone(); else o.Remove("rules");
                 return o;
+            case "knife":
+            {
+                var knives = o["knives"] as JsonArray ?? (JsonArray)(o["knives"] = new JsonArray());
+                var k = new JsonObject { ["id"] = (string?)op["id"] is { Length: > 0 } given ? given : ShellKnives.NextId(knives), ["dir"] = (string?)op["dir"] };
+                foreach (var key in new[] { "axis", "offset", "value", "at", "from", "to" }) if (op[key] is { } v) k[key] = v.DeepClone();
+                var every = op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var eb) && eb;
+                k["storeys"] = op["storeys"] is JsonArray st ? st.DeepClone()
+                    : every ? "all"
+                    : (string?)op["storeyId"] is { Length: > 0 } sid ? new JsonArray(sid)
+                    : throw new CommandException("On which storey? storeyId, or every: true.");
+                if (knives.OfType<JsonObject>().Any(x => (string?)x["id"] == (string?)k["id"])) throw new CommandException($"There is a knife {(string?)k["id"]} already.");
+                knives.Add((JsonNode)ShellKnives.Check(k));
+                return Check(o, m);
+            }
+            case "moveKnife":
+            {
+                var k = KnifeSpec(o, op);
+                var dir = ((string?)k["dir"] ?? "x")[0];
+                var axes = dir == 'x' ? read.AxesX : read.AxesY;
+                var to = Json.Number(op["to"]);
+                if ((string?)op["bind"] is { Length: > 0 } bind)
+                {
+                    if (axes.All(a => a.Name != bind)) throw new CommandException($"There is no axis {bind} across {dir}.");
+                    k["axis"] = bind;
+                    foreach (var key in new[] { "offset", "value", "at" }) k.Remove(key);
+                }
+                else if (to is not { } t || !double.IsFinite(t)) throw new CommandException("Where to? to, in metres.");
+                else if (op["detach"] is JsonValue dv && dv.TryGetValue<bool>(out var detach) && detach)
+                {
+                    foreach (var key in new[] { "axis", "offset", "value" }) k.Remove(key);
+                    k["at"] = Math.Round(t / ShellKnives.Module) * ShellKnives.Module;
+                }
+                else if (k["value"] != null)
+                    throw new CommandException($"The knife {(string?)k["id"]} is where the notebook's value {(string?)k["value"]} puts it: change the value, or drag with Alt to detach it.");
+                else if ((string?)k["axis"] is { } axis && axes.Any(a => a.Name == axis))
+                {
+                    var at = axes.First(a => a.Name == axis).At;
+                    var off = Math.Round(t - at, 2);
+                    if (Math.Abs(off) < 1e-9) k.Remove("offset"); else k["offset"] = off;
+                }
+                else { k.Remove("axis"); k.Remove("offset"); k["at"] = Math.Round(t / ShellKnives.Module) * ShellKnives.Module; }
+                return Check(o, m);
+            }
+            case "setKnife":
+            {
+                var k = KnifeSpec(o, op);
+                // Given an axis and no offset, a knife stays where it is: its offset from the axis is where it was.
+                if ((string?)op["axis"] is { Length: > 0 } newAxis && newAxis != (string?)k["axis"] && !op.ContainsKey("offset") && k["value"] == null
+                    && read.Storeys.SelectMany(s => s.Knives).FirstOrDefault(x => x.Id == (string?)k["id"]) is { } was
+                    && (was.Dir == 'x' ? read.AxesX : read.AxesY).FirstOrDefault(a => a.Name == newAxis) is { Name: not null } ax2)
+                    op = new JsonObject(op.Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))) { ["offset"] = Math.Round(was.At - ax2.At, 4) };
+                foreach (var key in new[] { "axis", "offset", "value", "at", "storeys", "from", "to" })
+                    if (op.ContainsKey(key)) { if (op[key] is null) k.Remove(key); else k[key] = op[key]!.DeepClone(); }
+                if (op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var every))
+                    k["storeys"] = every ? "all" : (string?)op["storeyId"] is { Length: > 0 } sid ? new JsonArray(sid) : k["storeys"]?.DeepClone();
+                if (k["axis"] == null && k["value"] == null && k["at"] == null)
+                {
+                    // Detached from its axis or value: it stays where it was, free.
+                    var here = read.Storeys.SelectMany(s => s.Knives).FirstOrDefault(x => x.Id == (string?)k["id"]);
+                    k["at"] = here?.At ?? 0;
+                    k.Remove("offset");
+                }
+                return Check(o, m);
+            }
+            case "deleteKnife":
+            {
+                var id = (string?)op["id"];
+                if (id?.StartsWith("ax.", StringComparison.Ordinal) == true) throw new CommandException("A grid axis cuts every storey by itself: move or delete the axis, or turn the axes off (axes: false).");
+                var knives = o["knives"] as JsonArray ?? [];
+                var k = knives.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == id) ?? throw new CommandException("There is no such knife.");
+                knives.Remove(k);
+                foreach (var x in knives.OfType<JsonObject>())
+                {
+                    if ((string?)x["from"] == id) x.Remove("from");
+                    if ((string?)x["to"] == id) x.Remove("to");
+                }
+                if (knives.Count == 0) o.Remove("knives");
+                return Check(o, m);
+            }
+            case "axes":
+                if (op["on"] is JsonValue on && on.TryGetValue<bool>(out var axesOn) && !axesOn) o["axes"] = false; else o.Remove("axes");
+                return o;
+            case "inputs":
+            {
+                var inputs = o["inputs"] as JsonObject ?? (JsonObject)(o["inputs"] = new JsonObject());
+                foreach (var (k, v) in op["inputs"] as JsonObject ?? throw new CommandException("Which values? {inputs: {hall_w: 1.2}}."))
+                {
+                    if (v == null) inputs.Remove(k);
+                    else if (Json.Number(v) is { } d && double.IsFinite(d)) inputs[k] = d;
+                    else throw new CommandException($"The value {k} is a number (metres).");
+                }
+                if (inputs.Count == 0) o.Remove("inputs");
+                return o;
+            }
             default:
-                throw new CommandException("An edit is push, outline, reset, values, source or rules.");
+                throw new CommandException("An edit is push, outline, reset, values, source, rules, knife, moveKnife, setKnife, deleteKnife, axes or inputs.");
         }
+    }
+
+    static JsonObject KnifeSpec(JsonObject spec, JsonObject op)
+    {
+        var id = (string?)op["id"];
+        if (id?.StartsWith("ax.", StringComparison.Ordinal) == true) throw new CommandException("A grid axis is a knife of its own: move the axis itself.");
+        return (spec["knives"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == id) ?? throw new CommandException("There is no such knife.");
     }
 
     static string? FacingOfId(IReadOnlyList<FootRing> rings, string seg) =>

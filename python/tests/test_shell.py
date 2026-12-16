@@ -79,6 +79,26 @@ class ShellTests(unittest.TestCase):
 
     def test_the_module_has_lapin_shell(self):
         self.assertIsInstance(lapinbim.shell, Shells)
+        self.assertTrue(callable(lapinbim.layout_from_shell))
+
+    def test_knives_go_to_the_engine_with_their_references(self):
+        # Stage 3: a knife on an axis with an offset on every storey, a free one on one storey stopping at another knife.
+        fake = _Fake()
+        body = Shells(lambda: fake).get("s1")
+        body.knife("x", axis="B", offset=1.2)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "x", "axis": "B", "offset": 1.2, "every": True})
+        body.knife("y", at=4.2, storey="E", to="k1")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "y", "at": 4.2, "to": "k1", "storeyId": "e"})
+        body.move_knife("k1", 7.0)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "moveKnife", "id": "k1", "to": 7.0})
+        body.move_knife("k1", 2.0, detach=True)
+        self.assertTrue(fake.asked[-1][2]["op"]["detach"])
+        body.set_knife("k2", from_="k1", every=True)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "setKnife", "id": "k2", "from": "k1", "every": True})
+        body.inputs(hall_w=1.5)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "inputs", "inputs": {"hall_w": 1.5}})
+        body.delete_knife("k2")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "deleteKnife", "id": "k2"})
 
 
 class LiveShellTests(unittest.TestCase):
@@ -121,6 +141,25 @@ class LiveShellTests(unittest.TestCase):
         body.build()
         self.assertEqual(self.made(), first)
         self.assertAlmostEqual(body.area(names[0]), 117.0, places=6)
+
+    def test_knives_cut_the_storeys_into_cells_and_the_shell_writes_its_layout(self):
+        # Stage 3: a knife at a notebook value on every storey, one free knife on the ground floor only.
+        self.lapin.execute("storey.create", {"name": "Top floor", "height": 3})
+        body = lapinbim.shell.create("Body", rectangle=(0, 0, 12, 9))
+        names = [s["name"] for s in body.storeys]
+        body.knife("x", value="hall_w").inputs(hall_w=5.0)
+        body.knife("y", at=4.2, storey=names[0])
+        self.assertEqual(len(body.cells(names[0])), 4)
+        self.assertEqual(len(body.cells(names[-1])), 2)
+        self.assertEqual([k["label"] for k in body.knives(names[0])], ["hall_w", "4.20"])
+        text = lapinbim.layout_from_shell("Body")
+        self.assertIn("x@hall_w [", text)
+        r = body.build()
+        self.assertTrue(r["built"])
+        # The notebook's value changed: the knife follows, and the rooms with it.
+        body.inputs(hall_w=6.0)
+        cells = {c["id"]: c["area"] for c in body.cells(names[-1])}
+        self.assertAlmostEqual(min(cells.values()), 54.0, places=6)
 
 
 if __name__ == "__main__":

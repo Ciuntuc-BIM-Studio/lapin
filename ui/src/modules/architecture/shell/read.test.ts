@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../../engine/protocol';
-import { changed, inheritance, outward, pushTo, segmentAt, shellOf, STACK, type ShellRead, type ShellSegment, type ShellStorey } from './read';
+import { cellAt, changed, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
   ({ id, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), facing, hole: false, axis: null });
@@ -48,8 +48,61 @@ describe('the shell edit mode\'s helpers (decision 3676)', () => {
     expect(changed(null, '')).toBe(false);
   });
 
-  it('lists the transformation stack in order, Body and Build live in this stage', () => {
+  it('lists the transformation stack in order, the steps built so far live', () => {
     expect(STACK.map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'style', 'build', 'roof']);
-    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'build']);
+    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'knives', 'adjust', 'build']);
+  });
+});
+
+const knife = (id: string, dir: 'x' | 'y', at: number, extra: Partial<ShellKnife> = {}): ShellKnife => ({
+  id, dir, at, kind: 'free', axis: null, offset: null, value: null, ref: String(at), label: at.toFixed(2), auto: false, every: false,
+  from: 0, to: dir === 'x' ? 9 : 12, fromKnife: null, toKnife: null, a: [0, 0], b: [0, 0], ...extra,
+});
+
+describe('the shell\'s knives in edit mode (stage 3, decision 3670)', () => {
+  const st: ShellStorey = {
+    ...storey('P', false),
+    knives: [knife('ax.B', 'x', 4.2, { kind: 'axis', axis: 'B', auto: true, label: 'B' }), knife('k1', 'y', 5, { label: '5.00' })],
+    cells: [{ id: 'A.1', area: 21, seed: [2, 2.5], space: null, rects: [[0, 0, 4.2, 5]] }, { id: 'B.1', area: 39, seed: [8, 2.5], space: 'living', rects: [[4.2, 0, 12, 5]] }],
+  };
+
+  it('snaps a line to an axis within reach, else to the module', () => {
+    expect(snapLine('x', 4.1, AXES, 0.1, 0.3)).toEqual({ at: 4.2, axis: 'B' });
+    expect(snapLine('x', 6.04, AXES, 0.1, 0.3)).toEqual({ at: 6, axis: null });
+  });
+
+  it('draws a knife from a stroke: its direction, its reference and the knives its ends stop at', () => {
+    // A stroke north–south near axis B: a knife on B, across x, running to the footprint.
+    expect(knifeFromStroke({ x: 4.15, y: -1 }, { x: 4.25, y: 10 }, st, AXES)).toEqual({ dir: 'x', axis: 'B' });
+    // An east–west stroke from axis B to the façade at 2.53: free at 2.5, a T from B.
+    expect(knifeFromStroke({ x: 4.25, y: 2.53 }, { x: 13, y: 2.53 }, st, AXES)).toEqual({ dir: 'y', at: 2.5, from: 'ax.B' });
+    // North–south from the south side up to k1 (y = 5): to k1.
+    expect(knifeFromStroke({ x: 8, y: -0.5 }, { x: 8, y: 5.1 }, st, AXES)).toEqual({ dir: 'x', at: 8, to: 'k1' });
+    expect(knifeFromStroke({ x: 8, y: 1 }, { x: 8.1, y: 1.2 }, st, AXES)).toBeNull();
+  });
+
+  it('finds the knife under the pointer, the user\'s before the axes', () => {
+    expect(knifeAt(st, { x: 6, y: 5.1 }, 0.3)?.id).toBe('k1');
+    expect(knifeAt(st, { x: 4.3, y: 2 }, 0.3)?.id).toBe('ax.B');
+    expect(knifeAt(st, { x: 6, y: 2 }, 0.3)).toBeNull();
+  });
+
+  it('moves a knife as its reference allows: bound when dropped on an axis, detached with Alt, else by its offset', () => {
+    const k1 = knife('k2', 'x', 7, { kind: 'offset', axis: 'B', offset: 2.8, label: 'B + 2.80' });
+    expect(knifeDrop(k1, { x: 4.25, y: 2 }, AXES, false)).toEqual({ op: 'moveKnife', id: 'k2', bind: 'B' });
+    expect(knifeDrop(k1, { x: 8.013, y: 2 }, AXES, false)).toEqual({ op: 'moveKnife', id: 'k2', to: 8 });
+    expect(knifeDrop(k1, { x: 8.013, y: 2 }, AXES, true)).toEqual({ op: 'moveKnife', id: 'k2', to: 8, detach: true });
+    expect(knifeDrop(knife('k3', 'x', 7), { x: 7.02, y: 2 }, AXES, false)).toBeNull();
+  });
+
+  it('shows the dimension to the reference, and to the nearest axis for a free knife', () => {
+    expect(knifeDimension(knife('k2', 'x', 7, { kind: 'offset', axis: 'B', label: 'B + 2.80' }), AXES)).toEqual({ from: 4.2, to: 7, text: 'B + 2.80', bound: true });
+    expect(knifeDimension(knife('k3', 'x', 3.5), AXES)).toEqual({ from: 4.2, to: 3.5, text: 'B − 0.70', bound: false });
+  });
+
+  it('finds the cell under a point', () => {
+    expect(cellAt(st, { x: 1, y: 1 })?.id).toBe('A.1');
+    expect(cellAt(st, { x: 9, y: 1 })?.space).toBe('living');
+    expect(cellAt(st, { x: 9, y: 7 })).toBeNull();
   });
 });
