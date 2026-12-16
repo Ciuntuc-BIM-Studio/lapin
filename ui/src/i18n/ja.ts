@@ -12,6 +12,15 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "有効高さ別の床と、正味面積に算入されるもの",
+  "Net area counted": "算入される正味面積",
+  "The rooms' net areas count": "室の正味面積の合計",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "各帯のうち室の正味面積に算入する割合(0〜1)。Lapinの目安の規則では低い帯は除外し、低減帯は全て算入します。お住まいの地域の規則を確認してください。",
+  "Your rule: shares counted": "自分の規則:算入割合",
+  "Lapin's indicative rule: shares counted": "Lapinの目安の規則:算入割合",
+  "Back to Lapin's indicative rule": "Lapinの目安の規則に戻す",
+  "Back to Lapin's indicative limits": "Lapinの目安の制限値に戻す",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "北側",
   "the south side": "南側",

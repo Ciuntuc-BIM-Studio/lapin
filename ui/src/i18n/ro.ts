@@ -1,6 +1,15 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "Pardoseala ei după înălțimea liberă și cât numără aria ei utilă",
+  "Net area counted": "Arie utilă numărată",
+  "The rooms' net areas count": "Ariile utile ale încăperilor numără",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Cât din fiecare bandă numără aria utilă a unei încăperi, de la 0 la 1: regula indicativă a lui Lapin lasă deoparte banda joasă și numără în întregime banda redusă. Verifică regula locală.",
+  "Your rule: shares counted": "Regula ta: ponderile numărate",
+  "Lapin's indicative rule: shares counted": "Regula indicativă a lui Lapin: ponderile numărate",
+  "Back to Lapin's indicative rule": "Înapoi la regula indicativă a lui Lapin",
+  "Back to Lapin's indicative limits": "Înapoi la limitele indicative ale lui Lapin",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "latura de nord",
   "the south side": "latura de sud",

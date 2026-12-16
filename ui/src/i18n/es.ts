@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "Su suelo por altura libre y lo que cuenta su área neta",
+  "Net area counted": "Área neta contada",
+  "The rooms' net areas count": "Las áreas netas de las estancias cuentan",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "La parte de cada banda que cuenta en el área neta de una estancia, de 0 a 1: la regla indicativa de Lapin deja fuera la banda baja y cuenta entera la banda reducida. Comprueba tu regla local.",
+  "Your rule: shares counted": "Tu regla: partes contadas",
+  "Lapin's indicative rule: shares counted": "Regla indicativa de Lapin: partes contadas",
+  "Back to Lapin's indicative rule": "Volver a la regla indicativa de Lapin",
+  "Back to Lapin's indicative limits": "Volver a los límites indicativos de Lapin",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "el lado norte",
   "the south side": "el lado sur",

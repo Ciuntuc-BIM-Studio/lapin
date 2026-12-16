@@ -1,6 +1,15 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "Dess golv efter fri höjd och vad dess nettoarea räknar",
+  "Net area counted": "Medräknad nettoarea",
+  "The rooms' net areas count": "Rummens nettoareor räknar",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Hur stor del av varje band som ett rums nettoarea räknar, 0 till 1: Lapins vägledande regel utelämnar det låga bandet och räknar det reducerade bandet fullt ut. Kontrollera din lokala regel.",
+  "Your rule: shares counted": "Din regel: räknade andelar",
+  "Lapin's indicative rule: shares counted": "Lapins vägledande regel: räknade andelar",
+  "Back to Lapin's indicative rule": "Tillbaka till Lapins vägledande regel",
+  "Back to Lapin's indicative limits": "Tillbaka till Lapins vägledande gränser",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "norra sidan",
   "the south side": "södra sidan",

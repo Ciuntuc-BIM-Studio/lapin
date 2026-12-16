@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "ພື້ນຕາມຄວາມສູງສຸດທິ ແລະ ສິ່ງທີ່ນັບໃນພື້ນທີ່ສຸດທິ",
+  "Net area counted": "ພື້ນທີ່ສຸດທິທີ່ນັບ",
+  "The rooms' net areas count": "ພື້ນທີ່ສຸດທິຂອງຫ້ອງນັບເປັນ",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "ສັດສ່ວນຂອງແຕ່ລະແຖບທີ່ນັບໃນພື້ນທີ່ສຸດທິຂອງຫ້ອງ, 0 ຫາ 1: ກົດໂດຍປະມານຂອງ Lapin ຕັດແຖບຕ່ຳອອກ ແລະ ນັບແຖບທີ່ຫຼຸດລົງທັງໝົດ. ກວດກົດທ້ອງຖິ່ນຂອງທ່ານ.",
+  "Your rule: shares counted": "ກົດຂອງທ່ານ: ສັດສ່ວນທີ່ນັບ",
+  "Lapin's indicative rule: shares counted": "ກົດໂດຍປະມານຂອງ Lapin: ສັດສ່ວນທີ່ນັບ",
+  "Back to Lapin's indicative rule": "ກັບຄືນສູ່ກົດໂດຍປະມານຂອງ Lapin",
+  "Back to Lapin's indicative limits": "ກັບຄືນສູ່ຂີດຈຳກັດໂດຍປະມານຂອງ Lapin",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "ດ້ານເໜືອ",
   "the south side": "ດ້ານໃຕ້",

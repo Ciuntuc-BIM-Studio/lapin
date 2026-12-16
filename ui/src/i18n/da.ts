@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "Dets gulv efter frihøjde, og hvad dets nettoareal tæller",
+  "Net area counted": "Nettoareal medregnet",
+  "The rooms' net areas count": "Rummenes nettoarealer tæller",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Hvor stor en del af hvert bånd et rums nettoareal tæller, 0 til 1: Lapins vejledende regel udelader det lave bånd og tæller det reducerede bånd fuldt ud. Tjek din lokale regel.",
+  "Your rule: shares counted": "Din regel: andele der tælles",
+  "Lapin's indicative rule: shares counted": "Lapins vejledende regel: andele der tælles",
+  "Back to Lapin's indicative rule": "Tilbage til Lapins vejledende regel",
+  "Back to Lapin's indicative limits": "Tilbage til Lapins vejledende grænser",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "nordsiden",
   "the south side": "sydsiden",

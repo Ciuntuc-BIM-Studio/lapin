@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "按净高划分的地板,以及净面积计入的部分",
+  "Net area counted": "计入的净面积",
+  "The rooms' net areas count": "房间的净面积计为",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "每个区间中计入房间净面积的比例,0 到 1:Lapin 的参考规则不计低区间,而完整计入降低区间。请核对您当地的规则。",
+  "Your rule: shares counted": "您的规则:计入比例",
+  "Lapin's indicative rule: shares counted": "Lapin 的参考规则:计入比例",
+  "Back to Lapin's indicative rule": "恢复为 Lapin 的参考规则",
+  "Back to Lapin's indicative limits": "恢复为 Lapin 的参考限值",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "北侧",
   "the south side": "南侧",

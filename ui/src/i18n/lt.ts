@@ -11,6 +11,15 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "Jo grindys pagal šviesųjį aukštį ir ką skaičiuoja grynasis plotas",
+  "Net area counted": "Skaičiuojamas grynasis plotas",
+  "The rooms' net areas count": "Patalpų grynieji plotai skaičiuojami",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Kokia kiekvienos juostos dalis įskaičiuojama į patalpos grynąjį plotą, nuo 0 iki 1: orientacinė Lapin taisyklė žemą juostą praleidžia, o sumažintą juostą skaičiuoja visą. Patikrinkite savo vietinę taisyklę.",
+  "Your rule: shares counted": "Jūsų taisyklė: skaičiuojamos dalys",
+  "Lapin's indicative rule: shares counted": "Orientacinė Lapin taisyklė: skaičiuojamos dalys",
+  "Back to Lapin's indicative rule": "Grįžti prie orientacinės Lapin taisyklės",
+  "Back to Lapin's indicative limits": "Grįžti prie orientacinių Lapin ribų",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "šiaurinė pusė",
   "the south side": "pietinė pusė",

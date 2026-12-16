@@ -1,6 +1,15 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "พื้นตามความสูงสุทธิ และสิ่งที่นับในพื้นที่สุทธิ",
+  "Net area counted": "พื้นที่สุทธิที่นับ",
+  "The rooms' net areas count": "พื้นที่สุทธิของห้องนับเป็น",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "สัดส่วนของแต่ละแถบที่นับในพื้นที่สุทธิของห้อง ตั้งแต่ 0 ถึง 1: กฎโดยประมาณของ Lapin ไม่นับแถบต่ำ และนับแถบที่ลดลงเต็มจำนวน ตรวจสอบกฎท้องถิ่นของคุณ.",
+  "Your rule: shares counted": "กฎของคุณ: สัดส่วนที่นับ",
+  "Lapin's indicative rule: shares counted": "กฎโดยประมาณของ Lapin: สัดส่วนที่นับ",
+  "Back to Lapin's indicative rule": "กลับไปใช้กฎโดยประมาณของ Lapin",
+  "Back to Lapin's indicative limits": "กลับไปใช้ขีดจำกัดโดยประมาณของ Lapin",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "ด้านเหนือ",
   "the south side": "ด้านใต้",

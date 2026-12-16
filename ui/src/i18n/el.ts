@@ -1,6 +1,15 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "Το δάπεδό του ανά ελεύθερο ύψος και τι μετράει η καθαρή του επιφάνεια",
+  "Net area counted": "Καθαρή επιφάνεια που μετράται",
+  "The rooms' net areas count": "Οι καθαρές επιφάνειες των χώρων μετράνε",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Το ποσοστό κάθε ζώνης που μετράει η καθαρή επιφάνεια ενός χώρου, από 0 έως 1: ο ενδεικτικός κανόνας του Lapin αφήνει έξω τη χαμηλή ζώνη και μετράει πλήρως τη μειωμένη ζώνη. Ελέγξτε τον τοπικό κανόνα σας.",
+  "Your rule: shares counted": "Ο κανόνας σας: ποσοστά που μετράνε",
+  "Lapin's indicative rule: shares counted": "Ενδεικτικός κανόνας του Lapin: ποσοστά που μετράνε",
+  "Back to Lapin's indicative rule": "Επιστροφή στον ενδεικτικό κανόνα του Lapin",
+  "Back to Lapin's indicative limits": "Επιστροφή στα ενδεικτικά όρια του Lapin",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "η βόρεια πλευρά",
   "the south side": "η νότια πλευρά",

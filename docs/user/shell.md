@@ -122,9 +122,13 @@ The roles are kept in the shell and built: a glazed boundary becomes a curtain w
 
 ## Attics, roofs and double heights
 
-**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too. The areas are exact: each cell is cut by the body's faces and by the lines where each face is at the two limits.
+**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them (the arrow puts Lapin's back). The checks say the three areas too. The areas are exact: each cell is cut by the body's faces and by the lines where each face is at the two limits.
 
-**What a room's area counts.** A room built under a sloped top leaves the band under the lower limit out of its **net area** (Lapin's indicative rule: the low band counts 0, the band between the limits in full). Its stamp, its schedule, the usable area and its IFC quantities (`NetFloorArea`, with the three bands and the area left out in Lapin's own `Lapin_SpaceClearHeightQuantities`) read that same number. Your own rule (say, half the reduced band) is set in Python with `.attic_counts(low=0, reduced=0.5)`.
+**What a room's area counts.** A room built under a sloped top leaves the band under the lower limit out of its **net area** (Lapin's indicative rule: the low band counts 0, the band between the limits in full). Its stamp, its schedule, the usable area and its IFC quantities (`NetFloorArea`, with the three bands and the area left out in Lapin's own `Lapin_SpaceClearHeightQuantities`) read that same number.
+
+In the Rooms step each room of the programme on an attic storey shows its own three bands and what its net area counts, and the storey says what its rooms count in all. Under the limits, the **share each band counts** is yours to set (0 to 1: under the lower limit, between the limits); the panel says whether it is Lapin's indicative rule or yours, and the arrow puts Lapin's back. Check your local rule. In Python: `.attic_counts(low=0, reduced=0.5)`.
+
+A room you draw by hand on an attic storey, under the body, is measured under the same sloped top: its net area, stamp and quantities count by the same bands and rule.
 
 ![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
 

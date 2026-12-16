@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../../engine/protocol';
-import { cellAt, cellsAlong, insideRings, VOID_BRUSH, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
+import { bandsLine, cellAt, cellsAlong, insideRings, VOID_BRUSH, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
   ({ id, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), facing, hole: false, axis: null });
@@ -169,5 +169,13 @@ describe('double heights (stage 7)', () => {
     ] };
     expect(paintOp(st, ['A.1', 'B.1'], VOID_BRUSH)).toEqual({ op: 'void', storeyId: 'E', cells: ['A.1', 'B.1'], on: true });
     expect(paintOp(st, ['A.1'], VOID_BRUSH)).toEqual({ op: 'void', storeyId: 'E', cells: ['A.1'], on: false });
+  });
+});
+
+describe('an attic room by clear height (decision 3765)', () => {
+  it('says its bands with the limits, leaving out the empty ones', () => {
+    const lim = { low: 1.8, high: 2.2 };
+    expect(bandsLine({ full: 12.96, reduced: 17.28, low: 25.92 }, lim)).toBe('13.0 m² ≥ 2.20 · 17.3 m² 1.80–2.20 · 25.9 m² < 1.80');
+    expect(bandsLine({ full: 20, reduced: 0, low: 0 }, lim)).toBe('20.0 m² ≥ 2.20');
   });
 });

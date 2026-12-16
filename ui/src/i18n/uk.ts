@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "Його підлога за висотою в світлі та що враховує площа нетто",
+  "Net area counted": "Врахована площа нетто",
+  "The rooms' net areas count": "Площі нетто приміщень враховуються",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Яка частка кожного діапазону враховується в площі нетто приміщення, від 0 до 1: орієнтовне правило Lapin не враховує низький діапазон і повністю враховує знижений. Перевірте своє місцеве правило.",
+  "Your rule: shares counted": "Ваше правило: враховані частки",
+  "Lapin's indicative rule: shares counted": "Орієнтовне правило Lapin: враховані частки",
+  "Back to Lapin's indicative rule": "Повернутися до орієнтовного правила Lapin",
+  "Back to Lapin's indicative limits": "Повернутися до орієнтовних меж Lapin",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "північна сторона",
   "the south side": "південна сторона",

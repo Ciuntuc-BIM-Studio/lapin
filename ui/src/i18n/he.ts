@@ -17,6 +17,15 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The shell's attic in the Rooms step (decision 3765).
+  "Its floor by clear height, and what its net area counts": "הרצפה שלו לפי גובה נקי, ומה נספר בשטח הנטו שלו",
+  "Net area counted": "שטח נטו שנספר",
+  "The rooms' net areas count": "שטחי הנטו של החדרים נספרים",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "החלק מכל רצועה שנספר בשטח הנטו של חדר, מ-0 עד 1: הכלל המשוער של Lapin משמיט את הרצועה הנמוכה וסופר את הרצועה המופחתת במלואה. בדוק את הכלל המקומי שלך.",
+  "Your rule: shares counted": "הכלל שלך: חלקים שנספרים",
+  "Lapin's indicative rule: shares counted": "הכלל המשוער של Lapin: חלקים שנספרים",
+  "Back to Lapin's indicative rule": "חזרה לכלל המשוער של Lapin",
+  "Back to Lapin's indicative limits": "חזרה לגבולות המשוערים של Lapin",
   // The shell's question about walls moved by hand (decisions 3763, 3764).
   "the north side": "הצד הצפוני",
   "the south side": "הצד הדרומי",

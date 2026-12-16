@@ -9,7 +9,7 @@
  * leaves without applying.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Box, Check, Hammer, Link2, ListChecks, Palette, PenLine, PencilRuler, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
 import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../../../engine/session';
@@ -25,7 +25,7 @@ import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridg
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, roleOp, SHELL_ROLES, sideParts, splitAt, type DiagonalGrip, type ShellBrush } from './edit';
-import { cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
+import { bandsLine, cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
 export const SHELL_TAB_ID = 'shell-edit';
@@ -498,12 +498,20 @@ function RoomsPanel() {
       <p className="muted small">{t('Pick a room, then click a cell or paint across several: they make one room. A click on a cell of the same room frees it.')}</p>
       <div className="shell-palette" data-testid="shell-palette">
         {programme.map((p) => (
-          <div key={p.id} className={`shell-room${st.space === p.id ? ' on' : ''}`} data-room={p.id} role="button" onClick={() => useShell.setState({ space: p.id })}>
+          <Fragment key={p.id}>
+          <div className={`shell-room${st.space === p.id ? ' on' : ''}`} data-room={p.id} role="button" onClick={() => useShell.setState({ space: p.id })}>
             <span className="shell-swatch" style={{ background: roomColour(p.id, p.kind) }} />
             <span className="grow" data-no-i18n>{p.name} <span className="muted">({p.id})</span></span>
             <span className="small" data-no-i18n>{(p.storeys[storey.storeyId] ?? 0).toFixed(1)}{p.target ? ` / ${p.target}` : ''} m²</span>
             <button type="button" className="btn small icon" title={t('Take it off the programme')} onClick={(e) => { e.stopPropagation(); void shellOp({ op: 'deleteRoom', id: p.id }); }} data-testid={`shell-room-delete-${p.id}`}><X size={11} /></button>
           </div>
+          {p.bands?.[storey.storeyId] && read.atticLimits && (
+            <div className="shell-room-bands small muted" style={{ paddingLeft: 22 }} data-testid={`shell-room-bands-${p.id}`} title={t('Its floor by clear height, and what its net area counts')}>
+              <span data-no-i18n>{bandsLine(p.bands[storey.storeyId], read.atticLimits)}</span>
+              {p.bands[storey.storeyId].counted != null && <> · {t('Net area counted')} <span data-no-i18n>{p.bands[storey.storeyId].counted!.toFixed(1)} m²</span></>}
+            </div>
+          )}
+          </Fragment>
         ))}
         <div className={`shell-room${st.space === null ? ' on' : ''}`} role="button" data-room="" onClick={() => useShell.setState({ space: null })}>
           <span className="shell-swatch unassigned" /><span className="grow">{t('Eraser (unassigned)')}</span>
@@ -526,12 +534,26 @@ function RoomsPanel() {
       {storey.attic && read.atticLimits && (
         <div className="small shell-attic" data-testid="shell-attic">
           <b>{t('Clear height')}</b>{' '}
-          <span data-no-i18n>{`${storey.attic.full.toFixed(1)} m² ≥ ${read.atticLimits.high.toFixed(2)} · ${storey.attic.reduced.toFixed(1)} m² ${read.atticLimits.low.toFixed(2)}–${read.atticLimits.high.toFixed(2)} · ${storey.attic.low.toFixed(1)} m² < ${read.atticLimits.low.toFixed(2)}`}</span>
+          <span data-no-i18n>{bandsLine(storey.attic, read.atticLimits)}</span>
+          {storey.attic.counted != null && <div data-testid="shell-attic-counted">{t('The rooms\' net areas count')} <span data-no-i18n>{storey.attic.counted.toFixed(1)} m²</span></div>}
           <div className="row">
             <span className="grow muted">{read.atticLimits.own ? t('Your limits (m)') : t('Lapin\'s indicative limits (m)')}</span>
             <ParamInput value={read.atticLimits.low} onSet={(v) => void shellOp({ op: 'attic', low: v })} testId="shell-attic-low" />
             <ParamInput value={read.atticLimits.high} onSet={(v) => void shellOp({ op: 'attic', high: v })} testId="shell-attic-high" />
+            {read.atticLimits.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative limits')} onClick={() => void shellOp({ op: 'attic', low: null, high: null })} data-testid="shell-attic-limits-reset"><RotateCcw size={11} /></button>}
           </div>
+          {read.atticLimits.count && (
+            <div title={t('The share of each band a room\'s net area counts, 0 to 1: Lapin\'s indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.')}>
+              <div className="muted">{read.atticLimits.count.own ? t('Your rule: shares counted') : t('Lapin\'s indicative rule: shares counted')}</div>
+              <div className="row">
+              <span className="muted" data-no-i18n>&lt; {read.atticLimits.low.toFixed(2)}</span>
+              <ParamInput value={read.atticLimits.count.low} onSet={(v) => void shellOp({ op: 'attic', count: { low: v, reduced: read.atticLimits!.count!.reduced } })} testId="shell-attic-count-low" />
+              <span className="muted" data-no-i18n>{read.atticLimits.low.toFixed(2)}–{read.atticLimits.high.toFixed(2)}</span>
+              <ParamInput value={read.atticLimits.count.reduced} onSet={(v) => void shellOp({ op: 'attic', count: { low: read.atticLimits!.count!.low, reduced: v } })} testId="shell-attic-count-reduced" />
+              {read.atticLimits.count.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative rule')} onClick={() => void shellOp({ op: 'attic', count: null })} data-testid="shell-attic-count-reset"><RotateCcw size={11} /></button>}
+              </div>
+            </div>
+          )}
         </div>
       )}
       {free.length > 0 && <p className="small warn" data-testid="shell-unassigned">{t('Unassigned')}: <span data-no-i18n>{free.reduce((a, c) => a + c.area, 0).toFixed(1)} m² ({free.map((c) => c.id).join(', ')})</span></p>}
