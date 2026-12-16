@@ -31,6 +31,27 @@ export const UK: Record<string, string> = {
   "Walls moved by hand": "Стіни, переміщені вручну",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Лишається там, де поставлений, або там, де його стіни переміщено вручну, з точністю до міліметра; якщо вимкнено, переходить на модуль 10 см",
   "Exact (not on the 10 cm module)": "Точно (не на модулі 10 см)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Показати інфопанель",
+  "Fold the Info bar to one line": "Згорнути інфопанель в один рядок",
+  "Pick a tool or select an element: its settings show here.": "Виберіть інструмент або елемент: його налаштування з'являться тут.",
+  "The command line asks the same: type an option's letter or a value there": "Командний рядок питає те саме: введіть там літеру параметра або значення",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Як у ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (як є)",
+  "Info bar layout": "Компонування з інфопанеллю",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Налаштування активного інструмента в одній панелі над видом, поруч зі стрічкою та командним рядком, які залишаються як є.",
+  "Layout parts": "Частини компонування",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Необов'язково: компонування за зразком інших BIM-програм, стрічка, командний рядок і панелі зберігаються. Вимкнено: інтерфейс як завжди; ваші проєкти не зачіпаються.",
+  "Info bar": "Інфопанель",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Тип, розміри та спосіб активного інструмента або основні поля виділення в одній панелі під стрічкою.",
+  "Tool column": "Колонка інструментів",
+  "The tools grouped by task in a column at the window's left edge.": "Інструменти, згруповані за завданнями, у колонці біля лівого краю вікна.",
+  "Project map": "Мапа проєкту",
+  "The project's storeys, views and sheets in one panel.": "Поверхи, види та аркуші проєкту в одній панелі.",
+  "Classic menus": "Класичні меню",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Редагування, Вигляд, Проєктування, Документація… у вигляді меню над стрічкою.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Висота й товщина беруться з профілю: u назовні від грані стіни, v угору від підлоги, точка вставлення на грані біля підлоги. Зміна профілю (Керування → Профілі) змінює всі плінтуси цього типу.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19066,6 +19087,13 @@ export const UK: Record<string, string> = {
   "Site levels": "Позначки ділянки",
   "Hidden with": "Приховано разом із",
   "Hide its label in plans (platform)": "Приховати підпис на планах (майданчик)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Пошук у карті проєкту",
+  "Nothing in the project matches.": "Нічого в проєкті не збігається.",
+  "Project map: show or hide": "Карта проєкту: показати або сховати",
+  "Show the project map": "Показати карту проєкту",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Рівні, види й аркуші одним деревом у вікні над видом: подвійне клацання відкриває, F2 перейменовує, вид перетягується на відкритий аркуш.",
+  "Profile drawings open from the project browser.": "Креслення профілів відкриваються з оглядача проєкту.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

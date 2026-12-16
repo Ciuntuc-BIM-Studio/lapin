@@ -19,7 +19,6 @@ export const FR: Record<string, string> = {
   "the south side": "le côté sud",
   "the east side": "le côté est",
   "the west side": "le côté ouest",
-  "Axis": "Axe",
   "Wall on axis": "Mur sur l'axe",
   "Move the axis": "Déplacer l'axe",
   "Keep the wall": "Garder le mur",
@@ -32,6 +31,27 @@ export const FR: Record<string, string> = {
   "Walls moved by hand": "Murs déplacés à la main",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Reste où il est placé ou où ses murs ont été déplacés à la main, au millimètre ; désactivé, il passe sur le module de 10 cm",
   "Exact (not on the 10 cm module)": "Exact (pas sur le module de 10 cm)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Afficher la barre d'infos",
+  "Fold the Info bar to one line": "Replier la barre d'infos sur une ligne",
+  "Pick a tool or select an element: its settings show here.": "Choisissez un outil ou sélectionnez un élément : ses réglages s'affichent ici.",
+  "The command line asks the same: type an option's letter or a value there": "La ligne de commande demande la même chose : tapez-y la lettre d'une option ou une valeur",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Comme ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (tel quel)",
+  "Info bar layout": "Disposition avec barre d'infos",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Les réglages de l'outil actif dans une seule barre au-dessus de la vue, à côté du ruban et de la ligne de commande, qui restent tels quels.",
+  "Layout parts": "Parties de la disposition",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Facultatif : une disposition inspirée d'autres logiciels BIM, en gardant le ruban, la ligne de commande et les panneaux. Désactivée, l'interface reste celle de toujours ; vos projets ne sont pas modifiés.",
+  "Info bar": "Barre d'infos",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Le type, les dimensions et la méthode de l'outil actif, ou les champs principaux de la sélection, dans une seule barre sous le ruban.",
+  "Tool column": "Colonne d'outils",
+  "The tools grouped by task in a column at the window's left edge.": "Les outils groupés par tâche dans une colonne au bord gauche de la fenêtre.",
+  "Project map": "Carte du projet",
+  "The project's storeys, views and sheets in one panel.": "Les niveaux, vues et feuilles du projet dans un seul panneau.",
+  "Classic menus": "Menus classiques",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Fichier, Édition, Affichage, Conception, Documentation… en menus au-dessus du ruban.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sa hauteur et son épaisseur sont celles du profil : u hors de la face du mur, v vers le haut depuis le sol, le point d’insertion sur la face au niveau du sol. Modifier le profil (Gérer → Profils) modifie toutes les plinthes du type.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -12874,6 +12894,13 @@ export const FR: Record<string, string> = {
   "Site levels": "Cotes du terrain",
   "Hidden with": "Masqué avec",
   "Hide its label in plans (platform)": "Masquer l'étiquette en plan (plateforme)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Rechercher dans la carte du projet",
+  "Nothing in the project matches.": "Rien dans le projet ne correspond.",
+  "Project map: show or hide": "Carte du projet : afficher ou masquer",
+  "Show the project map": "Afficher la carte du projet",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Les niveaux, vues et planches en un seul arbre, dans une fenêtre au-dessus de la vue : un double-clic ouvre, F2 renomme, une vue se glisse sur une planche ouverte.",
+  "Profile drawings open from the project browser.": "Les dessins de profil s’ouvrent depuis le navigateur de projet.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

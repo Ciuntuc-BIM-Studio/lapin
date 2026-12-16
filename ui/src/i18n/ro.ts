@@ -17,7 +17,6 @@ export const RO: Record<string, string> = {
   "the south side": "latura de sud",
   "the east side": "latura de est",
   "the west side": "latura de vest",
-  "Axis": "Axa",
   "Wall on axis": "Perete pe axa",
   "Move the axis": "Mută axa",
   "Keep the wall": "Păstrează peretele",
@@ -30,6 +29,27 @@ export const RO: Record<string, string> = {
   "Walls moved by hand": "Pereți mutați manual",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Rămâne unde e pus sau unde i-au fost mutați pereții manual, la milimetru; dezactivat, trece pe modulul de 10 cm",
   "Exact (not on the 10 cm module)": "Exact (nu pe modulul de 10 cm)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Arată bara de informații",
+  "Fold the Info bar to one line": "Pliază bara de informații pe un rând",
+  "Pick a tool or select an element: its settings show here.": "Alege o unealtă sau selectează un element: setările lui apar aici.",
+  "The command line asks the same: type an option's letter or a value there": "Linia de comandă cere același lucru: tastează acolo litera unei opțiuni sau o valoare",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Ca în ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (așa cum este)",
+  "Info bar layout": "Aranjament cu bară de informații",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Setările uneltei active într-o singură bară deasupra vederii, alături de ribbon și de linia de comandă, care rămân cum sunt.",
+  "Layout parts": "Părțile aranjamentului",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Opțional: un aranjament inspirat de alte programe BIM, cu ribbon-ul, linia de comandă și panourile păstrate. Oprit, interfața e cum a fost mereu; proiectele nu sunt atinse.",
+  "Info bar": "Bara de informații",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Tipul, dimensiunile și metoda uneltei active, sau câmpurile principale ale selecției, într-o singură bară sub ribbon.",
+  "Tool column": "Coloana de unelte",
+  "The tools grouped by task in a column at the window's left edge.": "Uneltele grupate pe sarcini într-o coloană pe marginea din stânga a ferestrei.",
+  "Project map": "Harta proiectului",
+  "The project's storeys, views and sheets in one panel.": "Nivelurile, vederile și planșele proiectului într-un singur panou.",
+  "Classic menus": "Meniuri clasice",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Fișier, Editare, Vizualizare, Proiectare, Documentare… ca meniuri deasupra ribbon-ului.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -12866,6 +12886,13 @@ export const RO: Record<string, string> = {
   "Site levels": "Cote de teren",
   "Hidden with": "Ascuns împreună cu",
   "Hide its label in plans (platform)": "Ascunde eticheta în planuri (platformă)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Caută în harta proiectului",
+  "Nothing in the project matches.": "Nimic din proiect nu se potrivește.",
+  "Project map: show or hide": "Harta proiectului: arată sau ascunde",
+  "Show the project map": "Arată harta proiectului",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivelurile, vederile și planșele ca un singur arbore, într-o fereastră peste vedere: dublu clic deschide, F2 redenumește, o vedere se trage pe o planșă deschisă.",
+  "Profile drawings open from the project browser.": "Desenele de profil se deschid din browserul de proiect.",
 };
 
 /** Phrases with a number or a name in them. */

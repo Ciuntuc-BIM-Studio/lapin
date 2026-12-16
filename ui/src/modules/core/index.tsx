@@ -8,7 +8,7 @@ import { toggleMethodPalette } from '../../shell/MethodPalette';
 import { toggleDrafts3d, toggleDragMove3d, toggleGizmo3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
-import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
+import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, FolderTree, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
 import { CopyToStoreysIcon, ElevationIcon, ModifyEditIcon, ModifyElementIcon, ModifyTransformIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
@@ -43,6 +43,7 @@ import { setLocationShown, useLocation } from '../../app/location';
 import { openViewWindow } from '../../app/windows';
 import { assistantAvailable } from '../../assistant/available';
 import { setLayout, showPropsTab, toggleFloat } from '../../app/panels';
+import { toggleProjectMap } from '../../shell/projectMapState';
 import { SheetSection } from './SheetSection';
 import { DisciplinePicker } from './DisciplinePicker';
 import { Visibility3D, VisibilityDialog, openVisibility } from './VisibilityDialog';
@@ -543,6 +544,8 @@ const core: LapinModule = {
         // Dragging a header moves a panel (decision 755); these are the keyboard way to float a panel or dock it back.
         { id: 'view.panels.floatBrowser', label: 'Float or dock the project browser', icon: PanelsTopLeft, run: () => toggleFloat('browser', { w: window.innerWidth, h: window.innerHeight }) },
         { id: 'view.panels.floatProps', label: 'Float or dock the properties', icon: PanelsTopLeft, run: () => toggleFloat('props', { w: window.innerWidth, h: window.innerHeight }) },
+        // The project map (docs/plan-archicad-interface.md, A4): the levels, views and sheets as one tree, a window over the view.
+        { id: 'view.panels.projectMap', label: 'Project map', icon: FolderTree, run: toggleProjectMap },
       ])] },
       // Selecting and clearing up in 3D (docs/groups.md): a region, and hiding for now, with Revit's keys.
       { label: 'Select', tools: [

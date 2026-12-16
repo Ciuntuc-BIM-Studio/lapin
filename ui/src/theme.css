@@ -1659,6 +1659,15 @@ button.mode-chip:hover { color: var(--accent); }
 .fold-bar:hover { color: var(--ink); background: var(--accent-wash); }
 .side-col.on-left .side > .panel-fold { right: 6px; }
 /* Focus: the selection's card. */
+/* The Info bar (shell/InfoBar.tsx; the optional Info bar layout): one row under the ribbon, wrapping when the tool's bar is long. */
+.info-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; padding: 3px 10px 3px 4px; background: var(--panel, var(--bg)); border-bottom: 1px solid var(--rule); font-size: 12px; }
+.info-bar.folded { min-height: 24px; padding-top: 1px; padding-bottom: 1px; }
+.info-bar-what { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.info-bar-type { min-width: 180px; max-width: 280px; }
+.info-bar-options { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.info-bar-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.info-bar-fields dd { margin: 0 6px 0 0; }
+.info-bar-prompt { display: inline-flex; align-items: center; gap: 4px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sel-card { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: flex; flex-direction: column; gap: 6px; width: 260px; padding: 10px 12px; background: var(--hud); border: 1px solid var(--rule); border-radius: 3px; backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
 .sel-card .fields { border-left: 0; }
 .sel-card button.link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
@@ -4662,3 +4671,15 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .group-manager .gm-mode.gm-grey.on { background: #9ca3af; color: #111; }
 .group-manager .gm-mode.gm-hidden.on { background: var(--ink-muted); color: var(--panel); }
 .group-manager .gm-actions { display: inline-flex; flex: 0 0 auto; }
+
+/* The project map (docs/plan-archicad-interface.md, A4): a floating window over the view, its own header to move it by. */
+.map-panel { display: flex; flex-direction: column; min-width: 220px; }
+.map-panel > .panel.browser { flex: 1; min-height: 0; display: flex; flex-direction: column; width: auto; }
+.map-head { cursor: move; display: flex; align-items: center; justify-content: space-between; }
+.map-search { display: flex; align-items: center; gap: 6px; margin: 6px 10px; padding: 3px 8px; border: 1px solid var(--rule-strong); border-radius: 4px; color: var(--ink-muted); }
+.map-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); outline: none; }
+.map-tree { flex: 1; min-height: 0; overflow: auto; padding-bottom: 16px; }
+.map-item { display: flex; align-items: center; gap: 6px; padding-left: 4px; }
+.map-icon { display: inline-flex; color: var(--ink-muted); }
+.map-item.on .map-icon { color: var(--accent); }
+.tree-row.map-row .icon.mini.fold { opacity: 1; color: var(--ink-muted); }

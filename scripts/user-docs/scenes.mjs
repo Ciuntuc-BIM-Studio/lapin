@@ -19083,6 +19083,40 @@ export const scenes = [
     },
   },
   {
+    // The optional Info bar layout (docs/plan-archicad-interface.md, A2, decision 3762): turned on in View → Interface…, the
+    // Wall tool's type, bar and prompt in the Info bar, a selected wall's main fields there, then off again.
+    id: 'info-bar',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      await t.fit();
+      await t.tool('app.interface');
+      await t.page.locator('.interface-dialog [data-action=layout-infoBar]').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('.interface-dialog [data-field=layout-part-infoBar]').isChecked(), 'the Info bar layout shows its Info bar');
+      await t.shot('info-bar-choice', { of: '[data-testid=layout-style-row]', pad: 6 });
+      await t.page.locator('.interface-dialog .btn.primary').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=info-bar]').count() === 1, 'the bar stands under the ribbon');
+      await t.tool('architecture.wall');
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=info-bar] [data-testid=info-bar-type]').count() === 1, 'the bar shows the Wall tool\'s type');
+      t.expect(await t.page.locator('[data-testid=info-bar-prompt]').count() === 1, 'and the command line\'s prompt, which the command line still shows');
+      await t.shot('info-bar-tool', { clip: { x: 0, y: 0, width: 1280, height: 240 } });
+      await t.keys('Escape');
+      await t.keys('Escape');
+      await select(t, walls[0]);
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=info-bar] .info-bar-fields').count() === 1, 'a selected wall\'s main fields in the bar');
+      await t.shot('info-bar-selection', { clip: { x: 0, y: 0, width: 1280, height: 240 } });
+      await t.ui({ selection: null, selected: [] });
+      await t.page.evaluate(async () => { const m = await import('/src/app/layoutStyle.ts'); m.chooseLayoutStyle(null); });
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=info-bar]').count() === 0, 'off, the interface is as it was');
+    },
+  },
+  {
     // The interface's modes (View → Interface…), the panels folding, the keyboard shortcuts (KS) and their table for the page.
     id: 'interface',
     async run(t) {
@@ -19191,6 +19225,22 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=float-props]').count() === 0, 'the dock button puts the panel back on its side');
       await t.tool('view.panels.default');
       await t.wait(300);
+      // The project map (docs/plan-archicad-interface.md, A4): the levels, views and sheets as one tree in a window over the view.
+      await t.tool('view.panels.projectMap');
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=project-map]').count() === 1, 'View → Panels → Project map shows the map');
+      t.expect(await t.page.locator('[data-testid=project-map] [data-map-group=levels] [data-map-row]').count() > 0, 'the map lists the levels with their plans');
+      await t.page.locator('[data-testid=project-map] input[type=search]').fill('3D');
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=project-map] [data-map-group=3d]').count() === 1, 'the search keeps the 3D views');
+      await t.shot('project-map', { of: '[data-testid=project-map]', pad: 6 });
+      await t.page.locator('[data-testid=project-map] input[type=search]').fill('');
+      await t.page.locator('[data-testid=project-map] [data-map-row="3d"] .tree-item').dblclick();
+      await t.wait(500);
+      t.expect(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().view) === '3d', 'a double-click on a view in the map opens it');
+      await t.page.locator('[data-testid=project-map] button[aria-label=Close]').click();
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=project-map]').count() === 0, 'the map closes');
       // The quick tools the user chooses (decision 259): slot 7 given the stair from View → Quick tools…, slot 2 emptied.
       await t.tool('app.quickTools');
       t.expect(await t.page.locator('.quick-tools-dialog').count() === 1, 'View → Quick tools… opens its dialog');

@@ -39,6 +39,27 @@ export const LT: Record<string, string> = {
   "Walls moved by hand": "Rankiniu būdu perkeltos sienos",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Lieka ten, kur padėtas arba kur rankiniu būdu perkeltos jo sienos, milimetro tikslumu; išjungus, pereina į 10 cm modulį",
   "Exact (not on the 10 cm module)": "Tiksliai (ne 10 cm modulyje)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Rodyti informacijos juostą",
+  "Fold the Info bar to one line": "Suskleisti informacijos juostą į vieną eilutę",
+  "Pick a tool or select an element: its settings show here.": "Pasirinkite įrankį arba elementą: jo nustatymai rodomi čia.",
+  "The command line asks the same: type an option's letter or a value there": "Komandų eilutė klausia to paties: ten įveskite parinkties raidę arba reikšmę",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Kaip ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (kaip yra)",
+  "Info bar layout": "Išdėstymas su informacijos juosta",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Aktyvaus įrankio nustatymai vienoje juostoje virš vaizdo, šalia juostelės ir komandų eilutės, kurios lieka kaip buvo.",
+  "Layout parts": "Išdėstymo dalys",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Neprivaloma: išdėstymas, įkvėptas kitų BIM programų, paliekant juostelę, komandų eilutę ir skydelius. Išjungus sąsaja tokia, kokia buvo visada; jūsų projektai neliečiami.",
+  "Info bar": "Informacijos juosta",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Aktyvaus įrankio tipas, matmenys ir būdas arba pagrindiniai pasirinkimo laukai vienoje juostoje po juostele.",
+  "Tool column": "Įrankių stulpelis",
+  "The tools grouped by task in a column at the window's left edge.": "Įrankiai, sugrupuoti pagal užduotis, stulpelyje kairiajame lango krašte.",
+  "Project map": "Projekto žemėlapis",
+  "The project's storeys, views and sheets in one panel.": "Projekto aukštai, vaizdai ir lapai viename skydelyje.",
+  "Classic menus": "Klasikiniai meniu",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Failas, Taisa, Rodinys, Projektavimas, Dokumentacija… kaip meniu virš juostelės.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Aukštis ir storis yra profilio: u iš sienos paviršiaus, v aukštyn nuo grindų, įterpimo taškas paviršiuje prie grindų. Pakeitus profilį (Tvarkyti → Profiliai), pasikeičia visos šio tipo grindjuostės.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19056,6 +19077,13 @@ export const LT: Record<string, string> = {
   "Site levels": "Sklypo altitudės",
   "Hidden with": "Paslėpta kartu su",
   "Hide its label in plans (platform)": "Slėpti etiketę planuose (aikštelė)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Ieškoti projekto žemėlapyje",
+  "Nothing in the project matches.": "Projekte niekas neatitinka.",
+  "Project map: show or hide": "Projekto žemėlapis: rodyti arba slėpti",
+  "Show the project map": "Rodyti projekto žemėlapį",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Lygiai, vaizdai ir lapai kaip vienas medis lange virš vaizdo: dukart spustelėjus atidaroma, F2 pervadina, vaizdą galima nuvilkti ant atidaryto lapo.",
+  "Profile drawings open from the project browser.": "Profilių brėžiniai atidaromi iš projekto naršyklės.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

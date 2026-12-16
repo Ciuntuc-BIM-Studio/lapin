@@ -19,7 +19,6 @@ export const ZH: Record<string, string> = {
   "the south side": "南侧",
   "the east side": "东侧",
   "the west side": "西侧",
-  "Axis": "轴线",
   "Wall on axis": "轴线上的墙",
   "Move the axis": "移动轴线",
   "Keep the wall": "保留墙",
@@ -32,6 +31,27 @@ export const ZH: Record<string, string> = {
   "Walls moved by hand": "手动移动的墙",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "保持在放置的位置或其墙被手动移动到的位置,精确到毫米;关闭后则落到 10 cm 模数上",
   "Exact (not on the 10 cm module)": "精确(不在 10 cm 模数上)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "显示信息栏",
+  "Fold the Info bar to one line": "将信息栏折叠为一行",
+  "Pick a tool or select an element: its settings show here.": "选择一个工具或选中一个元素：其设置显示在这里。",
+  "The command line asks the same: type an option's letter or a value there": "命令行会询问同样的内容：在那里输入选项的字母或数值",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "类似 ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin（保持原样）",
+  "Info bar layout": "信息栏布局",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "当前工具的设置集中在视图上方的一个栏中，功能区和命令行保持不变。",
+  "Layout parts": "布局组成部分",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "可选：借鉴其他 BIM 软件的布局，保留功能区、命令行和面板。关闭时界面保持原样；不会改动你的项目。",
+  "Info bar": "信息栏",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "当前工具的类型、尺寸和方法，或所选对象的主要字段，集中在功能区下方的一个栏中。",
+  "Tool column": "工具栏列",
+  "The tools grouped by task in a column at the window's left edge.": "按任务分组的工具，位于窗口左边缘的一列中。",
+  "Project map": "项目地图",
+  "The project's storeys, views and sheets in one panel.": "项目的楼层、视图和图纸集中在一个面板中。",
+  "Classic menus": "经典菜单",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "文件、编辑、视图、设计、文档……作为功能区上方的菜单。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -12905,6 +12925,13 @@ export const ZH: Record<string, string> = {
   "Site levels": "场地标高",
   "Hidden with": "随之隐藏：",
   "Hide its label in plans (platform)": "在平面图中隐藏标签（平台）",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "在项目地图中搜索",
+  "Nothing in the project matches.": "项目中没有匹配项。",
+  "Project map: show or hide": "项目地图：显示或隐藏",
+  "Show the project map": "显示项目地图",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "楼层、视图和图纸合成一棵树，显示在视图上方的窗口中：双击打开，F2 重命名，可将视图拖到已打开的图纸上。",
+  "Profile drawings open from the project browser.": "剖面图纸从项目浏览器中打开。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

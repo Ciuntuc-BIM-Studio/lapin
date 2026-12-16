@@ -29,6 +29,27 @@ export const SV: Record<string, string> = {
   "Walls moved by hand": "Väggar flyttade för hand",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Behålls där den placeras eller där dess väggar flyttats för hand, på millimetern; avstängd hamnar den på 10 cm-modulen",
   "Exact (not on the 10 cm module)": "Exakt (inte på 10 cm-modulen)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Visa infofältet",
+  "Fold the Info bar to one line": "Fäll ihop infofältet till en rad",
+  "Pick a tool or select an element: its settings show here.": "Välj ett verktyg eller markera ett element: dess inställningar visas här.",
+  "The command line asks the same: type an option's letter or a value there": "Kommandoraden frågar detsamma: skriv ett alternativs bokstav eller ett värde där",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Som ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (som det är)",
+  "Info bar layout": "Layout med infofält",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Det aktiva verktygets inställningar i ett fält ovanför vyn, bredvid menyfliksområdet och kommandoraden, som förblir som de är.",
+  "Layout parts": "Layoutens delar",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Valfritt: en layout inspirerad av andra BIM-program, där menyfliksområdet, kommandoraden och panelerna behålls. Avstängd är gränssnittet som alltid; dina projekt rörs inte.",
+  "Info bar": "Infofält",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Det aktiva verktygets typ, mått och metod, eller markeringens viktigaste fält, i ett fält under menyfliksområdet.",
+  "Tool column": "Verktygskolumn",
+  "The tools grouped by task in a column at the window's left edge.": "Verktygen grupperade efter uppgift i en kolumn vid fönstrets vänsterkant.",
+  "Project map": "Projektkarta",
+  "The project's storeys, views and sheets in one panel.": "Projektets våningar, vyer och ritningsblad i en panel.",
+  "Classic menus": "Klassiska menyer",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Arkiv, Redigera, Visa, Design, Dokumentation… som menyer ovanför menyfliksområdet.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höjden och tjockleken är profilens: u ut från väggens yta, v upp från golvet, insättningspunkten på ytan vid golvet. Ändras profilen (Hantera → Profiler) ändras alla typens golvlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19088,6 +19109,13 @@ export const SV: Record<string, string> = {
   "Site levels": "Marknivåer",
   "Hidden with": "Dold tillsammans med",
   "Hide its label in plans (platform)": "Dölj etiketten i planer (platå)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Sök i projektkartan",
+  "Nothing in the project matches.": "Inget i projektet matchar.",
+  "Project map: show or hide": "Projektkarta: visa eller dölj",
+  "Show the project map": "Visa projektkartan",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivåerna, vyerna och ritningsbladen som ett enda träd i ett fönster över vyn: dubbelklick öppnar, F2 byter namn, en vy dras till ett öppet blad.",
+  "Profile drawings open from the project browser.": "Profilritningar öppnas från projektbläddraren.",
 };
 
 /** Phrases with a number or a name in them. */

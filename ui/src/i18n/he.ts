@@ -45,6 +45,27 @@ export const HE: Record<string, string> = {
   "Walls moved by hand": "קירות שהוזזו ידנית",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "נשאר במקום שבו הוצב או שבו הוזזו קירותיו ידנית, עד המילימטר; כבוי, הוא עובר למודול של 10 cm",
   "Exact (not on the 10 cm module)": "מדויק (לא על מודול 10 cm)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "הצג את סרגל המידע",
+  "Fold the Info bar to one line": "קפל את סרגל המידע לשורה אחת",
+  "Pick a tool or select an element: its settings show here.": "בחר כלי או רכיב: ההגדרות שלו מוצגות כאן.",
+  "The command line asks the same: type an option's letter or a value there": "שורת הפקודה שואלת את אותו הדבר: הקלד שם את האות של אפשרות או ערך",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "בסגנון ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (כפי שהוא)",
+  "Info bar layout": "פריסה עם סרגל מידע",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "ההגדרות של הכלי הפעיל בסרגל אחד מעל התצוגה, לצד הרצועה ושורת הפקודה, שנשארות כפי שהן.",
+  "Layout parts": "חלקי הפריסה",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "אופציונלי: סידור בהשראת תוכנות BIM אחרות, עם הרצועה, שורת הפקודה והחלוניות. כשהוא כבוי, הממשק כפי שהיה תמיד; הפרויקטים שלך אינם משתנים.",
+  "Info bar": "סרגל מידע",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "הסוג, המידות והשיטה של הכלי הפעיל, או השדות העיקריים של הבחירה, בסרגל אחד מתחת לרצועה.",
+  "Tool column": "עמודת כלים",
+  "The tools grouped by task in a column at the window's left edge.": "הכלים מקובצים לפי משימה בעמודה בקצה השמאלי של החלון.",
+  "Project map": "מפת הפרויקט",
+  "The project's storeys, views and sheets in one panel.": "הקומות, התצוגות והגיליונות של הפרויקט בחלונית אחת.",
+  "Classic menus": "תפריטים קלאסיים",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "קובץ, עריכה, תצוגה, תכנון, תיעוד… כתפריטים מעל הרצועה.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "הגובה והעובי הם של הפרופיל: u החוצה מפני הקיר, v למעלה מהרצפה, נקודת ההכנסה על הפנים בגובה הרצפה. שינוי הפרופיל (ניהול ← פרופילים) משנה את כל הפאנלים מהסוג.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19188,6 +19209,13 @@ export const HE: Record<string, string> = {
   "Site levels": "מפלסי אתר",
   "Hidden with": "מוסתר יחד עם",
   "Hide its label in plans (platform)": "הסתר את התווית בתוכניות (מצע)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "חיפוש במפת הפרויקט",
+  "Nothing in the project matches.": "דבר בפרויקט אינו תואם.",
+  "Project map: show or hide": "מפת הפרויקט: הצגה או הסתרה",
+  "Show the project map": "הצג את מפת הפרויקט",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "הקומות, התצוגות והגיליונות כעץ אחד בחלון מעל התצוגה: לחיצה כפולה פותחת, F2 משנה שם, אפשר לגרור תצוגה אל גיליון פתוח.",
+  "Profile drawings open from the project browser.": "שרטוטי פרופיל נפתחים מדפדפן הפרויקט.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

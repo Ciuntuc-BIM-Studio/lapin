@@ -29,6 +29,27 @@ export const TH: Record<string, string> = {
   "Walls moved by hand": "ผนังที่ย้ายด้วยมือ",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "คงอยู่ตรงที่วางหรือตรงที่ผนังถูกย้ายด้วยมือ ละเอียดถึงมิลลิเมตร; ถ้าปิด จะไปอยู่บนโมดูล 10 ซม.",
   "Exact (not on the 10 cm module)": "ตรงตามจริง (ไม่อยู่บนโมดูล 10 ซม.)",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "แสดงแถบข้อมูล",
+  "Fold the Info bar to one line": "พับแถบข้อมูลให้เหลือบรรทัดเดียว",
+  "Pick a tool or select an element: its settings show here.": "เลือกเครื่องมือหรือเลือกองค์ประกอบ: การตั้งค่าจะแสดงที่นี่.",
+  "The command line asks the same: type an option's letter or a value there": "บรรทัดคำสั่งถามสิ่งเดียวกัน: พิมพ์ตัวอักษรของตัวเลือกหรือค่าที่นั่น",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "แบบ ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (แบบเดิม)",
+  "Info bar layout": "เลย์เอาต์แถบข้อมูล",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "การตั้งค่าของเครื่องมือที่ใช้อยู่ในแถบเดียวเหนือมุมมอง ข้างริบบอนและบรรทัดคำสั่ง ซึ่งยังคงเหมือนเดิม.",
+  "Layout parts": "ส่วนของเลย์เอาต์",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "ไม่บังคับ: การจัดวางที่ได้แรงบันดาลใจจากโปรแกรม BIM อื่น โดยคงริบบอน บรรทัดคำสั่ง และแผงไว้ เมื่อปิด อินเทอร์เฟซจะเหมือนเดิมเสมอ และโครงการของคุณจะไม่ถูกแตะต้อง.",
+  "Info bar": "แถบข้อมูล",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "ชนิด ขนาด และวิธีของเครื่องมือที่ใช้อยู่ หรือช่องหลักของสิ่งที่เลือก ในแถบเดียวใต้ริบบอน.",
+  "Tool column": "คอลัมน์เครื่องมือ",
+  "The tools grouped by task in a column at the window's left edge.": "เครื่องมือจัดกลุ่มตามงานในคอลัมน์ที่ขอบซ้ายของหน้าต่าง.",
+  "Project map": "แผนผังโครงการ",
+  "The project's storeys, views and sheets in one panel.": "ชั้น มุมมอง และแผ่นงานของโครงการในแผงเดียว.",
+  "Classic menus": "เมนูแบบคลาสสิก",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "ไฟล์ แก้ไข มุมมอง ออกแบบ เอกสาร… เป็นเมนูเหนือริบบอน.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ความสูงและความหนาเป็นของโปรไฟล์: u ออกจากผิวผนัง v ขึ้นจากพื้น จุดแทรกอยู่บนผิวที่ระดับพื้น การเปลี่ยนโปรไฟล์ (จัดการ → โปรไฟล์) จะเปลี่ยนบัวพื้นทั้งหมดของประเภทนี้.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19088,6 +19109,13 @@ export const TH: Record<string, string> = {
   "Site levels": "ระดับพื้นที่",
   "Hidden with": "ซ่อนพร้อมกับ",
   "Hide its label in plans (platform)": "ซ่อนป้ายในแปลน (แท่น)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "ค้นหาในแผนที่โครงการ",
+  "Nothing in the project matches.": "ไม่มีสิ่งใดในโครงการที่ตรงกัน.",
+  "Project map: show or hide": "แผนที่โครงการ: แสดงหรือซ่อน",
+  "Show the project map": "แสดงแผนที่โครงการ",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "ชั้น มุมมอง และแผ่นงานเป็นต้นไม้เดียวในหน้าต่างเหนือมุมมอง: ดับเบิลคลิกเพื่อเปิด F2 เพื่อเปลี่ยนชื่อ ลากมุมมองไปวางบนแผ่นงานที่เปิดอยู่.",
+  "Profile drawings open from the project browser.": "แบบโปรไฟล์เปิดจากตัวเรียกดูโครงการ.",
 };
 
 /** Phrases with a number or a name in them. */

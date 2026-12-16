@@ -49,6 +49,7 @@ import { ScopeNote } from './shell/ScopeNote';
 import { isDesktop, projectTitle } from './engine/files';
 import { activate, backgrounds, dialog, findTool, moduleView, modules, overlays, productInfo, statusItems } from './platform/modules';
 import { ProjectBrowser } from './shell/ProjectBrowser';
+import { ProjectMap } from './shell/ProjectMap';
 import { LeftRail, RightRail } from './shell/SideRails';
 import { useScope } from './platform/scope';
 import { PropertiesPanel } from './shell/PropertiesPanel';
@@ -85,6 +86,7 @@ import { canRenameViewId } from './shell/viewRename';
 import { openPlaceOnSheet, PlaceOnSheetDialog } from './shell/PlaceOnSheetDialog';
 import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
+import { LayoutSlot } from './shell/layoutParts';
 import { EdgePalette } from './shell/EdgePalette';
 import { OnboardingMissions } from './shell/OnboardingMissions';
 import { useOnboarding } from './app/onboarding';
@@ -618,11 +620,15 @@ function Workspace() {
   useKeepFloatsInWindow();
   return (
     <div className={`workspace ui-${ui.preset} rows-${ui.parts.rows}`}>
+      {/* The optional layout's parts (app/layoutStyle.ts): nothing is drawn while it is off. */}
+      <LayoutSlot at="aboveRibbon" />
       <Ribbon />
       <ToolTipHost />
+      <LayoutSlot at="underRibbon" />
       {/* The tool rails at the window's edges (decision 2430): the quick tools at the far left, the general tools at the far right. */}
       <div className="side-rails">
       <PartBoundary part="Quick tools rail" overlay><LeftRail /></PartBoundary>
+      <LayoutSlot at="leftEdge" />
       <RibbonSide>
       <div className="body" style={{ gridTemplateColumns: columns(panels) }}>
         <SideColumn side="left" />
@@ -639,6 +645,7 @@ function Workspace() {
       <PartBoundary part="Suggested tools" overlay><SuggestNearCursor /></PartBoundary>
       <FloatingPanel panel="browser"><BrowserPanel /></FloatingPanel>
       <FloatingPanel panel="props"><RightPanel /></FloatingPanel>
+      <PartBoundary part="Project map" overlay><ProjectMap /></PartBoundary>
       <DockOverlay />
       <StatusBar />
       <TabDragOverlay />
