@@ -12,6 +12,11 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "情報バーを表示",
+  "Fold the Info bar to one line": "情報バーを1行にたたむ",
+  "Pick a tool or select an element: its settings show here.": "ツールを選ぶか要素を選択すると、その設定がここに表示されます。",
+  "The command line asks the same: type an option's letter or a value there": "コマンドラインも同じことを尋ねます。そこでオプションの文字や値を入力してください",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "ArchiCAD風",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

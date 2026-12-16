@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Mostrar a barra de informações",
+  "Fold the Info bar to one line": "Recolher a barra de informações numa linha",
+  "Pick a tool or select an element: its settings show here.": "Escolha uma ferramenta ou selecione um elemento: as definições aparecem aqui.",
+  "The command line asks the same: type an option's letter or a value there": "A linha de comandos pede o mesmo: escreva lá a letra de uma opção ou um valor",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "Como o ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

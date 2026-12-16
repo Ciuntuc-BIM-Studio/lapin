@@ -18992,6 +18992,40 @@ export const scenes = [
     },
   },
   {
+    // The optional Info bar layout (docs/plan-archicad-interface.md, A2, decision 3762): turned on in View → Interface…, the
+    // Wall tool's type, bar and prompt in the Info bar, a selected wall's main fields there, then off again.
+    id: 'info-bar',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      await t.fit();
+      await t.tool('app.interface');
+      await t.page.locator('.interface-dialog [data-action=layout-infoBar]').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('.interface-dialog [data-field=layout-part-infoBar]').isChecked(), 'the Info bar layout shows its Info bar');
+      await t.shot('info-bar-choice', { of: '[data-testid=layout-style-row]', pad: 6 });
+      await t.page.locator('.interface-dialog .btn.primary').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=info-bar]').count() === 1, 'the bar stands under the ribbon');
+      await t.tool('architecture.wall');
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=info-bar] [data-testid=info-bar-type]').count() === 1, 'the bar shows the Wall tool\'s type');
+      t.expect(await t.page.locator('[data-testid=info-bar-prompt]').count() === 1, 'and the command line\'s prompt, which the command line still shows');
+      await t.shot('info-bar-tool', { clip: { x: 0, y: 0, width: 1280, height: 240 } });
+      await t.keys('Escape');
+      await t.keys('Escape');
+      await select(t, walls[0]);
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=info-bar] .info-bar-fields').count() === 1, 'a selected wall\'s main fields in the bar');
+      await t.shot('info-bar-selection', { clip: { x: 0, y: 0, width: 1280, height: 240 } });
+      await t.ui({ selection: null, selected: [] });
+      await t.page.evaluate(async () => { const m = await import('/src/app/layoutStyle.ts'); m.chooseLayoutStyle(null); });
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=info-bar]').count() === 0, 'off, the interface is as it was');
+    },
+  },
+  {
     // The interface's modes (View → Interface…), the panels folding, the keyboard shortcuts (KS) and their table for the page.
     id: 'interface',
     async run(t) {

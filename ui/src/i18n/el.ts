@@ -1,6 +1,11 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Εμφάνιση της γραμμής πληροφοριών",
+  "Fold the Info bar to one line": "Σύμπτυξη της γραμμής πληροφοριών σε μία γραμμή",
+  "Pick a tool or select an element: its settings show here.": "Επιλέξτε ένα εργαλείο ή ένα στοιχείο: οι ρυθμίσεις του εμφανίζονται εδώ.",
+  "The command line asks the same: type an option's letter or a value there": "Η γραμμή εντολών ζητά το ίδιο: πληκτρολογήστε εκεί το γράμμα μιας επιλογής ή μια τιμή",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "Όπως το ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

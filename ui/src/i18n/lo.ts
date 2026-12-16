@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "ສະແດງແຖບຂໍ້ມູນ",
+  "Fold the Info bar to one line": "ພັບແຖບຂໍ້ມູນໃຫ້ເຫຼືອແຖວດຽວ",
+  "Pick a tool or select an element: its settings show here.": "ເລືອກເຄື່ອງມື ຫຼື ເລືອກອົງປະກອບ: ການຕັ້ງຄ່າຂອງມັນຈະສະແດງຢູ່ນີ້.",
+  "The command line asks the same: type an option's letter or a value there": "ແຖວຄຳສັ່ງຖາມຄືກັນ: ພິມຕົວອັກສອນຂອງທາງເລືອກ ຫຼື ຄ່າຢູ່ທີ່ນັ້ນ",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "ຄື ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

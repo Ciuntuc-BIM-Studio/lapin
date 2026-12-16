@@ -11,6 +11,11 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Rodyti informacijos juostą",
+  "Fold the Info bar to one line": "Suskleisti informacijos juostą į vieną eilutę",
+  "Pick a tool or select an element: its settings show here.": "Pasirinkite įrankį arba elementą: jo nustatymai rodomi čia.",
+  "The command line asks the same: type an option's letter or a value there": "Komandų eilutė klausia to paties: ten įveskite parinkties raidę arba reikšmę",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "Kaip ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

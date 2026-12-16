@@ -1,6 +1,11 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Visa infofältet",
+  "Fold the Info bar to one line": "Fäll ihop infofältet till en rad",
+  "Pick a tool or select an element: its settings show here.": "Välj ett verktyg eller markera ett element: dess inställningar visas här.",
+  "The command line asks the same: type an option's letter or a value there": "Kommandoraden frågar detsamma: skriv ett alternativs bokstav eller ett värde där",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "Som ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

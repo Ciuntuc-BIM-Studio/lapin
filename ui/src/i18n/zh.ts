@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "显示信息栏",
+  "Fold the Info bar to one line": "将信息栏折叠为一行",
+  "Pick a tool or select an element: its settings show here.": "选择一个工具或选中一个元素：其设置显示在这里。",
+  "The command line asks the same: type an option's letter or a value there": "命令行会询问同样的内容：在那里输入选项的字母或数值",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "类似 ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

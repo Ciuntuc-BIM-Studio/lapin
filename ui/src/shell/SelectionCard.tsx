@@ -13,7 +13,7 @@ import { showOverlay, usePanels } from '../app/panels';
 import { useInterface } from '../app/interface';
 import { bindingText, runCommand, useBindings } from '../app/commands';
 import { useSession } from '../engine/session';
-import { fieldShown } from '../engine/protocol';
+import { mainFields } from './mainFields';
 import { FieldRow } from './PropertiesPanel';
 import { startCommand } from '../viewport/cad/session';
 import { hideSelection, isolateSelection } from '../viewport/temporary';
@@ -38,7 +38,7 @@ export function SelectionCard() {
 
   // Focus mode: full mini-inspector card when properties panel is hidden.
   if (hidden && !propsOpen && overlay?.side !== 'props') {
-    const fields = (cls?.fields ?? []).filter((f) => !f.readOnly && fieldShown(f, node.props)).slice(0, 3);
+    const fields = mainFields(cls?.fields, node.props);
     const keys = bindingText('app.propsOverlay').split(', ')[0];
     return (
       <div className="sel-card props" role="region" aria-label="Selection">

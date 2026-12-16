@@ -3,6 +3,11 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Показать инфопанель",
+  "Fold the Info bar to one line": "Свернуть инфопанель в одну строку",
+  "Pick a tool or select an element: its settings show here.": "Выберите инструмент или элемент: его настройки появятся здесь.",
+  "The command line asks the same: type an option's letter or a value there": "Командная строка спрашивает то же: введите там букву параметра или значение",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "Как в ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

@@ -7,8 +7,9 @@
  */
 
 import type { ComponentType } from 'react';
-import { chooseLayoutStyle, LAYOUT_PARTS, LAYOUT_STYLES, layoutPartOn, showLayoutPart, useLayoutStyle, type LayoutMount, type LayoutPartDef, type LayoutPartId } from '../app/layoutStyle';
+import { chooseLayoutStyle, LAYOUT_PARTS, LAYOUT_STYLES, layoutPartOn, showLayoutPart, useLayoutStyle, type LayoutMount, type LayoutPartDef, type LayoutPartId, type LayoutStyleState } from '../app/layoutStyle';
 import { PartBoundary } from './PartBoundary';
+import { InfoBar } from './InfoBar';
 
 /** Each built part's component (A2 adds the Info bar; A3–A5 add theirs here). */
 /**
@@ -17,16 +18,19 @@ import { PartBoundary } from './PartBoundary';
  */
 const ProjectMapPart = () => null;
 
-export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { projectMap: ProjectMapPart };
+export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { infoBar: InfoBar, projectMap: ProjectMapPart };
 
 /** The parts built so far: those the Interface dialog offers. */
 export const builtLayoutParts = (): LayoutPartDef[] => LAYOUT_PARTS.filter((p) => !!LAYOUT_COMPONENTS[p.id]);
 
-/** The parts on at a mount, in the list's order, drawn each inside its own boundary (one failing never takes the window). */
-export function LayoutSlot({ at }: { at: LayoutMount }) {
-  const s = useLayoutStyle();
-  if (!s.style) return null;
-  const here = LAYOUT_PARTS.filter((p) => p.mount === at && LAYOUT_COMPONENTS[p.id] && layoutPartOn(s, p.id));
+/** The built parts on at a mount, in the list's order: none while the layout is off. */
+export const partsAt = (s: LayoutStyleState, at: LayoutMount): LayoutPartDef[] =>
+  s.style ? LAYOUT_PARTS.filter((p) => p.mount === at && LAYOUT_COMPONENTS[p.id] && layoutPartOn(s, p.id)) : [];
+
+/** The parts on at a mount, drawn each inside its own boundary (one failing never takes the window); `state` for a picture drawn apart (the tests). */
+export function LayoutSlot({ at, state }: { at: LayoutMount; state?: LayoutStyleState }) {
+  const kept = useLayoutStyle();
+  const here = partsAt(state ?? kept, at);
   if (!here.length) return null;
   return (
     <>
@@ -42,8 +46,9 @@ export function LayoutSlot({ at }: { at: LayoutMount }) {
  * View → Interface…'s row (shown once a part is built): Lapin as it is, or the layout; with the layout on, each built part
  * shown or hidden on its own. Applied at once, kept for this user.
  */
-export function LayoutStyleChoice() {
-  const s = useLayoutStyle();
+export function LayoutStyleChoice({ state }: { state?: LayoutStyleState } = {}) {
+  const kept = useLayoutStyle();
+  const s = state ?? kept;
   const built = builtLayoutParts();
   if (!built.length) return null;
   return (

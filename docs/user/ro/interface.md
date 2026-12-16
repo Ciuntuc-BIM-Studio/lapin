@@ -80,6 +80,24 @@ Flow este și al patrulea mod din **View → Interfață…**: alegerea lui porn
 
 În orice mod, Comenzi… (<kbd>Ctrl</kbd> <kbd>K</kbd>) are **Meniu radial** (<kbd>Alt</kbd> <kbd>Q</kbd>: uneltele obișnuite sau acțiunile selecției, într-un cerc la cursor), **Preia și creează similar** (<kbd>Alt</kbd> <kbd>I</kbd>: unealta elementului selectat, cu tipul lui), **Reluare construcție (time-lapse)** și pozițiile de cameră: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> păstrează vederea 3D ca poziție, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> revine la ea. Toate se pot lega de alte taste din Scurtături de tastatură….
 
+## Aranjamentul cu bară de informații (opțional)
+
+**View → Interface… → Dispunere** oferă un al doilea aranjament alături de cel al lui Lapin: **Aranjament cu bară de informații**. E oprit dacă nu-l pornești tu, se păstrează pentru tine pe acest calculator (aplicația desktop și browserul separat) și nu schimbă niciodată un proiect. Panglica, linia de comandă, panourile și barele laterale rămân unde sunt; aranjamentul doar adaugă piese. **Lapin (așa cum este)** îl oprește din nou.
+
+![Rândul Dispunere din View → Interface…](shots/info-bar-choice.webp)
+
+Prima lui piesă e **bara de informații**, o bandă sub panglică care arată setările a ceea ce faci, într-un singur loc:
+
+- **O unealtă**, de exemplu Peretele: numele ei, **tipul** (aceeași listă ca în Proprietățile uneltei, cu **Editează tipurile…**), ce este tipul (straturile și grosimea) și bara proprie a uneltei: metoda de desenare (linie, arce, dreptunghi…), linia pe care se desenează, partea de sus și restul pe care îl oferă bara liniei de comandă. O schimbare în bară e schimbarea uneltei, deci linia de comandă, Proprietățile uneltei și paleta metodelor de desenare o arată imediat.
+- **O comandă** tastată în linia de comandă (LINE, MOVE…): numele și opțiunile ei.
+- **O selecție**: clasa, câte elemente sunt selectate, numele și câmpurile principale (cele din cardul selecției în modul Focus și încă câteva din aceeași listă), editate ca în Proprietăți: o schimbare merge la toate elementele selectate de acel fel, într-un singur pas de anulare.
+
+În capătul din dreapta, bara repetă ce cere acum linia de comandă. Linia de comandă rămâne locul în care se tastează opțiunile unei comenzi: orice opțiune din bară se poate alege și acolo, prin litera ei sau o valoare, ca înainte. Săgeata din capătul stâng pliază bara pe un rând (numele uneltei sau al selecției și cererea); Lapin ține minte.
+
+![Bara de informații cât timp unealta Perete e pornită](shots/info-bar-tool.webp)
+
+Alte piese ale aranjamentului (o coloană de unelte, o hartă a proiectului, meniuri clasice) vor veni ca alegeri separate în același rând.
+
 ## Paleta metodelor de desenare
 
 Cât e pornită o unealtă de desenare care are mai multe feluri de a desena, metodele ei plutesc peste vedere ca pictograme, cum face paleta „pet palette” din Archicad: un perete, o grindă, o fundație continuă sau o linie de separare a încăperilor oferă **Linie**, **Arc (3 puncte)**, **Arc / Cerc (Centru)**, **Arc (Tangent)** și **Arc (2 Tangente + Punct)**; un planșeu, un tavan, un gol în planșeu, o încăpere după contur, un teren, o amenajare dură sau un balcon oferă **Poligon** (cu **Arce**, <kbd>Space</kbd>), **Dreptunghi**, **Dreptunghi rotit** (trei clicuri: începutul, un punct care dă direcția și prima latură, apoi lățimea), **Cerc**, **Elipsă** unde unealta o are, **În interiorul pereților**, **Din formă desenată** și **Din încăpere**; **Dreptunghiul** (RECTANGLE) oferă **Dreptunghi** și **Dreptunghi rotit**; **Polilinia** (PLINE) oferă **Linie** și **Arc**, iar în modul arc opțiunile arcului: **Unghi**, **Direcție**, **Al doilea punct**, **Rază** și **Centru**. Un clic pe o pictogramă alege metoda exact ca lista sau butoanele din bara liniei de comandă (e aceeași alegere: schimb-o într-una și cealaltă o urmează); ține cursorul pe o pictogramă ca să vezi ce cere și tasta ei. O unealtă cu un singur fel de a desena nu arată paleta.

@@ -17,6 +17,11 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "הצג את סרגל המידע",
+  "Fold the Info bar to one line": "קפל את סרגל המידע לשורה אחת",
+  "Pick a tool or select an element: its settings show here.": "בחר כלי או רכיב: ההגדרות שלו מוצגות כאן.",
+  "The command line asks the same: type an option's letter or a value there": "שורת הפקודה שואלת את אותו הדבר: הקלד שם את האות של אפשרות או ערך",
   // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
   "ArchiCAD-like": "בסגנון ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.

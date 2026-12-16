@@ -82,6 +82,24 @@ Two more stand on their own, off until chosen there: **Quick tools chosen for th
 
 Whatever the mode, Commands… (<kbd>Ctrl</kbd> <kbd>K</kbd>) holds **Radial menu** (<kbd>Alt</kbd> <kbd>Q</kbd>: the common tools, or the selection's actions, in a ring at the pointer), **Pick & create similar** (<kbd>Alt</kbd> <kbd>I</kbd>: the selected element's tool with its type), **Build replay (time-lapse)** and the camera bookmarks: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> keeps the 3D view in a bookmark, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> goes back to it. All of them can be bound to other keys in Keyboard shortcuts….
 
+## The Info bar layout (optional)
+
+**View → Interface… → Layout** offers a second arrangement beside Lapin's own: **Info bar layout**. It is off unless you turn it on, it is kept for you on this computer (the desktop app and the browser apart), and it never changes a project. The ribbon, the command line, the panels and the rails stay where they are; the layout only adds parts. **Lapin (as it is)** turns it off again.
+
+![The Layout row of View → Interface…](shots/info-bar-choice.webp)
+
+Its first part is the **Info bar**, a band under the ribbon that shows the settings of what you are doing, in one place:
+
+- **A tool**, such as the Wall: its name, its **type** (the same list as Tool Properties, with **Edit types…**), what the type is (its layers and thickness), and the tool's own bar: the drawing method (line, arcs, rectangle…), the line it is drawn on, its top and the rest the command line's bar offers. A change in the bar is the tool's change, so the command line, Tool Properties and the drawing methods palette show it at once.
+- **A command** typed on the command line (LINE, MOVE…): its name and its options.
+- **A selection**: its class, how many are selected, its name and its main fields (the ones the selection card shows in Focus mode, and a few more of the same list), edited as in Properties: a change goes to every selected element of that kind, in one undo step.
+
+At the right end the bar repeats what the command line asks now. The command line stays the place where a command's follow-up options are typed: every option the bar shows can also be chosen there, by its letter or a value, as before. The arrow at the bar's left end folds it to one line (the tool's or the selection's name and the prompt); Lapin remembers it.
+
+![The Info bar while the Wall tool is on](shots/info-bar-tool.webp)
+
+More parts of the layout (a tool column, a project map, classic menus) will come as separate choices in the same row.
+
 ## The drawing methods palette
 
 While a drawing tool that has several ways of drawing is on, its methods float over the view as icons, as Archicad's pet palette does: a wall, a beam, a strip footing or a room separation line offers **Line**, **Arc (3-point)**, **Arc / Circle (Centre)**, **Arc (Tangent)** and **Arc (2 Tangents + Pt)**; a floor, a ceiling, a floor opening, a room by outline, a terrain, a hardscape or a balcony offers **Polygon** (with **Arcs**, <kbd>Space</kbd>), **Rectangle**, **Rotated rectangle** (three clicks: the start, a point giving the direction and the first side, then the width), **Circle**, **Ellipse** where the tool has it, **Inside walls**, **From drawn shape** and **From room**; **Rectangle** (RECTANGLE) offers **Rectangle** and **Rotated rectangle**; **Polyline** (PLINE) offers **Line** and **Arc**, and in arc mode the arc's **Angle**, **Direction**, **Second point**, **Radius** and **Centre**. A click on an icon chooses the method, exactly as the list or the buttons in the command line's bar do (they are the same choice: change it in one and the other follows); hover an icon for what it asks for and its key. A tool with only one way of drawing shows no palette.
