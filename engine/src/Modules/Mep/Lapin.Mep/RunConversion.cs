@@ -562,6 +562,7 @@ public static class RunConversion
         var converted = new JsonArray();
         var kept = new JsonArray();
         var systems = new Dictionary<string, string>();
+        var circuits = new Dictionary<string, string>();
         foreach (var r in readings)
         {
             if (!r.Convertible)
@@ -584,12 +585,51 @@ public static class RunConversion
                 kept.Add((JsonNode)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["reason"] = "differs from the file's body", ["detail"] = check.Problem, ["fidelity"] = check.ToJson() });
                 continue;
             }
+            // The circuits its file assigns it to (IfcDistributionCircuit, decision 3683): records of the run's electrical system, the file's GlobalIds kept.
+            if (Systems.Service(system) == Services.Electrical)
+            {
+                var carried = FileCircuitsOf(ctx.Model, before).Select(fc => CircuitFor(ctx, fc, system, circuits).Id).ToList();
+                if (carried.Count > 0) Circuits.Assign(ctx, ctx.Model.Get(carried[0])!, [r.Id]);
+                foreach (var c in carried.Skip(1)) Circuits.Assign(ctx, ctx.Model.Get(c)!, [r.Id]);
+            }
             converted.Add((JsonNode)new JsonObject { ["id"] = r.Id, ["name"] = r.Name, ["systemId"] = system.Id, ["fidelity"] = check.ToJson(), ["notes"] = new JsonArray([.. r.Notes.Select(n => (JsonNode)n)]) });
         }
         // The systems made that took nothing (every segment put back) go again.
         foreach (var id in systems.Values)
             if (ctx.Model.Get(id) is { } s && !Runs.Of(ctx.Model, id).Any() && s.Attrs["fromIfc"] is JsonValue) ctx.Remove(id);
         return new JsonObject { ["converted"] = converted, ["kept"] = kept, ["count"] = converted.Count };
+    }
+
+    /// <summary>The IfcDistributionCircuits a file assigns an element to: their GlobalIds, names and predefined types.</summary>
+    static List<(string? Id, string Name, string? Predefined)> FileCircuitsOf(IModelView m, Entity e)
+    {
+        var o = new List<(string?, string, string?)>();
+        foreach (var g in (e.Attrs[IfcSource.Key]?["groups"] as JsonArray)?.OfType<JsonObject>() ?? [])
+            if (m.Get((string?)g["record"] ?? "") is { } rec && rec.Attrs[IfcCarrySnap] is JsonObject snap && (string?)snap["t"] == "IFCDISTRIBUTIONCIRCUIT")
+                o.Add((Arg(snap, 0), Arg(snap, 2) ?? "", Enum(snap, 6)));
+        return o;
+    }
+
+    /// <summary>The circuit record for a file's: one with its GlobalId, else one of its name in the system, else made (with its GlobalId when free; LIGHTING: a lighting circuit).</summary>
+    static Entity CircuitFor(ICommandContext ctx, (string? Id, string Name, string? Predefined) fc, Entity system, Dictionary<string, string> made)
+    {
+        var key = fc.Id ?? "name:" + fc.Name + "/" + system.Id;
+        if (made.TryGetValue(key, out var known) && ctx.Model.Get(known) is { } k) return k;
+        var existing = (fc.Id != null && ctx.Model.Get(fc.Id) is { Class: Circuits.Class } byId ? byId : null)
+            ?? Circuits.All(ctx.Model).FirstOrDefault(c => fc.Name.Length > 0 && c.Name == fc.Name && c.Str("systemId") == system.Id);
+        if (existing == null)
+        {
+            var id = fc.Id is { } fid && GlobalId.IsValid(fid) && ctx.Model.Get(fid) == null ? fid : null;
+            existing = Circuits.Create(ctx, system, fc.Name, null, id);
+            if (fc.Predefined == "LIGHTING")
+            {
+                var attrs = existing.CloneAttrs();
+                attrs["use"] = ElectricalCalc.Lighting;
+                ctx.Replace(existing.With(attrs: attrs));
+            }
+        }
+        made[key] = existing.Id;
+        return ctx.Model.Get(existing.Id)!;
     }
 
     /// <summary>The native system for a file's: one with its GlobalId, else one of its name and service, else made (with its GlobalId when free).</summary>
