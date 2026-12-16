@@ -59,7 +59,7 @@ public static class NotebookNote
         var blocks = c.Kind switch
         {
             "markdown" => DocMarkdown.ToBlocks(c.Source),
-            "result" => [new JsonObject { ["kind"] = "result", ["source"] = DocumentResults.SourceOf(notebook, c.Id) }],
+            "result" => new JsonArray(new JsonObject { ["kind"] = "result", ["source"] = DocumentResults.SourceOf(notebook, c.Id) }),
             "calc" => CalcBlocks(c, calc ??= []),
             _ => new JsonArray(),
         };
