@@ -12594,6 +12594,14 @@ export const ZH: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "两端之间的某个点附着于一个在另一点也被附着的元素：它无法朝两个方向移动。",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "将两条线或两面墙带到相交处:各自被修剪或延伸到转角(Combine 会把它们合并为一条多段线)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "图层可见性",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "点击对象即可隐藏或锁定其整个图层;指针悬停时先高亮该图层",
+  "Invisible": "不可见",
+  "Visible": "可见",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "点击会隐藏该对象的整个图层(可在状态栏的图层弹出菜单中重新显示)",
+  "A click locks the object's whole layer: it stays shown": "点击会锁定该对象的整个图层:它仍然显示",
+  "A click shows and unlocks the object's whole layer": "点击会显示并解锁该对象的整个图层",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -18778,6 +18778,14 @@ export const SV: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "En punkt mellan ändarna hänger på ett element som även hänger på en annan punkt: det kan inte flyttas på två sätt.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "För två linjer eller väggar fram till där de möts: var och en trimmas eller förlängs till hörnet (Combine slår ihop dem till en polylinje)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Lagersynlighet",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Klicka på ett objekt för att dölja eller låsa hela dess lager; när du pekar på det lyses lagret upp först",
+  "Invisible": "Osynlig",
+  "Visible": "Synlig",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ett klick döljer objektets hela lager (visa det igen i lagermenyn i statusfältet)",
+  "A click locks the object's whole layer: it stays shown": "Ett klick låser objektets hela lager: det förblir synligt",
+  "A click shows and unlocks the object's whole layer": "Ett klick visar och låser upp objektets hela lager",
 };
 
 /** Phrases with a number or a name in them. */

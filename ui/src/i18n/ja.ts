@@ -19111,6 +19111,14 @@ export const JA: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "両端の間の点が、別の点にも付いている要素に付いています：2 通りには動かせません。",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "2本の線または壁を交点まで持っていきます。それぞれが角まで切り詰められるか延長されます(Combine で1本のポリラインにまとめます)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "レイヤーの表示",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "オブジェクトをクリックすると、そのレイヤー全体を非表示またはロックします。ポインターを重ねると先にレイヤーが強調表示されます",
+  "Invisible": "非表示",
+  "Visible": "表示",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "クリックするとオブジェクトのレイヤー全体を非表示にします(再表示はステータスバーのレイヤーポップアップから)",
+  "A click locks the object's whole layer: it stays shown": "クリックするとオブジェクトのレイヤー全体をロックします。表示されたままです",
+  "A click shows and unlocks the object's whole layer": "クリックするとオブジェクトのレイヤー全体を表示してロック解除します",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

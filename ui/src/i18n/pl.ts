@@ -12601,6 +12601,14 @@ export const PL: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Punkt między końcami jest przypięty do elementu przypiętego też w innym punkcie: nie może przesunąć się na dwa sposoby.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Doprowadza dwie linie lub ściany do miejsca, w którym się spotykają: każda jest przycinana lub wydłużana do narożnika (Combine łączy je w jedną polilinię)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Widoczność warstw",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Kliknij obiekt, aby ukryć lub zablokować całą jego warstwę; po najechaniu warstwa najpierw się podświetla",
+  "Invisible": "Niewidoczna",
+  "Visible": "Widoczna",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Kliknięcie ukrywa całą warstwę obiektu (pokaż ją ponownie w oknie Warstwy na pasku stanu)",
+  "A click locks the object's whole layer: it stays shown": "Kliknięcie blokuje całą warstwę obiektu: pozostaje widoczna",
+  "A click shows and unlocks the object's whole layer": "Kliknięcie pokazuje i odblokowuje całą warstwę obiektu",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -18746,6 +18746,14 @@ export const LT: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Taškas tarp galų laiko elementą, laikomą ir kitame taške: jis negali judėti dviem būdais.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Sujungia dvi linijas ar sienas ties susikirtimu: kiekviena apkarpoma arba pratęsiama iki kampo (Combine sujungia jas į vieną laužtę)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Sluoksnių matomumas",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Spustelėkite objektą, kad paslėptumėte arba užrakintumėte visą jo sluoksnį; užvedus žymeklį sluoksnis pirmiausia paryškinamas",
+  "Invisible": "Nematomas",
+  "Visible": "Matomas",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Spustelėjus paslepiamas visas objekto sluoksnis (vėl parodykite būsenos juostos sluoksnių meniu)",
+  "A click locks the object's whole layer: it stays shown": "Spustelėjus užrakinamas visas objekto sluoksnis: jis lieka matomas",
+  "A click shows and unlocks the object's whole layer": "Spustelėjus parodomas ir atrakinamas visas objekto sluoksnis",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -18778,6 +18778,14 @@ export const TH: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "จุดหนึ่งระหว่างปลายทั้งสองยึดกับองค์ประกอบที่ยึดกับอีกจุดหนึ่งด้วย: มันย้ายสองทางไม่ได้.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "นำเส้นหรือผนังสองอันมาบรรจบกันที่จุดตัด: แต่ละอันถูกตัดหรือต่อให้ยาวถึงมุม (Combine รวมเป็นโพลีไลน์เดียว)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "การมองเห็นเลเยอร์",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "คลิกวัตถุเพื่อซ่อนหรือล็อกทั้งเลเยอร์ของวัตถุนั้น; เมื่อเลื่อนเมาส์ไปชี้ เลเยอร์จะสว่างขึ้นก่อน",
+  "Invisible": "มองไม่เห็น",
+  "Visible": "มองเห็นได้",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "คลิกเพื่อซ่อนทั้งเลเยอร์ของวัตถุ (แสดงอีกครั้งได้ในเมนูเลเยอร์บนแถบสถานะ)",
+  "A click locks the object's whole layer: it stays shown": "คลิกเพื่อล็อกทั้งเลเยอร์ของวัตถุ: ยังคงแสดงอยู่",
+  "A click shows and unlocks the object's whole layer": "คลิกเพื่อแสดงและปลดล็อกทั้งเลเยอร์ของวัตถุ",
 };
 
 /** Phrases with a number or a name in them. */

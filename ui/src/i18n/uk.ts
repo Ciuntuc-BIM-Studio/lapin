@@ -18756,6 +18756,14 @@ export const UK: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка між кінцями прив'язана до елемента, прив'язаного й в іншій точці: він не може зрушити двома способами.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Підводить дві лінії або стіни до місця їх перетину: кожна обрізається або продовжується до кута (Combine об'єднує їх в одну полілінію)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Видимість шарів",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Клацніть об'єкт, щоб сховати або заблокувати весь його шар; при наведенні шар спочатку підсвічується",
+  "Invisible": "Невидимий",
+  "Visible": "Видимий",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Клацання ховає весь шар об'єкта (показати знову можна у спливному меню шарів у рядку стану)",
+  "A click locks the object's whole layer: it stays shown": "Клацання блокує весь шар об'єкта: він залишається видимим",
+  "A click shows and unlocks the object's whole layer": "Клацання показує й розблоковує весь шар об'єкта",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

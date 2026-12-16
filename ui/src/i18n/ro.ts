@@ -12555,6 +12555,14 @@ export const RO: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punct dintre capete e legat de un element legat și în alt punct: nu se poate mișca în două feluri.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Aduce două linii sau pereți acolo unde se întâlnesc: fiecare e tăiat sau prelungit până la colț (Combine le unește într-o singură polilinie)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Vizibilitatea layerelor",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Fă clic pe un obiect ca să ascunzi sau să blochezi tot layerul lui; la trecerea cursorului, layerul se luminează întâi",
+  "Invisible": "Invizibil",
+  "Visible": "Vizibil",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic ascunde tot layerul obiectului (arată-l din nou în meniul Layere din bara de stare)",
+  "A click locks the object's whole layer: it stays shown": "Un clic blochează tot layerul obiectului: rămâne vizibil",
+  "A click shows and unlocks the object's whole layer": "Un clic arată și deblochează tot layerul obiectului",
 };
 
 /** Phrases with a number or a name in them. */

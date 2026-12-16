@@ -18756,6 +18756,14 @@ export const RU: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка между концами привязана к элементу, привязанному и в другой точке: он не может сдвинуться двумя способами.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Подводит две линии или стены к точке их пересечения: каждая обрезается или продлевается до угла (Combine объединяет их в одну полилинию)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Видимость слоёв",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Щёлкните объект, чтобы скрыть или заблокировать весь его слой; при наведении слой сначала подсвечивается",
+  "Invisible": "Невидимый",
+  "Visible": "Видимый",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Щелчок скрывает весь слой объекта (показать снова можно во всплывающем меню слоёв в строке состояния)",
+  "A click locks the object's whole layer: it stays shown": "Щелчок блокирует весь слой объекта: он остаётся видимым",
+  "A click shows and unlocks the object's whole layer": "Щелчок показывает и разблокирует весь слой объекта",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

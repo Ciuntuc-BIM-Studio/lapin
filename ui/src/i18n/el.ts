@@ -18721,6 +18721,14 @@ export const EL: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Ένα σημείο ανάμεσα στα άκρα είναι δεμένο σε στοιχείο δεμένο και σε άλλο σημείο: δεν μπορεί να κινηθεί με δύο τρόπους.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Φέρνει δύο γραμμές ή τοίχους εκεί όπου συναντιούνται: καθεμιά κόβεται ή προεκτείνεται ώς τη γωνία (το Combine τις ενώνει σε μία πολυγραμμή)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Ορατότητα επιπέδων",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Κάντε κλικ σε ένα αντικείμενο για να κρύψετε ή να κλειδώσετε ολόκληρο το επίπεδό του· στο πέρασμα του δείκτη το επίπεδο φωτίζεται πρώτα",
+  "Invisible": "Αόρατο",
+  "Visible": "Ορατό",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ένα κλικ κρύβει ολόκληρο το επίπεδο του αντικειμένου (εμφανίστε το ξανά από το αναδυόμενο μενού επιπέδων της γραμμής κατάστασης)",
+  "A click locks the object's whole layer: it stays shown": "Ένα κλικ κλειδώνει ολόκληρο το επίπεδο του αντικειμένου: παραμένει ορατό",
+  "A click shows and unlocks the object's whole layer": "Ένα κλικ εμφανίζει και ξεκλειδώνει ολόκληρο το επίπεδο του αντικειμένου",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

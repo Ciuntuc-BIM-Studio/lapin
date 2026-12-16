@@ -12601,6 +12601,14 @@ export const ES: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punto entre los extremos se apoya en un elemento sujeto también en otro punto: no puede moverse de dos maneras.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Lleva dos líneas o muros hasta donde se cruzan: cada uno se recorta o se alarga hasta la esquina (Combine los une en una polilínea)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Visibilidad de capas",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Haz clic en un objeto para ocultar o bloquear toda su capa; al pasar el cursor, la capa se ilumina antes",
+  "Invisible": "Invisible",
+  "Visible": "Visible",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic oculta toda la capa del objeto (vuelve a mostrarla en el menú Capas de la barra de estado)",
+  "A click locks the object's whole layer: it stays shown": "Un clic bloquea toda la capa del objeto: sigue visible",
+  "A click shows and unlocks the object's whole layer": "Un clic muestra y desbloquea toda la capa del objeto",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

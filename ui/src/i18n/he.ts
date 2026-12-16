@@ -18878,6 +18878,14 @@ export const HE: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "נקודה בין הקצוות מחוברת לרכיב המחובר גם בנקודה אחרת: הוא לא יכול לזוז בשתי דרכים.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "מביא שני קווים או קירות למקום שבו הם נפגשים: כל אחד נחתך או מורחב עד הפינה (Combine מאחד אותם לפוליליין אחת)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "נראות שכבות",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "לחץ על אובייקט כדי להסתיר או לנעול את כל השכבה שלו; מעבר העכבר מדגיש קודם את השכבה",
+  "Invisible": "בלתי נראה",
+  "Visible": "גלוי",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "לחיצה מסתירה את כל השכבה של האובייקט (להצגה מחדש: חלון השכבות בשורת המצב)",
+  "A click locks the object's whole layer: it stays shown": "לחיצה נועלת את כל השכבה של האובייקט: היא נשארת גלויה",
+  "A click shows and unlocks the object's whole layer": "לחיצה מציגה ומשחררת את כל השכבה של האובייקט",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -12596,6 +12596,14 @@ export const DA: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Et punkt mellem enderne hænger på et element, der også hænger på et andet punkt: det kan ikke flytte sig på to måder.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Før to linjer eller vægge frem til det sted, hvor de mødes: hver bliver trimmet eller forlænget til hjørnet (Combine samler dem i én polylinje)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Lagsynlighed",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Klik på et objekt for at skjule eller låse hele dets lag; når du peger på det, lyser laget først op",
+  "Invisible": "Usynlig",
+  "Visible": "Synlig",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Et klik skjuler objektets hele lag (vis det igen i statuslinjens lagmenu)",
+  "A click locks the object's whole layer: it stays shown": "Et klik låser objektets hele lag: det forbliver synligt",
+  "A click shows and unlocks the object's whole layer": "Et klik viser og låser hele objektets lag op",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

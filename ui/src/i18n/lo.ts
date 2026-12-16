@@ -12655,6 +12655,14 @@ export const LO: Record<string, string> = {
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງຕິດກັບອົງປະກອບທີ່ຕິດຢູ່ຈຸດອື່ນນຳ: ມັນບໍ່ສາມາດຍ້າຍໄດ້ສອງທາງ.",
   // Connect (in-app idea #320, decision 3716)
   "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "ນຳເສັ້ນ ຫຼື ກຳແພງສອງອັນໄປຈົນຮອດຈຸດທີ່ມັນພົບກັນ: ແຕ່ລະອັນຖືກຕັດ ຫຼື ຕໍ່ຍາວໄປຮອດມຸມ (Combine ລວມພວກມັນເປັນເສັ້ນຫຼາຍຂ້ອຍດຽວ)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "ການເບິ່ງເຫັນຊັ້ນ",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "ກົດໃສ່ວັດຖຸເພື່ອເຊື່ອງ ຫຼື ລັອກທັງຊັ້ນຂອງມັນ; ເມື່ອເອົາເມົາສ໌ໄປໃສ່ ຊັ້ນຈະສະຫວ່າງກ່ອນ",
+  "Invisible": "ເບິ່ງບໍ່ເຫັນ",
+  "Visible": "ເບິ່ງເຫັນ",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "ການກົດຈະເຊື່ອງທັງຊັ້ນຂອງວັດຖຸ (ສະແດງຄືນໄດ້ໃນເມນູຊັ້ນຢູ່ແຖບສະຖານະ)",
+  "A click locks the object's whole layer: it stays shown": "ການກົດຈະລັອກທັງຊັ້ນຂອງວັດຖຸ: ຍັງສະແດງຢູ່",
+  "A click shows and unlocks the object's whole layer": "ການກົດຈະສະແດງ ແລະ ປົດລັອກທັງຊັ້ນຂອງວັດຖຸ",
 };
 
 /** Phrases with a number or a name in them. */
