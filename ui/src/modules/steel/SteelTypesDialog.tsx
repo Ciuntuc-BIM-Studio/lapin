@@ -91,7 +91,7 @@ export function SteelTypesDialog() {
               </select>
             </label>
             {fromLibrary && <label className="field-line"><span className="eyebrow">Library profile</span>
-              <ProfilePickerField testId="steel-library-profile" value={lib.picked?.profile.name} onPick={lib.pick} />
+              <ProfilePickerField use="member" testId="steel-library-profile" value={lib.picked?.profile.name} onPick={lib.pick} />
             </label>}
             {own && <>
               <label className="field-line"><span className="eyebrow">Shape</span>

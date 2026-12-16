@@ -672,6 +672,9 @@ public static class RunConversion
         attrs["size"] = Math.Round(r.Section!.Size, 6);
         if (r.Section.Shape == "rectangular") attrs["height"] = Math.Round(r.Section.Height, 6);
         attrs["pair"] = false;
+        // No insulation of its own: the file's body is the bare segment (a wrap the file has is its own IfcCovering), so its native
+        // system's default insulation (decision 3710) must not grow it; the user may give it one afterwards.
+        attrs["insulation"] = 0;
         if (r.Tag is { } tag && attrs["mark"] == null) attrs["mark"] = tag;
         var ports = r.Ports.Where(p => p.End != null).Select(p => (JsonNode)new JsonObject { ["id"] = p.Port.GlobalId, ["name"] = p.Port.Name, ["flow"] = p.Port.Flow, ["end"] = p.End }).ToArray();
         if (ports.Length > 0) attrs[SourcePortsKey] = new JsonArray(ports);
@@ -733,5 +736,29 @@ public static class RunConversion
         r.Query("convertPreview", (q, a) => Preview(q, a));
         // The convertible ones made native runs, one step; `ids` (else all), `systemId` (else their file's systems).
         r.Command("convertToRuns", "Convert to MEP runs", (ctx, a) => Apply(ctx, a));
+        r.Service<IProjectUpgrade>(new ConvertedRunsInsulationUpgrade());
+    }
+
+    /// <summary>A run converted from an IFC segment: it carries what its file said of it, or the file's ports.</summary>
+    public static bool IsConverted(Entity run) => run.Attrs[IfcSource.Key] is JsonObject || run.Attrs[SourcePortsKey] is JsonArray;
+}
+
+/// <summary>
+/// Runs converted from IFC before runs had insulation (decision 3710) kept as their files made them: each one with no insulation of
+/// its own is given 0, so its native system's default insulation does not grow it when the project opens. Nothing to do once done.
+/// </summary>
+public sealed class ConvertedRunsInsulationUpgrade : IProjectUpgrade
+{
+    public (IReadOnlyList<Entity> Entities, IReadOnlyList<Relation> Relations) Upgrade(IReadOnlyList<Entity> entities, IReadOnlyList<Relation> relations)
+    {
+        static bool Bare(Entity e) => Runs.IsRun(e) && RunConversion.IsConverted(e) && e.Attrs["insulation"] == null;
+        if (!entities.Any(Bare)) return (entities, relations);
+        return ([.. entities.Select(e =>
+        {
+            if (!Bare(e)) return e;
+            var a = e.CloneAttrs();
+            a["insulation"] = 0;
+            return e.With(attrs: a);
+        })], relations);
     }
 }

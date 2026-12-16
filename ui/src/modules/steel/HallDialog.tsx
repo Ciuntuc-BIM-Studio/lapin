@@ -177,7 +177,7 @@ export function HallDialog() {
   // A profile of the libraries (docs/plan-profile-libraries.md), copied into the project and kept by the hall as a section of it.
   const fromLibrary = (k: string, label: string, kinds: readonly string[]) => (
     <label className="field-line roof-field"><span className="eyebrow">{label}</span>
-      <ProfilePickerField testId={`hall-${k}-library`} kinds={kinds} onPick={(p, library) => {
+      <ProfilePickerField use="member" testId={`hall-${k}-library`} kinds={kinds} onPick={(p, library) => {
         void (execute('profiles.use', { profile: p, library }) as Promise<{ section?: unknown } | null>).then((r) => { if (r?.section) set(k as never, r.section as never); setLibraryFor(null); });
       }} />
     </label>

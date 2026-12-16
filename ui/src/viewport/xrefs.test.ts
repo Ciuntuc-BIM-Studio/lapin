@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearXrefTiles, decodeTile, drawXrefs, inkOf, lodFor, MAX_LOD, putXrefTile, threshold, tilesIn, xrefBounds, xrefShapesNear, type XrefIndex } from './xrefs';
+import { clearXrefTiles, decodeTile, drawXrefs, inkOf, lodFor, MAX_LOD, putXrefTile, threshold, tilesIn, xrefAt, xrefBounds, xrefShapesNear, type XrefIndex } from './xrefs';
 import { screenMap, shownBox } from './XrefCanvas';
 
 /** Little-endian float32s as base64, as the engine sends a run. */
@@ -67,6 +67,15 @@ describe('linked DXFs in the plan (decision 2400)', () => {
     expect(xrefShapesNear([link({ layersOff: ['walls'] })], { x: 103, y: 200 }, 0.05)).toEqual([]);
     expect(xrefShapesNear([link({ visible: false })], { x: 103, y: 200 }, 0.05)).toEqual([]);
     expect(xrefShapesNear([x], { x: 103, y: 205 }, 0.05)).toEqual([]);
+  });
+
+  it('picks the link whose line is under the cursor as one object (in-app report #274), never a layer off or a hidden link', () => {
+    const x = link();
+    putXrefTile(x, tile());
+    expect(xrefAt([x], { x: 103, y: 200.02 }, 0.05)).toBe('L1');
+    expect(xrefAt([x], { x: 103, y: 200.2 }, 0.05)).toBeNull();
+    expect(xrefAt([link({ layersOff: ['WALLS'] })], { x: 103, y: 200 }, 0.05)).toBeNull();
+    expect(xrefAt([link({ visible: false })], { x: 103, y: 200 }, 0.05)).toBeNull();
   });
 
   it('draws the longest segments and stops at the first under half a pixel; texts only when they can be read', () => {

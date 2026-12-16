@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DARK_INK, DARK_PAPER, drawsOnDark, screenFill, screenInk, splitAlpha, withOpacity } from './drawing';
+import { DARK_INK, DARK_PAPER, drawsOnDark, screenFill, screenInk, splitAlpha, wipeoutScreenFill, withOpacity } from './drawing';
 
 describe('screenInk (report #36: a plan in the dark theme)', () => {
   it('draws black and near-black pens in the theme ink on a dark plan', () => {
@@ -46,5 +46,13 @@ describe('a fill with an opacity (forum #79: room colours)', () => {
     expect(withOpacity('#a7c7e7', 25)).toBe('#a7c7e740');
     expect(withOpacity('#a7c7e7', 100)).toBe('#a7c7e7');
     expect(withOpacity('#a7c7e740', null)).toBe('#a7c7e7');
+  });
+});
+
+describe('a wipeout on screen (in-app report #310)', () => {
+  it('is filled with the dark theme\'s own background, and with its paper white elsewhere', () => {
+    expect(wipeoutScreenFill('WIPEOUT', true)).toBe('var(--bg)');
+    expect(wipeoutScreenFill('WIPEOUT', false)).toBeNull();
+    expect(wipeoutScreenFill('DRAFT-FILL', true)).toBeNull();
   });
 });

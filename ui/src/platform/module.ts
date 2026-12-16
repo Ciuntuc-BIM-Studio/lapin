@@ -442,6 +442,16 @@ export interface Vec3 { x: number; y: number; z: number }
  * vertical one is dragged on a plane through it facing the camera; the other elements' corners, edges and faces give the
  * point it goes to (their height, or their place across), and the distance can be typed.
  */
+/** A module's free turns and scales for the 3D view's gizmo (`ModuleUi.gizmo3d`). */
+export interface Gizmo3DOps {
+  /** Whether this element is the module's to turn about any axis and to scale. */
+  owns: (node: NodeDto) => boolean;
+  /** Turned by `degrees` (right-handed) about `axis` through `centre`, all in the model. */
+  turn: (ids: string[], centre: Vec3, axis: Vec3, degrees: number) => Promise<unknown>;
+  /** Scaled by `factor` about `centre`, every way, or along `axis` alone. */
+  scale?: (ids: string[], centre: Vec3, factor: number, axis: Vec3 | null) => Promise<unknown>;
+}
+
 export interface Grip3D {
   /** Unique within its element. */
   key: string;
@@ -684,6 +694,12 @@ export interface LapinModule {
    * scene (the shells' contours: objects that take no ray, the view asked to draw again after). Nothing in it takes the pointer.
    */
   overlays3d?: ComponentType<Overlay3DProps>[];
+  /**
+   * What the 3D view's gizmo may do to this module's elements beyond the platform's move and turn about an upright axis
+   * (element.transform): turn them about any axis and scale them (viewport/gizmoModel.ts; in-app idea #322, forum topic 541).
+   * Asked only when every element selected is one `owns` accepts; each call is one undo step.
+   */
+  gizmo3d?: Gizmo3DOps;
   /**
    * Drawn inside every plan view's SVG, over its elements and grips, in the plan's own coordinates (`PlanOverlayProps`).
    * Nothing in it takes the pointer unless it asks: an element that should be clicked carries `data-overlay-hit` (and

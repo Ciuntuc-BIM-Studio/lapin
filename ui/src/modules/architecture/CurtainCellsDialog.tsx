@@ -304,7 +304,7 @@ export function CurtainCellsDialog() {
               {(kind === 'door' || kind === 'window') && <>
               {(kind === 'door' ? doorTypeId : windowTypeId) === NEW && (
                 <label className="field-line"><span className="eyebrow">Frame profile</span>
-                  <ProfilePickerField testId="curtain-door-frame" value={frame?.name ?? null} onPick={(p, library) => void pickFrame(p, library)} />
+                  <ProfilePickerField use="frame" testId="curtain-door-frame" value={frame?.name ?? null} onPick={(p, library) => void pickFrame(p, library)} />
                 </label>
               )}
               <label className="check-line" title="Its width and height are the cell's, and follow it when the grid changes"><input type="checkbox" data-field="door-fit" checked={fit} onChange={(e) => setFit(e.target.checked)} /> Fill the cell</label>

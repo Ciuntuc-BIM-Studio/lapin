@@ -1906,6 +1906,10 @@ button.mode-chip:hover { color: var(--accent); }
 .axis-drag-value input { width: 86px; border: 0; background: transparent; color: var(--ink); font: 600 13px/1.4 ui-monospace, Menlo, monospace; outline: none; padding: 1px 2px; }
 .axis-drag-value input::placeholder { color: var(--ink); opacity: 1; }
 .axis-drag-value input.bad { color: #d33f2f; }
+/* The 3D view's gizmo (in-app idea #322): its way (World, Local, Plane) under it. */
+.gizmo3d-space { position: absolute; z-index: 6; display: inline-flex; gap: 2px; padding: 2px; background: var(--hud); border: 1px solid var(--rule); border-radius: 4px; font-size: 11px; }
+.gizmo3d-space button { border: 0; background: transparent; color: var(--ink); padding: 1px 6px; border-radius: 3px; cursor: pointer; }
+.gizmo3d-space button.active { background: var(--accent); color: #fff; }
 .axis-drag-axis { font: 700 11px/1 ui-sans-serif, system-ui, sans-serif; padding-right: 2px; }
 .axis-drag-chip { position: absolute; bottom: 128px; left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 32px); }
 .axis-drag-chip .mode-hint { overflow: hidden; text-overflow: ellipsis; }
@@ -4638,3 +4642,15 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-panel .shell-terrace { color: #38761d; }
 .shell-panel .shell-cantilever { color: #a61c00; }
 .shell-panel .shell-params label { gap: 6px; align-items: center; }
+
+/* The Group Manager (the browser's Groups tab, in-app report #269): a row's name, count, Visible / Grey / Invisible for the project and the view, its actions. */
+.group-manager .gm-row { display: flex; align-items: center; gap: 4px; padding: 1px 6px 1px 18px; min-height: 24px; }
+.group-manager .gm-row:hover { background: var(--wash); }
+.group-manager .gm-name { flex: 1 1 auto; min-width: 60px; }
+.group-manager .gm-count { flex: 0 0 auto; min-width: 18px; text-align: right; }
+.group-manager .gm-modes { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; flex: 0 0 auto; }
+.group-manager .gm-mode { border: 0; background: transparent; padding: 0 5px; font-size: 11px; line-height: 18px; cursor: pointer; color: var(--ink-muted); }
+.group-manager .gm-mode.on { background: var(--accent); color: var(--accent-ink); }
+.group-manager .gm-mode.gm-grey.on { background: #9ca3af; color: #111; }
+.group-manager .gm-mode.gm-hidden.on { background: var(--ink-muted); color: var(--panel); }
+.group-manager .gm-actions { display: inline-flex; flex: 0 0 auto; }

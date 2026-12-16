@@ -30,7 +30,8 @@ import { selectionWith } from '../../shell/params';
 import { CloudFields, KeyFields } from './sheetAnnotations';
 import { EXT_SUPPRESS, EXT_SUPPRESS_LABELS, extSuppressAttr } from '../core/dimensionLines';
 import { PatternOptions, UNITS_LABEL, effectiveUnits, scaleLabel, type HatchUnits, type PatternInfo } from '../core/hatchUnits';
-import { infillArgs, openFillArea, takesFill, type HatchField } from './draftHatch';
+import { closesShape, infillArgs, openFillArea, takesFill, type HatchField } from './draftHatch';
+import { FRAME_WORDS, type WipeoutFrame } from '../../viewport/cad/wipeout';
 import { edgeStep, hiddenEdgesOf, toggledEdges } from './draftEdges';
 import { DEFAULT_AREA_WORDS, defaultLengthWords, measuresArgs, measuresOf, toggledSide, writesAny, type Measures } from './draftMeasures';
 import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, TEXT_ANCHORS, TEXT_ANCHOR_LABELS, TEXT_FORMATS, alignAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions, type StyleEntry } from './textProps';
@@ -202,6 +203,33 @@ function ShapeFields({ node, shape }: { node: NodeDto; shape: Shape }) {
 }
 
 /**
+ * A wipeout's fields (in-app report #310): Wipeout (unticked: the fill it had before comes back), its frame (by the project's
+ * WIPEOUTFRAME, or Always on: shown and printed whatever that says), and WIPEOUTFRAME itself, for every wipeout of the project.
+ */
+function WipeoutFields({ node, infill }: { node: NodeDto; infill: Record<string, unknown> }) {
+  const ids = selectionWith(node, (n) => n.type === 'IfcAnnotation' && n.props.predefinedType === 'DRAFT' && (n.props.infill as Record<string, unknown> | undefined)?.wipeout === true);
+  const [global, setGlobal] = useState<WipeoutFrame | null>(null);
+  const version = useSession((s) => s.version);
+  useEffect(() => { void query<{ value?: number }>('drafting.wipeoutFrame').then((r) => setGlobal(r?.value === 0 || r?.value === 1 || r?.value === 2 ? r.value : null)); }, [version]);
+  const always = infill.frame === 'on';
+  return (
+    <>
+      <dt title="The shape masks what lies under it with the paper colour (the view's background, the sheet's paper); DXF writes a WIPEOUT">Wipeout</dt>
+      <dd><input type="checkbox" data-field="draft-wipeout" checked onChange={() => void execute('drafting.updateDraft', { ids, infill: { wipeout: false } })} /></dd>
+      <dt title="By global: as WIPEOUTFRAME says. Always on: the frame shows and prints whatever WIPEOUTFRAME says">Frame</dt>
+      <dd><select data-field="draft-wipeout-frame" value={always ? 'on' : 'global'} onChange={(e) => void execute('drafting.updateDraft', { ids, infill: { frame: e.target.value === 'on' ? 'on' : null } })}>
+        <option value="global">By global</option>
+        <option value="on">Always on</option>
+      </select></dd>
+      <dt title="Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)">WIPEOUTFRAME</dt>
+      <dd><select data-field="draft-wipeoutframe" value={global ?? 1} onChange={(e) => void execute('drafting.setWipeoutFrame', { value: Number(e.target.value) })}>
+        {([0, 1, 2] as const).map((v) => <option key={v} value={v}>{FRAME_WORDS[v]}</option>)}
+      </select></dd>
+    </>
+  );
+}
+
+/**
  * A drafted hatch: its pattern, its size (on paper, the same at every scale, or real, following the view's scale: report #157;
  * changed, the engine turns the scale by the view's so it looks as it did), scale and angle, and where its pattern starts
  * (the origin; empty: the view's).
@@ -342,14 +370,17 @@ function Drafted({ node }: { node: NodeDto }) {
       {/* A closed shape may be drawn as a revision cloud (decision 620). */}
       {!hatch && shape && (shape.type === 'circle' || (shape.type === 'polyline' && shape.closed)) && <CloudFields node={node} ids={drafted(node)} />}
       {/* A closed shape's own fill or hatch (in-app report #216, decision 1054): one object with its outline. */}
-      {!hatch && shape && takesFill(node.props.shape as Record<string, unknown>) && (infill
+      {/* A wipeout (in-app report #310): the paper's colour over what is under it, its frame by WIPEOUTFRAME or always on. */}
+      {!hatch && shape && infill?.wipeout === true && <WipeoutFields node={node} infill={infill} />}
+      {!hatch && shape && infill?.wipeout !== true && takesFill(node.props.shape as Record<string, unknown>) && (infill
         ? <><dt title="The shape's own fill or hatch: it moves and reshapes with the outline; DXF writes a polyline and a HATCH">Fill</dt><dd className="muted small">{shape.type === 'polyline' && !shape.closed ? 'closed back to its start' : 'with its outline'}</dd><HatchFields node={node} hatch={infill} field="infill" />
           {openFillArea(node.props.shape as Record<string, unknown>) != null && <Row label="Fill area" value={m2(openFillArea(node.props.shape as Record<string, unknown>)!)} />}</>
         : <><dt title="Fill the shape with a colour or a hatch pattern, kept with its outline as one object">Fill</dt>
-          <dd><select data-field="draft-infill" value="" onChange={(e) => { if (e.target.value) void execute('drafting.updateDraft', infillArgs(filled(node, true), e.target.value)); }}>
+          <dd><select data-field="draft-infill" value="" onChange={(e) => { if (e.target.value) void execute('drafting.updateDraft', e.target.value === 'WIPEOUT' ? { ids: filled(node, true), infill: { wipeout: true } } : infillArgs(filled(node, true), e.target.value)); }}>
             <option value="">none</option>
             <option value="SOLID">solid</option>
             <option value="LINES45">hatch</option>
+            {closesShape(node.props.shape as Record<string, unknown>) && <option value="WIPEOUT">wipeout</option>}
           </select></dd></>)}
       {/* A polyline's sides hidden one by one (in-app report #226, decision 1124); its fill stays whole. */}
       {!hatch && shape?.type === 'polyline' && <EdgeFields node={node} sides={shape.closed ? shape.pts.length : shape.pts.length - 1} />}

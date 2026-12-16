@@ -12,7 +12,7 @@ import { clickAddsNow, currentNavStyle, dragMovesNow } from '../app/navStyleStor
 import { orthophotos } from './textures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
-import { Compass, FileDown, Footprints, Layers, Maximize, MousePointer2, PenLine, RotateCw } from 'lucide-react';
+import { ArrowUpDown, Compass, FileDown, Footprints, Layers, Maximize, MousePointer2, PenLine, RotateCw } from 'lucide-react';
 import { openContextMenu } from '../shell/ContextMenu';
 import { currentDxfProfile, dxfProfiles, profileArg, profileItems } from './dxfProfiles';
 import { selectionItems } from '../shell/selectionMenu';
@@ -33,7 +33,7 @@ import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, editSequence, execute, onUndone, query, undo, useSession } from '../engine/session';
 import { ownPlanOf, underlayViewIdOf } from './storeyPlan';
 import { useLevelXrefs, XrefCanvas } from './XrefCanvas';
-import { xrefBounds, xrefShapesNear } from './xrefs';
+import { xrefAt, xrefBounds, xrefShapesNear } from './xrefs';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
@@ -74,6 +74,8 @@ import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, t
 import { UcsIcon } from './UcsIcon';
 import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
 import { VIEW_KEPT } from '../shell/settingsScope';
+import { isReferenceView, shownReferenceViews, useDrawings, referenceUseIn } from './references';
+import { isViewReference, nextTraceReference, referenceViews, storeysByHeight, toggleTrace, useTraceRef } from './traceReference';
 import { setUnderlay, setViewUnderlayStyle, tintMatrix, useUnderlay, useUnderlayStyle, viewUnderlayStyle, type UnderlayStyle } from './underlay';
 import { doubleClickEdit } from './doubleClickEdit';
 import { CadOverlay } from './cad/canvas';
@@ -206,14 +208,34 @@ export function PlanView() {
   // A site plan or a location plan (docs/site-plans.md): the whole model from above, so no reference level or view range of its own.
   const siteView = ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string' ? nodes.get(ownPlan)! : null;
   // The level's linked DXFs (File → Link DXF…, decision 2400): drawn from their tiles under the drawing, snapped to near the cursor.
-  const xrefs = useLevelXrefs(storey && !siteView ? storey.id : null);
+  const levelXrefs = useLevelXrefs(storey && !siteView ? storey.id : null);
+  // A plan's own row for a linked DXF (forum topic 270): hidden here, its opacity, over the drawing.
+  const xrefUse = (id: string) => { const l = nodes.get(id); return l ? referenceUseIn(ownPlan ? nodes.get(ownPlan) : undefined, l) : null; };
+  // Only the plan's rows change what is shown: an edit elsewhere leaves the linked drawing as it was (it is never redrawn by one).
+  const planRefsKey = JSON.stringify((ownPlan ? nodes.get(ownPlan)?.props.references : null) ?? null);
+  const { xrefs, underXrefs, overXrefs, xrefOpacity } = useMemo(() => {
+    const shown = levelXrefs.filter((x) => xrefUse(x.id)?.visible !== false);
+    const op: Record<string, number> = {};
+    for (const x of shown) op[x.id] = xrefUse(x.id)?.opacity ?? 1;
+    return { xrefs: shown, underXrefs: shown.filter((x) => !xrefUse(x.id)?.over), overXrefs: shown.filter((x) => xrefUse(x.id)?.over), xrefOpacity: op };
+  }, [levelXrefs, planRefsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const xrefOpacityOf = useMemo(() => (id: string) => xrefOpacity[id] ?? 1, [xrefOpacity]);
   // Another storey beneath this one, faded: seen and snapped to, never picked.
   // The reference level: the plan's own view's (kept with the project), else the one remembered in this browser for the level.
   const remembered = useUnderlay((u) => (storey ? u.of[storey.id] : undefined));
   const ownUnder = ownPlan ? nodes.get(ownPlan)?.props.underlay : undefined;
   const underId = typeof ownUnder === 'string' ? ownUnder : ownPlan ? undefined : remembered;
-  const under = underId && underId !== storey?.id && nodes.get(underId) && !(ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string') ? underId : null;
-  const underDrawing = useDrawing(under ? underlayViewIdOf(nodes, under) : null);
+  const under = underId && underId !== storey?.id && underId !== ownPlan && nodes.get(underId) && !(ownPlan && typeof nodes.get(ownPlan)?.props.site === 'string') ? underId : null;
+  // Trace (forum topics 436, 270): the reference hidden or shown again for the session, one key or the bar's button; nothing kept.
+  const traceKey = ownPlan ?? (storey ? `plan:${storey.id}` : 'plan:none');
+  const traceOff = useTraceRef((t) => !!t.off[traceKey]);
+  // The reference is a level (its plan as shown) or, since stage 4, any other plan view or a reference.
+  const underDrawing = useDrawing(under && !traceOff ? (isViewReference(nodes, under) ? under : underlayViewIdOf(nodes, under)) : null);
+  // The references this plan shows (forum topic 270): their own drawings, under or over this one, with their opacity.
+  const planNode = ownPlan ? nodes.get(ownPlan) : undefined;
+  const refViewsKey = useMemo(() => { const o: string[] = []; for (const n of nodes.values()) if (isReferenceView(n)) o.push(n.id); return o.join('|'); }, [nodes]);
+  const refUses = useMemo(() => shownReferenceViews(nodes, planNode), [planRefsKey, refViewsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const refDrawings = useDrawings(refUses.map((r) => r.id));
   // Its look (a tint colour, its opacity; forum topic 436), kept with the plan's view (decision 2591); a plan whose view keeps none
   // shows what this browser remembered for it before (by its view's id, else its level's), adopted into the view at its first change.
   const legacyStyle = useUnderlayStyle((u) => u.of[ownPlan ?? (storey ? storey.id : 'none')]);
@@ -227,6 +249,19 @@ export function PlanView() {
     // The draft stays drawn until the view's new look comes back (or the change is refused), so it does not flash back.
     void setViewUnderlayStyle(ownPlan ?? `plan:${storey.id}`, keptStyle, patch, ownPlan ? null : remembered).catch(() => null).finally(() => setDraftStyle(null));
   };
+  /** The Trace reference stepped: the level below, the level above, none (kept with the plan as the Underlay list keeps it). */
+  const cycleTrace = () => {
+    if (!storey) return;
+    const next = nextTraceReference(storeysByHeight(nodes), storey.id, under);
+    if (ownPlan) void execute('view.setUnderlay', { id: ownPlan, storeyId: next });
+    else setUnderlay(storey.id, next);
+    if (traceOff) toggleTrace(traceKey);
+  };
+  // The keys (app.trace, app.traceCycle) act on the plan in front.
+  const traceToggleN = useTraceRef((t) => t.toggleN);
+  const traceCycleN = useTraceRef((t) => t.cycleN);
+  useEffect(() => { if (traceToggleN > 0 && active) { if (under) toggleTrace(traceKey); else cycleTrace(); } }, [traceToggleN]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (traceCycleN > 0 && active) cycleTrace(); }, [traceCycleN]); // eslint-disable-line react-hooks/exhaustive-deps
   // The view (centre, zoom) is remembered per plan for the session, so the tab comes back as it was left.
   const key = ownPlan ?? (storey ? `plan:${storey.id}` : 'plan:none');
   const [view, setView] = useState<View>(() => recall<View>(key) ?? { cx: 4, cy: 2, scale: 60 });
@@ -474,8 +509,12 @@ export function PlanView() {
       if (hit && (!types || types.includes('*') || types.includes(hit.owner.type))) return hit.pick === hit.owner.id ? hit.owner : { ...hit.owner, id: hit.pick, name: `Axis ${hit.pick.slice(hit.pick.indexOf('#') + 1)}` };
     }
     // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to.
-    return pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), types, ceilingPlan);
-  }, [pickItems, nodes, view.scale, drawing, scope, cycleKey, ceilingPlan]);
+    const hit = pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), types, ceilingPlan);
+    if (hit || scope || !xrefs.length || (types && !types.includes('*') && !types.includes('LapinLink'))) return hit;
+    // Nothing of the model there: a linked DXF's line picks the link, one object (in-app report #274).
+    const x = xrefAt(xrefs, p, 4 / view.scale);
+    return x ? nodes.get(x) ?? null : null;
+  }, [pickItems, nodes, view.scale, drawing, scope, cycleKey, ceilingPlan, xrefs]);
 
   // ─── Gestures ────────────────────────────────────────────────────────────
 
@@ -499,8 +538,9 @@ export function PlanView() {
     // A chain's or an outline's first point, to come back to and close it (forum topic 360).
     if (chainStart) o.push({ type: 'line', a: chainStart, b: chainStart });
     if (underDrawing) o.push(...snapShapes(underDrawing).shapes);
+    for (const d of Object.values(refDrawings)) o.push(...snapShapes(d).shapes);
     return o;
-  }, [snapItems, snapPoints, markSnaps, toolSnaps, underDrawing, chainStart]);
+  }, [snapItems, snapPoints, markSnaps, toolSnaps, underDrawing, chainStart, refDrawings]);
   const planViewOf = storey ? ownPlan ?? `plan:${storey.id}` : null;
   // The plan's scale: its view's (shown with modelling lines too, when no drawing is asked for), else its drawing's.
   const shownScale = Number((ownPlan ? nodes.get(ownPlan)?.props.scale : undefined) ?? drawing?.scale ?? 100);
@@ -1622,14 +1662,27 @@ export function PlanView() {
                 {(drawing?.problems?.length ?? 0) > 0 && (
           <button type="button" className="chip warn" title="The view range is out of order" onClick={() => useUi.setState({ dialog: 'viewRange' })}>view range: {drawing!.problems!.length} problem(s)</button>
         )}
-        {storey && !siteView && <select className={`chip underlay-pick${under ? ' on' : ''}`} title="Underlay: another level's plan beneath this one, faded, to snap to" aria-label="Underlay"
-          value={under ?? ''} onChange={(e) => { if (ownPlan) void execute('view.setUnderlay', { id: ownPlan, storeyId: e.target.value || null }); else setUnderlay(storey.id, e.target.value || null); }}>
+        {storey && !siteView && <select className={`chip underlay-pick${under ? ' on' : ''}`} title="Underlay: another level's plan, another plan view or a reference beneath this one, faded, to snap to" aria-label="Underlay"
+          value={under ?? ''} onChange={(e) => {
+            const v = e.target.value || null;
+            if (v && isViewReference(nodes, v)) void execute('view.setUnderlay', { id: ownPlan ?? `plan:${storey.id}`, viewId: v });
+            else if (ownPlan) void execute('view.setUnderlay', { id: ownPlan, storeyId: v });
+            else setUnderlay(storey.id, v);
+            if (traceOff) toggleTrace(traceKey);
+          }}>
           <option value="">No underlay</option>
           {[...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey' && n.id !== storey.id)
             .sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0))
             .map((n) => <option key={n.id} value={n.id}>{`Underlay: ${n.name}`}</option>)}
+          {/* Any other plan view, or a reference (stage 4 of docs/plan-trace-reference.md). */}
+          {referenceViews(nodes, ownPlan).length > 0 && <optgroup label="Views and references">
+            {referenceViews(nodes, ownPlan).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+          </optgroup>}
         </select>}
-        {under && !siteView && <>
+        {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
+          title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
+        {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
+        {under && !traceOff && !siteView && <>
           <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
             onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, color: v } })} onCommit={(v) => keepUnderStyle({ color: v })} />
           {underStyle.color && <button type="button" className="icon" title="Underlay in grey (no tint)" aria-label="Underlay in grey (no tint)"
@@ -1715,10 +1768,24 @@ export function PlanView() {
           return <image key={`ortho:${o.id}`} href={o.image.url} x={0} y={0} width={1} height={1} preserveAspectRatio="none" opacity={o.opacity} className="plan-orthophoto"
             transform={`matrix(${tr.x - tl.x} ${tr.y - tl.y} ${bl.x - tl.x} ${bl.y - tl.y} ${tl.x} ${tl.y})`} />;
         })}
-        <XrefCanvas links={xrefs} view={view} size={size} rot={rot} onDark={onDark} />
+        <XrefCanvas links={underXrefs} view={view} size={size} rot={rot} onDark={onDark} opacityOf={xrefOpacityOf} />
+        {refUses.filter((r) => !r.use.over && refDrawings[r.id]).map((r) => (
+          <g key={`ref-${r.id}`} className="plan-reference" data-reference={r.id} style={{ opacity: r.use.opacity }} pointerEvents="none"><DrawingLayer drawing={refDrawings[r.id]} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>
+        ))}
+        {/* A linked DXF selected (in-app report #274): its extent framed, dashed, as one object. */}
+        {xrefs.filter((x) => x.bounds && selected.includes(x.id)).map((x) => {
+          const [x0, y0, x1, y1] = x.bounds!;
+          const pts = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }].map(toScreen);
+          return <polygon key={`xref-sel-${x.id}`} className="plan-xref-selected" data-xref-selected={x.id} points={pts.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="6 4" pointerEvents="none" />;
+        })}
         {underDrawing && <g className="plan-underlay" aria-label="Underlay" style={{ opacity: underStyle.opacity, filter: underStyle.color ? 'url(#plan-underlay-tint)' : 'grayscale(1)' }}>
           {underStyle.color && <defs><filter id="plan-underlay-tint" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintMatrix(underStyle.color)} /></filter></defs>}<DrawingLayer drawing={underDrawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         {drawing && (planDrawing || siteView) && <g className={fadesDrawing(scope, ownPlan) ? 'scoped-out' : inside ? 'drill-out' : undefined}><DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
+        {/* References over the plan (U/O: O), never picked. */}
+        {refUses.filter((r) => r.use.over && refDrawings[r.id]).map((r) => (
+          <g key={`ref-over-${r.id}`} className="plan-reference over" data-reference={r.id} style={{ opacity: r.use.opacity }} pointerEvents="none"><DrawingLayer drawing={refDrawings[r.id]} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>
+        ))}
+        {overXrefs.length > 0 && <XrefCanvas links={overXrefs} view={view} size={size} rot={rot} onDark={onDark} opacityOf={xrefOpacityOf} />}
         <g className={`plan-items${drawing && (planDrawing || siteView) ? ' ghost' : ''}${scope ? ' scoped' : ''}${inside ? ' drilled' : ''}`}>
           {drawn.map(({ key, r, kind, d, closed, text, at, pattern }) => isPickArea(kind) && !shown.has(r.nodeId) ? null : kind === 'label' ? (
             <text key={key} x={at.x} y={at.y} className="plan-label">{text}</text>

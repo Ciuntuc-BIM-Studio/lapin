@@ -22,6 +22,12 @@ describe('the fill chosen before drawing (in-app report #226, decision 1124)', (
     expect(drawFillArgs('CIRCLE', { pattern: 'SOLID', fillOpacity: null })).toEqual({ pattern: 'SOLID' });
   });
 
+  it('carries a wipeout and its own frame (in-app report #310)', () => {
+    expect(drawFillArgs('PLINE', { pattern: 'SOLID', wipeout: true })).toEqual({ pattern: 'SOLID', wipeout: true });
+    expect(drawFillArgs('RECTANGLE', { pattern: 'SOLID', wipeout: true, frame: 'on' })).toEqual({ pattern: 'SOLID', wipeout: true, frame: 'on' });
+    expect(drawFillArgs('LINE', { pattern: 'SOLID', wipeout: true })).toBeNull();
+  });
+
   it('switches between none, solid and hatch, a hatch keeping its pattern and a solid its colour', () => {
     expect(withFillKind(null, 'none')).toBeNull();
     const solid = withFillKind(null, 'solid');

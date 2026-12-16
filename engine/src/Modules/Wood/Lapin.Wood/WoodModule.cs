@@ -151,6 +151,7 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
             {
                 var spec = FrameSpec.From(o);
                 if (spec.Problem() is { } problem) throw new CommandException(problem);
+                if (RowProblem(ctx.Model, type, spec) is { } wrong) throw new CommandException(wrong);
                 attrs[FrameSpec.Key] = spec.ToJson();
                 // A floor is joisted, CLT or beam and block (report #134): one at a time.
                 attrs.Remove(BeamBlockSpec.Key);
@@ -192,7 +193,22 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
                 : [new Framing.Hole("Window", 1.7, 0.9, 1.2, 1.3, false), new Framing.Hole("Door", 4.3, 0, 0.9, 2.1, true)];
             var (_, d) = spec.Stud;
             var result = Framing.Panelize(spec, 0, length, _ => height, [], -d / 2, d / 2, holes, 0);
-            return ToJson(result, length, height);
+            var o = ToJson(result, length, height);
+            // Each further row (decision 3740) framed the same way, its studs as deep as its layer, its module shifted.
+            if (spec.Rows is { Length: > 0 } rows)
+                o["rows"] = new JsonArray([.. rows.Select((row, i) =>
+                {
+                    var rs = spec.ForRow(row);
+                    var rd = rs.Stud.D;
+                    var r = result.Panels is { Count: > 0 } ps
+                        ? Framing.AtJoints(rs, [.. ps.Select(p => p.U0), length], _ => height, [], -rd / 2, rd / 2, holes, row.Offset)
+                        : Framing.Layout(rs, 0, length, _ => height, [], -rd / 2, rd / 2, holes, row.Offset);
+                    var j = ToJson(r, length, height);
+                    j["row"] = i + 2;
+                    j["layer"] = row.Layer;
+                    return (JsonNode)j;
+                })]);
+            return o;
         });
 
         // The sections the configurator and an opening's rule offer for studs, headers and joists: the presets, then the project's own (report #150).
@@ -219,6 +235,13 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
             if (Of(q.Model, wall, q.Geometry(wall.Id), q.Services) is not { } f) return new JsonObject { ["framed"] = false };
             var o = ToJson(f.Result, f.U1 - f.U0, f.Height);
             o["framed"] = true;
+            // A double stud wall's further rows (decision 3740): each its layer's name and its members by role.
+            if (f.Rows is { Count: > 0 } rows)
+                o["rows"] = new JsonArray([.. rows.Select(r => (JsonNode)new JsonObject
+                {
+                    ["row"] = r.Number, ["layer"] = r.Band.Name, ["section"] = Section(r.Spec.StudSection),
+                    ["counts"] = new JsonObject([.. r.Result.Members.GroupBy(m => m.Role).Select(g => KeyValuePair.Create(g.Key, (JsonNode?)g.Count()))]),
+                })]);
             return o;
         });
 
@@ -236,6 +259,24 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
                 ["warnings"] = new JsonArray([.. f.Result.Warnings.Where(w => w.StartsWith(opening.Id + ":")).Select(w => (JsonNode)w)]),
             };
         });
+    }
+
+    /// <summary>
+    /// Why a type's further rows cannot stand where they say (decision 3740): each on a layer of its build-up that is not the core
+    /// and not laid as boards.
+    /// </summary>
+    public static string? RowProblem(IModelView m, Entity type, FrameSpec spec)
+    {
+        if (spec.Rows is not { Length: > 0 } rows) return null;
+        var layers = WallTypes.LayersOf(m, type.Id);
+        var core = Lapin.Model.Layers.CoreIndex(layers);
+        foreach (var row in rows)
+        {
+            if (row.Layer >= layers.Count) return $"The type has no layer {row.Layer + 1} for a further row of studs.";
+            if (row.Layer == core) return "The core is the first row of studs: a further row stands in another layer.";
+            if ((spec.Boards ?? []).Any(b => b.Layer == row.Layer)) return "A layer laid as boards cannot hold a row of studs too.";
+        }
+        return null;
     }
 
     /// <summary>The longest sample wall a configurator previews (m), and its tallest.</summary>
@@ -290,11 +331,21 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
     /// <summary>A prefabricated panel's mark (decision 245): the wall's name and the panel's number along it, "W3-P2".</summary>
     public static string PanelMark(Entity wall, int n) => $"{(string.IsNullOrWhiteSpace(wall.Name) ? wall.Id : wall.Name)}-P{n}";
 
-    /// <summary>A wall's frame where it is: its spec, the result, and how its elevation maps into the model.</summary>
-    public sealed record WallFrame(Entity Wall, FrameSpec Spec, Framing.Result Result, Vec2 Start, Vec2 Dir, double BaseZ, double U0, double U1, double Height)
+    /// <summary>
+    /// A wall's frame where it is: its spec, the result (the core's row), and how its elevation maps into the model; its further rows
+    /// on other layers (a double stud wall, decision 3740), none for a wall of one row.
+    /// </summary>
+    public sealed record WallFrame(Entity Wall, FrameSpec Spec, Framing.Result Result, Vec2 Start, Vec2 Dir, double BaseZ, double U0, double U1, double Height, IReadOnlyList<RowFrame>? Rows = null)
     {
         public Vec3 At(double u, double z, double y) { var p = Start + Dir * u + Dir.Perp * y; return new Vec3(p.X, p.Y, BaseZ + z); }
+
+        /// <summary>Every row, the core's first (number 1), each with its spec and members.</summary>
+        public IEnumerable<(int Number, FrameSpec Spec, Framing.Result Result)> AllRows =>
+            [(1, Spec, Result), .. (Rows ?? []).Select(r => (r.Number, r.Spec, r.Result))];
     }
+
+    /// <summary>A further row of a wall's frame (decision 3740): its number (2, 3…), its rule, the layer it stands in, the spec it is framed by, its members.</summary>
+    public sealed record RowFrame(int Number, FrameRow Rule, Walls.Band Band, FrameSpec Spec, Framing.Result Result);
 
     /// <summary>
     /// A straight wall of a timber-frame type, framed: the core's run from its body (as its joins cut it), its top from
@@ -315,19 +366,7 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         var dir = axis.Normalized();
         var baseZ = Spatial.Base(m, wall);
         var height = Walls.HeightOf(m, wall);
-        // The core's run, from its part's bottom: at each end the inner one of the end face's corners (a mitre's or a butt's).
-        var corePart = g.Parts.FirstOrDefault(p => p.Key == $"layer:{core.Index}");
-        double u0 = 0, u1 = axis.Length;
-        if (corePart != null)
-        {
-            var pts = corePart.Solid.Vertices.Select(v => (U: Vec2.Dot(v.Xy - start, dir), Z: v.Z - baseZ)).ToList();
-            var low = pts.Min(p => p.Z);
-            var bottom = pts.Where(p => p.Z < low + 1e-6).Select(p => p.U).ToList();
-            var reach = (core.To - core.From) * 1.5 + 0.02;
-            var (min, max) = (bottom.Min(), bottom.Max());
-            u0 = bottom.Where(u => u < min + reach).Max();
-            u1 = bottom.Where(u => u > max - reach).Min();
-        }
+        var (u0, u1) = Run(g, core, start, dir, baseZ, axis.Length);
         // The top: under a roof or a body, its profile; else the wall's height.
         var profile = WallTops.Profile(wall, new RoofTop.WallAxis(start, dir, axis.Length, baseZ, height, bands.Max(b => b.To) - bands.Min(b => b.From)), m, services);
         Func<double, double> top = _ => height;
@@ -350,10 +389,52 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
             p.Opening.Id, p.Along, p.Sill, p.Width, p.Height, p.Fill?.Class == IfcClass.Door || p.Sill <= 1e-6,
             p.Opening.Attrs[OpeningKey] is JsonObject own ? OpeningRule.From(own, spec.RuleFor(p.Width + 2 * spec.GapSide)) : null)).ToList();
         var origin = spec.LayoutFrom == "project" ? -Vec2.Dot(start, dir) : 0;
-        var result = Framing.Panelize(spec, u0, u1, top, bends, core.From, core.To, holes, origin, Junctions(m, wall, start, dir, axis.Length, u0, u1, bands), Framing.StudEdits.Of(wall));
+        var junctions = Junctions(m, wall, start, dir, axis.Length, u0, u1, bands);
+        var result = Framing.Panelize(spec, u0, u1, top, bends, core.From, core.To, holes, origin, junctions, Framing.StudEdits.Of(wall));
+        // The further rows (a double stud wall, forum topic 519, decision 3740): each in its own layer, along that layer's run, through
+        // the same openings (so each row has its kings, jacks, header and sill), its module shifted by its offset; a prefabricated wall's
+        // rows cut at the first row's joints, so a panel holds both.
+        var rows = new List<RowFrame>();
+        var all = new List<string>(result.Warnings);
+        var number = 1;
+        foreach (var rule in spec.Rows ?? [])
+        {
+            number++;
+            var at = bands.ToList().FindIndex(b => b.Index == rule.Layer);
+            if (at < 0 || bands[at].Core || (spec.Boards ?? []).Any(b => b.Layer == rule.Layer))
+            {
+                all.Add($"Row {number}: layer {rule.Layer + 1} is not a layer the frame can stand in (missing, the core, or laid as boards).");
+                continue;
+            }
+            var band = bands[at];
+            var (r0, r1) = Run(g, band, start, dir, baseZ, axis.Length);
+            var rowSpec = spec.ForRow(rule);
+            var zone = $"Row {number} ({band.Name})";
+            var r = result.Panels is { Count: > 0 } panels
+                ? Framing.AtJoints(rowSpec, [r0, .. panels.Skip(1).Select(p => p.U0).Where(u => u > r0 + 1e-6 && u < r1 - 1e-6), r1], top, bends, band.From, band.To, holes, origin + rule.Offset, junctions, null, null, zone)
+                : Framing.Layout(rowSpec, r0, r1, top, bends, band.From, band.To, holes, origin + rule.Offset, junctions, null, zone);
+            rows.Add(new RowFrame(number, rule, band, rowSpec, r));
+            all.AddRange(r.Warnings);
+        }
         var names = placed.ToDictionary(p => p.Opening.Id, p => p.Fill?.Name ?? "An opening");
-        var warnings = result.Warnings.Select(w => names.Aggregate(w, (acc, kv) => acc.Replace(kv.Key + ":", kv.Value + ":"))).ToList();
-        return new WallFrame(wall, spec, result with { Warnings = warnings }, start, dir, baseZ, u0, u1, profile is { Count: > 0 } ? profile.Max(p => p.V) : height);
+        var warnings = all.Distinct().Select(w => names.Aggregate(w, (acc, kv) => acc.Replace(kv.Key + ":", kv.Value + ":"))).ToList();
+        return new WallFrame(wall, spec, result with { Warnings = warnings }, start, dir, baseZ, u0, u1, profile is { Count: > 0 } ? profile.Max(p => p.V) : height, rows.Count > 0 ? rows : null);
+    }
+
+    /// <summary>
+    /// A layer's run along the wall, from its part's bottom (as the joins cut it): at each end the inner one of the end face's corners
+    /// (a mitre's or a butt's); the axis's length when the wall has no part of that layer.
+    /// </summary>
+    static (double U0, double U1) Run(ElementGeometry g, Walls.Band band, Vec2 start, Vec2 dir, double baseZ, double length)
+    {
+        var part = g.Parts.FirstOrDefault(p => p.Key == $"layer:{band.Index}");
+        if (part == null) return (0, length);
+        var pts = part.Solid.Vertices.Select(v => (U: Vec2.Dot(v.Xy - start, dir), Z: v.Z - baseZ)).ToList();
+        var low = pts.Min(p => p.Z);
+        var bottom = pts.Where(p => p.Z < low + 1e-6).Select(p => p.U).ToList();
+        var reach = (band.To - band.From) * 1.5 + 0.02;
+        var (min, max) = (bottom.Min(), bottom.Max());
+        return (bottom.Where(u => u < min + reach).Max(), bottom.Where(u => u > max - reach).Min());
     }
 
     /// <summary>
@@ -424,6 +505,15 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         var name = (material != null ? m.Get(material)?.Name : null) ?? "Timber";
         var o = layers.ToList();
         o[core] = l with { Bridge = new ThermalBridgeInput(material, name, spec.Stud.W, spec.Spacing, null, "framing") };
+        // Each further row's layer bridged by its own studs (decision 3740).
+        foreach (var row in spec.Rows ?? [])
+        {
+            if (row.Layer < 0 || row.Layer >= o.Count || row.Layer == core) continue;
+            var rl = o[row.Layer];
+            var rs = spec.ForRow(row);
+            var rm = rl.Bridge?.MaterialId ?? Timber(m);
+            o[row.Layer] = rl with { Bridge = new ThermalBridgeInput(rm, (rm != null ? m.Get(rm)?.Name : null) ?? "Timber", rs.Stud.W, rs.Spacing, null, "framing") };
+        }
         return o;
     }
 
@@ -431,6 +521,9 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
     public static int? LayerPiece(GeometryPart p, IReadOnlyList<Walls.Band> bands)
     {
         if (p.Key == "wood-insulation") return bands.Where(b => b.Core).Select(b => (int?)b.Index).FirstOrDefault();
+        // A further row's insulation (decision 3740): its layer's.
+        if (p.Key is { } ik && ik.StartsWith("wood-insulation:", StringComparison.Ordinal)
+            && int.TryParse(ik["wood-insulation:".Length..], NumberStyles.Integer, CultureInfo.InvariantCulture, out var row)) return row;
         if (p.Key is { } k && k.StartsWith("wood-board:", StringComparison.Ordinal) && k.Split(':') is [_, var l, ..]
             && int.TryParse(l, NumberStyles.Integer, CultureInfo.InvariantCulture, out var layer)) return layer;
         return null;
@@ -450,23 +543,30 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         if (entity.Class == IfcClass.Slab && Joists.Of(model, entity) is { } floor) return Joists.Apply(entity, geometry, model, services, floor);
         if (entity.Class != IfcClass.Wall || Of(model, entity, geometry, services) is not { } f) return geometry;
         var core = Walls.Section(model, entity).First(b => b.Core);
-        var parts = geometry.Parts.Where(p => p.Key != $"layer:{core.Index}" && !(p.Key?.StartsWith("lintel", StringComparison.Ordinal) ?? false)).ToList();
-        var counts = new Dictionary<string, int>();
+        // The core's layer, and each further row's (decision 3740), give way to their members.
+        var framedLayers = new HashSet<string>([$"layer:{core.Index}", .. (f.Rows ?? []).Select(r => $"layer:{r.Band.Index}")]);
+        var parts = geometry.Parts.Where(p => !framedLayers.Contains(p.Key ?? "") && !(p.Key?.StartsWith("lintel", StringComparison.Ordinal) ?? false)).ToList();
         var timber = Timber(model);
-        foreach (var mb in f.Result.Members)
+        var many = f.Rows is { Count: > 0 };
+        foreach (var (number, spec, result) in f.AllRows)
         {
-            var face = mb.Face.Select(p => f.At(p.U, p.Z, mb.Y0)).ToList();
-            var across = f.At(0, 0, mb.Y1) - f.At(0, 0, mb.Y0);
-            if (Prism.Extrude(face, null, across, mb.Role) is not { } body) continue;
-            var i = counts[mb.Role] = counts.GetValueOrDefault(mb.Role) + 1;
-            var (w, d) = FrameSpec.Size(mb.Section, (0, 0));
-            List<(string, string)> props = [("Role", Label(mb.Role)), ("Section", Section(mb.Section)), ("Grade", f.Spec.Grade), ("Length", Math.Round(mb.Length, 3).ToString(CultureInfo.InvariantCulture))];
-            if (mb.Panel > 0) props.Add(("Panel", PanelMark(entity, mb.Panel)));
-            parts.Add(new GeometryPart($"{Label(mb.Role)} {Section(mb.Section)}", Colour(mb.Role), body, timber, $"wood:{mb.Role}:{i}")
+            // The first row's parts keep their keys (wood:{role}:{n}); a further row's are wood:{role}:r{row}:{n}.
+            var counts = new Dictionary<string, int>();
+            foreach (var mb in result.Members)
             {
-                PropertySet = "Lapin_Timber",
-                Properties = props,
-            });
+                var face = mb.Face.Select(p => f.At(p.U, p.Z, mb.Y0)).ToList();
+                var across = f.At(0, 0, mb.Y1) - f.At(0, 0, mb.Y0);
+                if (Prism.Extrude(face, null, across, mb.Role) is not { } body) continue;
+                var i = counts[mb.Role] = counts.GetValueOrDefault(mb.Role) + 1;
+                List<(string, string)> props = [("Role", Label(mb.Role)), ("Section", Section(mb.Section)), ("Grade", spec.Grade), ("Length", Math.Round(mb.Length, 3).ToString(CultureInfo.InvariantCulture))];
+                if (many) props.Add(("Row", number.ToString(CultureInfo.InvariantCulture)));
+                if (mb.Panel > 0) props.Add(("Panel", PanelMark(entity, mb.Panel)));
+                parts.Add(new GeometryPart($"{Label(mb.Role)} {Section(mb.Section)}", Colour(mb.Role), body, timber, number == 1 ? $"wood:{mb.Role}:{i}" : $"wood:{mb.Role}:r{number}:{i}")
+                {
+                    PropertySet = "Lapin_Timber",
+                    Properties = props,
+                });
+            }
         }
         var insulation = f.Result.Insulation.Select(c =>
             Prism.Extrude([f.At(c.U0, c.Z0, core.From), f.At(c.U1, c.Z0, core.From), f.At(c.U1, c.Z1Right, core.From), f.At(c.U0, c.Z1Left, core.From)], null, f.At(0, 0, core.To) - f.At(0, 0, core.From), "insulation")).OfType<Solid>().ToList();
@@ -511,6 +611,15 @@ public sealed class WoodModule : ILapinModule, IGeometryFilter, IViewAnnotations
         }
         // The insulation in the core layer's material: the stud zone is where the build-up has it.
         if (insulation.Count > 0) parts.Add(new GeometryPart("Insulation", "#e8d27a", Openings.Combine(insulation, "insulation"), core.Material, "wood-insulation"));
+        // A further row's cavities in its layer's material (decision 3740), unless the row is left empty (a service cavity).
+        foreach (var row in f.Rows ?? [])
+        {
+            if (!row.Rule.Insulation) continue;
+            var b = row.Band;
+            var fill = row.Result.Insulation.Select(c =>
+                Prism.Extrude([f.At(c.U0, c.Z0, b.From), f.At(c.U1, c.Z0, b.From), f.At(c.U1, c.Z1Right, b.From), f.At(c.U0, c.Z1Left, b.From)], null, f.At(0, 0, b.To) - f.At(0, 0, b.From), "insulation")).OfType<Solid>().ToList();
+            if (fill.Count > 0) parts.Add(new GeometryPart($"Insulation (row {row.Number})", "#e8d27a", Openings.Combine(fill, "insulation"), b.Material, $"wood-insulation:{b.Index}"));
+        }
         var framed = geometry with { Parts = parts, Diagnostics = f.Result.Warnings.Count > 0 ? [.. geometry.Diagnostics ?? [], .. f.Result.Warnings] : geometry.Diagnostics };
         Built.AddOrUpdate(framed, f);
         return framed;

@@ -77,6 +77,14 @@ A **3D placement host** (`Place3D.tsx`, the gestures' logic in `gesture3d.ts`, s
 - **Dropped on a face**: a catalog card or a ribbon tool dragged onto the 3D view (or a plan) starts its tool with that type there; a tool placed by one click (furniture, a column, a pad, an elevator, a plant…) is placed at once where it was dropped, on the face under the cursor; dropped on a floor of another storey, the element goes on that storey (`completeTool` on the storey of the element under the drop).
 - **On the storey of the face**: in 3D a one-click tool clicked on a floor's top or a roof belongs to that element's storey, not the active one, so furniture can be set on the first floor while the ground floor is active.
 
+### Stage D: the gizmo (in-app idea #322, forum topics 541 and 506; done, 16.12.2026)
+
+- **What it is:** View → Gizmo (Preferences → Mouse; off by default, an addition to grips, Move and Rotate): on the selection in 3D, three arrows, three plane squares, rings, and scale cubes where the module allows. The rules are `viewport/gizmoModel.ts` (tested), the overlay `viewport/Gizmo3D.tsx`.
+- **Commands:** a move along an arrow or in a plane is `element.transform` move (`by`, `up`), a turn about an upright ring `element.transform` rotate; Ctrl at the release makes either a copy. Everything else goes through a module's `gizmo3d` hook (platform/module.ts) when it owns every element selected: Studio adds a `rotate` or a `scale` step (`studio.addFeature`, all the selected solids at once), given in the model (`world: true`, taken into a placed solid's sketch coordinates by the engine). One drag, one undo step.
+- **Snaps:** the model's endpoints, midpoints and crossings (`snapAt`, the selection left out) give a move its point; else the grid's snap step rounds it; Shift keeps a turn to 15° and a scale to tenths. Typed values while dragging or after a click on a handle.
+- **Frame and pivot:** World, Local (the first element's plan angle: `rotation`, or a wall's start to end) or the Studio work plane (`useWorkPlane`, through `frameOfView`); the pivot in the middle of the selection's box, or dragged onto a model point.
+- **Not yet:** the gizmo on a polyline's or a 3D path's points (forum 541's second point), detaching a sketch from its work plane, mirror and repeated copies from the gizmo (#322 §5: Move's `*N`, `/N` and Array do them today), a turn about a tilted axis for elements other than Studio solids (their placement is in plan).
+
 ## Stages and order
 
 A first (the report #104 is the sharpest: a move that cannot snap), then B (most of #105: every tool in 3D), then C (editing and dropping). Each stage is a commit of its own with its tests, the user guide (View → 3D views → *Modelling in 3D*, nine languages), the interface strings in every table, an Ask Lapin entry and a decision row.

@@ -6,6 +6,7 @@
  * user's bindings over these; `hint(id)` is what tooltips show.
  */
 
+import { requestTraceCycle, requestTraceToggle } from '../viewport/traceReference';
 import { useMemo } from 'react';
 import { cycleTab, select, useUi } from './store';
 import { toggleBothPanels, togglePanel, showOverlay, showPropsTab, usePanels, applyPanelsPart } from './panels';
@@ -169,6 +170,9 @@ function appCommands(): CommandDef[] {
     { id: 'app.polar', label: 'Polar tracking', category: draw, defaults: ['F10'], run: () => useCad.setState((s) => ({ polar: !s.polar })) },
     { id: 'app.tempDimensions', label: 'Temporary dimensions on or off', category: draw, run: () => setPrefs({ tempDimsOn: !usePrefs.getState().tempDimsOn }) },
     { id: 'app.dynamicInput', label: 'Dynamic input', category: draw, defaults: ['F12'], run: toggleDynamicInput },
+    // Trace (forum topics 436, 270; docs/plan-trace-reference.md stage 2): the plan's reference shown or hidden, or stepped below, above, none.
+    { id: 'app.trace', label: 'Trace: show or hide the reference', category: views, defaults: ['Alt+T'], run: requestTraceToggle },
+    { id: 'app.traceCycle', label: 'Trace reference: below, above, none', category: views, defaults: ['Alt+Shift+T'], run: requestTraceCycle },
     { id: 'app.zoomIn', label: 'Zoom in', category: views, defaults: ['Plus', '='], same: 'ZI', run: zoom((h) => h.zoomBy(1.25)) },
     { id: 'app.zoomOut', label: 'Zoom out', category: views, defaults: ['-'], same: 'ZO', run: zoom((h) => h.zoomBy(0.8)) },
     { id: 'app.zoomSelection', label: 'Zoom to the selection', category: views, defaults: ['Shift+Z'], same: 'ZS', run: zoom((h) => h.fitSelection()) },
@@ -204,7 +208,7 @@ const SAME: Record<string, string> = {
   'modify.move': 'MOVE', 'modify.stretch': 'STRETCH', 'cad.stretch': 'STRETCH', 'modify.copy': 'COPY', 'modify.rotate': 'ROTATE', 'modify.mirror': 'MIRROR', 'modify.delete': 'ERASE', 'modify.match': 'MATCHPROP', 'modify.align': 'ALIGN', 'modify.arrange': 'ARRANGE',
   'cad.line': 'LINE', 'cad.pline': 'PLINE', 'cad.spline': 'SPLINE', 'cad.rect': 'RECTANGLE', 'cad.circle': 'CIRCLE', 'cad.arc': 'ARC', 'cad.polygon': 'POLYGON', 'cad.move': 'MOVE', 'cad.copy': 'COPY',
   'cad.rotate': 'ROTATE', 'cad.mirror': 'MIRROR', 'cad.scale': 'SCALE', 'cad.array': 'ARRAY', 'modify.array': 'ARRAY', 'cad.erase': 'ERASE', 'cad.offset': 'OFFSET', 'cad.trim': 'TRIM', 'cad.extend': 'EXTEND',
-  'cad.fillet': 'FILLET', 'cad.chamfer': 'CHAMFER', 'cad.connect': 'CONNECT', 'cad.layerVis': 'LAYERVIS', 'cad.freehand': 'FREEHAND', 'cad.explode': 'EXPLODE', 'cad.divide': 'DIVIDE', 'cad.measureAlong': 'MEASUREALONG', 'cad.hatch': 'HATCH', 'cad.tag': 'TAG', 'drafting.dimension': 'DIMENSION', 'architecture.join': 'JOINWALLS', 'architecture.stair': 'STAIR', 'architecture.ramp': 'RAMP',
+  'cad.fillet': 'FILLET', 'cad.chamfer': 'CHAMFER', 'cad.connect': 'CONNECT', 'cad.layerVis': 'LAYERVIS', 'cad.freehand': 'FREEHAND', 'cad.wipeout': 'WIPEOUT', 'cad.explode': 'EXPLODE', 'cad.divide': 'DIVIDE', 'cad.measureAlong': 'MEASUREALONG', 'cad.hatch': 'HATCH', 'cad.tag': 'TAG', 'drafting.dimension': 'DIMENSION', 'architecture.join': 'JOINWALLS', 'architecture.stair': 'STAIR', 'architecture.ramp': 'RAMP',
 };
 
 /** Ctrl+D drags (Move), Ctrl+Shift+D drags a copy (Copy), Ctrl+E rotates (issue 86, the forum); Ctrl+Shift+E rotates a copy is `app.rotateCopy`. */

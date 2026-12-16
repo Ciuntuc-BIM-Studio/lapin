@@ -56,9 +56,9 @@ export function draftSimilar(node: NodeDto): DraftSimilar | null {
   }
   const shape = p.shape as { type?: string; pts?: Pt[]; closed?: boolean; bulges?: number[] } | undefined;
   if (!shape?.type) return null;
-  const infill = p.infill as { pattern?: string; scale?: number; angle?: number; background?: string; fillOpacity?: number } | undefined;
+  const infill = p.infill as { pattern?: string; scale?: number; angle?: number; background?: string; fillOpacity?: number; wipeout?: boolean; frame?: string } | undefined;
   const fill: DrawFill | null = infill && typeof infill === 'object'
-    ? { pattern: str(infill.pattern) ?? 'SOLID', scale: num(infill.scale), angle: num(infill.angle), background: str(infill.background) ?? null, ...(num(infill.fillOpacity) != null ? { fillOpacity: num(infill.fillOpacity) } : {}) }
+    ? { pattern: str(infill.pattern) ?? 'SOLID', scale: num(infill.scale), angle: num(infill.angle), background: str(infill.background) ?? null, ...(num(infill.fillOpacity) != null ? { fillOpacity: num(infill.fillOpacity) } : {}), ...(infill.wipeout === true ? { wipeout: true, ...(infill.frame === 'on' ? { frame: 'on' as const } : {}) } : {}) }
     : null;
   const base = { layer, role: str(p.role) ?? '', fill, ...(Object.keys(pen).length ? { pen } : {}) };
   switch (shape.type) {

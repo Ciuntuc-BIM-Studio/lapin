@@ -65,6 +65,17 @@ export function screenFill(color: string | null | undefined, onDark: boolean): s
   return 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4) > 0.9 ? DARK_PAPER : screenInk(color, onDark);
 }
 
+/** The layer the engine draws a wipeout's fill on (in-app report #310). */
+export const WIPEOUT_LAYER = 'WIPEOUT';
+
+/**
+ * A wipeout's fill on screen (in-app report #310): the background the drawing lies on, so it masks with the view's own colour. On a
+ * dark plan that is the theme's background (CSS, `var(--bg)`, as the drawing's paper is filled); elsewhere null: its paper white.
+ */
+export function wipeoutScreenFill(layer: string | null | undefined, onDark: boolean): string | null {
+  return layer === WIPEOUT_LAYER && onDark ? 'var(--bg)' : null;
+}
+
 /**
  * A colour's opacity as drawings carry it (forum #79: a room colour's, #rrggbbaa, as the engine's HexColor writes it):
  * the colour alone and its opacity 0–1 (1 for any other colour).

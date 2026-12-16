@@ -7,7 +7,7 @@
 import { memo, useId, useMemo } from 'react';
 import { useSession } from '../engine/session';
 import { screenWidth, useDisplay } from '../app/display';
-import { screenFill, screenInk, splitAlpha, type DrawingDto, type PenDto } from './drawing';
+import { screenFill, screenInk, splitAlpha, wipeoutScreenFill, type DrawingDto, type PenDto } from './drawing';
 import { imageUrl, visibleCrop } from './imageCrop';
 import { uprightText } from './orientation';
 import { drawingFontFamily, fontSizeOf, middleDrop } from './drawingText';
@@ -32,6 +32,8 @@ export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPe
     // A pen's stroke carries its opacity the same way (a material's hatch opacity, decision 678): its colour alone and strokeOpacity.
     const line = splitAlpha(p.stroke);
     const stroke = screenInk(line.color, onDark), fill = screenFill(seen.color, onDark);
+    // A wipeout's fill is the view's own background (in-app report #310): the dark theme's, as a CSS colour.
+    const wipe = wipeoutScreenFill(p.layer, onDark);
     let d = '';
     const fmt = (q: { x: number; y: number }) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
     // On a view that says its screen, only what it shows (screenClip.ts, forum topic 162): zoomed far in, every line
@@ -80,7 +82,7 @@ export const DrawingLayer = memo(function DrawingLayer({ drawing, toScreen, pxPe
       );
     }
     return (
-      <path key={i} d={d} className={`pen pen-${p.layer.toLowerCase()}`} fill={fill ?? 'none'} fillOpacity={seen.opacity < 1 ? seen.opacity : undefined} fillRule="evenodd"
+      <path key={i} d={d} className={`pen pen-${p.layer.toLowerCase()}`} fill={wipe ? undefined : fill ?? 'none'} style={wipe ? { fill: wipe } : undefined} fillOpacity={seen.opacity < 1 ? seen.opacity : undefined} fillRule="evenodd"
         stroke={stroke ?? 'none'} strokeOpacity={line.opacity < 1 ? line.opacity : undefined} strokeWidth={width} strokeLinecap={cap} strokeLinejoin={cap === 'square' ? 'miter' : 'round'}
         strokeDasharray={dashes ? dashes.join(' ') : undefined} />
     );

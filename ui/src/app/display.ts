@@ -12,7 +12,7 @@
 
 import { create } from 'zustand';
 
-export interface Display { grid: boolean; thinLines: boolean; drafts3d: boolean; dxf3d: boolean; zoomToCursor: boolean; orbitSelection: boolean; drillSelect: boolean; sketchupKeys: boolean; dragMove3d: boolean }
+export interface Display { grid: boolean; thinLines: boolean; drafts3d: boolean; dxf3d: boolean; zoomToCursor: boolean; orbitSelection: boolean; drillSelect: boolean; sketchupKeys: boolean; dragMove3d: boolean; gizmo3d: boolean }
 
 const KEY = 'lapin.display';
 
@@ -23,7 +23,7 @@ export function readDisplay(stored: unknown): Display {
   return { grid: !(obj && o.grid === false), thinLines: !!(obj && o.thinLines === true), drafts3d: !(obj && o.drafts3d === false), dxf3d: !(obj && o.dxf3d === false),
     zoomToCursor: !(obj && o.zoomToCursor === false), orbitSelection: !(obj && o.orbitSelection === false),
     drillSelect: !!(obj && o.drillSelect === true), sketchupKeys: !!(obj && o.sketchupKeys === true),
-    dragMove3d: !(obj && o.dragMove3d === false) };
+    dragMove3d: !(obj && o.dragMove3d === false), gizmo3d: !!(obj && o.gizmo3d === true) };
 }
 
 function read(): Display {
@@ -50,6 +50,9 @@ export const toggleSketchupKeys = () => setDisplay({ sketchupKeys: !useDisplay.g
 
 /** Pressing on a selected element in 3D and dragging moves it (docs/plan-3d-modelling.md), on by default; off, the drag orbits. */
 export const toggleDragMove3d = () => setDisplay({ dragMove3d: !useDisplay.getState().dragMove3d });
+
+/** The gizmo on the 3D view's selection (viewport/Gizmo3D.tsx; in-app idea #322, forum topic 541), off by default: an addition to grips, Move and Rotate. */
+export const toggleGizmo3d = () => setDisplay({ gizmo3d: !useDisplay.getState().gizmo3d });
 
 /** A pen's width on screen (px): its paper width at the view's scale, within what a screen shows well; one pixel with thin lines. */
 export const screenWidth = (paperMm: number, pxPerMm: number, thin: boolean): number => (thin ? 1 : Math.min(4, Math.max(0.5, paperMm * pxPerMm)));

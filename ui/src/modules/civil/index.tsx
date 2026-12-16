@@ -33,7 +33,7 @@ import { doubleClickHandlers } from '../../platform/scope';
 import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
 import { MAX_POINT_GRIPS, decorateCornerGrips, terrainPlanPointGrips, terrainPointGrips } from './pointGrips';
 import { useCamera } from '../../viewport/camera';
-import { EntourageSection, entourage, entourageArea, entourageRow, useEntouragePrefs } from './entourage';
+import { EntourageSection, entourage, entourageArea, entourageRow, useBillboardEntries, useEntouragePrefs } from './entourage';
 import { lazyPart } from '../../platform/lazyPart';
 import { HardscapeSection, hardscape, hardscapeGrips, hardscapeGrips3d, hardscapeRefs, hardscapeSlope, similarHardscape, useHardscapeTypeEdit } from './hardscapeTools';
 import { ChannelSection, KerbOrStandaloneSection, activateTool, alongLine, channel, channelAlong, channelGrips, kerb, kerbAlong, kerbGrips, similarChannel, similarKerb } from './channelTools';
@@ -733,6 +733,8 @@ const civil: LapinModule = {
   ],
   overlays: [ProfilePanel],
   planOverlays: [ProfilePlanOverlay],
+  // Billboards in the Place catalogue (in-app idea #312, decision 3727): the project's picture kinds.
+  placeSources: [{ id: 'billboards', label: 'Billboards', order: 55, useEntries: useBillboardEntries, manage: { label: 'Entourage kinds…', run: () => useUi.setState({ dialog: 'entourageKinds' }) } }],
   dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog },
   editType: { LapinHardscapeType: (id: string) => { useHardscapeTypeEdit.setState({ id }); useUi.setState({ dialog: 'hardscapeTypes' }); } },
 };

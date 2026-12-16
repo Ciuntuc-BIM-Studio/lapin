@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import builtIn, { product } from 'virtual:lapin-modules';
 import type { ComponentType } from 'react';
-import type { PlacementRequest, Vec2, Grip, Grip3D, GripView, LapinModule, ModuleViewDef, Overlay3DProps, PlaceSourceDef, PlanOverlayProps, DrawingOverlayProps, RefLine, RibbonTabDef, ToolDef } from './module';
+import type { PlacementRequest, Vec2, Gizmo3DOps, Grip, Grip3D, GripView, LapinModule, ModuleViewDef, Overlay3DProps, PlaceSourceDef, PlanOverlayProps, DrawingOverlayProps, RefLine, RibbonTabDef, ToolDef } from './module';
 import type { NodeDto } from '../engine/protocol';
 import type { AssistantToolSet } from '../assistant/contract';
 import { addModuleViews, toggleTool, useUi } from '../app/store';
@@ -59,6 +59,10 @@ export const overlays = (): ComponentType[] => modules.flatMap((m) => m.overlays
 
 /** What the modules draw over the 3D view's canvas, projected by its camera. */
 export const overlays3d = (): ComponentType<Overlay3DProps>[] => modules.flatMap((m) => m.overlays3d ?? []);
+
+/** The module that turns the elements about any axis and scales them in 3D (the gizmo), when one owns every one of them. */
+export const gizmoOpsFor = (nodes: readonly NodeDto[]): Gizmo3DOps | null =>
+  nodes.length ? modules.map((m) => m.gizmo3d).find((g): g is Gizmo3DOps => !!g && nodes.every((n) => g.owns(n))) ?? null : null;
 
 /** What the modules draw inside the plan's SVG, in the plan's own coordinates. */
 export const planOverlays = (): ComponentType<PlanOverlayProps>[] => modules.flatMap((m) => m.planOverlays ?? []);

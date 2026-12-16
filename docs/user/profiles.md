@@ -8,6 +8,14 @@ Lapin cannot ship every steel profile used in the world, so it ships a small Eur
 
 ![Profile libraries](shots/profile-libraries.webp)
 
+## The profile manager
+
+**Manage → Profile libraries** and **Manage → Profiles** open the same dialog, the **profile manager**, each on its tab: **Section profiles** (the libraries below: steel, aluminium, timber, joinery and facade sections, outlines with holes) and **2D profiles** (the project's own outlines for wall sweeps and reveals, strip footings, kerbs, channels and wall ends).
+
+- **Favourites**: the star beside a profile's name keeps it under **Favourites**, at the top of the list of libraries, for you, in every project.
+- **Material family** and **category** narrow the list (steel, aluminium, timber, PVC…; hot rolled, glulam, joinery, as the library says).
+- **Uses**: what a profile is for, any number of them (beam, mullion, handrail, base shoe, skirting, drawer runner…). A picker for a use lists the profiles flagged for it first, under **Flagged for this use**, then those without flags whose kind fits; **Show all** adds the rest. Flags are a filter, not a rule: any profile can still be chosen. You flag a profile copied into the project (one undo step) or one of a library kept on this computer; a 2D profile takes them under **Also for**, beside its one use. Flags change no geometry: a copy you flagged is still its library's.
+
 ## The libraries
 
 - **Built in**: *EN steel (Lapin)*: IPE, HEA, HEB, HEM, UPN, UPE, equal and unequal angles, hot-finished SHS, RHS and CHS in common sizes, and generic cold-formed C, Z and Σ. Standard dimensions only; every property is worked out by Lapin.

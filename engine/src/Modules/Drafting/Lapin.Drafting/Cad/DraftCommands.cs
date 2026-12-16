@@ -435,6 +435,21 @@ public static class DraftCommands
             else if (Json.Number(hp["fillOpacity"]) is { } op && op >= 0 && op <= 100) { if (op >= 100) had.Remove("fillOpacity"); else had["fillOpacity"] = Math.Round(op, 2); }
             else throw new CommandException("A fill's opacity is 0–100 %.");
         }
+        // A wipeout (in-app report #310): the fill the paper's colour, covering what is under it; false or null: the fill it had again.
+        if (hp.ContainsKey("wipeout"))
+        {
+            if (hp["wipeout"] is JsonValue wv && wv.TryGetValue<bool>(out var w) && w) had["wipeout"] = true;
+            else if (hp["wipeout"] is null || hp["wipeout"] is JsonValue fv && fv.TryGetValue<bool>(out var no) && !no) had.Remove("wipeout");
+            else throw new CommandException("A wipeout is true or false.");
+        }
+        // Its frame: "on" (Always on: shown and printed whatever WIPEOUTFRAME says), or null / "global" (by WIPEOUTFRAME).
+        if (hp.ContainsKey("frame"))
+        {
+            var fr = (string?)hp["frame"];
+            if (fr == "on") had["frame"] = "on";
+            else if (fr is null or "global") had.Remove("frame");
+            else throw new CommandException("A wipeout's frame is on or global.");
+        }
     }
 
     public static void Register(IModuleRegistry r)
@@ -776,6 +791,20 @@ public static class DraftCommands
         });
 
         // ------------------------------------------------------------ layers
+
+        // WIPEOUTFRAME (in-app report #310): the project's wipeouts' frames, 0 hidden and not printed, 1 shown and printed (the
+        // default), 2 shown on the screen, not printed; one undo step. A wipeout marked Always on shows and prints its own.
+        r.Query("drafting.wipeoutFrame", (q, _) => new JsonObject { ["value"] = Drafts.WipeoutFrame(q.Model) });
+        r.Command("setWipeoutFrame", "Wipeout frames", (ctx, a) =>
+        {
+            var v = Json.Number(a["value"]) is { } n && n is 0 or 1 or 2 ? (int)n : throw new CommandException("WIPEOUTFRAME is 0 (off), 1 (on) or 2 (on the screen, not printed).");
+            var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
+            var attrs = project.CloneAttrs();
+            // 1 is the default: not kept, so a project that never set it reads the same.
+            if (v == 1) attrs.Remove(Drafts.WipeoutFrameKey); else attrs[Drafts.WipeoutFrameKey] = v;
+            ctx.Replace(project.With(attrs: attrs));
+            return new JsonObject { ["value"] = v };
+        });
 
         r.Query("drafting.layers", (q, _) => new JsonArray(Drafts.Layers(q.Model).Select(l => (JsonNode)l.ToJson()).ToArray()));
 

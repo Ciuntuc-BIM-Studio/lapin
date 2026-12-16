@@ -97,7 +97,7 @@ async function placeXref(l: NodeDto): Promise<void> {
 }
 
 /** A linked DXF's layers shown or not, and whether sheets print it: kept on the link, each change one undo step. */
-function XrefPanel({ link }: { link: NodeDto }) {
+export function XrefPanel({ link }: { link: NodeDto }) {
   const row = useXrefs((s) => (s.byStorey[String(link.props.storeyId)] ?? []).find((x) => x.id === link.id)) as XrefIndex | undefined;
   useEffect(() => { if (typeof link.props.storeyId === 'string') void refreshXrefs(link.props.storeyId); }, [link]);
   const off = new Set((Array.isArray(link.props.layersOff) ? link.props.layersOff : []).map(String));
@@ -119,7 +119,7 @@ function XrefPanel({ link }: { link: NodeDto }) {
 }
 
 /** A linked DXF's file chosen again (moved, or linked in a browser, which keeps no path). */
-async function chooseXrefFile(l: NodeDto): Promise<void> {
+export async function chooseXrefFile(l: NodeDto): Promise<void> {
   if (isDesktop()) {
     const { pickPath } = await import('../../engine/files');
     const path = await pickPath('open', undefined, [{ name: 'DXF', extensions: ['dxf'] }]);

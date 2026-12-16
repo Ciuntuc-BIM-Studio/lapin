@@ -16,6 +16,18 @@ Proprietățile unui grup selectat arată câte elemente are, cu trei butoane: *
 
 ![Un grup selectat: membrii lui luminați, proprietățile lui](shots/group-selected.webp)
 
+## Group Manager
+
+Fila **Groups** din browserul proiectului e Group Manager-ul (și **Gestionare → Group Manager**, sau **Group Manager** în proprietățile unui grup). Se mută, se andochează și plutește odată cu browserul. Arată întâi **Grupurile cu nume**, apoi **Grupurile fără nume** (*Group 1*, *Group 2*…), apoi **Referințele legate – underlay-uri** (fișierele DXF, IFC, Lapin și norii de puncte legați). Un clic pe nume îl redenumește: un grup căruia îi dai un nume propriu urcă printre cele cu nume. Grupurile pe care nu le numești merg ca înainte; nimic nu trebuie organizat.
+
+Fiecare rând are trei butoane, **V** (vizibil), **G** (gri) și **I** (invizibil):
+
+- Primul set e al întregului proiect: un grup gri își desenează membrii în griul semitonului în fiecare plan, secțiune, planșă și PDF, și transparenți în 3D; un grup invizibil lipsește din ele.
+- Al doilea set e al vederii deschise (un plan, o secțiune, o fațadă sau o vedere 3D). **—** înseamnă că vederea urmează proiectul, de unde pornește orice vedere nouă. O vedere care spune **V** păstrează grupul afișat acolo chiar când proiectul îl ascunde.
+- Pentru un fișier legat, cele trei butoane sunt **Shown** și **Halftone** din **Gestionare → Legături**, pentru tot proiectul.
+
+Butoanele de la capăt selectează grupul, îl deschid pentru editare (**Editează grupul**, ca un dublu-clic) și încadrează vederea pe el.
+
 ## Editarea unui grup
 
 Dă dublu-clic pe un membru sau apasă **Editează grupul** (<kbd>EG</kbd>). Restul modelului se desenează estompat și nu se poate selecta, iar un clic selectează câte un membru. Șterge, mută sau schimbă membrii ca de obicei. **Scoate din grup** scoate membrii selectați. **Gata** sau <kbd>Esc</kbd> închide grupul. Un grup dispare când i se șterge ultimul membru.

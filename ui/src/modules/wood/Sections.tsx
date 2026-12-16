@@ -8,9 +8,12 @@ import { useEffect, useState } from 'react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
+import { t } from '../../i18n';
 import { CLT_FLOOR, GRADES, HEADERS, SectionList, useWoodSections, type CltSpec, type Rule } from './FrameDialog';
 
-type WallInfo = { framed: boolean; clt?: boolean; label?: string; counts?: Record<string, number>; warnings?: string[]; panels?: [number, number][] | number };
+type WallInfo = { framed: boolean; clt?: boolean; label?: string; counts?: Record<string, number>; warnings?: string[]; panels?: [number, number][] | number; rows?: WallRow[] };
+/** A double stud wall's further row (decision 3740): its number, its layer's name, its studs' section, its members by role. */
+type WallRow = { row: number; layer: string; section: string; counts: Record<string, number> };
 type OpeningInfo = { framed: boolean; own?: boolean; rule?: Rule; roughWidth?: number; roughHeight?: number; members?: { role: string; count: number; section: string }[]; warnings?: string[] };
 
 export function WallWoodSection({ node }: { node: NodeDto }) {
@@ -35,6 +38,14 @@ export function WallWoodSection({ node }: { node: NodeDto }) {
         {Object.entries(info.counts ?? {}).map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd className="num">{v}</dd></div>)}
         {panels.length > 0 && <div className="contents"><dt title="Prefabricated panels, first to last along the wall">Panels</dt><dd className="num">{panels.map(([a, b]) => Math.round((b - a) * 1000)).join(' + ')}</dd></div>}
       </dl>
+      {(info.rows ?? []).map((r) => (
+        <div key={r.row} data-testid="wood-wall-row">
+          <p className="eyebrow">{t('Row')} {r.row} · {r.layer} · {r.section}</p>
+          <dl className="fields">
+            {Object.entries(r.counts).map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd className="num">{v}</dd></div>)}
+          </dl>
+        </div>
+      ))}
       {(info.warnings ?? []).map((w, i) => <p key={i} className="warn-text small">{w}</p>)}
       {elevation}
       {node.props.frameStuds != null && (

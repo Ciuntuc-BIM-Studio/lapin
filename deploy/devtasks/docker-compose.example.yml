@@ -1,0 +1,22 @@
+# The devtasks service, as it goes into the server's /opt/lapin/docker-compose.yml (next to feedback and store).
+# The files come from deploy.sh (copied to ./devtasks, mounted read-only); the data is ./devtasks-data.
+# The port is published on the server's loopback only: the Cloudflare tunnel's route for the board's hostname
+# points at http://127.0.0.1:3003. Secrets are in ./devtasks.env, never in this file.
+services:
+  devtasks:
+    image: node:22-alpine
+    container_name: lapin-devtasks
+    restart: unless-stopped
+    working_dir: /srv
+    command: ["node", "server.mjs"]
+    env_file: ./devtasks.env
+    environment:
+      - HOST=0.0.0.0
+      - PORT=3003
+      - DEVTASKS_DATA_DIR=/data
+    ports:
+      - "127.0.0.1:3003:3003"
+    volumes:
+      - ./devtasks:/srv:ro
+      - ./devtasks-data:/data
+    mem_limit: 256m

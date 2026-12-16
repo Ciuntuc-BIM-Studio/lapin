@@ -297,6 +297,14 @@ public class MepRunConversionTests : IDisposable
         Assert.Equal(0.2, main.Num("size"), 6);
         Assert.Equal("SN-42", (string)main.Attrs["properties"]!["Pset_ManufacturerOccurrence"]!["SerialNumber"]!);
         Assert.Equal(f.Storey, Spatial.StoreyOf(f.Model, main.Id)!.Id);
+        // Bare as its file's body (decision 3710): no insulation of its own, whatever its system's; a project converted before
+        // runs had insulation gets the same 0 as it opens.
+        Assert.Equal(0, main.Num("insulation"), 6);
+        Assert.Equal(0, Runs.SettingOf(f.Model, main).Insulation, 6);
+        var older = main.CloneAttrs();
+        older.Remove("insulation");
+        var (upgraded, _) = new ConvertedRunsInsulationUpgrade().Upgrade([main.With(attrs: older)], []);
+        Assert.Equal(0, upgraded.Single().Num("insulation"), 6);
         // Its system: a native one with the file's GlobalId and name, supply air; the drain's the waste system, drainage.
         var system = f.Model.Get(ids["system"])!;
         Assert.Equal(Systems.Class, system.Class);

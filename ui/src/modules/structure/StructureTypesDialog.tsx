@@ -253,7 +253,7 @@ export function StructureTypesDialog() {
     </label>
     {shape === 'library' && <>
       <label className="field-line"><span className="eyebrow">Library profile</span>
-        <ProfilePickerField testId="structure-library-profile" value={lib.picked?.profile.name ?? (edited?.props.section as { name?: string } | undefined)?.name} onPick={pickProfile} /></label>
+        <ProfilePickerField use={kind === 'beam' ? 'beam' : 'column'} testId="structure-library-profile" value={lib.picked?.profile.name ?? (edited?.props.section as { name?: string } | undefined)?.name} onPick={pickProfile} /></label>
       {lib.section && <div className="row" style={{ gap: 10, alignItems: 'center' }}><SectionGlyph section={lib.section} size={56} />
         <span className="small" data-no-i18n>{`${lib.picked?.profile.name ?? ''}${lib.mass != null ? ` · ${lib.mass.toFixed(1)} kg/m` : ''}`}</span></div>}
     </>}

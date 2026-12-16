@@ -16,6 +16,18 @@ A selected group's properties give the number of elements it holds, with three b
 
 ![A group selected: its members lit, its properties](shots/group-selected.webp)
 
+## The Group Manager
+
+The project browser's **Groups** tab is the Group Manager (also **Manage → Group Manager**, or **Group Manager** in a group's properties). It moves, docks and floats with the browser. It lists the **Named groups** first, then the **Unnamed groups** (*Group 1*, *Group 2*…), then the **Linked references – underlays** (the linked DXF, IFC, Lapin and point-cloud files). Click a name to rename it: a group given a name of its own moves up to the named ones. Groups you never name work as before; nothing has to be organised.
+
+Each row has three buttons, **V** (visible), **G** (grey) and **I** (invisible):
+
+- The first set is the whole project's: a grey group draws its members in the halftone grey in every plan, section, sheet and PDF, and see-through in 3D; an invisible group is left out of them.
+- The second set is the open view's own (a plan, a section, an elevation or a 3D view). **—** means the view follows the project, which is where every new view starts. A view that says **V** keeps the group shown there even when the project hides it.
+- For a linked file the three buttons are its **Shown** and **Halftone** from **Manage → Links**, for the whole project.
+
+The buttons at the end select the group, open it for editing (**Edit group**, as a double-click does) and zoom the view to it.
+
 ## Editing a group
 
 Double-click a member, or click **Edit group** (<kbd>EG</kbd>). The rest of the model is drawn faded and cannot be selected, and a click selects one member at a time. Delete, move or change members as usual. **Remove from group** takes the selected members out. **Done**, or <kbd>Esc</kbd>, closes the group. A group goes when its last member is deleted.

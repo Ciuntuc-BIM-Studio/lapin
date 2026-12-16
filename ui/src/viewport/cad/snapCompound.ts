@@ -11,13 +11,11 @@ import { useCad } from './session';
 import { useUi } from '../../app/store';
 import type { Guide } from './tracking';
 
-export type CompoundKind = 'track' | 'from' | 'mid2' | 'filterX' | 'filterY';
-export interface Compound { kind: CompoundKind; pts: Vec2[] }
+import { COMPOUND_CODES, type Compound, type CompoundKind } from './snapCompoundTypes';
+export { COMPOUND_CODES };
+export type { Compound, CompoundKind };
 
 export const COMPOUND_KINDS: readonly CompoundKind[] = ['track', 'from', 'mid2', 'filterX', 'filterY'];
-
-/** The codes typed at the command line while a point is asked (AutoCAD's TT, FROM, M2P and point filters). */
-export const COMPOUND_CODES: Readonly<Record<string, CompoundKind>> = { TT: 'track', FROM: 'from', M2P: 'mid2', '.X': 'filterX', '.Y': 'filterY' };
 
 export const compoundLabel = (k: CompoundKind): string => ({
   track: 'Temporary track point', from: 'From (offset from a point)', mid2: 'Mid between 2 points', filterX: 'Point filter .X', filterY: 'Point filter .Y',

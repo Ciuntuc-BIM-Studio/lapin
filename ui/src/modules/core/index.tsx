@@ -5,10 +5,10 @@ import { LibraryImportHost } from '../../platform/ImportPreview';
 import { StoreySection } from './StoreySection';
 import { ImpactReview3D, ImpactReviewHost } from '../../viewport/ImpactReviewBar';
 import { toggleMethodPalette } from '../../shell/MethodPalette';
-import { toggleDrafts3d, toggleDragMove3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
+import { toggleDrafts3d, toggleDragMove3d, toggleGizmo3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
-import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
+import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
 import { CopyToStoreysIcon, ElevationIcon, ModifyEditIcon, ModifyElementIcon, ModifyTransformIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
@@ -29,6 +29,8 @@ import '../../viewport/cad/arrange';
 import '../../viewport/cad/layerVisibility';
 // FREEHAND (Draft → Draw, in-app idea #311).
 import '../../viewport/cad/freehand';
+// WIPEOUT and WIPEOUTFRAME (Draft → Draw, in-app report #310).
+import '../../viewport/cad/wipeout';
 import type { GripView, LapinModule, ToolDef } from '../../platform/module';
 import { voidLabelGrips } from '../../platform/labelParts';
 import { HATCH_ORIGIN_TYPES } from './hatchOrigin';
@@ -55,6 +57,8 @@ import { markSelection, STRUCTURAL_CLASSES, STRUCTURAL_TYPES } from './structura
 import { MatchOptions, matchProperties } from './matchTool';
 import { arraySelection } from './arrayTool';
 import { GroupSection } from './GroupSection';
+import { openGroupManager } from './groupRows';
+import { XrefSection } from './XrefSection';
 import { LayerSection } from './LayerSection';
 import { filedClass } from './classLayersModel';
 import { isLightish, LightSection } from './LightSection';
@@ -384,6 +388,8 @@ const core: LapinModule = {
       ] },
       { label: 'Files', tools: [
         { id: 'manage.links', label: 'Links', icon: Link2, run: () => useUi.setState({ dialog: 'links' }) },
+        // The groups and linked files shown, grey or invisible, for the project and per view (in-app report #269): the browser's Groups tab.
+        { id: 'manage.groupManager', label: 'Group Manager', icon: Group, run: () => openGroupManager() },
         // The catalogue on the components (S15); its Components… button opens the list that renames and selects them.
         { id: 'manage.components', label: 'Components', icon: Boxes, run: () => openPlaceCatalog('components') },
         { id: 'manage.versions', label: 'Versions', icon: History, run: () => useUi.setState({ dialog: 'versions' }) },
@@ -501,6 +507,8 @@ const core: LapinModule = {
         { id: 'view.orbitSelection', label: 'Orbit around selection', icon: Orbit, run: () => { toggleOrbitSelection(); notify(useDisplay.getState().orbitSelection ? 'The 3D view orbits round the selection, or the point under the cursor.' : 'The 3D view orbits round its middle.'); } },
         // A selected element pressed, held still a moment and dragged in 3D moves, snapped (docs/plan-3d-modelling.md, report #104); off, the drag orbits.
         { id: 'view.dragMove3d', label: 'Drag to move in 3D', icon: Move, run: () => { toggleDragMove3d(); notify(useDisplay.getState().dragMove3d ? 'A selected element held still for a moment in 3D, then dragged, moves, snapped to the others.' : 'A drag in 3D orbits, even on the selection.'); } },
+        // The gizmo on the selection in 3D (in-app idea #322, forum topic 541; viewport/Gizmo3D.tsx): arrows, planes, rings, scale handles; off by default.
+        { id: 'view.gizmo3d', label: 'Gizmo', icon: Move3d, run: () => { toggleGizmo3d(); notify(useDisplay.getState().gizmo3d ? 'The selection in 3D shows a gizmo: arrows and squares move it, rings turn it, small cubes scale a Studio solid.' : 'The gizmo is hidden.'); } },
         // Drill-down picking (platform/assemblies.ts): a part picks its whole first, then a level deeper each click; off by default, kept on this computer.
         { id: 'view.drillSelect', label: 'Drill into assemblies', icon: ListTree, run: () => { toggleDrillSelect(); notify(useDisplay.getState().drillSelect ? 'A click picks the whole first, then its parts one level at a time; Esc steps back up.' : 'A click picks the element under the cursor (a group\'s member, its group).'); } },
         // The drawing methods palette (forum topic 352, decision 1021): a drawing tool's methods as icons over the view; kept on this computer.
@@ -589,6 +597,8 @@ const core: LapinModule = {
   overlays3d: [ImpactReview3D],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
+    // A linked DXF selected in a plan (in-app report #274): its placement, display, layers and file.
+    { id: 'xref', label: 'Linked DXF', classes: ['LapinLink'], shows: (n) => n.props.kind === 'xref', component: XrefSection, replacesFields: () => true },
     // The element's layer (decision 1400): a group only once it is classed as one element.
     { id: 'layer', label: 'Layer', classes: ['*'], shows: (n) => filedClass(n.type) && (n.type !== 'IfcGroup' || typeof n.props.ifcClass === 'string' || typeof n.props.layer === 'string'), component: LayerSection },
     // What a light fixture, a lamp or a glowing element gives off (docs/plan-render.md, S2).

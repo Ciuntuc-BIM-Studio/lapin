@@ -170,7 +170,7 @@ export function CurtainMembersDialog() {
           <div className="row" style={{ alignItems: 'flex-start', gap: 16 }}>
             <div className="grow" style={{ opacity: chosen.length ? 1 : 0.5 }}>
               <label className="field-line"><span className="eyebrow">Profile</span>
-                <ProfilePickerField testId="curtain-member-library" value={mode === 'profile' ? picked?.name ?? null : mode === 'plain' ? null : first?.profile ?? null} onPick={(p, library) => void pickProfile(p, library)} />
+                <ProfilePickerField use="mullion" testId="curtain-member-library" value={mode === 'profile' ? picked?.name ?? null : mode === 'plain' ? null : first?.profile ?? null} onPick={(p, library) => void pickProfile(p, library)} />
               </label>
               <div className="row" style={{ gap: 6 }}>
                 <button type="button" className={`btn small${mode === 'keep' ? ' on' : ''}`} onClick={() => setMode('keep')} title="Keeps the profile the members have now, and changes only their place">Keep the profile</button>

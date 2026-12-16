@@ -465,6 +465,8 @@ Imaginile frunzelor și acelor sunt desenate de Lapin însuși. Debifați **Deta
 
 **Extrasul de anturaj.** Printre extrase, **Extrasul de anturaj** numără figurile fiecărui fel, pe grupuri (oameni, vehicule, biciclete, imagini), cu totalul.
 
+**Billboard-uri.** Un fel de anturaj din imagine se poate întoarce spre cameră în 3D, ca componentele „face me” din SketchUp: în **Entourage kinds…**, coloana **In 3D** spune **Turns to the camera** (în jurul verticalei: oameni, copaci), **Faces the camera every way** sau **As placed** (un carton, ca înainte). **Add picture…**, sau o imagine lipită cu <kbd>Ctrl</kbd>+<kbd>V</kbd> cât dialogul e deschis (o captură de ecran, o imagine copiată din alt program), deschide întâi o previzualizare: numele (al fișierului), grupul (**People**, **Cars**, **Plants**, **Animals**, **Other**, fiecare pornind de la înălțimea lui obișnuită: 1,75 m, 1,5 m, 6 m, 0,8 m), înălțimea, cum privește camera și **See-through**: **Pick a colour**, dă clic pe fundal în previzualizare și mută **Tolerance** până dispar și nuanțele apropiate. **Add to the project** păstrează imaginea în proiect, deci pleacă odată cu el. Billboard-urile apar în **Place** la **Billboards**. În plan un billboard e un cerc cât lățimea imaginii; fațadele și secțiunile îi văd imaginea din față din orice parte; un export IFC (cu **Entourage** bifat) scrie cartonul cum a fost așezat.
+
 ![Oameni la ușă și mașini parcate lângă casă](shots/entourage-3d.webp)
 
 Selectează unul ca să-l schimbi în proprietăți: felul, **rotația**, **înălțimea** (implicit mărimea obișnuită a felului său), cât stă **deasupra terenului** (pe o terasă sau un balcon) și **culoarea** hainelor sau a caroseriei. Îl muți, rotești, oglindești și copiezi ca pe orice element.

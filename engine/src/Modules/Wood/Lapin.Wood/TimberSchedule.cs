@@ -31,14 +31,15 @@ public sealed class TimberSchedule : IScheduleSource
     {
         public string Source => "timber";
         public string Label => "Timber members";
-        public IReadOnlyList<(string Key, string Label)> Fields => RoofTimberSchedule.PartFields;
+        public IReadOnlyList<(string Key, string Label)> Fields => [.. RoofTimberSchedule.PartFields, (RowField, "Row")];
 
         public IEnumerable<ElementPart> PartsOf(IQueryContext q, Entity e)
         {
             var i = 0;
             string Key() => (i++).ToString(CultureInfo.InvariantCulture);
+            // A double stud wall's rows (decision 3740): each member says its row, in its name and in the Row field.
             if (e.Class == IfcClass.Wall && WoodModule.Of(q.Model, e, q.Geometry(e.Id), q.Services) is { } wall)
-                return [.. wall.Result.Members.Select(m => RoofTimberSchedule.Part(Key(), WoodModule.Label(m.Role), Array.IndexOf(Framing.Roles, m.Role), WoodModule.Section(m.Section), wall.Spec.Grade, m.Length, m.Volume, 0))];
+                return [.. wall.AllRows.SelectMany(r => r.Result.Members.Select(m => WithRow(RoofTimberSchedule.Part(Key(), Member(wall, r.Number, m.Role), Order(r.Number, m.Role), WoodModule.Section(m.Section), r.Spec.Grade, m.Length, m.Volume, 0), r.Number)))];
             if (e.Class == IfcClass.Slab && Joists.Of(q.Model, e) is { } floor)
                 return [.. floor.Result.Members.Select(m => RoofTimberSchedule.Part(Key(), Joists.Label(m.Role), m.Role, WoodModule.Section(m.Section), floor.Spec.Grade, m.Length, m.Volume, 1))];
             if (e.Class == IfcClass.Roof)
@@ -54,15 +55,32 @@ public sealed class TimberSchedule : IScheduleSource
         }
     }
 
+    /// <summary>The part field that says a wall member's row (decision 3740): 1 for the core's, 2, 3… for the further rows.</summary>
+    public const string RowField = "timberRow";
+
+    static ElementPart WithRow(ElementPart p, int row)
+    {
+        var fields = new Dictionary<string, FieldValue>(p.Fields, StringComparer.OrdinalIgnoreCase);
+        foreach (var (k, v) in ElementPart.Of("", (RowField, row)).Fields) fields[k] = v;
+        return p with { Fields = fields };
+    }
+
+    /// <summary>A wall member's name in the list: its role's, and on a wall of more than one row, its row's (decision 3740): "Stud (row 2)".</summary>
+    static string Member(WoodModule.WallFrame f, int row, string role) => f.Rows is { Count: > 0 } ? $"{WoodModule.Label(role)} (row {row})" : WoodModule.Label(role);
+
+    /// <summary>A wall member's place in the list: the rows one after the other, each by its roles.</summary>
+    static int Order(int row, string role) => (row - 1) * 100 + Array.IndexOf(Framing.Roles, role);
+
     public static List<RoofTimberSchedule.Row> Rows(IQueryContext q)
     {
         var o = new List<RoofTimberSchedule.Row>();
         foreach (var wall in q.Model.OfClass(IfcClass.Wall).OrderBy(w => w.Name, StringComparer.OrdinalIgnoreCase).ThenBy(w => w.Id))
         {
             if (WoodModule.Of(q.Model, wall, q.Geometry(wall.Id), q.Services) is not { } f) continue;
-            o.AddRange(f.Result.Members.GroupBy(m => (m.Role, Section: WoodModule.Section(m.Section), Length: RoofTimberSchedule.To10mm(m.Length)))
-                .OrderBy(g => Array.IndexOf(Framing.Roles, g.Key.Role)).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
-                .Select(g => new RoofTimberSchedule.Row(wall.Name, WoodModule.Label(g.Key.Role), g.Key.Section, f.Spec.Grade, g.Key.Length, g.Count(), g.Sum(m => m.Volume), g.Sum(m => m.Length))));
+            foreach (var (number, spec, result) in f.AllRows)
+                o.AddRange(result.Members.GroupBy(m => (m.Role, Section: WoodModule.Section(m.Section), Length: RoofTimberSchedule.To10mm(m.Length)))
+                    .OrderBy(g => Array.IndexOf(Framing.Roles, g.Key.Role)).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
+                    .Select(g => new RoofTimberSchedule.Row(wall.Name, Member(f, number, g.Key.Role), g.Key.Section, spec.Grade, g.Key.Length, g.Count(), g.Sum(m => m.Volume), g.Sum(m => m.Length))));
         }
         // The joisted floors' members (decision 244).
         foreach (var slab in q.Model.OfClass(IfcClass.Slab).OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Id))

@@ -570,6 +570,8 @@ public static class DxfXrefs
             foreach (var link in All(c.Model))
             {
                 if (link.Str("storeyId") != storeyId || !Links.Visible(link) || !Prints(link) || !Shows(c.View, storeyId)) continue;
+                // The plan's own row (forum topic 270): hidden in this plan, not printed with it.
+                if (ViewReferences.UseOf(c.View, link.Id) is { Visible: false }) continue;
                 if (TryStoreOf(c.Model, link, c.Query?.ProjectPath) is not { } s) continue;
                 var off = LayersOff(link);
                 var grey = Links.IsHalftone(link) ? Halftones.ColorOf(c.Model) : null;
@@ -595,6 +597,34 @@ public static class DxfXrefs
         }
     }
 
+    /// <summary>
+    /// The references a plan shows and prints (forum topic 270: printing is the user's choice, off until a plan's row says
+    /// <c>print</c>): a reference view's drafting, pictures and texts drawn under the model (over it when the row says so), on
+    /// sheets and their PDF only; on screen the plan draws them itself from the reference's own drawing.
+    /// </summary>
+    public sealed class ReferencePrints : IViewAnnotations
+    {
+        public IEnumerable<ViewMark> Marks(ViewContext c)
+        {
+            if (!c.Print || c.Kind != "plan") yield break;
+            foreach (var (id, use) in ViewReferences.Uses(c.View))
+            {
+                if (!use.Visible || !use.Print || c.Model.Get(id) is not { } rv || !ViewReferences.Is(rv)) continue;
+                var at = c with { View = rv, Kind = "drafting" };
+                foreach (var mk in ViewImages.Marks(at).Concat(Drafts.Marks(at)).Concat(Texts.Marks(at)))
+                {
+                    // A copy owned by no one (a reference's shapes are never picked in the plan), under the model or over it.
+                    var o = new ViewMark(null) { Under = !use.Over };
+                    o.Lines.AddRange(mk.Lines);
+                    o.Texts.AddRange(mk.Texts);
+                    o.Fills.AddRange(mk.Fills);
+                    o.Images.AddRange(mk.Images);
+                    yield return o;
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------ in 3D
 
     /// <summary>The segments a link shows in 3D on its level's plan (its layers off left out), each with its colour; none when hidden or unread.</summary>
@@ -612,6 +642,54 @@ public static class DxfXrefs
                 for (var i = 0; i + 3 < run.Segments.Length; i += 4)
                     yield return (new Vec2(run.Segments[i], run.Segments[i + 1]), new Vec2(run.Segments[i + 2], run.Segments[i + 3]), color, name);
             }
+    }
+
+    // ------------------------------------------------------------ an object of the plan (in-app report #274)
+
+    /// <summary>
+    /// A linked DXF selected in a plan is an object (in-app report #274): Move and Rotate place it again (its origin and turn,
+    /// <see cref="Placing"/>), Copy makes another link of the same file with its own placement, Delete unlinks it; the file is
+    /// never written. A link placed by the map is not moved (its place is the map's); none is mirrored. Each is the command's
+    /// one undo step, as for any element.
+    /// </summary>
+    public sealed class Driver : IDrivenElements
+    {
+        public bool Drives(IModelView m, Entity e) => Is(e);
+
+        public void Before(ICommandContext ctx, DrivenEdit edit, DrivenOutcome outcome)
+        {
+            switch (edit.Command)
+            {
+                case "element.transform" when edit.Transform is { } t:
+                    foreach (var id in edit.Ids)
+                    {
+                        var link = ctx.Model.Get(id)!;
+                        if (t.Mirrored) throw new CommandException($"„{link.Name}” is a linked DXF: it is moved, turned or copied, never mirrored.");
+                        var p = PlacingOf(link);
+                        if (p.Map) throw new CommandException($"„{link.Name}” is placed by the map's coordinates: place it by its origin (Properties) to move it.");
+                        var placed = p with { At = t.Point(p.At), Rotation = Normal(p.Rotation + t.Turn * 180 / Math.PI) };
+                        var attrs = link.CloneAttrs();
+                        attrs["options"] = placed.ToJson();
+                        if (edit.Copy)
+                        {
+                            // Another link of the same file: its own placement, the same layers, print and display.
+                            var copy = new Entity(ctx.NewId(), Links.Class, link.Name, attrs);
+                            ctx.Add(copy);
+                            outcome.Made.Add(copy.Id);
+                        }
+                        else ctx.Replace(link.With(attrs: attrs));
+                        outcome.Handled.Add(id);
+                    }
+                    break;
+                case "element.delete":
+                    foreach (var id in edit.Ids) { ctx.Remove(id); outcome.Handled.Add(id); }
+                    break;
+                case "element.copyToStoreys" or "element.moveToStorey" or "element.align" or "element.array" or "group.create" or "group.add":
+                    throw new CommandException("A linked DXF is moved, turned, copied or deleted; its level is set in its properties.");
+            }
+        }
+
+        static double Normal(double deg) { var d = deg % 360; if (d > 180) d -= 360; if (d <= -180) d += 360; return Math.Round(d, 9); }
     }
 
     // ------------------------------------------------------------ commands

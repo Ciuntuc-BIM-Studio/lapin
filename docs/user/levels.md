@@ -65,7 +65,19 @@ To check that walls and openings line up, tint the underlay: beside the **Underl
 
 ![The first floor drawn over the ground floor, shown as an underlay](shots/underlay.webp)
 
+**Trace** in the plan's bar (<kbd>Alt</kbd>+<kbd>T</kbd>) hides the underlay and shows it again with one click, without changing the project, as Archicad's Trace does; the arrows button beside it (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>) steps the underlay to the level below, the level above and none. The **Underlay** list also offers **Views and references**: any other plan view (a reflected ceiling plan, another plan of a level with its own view range) or a reference (below) can be the underlay, one at a time.
+
 The underlay only helps you draw; it is not printed. To print other levels' elements on a plan, open the plan view's properties and choose them in **Storeys shown**. You can show some levels or all of them, in halftone if you want. Their doors, windows, stairs, furniture and the other elements a plan draws by a symbol draw that symbol, as on their own level's plan (in halftone too when chosen), and the plan's own floor does not hide them. A plan whose view range reaches below its own level (**View range**: **Bottom** or **View depth** on the level below, or unlimited) also draws whatever lies in that range, whatever level it stands on, seen from above as a section draws what its range holds; with its range on its own floor (the default) it shows its own level only. Stairs, doors, windows, furniture and the other elements a plan draws by a symbol keep that symbol there, at the plan's level of detail, as on their own level's plan (a stair whole, with its walking line and handrails, since all of it lies under the cut); when only the view range shows them, they are hidden where something the plan sees lies over them, such as a floor in between or the wall over a door. Walls, floors and the other elements are drawn by their outlines as seen from above.
+
+## References
+
+The project browser's **References** keep drawings apart from every view: a survey, a site plan, a scanned or PDF drawing you trace over. They never clutter a plan's own drafting, and each plan remembers which it shows.
+
+- **+** makes a reference and opens it. Import a PDF, an image or a DXF into it (**File → Import**), or draw in it, as in any drafting view; its coordinates are the plan's. **Backdrop** in its bar puts a level's plan, or a plan view, faded behind it, to place the drawing against it; you can snap to the backdrop. The plan you made it from shows it at once.
+- In the list, each row acts on the plan in front: the eye shows or hides it there, the slider sets its opacity, **U**/**O** draws it under or over the plan, and the printer prints it on that plan's sheets (off at first: a reference stays on screen until you ask). A double-click, or **Edit reference** in its right-click menu, opens it; **Not in this plan** and **Delete reference** are there too.
+- A plan snaps to the references it shows; they are never selected in it.
+- A linked DXF (**File → Import → Link DXF…**) is listed too: its eye, opacity and **U**/**O** work the same, plan by plan, and its printer is the link's own **Printed on sheets**.
+- References are working drawings, not building elements: they are not written to IFC and are never counted.
 
 ## Copying to other levels
 

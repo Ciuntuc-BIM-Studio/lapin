@@ -8,6 +8,14 @@ Lapin nu poate livra toate profilele metalice folosite în lume, așa că vine c
 
 ![Biblioteci de profile](shots/profile-libraries.webp)
 
+## Managerul de profile
+
+**Gestionare → Biblioteci de profile** și **Gestionare → Profile** deschid același dialog, **managerul de profile**, fiecare pe fila lui: **Profile de secțiune** (bibliotecile de mai jos: secțiuni de oțel, aluminiu, lemn, tâmplărie și fațadă, contururi cu goluri) și **Profile 2D** (contururile proiectului pentru baghetele și șanțurile pereților, fundațiile continue, borduri, rigole și capete de perete).
+
+- **Favorite**: steaua de lângă numele unui profil îl ține la **Favorite**, în capul listei de biblioteci, pentru tine, în orice proiect.
+- **Familia de material** și **categoria** restrâng lista (oțel, aluminiu, lemn, PVC…; laminat la cald, lemn lamelat, tâmplărie, cum spune biblioteca).
+- **Folosiri**: la ce e bun un profil, oricâte (grindă, montant de fațadă, mână curentă, profil de bază, plintă, glisieră de sertar…). Alegătorul pentru o folosire arată întâi profilele marcate pentru ea, sub **Marcate pentru această folosire**, apoi pe cele fără marcaje al căror fel se potrivește; **Arată tot** le adaugă pe celelalte. Marcajele sunt un filtru, nu o regulă: orice profil poate fi ales. Marchezi un profil copiat în proiect (un singur pas de anulare) sau unul dintr-o bibliotecă păstrată pe acest calculator; un profil 2D le primește la **Și pentru**, pe lângă folosirea lui. Marcajele nu schimbă geometria: o copie marcată rămâne a bibliotecii ei.
+
 ## Bibliotecile
 
 - **Încorporată**: *EN steel (Lapin)*: IPE, HEA, HEB, HEM, UPN, UPE, corniere egale și inegale, SHS, RHS și CHS formate la cald în mărimi uzuale, C, Z și Σ generice formate la rece. Doar dimensiuni standard; toate proprietățile le calculează Lapin.

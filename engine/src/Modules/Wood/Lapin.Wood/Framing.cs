@@ -114,6 +114,17 @@ public static class Framing
             cuts.Add(cut.Value);
         }
         cuts.Add(u1);
+        return AtJoints(spec, cuts, top, bends, y0, y1, holes, origin, junctions, edits, warnings);
+    }
+
+    /// <summary>
+    /// A frame cut into panels at the joints given (<paramref name="cuts"/>, the wall's ends first and last): each panel framed on its
+    /// own, its members carrying its number. A further row of a prefabricated wall (decision 3740) is cut where the first row is, so
+    /// a panel holds both rows; its own ends replace the first and last joints.
+    /// </summary>
+    public static Result AtJoints(FrameSpec spec, IReadOnlyList<double> cuts, Func<double, double> top, IReadOnlyList<double> bends, double y0, double y1, IReadOnlyList<Hole> holes, double origin, IReadOnlyList<Junction>? junctions = null, StudEdits? edits = null, List<string>? warnings = null, string? zone = null)
+    {
+        warnings ??= [];
         var members = new List<Member>();
         var insulation = new List<Cavity>();
         var rules = new Dictionary<string, (OpeningRule, double, double, double, double)>();
@@ -123,7 +134,7 @@ public static class Framing
             var (a, b) = (cuts[i], cuts[i + 1]);
             var mine = holes.Where(h => h.Along > a && h.Along < b).ToList();
             var joins = (junctions ?? []).Where(j => j.U1 > a && j.U0 < b).ToList();
-            var r = Layout(spec, a, b, top, bends, y0, y1, mine, origin, joins, edits);
+            var r = Layout(spec, a, b, top, bends, y0, y1, mine, origin, joins, edits, zone);
             members.AddRange(r.Members.Select(m => m with { Panel = i + 1 }));
             insulation.AddRange(r.Insulation);
             warnings.AddRange(r.Warnings);
@@ -149,14 +160,17 @@ public static class Framing
     /// (<paramref name="y0"/> to <paramref name="y1"/>); the core's top over its base at any u, with the u where it bends; its
     /// openings; the u the studs' module starts from.
     /// </summary>
-    public static Result Layout(FrameSpec spec, double u0, double u1, Func<double, double> top, IReadOnlyList<double> bends, double y0, double y1, IReadOnlyList<Hole> holes, double origin, IReadOnlyList<Junction>? junctions = null, StudEdits? edits = null)
+    /// <remarks><paramref name="zone"/> names the layer the frame stands in when it is not the core (a further row, decision 3740), for its warnings.</remarks>
+    public static Result Layout(FrameSpec spec, double u0, double u1, Func<double, double> top, IReadOnlyList<double> bends, double y0, double y1, IReadOnlyList<Hole> holes, double origin, IReadOnlyList<Junction>? junctions = null, StudEdits? edits = null, string? zone = null)
     {
         var members = new List<Member>();
         var warnings = new List<string>();
         var rules = new Dictionary<string, (OpeningRule, double, double, double, double)>();
         var (t, depth) = spec.Stud;
         var stud = spec.StudSection;
-        if (Math.Abs((y1 - y0) - depth) > 0.003) warnings.Add($"The core is {Math.Round((y1 - y0) * 1000)} mm thick and the studs {Math.Round(depth * 1000)} mm deep.");
+        if (Math.Abs((y1 - y0) - depth) > 0.003)
+            warnings.Add(zone == null ? $"The core is {Math.Round((y1 - y0) * 1000)} mm thick and the studs {Math.Round(depth * 1000)} mm deep."
+                : $"{zone} is {Math.Round((y1 - y0) * 1000)} mm thick and its studs {Math.Round(depth * 1000)} mm deep.");
         var zA = spec.BottomPlates * t;
         double ZB(double u) => top(u) - spec.TopPlates * t;
         void Add(string role, List<(double, double)> face, string section, string? opening = null, double? ya = null, double? yb = null) =>

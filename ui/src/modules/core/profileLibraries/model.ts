@@ -10,6 +10,8 @@ export interface ProfileJson {
   name: string; kind: string; family?: string | null; standard?: string | null; material?: string; category?: string | null; density?: number;
   h?: number; b?: number; tw?: number; tf?: number; r1?: number; r2?: number; lip?: number; slope?: number; b2?: number; tf2?: number;
   rings?: [number, number][][]; props?: Record<string, number>; source?: string | null;
+  /** What it is for (docs/plan-profile-manager.md): usage flags, a filter for the pickers. */
+  uses?: string[];
   /** The engine's area and mass worked out, for lists (never read back). */
   summary?: ProfileSummary;
 }
@@ -42,6 +44,46 @@ export const MATERIALS = ['steel', 'stainless', 'aluminium', 'timber', 'concrete
 export const MATERIAL_LABELS: Record<string, string> = {
   steel: 'Steel', stainless: 'Stainless steel', aluminium: 'Aluminium', timber: 'Timber', concrete: 'Concrete', pvc: 'PVC', other: 'Other',
 };
+
+/** Usage flags (the engine's `ProfileUses.All`, in its order) and how the manager names them. */
+export const USES = [
+  'beam', 'column', 'member', 'mullion', 'transom', 'frame', 'sash', 'leaf', 'bead', 'threshold', 'sill',
+  'handrail', 'rail', 'post', 'baluster', 'baseShoe', 'cap', 'skirting', 'cornice', 'sweep', 'reveal', 'channel', 'kerb',
+  'footing', 'wallEnd', 'drawerRunner', 'handleRail', 'gutter', 'fascia', 'nosing', 'stud',
+] as const;
+export type ProfileUse = (typeof USES)[number];
+export const USE_LABELS: Record<ProfileUse, string> = {
+  beam: 'Beam', column: 'Column', member: 'Member', mullion: 'Mullion', transom: 'Transom', frame: 'Frame', sash: 'Sash', leaf: 'Door leaf', bead: 'Glazing bead',
+  threshold: 'Threshold', sill: 'Sill', handrail: 'Handrail', rail: 'Rail', post: 'Post', baluster: 'Baluster', baseShoe: 'Base shoe', cap: 'Cap', skirting: 'Skirting',
+  cornice: 'Cornice', sweep: 'Wall sweep', reveal: 'Wall reveal', channel: 'Drainage channel', kerb: 'Kerb', footing: 'Strip footing', wallEnd: 'Wall end',
+  drawerRunner: 'Drawer runner', handleRail: 'Handle rail', gutter: 'Gutter', fascia: 'Fascia', nosing: 'Nosing', stud: 'Stud',
+};
+
+/** As the engine's `ProfileUses.KindFits`: a profile without flags is offered where its kind fits (any closed section where outlines go, open steel sections only for bars). */
+export function kindFits(kind: string, use: string): boolean {
+  if (['beam', 'column', 'member', 'stud', 'post'].includes(use)) return true;
+  return ['rectangle', 'circle', 'ellipse', 'outline', 'RHS', 'CHS', 'U', 'C', 'L', 'T'].includes(kind);
+}
+
+/**
+ * Where a profile stands in a picker for a use (the plan's answer 2: flags are a filter, not a rule): 0 flagged for it, 1 no flags
+ * and its kind fits, 2 the rest (flagged for other uses only, or a kind that does not fit), shown only with "Show all".
+ */
+export function rankForUse(p: ProfileJson, use: string): 0 | 1 | 2 {
+  if (p.uses?.includes(use)) return 0;
+  if (!p.uses?.length && kindFits(p.kind, use)) return 1;
+  return 2;
+}
+
+/** The profiles found for a use: those flagged for it first, then those that fit, the rest only when all are shown; each rank keeps its order. */
+export function forUse(found: Found[], use: string | undefined, showAll: boolean): Found[] {
+  if (!use) return found;
+  const ranked = found.map((f, i) => ({ f, i, r: rankForUse(f.profile, use) })).filter((x) => showAll || x.r < 2);
+  return ranked.sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.f);
+}
+
+/** A favourite's key: the library's name and the profile's, kept in the preferences (per user, every project). */
+export const favouriteKey = (library: string, profile: string): string => `${library}\u0000${profile}`;
 
 /** Each property's label and the unit it is shown in (its factor from SI). */
 export const PROPS: { key: string; label: string; unit: string; factor: number }[] = [
@@ -85,14 +127,14 @@ export const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g
 export function matches(p: ProfileJson, text: string): boolean {
   const words = text.trim().split(/\s+/).filter(Boolean).map(fold);
   if (!words.length) return true;
-  const hay = fold(`${p.name} ${p.family ?? ''} ${p.standard ?? ''} ${p.kind} ${KIND_LABELS[p.kind] ?? ''} ${p.material ?? ''} ${p.category ?? ''}`);
+  const hay = fold(`${p.name} ${p.family ?? ''} ${p.standard ?? ''} ${p.kind} ${KIND_LABELS[p.kind] ?? ''} ${p.material ?? ''} ${p.category ?? ''} ${(p.uses ?? []).map((u) => `${u} ${USE_LABELS[u as ProfileUse] ?? ''}`).join(' ')}`);
   return words.every((w) => hay.includes(w));
 }
 
 export interface Found { entry: LibraryEntry; profile: ProfileJson }
 
 /** The profiles of the libraries matching the search and the filters (a kind, a family, a material), at most `limit`. */
-export function search(entries: LibraryEntry[], text: string, filters: { kind?: string; family?: string; material?: string; kinds?: readonly string[] } = {}, limit = 400): Found[] {
+export function search(entries: LibraryEntry[], text: string, filters: { kind?: string; family?: string; material?: string; category?: string; kinds?: readonly string[] } = {}, limit = 400): Found[] {
   const o: Found[] = [];
   for (const entry of entries) {
     for (const p of entry.library.profiles) {
@@ -100,6 +142,7 @@ export function search(entries: LibraryEntry[], text: string, filters: { kind?: 
       if (filters.kinds && !filters.kinds.includes(p.kind)) continue;
       if (filters.family && (p.family ?? '') !== filters.family) continue;
       if (filters.material && (p.material ?? 'steel') !== filters.material) continue;
+      if (filters.category != null && (p.category ?? '') !== filters.category) continue;
       if (!matches(p, text)) continue;
       o.push({ entry, profile: p });
       if (o.length >= limit) return o;
@@ -179,10 +222,18 @@ export function families(profiles: ProfileJson[]): { family: string; count: numb
   return [...m.entries()].map(([family, count]) => ({ family, count })).sort((a, b) => naturalCompare(a.family, b.family));
 }
 
-/** A profile's definition alone (no summary, no source): what tells two versions of it apart. */
+/** A library's categories (hot rolled, glulam, joinery…) in their natural order, each with how many profiles it has; '' those without one. */
+export function categories(profiles: ProfileJson[]): { category: string; count: number }[] {
+  const m = new Map<string, number>();
+  for (const p of profiles) m.set(p.category ?? '', (m.get(p.category ?? '') ?? 0) + 1);
+  return [...m.entries()].map(([category, count]) => ({ category, count })).sort((a, b) => naturalCompare(a.category, b.category));
+}
+
+/** A profile's definition alone (no summary, no source, no flags): what tells two versions of it apart. */
 export function definition(p: ProfileJson): string {
   const rest = { ...p } as Record<string, unknown>;
-  for (const k of ['summary', 'source', 'library']) delete rest[k];
+  // The usage flags change nothing it is made of: a copy flagged in the project is still its library's.
+  for (const k of ['summary', 'source', 'library', 'uses']) delete rest[k];
   return JSON.stringify(Object.keys(rest).sort().map((k) => [k, rest[k]]));
 }
 
@@ -255,7 +306,7 @@ export function ringsPath(rings: Ring[], k: number, x0: number, y0: number): str
 }
 
 /** A profile's outside as the project's 2D profiles keep it (`LapinProfile`: wall sweeps, reveals, strip footings), the insertion point bottom left, bottom middle for a footing; holes are left out. */
-export function asSweepShape(rings: Ring[], use: 'sweep' | 'reveal' | 'footing' | 'kerb' | 'channel' | 'wallEnd', name: string): { name: string; points: [number, number][]; insertion: [number, number] } | null {
+export function asSweepShape(rings: Ring[], use: 'sweep' | 'reveal' | 'footing' | 'kerb' | 'channel' | 'wallEnd' | 'skirting', name: string): { name: string; points: [number, number][]; insertion: [number, number] } | null {
   const area = (r: Ring) => r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
   const outs = rings.filter((r) => r.length >= 3 && area(r) > 0);
   if (!outs.length) return null;

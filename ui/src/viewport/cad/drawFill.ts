@@ -16,6 +16,10 @@ export interface DrawFill {
   units?: 'paper' | 'model' | null;
   /** The fill's opacity, 0–100 % (a solid fill's colour, a hatch's background; in-app report #257, decision 2180); none: opaque. */
   fillOpacity?: number | null;
+  /** A wipeout (in-app report #310): the paper's colour, covering what is under it; Create similar on a wipeout carries it. */
+  wipeout?: boolean;
+  /** A wipeout's own frame: Always on; none: by WIPEOUTFRAME. */
+  frame?: 'on' | null;
 }
 
 /**
@@ -46,6 +50,7 @@ export function drawFillArgs(command: string | null | undefined, fill: DrawFill 
   }
   if (fill.background) o.background = fill.background;
   if (fill.fillOpacity != null && Number.isFinite(fill.fillOpacity) && fill.fillOpacity < 100) o.fillOpacity = Math.max(0, fill.fillOpacity);
+  if (fill.wipeout) { o.wipeout = true; if (fill.frame === 'on') o.frame = 'on'; }
   return o;
 }
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import '../../platform/modules';
 import { kindsToPlace, type ProjectKind } from './entourage';
 
-const picture = (id: string, category: string): ProjectKind => ({ id, name: id, height: 1.7, width: 0.6, category, color: '#ccc' });
+const picture = (id: string, category: string): ProjectKind => ({ id, name: id, height: 1.7, width: 0.6, category, color: '#ccc', face: 'none' });
 
 /** Entourage variation (GitHub #13): what a row or an area picks among with Mix. */
 describe('kindsToPlace', () => {

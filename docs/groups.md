@@ -20,6 +20,17 @@ Asked in the in-app question #237 (06.12.2026): a reception desk made of Studio 
 - **Interface**: the group's properties (`GroupSection`): IFC class (None, Furniture first), predefined type, Type (a component's name, read-only, for an instance). Studio → BIM → **Classify and convert** takes a selected group or component as one row (`docs/plan-bimify.md`).
 - Tests: `ClassedGroupTests` (5), `bimifyModel.test.ts`.
 
+## The Group Manager: visibility per group (in-app report #269)
+
+A Vectorworks-like design-layer control built on the existing groups, optional: groups made and used as before need nothing of it.
+
+- **Stored**: `display` on the group (`grey` | `hidden`; absent: visible) for the whole project, and `groupDisplay` on a view ({groupId: visible | grey | hidden}; absent: the project's), so a new view follows the project until told otherwise. The project's 3D view keeps it in the project's `view3d`; a level's default plan becomes its plan view to keep it (`Views.OwnView`). Nothing on the members, nothing new in older projects: no upgrade.
+- **Resolved** by `VisibilityGraphics` (`GroupModeOf`, from `GroupDisplay.Members`, built once per resolver): hidden in `Hides` and `HidesMark` (a grouped text or drafted shape too), grey in `Halftone`, so `ColorOf` and `OpacityOf` give drawings, sheets, PDFs and `view.looks3d` the halftone grey and the 3D's halftone opacity.
+- **Commands**: `group.setDisplay {ids | id, display, viewId?}` (with a view, `display: null` lets it follow the project again; one undo step), the query `group.list {viewId?}` (named groups first by name, then "Group N" by number; members, storeys, views, project and view display). Renaming is `element.rename`.
+- **Interface**: the project browser's **Groups** tab (`modules/core/GroupManager.tsx`, `groupRows.ts`), so it docks and floats with the browser; Manage → Group Manager and the group's properties open it. Named, Unnamed, and Linked references – underlays (a link's V/G/I is its `visible` and `halftone`, the same as Manage → Links). Select, Edit group (the edit scope), Zoom to group.
+- **Not done**: nested groups (a group still belongs to one group at most, and groups do not nest: the report's Trees ▸ Bushes needs a change to `Groups.Make`, `Expand` and the edit scope), a link's own per-view V/G/I in the manager (Visibility / Graphics has it for IFC links).
+- Tests: `GroupDisplayTests` (4), `groupRows.test.ts`.
+
 ## Imports
 
 `project.importIfc` takes `group` (true unless said otherwise; never for a link): what the file places anew comes in as one group named after the file (`Groups.Around`, inside the import's one undo step). The journal records `group` with the import, and a journal line written before groups (without it) is done again without one, so recovery rebuilds what was there. Fragments (`FragImport`) and mesh files (`MeshImport`) are grouped the same way. The IFC import dialog has **As one group** (on by default; hidden for a link). References read from IFC stay where the file put them (`element.transform` refuses them, as before): an imported group is cleared up and deleted, not moved.

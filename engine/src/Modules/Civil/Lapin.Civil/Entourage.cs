@@ -26,6 +26,13 @@ namespace Lapin.Civil;
 /// its outline in plan, a flat rectangle in elevations and sections. The kind is a resource: never written to an IFC,
 /// kept in the .lapin; one in use, or the picture one uses, is not deleted (<see cref="KindDeletion"/>).
 /// </para>
+/// <para>
+/// A picture kind may be a billboard (in-app idea #312, decision 3727; docs/plan-visualisation.md §2.1): its <c>face</c> is
+/// <c>upright</c> (the 3D view turns each figure about its foot's upright to face the camera: people, trees) or <c>camera</c>
+/// (turned to face the camera every way); none, the card stands as it was placed. A billboard's plan symbol is a circle as wide
+/// as the picture (it faces every way), and an elevation or a section sees its picture face on. The model keeps the turn it was
+/// placed with: the IFC export, quantities and clash read that card.
+/// </para>
 /// </summary>
 public static class Entourage
 {
@@ -58,12 +65,19 @@ public static class Entourage
     public const string KindClass = "LapinEntourageKind";
 
     /// <summary>The groups a picture kind belongs to: a car's rows are spaced and turned as cars, the others as people.</summary>
-    public static readonly string[] Categories = ["person", "car", "other"];
+    public static readonly string[] Categories = ["person", "car", "plant", "animal", "other"];
+
+    /// <summary>How a picture kind's figures face the camera in 3D: not at all (as placed), about the upright, or every way.</summary>
+    public static readonly string[] Faces = ["none", "upright", "camera"];
 
     public const double PictureHeight = 1.75, PictureWidth = 0.7;
 
     /// <summary>A picture kind as a figure reads it: its id, name, picture, height and width (metres), group.</summary>
-    public sealed record PictureKind(string Id, string Label, string ImageId, double Height, double Width, string Category);
+    public sealed record PictureKind(string Id, string Label, string ImageId, double Height, double Width, string Category, string Face = "none")
+    {
+        /// <summary>A billboard: it turns to the camera in 3D.</summary>
+        public bool Billboard => Face != "none";
+    }
 
     /// <summary>The picture kind a figure is of, or null (a built-in kind).</summary>
     public static PictureKind? PictureOf(IModelView m, Entity e) =>
@@ -72,7 +86,8 @@ public static class Entourage
     public static PictureKind Picture(Entity k) => new(k.Id, k.Name, k.Str("image") ?? "",
         k.NumOrNull("height") is { } h && h >= 0.2 ? h : PictureHeight,
         k.NumOrNull("width") is { } w && w >= 0.1 ? w : PictureWidth,
-        k.Str("category") is { } c && Categories.Contains(c) ? c : "person");
+        k.Str("category") is { } c && Categories.Contains(c) ? c : "person",
+        k.Str("face") is { } fc && Faces.Contains(fc) ? fc : "none");
 
     /// <summary>How tall a figure of a built-in kind is: its own height, else its kind's. A picture kind's figures: <see cref="HeightOf(IModelView, Entity)"/>.</summary>
     public static double HeightOf(Entity e) => e.NumOrNull("height") is { } h && h > 0.2 ? h : KindOf(e).Height;
@@ -176,13 +191,16 @@ public static class Entourage
         if (card != null) parts.Add(new GeometryPart("picture", "#c8ccd2", Paths.Combine([card], "entourage"), null, "picture"));
         var half = picture.Width / 2;
         // In plan the card's outline, in every mode but none (as the built-in kinds draw their symbols); in elevations and
-        // sections a flat rectangle, the picture's width seen face on, the card's thickness seen edge on.
-        var outline = new[] { f.Q(-half, -thickness / 2), f.Q(half, -thickness / 2), f.Q(half, thickness / 2), f.Q(-half, thickness / 2) };
+        // sections a flat rectangle, the picture's width seen face on, the card's thickness seen edge on. A billboard faces every
+        // way: a circle as wide as the picture in plan, its picture face on from every side.
+        var outline = picture.Billboard
+            ? Enumerable.Range(0, 24).Select(i => f.Q(half * Math.Cos(i * Math.PI / 12), half * Math.Sin(i * Math.PI / 12))).ToArray()
+            : new[] { f.Q(-half, -thickness / 2), f.Q(half, -thickness / 2), f.Q(half, thickness / 2), f.Q(-half, thickness / 2) };
         var plan = new[] { Entourage2d.Outline, Entourage2d.Abstract, Entourage2d.Detailed }
             .Select(mode => new PlanItem("symbol", true, outline, Mode: mode)).ToList();
         static List<Vec2> Rect(double hw, double h) => [new(-hw, 0), new(hw, 0), new(hw, h), new(-hw, h)];
         var silhouettes = new[] { Entourage2d.Outline, Entourage2d.Abstract }
-            .Select(mode => new Lapin.Drawing.Views.Silhouette(new Vec3(f.At.X, f.At.Y, f.Z), [new(Rect(half, height))], [new(Rect(thickness / 2, height))], new Vec2(f.Cos, f.Sin), mode))
+            .Select(mode => new Lapin.Drawing.Views.Silhouette(new Vec3(f.At.X, f.At.Y, f.Z), [new(Rect(half, height))], [new(Rect(picture.Billboard ? half : thickness / 2, height))], new Vec2(f.Cos, f.Sin), mode))
             .ToList();
         return new ElementGeometry(parts, plan, [f.At], Silhouettes: silhouettes);
     }
@@ -650,7 +668,7 @@ public static class Entourage
         public string Kind => "entourage";
         public string Label => "Entourage schedule";
 
-        static readonly Dictionary<string, string> Groups = new() { ["person"] = "People", ["car"] = "Vehicles", ["bike"] = "Bicycles", ["other"] = "Other" };
+        static readonly Dictionary<string, string> Groups = new() { ["person"] = "People", ["car"] = "Vehicles", ["bike"] = "Bicycles", ["plant"] = "Plants", ["animal"] = "Animals", ["other"] = "Other" };
 
         public ScheduleGrid Grid(IQueryContext q)
         {
@@ -675,7 +693,8 @@ public static class Entourage
     public static void Register(IModuleRegistry r)
     {
         // A kind of the project's own from a picture: one of the project's images (imageId), or a PNG or JPEG brought with it
-        // (data as base64, mime, made an image in the same step); {name?, height?, width?, category?: person|car|other}. One undo step.
+        // (data as base64, mime, made an image in the same step); {name?, height?, width?, category?: person|car|plant|animal|other,
+        // face?: none|upright|camera (a billboard, decision 3727)}. One undo step.
         r.Command("addEntourageKind", "Entourage kind", (ctx, a) =>
         {
             Entity image;
@@ -696,14 +715,17 @@ public static class Entourage
             else throw new CommandException("An entourage kind needs a picture from the project.");
             var category = (string?)a["category"] ?? "person";
             if (!Categories.Contains(category)) throw new CommandException($"An entourage kind's group is one of {string.Join(", ", Categories)}.");
+            var face = (string?)a["face"] ?? "none";
+            if (!Faces.Contains(face)) throw new CommandException($"A picture kind faces the camera {string.Join(", ", Faces)}.");
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : image.Name;
             var attrs = new JsonObject
             {
                 ["image"] = image.Id,
-                ["height"] = Json.Number(a["height"]) is { } h && double.IsFinite(h) && h > 0 ? Math.Clamp(h, 0.2, 10) : PictureHeight,
-                ["width"] = Json.Number(a["width"]) is { } w && double.IsFinite(w) && w > 0 ? Math.Clamp(w, 0.1, 10) : PictureWidth,
+                ["height"] = Json.Number(a["height"]) is { } h && double.IsFinite(h) && h > 0 ? Math.Clamp(h, 0.2, 40) : PictureHeight,
+                ["width"] = Json.Number(a["width"]) is { } w && double.IsFinite(w) && w > 0 ? Math.Clamp(w, 0.1, 40) : PictureWidth,
                 ["category"] = category,
             };
+            if (face != "none") attrs["face"] = face;
             var kind = new Entity(ctx.NewId(), KindClass, name, attrs);
             ctx.Add(kind);
             return new JsonObject { ["id"] = kind.Id, ["imageId"] = image.Id };

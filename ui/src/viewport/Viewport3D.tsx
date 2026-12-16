@@ -78,6 +78,8 @@ import { AxisDrag3D } from './AxisDrag3D';
 import { FaceSketch3D } from './FaceSketch3D';
 import { Draft3D } from './Draft3D';
 import { Move3D } from './Move3D';
+import { Gizmo3D } from './Gizmo3D';
+import { faceOf, makeBillboard } from './billboard';
 import { Place3D } from './Place3D';
 import { Drop3D } from './Drop3D';
 import { isPointGesture } from './gesture3d';
@@ -227,6 +229,14 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
         const pmMesh = new THREE.Mesh(pg, pm);
         pmMesh.userData.nodeId = nodeId;
         pmMesh.castShadow = pmMesh.receiveShadow = true;
+        // A billboard (in-app idea #312, decision 3727): turned to the camera as it is drawn, about its foot.
+        const face = faceOf(owner, nodes);
+        if (face !== 'none') {
+          pg.computeBoundingBox();
+          const b = pg.boundingBox!, at = owner?.props.at;
+          const foot = Array.isArray(at) && at.length >= 2 ? { x: Number(at[0]), y: Number(at[1]), z: b.min.z } : { x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: b.min.z };
+          makeBillboard(pmMesh, face, foot, b.max.z - b.min.z, typeof owner?.props.rotation === 'number' ? owner.props.rotation : 0);
+        }
         group.add(pmMesh);
         return;
       }
@@ -3599,6 +3609,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       {!walkStart && <FaceSketch3D camera={camRef} canvas={host} />}
       {!walkStart && <Draft3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <Move3D camera={camRef} canvas={host} scene={scene} invalidate={invalidate} />}
+      {!walkStart && <Gizmo3D camera={camRef} canvas={host} scene={scene} invalidate={invalidate} />}
       {!walkStart && <Place3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <Drop3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <Sketch3D camera={camRef} canvas={host} scene={scene} />}

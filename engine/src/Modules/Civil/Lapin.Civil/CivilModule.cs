@@ -62,13 +62,15 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         r.Class(new(Entourage.Class, "Entourage",
         [
             new("kind", "Kind", "text"), new("rotation", "Rotation (°)", "number"),
-            new("height", "Height", "length", Min: 0.3, Max: 6), new("offset", "Above the ground", "length"), new("color", "Colour", "color"),
+            new("height", "Height", "length", Min: 0.3, Max: 40), new("offset", "Above the ground", "length"), new("color", "Colour", "color"),
             new("mirror", "Mirrored", "bool"),
         ], "#9aa3ad"));
         r.Class(new(Entourage.KindClass, "Entourage kind",
         [
-            new("image", "Picture", "text", ReadOnly: true), new("height", "Height", "length", Min: 0.2, Max: 10),
-            new("width", "Width", "length", Min: 0.1, Max: 10), new("category", "Group", "choice", Choices: Entourage.Categories),
+            new("image", "Picture", "text", ReadOnly: true), new("height", "Height", "length", Min: 0.2, Max: 40),
+            new("width", "Width", "length", Min: 0.1, Max: 40), new("category", "Group", "choice", Choices: Entourage.Categories),
+            // A billboard (in-app idea #312, decision 3727): turned to the camera in 3D, about the upright or every way.
+            new("face", "Faces the camera", "choice", Choices: Entourage.Faces),
         ], "#9aa3ad", Kind: "type"));
         r.Geometry(IfcClass.GeographicElement, Terrains.Geometry);
         r.Quantities(IfcClass.GeographicElement, Terrains.Quantities);

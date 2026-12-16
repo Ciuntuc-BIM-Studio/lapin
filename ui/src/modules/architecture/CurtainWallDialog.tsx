@@ -148,9 +148,9 @@ export function CurtainWallDialog() {
               <Mm label="Mullion depth" value={spec.mullion.depth} onChange={(v) => set({ mullion: { width: spec.mullion.width, depth: v, place: spec.mullion.place } })} />
               <Mm label="Transom width" value={spec.transom.width} onChange={(v) => set({ transom: { width: v, depth: spec.transom.depth, place: spec.transom.place } })} />
               <Mm label="Transom depth" value={spec.transom.depth} onChange={(v) => set({ transom: { width: spec.transom.width, depth: v, place: spec.transom.place } })} />
-              <label className="field-line"><span className="eyebrow">Mullion from a library</span><ProfilePickerField testId="curtain-mullion-library" value={spec.mullion.profile?.name ?? null} onPick={(p, library) => pickProfile('mullion', p, library)} />
+              <label className="field-line"><span className="eyebrow">Mullion from a library</span><ProfilePickerField use="mullion" testId="curtain-mullion-library" value={spec.mullion.profile?.name ?? null} onPick={(p, library) => pickProfile('mullion', p, library)} />
                 {spec.mullion.profile && <button type="button" data-testid="curtain-mullion-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ mullion: { width: spec.mullion.width, depth: spec.mullion.depth, place: spec.mullion.place } })}>Plain</button>}</label>
-              <label className="field-line"><span className="eyebrow">Transom from a library</span><ProfilePickerField testId="curtain-transom-library" value={spec.transom.profile?.name ?? null} onPick={(p, library) => pickProfile('transom', p, library)} />
+              <label className="field-line"><span className="eyebrow">Transom from a library</span><ProfilePickerField use="transom" testId="curtain-transom-library" value={spec.transom.profile?.name ?? null} onPick={(p, library) => pickProfile('transom', p, library)} />
                 {spec.transom.profile && <button type="button" data-testid="curtain-transom-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ transom: { width: spec.transom.width, depth: spec.transom.depth, place: spec.transom.place } })}>Plain</button>}</label>
               {/* A plain member is placed too (forum topic 408): turned, its fins stand at an angle to the wall, a louvred facade. */}
               {(['mullion', 'transom'] as const).map((key) => (
@@ -167,7 +167,7 @@ export function CurtainWallDialog() {
               {spec.edge && spec.boundary && <>
                 <Mm label="Boundary frame width" value={spec.boundary.width} onChange={(v) => set({ boundary: { ...spec.boundary!, width: v } })} />
                 <Mm label="Boundary frame depth" value={spec.boundary.depth} onChange={(v) => set({ boundary: { ...spec.boundary!, depth: v } })} />
-                <label className="field-line"><span className="eyebrow">Boundary frame from a library</span><ProfilePickerField testId="curtain-boundary-library" value={spec.boundary.profile?.name ?? null} onPick={(p, library) => pickProfile('boundary', p, library)} />
+                <label className="field-line"><span className="eyebrow">Boundary frame from a library</span><ProfilePickerField use="frame" testId="curtain-boundary-library" value={spec.boundary.profile?.name ?? null} onPick={(p, library) => pickProfile('boundary', p, library)} />
                   {spec.boundary.profile && <button type="button" data-testid="curtain-boundary-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ boundary: plain(spec.boundary!) })}>Plain</button>}</label>
                 <details className="place-details" data-testid="curtain-boundary-place" open={!!spec.boundary.place}>
                   <summary className="eyebrow">Boundary frame profile: place</summary>
@@ -183,7 +183,7 @@ export function CurtainWallDialog() {
                 <Mm label="Bottom and top member depth" value={spec.edgeRails.depth} onChange={(v) => set({ edgeRails: { ...spec.edgeRails!, depth: v } })} />
                 <label className="field-line"><span className="eyebrow">Standing out past the base and the top</span>
                   <LengthField metres={spec.edgeRails.outside ?? 0} min={0} onCommit={(m) => { if (m != null) set({ edgeRails: { ...spec.edgeRails!, outside: m } }); }} /></label>
-                <label className="field-line"><span className="eyebrow">Bottom and top members from a library</span><ProfilePickerField testId="curtain-edge-rails-library" value={spec.edgeRails.profile?.name ?? null} onPick={(p, library) => pickProfile('edgeRails', p, library)} />
+                <label className="field-line"><span className="eyebrow">Bottom and top members from a library</span><ProfilePickerField use="transom" testId="curtain-edge-rails-library" value={spec.edgeRails.profile?.name ?? null} onPick={(p, library) => pickProfile('edgeRails', p, library)} />
                   {spec.edgeRails.profile && <button type="button" data-testid="curtain-edge-rails-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ edgeRails: plain(spec.edgeRails!) })}>Plain</button>}</label>
                 <details className="place-details" data-testid="curtain-edge-rails-place" open={!!spec.edgeRails.place}>
                   <summary className="eyebrow">Bottom and top members profile: place</summary>

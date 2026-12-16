@@ -1390,17 +1390,17 @@ export function JoineryDialog() {
 </>) },
     { key: 'libs', tab: 'geometry', group: 'frame', node: (<>
 {!spec.frameless && <>
-              <label className="field-line"><span className="eyebrow">Frame from a library</span><ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
+              <label className="field-line"><span className="eyebrow">Frame from a library</span><ProfilePickerField use="frame" testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
                 {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</label>
-              {spec.kind === 'window' && <label className="field-line"><span className="eyebrow">Sash from a library</span><ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
+              {spec.kind === 'window' && <label className="field-line"><span className="eyebrow">Sash from a library</span><ProfilePickerField use="sash" testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
                 {spec.sashSection && <button type="button" data-testid="joinery-sash-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ sashSection: null })}>Plain</button>}</label>}
 </>}
 </>), neu: (!spec.frameless ? <>
               <FrameRow label="Frame from a library" testId="joinery-frame-row" edit={profileEdit(spec.frameSection?.name)} pickNode={<ProfilePick value={spec.frameSection?.name} onPick={(p, library) => pickMemberProfile('frame', p, library)} onNew={newProfile} />}>
-                <ProfilePickerField testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
+                <ProfilePickerField use="frame" testId="joinery-frame-library" value={spec.frameSection?.name ?? null} onPick={(p, library) => pickMemberProfile('frame', p, library)} />
                 {spec.frameSection && <button type="button" data-testid="joinery-frame-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ frameSection: null })}>Plain</button>}</FrameRow>
               {spec.kind === 'window' && <FrameRow label="Sash from a library" testId="joinery-sash-row" edit={profileEdit(spec.sashSection?.name)} pickNode={<ProfilePick value={spec.sashSection?.name} onPick={(p, library) => pickMemberProfile('sash', p, library)} onNew={newProfile} />}>
-                <ProfilePickerField testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
+                <ProfilePickerField use="sash" testId="joinery-sash-library" value={spec.sashSection?.name ?? null} onPick={(p, library) => pickMemberProfile('sash', p, library)} />
                 {spec.sashSection && <button type="button" data-testid="joinery-sash-plain" title="Keeps its size as a plain rectangle" onClick={() => set({ sashSection: null })}>Plain</button>}</FrameRow>}
 </> : null) },
     { key: 'profile-system', tab: 'geometry', group: 'frame', node: (<>

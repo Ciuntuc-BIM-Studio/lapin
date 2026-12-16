@@ -49,6 +49,20 @@ Lapin e nativ IFC, așa că anturajul e **element**, nu decor:
 - **Așezare**: un clic, sau **de-a lungul unei linii** la un pas (aliniamente de copaci, parcări), sau **împrăștiat într-un contur** (o pădure, un grup de arbuști), cu densitate. Copacii stau pe teren (`civil`) când există.
 - Extrasul de vegetație (specii, număr, înălțimi) prin `IScheduleSource`.
 
+### 2.1 Billboard-uri (raportul din aplicație #312; decizia 3727, 16.12.2026)
+
+**Elementul.** Nu e un element nou: un billboard e o figură `LapinEntourage` a unui tip din imagine (`LapinEntourageKind`, decizia 468) al cărui `face` e `upright` (se întoarce spre cameră în jurul verticalei piciorului: oameni, copaci) sau `camera` (se și apleacă spre ea). Fără `face`, cartonul rămâne cum a fost așezat (proiectele vechi neschimbate). Tipul e componenta din bibliotecă: imaginea (cu transparența ei, salvată în proiect), numele, înălțimea și lățimea reale, grupul (oameni, mașini, plante, animale, altele; înălțimea obișnuită a grupului la creare: 1,75 / 1,5 / 6 / 0,8 m), modul de orientare; figura își poate schimba înălțimea (până la 40 m, pentru copaci).
+
+**3D.** Motorul construiește cartonul cum a fost așezat; vederea 3D îl rotește chiar înainte de desenare (`onBeforeRender`, `viewport/billboard.ts`), în jurul piciorului, iar cu `camera` și în jurul mijlocului. Umbra o face cartonul cum l-a întors ultima desenare. **Combinare:** nu intră în loturile combinate (`MergeWhy` `billboard`: se rotește la fiecare cadru). **Instanțiere:** fiecare figură e un mesh al ei, cu textura imaginii comună (cache-ul `imageTexture` pe imagine); instanțierea cu rotirea în shader e pasul următor când o scenă are mii de figuri (sute rămân câte un apel de desen fiecare). Modurile de afișare (Drawing, Medium, Realistic, Diagram) le desenează ca pe celelalte cartoane.
+
+**Plan, secțiuni, fațade.** În plan, un cerc cât lățimea imaginii (privește în toate direcțiile); în fațade și secțiuni, imaginea din față din orice parte (dreptunghiul lățimii, nu muchia cartonului).
+
+**IFC, cantități, extrase.** Exportul IFC rămâne cel al anturajului: `IfcBuildingElementProxy` „Entourage”, doar la cerere, cu cartonul cum a fost așezat (omisiune documentată: imaginea nu se scrie în IFC). Extrasul de anturaj numără figurile pe tip, cu grupurile noi Plants și Animals.
+
+**Biblioteca.** Catalogul Place are categoria **Billboards** cu tipurile proiectului (This project; cartoanele fără orientare separat). Tipurile se fac în Entourage kinds…: din fișier sau lipite din clipboard (Ctrl+V), cu previzualizare, numele din numele fișierului, o culoare făcută transparentă cu pipeta și o toleranță (umbra de margine pe jumătate transparentă).
+
+**Ce așteaptă decizia lui Ionuț:** biblioteca **Built-in** (ce imagini, cu ce licență: fotografii decupate sau desene din cod ca la BimGo) și cea **descărcabilă** (o extensie din magazin, ca `addPlantCatalogue`, sau un pachet pe lapinbim.com). Rămân și: Convert to Billboard pe o imagine din desen, transparența pe figură (By Layer), copiere în alt proiect.
+
 ## 3. Fotografii, panorame, video (preluate de `docs/plan-render.md`, S5 și S7)
 
 - **Fotografii la rezoluție mare** prin **plăci** (`camera.setViewOffset`): orice mărime, fără limita plăcii video care o oprește pe a lui BimGo (randarea unică la 1–4× fereastra); expunere, profilul realist forțat.

@@ -51,7 +51,7 @@ export function shownBox(view: { cx: number; cy: number; scale: number }, size: 
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 
-export function XrefCanvas({ links, view, size, rot, onDark }: { links: XrefIndex[]; view: { cx: number; cy: number; scale: number }; size: { w: number; h: number }; rot: number; onDark: boolean }) {
+export function XrefCanvas({ links, view, size, rot, onDark, opacityOf }: { links: XrefIndex[]; view: { cx: number; cy: number; scale: number }; size: { w: number; h: number }; rot: number; onDark: boolean; /** A plan's own opacity for a link (forum topic 270); 1 by default. */ opacityOf?: (id: string) => number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const tick = useXrefs((s) => s.tick);
   const fetchSoon = useMemo(() => debounce((ls: XrefIndex[], box: Box, scale: number) => { for (const x of ls) void fetchTiles(x, box, scale); }, 60), []);
@@ -72,12 +72,16 @@ export function XrefCanvas({ links, view, size, rot, onDark }: { links: XrefInde
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const t0 = performance.now();
-      const drawn = drawXrefs(ctx, links, box, screenMap(view, size, rot, dpr), view.scale * dpr, onDark);
+      // Each link with its plan's opacity (forum topic 270): drawn one by one when any is not fully opaque.
+      const map = screenMap(view, size, rot, dpr);
+      const drawn = opacityOf && links.some((x) => opacityOf(x.id) < 1)
+        ? links.map((x) => drawXrefs(ctx, [x], box, map, view.scale * dpr, onDark, opacityOf(x.id))).reduce((a, b) => ({ segments: a.segments + b.segments, texts: a.texts + b.texts, fills: a.fills + b.fills, tiles: a.tiles + b.tiles }), { segments: 0, texts: 0, fills: 0, tiles: 0 })
+        : drawXrefs(ctx, links, box, map, view.scale * dpr, onDark);
       canvas.dataset.segments = String(drawn.segments);
       canvas.dataset.ms = (performance.now() - t0).toFixed(1);
     });
     return () => cancelAnimationFrame(id);
-  }, [links, view, size, rot, onDark, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [links, view, size, rot, onDark, tick, opacityOf]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!links.length) return null;
   return (
     <foreignObject x={0} y={0} width={size.w} height={size.h} pointerEvents="none" className="plan-xrefs" aria-label="Linked DXF">

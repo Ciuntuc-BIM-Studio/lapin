@@ -5792,6 +5792,15 @@ export const scenes = [
       await t.shot('wood-panels', { of: '.dialog', pad: 0 });
       await dialog.locator('[data-testid=wood-panels]').uncheck();
       await t.wait(600);
+      // A further row of studs (forum topic 519, decision 3740): a layer of the build-up ticked as a second row, framed under the first, then put back.
+      const rowOn = dialog.locator('[data-testid=wood-row-on]').first();
+      if (await rowOn.count() > 0) {
+        await rowOn.check();
+        await t.wait(900);
+        t.expect(await dialog.locator('[data-testid=wood-row-preview] svg[aria-label="Frame elevation"] polygon').count() > 10, 'a second row of studs is framed in the sample wall');
+        await rowOn.uncheck();
+        await t.wait(600);
+      }
       await dialog.locator('.btn.primary').click();
       await t.wait(1200);
       const framed = await t.call('doc.query', { name: 'wood.wall', args: { id: walls[0] } });
@@ -6110,6 +6119,8 @@ export const scenes = [
       await t.tool('manage.profileLibraries');
       const dialog = t.page.locator('[data-dialog=profile-libraries]');
       t.expect(await dialog.count() > 0, 'the Profile libraries dialog opens');
+      // The profile manager (docs/plan-profile-manager.md, P1): its two tabs, the section profiles on.
+      t.expect(await dialog.locator('[data-testid=profile-manager-tabs] [data-tab=profileLibraries][aria-selected=true]').count() === 1, 'the profile manager opens on its Section profiles tab');
       await dialog.locator('[data-profile="HEA 200"]').waitFor({ timeout: 15000 });
       await dialog.locator('[data-profile="HEA 200"]').click();
       await dialog.locator('[data-testid=profile-props]').waitFor({ timeout: 10000 });
@@ -22176,6 +22187,33 @@ export const scenes = [
       const [x0, y0] = await t.planPoint(-0.5, 2.8);
       const [x1, y1] = await t.planPoint(12, -0.6);
       await t.shot('draw-order-fills', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
+    },
+  },
+  {
+    // A wipeout (in-app report #310): a hatched area and lines under it, a wipeout drawn over them with a text on top, its frame on;
+    // a second wipeout with no frame (WIPEOUTFRAME 0, the first one Always on).
+    id: 'wipeout',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const plan = `plan:${s}`;
+      await t.cmd('drafting.draw', { viewId: plan, infill: { pattern: 'LINES45', scale: 1, angle: 0 }, shapes: [{ type: 'polyline', pts: [[0, 0], [8, 0], [8, 3], [0, 3]], closed: true }] });
+      await t.cmd('drafting.draw', { viewId: plan, shapes: [{ type: 'line', a: [0, 1.5], b: [8, 1.5] }, { type: 'line', a: [4, 0], b: [4, 3] }] });
+      const box = (x, frame) => t.cmd('drafting.draw', { viewId: plan, infill: { wipeout: true, ...(frame ? { frame: 'on' } : {}) }, shapes: [{ type: 'polyline', pts: [[x, 1], [x + 2.4, 1], [x + 2.4, 2], [x, 2]], closed: true }] });
+      await box(0.8, true);
+      await box(4.8, false);
+      await t.cmd('drafting.setWipeoutFrame', { value: 0 });
+      await t.cmd('drafting.addText', { viewId: plan, at: [2, 1.5], text: 'Wipeout' });
+      await t.cmd('drafting.addText', { viewId: plan, at: [6, 1.5], text: 'No frame' });
+      await t.ui({ keyPlan: false, selection: null, selected: [] });
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -0.5, y: -0.5 }, { x: 8.5, y: 3.5 }));
+      await t.wait(900);
+      const pens = await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('view.drawing', { id }), plan);
+      t.expect((pens?.pens ?? []).some((p) => p.fill === '#ffffff'), 'the wipeouts drawn with the paper colour');
+      const [x0, y0] = await t.planPoint(-0.5, 3.5);
+      const [x1, y1] = await t.planPoint(8.5, -0.5);
+      await t.shot('wipeout', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
     },
   },
   {

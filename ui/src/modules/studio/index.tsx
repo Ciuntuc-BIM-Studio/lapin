@@ -967,6 +967,13 @@ const studio: LapinModule = {
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
   overlays3d: [SubPick3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D],
+  // The 3D view's gizmo (in-app idea #322, forum topic 541): a Studio solid turns about any axis and scales, each a step of
+  // its own (`rotate`, `scale`; given in the model, `world`), all the selected solids in the one step.
+  gizmo3d: {
+    owns: isSolid,
+    turn: (ids, centre, axis, degrees) => execute('studio.addFeature', { ids, feature: { op: 'rotate', centre: [centre.x, centre.y, centre.z], axis: [axis.x, axis.y, axis.z], angle: degrees, world: true } }),
+    scale: (ids, centre, factor, axis) => execute('studio.addFeature', { ids, feature: { op: 'scale', centre: [centre.x, centre.y, centre.z], factor, ...(axis ? { axis: [axis.x, axis.y, axis.z] } : {}), world: true } }),
+  },
   // Create similar: a placed part's Part tool with its part, values, turn and hand; a primitive's tool of its shape.
   placeSources: [{ id: 'parts', label: 'Parts', order: 40, useEntries: usePartEntries, manage: { label: 'Parts…', run: () => useUi.setState({ dialog: 'parts' }) } }],
   similarFor: (n) => {

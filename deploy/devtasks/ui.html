@@ -1,0 +1,2529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lapin Dev Tasks</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --text: #111827; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #2563eb; --accent-text: #fff; --chip: #eef2ff; --danger: #b91c1c; --ok: #15803d;
+    --s-todo: #2563eb; --s-doing: #d97706; --s-blocked: #dc2626; --s-done: #7c3aed; --s-approved: #16a34a;
+    --col: #eceef2; --drop: #dbeafe; --warn-bg: #fef2f2; --ok-bg: #f0fdf4; --note-bg: #f5f3ff; --code-bg: #f3f4f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115; --panel: #181b21; --text: #e5e7eb; --muted: #9ca3af; --line: #2a2f38;
+      --accent: #3b82f6; --chip: #1f2937; --danger: #f87171; --ok: #4ade80;
+      --col: #12151a; --drop: #1e3a5f; --warn-bg: #2a1515; --ok-bg: #11251a; --note-bg: #1e1a2e; --code-bg: #0b0d11;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
+  header { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line);
+    padding: 10px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0 8px 0 0; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input, select, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 40px; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; }
+  button { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  button.good { background: var(--ok); border-color: var(--ok); color: #fff; }
+  button.link { border: 0; background: none; color: var(--accent); padding: 4px; min-height: 0; }
+  button.small { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+  .grow { flex: 1; min-width: 140px; }
+  /* Quick views: one at a time, like tabs. */
+  .views { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
+  .views button { min-height: 34px; padding: 4px 12px; border-radius: 999px; font-size: 14px; }
+  .views button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .views .n { opacity: .75; margin-left: 4px; }
+  /* The board: one column per status. On a phone the columns scroll sideways, one at a time. */
+  #board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 12px;
+    padding: 16px; overflow-x: auto; align-items: start; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
+  @media (max-width: 640px) { #board { grid-auto-columns: calc(100vw - 48px); } }
+  .col { background: var(--col); border-radius: 10px; padding: 8px; display: grid; gap: 8px; align-content: start;
+    min-height: 120px; scroll-snap-align: start; border: 2px solid transparent; }
+  .col.over { background: var(--drop); border-color: var(--accent); }
+  .col-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px; font-weight: 600; }
+  .col-head .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .col-head .n { margin-left: auto; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .task { padding: 10px 12px; cursor: pointer; display: grid; gap: 4px; }
+  .task:hover { border-color: var(--accent); }
+  .task.dragging { opacity: .4; }
+  .task strong { overflow-wrap: anywhere; }
+  .task .who { margin-left: auto; }
+  .task .acts { display: flex; gap: 6px; margin-top: 4px; }
+  .blocked-line { color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .id { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
+  .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--chip); }
+  .chip.back { background: var(--warn-bg); color: var(--danger); }
+  .status { color: #fff; }
+  .p-urgent { color: var(--danger); font-weight: 700; }
+  .p-high { color: #d97706; font-weight: 600; }
+  /* A task opens in a window above the board; ✕, Esc or a click outside closes it. */
+  #dlgTask { width: min(860px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; overflow: auto; }
+  @media (max-width: 640px) { #dlgTask { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; } }
+  .dlg-bar { position: sticky; top: 0; z-index: 2; background: var(--panel); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; }
+  .dlg-bar .x { margin-left: auto; font-size: 20px; line-height: 1; width: 44px; min-height: 44px; padding: 0; }
+  #detail { padding: 16px; min-width: 0; }
+  #detail h2 { margin: 4px 0 8px; font-size: 20px; overflow-wrap: anywhere; }
+  .section { margin-top: 18px; }
+  .section h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .box { border-radius: 10px; padding: 10px 12px; margin-top: 12px; border: 1px solid var(--line); }
+  .box.warn { background: var(--warn-bg); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+  .box.note { background: var(--note-bg); border-color: color-mix(in srgb, var(--s-done) 40%, transparent); }
+  .box h4 { margin: 0 0 6px; font-size: 14px; }
+  .files { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .file { border: 1px solid var(--line); border-radius: 8px; padding: 6px; display: grid; gap: 4px; font-size: 13px; overflow-wrap: anywhere; }
+  .file img { width: 100%; height: 110px; object-fit: cover; border-radius: 6px; cursor: zoom-in; background: var(--chip); }
+  .comment { border-left: 3px solid var(--line); padding: 4px 10px; margin-bottom: 10px; }
+  .comment.send_back { border-left-color: var(--danger); }
+  .comment.approve { border-left-color: var(--ok); }
+  ul.plain { list-style: none; padding: 0; margin: 0; }
+  ul.plain li { padding: 4px 0; overflow-wrap: anywhere; }
+  .check li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .check li:last-child { border-bottom: 0; }
+  .check input[type=checkbox] { width: 20px; height: 20px; min-height: 0; margin: 1px 0 0; flex: none; }
+  .check .done { text-decoration: line-through; color: var(--muted); }
+  .check .rm { margin-left: auto; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  /* Rendered Markdown — built as DOM nodes, never innerHTML. */
+  .md { overflow-wrap: anywhere; }
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md p { margin: 0 0 8px; }
+  .md ul, .md ol { margin: 0 0 8px; padding-left: 22px; }
+  .md li.task-li { list-style: none; margin-left: -18px; }
+  .md .md-h { margin: 12px 0 6px; font-size: 15px; }
+  .md code { font: 13px ui-monospace, Menlo, monospace; background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
+  .md pre { background: var(--code-bg); padding: 10px; border-radius: 8px; overflow-x: auto; margin: 0 0 8px; }
+  .md pre code { background: none; padding: 0; white-space: pre; }
+  .md blockquote { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid var(--line); color: var(--muted); white-space: pre-wrap; }
+  .md img { max-width: 100%; max-height: 360px; border-radius: 6px; cursor: zoom-in; display: block; margin: 4px 0; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); width: min(640px, calc(100vw - 32px)); padding: 16px; }
+  dialog::backdrop { background: rgb(0 0 0 / .5); }
+  .form { display: grid; gap: 10px; }
+  .lightbox { position: fixed; inset: 0; background: rgb(0 0 0 / .85); display: grid; place-items: center; z-index: 20; padding: 16px; }
+  .lightbox img { max-width: 100%; max-height: 100%; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); }
+  /* People, tags, due date, repeat, reminder, private (2026-11-03) */
+  .chip.tag { background: transparent; border: 1px solid var(--line, #8884); }
+  .chip.due { font-weight: 600; }
+  .chip.due.late { background: var(--warn-bg); color: var(--danger); }
+  .chip.person { background: var(--chip); }
+  .plan { display: flex; flex-direction: column; gap: 10px; }
+  .plan .pick { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plan .pick button[aria-pressed="true"] { background: var(--accent, #2563eb); color: #fff; border-color: transparent; }
+  .plan .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .plan .inline input[type="number"] { width: 5.5em; }
+  .plan label.check { display: flex; align-items: center; gap: 8px; }
+  .plan label.check input { min-height: 0; width: 18px; height: 18px; }
+  /* Calendar */
+  #calendar { padding: 12px; }
+  #calendar[hidden], #board[hidden] { display: none; }
+  .cal-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .cal-head h2 { margin: 0; font-size: 18px; min-width: 10em; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal .dow { font-size: 12px; color: var(--muted); text-align: center; padding: 2px; }
+  .cal .day { min-height: 96px; border: 1px solid var(--line, #8883); border-radius: 8px; padding: 4px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+  .cal .day.other { opacity: .45; }
+  .cal .day.today { outline: 2px solid var(--accent, #2563eb); }
+  .cal .day .n { font-size: 12px; color: var(--muted); }
+  .cal .ev { font-size: 12px; text-align: left; padding: 2px 6px; border-radius: 6px; border: none; cursor: pointer;
+    background: var(--chip); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 0; }
+  .cal .ev.late { background: var(--warn-bg); color: var(--danger); }
+  .cal .ev.ghost { opacity: .55; font-style: italic; }
+  .cal .ev.closed { text-decoration: line-through; opacity: .6; }
+  @media (max-width: 640px) {
+    .cal { grid-template-columns: 1fr; }
+    .cal .dow, .cal .day.empty-day { display: none; }
+    .cal .day { min-height: 0; }
+  }
+  .err { color: var(--danger); }
+  /* Whiteboard (tab beside the task board) */
+  .tabs { display: flex; gap: 4px; margin-right: 6px; }
+  .tabs button { min-height: 34px; padding: 4px 12px; border-radius: 8px; border: 1px solid transparent; background: none; }
+  .tabs button[aria-pressed="true"] { background: var(--chip); border-color: var(--line); font-weight: 600; }
+  body.wb .tasks-only, body.wb #board, body.wb #calendar { display: none !important; }
+  #wb { display: flex; flex-direction: column; height: calc(100dvh - var(--hdr, 56px)); min-height: 360px; }
+  #wb[hidden] { display: none; }
+  .wb-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .wb-bar select { min-height: 34px; padding: 4px 8px; max-width: 220px; }
+  .wb-bar button { min-height: 34px; padding: 4px 10px; }
+  .wb-bar .sp { flex: 1; }
+  .wb-bar .people { display: flex; gap: 4px; }
+  .wb-bar .person-dot { font-size: 12px; padding: 1px 8px; border-radius: 999px; color: #fff; }
+  #wbStatus { font-size: 12px; color: var(--muted); min-width: 4em; }
+  #wbStatus.bad { color: var(--danger); }
+  #wbStage { position: relative; flex: 1; overflow: hidden; background: #f8fafc; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+  #wbSvg { width: 100%; height: 100%; display: block; }
+  #wbSvg [data-id] { cursor: default; }
+  #wbSvg.pan, #wbSvg.pan [data-id] { cursor: grab; }
+  #wbSvg.tool { cursor: crosshair; }
+  #wbSvg.tool [data-id] { cursor: crosshair; }
+  #wbTools { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 2px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; box-shadow: 0 2px 10px rgb(0 0 0 / .12); max-height: calc(100% - 20px); overflow-y: auto; }
+  #wbTools button { width: 42px; min-height: 42px; padding: 0; border: 0; border-radius: 8px; background: none; font-size: 18px; line-height: 1; position: relative; }
+  #wbTools button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+  #wbTools button:not([aria-pressed="true"]):hover { background: var(--chip); }
+  #wbTools hr { width: 70%; border: 0; border-top: 1px solid var(--line); margin: 3px auto; }
+  #wbTools .key { position: absolute; right: 3px; bottom: 1px; font-size: 9px; opacity: .55; }
+  #wbCtx { position: absolute; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; max-width: min(92%, 640px); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 4px 6px; box-shadow: 0 2px 10px rgb(0 0 0 / .18); z-index: 3; }
+  #wbCtx[hidden] { display: none; }
+  #wbCtx button { min-height: 32px; min-width: 32px; padding: 2px 8px; font-size: 13px; }
+  #wbCtx .sw { width: 22px; min-width: 22px; height: 22px; min-height: 22px; border-radius: 50%; padding: 0; border: 2px solid var(--line); }
+  #wbCtx .sw[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  #wbCtx .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+  #wbCtx .lbl { font-size: 11px; color: var(--muted); }
+  #wbEdit { position: absolute; z-index: 2; margin: 0; border: 0; border-radius: 0; background: transparent; resize: none; overflow: hidden; outline: 2px solid var(--accent);
+    min-height: 0; padding: 0; line-height: 1.3; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; user-select: text; -webkit-user-select: text; }
+  #wbEdit[hidden] { display: none; }
+  #wbToast { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #111827; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; z-index: 5; max-width: 90%; }
+  #wbToast[hidden] { display: none; }
+  #wbToast.bad { background: var(--danger); }
+  #wbBanner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: var(--warn-bg); color: var(--danger); border: 1px solid var(--danger); border-radius: 8px; padding: 4px 12px; font-size: 13px; z-index: 3; }
+  #wbBanner[hidden] { display: none; }
+  #wbEmpty { position: absolute; inset: 0; display: grid; place-items: center; color: #6b7280; text-align: center; pointer-events: none; padding: 24px; }
+  #wbEmpty[hidden] { display: none; }
+  #wbEmpty > div { pointer-events: auto; }
+  #wbHelp { max-height: calc(100dvh - 32px); overflow: auto; }
+  #wbHelp table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  #wbHelp td { padding: 3px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  #wbHelp td:first-child { white-space: nowrap; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); }
+  #wbHelp h4 { margin: 12px 0 4px; }
+  @media (max-width: 640px) {
+    #wbTools { top: auto; bottom: 10px; left: 50%; transform: translateX(-50%); flex-direction: row; max-width: calc(100% - 16px); max-height: none; overflow-x: auto; overflow-y: hidden; }
+    #wbTools hr { width: 1px; height: 28px; margin: auto 3px; border-top: 0; border-left: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛠 Lapin Dev Tasks</h1>
+  <nav class="tabs" aria-label="Sections"><button type="button" id="tabTasks" aria-pressed="true">Tasks</button><button type="button" id="tabWb" aria-pressed="false">🗒 Whiteboard</button></nav>
+  <span id="who" class="muted" hidden></span>
+  <input id="q" class="grow tasks-only" type="search" placeholder="Search…">
+  <label class="muted row tasks-only" style="gap:4px"><input id="fApproved" type="checkbox" style="min-height:0"> Show approved</label>
+  <select id="fType" class="tasks-only" aria-label="Type"></select>
+  <select id="fTag" class="tasks-only" aria-label="Tag"><option value="">All tags</option></select>
+  <select id="fPerson" class="tasks-only" aria-label="Person"><option value="">All people</option></select>
+  <button type="button" id="btnMode" class="tasks-only" aria-pressed="false">📅 Calendar</button>
+  <button class="primary tasks-only" id="btnNew">＋ New task</button>
+  <nav class="views tasks-only" id="views" aria-label="Quick views"></nav>
+</header>
+<main id="board"><div class="empty">Loading…</div></main>
+<main id="calendar" hidden></main>
+
+<section id="wb" hidden aria-label="Whiteboard">
+  <div class="wb-bar">
+    <select id="wbBoard" aria-label="Board"></select>
+    <button type="button" id="wbNew" title="New board">＋ Board</button>
+    <button type="button" id="wbRename" title="Rename this board">Rename</button>
+    <button type="button" id="wbArchive" title="Archive this board (it can be restored)">Archive</button>
+    <label class="muted row" style="gap:4px"><input id="wbShowArchived" type="checkbox" style="min-height:0"> Archived</label>
+    <span class="sp"></span>
+    <span class="people" id="wbPeople"></span>
+    <span id="wbStatus"></span>
+    <button type="button" id="wbZoomOut" title="Zoom out (−)" aria-label="Zoom out">−</button>
+    <button type="button" id="wbZoomLabel" title="Reset to 100% (0)">100%</button>
+    <button type="button" id="wbZoomIn" title="Zoom in (+)" aria-label="Zoom in">＋</button>
+    <button type="button" id="wbFit" title="Zoom to fit (Shift+1)">⤢ Fit</button>
+    <select id="wbExport" aria-label="Export"><option value="">Export…</option><option value="png">PNG image</option><option value="svg">SVG image</option><option value="json">JSON</option></select>
+    <button type="button" id="wbHelpBtn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+  </div>
+  <div id="wbStage" tabindex="0">
+    <svg id="wbSvg" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="Whiteboard canvas">
+      <defs><pattern id="wbGrid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cbd5e1"/></pattern></defs>
+      <rect id="wbBg" width="100%" height="100%" fill="url(#wbGrid)"/>
+      <g id="wbWorld">
+        <g id="lFrames"></g><g id="lItems"></g><g id="lConn"></g><g id="lUi"></g>
+      </g>
+    </svg>
+    <div id="wbTools" role="toolbar" aria-label="Tools"></div>
+    <div id="wbCtx" hidden></div>
+    <textarea id="wbEdit" hidden aria-label="Edit text"></textarea>
+    <div id="wbBanner" hidden>Archived: restore the board to edit it</div>
+    <div id="wbEmpty" hidden><div><p>No board yet.</p><button type="button" class="primary" id="wbEmptyNew">＋ Create a board</button></div></div>
+    <div id="wbToast" hidden></div>
+  </div>
+</section>
+
+<dialog id="dlgBoard">
+  <form method="dialog" class="form" id="formBoard">
+    <h3 style="margin:0" id="boardDlgTitle">New board</h3>
+    <input name="name" required maxlength="100" placeholder="Board name (e.g. Roadmap ideas)">
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" onclick="this.closest('dialog').close('cancel')">Cancel</button>
+      <button class="primary" value="ok">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgCard">
+  <form method="dialog" class="form" id="formCard">
+    <h3 style="margin:0">Task card</h3>
+    <input name="id" required pattern="DEV-[0-9]{4,6}" placeholder="DEV-0042" autocomplete="off">
+    <div class="hint">A card shows the task live: its title and status. You can also paste a task id on the board.</div>
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" onclick="this.closest('dialog').close('cancel')">Cancel</button>
+      <button class="primary" value="ok">Add card</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="wbHelp">
+  <div class="form">
+    <div class="row"><h3 style="margin:0">Whiteboard shortcuts</h3><button type="button" class="link" id="wbHelpClose" style="margin-left:auto" aria-label="Close">✕</button></div>
+    <div id="wbHelpBody"></div>
+  </div>
+</dialog>
+
+
+<dialog id="dlgTask" aria-labelledby="taskTitle">
+  <div class="dlg-bar"><span id="taskId" class="id"></span>
+    <button type="button" class="x" id="btnClose" aria-label="Close" title="Close (Esc)">✕</button></div>
+  <section id="detail"></section>
+</dialog>
+
+<dialog id="dlgKey">
+  <form method="dialog" class="form" id="formKey">
+    <h3 style="margin:0">Sign in</h3>
+    <p class="muted" style="margin:0">Your <code>dtk_…</code> key, from <code>~/.config/lapin-devtasks/key</code>. It stays in this browser only.</p>
+    <input id="keyInput" type="password" autocomplete="off" placeholder="dtk_…">
+    <div class="row" style="justify-content:flex-end"><button class="primary" value="ok">Enter</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgNew">
+  <form id="formNew" class="form">
+    <h3 style="margin:0">New task</h3>
+    <input name="title" placeholder="Title" required maxlength="200">
+    <div class="row">
+      <select name="type" class="grow"></select>
+      <select name="priority" class="grow"></select>
+    </div>
+    <div>
+      <textarea name="description" placeholder="Description (steps, what you expected, what happened)"></textarea>
+      <div class="hint">Markdown works. Paste a screenshot with Ctrl+V / ⌘V. <span id="pasted"></span></div>
+    </div>
+    <div>
+      <textarea name="checklist" placeholder="Acceptance criteria — one per line (optional)" style="min-height:70px"></textarea>
+    </div>
+    <div id="newPlan"></div>
+    <input name="links" placeholder="Links (separated by spaces)">
+    <input name="files" type="file" multiple>
+    <p id="newErr" class="err"></p>
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" id="btnNewCancel">Cancel</button>
+      <button class="primary" type="submit">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgBlocked">
+  <form method="dialog" class="form" id="formBlocked">
+    <h3 style="margin:0">What is it waiting for?</h3>
+    <select name="kind" aria-label="Kind"></select>
+    <textarea name="text" required maxlength="1000" placeholder="Exactly what is missing" style="min-height:80px"></textarea>
+    <input name="waitingOn" maxlength="200" placeholder="Who can unblock it (name or email)">
+    <div class="row" style="justify-content:flex-end">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button class="primary" value="ok">Mark blocked</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgBack">
+  <form method="dialog" class="form" id="formBack">
+    <h3 style="margin:0">Send back — what is wrong?</h3>
+    <div>
+      <textarea name="comment" required placeholder="What you checked and what did not work" style="min-height:110px"></textarea>
+      <div class="hint">The task goes back to To do with this comment. Markdown and pasted screenshots work.</div>
+    </div>
+    <div class="row" style="justify-content:flex-end">
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button class="primary" value="ok">Send back</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+const LABEL = {
+  status: { todo: 'To do', doing: 'Doing', blocked: 'Blocked', done: 'Done', approved: 'Approved' },
+  type: { bug: '🐞 Bug', feature: '✨ Feature', task: '📌 Task', question: '❓ Question' },
+  priority: { urgent: 'URGENT', high: 'High', normal: 'Normal', low: 'Low' },
+  source: { app: '🐛 from the app', manual: 'manual', claude: '🤖 Claude' },
+  block: { decision: 'Decision', access: 'Access', provisioning: 'Provisioning', client: 'Client answer', other: 'Other' },
+};
+const VIEWS = { all: 'All', mine: 'Mine', claude: "Claude's", review: 'Awaiting my approval' };
+const REPO = 'https://github.com/Ciuntuc-BIM-Studio/lapin-pro';
+const INLINE_SAFE = /^(image\/(png|jpeg|gif|webp|heic)|application\/pdf|video\/(mp4|quicktime)|text\/plain)$/;
+const $ = (s) => document.querySelector(s);
+
+/** Tiny element builder — user data only ever goes in as text, never as HTML. */
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
+  return el;
+}
+
+let key = '';
+try { key = localStorage.getItem('devtasks-key') || ''; } catch {}
+let view = 'all';
+try { view = localStorage.getItem('devtasks-view') || 'all'; } catch {}
+if (!VIEWS[view]) view = 'all';
+let me = null;      // { you, email } from /api/meta — who "mine" means
+let current = null;
+let tab = 'tasks';  // 'tasks' or 'wb' (the whiteboard, below)
+const blobUrls = [];
+
+// ── Who is asking: the API key, kept in this browser only ───────────────────
+async function bearer() { return key; }
+
+function showWho() { $('#who').hidden = true; }
+
+async function api(path, opts = {}) {
+  const token = await bearer();
+  if (!token) { askKey(); throw new Error('Not signed in'); }
+  const res = await fetch(path, {
+    ...opts,
+    headers: { Authorization: `Bearer ${token}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}), ...opts.headers },
+  });
+  if (res.status === 401) { if (key) { key = ''; me = null; try { localStorage.removeItem('devtasks-key'); } catch {} } askKey(); throw new Error('Invalid key'); }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+  return opts.raw ? res : res.json();
+}
+
+function askKey() {
+  const d = $('#dlgKey');
+  if (d.open) return;
+  d.showModal();
+  d.addEventListener('close', () => {
+    const typed = $('#keyInput').value.trim();
+    if (!typed) return;
+    key = typed;
+    me = null;
+    try { localStorage.setItem('devtasks-key', key); } catch {}
+    showWho();
+    loadList();
+  }, { once: true });
+}
+
+function fillSelect(sel, map, allLabel) {
+  sel.replaceChildren(...(allLabel ? [h('option', { value: '' }, allLabel)] : []),
+    ...Object.entries(map).map(([v, l]) => h('option', { value: v }, l)));
+}
+
+function statusChip(s) {
+  return h('span', { class: 'chip status', style: `background:var(--s-${s})` }, LABEL.status[s] || s);
+}
+
+const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '';
+const isClaude = (email) => String(email || '').startsWith('claude-code:');
+const personName = (p) => p ? `${isClaude(p.email) ? '🤖 ' : ''}${p.name || p.email}` : '';
+
+// ── Markdown → DOM ──────────────────────────────────────────────────────────
+// Agents write Markdown. Rendered by building elements, so nothing a task says
+// can become HTML. Links: http(s) only. Images: only this task's own files
+// (`![…](files/<name>)`, what a pasted screenshot inserts), fetched with auth.
+const SAFE_URL = /^https?:\/\//i;
+
+function mdImage(alt, src) {
+  if (!src.startsWith('files/') || !current) return SAFE_URL.test(src) ? h('a', { href: src, target: '_blank', rel: 'noopener noreferrer' }, alt || src) : `[${alt}]`;
+  let name = src.slice(6);
+  try { name = decodeURIComponent(name); } catch {}
+  const f = current.files.find(x => x.name === name);
+  if (!f) return h('span', { class: 'muted' }, `[missing file: ${name}]`);
+  if (!f.mime.startsWith('image/') || f.mime === 'image/heic') return h('button', { class: 'link', onclick: () => openFile(f) }, `📄 ${f.name}`);
+  const img = h('img', { alt: alt || f.name, onclick: () => openFile(f) });
+  fileBlobUrl(f).then(u => { img.src = u; }).catch(() => {});
+  return img;
+}
+
+function mdInline(text) {
+  const out = [];
+  const re = /(`[^`\n]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)\))|(\*\*([^*\n]+)\*\*)|(\*([^*\s][^*\n]*?)\*)|((?<![\w])_([^_\s][^_\n]*?)_(?![\w]))|(https?:\/\/[^\s<>()]*[^\s<>().,;:!?'"])/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m[1]) out.push(h('code', {}, m[1].slice(1, -1)));
+    else if (m[2]) out.push(mdImage(m[3], m[4]));
+    else if (m[5]) out.push(SAFE_URL.test(m[7]) ? h('a', { href: m[7], target: '_blank', rel: 'noopener noreferrer' }, ...mdInline(m[6])) : m[0]);
+    else if (m[8]) out.push(h('strong', {}, ...mdInline(m[9])));
+    else if (m[10]) out.push(h('em', {}, ...mdInline(m[11])));
+    else if (m[12]) out.push(h('em', {}, ...mdInline(m[13])));
+    else if (m[14]) out.push(h('a', { href: m[14], target: '_blank', rel: 'noopener noreferrer' }, m[14]));
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+const LIST_RE = /^\s*([-*+]|\d+[.)])\s+/;
+function md(src) {
+  const root = h('div', { class: 'md' });
+  const lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^\s*```/.test(line)) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      root.append(h('pre', {}, h('code', {}, buf.join('\n'))));
+      continue;
+    }
+    const hd = /^(#{1,4})\s+(.*)$/.exec(line);
+    if (hd) { root.append(h(`h${Math.min(hd[1].length + 2, 6)}`, { class: 'md-h' }, ...mdInline(hd[2]))); i++; continue; }
+    if (LIST_RE.test(line)) {
+      const list = h(/^\s*\d/.test(line) ? 'ol' : 'ul', {});
+      while (i < lines.length && LIST_RE.test(lines[i])) {
+        let item = lines[i].replace(LIST_RE, '');
+        const li = h('li', {});
+        const box = /^\[( |x|X)\]\s+/.exec(item);
+        if (box) { li.className = 'task-li'; li.append(box[1] === ' ' ? '☐ ' : '☑ '); item = item.slice(box[0].length); }
+        li.append(...mdInline(item));
+        list.append(li);
+        i++;
+      }
+      root.append(list);
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
+      root.append(h('blockquote', {}, ...mdInline(buf.join('\n'))));
+      continue;
+    }
+    if (!line.trim()) { i++; continue; }
+    const p = h('p', {});
+    let first = true;
+    while (i < lines.length && lines[i].trim() && !/^(\s*```|#{1,4}\s|>)/.test(lines[i]) && !LIST_RE.test(lines[i])) {
+      if (!first) p.append(h('br'));
+      p.append(...mdInline(lines[i++]));
+      first = false;
+    }
+    root.append(p);
+  }
+  if (!root.childNodes.length) root.append('—');
+  return root;
+}
+
+// ── Pasted screenshots ──────────────────────────────────────────────────────
+const imagesFrom = (e) => Array.from(e.clipboardData?.items || [])
+  .filter(it => it.kind === 'file' && it.type.startsWith('image/')).map(it => it.getAsFile()).filter(Boolean);
+const pasteName = (f, n) => `paste-${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}-${n}.${(f.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`;
+const imgRef = (name) => `\n![screenshot](files/${encodeURIComponent(name)})\n`;
+
+function insertAtCursor(ta, text) {
+  const s = ta.selectionStart ?? ta.value.length;
+  const e = ta.selectionEnd ?? s;
+  ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+  ta.selectionStart = ta.selectionEnd = s + text.length;
+  ta.focus();
+}
+
+/** In an existing task: upload at once, then insert a reference the preview can show. */
+function pasteIntoTask(ta, taskId) {
+  ta.addEventListener('paste', async (e) => {
+    const imgs = imagesFrom(e);
+    if (!imgs.length) return;
+    e.preventDefault();
+    try {
+      const files = await Promise.all(imgs.map(async (f, n) => ({ name: pasteName(f, n + 1), dataBase64: await toBase64(f) })));
+      const added = await api(`/api/tasks/${taskId}/files`, { method: 'POST', body: JSON.stringify({ files }) });
+      if (current?.id === taskId) current.files.push(...added);
+      insertAtCursor(ta, added.map(a => imgRef(a.name)).join(''));
+    } catch (err) { alert(err.message); }
+  });
+  return ta;
+}
+
+// ── The board ───────────────────────────────────────────────────────────────
+const COLUMNS = Object.keys(LABEL.status);
+
+// ── People, tags, due date, repeat, reminder, private (2026-11-03) ──────────
+const UNIT = { day: 'day(s)', week: 'week(s)', month: 'month(s)', year: 'year(s)' };
+const RUNIT = { minutes: 'minutes', hours: 'hours', days: 'days' };
+const pad2 = (n) => String(n).padStart(2, '0');
+const isoDay = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const todayIso = () => isoDay(new Date());
+const OPEN = (t) => t.status !== 'done' && t.status !== 'approved';
+const isLate = (t) => !!t.due?.date && OPEN(t) && t.due.date < todayIso();
+const dueText = (due) => {
+  if (!due?.date) return '';
+  const d = new Date(`${due.date}T12:00:00`);
+  return `${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}${due.time ? ` ${due.time}` : ''}`;
+};
+const repeatText = (r) => (r ? `every ${r.every > 1 ? `${r.every} ` : ''}${r.unit}${r.every > 1 ? 's' : ''}` : '');
+const reminderText = (r) => (r ? (r.before === 0 ? 'at the due time' : `${r.before} ${r.unit} before`) : '');
+
+/** The small badges on a card: due, repeat, reminder, private, people, tags. */
+function planBadges(t) {
+  const bits = [
+    t.due?.date ? h('span', { class: `chip due${isLate(t) ? ' late' : ''}`, title: isLate(t) ? 'Overdue' : 'Due' }, `📅 ${dueText(t.due)}`) : null,
+    t.repeat ? h('span', { class: 'chip', title: `Repeats ${repeatText(t.repeat)}` }, '🔁') : null,
+    t.reminder ? h('span', { class: 'chip', title: `Reminder ${reminderText(t.reminder)}` }, '🔔') : null,
+    t.private ? h('span', { class: 'chip', title: 'Private — only you see it' }, '🔒') : null,
+    ...(t.people ?? []).map(p => h('span', { class: 'chip person', title: p.name }, `👤 ${p.name.split(' ')[0]}`)),
+    ...(t.tags ?? []).map(tag => h('span', { class: 'chip tag' }, `#${tag}`)),
+  ].filter(Boolean);
+  return bits.length ? h('div', { class: 'row' }, ...bits) : null;
+}
+
+/**
+ * The editor for people, tags, due date, repeat, reminder and privacy — the
+ * same in the New task form and in a task. `value()` returns the API shape.
+ */
+function planEditor(init = {}) {
+  const people = new Set((init.people ?? []).map(p => p.id));
+  const tags = [...(init.tags ?? [])];
+  const known = me?.people ?? [];
+  // A person named on the task but no longer on the list stays choosable.
+  const choices = [...known, ...(init.people ?? []).filter(p => !known.some(k => k.id === p.id))];
+
+  const pick = h('div', { class: 'pick' }, ...choices.map(p => h('button', {
+    type: 'button', 'aria-pressed': String(people.has(p.id)),
+    onclick: (e) => { people.has(p.id) ? people.delete(p.id) : people.add(p.id); e.currentTarget.setAttribute('aria-pressed', String(people.has(p.id))); },
+  }, p.id === me?.me ? `${p.name} (me)` : p.name)));
+
+  const tagList = h('div', { class: 'pick' });
+  const drawTags = () => tagList.replaceChildren(...tags.map((tag, i) => h('span', { class: 'chip tag' }, `#${tag} `,
+    h('button', { type: 'button', class: 'link', 'aria-label': `Remove ${tag}`, onclick: () => { tags.splice(i, 1); drawTags(); } }, '×'))));
+  drawTags();
+  const tagIn = h('input', { list: 'tagSuggest', placeholder: 'Add a tag and press Enter', class: 'grow' });
+  const addTag = () => {
+    for (const raw of tagIn.value.split(',')) {
+      const v = raw.trim().toLowerCase();
+      if (v && !tags.includes(v)) tags.push(v);
+    }
+    tagIn.value = ''; drawTags();
+  };
+  tagIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(); } });
+  tagIn.addEventListener('change', addTag);
+  const suggest = h('datalist', { id: 'tagSuggest' }, ...(me?.tags ?? []).map(tg => h('option', { value: tg })));
+
+  const date = h('input', { type: 'date', value: init.due?.date ?? '' });
+  const time = h('input', { type: 'time', value: init.due?.time ?? '' });
+
+  const rUnit = h('select', { 'aria-label': 'Repeat' }, h('option', { value: '' }, 'Does not repeat'),
+    ...Object.entries(UNIT).map(([v, l]) => h('option', { value: v, selected: init.repeat?.unit === v }, `Every … ${l}`)));
+  const rEvery = h('input', { type: 'number', min: '1', max: '365', value: String(init.repeat?.every ?? 1), 'aria-label': 'Every how many' });
+
+  const mUnit = h('select', { 'aria-label': 'Reminder' }, h('option', { value: '' }, 'No reminder'),
+    ...Object.entries(RUNIT).map(([v, l]) => h('option', { value: v, selected: init.reminder?.unit === v }, `… ${l} before`)));
+  const mBefore = h('input', { type: 'number', min: '0', max: '365', value: String(init.reminder?.before ?? 1), 'aria-label': 'How long before' });
+
+  const priv = h('input', { type: 'checkbox', checked: !!init.private });
+  const hint = h('div', { class: 'hint' });
+  const sync = () => {
+    rEvery.hidden = !rUnit.value; mBefore.hidden = !mUnit.value;
+    hint.textContent = [
+      rUnit.value ? 'When it is finished, the next one is created one period after its due date.' : '',
+      mUnit.value ? (date.value ? 'The reminder goes to the people and the owner on their own channel.' : 'A reminder needs a due date.') : '',
+    ].filter(Boolean).join(' ');
+  };
+  [rUnit, mUnit, date].forEach(x => x.addEventListener('change', sync));
+  sync();
+
+  const el = h('div', { class: 'plan' },
+    h('div', {}, h('div', { class: 'muted' }, 'People'), pick),
+    h('div', {}, h('div', { class: 'muted' }, 'Tags'), tagList, h('div', { class: 'row' }, tagIn, suggest)),
+    h('div', { class: 'inline' }, h('span', { class: 'muted' }, 'Due'), date, time),
+    h('div', { class: 'inline' }, rUnit, rEvery),
+    h('div', { class: 'inline' }, mUnit, mBefore),
+    h('label', { class: 'check' }, priv, '🔒 Private — only I can see it'),
+    hint);
+
+  return {
+    el,
+    value() {
+      if (tagIn.value.trim()) addTag();
+      return {
+        people: choices.filter(p => people.has(p.id)),
+        tags: [...tags],
+        due: date.value ? { date: date.value, ...(time.value ? { time: time.value } : {}) } : null,
+        repeat: rUnit.value ? { every: Number(rEvery.value) || 1, unit: rUnit.value } : null,
+        reminder: mUnit.value && date.value ? { before: Number(mBefore.value) || 0, unit: mUnit.value } : null,
+        private: priv.checked,
+      };
+    },
+  };
+}
+
+// ── Calendar: a month of due dates, repeats projected ahead ─────────────────
+let mode = 'board';
+try { mode = localStorage.getItem('devtasks-mode') === 'calendar' ? 'calendar' : 'board'; } catch {}
+let calMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+
+/** One period on (same rule as the server's addPeriod). */
+function stepDate(iso, r) {
+  const [y, m, d] = iso.split('-').map(Number);
+  if (r.unit === 'day' || r.unit === 'week') return isoDay(new Date(y, m - 1, d + r.every * (r.unit === 'week' ? 7 : 1)));
+  const months = (r.unit === 'year' ? 12 : 1) * r.every;
+  const last = new Date(y, m - 1 + months + 1, 0).getDate();
+  return isoDay(new Date(y, m - 1 + months, Math.min(d, last)));
+}
+
+function renderCalendar(tasks) {
+  const first = calMonth;
+  const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));   // Monday on or before the 1st
+  const days = [...Array(42)].map((_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return d; });
+  const from = isoDay(days[0]); const to = isoDay(days[41]);
+  const byDay = new Map();
+  const put = (iso, item) => { if (iso >= from && iso <= to) (byDay.get(iso) ?? byDay.set(iso, []).get(iso)).push(item); };
+  for (const t of tasks) {
+    if (!t.due?.date) continue;
+    put(t.due.date, { t, ghost: false });
+    // The next ones of an open repeating task, shown faded — they are created when this one is finished.
+    if (t.repeat && OPEN(t)) {
+      let iso = t.due.date;
+      for (let i = 0; i < 60; i++) { iso = stepDate(iso, t.repeat); if (iso > to) break; put(iso, { t, ghost: true }); }
+    }
+  }
+  const undated = tasks.filter(t => !t.due?.date && OPEN(t)).length;
+  const today = todayIso();
+  const cal = h('div', { class: 'cal' }, ...['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => h('div', { class: 'dow' }, d)),
+    ...days.map(d => {
+      const iso = isoDay(d);
+      const items = byDay.get(iso) ?? [];
+      const other = d.getMonth() !== first.getMonth();
+      return h('div', { class: `day${other ? ' other' : ''}${iso === today ? ' today' : ''}${items.length ? '' : ' empty-day'}` },
+        h('span', { class: 'n' }, d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' })),
+        ...items.map(({ t, ghost }) => h('button', {
+          type: 'button', class: `ev${ghost ? ' ghost' : ''}${!ghost && isLate(t) ? ' late' : ''}${!ghost && !OPEN(t) ? ' closed' : ''}`,
+          title: `${t.id} ${t.title}${ghost ? ' (next repeat)' : ''}`, onclick: () => openTask(t.id),
+        }, `${t.due.time ? `${t.due.time} ` : ''}${t.private ? '🔒 ' : ''}${ghost ? '🔁 ' : ''}${t.title}`)));
+    }));
+  const move = (n) => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + n, 1); loadList(); };
+  $('#calendar').replaceChildren(
+    h('div', { class: 'cal-head' },
+      h('button', { type: 'button', onclick: () => move(-1), 'aria-label': 'Previous month' }, '←'),
+      h('h2', {}, first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })),
+      h('button', { type: 'button', onclick: () => move(1), 'aria-label': 'Next month' }, '→'),
+      h('button', { type: 'button', onclick: () => { calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); loadList(); } }, 'Today'),
+      undated ? h('span', { class: 'muted' }, `${undated} open task(s) without a due date — on the board`) : null),
+    cal);
+}
+
+/** Approved tasks pile up; the column shows the most recent ones. */
+const APPROVED_SHOWN = 30;
+
+function inView(t, v = view) {
+  if (v === 'mine') return !!me && (t.assignee?.email === me.email
+    || (t.people ?? []).some(p => p.id === me.me) || (t.private && t.owner === me.me));
+  if (v === 'claude') return isClaude(t.assignee?.email);
+  // Work somebody else (often Claude) handed off, that I have not done myself.
+  if (v === 'review') return t.status === 'done' && (!me || t.handoff?.by !== me.email);
+  return true;
+}
+
+function taskCard(t) {
+  const sentBack = t.review?.decision === 'send_back' && t.status !== 'approved';
+  const card = h('div', {
+    class: 'card task', draggable: 'true', tabindex: '0',
+    onclick: () => openTask(t.id),
+    onkeydown: (e) => { if (e.key === 'Enter' && e.target === card) openTask(t.id); },
+    ondragstart: (e) => { e.dataTransfer.setData('text/plain', t.id); e.dataTransfer.effectAllowed = 'move'; card.classList.add('dragging'); },
+    ondragend: () => card.classList.remove('dragging'),
+  },
+    h('div', { class: 'row' }, h('span', { class: 'id' }, t.id),
+      h('span', { class: `p-${t.priority} muted` }, LABEL.priority[t.priority]),
+      sentBack ? h('span', { class: 'chip back', title: t.review.comment }, '↩ sent back') : null,
+      t.assignee ? h('span', { class: 'chip who', title: 'Working on it' }, personName(t.assignee)) : null),
+    h('strong', {}, t.title),
+    planBadges(t),
+    t.blocked ? h('div', { class: 'blocked-line' }, `⛔ ${LABEL.block[t.blocked.kind] || t.blocked.kind}: ${t.blocked.text}`,
+      t.blocked.waitingOn ? ` → ${t.blocked.waitingOn}` : '') : null,
+    h('div', { class: 'row muted' }, LABEL.type[t.type], t.source === 'app' ? '· 🐛' : '',
+      t.checklist ? `· ☑ ${t.checklist.done}/${t.checklist.total}` : '',
+      t.fileCount ? `· 📎${t.fileCount}` : '', t.commentCount ? `· 💬${t.commentCount}` : '', `· ${fmt(t.updatedAt)}`),
+    t.status === 'done' ? h('div', { class: 'acts', draggable: 'false' },
+      h('button', { class: 'good small', onclick: (e) => { e.stopPropagation(); reviewTask(t.id, 'approve'); } }, '✓ Approve'),
+      h('button', { class: 'small', onclick: (e) => { e.stopPropagation(); sendBack(t.id); } }, '↩ Send back')) : null,
+  );
+  return card;
+}
+
+function column(status, tasks) {
+  const shown = status === 'approved'
+    ? tasks.slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, APPROVED_SHOWN)
+    : tasks;
+  const col = h('section', {
+    class: 'col', 'aria-label': LABEL.status[status],
+    ondragover: (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; col.classList.add('over'); },
+    ondragleave: (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('over'); },
+    ondrop: (e) => {
+      e.preventDefault(); col.classList.remove('over');
+      const id = e.dataTransfer.getData('text/plain');
+      if (id) dropTo(id, status);
+    },
+  },
+    h('div', { class: 'col-head' }, h('span', { class: 'dot', style: `background:var(--s-${status})` }),
+      LABEL.status[status], h('span', { class: 'n muted' }, String(tasks.length))),
+    ...shown.map(taskCard),
+    tasks.length > shown.length ? h('div', { class: 'muted', style: 'padding:4px' }, `+${tasks.length - shown.length} older`) : null,
+    !tasks.length ? h('div', { class: 'muted', style: 'padding:4px' }, 'Drop a task here') : null,
+  );
+  return col;
+}
+
+function renderViews(tasks) {
+  $('#views').replaceChildren(...Object.entries(VIEWS).map(([v, label]) => h('button', {
+    type: 'button', 'aria-pressed': String(v === view),
+    onclick: () => { view = v; try { localStorage.setItem('devtasks-view', v); } catch {} loadList(); },
+  }, label, v === 'all' ? null : h('span', { class: 'n' }, String(tasks.filter(t => inView(t, v)).length)))));
+}
+
+async function loadList() {
+  if (tab !== 'tasks') return;
+  const params = new URLSearchParams();
+  if ($('#fApproved').checked) params.set('all', '1');
+  if ($('#fType').value) params.set('type', $('#fType').value);
+  if ($('#q').value.trim()) params.set('q', $('#q').value.trim());
+  if ($('#fTag').value) params.set('tag', $('#fTag').value);
+  if ($('#fPerson').value) params.set('person', $('#fPerson').value);
+  // The calendar shows finished tasks too (struck through), so it asks for all.
+  if (mode === 'calendar') params.set('all', '1');
+  const board = $('#board');
+  try {
+    if (!me) { me = await api('/api/meta'); fillPlanFilters(); }
+    const tasks = await api(`/api/tasks?${params}`);
+    renderViews(tasks);
+    const visible = tasks.filter(t => inView(t));
+    $('#board').hidden = mode === 'calendar';
+    $('#calendar').hidden = mode !== 'calendar';
+    $('#btnMode').setAttribute('aria-pressed', String(mode === 'calendar'));
+    $('#btnMode').textContent = mode === 'calendar' ? '▦ Board' : '📅 Calendar';
+    if (mode === 'calendar') { renderCalendar(visible); return; }
+    const cols = COLUMNS.filter(c => c !== 'approved' || $('#fApproved').checked);
+    board.replaceChildren(...cols.map(c => column(c, visible.filter(t => t.status === c))));
+  } catch (e) {
+    board.replaceChildren(h('div', { class: 'empty err' }, e.message));
+  }
+}
+
+/** The tag and person filters, from /api/meta (tags in use on tasks you can see). */
+function fillPlanFilters() {
+  const keepTag = $('#fTag').value; const keepPerson = $('#fPerson').value;
+  $('#fTag').replaceChildren(h('option', { value: '' }, 'All tags'), ...(me.tags ?? []).map(tg => h('option', { value: tg }, `#${tg}`)));
+  $('#fPerson').replaceChildren(h('option', { value: '' }, 'All people'),
+    ...(me.people ?? []).map(p => h('option', { value: p.id }, p.id === me.me ? `${p.name} (me)` : p.name)));
+  $('#fTag').value = keepTag; $('#fPerson').value = keepPerson;
+}
+
+function refreshAfter(t) {
+  if (current?.id === t.id) { current = t; renderDetail(); }
+  loadList();
+}
+
+async function moveTask(id, status, extra = {}) {
+  try {
+    refreshAfter(await api(`/api/tasks/${id}`, { method: 'PATCH', body: JSON.stringify({ status, ...extra }) }));
+  } catch (e) { alert(e.message); loadList(); }
+}
+
+/** Dropping on Blocked asks why; dropping on Approved is an approval. */
+async function dropTo(id, status) {
+  if (status === 'blocked') {
+    const b = await askBlocked();
+    if (b) moveTask(id, status, { blocked: b });
+    return;
+  }
+  if (status === 'approved') return reviewTask(id, 'approve');
+  moveTask(id, status);
+}
+
+async function reviewTask(id, decision, comment = '') {
+  try {
+    refreshAfter(await api(`/api/tasks/${id}/review`, { method: 'POST', body: JSON.stringify({ decision, comment }) }));
+  } catch (e) { alert(e.message); }
+}
+
+async function sendBack(id) {
+  const comment = await askSendBack(id);
+  if (comment) reviewTask(id, 'send_back', comment);
+}
+
+async function patch(fields) {
+  try {
+    refreshAfter(await api(`/api/tasks/${current.id}`, { method: 'PATCH', body: JSON.stringify(fields) }));
+  } catch (e) { alert(e.message); renderDetail(); }
+}
+
+async function post(sub, body) {
+  try {
+    refreshAfter(await api(`/api/tasks/${current.id}/${sub}`, { method: 'POST', body: JSON.stringify(body) }));
+  } catch (e) { alert(e.message); }
+}
+
+// ── Small dialogs that answer with a value (or null when cancelled) ──────────
+function askBlocked(prev) {
+  const d = $('#dlgBlocked');
+  const f = d.querySelector('form');
+  f.kind.value = prev?.kind || 'decision';
+  f.text.value = prev?.text || '';
+  f.waitingOn.value = prev?.waitingOn || '';
+  d.returnValue = '';
+  d.showModal();
+  return new Promise((resolve) => d.addEventListener('close', () => resolve(d.returnValue === 'ok'
+    ? { kind: f.kind.value, text: f.text.value.trim(), waitingOn: f.waitingOn.value.trim() } : null), { once: true }));
+}
+
+let backTaskId = null;
+function askSendBack(id) {
+  const d = $('#dlgBack');
+  const f = d.querySelector('form');
+  backTaskId = id;
+  f.comment.value = '';
+  d.returnValue = '';
+  d.showModal();
+  return new Promise((resolve) => d.addEventListener('close', () => resolve(d.returnValue === 'ok' ? f.comment.value.trim() : null), { once: true }));
+}
+document.forms.formBack.comment.addEventListener('paste', async (e) => {
+  const imgs = imagesFrom(e);
+  if (!imgs.length || !backTaskId) return;
+  e.preventDefault();
+  try {
+    const files = await Promise.all(imgs.map(async (f, n) => ({ name: pasteName(f, n + 1), dataBase64: await toBase64(f) })));
+    const added = await api(`/api/tasks/${backTaskId}/files`, { method: 'POST', body: JSON.stringify({ files }) });
+    insertAtCursor(e.target, added.map(a => imgRef(a.name)).join(''));
+  } catch (err) { alert(err.message); }
+});
+
+// ── Files ───────────────────────────────────────────────────────────────────
+async function fileBlobUrl(f) {
+  const res = await api(`/api/tasks/${current.id}/files/${encodeURIComponent(f.name)}`, { raw: true });
+  const blob = await res.blob();
+  // Only types the browser renders harmlessly get a blob of their own type —
+  // a blob: URL runs with THIS page's origin, where the key lives.
+  const typed = new Blob([blob], { type: INLINE_SAFE.test(f.mime) ? f.mime : 'application/octet-stream' });
+  const u = URL.createObjectURL(typed);
+  blobUrls.push(u);
+  return u;
+}
+
+async function openFile(f) {
+  const u = await fileBlobUrl(f);
+  if (f.mime.startsWith('image/')) {
+    const box = h('div', { class: 'lightbox', onclick: () => box.remove() }, h('img', { src: u, alt: f.name }));
+    document.body.append(box);
+  } else if (INLINE_SAFE.test(f.mime)) {
+    window.open(u, '_blank', 'noopener');
+  } else {
+    const a = h('a', { href: u, download: f.name }); document.body.append(a); a.click(); a.remove();
+  }
+}
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+const filesPayload = async (fileList) =>
+  Promise.all(Array.from(fileList || []).map(async f => ({ name: f.name, dataBase64: await toBase64(f) })));
+
+// ── One task ────────────────────────────────────────────────────────────────
+function handoffBox(t) {
+  const ho = t.handoff;
+  if (!ho) return null;
+  return h('div', { class: 'box note' },
+    h('h4', {}, `✅ Handoff · ${personName({ email: ho.by, name: ho.name })} · ${fmt(ho.at)}`),
+    ho.commit ? h('div', { class: 'row muted' }, 'Commit ',
+      h('a', { href: `${REPO}/commit/${ho.commit}`, target: '_blank', rel: 'noopener noreferrer' }, h('code', {}, ho.commit.slice(0, 7)))) : null,
+    h('div', { style: 'margin-top:6px' }, md(ho.changes)),
+    h('div', { class: 'muted', style: 'margin-top:8px;font-weight:600' }, 'How to verify'),
+    h('ol', { style: 'margin:4px 0 0;padding-left:22px' }, ...ho.verify.map(s => h('li', {}, ...mdInline(s)))),
+    t.status === 'done' ? h('div', { class: 'row', style: 'margin-top:10px' },
+      h('button', { class: 'good', onclick: () => reviewTask(t.id, 'approve') }, '✓ Approve'),
+      h('button', { onclick: () => sendBack(t.id) }, '↩ Send back')) : null,
+  );
+}
+
+function checklistSection(t) {
+  const list = t.checklist ?? [];
+  const done = list.filter(c => c.done).length;
+  const input = h('input', { class: 'grow', placeholder: 'Add a criterion…', maxlength: '300',
+    onkeydown: (e) => { if (e.key === 'Enter') add(); } });
+  const add = () => { const v = input.value.trim(); if (v) post('checklist', { add: [v] }); };
+  return h('div', { class: 'section' },
+    h('h3', {}, `Acceptance criteria${list.length ? ` (${done}/${list.length})` : ''}`),
+    list.length ? h('ul', { class: 'plain check' }, ...list.map(c => h('li', {},
+      h('input', { type: 'checkbox', checked: c.done, 'aria-label': c.text,
+        onchange: (e) => post('checklist', { set: [{ id: c.id, done: e.target.checked }] }) }),
+      h('span', {}, h('span', { class: c.done ? 'done' : '' }, ...mdInline(c.text)),
+        c.done && c.by ? h('span', { class: 'muted' }, ` · ${isClaude(c.by) ? '🤖' : c.by}`) : null),
+      h('button', { class: 'link rm', title: 'Remove', 'aria-label': `Remove ${c.text}`,
+        onclick: () => post('checklist', { remove: [c.id] }) }, '×')))) : null,
+    h('div', { class: 'row', style: 'margin-top:6px' }, input, h('button', { onclick: add }, 'Add')),
+  );
+}
+
+function renderDetail() {
+  blobUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  const t = current;
+  const d = $('#detail');
+  $('#taskId').textContent = t.id;
+  if (!$('#dlgTask').open) $('#dlgTask').showModal();
+
+  const sel = (field, map) => h('select', { 'aria-label': field, onchange: async (e) => {
+    const v = e.target.value;
+    if (field === 'status' && v === 'blocked') {
+      const b = await askBlocked();
+      if (b) patch({ status: v, blocked: b }); else e.target.value = t.status;
+      return;
+    }
+    if (field === 'status' && v === 'approved') return reviewTask(t.id, 'approve');
+    patch({ [field]: v });
+  } }, ...Object.entries(map).map(([v, l]) => h('option', { value: v, selected: t[field] === v }, l)));
+
+  const mineNow = me && t.assignee?.email === me.email;
+  const people = h('div', { class: 'row', style: 'margin-top:10px' },
+    h('span', { class: 'muted' }, 'Working on it:'),
+    t.assignee ? h('span', { class: 'chip' }, personName(t.assignee)) : h('span', { class: 'muted' }, 'nobody'),
+    !mineNow ? h('button', { class: 'small', onclick: () => post('claim', { force: true }) }, t.assignee ? 'Take over' : 'Take it') : null,
+    t.assignee ? h('button', { class: 'small', onclick: () => post('release', {}) }, 'Release') : null);
+
+  const blockedBox = t.status === 'blocked' && t.blocked ? h('div', { class: 'box warn' },
+    h('h4', {}, `⛔ Blocked — ${LABEL.block[t.blocked.kind] || t.blocked.kind}`),
+    h('div', {}, ...mdInline(t.blocked.text)),
+    t.blocked.waitingOn ? h('div', { class: 'muted', style: 'margin-top:4px' }, `Waiting on ${t.blocked.waitingOn}`) : null,
+    h('button', { class: 'link', style: 'margin-top:4px', onclick: async () => {
+      const b = await askBlocked(t.blocked);
+      if (b) patch({ blocked: b });
+    } }, 'edit reason')) : null;
+
+  const backBox = t.review?.decision === 'send_back' && t.status !== 'approved' ? h('div', { class: 'box warn' },
+    h('h4', {}, `↩ Sent back by ${t.review.name} · ${fmt(t.review.at)}`), md(t.review.comment)) : null;
+
+  const desc = md(t.description);
+  const editDesc = h('button', { class: 'link', onclick: () => {
+    const ta = pasteIntoTask(h('textarea', { style: 'min-height:180px' }), t.id);
+    ta.value = t.description;
+    const save = h('button', { class: 'primary', onclick: () => patch({ description: ta.value }) }, 'Save');
+    desc.replaceWith(h('div', { class: 'form' }, h('div', {}, ta,
+      h('div', { class: 'hint' }, 'Markdown works. Paste a screenshot with Ctrl+V / ⌘V.')),
+      h('div', { class: 'row' }, save, h('button', { onclick: renderDetail }, 'Cancel'))));
+    editDesc.remove();
+    ta.focus();
+  } }, 'edit');
+
+  const files = h('div', { class: 'files' }, ...t.files.map(f => {
+    const card = h('div', { class: 'file' });
+    if (f.mime.startsWith('image/') && f.mime !== 'image/heic') {
+      const img = h('img', { alt: f.name, onclick: () => openFile(f) });
+      fileBlobUrl(f).then(u => { img.src = u; }).catch(() => {});
+      card.append(img);
+    }
+    card.append(h('button', { class: 'link', onclick: () => openFile(f) }, `📄 ${f.name}`),
+      h('span', { class: 'muted' }, `${(f.size / 1024).toFixed(0)} kB · ${fmt(f.addedAt)}`));
+    return card;
+  }));
+  const upload = h('input', { type: 'file', multiple: true, onchange: async (e) => {
+    try {
+      await api(`/api/tasks/${t.id}/files`, { method: 'POST', body: JSON.stringify({ files: await filesPayload(e.target.files) }) });
+      openTask(t.id);
+    } catch (err) { alert(err.message); }
+  } });
+
+  const linkInput = h('input', { class: 'grow', placeholder: 'https://…' });
+  const links = h('ul', { class: 'plain' }, ...t.links.map((l, i) => h('li', {},
+    '🔗 ', h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.label || l.url), ' ',
+    h('button', { class: 'link', onclick: () => patch({ links: t.links.filter((_, j) => j !== i) }) }, '×'))));
+
+  const commentBox = pasteIntoTask(h('textarea', { placeholder: 'Comment…', style: 'min-height:70px' }), t.id);
+  const commentKind = { send_back: '↩ sent back', approve: '✓ approved' };
+
+  const ctx = Object.entries(t.context || {}).filter(([, v]) => v);
+
+  // replaceChildren() writes a null argument as the text "null" — drop the absent sections.
+  d.replaceChildren(...[
+    h('div', { class: 'row' }, statusChip(t.status),
+      h('span', { class: 'muted' }, `${LABEL.source[t.source] || t.source} · ${t.reporter?.name || ''} · ${fmt(t.createdAt)}`)),
+    h('h2', { id: 'taskTitle' }, t.title),
+    t.context?.board ? h('div', { class: 'row' }, h('button', { type: 'button', class: 'small', onclick: () => { closeTask(); openOnWhiteboard(t.context.board, t.context.item); } }, '🗒 Open on the whiteboard')) : null,
+    h('div', { class: 'row' }, sel('status', LABEL.status), sel('priority', LABEL.priority), sel('type', LABEL.type)),
+    people,
+    planSection(t),
+    blockedBox,
+    backBox,
+    handoffBox(t),
+    h('div', { class: 'section' }, h('h3', {}, 'Description ', editDesc), desc),
+    checklistSection(t),
+    ctx.length ? h('div', { class: 'section' }, h('h3', {}, 'Context'),
+      h('ul', { class: 'plain muted' }, ...ctx.map(([k, v]) => h('li', {}, `${k}: ${v}`)))) : null,
+    h('div', { class: 'section' }, h('h3', {}, `Files (${t.files.length})`), files, h('div', { style: 'margin-top:8px' }, upload)),
+    h('div', { class: 'section' }, h('h3', {}, `Links (${t.links.length})`), links,
+      h('div', { class: 'row' }, linkInput, h('button', { onclick: () => {
+        const url = linkInput.value.trim(); if (url) patch({ links: [...t.links, { url, label: '' }] });
+      } }, 'Add'))),
+    h('div', { class: 'section' }, h('h3', {}, `Comments (${t.comments.length})`),
+      ...t.comments.map(c => h('div', { class: `comment ${c.kind || ''}` },
+        h('div', { class: 'muted' }, `${personName({ email: c.by, name: c.name })} · ${fmt(c.at)}`, c.kind && commentKind[c.kind] ? ` · ${commentKind[c.kind]}` : ''),
+        md(c.text))),
+      commentBox,
+      h('div', { class: 'hint' }, 'Markdown works. Paste a screenshot with Ctrl+V / ⌘V.'),
+      h('div', { class: 'row', style: 'margin-top:6px' }, h('button', { class: 'primary', onclick: async () => {
+        if (!commentBox.value.trim()) return;
+        try {
+          await api(`/api/tasks/${t.id}/comments`, { method: 'POST', body: JSON.stringify({ text: commentBox.value }) });
+          openTask(t.id);
+        } catch (e) { alert(e.message); }
+      } }, 'Send'))),
+    h('details', { class: 'section' }, h('summary', { class: 'muted' }, `History (${t.history.length})`),
+      h('ul', { class: 'plain muted' }, ...t.history.slice().reverse().map(x => h('li', {}, `${fmt(x.at)} · ${x.by} · ${x.change}`)))),
+  ].filter(Boolean));
+}
+
+/** People, tags, due, repeat, reminder and privacy of a task — shown, and edited in place. */
+function planSection(t) {
+  const lines = [
+    t.private ? '🔒 Private — only you see it' : '',
+    t.due?.date ? `📅 Due ${dueText(t.due)}${isLate(t) ? ' — overdue' : ''}` : 'No due date',
+    t.repeat ? `🔁 Repeats ${repeatText(t.repeat)}${t.nextId ? ` — next: ${t.nextId}` : ''}` : '',
+    t.previousId ? `↪ Repeat of ${t.previousId}` : '',
+    t.reminder ? `🔔 Reminder ${reminderText(t.reminder)}` : '',
+  ].filter(Boolean);
+  const box = h('div', { class: 'section' });
+  const show = () => box.replaceChildren(
+    h('h3', {}, 'Plan ', h('button', { class: 'link', onclick: edit }, 'edit')),
+    h('ul', { class: 'plain' }, ...lines.map(l => h('li', {}, l))),
+    (t.people ?? []).length ? h('div', { class: 'row' }, h('span', { class: 'muted' }, 'People:'), ...t.people.map(p => h('span', { class: 'chip person' }, p.name))) : null,
+    (t.tags ?? []).length ? h('div', { class: 'row', style: 'margin-top:4px' }, ...t.tags.map(tg => h('span', { class: 'chip tag' }, `#${tg}`))) : null,
+  );
+  const edit = () => {
+    const ed = planEditor(t);
+    box.replaceChildren(h('h3', {}, 'Plan'), ed.el,
+      h('div', { class: 'row', style: 'margin-top:8px' },
+        h('button', { class: 'primary', onclick: () => { me = null; patch(ed.value()); } }, 'Save'),
+        h('button', { onclick: show }, 'Cancel')));
+  };
+  show();
+  return box;
+}
+
+async function openTask(id) {
+  try {
+    current = await api(`/api/tasks/${id}`);
+    if (location.hash !== `#${id}`) history.replaceState(null, '', `#${id}`);
+    renderDetail();
+  } catch (e) { alert(e.message); }
+}
+
+function closeTask() { if ($('#dlgTask').open) $('#dlgTask').close(); }
+$('#btnClose').addEventListener('click', closeTask);
+// A click on the dimmed area around the window (the dialog itself, not its content) closes it.
+$('#dlgTask').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeTask(); });
+$('#dlgTask').addEventListener('close', () => {
+  current = null;
+  blobUrls.splice(0).forEach(u => URL.revokeObjectURL(u));
+  // Only a task's own address is cleared (a hash that already points at the whiteboard is not ours to touch).
+  if (/^#DEV-/.test(location.hash)) history.replaceState(null, '', tab === 'wb' && window.__wb?.id ? `#wb/${window.__wb.id}` : location.pathname + location.search);
+});
+// The notification links straight to a task: …/#DEV-0042
+const fromHash = () => { const m = /^#(DEV-\d{4,6})$/.exec(location.hash); if (m) openTask(m[1]); };
+window.addEventListener('hashchange', fromHash);
+
+fillSelect($('#fType'), LABEL.type, 'All types');
+fillSelect(document.forms.formNew.type, LABEL.type);
+fillSelect(document.forms.formNew.priority, LABEL.priority);
+fillSelect(document.forms.formBlocked.kind, LABEL.block);
+document.forms.formNew.type.value = 'bug';
+document.forms.formNew.priority.value = 'normal';
+
+// ── New task (pasted screenshots wait here until the task exists) ───────────
+let pendingPaste = [];
+document.forms.formNew.description.addEventListener('paste', async (e) => {
+  const imgs = imagesFrom(e);
+  if (!imgs.length) return;
+  e.preventDefault();
+  for (const f of imgs) {
+    const name = pasteName(f, pendingPaste.length + 1);
+    pendingPaste.push({ name, dataBase64: await toBase64(f) });
+    insertAtCursor(e.target, imgRef(name));
+  }
+  $('#pasted').textContent = `📋 ${pendingPaste.length} pasted image(s) will be attached.`;
+});
+
+let qTimer;
+$('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(loadList, 250); });
+$('#fApproved').addEventListener('change', loadList);
+$('#fType').addEventListener('change', loadList);
+let newPlan = null;
+$('#btnNew').addEventListener('click', () => {
+  $('#newErr').textContent = '';
+  // In the calendar, a new task starts on the month being looked at only if it is the current one.
+  newPlan = planEditor({ people: me?.me ? (me.people ?? []).filter(p => p.id === me.me) : [] });
+  $('#newPlan').replaceChildren(newPlan.el);
+  $('#dlgNew').showModal();
+});
+$('#btnMode').addEventListener('click', () => {
+  mode = mode === 'calendar' ? 'board' : 'calendar';
+  try { localStorage.setItem('devtasks-mode', mode); } catch {}
+  loadList();
+});
+$('#fTag').addEventListener('change', loadList);
+$('#fPerson').addEventListener('change', loadList);
+$('#btnNewCancel').addEventListener('click', () => $('#dlgNew').close());
+$('#formNew').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    const t = await api('/api/tasks', { method: 'POST', body: JSON.stringify({
+      title: f.title.value, type: f.type.value, priority: f.priority.value, description: f.description.value,
+      checklist: f.checklist.value.split('\n').map(s => s.trim()).filter(Boolean),
+      links: f.links.value.split(/\s+/).filter(Boolean).map(url => ({ url, label: '' })),
+      files: [...pendingPaste, ...await filesPayload(f.files.files)],
+      ...(newPlan ? newPlan.value() : {}),
+    }) });
+    me = null;   // new tags/people in the filters
+    f.reset(); f.type.value = 'bug'; f.priority.value = 'normal';
+    pendingPaste = [];
+    $('#pasted').textContent = '';
+    $('#dlgNew').close();
+    loadList();
+    openTask(t.id);
+  } catch (err) { $('#newErr').textContent = err.message; }
+});
+
+showWho();
+if (!key) askKey(); else { loadList(); fromHash(); }
+</script>
+<script>
+'use strict';
+// ── Whiteboard ──────────────────────────────────────────────────────────────
+// An infinite SVG canvas. The board lives on the server as items; this page keeps a copy, applies
+// every change to it at once, and sends small operations (add / update / delete / vote) that the
+// server merges item by item, so two people editing at once do not overwrite each other. Every
+// few seconds it asks for what changed after the revision it holds. Text is drawn as plain SVG
+// <text> (wrapped here), never foreignObject, so the PNG and SVG exports are exact.
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+const STATUS_COLOR = { todo: '#2563eb', doing: '#d97706', blocked: '#dc2626', done: '#7c3aed', approved: '#16a34a' };
+const NOTE_COLORS = ['#fde68a', '#fbcfe8', '#bbf7d0', '#bfdbfe', '#fed7aa', '#ddd6fe', '#e5e7eb', '#ffffff'];
+const INK = ['#111827', '#dc2626', '#d97706', '#16a34a', '#2563eb', '#7c3aed', '#6b7280'];
+const PEOPLE_COLORS = ['#dc2626', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#db2777', '#0891b2'];
+const PAD = 12;
+const LH = 1.3;
+const POLL_MS = 3000;
+const MIN_K = 0.1;
+const MAX_K = 4;
+const MARKER = 'lapin-whiteboard:';
+
+const stage = $('#wbStage');
+const svg = $('#wbSvg');
+const world = $('#wbWorld');
+const L = { frames: $('#lFrames'), items: $('#lItems'), conn: $('#lConn'), ui: $('#lUi') };
+const ta = $('#wbEdit');
+const ctxBar = $('#wbCtx');
+
+const S = {
+  boards: [], showArchived: false, id: null, name: '', archived: false, rev: 0,
+  items: new Map(), tasks: {}, presence: [],
+  view: { x: 0, y: 0, k: 1 }, tool: 'select', sel: new Set(),
+  editing: null, editOrig: '', editNew: false,
+  outbox: [], inflight: null, undo: [], redo: [],
+  drag: null, space: false, pointer: { x: 0, y: 0 }, inside: false,
+  dirty: new Set(), order: [], orderDirty: true, uiDirty: true, raf: 0,
+  active: false, pollTimer: 0, clip: null, loaded: false, watchers: new Set(),
+};
+const nodes = new Map();
+const touches = new Map();
+
+// ── Small helpers ───────────────────────────────────────────────────────────
+function el(name, attrs = {}, ...kids) {
+  const n = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) if (v != null && v !== false) n.setAttribute(k, String(v));
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => b.toString(16).padStart(2, '0')).join('');
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const isMine = (it) => !!me && (it.votes ?? []).includes(me.me);
+const personColor = (id) => PEOPLE_COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % PEOPLE_COLORS.length];
+const readOnly = () => S.archived || !S.id;
+let toastTimer = 0;
+function toast(msg, bad = false) {
+  const t = $('#wbToast');
+  t.textContent = msg; t.className = bad ? 'bad' : ''; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, bad ? 6000 : 2500);
+}
+function setStatus(text, bad = false) { const s = $('#wbStatus'); s.textContent = text; s.className = bad ? 'bad' : ''; }
+
+// ── Text layout (drawn as <text>, so measured here) ─────────────────────────
+const measure = document.createElement('canvas').getContext('2d');
+const layoutCache = new Map();
+function wrapLines(text, width, fs, bold) {
+  const key = `${fs}|${bold ? 1 : 0}|${Math.round(width)}|${text}`;
+  const hit = layoutCache.get(key);
+  if (hit) return hit;
+  measure.font = `${bold ? '600 ' : ''}${fs}px ${FONT}`;
+  const fits = (s) => measure.measureText(s).width <= width;
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    if (!para) { out.push(''); continue; }
+    let line = '';
+    for (const word of para.split(/(\s+)/)) {
+      if (!word) continue;
+      if (fits(line + word) || !line) {
+        line += word;
+        // A single word wider than the box is broken between letters.
+        while (!fits(line) && line.length > 1) {
+          let cut = line.length - 1;
+          while (cut > 1 && !fits(line.slice(0, cut))) cut--;
+          out.push(line.slice(0, cut)); line = line.slice(cut);
+        }
+      } else { out.push(line.trimEnd()); line = word.trimStart(); }
+    }
+    out.push(line.trimEnd());
+  }
+  if (layoutCache.size > 3000) layoutCache.clear();
+  layoutCache.set(key, out);
+  return out;
+}
+const fsOf = (it) => it.style?.fontSize ?? (it.kind === 'text' ? 20 : it.kind === 'frame' ? 16 : 18);
+const boldOf = (it) => it.kind === 'frame' || !!it.style?.bold;
+const textLines = (it) => wrapLines(it.text || '', Math.max(20, it.w - 2 * PAD), fsOf(it), boldOf(it));
+function effH(it) {
+  if (it.kind === 'note') return Math.max(it.h, textLines(it).length * fsOf(it) * LH + 2 * PAD + (it.taskId ? 26 : 0));
+  if (it.kind === 'text') return Math.max(28, textLines(it).length * fsOf(it) * LH + 8);
+  return it.h;
+}
+const boxOf = (it) => ({ x: it.x, y: it.y, w: it.w, h: effH(it) });
+const centerOf = (it) => { const b = boxOf(it); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; };
+
+function anchor(it, tx, ty) {
+  const b = boxOf(it); const cx = b.x + b.w / 2; const cy = b.y + b.h / 2;
+  const dx = tx - cx; const dy = ty - cy;
+  if (!dx && !dy) return { x: cx, y: cy };
+  if (it.kind === 'ellipse') {
+    const a = b.w / 2; const c = b.h / 2; const t = 1 / Math.sqrt((dx / a) ** 2 + (dy / c) ** 2);
+    return { x: cx + dx * t, y: cy + dy * t };
+  }
+  const t = Math.min(b.w / 2 / (Math.abs(dx) || 1e-9), b.h / 2 / (Math.abs(dy) || 1e-9));
+  return { x: cx + dx * t, y: cy + dy * t };
+}
+/** A connector's two drawn ends, or null while an item it joins is missing. */
+function connectorEnds(c) {
+  const f = c.from.item ? S.items.get(c.from.item) : null;
+  const t = c.to.item ? S.items.get(c.to.item) : null;
+  if ((c.from.item && !f) || (c.to.item && !t)) return null;
+  const fc = f ? centerOf(f) : c.from; const tc = t ? centerOf(t) : c.to;
+  return { a: f ? anchor(f, tc.x, tc.y) : { x: c.from.x, y: c.from.y }, b: t ? anchor(t, fc.x, fc.y) : { x: c.to.x, y: c.to.y } };
+}
+function boundsOfItem(it) {
+  if (it.kind === 'connector') {
+    const e = connectorEnds(it);
+    if (!e) return null;
+    return { x: Math.min(e.a.x, e.b.x), y: Math.min(e.a.y, e.b.y), w: Math.abs(e.a.x - e.b.x), h: Math.abs(e.a.y - e.b.y) };
+  }
+  return boxOf(it);
+}
+function unionBounds(list) {
+  const bs = list.map(boundsOfItem).filter(Boolean);
+  if (!bs.length) return null;
+  const x0 = Math.min(...bs.map((b) => b.x)); const y0 = Math.min(...bs.map((b) => b.y));
+  const x1 = Math.max(...bs.map((b) => b.x + b.w)); const y1 = Math.max(...bs.map((b) => b.y + b.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+// ── Drawing items ───────────────────────────────────────────────────────────
+function textEl(lns, x, y, fs, { anchorAt = 'start', fill = '#111827', bold = false } = {}) {
+  const t = el('text', { x, y, 'font-size': fs, 'font-family': FONT, fill, 'font-weight': bold ? 600 : 400, 'text-anchor': anchorAt, 'pointer-events': 'none' });
+  lns.forEach((ln, i) => t.append(el('tspan', { x, dy: i === 0 ? 0 : fs * LH, 'xml:space': 'preserve' }, ln || ' ')));
+  return t;
+}
+function bodyText(it, b, valign) {
+  if (S.editing === it.id || !it.text) return null;
+  const fs = fsOf(it);
+  const lns = textLines(it);
+  const total = lns.length * fs * LH;
+  const align = it.style?.align ?? (valign === 'middle' ? 'center' : 'left');
+  const x = align === 'center' ? b.x + b.w / 2 : align === 'right' ? b.x + b.w - PAD : b.x + PAD;
+  const top = valign === 'middle' ? b.y + Math.max(PAD / 2, (b.h - total) / 2) : b.y + PAD;
+  return textEl(lns, x, top + fs, fs, { anchorAt: align === 'center' ? 'middle' : align === 'right' ? 'end' : 'start', fill: it.style?.textColor ?? '#111827', bold: boldOf(it) });
+}
+function taskChip(it, b) {
+  const t = S.tasks[it.taskId];
+  const status = t?.status;
+  const label = !t ? it.taskId : t.hidden ? `${it.taskId} · private` : t.missing ? `${it.taskId} · missing` : `${it.taskId} · ${LABEL.status[status] ?? status}`;
+  const w = Math.min(b.w - 16, 8 + label.length * 6.6);
+  return el('g', { 'data-task': it.taskId, style: 'cursor:pointer' },
+    el('rect', { x: b.x + 8, y: b.y + b.h - 28, width: w, height: 20, rx: 10, fill: status ? STATUS_COLOR[status] : '#6b7280' }),
+    el('text', { x: b.x + 8 + w / 2, y: b.y + b.h - 14, 'font-size': 11, 'font-family': FONT, fill: '#fff', 'text-anchor': 'middle', 'pointer-events': 'none' }, label));
+}
+function voteBadge(it, b) {
+  const n = (it.votes ?? []).length;
+  if (!n) return null;
+  const cx = b.x + b.w - 24; const cy = b.y - 6;
+  return el('g', { 'data-vote': it.id, style: 'cursor:pointer' },
+    el('circle', { cx, cy, r: 13, fill: isMine(it) ? '#2563eb' : '#374151', stroke: '#fff', 'stroke-width': 2 }),
+    el('text', { x: cx, y: cy + 4.5, 'font-size': 13, 'font-family': FONT, fill: '#fff', 'font-weight': 600, 'text-anchor': 'middle', 'pointer-events': 'none' }, String(n)));
+}
+
+function renderItem(it) {
+  const g = el('g', { 'data-id': it.id });
+  const st = it.style ?? {};
+  if (it.kind === 'note') {
+    const b = boxOf(it);
+    g.append(
+      el('rect', { x: b.x + 2, y: b.y + 4, width: b.w, height: b.h, rx: 3, fill: '#000', opacity: 0.14 }),
+      el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 3, fill: st.color ?? '#fde68a', stroke: 'rgb(0 0 0 / .12)' }),
+      bodyText(it, b, 'top'), it.taskId ? taskChip(it, b) : null, voteBadge(it, b));
+  } else if (it.kind === 'text') {
+    const b = boxOf(it);
+    g.append(el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'rgb(255 255 255 / .01)' }), bodyText(it, { ...b }, 'top'), voteBadge(it, b));
+  } else if (it.kind === 'rect' || it.kind === 'ellipse') {
+    const b = boxOf(it);
+    const common = { fill: st.color && st.color !== 'none' ? st.color : 'rgb(255 255 255 / .01)', stroke: st.stroke ?? '#374151', 'stroke-width': st.strokeWidth ?? 2, 'stroke-dasharray': st.dash === 'dashed' ? '8 6' : null };
+    g.append(it.kind === 'rect'
+      ? el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 6, ...common })
+      : el('ellipse', { cx: b.x + b.w / 2, cy: b.y + b.h / 2, rx: b.w / 2, ry: b.h / 2, ...common }),
+    bodyText(it, b, 'middle'));
+  } else if (it.kind === 'frame') {
+    const b = boxOf(it);
+    g.append(
+      el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: st.color && st.color !== 'none' ? st.color : 'none', opacity: st.color && st.color !== 'none' ? 0.5 : 1, 'pointer-events': 'none' }),
+      el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: st.stroke ?? '#9ca3af', 'stroke-width': st.strokeWidth ?? 2, 'stroke-dasharray': st.dash === 'dashed' ? '8 6' : null, 'pointer-events': 'none' }),
+      el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: 'transparent', 'stroke-width': 16, 'pointer-events': 'stroke' }));
+    if (S.editing !== it.id) {
+      const name = it.text || 'Frame';
+      g.append(el('text', { x: b.x, y: b.y - 8, 'font-size': fsOf(it), 'font-weight': 600, 'font-family': FONT, fill: it.text ? '#374151' : '#9ca3af' }, name.length > 60 ? `${name.slice(0, 59)}…` : name));
+    }
+  } else if (it.kind === 'connector') {
+    const e = connectorEnds(it);
+    if (!e) return null;
+    const w = st.strokeWidth ?? 2; const col = st.stroke ?? '#374151';
+    const ang = Math.atan2(e.b.y - e.a.y, e.b.x - e.a.x);
+    const head = (p, a) => { const s = 8 + w * 2; return el('polygon', { points: `${p.x},${p.y} ${p.x - s * Math.cos(a - 0.4)},${p.y - s * Math.sin(a - 0.4)} ${p.x - s * Math.cos(a + 0.4)},${p.y - s * Math.sin(a + 0.4)}`, fill: col }); };
+    g.append(
+      el('line', { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, stroke: 'transparent', 'stroke-width': 16 }),
+      el('line', { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, stroke: col, 'stroke-width': w, 'stroke-dasharray': st.dash === 'dashed' ? '8 6' : null, 'pointer-events': 'none' }),
+      st.head !== 'none' ? head(e.b, ang) : null, st.head === 'both' ? head(e.a, ang + Math.PI) : null);
+    if (it.text && S.editing !== it.id) {
+      const mx = (e.a.x + e.b.x) / 2; const my = (e.a.y + e.b.y) / 2; const wd = Math.min(220, 14 + it.text.length * 7.5);
+      g.append(el('rect', { x: mx - wd / 2, y: my - 11, width: wd, height: 22, rx: 4, fill: '#f8fafc', stroke: '#e2e8f0' }),
+        el('text', { x: mx, y: my + 5, 'font-size': 14, 'font-family': FONT, fill: '#111827', 'text-anchor': 'middle', 'pointer-events': 'none' }, it.text.length > 28 ? `${it.text.slice(0, 27)}…` : it.text));
+    }
+  } else if (it.kind === 'pen') {
+    const pts = it.pts ?? [];
+    const poly = []; for (let i = 0; i + 1 < pts.length; i += 2) poly.push(`${(it.x + pts[i] * it.w).toFixed(1)},${(it.y + pts[i + 1] * it.h).toFixed(1)}`);
+    const base = { points: poly.join(' '), fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    g.append(el('polyline', { ...base, stroke: 'transparent', 'stroke-width': 16 }),
+      el('polyline', { ...base, stroke: st.stroke ?? '#2563eb', 'stroke-width': st.strokeWidth ?? 3, 'pointer-events': 'none' }));
+  } else if (it.kind === 'card') {
+    const b = boxOf(it); const t = S.tasks[it.taskId];
+    const color = t?.status ? STATUS_COLOR[t.status] : '#9ca3af';
+    const title = !t ? 'Loading…' : t.hidden ? 'A private task' : t.missing ? 'No such task' : t.title;
+    g.append(
+      el('rect', { x: b.x + 1, y: b.y + 3, width: b.w, height: b.h, rx: 8, fill: '#000', opacity: 0.1 }),
+      el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, rx: 8, fill: '#fff', stroke: '#d1d5db' }),
+      el('rect', { x: b.x, y: b.y, width: 6, height: b.h, rx: 3, fill: color }),
+      el('text', { x: b.x + 16, y: b.y + 22, 'font-size': 12, 'font-family': 'ui-monospace, Menlo, monospace', fill: '#6b7280', 'data-task': it.taskId, style: 'cursor:pointer' }, it.taskId),
+      t && t.status ? el('text', { x: b.x + b.w - 10, y: b.y + 22, 'font-size': 12, 'font-family': FONT, fill: color, 'font-weight': 600, 'text-anchor': 'end', 'pointer-events': 'none' }, LABEL.status[t.status] ?? t.status) : null,
+      textEl(wrapLines(title, b.w - 28, 15, true).slice(0, 2), b.x + 16, b.y + 30 + 15, 15, { bold: true }),
+      voteBadge(it, b));
+  }
+  return g;
+}
+
+// ── Painting (items on dirty, the selection layer on every change) ──────────
+function markDirty(id) { S.dirty.add(id); schedule(); }
+function schedule() { if (!S.raf) S.raf = requestAnimationFrame(paint); }
+function paint() {
+  S.raf = 0;
+  if (!S.active) return;
+  if (S.orderDirty) {
+    S.order = [...S.items.values()].sort((a, b) => (a.z - b.z) || a.createdAt?.localeCompare?.(b.createdAt ?? '') || 0);
+    for (const id of [...nodes.keys()]) if (!S.items.has(id)) { nodes.get(id).remove(); nodes.delete(id); }
+    S.dirty = new Set(S.order.map((i) => i.id));
+  }
+  const attached = new Set();
+  for (const it of S.items.values()) if (it.kind === 'connector' && (S.dirty.has(it.from.item) || S.dirty.has(it.to.item))) attached.add(it.id);
+  for (const id of new Set([...S.dirty, ...attached])) {
+    nodes.get(id)?.remove(); nodes.delete(id);
+    const it = S.items.get(id);
+    if (!it) continue;
+    const g = renderItem(it);
+    if (!g) continue;
+    nodes.set(id, g);
+    (it.kind === 'frame' ? L.frames : it.kind === 'connector' ? L.conn : L.items).append(g);
+  }
+  if (S.orderDirty) {
+    for (const it of S.order) { const n = nodes.get(it.id); if (n) n.parentNode.append(n); }
+  }
+  S.dirty.clear(); S.orderDirty = false;
+  applyView();
+  drawUi();
+  updateChrome();
+  if (S.editing) positionEdit();
+}
+function applyView() {
+  const { x, y, k } = S.view;
+  world.setAttribute('transform', `translate(${x} ${y}) scale(${k})`);
+  const grid = $('#wbGrid');
+  const step = 24 * k;
+  grid.setAttribute('width', step); grid.setAttribute('height', step);
+  grid.setAttribute('patternTransform', `translate(${x % step} ${y % step})`);
+  grid.firstChild.setAttribute('r', Math.max(0.6, Math.min(1.4, k)));
+  $('#wbZoomLabel').textContent = `${Math.round(k * 100)}%`;
+}
+
+// ── The selection layer: handles, rubber band, ghosts, other people ─────────
+function drawUi() {
+  L.ui.replaceChildren();
+  const k = S.view.k;
+  const px = (n) => n / k;
+  const ui = L.ui;
+  const selItems = [...S.sel].map((id) => S.items.get(id)).filter(Boolean);
+  const outline = (b, color, w = 1.5, dash = null) => el('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: color, 'stroke-width': px(w), 'stroke-dasharray': dash, 'pointer-events': 'none' });
+  for (const it of selItems) {
+    if (it.kind === 'connector') {
+      const e = connectorEnds(it);
+      if (!e) continue;
+      ui.append(el('line', { x1: e.a.x, y1: e.a.y, x2: e.b.x, y2: e.b.y, stroke: '#2563eb', 'stroke-width': px(4), opacity: 0.35, 'pointer-events': 'none' }));
+      for (const w of ['from', 'to']) {
+        const p = w === 'from' ? e.a : e.b;
+        ui.append(el('circle', { cx: p.x, cy: p.y, r: px(7), fill: '#fff', stroke: '#2563eb', 'stroke-width': px(2), 'data-endpoint': w, style: 'cursor:move' }));
+      }
+    } else ui.append(outline(boxOf(it), '#2563eb', 2));
+  }
+  if (selItems.length === 1 && selItems[0].kind !== 'connector' && !S.drag?.hideHandles && !readOnly()) {
+    const b = boxOf(selItems[0]); const hs = px(10);
+    for (const [name, hx, hy, cur] of [['nw', b.x, b.y, 'nwse-resize'], ['ne', b.x + b.w, b.y, 'nesw-resize'], ['sw', b.x, b.y + b.h, 'nesw-resize'], ['se', b.x + b.w, b.y + b.h, 'nwse-resize']]) {
+      ui.append(el('rect', { x: hx - hs / 2, y: hy - hs / 2, width: hs, height: hs, rx: px(2), fill: '#fff', stroke: '#2563eb', 'stroke-width': px(1.5), 'data-handle': name, style: `cursor:${cur}` }));
+    }
+  } else if (selItems.length > 1) {
+    const b = unionBounds(selItems);
+    if (b) ui.append(outline(b, '#2563eb', 1, '6 4'));
+  }
+  const d = S.drag;
+  if (d?.type === 'band') ui.append(el('rect', { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), width: Math.abs(d.x1 - d.x0), height: Math.abs(d.y1 - d.y0), fill: 'rgb(37 99 235 / .08)', stroke: '#2563eb', 'stroke-width': px(1), 'pointer-events': 'none' }));
+  if (d?.type === 'shape') {
+    const b = { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0) };
+    ui.append(d.kind === 'ellipse'
+      ? el('ellipse', { cx: b.x + b.w / 2, cy: b.y + b.h / 2, rx: b.w / 2, ry: b.h / 2, fill: 'rgb(37 99 235 / .06)', stroke: '#2563eb', 'stroke-width': px(1.5), 'stroke-dasharray': `${px(6)} ${px(4)}`, 'pointer-events': 'none' })
+      : outline(b, '#2563eb', 1.5, `${px(6)} ${px(4)}`));
+  }
+  if (d?.type === 'pen') ui.append(el('polyline', { points: d.pts.map((p) => `${p.x},${p.y}`).join(' '), fill: 'none', stroke: '#2563eb', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'pointer-events': 'none' }));
+  if (d?.type === 'connect') {
+    const f = d.from.item ? S.items.get(d.from.item) : null;
+    const a = f ? anchor(f, d.cur.x, d.cur.y) : d.from;
+    ui.append(el('line', { x1: a.x, y1: a.y, x2: d.cur.x, y2: d.cur.y, stroke: '#2563eb', 'stroke-width': px(2), 'stroke-dasharray': `${px(6)} ${px(4)}`, 'pointer-events': 'none' }));
+  }
+  if ((d?.type === 'connect' || d?.type === 'endpoint') && d.target) ui.append(outline(boxOf(S.items.get(d.target)), '#16a34a', 3));
+  if (d?.type === 'move' && d.guides) for (const gd of d.guides) ui.append(el('line', { ...gd, stroke: '#ec4899', 'stroke-width': px(1), 'pointer-events': 'none' }));
+  // Others: a light outline and name on the item they are editing, a small cursor where they point.
+  for (const p of S.presence) {
+    const color = personColor(p.id);
+    const it = p.editing ? S.items.get(p.editing) : null;
+    if (it && it.kind !== 'connector') {
+      const b = boxOf(it);
+      ui.append(outline(b, color, 2, `${px(6)} ${px(3)}`),
+        el('text', { x: b.x, y: b.y - px(5), 'font-size': px(12), 'font-family': FONT, fill: color, 'font-weight': 600, 'pointer-events': 'none' }, `${p.name} editing`));
+    }
+    if (p.cx != null && p.cy != null) {
+      ui.append(el('path', { d: `M${p.cx},${p.cy} l${px(11)},${px(4)} l${px(-4)},${px(4)} l${px(-2)},${px(7)} z`, fill: color, stroke: '#fff', 'stroke-width': px(1), 'pointer-events': 'none' }),
+        el('text', { x: p.cx + px(14), y: p.cy + px(22), 'font-size': px(11), 'font-family': FONT, fill: color, 'font-weight': 600, 'pointer-events': 'none' }, p.name));
+    }
+  }
+}
+
+// ── The floating bar over the selection, and the board bar ──────────────────
+function updateChrome() {
+  $('#wbBanner').hidden = !(S.id && S.archived);
+  $('#wbEmpty').hidden = !!S.id || !S.loaded;
+  for (const b of document.querySelectorAll('#wbTools button')) b.setAttribute('aria-pressed', String(b.dataset.tool === S.tool));
+  $('#wbSvg').classList.toggle('tool', S.tool !== 'select');
+  $('#wbSvg').classList.toggle('pan', S.space || S.tool === 'hand');
+  $('#wbArchive').textContent = S.archived ? 'Restore' : 'Archive';
+  $('#wbArchive').disabled = !S.id;
+  $('#wbRename').disabled = !S.id;
+  $('#wbPeople').replaceChildren(...S.presence.filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i)
+    .map((p) => h('span', { class: 'person-dot', style: `background:${personColor(p.id)}`, title: p.editing ? `${p.name} is editing` : p.name }, p.name)));
+  drawCtx();
+}
+function swatches(label, prop, colors, current, toggle) {
+  return [h('span', { class: 'lbl' }, label), ...colors.map((c) => h('button', {
+    type: 'button', class: 'sw', title: c === 'none' ? 'No fill' : c, 'aria-pressed': String(current === c),
+    style: `background:${c === 'none' ? 'repeating-linear-gradient(45deg,#fff 0 4px,#fca5a5 4px 5px)' : c}`,
+    onclick: () => toggle(prop, c),
+  }))];
+}
+let ctxSig = '';
+function drawCtx() {
+  const items = [...S.sel].map((id) => S.items.get(id)).filter(Boolean);
+  if (!items.length || S.drag?.type === 'move' || S.drag?.type === 'resize' || S.drag?.type === 'endpoint' || S.editing || readOnly()) { ctxBar.hidden = true; ctxSig = ''; return; }
+  const kinds = new Set(items.map((i) => i.kind));
+  const only = items.length === 1 ? items[0] : null;
+  const set = (prop, val) => styleAll(items, { [prop]: val });
+  const row = [];
+  if (kinds.has('note')) row.push(...swatches('', 'color', NOTE_COLORS, only?.style?.color, set));
+  else if ([...kinds].some((k) => k === 'rect' || k === 'ellipse' || k === 'frame')) {
+    row.push(...swatches('Fill', 'color', ['none', ...NOTE_COLORS.slice(0, 7)], only?.style?.color ?? 'none', set));
+  }
+  if ([...kinds].some((k) => ['rect', 'ellipse', 'frame', 'connector', 'pen'].includes(k))) {
+    if (row.length) row.push(h('span', { class: 'sep' }));
+    row.push(...swatches('Line', 'stroke', INK, only?.style?.stroke, set));
+  }
+  if (kinds.has('text')) row.push(...swatches('Text', 'textColor', INK, only?.style?.textColor, set));
+  if ([...kinds].some((k) => ['note', 'text', 'rect', 'ellipse'].includes(k))) {
+    row.push(h('span', { class: 'sep' }),
+      h('button', { type: 'button', title: 'Smaller text', onclick: () => stepFont(items, -2) }, 'A−'),
+      h('button', { type: 'button', title: 'Larger text', onclick: () => stepFont(items, 2) }, 'A＋'),
+      h('button', { type: 'button', title: 'Bold', onclick: () => styleAll(items, { bold: !items.every((i) => i.style?.bold) }) }, h('b', {}, 'B')));
+  }
+  if (kinds.has('connector') || kinds.has('rect') || kinds.has('ellipse') || kinds.has('frame')) {
+    row.push(h('button', { type: 'button', title: 'Solid or dashed line', onclick: () => styleAll(items, { dash: items.every((i) => i.style?.dash === 'dashed') ? 'solid' : 'dashed' }) }, '┅'));
+  }
+  if (kinds.has('connector')) {
+    row.push(h('button', { type: 'button', title: 'Arrow heads: end, both, none', onclick: () => {
+      const order = ['end', 'both', 'none']; const cur = items[0].style?.head ?? 'end';
+      styleAll(items, { head: order[(order.indexOf(cur) + 1) % 3] });
+    } }, '↔'), h('button', { type: 'button', title: 'Label', onclick: () => startEdit(items[0].id) }, 'Label'));
+  }
+  row.push(h('span', { class: 'sep' }));
+  if (items.some((i) => ['note', 'text', 'card'].includes(i.kind)) && me?.actor !== 'claude') {
+    const all = items.filter((i) => ['note', 'text', 'card'].includes(i.kind));
+    row.push(h('button', { type: 'button', title: 'Vote (one per person, click again to take it back)', onclick: () => toggleVote(all) }, `👍 ${all.every(isMine) ? '−' : '＋'}`));
+  }
+  if (only?.kind === 'note' && !only.taskId && only.text) row.push(h('button', { type: 'button', title: 'Create a task from this note', onclick: () => taskFromNote(only) }, '→ Task'));
+  if (only?.taskId) row.push(h('button', { type: 'button', title: 'Open the task', onclick: () => openTask(only.taskId) }, `Open ${only.taskId}`));
+  row.push(h('button', { type: 'button', title: 'Duplicate (Ctrl+D)', onclick: () => duplicate() }, '⧉'),
+    h('button', { type: 'button', title: 'Bring to front (])', onclick: () => reorder('front') }, '⬆'),
+    h('button', { type: 'button', title: 'Send to back ([)', onclick: () => reorder('back') }, '⬇'),
+    h('button', { type: 'button', title: 'Delete', onclick: () => deleteSelection() }, '🗑'));
+  const sig = JSON.stringify([items.map((i) => [i.id, i.style, i.taskId, i.votes, i.text && i.kind === 'note' ? 1 : 0, i.from, i.to]), me?.me]);
+  if (sig !== ctxSig || ctxBar.hidden) { ctxBar.replaceChildren(...row); ctxSig = sig; }
+  ctxBar.hidden = false;
+  const b = unionBounds(items);
+  const k = S.view.k;
+  const sx = (b.x + b.w / 2) * k + S.view.x; const sy = b.y * k + S.view.y;
+  const w = ctxBar.offsetWidth; const hgt = ctxBar.offsetHeight;
+  ctxBar.style.left = `${clamp(sx - w / 2, 60, Math.max(60, stage.clientWidth - w - 8))}px`;
+  ctxBar.style.top = `${sy - hgt - 14 < 6 ? Math.min(stage.clientHeight - hgt - 6, (b.y + b.h) * k + S.view.y + 14) : sy - hgt - 14}px`;
+}
+
+// ── Changing the board: local first, then sent ──────────────────────────────
+const WIRE = ['id', 'kind', 'x', 'y', 'w', 'h', 'z', 'text', 'style', 'from', 'to', 'pts', 'taskId'];
+const wire = (it) => { const o = {}; for (const k of WIRE) if (it[k] !== undefined) o[k] = clone(it[k]); return o; };
+
+function applySet(it, set) {
+  for (const [k, v] of Object.entries(set)) {
+    if (k === 'style') { for (const [sk, sv] of Object.entries(v)) { if (sv === null) delete it.style[sk]; else it.style[sk] = sv; } }
+    else if (v === null) delete it[k];
+    else it[k] = clone(v);
+  }
+}
+/** Applies ops to the local copy; returns the inverse ops (for undo). */
+function applyLocal(ops) {
+  const inv = [];
+  for (const op of ops) {
+    if (op.op === 'add') {
+      const it = { author: { name: me?.you ?? '' }, createdAt: new Date().toISOString(), rev: 0, style: {}, text: '', z: 0, ...clone(op.item) };
+      if (op.item.z === undefined) { const zs = [...S.items.values()].map((i) => i.z); it.z = it.kind === 'frame' ? Math.min(0, ...zs) - 1 : Math.max(0, ...zs) + 1; op.item.z = it.z; }
+      S.items.set(it.id, it);
+      inv.unshift({ op: 'delete', id: it.id });
+      S.orderDirty = true; markDirty(it.id);
+    } else if (op.op === 'update') {
+      const it = S.items.get(op.id);
+      if (!it) continue;
+      const back = {};
+      for (const k of Object.keys(op.set)) {
+        if (k === 'style') { back.style = {}; for (const sk of Object.keys(op.set.style)) back.style[sk] = it.style?.[sk] ?? null; } else back[k] = it[k] === undefined ? null : clone(it[k]);
+      }
+      inv.unshift({ op: 'update', id: op.id, set: back });
+      applySet(it, op.set);
+      if ('z' in op.set) S.orderDirty = true;
+      markDirty(op.id);
+    } else if (op.op === 'delete') {
+      const it = S.items.get(op.id);
+      if (!it) continue;
+      inv.unshift({ op: 'add', item: wire(it) });
+      S.items.delete(op.id); S.sel.delete(op.id);
+      S.orderDirty = true; schedule();
+    }
+  }
+  S.uiDirty = true; schedule();
+  return inv;
+}
+function queue(ops) {
+  touchedMeanwhile(ops);
+  for (const op of ops) {
+    const last = S.outbox[S.outbox.length - 1];
+    if (op.op === 'update' && last?.op === 'update' && last.id === op.id) {
+      const { style, ...rest } = op.set;
+      Object.assign(last.set, rest);
+      if (style) last.set.style = { ...last.set.style, ...style };
+    } else S.outbox.push(clone(op));
+  }
+  void flush();
+}
+/** One user action: applied now, sent soon, undoable. */
+function perform(ops, record = true) {
+  if (readOnly()) { toast(S.archived ? 'This board is archived: restore it to edit.' : 'Pick or create a board first.', true); return; }
+  const inv = applyLocal(ops);
+  queue(ops);
+  if (record) { S.undo.push({ fwd: clone(ops), inv }); if (S.undo.length > 100) S.undo.shift(); S.redo.length = 0; }
+}
+function undo() { const e = S.undo.pop(); if (!e) return; perform(e.inv, false); S.redo.push(e); }
+function redo() { const e = S.redo.pop(); if (!e) return; perform(e.fwd, false); S.undo.push(e); }
+
+/**
+ * An answer from the server that was asked for before one of my own changes reached it describes the
+ * item as it was then: polls remember which items I touched while they were in flight and ignore those.
+ */
+function touchedMeanwhile(ops) { for (const w of S.watchers) for (const o of ops) w.add(o.id ?? o.item?.id); }
+const pendingIds = () => new Set([...S.outbox, ...(S.inflight ?? [])].map((o) => o.id ?? o.item?.id));
+async function flush() {
+  if (S.inflight || !S.outbox.length || !S.id) return;
+  const batch = S.outbox.splice(0, 150);
+  S.inflight = batch;
+  setStatus('Saving…');
+  try {
+    const r = await api(`/api/boards/${S.id}/patch`, { method: 'POST', body: JSON.stringify({ ops: batch }) });
+    if (r.rev === S.rev + 1) S.rev = r.rev;
+    const busy = pendingIdsWith(batch);
+    for (const it of r.items) mergeItem(it, busy);
+    for (const id of r.deleted) if (!busy.has(id)) { S.items.delete(id); S.sel.delete(id); S.orderDirty = true; }
+    touchedMeanwhile(batch);
+    S.inflight = null;
+    setStatus('Saved');
+    schedule();
+  } catch (e) {
+    S.inflight = null; S.outbox.length = 0;
+    setStatus('Not saved', true);
+    toast(`Could not save: ${e.message}. The board was reloaded.`, true);
+    await loadBoard(S.id, { keepView: true });
+  }
+  if (S.outbox.length) void flush();
+}
+function pendingIdsWith(extra) {
+  const s = pendingIds();
+  for (const o of extra) s.delete(o.id ?? o.item?.id); // the batch just answered no longer protects its items
+  for (const o of S.outbox) s.add(o.id ?? o.item?.id);
+  return s;
+}
+function isBusy(id, protectedIds) {
+  return protectedIds.has(id) || S.editing === id || (S.drag?.ids?.has?.(id));
+}
+function mergeItem(it, protectedIds) {
+  if (isBusy(it.id, protectedIds)) return;
+  const old = S.items.get(it.id);
+  if (old && old.rev > it.rev) return;
+  if (!old || old.z !== it.z) S.orderDirty = true;
+  S.items.set(it.id, it);
+  markDirty(it.id);
+}
+
+// ── Syncing with others ─────────────────────────────────────────────────────
+async function poll() {
+  if (!S.active || !S.id || document.hidden) return;
+  const mine = new Set();
+  S.watchers.add(mine);
+  try {
+    const q = new URLSearchParams({ since: String(S.rev) });
+    if (S.editing) q.set('editing', S.editing);
+    if (S.inside) { q.set('cx', S.pointer.x.toFixed(0)); q.set('cy', S.pointer.y.toFixed(0)); }
+    const r = await api(`/api/boards/${S.id}/changes?${q}`);
+    if (r.id !== S.id) return;
+    const busy = new Set([...pendingIds(), ...mine]);
+    if (r.full) {
+      const keep = new Map([...S.items].filter(([id]) => isBusy(id, busy)));
+      S.items = new Map(r.items.map((i) => [i.id, i])); for (const [id, i] of keep) S.items.set(id, i);
+      S.orderDirty = true;
+    } else {
+      for (const it of r.items) mergeItem(it, busy);
+      for (const id of r.deleted) if (!isBusy(id, busy)) { S.items.delete(id); S.sel.delete(id); S.orderDirty = true; }
+    }
+    S.rev = r.rev;
+    if (r.name !== S.name || r.archived !== S.archived) { S.name = r.name; S.archived = r.archived; await loadBoards(true); }
+    S.tasks = r.tasks ?? {};
+    S.presence = r.presence ?? [];
+    for (const it of S.items.values()) if (it.taskId) S.dirty.add(it.id);
+    if (!S.inflight && !S.outbox.length) setStatus(r.presence?.length ? `${r.presence.length + 1} here` : 'Synced');
+    S.uiDirty = true; schedule();
+  } catch (e) { setStatus('Offline', true); } finally { S.watchers.delete(mine); }
+}
+
+// ── Loading boards ──────────────────────────────────────────────────────────
+async function loadBoards(keepCurrent = false) {
+  try {
+    const lists = [await api('/api/boards')];
+    if (S.showArchived) lists.push(await api('/api/boards?archived=1'));
+    S.boards = lists.flat();
+    if (S.id && !S.boards.some((b) => b.id === S.id) && !keepCurrent) S.id = null;
+    const sel = $('#wbBoard');
+    sel.replaceChildren(...S.boards.map((b) => h('option', { value: b.id }, `${b.archived ? '🗄 ' : ''}${b.name}`)));
+    if (!S.boards.length) sel.append(h('option', { value: '' }, 'No boards'));
+    if (!S.id && S.boards.length) {
+      let last = ''; try { last = localStorage.getItem('devtasks-board') || ''; } catch {}
+      S.id = S.boards.some((b) => b.id === last) ? last : S.boards[0].id;
+      await loadBoard(S.id);
+    }
+    sel.value = S.id ?? '';
+    S.loaded = true;
+    if (!S.id) { S.items.clear(); S.orderDirty = true; schedule(); }
+    updateChrome();
+  } catch (e) { setStatus(e.message, true); }
+}
+async function loadBoard(id, { keepView = false } = {}) {
+  if (!id) return;
+  commitEdit();
+  const r = await api(`/api/boards/${id}`);
+  S.id = id; S.name = r.name; S.archived = r.archived; S.rev = r.rev;
+  S.items = new Map(r.items.map((i) => [i.id, i]));
+  S.tasks = r.tasks ?? {}; S.presence = r.presence ?? [];
+  S.sel = new Set([...S.sel].filter((x) => S.items.has(x)));
+  if (!keepView) { S.undo = []; S.redo = []; S.sel.clear(); S.outbox = []; }
+  S.orderDirty = true;
+  try { localStorage.setItem('devtasks-board', id); } catch {}
+  $('#wbBoard').value = id;
+  if (!keepView) { const saved = savedView(id); if (saved) S.view = saved; else zoomFit(false); }
+  setStatus('Synced');
+  if (S.active) history.replaceState(null, '', `#wb/${id}`);
+  schedule();
+}
+const savedView = (id) => { try { const v = JSON.parse(localStorage.getItem(`devtasks-view-${id}`) || 'null'); return v && v.k ? v : null; } catch { return null; } };
+const saveView = () => { if (S.id) try { localStorage.setItem(`devtasks-view-${S.id}`, JSON.stringify(S.view)); } catch {} };
+
+// ── View: pan and zoom ──────────────────────────────────────────────────────
+const toWorld = (sx, sy) => ({ x: (sx - S.view.x) / S.view.k, y: (sy - S.view.y) / S.view.k });
+function stagePt(e) { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function zoomAt(sx, sy, factor) {
+  const k = clamp(S.view.k * factor, MIN_K, MAX_K);
+  const w = toWorld(sx, sy);
+  S.view = { k, x: sx - w.x * k, y: sy - w.y * k };
+  S.uiDirty = true; schedule(); saveViewSoon();
+}
+let saveTimer = 0;
+const saveViewSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveView, 400); };
+function zoomFit(animate = true, ids = null) {
+  const list = ids ? [...ids].map((i) => S.items.get(i)).filter(Boolean) : [...S.items.values()];
+  const b = unionBounds(list);
+  const W = stage.clientWidth || 800; const H = stage.clientHeight || 500;
+  if (!b) { S.view = { x: W / 2, y: H / 2, k: 1 }; } else {
+    const k = clamp(Math.min((W - 160) / Math.max(b.w, 1), (H - 140) / Math.max(b.h, 1)), MIN_K, 1.5);
+    S.view = { k, x: W / 2 - (b.x + b.w / 2) * k, y: H / 2 - (b.y + b.h / 2) * k };
+  }
+  void animate;
+  S.uiDirty = true; schedule(); saveViewSoon();
+}
+const viewCenter = () => toWorld(stage.clientWidth / 2, stage.clientHeight / 2);
+
+stage.addEventListener('wheel', (e) => {
+  if (!S.active) return;
+  e.preventDefault();
+  const p = stagePt(e);
+  if (e.ctrlKey || e.metaKey) zoomAt(p.x, p.y, Math.exp(-clamp(e.deltaY, -60, 60) * 0.006));
+  else {
+    // Two fingers on a trackpad, or a wheel: pan. (Shift+wheel pans sideways.)
+    const sideways = e.shiftKey && !e.deltaX;
+    S.view = { ...S.view, x: S.view.x - (sideways ? e.deltaY : e.deltaX), y: S.view.y - (sideways ? 0 : e.deltaY) };
+    S.uiDirty = true; schedule(); saveViewSoon();
+  }
+}, { passive: false });
+
+// ── Finding what is under a point ───────────────────────────────────────────
+function itemAt(w, { skip = null, includeFrames = true } = {}) {
+  for (let i = S.order.length - 1; i >= 0; i--) {
+    const it = S.order[i];
+    if (it.id === skip || it.kind === 'connector' || it.kind === 'pen') continue;
+    if (it.kind === 'frame' && !includeFrames) continue;
+    const b = boxOf(it);
+    if (it.kind === 'ellipse') {
+      const dx = (w.x - (b.x + b.w / 2)) / (b.w / 2); const dy = (w.y - (b.y + b.h / 2)) / (b.h / 2);
+      if (dx * dx + dy * dy <= 1) return it;
+    } else if (it.kind === 'frame') {
+      // A frame is picked by its title strip, never through its empty inside.
+      if (w.x >= b.x && w.x <= b.x + Math.min(b.w, 260) && w.y >= b.y - 28 && w.y <= b.y) return it;
+    } else if (w.x >= b.x && w.x <= b.x + b.w && w.y >= b.y && w.y <= b.y + b.h) return it;
+  }
+  return null;
+}
+function frameContents(frame, exclude) {
+  const b = boxOf(frame);
+  return [...S.items.values()].filter((it) => it.id !== frame.id && !exclude.has(it.id) && it.kind !== 'connector'
+    && centerOf(it).x >= b.x && centerOf(it).x <= b.x + b.w && centerOf(it).y >= b.y && centerOf(it).y <= b.y + b.h);
+}
+
+// ── Pointer: select, move, resize, draw ─────────────────────────────────────
+const DEFAULT_SIZE = { note: [200, 200], text: [240, 40], rect: [200, 120], ellipse: [200, 120], frame: [600, 400] };
+function newItem(kind, extra = {}) {
+  const [w, h] = DEFAULT_SIZE[kind] ?? [200, 100];
+  const style = kind === 'note' ? { color: lastNoteColor, fontSize: 18 } : {};
+  return { id: rid(), kind, x: 0, y: 0, w, h, text: '', style, ...extra };
+}
+let lastNoteColor = '#fde68a';
+function create(kind, at, extra = {}) {
+  const it = newItem(kind, extra);
+  it.x = Math.round(extra.x ?? at.x - it.w / 2); it.y = Math.round(extra.y ?? at.y - it.h / 2);
+  perform([{ op: 'add', item: it }]);
+  return it;
+}
+function setTool(t) { S.tool = t; if (t !== 'select') { S.sel.clear(); ctxBar.hidden = true; ctxSig = ''; } S.uiDirty = true; schedule(); }
+
+svg.addEventListener('pointerdown', (e) => {
+  if (!S.active) return;
+  if (S.editing) commitEdit();
+  stage.focus({ preventScroll: true });
+  const p = stagePt(e); const w = toWorld(p.x, p.y);
+  S.pointer = w; S.inside = true;
+  if (e.pointerType === 'touch') {
+    if (e.isPrimary) touches.clear(); // the first finger down: forget any finger whose release was lost
+    touches.set(e.pointerId, p);
+    if (touches.size === 2) { S.drag = { type: 'pinch' }; startPinch(); return; }
+  }
+  svg.setPointerCapture?.(e.pointerId);
+  const target = e.target;
+  if (e.button === 1 || S.space || S.tool === 'hand') { S.drag = { type: 'pan', sx: p.x, sy: p.y, vx: S.view.x, vy: S.view.y }; return; }
+  if (e.button !== 0) return;
+  const voteEl = target.closest?.('[data-vote]');
+  if (voteEl && S.tool === 'select') { const it = S.items.get(voteEl.dataset.vote); if (it) toggleVote([it]); return; }
+  const taskEl = target.closest?.('[data-task]');
+  if (taskEl && S.tool === 'select' && e.detail < 2) { openTask(taskEl.dataset.task); return; }
+  if (readOnly() && S.tool !== 'select') return;
+
+  if (S.tool === 'note' || S.tool === 'text') { S.drag = { type: 'place', kind: S.tool, w, sx: p.x, sy: p.y }; return; }
+  if (S.tool === 'rect' || S.tool === 'ellipse' || S.tool === 'frame') { S.drag = { type: 'shape', kind: S.tool, x0: w.x, y0: w.y, x1: w.x, y1: w.y }; return; }
+  if (S.tool === 'pen') { S.drag = { type: 'pen', pts: [w] }; return; }
+  if (S.tool === 'connector') {
+    const from = itemAt(w);
+    S.drag = { type: 'connect', from: from ? { item: from.id } : { x: w.x, y: w.y }, cur: w, target: null, moved: false };
+    return;
+  }
+  // select tool
+  const handle = target.closest?.('[data-handle]');
+  if (handle && S.sel.size === 1 && !readOnly()) {
+    const it = S.items.get([...S.sel][0]);
+    S.drag = { type: 'resize', id: it.id, handle: handle.dataset.handle, orig: { x: it.x, y: it.y, w: it.w, h: effH(it) }, ids: new Set([it.id]), hideHandles: true };
+    return;
+  }
+  const ep = target.closest?.('[data-endpoint]');
+  if (ep && S.sel.size === 1 && !readOnly()) {
+    const it = S.items.get([...S.sel][0]);
+    S.drag = { type: 'endpoint', id: it.id, which: ep.dataset.endpoint, origFrom: clone(it.from), origTo: clone(it.to), target: null, ids: new Set([it.id]) };
+    return;
+  }
+  const hit = target.closest?.('[data-id]');
+  const it = hit ? S.items.get(hit.dataset.id) : null;
+  if (it) {
+    if (e.shiftKey) { if (S.sel.has(it.id)) S.sel.delete(it.id); else S.sel.add(it.id); } else if (!S.sel.has(it.id)) S.sel = new Set([it.id]);
+    S.uiDirty = true; schedule();
+    if (!S.sel.size || readOnly()) return;
+    S.drag = { type: 'move', sx: w.x, sy: w.y, start: null, alt: e.altKey, moved: false, ids: new Set(), clicked: it.id };
+    return;
+  }
+  // empty canvas
+  if (e.pointerType === 'touch') { S.drag = { type: 'pan', sx: p.x, sy: p.y, vx: S.view.x, vy: S.view.y, touchTap: true }; if (!e.shiftKey) { S.sel.clear(); } return; }
+  S.drag = { type: 'band', x0: w.x, y0: w.y, x1: w.x, y1: w.y, base: e.shiftKey ? new Set(S.sel) : new Set() };
+  if (!e.shiftKey) S.sel.clear();
+  S.uiDirty = true; schedule();
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!S.active) return;
+  const p = stagePt(e); const w = toWorld(p.x, p.y);
+  S.pointer = w;
+  S.inside = p.x >= 0 && p.y >= 0 && p.x <= stage.clientWidth && p.y <= stage.clientHeight;
+  if (e.pointerType === 'touch' && touches.has(e.pointerId)) { touches.set(e.pointerId, p); if (S.drag?.type === 'pinch') { movePinch(); return; } }
+  const d = S.drag;
+  if (!d) return;
+  if (d.type === 'pan') {
+    if (Math.hypot(p.x - d.sx, p.y - d.sy) > 3) d.touchTap = false;
+    S.view = { ...S.view, x: d.vx + p.x - d.sx, y: d.vy + p.y - d.sy };
+  } else if (d.type === 'band') {
+    d.x1 = w.x; d.y1 = w.y;
+    const bx = { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0) };
+    const hit = new Set(d.base);
+    for (const it of S.items.values()) {
+      const b = boundsOfItem(it);
+      if (b && b.x < bx.x + bx.w && b.x + b.w > bx.x && b.y < bx.y + bx.h && b.y + b.h > bx.y) hit.add(it.id);
+    }
+    S.sel = hit;
+  } else if (d.type === 'shape') { d.x1 = w.x; d.y1 = w.y; }
+  else if (d.type === 'pen') { const last = d.pts[d.pts.length - 1]; if (Math.hypot(w.x - last.x, w.y - last.y) * S.view.k > 2.5) d.pts.push(w); }
+  else if (d.type === 'connect') {
+    d.moved = true; d.cur = w;
+    const from = d.from.item;
+    d.target = itemAt(w, { skip: from })?.id ?? null;
+  } else if (d.type === 'endpoint') {
+    const it = S.items.get(d.id);
+    const other = d.which === 'from' ? it.to.item : it.from.item;
+    const t = itemAt(w, { skip: it.id });
+    d.target = t && t.id !== other ? t.id : null;
+    it[d.which] = d.target ? { item: d.target } : { x: Math.round(w.x), y: Math.round(w.y) };
+    markDirty(it.id);
+  } else if (d.type === 'move') {
+    if (!d.moved && Math.hypot(w.x - d.sx, w.y - d.sy) * S.view.k < 4) return;
+    if (!d.moved) startMove(d);
+    d.moved = true;
+    const dx = w.x - d.sx; const dy = w.y - d.sy;
+    for (const [id, o] of d.start) {
+      const it = S.items.get(id);
+      if (!it) continue;
+      if (it.kind === 'connector') {
+        if (!o.from.item) it.from = { x: o.from.x + dx, y: o.from.y + dy };
+        if (!o.to.item) it.to = { x: o.to.x + dx, y: o.to.y + dy };
+      } else { it.x = o.x + dx; it.y = o.y + dy; }
+      markDirty(id);
+    }
+  } else if (d.type === 'resize') {
+    const it = S.items.get(d.id); const o = d.orig;
+    const minW = it.kind === 'pen' ? 4 : 60; const minH = it.kind === 'pen' ? 4 : it.kind === 'note' ? 60 : 30;
+    let x0 = o.x; let y0 = o.y; let x1 = o.x + o.w; let y1 = o.y + o.h;
+    if (d.handle.includes('w')) x0 = Math.min(w.x, x1 - minW); else x1 = Math.max(w.x, x0 + minW);
+    if (d.handle.includes('n')) y0 = Math.min(w.y, y1 - minH); else y1 = Math.max(w.y, y0 + minH);
+    if (e.shiftKey && (it.kind === 'note' || it.kind === 'card')) { const s = Math.max(x1 - x0, y1 - y0); if (d.handle.includes('w')) x0 = x1 - s; else x1 = x0 + s; if (d.handle.includes('n')) y0 = y1 - s; else y1 = y0 + s; }
+    it.x = x0; it.y = y0; it.w = x1 - x0; it.h = y1 - y0;
+    markDirty(it.id);
+  }
+  S.uiDirty = true; schedule();
+});
+
+function startMove(d) {
+  if (d.alt) {
+    // Alt-drag leaves the originals and drags copies.
+    const copies = copySelection(0, 0);
+    if (copies.length) { perform(copies.map((item) => ({ op: 'add', item }))); S.sel = new Set(copies.filter((c) => c.kind !== 'connector').map((c) => c.id)); }
+  }
+  const ids = new Set(S.sel);
+  for (const id of [...ids]) { const it = S.items.get(id); if (it?.kind === 'frame') for (const c of frameContents(it, ids)) ids.add(c.id); }
+  d.start = new Map();
+  for (const id of ids) {
+    const it = S.items.get(id);
+    if (!it) continue;
+    d.start.set(id, it.kind === 'connector' ? { from: clone(it.from), to: clone(it.to) } : { x: it.x, y: it.y });
+  }
+  d.ids = new Set(d.start.keys());
+}
+
+window.addEventListener('pointerup', (e) => {
+  touches.delete(e.pointerId);
+  const d = S.drag;
+  if (!d) return;
+  if (d.type === 'pinch') { if (touches.size < 2) S.drag = null; return; }
+  S.drag = null;
+  const p = stagePt(e); const w = toWorld(p.x, p.y);
+  if (d.type === 'pan') { saveViewSoon(); if (d.touchTap) { S.sel.clear(); } }
+  else if (d.type === 'place') {
+    if (Math.hypot(p.x - d.sx, p.y - d.sy) < 8) {
+      const it = create(d.kind, d.w, d.kind === 'note' ? { w: 200, h: 200 } : {});
+      setTool('select'); S.sel = new Set([it.id]);
+      startEdit(it.id, { isNew: true });
+    }
+  } else if (d.type === 'shape') {
+    const b = { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0) };
+    const tiny = b.w < 12 && b.h < 12;
+    const it = tiny ? create(d.kind, { x: d.x0, y: d.y0 }) : create(d.kind, null, { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(Math.max(b.w, 30)), h: Math.round(Math.max(b.h, 30)) });
+    setTool('select'); S.sel = new Set([it.id]);
+    if (d.kind === 'frame') startEdit(it.id, { isNew: true, select: true });
+  } else if (d.type === 'pen') {
+    if (d.pts.length > 1) {
+      const xs = d.pts.map((q) => q.x); const ys = d.pts.map((q) => q.y);
+      const x = Math.min(...xs); const y = Math.min(...ys);
+      const bw = Math.max(1, Math.max(...xs) - x); const bh = Math.max(1, Math.max(...ys) - y);
+      const pts = d.pts.flatMap((q) => [Math.round((q.x - x) / bw * 1000) / 1000, Math.round((q.y - y) / bh * 1000) / 1000]);
+      const thin = pts.length > 3000 ? pts.filter((_, i) => Math.floor(i / 2) % 2 === 0) : pts;
+      perform([{ op: 'add', item: { id: rid(), kind: 'pen', x: Math.round(x), y: Math.round(y), w: Math.round(bw), h: Math.round(bh), pts: thin, style: { stroke: penColor, strokeWidth: 3 } } }]);
+    }
+  } else if (d.type === 'connect') {
+    const target = itemAt(w, { skip: d.from.item });
+    const fromItem = d.from.item ? S.items.get(d.from.item) : null;
+    const fp = fromItem ? centerOf(fromItem) : d.from;
+    const far = fromItem !== undefined && Math.hypot(w.x - fp.x, w.y - fp.y) * S.view.k > 14;
+    if (d.from.item && !fromItem) return schedule();
+    if (d.moved && (target || far)) {
+      const c = { id: rid(), kind: 'connector', from: d.from, to: target ? { item: target.id } : { x: Math.round(w.x), y: Math.round(w.y) }, style: { stroke: '#374151', strokeWidth: 2, head: 'end' } };
+      perform([{ op: 'add', item: c }]);
+      setTool('select'); S.sel = new Set([c.id]);
+    }
+  } else if (d.type === 'endpoint') {
+    const it = S.items.get(d.id);
+    const nowEnds = { from: clone(it.from), to: clone(it.to) };
+    it.from = d.origFrom; it.to = d.origTo;
+    const set = {};
+    if (JSON.stringify(nowEnds.from) !== JSON.stringify(d.origFrom)) set.from = nowEnds.from;
+    if (JSON.stringify(nowEnds.to) !== JSON.stringify(d.origTo)) set.to = nowEnds.to;
+    if (Object.keys(set).length) perform([{ op: 'update', id: d.id, set }]); else markDirty(d.id);
+  } else if (d.type === 'move') {
+    if (d.moved) {
+      const ops = [];
+      for (const [id, o] of d.start) {
+        const it = S.items.get(id);
+        if (!it) continue;
+        if (it.kind === 'connector') {
+          const now = { from: clone(it.from), to: clone(it.to) };
+          it.from = o.from; it.to = o.to;
+          const set = {};
+          if (!o.from.item) set.from = { x: Math.round(now.from.x), y: Math.round(now.from.y) };
+          if (!o.to.item) set.to = { x: Math.round(now.to.x), y: Math.round(now.to.y) };
+          if (Object.keys(set).length) ops.push({ op: 'update', id, set });
+        } else {
+          const nx = Math.round(it.x); const ny = Math.round(it.y);
+          it.x = o.x; it.y = o.y;
+          if (nx !== o.x || ny !== o.y) ops.push({ op: 'update', id, set: { x: nx, y: ny } });
+        }
+        markDirty(id);
+      }
+      if (ops.length) perform(ops);
+    } else if (d.clicked && !e.shiftKey && S.sel.size > 1 && S.sel.has(d.clicked)) {
+      // A plain click on one of several selected items narrows the selection to it.
+      S.sel = new Set([d.clicked]);
+    }
+  } else if (d.type === 'resize') {
+    const it = S.items.get(d.id);
+    const now = { x: Math.round(it.x), y: Math.round(it.y), w: Math.round(it.w), h: Math.round(it.h) };
+    it.x = d.orig.x; it.y = d.orig.y; it.w = d.orig.w; it.h = d.orig.h;
+    perform([{ op: 'update', id: d.id, set: now }]);
+  }
+  S.uiDirty = true; schedule();
+});
+window.addEventListener('pointercancel', (e) => { touches.delete(e.pointerId); if (S.drag?.type === 'move' && S.drag.start) { for (const [id, o] of S.drag.start) { const it = S.items.get(id); if (it && o.x != null) { it.x = o.x; it.y = o.y; markDirty(id); } } } S.drag = null; schedule(); });
+
+let penColor = '#2563eb';
+let pinch = null;
+function startPinch() { const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; }
+function movePinch() {
+  const [a, b] = [...touches.values()];
+  if (!b || !pinch) return;
+  const d = Math.hypot(a.x - b.x, a.y - b.y); const cx = (a.x + b.x) / 2; const cy = (a.y + b.y) / 2;
+  S.view = { ...S.view, x: S.view.x + cx - pinch.cx, y: S.view.y + cy - pinch.cy };
+  zoomAt(cx, cy, d / pinch.d);
+  pinch = { d, cx, cy };
+}
+
+svg.addEventListener('pointerleave', () => { S.inside = false; });
+svg.addEventListener('dblclick', (e) => {
+  if (!S.active || readOnly()) return;
+  const p = stagePt(e); const w = toWorld(p.x, p.y);
+  const hit = e.target.closest?.('[data-id]');
+  const it = hit ? S.items.get(hit.dataset.id) : null;
+  if (it) {
+    if (it.kind === 'card') { openTask(it.taskId); return; }
+    if (it.kind !== 'pen') startEdit(it.id);
+    return;
+  }
+  const n = create('note', w);
+  S.sel = new Set([n.id]);
+  startEdit(n.id, { isNew: true });
+});
+svg.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// ── Editing text in place ───────────────────────────────────────────────────
+function editBox(it) {
+  const k = S.view.k;
+  const sx = (x) => x * k + S.view.x; const sy = (y) => y * k + S.view.y;
+  if (it.kind === 'frame') return { left: sx(it.x), top: sy(it.y - 30), width: Math.max(160, Math.min(it.w, 360)) * k, height: 26 * k, fs: fsOf(it), align: 'left', pad: 2, middle: false };
+  if (it.kind === 'connector') {
+    const e = connectorEnds(it);
+    const mx = (e.a.x + e.b.x) / 2; const my = (e.a.y + e.b.y) / 2;
+    return { left: sx(mx - 90), top: sy(my - 14), width: 180 * k, height: 28 * k, fs: 14, align: 'center', pad: 4, middle: true };
+  }
+  const b = boxOf(it);
+  const pad = it.kind === 'text' ? 4 : PAD;
+  return { left: sx(b.x), top: sy(b.y), width: b.w * k, height: b.h * k, fs: fsOf(it), align: it.style?.align ?? (it.kind === 'rect' || it.kind === 'ellipse' ? 'center' : 'left'), pad, middle: it.kind === 'rect' || it.kind === 'ellipse' };
+}
+function positionEdit() {
+  const it = S.items.get(S.editing);
+  if (!it) { ta.hidden = true; return; }
+  const b = editBox(it); const k = S.view.k;
+  Object.assign(ta.style, {
+    left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, fontSize: `${b.fs * k}px`,
+    textAlign: b.align, padding: `${b.pad * k}px`, color: it.style?.textColor ?? '#111827',
+    fontWeight: boldOf(it) ? '600' : '400', background: it.kind === 'note' ? (it.style?.color ?? '#fde68a') : 'transparent',
+  });
+  if (b.middle) {
+    const lines = wrapLines(ta.value, Math.max(20, (it.kind === 'connector' ? 180 : it.w) - 2 * b.pad), b.fs, false).length;
+    const top = Math.max(b.pad * k, (b.height - lines * b.fs * LH * k) / 2);
+    ta.style.paddingTop = `${top}px`;
+  }
+}
+function startEdit(id, { isNew = false, select = false } = {}) {
+  const it = S.items.get(id);
+  if (!it || readOnly() || it.kind === 'pen' || it.kind === 'card') return;
+  if (S.editing && S.editing !== id) commitEdit();
+  S.editing = id; S.editOrig = it.text ?? ''; S.editNew = isNew;
+  ta.hidden = false; ta.value = it.text ?? '';
+  markDirty(id);
+  paint();
+  ta.focus({ preventScroll: true });
+  if (select || (!isNew && it.kind !== 'note')) ta.select(); else ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+ta.addEventListener('input', () => {
+  const it = S.items.get(S.editing);
+  if (!it) return;
+  it.text = ta.value.slice(0, it.kind === 'frame' || it.kind === 'connector' ? 200 : 5000);
+  markDirty(it.id);
+  positionEdit();
+});
+ta.addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) || ((e.key === 'Enter') && !e.shiftKey && (S.items.get(S.editing)?.kind === 'frame' || S.items.get(S.editing)?.kind === 'connector'))) {
+    e.preventDefault(); commitEdit(); stage.focus({ preventScroll: true });
+  }
+});
+ta.addEventListener('blur', () => commitEdit());
+function commitEdit() {
+  const id = S.editing;
+  if (!id) return;
+  const it = S.items.get(id);
+  S.editing = null; ta.hidden = true;
+  if (!it) return;
+  const value = ta.value.replace(/\s+$/, '');
+  it.text = S.editOrig;
+  if (it.kind === 'text' && !value.trim()) { perform([{ op: 'delete', id }]); return; }
+  const set = {};
+  if (value !== S.editOrig) set.text = value;
+  if (it.kind === 'note') {
+    const needed = Math.ceil(wrapLines(value, Math.max(20, it.w - 2 * PAD), fsOf(it), boldOf(it)).length * fsOf(it) * LH + 2 * PAD + (it.taskId ? 26 : 0));
+    if (needed > it.h) set.h = needed;
+  }
+  if (it.kind === 'text') { const need = Math.ceil(wrapLines(value, Math.max(20, it.w - 2 * PAD), fsOf(it), false).length * fsOf(it) * LH + 8); if (need !== it.h) set.h = need; }
+  if (Object.keys(set).length) perform([{ op: 'update', id, set }]); else markDirty(id);
+}
+
+// ── Actions on the selection ────────────────────────────────────────────────
+const selected = () => [...S.sel].map((id) => S.items.get(id)).filter(Boolean);
+function styleAll(items, style) {
+  if (style.color && items.some((i) => i.kind === 'note')) lastNoteColor = style.color;
+  perform(items.map((it) => ({ op: 'update', id: it.id, set: { style } })));
+}
+function stepFont(items, delta) { perform(items.map((it) => ({ op: 'update', id: it.id, set: { style: { fontSize: clamp(fsOf(it) + delta, 8, 120) } } }))); }
+function deleteSelection() {
+  const ids = new Set(S.sel);
+  if (!ids.size) return;
+  const ops = [];
+  for (const c of S.items.values()) if (c.kind === 'connector' && !ids.has(c.id) && (ids.has(c.from.item) || ids.has(c.to.item))) ids.add(c.id);
+  // connectors first, so undo puts items back before the connectors that join them
+  for (const id of ids) if (S.items.get(id)?.kind === 'connector') ops.push({ op: 'delete', id });
+  for (const id of ids) if (S.items.get(id) && S.items.get(id).kind !== 'connector') ops.push({ op: 'delete', id });
+  S.sel.clear();
+  perform(ops);
+}
+/** Copies of the selected items (and the connectors between them) at an offset, with fresh ids. */
+function copySelection(dx, dy) {
+  const items = selected();
+  const ids = new Map(items.filter((i) => i.kind !== 'connector').map((i) => [i.id, rid()]));
+  const out = [];
+  for (const it of items) {
+    if (it.kind === 'connector') continue;
+    const c = wire(it);
+    c.id = ids.get(it.id); c.x = Math.round(it.x + dx); c.y = Math.round(it.y + dy); delete c.z; delete c.taskId;
+    if (it.kind === 'card') c.taskId = it.taskId;
+    out.push(c);
+  }
+  const all = new Set(items.map((i) => i.id));
+  for (const c of S.items.values()) {
+    if (c.kind !== 'connector') continue;
+    const inSel = (e) => !e.item || ids.has(e.item);
+    const touchesSel = [c.from, c.to].some((e) => e.item && ids.has(e.item)) || all.has(c.id);
+    if (!touchesSel || !inSel(c.from) || !inSel(c.to)) continue;
+    const n = wire(c); n.id = rid(); delete n.z;
+    const map = (e) => (e.item ? { item: ids.get(e.item) } : { x: e.x + dx, y: e.y + dy });
+    n.from = map(c.from); n.to = map(c.to);
+    out.push(n);
+  }
+  return out;
+}
+function duplicate() {
+  const copies = copySelection(28, 28);
+  if (!copies.length) return;
+  perform(copies.map((item) => ({ op: 'add', item })));
+  S.sel = new Set(copies.filter((c) => c.kind !== 'connector').map((c) => c.id));
+}
+function reorder(dir) { const ids = [...S.sel].filter((id) => S.items.get(id)?.kind !== 'connector'); if (!ids.length) return; const zs = [...S.items.values()].map((i) => i.z); const base = dir === 'front' ? Math.max(...zs) : Math.min(...zs); perform(ids.map((id, i) => ({ op: 'update', id, set: { z: dir === 'front' ? base + 1 + i : base - ids.length + i } }))); }
+function toggleVote(items) {
+  if (readOnly()) return;
+  const on = !items.every(isMine);
+  const ops = items.map((it) => ({ op: 'vote', id: it.id, on }));
+  for (const it of items) {
+    const votes = new Set(it.votes ?? []); if (on) votes.add(me.me); else votes.delete(me.me);
+    if (votes.size) it.votes = [...votes]; else delete it.votes;
+    markDirty(it.id);
+  }
+  queue(ops);
+}
+async function taskFromNote(it) {
+  try {
+    const r = await api(`/api/boards/${S.id}/items/${it.id}/task`, { method: 'POST', body: JSON.stringify({}) });
+    it.taskId = r.task.id; it.rev = r.item.rev;
+    S.tasks[r.task.id] = { id: r.task.id, title: r.task.title, status: r.task.status, priority: r.task.priority };
+    markDirty(it.id); S.uiDirty = true; schedule();
+    toast(`Created ${r.task.id}`);
+  } catch (e) { toast(e.message, true); }
+}
+function addCardFor(taskId, at) {
+  const pos = at ?? viewCenter();
+  const dup = [...S.items.values()].find((i) => i.kind === 'card' && i.taskId === taskId);
+  if (dup) { S.sel = new Set([dup.id]); toast(`${taskId} is already on the board`); S.uiDirty = true; schedule(); return; }
+  const c = create('card', pos, { taskId, w: 260, h: 84, style: {} });
+  S.sel = new Set([c.id]);
+  void poll();
+}
+
+// ── Copy and paste (items, task ids, plain text) ────────────────────────────
+function packSelection() {
+  const items = selected();
+  const ids = new Set(items.map((i) => i.id));
+  const pack = items.filter((i) => i.kind !== 'connector').map(wire);
+  for (const c of S.items.values()) if (c.kind === 'connector' && [c.from, c.to].every((x) => !x.item || ids.has(x.item)) && (ids.has(c.id) || [c.from, c.to].some((x) => x.item))) pack.push(wire(c));
+  return MARKER + JSON.stringify(pack);
+}
+document.addEventListener('copy', (e) => {
+  if (!S.active || S.editing || isTyping(e.target) || !S.sel.size) return;
+  e.clipboardData.setData('text/plain', packSelection());
+  e.preventDefault();
+});
+document.addEventListener('cut', (e) => {
+  if (!S.active || S.editing || isTyping(e.target) || !S.sel.size || readOnly()) return;
+  e.clipboardData.setData('text/plain', packSelection());
+  e.preventDefault();
+  deleteSelection();
+});
+document.addEventListener('paste', (e) => {
+  if (!S.active || S.editing || isTyping(e.target) || readOnly()) return;
+  const text = (e.clipboardData?.getData('text/plain') ?? '').trim();
+  if (!text) return;
+  e.preventDefault();
+  const at = S.inside ? S.pointer : viewCenter();
+  const taskIds = text.match(/DEV-\d{4,6}/g);
+  if (text.startsWith(MARKER)) {
+    let pack; try { pack = JSON.parse(text.slice(MARKER.length)); } catch { return; }
+    if (!Array.isArray(pack) || !pack.length) return;
+    const boxes = pack.filter((i) => i.kind !== 'connector' && i.w);
+    const x0 = Math.min(...boxes.map((i) => i.x)); const y0 = Math.min(...boxes.map((i) => i.y));
+    const ids = new Map(pack.map((i) => [i.id, rid()]));
+    const dx = Math.round(at.x - x0 + 12); const dy = Math.round(at.y - y0 + 12);
+    const items = pack.map((i) => {
+      const c = clone(i); c.id = ids.get(i.id); delete c.z;
+      if (c.kind === 'connector') { const m = (en) => (en.item ? { item: ids.get(en.item) ?? en.item } : { x: en.x + dx, y: en.y + dy }); c.from = m(c.from); c.to = m(c.to); } else { c.x += dx; c.y += dy; }
+      return c;
+    }).filter((c) => c.kind !== 'connector' || [c.from, c.to].every((en) => !en.item || S.items.has(en.item) || [...ids.values()].includes(en.item)));
+    perform(items.sort((a, b) => (a.kind === 'connector') - (b.kind === 'connector')).map((item) => ({ op: 'add', item })));
+    S.sel = new Set(items.filter((c) => c.kind !== 'connector').map((c) => c.id));
+  } else if (taskIds && taskIds.length === 1 && text.replace(/\s+/g, '').length < 80) addCardFor(taskIds[0], at);
+  else {
+    const n = create('note', at, { text: text.slice(0, 5000) });
+    const needed = Math.ceil(wrapLines(n.text, 200 - 2 * PAD, 18, false).length * 18 * LH + 2 * PAD);
+    if (needed > n.h) perform([{ op: 'update', id: n.id, set: { h: needed } }]);
+    S.sel = new Set([n.id]);
+  }
+});
+// Dropping a task id (or a link to one) onto the canvas makes a card.
+stage.addEventListener('dragover', (e) => { if (S.active) e.preventDefault(); });
+stage.addEventListener('drop', (e) => {
+  if (!S.active || readOnly()) return;
+  const m = /DEV-\d{4,6}/.exec(e.dataTransfer?.getData('text/plain') ?? '');
+  if (!m) return;
+  e.preventDefault();
+  const p = stagePt(e);
+  addCardFor(m[0], toWorld(p.x, p.y));
+});
+
+// ── Keyboard ────────────────────────────────────────────────────────────────
+const isTyping = (t) => !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+const SHORTCUTS = [
+  ['Tools', [['V', 'Select'], ['N', 'Sticky note'], ['T', 'Text'], ['R', 'Rectangle'], ['O', 'Ellipse'], ['C', 'Connector (drag from one item to another)'], ['P', 'Pen'], ['F', 'Frame (moves its contents)'], ['K', 'Task card']]],
+  ['Edit', [['Enter / F2 / double-click', 'Edit the text of the selected item'], ['Ctrl/⌘+Enter, Esc', 'Finish editing'], ['Ctrl/⌘+Z', 'Undo'], ['Ctrl/⌘+Shift+Z, Ctrl+Y', 'Redo'], ['Ctrl/⌘+C, X, V', 'Copy, cut, paste (paste a task id for a card, text for a note)'], ['Ctrl/⌘+D, Alt+drag', 'Duplicate'], ['Delete, Backspace', 'Delete'], ['Ctrl/⌘+A', 'Select all'], ['Shift+click, Shift+drag', 'Add to the selection'], ['Arrows (Shift = bigger)', 'Nudge'], [']  [', 'Bring to front, send to back']]],
+  ['View', [['Space+drag, middle button, two fingers', 'Pan'], ['Ctrl/⌘+wheel, pinch', 'Zoom'], ['+  −  0', 'Zoom in, out, 100%'], ['Shift+1', 'Zoom to fit'], ['Shift+2', 'Zoom to the selection'], ['?', 'This list']]],
+];
+function buildHelp() {
+  $('#wbHelpBody').replaceChildren(...SHORTCUTS.flatMap(([title, rows]) => [h('h4', {}, title), h('table', {}, ...rows.map(([k, d]) => h('tr', {}, h('td', {}, k), h('td', {}, d))))]));
+}
+$('#wbHelpBtn').addEventListener('click', () => { buildHelp(); $('#wbHelp').showModal(); });
+$('#wbHelpClose').addEventListener('click', () => $('#wbHelp').close());
+$('#wbHelp').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+const TOOL_KEYS = { v: 'select', n: 'note', t: 'text', r: 'rect', o: 'ellipse', c: 'connector', p: 'pen', f: 'frame' };
+document.addEventListener('keydown', (e) => {
+  if (!S.active || isTyping(e.target) || document.querySelector('dialog[open]')) return;
+  const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+  if (e.key === ' ') { if (!S.space) { S.space = true; schedule(); } e.preventDefault(); return; }
+  if (mod && key === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+  if (mod && key === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && key === 'a') { e.preventDefault(); S.sel = new Set(S.items.keys()); S.uiDirty = true; schedule(); return; }
+  if (mod && key === 'd') { e.preventDefault(); duplicate(); return; }
+  if (mod) return; // copy, cut and paste are the browser's events
+  if (e.key === 'Escape') { S.drag = null; if (S.tool !== 'select') setTool('select'); else S.sel.clear(); S.uiDirty = true; schedule(); return; }
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelection(); return; }
+  if (e.key === 'Enter' || e.key === 'F2') { if (S.sel.size === 1) { e.preventDefault(); startEdit([...S.sel][0]); } return; }
+  if (e.key === '?') { buildHelp(); $('#wbHelp').showModal(); return; }
+  if (e.shiftKey && e.key === '!') { zoomFit(); return; }
+  if (e.shiftKey && e.key === '@') { if (S.sel.size) zoomFit(true, S.sel); return; }
+  if (e.key === '+' || e.key === '=') { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.25); return; }
+  if (e.key === '-') { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 0.8); return; }
+  if (e.key === '0') { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / S.view.k); return; }
+  if (e.key === ']') { reorder('front'); return; }
+  if (e.key === '[') { reorder('back'); return; }
+  if (e.key.startsWith('Arrow') && S.sel.size) {
+    e.preventDefault();
+    const step = e.shiftKey ? 40 : 8;
+    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0; const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+    perform(selected().filter((i) => i.kind !== 'connector').map((i) => ({ op: 'update', id: i.id, set: { x: i.x + dx, y: i.y + dy } })));
+    return;
+  }
+  if (key === 'k') { openCardDialog(); return; }
+  if (TOOL_KEYS[key] && !e.altKey) setTool(TOOL_KEYS[key]);
+});
+document.addEventListener('keyup', (e) => { if (e.key === ' ' && S.space) { S.space = false; schedule(); } });
+
+// ── Tools, the board bar and its dialogs ────────────────────────────────────
+const TOOLS = [
+  ['select', '↖', 'Select (V)', 'V'], ['note', '🗒', 'Sticky note (N)', 'N'], ['text', 'T', 'Text (T)', 'T'], ['rect', '▭', 'Rectangle (R)', 'R'],
+  ['ellipse', '◯', 'Ellipse (O)', 'O'], ['connector', '↗', 'Connector (C)', 'C'], ['pen', '✎', 'Pen (P)', 'P'], ['frame', '▣', 'Frame (F)', 'F'], ['card', '🔗', 'Task card (K)', 'K'],
+];
+function buildTools() {
+  $('#wbTools').replaceChildren(...TOOLS.flatMap(([id, icon, title, k], i) => [
+    i === 1 || id === 'card' ? h('hr') : null,
+    h('button', { type: 'button', 'data-tool': id, title, 'aria-label': title, 'aria-pressed': String(id === S.tool), onclick: () => { if (id === 'card') openCardDialog(); else setTool(id); } }, icon, h('span', { class: 'key' }, k)),
+  ]).filter(Boolean));
+}
+function openCardDialog() { if (readOnly()) return; $('#formCard').reset(); $('#dlgCard').showModal(); $('#formCard').id.focus(); }
+$('#dlgCard').addEventListener('close', () => { const v = $('#dlgCard').returnValue; const id = $('#formCard').id.value.trim().toUpperCase(); if (v === 'ok' && /^DEV-\d{4,6}$/.test(id)) addCardFor(id); });
+
+$('#wbBoard').addEventListener('change', (e) => loadBoard(e.target.value));
+$('#wbShowArchived').addEventListener('change', (e) => { S.showArchived = e.target.checked; loadBoards(true); });
+let boardDlgMode = 'new';
+function askBoardName(mode) {
+  boardDlgMode = mode;
+  const f = $('#formBoard');
+  $('#boardDlgTitle').textContent = mode === 'new' ? 'New board' : 'Rename board';
+  f.name.value = mode === 'new' ? '' : S.name;
+  $('#dlgBoard').returnValue = '';
+  $('#dlgBoard').showModal();
+  f.name.focus(); f.name.select();
+}
+$('#wbNew').addEventListener('click', () => askBoardName('new'));
+$('#wbEmptyNew').addEventListener('click', () => askBoardName('new'));
+$('#wbRename').addEventListener('click', () => askBoardName('rename'));
+$('#dlgBoard').addEventListener('close', async () => {
+  const name = $('#formBoard').name.value.trim();
+  if ($('#dlgBoard').returnValue !== 'ok' || !name) return;
+  try {
+    if (boardDlgMode === 'new') { const b = await api('/api/boards', { method: 'POST', body: JSON.stringify({ name }) }); S.id = null; await loadBoards(); await loadBoard(b.id); $('#wbBoard').value = b.id; }
+    else { await api(`/api/boards/${S.id}`, { method: 'PATCH', body: JSON.stringify({ name }) }); S.name = name; await loadBoards(true); }
+  } catch (e) { toast(e.message, true); }
+});
+$('#wbArchive').addEventListener('click', async () => {
+  if (!S.id) return;
+  try {
+    await api(`/api/boards/${S.id}`, { method: 'PATCH', body: JSON.stringify({ archived: !S.archived }) });
+    if (S.archived) { S.archived = false; await loadBoards(true); await loadBoard(S.id, { keepView: true }); } else { S.id = null; S.showArchived = $('#wbShowArchived').checked; await loadBoards(); }
+  } catch (e) { toast(e.message, true); }
+});
+$('#wbZoomIn').addEventListener('click', () => zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.25));
+$('#wbZoomOut').addEventListener('click', () => zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 0.8));
+$('#wbZoomLabel').addEventListener('click', () => zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / S.view.k));
+$('#wbFit').addEventListener('click', () => zoomFit());
+window.addEventListener('resize', () => { if (S.active) { sizeStage(); S.uiDirty = true; schedule(); } });
+
+// ── Export: PNG, SVG, JSON ──────────────────────────────────────────────────
+function exportSvgText() {
+  const items = [...S.items.values()];
+  const b = unionBounds(items) ?? { x: 0, y: 0, w: 400, h: 300 };
+  const m = 48;
+  const out = el('svg', { xmlns: NS, viewBox: `${b.x - m} ${b.y - m} ${b.w + 2 * m} ${b.h + 2 * m}`, width: Math.ceil(b.w + 2 * m), height: Math.ceil(b.h + 2 * m) });
+  out.append(el('rect', { x: b.x - m, y: b.y - m, width: b.w + 2 * m, height: b.h + 2 * m, fill: '#f8fafc' }));
+  for (const layer of [L.frames, L.items, L.conn]) for (const n of layer.children) out.append(n.cloneNode(true));
+  for (const n of out.querySelectorAll('[data-vote],[data-task]')) { n.removeAttribute('style'); }
+  return { text: new XMLSerializer().serializeToString(out), w: b.w + 2 * m, h: b.h + 2 * m };
+}
+function download(name, blob) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const fileBase = () => (S.name || 'whiteboard').replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'whiteboard';
+async function doExport(kind) {
+  if (!S.id) return;
+  commitEdit();
+  if (kind === 'json') {
+    download(`${fileBase()}.json`, new Blob([JSON.stringify({ format: 'lapin-devtasks-whiteboard', version: 1, id: S.id, name: S.name, rev: S.rev, exportedAt: new Date().toISOString(), items: [...S.items.values()] }, null, 2)], { type: 'application/json' }));
+    return;
+  }
+  const { text, w, h } = exportSvgText();
+  if (kind === 'svg') { download(`${fileBase()}.svg`, new Blob([text], { type: 'image/svg+xml' })); return; }
+  const scale = Math.min(2, 8000 / Math.max(w, h));
+  const img = new Image();
+  const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml;charset=utf-8' }));
+  try {
+    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('could not draw the image')); img.src = url; });
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(w * scale); c.height = Math.ceil(h * scale);
+    const g = c.getContext('2d'); g.fillStyle = '#f8fafc'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+    download(`${fileBase()}.png`, blob);
+  } catch (e) { toast(e.message, true); } finally { URL.revokeObjectURL(url); }
+}
+$('#wbExport').addEventListener('change', (e) => { const v = e.target.value; e.target.value = ''; if (v) doExport(v); });
+
+// ── Entering and leaving the tab ────────────────────────────────────────────
+function sizeStage() {
+  const hdr = document.querySelector('header');
+  document.documentElement.style.setProperty('--hdr', `${hdr.offsetHeight}px`);
+}
+window.wbEnter = async (boardId, itemId) => {
+  S.active = true;
+  sizeStage();
+  if (!S.pollTimer) S.pollTimer = setInterval(poll, POLL_MS);
+  if (!S.loaded) { buildTools(); applyView(); }
+  me = me ?? await api('/api/meta').catch(() => null);
+  if (boardId && boardId !== S.id) { S.id = boardId; }
+  await loadBoards(true);
+  if (S.id && (!S.items.size || boardId)) await loadBoard(S.id, { keepView: !boardId && S.items.size > 0 });
+  if (itemId && S.items.has(itemId)) { S.sel = new Set([itemId]); zoomFit(true, S.sel); }
+  S.orderDirty = true; schedule();
+  stage.focus({ preventScroll: true });
+};
+window.wbLeave = () => { commitEdit(); S.active = false; void flush(); saveView(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void poll(); });
+// The board's bar on a task: "Open on the whiteboard".
+window.openOnWhiteboard = (boardId, itemId) => { location.hash = `#wb/${boardId}/${itemId}`; };
+buildTools();
+
+// ── The tab itself ──────────────────────────────────────────────────────────
+function showTab(t, boardId, itemId) {
+  const toWb = t === 'wb';
+  if (!toWb && tab === 'wb') window.wbLeave();
+  tab = toWb ? 'wb' : 'tasks';
+  document.body.classList.toggle('wb', toWb);
+  $('#wb').hidden = !toWb;
+  $('#tabTasks').setAttribute('aria-pressed', String(!toWb));
+  $('#tabWb').setAttribute('aria-pressed', String(toWb));
+  try { localStorage.setItem('devtasks-tab', tab); } catch {}
+  if (toWb) { closeTask(); void window.wbEnter(boardId, itemId); history.replaceState(null, '', `#wb${S.id ? `/${S.id}` : ''}`); }
+  else { if (location.hash.startsWith('#wb')) history.replaceState(null, '', location.pathname + location.search); loadList(); }
+}
+const wbRoute = () => { const m = /^#wb(?:\/(B-\d{3,6}))?(?:\/([a-z0-9]{6,20}))?$/.exec(location.hash); if (m) showTab('wb', m[1], m[2]); };
+$('#tabTasks').addEventListener('click', () => showTab('tasks'));
+$('#tabWb').addEventListener('click', () => showTab('wb'));
+window.addEventListener('hashchange', wbRoute);
+wbRoute();
+if (location.hash === '' && (() => { try { return localStorage.getItem('devtasks-tab') === 'wb'; } catch { return false; } })() && key) showTab('wb');
+window.__wb = S; // for the tests of the page
+})();
+</script>
+</body>
+</html>

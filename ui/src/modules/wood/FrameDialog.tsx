@@ -13,6 +13,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { ofClass, relatedOf } from '../../engine/model';
+import { t } from '../../i18n';
 
 export type Header = { kind: string; section: string; plies: number };
 export type Rule = { maxWidth: number; kings: number; jacks: number; header: Header; sill: number };
@@ -23,12 +24,18 @@ export interface Spec {
   boards?: { layer: number; width: number; height: number }[];
   /** Prefabricated panels (decision 245): the longest panel, 0 for a frame built on site; the shortest. */
   panelMax?: number; panelMin?: number;
+  /** Further rows of studs, each in another layer of the build-up (a double stud wall, forum topic 519, decision 3740). */
+  rows?: FrameRow[];
 }
+/** A further row: its layer; its own section, spacing and grade (absent: the type's); its module's offset; whether its cavities are insulated. */
+export interface FrameRow { layer: number; studSection?: string; spacing?: number; grade?: string; offset?: number; insulation?: boolean }
 export interface Framed {
   problem?: string; length: number; height: number;
   members: { role: string; section: string; opening?: string | null; face: number[] }[];
   insulation: number[][]; counts: Record<string, number>; warnings: string[];
   panels?: [number, number][];
+  /** The preview's further rows, each framed like the first (decision 3740). */
+  rows?: (Framed & { row: number; layer: number })[];
 }
 
 export const SECTIONS = ['45x95 mm', '45x120 mm', '45x145 mm', '45x170 mm', '45x195 mm', '45x220 mm', '45x245 mm', '50x100 mm', '50x150 mm', '50x200 mm', '70x220 mm', '90x315 mm', '90x360 mm', '115x360 mm'];
@@ -374,6 +381,25 @@ export function FrameDialog() {
                         </div>
                       );
                     })}
+                    <p className="eyebrow">Further rows of studs</p>
+                    {layers.filter((l) => !l.core && !(spec.boards ?? []).some((b) => b.layer === l.index)).map((l) => {
+                      const r = (spec.rows ?? []).find((x) => x.layer === l.index);
+                      const setRow = (patch: Partial<FrameRow> | null) => set({ rows: patch === null
+                        ? (spec.rows ?? []).filter((x) => x.layer !== l.index)
+                        : [...(spec.rows ?? []).filter((x) => x.layer !== l.index), { ...(r ?? { layer: l.index }), ...patch }].sort((a, b) => a.layer - b.layer) });
+                      return (
+                        <div key={l.index} className="row wood-board wood-row" data-testid="wood-row" title="A second row of studs in this layer (a double stud wall): its own plates, studs and the openings' framing; its cavities insulated with the layer's material">
+                          <label className="row"><input type="checkbox" data-testid="wood-row-on" checked={Boolean(r)} onChange={(e) => setRow(e.target.checked ? {} : null)} /> {l.name} <span className="muted small">{formatLength(l.thickness)}</span></label>
+                          {r && <>
+                            <input list="wood-sections" className="wood-section" data-testid="wood-row-section" title="Its studs' section; blank: the type's" value={r.studSection ?? ''} onChange={(e) => setRow({ studSection: e.target.value || undefined })} placeholder={spec.studSection} />
+                            <LengthField metres={r.spacing ?? null} min={0.05} blank placeholder={formatLength(spec.spacing)} title="Its spacing; blank: the type's" onCommit={(v) => setRow({ spacing: v ?? undefined })} />
+                            <LengthField metres={r.offset ?? 0} min={0} title="How far its module is shifted from the first row's (staggered studs)" onCommit={(v) => setRow({ offset: v ?? 0 })} />
+                            <select value={r.grade ?? ''} title="Its grade; blank: the type's" onChange={(e) => setRow({ grade: e.target.value || undefined })}><option value="">{spec.grade}</option>{GRADES.map((g) => <option key={g}>{g}</option>)}</select>
+                            <label className="row" title="Its cavities filled with the layer's material"><input type="checkbox" checked={r.insulation !== false} onChange={(e) => setRow({ insulation: e.target.checked ? undefined : false })} /> Insulated</label>
+                          </>}
+                        </div>
+                      );
+                    })}
                     <p className="eyebrow">Openings</p>
                     <Mm label="Gap at the sides" value={spec.gapSide} onChange={(v) => set({ gapSide: v })} title="The rough opening is the door or window and these gaps" />
                     <Mm label="Gap on top" value={spec.gapTop} onChange={(v) => set({ gapTop: v })} />
@@ -403,6 +429,13 @@ export function FrameDialog() {
               </div>
               <div className="joinery-preview">
                 {on && preview && !preview.problem && <FrameElevation f={preview} />}
+                {on && preview && !preview.problem && (preview.rows ?? []).map((r) => (
+                  <div key={r.row} data-testid="wood-row-preview">
+                    <p className="muted small">{t('Row')} {r.row} · {layers.find((l) => l.index === r.layer)?.name ?? ''}</p>
+                    <FrameElevation f={r} height={160} />
+                    {r.warnings.map((w, i) => <p key={i} className="warn-text">{w}</p>)}
+                  </div>
+                ))}
                 {on && preview?.problem && <p className="error-text">{preview.problem}</p>}
                 {on && preview && !preview.problem && (
                   <>

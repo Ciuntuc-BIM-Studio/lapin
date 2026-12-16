@@ -65,7 +65,19 @@ Ca să vezi dacă pereții și golurile se aliniază, colorează fundalul: lâng
 
 ![Etajul desenat peste parter, cu parterul ca fundal](shots/underlay.webp)
 
+**Trace** din bara planului (<kbd>Alt</kbd>+<kbd>T</kbd>) ascunde fundalul și îl arată din nou dintr-un clic, fără să schimbe proiectul, ca Trace din Archicad; butonul cu săgeți de lângă el (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>) trece fundalul la nivelul de dedesubt, la cel de deasupra și la niciunul. Lista **Fundal** oferă și **Vederi și referințe**: orice altă vedere în plan (un plan de tavan reflectat, alt plan al unui nivel cu domeniul lui) sau o referință (mai jos) poate fi fundalul, câte una o dată.
+
 Fundalul doar te ajută să desenezi; nu se tipărește. Ca să tipărești pe un plan elementele altor niveluri, deschide proprietățile vederii de plan și alege-le în **Etaje afișate**. Poți arăta câteva niveluri sau pe toate, în halftone dacă vrei. Ușile, ferestrele, scările, mobilierul și celelalte elemente ale lor pe care un plan le desenează printr-un simbol își desenează simbolul, ca pe planul propriului nivel (tot în halftone când l-ai ales), iar pardoseala planului nu le ascunde. Un plan al cărui domeniu al vederii coboară sub propriul nivel (**Domeniul vederii**: **Jos** sau **Adâncimea vederii** pe nivelul de dedesubt, ori nelimitat) desenează și tot ce se află în acel domeniu, pe orice nivel ar sta, văzut de sus, cum desenează o secțiune ce îi cuprinde domeniul; cu domeniul pe propria pardoseală (implicit) arată doar nivelul lui. Scările, ușile, ferestrele, mobilierul și celelalte elemente pe care un plan le desenează printr-un simbol își păstrează acolo simbolul, la nivelul de detaliu al planului, ca pe planul propriului nivel (o scară întreagă, cu linia de pas și mâinile curente, fiindcă stă toată sub tăietură); când doar domeniul vederii le arată, sunt ascunse unde ceva văzut de plan stă deasupra lor, de exemplu un planșeu între ele sau peretele de deasupra unei uși. Pereții, planșeele și celelalte elemente se desenează prin conturul lor văzut de sus.
+
+## Referințe
+
+**Referințele** din browserul proiectului țin desene separat de orice vedere: o ridicare, un plan de situație, un desen scanat sau un PDF peste care calchiezi. Nu încarcă niciodată desenul propriu al unui plan, iar fiecare plan ține minte pe care le arată.
+
+- **+** face o referință și o deschide. Importă în ea un PDF, o imagine sau un DXF (**Fișier → Import**) sau desenează în ea, ca în orice vedere de desen; coordonatele ei sunt ale planului. **Fundal de așezare** din bara ei pune în spate, estompat, planul unui nivel sau o vedere în plan, ca să așezi desenul față de el; te poți prinde de el. Planul din care ai făcut-o o arată imediat.
+- În listă, fiecare rând lucrează pe planul din față: ochiul o arată sau o ascunde acolo, cursorul îi fixează opacitatea, **U**/**O** o desenează sub plan sau peste el, iar imprimanta o tipărește pe planșele acelui plan (oprită la început: o referință rămâne pe ecran până ceri altfel). Un dublu-clic sau **Editează referința** din meniul de clic dreapta o deschide; tot acolo sunt **Nu în acest plan** și **Șterge referința**.
+- Un plan se prinde de referințele pe care le arată; ele nu se selectează niciodată în el.
+- Un DXF legat (**Fișier → Import → Leagă DXF…**) apare și el: ochiul, opacitatea și **U**/**O** merg la fel, plan cu plan, iar imprimanta lui e **Printed on sheets** al legăturii.
+- Referințele sunt desene de lucru, nu elemente de construcție: nu se scriu în IFC și nu se cuantifică.
 
 ## Copierea pe alte niveluri
 

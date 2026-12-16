@@ -388,6 +388,19 @@ What stands on its level (a wall, a stair, a column, a floor, a beam, a railing,
 
 A drag in 3D always orbits the view, even when the cursor is on an element. To move a selected element by dragging it, press on it and hold still for a moment (the cursor turns into a move cursor), then drag: it moves the same way, from the point you pressed, snapped, and is placed where you let go. **View → Drag to move in 3D** turns this off, so that a drag on the selection orbits the view even after the hold.
 
+#### The gizmo
+
+**View → Gizmo** (also in **Preferences → Mouse**) puts a gizmo on the selection in 3D, in the middle of what is selected. It is an addition: grips, Move and Rotate stay as they are, and it is off until you turn it on.
+
+- The **red, green and blue arrows** move the selection along X, Y or Z; the **squares** between two arrows move it in their plane. A corner, a middle or a crossing of the model near the cursor gives the move its point, otherwise the grid's snap step rounds it.
+- The **rings** turn it. The blue ring (about the upright) turns any element, as Rotate does; the red and green rings, and the **small white cubes** that scale it (along one axis, or every way with the cube between the red and green arrows), are there when every element selected is a Studio solid: each turn or scale becomes a step of the solid (**Rotate**, **Scale**), listed with its other steps and redone when its sketch changes. Hold <kbd>Shift</kbd> to keep a turn to 15° and a scale to tenths.
+- Type a value while you drag, or click a handle without dragging and type in the box that opens: a length for an arrow, `a, b` for a square, degrees for a ring (`90` lays a Studio solid on its side), a factor or a percentage for a scale (`2`, `150%`). <kbd>Enter</kbd> applies it, <kbd>Esc</kbd> drops it.
+- Hold <kbd>Ctrl</kbd> as you let go to leave the original where it was and make a copy (moves and turns about the upright).
+- Drag the **white dot** in the middle to put the pivot on a point of the model (a corner to turn about, for example) without moving anything; a double click puts it back in the middle.
+- **World**, **Local** and **Plane** under the gizmo turn it along the model's axes, along the first element's own run (a wall's line, an object's rotation), or onto the Studio work plane when one is active (Sketch on face, a reference plane).
+
+Each drag is one undo step.
+
 ![A stair moved in 3D by its top step's corner onto the floor's corner](shots/model-3d-move.webp)
 
 ### Placing elements in 3D
