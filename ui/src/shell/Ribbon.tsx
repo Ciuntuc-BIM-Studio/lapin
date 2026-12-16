@@ -15,6 +15,7 @@ import { RichTooltip } from './RichTooltip';
 import { BrandName } from './BrandMark';
 import { useUi } from '../app/store';
 import { ribbonTabs } from '../platform/modules';
+import { useScope } from '../platform/scope';
 import { redo, undo, useSession } from '../engine/session';
 import { fileActions, GUEST_SECTIONS, hostSections, runFileAction, type FileSection } from './fileActions';
 import { openProject, projectTitle, recentProjects } from '../engine/files';
@@ -289,7 +290,9 @@ export function useRibbonTabs(): { tabs: RibbonTabDef[]; own: RibbonTabDef[]; ta
   // My tools (decision 479) stands first in every workspace; the tab the app opens on stays the first of the workspace.
   // The user's other tabs (decision 2780) follow the workspace's, in every workspace.
   const [first, ...more] = tabList(mineTabs);
-  const tabs = [myTabDef(MY_TAB, first.label, -1), ...own, ...more.map((t, i) => myTabDef(t.id, t.label, 1000 + i))];
+  // An edit scope's contextual tab (decision 3676) stands last, only while the scope is on.
+  const contextual = useScope((st) => st.scope?.tab);
+  const tabs = [myTabDef(MY_TAB, first.label, -1), ...own, ...more.map((t, i) => myTabDef(t.id, t.label, 1000 + i)), ...(contextual ? [contextual] : [])];
   const tabId = useUi((s) => s.tab) ?? own[0]?.id;
   return { tabs, own, tab: tabs.find((t) => t.id === tabId) ?? own[0] ?? tabs[0] };
 }

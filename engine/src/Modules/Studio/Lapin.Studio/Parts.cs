@@ -974,6 +974,16 @@ public static class Parts
             try { return Parts.Bodies(def, Values(def, null)); }
             catch (CommandException) { return null; }
         }
+
+        public IReadOnlyList<(string Name, string? Material, Solid Solid)> BodiesOf(JsonObject def, JsonObject? values, IServices? services)
+        {
+            PartBodies.Use(services);
+            return Parts.Bodies(def, Values(def, values));
+        }
+
+        public JsonObject Check(JsonNode? def) => Parts.Check(def);
+
+        public IReadOnlyDictionary<string, double> ValuesOf(JsonObject def, JsonObject? values) => Values(def, values);
     }
 
     public static void Register(IModuleRegistry r)
