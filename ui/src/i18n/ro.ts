@@ -1,6 +1,18 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "Punct temporar de urmărire",
+  "From (offset from a point)": "De la (decalaj de la un punct)",
+  "Mid between 2 points": "Mijloc între 2 puncte",
+  "Point filter .X": "Filtru de punct .X",
+  "Point filter .Y": "Filtru de punct .Y",
+  "pick the tracking point": "alege punctul de urmărire",
+  "pick the base point": "alege punctul de bază",
+  "pick the first point": "alege primul punct",
+  "pick the second point": "alege al doilea punct",
+  "pick the point to take X from": "alege punctul de la care se ia X",
+  "pick the point to take Y from": "alege punctul de la care se ia Y",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fixează ribbonul: rămâne deschis sub file",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Eliberează ribbonul: se ascunde după o unealtă sau un clic în afară și se deschide din filă",

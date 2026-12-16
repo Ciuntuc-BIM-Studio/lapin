@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "Midlertidigt sporingspunkt",
+  "From (offset from a point)": "Fra (forskydning fra et punkt)",
+  "Mid between 2 points": "Midt mellem 2 punkter",
+  "Point filter .X": "Punktfilter .X",
+  "Point filter .Y": "Punktfilter .Y",
+  "pick the tracking point": "vælg sporingspunktet",
+  "pick the base point": "vælg basispunktet",
+  "pick the first point": "vælg det første punkt",
+  "pick the second point": "vælg det andet punkt",
+  "pick the point to take X from": "vælg punktet X tages fra",
+  "pick the point to take Y from": "vælg punktet Y tages fra",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fastgør båndet: det forbliver åbent under fanerne",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Frigør båndet: det skjules efter et værktøj eller et klik udenfor og åbnes fra sin fane",

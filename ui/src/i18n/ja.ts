@@ -12,6 +12,18 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "一時トラッキング点",
+  "From (offset from a point)": "基準点から(点からのオフセット)",
+  "Mid between 2 points": "2点間の中点",
+  "Point filter .X": "点フィルター .X",
+  "Point filter .Y": "点フィルター .Y",
+  "pick the tracking point": "トラッキング点を指定",
+  "pick the base point": "基準点を指定",
+  "pick the first point": "1点目を指定",
+  "pick the second point": "2点目を指定",
+  "pick the point to take X from": "X を取る点を指定",
+  "pick the point to take Y from": "Y を取る点を指定",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "リボンを固定: タブの下で開いたままになります",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "リボンの固定を解除: ツールを使うか外をクリックすると隠れ、タブから開きます",

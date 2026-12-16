@@ -1,6 +1,18 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "Tillfällig spårningspunkt",
+  "From (offset from a point)": "Från (förskjutning från en punkt)",
+  "Mid between 2 points": "Mitt mellan 2 punkter",
+  "Point filter .X": "Punktfilter .X",
+  "Point filter .Y": "Punktfilter .Y",
+  "pick the tracking point": "välj spårningspunkten",
+  "pick the base point": "välj baspunkten",
+  "pick the first point": "välj den första punkten",
+  "pick the second point": "välj den andra punkten",
+  "pick the point to take X from": "välj punkten X hämtas från",
+  "pick the point to take Y from": "välj punkten Y hämtas från",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fäst menyfliken: den förblir öppen under flikarna",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Lossa menyfliken: den döljs efter ett verktyg eller ett klick utanför och öppnas från sin flik",

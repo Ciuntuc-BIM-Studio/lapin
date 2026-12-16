@@ -11,6 +11,18 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "Laikinas sekimo taškas",
+  "From (offset from a point)": "Nuo (poslinkis nuo taško)",
+  "Mid between 2 points": "Vidurys tarp 2 taškų",
+  "Point filter .X": "Taško filtras .X",
+  "Point filter .Y": "Taško filtras .Y",
+  "pick the tracking point": "nurodykite sekimo tašką",
+  "pick the base point": "nurodykite bazinį tašką",
+  "pick the first point": "nurodykite pirmąjį tašką",
+  "pick the second point": "nurodykite antrąjį tašką",
+  "pick the point to take X from": "nurodykite tašką, iš kurio imamas X",
+  "pick the point to take Y from": "nurodykite tašką, iš kurio imamas Y",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Prisegti juostą: ji lieka atvira po kortelėmis",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Atsegti juostą: ji paslepiama po įrankio ar paspaudimo šalia ir atsidaro iš savo kortelės",

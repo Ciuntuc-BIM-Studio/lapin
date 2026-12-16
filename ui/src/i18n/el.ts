@@ -1,6 +1,18 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "Προσωρινό σημείο ιχνηλάτησης",
+  "From (offset from a point)": "Από (μετατόπιση από ένα σημείο)",
+  "Mid between 2 points": "Μέσο μεταξύ 2 σημείων",
+  "Point filter .X": "Φίλτρο σημείου .X",
+  "Point filter .Y": "Φίλτρο σημείου .Y",
+  "pick the tracking point": "επιλέξτε το σημείο ιχνηλάτησης",
+  "pick the base point": "επιλέξτε το σημείο βάσης",
+  "pick the first point": "επιλέξτε το πρώτο σημείο",
+  "pick the second point": "επιλέξτε το δεύτερο σημείο",
+  "pick the point to take X from": "επιλέξτε το σημείο από το οποίο λαμβάνεται το X",
+  "pick the point to take Y from": "επιλέξτε το σημείο από το οποίο λαμβάνεται το Y",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Καρφίτσωμα της κορδέλας: μένει ανοιχτή κάτω από τις καρτέλες",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Ξεκαρφίτσωμα της κορδέλας: κρύβεται μετά από ένα εργαλείο ή ένα κλικ εκτός και ανοίγει από την καρτέλα της",

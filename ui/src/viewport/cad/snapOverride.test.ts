@@ -70,7 +70,7 @@ describe('the codes and the menu', () => {
   it('lists the same snaps and labels as SNAP_MODES, then None and Snap settings…', () => {
     openSnapOverrideMenu(100, 100);
     const items = useContextMenu.getState().items;
-    expect(items.map((i) => i.label)).toEqual([...SNAP_MODES.map((m) => SNAP_LABELS[m]), 'No snap (for this point)', 'Snap settings…']);
+    expect(items.map((i) => i.label)).toEqual([...SNAP_MODES.map((m) => SNAP_LABELS[m]), 'No snap (for this point)', 'Temporary track point', 'From (offset from a point)', 'Mid between 2 points', 'Point filter .X', 'Point filter .Y', 'Snap settings…']);
     expect(items.map((i) => i.label)).toContain('Wall axis');
     expect(items.map((i) => i.label)).toContain('Tangent');
     items.find((i) => i.label === 'Midpoint')!.onSelect();

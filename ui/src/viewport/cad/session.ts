@@ -25,6 +25,7 @@ import { arcThrough, arcTangent, bounds, bulgeAboutCentre, bulgeOfRadius, bulgeT
 import { mapShape } from '../insetMap';
 import { tp } from './prompts';
 import { SNAP_CODES, type SnapOverride } from './snaps';
+import { COMPOUND_CODES, type Compound } from './snapCompound';
 import { liveBegin, liveEnd } from '../liveInput';
 import { previousRef } from '../angleDims';
 import { traceBegin, traceEnd } from '../moveTrace';
@@ -175,6 +176,8 @@ interface CadState {
   osnap: boolean;
   /** Object Snap Override (forum topic 154): the one snap (or none) the next point uses; Ctrl + right click or a typed code (MID, END…) arms it, the point taken or Esc lets it go. */
   snapOverride: SnapOverride | null;
+  /** A snap of the override menu that takes more than one point (forum topics 154, 538): temporary track point, From, Mid between 2 points, .X and .Y filters. */
+  snapCompound: Compound | null;
   /** "Grid only": a lasting mode where only the grid's axes, their crossings and ends snap. */
   gridOnly: boolean;
   ortho: boolean;
@@ -218,7 +221,7 @@ interface CadState {
 
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
-  osnap: true, snapOverride: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
+  osnap: true, snapOverride: null, snapCompound: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
   offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, polySides: 6, polyCircum: false, fill: null, pen: null,
 }));
 
@@ -1671,7 +1674,7 @@ export function cancel(quiet = false): void {
   if (s.step?.escape) void Promise.resolve(s.step.escape()).catch(() => undefined);
   generation++;
   resetRecording();
-  useCad.setState({ command: null, step: null, buffer: '', snapOverride: null });
+  useCad.setState({ command: null, step: null, buffer: '', snapOverride: null, snapCompound: null });
   liveEnd('cad');
   traceEnd('cad');
 }
@@ -1777,7 +1780,8 @@ export const submit = serial(async (raw: string): Promise<void> => {
   const kw = text.toUpperCase();
   if (step.keywords?.[kw]) { await advance(step.keywords[kw]()); return; }
   // AutoCAD's snap codes while a point is asked (MID, END, CEN…): the next point takes only that snap. A step's own keyword of the same name went first.
-  if (step.want === 'point' && SNAP_CODES[kw]) { useCad.setState({ snapOverride: SNAP_CODES[kw] }); return; }
+  if (step.want === 'point' && SNAP_CODES[kw]) { useCad.setState({ snapOverride: SNAP_CODES[kw], snapCompound: null }); return; }
+  if (step.want === 'point' && COMPOUND_CODES[kw]) { useCad.setState({ snapCompound: { kind: COMPOUND_CODES[kw], pts: [] }, snapOverride: null }); return; }
   const n = step.scalar ? parseScalar(text, step.want !== 'point') : null;
   if (n != null && step.scalar) { await advance(step.scalar(n)); return; }
   if (step.want === 'point' || step.want === 'select' || step.want === 'pick' || step.want === 'none') {

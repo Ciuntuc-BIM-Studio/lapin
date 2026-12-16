@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "Временная точка отслеживания",
+  "From (offset from a point)": "От (смещение от точки)",
+  "Mid between 2 points": "Середина между 2 точками",
+  "Point filter .X": "Фильтр точки .X",
+  "Point filter .Y": "Фильтр точки .Y",
+  "pick the tracking point": "укажите точку отслеживания",
+  "pick the base point": "укажите базовую точку",
+  "pick the first point": "укажите первую точку",
+  "pick the second point": "укажите вторую точку",
+  "pick the point to take X from": "укажите точку, откуда берётся X",
+  "pick the point to take Y from": "укажите точку, откуда берётся Y",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Закрепить ленту: она остаётся открытой под вкладками",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Открепить ленту: она скрывается после инструмента или щелчка снаружи и открывается из своей вкладки",

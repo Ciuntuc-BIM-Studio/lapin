@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "ຈຸດຕິດຕາມຊົ່ວຄາວ",
+  "From (offset from a point)": "ຈາກ (ໄລຍະຍ້າຍຈາກຈຸດໜຶ່ງ)",
+  "Mid between 2 points": "ກາງລະຫວ່າງ 2 ຈຸດ",
+  "Point filter .X": "ຕົວກອງຈຸດ .X",
+  "Point filter .Y": "ຕົວກອງຈຸດ .Y",
+  "pick the tracking point": "ເລືອກຈຸດຕິດຕາມ",
+  "pick the base point": "ເລືອກຈຸດຖານ",
+  "pick the first point": "ເລືອກຈຸດທຳອິດ",
+  "pick the second point": "ເລືອກຈຸດທີສອງ",
+  "pick the point to take X from": "ເລືອກຈຸດທີ່ຈະເອົາຄ່າ X",
+  "pick the point to take Y from": "ເລືອກຈຸດທີ່ຈະເອົາຄ່າ Y",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ປັກໝຸດ ribbon: ມັນເປີດຄ້າງໄວ້ໃຕ້ແຖບ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "ຖອດໝຸດ ribbon: ມັນຖືກເຊື່ອງຫຼັງໃຊ້ເຄື່ອງມື ຫຼື ກົດພາຍນອກ ແລະ ເປີດຈາກແຖບຂອງມັນ",

@@ -5,6 +5,7 @@ import { t } from '../../i18n';
 import type { Vec2 } from '../../platform/module';
 import type { SnapMode } from './snaps';
 import { overrideLabel } from './snapOverride';
+import { compoundLabel, compoundMiddle, compoundPrompt } from './snapCompound';
 import { polylines, type Shape } from './shapes';
 import { movedShape, useCad } from './session';
 import type { Aimed } from './aim';
@@ -80,6 +81,7 @@ const onClosePoint = (cursor: Vec2, close: Vec2 | null | undefined): boolean => 
 export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; toScreen: ToScreen; closeAt?: Vec2 | null }) {
   const step = useCad((s) => s.step);
   const override = useCad((s) => s.snapOverride);
+  const compound = useCad((s) => s.snapCompound);
   const live = useLive();
   // The marker's size (Grid and snaps → Snap markers, forum topic 403): its glyph scaled round the point, its lines kept as thick.
   const k = usePrefs((p) => p.snapLook.markerSize);
@@ -130,6 +132,9 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       {labels.map((l, i) => { const q = toScreen(l.at); return <text key={`t${i}`} className="cad-preview-text" x={q.x} y={q.y - 4} textAnchor="middle">{l.text}</text>; })}
       {cue && !aimed.mode && <text className="cad-preview-text cad-hv-cue" data-testid="hv-cue" x={c.x + 9} y={c.y - 9}>{cue}</text>}
       {!aimed.mode && (aimed.lock === 'parallel' || aimed.lock === 'tangent') && <text className="cad-preview-text" x={c.x + 9} y={c.y - 9}>{t(aimed.lock === 'parallel' ? 'Parallel' : 'Tangent')}</text>}
+      {compound && compound.pts.map((q, i) => { const s = toScreen(q); return <path key={`cp${i}`} className="cad-acquired" data-testid="snap-compound-point" d={`M${s.x - 5},${s.y}H${s.x + 5}M${s.x},${s.y - 5}V${s.y + 5}`} />; })}
+      {compound && (() => { const m = compoundMiddle(compound, aimed.point); if (!m) return null; const s = toScreen(m); return <path className="cad-acquired" data-testid="snap-compound-middle" d={`M${s.x - 4},${s.y - 4}L${s.x + 4},${s.y + 4}M${s.x - 4},${s.y + 4}L${s.x + 4},${s.y - 4}`} />; })()}
+      {compound && <text className="cad-preview-text cad-snap-override" data-testid="snap-compound" x={c.x + 9} y={c.y + 22}>{`${t(compoundLabel(compound.kind))}: ${t(compoundPrompt(compound))} · ${t('Esc cancels')}`}</text>}
       {override && <text className="cad-preview-text cad-snap-override" data-testid="snap-override" x={c.x + 9} y={c.y + 22}>{`${t('Snap')}: ${t(overrideLabel(override))} · ${t('Esc cancels')}`}</text>}
       {closeAt && onClosePoint(c, toScreen(closeAt))
         ? <g className="cad-snap cad-snap-close" data-testid="snap-close"><Glyph mode="endpoint" x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{t('Close')}</text></g>

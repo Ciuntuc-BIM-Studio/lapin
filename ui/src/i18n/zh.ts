@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "临时追踪点",
+  "From (offset from a point)": "自(从某点偏移)",
+  "Mid between 2 points": "两点之间的中点",
+  "Point filter .X": "点过滤器 .X",
+  "Point filter .Y": "点过滤器 .Y",
+  "pick the tracking point": "指定追踪点",
+  "pick the base point": "指定基点",
+  "pick the first point": "指定第一点",
+  "pick the second point": "指定第二点",
+  "pick the point to take X from": "指定取 X 的点",
+  "pick the point to take Y from": "指定取 Y 的点",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "固定功能区：它在选项卡下方保持打开",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "取消固定功能区：使用工具或在外部单击后它会隐藏，并从其选项卡打开",

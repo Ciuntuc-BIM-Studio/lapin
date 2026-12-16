@@ -1,6 +1,18 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "จุดติดตามชั่วคราว",
+  "From (offset from a point)": "จาก (ระยะเลื่อนจากจุดหนึ่ง)",
+  "Mid between 2 points": "กึ่งกลางระหว่าง 2 จุด",
+  "Point filter .X": "ตัวกรองจุด .X",
+  "Point filter .Y": "ตัวกรองจุด .Y",
+  "pick the tracking point": "เลือกจุดติดตาม",
+  "pick the base point": "เลือกจุดฐาน",
+  "pick the first point": "เลือกจุดแรก",
+  "pick the second point": "เลือกจุดที่สอง",
+  "pick the point to take X from": "เลือกจุดที่จะนำค่า X มาใช้",
+  "pick the point to take Y from": "เลือกจุดที่จะนำค่า Y มาใช้",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ปักหมุดริบบิน: เปิดค้างไว้ใต้แท็บ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "เลิกปักหมุดริบบิน: ซ่อนหลังใช้เครื่องมือหรือคลิกด้านนอก และเปิดจากแท็บของมัน",

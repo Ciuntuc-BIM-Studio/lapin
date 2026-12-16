@@ -43,13 +43,14 @@ import { clearShown, hiddenInDrawing, publishShown } from './cad/shown';
 import { drawOrderItems, isDrafted } from './drawOrder';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
-import { setDatum, useDatum } from './datum';
+import { fromBase, setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
 import { useCadCanvas, type Aimed } from './cad/aim';
 import { CommandLine } from './cad/CommandLine';
 import { doubleClickStep, feedPoint, finishStep, frameArg, useCad } from './cad/session';
 import { toolMenuItems } from './cad/toolMenu';
 import { overridePress, spendOverride } from './cad/snapOverride';
+import { takeCompound } from './cad/snapCompound';
 import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import { clearLiveRise, inModel, setLiveRise, viewFrameAt } from './viewFrame';
@@ -640,7 +641,9 @@ export function DrawingView() {
           const { raw, aimed } = at(e);
           const step = useCad.getState().step;
           const taken = liveTaken(aimed.point);
-          const where = taken?.point ?? aimed.point;
+          const compound = takeCompound(taken?.point ?? aimed.point);
+          if (compound.consumed) { if (compound.track) acquire(compound.track); if (compound.base) fromBase(compound.base); return; }
+          const where = compound.point;
           if (step) { void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : where, undefined, step.snap ? where : undefined); acquire(where); return; }
           if (gestureClick(where, raw, taken?.typed)) return;
           // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.

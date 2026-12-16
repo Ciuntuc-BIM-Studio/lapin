@@ -3,6 +3,18 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "Punto di tracciamento temporaneo",
+  "From (offset from a point)": "Da (scostamento da un punto)",
+  "Mid between 2 points": "Metà tra 2 punti",
+  "Point filter .X": "Filtro punto .X",
+  "Point filter .Y": "Filtro punto .Y",
+  "pick the tracking point": "scegli il punto di tracciamento",
+  "pick the base point": "scegli il punto base",
+  "pick the first point": "scegli il primo punto",
+  "pick the second point": "scegli il secondo punto",
+  "pick the point to take X from": "scegli il punto da cui prendere X",
+  "pick the point to take Y from": "scegli il punto da cui prendere Y",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fissa la barra multifunzione: resta aperta sotto le schede",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Sblocca la barra multifunzione: si nasconde dopo uno strumento o un clic fuori e si apre dalla sua scheda",

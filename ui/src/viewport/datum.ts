@@ -37,3 +37,8 @@ export function datumHere(): boolean {
 
 /** A point `dx`, `dy` from the reference point, as typed. */
 export const fromDatum = (d: Vec2, dx: number, dy: number): Vec2 => ({ x: d.x + dx, y: d.y + dy });
+
+/** From (the override menu, forum topics 154 and 538): the base picked becomes the temporary reference point where a tool waits for a point; a command takes typed offsets from its last point instead. */
+export function fromBase(base: Vec2): void {
+  if (datumWanted()) setDatum(base, 'xy');
+}

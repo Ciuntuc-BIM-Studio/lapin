@@ -17,6 +17,18 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
+  "Temporary track point": "נקודת מעקב זמנית",
+  "From (offset from a point)": "מ… (היסט מנקודה)",
+  "Mid between 2 points": "אמצע בין 2 נקודות",
+  "Point filter .X": "מסנן נקודה .X",
+  "Point filter .Y": "מסנן נקודה .Y",
+  "pick the tracking point": "בחר את נקודת המעקב",
+  "pick the base point": "בחר את נקודת הבסיס",
+  "pick the first point": "בחר את הנקודה הראשונה",
+  "pick the second point": "בחר את הנקודה השנייה",
+  "pick the point to take X from": "בחר את הנקודה שממנה נלקח X",
+  "pick the point to take Y from": "בחר את הנקודה שממנה נלקח Y",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "הצמד את הסרט: הוא נשאר פתוח מתחת ללשוניות",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "בטל הצמדה של הסרט: הוא מוסתר אחרי כלי או לחיצה מחוצה לו ונפתח מהלשונית שלו",

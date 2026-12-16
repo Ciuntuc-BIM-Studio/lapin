@@ -77,7 +77,7 @@ import { doubleClickEdit } from './doubleClickEdit';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
 import { placeAlong, placeAlongStepped, useStepAlong } from '../platform/anchor';
-import { setDatum, useDatum } from './datum';
+import { fromBase, setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
 import { snapShapes, useCadCanvas, type Aimed, type OwnGuide } from './cad/aim';
 import { WALL_CLASSES, elementCenters, elementCurves, gridAxisShapes, wallAxes, wallAxisPoints } from './cad/elementSnaps';
@@ -91,6 +91,7 @@ import { ask, numberField } from '../shell/AskBox';
 import { doubleClickStep, feedPoint, finishStep, startCommand, useCad } from './cad/session';
 import { toolMenuItems } from './cad/toolMenu';
 import { overridePress, spendOverride } from './cad/snapOverride';
+import { takeCompound } from './cad/snapCompound';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import type { Shape } from './cad/shapes';
@@ -758,7 +759,10 @@ export function PlanView() {
   const click = useLeanCallback((p0: Vec2, raw: Vec2, add: boolean, typed0?: number, leaf = false, mods?: Mods) => {
     // A typed length, angle, width or height holds: the click gives the direction only, as the preview showed.
     const taken = liveTaken(p0);
-    const p = taken?.point ?? p0;
+    // The override menu's compound snaps (temporary track point, From, Mid between 2 points, .X/.Y): a click they take places nothing.
+    const compound = takeCompound(taken?.point ?? p0);
+    if (compound.consumed) { if (compound.track) acquire(compound.track); if (compound.base) fromBase(compound.base); return; }
+    const p = compound.point;
     const typed = typed0 ?? taken?.typed;
     // Parallel or Perpendicular armed (forum topic 358): this click picks the reference edge, it places no point.
     if (useRefDirection.getState().arming && refServed) {

@@ -10,6 +10,7 @@ import { openContextMenu, type MenuItem } from '../../shell/ContextMenu';
 import { SNAP_LABELS, openSnapMenu } from '../../shell/CursorCoords';
 import { useCad } from './session';
 import { type SnapOverride } from './snaps';
+import { armCompound, compoundLabel, COMPOUND_KINDS } from './snapCompound';
 
 export const overrideLabel = (o: SnapOverride): string => (o === 'none' ? 'No snap (for this point)' : SNAP_LABELS[o]);
 
@@ -30,6 +31,7 @@ export function openSnapOverrideMenu(x: number, y: number): void {
   const items: MenuItem[] = [
     ...SNAP_MODES.map((m) => ({ label: SNAP_LABELS[m], checked: cur === m, onSelect: () => armSnapOverride(m) })),
     { label: overrideLabel('none'), checked: cur === 'none', onSelect: () => armSnapOverride('none') },
+    ...COMPOUND_KINDS.map((k) => ({ label: compoundLabel(k), checked: useCad.getState().snapCompound?.kind === k, onSelect: () => armCompound(k) })),
     { label: 'Snap settings…', onSelect: () => openSnapMenu(x, y) },
   ];
   openContextMenu(x, Math.max(8, y - items.length * 14), items);
