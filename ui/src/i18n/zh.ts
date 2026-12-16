@@ -12735,6 +12735,19 @@ export const ZH: Record<string, string> = {
   "Turn about Z": "绕轴旋转 Z",
   "Move along Z": "沿轴移动 Z",
   "Scale along Z": "沿轴缩放 Z",
+  "Animals": "动物",
+  "See-through": "透明",
+  "Billboards": "广告牌",
+  "Pick a colour": "选取颜色",
+  "As placed": "按放置方向",
+  "Turns to the camera": "转向相机",
+  "Faces the camera every way": "从各方向面向相机",
+  "Click the colour to make see-through": "点击要变为透明的颜色",
+  "Pick a colour on the preview: it becomes see-through": "在预览中选取颜色：它将变为透明",
+  "How its figures face the camera in 3D": "其人物在 3D 中如何面向相机",
+  "This project: cards": "此项目：卡片",
+  "Faces the camera": "面向相机",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "背景透明的 PNG 作为剪影显示；类型的每个人物采用其高度和宽度。广告牌在 3D 中转向相机。粘贴图片 (Ctrl+V) 或从文件添加。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

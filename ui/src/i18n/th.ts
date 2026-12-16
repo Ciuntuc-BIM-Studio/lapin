@@ -18919,6 +18919,19 @@ export const TH: Record<string, string> = {
   "Turn about Z": "หมุนรอบ Z",
   "Move along Z": "ย้ายตาม Z",
   "Scale along Z": "ปรับขนาดตาม Z",
+  "Animals": "สัตว์",
+  "See-through": "โปร่งใส",
+  "Billboards": "ป้ายภาพ",
+  "Pick a colour": "เลือกสี",
+  "As placed": "ตามที่วางไว้",
+  "Turns to the camera": "หันเข้าหากล้อง",
+  "Faces the camera every way": "หันหน้าเข้าหากล้องทุกทิศ",
+  "Click the colour to make see-through": "คลิกสีที่จะทำให้โปร่งใส",
+  "Pick a colour on the preview: it becomes see-through": "เลือกสีบนภาพตัวอย่าง: สีนั้นจะโปร่งใส",
+  "How its figures face the camera in 3D": "ตัวละครของชนิดนี้หันหน้าเข้าหากล้องใน 3D อย่างไร",
+  "This project: cards": "โครงการนี้: การ์ด",
+  "Faces the camera": "หันหน้าเข้าหากล้อง",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG ที่มีพื้นหลังโปร่งใสจะเป็นภาพตัด แต่ละตัวของชนิดใช้ความสูงและความกว้างของชนิด ป้ายภาพหันเข้าหากล้องใน 3D วางภาพ (Ctrl+V) หรือเพิ่มจากไฟล์.",
 };
 
 /** Phrases with a number or a name in them. */

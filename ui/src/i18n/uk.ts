@@ -18897,6 +18897,19 @@ export const UK: Record<string, string> = {
   "Turn about Z": "Повернути навколо Z",
   "Move along Z": "Перемістити вздовж Z",
   "Scale along Z": "Масштабувати вздовж Z",
+  "Animals": "Тварини",
+  "See-through": "Прозорість",
+  "Billboards": "Білборди",
+  "Pick a colour": "Вибрати колір",
+  "As placed": "Як розміщено",
+  "Turns to the camera": "Повертається до камери",
+  "Faces the camera every way": "Дивиться на камеру з будь-якого боку",
+  "Click the colour to make see-through": "Клацніть колір, який стане прозорим",
+  "Pick a colour on the preview: it becomes see-through": "Виберіть колір на прев’ю: він стане прозорим",
+  "How its figures face the camera in 3D": "Як його фігури дивляться на камеру в 3D",
+  "This project: cards": "Цей проєкт: картки",
+  "Faces the camera": "Дивиться на камеру",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG із прозорим тлом стоїть як вирізка; кожна фігура типу бере його висоту й ширину. Білборд повертається до камери в 3D. Вставте зображення (Ctrl+V) або додайте його з файлу.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

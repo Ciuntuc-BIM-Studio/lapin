@@ -18897,6 +18897,19 @@ export const RU: Record<string, string> = {
   "Turn about Z": "Повернуть вокруг Z",
   "Move along Z": "Переместить вдоль Z",
   "Scale along Z": "Масштабировать вдоль Z",
+  "Animals": "Животные",
+  "See-through": "Прозрачность",
+  "Billboards": "Билборды",
+  "Pick a colour": "Выбрать цвет",
+  "As placed": "Как размещено",
+  "Turns to the camera": "Поворачивается к камере",
+  "Faces the camera every way": "Смотрит на камеру с любой стороны",
+  "Click the colour to make see-through": "Щёлкните цвет, который станет прозрачным",
+  "Pick a colour on the preview: it becomes see-through": "Выберите цвет на превью: он станет прозрачным",
+  "How its figures face the camera in 3D": "Как его фигуры смотрят на камеру в 3D",
+  "This project: cards": "Этот проект: карточки",
+  "Faces the camera": "Смотрит на камеру",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG с прозрачным фоном стоит как вырезка; каждая фигура типа берёт его высоту и ширину. Билборд поворачивается к камере в 3D. Вставьте изображение (Ctrl+V) или добавьте его из файла.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

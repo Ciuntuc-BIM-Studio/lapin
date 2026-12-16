@@ -18919,6 +18919,19 @@ export const SV: Record<string, string> = {
   "Turn about Z": "Vrid kring Z",
   "Move along Z": "Flytta längs Z",
   "Scale along Z": "Skala längs Z",
+  "Animals": "Djur",
+  "See-through": "Genomskinlig",
+  "Billboards": "Billboards",
+  "Pick a colour": "Välj en färg",
+  "As placed": "Som placerad",
+  "Turns to the camera": "Vänder sig mot kameran",
+  "Faces the camera every way": "Vänd mot kameran från alla håll",
+  "Click the colour to make see-through": "Klicka på färgen som ska bli genomskinlig",
+  "Pick a colour on the preview: it becomes see-through": "Välj en färg i förhandsvisningen: den blir genomskinlig",
+  "How its figures face the camera in 3D": "Hur dess figurer vänder sig mot kameran i 3D",
+  "This project: cards": "Detta projekt: kort",
+  "Faces the camera": "Vänd mot kameran",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "En PNG med genomskinlig bakgrund står som en urklippt figur; varje figur av en typ tar dess höjd och bredd. En billboard vänder sig mot kameran i 3D. Klistra in en bild (Ctrl+V) eller lägg till en från en fil.",
 };
 
 /** Phrases with a number or a name in them. */

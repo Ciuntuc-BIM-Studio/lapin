@@ -18862,6 +18862,19 @@ export const EL: Record<string, string> = {
   "Turn about Z": "Περιστροφή γύρω από Z",
   "Move along Z": "Μετακίνηση κατά μήκος Z",
   "Scale along Z": "Κλιμάκωση κατά μήκος Z",
+  "Animals": "Ζώα",
+  "See-through": "Διαφανές",
+  "Billboards": "Πινακίδες",
+  "Pick a colour": "Επιλογή χρώματος",
+  "As placed": "Όπως τοποθετήθηκε",
+  "Turns to the camera": "Στρέφεται προς την κάμερα",
+  "Faces the camera every way": "Κοιτά την κάμερα από κάθε πλευρά",
+  "Click the colour to make see-through": "Κάντε κλικ στο χρώμα που θα γίνει διαφανές",
+  "Pick a colour on the preview: it becomes see-through": "Επιλέξτε χρώμα στην προεπισκόπηση: γίνεται διαφανές",
+  "How its figures face the camera in 3D": "Πώς οι φιγούρες του κοιτούν την κάμερα στο 3D",
+  "This project: cards": "Αυτό το έργο: κάρτες",
+  "Faces the camera": "Κοιτά την κάμερα",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Ένα PNG με διαφανές φόντο στέκεται ως αποκομμένο· κάθε φιγούρα ενός τύπου παίρνει το ύψος και το πλάτος του. Μια πινακίδα στρέφεται προς την κάμερα στο 3D. Επικολλήστε μια εικόνα (Ctrl+V) ή προσθέστε μία από αρχείο.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

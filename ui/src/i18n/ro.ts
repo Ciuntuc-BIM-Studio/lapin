@@ -12696,6 +12696,19 @@ export const RO: Record<string, string> = {
   "Turn about Z": "Rotește în jurul lui Z",
   "Move along Z": "Mută de-a lungul lui Z",
   "Scale along Z": "Scalează de-a lungul lui Z",
+  "Animals": "Animale",
+  "See-through": "Transparent",
+  "Billboards": "Billboard-uri",
+  "Pick a colour": "Alege o culoare",
+  "As placed": "Cum a fost așezat",
+  "Turns to the camera": "Se întoarce spre cameră",
+  "Faces the camera every way": "Privește camera din orice parte",
+  "Click the colour to make see-through": "Dă clic pe culoarea de făcut transparentă",
+  "Pick a colour on the preview: it becomes see-through": "Alege o culoare pe previzualizare: devine transparentă",
+  "How its figures face the camera in 3D": "Cum privesc figurile lui camera în 3D",
+  "This project: cards": "Acest proiect: cartoane",
+  "Faces the camera": "Privește camera",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Un PNG cu fundal transparent stă ca decupaj; fiecare figură a unui tip îi ia înălțimea și lățimea. Un billboard se întoarce spre cameră în 3D. Lipește o imagine (Ctrl+V) sau adaug-o dintr-un fișier.",
 };
 
 /** Phrases with a number or a name in them. */

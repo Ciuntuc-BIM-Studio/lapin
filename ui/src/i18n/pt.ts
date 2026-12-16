@@ -12740,6 +12740,19 @@ export const PT: Record<string, string> = {
   "Turn about Z": "Girar em torno de Z",
   "Move along Z": "Mover ao longo de Z",
   "Scale along Z": "Escalar ao longo de Z",
+  "Animals": "Animais",
+  "See-through": "Transparente",
+  "Billboards": "Billboards",
+  "Pick a colour": "Escolha uma cor",
+  "As placed": "Como foi colocado",
+  "Turns to the camera": "Vira para a câmera",
+  "Faces the camera every way": "Encara a câmera de qualquer lado",
+  "Click the colour to make see-through": "Clique na cor que ficará transparente",
+  "Pick a colour on the preview: it becomes see-through": "Escolha uma cor na prévia: ela fica transparente",
+  "How its figures face the camera in 3D": "Como suas figuras encaram a câmera em 3D",
+  "This project: cards": "Este projeto: cartões",
+  "Faces the camera": "Encara a câmera",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "Um PNG com fundo transparente fica recortado; cada figura de um tipo assume sua altura e largura. Um billboard vira para a câmera em 3D. Cole uma imagem (Ctrl+V) ou adicione-a de um arquivo.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

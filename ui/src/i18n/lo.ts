@@ -12796,6 +12796,19 @@ export const LO: Record<string, string> = {
   "Turn about Z": "ໝູນອ້ອມ Z",
   "Move along Z": "ຍ້າຍຕາມ Z",
   "Scale along Z": "ປັບຂະໜາດຕາມ Z",
+  "Animals": "ສັດ",
+  "See-through": "ໂປ່ງໃສ",
+  "Billboards": "ປ້າຍຮູບ",
+  "Pick a colour": "ເລືອກສີ",
+  "As placed": "ຕາມທີ່ວາງໄວ້",
+  "Turns to the camera": "ຫັນໄປຫາກ້ອງ",
+  "Faces the camera every way": "ຫັນໜ້າຫາກ້ອງທຸກທິດ",
+  "Click the colour to make see-through": "ຄລິກສີທີ່ຈະເຮັດໃຫ້ໂປ່ງໃສ",
+  "Pick a colour on the preview: it becomes see-through": "ເລືອກສີໃນຕົວຢ່າງ: ມັນຈະໂປ່ງໃສ",
+  "How its figures face the camera in 3D": "ຮູບຂອງມັນຫັນໜ້າຫາກ້ອງແນວໃດໃນ 3D",
+  "This project: cards": "ໂຄງການນີ້: ບັດ",
+  "Faces the camera": "ຫັນໜ້າຫາກ້ອງ",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG ທີ່ມີພື້ນຫຼັງໂປ່ງໃສຈະເປັນຮູບຕັດ; ແຕ່ລະຮູບຂອງປະເພດໃຊ້ຄວາມສູງ ແລະ ຄວາມກວ້າງຂອງມັນ. ປ້າຍຮູບຫັນໄປຫາກ້ອງໃນ 3D. ວາງຮູບ (Ctrl+V) ຫຼື ເພີ່ມຈາກໄຟລ໌.",
 };
 
 /** Phrases with a number or a name in them. */

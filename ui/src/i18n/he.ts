@@ -19019,6 +19019,19 @@ export const HE: Record<string, string> = {
   "Turn about Z": "סיבוב סביב Z",
   "Move along Z": "הזזה לאורך Z",
   "Scale along Z": "קנה מידה לאורך Z",
+  "Animals": "בעלי חיים",
+  "See-through": "שקוף",
+  "Billboards": "שלטי פרסום",
+  "Pick a colour": "בחירת צבע",
+  "As placed": "כפי שהוצב",
+  "Turns to the camera": "פונה אל המצלמה",
+  "Faces the camera every way": "פונה אל המצלמה מכל צד",
+  "Click the colour to make see-through": "לחצו על הצבע שיהפוך לשקוף",
+  "Pick a colour on the preview: it becomes see-through": "בחרו צבע בתצוגה המקדימה: הוא יהפוך לשקוף",
+  "How its figures face the camera in 3D": "כיצד הדמויות שלו פונות אל המצלמה בתלת־ממד",
+  "This project: cards": "פרויקט זה: כרטיסים",
+  "Faces the camera": "פונה אל המצלמה",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG עם רקע שקוף עומד כגזיר; כל דמות מסוג מקבלת את הגובה והרוחב שלו. שלט פרסום פונה אל המצלמה בתלת־ממד. הדביקו תמונה (Ctrl+V) או הוסיפו מקובץ.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

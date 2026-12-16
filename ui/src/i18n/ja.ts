@@ -19252,6 +19252,19 @@ export const JA: Record<string, string> = {
   "Turn about Z": "回転：軸 Z",
   "Move along Z": "移動：軸 Z",
   "Scale along Z": "拡大縮小：軸 Z",
+  "Animals": "動物",
+  "See-through": "透過",
+  "Billboards": "ビルボード",
+  "Pick a colour": "色を選ぶ",
+  "As placed": "配置したまま",
+  "Turns to the camera": "カメラの方を向く",
+  "Faces the camera every way": "どの方向からもカメラを向く",
+  "Click the colour to make see-through": "透明にする色をクリック",
+  "Pick a colour on the preview: it becomes see-through": "プレビューで色を選ぶと透明になります",
+  "How its figures face the camera in 3D": "3D でその人物がカメラを向く方法",
+  "This project: cards": "このプロジェクト：カード",
+  "Faces the camera": "カメラを向く",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "背景が透明な PNG は切り抜きとして立ちます。種類の各人物はその高さと幅を取ります。ビルボードは 3D でカメラの方を向きます。画像を貼り付ける (Ctrl+V) か、ファイルから追加します。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

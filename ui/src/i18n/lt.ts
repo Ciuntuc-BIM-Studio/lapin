@@ -18887,6 +18887,19 @@ export const LT: Record<string, string> = {
   "Turn about Z": "Pasukti apie Z",
   "Move along Z": "Perkelti išilgai Z",
   "Scale along Z": "Keisti mastelį išilgai Z",
+  "Animals": "Gyvūnai",
+  "See-through": "Permatomas",
+  "Billboards": "Reklaminiai skydai",
+  "Pick a colour": "Pasirinkti spalvą",
+  "As placed": "Kaip padėta",
+  "Turns to the camera": "Pasisuka į kamerą",
+  "Faces the camera every way": "Žiūri į kamerą iš bet kurios pusės",
+  "Click the colour to make see-through": "Spustelėkite spalvą, kuri taps permatoma",
+  "Pick a colour on the preview: it becomes see-through": "Pasirinkite spalvą peržiūroje: ji taps permatoma",
+  "How its figures face the camera in 3D": "Kaip jo figūros žiūri į kamerą 3D",
+  "This project: cards": "Šis projektas: kortelės",
+  "Faces the camera": "Žiūri į kamerą",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG su permatomu fonu stovi kaip iškarpa; kiekviena tipo figūra perima jo aukštį ir plotį. Reklaminis skydas 3D pasisuka į kamerą. Įklijuokite paveikslėlį (Ctrl+V) arba pridėkite jį iš failo.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

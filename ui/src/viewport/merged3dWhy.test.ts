@@ -37,6 +37,9 @@ describe('why an element draws alone', () => {
     expect(why(lit)).toBe('lit');
     const hooked = element('d', 0); hooked.children[0].onBeforeRender = () => undefined;
     expect(why(hooked)).toBe('hook');
+    // A billboard (in-app idea #312) turns to the camera as it draws: its own reason, not a bare hook.
+    const card = element('d2', 0); card.children[0].userData.billboard = 'upright'; card.children[0].onBeforeRender = () => undefined;
+    expect(why(card)).toBe('billboard');
     const points = element('e', 0); points.add(new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial()));
     expect(why(points)).toBe('points');
     const multi = element('f', 0); (multi.children[0] as THREE.Mesh).material = [new THREE.MeshBasicMaterial(), new THREE.MeshBasicMaterial()];

@@ -265,6 +265,8 @@ export type MergeWhy =
   | 'empty'
   /** Lit by its own lights' shader (userData.lit), or a hook run before its drawing (onBeforeRender). */
   | 'lit' | 'hook'
+  /** A billboard (in-app idea #312, decision 3727): its picture turned to the camera as it is drawn, so never in a batch. */
+  | 'billboard'
   /** Silhouette lines whose attributes the batches cannot carry. */
   | 'silhouette'
   /** Points, sprites, instanced, skinned or batched meshes, fat lines (LineSegments2), a line strip. */
@@ -297,6 +299,7 @@ export function mergeable(object: THREE.Object3D, why?: { reason?: MergeWhy }): 
     const lv = level(c);
     if (lv === 'coarser' || (!c.visible && lv !== 'finest')) continue;
     if (c.userData.lit) return no('lit');
+    if (c.userData.billboard) return no('billboard');
     if (c.onBeforeRender !== BASE_BEFORE) return no('hook');
     // A curved surface's silhouettes (silhouettes.ts) merge into batches of their own, which carry each corner's other end and
     // the two faces' normals (forum topic 391, decision 2270: a tower's furniture drew 30,000 line sets of its own).

@@ -10,7 +10,10 @@
 import { ColourField } from '../../shell/ColourField';
 import { create } from 'zustand';
 import { CarFront, PersonStanding, Users } from 'lucide-react';
-import type { ToolDef } from '../../platform/module';
+import type { PlaceEntry, ToolDef } from '../../platform/module';
+import { activate } from '../../platform/modules';
+import { useUi } from '../../app/store';
+import { formatLength } from '../../engine/unitsStore';
 import type { NodeDto } from '../../engine/protocol';
 import { execute, useSession } from '../../engine/session';
 import { NumberField } from '../../shell/cells';
@@ -36,7 +39,7 @@ export type EntourageKind = (typeof ENTOURAGE_KINDS)[number]['key'];
 export const kindOf = (key: unknown) => ENTOURAGE_KINDS.find((k) => k.key === key) ?? ENTOURAGE_KINDS[0];
 
 /** A kind of the project's own, made from one of its pictures (LapinEntourageKind; the engine's Entourage.PictureKind). */
-export interface ProjectKind { id: string; name: string; height: number; width: number; category: string; color: string }
+export interface ProjectKind { id: string; name: string; height: number; width: number; category: string; color: string; face: 'none' | 'upright' | 'camera' }
 
 export const PROJECT_KIND_CLASS = 'LapinEntourageKind';
 /** A picture kind's height and width when it has none (the engine's Entourage.PictureHeight, PictureWidth). */
@@ -52,6 +55,7 @@ export function projectKinds(nodes: Map<string, NodeDto>): ProjectKind[] {
       width: typeof n.props.width === 'number' ? n.props.width : PICTURE_WIDTH,
       category: typeof n.props.category === 'string' ? n.props.category : 'person',
       color: '#c8ccd2',
+      face: n.props.face === 'upright' || n.props.face === 'camera' ? n.props.face : 'none',
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
@@ -164,3 +168,17 @@ export function EntourageSection({ node }: { node: NodeDto }) {
     </dl>
   );
 }
+
+/**
+ * The Place catalogue's Billboards (in-app idea #312, decision 3727): the project's picture kinds that turn to the camera, then
+ * its other picture kinds; a click starts Entourage with that kind. Made and edited in Entourage kinds and billboards….
+ */
+export function useBillboardEntries(): PlaceEntry[] {
+  const kinds = useProjectKinds();
+  return kinds.map((k): PlaceEntry => ({
+    key: `billboard:${k.id}`, name: k.name, group: k.face === 'none' ? 'This project: cards' : 'This project',
+    about: `${formatLength(k.height)} · ${k.category}`,
+    place: () => { useEntouragePrefs.setState({ kind: k.id as EntourageKind }); if (useUi.getState().tool !== entourage.id) activate(entourage); },
+  }));
+}
+

@@ -12742,6 +12742,19 @@ export const PL: Record<string, string> = {
   "Turn about Z": "Obróć wokół Z",
   "Move along Z": "Przesuń wzdłuż Z",
   "Scale along Z": "Skaluj wzdłuż Z",
+  "Animals": "Zwierzęta",
+  "See-through": "Przezroczysty",
+  "Billboards": "Billboardy",
+  "Pick a colour": "Wybierz kolor",
+  "As placed": "Jak ustawiono",
+  "Turns to the camera": "Obraca się do kamery",
+  "Faces the camera every way": "Patrzy na kamerę z każdej strony",
+  "Click the colour to make see-through": "Kliknij kolor, który ma być przezroczysty",
+  "Pick a colour on the preview: it becomes see-through": "Wybierz kolor na podglądzie: stanie się przezroczysty",
+  "How its figures face the camera in 3D": "Jak jego figury patrzą na kamerę w 3D",
+  "This project: cards": "Ten projekt: karty",
+  "Faces the camera": "Patrzy na kamerę",
+  "A PNG with a see-through background stands as a cut-out; each figure of a kind takes its height and width. A billboard turns to the camera in 3D. Paste a picture (Ctrl+V) or add one from a file.": "PNG z przezroczystym tłem stoi jako wycinanka; każda figura typu bierze jego wysokość i szerokość. Billboard obraca się do kamery w 3D. Wklej obraz (Ctrl+V) lub dodaj go z pliku.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
