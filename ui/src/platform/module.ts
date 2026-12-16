@@ -256,6 +256,11 @@ export interface RibbonTabDef {
   order: number;
   /** The context its label is translated in, when the same English word means something else elsewhere (Planning: the schedule, not urbanism). */
   i18nCtx?: string;
+  /**
+   * A contextual tab (decision 3676): shown only while the edit scope that carries it is on (`Scope.tab`), after the others,
+   * coloured apart, and the current tab while it is shown. Never listed in a workspace.
+   */
+  contextual?: boolean;
 }
 
 /** A kind of view a module adds to the panes (the planning module's Gantt): its tab's label and what draws it. */
