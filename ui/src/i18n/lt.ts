@@ -11,6 +11,61 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Šio aukšto ribų nepavyksta nuskaityti: žr. kevalo problemas.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "Jo grindys pagal šviesųjį aukštį ir ką skaičiuoja grynasis plotas",
+  "Net area counted": "Skaičiuojamas grynasis plotas",
+  "The rooms' net areas count": "Patalpų grynieji plotai skaičiuojami",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Kokia kiekvienos juostos dalis įskaičiuojama į patalpos grynąjį plotą, nuo 0 iki 1: orientacinė Lapin taisyklė žemą juostą praleidžia, o sumažintą juostą skaičiuoja visą. Patikrinkite savo vietinę taisyklę.",
+  "Your rule: shares counted": "Jūsų taisyklė: skaičiuojamos dalys",
+  "Lapin's indicative rule: shares counted": "Orientacinė Lapin taisyklė: skaičiuojamos dalys",
+  "Back to Lapin's indicative rule": "Grįžti prie orientacinės Lapin taisyklės",
+  "Back to Lapin's indicative limits": "Grįžti prie orientacinių Lapin ribų",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "šiaurinė pusė",
+  "the south side": "pietinė pusė",
+  "the east side": "rytinė pusė",
+  "the west side": "vakarinė pusė",
+  "Wall on axis": "Siena ant ašies",
+  "Move the axis": "Perkelti ašį",
+  "Keep the wall": "Palikti sieną",
+  "Knives moved off the 10 cm module": "Peiliai ne ant 10 cm modulio",
+  "Round to 10 cm": "Suapvalinti iki 10 cm",
+  "Exactly where the walls are": "Tiksliai ten, kur sienos",
+  "Changed by hand": "Pakeista rankiniu būdu",
+  "Will follow by themselves": "Pasikeis savaime",
+  "Walls moved by hand taken back": "Rankiniu būdu perkeltos sienos grąžintos",
+  "Walls moved by hand": "Rankiniu būdu perkeltos sienos",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Lieka ten, kur padėtas arba kur rankiniu būdu perkeltos jo sienos, milimetro tikslumu; išjungus, pereina į 10 cm modulį",
+  "Exact (not on the 10 cm module)": "Tiksliai (ne 10 cm modulyje)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Tvarkyti",
+  "Tool column: show or hide": "Įrankių stulpelis: rodyti arba slėpti",
+  "Show the tool column": "Rodyti įrankių stulpelį",
+  "Hide the tool column": "Slėpti įrankių stulpelį",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Juostos įrankiai pagal paskirtį stulpelyje kairėje pusėje: grupė atsiveria parodyti savo įrankius. Juosta lieka tokia, kokia yra.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Rodyti informacijos juostą",
+  "Fold the Info bar to one line": "Suskleisti informacijos juostą į vieną eilutę",
+  "Pick a tool or select an element: its settings show here.": "Pasirinkite įrankį arba elementą: jo nustatymai rodomi čia.",
+  "The command line asks the same: type an option's letter or a value there": "Komandų eilutė klausia to paties: ten įveskite parinkties raidę arba reikšmę",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Kaip ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (kaip yra)",
+  "Info bar layout": "Išdėstymas su informacijos juosta",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Aktyvaus įrankio nustatymai vienoje juostoje virš vaizdo, šalia juostelės ir komandų eilutės, kurios lieka kaip buvo.",
+  "Layout parts": "Išdėstymo dalys",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Neprivaloma: išdėstymas, įkvėptas kitų BIM programų, paliekant juostelę, komandų eilutę ir skydelius. Išjungus sąsaja tokia, kokia buvo visada; jūsų projektai neliečiami.",
+  "Info bar": "Informacijos juosta",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Aktyvaus įrankio tipas, matmenys ir būdas arba pagrindiniai pasirinkimo laukai vienoje juostoje po juostele.",
+  "Tool column": "Įrankių stulpelis",
+  "The tools grouped by task in a column at the window's left edge.": "Įrankiai, sugrupuoti pagal užduotis, stulpelyje kairiajame lango krašte.",
+  "Project map": "Projekto žemėlapis",
+  "The project's storeys, views and sheets in one panel.": "Projekto aukštai, vaizdai ir lapai viename skydelyje.",
+  "Classic menus": "Klasikiniai meniu",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Failas, Taisa, Rodinys, Projektavimas, Dokumentacija… kaip meniu virš juostelės.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Aukštis ir storis yra profilio: u iš sienos paviršiaus, v aukštyn nuo grindų, įterpimo taškas paviršiuje prie grindų. Pakeitus profilį (Tvarkyti → Profiliai), pasikeičia visos šio tipo grindjuostės.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19028,6 +19083,13 @@ export const LT: Record<string, string> = {
   "Site levels": "Sklypo altitudės",
   "Hidden with": "Paslėpta kartu su",
   "Hide its label in plans (platform)": "Slėpti etiketę planuose (aikštelė)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Ieškoti projekto žemėlapyje",
+  "Nothing in the project matches.": "Projekte niekas neatitinka.",
+  "Project map: show or hide": "Projekto žemėlapis: rodyti arba slėpti",
+  "Show the project map": "Rodyti projekto žemėlapį",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Lygiai, vaizdai ir lapai kaip vienas medis lange virš vaizdo: dukart spustelėjus atidaroma, F2 pervadina, vaizdą galima nuvilkti ant atidaryto lapo.",
+  "Profile drawings open from the project browser.": "Profilių brėžiniai atidaromi iš projekto naršyklės.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

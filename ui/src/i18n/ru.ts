@@ -3,6 +3,61 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Границы этажа не удаётся прочитать: см. проблемы оболочки.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "Его пол по высоте в свету и что входит в площадь нетто",
+  "Net area counted": "Учтённая площадь нетто",
+  "The rooms' net areas count": "Площадь нетто помещений учитывается",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Какая доля каждого диапазона учитывается в площади нетто помещения, от 0 до 1: ориентировочное правило Lapin не учитывает низкий диапазон и полностью учитывает сниженный. Проверьте своё местное правило.",
+  "Your rule: shares counted": "Ваше правило: учитываемые доли",
+  "Lapin's indicative rule: shares counted": "Ориентировочное правило Lapin: учитываемые доли",
+  "Back to Lapin's indicative rule": "Вернуться к ориентировочному правилу Lapin",
+  "Back to Lapin's indicative limits": "Вернуться к ориентировочным пределам Lapin",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "северная сторона",
+  "the south side": "южная сторона",
+  "the east side": "восточная сторона",
+  "the west side": "западная сторона",
+  "Wall on axis": "Стена на оси",
+  "Move the axis": "Переместить ось",
+  "Keep the wall": "Оставить стену",
+  "Knives moved off the 10 cm module": "Ножи вне модуля 10 см",
+  "Round to 10 cm": "Округлить до 10 см",
+  "Exactly where the walls are": "Точно там, где стены",
+  "Changed by hand": "Изменено вручную",
+  "Will follow by themselves": "Последуют сами",
+  "Walls moved by hand taken back": "Стены, перемещённые вручную, возвращены",
+  "Walls moved by hand": "Стены, перемещённые вручную",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Остаётся там, где поставлен, или там, где его стены перемещены вручную, с точностью до миллиметра; если выключено, переходит на модуль 10 см",
+  "Exact (not on the 10 cm module)": "Точно (не на модуле 10 см)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Организация",
+  "Tool column: show or hide": "Колонка инструментов: показать или скрыть",
+  "Show the tool column": "Показать колонку инструментов",
+  "Hide the tool column": "Скрыть колонку инструментов",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Инструменты ленты по функциям в колонке у левого края: группа раскрывается, чтобы показать свои инструменты. Лента остаётся как есть.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Показать инфопанель",
+  "Fold the Info bar to one line": "Свернуть инфопанель в одну строку",
+  "Pick a tool or select an element: its settings show here.": "Выберите инструмент или элемент: его настройки появятся здесь.",
+  "The command line asks the same: type an option's letter or a value there": "Командная строка спрашивает то же: введите там букву параметра или значение",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Как в ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (как есть)",
+  "Info bar layout": "Компоновка с инфопанелью",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Настройки активного инструмента в одной панели над видом, рядом с лентой и командной строкой, которые остаются как есть.",
+  "Layout parts": "Части компоновки",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Необязательно: компоновка по образцу других BIM-программ, лента, командная строка и панели сохраняются. Выключено: интерфейс как всегда; ваши проекты не затрагиваются.",
+  "Info bar": "Инфопанель",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Тип, размеры и способ активного инструмента или основные поля выделения в одной панели под лентой.",
+  "Tool column": "Колонка инструментов",
+  "The tools grouped by task in a column at the window's left edge.": "Инструменты, сгруппированные по задачам, в колонке у левого края окна.",
+  "Project map": "Карта проекта",
+  "The project's storeys, views and sheets in one panel.": "Этажи, виды и листы проекта в одной панели.",
+  "Classic menus": "Классические меню",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Правка, Вид, Проектирование, Документация… в виде меню над лентой.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Высота и толщина берутся из профиля: u наружу от грани стены, v вверх от пола, точка вставки на грани у пола. Изменение профиля (Управление → Профили) меняет все плинтусы этого типа.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19038,6 +19093,13 @@ export const RU: Record<string, string> = {
   "Site levels": "Отметки участка",
   "Hidden with": "Скрыто вместе с",
   "Hide its label in plans (platform)": "Скрыть подпись на планах (площадка)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Поиск по карте проекта",
+  "Nothing in the project matches.": "В проекте ничего не найдено.",
+  "Project map: show or hide": "Карта проекта: показать или скрыть",
+  "Show the project map": "Показать карту проекта",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Уровни, виды и листы одним деревом в окне поверх вида: двойной щелчок открывает, F2 переименовывает, вид перетаскивается на открытый лист.",
+  "Profile drawings open from the project browser.": "Чертежи профилей открываются из обозревателя проекта.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -9,7 +9,7 @@
  * leaves without applying.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Box, Check, Hammer, Link2, ListChecks, Palette, PenLine, PencilRuler, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
 import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../../../engine/session';
@@ -18,13 +18,14 @@ import { enterScope, exitScope, tabHandlers, useScope } from '../../../platform/
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { ask } from '../../../shell/AskBox';
+import { asks, followAnswers, followFields, followMessage, type ShellAsked, type ShellMove } from './follow';
 import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
 import { refreshRibbon } from '../../../platform/ribbonTick';
 import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridge';
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, roleOp, SHELL_ROLES, sideParts, splitAt, type DiagonalGrip, type ShellBrush } from './edit';
-import { cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
+import { bandsLine, cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
 export const SHELL_TAB_ID = 'shell-edit';
@@ -140,30 +141,50 @@ export async function editShell(id?: string | null): Promise<boolean> {
     tab: SHELL_TAB,
     onDone: () => applyShell(),
   });
+  await takeMovesIn(shellId);
   return true;
 }
 
 /** The draft applied (one undo step) and built from the footprints; nothing rebuilt when it is what was built. */
-type Applied = { built?: boolean; counts?: Record<string, number>; warnings?: string[]; conflict?: { id: string; class: string; name: string }[] } | null;
+type Applied = ({ built?: boolean; counts?: Record<string, number>; warnings?: string[]; followed?: ShellMove[]; axesMoved?: ShellMove[] } & ShellAsked) | null;
+
+const storeyName = (id: string) => useShell.getState().read?.storeys.find((s) => s.storeyId === id)?.name ?? useSession.getState().nodes.get(id)?.name ?? id;
 
 export async function applyShell(build = true): Promise<void> {
   const { shellId, spec } = useShell.getState();
   if (!shellId || !spec) return;
   let r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: 'ask' }) as Applied;
-  // Elements the shell built and someone changed since (§2.6a): asked as a notebook's cells ask, Replace / Keep mine / Stop.
-  if (r?.conflict?.length) {
-    const names = r.conflict.slice(0, 6).map((x) => x.name).join(', ') + (r.conflict.length > 6 ? '…' : '');
-    const a = await ask(t('Changed by hand since the last build'), [{
-      key: 'answer', label: t('What to do'), value: 'replace',
-      choices: [{ value: 'replace', label: t('Replace (build them again)') }, { value: 'keep', label: t('Keep mine (as they are)') }],
-    }], { message: `${r.conflict.length} · ${names}` });
+  // Walls moved by hand (decisions 3756, 3771): a wall on an axis asks Move the axis / Keep the wall, knives moved off the module
+  // whether to stay exact, the rest changed by hand Replace / Keep mine; the walls that follow their knives by themselves are listed.
+  if (asks(r)) {
+    const a = await ask(t('Changed by hand since the last build'), followFields(r!), { message: followMessage(r!, storeyName) });
     if (!a) { useShell.setState({ message: t('Stopped: nothing was applied.') }); return; }
-    r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: String(a.answer) }) as Applied;
+    r = await execute('architecture.applyShell', { id: shellId, spec, build, ...followAnswers(a) }) as Applied;
   }
   if (!r) return;
   const made = Object.entries(r.counts ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${k}`).join(', ');
-  useShell.setState({ kept: JSON.stringify(spec), message: r.built ? `${t('Built')}${made ? `: ${made}` : ''}.` : t('Nothing to build: the model is what the shell makes.') });
+  const moved = (r.followed?.length ?? 0) + (r.axesMoved?.length ?? 0);
+  useShell.setState({
+    kept: JSON.stringify(spec),
+    message: (r.built ? `${t('Built')}${made ? `: ${made}` : ''}.` : t('Nothing to build: the model is what the shell makes.'))
+      + (moved ? ` ${t('Walls moved by hand taken back')}: ${moved}.` : ''),
+  });
   await readDraft();
+}
+
+/**
+ * Edit mode opened on a shell whose walls were moved by hand (decision 3771): the moves taken into the draft (`shellOp {op:
+ * "follow"}`), so the abstract model shows the knives and sides where the walls are; knives that would leave the module ask first.
+ */
+async function takeMovesIn(shellId: string): Promise<void> {
+  const r = await query<ShellAsked & { edited?: unknown[] }>('architecture.shellEdited', { id: shellId });
+  if (!r?.follows?.length) return;
+  let exact = false;
+  if (r.offModule) {
+    const a = await ask(t('Walls moved by hand'), followFields({ offModule: true }), { message: followMessage({ follows: r.follows }, storeyName) });
+    exact = a?.exact === 'exact';
+  }
+  if (await shellOp({ op: 'follow', exact })) useShell.setState({ message: followMessage({ follows: r.follows }, storeyName) });
 }
 
 /** Edit mode left without applying the draft. */
@@ -416,6 +437,8 @@ function KnivesPanel() {
             <ParamInput value={spec.offset ?? 0} onSet={(v) => set({ offset: v })} testId="shell-knife-offset" /></label>}
           {!spec.axis && !spec.value && <label className="row small"><span className="grow">{t('Position (m)')}</span>
             <ParamInput value={spec.at ?? k.at} onSet={(v) => set({ at: v })} testId="shell-knife-at" /></label>}
+          {!spec.axis && !spec.value && <label className="row small" title={t('Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module')}>
+            <input type="checkbox" checked={!!spec.exact} onChange={(e) => set({ exact: e.target.checked })} data-testid="shell-knife-exact" />{t('Exact (not on the 10 cm module)')}</label>}
           <label className="row small"><span className="grow">{t('Notebook value')}</span>
             <TextInput value={spec.value ?? ''} onSet={(v) => set({ value: v || null })} testId="shell-knife-value" /></label>
           {spec.value && <label className="row small"><span className="grow">{t('Its value until Run all (m)')}</span>
@@ -475,12 +498,20 @@ function RoomsPanel() {
       <p className="muted small">{t('Pick a room, then click a cell or paint across several: they make one room. A click on a cell of the same room frees it.')}</p>
       <div className="shell-palette" data-testid="shell-palette">
         {programme.map((p) => (
-          <div key={p.id} className={`shell-room${st.space === p.id ? ' on' : ''}`} data-room={p.id} role="button" onClick={() => useShell.setState({ space: p.id })}>
+          <Fragment key={p.id}>
+          <div className={`shell-room${st.space === p.id ? ' on' : ''}`} data-room={p.id} role="button" onClick={() => useShell.setState({ space: p.id })}>
             <span className="shell-swatch" style={{ background: roomColour(p.id, p.kind) }} />
             <span className="grow" data-no-i18n>{p.name} <span className="muted">({p.id})</span></span>
             <span className="small" data-no-i18n>{(p.storeys[storey.storeyId] ?? 0).toFixed(1)}{p.target ? ` / ${p.target}` : ''} m²</span>
             <button type="button" className="btn small icon" title={t('Take it off the programme')} onClick={(e) => { e.stopPropagation(); void shellOp({ op: 'deleteRoom', id: p.id }); }} data-testid={`shell-room-delete-${p.id}`}><X size={11} /></button>
           </div>
+          {p.bands?.[storey.storeyId] && read.atticLimits && (
+            <div className="shell-room-bands small muted" style={{ paddingLeft: 22 }} data-testid={`shell-room-bands-${p.id}`} title={t('Its floor by clear height, and what its net area counts')}>
+              <span data-no-i18n>{bandsLine(p.bands[storey.storeyId], read.atticLimits)}</span>
+              {p.bands[storey.storeyId].counted != null && <> · {t('Net area counted')} <span data-no-i18n>{p.bands[storey.storeyId].counted!.toFixed(1)} m²</span></>}
+            </div>
+          )}
+          </Fragment>
         ))}
         <div className={`shell-room${st.space === null ? ' on' : ''}`} role="button" data-room="" onClick={() => useShell.setState({ space: null })}>
           <span className="shell-swatch unassigned" /><span className="grow">{t('Eraser (unassigned)')}</span>
@@ -503,12 +534,26 @@ function RoomsPanel() {
       {storey.attic && read.atticLimits && (
         <div className="small shell-attic" data-testid="shell-attic">
           <b>{t('Clear height')}</b>{' '}
-          <span data-no-i18n>{`${storey.attic.full.toFixed(1)} m² ≥ ${read.atticLimits.high.toFixed(2)} · ${storey.attic.reduced.toFixed(1)} m² ${read.atticLimits.low.toFixed(2)}–${read.atticLimits.high.toFixed(2)} · ${storey.attic.low.toFixed(1)} m² < ${read.atticLimits.low.toFixed(2)}`}</span>
+          <span data-no-i18n>{bandsLine(storey.attic, read.atticLimits)}</span>
+          {storey.attic.counted != null && <div data-testid="shell-attic-counted">{t('The rooms\' net areas count')} <span data-no-i18n>{storey.attic.counted.toFixed(1)} m²</span></div>}
           <div className="row">
             <span className="grow muted">{read.atticLimits.own ? t('Your limits (m)') : t('Lapin\'s indicative limits (m)')}</span>
             <ParamInput value={read.atticLimits.low} onSet={(v) => void shellOp({ op: 'attic', low: v })} testId="shell-attic-low" />
             <ParamInput value={read.atticLimits.high} onSet={(v) => void shellOp({ op: 'attic', high: v })} testId="shell-attic-high" />
+            {read.atticLimits.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative limits')} onClick={() => void shellOp({ op: 'attic', low: null, high: null })} data-testid="shell-attic-limits-reset"><RotateCcw size={11} /></button>}
           </div>
+          {read.atticLimits.count && (
+            <div title={t('The share of each band a room\'s net area counts, 0 to 1: Lapin\'s indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.')}>
+              <div className="muted">{read.atticLimits.count.own ? t('Your rule: shares counted') : t('Lapin\'s indicative rule: shares counted')}</div>
+              <div className="row">
+              <span className="muted" data-no-i18n>&lt; {read.atticLimits.low.toFixed(2)}</span>
+              <ParamInput value={read.atticLimits.count.low} onSet={(v) => void shellOp({ op: 'attic', count: { low: v, reduced: read.atticLimits!.count!.reduced } })} testId="shell-attic-count-low" />
+              <span className="muted" data-no-i18n>{read.atticLimits.low.toFixed(2)}–{read.atticLimits.high.toFixed(2)}</span>
+              <ParamInput value={read.atticLimits.count.reduced} onSet={(v) => void shellOp({ op: 'attic', count: { low: read.atticLimits!.count!.low, reduced: v } })} testId="shell-attic-count-reduced" />
+              {read.atticLimits.count.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative rule')} onClick={() => void shellOp({ op: 'attic', count: null })} data-testid="shell-attic-count-reset"><RotateCcw size={11} /></button>}
+              </div>
+            </div>
+          )}
         </div>
       )}
       {free.length > 0 && <p className="small warn" data-testid="shell-unassigned">{t('Unassigned')}: <span data-no-i18n>{free.reduce((a, c) => a + c.area, 0).toFixed(1)} m² ({free.map((c) => c.id).join(', ')})</span></p>}
@@ -535,7 +580,7 @@ function RolesPanel() {
     <div className="shell-roles" data-testid="shell-roles">
       <p className="muted small">{t('Click a boundary to give it the role chosen; Shift gives it to the whole boundary between its two spaces. From code takes a boundary\'s own role away.')}</p>
       {storey.roles == null
-        ? <p className="small warn">{t('This storey is cut by a leaning side or a diagonal knife: its boundaries take their roles from code for now.')}</p>
+        ? <p className="small warn">{t('This storey\'s boundaries cannot be read: see the shell\'s problems.')}</p>
         : <>
           <div className="row wrap sl-roles">
             {[...SHELL_ROLES, 'default' as const].map((r) => (

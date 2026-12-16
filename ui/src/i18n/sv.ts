@@ -1,6 +1,61 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Det här planets gränser kan inte läsas: se skalets problem.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "Dess golv efter fri höjd och vad dess nettoarea räknar",
+  "Net area counted": "Medräknad nettoarea",
+  "The rooms' net areas count": "Rummens nettoareor räknar",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Hur stor del av varje band som ett rums nettoarea räknar, 0 till 1: Lapins vägledande regel utelämnar det låga bandet och räknar det reducerade bandet fullt ut. Kontrollera din lokala regel.",
+  "Your rule: shares counted": "Din regel: räknade andelar",
+  "Lapin's indicative rule: shares counted": "Lapins vägledande regel: räknade andelar",
+  "Back to Lapin's indicative rule": "Tillbaka till Lapins vägledande regel",
+  "Back to Lapin's indicative limits": "Tillbaka till Lapins vägledande gränser",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "norra sidan",
+  "the south side": "södra sidan",
+  "the east side": "östra sidan",
+  "the west side": "västra sidan",
+  "Wall on axis": "Vägg på axel",
+  "Move the axis": "Flytta axeln",
+  "Keep the wall": "Behåll väggen",
+  "Knives moved off the 10 cm module": "Knivar utanför 10 cm-modulen",
+  "Round to 10 cm": "Avrunda till 10 cm",
+  "Exactly where the walls are": "Exakt där väggarna är",
+  "Changed by hand": "Ändrade för hand",
+  "Will follow by themselves": "Följer med av sig själva",
+  "Walls moved by hand taken back": "Väggar flyttade för hand, återtagna",
+  "Walls moved by hand": "Väggar flyttade för hand",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Behålls där den placeras eller där dess väggar flyttats för hand, på millimetern; avstängd hamnar den på 10 cm-modulen",
+  "Exact (not on the 10 cm module)": "Exakt (inte på 10 cm-modulen)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organisera",
+  "Tool column: show or hide": "Verktygskolumn: visa eller dölj",
+  "Show the tool column": "Visa verktygskolumnen",
+  "Hide the tool column": "Dölj verktygskolumnen",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Menybandets verktyg efter funktion i en kolumn vid vänstra kanten: en grupp öppnas för att visa sina verktyg. Menybandet förblir som det är.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Visa infofältet",
+  "Fold the Info bar to one line": "Fäll ihop infofältet till en rad",
+  "Pick a tool or select an element: its settings show here.": "Välj ett verktyg eller markera ett element: dess inställningar visas här.",
+  "The command line asks the same: type an option's letter or a value there": "Kommandoraden frågar detsamma: skriv ett alternativs bokstav eller ett värde där",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Som ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (som det är)",
+  "Info bar layout": "Layout med infofält",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Det aktiva verktygets inställningar i ett fält ovanför vyn, bredvid menyfliksområdet och kommandoraden, som förblir som de är.",
+  "Layout parts": "Layoutens delar",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Valfritt: en layout inspirerad av andra BIM-program, där menyfliksområdet, kommandoraden och panelerna behålls. Avstängd är gränssnittet som alltid; dina projekt rörs inte.",
+  "Info bar": "Infofält",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Det aktiva verktygets typ, mått och metod, eller markeringens viktigaste fält, i ett fält under menyfliksområdet.",
+  "Tool column": "Verktygskolumn",
+  "The tools grouped by task in a column at the window's left edge.": "Verktygen grupperade efter uppgift i en kolumn vid fönstrets vänsterkant.",
+  "Project map": "Projektkarta",
+  "The project's storeys, views and sheets in one panel.": "Projektets våningar, vyer och ritningsblad i en panel.",
+  "Classic menus": "Klassiska menyer",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Arkiv, Redigera, Visa, Design, Dokumentation… som menyer ovanför menyfliksområdet.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höjden och tjockleken är profilens: u ut från väggens yta, v upp från golvet, insättningspunkten på ytan vid golvet. Ändras profilen (Hantera → Profiler) ändras alla typens golvlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19060,6 +19115,13 @@ export const SV: Record<string, string> = {
   "Site levels": "Marknivåer",
   "Hidden with": "Dold tillsammans med",
   "Hide its label in plans (platform)": "Dölj etiketten i planer (platå)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Sök i projektkartan",
+  "Nothing in the project matches.": "Inget i projektet matchar.",
+  "Project map: show or hide": "Projektkarta: visa eller dölj",
+  "Show the project map": "Visa projektkartan",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivåerna, vyerna och ritningsbladen som ett enda träd i ett fönster över vyn: dubbelklick öppnar, F2 byter namn, en vy dras till ett öppet blad.",
+  "Profile drawings open from the project browser.": "Profilritningar öppnas från projektbläddraren.",
 };
 
 /** Phrases with a number or a name in them. */

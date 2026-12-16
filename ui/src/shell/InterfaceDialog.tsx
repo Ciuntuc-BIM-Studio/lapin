@@ -20,7 +20,10 @@ import { resetLearned } from '../app/toolSuggest';
 import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
+import { setProjectMapOpen, useProjectMapShown } from './projectMapState';
+import { setToolColumnOpen, useToolColumnShown } from './toolColumnState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
+import { LayoutStyleChoice } from './layoutParts';
 
 const PRESET_LABELS: Record<InterfacePreset, { label: string; note: string }> = {
   comfortable: { label: 'Comfortable', note: 'The ribbon with names, a command line under each drawing, the HUD over the view.' },
@@ -57,6 +60,8 @@ export function InterfaceDialog() {
   const close = () => useUi.setState({ dialog: null });
   const keys = bindingText('app.interface');
   const sides = usePanels((p) => layoutName(p));
+  const mapOpen = useProjectMapShown();
+  const columnOpen = useToolColumnShown();
   const newFrame = useDialogFrames((f) => f.newFrame);
   const setNewFrame = useDialogFrames((f) => f.setNewFrame);
   const suggestOn = usePrefs((p) => p.suggestTools);
@@ -173,6 +178,7 @@ export function InterfaceDialog() {
               </div>
               <span className="muted small">Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.</span>
             </div>
+            <LayoutStyleChoice />
             <div className="part-row" data-testid="panel-sides">
               <span className="part-label">Panel sides</span>
               <div className="seg small" role="radiogroup" aria-label="Panel sides">
@@ -181,6 +187,20 @@ export function InterfaceDialog() {
                 ))}
                 {sides === 'custom' && <button type="button" role="radio" aria-checked className="seg-item on" disabled>Custom</button>}
               </div>
+            </div>
+            <div className="part-row" data-testid="tool-column-row">
+              <span className="part-label">Tool column</span>
+              <div className="seg small" role="group" aria-label="Tool column">
+                <label className="check small"><input type="checkbox" data-field="tool-column" checked={columnOpen} onChange={(e) => setToolColumnOpen(e.target.checked)} /> <span>Show the tool column</span></label>
+              </div>
+              <span className="muted small">The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.</span>
+            </div>
+            <div className="part-row" data-testid="project-map-row">
+              <span className="part-label">Project map</span>
+              <div className="seg small" role="group" aria-label="Project map">
+                <label className="check small"><input type="checkbox" data-field="project-map" checked={mapOpen} onChange={(e) => setProjectMapOpen(e.target.checked)} /> <span>Show the project map</span></label>
+              </div>
+              <span className="muted small">The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.</span>
             </div>
           </div>
           <div className="interface-tabs">

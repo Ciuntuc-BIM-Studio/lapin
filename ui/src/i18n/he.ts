@@ -17,6 +17,61 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "לא ניתן לקרוא את גבולות הקומה הזו: ראה את בעיות הקליפה.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "הרצפה שלו לפי גובה נקי, ומה נספר בשטח הנטו שלו",
+  "Net area counted": "שטח נטו שנספר",
+  "The rooms' net areas count": "שטחי הנטו של החדרים נספרים",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "החלק מכל רצועה שנספר בשטח הנטו של חדר, מ-0 עד 1: הכלל המשוער של Lapin משמיט את הרצועה הנמוכה וסופר את הרצועה המופחתת במלואה. בדוק את הכלל המקומי שלך.",
+  "Your rule: shares counted": "הכלל שלך: חלקים שנספרים",
+  "Lapin's indicative rule: shares counted": "הכלל המשוער של Lapin: חלקים שנספרים",
+  "Back to Lapin's indicative rule": "חזרה לכלל המשוער של Lapin",
+  "Back to Lapin's indicative limits": "חזרה לגבולות המשוערים של Lapin",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "הצד הצפוני",
+  "the south side": "הצד הדרומי",
+  "the east side": "הצד המזרחי",
+  "the west side": "הצד המערבי",
+  "Wall on axis": "קיר על ציר",
+  "Move the axis": "הזז את הציר",
+  "Keep the wall": "שמור את הקיר",
+  "Knives moved off the 10 cm module": "סכינים שהוזזו מחוץ למודול של 10 cm",
+  "Round to 10 cm": "עגל ל-10 cm",
+  "Exactly where the walls are": "בדיוק איפה שהקירות",
+  "Changed by hand": "שונו ידנית",
+  "Will follow by themselves": "יעקבו מעצמם",
+  "Walls moved by hand taken back": "קירות שהוזזו ידנית הוחזרו",
+  "Walls moved by hand": "קירות שהוזזו ידנית",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "נשאר במקום שבו הוצב או שבו הוזזו קירותיו ידנית, עד המילימטר; כבוי, הוא עובר למודול של 10 cm",
+  "Exact (not on the 10 cm module)": "מדויק (לא על מודול 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "ארגון",
+  "Tool column: show or hide": "עמודת כלים: הצג או הסתר",
+  "Show the tool column": "הצג את עמודת הכלים",
+  "Hide the tool column": "הסתר את עמודת הכלים",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "כלי הסרט לפי תפקיד בעמודה בקצה השמאלי: קבוצה נפתחת כדי להציג את הכלים שלה. הסרט נשאר כפי שהוא.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "הצג את סרגל המידע",
+  "Fold the Info bar to one line": "קפל את סרגל המידע לשורה אחת",
+  "Pick a tool or select an element: its settings show here.": "בחר כלי או רכיב: ההגדרות שלו מוצגות כאן.",
+  "The command line asks the same: type an option's letter or a value there": "שורת הפקודה שואלת את אותו הדבר: הקלד שם את האות של אפשרות או ערך",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "בסגנון ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (כפי שהוא)",
+  "Info bar layout": "פריסה עם סרגל מידע",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "ההגדרות של הכלי הפעיל בסרגל אחד מעל התצוגה, לצד הרצועה ושורת הפקודה, שנשארות כפי שהן.",
+  "Layout parts": "חלקי הפריסה",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "אופציונלי: סידור בהשראת תוכנות BIM אחרות, עם הרצועה, שורת הפקודה והחלוניות. כשהוא כבוי, הממשק כפי שהיה תמיד; הפרויקטים שלך אינם משתנים.",
+  "Info bar": "סרגל מידע",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "הסוג, המידות והשיטה של הכלי הפעיל, או השדות העיקריים של הבחירה, בסרגל אחד מתחת לרצועה.",
+  "Tool column": "עמודת כלים",
+  "The tools grouped by task in a column at the window's left edge.": "הכלים מקובצים לפי משימה בעמודה בקצה השמאלי של החלון.",
+  "Project map": "מפת הפרויקט",
+  "The project's storeys, views and sheets in one panel.": "הקומות, התצוגות והגיליונות של הפרויקט בחלונית אחת.",
+  "Classic menus": "תפריטים קלאסיים",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "קובץ, עריכה, תצוגה, תכנון, תיעוד… כתפריטים מעל הרצועה.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "הגובה והעובי הם של הפרופיל: u החוצה מפני הקיר, v למעלה מהרצפה, נקודת ההכנסה על הפנים בגובה הרצפה. שינוי הפרופיל (ניהול ← פרופילים) משנה את כל הפאנלים מהסוג.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19160,6 +19215,13 @@ export const HE: Record<string, string> = {
   "Site levels": "מפלסי אתר",
   "Hidden with": "מוסתר יחד עם",
   "Hide its label in plans (platform)": "הסתר את התווית בתוכניות (מצע)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "חיפוש במפת הפרויקט",
+  "Nothing in the project matches.": "דבר בפרויקט אינו תואם.",
+  "Project map: show or hide": "מפת הפרויקט: הצגה או הסתרה",
+  "Show the project map": "הצג את מפת הפרויקט",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "הקומות, התצוגות והגיליונות כעץ אחד בחלון מעל התצוגה: לחיצה כפולה פותחת, F2 משנה שם, אפשר לגרור תצוגה אל גיליון פתוח.",
+  "Profile drawings open from the project browser.": "שרטוטי פרופיל נפתחים מדפדפן הפרויקט.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

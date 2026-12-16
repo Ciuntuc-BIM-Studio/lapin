@@ -1,6 +1,61 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Τα όρια αυτού του ορόφου δεν μπορούν να διαβαστούν: δείτε τα προβλήματα του κελύφους.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "Το δάπεδό του ανά ελεύθερο ύψος και τι μετράει η καθαρή του επιφάνεια",
+  "Net area counted": "Καθαρή επιφάνεια που μετράται",
+  "The rooms' net areas count": "Οι καθαρές επιφάνειες των χώρων μετράνε",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Το ποσοστό κάθε ζώνης που μετράει η καθαρή επιφάνεια ενός χώρου, από 0 έως 1: ο ενδεικτικός κανόνας του Lapin αφήνει έξω τη χαμηλή ζώνη και μετράει πλήρως τη μειωμένη ζώνη. Ελέγξτε τον τοπικό κανόνα σας.",
+  "Your rule: shares counted": "Ο κανόνας σας: ποσοστά που μετράνε",
+  "Lapin's indicative rule: shares counted": "Ενδεικτικός κανόνας του Lapin: ποσοστά που μετράνε",
+  "Back to Lapin's indicative rule": "Επιστροφή στον ενδεικτικό κανόνα του Lapin",
+  "Back to Lapin's indicative limits": "Επιστροφή στα ενδεικτικά όρια του Lapin",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "η βόρεια πλευρά",
+  "the south side": "η νότια πλευρά",
+  "the east side": "η ανατολική πλευρά",
+  "the west side": "η δυτική πλευρά",
+  "Wall on axis": "Τοίχος στον άξονα",
+  "Move the axis": "Μετακίνηση του άξονα",
+  "Keep the wall": "Κράτησε τον τοίχο",
+  "Knives moved off the 10 cm module": "Μαχαίρια εκτός της μονάδας των 10 cm",
+  "Round to 10 cm": "Στρογγυλοποίηση στα 10 cm",
+  "Exactly where the walls are": "Ακριβώς εκεί που είναι οι τοίχοι",
+  "Changed by hand": "Άλλαξαν με το χέρι",
+  "Will follow by themselves": "Θα ακολουθήσουν αυτόματα",
+  "Walls moved by hand taken back": "Τοίχοι που μετακινήθηκαν με το χέρι, επαναφέρθηκαν",
+  "Walls moved by hand": "Τοίχοι που μετακινήθηκαν με το χέρι",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Μένει εκεί που τοποθετήθηκε ή όπου μετακινήθηκαν με το χέρι οι τοίχοι του, στο χιλιοστό· απενεργοποιημένο, πηγαίνει στη μονάδα των 10 cm",
+  "Exact (not on the 10 cm module)": "Ακριβές (όχι στη μονάδα των 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Οργάνωση",
+  "Tool column: show or hide": "Στήλη εργαλείων: εμφάνιση ή απόκρυψη",
+  "Show the tool column": "Εμφάνιση της στήλης εργαλείων",
+  "Hide the tool column": "Απόκρυψη της στήλης εργαλείων",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Τα εργαλεία της κορδέλας ανά λειτουργία σε μια στήλη στο αριστερό άκρο: μια ομάδα ανοίγει για να δείξει τα εργαλεία της. Η κορδέλα μένει όπως είναι.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Εμφάνιση της γραμμής πληροφοριών",
+  "Fold the Info bar to one line": "Σύμπτυξη της γραμμής πληροφοριών σε μία γραμμή",
+  "Pick a tool or select an element: its settings show here.": "Επιλέξτε ένα εργαλείο ή ένα στοιχείο: οι ρυθμίσεις του εμφανίζονται εδώ.",
+  "The command line asks the same: type an option's letter or a value there": "Η γραμμή εντολών ζητά το ίδιο: πληκτρολογήστε εκεί το γράμμα μιας επιλογής ή μια τιμή",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Όπως το ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (ως έχει)",
+  "Info bar layout": "Διάταξη με γραμμή πληροφοριών",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Οι ρυθμίσεις του ενεργού εργαλείου σε μία γραμμή πάνω από την προβολή, δίπλα στην κορδέλα και στη γραμμή εντολών, που μένουν ως έχουν.",
+  "Layout parts": "Μέρη της διάταξης",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Προαιρετικό: μια διάταξη εμπνευσμένη από άλλα προγράμματα BIM, με την κορδέλα, τη γραμμή εντολών και τα πάνελ να παραμένουν. Απενεργοποιημένη, η διεπαφή είναι όπως πάντα· τα έργα σας δεν αγγίζονται.",
+  "Info bar": "Γραμμή πληροφοριών",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Ο τύπος, οι διαστάσεις και η μέθοδος του ενεργού εργαλείου, ή τα κύρια πεδία της επιλογής, σε μία γραμμή κάτω από την κορδέλα.",
+  "Tool column": "Στήλη εργαλείων",
+  "The tools grouped by task in a column at the window's left edge.": "Τα εργαλεία ομαδοποιημένα ανά εργασία σε μια στήλη στο αριστερό άκρο του παραθύρου.",
+  "Project map": "Χάρτης έργου",
+  "The project's storeys, views and sheets in one panel.": "Οι όροφοι, οι προβολές και τα φύλλα του έργου σε ένα πάνελ.",
+  "Classic menus": "Κλασικά μενού",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Αρχείο, Επεξεργασία, Προβολή, Σχεδιασμός, Τεκμηρίωση… ως μενού πάνω από την κορδέλα.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Το ύψος και το πάχος είναι του προφίλ: u έξω από την όψη του τοίχου, v προς τα πάνω από το δάπεδο, το σημείο εισαγωγής στην όψη στο δάπεδο. Η αλλαγή του προφίλ (Διαχείριση → Προφίλ) αλλάζει όλα τα σοβατεπί του τύπου.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19003,6 +19058,13 @@ export const EL: Record<string, string> = {
   "Site levels": "Υψόμετρα εδάφους",
   "Hidden with": "Κρυμμένο μαζί με",
   "Hide its label in plans (platform)": "Απόκρυψη ετικέτας στις κατόψεις (πλατφόρμα)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Αναζήτηση στον χάρτη έργου",
+  "Nothing in the project matches.": "Τίποτα στο έργο δεν ταιριάζει.",
+  "Project map: show or hide": "Χάρτης έργου: εμφάνιση ή απόκρυψη",
+  "Show the project map": "Εμφάνιση του χάρτη έργου",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Τα επίπεδα, οι όψεις και τα φύλλα ως ένα δέντρο σε παράθυρο πάνω από την όψη: διπλό κλικ ανοίγει, F2 μετονομάζει, μια όψη σύρεται σε ανοιχτό φύλλο.",
+  "Profile drawings open from the project browser.": "Τα σχέδια προφίλ ανοίγουν από τον περιηγητή έργου.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

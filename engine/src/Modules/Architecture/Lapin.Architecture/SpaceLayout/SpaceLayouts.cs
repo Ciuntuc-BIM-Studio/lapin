@@ -77,7 +77,7 @@ public static class SpaceLayouts
         {
             // From a shell: the layout's additions written into the shell, built as the shell is (its elements, its ids).
             if (Shell.ShellCompose.Expand(ctx.Model, ctx.Services, (string?)a["text"] ?? "", a["inputs"]) is { } c)
-                return Shell.Shells.ApplyComposed(ctx, c, a["rules"] as JsonObject, (string?)a["conflict"]);
+                return Shell.Shells.ApplyComposed(ctx, c, a["rules"] as JsonObject, (string?)a["conflict"], a);
             return LayoutBuild.Build(ctx, a);
         });
 

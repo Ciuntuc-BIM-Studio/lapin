@@ -9,6 +9,8 @@
 import { requestTraceCycle, requestTraceToggle } from '../viewport/traceReference';
 import { useMemo } from 'react';
 import { cycleTab, select, useUi } from './store';
+import { toggleProjectMap } from '../shell/projectMapState';
+import { toggleToolColumn } from '../shell/toolColumnState';
 import { toggleBothPanels, togglePanel, showOverlay, showPropsTab, usePanels, applyPanelsPart } from './panels';
 import { assistantAvailable } from '../assistant/available';
 import { toggleGrid, toggleThinLines } from './display';
@@ -191,6 +193,8 @@ function appCommands(): CommandDef[] {
     // The arrow keys nudge the selection (forum topic 212): an arrow, Shift+arrow ten times as far; Ctrl (⌘) with them too. Only when the selection is the arrows' (keys.ts gates them).
     ...NUDGES.map((n) => ({ id: n.id, label: n.label, category: 'Modify', defaults: [n.big ? `Shift+${n.key}` : n.key, `${n.big ? 'Ctrl+Shift+' : 'Ctrl+'}${n.key}`], run: () => { nudgeSelection(n.dir, n.big); } })),
     { id: 'app.pickCycleBack', label: 'Light the previous element under the pointer', category: views, defaults: ['Shift+Tab'], run: () => void pickCycleTab(true, useSession.getState().nodes) },
+    { id: 'app.toolColumn', label: 'Tool column: show or hide', category: panels, defaults: [], run: toggleToolColumn },
+    { id: 'app.projectMap', label: 'Project map: show or hide', category: panels, defaults: [], run: toggleProjectMap },
     { id: 'app.propsOverlay', label: 'All properties (over the view)', category: panels, defaults: [], run: () => { if (usePanels.getState().propsOpen) return; showOverlay('props'); } },
     // The model assistant: the desktop's only (docs/plan-assistant.md); not in the web build at all.
     ...(import.meta.env.VITE_ENGINE !== 'worker' && assistantAvailable()

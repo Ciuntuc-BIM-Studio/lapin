@@ -1659,6 +1659,15 @@ button.mode-chip:hover { color: var(--accent); }
 .fold-bar:hover { color: var(--ink); background: var(--accent-wash); }
 .side-col.on-left .side > .panel-fold { right: 6px; }
 /* Focus: the selection's card. */
+/* The Info bar (shell/InfoBar.tsx; the optional Info bar layout): one row under the ribbon, wrapping when the tool's bar is long. */
+.info-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 30px; padding: 3px 10px 3px 4px; background: var(--panel, var(--bg)); border-bottom: 1px solid var(--rule); font-size: 12px; }
+.info-bar.folded { min-height: 24px; padding-top: 1px; padding-bottom: 1px; }
+.info-bar-what { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.info-bar-type { min-width: 180px; max-width: 280px; }
+.info-bar-options { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.info-bar-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.info-bar-fields dd { margin: 0 6px 0 0; }
+.info-bar-prompt { display: inline-flex; align-items: center; gap: 4px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sel-card { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: flex; flex-direction: column; gap: 6px; width: 260px; padding: 10px 12px; background: var(--hud); border: 1px solid var(--rule); border-radius: 3px; backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
 .sel-card .fields { border-left: 0; }
 .sel-card button.link { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
@@ -4662,3 +4671,35 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .group-manager .gm-mode.gm-grey.on { background: #9ca3af; color: #111; }
 .group-manager .gm-mode.gm-hidden.on { background: var(--ink-muted); color: var(--panel); }
 .group-manager .gm-actions { display: inline-flex; flex: 0 0 auto; }
+
+/* The project map (docs/plan-archicad-interface.md, A4): a floating window over the view, its own header to move it by. */
+.map-panel { display: flex; flex-direction: column; min-width: 220px; }
+.map-panel > .panel.browser { flex: 1; min-height: 0; display: flex; flex-direction: column; width: auto; }
+.map-head { cursor: move; display: flex; align-items: center; justify-content: space-between; }
+.map-search { display: flex; align-items: center; gap: 6px; margin: 6px 10px; padding: 3px 8px; border: 1px solid var(--rule-strong); border-radius: 4px; color: var(--ink-muted); }
+.map-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); outline: none; }
+.map-tree { flex: 1; min-height: 0; overflow: auto; padding-bottom: 16px; }
+.map-item { display: flex; align-items: center; gap: 6px; padding-left: 4px; }
+.map-icon { display: inline-flex; color: var(--ink-muted); }
+.map-item.on .map-icon { color: var(--accent); }
+.tree-row.map-row .icon.mini.fold { opacity: 1; color: var(--ink-muted); }
+
+/* The tool column (A3, docs/plan-archicad-interface.md): the ribbon's tools by function at the left edge; a group and its sections open to show their tools. */
+.tool-column { flex: none; width: 64px; display: flex; flex-direction: column; gap: 2px; padding: 4px 3px; background: var(--panel); border-right: 1px solid var(--rule); overflow-y: auto; overflow-x: hidden; min-height: 0; }
+.tool-column .col-group { display: flex; flex-direction: column; gap: 1px; border-bottom: 1px solid var(--rule); padding-bottom: 3px; }
+.tool-column .col-head { display: grid; grid-template-columns: 1fr 11px; grid-template-rows: auto auto; align-items: center; justify-items: center; width: 100%; padding: 3px 2px 2px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; position: relative; }
+.tool-column .col-head > svg:first-child { grid-column: 1 / -1; }
+.tool-column .col-head-label { font-size: 10px; letter-spacing: 0.02em; color: var(--ink-muted); }
+.tool-column .col-head > svg:last-child { color: var(--ink-muted); }
+.tool-column .col-head:hover { background: var(--hover, rgba(127, 127, 127, 0.15)); }
+.tool-column .col-head.within { color: var(--accent); }
+.tool-column .col-head:focus-visible, .tool-column .col-sec-head:focus-visible, .tool-column .col-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tool-column .col-sec-head { display: flex; align-items: center; gap: 2px; width: 100%; padding: 1px 2px; border: 0; background: transparent; color: var(--ink-muted); font-size: 9.5px; text-align: left; cursor: pointer; }
+.tool-column .col-sec-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tool-column .col-sec-head:hover { color: var(--ink); }
+.tool-column .col-tools { display: grid; grid-template-columns: repeat(2, 28px); gap: 2px; justify-content: center; padding: 1px 0 3px; }
+.tool-column .col-tool { position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; }
+.tool-column .col-tool:hover:not(:disabled) { background: var(--hover, rgba(127, 127, 127, 0.15)); }
+.tool-column .col-tool.on { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); }
+.tool-column .col-tool:disabled { opacity: 0.4; cursor: default; }
+.tool-column .col-tool .pulldown-mark { position: absolute; right: 1px; bottom: 1px; }

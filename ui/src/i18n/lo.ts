@@ -3,6 +3,61 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "ບໍ່ສາມາດອ່ານຂອບເຂດຂອງຊັ້ນນີ້ໄດ້: ເບິ່ງບັນຫາຂອງເປືອກອາຄານ.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "ພື້ນຕາມຄວາມສູງສຸດທິ ແລະ ສິ່ງທີ່ນັບໃນພື້ນທີ່ສຸດທິ",
+  "Net area counted": "ພື້ນທີ່ສຸດທິທີ່ນັບ",
+  "The rooms' net areas count": "ພື້ນທີ່ສຸດທິຂອງຫ້ອງນັບເປັນ",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "ສັດສ່ວນຂອງແຕ່ລະແຖບທີ່ນັບໃນພື້ນທີ່ສຸດທິຂອງຫ້ອງ, 0 ຫາ 1: ກົດໂດຍປະມານຂອງ Lapin ຕັດແຖບຕ່ຳອອກ ແລະ ນັບແຖບທີ່ຫຼຸດລົງທັງໝົດ. ກວດກົດທ້ອງຖິ່ນຂອງທ່ານ.",
+  "Your rule: shares counted": "ກົດຂອງທ່ານ: ສັດສ່ວນທີ່ນັບ",
+  "Lapin's indicative rule: shares counted": "ກົດໂດຍປະມານຂອງ Lapin: ສັດສ່ວນທີ່ນັບ",
+  "Back to Lapin's indicative rule": "ກັບຄືນສູ່ກົດໂດຍປະມານຂອງ Lapin",
+  "Back to Lapin's indicative limits": "ກັບຄືນສູ່ຂີດຈຳກັດໂດຍປະມານຂອງ Lapin",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "ດ້ານເໜືອ",
+  "the south side": "ດ້ານໃຕ້",
+  "the east side": "ດ້ານຕາເວັນອອກ",
+  "the west side": "ດ້ານຕາເວັນຕົກ",
+  "Wall on axis": "ກຳແພງເທິງແກນ",
+  "Move the axis": "ຍ້າຍແກນ",
+  "Keep the wall": "ຮັກສາກຳແພງ",
+  "Knives moved off the 10 cm module": "ມີດຕັດທີ່ຍ້າຍອອກຈາກໂມດູນ 10 cm",
+  "Round to 10 cm": "ປັດເປັນ 10 cm",
+  "Exactly where the walls are": "ຢູ່ບ່ອນທີ່ກຳແພງຢູ່ພໍດີ",
+  "Changed by hand": "ແກ້ໄຂດ້ວຍມື",
+  "Will follow by themselves": "ຈະຕາມໄປເອງ",
+  "Walls moved by hand taken back": "ກຳແພງທີ່ຍ້າຍດ້ວຍມືຖືກນຳກັບຄືນ",
+  "Walls moved by hand": "ກຳແພງທີ່ຍ້າຍດ້ວຍມື",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "ຄົງຢູ່ບ່ອນທີ່ວາງໄວ້ ຫຼື ບ່ອນທີ່ກຳແພງຖືກຍ້າຍດ້ວຍມື ຕາມມິນລິແມັດ; ຖ້າປິດ ຈະຍ້າຍໄປຢູ່ໂມດູນ 10 cm",
+  "Exact (not on the 10 cm module)": "ຕາມຈິງ (ບໍ່ຢູ່ໂມດູນ 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "ຈັດລະບຽບ",
+  "Tool column: show or hide": "ຖັນເຄື່ອງມື: ສະແດງ ຫຼື ເຊື່ອງ",
+  "Show the tool column": "ສະແດງຖັນເຄື່ອງມື",
+  "Hide the tool column": "ເຊື່ອງຖັນເຄື່ອງມື",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "ເຄື່ອງມືຂອງ ribbon ແຍກຕາມໜ້າທີ່ໃນຖັນທີ່ຂອບຊ້າຍ: ກຸ່ມຈະເປີດເພື່ອສະແດງເຄື່ອງມືຂອງມັນ. Ribbon ຍັງຄືເກົ່າ.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "ສະແດງແຖບຂໍ້ມູນ",
+  "Fold the Info bar to one line": "ພັບແຖບຂໍ້ມູນໃຫ້ເຫຼືອແຖວດຽວ",
+  "Pick a tool or select an element: its settings show here.": "ເລືອກເຄື່ອງມື ຫຼື ເລືອກອົງປະກອບ: ການຕັ້ງຄ່າຂອງມັນຈະສະແດງຢູ່ນີ້.",
+  "The command line asks the same: type an option's letter or a value there": "ແຖວຄຳສັ່ງຖາມຄືກັນ: ພິມຕົວອັກສອນຂອງທາງເລືອກ ຫຼື ຄ່າຢູ່ທີ່ນັ້ນ",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "ຄື ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (ຕາມເດີມ)",
+  "Info bar layout": "ການຈັດວາງແບບແຖບຂໍ້ມູນ",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "ການຕັ້ງຄ່າຂອງເຄື່ອງມືທີ່ໃຊ້ຢູ່ໃນແຖບດຽວເທິງມຸມມອງ, ຂ້າງໆແຖບຣິບບອນ ແລະ ແຖວຄຳສັ່ງ, ເຊິ່ງຍັງຄືເດີມ.",
+  "Layout parts": "ສ່ວນຂອງການຈັດວາງ",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "ທາງເລືອກ: ການຈັດວາງທີ່ໄດ້ແຮງບັນດານໃຈຈາກໂປຣແກຣມ BIM ອື່ນ, ໂດຍຮັກສາຣິບບອນ, ແຖວຄຳສັ່ງ ແລະ ແຜງໄວ້. ເມື່ອປິດ, ໜ້າຕາຍັງຄືເດີມ; ໂຄງການຂອງທ່ານບໍ່ຖືກແຕະຕ້ອງ.",
+  "Info bar": "ແຖບຂໍ້ມູນ",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "ປະເພດ, ຂະໜາດ ແລະ ວິທີຂອງເຄື່ອງມືທີ່ໃຊ້ຢູ່, ຫຼື ຊ່ອງຫຼັກຂອງສິ່ງທີ່ເລືອກ, ໃນແຖບດຽວໃຕ້ຣິບບອນ.",
+  "Tool column": "ຖັນເຄື່ອງມື",
+  "The tools grouped by task in a column at the window's left edge.": "ເຄື່ອງມືຈັດກຸ່ມຕາມວຽກໃນຖັນທີ່ຂອບຊ້າຍຂອງໜ້າຕ່າງ.",
+  "Project map": "ແຜນທີ່ໂຄງການ",
+  "The project's storeys, views and sheets in one panel.": "ຊັ້ນ, ມຸມມອງ ແລະ ແຜ່ນຂອງໂຄງການໃນແຜງດຽວ.",
+  "Classic menus": "ເມນູແບບດັ້ງເດີມ",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ, ອອກແບບ, ເອກະສານ… ເປັນເມນູເທິງຣິບບອນ.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ຄວາມສູງ ແລະ ຄວາມໜາແມ່ນຂອງໂປຣໄຟລ໌: u ອອກຈາກໜ້າຝາ, v ຂຶ້ນຈາກພື້ນ, ຈຸດແຊກຢູ່ເທິງໜ້າຝາທີ່ລະດັບພື້ນ. ການປ່ຽນໂປຣໄຟລ໌ (ຈັດການ → ໂປຣໄຟລ໌) ຈະປ່ຽນບົວພື້ນທັງໝົດຂອງປະເພດນີ້.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -12937,6 +12992,13 @@ export const LO: Record<string, string> = {
   "Site levels": "ລະດັບພື້ນທີ່",
   "Hidden with": "ເຊື່ອງພ້ອມກັບ",
   "Hide its label in plans (platform)": "ເຊື່ອງປ້າຍໃນແຜນຜັງ (ລານພື້ນ)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "ຄົ້ນຫາໃນແຜນທີ່ໂຄງການ",
+  "Nothing in the project matches.": "ບໍ່ມີຫຍັງໃນໂຄງການທີ່ກົງກັນ.",
+  "Project map: show or hide": "ແຜນທີ່ໂຄງການ: ສະແດງ ຫຼື ເຊື່ອງ",
+  "Show the project map": "ສະແດງແຜນທີ່ໂຄງການ",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "ຊັ້ນ, ມຸມມອງ ແລະ ແຜ່ນແບບເປັນຕົ້ນໄມ້ດຽວໃນໜ້າຕ່າງເທິງມຸມມອງ: ກົດສອງເທື່ອເພື່ອເປີດ, F2 ປ່ຽນຊື່, ລາກມຸມມອງໃສ່ແຜ່ນແບບທີ່ເປີດຢູ່.",
+  "Profile drawings open from the project browser.": "ແບບໂປຣໄຟລ໌ເປີດຈາກຕົວທ່ອງໂຄງການ.",
 };
 
 /** Phrases with a number or a name in them. */

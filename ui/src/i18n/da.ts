@@ -3,6 +3,61 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Dette etages afgrænsninger kan ikke læses: se skallens problemer.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "Dets gulv efter frihøjde, og hvad dets nettoareal tæller",
+  "Net area counted": "Nettoareal medregnet",
+  "The rooms' net areas count": "Rummenes nettoarealer tæller",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Hvor stor en del af hvert bånd et rums nettoareal tæller, 0 til 1: Lapins vejledende regel udelader det lave bånd og tæller det reducerede bånd fuldt ud. Tjek din lokale regel.",
+  "Your rule: shares counted": "Din regel: andele der tælles",
+  "Lapin's indicative rule: shares counted": "Lapins vejledende regel: andele der tælles",
+  "Back to Lapin's indicative rule": "Tilbage til Lapins vejledende regel",
+  "Back to Lapin's indicative limits": "Tilbage til Lapins vejledende grænser",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "nordsiden",
+  "the south side": "sydsiden",
+  "the east side": "østsiden",
+  "the west side": "vestsiden",
+  "Wall on axis": "Væg på akse",
+  "Move the axis": "Flyt aksen",
+  "Keep the wall": "Behold væggen",
+  "Knives moved off the 10 cm module": "Knive flyttet væk fra 10 cm-modulet",
+  "Round to 10 cm": "Afrund til 10 cm",
+  "Exactly where the walls are": "Præcis hvor væggene er",
+  "Changed by hand": "Ændret i hånden",
+  "Will follow by themselves": "Følger af sig selv",
+  "Walls moved by hand taken back": "Manuelt flyttede vægge taget tilbage",
+  "Walls moved by hand": "Manuelt flyttede vægge",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Bliver hvor den er placeret, eller hvor dens vægge er flyttet i hånden, på millimeteren; slået fra går den på 10 cm-modulet",
+  "Exact (not on the 10 cm module)": "Præcis (ikke på 10 cm-modulet)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organisér",
+  "Tool column: show or hide": "Værktøjskolonne: vis eller skjul",
+  "Show the tool column": "Vis værktøjskolonnen",
+  "Hide the tool column": "Skjul værktøjskolonnen",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Båndets værktøjer efter funktion i en kolonne i venstre kant: en gruppe åbnes for at vise sine værktøjer. Båndet er uændret.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Vis infolinjen",
+  "Fold the Info bar to one line": "Fold infolinjen sammen til én linje",
+  "Pick a tool or select an element: its settings show here.": "Vælg et værktøj eller markér et element: dets indstillinger vises her.",
+  "The command line asks the same: type an option's letter or a value there": "Kommandolinjen spørger om det samme: skriv en indstillings bogstav eller en værdi der",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Som ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (som det er)",
+  "Info bar layout": "Layout med infolinje",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Det aktive værktøjs indstillinger i én linje over visningen, ved siden af båndet og kommandolinjen, som forbliver som de er.",
+  "Layout parts": "Layoutets dele",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Valgfrit: et layout inspireret af andre BIM-programmer, hvor båndet, kommandolinjen og panelerne bevares. Slået fra er grænsefladen som altid; dine projekter røres ikke.",
+  "Info bar": "Infolinje",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Det aktive værktøjs type, mål og metode, eller markeringens vigtigste felter, i én linje under båndet.",
+  "Tool column": "Værktøjskolonne",
+  "The tools grouped by task in a column at the window's left edge.": "Værktøjerne grupperet efter opgave i en kolonne i vinduets venstre kant.",
+  "Project map": "Projektkort",
+  "The project's storeys, views and sheets in one panel.": "Projektets etager, visninger og ark i ét panel.",
+  "Classic menus": "Klassiske menuer",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Filer, Rediger, Vis, Design, Dokumentation… som menuer over båndet.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Højden og tykkelsen er profilens: u ud fra væggens flade, v op fra gulvet, indsætningspunktet på fladen ved gulvet. Ændres profilen (Administrer → Profiler), ændres alle typens fodlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -12878,6 +12933,13 @@ export const DA: Record<string, string> = {
   "Site levels": "Terrænkoter",
   "Hidden with": "Skjult sammen med",
   "Hide its label in plans (platform)": "Skjul etiketten i planer (plateau)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Søg i projektkortet",
+  "Nothing in the project matches.": "Intet i projektet passer.",
+  "Project map: show or hide": "Projektkort: vis eller skjul",
+  "Show the project map": "Vis projektkortet",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Niveauer, visninger og tegningsark som ét træ i et vindue over visningen: dobbeltklik åbner, F2 omdøber, en visning trækkes over på et åbent ark.",
+  "Profile drawings open from the project browser.": "Profiltegninger åbnes fra projektbrowseren.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

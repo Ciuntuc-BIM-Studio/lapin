@@ -1,6 +1,61 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Limitele acestui etaj nu pot fi citite: vezi problemele anvelopei.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "Pardoseala ei după înălțimea liberă și cât numără aria ei utilă",
+  "Net area counted": "Arie utilă numărată",
+  "The rooms' net areas count": "Ariile utile ale încăperilor numără",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Cât din fiecare bandă numără aria utilă a unei încăperi, de la 0 la 1: regula indicativă a lui Lapin lasă deoparte banda joasă și numără în întregime banda redusă. Verifică regula locală.",
+  "Your rule: shares counted": "Regula ta: ponderile numărate",
+  "Lapin's indicative rule: shares counted": "Regula indicativă a lui Lapin: ponderile numărate",
+  "Back to Lapin's indicative rule": "Înapoi la regula indicativă a lui Lapin",
+  "Back to Lapin's indicative limits": "Înapoi la limitele indicative ale lui Lapin",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "latura de nord",
+  "the south side": "latura de sud",
+  "the east side": "latura de est",
+  "the west side": "latura de vest",
+  "Wall on axis": "Perete pe axa",
+  "Move the axis": "Mută axa",
+  "Keep the wall": "Păstrează peretele",
+  "Knives moved off the 10 cm module": "Cuțite mutate de pe modulul de 10 cm",
+  "Round to 10 cm": "Rotunjește la 10 cm",
+  "Exactly where the walls are": "Exact unde sunt pereții",
+  "Changed by hand": "Modificate manual",
+  "Will follow by themselves": "Vor urma singure",
+  "Walls moved by hand taken back": "Pereți mutați manual, luați înapoi",
+  "Walls moved by hand": "Pereți mutați manual",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Rămâne unde e pus sau unde i-au fost mutați pereții manual, la milimetru; dezactivat, trece pe modulul de 10 cm",
+  "Exact (not on the 10 cm module)": "Exact (nu pe modulul de 10 cm)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organizare",
+  "Tool column: show or hide": "Coloana de unelte: arată sau ascunde",
+  "Show the tool column": "Arată coloana de unelte",
+  "Hide the tool column": "Ascunde coloana de unelte",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Uneltele ribbon-ului pe funcții, într-o coloană pe marginea din stânga: un grup se deschide ca să-și arate uneltele. Ribbon-ul rămâne cum este.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Arată bara de informații",
+  "Fold the Info bar to one line": "Pliază bara de informații pe un rând",
+  "Pick a tool or select an element: its settings show here.": "Alege o unealtă sau selectează un element: setările lui apar aici.",
+  "The command line asks the same: type an option's letter or a value there": "Linia de comandă cere același lucru: tastează acolo litera unei opțiuni sau o valoare",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Ca în ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (așa cum este)",
+  "Info bar layout": "Aranjament cu bară de informații",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Setările uneltei active într-o singură bară deasupra vederii, alături de ribbon și de linia de comandă, care rămân cum sunt.",
+  "Layout parts": "Părțile aranjamentului",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Opțional: un aranjament inspirat de alte programe BIM, cu ribbon-ul, linia de comandă și panourile păstrate. Oprit, interfața e cum a fost mereu; proiectele nu sunt atinse.",
+  "Info bar": "Bara de informații",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Tipul, dimensiunile și metoda uneltei active, sau câmpurile principale ale selecției, într-o singură bară sub ribbon.",
+  "Tool column": "Coloana de unelte",
+  "The tools grouped by task in a column at the window's left edge.": "Uneltele grupate pe sarcini într-o coloană pe marginea din stânga a ferestrei.",
+  "Project map": "Harta proiectului",
+  "The project's storeys, views and sheets in one panel.": "Nivelurile, vederile și planșele proiectului într-un singur panou.",
+  "Classic menus": "Meniuri clasice",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Fișier, Editare, Vizualizare, Proiectare, Documentare… ca meniuri deasupra ribbon-ului.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -12837,6 +12892,13 @@ export const RO: Record<string, string> = {
   "Site levels": "Cote de teren",
   "Hidden with": "Ascuns împreună cu",
   "Hide its label in plans (platform)": "Ascunde eticheta în planuri (platformă)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Caută în harta proiectului",
+  "Nothing in the project matches.": "Nimic din proiect nu se potrivește.",
+  "Project map: show or hide": "Harta proiectului: arată sau ascunde",
+  "Show the project map": "Arată harta proiectului",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivelurile, vederile și planșele ca un singur arbore, într-o fereastră peste vedere: dublu clic deschide, F2 redenumește, o vedere se trage pe o planșă deschisă.",
+  "Profile drawings open from the project browser.": "Desenele de profil se deschid din browserul de proiect.",
 };
 
 /** Phrases with a number or a name in them. */

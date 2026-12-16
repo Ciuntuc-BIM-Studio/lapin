@@ -42,9 +42,12 @@ export function roleOp(storey: ShellStorey, piece: ShellRolePiece, brush: ShellB
   }
   if (role && piece.role === role) return { error: 'The line has that role already.' };
   if (!role && !piece.override) return { error: 'The line has its role from code already.' };
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  // A piece of a leaning line (a cut storey's leaning side or diagonal knife, decision 3773): its two points.
+  if (piece.dir === 'd' || (Math.abs(piece.a[0] - piece.b[0]) > 1e-9 && Math.abs(piece.a[1] - piece.b[1]) > 1e-9))
+    return { op: { op: 'edge', storeyId: storey.storeyId, p: [r(piece.a[0]), r(piece.a[1])], q: [r(piece.b[0]), r(piece.b[1])], role } };
   const dir = Math.abs(piece.a[0] - piece.b[0]) < 1e-9 ? 'x' : 'y';
   const [c, o] = dir === 'x' ? [0, 1] : [1, 0];
-  const r = (v: number) => Math.round(v * 1000) / 1000;
   return { op: { op: 'edge', storeyId: storey.storeyId, dir, at: r(piece.a[c]!), from: r(Math.min(piece.a[o]!, piece.b[o]!)), to: r(Math.max(piece.a[o]!, piece.b[o]!)), role } };
 }
 
@@ -179,6 +182,23 @@ export function faceAtRay(faces: readonly BodyFace[], origin: V3, dir: V3): { fa
  * face's outward normal nearest to the ray, read in plan, then snapped as the plan's drag snaps it (`pushTo`). Null when the ray
  * runs along that line.
  */
+/**
+ * A face's part in 3D (decision 3774): the part of its side the plan's splits cut it into under the point hit, or null for the
+ * whole face (no split); the splits are kept by `storeyId:sideId`, the same as the plan's Alt-click.
+ */
+export function facePart(face: BodyFace, storeyId: string, splits: Record<string, number[]>, hit: { x: number; y: number }): [number, number] | null {
+  const cuts = splits[`${storeyId}:${face.seg.id}`];
+  return cuts?.length ? partAt(face.seg, cuts, hit) : null;
+}
+
+/** The splits with one more, where Alt-click hit a face in 3D (on an axis within reach, else the module); null when too near an end. */
+export function splitFace(face: BodyFace, storeyId: string, splits: Record<string, number[]>, hit: { x: number; y: number }, axes: ShellRead['axes'], reach = 0.3): Record<string, number[]> | null {
+  const at = splitAt(face.seg, hit, axes, 0.1, reach);
+  if (at == null) return null;
+  const key = `${storeyId}:${face.seg.id}`;
+  return { ...splits, [key]: [...(splits[key] ?? []).filter((v) => Math.abs(v - at) > 1e-9), at] };
+}
+
 export function faceDrag(face: BodyFace, hit: V3, origin: V3, dir: V3, axes: ShellRead['axes'], reach = 0.3): { by: number; at: number; axis: string | null; plan: { x: number; y: number } } | null {
   const [nx, ny] = outward(face.seg);
   // Closest points of the line hit + s·n and the ray origin + t·dir.

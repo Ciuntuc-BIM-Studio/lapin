@@ -80,6 +80,24 @@ Flow este și al patrulea mod din **View → Interfață…**: alegerea lui porn
 
 În orice mod, Comenzi… (<kbd>Ctrl</kbd> <kbd>K</kbd>) are **Meniu radial** (<kbd>Alt</kbd> <kbd>Q</kbd>: uneltele obișnuite sau acțiunile selecției, într-un cerc la cursor), **Preia și creează similar** (<kbd>Alt</kbd> <kbd>I</kbd>: unealta elementului selectat, cu tipul lui), **Reluare construcție (time-lapse)** și pozițiile de cameră: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> păstrează vederea 3D ca poziție, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> revine la ea. Toate se pot lega de alte taste din Scurtături de tastatură….
 
+## Aranjamentul cu bară de informații (opțional)
+
+**View → Interface… → Dispunere** oferă un al doilea aranjament alături de cel al lui Lapin: **Aranjament cu bară de informații**. E oprit dacă nu-l pornești tu, se păstrează pentru tine pe acest calculator (aplicația desktop și browserul separat) și nu schimbă niciodată un proiect. Panglica, linia de comandă, panourile și barele laterale rămân unde sunt; aranjamentul doar adaugă piese. **Lapin (așa cum este)** îl oprește din nou.
+
+![Rândul Dispunere din View → Interface…](shots/info-bar-choice.webp)
+
+Prima lui piesă e **bara de informații**, o bandă sub panglică care arată setările a ceea ce faci, într-un singur loc:
+
+- **O unealtă**, de exemplu Peretele: numele ei, **tipul** (aceeași listă ca în Proprietățile uneltei, cu **Editează tipurile…**), ce este tipul (straturile și grosimea) și bara proprie a uneltei: metoda de desenare (linie, arce, dreptunghi…), linia pe care se desenează, partea de sus și restul pe care îl oferă bara liniei de comandă. O schimbare în bară e schimbarea uneltei, deci linia de comandă, Proprietățile uneltei și paleta metodelor de desenare o arată imediat.
+- **O comandă** tastată în linia de comandă (LINE, MOVE…): numele și opțiunile ei.
+- **O selecție**: clasa, câte elemente sunt selectate, numele și câmpurile principale (cele din cardul selecției în modul Focus și încă câteva din aceeași listă), editate ca în Proprietăți: o schimbare merge la toate elementele selectate de acel fel, într-un singur pas de anulare.
+
+În capătul din dreapta, bara repetă ce cere acum linia de comandă. Linia de comandă rămâne locul în care se tastează opțiunile unei comenzi: orice opțiune din bară se poate alege și acolo, prin litera ei sau o valoare, ca înainte. Săgeata din capătul stâng pliază bara pe un rând (numele uneltei sau al selecției și cererea); Lapin ține minte.
+
+![Bara de informații cât timp unealta Perete e pornită](shots/info-bar-tool.webp)
+
+Alte piese ale aranjamentului (o coloană de unelte, o hartă a proiectului, meniuri clasice) vor veni ca alegeri separate în același rând.
+
 ## Paleta metodelor de desenare
 
 Cât e pornită o unealtă de desenare care are mai multe feluri de a desena, metodele ei plutesc peste vedere ca pictograme, cum face paleta „pet palette” din Archicad: un perete, o grindă, o fundație continuă sau o linie de separare a încăperilor oferă **Linie**, **Arc (3 puncte)**, **Arc / Cerc (Centru)**, **Arc (Tangent)** și **Arc (2 Tangente + Punct)**; un planșeu, un tavan, un gol în planșeu, o încăpere după contur, un teren, o amenajare dură sau un balcon oferă **Poligon** (cu **Arce**, <kbd>Space</kbd>), **Dreptunghi**, **Dreptunghi rotit** (trei clicuri: începutul, un punct care dă direcția și prima latură, apoi lățimea), **Cerc**, **Elipsă** unde unealta o are, **În interiorul pereților**, **Din formă desenată** și **Din încăpere**; **Dreptunghiul** (RECTANGLE) oferă **Dreptunghi** și **Dreptunghi rotit**; **Polilinia** (PLINE) oferă **Linie** și **Arc**, iar în modul arc opțiunile arcului: **Unghi**, **Direcție**, **Al doilea punct**, **Rază** și **Centru**. Un clic pe o pictogramă alege metoda exact ca lista sau butoanele din bara liniei de comandă (e aceeași alegere: schimb-o într-una și cealaltă o urmează); ține cursorul pe o pictogramă ca să vezi ce cere și tasta ei. O unealtă cu un singur fel de a desena nu arată paleta.
@@ -234,6 +252,34 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 ![Tragi proprietățile de antet: jumătatea de jos a browserului se luminează](shots/panel-drag.webp)
 
 ![Proprietățile plutind peste vedere](shots/panel-float.webp)
+
+### Harta proiectului
+
+**View → Panels → Project map** (sau **View → Interface…**, la **Panel sides**, **Show the project map**; sau comanda **Project map: show or hide** din **Commands…**) deschide peste vedere o fereastră cu tot proiectul ca un singur arbore: **Levels** (nivelurile, fiecare cu planul lui), apoi **Sections**, **Elevations**, **3D views**, **Schedules**, **Sheets** (fiecare cu vederile puse pe ea, strânse sub ea) și **Site**. E browserul de proiect văzut altfel, nu o a doua listă: citește aceleași vederi, planșe și niveluri și trimite aceleași comenzi, deci o redenumire sau o vedere nouă apare în amândouă. Browserul de proiect rămâne cum era.
+
+- **Dublu clic** pe un rând (sau selectezi și apeși Enter) îl deschide; vederea deschisă e marcată. Un clic pe un nivel îl face nivel activ.
+- **F2** redenumește rândul selectat, ca în browser.
+- **Trage** un plan, o secțiune, o fațadă sau un tabel din hartă pe o planșă deschisă ca să-l așezi acolo, ca din browser.
+- **+** de pe antetul unui grup face ce face **+** din browser: un nivel, o linie de secțiune, cele patru fațade, o vedere 3D din camera de acum, o planșă, un tabel sau un desen de amplasament. Săgeata de lângă grup îl strânge.
+- Câmpul de căutare de deasupra arborelui păstrează rândurile al căror nume conține ce scrii, cu nivelul sau planșa de care țin; Esc îl golește.
+
+Trage fereastra de bara de titlu și îi schimbi mărimea din colț; Lapin ține minte unde a fost, dacă era afișată și ce grupuri erau strânse. Cu **Info bar layout** (opțional) pornit în **View → Interface…**, la **Layout**, harta apare implicit, iar bifa de acolo o ascunde; după ce ai arătat-o sau ascuns-o tu, rămâne cum ai ales.
+
+![Harta proiectului peste vedere](shots/project-map.webp)
+
+### Coloana de unelte (opțională)
+
+**View → Panels → Tool column** (sau comanda **Tool column: show or hide**, sau **View → Interface… → Tool column**) pune o coloană îngustă de unelte pe marginea din stânga a ferestrei, lângă uneltele rapide. Nu are unelte proprii: sunt uneltele ribonului, așezate după rostul lor, deci arată aceleași comenzi ca ribonul, fără cele pe care le-ai ascuns cu ⚙ și cu cele pe care le adaugă un modul.
+
+- **Select** ține grupurile Modify, Edit, Group și Select; **Design** taburile de modelare și de desenare (Draft, Architecture, Structure, Site, MEP…); **Document** tabul Annotate și grupurile Views și Cut din View; **Organise** tabul Manage, taburile de planificare și restul din View.
+- Un grup e un singur buton până îl deschizi; deschis, își arată uneltele pe **secțiuni**, câte una pentru fiecare grup din ribon (Build, Draw…), iar o secțiune se deschide cu numele ei. Până deschizi altele sunt deschise doar prima secțiune a grupului și cea cu unealta pornită. Lapin ține minte ce ai deschis.
+- Unealta pornită e marcată. Ține cursorul peste o unealtă pentru nume și tastă; unde două taburi au o comandă cu același nume (Move în Draft și în Architecture), sfatul spune din ce tab vine.
+- Dai clic pe o unealtă ca în ribon. Ce cere după aceea se cere unde s-a cerut mereu: în linia de comandă și în bara de opțiuni. **Clic dreapta** pe o unealtă dă meniul ribonului, cu **Adaugă la bara plutitoare**; clic dreapta pe fundalul coloanei o ascunde.
+- O unealtă cu pictograma ei desenată (perete, ușă, fereastră, planșeu, stâlp, grindă, acoperiș, scară, cameră, cotă, text, linie, polilinie, dreptunghi, cerc, hașură, secțiune, fațadă, 3D, mutare, copiere, rotire, oglindire, tăiere, decalare) o arată; oricare alta o păstrează pe a butonului din ribon.
+
+Cu **Info bar layout** (opțional) pornit în **View → Interface…**, la **Layout**, coloana apare implicit, iar bifa de acolo o ascunde; după ce ai arătat-o sau ascuns-o tu, rămâne cum ai ales. Ribonul nu e ascuns: merge ca înainte, iar locul lui (**Poziția ribonului**, sau modul Focus) rămâne la alegerea ta.
+
+![Coloana de unelte cu grupul Design deschis](shots/tool-column.webp)
 
 ## Ribonul pe o parte și bara plutitoare
 
@@ -561,6 +607,7 @@ Cât timp o formulă e deschisă, butonul **{ }** de lângă ea (**Inserează c�
 - Dacă scurtătura e deja a altei comenzi, Lapin îți spune a cui. **Mut-o** o ia de la acea comandă, **Păstrează-le pe amândouă** o lasă amândurora (câștigă prima din listă), **Renunță** nu schimbă nimic.
 - **×** scoate o scurtătură. Săgeata de la capătul rândului readuce comanda cum o are setul, iar **Resetează tot** face asta pentru toate comenzile.
 - **Set** alege de la ce pornești: **Stil Revit** (implicit: literele obișnuite din Revit, unde Lapin are comanda) sau **Lapin clasic** (literele de dinainte ale lui Lapin).
+- **Ca în ArchiCAD** e al treilea set: tastele implicite din ArchiCAD, unde Lapin are comanda. <kbd>Ctrl</kbd> <kbd>D</kbd> mută, <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> copiază, <kbd>Ctrl</kbd> <kbd>E</kbd> rotește și <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotește o copie (ca în orice set); <kbd>Ctrl</kbd> <kbd>M</kbd> oglindește, <kbd>Ctrl</kbd> <kbd>H</kbd> întinde, <kbd>Ctrl</kbd> <kbd>U</kbd> e Matricea (Multiply din ArchiCAD), <kbd>Ctrl</kbd> <kbd>G</kbd> și <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>G</kbd> grupează și degrupează, <kbd>Alt</kbd> <kbd>C</kbd> e Preia și creează similar, iar <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>C</kbd> Preia proprietățile (preluarea și injectarea parametrilor din ArchiCAD), <kbd>Ctrl</kbd> <kbd>'</kbd> încadrează tot, <kbd>Ctrl</kbd> <kbd>L</kbd> deschide Straturile, <kbd>F2</kbd> arată planul și <kbd>F3</kbd> vederea 3D. Deci în acest set <kbd>F2</kbd> și <kbd>F3</kbd> nu mai deschid istoricul liniei de comandă și nu mai comută agățarea (butonul SNAP de sub vedere și **Comenzi…** o fac în continuare). ArchiCAD nu dă implicit litere uneltelor, așa că uneltele își păstrează literele din Lapin (<kbd>WA</kbd>, <kbd>DR</kbd>…). Rămân nemapate, cum le are Lapin: Resize (<kbd>Ctrl</kbd> <kbd>K</kbd> rămâne **Comenzi…**), zoomul anterior (<kbd>Ctrl</kbd> <kbd>[</kbd> rămâne al ordinii de desenare), zoomul pe selecție, repetarea ultimei comenzi (<kbd>Ctrl</kbd> <kbd>B</kbd> rămâne plierea browserului) și comenzile pe care Lapin nu le are (Elevate, Split și altele). În versiunea din browser, browserul poate păstra unele taste pentru el (<kbd>Ctrl</kbd> <kbd>L</kbd>, <kbd>Ctrl</kbd> <kbd>H</kbd>, <kbd>Ctrl</kbd> <kbd>U</kbd>); aplicația desktop le are pe toate.
 - **Exportă…** îți scrie scurtăturile într-un fișier, iar **Importă…** citește unul, pentru alt calculator sau pentru un coleg.
 
 Indicațiile, meniurile și paleta de comenzi (<kbd>Ctrl</kbd> <kbd>K</kbd>) arată mereu scurtăturile așa cum sunt acum.

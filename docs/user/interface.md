@@ -82,6 +82,24 @@ Two more stand on their own, off until chosen there: **Quick tools chosen for th
 
 Whatever the mode, Commands… (<kbd>Ctrl</kbd> <kbd>K</kbd>) holds **Radial menu** (<kbd>Alt</kbd> <kbd>Q</kbd>: the common tools, or the selection's actions, in a ring at the pointer), **Pick & create similar** (<kbd>Alt</kbd> <kbd>I</kbd>: the selected element's tool with its type), **Build replay (time-lapse)** and the camera bookmarks: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>1</kbd>–<kbd>4</kbd> keeps the 3D view in a bookmark, <kbd>Alt</kbd> <kbd>1</kbd>–<kbd>4</kbd> goes back to it. All of them can be bound to other keys in Keyboard shortcuts….
 
+## The Info bar layout (optional)
+
+**View → Interface… → Layout** offers a second arrangement beside Lapin's own: **Info bar layout**. It is off unless you turn it on, it is kept for you on this computer (the desktop app and the browser apart), and it never changes a project. The ribbon, the command line, the panels and the rails stay where they are; the layout only adds parts. **Lapin (as it is)** turns it off again.
+
+![The Layout row of View → Interface…](shots/info-bar-choice.webp)
+
+Its first part is the **Info bar**, a band under the ribbon that shows the settings of what you are doing, in one place:
+
+- **A tool**, such as the Wall: its name, its **type** (the same list as Tool Properties, with **Edit types…**), what the type is (its layers and thickness), and the tool's own bar: the drawing method (line, arcs, rectangle…), the line it is drawn on, its top and the rest the command line's bar offers. A change in the bar is the tool's change, so the command line, Tool Properties and the drawing methods palette show it at once.
+- **A command** typed on the command line (LINE, MOVE…): its name and its options.
+- **A selection**: its class, how many are selected, its name and its main fields (the ones the selection card shows in Focus mode, and a few more of the same list), edited as in Properties: a change goes to every selected element of that kind, in one undo step.
+
+At the right end the bar repeats what the command line asks now. The command line stays the place where a command's follow-up options are typed: every option the bar shows can also be chosen there, by its letter or a value, as before. The arrow at the bar's left end folds it to one line (the tool's or the selection's name and the prompt); Lapin remembers it.
+
+![The Info bar while the Wall tool is on](shots/info-bar-tool.webp)
+
+More parts of the layout (a tool column, a project map, classic menus) will come as separate choices in the same row.
+
 ## The drawing methods palette
 
 While a drawing tool that has several ways of drawing is on, its methods float over the view as icons, as Archicad's pet palette does: a wall, a beam, a strip footing or a room separation line offers **Line**, **Arc (3-point)**, **Arc / Circle (Centre)**, **Arc (Tangent)** and **Arc (2 Tangents + Pt)**; a floor, a ceiling, a floor opening, a room by outline, a terrain, a hardscape or a balcony offers **Polygon** (with **Arcs**, <kbd>Space</kbd>), **Rectangle**, **Rotated rectangle** (three clicks: the start, a point giving the direction and the first side, then the width), **Circle**, **Ellipse** where the tool has it, **Inside walls**, **From drawn shape** and **From room**; **Rectangle** (RECTANGLE) offers **Rectangle** and **Rotated rectangle**; **Polyline** (PLINE) offers **Line** and **Arc**, and in arc mode the arc's **Angle**, **Direction**, **Second point**, **Radius** and **Centre**. A click on an icon chooses the method, exactly as the list or the buttons in the command line's bar do (they are the same choice: change it in one and the other follows); hover an icon for what it asks for and its key. A tool with only one way of drawing shows no palette.
@@ -240,6 +258,34 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 ![Dragging the properties by its header: the lower half of the browser lights up](shots/panel-drag.webp)
 
 ![The properties floating over the view](shots/panel-float.webp)
+
+### The project map
+
+**View → Panels → Project map** (or **View → Interface…**, under **Panel sides**, **Show the project map**; or the command **Project map: show or hide** in **Commands…**) opens a window over the view that shows the whole project as one tree: the **Levels**, each with its floor plan, then the **Sections**, **Elevations**, **3D views**, **Schedules**, **Sheets** (each with the views placed on it, folded under it) and the **Site**. It is the project browser seen another way, not a second list: it reads the same views, sheets and levels and sends the same commands, so a rename or a new view shows in both. The project browser stays as it is.
+
+- **Double-click** a row (or select it and press Enter) to open it; the view that is open is marked. A click on a level makes it the active one.
+- **F2** renames the selected row, as in the browser.
+- **Drag** a plan, section, elevation or schedule from the map onto an open sheet to place it there, as from the browser.
+- The **+** on a group's header makes what the browser's **+** makes: a level, a section line, the four elevations, a 3D view from the camera as it is now, a sheet, a schedule or a site drawing. The arrow beside a group folds it.
+- The search field above the tree keeps the rows whose name has what you type, with the level or sheet they belong to; Esc clears it.
+
+Drag the window by its title bar and resize it from its corner; Lapin remembers where it was, whether it was shown, and which groups were folded. With the optional **Info bar layout** on (**View → Interface…**, **Layout**), the map is shown by default, and its tick there hides it again; once you have shown or hidden it yourself, your choice stays.
+
+![The project map over the view](shots/project-map.webp)
+
+### The tool column (optional)
+
+**View → Panels → Tool column** (or the command **Tool column: show or hide**, or **View → Interface… → Tool column**) puts a narrow column of tools at the window's left edge, beside the quick tools. It has no tools of its own: it is the ribbon's tools arranged by what they are for, so it lists the same commands as the ribbon, with the ones you hid with the ⚙ left out and the ones a module adds included.
+
+- **Select** holds the Modify, Edit, Group and Select groups; **Design** the modelling and drafting tabs (Draft, Architecture, Structure, Site, MEP…); **Document** the Annotate tab and the View tab's Views and Cut; **Organise** the Manage tab, the planning tabs and the rest of View.
+- A group is one button until you open it; opening it shows its tools in **sections**, one for each ribbon group (Build, Draw…), and a section opens with its name. Only the first section of a group, and the one with the tool that is on, are open until you open others. Lapin remembers what you opened.
+- The tool that is on is marked. Hover a tool for its name and its key; where two tabs have a command of the same name (Move on Draft and on Architecture), the tip says which tab it comes from.
+- Click a tool as in the ribbon. What it asks next is asked where it always was: in the command line and the options bar. **Right-click** a tool for the ribbon's menu, with **Add to the floating toolbar**; right-click the column's background to hide it.
+- A tool with its own drawn icon (wall, door, window, floor, column, beam, roof, stair, room, dimension, text, line, polyline, rectangle, circle, hatch, section, elevation, 3D, move, copy, rotate, mirror, trim, offset) shows it; any other keeps the icon its ribbon button has.
+
+With the optional **Info bar layout** on (**View → Interface…**, **Layout**), the column is shown by default and its tick there hides it; once you have shown or hidden it yourself, your choice stays. The ribbon is not hidden: it works as before, and the ribbon's own place (**Ribbon position**, or the Focus mode) is still yours to set.
+
+![The tool column with the Design group open](shots/tool-column.webp)
 
 ## The ribbon at a side, and the floating toolbar
 
@@ -563,6 +609,7 @@ While a formula is open, the **{ }** button beside it (**Insert field…**) open
 - If another command already has the shortcut, Lapin says which one. **Reassign** takes it from that command, **Keep both** leaves it to both (the first in the list wins), **Cancel** changes nothing.
 - **×** removes a shortcut. The arrow at the end of a row puts that command back as the preset has it, and **Reset all** does it for every command.
 - **Preset** chooses the set you start from: **Revit-style** (the default: Revit's usual letters, where Lapin has the command) or **Lapin classic** (Lapin's own letters from before).
+- **ArchiCAD-like** is a third preset: ArchiCAD's default keys where Lapin has the command. <kbd>Ctrl</kbd> <kbd>D</kbd> moves, <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>D</kbd> copies, <kbd>Ctrl</kbd> <kbd>E</kbd> rotates and <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>E</kbd> rotates a copy (as in every preset); <kbd>Ctrl</kbd> <kbd>M</kbd> mirrors, <kbd>Ctrl</kbd> <kbd>H</kbd> stretches, <kbd>Ctrl</kbd> <kbd>U</kbd> is Array (ArchiCAD's Multiply), <kbd>Ctrl</kbd> <kbd>G</kbd> and <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>G</kbd> group and ungroup, <kbd>Alt</kbd> <kbd>C</kbd> is Pick & create similar and <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>C</kbd> Match properties (ArchiCAD's pick up and inject parameters), <kbd>Ctrl</kbd> <kbd>'</kbd> zooms to fit, <kbd>Ctrl</kbd> <kbd>L</kbd> opens Layers, <kbd>F2</kbd> shows the plan and <kbd>F3</kbd> the 3D view. So in this preset <kbd>F2</kbd> and <kbd>F3</kbd> no longer open the prompt history or switch the object snap (the SNAP button under the view and **Commands…** still do). ArchiCAD gives its tools no letters by default, so the tools keep Lapin's (<kbd>WA</kbd>, <kbd>DR</kbd>…). Left unmapped, as Lapin has them: Resize (<kbd>Ctrl</kbd> <kbd>K</kbd> stays **Commands…**), previous zoom (<kbd>Ctrl</kbd> <kbd>[</kbd> stays the draw order's), zoom to the selection, repeat last command (<kbd>Ctrl</kbd> <kbd>B</kbd> stays the browser's fold), and the commands Lapin does not have (Elevate, Split and others). In the browser build, the browser may keep some of these keys (<kbd>Ctrl</kbd> <kbd>L</kbd>, <kbd>Ctrl</kbd> <kbd>H</kbd>, <kbd>Ctrl</kbd> <kbd>U</kbd>) for itself; the desktop app has them all.
 - **Export…** writes your shortcuts to a file, and **Import…** reads one, for another computer or a colleague.
 
 Tooltips, the menus and the command palette (<kbd>Ctrl</kbd> <kbd>K</kbd>) always show the shortcuts as they are now.

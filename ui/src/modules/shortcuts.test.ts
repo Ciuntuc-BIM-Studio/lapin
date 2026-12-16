@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { commands } from '../app/commands';
-import { isSequence, presetBindings, PRESETS, type PresetId } from '../app/shortcuts';
+import { ARCHICAD, chordOf, isSequence, normalizeBinding, presetBindings, PRESETS, type PresetId } from '../app/shortcuts';
 import { COMMANDS } from '../viewport/cad/session';
 
 describe('the keyboard shortcuts', () => {
@@ -31,4 +31,29 @@ describe('the keyboard shortcuts', () => {
       expect(clash).toEqual([]);
     });
   }
+
+  // ArchiCAD-like (docs/plan-archicad-interface.md, A1): its chords reach the command they name, none taken by another.
+  describe('the ArchiCAD-like preset', () => {
+    const bindings = presetBindings(cmds, 'archicad');
+    it('maps only commands Lapin has', () => {
+      expect(Object.keys(ARCHICAD).filter((id) => !cmds.some((c) => c.id === id))).toEqual([]);
+    });
+    it('gives each of its keys to one command only', () => {
+      const keys = Object.values(ARCHICAD).flat();
+      const shared = keys.map((b) => [b, Object.keys(bindings).filter((id) => bindings[id].includes(b))] as const).filter(([, ids]) => ids.length !== 1);
+      expect(shared).toEqual([]);
+    });
+    it('keeps ArchiCAD\'s Drag, Drag a copy and Rotate, and Lapin\'s letters for the tools', () => {
+      expect(bindings['modify.move']).toContain('Ctrl+D');
+      expect(bindings['modify.copy']).toContain('Ctrl+Shift+D');
+      expect(bindings['modify.rotate']).toContain('Ctrl+E');
+      expect(bindings['architecture.wall']).toEqual(presetBindings(cmds, 'classic')['architecture.wall']);
+    });
+    it('reads its keys as a key press gives them', () => {
+      for (const b of Object.values(ARCHICAD).flat()) expect(normalizeBinding(b)).toBe(b);
+      expect(chordOf({ key: "'", code: 'Quote', ctrlKey: true, metaKey: false, shiftKey: false })).toBe("Ctrl+'");
+      expect(chordOf({ key: 'm', code: 'KeyM', ctrlKey: false, metaKey: true, shiftKey: false })).toBe('Ctrl+M');
+      expect(chordOf({ key: 'c', code: 'KeyC', ctrlKey: true, metaKey: false, altKey: true, shiftKey: false })).toBe('Ctrl+Alt+C');
+    });
+  });
 });

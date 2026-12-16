@@ -158,7 +158,7 @@ public static class Rooms
         var f = RoomFinishes.FinishedOf(m, room, o);
         var net = f?.Outline ?? o;
         var x = new RoomMeasures(o, net, HeightOf(room, m), f?.CeilingHeight, f?.FloorThickness);
-        return ClearHeights.OfRoom(room.Attrs[ClearHeights.Key], net) is { } ch ? x with { Bands = ch.Bands, Excluded = ch.Excluded } : x;
+        return ClearHeights.OfRoom(room.Attrs[ClearHeights.Key] ?? ClearHeights.UnderShell(m, room, o), net) is { } ch ? x with { Bands = ch.Bands, Excluded = ch.Excluded } : x;
     }
 
     /// <summary>

@@ -12,6 +12,61 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "このフロアの境界を読み取れません:シェルの問題を参照してください。",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "有効高さ別の床と、正味面積に算入されるもの",
+  "Net area counted": "算入される正味面積",
+  "The rooms' net areas count": "室の正味面積の合計",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "各帯のうち室の正味面積に算入する割合(0〜1)。Lapinの目安の規則では低い帯は除外し、低減帯は全て算入します。お住まいの地域の規則を確認してください。",
+  "Your rule: shares counted": "自分の規則:算入割合",
+  "Lapin's indicative rule: shares counted": "Lapinの目安の規則:算入割合",
+  "Back to Lapin's indicative rule": "Lapinの目安の規則に戻す",
+  "Back to Lapin's indicative limits": "Lapinの目安の制限値に戻す",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "北側",
+  "the south side": "南側",
+  "the east side": "東側",
+  "the west side": "西側",
+  "Wall on axis": "軸上の壁",
+  "Move the axis": "軸を移動",
+  "Keep the wall": "壁を残す",
+  "Knives moved off the 10 cm module": "10 cmモジュールから外れたナイフ",
+  "Round to 10 cm": "10 cmに丸める",
+  "Exactly where the walls are": "壁のある位置そのまま",
+  "Changed by hand": "手動で変更",
+  "Will follow by themselves": "自動で追従",
+  "Walls moved by hand taken back": "手動で移動した壁を戻しました",
+  "Walls moved by hand": "手動で移動した壁",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "置いた位置、または壁を手動で移動した位置にミリ単位で保持。オフにすると10 cmモジュールに乗ります",
+  "Exact (not on the 10 cm module)": "正確(10 cmモジュール上ではない)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "整理",
+  "Tool column: show or hide": "ツール列を表示または非表示",
+  "Show the tool column": "ツール列を表示",
+  "Hide the tool column": "ツール列を非表示",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "リボンのツールを機能別に左端の列に並べます。グループを開くとそのツールが表示されます。リボンはそのままです。",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "情報バーを表示",
+  "Fold the Info bar to one line": "情報バーを1行にたたむ",
+  "Pick a tool or select an element: its settings show here.": "ツールを選ぶか要素を選択すると、その設定がここに表示されます。",
+  "The command line asks the same: type an option's letter or a value there": "コマンドラインも同じことを尋ねます。そこでオプションの文字や値を入力してください",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "ArchiCAD風",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin（現状のまま）",
+  "Info bar layout": "情報バーのレイアウト",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "アクティブなツールの設定をビューの上の1本のバーにまとめます。リボンとコマンドラインはそのままです。",
+  "Layout parts": "レイアウトの部品",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "任意：他の BIM ソフトに着想を得た配置で、リボン、コマンドライン、パネルはそのまま残ります。オフにするといつものインターフェースで、プロジェクトには一切触れません。",
+  "Info bar": "情報バー",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "アクティブなツールのタイプ、寸法、方法、または選択要素の主な項目を、リボンの下の1本のバーに表示します。",
+  "Tool column": "ツール列",
+  "The tools grouped by task in a column at the window's left edge.": "作業ごとにまとめたツールを、ウィンドウ左端の列に表示します。",
+  "Project map": "プロジェクトマップ",
+  "The project's storeys, views and sheets in one panel.": "プロジェクトの階、ビュー、シートを1つのパネルにまとめます。",
+  "Classic menus": "クラシックメニュー",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "ファイル、編集、表示、デザイン、ドキュメント…をリボンの上のメニューとして表示します。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "高さと厚さはプロファイルのものです：uは壁面から外へ、vは床から上へ、挿入点は床位置の壁面上。プロファイルを変更すると（管理 → プロファイル）、このタイプの幅木がすべて変わります。",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19393,6 +19448,13 @@ export const JA: Record<string, string> = {
   "Site levels": "敷地の高さ",
   "Hidden with": "次と一緒に非表示",
   "Hide its label in plans (platform)": "平面図でラベルを隠す（プラットフォーム）",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "プロジェクトマップを検索",
+  "Nothing in the project matches.": "プロジェクト内に一致するものはありません。",
+  "Project map: show or hide": "プロジェクトマップ：表示または非表示",
+  "Show the project map": "プロジェクトマップを表示",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "階、ビュー、シートを1つのツリーにして、ビューの上のウィンドウに表示します。ダブルクリックで開き、F2 で名前を変更し、ビューは開いているシートへドラッグできます。",
+  "Profile drawings open from the project browser.": "プロファイル図面はプロジェクトブラウザーから開きます。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

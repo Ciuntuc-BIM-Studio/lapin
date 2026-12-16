@@ -45,6 +45,10 @@ Deschide vederea 3D cât timp e deschis modul de editare: corpul e desenat pe et
 
 În pasul *Corp*, tragi de o față a fațadei: se mută pe normala ei, doar în banda etajului ei, cu prinderile din plan (axe, altfel 10 cm), iar etajul de deasupra rămâne cum era. Ține <kbd>Shift</kbd> când dai drumul ca s-o muți pe acest etaj și pe toate cele de deasupra. Un clic pe o față alege etajul și latura ei în panou.
 
+<kbd>Alt</kbd>+clic pe o față o împarte unde ai dat clic, ca în plan (pe o axă din apropiere, altfel pe modulul de 10 cm): o linie verticală subțire arată împărțirea. Tragi de o parte și se mută doar partea aceea, făcând un decroș în fațadă; împărțirile sunt cele din plan, așa că poți împărți într-o vedere și trage în cealaltă.
+
+![Fața de nord a parterului împărțită de două ori în 3D și partea din mijloc trasă singură în afară](shots/shell-hand-3d.webp)
+
 ![Fața de sud a etajului de sus trasă în afară cu 1,50 m în 3D: etajul evidențiat, consola lui spusă în panou](shots/shell-3d.webp)
 
 ## Cuțite
@@ -116,15 +120,21 @@ Pasul **Roluri** e [pensula de segmente a compartimentării](space-layout.md) pe
 - Ține <kbd>Shift</kbd> ca să-l dai întregii limite dintre cele două încăperi (sau celule) de o parte și de alta.
 - *Din cod* ia înapoi rolul propriu al unei bucăți. O bucată cu rol propriu are un punct la mijloc.
 
-Rolurile se păstrează în anvelopă și se construiesc: o limită vitrată devine perete cortină, o balustradă devine balustradă, una deschisă o linie de separare a încăperilor. Pe un etaj tăiat de o latură înclinată sau de un cuțit oblic, limitele își iau deocamdată rolurile din cod.
+Rolurile se păstrează în anvelopă și se construiesc: o limită vitrată devine perete cortină, o balustradă devine balustradă, una deschisă o linie de separare a încăperilor.
+
+Pe un etaj tăiat de o latură înclinată sau de un cuțit oblic pensula merge la fel, și de-a lungul liniilor înclinate: dai clic pe o bucată a fațadei înclinate sau a unui cuțit oblic și bucata aceea primește rolul (o bucată vitrată dintr-o fațadă înclinată se construiește ca perete cortină între doi pereți înclinați).
+
+![Pe un etaj tăiat de un cuțit oblic, o bucată a cuțitului vitrată](shots/shell-roles-cut.webp)
 
 ![Pasul Roluri: o bucată vitrată și, cu Shift, toată limita dintre două încăperi deschisă](shots/shell-roles.webp)
 
 ## Mansarde, acoperișuri și spații pe două niveluri
 
-**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale. Verificările spun și ele cele trei arii. Ariile sunt exacte: fiecare celulă e tăiată de fețele corpului și de liniile pe care fiecare față ajunge la cele două limite.
+**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale (săgeata le pune înapoi pe ale lui Lapin). Verificările spun și ele cele trei arii. Ariile sunt exacte: fiecare celulă e tăiată de fețele corpului și de liniile pe care fiecare față ajunge la cele două limite.
 
-**Ce numără aria unei încăperi.** O încăpere construită sub un acoperiș în pantă lasă banda de sub limita de jos în afara **ariei utile** (regula indicativă a lui Lapin: banda joasă contează 0, banda dintre limite în întregime). Ștampila, tabelul, aria utilă și cantitățile IFC (`NetFloorArea`, cu cele trei benzi și aria lăsată deoparte în setul propriu `Lapin_SpaceClearHeightQuantities`) citesc același număr. Regula ta (de pildă, jumătate din banda redusă) se stabilește în Python cu `.attic_counts(low=0, reduced=0.5)`.
+**Ce numără aria unei încăperi.** O încăpere construită sub un acoperiș în pantă lasă banda de sub limita de jos în afara **ariei utile** (regula indicativă a lui Lapin: banda joasă contează 0, banda dintre limite în întregime). Ștampila, tabelul, aria utilă și cantitățile IFC (`NetFloorArea`, cu cele trei benzi și aria lăsată deoparte în setul propriu `Lapin_SpaceClearHeightQuantities`) citesc același număr. În pasul Încăperi, fiecare încăpere din program de pe un etaj de mansardă își arată cele trei benzi și cât numără aria ei utilă, iar etajul spune cât numără încăperile lui în total. Sub limite, **ponderea cu care contează fiecare bandă** o stabilești tu (de la 0 la 1: sub limita de jos, între limite); panoul spune dacă e regula indicativă a lui Lapin sau a ta, iar săgeata o pune înapoi pe a lui Lapin. Verifică regula locală. În Python: `.attic_counts(low=0, reduced=0.5)`.
+
+O încăpere desenată manual pe un etaj de mansardă, sub corp, se măsoară sub același acoperiș în pantă: aria utilă, ștampila și cantitățile ei numără pe aceleași benzi și după aceeași regulă.
 
 ![O mansardă sub un corp cu două ape: ariile după înălțimea liberă și celula de vest deschisă ca spațiu pe două niveluri](shots/shell-attic.webp)
 
@@ -187,17 +197,27 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 
 **Mutate manual:** un perete construit de anvelopă pe un cuțit și doar mutat (fără altă schimbare) se întoarce în anvelopă în loc să întrebe:
 
-- un perete pe un cuțit liber mută cuțitul (pe modulul de 10 cm);
+- un perete pe un cuțit liber mută cuțitul (pe modulul de 10 cm, dacă nu-l păstrezi exact: mai jos);
 - un perete pe un cuțit la o distanță de o axă schimbă distanța (`B + 1.20` devine `B + 1.70`);
 - un perete pe un cuțit oblic mută cele două puncte ale cuțitului;
-- un perete pe o axă întreabă: *mută axa* (axa grilei se mută și tot ce stă pe ea odată cu ea) sau *păstrează peretele* unde l-ai pus.
+- un perete pe latura amprentei împinge latura, doar pe etajul acela: toată latura când ai mutat tot peretele, altfel doar bucata de-a lungul căreia mergea peretele mutat (un decroș);
+- un perete pe o axă întreabă: *Mută axa* (axa grilei se mută și tot ce stă pe ea odată cu ea) sau *Păstrează peretele* unde l-ai pus.
 
-Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc din nou odată cu el. Un perete pe un cuțit la o valoare din notebook, un perete pe amprentă sau un perete schimbat altfel întreabă în continuare *Înlocuiește* / *Le păstrez pe ale mele*.
+Întrebarea vine într-o singură casetă când aplici sau construiești: câte un rând pentru fiecare axă cu un perete mutat pe ea, *Înlocuiește* / *Le păstrez pe ale mele* pentru orice altceva schimbat manual, iar deasupra lor lista pereților care își vor urma singuri cuțitele sau își vor împinge laturile, ca să vezi ce se schimbă înainte să se schimbe.
+
+![Construire după ce ai mutat pereți manual: peretele de pe axa B întreabă, cuțitul care urmează singur e în listă](shots/shell-hand-axis.webp)
+
+**Exact sau pe modul.** Când peretele unui cuțit liber a fost mutat cu o distanță care nu e un număr întreg de 10 cm, ești întrebat dacă îl rotunjești (*Rotunjește la 10 cm*, implicit) sau păstrezi cuțitul *Exact unde sunt pereții*, la milimetru. Un cuțit păstrat exact e marcat așa (*Exact (nu pe modulul de 10 cm)* în pasul Cuțite, unde poți debifa ca să-l pui înapoi pe modul), iar mutările următoare îl păstrează exact fără să mai întrebe.
+
+![Modul de editare deschis după ce un perete a fost mutat cu 0,37 m: cuțitul păstrat exact sau rotunjit](shots/shell-hand-exact.webp)
+
+**Modul de editare** deschis după ce ai mutat pereți preia mutările în modelul abstract imediat, așa că cuțitele și laturile pe care le vezi sunt acolo unde sunt pereții. O celulă de compartimentare dintr-un notebook desenată din anvelopă preia mutările la fel când o construiești, în loc să întrebe.
+
+Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc din nou odată cu el. Un perete pe un cuțit la o valoare din notebook, un perete pe o latură înclinată sau un perete schimbat altfel întreabă în continuare *Înlocuiește* / *Le păstrez pe ale mele*.
 
 ## Ce nu există încă
 
-- Pe un etaj de celule tăiate (o latură înclinată, un cuțit oblic), limitele își iau rolurile din cod; pensula merge pe celelalte etaje.
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
-- În 3D o față se mută pe normala ei, în banda etajului ei; o parte de față (o împărțire) se mută în plan.
+- În 3D o față se mută în banda etajului ei (sau, cu <kbd>Shift</kbd>, pe acest etaj și pe cele de deasupra); fețele mai multor etaje nu se trag deodată.
 
 În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

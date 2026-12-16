@@ -3,6 +3,61 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // The shell's roles brush on cut storeys (decision 3773).
+  "This storey's boundaries cannot be read: see the shell's problems.": "Die Grenzen dieses Geschosses lassen sich nicht lesen: siehe die Probleme der Hülle.",
+  // The shell's attic in the Rooms step (decision 3772).
+  "Its floor by clear height, and what its net area counts": "Seine Fläche nach lichter Höhe und was seine Nettofläche zählt",
+  "Net area counted": "Gezählte Nettofläche",
+  "The rooms' net areas count": "Die Nettoflächen der Räume zählen",
+  "The share of each band a room's net area counts, 0 to 1: Lapin's indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.": "Welcher Anteil jedes Bereichs in die Nettofläche eines Raums eingeht, 0 bis 1: Die Richtregel von Lapin lässt den niedrigen Bereich weg und zählt den reduzierten Bereich voll. Prüfen Sie Ihre örtliche Regel.",
+  "Your rule: shares counted": "Ihre Regel: gezählte Anteile",
+  "Lapin's indicative rule: shares counted": "Richtregel von Lapin: gezählte Anteile",
+  "Back to Lapin's indicative rule": "Zurück zur Richtregel von Lapin",
+  "Back to Lapin's indicative limits": "Zurück zu den Richtgrenzen von Lapin",
+  // The shell's question about walls moved by hand (decisions 3770, 3771).
+  "the north side": "die Nordseite",
+  "the south side": "die Südseite",
+  "the east side": "die Ostseite",
+  "the west side": "die Westseite",
+  "Wall on axis": "Wand auf Achse",
+  "Move the axis": "Achse verschieben",
+  "Keep the wall": "Wand behalten",
+  "Knives moved off the 10 cm module": "Messer abseits des 10-cm-Moduls",
+  "Round to 10 cm": "Auf 10 cm runden",
+  "Exactly where the walls are": "Genau dort, wo die Wände sind",
+  "Changed by hand": "Von Hand geändert",
+  "Will follow by themselves": "Folgen von selbst",
+  "Walls moved by hand taken back": "Von Hand verschobene Wände zurückgenommen",
+  "Walls moved by hand": "Von Hand verschobene Wände",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Bleibt millimetergenau dort, wo es gesetzt wurde oder wo seine Wände von Hand verschoben wurden; aus, rastet es auf das 10-cm-Modul ein",
+  "Exact (not on the 10 cm module)": "Exakt (nicht auf dem 10-cm-Modul)",
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organisieren",
+  "Tool column: show or hide": "Werkzeugspalte: ein- oder ausblenden",
+  "Show the tool column": "Werkzeugspalte anzeigen",
+  "Hide the tool column": "Werkzeugspalte ausblenden",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Die Werkzeuge des Menübands nach Funktion in einer Spalte am linken Rand: Eine Gruppe klappt auf und zeigt ihre Werkzeuge. Das Menüband bleibt, wie es ist.",
+  // The Info bar (docs/plan-archicad-interface.md, A2).
+  "Show the Info bar": "Infoleiste zeigen",
+  "Fold the Info bar to one line": "Infoleiste auf eine Zeile einklappen",
+  "Pick a tool or select an element: its settings show here.": "Wählen Sie ein Werkzeug oder ein Element: Seine Einstellungen erscheinen hier.",
+  "The command line asks the same: type an option's letter or a value there": "Die Befehlszeile fragt dasselbe: Geben Sie dort den Buchstaben einer Option oder einen Wert ein",
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Wie ArchiCAD",
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (wie bisher)",
+  "Info bar layout": "Layout mit Infoleiste",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Die Einstellungen des aktiven Werkzeugs in einer Leiste über der Ansicht, neben dem Menüband und der Befehlszeile, die bleiben, wie sie sind.",
+  "Layout parts": "Teile des Layouts",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Optional: eine Anordnung nach dem Vorbild anderer BIM-Programme, Menüband, Befehlszeile und Bereiche bleiben. Aus ist die Oberfläche wie immer; Ihre Projekte bleiben unberührt.",
+  "Info bar": "Infoleiste",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Typ, Maße und Methode des aktiven Werkzeugs oder die wichtigsten Felder der Auswahl in einer Leiste unter dem Menüband.",
+  "Tool column": "Werkzeugspalte",
+  "The tools grouped by task in a column at the window's left edge.": "Die Werkzeuge nach Aufgabe gruppiert in einer Spalte am linken Fensterrand.",
+  "Project map": "Projektkarte",
+  "The project's storeys, views and sheets in one panel.": "Geschosse, Ansichten und Pläne des Projekts in einem Bereich.",
+  "Classic menus": "Klassische Menüs",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Datei, Bearbeiten, Ansicht, Entwurf, Dokumentation… als Menüs über dem Menüband.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höhe und Dicke sind die des Profils: u aus der Wandfläche heraus, v vom Boden nach oben, der Einfügepunkt auf der Fläche am Boden. Eine Änderung des Profils (Verwalten → Profile) ändert alle Sockelleisten des Typs.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -12841,6 +12896,13 @@ export const DE: Record<string, string> = {
   "Site levels": "Geländehöhen",
   "Hidden with": "Ausgeblendet mit",
   "Hide its label in plans (platform)": "Beschriftung in Grundrissen ausblenden (Plateau)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Search the project map": "Projektkarte durchsuchen",
+  "Nothing in the project matches.": "Nichts im Projekt passt.",
+  "Project map: show or hide": "Projektkarte: ein- oder ausblenden",
+  "Show the project map": "Projektkarte anzeigen",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Die Ebenen, Ansichten und Pläne als ein Baum in einem Fenster über der Ansicht: Doppelklick öffnet, F2 benennt um, eine Ansicht lässt sich auf einen offenen Plan ziehen.",
+  "Profile drawings open from the project browser.": "Profilzeichnungen öffnen sich im Projektbrowser.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

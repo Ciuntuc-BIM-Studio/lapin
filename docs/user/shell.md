@@ -45,6 +45,10 @@ Open the 3D view while edit mode is on: the body is drawn by storeys, translucen
 
 In the *Body* step, drag a façade face: it moves along its normal on that storey's band only, snapped as in plan (axes, else 10 cm), and the storey above keeps what it had. Hold <kbd>Shift</kbd> when you let go to move it on this storey and every one above. A click on a face picks its storey and side in the panel.
 
+<kbd>Alt</kbd>-click a face to split it where you clicked, as in plan (on an axis nearby, else on the 10 cm module): a thin vertical line shows the split. Drag one part and only that part moves, making a step in the façade; the splits are the plan's, so you can split in one view and drag in the other.
+
+![The ground floor's north face split twice in 3D and its middle part pulled out alone](shots/shell-hand-3d.webp)
+
 ![The upper storey's south face pulled out 1.50 m in 3D: the storey highlighted, its cantilever said in the panel](shots/shell-3d.webp)
 
 ## Knives
@@ -116,15 +120,23 @@ The **Roles** step is the [space layout's segment brush](space-layout.md) on the
 - Hold <kbd>Shift</kbd> to give it to the whole boundary between the two rooms (or cells) on either side.
 - *From code* takes a piece's own role away. A piece with a role of its own has a dot in its middle.
 
-The roles are kept in the shell and built: a glazed boundary becomes a curtain wall, a railing a railing, an open one a room separation line. On a storey cut by a leaning side or a diagonal knife the boundaries take their roles from code for now.
+The roles are kept in the shell and built: a glazed boundary becomes a curtain wall, a railing a railing, an open one a room separation line.
+
+On a storey cut by a leaning side or a diagonal knife the brush works the same way, along the leaning lines too: click a piece of the leaning façade or of a diagonal knife and that stretch takes the role (a glazed stretch of a leaning façade is built as a curtain wall between two leaning walls).
+
+![On a storey cut by a diagonal knife, a piece of the knife glazed](shots/shell-roles-cut.webp)
 
 ![The Roles step: a piece glazed, and with Shift the whole boundary between two rooms open](shots/shell-roles.webp)
 
 ## Attics, roofs and double heights
 
-**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too. The areas are exact: each cell is cut by the body's faces and by the lines where each face is at the two limits.
+**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them (the arrow puts Lapin's back). The checks say the three areas too. The areas are exact: each cell is cut by the body's faces and by the lines where each face is at the two limits.
 
-**What a room's area counts.** A room built under a sloped top leaves the band under the lower limit out of its **net area** (Lapin's indicative rule: the low band counts 0, the band between the limits in full). Its stamp, its schedule, the usable area and its IFC quantities (`NetFloorArea`, with the three bands and the area left out in Lapin's own `Lapin_SpaceClearHeightQuantities`) read that same number. Your own rule (say, half the reduced band) is set in Python with `.attic_counts(low=0, reduced=0.5)`.
+**What a room's area counts.** A room built under a sloped top leaves the band under the lower limit out of its **net area** (Lapin's indicative rule: the low band counts 0, the band between the limits in full). Its stamp, its schedule, the usable area and its IFC quantities (`NetFloorArea`, with the three bands and the area left out in Lapin's own `Lapin_SpaceClearHeightQuantities`) read that same number.
+
+In the Rooms step each room of the programme on an attic storey shows its own three bands and what its net area counts, and the storey says what its rooms count in all. Under the limits, the **share each band counts** is yours to set (0 to 1: under the lower limit, between the limits); the panel says whether it is Lapin's indicative rule or yours, and the arrow puts Lapin's back. Check your local rule. In Python: `.attic_counts(low=0, reduced=0.5)`.
+
+A room you draw by hand on an attic storey, under the body, is measured under the same sloped top: its net area, stamp and quantities count by the same bands and rule.
 
 ![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
 
@@ -187,17 +199,27 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 
 **Moved by hand:** a wall the shell built on a knife and only moved (nothing else changed) goes back into the shell instead of asking:
 
-- a wall on a free knife moves the knife (on the 10 cm module);
+- a wall on a free knife moves the knife (on the 10 cm module, unless you keep it exact: below);
 - a wall on a knife at an offset from an axis changes the offset (`B + 1.20` becomes `B + 1.70`);
 - a wall on a diagonal knife moves the knife's two points;
-- a wall on an axis asks: *move the axis* (the grid axis moves, and everything on it with it) or *keep the wall* where you put it.
+- a wall on the footprint's side pushes the side, on that storey only: the whole side when you moved the whole wall, else only the stretch the moved wall ran along (a step);
+- a wall on an axis asks: *Move the axis* (the grid axis moves, and everything on it with it) or *Keep the wall* where you put it.
 
-Walls only stretched along their own line beside it are built again with it. A wall on a knife at a notebook's value, a wall on the footprint, or a wall changed in any other way still asks *Replace* / *Keep mine*.
+The question comes in one box when you apply or build: one line per axis with a wall moved on it, *Replace* / *Keep mine* for anything else changed by hand, and, listed above them, the walls that will follow their knives or push their sides by themselves, so you see what changes before it does.
+
+![Build after moving walls by hand: the wall on axis B asks, the knife that follows by itself is listed](shots/shell-hand-axis.webp)
+
+**Exact or on the module.** When a free knife's wall was moved by a distance that is not a whole number of 10 cm, you are asked whether to *Round to 10 cm* (the default) or keep the knife *Exactly where the walls are*, to the millimetre. A knife kept exact is marked so (*Exact (not on the 10 cm module)* in the Knives step, where you can untick it to put it back on the module), and later moves keep it exact without asking.
+
+![Edit mode opened after a wall was moved 0.37 m: keep the knife exact or round it](shots/shell-hand-exact.webp)
+
+**Edit mode** opened after walls were moved takes the moves into the abstract model at once, so the knives and sides you see are where the walls are. A notebook's layout cell drawn from the shell takes the moves back the same way when you build it, instead of asking.
+
+Walls only stretched along their own line beside it are built again with it. A wall on a knife at a notebook's value, a wall on a leaning side, or a wall changed in any other way still asks *Replace* / *Keep mine*.
 
 ## What is not there yet
 
-- On a storey of cut cells (a leaning side, a diagonal knife), the boundaries take their roles from code; the brush works on the other storeys.
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
-- In 3D a face moves along its normal on its storey's band; a face's part (a split) is moved in plan.
+- In 3D a face moves on its own storey's band (or with <kbd>Shift</kbd>, this storey and those above); several storeys' faces are not dragged at once.
 
 In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

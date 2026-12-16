@@ -21,7 +21,7 @@
  * field's.
  *
  * Bindings come from a preset (Lapin classic: the modules' own letters;
- * Revit-style; SketchUp-style, one letter a tool) and the user's own changes over it, kept per user in the
+ * Revit-style; SketchUp-style, one letter a tool; ArchiCAD-like, its default chords) and the user's own changes over it, kept per user in the
  * browser's storage (the desktop app and the browser apart). This file is
  * pure: the commands themselves are listed in `commands.ts`.
  */
@@ -48,7 +48,7 @@ export interface CommandDef {
   run: () => void;
 }
 
-export type PresetId = 'classic' | 'revit' | 'sketchup';
+export type PresetId = 'classic' | 'revit' | 'sketchup' | 'archicad';
 
 export const SEQUENCE_TIMEOUT = 800;
 
@@ -236,10 +236,31 @@ export const SKETCHUP: Record<string, Binding[]> = {
   'modify.move': ['M'], 'modify.rotate': ['Q'], 'cad.scale': ['S'], 'modify.delete': ['E'],
 };
 
+/**
+ * ArchiCAD's default keyboard shortcuts (docs/plan-archicad-interface.md, A1), where Lapin has the command. Taken from the
+ * default shortcut list as published for ArchiCAD 24 (defkey.com, "Archicad 24 keyboard shortcuts", read 16.12.2026; the
+ * same keys in scan2cad.com's ArchiCAD shortcuts): Ctrl+M Mirror, Ctrl+H Stretch, Ctrl+U Multiply (Lapin's Array), Ctrl+G and
+ * Ctrl+Shift+G Group and Ungroup, Alt+C Pick up parameters (Lapin's Pick & create similar), Ctrl+Alt+C Inject parameters
+ * (Match properties), Ctrl+' Fit in window, Ctrl+L Layers, F2 Floor plan, F3 the 3D window. Drag (Ctrl+D), Drag a copy
+ * (Ctrl+Shift+D), Rotate (Ctrl+E) and Rotate a copy (Ctrl+Shift+E) are already Lapin's in every preset. ArchiCAD gives its
+ * tools no letters by default, so the tools keep Lapin's (WA, DR…); F2 and F3 were the Prompt history's and Object snap's,
+ * which keep no key here (the SNAP button under the view and Commands… still reach them). Left as Lapin has them: Resize (Ctrl+K
+ * is Commands…), Previous zoom (Ctrl+[ is the draw order's), Zoom to selection (Ctrl+Shift+' types another character on
+ * most keyboards), Repeat last command (Ctrl+B folds the browser), and what Lapin has no command for (Elevate, Split…).
+ */
+export const ARCHICAD: Record<string, Binding[]> = {
+  'modify.mirror': ['Ctrl+M'], 'modify.stretch': ['Ctrl+H'], 'modify.array': ['Ctrl+U'],
+  'modify.group': ['Ctrl+G'], 'modify.ungroup': ['Ctrl+Shift+G'],
+  'app.eyedropper': ['Alt+C'], 'modify.match': ['Ctrl+Alt+C'],
+  'app.zoomFit': ["Ctrl+'"], 'drafting.layers': ['Ctrl+L'],
+  'view.plan': ['F2'], 'view.3d': ['F3'], 'app.promptHistory': [], 'app.osnap': [],
+};
+
 export const PRESETS: Record<PresetId, { label: string; patch: Record<string, Binding[]> }> = {
   classic: { label: 'Lapin classic', patch: {} },
   revit: { label: 'Revit-style', patch: REVIT },
   sketchup: { label: 'SketchUp-style', patch: SKETCHUP },
+  archicad: { label: 'ArchiCAD-like', patch: ARCHICAD },
 };
 
 export const DEFAULT_PRESET: PresetId = 'revit';
@@ -403,7 +424,7 @@ export function importKeymap(text: string): KeymapState | null {
   try { raw = JSON.parse(text); } catch { return null; }
   const o = raw as { format?: unknown; preset?: unknown; overrides?: unknown; aliases?: unknown; letters?: unknown };
   if (!o || typeof o !== 'object' || o.format !== FORMAT) return null;
-  const preset: PresetId = o.preset === 'classic' || o.preset === 'revit' || o.preset === 'sketchup' ? o.preset : DEFAULT_PRESET;
+  const preset: PresetId = typeof o.preset === 'string' && Object.prototype.hasOwnProperty.call(PRESETS, o.preset) ? o.preset as PresetId : DEFAULT_PRESET;
   const overrides: Record<string, Binding[]> = {};
   if (o.overrides && typeof o.overrides === 'object') {
     for (const [id, list] of Object.entries(o.overrides as Record<string, unknown>)) {
