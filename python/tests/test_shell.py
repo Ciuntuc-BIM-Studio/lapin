@@ -155,6 +155,17 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "ask", "axes": {"B": "move"}})
         body.build(follow=False)
         self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "replace", "follow": False})
+        # The piece forms of an edge (a line on the axes, a leaning line), a knife kept exact, and the answer to keep one exact.
+        body.edge("P", role="glazed", dir="x", at=6.0, from_=0.0, to=4.5)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "edge", "storeyId": "p", "role": "glazed", "dir": "x", "at": 6.0, "from": 0.0, "to": 4.5})
+        body.edge("P", role=None, p=(12, 2.25), q=(10.5, 6.75))
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "edge", "storeyId": "p", "role": None, "p": [12, 2.25], "q": [10.5, 6.75]})
+        with self.assertRaises(ValueError):
+            body.edge("P", role="open", dir="x", at=6.0)
+        body.knife("y", at=4.537, storey="P", exact=True)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "knife", "dir": "y", "exact": True, "at": 4.537, "storeyId": "p"})
+        body.build(on_conflict="ask", exact=True)
+        self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "ask", "exact": True})
 
 
 class LiveShellTests(unittest.TestCase):

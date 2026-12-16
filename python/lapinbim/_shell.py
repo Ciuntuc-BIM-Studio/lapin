@@ -125,18 +125,23 @@ class Shell:
         """The source's parameters set (``None`` takes a value of the shell's own away)."""
         return self._edit({"op": "values", "values": values})
 
-    def build(self, on_conflict: str = "replace", axes: dict | None = None, follow: bool = True) -> dict:
+    def build(self, on_conflict: str = "replace", axes: dict | None = None, follow: bool = True, exact: bool | None = None) -> dict:
         """Built through the space layout's build: walls on the footprint and the knives, floors, a room per cell (or per room
         of the programme its cells are given to), again with the same GlobalIds. A wall built on a free knife or one at an
         offset and only moved by hand since moves its knife (``follow=False``: it does not). A wall on an axis moved by hand:
         ``axes={"B": "move"}`` moves the axis with it, ``{"B": "keep"}`` keeps the wall as it is. Anything else changed by hand
         since: ``on_conflict="replace"`` builds it again, ``"keep"`` keeps it as it is (for good), ``"ask"`` builds nothing
-        and answers ``{"conflict": [{id, class, name}], "axes": [{wall, axis, by, …}]}``."""
-        args = {"id": self.id, "conflict": on_conflict}
+        and answers ``{"conflict": [{id, class, name}], "axes": [{wall, axis, by, …}], "follows": [...], "offModule": bool}``.
+        A wall on the footprint's side moved by hand pushes the side (the part its walls ran along). A free knife's wall moved
+        off the 10 cm module: ``exact=True`` keeps the knife exactly there (to the millimetre, marked exact), ``exact=False``
+        rounds it to the module; unsaid, it is rounded (and ``"ask"`` asks, ``offModule``)."""
+        args: dict[str, Any] = {"id": self.id, "conflict": on_conflict}
         if axes:
             args["axes"] = dict(axes)
         if not follow:
             args["follow"] = False
+        if exact is not None:
+            args["exact"] = bool(exact)
         r = self._client().execute("architecture.applyShell", args) or {}
         self._read = None
         return r
@@ -147,9 +152,11 @@ class Shell:
 
     def moved(self) -> dict:
         """The walls the last build made that were only moved by hand since: ``follows`` (on a free or offset knife: they move
-        their knife on the next build) and ``axes`` (on an axis: the next build asks whether to move the axis)."""
+        their knife on the next build; on the footprint's side, ``kind: side``: they push the side), ``axes`` (on an axis: the
+        next build asks whether to move the axis) and ``offModule`` (a free knife would land off the 10 cm module: say ``exact``
+        to :meth:`build`). Each move is ``{wall, storeyId, kind, by, knife | side, axis | facing}``."""
         r = self._client().query("architecture.shellEdited", {"id": self.id}) or {}
-        return {"follows": list(r.get("follows") or []), "axes": list(r.get("axes") or [])}
+        return {"follows": list(r.get("follows") or []), "axes": list(r.get("axes") or []), "offModule": bool(r.get("offModule"))}
 
     # ─── Rooms (stage 4) ────────────────────────────────────────────────
 
@@ -220,9 +227,29 @@ class Shell:
         """The project's layout style the shell builds with (its rules under the shell's own); None: none."""
         return self._edit({"op": "style", "style": name})
 
-    def edge(self, storey: str, a: str, b: str, role: str | None) -> "Shell":
-        """The pieces between two rooms (or a room and ``outside``) given a role (open, glazed, railing, …); None: the default."""
-        return self._edit({"op": "edge", "storeyId": self.storey(storey)["storeyId"], "a": a, "b": b, "role": role})
+    def edge(self, storey: str, a: str | None = None, b: str | None = None, role: str | None = None, *,
+             dir: str | None = None, at: float | None = None, from_: float | None = None, to: float | None = None,
+             p: tuple[float, float] | None = None, q: tuple[float, float] | None = None) -> "Shell":
+        """A boundary given a role (shell, structural, partition, open, glazed, railing, none); ``role=None`` takes the edge
+        away (back to the role from code). Three forms:
+
+        - the whole boundary between two spaces: ``edge("E", "hall", "living", "open")`` (``outside`` for the footprint);
+        - a piece of a line on the axes: ``edge("E", role="glazed", dir="x", at=6.0, from_=0.0, to=4.5)`` (``dir="x"``: the
+          line at that x, from and to along y), as the Roles step's brush gives it;
+        - a piece of a leaning line (a leaning side, a diagonal knife), on a cut storey: ``edge("E", role="glazed",
+          p=(12, 2.25), q=(10.5, 6.75))``."""
+        op: dict[str, Any] = {"op": "edge", "storeyId": self.storey(storey)["storeyId"], "role": role}
+        if p is not None and q is not None:
+            op["p"], op["q"] = list(p), list(q)
+        elif dir is not None:
+            if at is None or from_ is None or to is None:
+                raise ValueError("A piece of a line says its at, from_ and to.")
+            op.update({"dir": dir, "at": at, "from": from_, "to": to})
+        elif a is not None and b is not None:
+            op["a"], op["b"] = a, b
+        else:
+            raise ValueError("An edge is between two spaces (a, b), a piece of a line (dir, at, from_, to) or of a leaning line (p, q).")
+        return self._edit(op)
 
     # ─── Knives (stage 3) ───────────────────────────────────────────────
 
@@ -239,12 +266,15 @@ class Shell:
     def knife(self, dir: str, at: float | None = None, axis: str | None = None, offset: float | None = None,
               value: str | None = None, storey: str | None = None, storeys: list[str] | None = None,
               to: str | None = None, from_: str | None = None, id: str | None = None,
-              a: tuple[float, float] | None = None, b: tuple[float, float] | None = None) -> "Shell":
+              a: tuple[float, float] | None = None, b: tuple[float, float] | None = None, exact: bool = False) -> "Shell":
         """A knife: across ``dir`` (``"x"``: a line at an x, running north–south; ``"y"``: at a y). On an ``axis`` (and an
         ``offset`` from it), at a notebook ``value`` (from the axis, or from 0), else free ``at`` (on the 10 cm module).
         On one ``storey`` (its name), the ``storeys`` named, else every storey. ``from_``/``to``: the knives it stops at (a T).
-        ``dir="d"`` with ``a`` and ``b``: a diagonal knife through two points (its storey is then cut into polygons)."""
+        ``dir="d"`` with ``a`` and ``b``: a diagonal knife through two points (its storey is then cut into polygons).
+        ``exact=True``: a free knife kept where it is put, to the millimetre, not on the 10 cm module."""
         op: dict[str, Any] = {"op": "knife", "dir": dir}
+        if exact:
+            op["exact"] = True
         if a is not None and b is not None:
             op["a"], op["b"] = list(a), list(b)
         for k, v in (("at", at), ("axis", axis), ("offset", offset), ("value", value), ("to", to), ("from", from_), ("id", id)):
