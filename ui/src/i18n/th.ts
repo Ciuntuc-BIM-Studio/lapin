@@ -55,6 +55,14 @@ export const TH: Record<string, string> = {
   "Project map": "แผนผังโครงการ",
   "The project's storeys, views and sheets in one panel.": "ชั้น มุมมอง และแผ่นงานของโครงการในแผงเดียว.",
   "Classic menus": "เมนูแบบคลาสสิก",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "ออกแบบ",
+  "menu|Window": "หน้าต่าง",
+  "Open views": "มุมมองที่เปิดอยู่",
+  "Workspaces": "พื้นที่ทำงาน",
+  "Menus": "เมนู",
+  "Menus instead of the ribbon": "เมนูแทนริบบอน",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "ซ่อนแท็บและเครื่องมือของริบบอน: ทุกเครื่องมืออยู่ในเมนู. หน้าต่าง → เมนูแทนริบบอน นำริบบอนกลับมา.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ไฟล์ แก้ไข มุมมอง ออกแบบ เอกสาร… เป็นเมนูเหนือริบบอน.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ความสูงและความหนาเป็นของโปรไฟล์: u ออกจากผิวผนัง v ขึ้นจากพื้น จุดแทรกอยู่บนผิวที่ระดับพื้น การเปลี่ยนโปรไฟล์ (จัดการ → โปรไฟล์) จะเปลี่ยนบัวพื้นทั้งหมดของประเภทนี้.",

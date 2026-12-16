@@ -19143,6 +19143,37 @@ export const scenes = [
     },
   },
   {
+    // The Classic menus (docs/plan-archicad-interface.md, A5): a part of the Info bar layout, a menu bar over the ribbon; Design opened,
+    // then "Menus instead of the ribbon" (no ribbon, the menus in its row) and back from Window.
+    id: 'classic-menus',
+    touches: ['architecture', 'core', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      await t.page.evaluate(async () => { const m = await import('/src/app/layoutStyle.ts'); m.chooseLayoutStyle('infoBar'); m.showLayoutPart('classicMenus', true); });
+      await t.wait(300);
+      t.expect(await t.page.locator('.classic-bar .classic-menus [data-classic-title]').count() >= 6, 'the menu bar stands over the ribbon');
+      t.expect(await t.page.locator('.topbar .tab-strip').count() === 1, 'the ribbon is still there');
+      await t.page.locator('[data-classic-title=design]').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-classic-menu=design] .menu [data-menu-sub]').count() > 0, 'Design lists the model-making tabs, one submenu each');
+      await t.shot('classic-menus-design', { clip: { x: 0, y: 0, width: 760, height: 460 } });
+      await t.keys('Escape');
+      await t.page.evaluate(async () => { (await import('/src/app/classicMenus.ts')).setMenusInsteadOfRibbon(true); });
+      await t.wait(300);
+      t.expect(await t.page.locator('.topbar .tab-strip').count() === 0, 'menus instead of the ribbon: its tabs are gone');
+      t.expect(await t.page.locator('.topbar .tabs-row .classic-menus').count() === 1, 'the menus stand in the ribbon\'s row');
+      await t.shot('classic-menus-instead', { clip: { x: 0, y: 0, width: 1280, height: 200 } });
+      await t.page.locator('[data-classic-title=window]').click();
+      await t.wait(200);
+      await t.page.locator('[data-menu-command="layout.menusInstead"]').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('.topbar .tab-strip').count() === 1, 'Window → Menus instead of the ribbon brings the ribbon back');
+      await t.page.evaluate(async () => { const m = await import('/src/app/layoutStyle.ts'); m.chooseLayoutStyle(null); });
+      await t.wait(200);
+      t.expect(await t.page.locator('.classic-bar').count() === 0, 'off, the interface is as it was');
+    },
+  },
+  {
     // The interface's modes (View → Interface…), the panels folding, the keyboard shortcuts (KS) and their table for the page.
     id: 'interface',
     async run(t) {

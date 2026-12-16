@@ -57,6 +57,14 @@ export const UK: Record<string, string> = {
   "Project map": "Мапа проєкту",
   "The project's storeys, views and sheets in one panel.": "Поверхи, види та аркуші проєкту в одній панелі.",
   "Classic menus": "Класичні меню",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "Проєктування",
+  "menu|Window": "Вікно",
+  "Open views": "Відкриті види",
+  "Workspaces": "Робочі простори",
+  "Menus": "Меню",
+  "Menus instead of the ribbon": "Меню замість стрічки",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Приховує вкладки та інструменти стрічки: кожен інструмент є в меню. Вікно → Меню замість стрічки повертає стрічку.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Редагування, Вигляд, Проєктування, Документація… у вигляді меню над стрічкою.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Висота й товщина беруться з профілю: u назовні від грані стіни, v угору від підлоги, точка вставлення на грані біля підлоги. Зміна профілю (Керування → Профілі) змінює всі плінтуси цього типу.",

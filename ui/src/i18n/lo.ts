@@ -57,6 +57,14 @@ export const LO: Record<string, string> = {
   "Project map": "ແຜນທີ່ໂຄງການ",
   "The project's storeys, views and sheets in one panel.": "ຊັ້ນ, ມຸມມອງ ແລະ ແຜ່ນຂອງໂຄງການໃນແຜງດຽວ.",
   "Classic menus": "ເມນູແບບດັ້ງເດີມ",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "ອອກແບບ",
+  "menu|Window": "ປ່ອງຢ້ຽມ",
+  "Open views": "ມຸມມອງທີ່ເປີດຢູ່",
+  "Workspaces": "ພື້ນທີ່ເຮັດວຽກ",
+  "Menus": "ເມນູ",
+  "Menus instead of the ribbon": "ເມນູແທນແຖບເຄື່ອງມື",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "ເຊື່ອງແທັບແລະເຄື່ອງມືຂອງແຖບເຄື່ອງມື: ທຸກເຄື່ອງມືຢູ່ໃນເມນູ. ປ່ອງຢ້ຽມ → ເມນູແທນແຖບເຄື່ອງມື ນຳແຖບເຄື່ອງມືກັບຄືນມາ.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ, ອອກແບບ, ເອກະສານ… ເປັນເມນູເທິງຣິບບອນ.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ຄວາມສູງ ແລະ ຄວາມໜາແມ່ນຂອງໂປຣໄຟລ໌: u ອອກຈາກໜ້າຝາ, v ຂຶ້ນຈາກພື້ນ, ຈຸດແຊກຢູ່ເທິງໜ້າຝາທີ່ລະດັບພື້ນ. ການປ່ຽນໂປຣໄຟລ໌ (ຈັດການ → ໂປຣໄຟລ໌) ຈະປ່ຽນບົວພື້ນທັງໝົດຂອງປະເພດນີ້.",

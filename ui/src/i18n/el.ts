@@ -55,6 +55,14 @@ export const EL: Record<string, string> = {
   "Project map": "Χάρτης έργου",
   "The project's storeys, views and sheets in one panel.": "Οι όροφοι, οι προβολές και τα φύλλα του έργου σε ένα πάνελ.",
   "Classic menus": "Κλασικά μενού",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "Σχεδιασμός",
+  "menu|Window": "Παράθυρο",
+  "Open views": "Ανοιχτές προβολές",
+  "Workspaces": "Χώροι εργασίας",
+  "Menus": "Μενού",
+  "Menus instead of the ribbon": "Μενού αντί για την κορδέλα",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Κρύβει τις καρτέλες και τα εργαλεία της κορδέλας: κάθε εργαλείο βρίσκεται στα μενού. Παράθυρο → Μενού αντί για την κορδέλα επαναφέρει την κορδέλα.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Αρχείο, Επεξεργασία, Προβολή, Σχεδιασμός, Τεκμηρίωση… ως μενού πάνω από την κορδέλα.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Το ύψος και το πάχος είναι του προφίλ: u έξω από την όψη του τοίχου, v προς τα πάνω από το δάπεδο, το σημείο εισαγωγής στην όψη στο δάπεδο. Η αλλαγή του προφίλ (Διαχείριση → Προφίλ) αλλάζει όλα τα σοβατεπί του τύπου.",

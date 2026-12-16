@@ -98,7 +98,7 @@ At the right end the bar repeats what the command line asks now. The command lin
 
 ![The Info bar while the Wall tool is on](shots/info-bar-tool.webp)
 
-More parts of the layout (a tool column, a project map, classic menus) will come as separate choices in the same row.
+The layout's other parts are the **Tool column**, the **Project map** and the **Classic menus**, each a separate tick in the same row.
 
 ## The drawing methods palette
 
@@ -286,6 +286,18 @@ Drag the window by its title bar and resize it from its corner; Lapin remembers 
 With the optional **Info bar layout** on (**View → Interface…**, **Layout**), the column is shown by default and its tick there hides it; once you have shown or hidden it yourself, your choice stays. The ribbon is not hidden: it works as before, and the ribbon's own place (**Ribbon position**, or the Focus mode) is still yours to set.
 
 ![The tool column with the Design group open](shots/tool-column.webp)
+
+### The Classic menus (optional)
+
+With the optional **Info bar layout** on, **View → Interface… → Layout** offers **Classic menus**, off until you tick it: a menu bar over the ribbon with **File, Edit, View, Design, Document, Options, Window** and **Help**. The menus hold no commands of their own: they are the same ones as the ribbon, the File menu and the Commands list, in another order, so each command is in one menu only, shows the keys it has in the active shortcut preset, and is greyed out when it cannot be used now (Undo with nothing to undo, a tool that needs a selection).
+
+- **File** is the File menu. **Edit** has Undo and Redo, the select commands, Delete and the Modify and Group tools. **View** has the View tab's groups and the zoom. **Design** has one submenu for each modelling tab your edition has (Architecture, Structure, Interior, Studio, MEP, Site…), the ribbon's groups as headings; an edition without those modules has no Design menu. **Document** has Draft, Annotate (dimensions, text, sheets), Construction, the project's files, issue and phases, and **Schedules**, the schedule tools of every module in one place. **Options** has Preferences, Interface…, Keyboard shortcuts…, the project's settings and standards. **Window** has the panels, the workspaces, the layout's choices, the views that are open and the next and previous view. **Help** is the ? menu of the top bar.
+- With the keyboard: <kbd>Alt</kbd> and the underlined letter of a menu's name opens it (a letter that an Alt shortcut already has is passed over); <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>→</kbd> opens a submenu or goes to the next menu, <kbd>←</kbd> closes it or goes back, <kbd>Enter</kbd> runs the command, <kbd>Esc</kbd> closes.
+- A menu bar under a ribbon is a menu inside a menu, so the ribbon stays unless you choose otherwise: tick **Menus instead of the ribbon** (in the same row, or in **Window**) and the ribbon's tabs and tools are hidden, the menus take their place in the same row, and the brand, Open, Save, Undo, Redo, Commands… and the theme stay. Untick it, or choose **Window → Menus instead of the ribbon** again, and the ribbon is back; turning the layout or the Classic menus off also brings it back, so there is never a window with neither.
+
+![The Design menu with its submenus](shots/classic-menus-design.webp)
+
+![Menus instead of the ribbon](shots/classic-menus-instead.webp)
 
 ## The ribbon at a side, and the floating toolbar
 

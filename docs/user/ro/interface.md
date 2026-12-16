@@ -96,7 +96,7 @@ Prima lui piesă e **bara de informații**, o bandă sub panglică care arată s
 
 ![Bara de informații cât timp unealta Perete e pornită](shots/info-bar-tool.webp)
 
-Alte piese ale aranjamentului (o coloană de unelte, o hartă a proiectului, meniuri clasice) vor veni ca alegeri separate în același rând.
+Celelalte piese ale aranjamentului sunt **coloana de unelte**, **harta proiectului** și **meniurile clasice**, fiecare o bifă separată în același rând.
 
 ## Paleta metodelor de desenare
 
@@ -280,6 +280,18 @@ Trage fereastra de bara de titlu și îi schimbi mărimea din colț; Lapin ține
 Cu **Info bar layout** (opțional) pornit în **View → Interface…**, la **Layout**, coloana apare implicit, iar bifa de acolo o ascunde; după ce ai arătat-o sau ascuns-o tu, rămâne cum ai ales. Ribonul nu e ascuns: merge ca înainte, iar locul lui (**Poziția ribonului**, sau modul Focus) rămâne la alegerea ta.
 
 ![Coloana de unelte cu grupul Design deschis](shots/tool-column.webp)
+
+### Meniurile clasice (opționale)
+
+Cu **Info bar layout** (opțional) pornit, **View → Interface… → Layout** oferă **Classic menus**, oprite până le bifezi: o bară de meniuri deasupra ribonului, cu **File, Edit, View, Design, Document, Options, Window** și **Help**. Meniurile nu au comenzi proprii: sunt aceleași ca ale ribonului, ale meniului File și ale listei Comenzi…, în altă ordine, deci fiecare comandă e într-un singur meniu, arată tastele pe care le are în presetul de taste activ și e estompată când nu se poate folosi acum (Undo fără nimic de anulat, o unealtă care cere o selecție).
+
+- **File** e meniul File. **Edit** are Undo și Redo, comenzile de selectare, Delete și uneltele Modify și Group. **View** are grupurile tabului View și zoomul. **Design** are câte un submeniu pentru fiecare tab de modelare al ediției tale (Architecture, Structure, Interior, Studio, MEP, Site…), cu grupurile ribonului ca titluri; o ediție fără acele module nu are meniul Design. **Document** are Draft, Annotate (cote, text, planșe), Construction, fișierele proiectului, emiterea și fazele, plus **Schedules**, uneltele de tabele ale tuturor modulelor la un loc. **Options** are Preferences, Interface…, Keyboard shortcuts…, setările și standardele proiectului. **Window** are panourile, spațiile de lucru, alegerile aranjamentului, vederile deschise și vederea următoare și precedentă. **Help** e meniul ? din bara de sus.
+- De la tastatură: <kbd>Alt</kbd> și litera subliniată din numele unui meniu îl deschid (o literă pe care o are deja o scurtătură Alt e sărită); <kbd>↑</kbd> <kbd>↓</kbd> se mută, <kbd>→</kbd> deschide un submeniu sau trece la meniul următor, <kbd>←</kbd> îl închide sau se întoarce, <kbd>Enter</kbd> rulează comanda, <kbd>Esc</kbd> închide.
+- O bară de meniuri sub un ribon e un meniu în alt meniu, de aceea ribonul rămâne dacă nu alegi altfel: bifează **Menus instead of the ribbon** (în același rând, sau în **Window**) și filele și uneltele ribonului se ascund, meniurile le iau locul în același rând, iar marca, Open, Save, Undo, Redo, Comenzi… și tema rămân. Debifează-l, sau alege din nou **Window → Menus instead of the ribbon**, și ribonul revine; oprirea aranjamentului sau a meniurilor clasice îl aduce tot înapoi, deci nu există fereastră fără niciunul.
+
+![Meniul Design cu submeniurile lui](shots/classic-menus-design.webp)
+
+![Meniuri în locul ribonului](shots/classic-menus-instead.webp)
 
 ## Ribonul pe o parte și bara plutitoare
 

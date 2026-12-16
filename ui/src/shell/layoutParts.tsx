@@ -10,6 +10,8 @@ import type { ComponentType } from 'react';
 import { chooseLayoutStyle, LAYOUT_PARTS, LAYOUT_STYLES, layoutPartOn, showLayoutPart, useLayoutStyle, type LayoutMount, type LayoutPartDef, type LayoutPartId, type LayoutStyleState } from '../app/layoutStyle';
 import { PartBoundary } from './PartBoundary';
 import { InfoBar } from './InfoBar';
+import { ClassicMenusPart } from './ClassicMenuBar';
+import { setMenusInsteadOfRibbon, useClassicMenus } from '../app/classicMenus';
 
 /** Each built part's component (A2 adds the Info bar; A3–A5 add theirs here). */
 /**
@@ -20,7 +22,10 @@ const ProjectMapPart = () => null;
 /** The tool column (A3) likewise: the Workspace draws it beside the quick tools' rail, shown at any time from View → Panels (`toolColumnState.ts`). */
 const ToolColumnPart = () => null;
 
-export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { infoBar: InfoBar, toolColumn: ToolColumnPart, projectMap: ProjectMapPart };
+/** The Classic menus (A5): a bar over the ribbon, or in the ribbon's row when the user chose menus instead of it (ClassicMenuBar.tsx). Looked up when drawn: that file reads this one too. */
+const ClassicMenusSlot = () => <ClassicMenusPart />;
+
+export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { infoBar: InfoBar, toolColumn: ToolColumnPart, projectMap: ProjectMapPart, classicMenus: ClassicMenusSlot };
 
 /** The parts built so far: those the Interface dialog offers. */
 export const builtLayoutParts = (): LayoutPartDef[] => LAYOUT_PARTS.filter((p) => !!LAYOUT_COMPONENTS[p.id]);
@@ -51,6 +56,7 @@ export function LayoutSlot({ at, state }: { at: LayoutMount; state?: LayoutStyle
 export function LayoutStyleChoice({ state }: { state?: LayoutStyleState } = {}) {
   const kept = useLayoutStyle();
   const s = state ?? kept;
+  const insteadOfRibbon = useClassicMenus((m) => m.insteadOfRibbon);
   const built = builtLayoutParts();
   if (!built.length) return null;
   return (
@@ -70,6 +76,11 @@ export function LayoutStyleChoice({ state }: { state?: LayoutStyleState } = {}) 
               <input type="checkbox" data-field={`layout-part-${p.id}`} checked={layoutPartOn(s, p.id)} onChange={(e) => showLayoutPart(p.id, e.target.checked)} /> <span>{p.label}</span>
             </label>
           ))}
+          {layoutPartOn(s, 'classicMenus') && (
+            <label className="check small" title="Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.">
+              <input type="checkbox" data-field="layout-menus-instead" checked={insteadOfRibbon} onChange={(e) => setMenusInsteadOfRibbon(e.target.checked)} /> <span>Menus instead of the ribbon</span>
+            </label>
+          )}
         </div>
       )}
       <span className="muted small">Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.</span>

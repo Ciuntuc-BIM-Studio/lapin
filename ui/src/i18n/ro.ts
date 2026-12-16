@@ -55,6 +55,14 @@ export const RO: Record<string, string> = {
   "Project map": "Harta proiectului",
   "The project's storeys, views and sheets in one panel.": "Nivelurile, vederile și planșele proiectului într-un singur panou.",
   "Classic menus": "Meniuri clasice",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "Proiectare",
+  "menu|Window": "Fereastră",
+  "Open views": "Vederi deschise",
+  "Workspaces": "Spații de lucru",
+  "Menus": "Meniuri",
+  "Menus instead of the ribbon": "Meniuri în loc de ribbon",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Ascunde filele și uneltele ribbon-ului: fiecare unealtă e în meniuri. Fereastră → Meniuri în loc de ribbon aduce ribbon-ul înapoi.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Fișier, Editare, Vizualizare, Proiectare, Documentare… ca meniuri deasupra ribbon-ului.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
