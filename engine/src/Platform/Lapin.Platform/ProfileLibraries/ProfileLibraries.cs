@@ -58,7 +58,7 @@ public static class ProjectProfiles
         var json = p.ToJson();
         foreach (var e in ctx.Model.OfClass(Class))
             if (string.Equals(e.Name, p.Name, StringComparison.OrdinalIgnoreCase) && e.Str("library") == lib)
-                return (e, !JsonNode.DeepEquals(e.Attrs["profile"], json));
+                return (e, !JsonNode.DeepEquals(WithoutUses(e.Attrs["profile"]), WithoutUses(json)));
         var attrs = new JsonObject { ["profile"] = json, ["added"] = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) };
         if (lib != null) attrs["library"] = lib;
         if (p.Source != null) attrs["source"] = p.Source;
@@ -67,6 +67,15 @@ public static class ProjectProfiles
         var made = new Entity(ctx.NewId(), Class, p.Name, attrs);
         ctx.Add(made);
         return (made, false);
+    }
+
+    /// <summary>A profile's JSON without its usage flags: the flags change nothing it is made of, so a copy flagged in the project is still its library's.</summary>
+    public static JsonNode? WithoutUses(JsonNode? n)
+    {
+        if (n is not JsonObject o || o["uses"] == null) return n;
+        var c = (JsonObject)o.DeepClone();
+        c.Remove("uses");
+        return c;
     }
 
     /// <summary>The types whose section was made of the copy <paramref name="id"/>.</summary>
@@ -92,6 +101,8 @@ public static class ProjectProfiles
     {
         if (p.Problem() is { } why) throw new CommandException(why);
         var attrs = copy.CloneAttrs();
+        // The flags given in the project stay when the library's profile says none.
+        if (p.Uses.Count == 0 && Read(copy) is { Uses.Count: > 0 } old) p = p with { Uses = old.Uses };
         attrs["profile"] = p.ToJson();
         attrs["updated"] = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         ctx.Replace(copy.With(name: p.Name, attrs: attrs));
@@ -387,6 +398,16 @@ public static class ProfileLibraryCommands
             var copy = Spatial.Require(ctx.Model, (string?)a["id"], ProjectProfiles.Class);
             return new JsonObject { ["types"] = ProjectProfiles.Update(ctx, copy, ProfileArg(a)) };
         });
+
+        // {id, uses}: a project's copy or a project's 2D profile flagged for its uses (docs/plan-profile-manager.md, P1).
+        r.Command("profiles.setUses", "Profile uses", (ctx, a) =>
+        {
+            ProfileUses.Set(ctx, (string?)a["id"], a["uses"]);
+            return null;
+        });
+
+        // The usage flags a profile may have, in order.
+        r.Catalog("profileUses", ProfileUses.Json(ProfileUses.All));
 
         // {id}: a copy no type uses taken out of the project.
         r.Command("profiles.remove", "Remove profile", (ctx, a) =>

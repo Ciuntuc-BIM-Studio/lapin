@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "Профілі перерізів",
+  "2D profiles": "2D-профілі",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "Перерізи з бібліотек: сталь, алюміній, деревина, профілі вікон і фасадів, контури з отворами",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "2D-профілі проєкту: карнизи й рустування стін, стрічкові фундаменти, бордюри, лотки, торці стін",
+  "No flags: offered wherever its kind fits.": "Без позначок: пропонується там, де підходить його вид.",
+  "Take it out of your favourites": "Прибрати з улюблених",
+  "Add it to your favourites (kept for you, in every project)": "Додати до улюблених (зберігається для вас, у кожному проєкті)",
+  "Profile manager": "Менеджер профілів",
+  "Favourites": "Улюблені",
+  "Favourite": "Улюблений",
+  "Material family": "Родина матеріалів",
+  "(no category)": "(без категорії)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "Для чого він: списки вибору для цих призначень показують його першим. Фільтр, а не правило: Показати все у списку вибору пропонує будь-який профіль.",
+  "Uses": "Призначення",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "Скопіюйте його в проєкт або збережіть його бібліотеку на цьому комп’ютері, щоб позначити його призначення.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "Також профілі, позначені для інших призначень, або чий вид зазвичай не підходить",
+  "Flagged for this use": "Позначені для цього призначення",
+  "Also for": "Також для",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "Позначки призначення: списки вибору для цих призначень показують його першим (фільтр, а не правило)",
+  "Door leaf": "Дверне полотно",
+  "Baluster": "Балясина",
+  "Base shoe": "Опорний профіль для скла",
+  "Drawer runner": "Напрямна шухляди",
+  "Handle rail": "Профіль-ручка",
+  "Fascia": "Лобова дошка",
+  "Stud": "Стійка",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "Перетягування переміщує елемент без попереднього вибору",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "У планах, розрізах, фасадах і кресленнях: натисніть на елемент (зокрема на заповнену ділянку, штрихування або текст) і потягніть, і його буде вибрано та переміщено одним рухом, як у Vectorworks. Натискання на порожнє місце, як і раніше, починає рамку вибору, Shift і Alt зберігають своє значення, Ctrl або Cmd під час перетягування копіює, а ручки вибраного елемента працюють як раніше. За замовчуванням вимкнено; стиль у дусі Revit робить це завжди.",

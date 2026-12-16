@@ -1,6 +1,33 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "Profile de secțiune",
+  "2D profiles": "Profile 2D",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "Secțiuni din biblioteci: oțel, aluminiu, lemn, profile de tâmplărie și fațadă, contururi cu goluri",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "Profilele 2D ale proiectului: baghete și șanțuri de perete, fundații continue, borduri, rigole, capete de perete",
+  "No flags: offered wherever its kind fits.": "Fără indicatori: oferit oriunde i se potrivește felul.",
+  "Take it out of your favourites": "Scoate-l din favorite",
+  "Add it to your favourites (kept for you, in every project)": "Adaugă-l la favorite (păstrat pentru tine, în orice proiect)",
+  "Profile manager": "Manager de profile",
+  "Favourites": "Favorite",
+  "Favourite": "Favorit",
+  "Material family": "Familie de material",
+  "(no category)": "(fără categorie)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "La ce folosește: alegătoarele pentru aceste folosiri îl arată primul. Un filtru, nu o regulă: Arată tot, într-un alegător, oferă orice profil.",
+  "Uses": "Folosiri",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "Copiază-l în proiect sau păstrează-i biblioteca pe acest calculator ca să-i marchezi folosirile.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "Și profilele marcate pentru alte folosiri, sau al căror fel nu se potrivește de obicei",
+  "Flagged for this use": "Marcate pentru această folosire",
+  "Also for": "Și pentru",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "Indicatori de folosire: alegătoarele pentru aceste folosiri îl arată primul (un filtru, nu o regulă)",
+  "Door leaf": "Foaie de ușă",
+  "Baluster": "Baluster",
+  "Base shoe": "Profil de bază (sabot)",
+  "Drawer runner": "Glisieră de sertar",
+  "Handle rail": "Profil mâner",
+  "Fascia": "Pazie",
+  "Stud": "Montant",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "Trage ca să muți un element fără să-l selectezi mai întâi",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "În plan, secțiuni, fațade și desen: apeși pe un element (inclusiv o zonă umplută, o hașură sau un text) și tragi, iar el este selectat și mutat dintr-o singură mișcare, ca în Vectorworks. O apăsare pe spațiu gol pornește tot o fereastră de selecție, Shift și Alt își păstrează rolul, Ctrl sau Cmd în timpul tragerii copiază, iar mânerele unui element selectat merg ca înainte. Dezactivat implicit; stilul de tip Revit o face mereu.",

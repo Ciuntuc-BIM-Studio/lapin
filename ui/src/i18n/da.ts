@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "Tværsnitsprofiler",
+  "2D profiles": "2D-profiler",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "Tværsnit fra bibliotekerne: stål, aluminium, træ, vindues- og facadeprofiler, konturer med huller",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "Projektets 2D-profiler: gesimser og noter i vægge, stribefundamenter, kantsten, render, vægender",
+  "No flags: offered wherever its kind fits.": "Ingen markeringer: tilbydes, hvor dens slags passer.",
+  "Take it out of your favourites": "Fjern den fra favoritter",
+  "Add it to your favourites (kept for you, in every project)": "Føj den til favoritter (gemt for dig, i alle projekter)",
+  "Profile manager": "Profilhåndtering",
+  "Favourites": "Favoritter",
+  "Favourite": "Favorit",
+  "Material family": "Materialefamilie",
+  "(no category)": "(ingen kategori)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "Hvad den er til: vælgerne for disse anvendelser viser den først. Et filter, ikke en regel: Vis alle i en vælger tilbyder enhver profil.",
+  "Uses": "Anvendelser",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "Kopiér den til projektet, eller behold dens bibliotek på denne computer, for at markere dens anvendelser.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "Også profiler markeret til andre anvendelser, eller hvis slags normalt ikke passer",
+  "Flagged for this use": "Markeret til denne anvendelse",
+  "Also for": "Også til",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "Anvendelsesmarkeringer: vælgerne for disse anvendelser viser den først (et filter, ikke en regel)",
+  "Door leaf": "Dørblad",
+  "Baluster": "Baluster",
+  "Base shoe": "Glasbundskinne",
+  "Drawer runner": "Skuffeskinne",
+  "Handle rail": "Grebsliste",
+  "Fascia": "Sternbrædt",
+  "Stud": "Stolpe",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "Træk flytter et element uden at vælge det først",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "I plantegninger, snit, facader og tegnevisninger: tryk på et element (også et udfyldt område, en skravering eller en tekst) og træk, så vælges og flyttes det i én bevægelse, som i Vectorworks. Et tryk på tomt område starter stadig et markeringsvindue, Skift og Alt beholder deres betydning, Ctrl eller Cmd under træk kopierer, og håndtagene på et valgt element virker som før. Slået fra som standard; Revit-lignende stil gør det altid.",

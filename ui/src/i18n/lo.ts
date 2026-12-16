@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "ໂປຣໄຟລ໌ໜ້າຕັດ",
+  "2D profiles": "ໂປຣໄຟລ໌ 2D",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "ໜ້າຕັດຈາກຫ້ອງສະໝຸດ: ເຫຼັກ, ອາລູມິນຽມ, ໄມ້, ໂປຣໄຟລ໌ປະຕູປ່ອງຢ້ຽມ ແລະ ຝາດ້ານນອກ, ເສັ້ນຂອບທີ່ມີຮູ",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "ໂປຣໄຟລ໌ 2D ຂອງໂຄງການ: ບົວ ແລະ ຮ່ອງຝາ, ຖານຮາກແຖບ, ຂອບທາງ, ຮ່ອງລະບາຍນ້ຳ, ປາຍຝາ",
+  "No flags: offered wherever its kind fits.": "ບໍ່ມີເຄື່ອງໝາຍ: ສະເໜີບ່ອນທີ່ຊະນິດຂອງມັນເໝາະສົມ.",
+  "Take it out of your favourites": "ເອົາອອກຈາກລາຍການທີ່ມັກ",
+  "Add it to your favourites (kept for you, in every project)": "ເພີ່ມໃສ່ລາຍການທີ່ມັກ (ເກັບໄວ້ໃຫ້ທ່ານ, ໃນທຸກໂຄງການ)",
+  "Profile manager": "ຕົວຈັດການໂປຣໄຟລ໌",
+  "Favourites": "ລາຍການທີ່ມັກ",
+  "Favourite": "ທີ່ມັກ",
+  "Material family": "ກຸ່ມວັດສະດຸ",
+  "(no category)": "(ບໍ່ມີໝວດ)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "ໃຊ້ເຮັດຫຍັງ: ຕົວເລືອກສຳລັບການໃຊ້ເຫຼົ່ານີ້ສະແດງມັນກ່ອນ. ເປັນຕົວກອງ, ບໍ່ແມ່ນກົດ: ສະແດງທັງໝົດໃນຕົວເລືອກສະເໜີໂປຣໄຟລ໌ໃດກໍໄດ້.",
+  "Uses": "ການໃຊ້",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "ສຳເນົາມັນເຂົ້າໂຄງການ, ຫຼື ເກັບຫ້ອງສະໝຸດຂອງມັນໄວ້ໃນຄອມພິວເຕີນີ້, ເພື່ອໝາຍການໃຊ້ຂອງມັນ.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "ລວມທັງໂປຣໄຟລ໌ທີ່ໝາຍໄວ້ສຳລັບການໃຊ້ອື່ນ, ຫຼື ທີ່ຊະນິດປົກກະຕິບໍ່ເໝາະ",
+  "Flagged for this use": "ໝາຍໄວ້ສຳລັບການໃຊ້ນີ້",
+  "Also for": "ໃຊ້ສຳລັບນຳ",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "ເຄື່ອງໝາຍການໃຊ້: ຕົວເລືອກສຳລັບການໃຊ້ເຫຼົ່ານີ້ສະແດງມັນກ່ອນ (ເປັນຕົວກອງ, ບໍ່ແມ່ນກົດ)",
+  "Door leaf": "ບານປະຕູ",
+  "Baluster": "ລູກກົງ",
+  "Base shoe": "ຮາງຖານແກ້ວ",
+  "Drawer runner": "ຮາງລິ້ນຊັກ",
+  "Handle rail": "ຮາງມືຈັບ",
+  "Fascia": "ໄມ້ແປ້ນໜ້າ",
+  "Stud": "ເສົາໂຄງ",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "ລາກເພື່ອຍ້າຍອົງປະກອບໂດຍບໍ່ຕ້ອງເລືອກກ່ອນ",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "ໃນແປນ, ໜ້າຕັດ, ດ້ານໜ້າ ແລະ ມຸມມອງແຕ້ມ: ກົດໃສ່ອົງປະກອບ (ລວມທັງພື້ນທີ່ຖົມສີ, ລາຍແຮັດ ຫຼື ຂໍ້ຄວາມ) ແລ້ວລາກ, ມັນຈະຖືກເລືອກ ແລະ ຍ້າຍໃນການເຄື່ອນໄຫວດຽວ ຄືກັບໃນ Vectorworks. ການກົດໃສ່ບ່ອນຫວ່າງຍັງເລີ່ມປ່ອງເລືອກຢູ່, Shift ແລະ Alt ຮັກສາໜ້າທີ່ເດີມ, Ctrl ຫຼື Cmd ຕອນລາກແມ່ນການສຳເນົາ, ແລະ ຈັບຂອງອົງປະກອບທີ່ເລືອກເຮັດວຽກຄືເກົ່າ. ປິດຄືຄ່າເລີ່ມຕົ້ນ; ແບບ Revit ເຮັດແບບນີ້ສະເໝີ.",

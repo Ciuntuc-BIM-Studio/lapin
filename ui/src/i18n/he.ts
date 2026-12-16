@@ -17,6 +17,33 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "פרופילי חתך",
+  "2D profiles": "פרופילי 2D",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "חתכים מהספריות: פלדה, אלומיניום, עץ, פרופילי נגרות וחזיתות, קווי מתאר עם חורים",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "פרופילי ה-2D של הפרויקט: כרכובים וחריצים בקיר, יסודות עוברים, אבני שפה, תעלות, קצוות קיר",
+  "No flags: offered wherever its kind fits.": "ללא סימונים: מוצע היכן שסוגו מתאים.",
+  "Take it out of your favourites": "הסר מהמועדפים",
+  "Add it to your favourites (kept for you, in every project)": "הוסף למועדפים (נשמר עבורך, בכל פרויקט)",
+  "Profile manager": "מנהל פרופילים",
+  "Favourites": "מועדפים",
+  "Favourite": "מועדף",
+  "Material family": "משפחת חומר",
+  "(no category)": "(ללא קטגוריה)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "למה הוא משמש: הבוררים של שימושים אלה מציגים אותו ראשון. מסנן, לא כלל: הצג הכול בבורר מציע כל פרופיל.",
+  "Uses": "שימושים",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "העתק אותו לפרויקט, או שמור את הספרייה שלו במחשב זה, כדי לסמן את שימושיו.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "גם הפרופילים שסומנו לשימושים אחרים, או שסוגם בדרך כלל אינו מתאים",
+  "Flagged for this use": "מסומנים לשימוש זה",
+  "Also for": "גם עבור",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "סימוני שימוש: הבוררים של שימושים אלה מציגים אותו ראשון (מסנן, לא כלל)",
+  "Door leaf": "כנף דלת",
+  "Baluster": "עמודון מעקה",
+  "Base shoe": "פרופיל בסיס לזכוכית",
+  "Drawer runner": "מסילת מגירה",
+  "Handle rail": "פרופיל ידית",
+  "Fascia": "לוח חזית",
+  "Stud": "קורת עמוד",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "גרירה מזיזה רכיב בלי לבחור אותו קודם",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "בתוכניות, חתכים, חזיתות ותצוגות שרטוט: לחצו על רכיב (כולל אזור מלא, קווקוו או טקסט) וגררו, והוא נבחר ומוזז בתנועה אחת, כמו ב־Vectorworks. לחיצה על מקום ריק עדיין פותחת חלון בחירה, Shift ו־Alt שומרים על משמעותם, Ctrl או Cmd בזמן הגרירה מעתיקים, והידיות של רכיב שנבחר פועלות כמקודם. כבוי כברירת מחדל; הסגנון דמוי Revit עושה זאת תמיד.",

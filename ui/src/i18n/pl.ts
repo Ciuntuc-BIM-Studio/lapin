@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "Profile przekroju",
+  "2D profiles": "Profile 2D",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "Przekroje z bibliotek: stal, aluminium, drewno, profile stolarki i fasad, obrysy z otworami",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "Profile 2D projektu: gzymsy i bonie ścian, ławy fundamentowe, krawężniki, korytka, zakończenia ścian",
+  "No flags: offered wherever its kind fits.": "Bez oznaczeń: oferowany tam, gdzie pasuje jego rodzaj.",
+  "Take it out of your favourites": "Usuń z ulubionych",
+  "Add it to your favourites (kept for you, in every project)": "Dodaj do ulubionych (zachowane dla ciebie, w każdym projekcie)",
+  "Profile manager": "Menedżer profili",
+  "Favourites": "Ulubione",
+  "Favourite": "Ulubiony",
+  "Material family": "Rodzina materiałów",
+  "(no category)": "(bez kategorii)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "Do czego służy: listy wyboru dla tych zastosowań pokazują go jako pierwszy. Filtr, nie reguła: Pokaż wszystko na liście wyboru oferuje dowolny profil.",
+  "Uses": "Zastosowania",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "Skopiuj go do projektu lub zachowaj jego bibliotekę na tym komputerze, aby oznaczyć jego zastosowania.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "Także profile oznaczone do innych zastosowań lub te, których rodzaj zwykle nie pasuje",
+  "Flagged for this use": "Oznaczone do tego zastosowania",
+  "Also for": "Także do",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "Oznaczenia zastosowań: listy wyboru dla tych zastosowań pokazują go jako pierwszy (filtr, nie reguła)",
+  "Door leaf": "Skrzydło drzwi",
+  "Baluster": "Tralka",
+  "Base shoe": "Profil podstawy szkła",
+  "Drawer runner": "Prowadnica szuflady",
+  "Handle rail": "Listwa uchwytowa",
+  "Fascia": "Deska czołowa",
+  "Stud": "Słupek",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "Przeciągnięcie przesuwa element bez wcześniejszego zaznaczania",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "W rzutach, przekrojach, elewacjach i widokach rysunkowych: naciśnij element (także wypełniony obszar, kreskowanie lub tekst) i przeciągnij, a zostanie zaznaczony i przesunięty jednym ruchem, jak w Vectorworks. Naciśnięcie pustego miejsca nadal rozpoczyna okno zaznaczenia, Shift i Alt zachowują swoje znaczenie, Ctrl lub Cmd podczas przeciągania kopiuje, a uchwyty zaznaczonego elementu działają jak dotąd. Domyślnie wyłączone; styl w stylu Revit robi to zawsze.",

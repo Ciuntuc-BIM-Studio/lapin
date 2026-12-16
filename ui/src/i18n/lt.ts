@@ -11,6 +11,33 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "Skerspjūvio profiliai",
+  "2D profiles": "2D profiliai",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "Skerspjūviai iš bibliotekų: plienas, aliuminis, mediena, langų ir fasadų profiliai, kontūrai su skylėmis",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "Projekto 2D profiliai: sienų karnizai ir grioveliai, juostiniai pamatai, bortai, latakai, sienų galai",
+  "No flags: offered wherever its kind fits.": "Be žymių: siūlomas ten, kur tinka jo rūšis.",
+  "Take it out of your favourites": "Pašalinti iš mėgstamų",
+  "Add it to your favourites (kept for you, in every project)": "Pridėti prie mėgstamų (išsaugoma jums, kiekviename projekte)",
+  "Profile manager": "Profilių tvarkyklė",
+  "Favourites": "Mėgstami",
+  "Favourite": "Mėgstamas",
+  "Material family": "Medžiagų šeima",
+  "(no category)": "(be kategorijos)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "Kam jis skirtas: šių paskirčių pasirinkimo sąrašai rodo jį pirmą. Filtras, ne taisyklė: Rodyti viską pasirinkimo sąraše siūlo bet kurį profilį.",
+  "Uses": "Paskirtys",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "Nukopijuokite jį į projektą arba laikykite jo biblioteką šiame kompiuteryje, kad pažymėtumėte jo paskirtis.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "Taip pat profiliai, pažymėti kitoms paskirtims, arba kurių rūšis paprastai netinka",
+  "Flagged for this use": "Pažymėti šiai paskirčiai",
+  "Also for": "Taip pat",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "Paskirties žymės: šių paskirčių pasirinkimo sąrašai rodo jį pirmą (filtras, ne taisyklė)",
+  "Door leaf": "Durų varčia",
+  "Baluster": "Baliustras",
+  "Base shoe": "Stiklo pagrindo profilis",
+  "Drawer runner": "Stalčiaus bėgelis",
+  "Handle rail": "Rankenos profilis",
+  "Fascia": "Vėjalentė",
+  "Stud": "Statramstis",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "Vilkimas perkelia elementą, jo prieš tai nepasirinkus",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "Planuose, pjūviuose, fasaduose ir brėžinių vaizduose: spustelėkite elementą (taip pat užpildytą plotą, štrichuotę ar tekstą) ir vilkite, ir jis bus pasirinktas ir perkeltas vienu judesiu, kaip „Vectorworks“. Paspaudimas ant tuščios vietos vis dar pradeda žymėjimo langą, Shift ir Alt išlaiko savo reikšmę, Ctrl arba Cmd vilkimo metu kopijuoja, o pasirinkto elemento rankenėlės veikia kaip anksčiau. Pagal numatytuosius nustatymus išjungta; „Revit“ stiliaus režimas tai daro visada.",

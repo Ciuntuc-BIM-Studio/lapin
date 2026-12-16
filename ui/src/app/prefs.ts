@@ -54,6 +54,8 @@ export interface Prefs {
   coords: CoordSystem;
   /** The profile standards the pickers leave out for this user (decision 457): a standard added later shows. */
   profileStandardsHidden: string[];
+  /** The profiles this user marked as favourites in the profile manager (docs/plan-profile-manager.md): `favouriteKey(library, name)`. */
+  profileFavourites: string[];
   /** The profile standards a new project offers (null: all); the project keeps only the profiles its types use. */
   newProjectProfileStandards: string[] | null;
   /** The project template File → New starts from (decision 470): a template's id on this computer; null, Lapin's default. */
@@ -210,7 +212,7 @@ export const POLAR_STEPS: readonly number[] = [5, 10, 15, 22.5, 30, 45, 90];
 export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
-  profileStandardsHidden: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
+  profileStandardsHidden: [], profileFavourites: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
   developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
@@ -280,6 +282,7 @@ export function readPrefs(stored: unknown): Prefs {
     polarStep: pick(o.polarStep, POLAR_STEPS, d.polarStep),
     coords: pick(o.coords, ['internal', 'project', 'survey', 'ucs'] as const, d.coords),
     profileStandardsHidden: names(o.profileStandardsHidden) ?? [],
+    profileFavourites: names(o.profileFavourites) ?? [],
     newProjectProfileStandards: names(o.newProjectProfileStandards),
     defaultTemplate: typeof o.defaultTemplate === 'string' && o.defaultTemplate.trim() ? o.defaultTemplate : null,
     newProjectMaterialStandard: typeof o.newProjectMaterialStandard === 'string' && /^[a-z0-9][a-z0-9._-]*$/i.test(o.newProjectMaterialStandard) && o.newProjectMaterialStandard !== 'lapin' ? o.newProjectMaterialStandard : null,

@@ -12,6 +12,33 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "断面プロファイル",
+  "2D profiles": "2Dプロファイル",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "ライブラリの断面：鋼、アルミニウム、木材、建具とファサードの部材、穴のある輪郭",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "プロジェクトの2Dプロファイル：壁の蛇腹と目地、布基礎、縁石、側溝、壁端",
+  "No flags: offered wherever its kind fits.": "フラグなし：種類が合う所で提示されます。",
+  "Take it out of your favourites": "お気に入りから外す",
+  "Add it to your favourites (kept for you, in every project)": "お気に入りに追加（あなた用に、すべてのプロジェクトで保持）",
+  "Profile manager": "プロファイル管理",
+  "Favourites": "お気に入り",
+  "Favourite": "お気に入り項目",
+  "Material family": "材料ファミリー",
+  "(no category)": "（カテゴリなし）",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "用途：これらの用途の選択リストで最初に表示されます。規則ではなくフィルター：選択リストの「すべて表示」で任意のプロファイルを選べます。",
+  "Uses": "用途",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "用途を設定するには、プロジェクトにコピーするか、そのライブラリをこのコンピューターに保持してください。",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "他の用途にフラグが付いたプロファイル、または種類が通常合わないものも",
+  "Flagged for this use": "この用途にフラグ付き",
+  "Also for": "ほかの用途",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "用途フラグ：これらの用途の選択リストで最初に表示されます（規則ではなくフィルター）",
+  "Door leaf": "扉パネル",
+  "Baluster": "手すり子",
+  "Base shoe": "ガラス用ベース材",
+  "Drawer runner": "引出しレール",
+  "Handle rail": "取手レール",
+  "Fascia": "鼻隠し",
+  "Stud": "間柱",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "選択せずにドラッグで要素を移動",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "平面図・断面図・立面図・作図ビューで、要素(塗りつぶし領域、ハッチング、文字を含む)を押してドラッグすると、Vectorworks のように1回の操作で選択と移動が行われます。何もない場所を押したときは従来どおり選択ウィンドウが始まり、Shift と Alt の役割は変わらず、ドラッグ中の Ctrl または Cmd はコピーになり、選択中の要素のグリップも従来どおり使えます。初期設定ではオフです。Revit 風スタイルでは常にこの動作になります。",

@@ -1,6 +1,33 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "โปรไฟล์หน้าตัด",
+  "2D profiles": "โปรไฟล์ 2D",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "หน้าตัดจากไลบรารี: เหล็ก อะลูมิเนียม ไม้ โปรไฟล์งานประตูหน้าต่างและผนังภายนอก เส้นขอบที่มีรู",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "โปรไฟล์ 2D ของโครงการ: บัวและร่องผนัง ฐานรากแถบ ขอบคันหิน รางระบายน้ำ ปลายผนัง",
+  "No flags: offered wherever its kind fits.": "ไม่มีเครื่องหมาย: เสนอในที่ที่ชนิดของมันเหมาะสม.",
+  "Take it out of your favourites": "นำออกจากรายการโปรด",
+  "Add it to your favourites (kept for you, in every project)": "เพิ่มลงในรายการโปรด (เก็บไว้ให้คุณ ในทุกโครงการ)",
+  "Profile manager": "ตัวจัดการโปรไฟล์",
+  "Favourites": "รายการโปรด",
+  "Favourite": "รายการโปรดหนึ่งรายการ",
+  "Material family": "กลุ่มวัสดุ",
+  "(no category)": "(ไม่มีหมวดหมู่)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "ใช้ทำอะไร: ตัวเลือกสำหรับการใช้งานเหล่านี้จะแสดงไว้ก่อน เป็นตัวกรอง ไม่ใช่กฎ: แสดงทั้งหมดในตัวเลือกจะเสนอโปรไฟล์ใดก็ได้.",
+  "Uses": "การใช้งาน",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "คัดลอกลงในโครงการ หรือเก็บไลบรารีไว้ในคอมพิวเตอร์นี้ เพื่อทำเครื่องหมายการใช้งาน.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "รวมถึงโปรไฟล์ที่ทำเครื่องหมายสำหรับการใช้งานอื่น หรือที่ชนิดมักไม่เหมาะสม",
+  "Flagged for this use": "ทำเครื่องหมายสำหรับการใช้งานนี้",
+  "Also for": "ใช้สำหรับด้วย",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "เครื่องหมายการใช้งาน: ตัวเลือกสำหรับการใช้งานเหล่านี้จะแสดงไว้ก่อน (เป็นตัวกรอง ไม่ใช่กฎ)",
+  "Door leaf": "บานประตู",
+  "Baluster": "ลูกกรง",
+  "Base shoe": "รางฐานกระจก",
+  "Drawer runner": "รางลิ้นชัก",
+  "Handle rail": "รางมือจับ",
+  "Fascia": "ไม้เชิงชาย",
+  "Stud": "เสาโครงคร่าว",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "ลากเพื่อย้ายองค์ประกอบโดยไม่ต้องเลือกก่อน",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "ในแปลน หน้าตัด รูปด้าน และมุมมองแบบร่าง: กดบนองค์ประกอบ (รวมถึงพื้นที่แรเงาทึบ ลายแฮตช์ หรือข้อความ) แล้วลาก องค์ประกอบจะถูกเลือกและย้ายในการเคลื่อนไหวเดียว เหมือนใน Vectorworks การกดบนพื้นที่ว่างยังคงเริ่มกรอบเลือก Shift และ Alt ยังคงหน้าที่เดิม Ctrl หรือ Cmd ขณะลากคือการคัดลอก และจุดจับขององค์ประกอบที่เลือกทำงานเหมือนเดิม ปิดไว้เป็นค่าเริ่มต้น สไตล์แบบ Revit ทำเช่นนี้เสมอ.",

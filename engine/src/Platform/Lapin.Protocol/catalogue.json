@@ -806,6 +806,7 @@
     {"name":"profile.update","module":"core","label":"Change profile","args":[{"name":"id","type":"str"},{"name":"name","type":"str"},{"name":"use","type":"str"},{"name":"params","type":"dict"}]},
     {"name":"profiles.remove","module":"core","label":"Remove profile","args":[{"name":"id","type":"str"}]},
     {"name":"profiles.setStandards","module":"core","label":"Profile standards","args":[{"name":"standards"}]},
+    {"name":"profiles.setUses","module":"core","label":"Profile uses","args":[{"name":"id","type":"str"},{"name":"uses"}]},
     {"name":"profiles.update","module":"core","label":"Update profile from library","args":[{"name":"id","type":"str"},{"name":"profile"}]},
     {"name":"profiles.use","module":"core","label":"Use profile","args":[{"name":"library","type":"str"},{"name":"standard","type":"str"},{"name":"profile"}]},
     {"name":"project.levelDatum","module":"core","label":"Level datum","args":[{"name":"mode","type":"str"},{"name":"zeroStorey","type":"str"},{"name":"tie","type":"float"},{"name":"fromTerrain","type":"str"}]},

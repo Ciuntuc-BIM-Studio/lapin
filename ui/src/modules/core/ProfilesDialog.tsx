@@ -2,7 +2,8 @@
  * Manage → Profiles… (decision 297): the project's 2D profiles, what wall sweeps, reveals and strip footings are swept
  * with. A new one from the catalogue with its sizes, typed corner by corner, or read from a closed outline drawn with
  * Drafting (selected in a view); each with its preview and insertion point. A profile changed: everything using it follows.
- * ProfilePicker and ProfilePreview are what the sweep tool and the structure types dialog choose and show one with.
+ * ProfilePicker and ProfilePreview are what the sweep tool and the structure types dialog choose and show one with. The
+ * profile manager's 2D profiles tab (docs/plan-profile-manager.md, P1): a profile flagged for more uses than its one.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -18,6 +19,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { Cell, LengthField } from '../../shell/cells';
 import { PendingDialog } from './PendingDialog';
 import { ProfilePickerField } from './profileLibraries/ProfilePickerField';
+import { ProfileManagerTabs, UsesChips } from './profileLibraries/ManagerParts';
 import { asSweepShape, type ProfileJson as LibraryProfile, type Ring } from './profileLibraries/model';
 import { formatPoints, parsePoints, profileArea, profileSize, profileSvg, type CatalogueProfile, type ProfileJson } from './profiles';
 
@@ -44,6 +46,9 @@ export function ProfilePreview({ shape, size = 120 }: { shape: ProfileJson | nul
   );
 }
 
+/** A project profile for a use: its one use, or flagged for it (the profile manager's usage flags). */
+const forThisUse = (n: NodeDto, use: string): boolean => n.props.use === use || (Array.isArray(n.props.uses) && (n.props.uses as unknown[]).includes(use));
+
 /**
  * A profile chosen for a use: the project's own (those for that use first), or a ready-made one of the catalogue, made a
  * project profile when picked. `onPick` gets the project profile's id.
@@ -51,7 +56,7 @@ export function ProfilePreview({ shape, size = 120 }: { shape: ProfileJson | nul
 export function ProfilePicker({ use, value, onPick, testId }: { use: ProfileUse; value: string | null | undefined; onPick: (id: string) => void; testId?: string }) {
   const nodes = useSession((s) => s.nodes);
   const own = useMemo(() => [...nodes.values()].filter((n) => n.type === 'LapinProfile')
-    .sort((a, b) => Number(b.props.use === use) - Number(a.props.use === use) || a.name.localeCompare(b.name)), [nodes, use]);
+    .sort((a, b) => Number(forThisUse(b, use)) - Number(forThisUse(a, use)) || a.name.localeCompare(b.name)), [nodes, use]);
   const catalogue = profileCatalogue().filter((c) => c.use === use);
   const [searching, setSearching] = useState(false);
   // A profile of the libraries (docs/plan-profile-libraries.md): its outside made a project profile for this use.
@@ -63,7 +68,7 @@ export function ProfilePicker({ use, value, onPick, testId }: { use: ProfileUse;
     const made = await execute('profile.create', { profile: shape, name: p.name, use }) as { id?: string } | null;
     if (made?.id) onPick(made.id);
   };
-  if (searching) return <ProfilePickerField testId={`${testId ?? 'profile'}-library`} onPick={(p) => void fromLibrary(p)} />;
+  if (searching) return <ProfilePickerField use={use} testId={`${testId ?? 'profile'}-library`} onPick={(p) => void fromLibrary(p)} />;
   const pick = async (v: string) => {
     if (v.startsWith('catalog:')) {
       const r = await execute('profile.create', { catalog: v.slice(8) }) as { id?: string } | null;
@@ -195,11 +200,15 @@ export function ProfilesDialog() {
         rail={[{ id: 'profiles', label: 'Profiles', icon: <Shapes size={15} /> }, { id: 'library', label: 'Library', icon: <Library size={15} /> }]} browser={browser}
         centre={(
           <div className="dframe-panel">
+            <ProfileManagerTabs current="profiles" />
             <FrameGroup id="profiles.general" title="General">
               <FrameRow label="Name"><input value={name} placeholder="(from its sizes)" onChange={(e) => setName(e.target.value)} /></FrameRow>
               <FrameRow label="Use"><select data-field="profile-use" value={use} onChange={(e) => setUse(e.target.value as ProfileUse)}>
                 {USES.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
               </select></FrameRow>
+              {editing && <FrameRow label="Also for" title="Usage flags: the pickers for these uses list it first (a filter, not a rule)">
+                <UsesChips value={node?.props.uses as string[] | undefined} onChange={(uses) => void execute('profiles.setUses', { id: editing, uses })} testId="profile-also-for" />
+              </FrameRow>}
               {!editing && <FrameRow label="Shape"><select data-field="profile-catalog" value={catalogId} onChange={(e) => { setCatalogId(e.target.value); setValues({}); const c = catalogue.find((x) => x.id === e.target.value); if (c) setUse(c.use); }}>
                 {USES.map((u) => <optgroup key={u.id} label={u.label}>{catalogue.filter((c) => c.use === u.id).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</optgroup>)}
                 <option value="typed">Typed corners</option>
@@ -254,6 +263,7 @@ export function ProfilesDialog() {
           <span className="panel-title">Profiles</span>
           <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
         </header>
+        <ProfileManagerTabs current="profiles" />
         <div className="dialog-body split">
           <ul className="type-list">
             {profiles.map((p) => (
@@ -275,6 +285,8 @@ export function ProfilesDialog() {
                   <select data-field="profile-use" value={use} onChange={(e) => setUse(e.target.value as ProfileUse)}>
                     {USES.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
                   </select></label>
+                {editing && <div className="field-line"><span className="eyebrow">Also for</span>
+                  <UsesChips value={node?.props.uses as string[] | undefined} onChange={(uses) => void execute('profiles.setUses', { id: editing, uses })} testId="profile-also-for" /></div>}
                 {!editing && <label className="field-line"><span className="eyebrow"><Library size={11} /> Shape</span>
                   <select data-field="profile-catalog" value={catalogId} onChange={(e) => { setCatalogId(e.target.value); setValues({}); const c = catalogue.find((x) => x.id === e.target.value); if (c) setUse(c.use); }}>
                     {USES.map((u) => <optgroup key={u.id} label={u.label}>{catalogue.filter((c) => c.use === u.id).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</optgroup>)}

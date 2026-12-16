@@ -3,6 +3,33 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "截面型材",
+  "2D profiles": "二维型材",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "库中的截面：钢、铝、木材、门窗和幕墙构件、带孔轮廓",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "项目的二维型材：墙面线脚和凹槽、条形基础、路缘石、排水沟、墙端",
+  "No flags: offered wherever its kind fits.": "无标记：在其类型适合的地方提供。",
+  "Take it out of your favourites": "从收藏中移除",
+  "Add it to your favourites (kept for you, in every project)": "加入收藏（为你保存，所有项目中）",
+  "Profile manager": "型材管理器",
+  "Favourites": "收藏",
+  "Favourite": "收藏项",
+  "Material family": "材料系列",
+  "(no category)": "（无类别）",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "用途：这些用途的选择列表会将其排在最前。是筛选，不是规则：选择列表中的“显示全部”可提供任何型材。",
+  "Uses": "用途",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "将其复制到项目，或在此计算机上保留其库，才能标记其用途。",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "也包括为其他用途标记的型材，或其类型通常不适合的型材",
+  "Flagged for this use": "为此用途标记",
+  "Also for": "也用于",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "用途标记：这些用途的选择列表会将其排在最前（是筛选，不是规则）",
+  "Door leaf": "门扇",
+  "Baluster": "栏杆柱",
+  "Base shoe": "玻璃底座型材",
+  "Drawer runner": "抽屉滑轨",
+  "Handle rail": "拉手型材",
+  "Fascia": "封檐板",
+  "Stud": "龙骨立柱",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "拖动即可移动元素,无需先选择",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "在平面、剖面、立面和绘图视图中:按住元素(包括填充区域、填充图案或文字)并拖动,即可像 Vectorworks 那样一次操作完成选择和移动。在空白处按下仍然开始框选,Shift 和 Alt 保持原有作用,拖动时按 Ctrl 或 Cmd 为复制,已选元素的夹点照常工作。默认关闭;类 Revit 样式始终如此。",

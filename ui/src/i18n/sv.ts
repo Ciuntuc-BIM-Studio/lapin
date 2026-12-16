@@ -1,6 +1,33 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "Tvärsnittsprofiler",
+  "2D profiles": "2D-profiler",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "Tvärsnitt från biblioteken: stål, aluminium, trä, fönster- och fasadprofiler, konturer med hål",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "Projektets 2D-profiler: väggsimser och spår, grundsulor, kantstenar, rännor, väggändar",
+  "No flags: offered wherever its kind fits.": "Inga markeringar: erbjuds där dess sort passar.",
+  "Take it out of your favourites": "Ta bort den från favoriter",
+  "Add it to your favourites (kept for you, in every project)": "Lägg till den i favoriter (sparas för dig, i alla projekt)",
+  "Profile manager": "Profilhanterare",
+  "Favourites": "Favoriter",
+  "Favourite": "Favorit",
+  "Material family": "Materialfamilj",
+  "(no category)": "(ingen kategori)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "Vad den är till för: väljarna för dessa användningar visar den först. Ett filter, inte en regel: Visa alla i en väljare erbjuder vilken profil som helst.",
+  "Uses": "Användningar",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "Kopiera den till projektet, eller behåll dess bibliotek på den här datorn, för att markera dess användningar.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "Även profiler markerade för andra användningar, eller vars sort vanligtvis inte passar",
+  "Flagged for this use": "Markerade för denna användning",
+  "Also for": "Även för",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "Användningsmarkeringar: väljarna för dessa användningar visar den först (ett filter, inte en regel)",
+  "Door leaf": "Dörrblad",
+  "Baluster": "Baluster",
+  "Base shoe": "Glasbottenskena",
+  "Drawer runner": "Lådskena",
+  "Handle rail": "Greppskena",
+  "Fascia": "Vindskiva",
+  "Stud": "Regel",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "Dra flyttar ett element utan att markera det först",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "I planer, sektioner, fasader och ritvyer: tryck på ett element (även en fylld yta, en skraffering eller en text) och dra, så markeras och flyttas det i ett enda grepp, som i Vectorworks. Ett tryck på tom yta startar fortfarande ett markeringsfönster, Skift och Alt behåller sin betydelse, Ctrl eller Cmd under dragningen kopierar, och handtagen på ett markerat element fungerar som förut. Av som standard; Revit-liknande stil gör det alltid.",

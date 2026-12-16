@@ -6110,6 +6110,8 @@ export const scenes = [
       await t.tool('manage.profileLibraries');
       const dialog = t.page.locator('[data-dialog=profile-libraries]');
       t.expect(await dialog.count() > 0, 'the Profile libraries dialog opens');
+      // The profile manager (docs/plan-profile-manager.md, P1): its two tabs, the section profiles on.
+      t.expect(await dialog.locator('[data-testid=profile-manager-tabs] [data-tab=profileLibraries][aria-selected=true]').count() === 1, 'the profile manager opens on its Section profiles tab');
       await dialog.locator('[data-profile="HEA 200"]').waitFor({ timeout: 15000 });
       await dialog.locator('[data-profile="HEA 200"]').click();
       await dialog.locator('[data-testid=profile-props]').waitFor({ timeout: 10000 });

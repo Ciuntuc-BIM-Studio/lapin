@@ -49,6 +49,8 @@ public sealed record SectionProfile
     /// <summary>Where it came from (a file's name, a library), said in the project's copy.</summary>
     public string? Source { get; init; }
     public IReadOnlyDictionary<string, double> Given { get; init; } = new Dictionary<string, double>();
+    /// <summary>What it is for (<see cref="ProfileUses"/>, docs/plan-profile-manager.md): usage flags, a filter for the pickers; none: offered where its kind fits.</summary>
+    public IReadOnlyList<string> Uses { get; init; } = [];
 
     public double DensityOrDefault => Density ?? Densities.GetValueOrDefault(Material, 0);
 
@@ -138,6 +140,7 @@ public sealed record SectionProfile
         if (Standard != null) o["standard"] = Standard;
         o["material"] = Material;
         if (Category != null) o["category"] = Category;
+        if (Uses.Count > 0) o["uses"] = ProfileUses.Json(Uses);
         if (Density is { } d) o["density"] = d;
         if (H > 0) o["h"] = R(H);
         if (B > 0) o["b"] = R(B);
@@ -169,7 +172,7 @@ public sealed record SectionProfile
             Name = name.Trim(), Kind = kind, H = N("h"), B = N("b"), Tw = N("tw"), Tf = N("tf"), R1 = N("r1"), R2 = N("r2"), Lip = N("lip"), Slope = N("slope"),
             B2 = N("b2"), Tf2 = N("tf2"), Rings = RingsFrom(o["rings"]), Family = (string?)o["family"], Standard = (string?)o["standard"],
             Material = (string?)o["material"] is { Length: > 0 } m ? m : "steel", Category = (string?)o["category"], Density = Json.Number(o["density"]),
-            Source = (string?)o["source"], Given = given,
+            Source = (string?)o["source"], Given = given, Uses = ProfileUses.From(o["uses"]),
         };
         if (kind is "circle" or "CHS" && p.B <= 0) p = p with { B = p.H };
         if (kind is "circle" or "CHS" && p.H <= 0) p = p with { H = p.B };

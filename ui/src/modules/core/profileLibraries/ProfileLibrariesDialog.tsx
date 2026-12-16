@@ -5,7 +5,9 @@
  * marked). Import a CSV or XLSX table (its columns matched as the price lists' are); copy a profile into the project; a
  * copy its library has newer is marked and updated on request, the types made of it following. The standards (decision
  * 457): each library's shown beside it (this computer's can be told which it is shown under), a search over every library
- * listed under their headings, and the standards the project's pickers offer.
+ * listed under their headings, and the standards the project's pickers offer. The profile manager (docs/plan-profile-manager.md,
+ * P1): this dialog is its Section profiles tab, the project's 2D profiles its other; a profile's usage flags shown and set
+ * (a project's copy, a library on this computer), favourites kept per user, the list filtered by material family and category.
  */
 
 import { promptText } from '../../../shell/prompts';
@@ -13,11 +15,12 @@ import { backdropClose } from '../../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { BookMarked, Download, FileUp, FolderPlus, Library, PenLine, RefreshCw, Save, Search, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
+import { setPrefs, usePrefs } from '../../../app/prefs';
 import { activeStorey, engine, execute, query, useSession } from '../../../engine/session';
 import { LONG_TIMEOUT_MS } from '../../../engine/client';
 import { pickFile, saveFile, safeFileName, toBase64 } from '../../../engine/files';
 import {
-  families, formatValue, groupFound, MATERIALS, withProfile, KIND_LABELS, KINDS, massOf, MATERIAL_LABELS, naturalCompare, newerInLibrary, PROPS, search, standardsOf,
+  categories, families, favouriteKey, formatValue, groupFound, MATERIALS, withProfile, KIND_LABELS, KINDS, massOf, MATERIAL_LABELS, naturalCompare, newerInLibrary, PROPS, search, standardsOf,
   type LibraryEntry, type LibraryJson, type ProfileJson, type ProjectProfilesDto, type Ring,
 } from './model';
 import { computerLibraries, forgetOnComputer, keepOnComputer, setSharedFolders, sharedFolders, useProfileLibraries, writeToFolder } from './store';
@@ -30,6 +33,7 @@ import { openProfileBoard, profilesOnBoard, useBoardProfile } from './profileBoa
 import { starter, toMm } from './sectionEditor';
 import { TableImport, type CheckDto, type ImportReport, type TableRead } from './TableImport';
 import { StandardChecks } from './StandardChecks';
+import { FavouriteStar, ProfileManagerTabs, UsesChips } from './ManagerParts';
 
 interface PropsDto {
   values: Record<string, { computed?: number; given?: number; method?: string }>;
@@ -81,6 +85,14 @@ export function ProfileLibrariesDialog() {
   const [text, setText] = useState('');
   const [kind, setKind] = useState('');
   const [family, setFamily] = useState('');
+  const [material, setMaterial] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
+  const favourites = usePrefs((s) => s.profileFavourites);
+  const isFavourite = (entry: LibraryEntry, p: ProfileJson) => favourites.includes(favouriteKey(entry.name, p.name));
+  const toggleFavourite = (entry: LibraryEntry, p: ProfileJson) => {
+    const k = favouriteKey(entry.name, p.name);
+    setPrefs({ profileFavourites: favourites.includes(k) ? favourites.filter((x) => x !== k) : [...favourites, k] });
+  };
   const [chosen, setChosen] = useState<{ key: string; name: string } | null>(null);
   const [dto, setDto] = useState<PropsDto | null>(null);
   const [table, setTable] = useState<{ name: string; bytes: Uint8Array; read: TableRead } | null>(null);
@@ -93,14 +105,18 @@ export function ProfileLibrariesDialog() {
   const folders = sharedFolders();
 
   // The search runs over every library when text is typed, else over the one chosen.
-  const scope = text.trim() ? all : lib ? [lib] : [];
-  const found = useMemo(() => search(scope, text, { kind: kind || undefined, family: family || undefined }, 800), [scope, text, kind, family]);
+  // Favourites: the profiles starred in any library.
+  const favouritesView = libKey === 'favourites';
+  const scope = useMemo(() => (text.trim() || favouritesView ? all : lib ? [lib] : []), [text, favouritesView, all, lib]);
+  const found = useMemo(() => search(scope, text, { kind: kind || undefined, family: family || undefined, material: material || undefined, category: category ?? undefined }, 800)
+    .filter((f) => !favouritesView || favourites.includes(favouriteKey(f.entry.name, f.profile.name))), [scope, text, kind, family, material, category, favouritesView, favourites]);
   // Searching every library: the profiles under their standards' headings (decision 457); one library's: as they are.
   const listed = useMemo((): { entry: LibraryEntry; profile: ProfileJson; head?: string }[] => text.trim()
     ? groupFound(found, null, []).flatMap((g) => [{ entry: g.items[0].entry, profile: g.items[0].profile, head: g.project ? '' : g.group }, ...g.items])
     : found, [found, text]);
   const allStandards = useMemo(() => standardsOf(entries), [entries]);
   const fams = useMemo(() => (lib ? families(lib.library.profiles) : []), [lib]);
+  const cats = useMemo(() => categories(scope.flatMap((e) => e.library.profiles)), [scope]);
   const current = chosen ? all.find((e) => e.key === chosen.key)?.library.profiles.find((p) => p.name === chosen.name) ?? null : null;
   const currentEntry = chosen ? all.find((e) => e.key === chosen.key) ?? null : null;
   const copy = currentEntry?.origin === 'project' ? project.copies.find((c) => c.name === current?.name) ?? null : null;
@@ -219,6 +235,18 @@ export function ProfileLibrariesDialog() {
     if (r?.differs) notify('The project already has this profile from that library, as it was then: Update brings the library\'s.');
     else if (r) notify(`${current.name} is in the project: its types can be made of it.`);
   };
+  /** Its usage flags set: a project's copy by the engine (one undo step), a library on this computer kept again; the others are read only. */
+  const usesEditable = !!current && (copy != null || currentEntry?.origin === 'computer');
+  const setUses = async (uses: string[]) => {
+    if (!current || !currentEntry) return;
+    if (copy) { await execute('profiles.setUses', { id: copy.id, uses }); return; }
+    if (currentEntry.origin === 'computer') {
+      const profile = { ...current, uses } as ProfileJson;
+      if (!uses.length) delete profile.uses;
+      delete profile.summary;
+      await keepOnComputer(withProfile(currentEntry.library, profile));
+    }
+  };
   const exportCsv = async () => {
     if (!lib) return;
     const csv = await query<string>('profiles.csv', { profiles: lib.library.profiles });
@@ -235,9 +263,10 @@ export function ProfileLibrariesDialog() {
   const groups = ['builtin', 'computer', 'folder', 'project'].map((o) => ({ origin: o, items: all.filter((e) => e.origin === o) }));
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide profile-libraries" role="dialog" aria-label="Profile libraries" data-dialog="profile-libraries" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title"><Library size={14} /> Profile libraries</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div className="dialog wide profile-libraries" role="dialog" aria-label="Profile manager" data-dialog="profile-libraries" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title"><Library size={14} /> Profile manager</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
         <div className="dialog-body">
+          <ProfileManagerTabs current="profileLibraries" />
           {editor ? (
             <ProfileEditor start={editor} onCancel={() => setEditor(null)} onDone={(p, l) => void edited(p, l)} />
           ) : table ? (
@@ -248,13 +277,18 @@ export function ProfileLibrariesDialog() {
           ) : (
             <div className="profile-libraries-grid">
               <nav className="profile-libraries-list" data-testid="profile-libraries">
+                <ul className="plain-list">
+                  <li className={`tree-item${favouritesView ? ' selected' : ''}`} onClick={() => { setLibKey('favourites'); setFamily(''); }} data-library="favourites">
+                    <span>Favourites</span><span className="muted small" data-no-i18n>{` ${favourites.length}`}</span>
+                  </li>
+                </ul>
                 {groups.map((g) => (
                   <div key={g.origin}>
                     <p className="eyebrow">{ORIGIN_LABELS[g.origin]}</p>
                     {g.items.length === 0 && <p className="muted small">{g.origin === 'computer' ? 'Libraries you import are kept here, for any project.' : g.origin === 'folder' ? 'None.' : 'No profile yet.'}</p>}
                     <ul className="plain-list">
                       {g.items.map((e) => (
-                        <li key={e.key} className={`tree-item${e.key === lib?.key ? ' selected' : ''}`} onClick={() => { setLibKey(e.key); setFamily(''); }} data-library={e.name}>
+                        <li key={e.key} className={`tree-item${!favouritesView && e.key === lib?.key ? ' selected' : ''}`} onClick={() => { setLibKey(e.key); setFamily(''); }} data-library={e.name}>
                           {e.origin === 'project' ? <span>{e.name}</span> : <span data-no-i18n>{e.name}</span>}<span className="muted small" data-no-i18n>{` ${e.library.profiles.length}`}</span>
                           {e.origin !== 'project' && standardsOf([e]).some((g) => g !== e.name) && <span className="muted small" data-no-i18n>{` · ${standardsOf([e]).join(', ')}`}</span>}
                           {e.origin === 'computer' && <button type="button" className="icon mini" title="Forget it on this computer (the projects keep their copies)" onClick={(ev) => { ev.stopPropagation(); void forgetOnComputer(e.name); }}><Trash2 size={11} /></button>}
@@ -303,7 +337,15 @@ export function ProfileLibrariesDialog() {
                     <option value="">Every kind</option>
                     {KINDS.map((k) => <option key={k} value={k}>{KIND_LABELS[k]}</option>)}
                   </select>
-                  {!text.trim() && <select value={family} onChange={(e) => setFamily(e.target.value)} title="Family" data-testid="profile-family">
+                  <select value={material} onChange={(e) => setMaterial(e.target.value)} title="Material family" data-testid="profile-material">
+                    <option value="">Every material</option>
+                    {MATERIALS.map((m) => <option key={m} value={m}>{MATERIAL_LABELS[m]}</option>)}
+                  </select>
+                  {cats.length > 1 && <select value={category ?? '*'} onChange={(e) => setCategory(e.target.value === '*' ? null : e.target.value)} title="Category" data-testid="profile-category">
+                    <option value="*">Every category</option>
+                    {cats.map((c) => c.category ? <option key={c.category} value={c.category} data-no-i18n>{`${c.category} (${c.count})`}</option> : <option key="" value="">(no category)</option>)}
+                  </select>}
+                  {!text.trim() && !favouritesView && <select value={family} onChange={(e) => setFamily(e.target.value)} title="Family" data-testid="profile-family">
                     <option value="">Every family</option>
                     {fams.map((f) => <option key={f.family} value={f.family} data-no-i18n>{`${f.family || '—'} (${f.count})`}</option>)}
                   </select>}
@@ -327,13 +369,14 @@ export function ProfileLibrariesDialog() {
                         <span className="muted small" data-no-i18n>{[profile.family, massOf(profile) != null ? `${massOf(profile)!.toFixed(1)} kg/m` : null, text.trim() ? entry.name : null].filter(Boolean).join(' · ')}</span>
                         {(profile.summary?.checks ?? 0) > 0 && <span className="tag warn" title="Some of the file's values differ from Lapin's">check</span>}
                         {isNewer && <span className="tag" title="Its library has another version of it">newer in library</span>}
+                        {isFavourite(entry, profile) && <span className="muted small" aria-label="Favourite" data-no-i18n>★</span>}
                       </li>
                     );
                   })}
                   {found.length === 0 && <li className="muted small">No profile.</li>}
                 </ul>
                 <div className="row wrap">
-                  {lib && lib.library.profiles.length > 0 && <>
+                  {lib && !favouritesView && lib.library.profiles.length > 0 && <>
                     <button type="button" className="btn" onClick={() => void exportCsv()} title="The library as a CSV Lapin reads back"><Download size={14} />CSV</button>
                     <button type="button" className="btn" onClick={() => void exportIfc()} data-testid="profile-export-ifc" title="The library as an IFC4 profile library file, for other programs"><Download size={14} />IFC</button>
                   </>}
@@ -342,7 +385,7 @@ export function ProfileLibrariesDialog() {
               <section className="profile-libraries-detail" data-testid="profile-detail">
                 {!current ? <p className="muted">Choose a profile to see it drawn with its properties.</p> : (
                   <>
-                    <h4 className="eyebrow" data-no-i18n>{current.name}</h4>
+                    <div className="row"><h4 className="eyebrow grow" data-no-i18n>{current.name}</h4>{currentEntry && <FavouriteStar on={isFavourite(currentEntry, current)} onToggle={() => toggleFavourite(currentEntry, current)} />}</div>
                     <p className="muted small">
                       <span>{KIND_LABELS[current.kind] ?? current.kind}</span>
                       {current.family && <span data-no-i18n>{` · ${current.family}`}</span>}
@@ -357,6 +400,9 @@ export function ProfileLibrariesDialog() {
                       {copy && newer && <button type="button" className="btn primary" disabled={busy} onClick={() => void update()} data-testid="profile-update" title={`From ${newer.entry.name}`}><RefreshCw size={14} />Update from the library</button>}
                       {copy && <button type="button" className="btn" disabled={copy.types.length > 0} title={copy.types.length ? 'Its types use it: change their profile first' : 'Take it out of the project'} onClick={() => void execute('profiles.remove', { id: copy.id }).then(() => setChosen(null))}><Trash2 size={14} />Remove</button>}
                     </div>
+                    <p className="eyebrow" title="What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.">Uses</p>
+                    <UsesChips value={current.uses} onChange={usesEditable ? (u) => void setUses(u) : undefined} testId="profile-uses" />
+                    {!usesEditable && <p className="muted small">Copy it into the project, or keep its library on this computer, to flag its uses.</p>}
                     {copy && <p className="muted small"><span>Types made of it:</span> <span data-no-i18n>{copy.types.length}</span></p>}
                     {dto && <SectionView profile={current} rings={dto.rings} centroid={dto.values.cx && dto.values.cy ? [dto.values.cx.computed ?? 0, dto.values.cy.computed ?? 0] : null} />}
                     {dto?.problem && <p className="error-text small" data-no-i18n>{dto.problem}</p>}

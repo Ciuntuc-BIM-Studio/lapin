@@ -1,6 +1,33 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The profile manager (docs/plan-profile-manager.md, P1).
+  "Section profiles": "Προφίλ διατομής",
+  "2D profiles": "Προφίλ 2D",
+  "Cross-sections from the libraries: steel, aluminium, timber, joinery and facade members, outlines with holes": "Διατομές από τις βιβλιοθήκες: χάλυβας, αλουμίνιο, ξύλο, προφίλ κουφωμάτων και προσόψεων, περιγράμματα με οπές",
+  "The project's 2D profiles: wall sweeps and reveals, strip footings, kerbs, channels, wall ends": "Τα προφίλ 2D του έργου: κορνίζες και αυλακώσεις τοίχων, πεδιλοδοκοί, κράσπεδα, κανάλια, άκρα τοίχων",
+  "No flags: offered wherever its kind fits.": "Χωρίς σημάνσεις: προσφέρεται όπου ταιριάζει το είδος του.",
+  "Take it out of your favourites": "Αφαίρεση από τα αγαπημένα",
+  "Add it to your favourites (kept for you, in every project)": "Προσθήκη στα αγαπημένα (κρατιέται για εσάς, σε κάθε έργο)",
+  "Profile manager": "Διαχείριση προφίλ",
+  "Favourites": "Αγαπημένα",
+  "Favourite": "Αγαπημένο",
+  "Material family": "Οικογένεια υλικού",
+  "(no category)": "(χωρίς κατηγορία)",
+  "What it is for: the pickers for these uses list it first. A filter, not a rule: Show all in a picker offers any profile.": "Σε τι χρησιμεύει: οι επιλογείς αυτών των χρήσεων το δείχνουν πρώτο. Φίλτρο, όχι κανόνας: η Εμφάνιση όλων σε έναν επιλογέα προσφέρει οποιοδήποτε προφίλ.",
+  "Uses": "Χρήσεις",
+  "Copy it into the project, or keep its library on this computer, to flag its uses.": "Αντιγράψτε το στο έργο ή κρατήστε τη βιβλιοθήκη του σε αυτόν τον υπολογιστή για να σημάνετε τις χρήσεις του.",
+  "Also the profiles flagged for other uses, or whose kind does not usually fit": "Και τα προφίλ που σημάνθηκαν για άλλες χρήσεις ή των οποίων το είδος συνήθως δεν ταιριάζει",
+  "Flagged for this use": "Σημασμένα για αυτή τη χρήση",
+  "Also for": "Και για",
+  "Usage flags: the pickers for these uses list it first (a filter, not a rule)": "Σημάνσεις χρήσης: οι επιλογείς αυτών των χρήσεων το δείχνουν πρώτο (φίλτρο, όχι κανόνας)",
+  "Door leaf": "Φύλλο πόρτας",
+  "Baluster": "Κιγκλίδα",
+  "Base shoe": "Προφίλ βάσης γυαλιού",
+  "Drawer runner": "Οδηγός συρταριού",
+  "Handle rail": "Προφίλ λαβής",
+  "Fascia": "Μετωπική σανίδα",
+  "Stud": "Ορθοστάτης",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "Η σύρση μετακινεί ένα στοιχείο χωρίς να το επιλέξετε πρώτα",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "Σε κατόψεις, τομές, όψεις και σχεδιαστικές προβολές: πατήστε πάνω σε ένα στοιχείο (και σε γεμισμένη περιοχή, διαγράμμιση ή κείμενο) και σύρετε, και επιλέγεται και μετακινείται με μία κίνηση, όπως στο Vectorworks. Το πάτημα σε κενό χώρο εξακολουθεί να ξεκινά παράθυρο επιλογής, τα Shift και Alt διατηρούν τον ρόλο τους, το Ctrl ή Cmd κατά τη σύρση αντιγράφει, και οι λαβές ενός επιλεγμένου στοιχείου λειτουργούν όπως πριν. Απενεργοποιημένο από προεπιλογή· το στιλ τύπου Revit το κάνει πάντα.",
