@@ -101,7 +101,7 @@ export const STACK = [
   { id: 'knives', label: 'Knives', stage: 3, live: true },
   { id: 'rooms', label: 'Rooms', stage: 4, live: true },
   { id: 'adjust', label: 'Adjust', stage: 3, live: true },
-  { id: 'style', label: 'Style', stage: 5, live: false },
+  { id: 'style', label: 'Style', stage: 5, live: true },
   { id: 'build', label: 'Build', stage: 2, live: true },
   { id: 'roof', label: 'Roof', stage: 7, live: false },
 ] as const;

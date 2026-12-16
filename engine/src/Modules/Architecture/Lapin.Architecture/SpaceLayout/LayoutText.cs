@@ -37,6 +37,7 @@ public static class LayoutText
     static readonly Regex AxisLine = new(@"^(x|y)\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ModuleLine = new(@"^module\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex TitleLine = new(@"^title\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex ShellLine = new(@"^shell\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ProgrammeLine = new(@"^([\p{L}_][\p{L}\p{N}_-]*)\s*=\s*(.*)$");
     const string StoreyName = @"(""[^""]+""|[\p{L}\p{N}_.]+)";
     static readonly Regex EdgeLine = new(@"^" + StoreyName + @"\s+edge\s+(.*?)\s*:\s*([\p{L}]+)\s*$", RegexOptions.IgnoreCase);
@@ -45,6 +46,7 @@ public static class LayoutText
     static readonly Regex TreeLine = new(@"^" + StoreyName + @"\s*(?:\(([^)]*)\))?\s*:\s*(.*)$");
     static readonly Regex Ident = new(@"^[\p{L}_][\p{L}\p{N}_-]*$");
     static readonly Regex NeedLine = new(@"^need\s+(?!=)(.+)$", RegexOptions.IgnoreCase);
+    static readonly Regex AssignLine = new(@"^assign\s+" + StoreyName + @"\s+([\p{L}_][\p{L}\p{N}_-]*)\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex BriefLine = new(@"^brief\s+(?!=)" + StoreyName + @"\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex BriefItemRx = new(@"^(?:(\d+)\s*[x×]?\s+)?([\p{L}_][\p{L}\p{N}_-]*)(?:\s*[x×]\s*(\d+))?(?:\s+(\d+(?:\.\d+)?)\s*(?:m2|m²|sqm)?)?$", RegexOptions.IgnoreCase);
     const string Id = @"[\p{L}_][\p{L}\p{N}_-]*";
@@ -72,6 +74,8 @@ public static class LayoutText
         var needs = new List<LayoutNeed>();
         var brief = new List<LayoutBrief>();
         string? briefRoof = null;
+        string? shell = null;
+        var assigns = new List<LayoutAssign>();
         var storeys = new List<(string Name, int Line, Range2? Region, CutNode? Tree, List<StoreyOp> Ops)>();
         int StoreyIndex(string name, int line)
         {
@@ -86,6 +90,21 @@ public static class LayoutText
         {
             Match m;
             if ((m = TitleLine.Match(line)).Success) { title = Unquote(m.Groups[1].Value.Trim()); continue; }
+            if ((m = ShellLine.Match(line)).Success)
+            {
+                var name = Unquote(m.Groups[1].Value.Trim());
+                if (name.Length == 0) Err(no, 1, "shell: names one of the project's shells (shell: Body).");
+                else if (shell != null) Err(no, 1, "One shell: line per layout.");
+                else shell = name;
+                continue;
+            }
+            if ((m = AssignLine.Match(line)).Success)
+            {
+                var cells = m.Groups[3].Value.Split([',', ' '], StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+                if (cells.Count == 0) { Err(no, 1, "assign P living: names the cells (B.1, B.2)."); continue; }
+                assigns.Add(new LayoutAssign(Unquote(m.Groups[1].Value), m.Groups[2].Value, cells, no));
+                continue;
+            }
             if ((m = ModuleLine.Match(line)).Success)
             {
                 if (double.TryParse(StripUnit(m.Groups[1].Value.Trim()), NumberStyles.Float, CultureInfo.InvariantCulture, out var mod) && mod >= 0.001 && mod <= 10)
@@ -186,8 +205,15 @@ public static class LayoutText
                     programme.Add(guess);
                     diags.Add(new(line, 1, $"„{id}” is not in the programme: taken as {(guess.Kind == SpaceKinds.Room ? $"a room{(guess.Function is { Length: > 0 } f ? $" ({f})" : "")}" : guess.Kind == SpaceKinds.Stair ? "the stair" : $"an outdoor space ({guess.Function})")}.", false));
                 }
+        if (shell == null) foreach (var a in assigns) Err(a.Line, 1, "assign lines give a shell's cells: the layout needs a shell: line first.");
+        if (shell != null)
+        {
+            foreach (var s in storeys.Where(s => s.Tree != null || s.Ops.Any(o => o is BlockOp or ClearOp)))
+                Err(s.Line, 1, $"With shell: {shell}, the shell's knives cut the storeys: give its cells to spaces with assign {s.Name} space: cells, not a tree or blocks.");
+            foreach (var a in assigns) if (known.Add(a.Space)) programme.Add(Guess(a.Space, a.Line));
+        }
         return new Layout(title, axesX, axesY, module, programme,
-            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof };
+            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof, Shell = shell, Assigns = assigns };
     }
 
     /// <summary>
@@ -398,6 +424,7 @@ public static class LayoutText
         double? target = null;
         double? width = null, ratio = null;
         var locked = false;
+        string? style = null;
         foreach (var w in words)
         {
             // What Adjust holds the space to (decision 3588): width=2.70 (its least net width), ratio=1.8 (long side over short), locked.
@@ -410,6 +437,8 @@ public static class LayoutText
                 continue;
             }
             if (w.Equals("locked", StringComparison.OrdinalIgnoreCase)) { locked = true; continue; }
+            var sm = Regex.Match(w, @"^style=(\S+)$", RegexOptions.IgnoreCase);
+            if (sm.Success) { style = sm.Groups[1].Value; continue; }
             var num = Regex.Replace(w, @"(m2|m²|sqm)$", "", RegexOptions.IgnoreCase);
             if (double.TryParse(num, NumberStyles.Float, CultureInfo.InvariantCulture, out var a))
             {
@@ -426,7 +455,7 @@ public static class LayoutText
             function = function?.ToLowerInvariant() ?? "terrace";
             if (!SpaceKinds.OutdoorKinds.Contains(function)) { diags.Add(new(line, 1, $"An outdoor space is a {string.Join(", ", SpaceKinds.OutdoorKinds)}, not „{function}”.", true)); return null; }
         }
-        return new LayoutSpace(id, kind, function, target, name, line, MinWidth: width, MaxRatio: ratio, Locked: locked);
+        return new LayoutSpace(id, kind, function, target, name, line, MinWidth: width, MaxRatio: ratio, Locked: locked) { Style = style };
     }
 
     /// <summary>A space named only by its id: its kind and function from the usual words (living, bed2, wc, hall, terrace).</summary>
@@ -631,6 +660,7 @@ public static class LayoutText
     {
         var sb = new StringBuilder();
         if (l.Title != null) sb.Append("title: ").Append(l.Title).Append('\n');
+        if (l.Shell != null) sb.Append("shell: ").Append(l.Shell).Append('\n');
         if (l.AxesX.Count > 0) sb.Append("x: ").Append(string.Join(", ", l.AxesX.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.AxesY.Count > 0) sb.Append("y: ").Append(string.Join(", ", l.AxesY.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.Module != DefaultModule) sb.Append("module: ").Append(Mm.Text(l.Module)).Append('\n');
@@ -641,6 +671,7 @@ public static class LayoutText
             foreach (var p in l.Programme) sb.Append(Entry(p, w)).Append('\n');
         }
         WriteNeeds(sb, l);
+        foreach (var a in l.Assigns) sb.Append($"assign {(Regex.IsMatch(a.Storey, @"^[\p{L}\p{N}_.]+$") ? a.Storey : $"\"{a.Storey}\"")} {a.Space}: {string.Join(", ", a.Cells)}").Append('\n');
         foreach (var s in l.Storeys)
         {
             if (sb.Length > 0) sb.Append('\n');
@@ -678,6 +709,7 @@ public static class LayoutText
         if (p.MinWidth is { } mw) parts.Add($"width={Num(mw)}");
         if (p.MaxRatio is { } mr) parts.Add($"ratio={Num(mr)}");
         if (p.Locked) parts.Add("locked");
+        if (p.Style is { Length: > 0 } st) parts.Add($"style={st}");
         if (p.Name is { } n) parts.Add($"\"{n}\"");
         return string.Join(" ", parts);
     }

@@ -435,11 +435,26 @@ def adjust(layout: Any, rules: dict | None = None, **options: Any) -> dict:
     return lapinbim.layout.adjust(layout, rules, **options)
 
 
+def style(name: str, **overrides: Any) -> dict:
+    """A layout style of the project with local overrides merged over it (docs/plan-shell-volume.md §2.5):
+    ``build(house, style("Brick house", roof={"pitch": 30}))``. ``lapin.styles.save(name, rules)`` writes one."""
+    import lapinbim
+
+    return lapinbim.styles(name, **overrides)
+
+
+def layout_from_shell(shell: Any) -> str:
+    """The space layout's text a shell makes (its axes, programme, and a cut tree per storey on its knives' references)."""
+    import lapinbim
+
+    return lapinbim.layout_from_shell(shell)
+
+
 #: What ``from lapinbim.easy import *`` brings: the creators, the queries, the units.
 __all__ = [
     "wall", "slab", "column", "beam", "door", "window", "room",
     "walls", "slabs", "columns", "beams", "doors", "windows", "rooms", "elements", "selected", "storey", "storeys", "use_storey",
-    "layout_from_text", "shell", "build", "adjust",
+    "layout_from_text", "shell", "build", "adjust", "style", "layout_from_shell",
     *UNITS,
 ]
 

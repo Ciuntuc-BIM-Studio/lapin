@@ -50,7 +50,7 @@ describe('the shell edit mode\'s helpers (decision 3676)', () => {
 
   it('lists the transformation stack in order, the steps built so far live', () => {
     expect(STACK.map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'style', 'build', 'roof']);
-    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'build']);
+    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'style', 'build']);
   });
 });
 

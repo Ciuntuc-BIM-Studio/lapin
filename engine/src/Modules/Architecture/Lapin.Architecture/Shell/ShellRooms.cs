@@ -104,7 +104,7 @@ public static class ShellRooms
     public static List<LayoutSpace> Programme(JsonObject spec) =>
         [.. (spec["programme"] as JsonArray ?? []).OfType<JsonObject>().Select(e => new LayoutSpace(
             (string)e["id"]!, (string?)e["kind"] ?? SpaceKinds.Room, (string?)e["function"], Json.Number(e["target"]), (string?)e["name"], 0,
-            MinWidth: Json.Number(e["width"]), MaxRatio: Json.Number(e["ratio"]), Locked: e["locked"] is JsonValue lv && lv.TryGetValue<bool>(out var b) && b))];
+            MinWidth: Json.Number(e["width"]), MaxRatio: Json.Number(e["ratio"]), Locked: e["locked"] is JsonValue lv && lv.TryGetValue<bool>(out var b) && b) { Style = (string?)e["style"] })];
 
     /// <summary>The lines the shell adds after its storeys: its needs and edges.</summary>
     public static IEnumerable<string> Lines(ShellRead read)
@@ -168,6 +168,9 @@ public static class ShellRooms
                 if (assign.Count == 0) o.Remove("assign");
                 return o;
             }
+            case "style":
+                if ((string?)op["style"] is { Length: > 0 } st) o["style"] = st; else o.Remove("style");
+                return o;
             case "needs":
                 if (op["needs"] is JsonArray needs && needs.Count > 0) o["needs"] = needs.DeepClone(); else o.Remove("needs");
                 return o;

@@ -6,7 +6,7 @@ summary: Model a building's body once, by storeys, from a parametric part, cut i
 
 The **shell** (*Anvelopă*) is the building's body before its rooms: one footprint per storey, cut from a parametric part at each storey's plan cut height. It is kept in the project only, never written to IFC; the walls, floors and rooms it builds are ordinary elements and are exported as usual.
 
-What works now: the body, its storeys, setbacks and cantilevers, knives that cut each storey into cells, rooms made of cells, needs and checks, Adjust on the knives, and building it all. The steps still to come are shown greyed out.
+What works now: the body, its storeys, setbacks and cantilevers, knives that cut each storey into cells, rooms made of cells, needs and checks, Adjust on the knives, styles, the notebook's layout cells drawn from a shell, and building it all. The steps still to come are shown greyed out.
 
 ## Start a shell
 
@@ -70,6 +70,39 @@ Choose **Rooms** to give the cells to the rooms you want. The panel holds the **
 
 Once a room is given cells, the build places its doors and windows by function, through the room configurator, as the space layout does. A stair in the programme is built as a stair.
 
+## Styles
+
+A **style** is a set of build rules with a name, kept in the project: wall types by role, the slab, doors and windows by function, the stair, outdoor spaces, the roof. Choose **Style** in the steps, pick one for the shell, or press *Edit styles…* to make and change them.
+
+![The Layout styles dialog: a style's name and its rules](shots/shell-styles.webp)
+
+The rules are written as in a notebook's build (see [Python scripts](python.md)), for example:
+
+```json
+{ "types": { "shell": 0.38, "partition": 0.10 }, "slab": 0.2, "roof": { "kind": "hipped", "pitch": 35 } }
+```
+
+The shell's own rules win over its style, key by key. Change a style and every shell that uses it is out of date: applying it builds again. A room can carry a style of its own on its programme line (`living = room Living 25 style=glazed-south`): it takes that style's doors and windows.
+
+## In a notebook
+
+A notebook's **layout cell** can be drawn from the shell. Its first line names it, and the cell holds only what it adds: rooms, which cells they take, needs and roles. The knives stay the shell's.
+
+```
+shell: Shell 1
+living  = room Living 50 "Living room"
+kitchen = room Kitchen 25
+assign L1 living: 1.A, 1.B
+assign L1 kitchen: 2.A
+need kitchen ~ living
+```
+
+`assign` names a storey (its name, or `L1`, `L2`… from the shell's lowest storey), a room and its cells. The cell is drawn read-only; *Edit shell* beside it opens the shell's edit mode. A knife at a notebook value (`hall_w`) takes the notebook's number on Run all. Building the cell writes its rooms and needs into the shell and builds the shell, with the same IDs: the shell is the link between the project and the notebook.
+
+![A notebook's layout cell drawn from the shell, its rooms given by assign lines](shots/shell-notebook.webp)
+
+In code, `style("Brick house", roof={"pitch": 30})` gives a project style with a local change, and `lapin.styles.save(name, rules)` writes one.
+
 ## Apply, build, cancel
 
 - **Apply**, **Done**, <kbd>Tab</kbd> or <kbd>Esc</kbd> leave edit mode and apply what you changed in **one undo step**. The shell builds walls on its footprints and its knives (on an axis a structural wall, elsewhere a partition), a floor on each storey and a room per cell, through the same build as the [space layout](space-layout.md). Built again, every element keeps its ID. When nothing changed since the last build, nothing is rebuilt.
@@ -90,7 +123,8 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 
 ## What is not there yet
 
-- Roles (open, glazed) are set in Python only for now (`edge`); styles come in the next stage.
+- Roles (open, glazed) are set in Python or with `edge` lines in a layout cell; the plan has no brush for them yet.
+- Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
 - A wall moved by hand is kept or replaced; it does not move its knife yet.
 - Knives run along x or y only.
 - Only orthogonal footprints are built. A leaning side is read and reported, but that storey is not built.

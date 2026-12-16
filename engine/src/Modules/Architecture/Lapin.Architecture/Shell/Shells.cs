@@ -231,6 +231,7 @@ public static class Shells
     {
         var rules = read.Spec["rules"]?.DeepClone() as JsonObject ?? new JsonObject();
         rules["storeys"] = text.Storeys.DeepClone();
+        if (!rules.ContainsKey("style") && (string?)read.Spec["style"] is { Length: > 0 } style) rules["style"] = style;
         if (!rules.ContainsKey("openingDefaults") && !text.AnyAssigned) rules["openingDefaults"] = false;
         if (!rules.ContainsKey("stair") && !text.HasStair) rules["stair"] = false;
         return rules;
@@ -240,6 +241,8 @@ public static class Shells
     static string Hash(ShellLayout.Result text, JsonObject rules, IModelView m, ShellRead read)
     {
         var sb = new StringBuilder(text.Text).Append('\n').Append(rules.ToJsonString()).Append('\n').Append(text.Inputs.ToJsonString());
+        // A style changed in the project changes what is built: the styles' rules count too.
+        foreach (var st in m.OfClass(LayoutStyles.Class).OrderBy(e => e.Id, StringComparer.Ordinal)) sb.Append('\n').Append(st.Name).Append(st.Attrs["rules"]?.ToJsonString());
         foreach (var s in read.Storeys) sb.Append('\n').Append(s.Storey.Id).Append(' ').Append(s.Storey.Num("elevation").ToString("R", CultureInfo.InvariantCulture)).Append(' ').Append(s.Storey.Num("height", 3).ToString("R", CultureInfo.InvariantCulture));
         return Convert.ToHexString(Md5.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
     }
@@ -261,6 +264,23 @@ public static class Shells
             return Hash(text, Rules(read, text), m, read) == hash;
         }
         catch (CommandException) { return false; }
+    }
+
+    /// <summary>
+    /// A notebook's <c>shell:</c> layout built (stage 5): its additions written into the shell (rules given replace the shell's),
+    /// then the shell built as Apply builds it, one undo step with the command that calls it.
+    /// </summary>
+    public static JsonObject ApplyComposed(ICommandContext ctx, ShellCompose.Composed c, JsonObject? rules, string? conflict)
+    {
+        var shell = c.Shell;
+        var spec = (JsonObject)c.Spec.DeepClone();
+        if (rules is { Count: > 0 }) spec["rules"] = rules.DeepClone();
+        var edited = Edited(ctx.Model, shell);
+        if (conflict == "ask" && edited.Count > 0 && WouldBuild(ctx.Model, ctx.Services, shell, spec)) return new JsonObject { ["conflict"] = edited, ["built"] = false };
+        if (!JsonNode.DeepEquals(spec, ShellModel.SpecOf(shell))) shell = Write(ctx, shell, spec, null);
+        var o = Build(ctx, shell, force: false, keep: conflict == "keep" ? [.. edited.Select(x => (string)x!["id"]!)] : []);
+        o["shell"] = shell.Id;
+        return o;
     }
 
     /// <summary>Whether applying <paramref name="spec"/> would build again (what it builds from is not what was last built).</summary>

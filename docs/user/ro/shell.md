@@ -6,7 +6,7 @@ summary: Modelezi o singură dată corpul clădirii, pe etaje, dintr-o piesă pa
 
 **Anvelopa** e corpul clădirii înainte de încăperi: câte o amprentă pe etaj, tăiată dintr-o piesă parametrică la înălțimea de secționare a planului fiecărui etaj. Rămâne doar în proiect și nu se scrie niciodată în IFC; pereții, planșeele și încăperile pe care le construiește sunt elemente obișnuite și se exportă ca de obicei.
 
-Ce merge acum: corpul, etajele lui, retragerile și consolele, cuțitele care taie fiecare etaj în celule, încăperile făcute din celule, cerințele și verificările, Ajustează pe cuțite și construirea a tot. Pașii care urmează se văd estompați.
+Ce merge acum: corpul, etajele lui, retragerile și consolele, cuțitele care taie fiecare etaj în celule, încăperile făcute din celule, cerințele și verificările, Ajustează pe cuțite, stilurile, celulele de compartimentare ale notebook-ului desenate dintr-o anvelopă și construirea a tot. Pașii care urmează se văd estompați.
 
 ## Pornești o anvelopă
 
@@ -70,6 +70,39 @@ Alege **Încăperi** ca să dai celulele încăperilor dorite. Panoul arată **p
 
 Odată ce o încăpere are celule, construirea îi pune ușile și ferestrele după funcție, prin configuratorul de încăperi, ca la compartimentare. O scară din program se construiește ca scară.
 
+## Stiluri
+
+Un **stil** e un set de reguli de construire cu un nume, păstrat în proiect: tipurile de pereți pe roluri, planșeul, ușile și ferestrele după funcție, scara, spațiile exterioare, acoperișul. Alegi **Stil** în pași, alegi unul pentru anvelopă sau apeși *Editează stilurile…* ca să le faci și să le schimbi.
+
+![Dialogul Stiluri de compartimentare: numele unui stil și regulile lui](shots/shell-styles.webp)
+
+Regulile se scriu ca la construirea dintr-un notebook (vezi [Scripturi Python](python.md)), de exemplu:
+
+```json
+{ "types": { "shell": 0.38, "partition": 0.10 }, "slab": 0.2, "roof": { "kind": "hipped", "pitch": 35 } }
+```
+
+Regulile proprii ale anvelopei au prioritate față de stilul ei, cheie cu cheie. Dacă schimbi un stil, fiecare anvelopă care îl folosește devine depășită: aplicarea o construiește din nou. O încăpere poate avea un stil al ei pe linia ei din program (`living = room Living 25 style=glazed-south`): ia ușile și ferestrele acelui stil.
+
+## Într-un notebook
+
+O **celulă de compartimentare** din notebook poate fi desenată dintr-o anvelopă. Prima ei linie o numește, iar celula conține doar ce adaugă: încăperile, celulele pe care le iau, cerințele și rolurile. Cuțitele rămân ale anvelopei.
+
+```
+shell: Shell 1
+living  = room Living 50 "Living room"
+kitchen = room Kitchen 25
+assign L1 living: 1.A, 1.B
+assign L1 kitchen: 2.A
+need kitchen ~ living
+```
+
+`assign` numește un etaj (numele lui sau `L1`, `L2`… de la cel mai de jos etaj al anvelopei), o încăpere și celulele ei. Celula se desenează doar pentru citire; *Editează anvelopa* de lângă ea deschide modul de editare al anvelopei. Un cuțit la o valoare din notebook (`hall_w`) ia numărul din notebook la Run all. Construirea celulei scrie încăperile și cerințele ei în anvelopă și construiește anvelopa, cu aceleași ID-uri: anvelopa e legătura dintre proiect și notebook.
+
+![Celula de compartimentare a unui notebook, desenată dintr-o anvelopă, cu încăperile date prin linii assign](shots/shell-notebook.webp)
+
+În cod, `style("Brick house", roof={"pitch": 30})` dă un stil al proiectului cu o schimbare locală, iar `lapin.styles.save(name, rules)` scrie unul.
+
 ## Aplici, construiești, renunți
 
 - **Aplică**, **Gata**, <kbd>Tab</kbd> sau <kbd>Esc</kbd> ies din modul de editare și aplică ce ai schimbat într-un **singur pas de anulare**. Anvelopa construiește pereți pe amprente și pe cuțite (pe o axă un perete structural, în alt loc un perete despărțitor), un planșeu pe fiecare etaj și o încăpere pe celulă, prin aceeași construire ca [compartimentarea](space-layout.md). La reconstruire, fiecare element își păstrează ID-ul. Dacă nu s-a schimbat nimic de la ultima construire, nu se reconstruiește nimic.
@@ -90,7 +123,8 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 
 ## Ce nu există încă
 
-- Rolurile (deschis, vitrat) se stabilesc deocamdată doar în Python (`edge`); stilurile vin în etapa următoare.
+- Rolurile (deschis, vitrat) se stabilesc în Python sau cu linii `edge` într-o celulă de compartimentare; planul nu are încă o pensulă pentru ele.
+- Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
 - Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
 - Cuțitele merg doar pe x sau pe y.
 - Se construiesc doar amprentele ortogonale. O latură înclinată e citită și semnalată, dar etajul acela nu se construiește.

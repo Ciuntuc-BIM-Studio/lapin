@@ -29,7 +29,14 @@ public sealed record Layout(
     /// <summary>The roof the brief asks for (<c>brief roof: hipped</c>), if any: said, not checked (the roof is the build's rules).</summary>
     public string? BriefRoof { get; init; }
     public IReadOnlyList<LayoutAxis> Axes(char dir) => dir == 'x' ? AxesX : AxesY;
+    /// <summary>The project's shell the layout is drawn from (<c>shell: Body</c>, docs/plan-shell-volume.md §2.5, stage 5): its outline, axes and knives are the shell's, the text adds the rest.</summary>
+    public string? Shell { get; init; }
+    /// <summary>The shell's cells given to spaces (<c>assign P living: B.1, B.2</c>), with a <c>shell:</c> line only.</summary>
+    public IReadOnlyList<LayoutAssign> Assigns { get; init; } = [];
 }
+
+/// <summary>A shell's cells given to a space on a storey (its name in the project, or L1, L2… from the shell's lowest storey).</summary>
+public sealed record LayoutAssign(string Storey, string Space, IReadOnlyList<string> Cells, int Line);
 
 /// <summary>An axis of the structure: its name ("B", "2") and where it lies, as written (worked out by <see cref="LayoutPlan"/>, with the notebook's values).</summary>
 public sealed record LayoutAxis(string Name, Pos Expr, int Line);
@@ -54,6 +61,8 @@ public static class SpaceKinds
 public sealed record LayoutSpace(string Id, string Kind, string? Function, double? Target, string? Name, int Line, bool Declared = true,
     double? MinWidth = null, double? MaxRatio = null, bool Locked = false)
 {
+    /// <summary>A style of the project (<c>style=glazed-south</c>, docs/plan-shell-volume.md §2.5): its rules for this space's doors and windows.</summary>
+    public string? Style { get; init; }
     /// <summary>The name the room is given: its own, else its function, else its id.</summary>
     public string DisplayName => Name ?? (Kind == SpaceKinds.Outdoor ? Cap(Function ?? "terrace") : Function is { Length: > 0 } f ? f : Kind == SpaceKinds.Stair ? "Stair" : Id);
     /// <summary>The function written on the room (IfcSpace ObjectType).</summary>

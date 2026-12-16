@@ -46,6 +46,8 @@ public static partial class LayoutBuild
         if (!plan.Ok) throw new CommandException("The layout has errors: " + string.Join(" ", plan.Diagnostics.Where(d => d.Error).Take(3)));
         if (plan.Storeys.Count == 0) throw new CommandException("The layout has no storey.");
         var name = ((string?)a["name"] ?? (string?)rules["name"] ?? plan.Layout.Title)?.Trim() is { Length: > 0 } n ? n : "layout";
+        // The styles the rules and the programme name (stage 5 of the shell): their rules under the build's own.
+        rules = LayoutStyles.Resolve(ctx.Model, rules, plan.Layout);
         var catalog = ctx.Services as ModuleCatalog ?? throw new CommandException("Layouts are built in a session.");
         return new Builder(ctx, catalog, plan, rules, name).Run();
     }

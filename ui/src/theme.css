@@ -4624,6 +4624,10 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-panel .shell-checks li.bad { color: #a61c00; }
 .shell-panel .shell-checks li.ok { color: #38761d; }
 .shell-panel textarea { width: 100%; font-family: var(--mono, monospace); }
+.layout-styles { align-items: flex-start; gap: 12px; }
+.layout-styles-list { display: flex; flex-direction: column; gap: 3px; min-width: 160px; }
+.layout-style-edit { display: flex; flex-direction: column; gap: 6px; }
+.layout-style-rules { width: 100%; font-family: var(--mono, monospace); min-height: 260px; }
 .shell-panel .shell-stack { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
 .shell-panel .shell-step { display: flex; justify-content: space-between; padding: 2px 6px; border-left: 3px solid var(--line, #ccc); opacity: 0.55; }
 .shell-panel .shell-step.live { opacity: 1; border-left-color: #e0a458; }

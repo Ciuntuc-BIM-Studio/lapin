@@ -31,6 +31,7 @@ from ._ref import Refs
 from ._calc import Calc, CalcError
 from ._layout import Layout, LayoutError, Layouts
 from ._shell import Shell, Shells, layout_from_shell
+from ._styles import Styles
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
@@ -42,7 +43,7 @@ __all__ = [
     "ref", "Refs",
     "calc", "Calc", "CalcError",
     "layout", "Layout", "Layouts", "LayoutError",
-    "shell", "Shell", "Shells", "layout_from_shell",
+    "shell", "Shell", "Shells", "layout_from_shell", "styles", "style", "Styles",
 ]
 
 _default: Lapin | None = None
@@ -64,6 +65,9 @@ layout = Layouts(lambda: client())
 
 #: Shells (docs/plan-shell-volume.md): ``lapin.shell.get("Shell 1")`` and its footprints per storey, ``.push``, ``.build``.
 shell = Shells(lambda: client())
+#: Layout styles (docs/plan-shell-volume.md §2.5): ``lapin.styles.save(name, rules)``, ``style(name, **overrides)``.
+styles = Styles(lambda: client())
+style = styles
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:

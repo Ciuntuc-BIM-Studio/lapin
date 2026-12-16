@@ -18,6 +18,7 @@ import { enterScope, exitScope, tabHandlers, useScope } from '../../../platform/
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { ask } from '../../../shell/AskBox';
+import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
 import { cellsAlong, changed, FUNCTIONS, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
@@ -183,7 +184,7 @@ export const SHELL_TAB: RibbonTabDef = {
       ],
       small: [later('roles', 'Roles', PenLine), { id: 'architecture.shell.needs', label: 'Needs', icon: ListChecks, tooltip: 'The requirements and the checks, in the Rooms step', run: () => setStep('rooms') },
         { id: 'architecture.shell.adjust', label: 'Adjust', icon: WandSparkles, tooltip: 'Propose the free knives and offsets moved toward the rooms\' targets; axes and the body stay', run: () => void adjustShell() },
-        later('style', 'Style', Palette)],
+        { id: 'architecture.shell.style', label: 'Style', icon: Palette, tooltip: 'The layout style the shell builds with: named rules kept in the project and in code', run: () => setStep('style') }],
     },
     {
       label: 'Storey',
@@ -263,6 +264,7 @@ export function ShellPanel() {
       {st.proposal && <AdjustProposal />}
       {storey && st.step === 'knives' && <KnivesPanel />}
       {storey && st.step === 'rooms' && <RoomsPanel />}
+      {st.step === 'style' && <StylePanel />}
       {storey && st.step === 'body' && <>
         <p className="small" data-testid="shell-inheritance">
           {inh.kind === 'own' ? t('Edits of its own') : inh.kind === 'below' && inh.from ? `${t('As below')} (${inh.from})` : inh.kind === 'below' ? t('As below') : t('The body as cut')}
@@ -439,6 +441,29 @@ function RoomsPanel() {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/** The Style step: the project's style the shell builds with, and the dialog that edits the styles. */
+function StylePanel() {
+  const st = useShell();
+  const nodes = useSession((s) => s.nodes);
+  const [styles, setStyles] = useState<LayoutStyle[]>([]);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { void layoutStyles().then(setStyles); }, [nodes]);
+  const current = (st.spec?.style as string | undefined) ?? '';
+  return (
+    <div className="shell-style" data-testid="shell-style">
+      <p className="muted small">{t('A style is a set of build rules kept in the project: wall types by role, the slab, doors and windows, the stair, the roof. The shell\'s own rules win over it.')}</p>
+      <label className="row small"><span className="grow">{t('Style')}</span>
+        <select className="input small" value={current} onChange={(e) => void shellOp({ op: 'style', style: e.target.value || null })} data-testid="shell-style-select">
+          <option value="">{t('None (Lapin\'s defaults)')}</option>
+          {styles.map((x) => <option key={x.id} value={x.name} data-no-i18n>{x.name}</option>)}
+        </select>
+      </label>
+      <button type="button" className="btn small" onClick={() => setOpen(true)} data-testid="shell-styles-edit"><Palette size={12} />{t('Edit styles…')}</button>
+      {open && <StylesDialog initial={current || null} onClose={() => setOpen(false)} />}
     </div>
   );
 }

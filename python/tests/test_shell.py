@@ -77,6 +77,31 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(made.id, "s2")
         self.assertEqual(fake.asked[-1][2], {"name": "Other", "rectangle": [0, 0, 10, 8]})
 
+    def test_styles_merge_local_overrides_over_the_projects(self):
+        # Stage 5: style(name, **overrides): objects merged key by key, the rest replaced.
+        from lapinbim._styles import Styles, merge
+
+        self.assertEqual(merge({"roof": {"kind": "hipped", "pitch": 35}, "slab": 0.2}, {"roof": {"pitch": 30}}),
+                         {"roof": {"kind": "hipped", "pitch": 30}, "slab": 0.2})
+
+        class F:
+            asked: list = []
+
+            def query(self, name, args=None):
+                return {"styles": [{"id": "st1", "name": "Brick house", "rules": {"roof": {"kind": "hipped", "pitch": 35}}}]}
+
+            def execute(self, name, args=None):
+                F.asked.append((name, args))
+                return {"id": "st1"}
+
+        styles = Styles(lambda: F())
+        self.assertEqual(styles("brick house", roof={"pitch": 30}), {"roof": {"kind": "hipped", "pitch": 30}})
+        styles.save("Brick house", {"slab": 0.25})
+        self.assertEqual(F.asked[-1], ("architecture.saveLayoutStyle", {"name": "Brick house", "rules": {"slab": 0.25}, "id": "st1"}))
+        with self.assertRaises(KeyError):
+            styles.get("Nope")
+        self.assertIs(lapinbim.style, lapinbim.styles)
+
     def test_the_module_has_lapin_shell(self):
         self.assertIsInstance(lapinbim.shell, Shells)
         self.assertTrue(callable(lapinbim.layout_from_shell))
@@ -185,6 +210,11 @@ class LiveShellTests(unittest.TestCase):
         self.assertTrue(any(c["kind"] == "assigned" and not c["ok"] for c in body.checks))
         self.assertAlmostEqual(body.programme[0]["area"], given, places=4)
         self.assertTrue(body.build()["built"])
+        # Stage 5: a [layout] cell drawn from the shell, read and built through lapin.layout.
+        layout = lapinbim.layout.from_text("shell: Body\nkitchen = room Kitchen 20\nneed kitchen ~ living\n")
+        r = lapinbim.layout.build(layout)
+        self.assertTrue(r.get("built") or r.get("upToDate"))
+        self.assertIn("kitchen", [p["id"] for p in lapinbim.shell.get("Body").programme])
 
 
 if __name__ == "__main__":

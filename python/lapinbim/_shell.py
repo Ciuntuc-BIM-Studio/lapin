@@ -174,6 +174,10 @@ class Shell:
         """The requirements, as the layout's ``need`` lines: ``needs("kitchen ~ living", "bed1 facade S")``."""
         return self._edit({"op": "needs", "needs": list(lines)})
 
+    def style(self, name: str | None) -> "Shell":
+        """The project's layout style the shell builds with (its rules under the shell's own); None: none."""
+        return self._edit({"op": "style", "style": name})
+
     def edge(self, storey: str, a: str, b: str, role: str | None) -> "Shell":
         """The pieces between two rooms (or a room and ``outside``) given a role (open, glazed, railing, …); None: the default."""
         return self._edit({"op": "edge", "storeyId": self.storey(storey)["storeyId"], "a": a, "b": b, "role": role})

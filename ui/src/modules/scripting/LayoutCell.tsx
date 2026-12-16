@@ -10,7 +10,7 @@
  */
 
 import { useMemo, useRef, useState } from 'react';
-import { Type, Undo2, WandSparkles } from 'lucide-react';
+import { Box, Type, Undo2, WandSparkles } from 'lucide-react';
 import { t, useLang } from '../../i18n';
 import type { NotebookCell } from './notebook';
 import { adjustRows, ghostLines, layoutPicture, ROLE_STYLE, type GhostLine, type LayoutAdjust, type LayoutRead } from './layout';
@@ -114,7 +114,11 @@ function LayoutShown({ cell, onText }: { cell: NotebookCell; onText: () => void 
   const read = cell.layout!;
   // The frame follows the layout's extent, kept while a gesture's new text is read (no jump mid-edit when the extent is the same).
   const frame = useMemo(() => (read.ok ? cellFrame(read) : null), [read]);
+  // A layout drawn from a shell (`shell: Body`, docs/plan-shell-volume.md stage 5): its knives are the shell's, edited in the
+  // shell's edit mode; the cell holds its rooms, assign lines and needs as text.
+  const fromShell = (read as LayoutRead & { shell?: { id: string; name: string } }).shell ?? null;
   const edit = (r: EditResult) => {
+    if (fromShell) { setMessage(t('This layout is drawn from a shell: change its knives in the shell, its rooms and assign lines in the text.')); return; }
     if (r.error !== undefined) { setMessage(r.error); return; }
     setMessage(r.note ?? null);
     if (r.text === cell.source) return;
@@ -142,7 +146,7 @@ function LayoutShown({ cell, onText }: { cell: NotebookCell; onText: () => void 
       onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); undo(); } }}>
       {frame && (
         <svg className="nb-layout-svg sl-svg" viewBox={`0 0 ${frame.w} ${frame.h}`} width="100%" data-testid="layout-cell-svg">
-          <LayoutCanvas read={read} text={cell.source} state={shown} setState={setState} frame={frame} onEdit={edit} bounds={{ x: 0, y: 0, w: frame.w, h: frame.h }}
+          <LayoutCanvas read={read} text={cell.source} state={shown} setState={setState} frame={frame} onEdit={edit} bounds={{ x: 0, y: 0, w: frame.w, h: frame.h }} readOnly={!!fromShell}
             ghost={ghostOf ? ghostLines(read, ghostOf.read, storey) : undefined} />
         </svg>
       )}
@@ -151,7 +155,9 @@ function LayoutShown({ cell, onText }: { cell: NotebookCell; onText: () => void 
         actions={<>
           <button type="button" className="btn small" title="Undo the last gesture on this cell (Ctrl+Z)" data-testid="layout-undo" disabled={!history.current.length} onClick={undo}><Undo2 size={12} />Undo</button>
           <button type="button" className="btn small" title="Edit the layout's text" data-testid="layout-text" onClick={onText}><Type size={12} />Text</button>
-          <button type="button" className="btn small" data-action="nb-layout-adjust" disabled={busy || cell.stale}
+          {fromShell && <button type="button" className="btn small" data-testid="layout-edit-shell" title={t('Open the shell this layout is drawn from in its edit mode')}
+            onClick={() => void import('../architecture/shell/tool').then((m) => m.editShell(fromShell.id))}><Box size={12} /><span>{t('Edit shell')}</span> <span data-no-i18n>{fromShell.name}</span></button>}
+          <button type="button" className="btn small" data-action="nb-layout-adjust" disabled={busy || cell.stale || !!fromShell}
             title={t("Move the lines toward each space's target net area, keeping who touches whom: a proposal drawn dashed, to accept or cancel")}
             onClick={async () => {
               setBusy(true);
