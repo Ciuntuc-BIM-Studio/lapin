@@ -157,7 +157,13 @@ public sealed record StairSpec(
     /// </summary>
     string RadiusBy = "inner",
     /// <summary>A spiral's or curved stair's outer radius when <see cref="RadiusBy"/> is "outer" or "both", metres.</summary>
-    double OuterRadius = 0)
+    double OuterRadius = 0,
+    /// <summary>
+    /// How a plan of the storey above draws the part of the stair under the cut of its own storey's plan (forum topic 501): the
+    /// flight coming up from below, before the break line: "continuous" (as the rest), "dashed" or "halftone". Null: continuous,
+    /// as every stair type was drawn before (a type saved by an older build keeps its plans); a new type is dashed (<see cref="Default"/>).
+    /// </summary>
+    string? LowerFlight = null)
 {
     /// <summary>What may size a round stair (<see cref="RadiusBy"/>).</summary>
     public static readonly string[] RadiusModes = ["inner", "outer", "both"];
@@ -189,13 +195,18 @@ public sealed record StairSpec(
     public static readonly string[] RailingStyles = ["bar", "balusters", "glass", "cable", "panel"];
     public static readonly string[] Turns = ["landing", "winders"];
     public static readonly string[] Sides = ["none", "left", "right", "both"];
+    /// <summary>How a plan of the storey above draws the flight from the lower storey (forum topic 501).</summary>
+    public static readonly string[] LowerFlights = ["continuous", "dashed", "halftone"];
+    /// <summary>The flight from the lower storey's style, an unknown or missing one continuous.</summary>
+    public string LowerFlightStyle => LowerFlight is { } lf && LowerFlights.Contains(lf) ? lf : "continuous";
 
     public static StairSpec Default(string name = "Concrete stair 100") => new(
         "stair", name, "straight", "landing", 3, 1.0, 0, 0,
         StairRules.Residential,
         new StairConstruction("rc", 0.15, 0.15, "Reinforced concrete"),
         new StairFinish(0.03, "Stone", 0.02),
-        new StairRailing("left", 0.9, 0.04, 0.03, 1.2));
+        new StairRailing("left", 0.9, 0.04, 0.03, 1.2),
+        LowerFlight: "dashed");
 
     /// <summary>
     /// Entrance steps: the few steps from the ground up to a porch or a door,
@@ -329,6 +340,7 @@ public sealed record StairSpec(
                 Rules = s.Rules with { InnerTreadMin = Math.Clamp(s.Rules.InnerTreadMin, 0, 1), InnerTreadAt = Math.Clamp(s.Rules.InnerTreadAt, 0, 5) },
                 Sweep = s.Sweep is { } sw && sw > 0 ? Math.Clamp(sw, 10, 1440) : null,
                 SideWidth = s.SideWidth is { } sd && sd > 0 ? Math.Clamp(sd, 0.5, 5) : null,
+                LowerFlight = s.LowerFlight is { } lf && LowerFlights.Contains(lf) ? lf : null,
             };
         }
         catch (JsonException) { return null; }

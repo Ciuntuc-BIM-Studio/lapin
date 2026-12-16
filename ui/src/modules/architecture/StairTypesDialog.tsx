@@ -59,7 +59,10 @@ interface Spec {
   /** What a plan writes on it (report #46), and how it draws the part over the plan's cut and the break line (report #143). */
   symbols?: Symbols | null;
   landingWidth?: number; landingRiser?: number | null;
+  /** How a plan of the storey above draws the flight from the lower storey (forum topic 501); null: continuous (a type saved before). */
+  lowerFlight?: LowerFlight | null;
 }
+type LowerFlight = 'continuous' | 'dashed' | 'halftone';
 /** numbersAboveCut (report #219): false numbers only the steps under the plan's cut. */
 interface Symbols { numbers: boolean; label: boolean; up: boolean; aboveCut?: 'dashed' | 'hidden' | 'whole'; break?: 'zigzag' | 'double'; numbersAboveCut?: boolean }
 const SYMBOLS: Symbols = { numbers: false, label: false, up: true, aboveCut: 'dashed', break: 'zigzag', numbersAboveCut: true };
@@ -275,6 +278,14 @@ export function StairTypesDialog() {
                     <option value="zigzag">Zigzag</option><option value="double">Two parallel lines</option>
                   </select>
                 </label>}
+                {/* Forum topic 501: in a plan of the storey above, the flight coming up from below the break; every stair type at once by the button. */}
+                <label className="field-line" title="In a plan of the storey above: the part of the stair under its own storey's cut, before the break line"><span className="eyebrow">Flight from the lower storey in upper plans</span>
+                  <select data-field="stair-lower-flight" value={spec.lowerFlight ?? 'continuous'} onChange={(e) => set({ lowerFlight: e.target.value as LowerFlight })}>
+                    <option value="continuous">Continuous</option><option value="dashed">Dashed</option><option value="halftone">Halftone</option>
+                  </select>
+                </label>
+                <button type="button" className="small" data-testid="stair-lower-flight-all" title="Sets this choice on every stair type of the project (one undo step)"
+                  onClick={() => void execute('architecture.setStairLowerFlight', { style: spec.lowerFlight ?? 'continuous' })}>Apply to all stair types</button>
 </>) },
     { key: 'climbs', tab: 'shape', group: 'climbs', head: (<>
                 <p className="eyebrow">Climbs</p>

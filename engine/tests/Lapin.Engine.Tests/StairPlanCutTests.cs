@@ -3,6 +3,7 @@ using Lapin.Architecture;
 using Lapin.Architecture.Stairs;
 using Lapin.Geometry;
 using Lapin.Model;
+using Lapin.Platform;
 
 namespace Lapin.Engine.Tests;
 
@@ -211,5 +212,50 @@ public class StairPlanCutTests
         Assert.Contains("\"STAIR-NUMBERS\"", json);
         Assert.Contains("\"DN\"", json);
         Assert.DoesNotContain("\"UP\"", json);
+    }
+
+    /// <summary>
+    /// Forum topic 501: a plan of the storey above draws the flight coming up from the lower storey (under the lower plan's cut,
+    /// before the break) as the type says: continuous (a type saved before: the stair whole, as it was), dashed or halftone.
+    /// A new type is dashed; one command sets every stair type of the project at once.
+    /// </summary>
+    [Fact]
+    public void The_upper_plan_draws_the_flight_from_the_lower_storey_as_the_type_says()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var upper = (string)f.Run("storey.create", new JsonObject { ["name"] = "Level 1", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        string UpperPens() => ((JsonObject)f.Session.Query("view.drawing", new JsonObject { ["storeyId"] = upper })!)["pens"]!.ToJsonString();
+
+        // A new type: dashed under the break, the rest seen, the break line drawn.
+        Assert.Equal("dashed", StairSpec.Default().LowerFlight);
+        var id = Place(f, StairSpec.Default());
+        var dashed = UpperPens();
+        Assert.Contains("\"STAIR-BELOW\"", dashed);
+        Assert.Contains("\"STAIR\"", dashed);
+        Assert.Contains("\"DN\"", dashed);
+        // Its own storey's plan is as it was.
+        Assert.DoesNotContain("\"STAIR-BELOW\"", Pens(f));
+
+        // A type saved before (no lowerFlight): continuous, the stair whole as before.
+        var type = f.Model.RelatingOf(id, IfcClass.RelDefinesByType)!.Id;
+        var old = StairSpec.Default().ToJson();
+        old.Remove("lowerFlight");
+        f.Run("architecture.updateStairType", new JsonObject { ["id"] = type, ["spec"] = old });
+        Assert.Equal("continuous", StairSpec.From(f.Model.Get(type)!.Attrs["spec"])!.LowerFlightStyle);
+        Assert.DoesNotContain("\"STAIR-BELOW\"", UpperPens());
+
+        // Every stair type at once: halftone, in the project's halftone grey; a ramp type left alone.
+        var ramp = (string)f.Run("architecture.createStairType", new JsonObject { ["spec"] = StairSpec.Ramp().ToJson() })!["id"]!;
+        var r = f.Run("architecture.setStairLowerFlight", new JsonObject { ["style"] = "halftone" })!;
+        Assert.Equal(1, (int)r["changed"]!);
+        Assert.Equal("halftone", StairSpec.From(f.Model.Get(type)!.Attrs["spec"])!.LowerFlight);
+        Assert.Null(StairSpec.From(f.Model.Get(ramp)!.Attrs["spec"])!.LowerFlight);
+        var half = UpperPens();
+        Assert.Contains("\"STAIR-BELOW\"", half);
+        Assert.Contains(Lapin.Platform.Links.Halftone, half);
+        // Undone in one step.
+        f.Session.Undo();
+        Assert.Null(StairSpec.From(f.Model.Get(type)!.Attrs["spec"])!.LowerFlight);
+        Assert.Throws<CommandException>(() => f.Run("architecture.setStairLowerFlight", new JsonObject { ["style"] = "dotted" }));
     }
 }

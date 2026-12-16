@@ -1210,13 +1210,27 @@ public static class StairMarks
             var mark = new ViewMark(stair.Id);
             Vec2 V(Vec2 local) => c.Map(place.World(local), place.Z0);
             var hc = cut - place.Z0;
-            var plan = StairPlan.Of(r, hc, symbols.AboveCut, symbols.Break, 3 * c.Mm);
+            // A plan of a storey above (forum topic 501): the stair broken where its own storey's plan cuts it (as high over
+            // its storey as this plan's cut is over this one), the flight from below that break dashed or in halftone as the
+            // type says; continuous (a type saved before), the stair whole as it always was.
+            var lowerStyle = spec.LowerFlightStyle;
+            double? lowerCut = upper && lowerStyle != "continuous" && cut is { } cz0 && storeyZ is { } sz0 && Spatial.StoreyOf(m, stair.Id) is { } own
+                ? own.Num("elevation") + (cz0 - sz0) : null;
+            var plan = lowerCut is { } lc ? StairPlan.Of(r, lc - place.Z0, "dashed", symbols.Break, 3 * c.Mm) : StairPlan.Of(r, hc, symbols.AboveCut, symbols.Break, 3 * c.Mm);
             if (!site)
             {
                 var seen = pens.Of(stair, LineRole.Projection, filtered?.Color);
                 var over = pens.Of(stair, LineRole.Overhead, filtered?.Color);
+                var below = LowerFlightPen(lowerStyle, seen, over, graphics);
                 foreach (var line in plan.Lines.Concat(plan.Walk))
                 {
+                    if (lowerCut != null)
+                    {
+                        // Over the lower plan's cut: this storey's part, seen; under it: the flight from below.
+                        var (lw, lInk, lDash) = line.Above ? seen : below;
+                        mark.Polyline(line.Points.Select(V).ToList(), line.Closed, line.Above ? "STAIR" : "STAIR-BELOW", lw, lInk, lDash);
+                        continue;
+                    }
                     var (w, ink, dash) = line.Above ? over : seen;
                     mark.Polyline(line.Points.Select(V).ToList(), line.Closed, line.Above ? "STAIR-OVERHEAD" : "STAIR", w, ink, dash);
                 }
@@ -1281,6 +1295,18 @@ public static class StairMarks
                             pieces.Add((x, b.P, b.Z > cz));
                         }
                         else pieces.Add((a.P, b.P, cut is { } cz2 && Math.Max(a.Z, b.Z) > cz2 + 1e-9));
+                        // A plan of a storey above: the railing under the lower plan's cut drawn as the flight from below (forum topic 501).
+                        if (lowerCut is { } lcz)
+                        {
+                            var bel = LowerFlightPen(lowerStyle, seen, over, graphics);
+                            foreach (var (pa, pb) in SplitAt(a, b, lcz))
+                            {
+                                var under = Math.Max(Lerp(a, b, pa), Lerp(a, b, pb)) <= lcz + 1e-9;
+                                var (w, ink, dash) = under ? bel : seen;
+                                rail.Line(c.Map(pa, place.Z0), c.Map(pb, place.Z0), under ? "STAIR-BELOW" : "STAIR", w, ink, dash);
+                            }
+                            continue;
+                        }
                         foreach (var (pa, pb, above) in pieces)
                         {
                             if (above && symbols.AboveCut == "hidden") continue;
@@ -1293,6 +1319,38 @@ public static class StairMarks
             }
             if (mark.Texts.Count > 0 || mark.Lines.Count > 0) yield return mark;
         }
+    }
+
+    /// <summary>
+    /// The pen of the flight from the lower storey in a plan above (forum topic 501): the seen pen dashed (the overhead pen's
+    /// dash), or the seen pen in the project's halftone grey.
+    /// </summary>
+    static (double Width, string Color, double[]? Dash) LowerFlightPen(string style,
+        (double Width, string Color, double[]? Dash) seen, (double Width, string Color, double[]? Dash) over, VisibilityGraphics graphics) => style switch
+    {
+        "dashed" => (seen.Width, seen.Color, over.Dash ?? [2, 1]),
+        "halftone" => (seen.Width, graphics.HalftoneColor, seen.Dash),
+        _ => seen,
+    };
+
+    /// <summary>A railing's segment split where its height passes <paramref name="z"/>, in plan.</summary>
+    static IEnumerable<(Vec2 A, Vec2 B)> SplitAt((Vec2 P, double Z) a, (Vec2 P, double Z) b, double z)
+    {
+        if ((a.Z - z) * (b.Z - z) < 0)
+        {
+            var x = a.P + (b.P - a.P) * ((z - a.Z) / (b.Z - a.Z));
+            yield return (a.P, x);
+            yield return (x, b.P);
+        }
+        else yield return (a.P, b.P);
+    }
+
+    /// <summary>The height at a point of a railing's segment in plan (between its ends).</summary>
+    static double Lerp((Vec2 P, double Z) a, (Vec2 P, double Z) b, Vec2 p)
+    {
+        var d = b.P - a.P;
+        var t = d.Length < 1e-12 ? 0 : Math.Clamp(Vec2.Dot(p - a.P, d) / Vec2.Dot(d, d), 0, 1);
+        return a.Z + (b.Z - a.Z) * t;
     }
 
     /// <summary>
