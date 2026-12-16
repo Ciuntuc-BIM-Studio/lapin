@@ -72,6 +72,16 @@ export function sunCascadeFit(box: THREE.Box3, target: THREE.Vector3, eyeDistanc
 export const cascadeKey = (cs: readonly Cascade[], dir: readonly number[]): string =>
   `${cs.map((c) => `${c.centre.x.toFixed(1)},${c.centre.y.toFixed(1)},${c.centre.z.toFixed(1)},${c.radius.toFixed(1)}`).join(';')};${dir.join(',')}`;
 
+/** The fitted key of the shadows drawn now (`c<map size>;` and cascadeKey), made by the view for a map size and a sun. */
+export const fitKey = (mapSize: number, cs: readonly Cascade[], dir: readonly number[]): string => `c${mapSize};${cascadeKey(cs, dir)}`;
+
+/**
+ * Whether a new fit differs from the one drawn (`fitted`, fitKey's) only by where the camera looks: the same map size and sun.
+ * Such a refit waits while the camera moves (orbiting, step 4); another sun or size is drawn at once.
+ */
+export const cameraOnlyRefit = (fitted: string, mapSize: number, dir: readonly number[]): boolean =>
+  fitted.startsWith(`c${mapSize};`) && fitted.endsWith(`;${dir.join(',')}`);
+
 const CASCADES = 2; // three's chunk: SUN_LIGHT_CASCADES
 const _dir = new THREE.Vector3();
 const _up = new THREE.Vector3();
