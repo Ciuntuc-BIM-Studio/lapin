@@ -182,7 +182,7 @@ In Python: `lapin.layout.checks(house)` gives the same list (`failing=True` only
 
 #### Asking for a layout
 
-A prompt cell can write the layout for you. Describe the house: *a P+1E house for 4, three bedrooms upstairs, living to the south*. The answer is a layout cell (axes, the rooms with their areas, requirements, a first cut of each storey) and a code cell that builds it; Lapin reads the layout before keeping it and, if a line does not read, asks the model once to correct it. Below a layout, a prompt such as *fix the failing checks* rewrites that layout cell in place, keeping its requirements. Check the result: a small model's first cut is a start, which you then move by hand.
+A prompt cell can write the layout for you. Describe the house: *a P+1E house for 4, three bedrooms upstairs, living to the south*. The answer is a layout cell (axes, the rooms with their areas, requirements, a first cut of each storey) and a code cell that builds it; Lapin reads the layout before keeping it and, if a line does not read, asks the model once to correct it. First the model sums the brief up in `brief` lines at the top of the layout cell (`brief E: 3 bedroom, bath, hall, stair`: what each storey must hold), and the requirements start with the brief's checks; a layout that misses them is asked for once more, told what the brief asked and what the layout has ([the brief, checked](space-layout.md#the-brief-checked)). Below a layout, a prompt such as *fix the failing checks* rewrites that layout cell in place, keeping its requirements. Check the result: a small model's first cut is a start, which you then move by hand.
 
 ### A calculation note
 

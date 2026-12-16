@@ -1,7 +1,8 @@
 /**
  * The ✓/✗ list beside a layout cell's plan (docs/plan-space-layout.md §1.7, decision 3587, stage 4): each requirement as the
  * text writes it, met or not and why; hovering (or focusing) one lights its spaces in the drawing. The indicative minimums
- * are listed only when missed, marked as Lapin's indicative values, never a norm.
+ * are listed only when missed, marked as Lapin's indicative values, never a norm. The brief's checks (`brief …` lines: the
+ * rooms each storey is asked to hold) come first, tagged brief.
  */
 
 import { t } from '../../../i18n';
@@ -44,6 +45,7 @@ export function LayoutChecks({ read, storey, onHover }: {
             <span className="nb-check-body">
               <code data-no-i18n>{c.need}</code>
               {c.level === 'indicative' && <span className="nb-check-tag">indicative</span>}
+              {c.level === 'brief' && <span className="nb-check-tag" title={t('What the brief asks this storey to hold (a brief line of the layout)')}>brief</span>}
               {!c.ok && <span className="nb-check-why muted" data-no-i18n>{c.why}</span>}
             </span>
           </li>
