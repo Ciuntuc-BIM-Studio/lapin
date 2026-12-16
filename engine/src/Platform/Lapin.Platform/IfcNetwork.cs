@@ -25,7 +25,13 @@ public sealed record IfcPortConnection(string ElementA, string PortA, string Ele
 /// A system (IfcDistributionSystem): its id (a GlobalId), name, type and the elements it groups; it serves the building.
 /// <paramref name="Entity"/>: the IFC entity written, IFCDISTRIBUTIONSYSTEM or its subtype IFCDISTRIBUTIONCIRCUIT (a switch leg, decision 1504).
 /// </summary>
-public sealed record IfcSystemGroup(string Id, string Name, string Predefined, IReadOnlyList<string> Members, string Entity = "IFCDISTRIBUTIONSYSTEM");
+public sealed record IfcSystemGroup(string Id, string Name, string Predefined, IReadOnlyList<string> Members, string Entity = "IFCDISTRIBUTIONSYSTEM")
+{
+    /// <summary>The system that aggregates it (IfcRelAggregates: an electrical system decomposed into its circuits, decision 3700); null: none.</summary>
+    public string? Parent { get; init; }
+    /// <summary>Its property sets of Lapin's own (a circuit record's results and data).</summary>
+    public IReadOnlyList<IfcStandardSet> Sets { get; init; } = [];
+}
 
 /// <summary>
 /// An element the network has as data only, written in the element that holds it (a circuit's protective device in its board, decision 3372):

@@ -3412,6 +3412,8 @@ public static partial class IfcExport
                 }
                 if (parts.Count > 0) f.Add("IFCRELAGGREGATES", Gid(hosted.Key, "nested"), Null, Null, Null, written[hosted.Key], L(parts));
             }
+            var systemRefs = new Dictionary<string, string>();
+            var aggregated = new List<(string Parent, string Child)>();
             foreach (var net in nets)
             {
                 foreach (var c in net.Connections(m))
@@ -3425,8 +3427,18 @@ public static partial class IfcExport
                     var system = f.Add(sys.Entity, Gid(sys.Id), Null, S(sys.Name), Null, Null, Null, E(sys.Predefined.Length > 0 ? sys.Predefined : "NOTDEFINED"));
                     if (members.Count > 0) f.Add("IFCRELASSIGNSTOGROUP", Gid(sys.Id, "members"), Null, Null, Null, L(members), Null, system);
                     f.Add("IFCRELSERVICESBUILDINGS", Gid(sys.Id, "serves"), Null, Null, Null, system, L(new[] { buildingRef }));
+                    foreach (var set in sys.Sets)
+                    {
+                        var props = set.Properties.Select(p => Single(p.Name, StandardValue(p), p.Description)).ToList();
+                        if (props.Count > 0) Define(system, f.Add("IFCPROPERTYSET", Gid(sys.Id, "pset/" + set.Name), Null, S(set.Name), Null, L(props)), Gid(sys.Id, "pset-rel/" + set.Name));
+                    }
+                    systemRefs.TryAdd(sys.Id, system);
+                    if (sys.Parent != null) aggregated.Add((sys.Parent, sys.Id));
                 }
             }
+            // A system decomposed into its circuits (IFC4: IfcDistributionSystem aggregates IfcDistributionCircuit; decision 3700).
+            foreach (var g in aggregated.Where(x => systemRefs.ContainsKey(x.Parent) && systemRefs.ContainsKey(x.Child)).GroupBy(x => x.Parent).OrderBy(g => g.Key, StringComparer.Ordinal))
+                f.Add("IFCRELAGGREGATES", Gid(g.Key, "circuits"), Null, Null, Null, systemRefs[g.Key], L(g.Select(x => systemRefs[x.Child]).ToList()));
         }
 
         void Finish()

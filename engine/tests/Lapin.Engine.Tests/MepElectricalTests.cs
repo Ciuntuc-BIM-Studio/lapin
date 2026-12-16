@@ -29,7 +29,7 @@ public sealed class MepElectricalTests
         f.Draw(s, MepFixture.Pts((x0, 0), (x1, 0)), On(from), On(to), new JsonObject { ["direct"] = true });
 
     static CircuitResult Circuit(MepFixture f, string s, string home) =>
-        ElectricalCalc.Of(f.Model, f.Model.Get(s)!).Boards.SelectMany(b => b.Circuits).Single(c => c.Id == home);
+        ElectricalCalc.Of(f.Model, f.Model.Get(s)!).Boards.SelectMany(b => b.Circuits).Single(c => c.Id == home || c.HomeRunId == home);
 
     [Fact]
     public void One_outlet_ten_metres_away_at_cos_phi_one_drops_1_8_volts()
@@ -112,7 +112,7 @@ public sealed class MepElectricalTests
         Assert.Equal(1000 / 230.0, runs[r1].Run.Current, 6);
         Assert.Equal(500, runs[r2].Run.Demand, 6);
         Assert.Equal(1, runs[r2].Run.Loads);
-        Assert.Equal(r1, runs[r2].Circuit.Id);
+        Assert.Equal(r1, runs[r2].Circuit.HomeRunId);
         Assert.False(runs.ContainsKey(loose));
     }
 
@@ -224,8 +224,8 @@ public sealed class MepElectricalTests
         var main = boards.Single(b => b.Id == board);
         var below = boards.Single(b => b.Id == sub);
         // Counted once: the main board's circuit, its load the sub-board's demand (2000 W, one circuit at diversity 1).
-        Assert.Equal([feeder], main.Circuits.Select(c => c.Id));
-        Assert.Equal([leg], below.Circuits.Select(c => c.Id));
+        Assert.Equal([feeder], main.Circuits.Select(c => c.HomeRunId));
+        Assert.Equal([leg], below.Circuits.Select(c => c.HomeRunId));
         Assert.Equal(2000, below.Demand, 6);
         Assert.Equal(2000, main.Circuits[0].Connected, 6);
         Assert.Equal([sub], main.Circuits[0].Loads);
@@ -467,7 +467,7 @@ public sealed class MepElectricalTests
         Assert.DoesNotContain(sets, x => x.StartsWith("Pset_ProtectiveDevice", StringComparison.Ordinal));
         // The schedule's new columns: the method, its factor, Iz, the device, the suggested In and the check.
         var row = new CircuitSchedule().Grid(f.Session.Reader).Rows.First(r => r[1] == "C1");
-        Assert.Equal(["clipped", "1", "20", "C16 30 mA", "10", "OK"], row.Skip(16));
+        Assert.Equal(["clipped", "1", "20", "C16 30 mA", "10", "OK"], row.Skip(16).Take(6));
         // Without a device nothing more is written.
         f.Run("mep.setCircuit", new JsonObject { ["runId"] = run, ["protection"] = null, ["rated"] = null });
         ms = new MemoryStream();

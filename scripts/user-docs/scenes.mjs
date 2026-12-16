@@ -8307,13 +8307,21 @@ export const scenes = [
       const unit = await t.cmd('mep.placeNode', { systemId: b1.systemId, role: 'panel', storeyId: storey, x: 1.5, y: 2.5 });
       const home = await t.cmd('mep.drawRun', { systemId: b1.systemId, points: [[1.5, 2.5], [1.5, 0.4]], start: { nodeId: unit.id }, end: { nodeId: b1.id } });
       // E3 (decisions 3369–3373): the circuit's B16 breaker, checked Ib ≤ In ≤ Iz.
-      await t.cmd('mep.setCircuit', { runId: home.id, circuit: 'C1', protection: 'mcb', rated: 16, curve: 'B' });
+      // Its data set through its first run: the circuit becomes a record of its own (decisions 3696–3700), the run lists it.
+      const circuit = await t.cmd('mep.setCircuit', { runId: home.id, circuit: 'C1', protection: 'mcb', rated: 16, curve: 'B' });
+      // A second circuit, the box's lights, carried by the same run (forum topic 451, post 7: a run carries several circuits).
+      await t.cmd('mep.createCircuit', { systemId: b1.systemId, name: 'L1', use: 'lighting', ids: [home.id] });
       await select(t, home.id);
       await t.wait(800);
-      t.expect(await t.page.locator('[data-mep-electrical=circuit]').count() === 1, 'the home run shows its circuit');
-      t.expect(await t.page.locator('[data-mep-electrical=cable]').count() === 1, 'the home run shows its cable against its current (decision 3270)');
-      t.expect(await t.page.locator('[data-mep-electrical=protection]').count() === 1 && await t.page.locator('[data-mep-electrical=installation]').count() === 1, 'the home run shows its protective device and how its cable is laid (E3)');
+      t.expect(await t.page.locator('[data-mep-run-circuits] li').count() === 2, 'the run lists the two circuits it carries');
+      t.expect(await t.page.locator('[data-mep-electrical=installation]').count() === 1, 'the run shows how it is laid (E3)');
       await propsGroupShot(t, 'mep-circuit-properties', 'mep');
+      await select(t, circuit.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-mep-electrical=record]').count() === 1, 'the circuit shows its load, current and drop');
+      t.expect(await t.page.locator('[data-mep-electrical=cable]').count() === 1, 'the circuit shows its cable against its current (decision 3270)');
+      t.expect(await t.page.locator('[data-mep-electrical=protection]').count() === 1 && await t.page.locator('[data-mep-electrical=installation]').count() === 1, 'the circuit shows its protective device and how its cable is laid (E3)');
+      await propsGroupShot(t, 'mep-circuit-record', 'mepCircuit');
       await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });
     },
