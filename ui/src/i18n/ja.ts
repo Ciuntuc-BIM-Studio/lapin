@@ -12,6 +12,12 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "リボンを固定: タブの下で開いたままになります",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "リボンの固定を解除: ツールを使うか外をクリックすると隠れ、タブから開きます",
+  "Ribbon when it opens": "開いたときのリボン",
+  "Pinned open": "固定して開く",
+  "The pin beside the tabs does the same": "タブの横のピンも同じ働きをします",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "シートに戻る",
   "Stay here": "ここに留まる",

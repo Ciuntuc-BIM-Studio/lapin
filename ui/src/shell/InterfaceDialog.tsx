@@ -14,6 +14,7 @@ import { WorkspacePicker } from './WorkspacePicker';
 import { QUICK_CONTROLS, setQuickShown, useStatusQuick, type QuickControl } from '../app/statusQuick';
 import { turnOnFlowExtras } from '../app/prefs';
 import { ribbonTabs } from '../platform/modules';
+import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
 import { setPrefs, usePrefs } from '../app/prefs';
 import { resetLearned } from '../app/toolSuggest';
 import { RIBBON_PLACES, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
@@ -52,6 +53,7 @@ const PLACE_LABELS: Record<RibbonPlace, string> = { top: 'At the top', left: 'On
 
 export function InterfaceDialog() {
   const s = useInterface();
+  const ribbonOpen = useRibbonOpen();
   const close = () => useUi.setState({ dialog: null });
   const keys = bindingText('app.interface');
   const sides = usePanels((p) => layoutName(p));
@@ -95,6 +97,19 @@ export function InterfaceDialog() {
                     <button type="button" key={v} role="radio" aria-checked={s.parts[part.key] === v} className={`seg-item${s.parts[part.key] === v ? ' on' : ''}`}
                       onClick={() => choosePart(part.key, v as never)}>{part.choices[v]}</button>
                   ))}
+            {s.parts.ribbon === 'dropdown' && (
+              <div className="part-row" data-testid="ribbon-opened">
+                <span className="part-label">Ribbon when it opens</span>
+                <div className="seg small" role="radiogroup" aria-label="Ribbon when it opens">
+                  {(['icons', 'large'] as const).map((v) => (
+                    <button type="button" key={v} role="radio" aria-checked={ribbonOpen.opened === v} className={`seg-item${ribbonOpen.opened === v ? ' on' : ''}`}
+                      onClick={() => setRibbonOpen({ opened: v })}>{v === 'icons' ? 'Icons only' : 'Large with names'}</button>
+                  ))}
+                  <button type="button" role="checkbox" aria-checked={ribbonOpen.pinned} className={`seg-item${ribbonOpen.pinned ? ' on' : ''}`}
+                    title="The pin beside the tabs does the same" onClick={() => setRibbonOpen({ pinned: !ribbonOpen.pinned })}>Pinned open</button>
+                </div>
+              </div>
+            )}
                 </div>
               </div>
             ))}

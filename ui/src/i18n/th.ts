@@ -1,6 +1,12 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "ปักหมุดริบบิน: เปิดค้างไว้ใต้แท็บ",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "เลิกปักหมุดริบบิน: ซ่อนหลังใช้เครื่องมือหรือคลิกด้านนอก และเปิดจากแท็บของมัน",
+  "Ribbon when it opens": "ริบบินเมื่อเปิด",
+  "Pinned open": "ปักหมุดเปิดไว้",
+  "The pin beside the tabs does the same": "หมุดข้างแท็บทำงานเหมือนกัน",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "กลับไปที่แผ่นงาน",
   "Stay here": "อยู่ที่นี่",

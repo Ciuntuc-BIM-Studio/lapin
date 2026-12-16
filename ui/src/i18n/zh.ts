@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "固定功能区：它在选项卡下方保持打开",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "取消固定功能区：使用工具或在外部单击后它会隐藏，并从其选项卡打开",
+  "Ribbon when it opens": "功能区打开时",
+  "Pinned open": "固定打开",
+  "The pin beside the tabs does the same": "选项卡旁的图钉作用相同",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "返回图纸",
   "Stay here": "留在此处",

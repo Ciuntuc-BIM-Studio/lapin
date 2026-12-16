@@ -11,6 +11,12 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Prisegti juostą: ji lieka atvira po kortelėmis",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Atsegti juostą: ji paslepiama po įrankio ar paspaudimo šalia ir atsidaro iš savo kortelės",
+  "Ribbon when it opens": "Juosta atsidarant",
+  "Pinned open": "Prisegta atvira",
+  "The pin beside the tabs does the same": "Smeigtukas šalia kortelių daro tą patį",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Atgal į lapą",
   "Stay here": "Likti čia",

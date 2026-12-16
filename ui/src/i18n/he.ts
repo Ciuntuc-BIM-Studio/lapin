@@ -17,6 +17,12 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "הצמד את הסרט: הוא נשאר פתוח מתחת ללשוניות",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "בטל הצמדה של הסרט: הוא מוסתר אחרי כלי או לחיצה מחוצה לו ונפתח מהלשונית שלו",
+  "Ribbon when it opens": "הסרט בעת הפתיחה",
+  "Pinned open": "מוצמד פתוח",
+  "The pin beside the tabs does the same": "הנעץ לצד הלשוניות עושה את אותו הדבר",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "חזרה לגיליון",
   "Stay here": "הישאר כאן",

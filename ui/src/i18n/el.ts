@@ -1,6 +1,12 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Καρφίτσωμα της κορδέλας: μένει ανοιχτή κάτω από τις καρτέλες",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Ξεκαρφίτσωμα της κορδέλας: κρύβεται μετά από ένα εργαλείο ή ένα κλικ εκτός και ανοίγει από την καρτέλα της",
+  "Ribbon when it opens": "Κορδέλα όταν ανοίγει",
+  "Pinned open": "Καρφιτσωμένη ανοιχτή",
+  "The pin beside the tabs does the same": "Η καρφίτσα δίπλα στις καρτέλες κάνει το ίδιο",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Επιστροφή στο φύλλο",
   "Stay here": "Παραμονή εδώ",

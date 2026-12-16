@@ -1595,6 +1595,8 @@ button.mode-chip:hover { color: var(--accent); }
 .topbar.ribbon-dropdown { position: relative; z-index: 12; }
 .tab.open { color: var(--accent); }
 .band.icons { height: 34px; padding: 2px 6px; align-items: center; gap: 0; }
+.band-drop-large { position: absolute; left: 0; right: 0; top: 100%; background: var(--panel); border-bottom: 1px solid var(--rule-strong); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
+.ribbon-pin.on { color: var(--accent); }
 .band.icons.drop { position: absolute; left: 0; right: 0; top: 100%; background: var(--panel); border-bottom: 1px solid var(--rule-strong); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
 .group-inline { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
 .group-rule { width: 1px; height: 20px; margin: 0 6px; background: var(--rule-strong); }

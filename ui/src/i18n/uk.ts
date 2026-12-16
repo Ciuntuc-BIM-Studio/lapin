@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Закріпити стрічку: вона залишається відкритою під вкладками",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Відкріпити стрічку: вона ховається після інструмента або клацання поза нею й відкривається зі своєї вкладки",
+  "Ribbon when it opens": "Стрічка під час відкриття",
+  "Pinned open": "Закріплена відкритою",
+  "The pin beside the tabs does the same": "Кнопка-шпилька поруч із вкладками робить те саме",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Назад до аркуша",
   "Stay here": "Залишитися тут",

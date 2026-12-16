@@ -1,6 +1,12 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Fixează ribbonul: rămâne deschis sub file",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Eliberează ribbonul: se ascunde după o unealtă sau un clic în afară și se deschide din filă",
+  "Ribbon when it opens": "Ribbonul când se deschide",
+  "Pinned open": "Fixat deschis",
+  "The pin beside the tabs does the same": "Acul de lângă file face același lucru",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Înapoi la planșă",
   "Stay here": "Rămâi aici",

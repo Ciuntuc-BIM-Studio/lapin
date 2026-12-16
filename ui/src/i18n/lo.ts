@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "ປັກໝຸດ ribbon: ມັນເປີດຄ້າງໄວ້ໃຕ້ແຖບ",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "ຖອດໝຸດ ribbon: ມັນຖືກເຊື່ອງຫຼັງໃຊ້ເຄື່ອງມື ຫຼື ກົດພາຍນອກ ແລະ ເປີດຈາກແຖບຂອງມັນ",
+  "Ribbon when it opens": "Ribbon ເມື່ອເປີດ",
+  "Pinned open": "ປັກໝຸດເປີດ",
+  "The pin beside the tabs does the same": "ໝຸດຂ້າງແຖບເຮັດຄືກັນ",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "ກັບຄືນໄປແຜ່ນງານ",
   "Stay here": "ຢູ່ບ່ອນນີ້",

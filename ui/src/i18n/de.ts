@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Menüband anheften: es bleibt unter den Registerkarten offen",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Menüband lösen: es klappt nach einem Werkzeug oder einem Klick außerhalb zu und öffnet sich aus seiner Registerkarte",
+  "Ribbon when it opens": "Menüband beim Öffnen",
+  "Pinned open": "Angeheftet offen",
+  "The pin beside the tabs does the same": "Die Stecknadel neben den Registerkarten tut dasselbe",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Zurück zum Blatt",
   "Stay here": "Hier bleiben",

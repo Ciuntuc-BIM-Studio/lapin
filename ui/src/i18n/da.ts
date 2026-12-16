@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Fastgør båndet: det forbliver åbent under fanerne",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Frigør båndet: det skjules efter et værktøj eller et klik udenfor og åbnes fra sin fane",
+  "Ribbon when it opens": "Båndet når det åbnes",
+  "Pinned open": "Fastgjort åbent",
+  "The pin beside the tabs does the same": "Nålen ved siden af fanerne gør det samme",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Tilbage til arket",
   "Stay here": "Bliv her",

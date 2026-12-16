@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Fissa la barra multifunzione: resta aperta sotto le schede",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Sblocca la barra multifunzione: si nasconde dopo uno strumento o un clic fuori e si apre dalla sua scheda",
+  "Ribbon when it opens": "Barra all'apertura",
+  "Pinned open": "Fissata aperta",
+  "The pin beside the tabs does the same": "La puntina accanto alle schede fa lo stesso",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Torna al foglio",
   "Stay here": "Resta qui",

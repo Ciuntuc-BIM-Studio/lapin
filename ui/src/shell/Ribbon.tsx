@@ -8,7 +8,8 @@
 
 import { quickToggleTheme, setPrefs, usePrefs } from '../app/prefs';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ChevronDown, FolderOpen, Moon, Printer, Redo2, Save, Search, Settings, Sun, Undo2 } from 'lucide-react';
+import { ChevronDown, FolderOpen, Moon, Pin, PinOff, Printer, Redo2, Save, Search, Settings, Sun, Undo2 } from 'lucide-react';
+import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
 import { HelpMenu } from './HelpMenu';
 import { TopMenu } from './TopMenus';
 import { RichTooltip } from './RichTooltip';
@@ -301,20 +302,23 @@ export function Ribbon() {
   const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
   const theme = useUi((s) => s.theme);
   const mode = useInterface((s) => s.parts.ribbon);
-  // Focus: the band drops from its tab, over the view, and folds after a tool, on Escape or a click elsewhere.
+  // Forum topic 523: how the band looks when it opens, and the pin that keeps it open.
+  const { opened, pinned: pin } = useRibbonOpen();
+  const pinned = mode === 'dropdown' && pin;
+  // Focus: the band drops from its tab, over the view, and folds after a tool, on Escape or a click elsewhere (unless it is pinned).
   const [dropped, setDropped] = useState(false);
   const host = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!dropped) return;
+    if (!dropped || pin) return;
     const away = (e: MouseEvent) => { if (!host.current?.contains(e.target as Node)) setDropped(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setDropped(false); };
     window.addEventListener('mousedown', away);
     window.addEventListener('keydown', esc, true);
     return () => { window.removeEventListener('mousedown', away); window.removeEventListener('keydown', esc, true); };
-  }, [dropped]);
+  }, [dropped, pin]);
   useEffect(() => { if (mode !== 'dropdown') setDropped(false); }, [mode]);
   const pickTab = (id: string) => {
-    if (mode === 'dropdown') setDropped(!(dropped && id === tab?.id));
+    if (mode === 'dropdown') setDropped(pinned ? true : !(dropped && id === tab?.id));
     useUi.setState({ tab: id });
   };
   // Office's key tips: the large tools' shortcuts show only while Alt is held down alone (their tooltips always have them).
@@ -355,7 +359,12 @@ export function Ribbon() {
         <TopMenu menu="project" />
         <TopMenu menu="tools" />
         <WorkspaceSwitch />
-        {side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && dropped} onPick={pickTab} />}
+        {side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && (dropped || pinned)} onPick={pickTab} />}
+        {!side && mode === 'dropdown' && (
+          <button type="button" className={`icon ribbon-pin${pinned ? ' on' : ''}`} data-testid="ribbon-pin" aria-pressed={pinned}
+            title={pinned ? 'Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab' : 'Pin the ribbon: it stays open under the tabs'}
+            onClick={() => setRibbonOpen({ pinned: !pin })}>{pinned ? <PinOff size={14} /> : <Pin size={14} />}</button>
+        )}
         <Participants />
         <button type="button" className="search" onClick={() => useUi.setState({ dialog: 'palette' })}><Search size={14} />Commands… {paletteKeys && <kbd data-no-i18n>{paletteKeys.split(', ')[0]}</kbd>}</button>
         <button type="button" className="icon" title="Theme" onClick={() => { const next = quickToggleTheme(theme, usePrefs.getState().lastLight); setPrefs({ theme: next }); useUi.setState({ theme: next }); }}>{theme !== 'graphite' ? <Moon size={15} /> : <Sun size={15} />}</button>
@@ -363,7 +372,10 @@ export function Ribbon() {
       </div>
       {tab && !side && mode === 'large' && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={false} /> : <Band tab={tab} icons={false} />)}
       {tab && !side && mode === 'icons' && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons /> : <Band tab={tab} icons />)}
-      {tab && !side && mode === 'dropdown' && dropped && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons drop onPicked={() => setDropped(false)} /> : <Band tab={tab} icons drop onPicked={() => setDropped(false)} />)}
+      {tab && !side && pinned && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={opened === 'icons'} /> : <Band tab={tab} icons={opened === 'icons'} />)}
+      {tab && !side && mode === 'dropdown' && !pinned && dropped && (opened === 'icons'
+        ? (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons drop onPicked={() => setDropped(false)} /> : <Band tab={tab} icons drop onPicked={() => setDropped(false)} />)
+        : <div className="band-drop-large">{isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={false} drop onPicked={() => setDropped(false)} /> : <Band tab={tab} icons={false} drop onPicked={() => setDropped(false)} />}</div>)}
     </header>
   );
 }

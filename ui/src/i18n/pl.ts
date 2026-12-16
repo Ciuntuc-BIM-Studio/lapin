@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Przypnij wstążkę: pozostaje otwarta pod kartami",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Odepnij wstążkę: chowa się po narzędziu lub kliknięciu poza nią i otwiera się z karty",
+  "Ribbon when it opens": "Wstążka po otwarciu",
+  "Pinned open": "Przypięta otwarta",
+  "The pin beside the tabs does the same": "Pinezka obok kart robi to samo",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Wróć do arkusza",
   "Stay here": "Zostań tutaj",

@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Épingler le ruban : il reste ouvert sous les onglets",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Désépingler le ruban : il se masque après un outil ou un clic à l'extérieur, et s'ouvre depuis son onglet",
+  "Ribbon when it opens": "Ruban à l'ouverture",
+  "Pinned open": "Épinglé ouvert",
+  "The pin beside the tabs does the same": "L'épingle à côté des onglets fait la même chose",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Retour à la feuille",
   "Stay here": "Rester ici",

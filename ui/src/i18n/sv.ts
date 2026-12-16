@@ -1,6 +1,12 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Ribbon pin and how the ribbon opens (forum topic 523).
+  "Pin the ribbon: it stays open under the tabs": "Fäst menyfliken: den förblir öppen under flikarna",
+  "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Lossa menyfliken: den döljs efter ett verktyg eller ett klick utanför och öppnas från sin flik",
+  "Ribbon when it opens": "Menyfliken när den öppnas",
+  "Pinned open": "Fäst öppen",
+  "The pin beside the tabs does the same": "Nålen bredvid flikarna gör detsamma",
   // Back to the sheet a view was opened from (in-app idea #308).
   "Back to sheet": "Tillbaka till arket",
   "Stay here": "Stanna här",
