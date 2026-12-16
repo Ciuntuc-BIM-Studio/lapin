@@ -89,7 +89,9 @@ Odată ce o încăpere are celule, construirea îi pune ușile și ferestrele du
 
 ## Mansarde, acoperișuri și spații pe două niveluri
 
-**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale. Verificările spun și ele cele trei arii.
+**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale. Verificările spun și ele cele trei arii. Ariile sunt exacte: fiecare celulă e tăiată de fețele corpului și de liniile pe care fiecare față ajunge la cele două limite.
+
+**Ce numără aria unei încăperi.** O încăpere construită sub un acoperiș în pantă lasă banda de sub limita de jos în afara **ariei utile** (regula indicativă a lui Lapin: banda joasă contează 0, banda dintre limite în întregime). Ștampila, tabelul, aria utilă și cantitățile IFC (`NetFloorArea`, cu cele trei benzi și aria lăsată deoparte în setul propriu `Lapin_SpaceClearHeightQuantities`) citesc același număr. Regula ta (de pildă, jumătate din banda redusă) se stabilește în Python cu `.attic_counts(low=0, reduced=0.5)`.
 
 ![O mansardă sub un corp cu două ape: ariile după înălțimea liberă și celula de vest deschisă ca spațiu pe două niveluri](shots/shell-attic.webp)
 
@@ -157,7 +159,7 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 - Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
 - Un cuțit oblic se mută ștergându-l și desenându-l din nou.
 - O latură se mută întreagă: încă nu poți muta doar o parte din ea.
-- Împingerea și tragerea în 3D nu există încă. Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte.
+- Împingerea și tragerea în 3D nu există încă.
 - Schița corpului se editează deocamdată doar prin parametrii ei. Editarea în editorul de piese vine mai târziu.
 
 În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

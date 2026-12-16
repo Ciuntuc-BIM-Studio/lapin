@@ -25,6 +25,8 @@ public sealed record ShellStorey(Entity Storey, double Cut, List<FootRing> Base,
     public ShellKnives.Grid? Grid { get; init; }
     /// <summary>The cells the body does not leave their full height (stage 7: an attic): their clear heights and areas by band.</summary>
     public Dictionary<string, CellHeight> Heights { get; init; } = [];
+    /// <summary>The body's upward faces over an attic storey (decision 3750), what its rooms' net areas are worked out under.</summary>
+    public List<ClearHeights.Face> TopFaces { get; init; } = [];
 }
 
 /// <summary>A shell read: its storeys' footprints, the source's parameters, what is wrong.</summary>
@@ -127,6 +129,14 @@ public static class ShellModel
             var ao = new JsonObject();
             foreach (var k in new[] { "low", "high" }) if (Json.Number(attic[k]) is { } v && v > 0 && v < 10) ao[k] = Math.Round(v, 3);
             if (ao["low"] is { } lo && ao["high"] is { } hi && (double)lo > (double)hi) throw new CommandException("The attic's lower limit is under its higher one.");
+            // The share of each band a room's net area counts (decision 3750): Lapin's indicative low 0, reduced 1, the user's own over them.
+            if (attic["count"] is JsonObject count)
+            {
+                var co = new JsonObject();
+                foreach (var k in new[] { "low", "reduced" })
+                    if (Json.Number(count[k]) is { } v) co[k] = v >= 0 && v <= 1 ? Math.Round(v, 4) : throw new CommandException($"The share of the {k} band a room counts is between 0 and 1, not {v}.");
+                if (co.Count > 0) ao["count"] = co;
+            }
             if (ao.Count > 0) o["attic"] = ao;
         }
         // Double heights (stage 7): {storeyId: [cellId]}, cells of a storey left open to the room below (a void in its floor).
@@ -395,6 +405,7 @@ public static class ShellModel
         }
         // Sloped tops (stage 7): each cell's clear height under the body; the roof its sloped faces propose.
         var limits = ShellTops.Limits(spec);
+        var faces = bodies.Count > 0 ? ClearHeights.FacesOf(bodies) : [];
         for (var i = 0; i < storeys.Count && bodies.Count > 0; i++)
         {
             var s = storeys[i];
@@ -402,8 +413,8 @@ public static class ShellModel
             if (!ShellTops.MayCut(bodies, level, s.Storey.Num("height", 3))) continue;
             var heights = new Dictionary<string, CellHeight>(StringComparer.Ordinal);
             foreach (var c in s.Cells)
-                if (ShellTops.Of(bodies, c, level, s.Storey.Num("height", 3), limits) is { } h) heights[c.Id] = h;
-            if (heights.Count > 0) storeys[i] = s with { Heights = heights };
+                if (ShellTops.Of(faces, c, level, s.Storey.Num("height", 3), limits) is { } h) heights[c.Id] = h;
+            if (heights.Count > 0) storeys[i] = s with { Heights = heights, TopFaces = faces };
         }
         var roof = bodies.Count > 0 && storeys.Count > 0 ? ShellTops.Roof(bodies, storeys[^1].Storey.Num("elevation")) : null;
         return new ShellRead(shell?.Id, shell?.Name ?? "Shell", spec, storeys, problems, ps, ax, ay) { Roof = roof };

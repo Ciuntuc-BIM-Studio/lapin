@@ -193,6 +193,12 @@ class Shell:
         """The clear heights the attic's areas are counted by (Lapin's indicative 1.80 and 2.20 m unless set; None resets)."""
         return self._edit({"op": "attic", "low": low, "high": high})
 
+    def attic_counts(self, low: float | None = None, reduced: float | None = None) -> "Shell":
+        """The share of each band an attic room's net area counts (0..1): Lapin's indicative rule leaves the band under the lower
+        limit out (``low=0``) and counts the reduced band in full (``reduced=1``); both None takes the user's rule away."""
+        count = {k: v for k, v in (("low", low), ("reduced", reduced)) if v is not None}
+        return self._edit({"op": "attic", "count": count or None})
+
     def void(self, storey: str, cells: str | list[str], on: bool = True) -> "Shell":
         """Cells of a storey left open to the room below (a double height: a void in its floor, a railing round it)."""
         return self._edit({"op": "void", "storeyId": self.storey(storey)["storeyId"], "cells": [cells] if isinstance(cells, str) else list(cells), "on": on})

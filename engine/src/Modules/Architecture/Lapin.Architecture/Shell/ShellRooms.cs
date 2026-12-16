@@ -172,7 +172,7 @@ public static class ShellRooms
             case "attic":
             {
                 var attic = o["attic"] as JsonObject ?? (JsonObject)(o["attic"] = new JsonObject());
-                foreach (var k in new[] { "low", "high" }) if (op.ContainsKey(k)) { if (op[k] is null) attic.Remove(k); else attic[k] = op[k]!.DeepClone(); }
+                foreach (var k in new[] { "low", "high", "count" }) if (op.ContainsKey(k)) { if (op[k] is null) attic.Remove(k); else attic[k] = op[k]!.DeepClone(); }
                 if (attic.Count == 0) o.Remove("attic");
                 return o;
             }

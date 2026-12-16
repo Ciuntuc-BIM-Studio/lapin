@@ -33,6 +33,8 @@ public static class ShellLayout
         public JsonObject Raw { get; init; } = new();
         /// <summary>The double heights' openings by storey label (stage 7): <c>{label: [loop…]}</c> (the build's <c>rules.voids</c>).</summary>
         public JsonObject Voids { get; init; } = new();
+        /// <summary>The attic storeys' tops by label (decision 3750): what each room built there carries (<see cref="ClearHeights.Key"/>), the build's <c>rules.clearHeights</c>.</summary>
+        public JsonObject Attic { get; init; } = new();
     }
 
     /// <summary>
@@ -140,8 +142,23 @@ public static class ShellLayout
         foreach (var line in voidEdges) sb.Append(line).Append('\n');
         foreach (var line in ShellRooms.Lines(read, read.Storeys.Where(x => x.Grid == null).Select(x => x.Storey.Id).ToHashSet())) sb.Append(line).Append('\n');
         if (extra != null) foreach (var line in extra) sb.Append(line).Append('\n');
+        // The attic storeys: the body's top over them, the limits and what a room's net area counts (Lapin's indicative rule unless the user's).
+        var attic = new JsonObject();
+        var (lo, hi) = ShellTops.Limits(read.Spec);
+        var (cl, cr) = ShellTops.Counts(read.Spec);
+        for (var i = 0; i < read.Storeys.Count; i++)
+        {
+            var s = read.Storeys[i];
+            if (s.Heights.Count == 0 || s.TopFaces.Count == 0) continue;
+            attic[Label(i)] = new JsonObject
+            {
+                ["level"] = s.Storey.Num("elevation"), ["height"] = s.Storey.Num("height", 3), ["low"] = lo, ["high"] = hi,
+                ["count"] = new JsonObject { ["low"] = cl, ["reduced"] = cr }, ["indicative"] = read.Spec["attic"] == null,
+                ["faces"] = ClearHeights.ToJson(s.TopFaces),
+            };
+        }
         var inputs = read.Spec["inputs"]?.DeepClone() as JsonObject ?? new JsonObject();
-        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw, Voids = voidLoops };
+        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw, Voids = voidLoops, Attic = attic };
     }
 
     static JsonArray Pt(Lapin.Geometry.Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));

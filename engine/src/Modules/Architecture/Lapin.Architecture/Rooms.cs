@@ -133,8 +133,12 @@ public static class Rooms
     /// </summary>
     public sealed record RoomMeasures(Outline Gross, Outline Net, double Height, double? FinishedHeight, double? FloorFinish)
     {
-        /// <summary>The floor area to the finishes, the islands out: what the stamp, the schedule and the usable area read.</summary>
-        public double NetArea => Net.NetArea;
+        /// <summary>Under a sloped top (a shell's attic, decision 3750): the net floor by clear height, exact; null for a flat ceiling.</summary>
+        public ClearHeights.Bands? Bands { get; init; }
+        /// <summary>The area the clear-height rule leaves out of the net area (the band under the lower limit, by Lapin's indicative rule).</summary>
+        public double Excluded { get; init; }
+        /// <summary>The floor area to the finishes, the islands out, less what a low ceiling leaves out: what the stamp, the schedule, the usable area and IFC read.</summary>
+        public double NetArea => Net.NetArea - Excluded;
         public double GrossArea => Gross.GrossArea;
         /// <summary>The outline's perimeter to the finishes (the islands' left out).</summary>
         public double Perimeter => Net.Perimeter;
@@ -152,7 +156,9 @@ public static class Rooms
     public static RoomMeasures MeasuresOf(Entity room, Outline o, IModelView m)
     {
         var f = RoomFinishes.FinishedOf(m, room, o);
-        return new RoomMeasures(o, f?.Outline ?? o, HeightOf(room, m), f?.CeilingHeight, f?.FloorThickness);
+        var net = f?.Outline ?? o;
+        var x = new RoomMeasures(o, net, HeightOf(room, m), f?.CeilingHeight, f?.FloorThickness);
+        return ClearHeights.OfRoom(room.Attrs[ClearHeights.Key], net) is { } ch ? x with { Bands = ch.Bands, Excluded = ch.Excluded } : x;
     }
 
     /// <summary>
@@ -177,6 +183,17 @@ public static class Rooms
         q.Add(new("NetVolume", x.NetVolume, "VOLUME", "Net volume"));
         q.Add(new("GrossVolume", x.GrossVolume, "VOLUME", "Gross volume"));
         yield return new QuantitySet("Qto_SpaceBaseQuantities", q);
+        // Under a sloped top: the net floor by clear height, and what the rule leaves out (decision 3750; Lapin's own set).
+        if (x.Bands is { } b)
+            yield return new QuantitySet("Lapin_SpaceClearHeightQuantities",
+            [
+                new("FullHeightArea", b.Full, "AREA", "Area at the higher clear height or more"),
+                new("ReducedHeightArea", b.Reduced, "AREA", "Area between the clear-height limits"),
+                new("LowHeightArea", b.Low, "AREA", "Area under the lower clear-height limit"),
+                new("ExcludedArea", x.Excluded, "AREA", "Area the clear-height rule leaves out of the net floor area"),
+                new("MinClearHeight", b.Min, "LENGTH", "Lowest clear height"),
+                new("MaxClearHeight", b.Max, "LENGTH", "Highest clear height"),
+            ]);
     }
 
     /// <summary>

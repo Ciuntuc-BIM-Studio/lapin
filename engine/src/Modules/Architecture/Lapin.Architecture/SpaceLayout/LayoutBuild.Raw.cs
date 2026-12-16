@@ -154,6 +154,7 @@ public static partial class LayoutBuild
                         try
                         {
                             id = Make(key, Rooms.Class, () => Cmd("architecture.addRoom", args));
+                            MarkClearHeights(label, id);
                             Count("rooms");
                         }
                         catch (CommandException ex) { _warnings.Add($"„{space}” on {storey.Name}: {ex.Message}"); continue; }

@@ -233,6 +233,7 @@ public static class Shells
         rules["storeys"] = text.Storeys.DeepClone();
         if (text.Raw.Count > 0) rules["raw"] = text.Raw.DeepClone();
         if (text.Voids.Count > 0) rules["voids"] = text.Voids.DeepClone();
+        if (text.Attic.Count > 0) rules[ClearHeights.Key] = text.Attic.DeepClone();
         if (!rules.ContainsKey("style") && (string?)read.Spec["style"] is { Length: > 0 } style) rules["style"] = style;
         if (!rules.ContainsKey("openingDefaults") && !text.AnyAssigned) rules["openingDefaults"] = false;
         if (!rules.ContainsKey("stair") && !text.HasStair) rules["stair"] = false;
@@ -394,7 +395,7 @@ public static class Shells
                     ["height"] = s.Heights.TryGetValue(c.Id, out var h) ? new JsonObject { ["min"] = h.Min, ["max"] = h.Max, ["full"] = h.Full, ["reduced"] = h.Reduced, ["low"] = h.Low } : null,
                     ["void"] = (read.Spec["voids"]?[s.Storey.Id] as JsonArray)?.Any(x => (string?)x == c.Id) == true,
                 })]),
-                ["attic"] = s.Heights.Count == 0 ? null : AtticJson(s),
+                ["attic"] = s.Heights.Count == 0 ? null : AtticJson(s, read.Spec),
             };
             if (made.Count > 0) so["built"] = BuiltOn(m, s, made, read.Storeys.IndexOf(s));
             storeys.Add((JsonNode)so);
@@ -414,7 +415,11 @@ public static class Shells
             ["layout"] = read.Id != null ? LayoutName(read.Id) : null,
             ["programme"] = ProgrammeJson(read),
             ["roof"] = read.Roof?.DeepClone(),
-            ["atticLimits"] = new JsonObject { ["low"] = ShellTops.Limits(read.Spec).Low, ["high"] = ShellTops.Limits(read.Spec).High, ["own"] = read.Spec["attic"] != null },
+            ["atticLimits"] = new JsonObject
+            {
+                ["low"] = ShellTops.Limits(read.Spec).Low, ["high"] = ShellTops.Limits(read.Spec).High, ["own"] = read.Spec["attic"] != null,
+                ["count"] = new JsonObject { ["low"] = ShellTops.Counts(read.Spec).Low, ["reduced"] = ShellTops.Counts(read.Spec).Reduced, ["own"] = read.Spec["attic"]?["count"] != null },
+            },
             ["checks"] = ChecksJson(read, m),
             ["builtCount"] = made.Count,
             ["upToDate"] = shell != null && read.Problems.Count == 0 && UpToDate(m, read, shell),
@@ -422,11 +427,16 @@ public static class Shells
     }
 
     /// <summary>A storey's areas by clear height (stage 7): full height, between the limits, under the lower one, and the rest at full height.</summary>
-    static JsonObject AtticJson(ShellStorey s)
+    static JsonObject AtticJson(ShellStorey s, JsonObject spec)
     {
         var (full, reduced, low) = (s.Heights.Values.Sum(h => h.Full), s.Heights.Values.Sum(h => h.Reduced), s.Heights.Values.Sum(h => h.Low));
         full += s.Cells.Where(c => !s.Heights.ContainsKey(c.Id)).Sum(c => c.Area);
-        return new JsonObject { ["full"] = Math.Round(full, 3), ["reduced"] = Math.Round(reduced, 3), ["low"] = Math.Round(low, 3) };
+        var (cl, cr) = ShellTops.Counts(spec);
+        return new JsonObject
+        {
+            ["full"] = Math.Round(full, 3), ["reduced"] = Math.Round(reduced, 3), ["low"] = Math.Round(low, 3),
+            ["counted"] = Math.Round(full + reduced * cr + low * cl, 3),
+        };
     }
 
     /// <summary>The programme with the cells' area each entry has on each storey (gross, on the knives' lines).</summary>
@@ -434,15 +444,20 @@ public static class Shells
     {
         var per = new JsonObject();
         var total = 0.0;
+        var counted = 0.0;
+        var (cl, cr) = ShellTops.Counts(read.Spec);
         foreach (var s in read.Storeys)
         {
             var a = s.Cells.Where(c => c.Space == p.Id).Sum(c => c.Area);
             if (a > 0) { per[s.Storey.Id] = Math.Round(a, 4); total += a; }
+            // Under a sloped top (decision 3750): the area its rooms' net area counts, by the bands' shares.
+            foreach (var c in s.Cells.Where(c => c.Space == p.Id))
+                counted -= s.Heights.TryGetValue(c.Id, out var h) ? h.Low * (1 - cl) + h.Reduced * (1 - cr) : 0;
         }
         return (JsonNode)new JsonObject
         {
             ["id"] = p.Id, ["kind"] = p.Kind, ["function"] = p.Function, ["name"] = p.DisplayName, ["target"] = p.Target,
-            ["area"] = Math.Round(total, 4), ["storeys"] = per, ["style"] = (string?)(read.Spec["programme"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == p.Id)?["style"],
+            ["area"] = Math.Round(total, 4), ["counted"] = Math.Round(total + counted, 4), ["storeys"] = per, ["style"] = (string?)(read.Spec["programme"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == p.Id)?["style"],
         };
     })]);
 
@@ -461,9 +476,9 @@ public static class Shells
         {
             var s = read.Storeys[i];
             if (s.Heights.Count == 0) continue;
-            var a = AtticJson(s);
+            var a = AtticJson(s, read.Spec);
             list.Add(new LayoutCheck($"clear height on {s.Storey.Name}", "height", (double)a["low"]! < 1e-6 && (double)a["reduced"]! < 1e-6,
-                $"On {s.Storey.Name}: {M((double)a["full"]!)} m² at {M2(hi)} m or more, {M((double)a["reduced"]!)} m² between {M2(lo)} and {M2(hi)} m, {M((double)a["low"]!)} m² under {M2(lo)} m ({(read.Spec["attic"] != null ? "your limits" : "Lapin's indicative limits")}).",
+                $"On {s.Storey.Name}: {M((double)a["full"]!)} m² at {M2(hi)} m or more, {M((double)a["reduced"]!)} m² between {M2(lo)} and {M2(hi)} m, {M((double)a["low"]!)} m² under {M2(lo)} m ({(read.Spec["attic"] != null ? "your limits" : "Lapin's indicative limits")}); the rooms' net areas count {M((double)a["counted"]!)} m² ({(read.Spec["attic"]?["count"] != null ? "your rule" : "Lapin's indicative rule: the band under the lower limit left out")}).",
                 [.. s.Heights.Keys], [ShellLayout.Label(i)], 0, "shell"));
         }
         if (ShellRooms.Programme(read.Spec).Count > 0)

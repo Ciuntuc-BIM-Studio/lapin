@@ -261,7 +261,7 @@ public static partial class LayoutBuild
                 {
                     var key = $"{s.Name}|space|{sp.Space.Id}";
                     string id;
-                    if (SpaceKinds.Inside(sp.Space.Kind)) id = Room(storey.Id, sp, key, built, s.Name);
+                    if (SpaceKinds.Inside(sp.Space.Kind)) { id = Room(storey.Id, sp, key, built, s.Name); MarkClearHeights(s.Name, id); }
                     else
                     {
                         var outline = sp.Outline.First(l => !l.Hole);
@@ -317,6 +317,15 @@ public static partial class LayoutBuild
         }
 
         static Vec2 V(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
+
+        /// <summary>A room under a sloped top (a shell's attic, decision 3750): the top it is measured under, so its net area counts as the rule says.</summary>
+        void MarkClearHeights(string label, string roomId)
+        {
+            if (rules[ClearHeights.Key]?[label] is not JsonObject top || ctx.Model.Get(roomId) is not { } room) return;
+            var attrs = room.CloneAttrs();
+            attrs[ClearHeights.Key] = top.DeepClone();
+            ctx.Replace(room.With(attrs: attrs));
+        }
 
         /// <summary>A room's net floor area as the build reports it: what its stamp, schedule and IFC quantities read.</summary>
         double NetOf(Entity room, Rooms.Outline o) => Rooms.MeasuresOf(room, o, ctx.Model).NetArea;

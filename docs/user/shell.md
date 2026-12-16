@@ -89,7 +89,9 @@ Once a room is given cells, the build places its doors and windows by function, 
 
 ## Attics, roofs and double heights
 
-**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too.
+**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too. The areas are exact: each cell is cut by the body's faces and by the lines where each face is at the two limits.
+
+**What a room's area counts.** A room built under a sloped top leaves the band under the lower limit out of its **net area** (Lapin's indicative rule: the low band counts 0, the band between the limits in full). Its stamp, its schedule, the usable area and its IFC quantities (`NetFloorArea`, with the three bands and the area left out in Lapin's own `Lapin_SpaceClearHeightQuantities`) read that same number. Your own rule (say, half the reduced band) is set in Python with `.attic_counts(low=0, reduced=0.5)`.
 
 ![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
 
@@ -157,7 +159,7 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 - A wall moved by hand is kept or replaced; it does not move its knife yet.
 - A diagonal knife is moved by deleting and drawing it again.
 - A side moves as a whole: you cannot yet move part of a side.
-- Push and pull in 3D is not there yet. The clear heights are sampled every 10 cm, so the areas by band are close, not exact.
+- Push and pull in 3D is not there yet.
 - The body's own sketch is edited through its parameters only. Editing it in the Parts editor comes later.
 
 In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).
