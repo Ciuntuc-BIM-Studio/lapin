@@ -20,6 +20,7 @@ import { PendingDialog } from '../core/PendingDialog';
 import { newElement, typedBy } from './NewElement';
 import { SkirtingThumb } from './Thumbs';
 import { PROFILES, profilePath, type SkirtingSpec } from './skirtingProfile';
+import { ProfilePicker, ProfilePreview as OutlinePreview, profileShape } from '../core/ProfilesDialog';
 import { createScheduleOf } from '../../shell/fieldSchedule';
 import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
 
@@ -83,6 +84,8 @@ export function SkirtingTypesDialog() {
   const catalog = info?.catalogs['architecture.skirtings'] as unknown as { spec: SkirtingSpec; library: SkirtingSpec[] } | undefined;
   const [editing, setEditing] = useState<string | null>(typeToEdit('skirtingTypes') ?? types[0]?.id ?? null);
   const [spec, setSpec] = useState<SkirtingSpec | null>(null);
+  // A custom profile (docs/plan-profile-manager.md, P4): the project profile the type is swept with.
+  const [profileId, setProfileId] = useState<string | null>(null);
   // What a new type starts from (a new object on each New…, so the editor reloads).
   const [fresh, setFresh] = useState<{ from: SkirtingSpec | null }>({ from: null });
   const modelRef = useRef(model);
@@ -91,14 +94,18 @@ export function SkirtingTypesDialog() {
     const t = editing ? modelRef.current.nodes.get(editing) : undefined;
     const s = (t?.props.spec as unknown as SkirtingSpec | undefined) ?? fresh.from ?? catalog?.spec ?? null;
     setSpec(s ? structuredClone(s) : null);
+    setProfileId(typeof t?.props.profileId === 'string' ? t.props.profileId : null);
   }, [editing, catalog, fresh]);
   if (!spec || !catalog) return <PendingDialog title="Skirting types" />;
   const set = (patch: Partial<SkirtingSpec>) => setSpec({ ...spec, ...patch });
   const close = () => useUi.setState({ dialog: null });
+  const custom = spec.profile === 'custom';
   const save = async () => {
-    if (editing) await execute('architecture.updateSkirtingType', { id: editing, spec });
-    else { const r = await execute('architecture.createSkirtingType', { spec }) as { id?: string } | null; if (r?.id) setEditing(r.id); }
+    const profile = custom && profileId ? { profileId } : {};
+    if (editing) await execute('architecture.updateSkirtingType', { id: editing, spec, ...profile });
+    else { const r = await execute('architecture.createSkirtingType', { spec, ...profile }) as { id?: string } | null; if (r?.id) setEditing(r.id); }
   };
+  const customShape = custom && profileId ? profileShape(nodes.get(profileId)) : null;
   const fromLibrary = async (name: string) => {
     const r = await execute('architecture.skirtingTypeFromLibrary', { name }) as { id?: string } | null;
     if (r?.id) setEditing(r.id);
@@ -123,26 +130,30 @@ export function SkirtingTypesDialog() {
           </ul>
           <div className="type-edit">
             <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
-              <ProfilePreview spec={spec} />
+              {custom ? <OutlinePreview shape={customShape} /> : <ProfilePreview spec={spec} />}
               <div className="grow">
                 <label className="field-line"><span className="eyebrow">Name</span><input value={spec.name} onChange={(e) => set({ name: e.target.value })} /></label>
                 <label className="field-line"><span className="eyebrow">Profile</span>
                   <select data-field="skirting-profile" value={spec.profile} onChange={(e) => set({ profile: e.target.value as SkirtingSpec['profile'] })}>
                     {PROFILES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                   </select></label>
+                {custom && <div className="field-line"><span className="eyebrow">Custom profile</span>
+                  <ProfilePicker use="skirting" value={profileId} onPick={setProfileId} testId="skirting-custom-profile" /></div>}
               </div>
             </div>
-            <label className="field-line"><span className="eyebrow">Height</span>
-              <LengthField testId="skirting-height" metres={spec.height} min={0.04} max={0.3} onCommit={(m) => { if (m != null) set({ height: m }); }} /></label>
-            <label className="field-line"><span className="eyebrow">Thickness</span>
-              <LengthField testId="skirting-thickness" metres={spec.thickness} min={0.005} max={0.04} onCommit={(m) => { if (m != null) set({ thickness: m }); }} /></label>
+            {custom ? <p className="muted small">Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.</p> : <>
+              <label className="field-line"><span className="eyebrow">Height</span>
+                <LengthField testId="skirting-height" metres={spec.height} min={0.04} max={0.3} onCommit={(m) => { if (m != null) set({ height: m }); }} /></label>
+              <label className="field-line"><span className="eyebrow">Thickness</span>
+                <LengthField testId="skirting-thickness" metres={spec.thickness} min={0.005} max={0.04} onCommit={(m) => { if (m != null) set({ thickness: m }); }} /></label>
+            </>}
             <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={spec.material} onChange={(material) => set({ material })} /></label>
             <label className="field-line"><span className="eyebrow">Colour</span><ColourField value={spec.color} onChange={(v) => set({ color: v })} /></label>
             <p className="muted small">A skirting in room runs round the room along the walls’ faces and stops at each door.</p>
             <div className="row joinery-actions">
               <span className="grow" />
               {editing && <button type="button" className="btn" onClick={() => useUi.setState({ skirtingTypeId: editing })}>Place with it</button>}
-              <button type="button" className="btn primary" onClick={() => void save()}>{editing ? 'Save type' : 'Create type'}</button>
+              <button type="button" className="btn primary" disabled={custom && !profileId} onClick={() => void save()}>{editing ? 'Save type' : 'Create type'}</button>
             </div>
             {error && <p className="error-text" role="alert">{error}</p>}
           </div>
@@ -179,7 +190,10 @@ export function SkirtingSection({ node }: { node: NodeDto }) {
         </select>
         <button type="button" className="link small" onClick={() => openTypeDialog('skirtingTypes', type?.id)}>Skirting types…</button>
       </label>
-      {spec && <div className="row" style={{ gap: 8 }}><ProfilePreview spec={spec} size={64} /><span className="small">{PROFILES.find((p) => p.id === spec.profile)?.label}</span></div>}
+      {spec && <div className="row" style={{ gap: 8 }}>
+        {spec.profile === 'custom' ? <OutlinePreview shape={profileShape(type ?? undefined)} size={64} /> : <ProfilePreview spec={spec} size={64} />}
+        <span className="small">{spec.profile === 'custom' && type?.props.profile ? <span data-no-i18n>{String((type.props.profile as { name?: string }).name ?? '')}</span> : PROFILES.find((p) => p.id === spec.profile)?.label}</span>
+      </div>}
       <dl className="fields">
         <dt>Doors</dt>
         <dd><label className="check"><input type="checkbox" checked={gaps} disabled={!node.editable} onChange={(e) => set({ gaps: e.target.checked })} /><span>Gaps at the doors</span></label></dd>

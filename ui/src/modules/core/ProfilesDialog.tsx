@@ -23,12 +23,14 @@ import { ProfileManagerTabs, UsesChips } from './profileLibraries/ManagerParts';
 import { asSweepShape, type ProfileJson as LibraryProfile, type Ring } from './profileLibraries/model';
 import { formatPoints, parsePoints, profileArea, profileSize, profileSvg, type CatalogueProfile, type ProfileJson } from './profiles';
 
-export type ProfileUse = 'sweep' | 'reveal' | 'footing' | 'kerb' | 'channel' | 'wallEnd';
+export type ProfileUse = 'sweep' | 'reveal' | 'footing' | 'kerb' | 'channel' | 'wallEnd' | 'skirting';
 const USES: { id: ProfileUse; label: string }[] = [
   { id: 'sweep', label: 'Wall sweep' }, { id: 'reveal', label: 'Wall reveal' }, { id: 'footing', label: 'Strip footing' }, { id: 'kerb', label: 'Kerb' },
   { id: 'channel', label: 'Drainage channel' },
   // Forum topic 396: a wall's free end in plan, its top edge on the end, its left side layer 1's face (Shape at start / end: Custom profile).
   { id: 'wallEnd', label: 'Wall end' },
+  // A skirting type's custom profile (docs/plan-profile-manager.md, P4): u out of the wall's face, v up from the floor.
+  { id: 'skirting', label: 'Skirting' },
 ];
 
 export const profileCatalogue = (): CatalogueProfile[] =>

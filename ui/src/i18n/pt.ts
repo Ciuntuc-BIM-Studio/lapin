@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
+  "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sua altura e espessura são as do perfil: u para fora da face da parede, v para cima a partir do piso, o ponto de inserção na face, no piso. Mudar o perfil (Gerenciar → Perfis) muda todos os rodapés do tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).
   "Section profiles": "Perfis de seção",
   "2D profiles": "Perfis 2D",

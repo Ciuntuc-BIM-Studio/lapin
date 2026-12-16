@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
+  "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ความสูงและความหนาเป็นของโปรไฟล์: u ออกจากผิวผนัง v ขึ้นจากพื้น จุดแทรกอยู่บนผิวที่ระดับพื้น การเปลี่ยนโปรไฟล์ (จัดการ → โปรไฟล์) จะเปลี่ยนบัวพื้นทั้งหมดของประเภทนี้.",
   // The profile manager (docs/plan-profile-manager.md, P1).
   "Section profiles": "โปรไฟล์หน้าตัด",
   "2D profiles": "โปรไฟล์ 2D",

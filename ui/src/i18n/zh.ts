@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
+  "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
   // The profile manager (docs/plan-profile-manager.md, P1).
   "Section profiles": "截面型材",
   "2D profiles": "二维型材",

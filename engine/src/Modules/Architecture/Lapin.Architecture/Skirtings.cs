@@ -11,11 +11,15 @@ namespace Lapin.Architecture;
 /// A skirting board's type (a tester's report #61, decision 254): its <see cref="Profile"/> — "flush" (square, a tile's
 /// cut edge), "bevelled" (MDF, a sloped top), "moulded" (wooden, an ogee at the top), "cove" (metal: a thin plate with a
 /// curved foot), "pencil" (a half-round top) or "bullnose" (the top front edge rounded) — its height and thickness, its
-/// material (a project material, by name) and colour.
+/// material (a project material, by name) and colour. "custom" (the profile manager, docs/plan-profile-manager.md P4): a project
+/// profile (<see cref="Profiles"/>, decision 297) the type keeps a copy of (<c>profile</c>, <c>profileId</c> beside its spec), its
+/// height and thickness then the profile's own; the six coded shapes stay the built-in ones, with the same output.
 /// </summary>
 public sealed record SkirtingSpec(string Name, string Profile = "bevelled", double Height = 0.08, double Thickness = 0.012, string Material = "MDF", string Color = "#f2efe8")
 {
+    /// <summary>The coded shapes (the built-in ones); <see cref="Custom"/> beside them takes a project profile.</summary>
     public static readonly string[] Profiles = ["flush", "bevelled", "moulded", "cove", "pencil", "bullnose"];
+    public const string Custom = "custom";
     public static SkirtingSpec Default(string name = "MDF 80 bevelled") => new(name);
 
     /// <summary>The ready-made types the Skirting types dialog offers.</summary>
@@ -37,10 +41,12 @@ public sealed record SkirtingSpec(string Name, string Profile = "bevelled", doub
         {
             var s = node?.Deserialize(ArchitectureJson.Default.SkirtingSpec);
             if (s is null || s.Name is null) return null;
+            // A custom profile's sizes are its own (a cornice under the ceiling, a deep plinth): only kept sensible.
+            var custom = s.Profile == "custom";
             return s with
             {
-                Profile = Profiles.Contains(s.Profile) ? s.Profile : "flush",
-                Height = Math.Clamp(s.Height, 0.04, 0.3), Thickness = Math.Clamp(s.Thickness, 0.005, 0.04),
+                Profile = Profiles.Contains(s.Profile) || custom ? s.Profile : "flush",
+                Height = custom ? Math.Clamp(s.Height, 0.005, 1) : Math.Clamp(s.Height, 0.04, 0.3), Thickness = custom ? Math.Clamp(s.Thickness, 0.001, 0.5) : Math.Clamp(s.Thickness, 0.005, 0.04),
                 Material = string.IsNullOrWhiteSpace(s.Material) ? "MDF" : s.Material.Trim(),
                 Color = string.IsNullOrWhiteSpace(s.Color) ? "#f2efe8" : s.Color,
             };
@@ -84,16 +90,27 @@ public static class Skirtings
             ["profiles"] = new JsonArray(SkirtingSpec.Profiles.Select(x => (JsonNode)x).ToArray()),
         });
 
+        // {spec, profileId? | catalog?, params? | profile?}: a custom profile (spec.profile "custom") is a project profile, as a wall sweep's.
         r.Command("createSkirtingType", "New skirting type", (ctx, a) =>
         {
             var spec = SkirtingSpec.From(a["spec"]) ?? throw new CommandException("The skirting type cannot be read.");
-            return new JsonObject { ["id"] = CreateType(ctx, spec).Id };
+            var attrs = new JsonObject();
+            spec = WithProfile(ctx, attrs, spec, a);
+            var type = CreateType(ctx, spec);
+            if (attrs.Count > 0)
+            {
+                var ta = type.CloneAttrs();
+                foreach (var (k, v) in attrs) ta[k] = v?.DeepClone();
+                ctx.Replace(type.With(attrs: ta));
+            }
+            return new JsonObject { ["id"] = type.Id };
         });
         r.Command("updateSkirtingType", "Change skirting type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["id"], TypeClass);
             var spec = SkirtingSpec.From(a["spec"]) ?? throw new CommandException("The skirting type cannot be read.");
             var attrs = type.CloneAttrs();
+            spec = WithProfile(ctx, attrs, spec, a);
             attrs["spec"] = spec.ToJson();
             attrs["material"] = EnsureMaterial(ctx, spec).Id;
             ctx.Replace(type.With(name: spec.Name, attrs: attrs));
@@ -249,8 +266,18 @@ public static class Skirtings
 
     // ------------------------------------------------------------ types
 
-    public static SkirtingSpec SpecOf(IModelView m, Entity s) =>
-        (m.RelatingOf(s.Id, IfcClass.RelDefinesByType) is { } t ? SkirtingSpec.From(t.Attrs["spec"]) : null) ?? SkirtingSpec.Default();
+    public static SkirtingSpec SpecOf(IModelView m, Entity s)
+    {
+        var t = m.RelatingOf(s.Id, IfcClass.RelDefinesByType);
+        var spec = (t != null ? SkirtingSpec.From(t.Attrs["spec"]) : null) ?? SkirtingSpec.Default();
+        // A custom profile's height and thickness are worked out from it, so a profile changed (Manage → Profiles) is followed.
+        if (spec.Profile == "custom" && t != null && ProfileShape.From(t.Attrs[Profiles.Key]) is { } shape)
+        {
+            var (_, u1, _, v1) = shape.Bounds;
+            spec = spec with { Height = u1 > 0 && v1 > 0 ? v1 : spec.Height, Thickness = u1 > 0 ? u1 : spec.Thickness };
+        }
+        return spec;
+    }
 
     static Entity CreateType(ICommandContext ctx, SkirtingSpec spec)
     {
@@ -282,6 +309,39 @@ public static class Skirtings
     }
 
     // ------------------------------------------------------------ the profile
+
+    /// <summary>
+    /// A type's custom profile set from the command's arguments (<see cref="Profiles.FromArgs"/>), or the one it keeps; its height
+    /// and thickness then the profile's. Not custom: the profile it kept is let go (the coded shapes need none).
+    /// </summary>
+    static SkirtingSpec WithProfile(ICommandContext ctx, JsonObject attrs, SkirtingSpec spec, JsonObject a)
+    {
+        if (spec.Profile != "custom")
+        {
+            attrs.Remove(Profiles.Key);
+            attrs.Remove(Profiles.IdKey);
+            return spec;
+        }
+        if (Profiles.FromArgs(ctx, a) is { } chosen) Profiles.Assign(attrs, chosen.Shape, chosen.Id);
+        var shape = ProfileShape.From(attrs[Profiles.Key]) ?? throw new CommandException("A custom skirting needs its profile: choose one (Manage → Profiles).");
+        var (_, u1, _, v1) = shape.Bounds;
+        return spec with { Height = Math.Round(v1, 9), Thickness = Math.Round(u1, 9) };
+    }
+
+    /// <summary>
+    /// The board's section of a skirting (its type's): a custom profile as its type keeps it (u out of the wall's face, v up from the
+    /// floor, about its insertion point), else the coded shape of <see cref="Profile(SkirtingSpec)"/>.
+    /// </summary>
+    public static List<Vec2> ProfileOf(IModelView m, Entity s)
+    {
+        var spec = SpecOf(m, s);
+        if (spec.Profile == "custom" && m.RelatingOf(s.Id, IfcClass.RelDefinesByType) is { } t && ProfileShape.From(t.Attrs[Profiles.Key]) is { } shape)
+            return shape.Outline();
+        return Profile(spec);
+    }
+
+    /// <summary>A skirting's section area (m²), its custom profile's when it has one.</summary>
+    public static double AreaOf(IModelView m, Entity s) => Math.Abs(Polygon2.SignedArea(ProfileOf(m, s)));
 
     /// <summary>
     /// The board's section as a polygon anticlockwise in (d, z): d from the wall's face (0) out to the thickness, z from the
@@ -598,7 +658,7 @@ public static class Skirtings
         var runs = Runs(s, m, services);
         if (runs.Count == 0) return new ElementGeometry([], Diagnostics: ["The skirting has no line: its room has no outline, or it was drawn without one."]);
         var spec = SpecOf(m, s);
-        var profile = Profile(spec);
+        var profile = ProfileOf(m, s);
         var z = BaseZ(s, m, services);
         var solids = runs.Select(x => Sweep(x.Run, profile, x.Side, z)).OfType<Solid>().ToList();
         var parts = new List<GeometryPart>();

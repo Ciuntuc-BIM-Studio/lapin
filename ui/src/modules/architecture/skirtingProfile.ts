@@ -3,7 +3,8 @@
  * (d, z), d from the wall's face out to the thickness, z from the floor up to the height; and its preview as an SVG path.
  */
 
-export type SkirtingProfile = 'flush' | 'bevelled' | 'moulded' | 'cove' | 'pencil' | 'bullnose';
+/** `custom`: a project profile (Manage → Profiles) the type keeps a copy of (docs/plan-profile-manager.md, P4). */
+export type SkirtingProfile = 'flush' | 'bevelled' | 'moulded' | 'cove' | 'pencil' | 'bullnose' | 'custom';
 
 export interface SkirtingSpec { name: string; profile: SkirtingProfile; height: number; thickness: number; material: string; color: string }
 
@@ -14,6 +15,7 @@ export const PROFILES: { id: SkirtingProfile; label: string }[] = [
   { id: 'cove', label: 'Cove foot (metal)' },
   { id: 'pencil', label: 'Pencil round' },
   { id: 'bullnose', label: 'Bullnose' },
+  { id: 'custom', label: 'Custom profile' },
 ];
 
 type P = [number, number];
