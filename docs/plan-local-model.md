@@ -35,13 +35,13 @@ Sursele, toate MIT: catalogul de comenzi (`catalogue.json`), ghidul `docs/user` 
 - **L5. Integrare.** Modelul servit local prin Ollama pentru asistentul din aplicație și pentru puntea MCP; în Preferences, un model recomandat și un buton de descărcare. Nimic nu pleacă din calculator.
 - **L6. Distribuire.** Se decide separat (§6): unde stau greutățile ajustate (lapinbim.com, Hugging Face, extensie din magazin), sub ce licență, cu ce marcaj „indicativ”.
 
-## 6. Decizii pentru Ionuț
+## 6. Deciziile lui Ionuț (16.12.2026)
 
-1. Baza: Devstral Small 2 (24 de miliarde) sau un model Mistral mai mic, mai ușor de ajustat și de servit pe calculatoarele utilizatorilor?
-2. Se distribuie greutățile ajustate utilizatorilor sau doar metoda (scripturile de date și de antrenare, MIT)?
-3. Scopul principal: asistentul din aplicație sau ajutorul de scripturi pentru dezvoltator?
-4. Cât ocupă mașina asta, pe durata antrenării (ore până la o zi, nemăsurat)?
-5. Româna: se face un set de evaluare în română verificat de un om?
+1. **Baza: Devstral Small 2** (24 de miliarde). Licența se citește totuși pe card în L0.
+2. **Distribuire: întâi doar metoda** (scripturile de date și de antrenare, MIT), „care e mai ușor”; greutățile ajustate se distribuie mai târziu, dacă licența bazei o permite. *Interpretarea lui Claude a răspunsului „care e mai ușor”; de confirmat.*
+3. **Scopul principal: asistentul din aplicație**, inclusiv modelarea (comenzi) și scripturile, nu numai întrebări.
+4. **Mașina:** antrenarea se face seara, cu Mac-ul descărcat de alte lucruri (fără agenți în paralel pe durata ei). Duratele rămân de măsurat în L3.
+5. **Primul experiment: română și engleză.** Setul de evaluare are cereri în ambele limbi, cu un eșantion în română verificat de un om (în L1).
 
 ## 7. Riscuri
 
