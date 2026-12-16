@@ -33,6 +33,11 @@ public static class ShellLayout
         public JsonObject Raw { get; init; } = new();
         /// <summary>The double heights' openings by storey label (stage 7): <c>{label: [loop…]}</c> (the build's <c>rules.voids</c>).</summary>
         public JsonObject Voids { get; init; } = new();
+        /// <summary>
+        /// The grid storeys whose storey below is a cut one, by label: <c>{label: {below, terraces: [{key, loop, area, open}]}}</c>
+        /// (the build's <c>rules.below</c>): their terraces against that storey, not the grid storey before them in the text.
+        /// </summary>
+        public JsonObject Below { get; init; } = new();
         /// <summary>The attic storeys' tops by label (decision 3755): what each room built there carries (<see cref="ClearHeights.Key"/>), the build's <c>rules.clearHeights</c>.</summary>
         public JsonObject Attic { get; init; } = new();
     }
@@ -84,6 +89,7 @@ public static class ShellLayout
         var storeys = new JsonObject();
         var fix = new List<(string, char, double)>();
         var raw = new JsonObject();
+        var below = new JsonObject();
         var voidEdges = new List<string>();
         var voidLoops = new JsonObject();
         for (var i = 0; i < read.Storeys.Count; i++)
@@ -98,6 +104,9 @@ public static class ShellLayout
                 continue;
             }
             var g = s.Grid;
+            // A grid storey over a cut one: its terraces against that storey (the text knows only the grid storeys).
+            if (i > 0 && read.Storeys[i - 1].Grid == null)
+                below[label] = new JsonObject { ["below"] = Label(i - 1), ["terraces"] = ShellRaw.TerracesOf(s, label) };
             // Lines Adjust keeps: the footprint's sides (the body is the source), the axes, the knives at a notebook's value.
             foreach (var r in s.Rings)
                 for (var k = 0; k < r.Points.Count; k++)
@@ -158,7 +167,7 @@ public static class ShellLayout
             };
         }
         var inputs = read.Spec["inputs"]?.DeepClone() as JsonObject ?? new JsonObject();
-        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw, Voids = voidLoops, Attic = attic };
+        return new Result(sb.ToString(), storeys, inputs, fix, cellSpaces, anyAssigned, programme.Any(p => p.Kind == SpaceKinds.Stair && used.Contains(p.Id))) { Raw = raw, Voids = voidLoops, Attic = attic, Below = below };
     }
 
     static JsonArray Pt(Lapin.Geometry.Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));

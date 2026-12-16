@@ -42,16 +42,93 @@ public static class ShellRaw
     }
 
     /// <summary>A cut storey's walls, floors, voids, spaces and terraces (<c>rules.raw[label]</c>).</summary>
-    public static JsonObject Of(ShellRead read, int index, string label, Dictionary<string, string> spaces, List<LayoutSpace> programme)
+    public static JsonObject Of(ShellRead read, int index, string label, Dictionary<string, string> spaces, List<LayoutSpace> programme) =>
+        Core(read, index, label, spaces, programme, out _);
+
+    /// <summary>
+    /// A cut storey's boundaries with their roles, for the roles brush (readShell's <c>roles</c>, as a grid storey's): each piece
+    /// <c>{a: [x, y], b: [x, y], dir: x | y | d, low, high, role, override}</c>: its two ends; <c>dir</c> <c>x</c> a line at an x
+    /// (a → b northward or southward), <c>y</c> a line at a y, <c>d</c> a leaning line (a leaning side, a diagonal knife); <c>low</c>
+    /// the space on the left of a → b, <c>high</c> the one on its right (<c>outside</c> beyond the footprint); the role it builds
+    /// with, from code or the shell's own edges (<c>override</c>). The pieces are the stretches between two cells of different
+    /// spaces and the footprint's sides by the space inside, cut where an edge's piece starts or ends. Pieces with no role (none)
+    /// are left out, as a grid storey's.
+    /// </summary>
+    public static JsonArray Roles(ShellRead read, int index, string label, Dictionary<string, string> spaces, List<LayoutSpace> programme)
+    {
+        Core(read, index, label, spaces, programme, out var pieces);
+        return pieces;
+    }
+
+    /// <summary>
+    /// A storey's piece edges (<c>{dir, at, from, to}</c> or <c>{p, q}</c>, ShellRooms.Piece) as two points each, with their role,
+    /// in the order given (a later one wins where two overlap).
+    /// </summary>
+    static List<(Vec2 P, Vec2 Q, string Role)> PieceEdges(JsonObject spec, string storeyId)
+    {
+        var o = new List<(Vec2, Vec2, string)>();
+        foreach (var e in (spec["edges"] as JsonArray ?? []).OfType<JsonObject>().Where(e => (string?)e["storeyId"] == storeyId))
+        {
+            if (ShellRooms.Piece(e) is not { } piece || (string?)e["role"] is not { } role) continue;
+            o.Add((ShellRooms.PieceEnds(piece).P, ShellRooms.PieceEnds(piece).Q, role));
+        }
+        return o;
+    }
+
+    /// <summary>
+    /// A stretch a → b with a role, cut where the piece edges along its line start or end, those inside taking the piece's role:
+    /// (t from, t to along a → b, role, whether an edge gave it).
+    /// </summary>
+    static List<(double T0, double T1, string Role, bool Over)> Painted(Vec2 a, Vec2 b, string role, bool over, List<(Vec2 P, Vec2 Q, string Role)> pieces)
+    {
+        var len = (b - a).Length;
+        var o = new List<(double T0, double T1, string Role, bool Over)> { (0, len, role, over) };
+        if (len < 1e-9) return o;
+        var d = (b - a) * (1 / len);
+        foreach (var (p, q, r) in pieces)
+        {
+            if (Math.Abs(Vec2.Cross(d, p - a)) > 1e-3 || Math.Abs(Vec2.Cross(d, q - a)) > 1e-3) continue;
+            var (tp, tq) = (Vec2.Dot(p - a, d), Vec2.Dot(q - a, d));
+            var (lo, hi) = (Math.Max(0, Math.Min(tp, tq)), Math.Min(len, Math.Max(tp, tq)));
+            if (hi - lo < 1e-4) continue;
+            var next = new List<(double T0, double T1, string Role, bool Over)>();
+            foreach (var x in o)
+            {
+                if (x.T1 <= lo + 1e-9 || x.T0 >= hi - 1e-9) { next.Add(x); continue; }
+                if (x.T0 < lo - 1e-9) next.Add((x.T0, lo, x.Role, x.Over));
+                next.Add((Math.Max(x.T0, lo), Math.Min(x.T1, hi), r, true));
+                if (x.T1 > hi + 1e-9) next.Add((hi, x.T1, x.Role, x.Over));
+            }
+            o = next;
+        }
+        // Joined again where the role goes on.
+        var joined = new List<(double T0, double T1, string Role, bool Over)>();
+        foreach (var x in o)
+            if (joined.Count > 0 && joined[^1].Role == x.Role && joined[^1].Over == x.Over && Math.Abs(joined[^1].T1 - x.T0) < 1e-9) joined[^1] = (joined[^1].T0, x.T1, x.Role, x.Over);
+            else joined.Add(x);
+        return joined;
+    }
+
+    static string DirOf(Vec2 a, Vec2 b) => Math.Abs(a.X - b.X) < 1e-6 ? "x" : Math.Abs(a.Y - b.Y) < 1e-6 ? "y" : "d";
+
+    static JsonObject Core(ShellRead read, int index, string label, Dictionary<string, string> spaces, List<LayoutSpace> programme, out JsonArray pieces)
     {
         var s = read.Storeys[index];
         Kind KindOf(string space) => space.StartsWith($"v{index + 1}_", StringComparison.Ordinal) ? Kind.Void
             : programme.FirstOrDefault(p => p.Id == space)?.Kind == SpaceKinds.Outdoor ? Kind.Outdoor : Kind.Room;
         var cells = s.Cells;
         string Sp(ShellCell c) => spaces[c.Id];
-        var edgeRoles = (read.Spec["edges"] as JsonArray ?? []).OfType<JsonObject>().Where(e => (string?)e["storeyId"] == s.Storey.Id)
+        var mine = (read.Spec["edges"] as JsonArray ?? []).OfType<JsonObject>().Where(e => (string?)e["storeyId"] == s.Storey.Id).ToList();
+        var edgeRoles = mine.Where(e => ShellRooms.Piece(e) == null)
             .Select(e => ((string?)e["a"] ?? "", (string?)e["b"] ?? "", (string?)e["role"] ?? SegmentRoles.Partition)).ToList();
         string? EdgeRole(string a, string b) => edgeRoles.Where(e => (e.Item1 == a && e.Item2 == b) || (e.Item1 == b && e.Item2 == a)).Select(e => e.Item3).LastOrDefault();
+        var pieceEdges = PieceEdges(read.Spec, s.Storey.Id);
+        var roles = pieces = new JsonArray();
+        void Piece(Vec2 a, Vec2 b, string low, string high, string role, bool over)
+        {
+            if (role == SegmentRoles.None) return;
+            roles.Add((JsonNode)new JsonObject { ["a"] = Pt(a), ["b"] = Pt(b), ["dir"] = DirOf(a, b), ["low"] = low, ["high"] = high, ["role"] = role, ["override"] = over });
+        }
 
         var walls = new JsonArray();
         // Each space's sides: (a, b, role, other), the space on the left of a → b.
@@ -60,6 +137,7 @@ public static class ShellRaw
             (sides.TryGetValue(space, out var l) ? l : sides[space] = []).Add((a, b, role, other));
 
         // The footprint's sides: cut where the cell inside changes; a wall where a room or a double height is inside, joined by role.
+        // The shell's edges give a stretch another role: the whole boundary between its space and outside, or a piece of the side.
         for (var ri = 0; ri < s.Rings.Count; ri++)
         {
             var p = s.Rings[ri].Points;
@@ -77,20 +155,27 @@ public static class ShellRaw
                             stretches.Add((Math.Min(t0, t1), Math.Max(t0, t1), Sp(c)));
                         }
                 stretches.Sort((x, y) => x.T0.CompareTo(y.T0));
-                // The spaces' sides (joined while the space goes on), then the walls (joined while the role goes on).
-                var bySpace = Join(stretches, x => x.Space);
-                foreach (var (t0, t1, space) in bySpace)
+                // Each stretch by space, with its role: none along an outdoor space, else a shell wall, unless an edge says otherwise.
+                var painted = new List<(double T0, double T1, string Space, string Role, bool Over)>();
+                foreach (var (t0, t1, space) in Join(stretches, x => x.Space))
                 {
                     var role = KindOf(space) == Kind.Outdoor ? SegmentRoles.None : SegmentRoles.Shell;
-                    SideOf(space, a + d * t0, a + d * t1, role, LayoutText.Outside);
+                    var over = false;
+                    if (EdgeRole(space, LayoutText.Outside) is { } given) (role, over) = (given, true);
+                    foreach (var x in Painted(a + d * t0, a + d * t1, role, over, pieceEdges)) painted.Add((t0 + x.T0, t0 + x.T1, space, x.Role, x.Over));
                 }
-                var byRole = Join(stretches.Select(x => (x.T0, x.T1, Space: KindOf(x.Space) == Kind.Outdoor ? "" : SegmentRoles.Shell)).ToList(), x => x.Space)
-                    .Where(x => x.Item3.Length > 0).ToList();
+                foreach (var x in painted)
+                {
+                    SideOf(x.Space, a + d * x.T0, a + d * x.T1, x.Role, LayoutText.Outside);
+                    Piece(a + d * x.T0, a + d * x.T1, x.Space, LayoutText.Outside, x.Role, x.Over);
+                }
+                // The walls, joined while the role goes on (none: no wall).
+                var byRole = Join(painted.Select(x => (x.T0, x.T1, Space: x.Role)).ToList(), x => x.Space).Where(x => x.Item3 != SegmentRoles.None).ToList();
                 var full = byRole.Count == 1 && byRole[0].Item1 < 1e-6 && byRole[0].Item2 > len - 1e-6;
                 for (var k = 0; k < byRole.Count; k++)
                 {
                     var key = full ? $"side|{ShellModel.SegmentId(ri, j)}" : $"side|{ShellModel.SegmentId(ri, j)}|{k + 1}";
-                    walls.Add((JsonNode)new JsonObject { ["key"] = key, ["a"] = Pt(a + d * byRole[k].Item1), ["b"] = Pt(a + d * byRole[k].Item2), ["role"] = SegmentRoles.Shell });
+                    walls.Add((JsonNode)new JsonObject { ["key"] = key, ["a"] = Pt(a + d * byRole[k].Item1), ["b"] = Pt(a + d * byRole[k].Item2), ["role"] = byRole[k].Item3 });
                 }
             }
         }
@@ -116,14 +201,23 @@ public static class ShellRaw
                                 (Kind.Outdoor, Kind.Room) or (Kind.Room, Kind.Outdoor) or (Kind.Outdoor, Kind.Void) or (Kind.Void, Kind.Outdoor) => SegmentRoles.Shell,
                                 _ => SegmentRoles.None,
                             };
-                            if (EdgeRole(si, sj) is { } given) role = given;
-                            SideOf(si, u, v, role, sj);
-                            SideOf(sj, v, u, role, si);
-                            if (role == SegmentRoles.None) continue;
-                            // A shell wall has the building on its left: from the outdoor space's side, turned.
-                            var (wa, wb) = role == SegmentRoles.Shell && ki == Kind.Outdoor ? (v, u) : (u, v);
+                            var over = false;
+                            if (EdgeRole(si, sj) is { } given) (role, over) = (given, true);
+                            var parts = Painted(u, v, role, over, pieceEdges);
+                            var dd = (v - u).Normalized();
                             var pair = string.CompareOrdinal(si, sj) < 0 ? $"{si}|{sj}" : $"{sj}|{si}";
-                            walls.Add((JsonNode)new JsonObject { ["key"] = $"{pair}|{cells[i].Id}|{cells[j].Id}", ["a"] = Pt(wa), ["b"] = Pt(wb), ["role"] = role });
+                            for (var k = 0; k < parts.Count; k++)
+                            {
+                                var (pu, pv, r) = (u + dd * parts[k].T0, u + dd * parts[k].T1, parts[k].Role);
+                                SideOf(si, pu, pv, r, sj);
+                                SideOf(sj, pv, pu, r, si);
+                                Piece(pu, pv, si, sj, r, parts[k].Over);
+                                if (r == SegmentRoles.None) continue;
+                                // A shell wall has the building on its left: from the outdoor space's side, turned.
+                                var (wa, wb) = r == SegmentRoles.Shell && ki == Kind.Outdoor ? (pv, pu) : (pu, pv);
+                                var key = $"{pair}|{cells[i].Id}|{cells[j].Id}" + (parts.Count > 1 ? $"|{k + 1}" : "");
+                                walls.Add((JsonNode)new JsonObject { ["key"] = key, ["a"] = Pt(wa), ["b"] = Pt(wb), ["role"] = r });
+                            }
                         }
             }
 
@@ -175,6 +269,23 @@ public static class ShellRaw
         }
 
         // The storey below's roof this storey leaves uncovered: proposed terraces, their open sides away from this storey.
+        var terraces = TerracesOf(s, label);
+
+        return new JsonObject
+        {
+            ["storeyId"] = s.Storey.Id, ["ground"] = index == 0,
+            ["walls"] = walls, ["floors"] = floors, ["voids"] = voids, ["rooms"] = rooms, ["terraces"] = terraces,
+        };
+    }
+
+    /// <summary>
+    /// The storey below's roof a storey leaves uncovered (the shell's own comparison of the two footprints, whatever each storey is):
+    /// <c>[{key, loop, area, open}]</c>, the open sides those away from the storey. A cut storey's (in <c>rules.raw</c>), and a grid
+    /// storey's whose storey below is a cut one (<c>rules.below</c>): the layout's text compares a grid storey only with the grid
+    /// storey before it in the text.
+    /// </summary>
+    public static JsonArray TerracesOf(ShellStorey s, string label)
+    {
         var terraces = new JsonArray();
         var t = 0;
         var footprint = s.Rings.Select(r => r.Points.ToArray()).ToList();
@@ -184,12 +295,7 @@ public static class ShellRaw
                 ["key"] = $"{label}|terrace#{++t}", ["loop"] = Loop(r.Points), ["area"] = Math.Round(r.Area, 6),
                 ["open"] = new JsonArray([.. OpenChains(r.Points, q => Polygon2.Inside(footprint, q), s.Rings.SelectMany(x => x.Points)).Select(c => (JsonNode)Loop(c))]),
             });
-
-        return new JsonObject
-        {
-            ["storeyId"] = s.Storey.Id, ["ground"] = index == 0,
-            ["walls"] = walls, ["floors"] = floors, ["voids"] = voids, ["rooms"] = rooms, ["terraces"] = terraces,
-        };
+        return terraces;
     }
 
     /// <summary>Stretches along a line (t from, t to, what) joined end to end while <paramref name="what"/> stays the same.</summary>

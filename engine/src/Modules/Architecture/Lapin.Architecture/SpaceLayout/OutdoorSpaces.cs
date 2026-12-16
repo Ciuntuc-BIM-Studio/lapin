@@ -78,7 +78,7 @@ public static class OutdoorSpaces
     /// The space's parts made again from its settings and its plan: the old ones taken away, the new ones given their GlobalIds by
     /// their part (the floor, each edge). Nothing when it has no plan (an outdoor space not made by a layout).
     /// </summary>
-    public static List<string> Settle(ICommandContext ctx, Entity space, string? floorType = null)
+    public static List<string> Settle(ICommandContext ctx, Entity space, string? floorType = null, IReadOnlyDictionary<string, string>? taken = null)
     {
         var m = ctx.Model;
         var made = new List<string>();
@@ -89,6 +89,8 @@ public static class OutdoorSpaces
         // Its parts as they are: their ids kept by part, then taken away (a floor last: its openings go with it).
         var old = m.AnyOrder.Where(e => e.Str(OfKey) == space.Id).ToList();
         var ids = old.GroupBy(e => e.Str(PartKey) ?? e.Id).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.Ordinal);
+        // Parts a layout's build took away already (before its walls were made again), their ids by part.
+        foreach (var (part, id) in taken ?? new Dictionary<string, string>()) ids.TryAdd(part, id);
         foreach (var e in old.OrderBy(e => e.Class == IfcClass.Slab ? 1 : 0)) if (m.Get(e.Id) != null) ctx.Remove(e.Id);
 
         string Tag(string id, string part)

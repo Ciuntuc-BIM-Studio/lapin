@@ -21,15 +21,36 @@ public static partial class LayoutBuild
         readonly JsonArray _terraces = [];
         readonly Dictionary<string, JsonObject> _oldOutdoor = new(StringComparer.Ordinal);
 
-        /// <summary>The old outdoor spaces' settings, to keep what the user changed in Properties.</summary>
+        /// <summary>The old outdoor spaces' parts (their floors, railings and parapets) taken away, their ids by space and part.</summary>
+        readonly Dictionary<string, Dictionary<string, string>> _oldParts = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The old outdoor spaces' settings, to keep what the user changed in Properties; their parts taken away now, before the walls
+        /// are made again (a parapet left standing would join the building's walls made after it and cut them short), their ids kept
+        /// by space and part for the parts made again.
+        /// </summary>
         void CaptureOutdoor(List<Entity> olds)
         {
-            foreach (var e in olds.Where(OutdoorSpaces.Is)) _oldOutdoor[KeyOf(e)] = (JsonObject)e.Attrs.DeepClone();
+            foreach (var e in olds.Where(OutdoorSpaces.Is))
+            {
+                _oldOutdoor[KeyOf(e)] = (JsonObject)e.Attrs.DeepClone();
+                var parts = ctx.Model.AnyOrder.Where(x => x.Str(OutdoorSpaces.OfKey) == e.Id).ToList();
+                _oldParts[e.Id] = parts.GroupBy(x => x.Str(OutdoorSpaces.PartKey) ?? x.Id).ToDictionary(g => g.Key, g => g.First().Id, StringComparer.Ordinal);
+                foreach (var x in parts.OrderBy(x => x.Class == IfcClass.Slab ? 1 : 0)) if (ctx.Model.Get(x.Id) != null) ctx.Remove(x.Id);
+            }
         }
 
         /// <summary>Whether every cell of a space lies in a room of another storey (the one below or above).</summary>
         bool Covers(StoreyPlan? other, IEnumerable<(long X1, long Y1, long X2, long Y2)> rects) =>
             other != null && rects.All(r => other.OwnerAt((r.X1 + r.X2) / 2.0, (r.Y1 + r.Y2) / 2.0) is var o && o >= 0 && SpaceKinds.Inside(Prog(o).Kind));
+
+        /// <summary>Whether every cell lies in a room (not an outdoor space) of a cut storey given as it is (<c>rules.raw[label]</c>).</summary>
+        static bool RawCovers(JsonObject raw, IEnumerable<(long X1, long Y1, long X2, long Y2)> rects) =>
+            rects.All(r =>
+            {
+                var p = new Vec2(Mm.M((r.X1 + r.X2) / 2), Mm.M((r.Y1 + r.Y2) / 2));
+                return (raw["rooms"] as JsonArray ?? []).OfType<JsonObject>().Any(x => (string?)x["kind"] != SpaceKinds.Outdoor && x["outdoor"] == null && Polygon2.Contains(Pts(x["loop"]), p));
+            });
 
         /// <summary>
         /// An outdoor space made (its IfcSpace EXTERNAL already drawn as <paramref name="id"/>): its settings written, its floor and
@@ -41,7 +62,10 @@ public static partial class LayoutBuild
             var cells = rects ?? s.Spaces.First(x => x.Space.Id == spaceId).Rects;
             var below = si > 0 ? plan.Storeys[si - 1] : null;
             var above = si + 1 < plan.Storeys.Count ? plan.Storeys[si + 1] : null;
-            SettleOutdoor(spaceId, kind, Shift(outline, built, slabOut: false, core: true), OpenChains(s, outline), id, key, overRoom ?? Covers(below, cells), Covers(above, cells), si == 0);
+            // A storey next to it the text does not hold (a shell's cut storey): its rooms say what is under or over.
+            bool Over(string? label, StoreyPlan? grid) => label != null && rules["raw"]?[label] is JsonObject raw ? RawCovers(raw, cells) : Covers(grid, cells);
+            SettleOutdoor(spaceId, kind, Shift(outline, built, slabOut: false, core: true), OpenChains(s, outline), id, key,
+                overRoom ?? Over(Beside(s.Name, -1), below), Over(Beside(s.Name, +1), above), si == 0 && Beside(s.Name, -1) == null);
         }
 
         /// <summary>
@@ -80,7 +104,7 @@ public static partial class LayoutBuild
                 ["floorType"] = _floorType,
             };
             ctx.Replace(e.With(attrs: attrs, predefinedType: "EXTERNAL"));
-            var parts = OutdoorSpaces.Settle(ctx, ctx.Model.Get(id)!, _floorType);
+            var parts = OutdoorSpaces.Settle(ctx, ctx.Model.Get(id)!, _floorType, _oldParts.GetValueOrDefault(id));
             foreach (var p in parts) Count(ctx.Model.Get(p)!.Class switch { IfcClass.Slab => "outdoorFloors", IfcClass.Wall => "parapets", _ => "outdoorRailings" });
         }
 
@@ -147,8 +171,42 @@ public static partial class LayoutBuild
         /// <summary>The storey below's roof this storey leaves uncovered: said, and built as outdoor terraces when the rules say <c>terraces: "build"</c>.</summary>
         void Terraces(int si, StoreyPlan s, Entity storey, List<(Run Run, string Id)> built, JsonObject rooms, JsonArray areas)
         {
-            if (s.Comparison is not { } c) return;
             var build = rules["terraces"] is JsonValue tv && ((tv.TryGetValue<string>(out var ts) && ts == "build") || (tv.TryGetValue<bool>(out var tb) && tb));
+            // Over a storey the text does not hold (a shell's cut storey): the terraces against that storey, as the shell worked them out.
+            if (rules["below"]?[s.Name] is JsonObject given)
+            {
+                var wallIds = built.Where(x => SegmentRoles.IsWall(x.Run.Role)).Select(x => x.Id).ToList();
+                foreach (var t in (given["terraces"] as JsonArray ?? []).OfType<JsonObject>())
+                {
+                    var key = (string)t["key"]!;
+                    var loop = Pts(t["loop"]);
+                    var entry = new JsonObject
+                    {
+                        ["storey"] = s.Name, ["below"] = (string?)given["below"], ["area"] = Math.Round(Json.Number(t["area"]) ?? 0, 3), ["outdoor"] = new JsonArray(),
+                        ["points"] = Points(loop), ["built"] = build,
+                    };
+                    _terraces.Add((JsonNode)entry);
+                    if (!build) continue;
+                    Wanted.Add(key);
+                    var id = Make(key, Rooms.Class, () => Cmd("architecture.addRoom", new JsonObject
+                    {
+                        ["storeyId"] = storey.Id, ["points"] = Points(ShiftPoly(loop, wallIds, outward: false)), ["name"] = "Terrace", ["function"] = "Terrace",
+                    }));
+                    SettleOutdoor(null, "terrace", ShiftPoly(loop, wallIds, outward: false, core: true), [.. (t["open"] as JsonArray ?? []).Select(Pts)], id, key, true, false, false);
+                    entry["id"] = id;
+                    var name = key[(key.IndexOf('|') + 1)..].Replace("#", "");
+                    rooms[$"{s.Name}/{name}"] = id;
+                    var measured = Rooms.Stored(ctx.Model.Get(id)!);
+                    areas.Add((JsonNode)new JsonObject
+                    {
+                        ["storey"] = s.Name, ["space"] = name, ["id"] = id, ["name"] = "Terrace", ["kind"] = SpaceKinds.Outdoor,
+                        ["target"] = null, ["axes"] = Math.Round(Json.Number(t["area"]) ?? 0, 3), ["net"] = measured == null ? null : Math.Round(measured.NetArea, 3),
+                    });
+                    Count("terraces");
+                }
+                return;
+            }
+            if (s.Comparison is not { } c) return;
             for (var i = 0; i < c.Terraces.Count; i++)
             {
                 var (loop, outdoor) = c.Terraces[i];

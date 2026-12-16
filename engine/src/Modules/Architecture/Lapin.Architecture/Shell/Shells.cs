@@ -278,6 +278,7 @@ public static class Shells
         rules["storeys"] = text.Storeys.DeepClone();
         if (text.Raw.Count > 0) rules["raw"] = text.Raw.DeepClone();
         if (text.Voids.Count > 0) rules["voids"] = text.Voids.DeepClone();
+        if (text.Below.Count > 0) rules["below"] = text.Below.DeepClone();
         if (text.Attic.Count > 0) rules[ClearHeights.Key] = text.Attic.DeepClone();
         if (!rules.ContainsKey("style") && (string?)read.Spec["style"] is { Length: > 0 } style) rules["style"] = style;
         if (!rules.ContainsKey("openingDefaults") && !text.AnyAssigned) rules["openingDefaults"] = false;
@@ -422,6 +423,8 @@ public static class Shells
         {
             ["built"] = true, ["upToDate"] = true, ["counts"] = r["counts"]?.DeepClone(), ["keptIds"] = r["keptIds"]?.DeepClone(),
             ["replaced"] = r["replaced"]?.DeepClone(), ["warnings"] = r["warnings"]?.DeepClone(), ["text"] = text.Text,
+            // The stairs made (fitted or not) and the terraces proposed or built, as the layout's build says them.
+            ["stairs"] = r["stairs"]?.DeepClone(), ["terraces"] = r["terraces"]?.DeepClone(),
         };
     }
 
@@ -447,7 +450,9 @@ public static class Shells
     {
         var shell = read.Id != null ? m.Get(read.Id) : null;
         var made = read.Id != null ? BuiltBy(m, read.Id) : [];
-        var plan = PlanOf(read);
+        var text = TextOf(read);
+        var plan = PlanOf(read, text);
+        var programme = ShellRooms.Programme(read.Spec);
         var storeys = new JsonArray();
         foreach (var s in read.Storeys)
         {
@@ -486,7 +491,9 @@ public static class Shells
                     ["void"] = (read.Spec["voids"]?[s.Storey.Id] as JsonArray)?.Any(x => (string?)x == c.Id) == true,
                 })]),
                 ["attic"] = s.Heights.Count == 0 ? null : AtticJson(s, read.Spec),
-                ["roles"] = RolesJson(plan, ShellLayout.Label(read.Storeys.IndexOf(s))),
+                ["roles"] = s.Grid == null
+                    ? (text != null && text.CellSpaces.TryGetValue(s.Storey.Id, out var cellSpaces) ? ShellRaw.Roles(read, read.Storeys.IndexOf(s), ShellLayout.Label(read.Storeys.IndexOf(s)), cellSpaces, programme) : null)
+                    : RolesJson(plan, ShellLayout.Label(read.Storeys.IndexOf(s))),
             };
             if (made.Count > 0) so["built"] = BuiltOn(m, s, made, read.Storeys.IndexOf(s));
             storeys.Add((JsonNode)so);
@@ -518,22 +525,28 @@ public static class Shells
     }
 
     /// <summary>The space layout's plan of the shell's text, or null when it does not read (a shell with no footprint, an error).</summary>
-    static LayoutPlan? PlanOf(ShellRead read)
+    static LayoutPlan? PlanOf(ShellRead read, ShellLayout.Result? text)
     {
         try
         {
-            if (read.Storeys.Count == 0 || read.Storeys.All(s => s.Grid == null)) return null;
-            var text = ShellLayout.Text(read);
+            if (text == null || read.Storeys.All(s => s.Grid == null)) return null;
             var plan = LayoutPlan.Of(text.Text, SpaceLayouts.Inputs(text.Inputs));
             return plan.Ok ? plan : null;
         }
         catch (CommandException) { return null; }
     }
 
+    /// <summary>The space layout's text of the shell, or null when it does not read (a shell with no footprint, an error).</summary>
+    static ShellLayout.Result? TextOf(ShellRead read)
+    {
+        try { return read.Storeys.Count == 0 ? null : ShellLayout.Text(read); }
+        catch (CommandException) { return null; }
+    }
+
     /// <summary>
     /// A grid storey's boundaries with their roles (the segment brush's, decision 3757): each piece of a line between two spaces
-    /// (or a space and outside, <c>out</c>), its role (from code, or the shell's own edge when <c>override</c>). Null on a cut storey
-    /// (stage 6: built by the shell itself, no brush yet).
+    /// (or a space and outside, <c>outside</c>), its role (from code, or the shell's own edge when <c>override</c>). A cut storey's
+    /// are the shell's own (<see cref="ShellRaw.Roles"/>: the same pieces, with <c>dir</c>, leaning ones too).
     /// </summary>
     static JsonArray? RolesJson(LayoutPlan? plan, string label)
     {
@@ -544,7 +557,7 @@ public static class Shells
         {
             ["a"] = p.Vertical ? new JsonArray(Mm.M(p.C), Mm.M(p.From)) : new JsonArray(Mm.M(p.From), Mm.M(p.C)),
             ["b"] = p.Vertical ? new JsonArray(Mm.M(p.C), Mm.M(p.To)) : new JsonArray(Mm.M(p.To), Mm.M(p.C)),
-            ["low"] = Name(p.Low), ["high"] = Name(p.High), ["role"] = p.Role, ["override"] = p.Override,
+            ["dir"] = p.Vertical ? "x" : "y", ["low"] = Name(p.Low), ["high"] = Name(p.High), ["role"] = p.Role, ["override"] = p.Override,
         })]);
     }
 
