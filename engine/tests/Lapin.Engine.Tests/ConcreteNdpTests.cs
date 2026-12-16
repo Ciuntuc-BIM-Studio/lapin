@@ -103,6 +103,22 @@ public class ConcreteNdpTests
     }
 
     [Fact]
+    public void Spains_profile_is_registered_beside_the_recommended_one_and_is_taken_by_its_name()
+    {
+        // GitHub issue 120: the es profile (the Código Estructural's Anejo 19) is a profile of the code's own registry, so a project
+        // names it in analysisDesign and the settings list it after the recommended one; a name no profile has still reads the
+        // recommended values.
+        Assert.Equal(ConcreteNdp.RecommendedName, ConcreteNdp.Names[0]);
+        Assert.Contains("es", ConcreteNdp.Names);
+        var es = ConcreteNdp.Of("es");
+        Assert.Equal("es", es.Name);
+        Assert.NotSame(ConcreteNdp.RecommendedProfile, es);
+        Assert.Equal(2.0, es.CotThetaMax, 12);
+        Assert.Equal(2.5, ConcreteNdp.RecommendedProfile.CotThetaMax, 12);
+        Assert.Same(ConcreteNdp.RecommendedProfile, ConcreteNdp.Of("ES-not-a-profile"));
+    }
+
+    [Fact]
     public void Another_profile_changes_the_results_its_constants_hold()
     {
         // CRd,c doubled: at ρl = 2 %, k = 1.664, C25 the CRd,c term (0.12·1.664·(50)^(1/3) = 0.735 MPa) governs over vmin (0.376): 100.2 kN; doubled, 200.4.
