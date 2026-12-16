@@ -179,6 +179,139 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(onSoil - 1.35 * 25 * 0.4, FootingValue(tension, "σ'Ed"), 1);
     }
 
+    static string[] PadsUnderTheCorners(AnalysisRunTests.Frame t, double height = 0.8)
+    {
+        var type = (string)t.F.Run("structure.createPadType", new JsonObject
+        {
+            ["steps"] = new JsonArray(new JsonObject { ["length"] = 2.0, ["width"] = 2.0, ["height"] = height }), ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        return new[] { (0, 0), (6, 0), (6, 4), (0, 4) }.Select(c => (string)t.F.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = c.Item1, ["y"] = c.Item2, ["typeId"] = type })!["id"]!).ToArray();
+    }
+
+    [Fact]
+    public void A_footing_with_a_check_left_undone_is_not_done_and_not_ok_whatever_else_passed()
+    {
+        // A pad 50 mm deep is no deeper than the 40 mm cover and the bars' 1.5 φ: its bottom steel cannot be worked out, while its
+        // bar diameter still passes (Ø16 against 8 mm). One check finished must not make the footing finished.
+        var t = AnalysisRunTests.Frame6x4(footings: false);
+        var f = t.F;
+        var pads = PadsUnderTheCorners(t, height: 0.05);
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 100 });
+        var listed = Q(f, "checks")["footings"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal(pads.Order(), listed.Select(x => (string)x["sourceId"]!).Order());
+        Assert.All(listed, x => { Assert.False((bool)x["done"]!); Assert.False((bool)x["ok"]!); });
+        var one = Q(f, "check", new JsonObject { ["id"] = pads[0] })["footings"]!.AsArray().Single()!.AsObject();
+        Assert.False((bool)one["done"]!);
+        Assert.False((bool)one["ok"]!);
+        Assert.True((bool)FootingCheck(one, "footing.bars")["done"]!);
+        Assert.False((bool)FootingCheck(one, "footing.tension")["done"]!);
+    }
+
+    [Fact]
+    public void A_slab_on_Winklers_bed_over_a_pad_does_not_load_the_pad_with_its_own_springs()
+    {
+        // The ground slab holds its nodes' ux and uy and rests on springs there; a node of it over the pad, within the 2 m the
+        // analytical model reaches above a footing's top, is the slab's, not the pad's. The pad holds the one node its column's foot is.
+        var t = AnalysisRunTests.Frame6x4(footings: false);
+        var f = t.F;
+        var pads = PadsUnderTheCorners(t);
+        var slabType = (string)f.Run("architecture.createSlabType", new JsonObject
+        {
+            ["name"] = "Ground 20", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = t.Ground, ["points"] = AnalysisRunTests.Rect(-1, -1, 7, 5), ["typeId"] = slabType })!["id"]!;
+        f.Run("analysis.setSupport", new JsonObject { ["ids"] = new JsonArray(slab), ["winkler"] = 20000 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 100 });
+        var run = Q(f, "run");
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        Assert.Equal(1, (int)run["supports"]!["slabs"]!);
+        var a = AnalysisRun.For(f.Session.Reader);
+        var supports = a.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Distinct().ToList();
+        foreach (var (pad, corner) in pads.Zip(new[] { (0.0, 0.0), (6.0, 0.0), (6.0, 4.0), (0.0, 4.0) }))
+        {
+            var held = a.Problem.NodesHeldBy(supports.Single(x => x.SourceId == pad));
+            var foot = Assert.Single(held);
+            Assert.Equal(corner.Item1, a.Problem.Problem.Nodes[foot].X, 6);
+            Assert.Equal(corner.Item2, a.Problem.Problem.Nodes[foot].Y, 6);
+        }
+    }
+
+    [Fact]
+    public void A_pads_seismic_load_takes_the_feet_combined_reaction_in_the_vertical_and_checks_complete()
+    {
+        // One foot per pad: the footing's vertical force under a seismic bound is that foot's own, gravity ± AEd of its reaction (the
+        // run's own combination of the modes), whichever way its modes are summed first, and the pad's weight 1.35 · 25 · 3.2 = 108 kN goes on it.
+        var t = AnalysisRunTests.Frame6x4(footings: false);
+        var f = t.F;
+        var pads = PadsUnderTheCorners(t);
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 100 });
+        SeismicOfTheFlatSlab(f);
+        var a = AnalysisRun.For(f.Session.Reader);
+        var support = a.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Distinct().Single(x => x.SourceId == pads[0]);
+        var foot = Assert.Single(a.Problem.NodesHeldBy(support));
+        var run = a.UlsTerms().Run;
+        Assert.NotNull(run);
+        var aed = run!.ReactionAt(foot)[2];
+        Assert.True(aed > 1, "the earthquake changes the foot's vertical reaction");
+        var reactions = a.UlsReactions(support);
+        var loads = FootingDesign.Loads(support, reactions);
+        Assert.Equal(reactions.Count, loads.Count);
+        var seismic = reactions.Select((r, i) => (r, load: loads[i])).Where(x => x.r.Seismic).ToList();
+        Assert.Equal(["seismic/+", "seismic/-"], seismic.Select(x => x.r.Key).Order());
+        foreach (var (r, load) in seismic)
+            Assert.Equal(r.Nodes.Single().R[2] + r.Sign * aed + 108, load.N, 6);
+        // An earthquake of 0.30 g with no behaviour factor tips the frame over a 2.00 m pad: the resultant of a bound falls past the base,
+        // where the soil's pressure is not worked out, and the footing says so instead of passing on the other combinations alone.
+        var one = Q(f, "check", new JsonObject { ["id"] = pads[0] })["footings"]!.AsArray().Single()!.AsObject();
+        var outside = FootingCheck(one, "footing.outside");
+        Assert.StartsWith("seismic/", (string?)outside["combination"]);
+        Assert.False((bool)outside["done"]!);
+        Assert.False((bool)one["done"]!);
+    }
+
+    [Fact]
+    public void A_pad_cap_on_piles_without_a_stiffness_is_left_out_as_on_piles_not_checked_as_ground()
+    {
+        // A pile whose material gives no E has no axial spring and is left out of the analysis; the cap it stands under is on piles
+        // all the same, and the soil's pressure under it is not the ground's to check.
+        var t = AnalysisRunTests.Frame6x4(footings: false);
+        var f = t.F;
+        var pads = PadsUnderTheCorners(t);
+        var type = (string)f.Run("structure.createPileType", new JsonObject
+        {
+            ["section"] = new JsonObject { ["kind"] = "circle", ["width"] = 0.4, ["depth"] = 0.4 }, ["length"] = 10, ["material"] = "Gravel",
+        })!["id"]!;
+        f.Run("structure.pilesUnderFootings", new JsonObject { ["ids"] = new JsonArray(pads.Select(x => (JsonNode)x).ToArray()), ["typeId"] = type, ["columns"] = 2, ["rows"] = 2, ["edge"] = 0.35 });
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 100 });
+        Assert.True(Lapin.Structure.StructureAnalytical.PileSpringOf(f.Model, f.Model.OfClass(IfcClass.Pile).First()) == null, "the fixture's piles have no stiffness");
+        var checks = Q(f, "checks");
+        Assert.Empty(checks["footings"]!.AsArray());
+        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).StartsWith("Footings not checked: ") && ((string)n!).Contains("(on piles) ×4"));
+    }
+
+    [Fact]
+    public void A_strip_footing_of_a_profile_is_named_in_the_footings_not_checked_with_its_reason()
+    {
+        // A profile footing's base is no rectangle, so the checks have no width and depth to read; it must not vanish from the run.
+        var f = LoadCaseTests.F();
+        var wt = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "C25 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = AnalysisRunTests.Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        var st = (string)f.Run("structure.createStripType", new JsonObject { ["catalog"] = "stepped2", ["params"] = new JsonObject(), ["bottom"] = -1.0 })!["id"]!;
+        f.Run("material.setData", new JsonObject
+        {
+            ["id"] = f.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete).Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 2500 }),
+        });
+        f.Wall(0, 0, 6, 0, wt, height: 3);
+        f.Run("structure.addStripFooting", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = st });
+        f.Run("analysis.defaultCases", []);
+        var checks = Q(f, "checks");
+        Assert.Empty(checks["footings"]!.AsArray());
+        Assert.Contains(checks["notes"]!.AsArray(), n => ((string)n!).StartsWith("Footings not checked: ") && ((string)n!).Contains("(a profile footing: its base is not a rectangle)"));
+    }
+
     [Fact]
     public void A_beams_slab_gives_its_web_flange_shear_check_with_the_slabs_own_thickness()
     {

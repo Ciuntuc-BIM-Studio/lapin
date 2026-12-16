@@ -1,0 +1,148 @@
+using Lapin.Analysis.Design;
+using Lapin.Analysis.Solver;
+using Lapin.Geometry;
+using Lapin.Platform.Analysis;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// The footing checks' own rules where a book's worked example does not reach them (EN 1992-1-1 9.8.2, 8.4.2 and the footing's
+/// loads from the analysis's reactions): what the review of the footing pull request found wrong in them, each case worked out by
+/// hand from the clause or the geometry it names. The books' own numbers are in <see cref="Ec2WorkedExamplesJrcTests"/> and
+/// <see cref="Ec2SpainGuideTests"/>.
+/// </summary>
+public class FootingDesignTests
+{
+    static readonly ConcreteValues C25 = new(25e6);
+
+    static Check Get(List<Check> cs, string key) => cs.Single(c => c.Key == key);
+    static double V(Check c, string name) => c.Values.Single(v => v.Name == name).Value;
+
+    /// <summary>The JRC's footing B-2: 2.00 × 2.00 × 0.80 m under a 500 mm column.</summary>
+    static readonly AnalyticalFooting Pad = new("pad", 2.0, 2.0, 0.8, 0.5, 0.5, 0, null, 3.2);
+
+    static AnalyticalSupport PadSupport(AnalyticalFooting f, double bottom = -0.8) =>
+        new("pad", "Pad", SupportSpec.Fixed("test"), Region: [new Vec2(-f.Length / 2, -f.Width / 2), new Vec2(f.Length / 2, -f.Width / 2), new Vec2(f.Length / 2, f.Width / 2), new Vec2(-f.Length / 2, f.Width / 2)],
+            Bottom: bottom, Top: bottom + f.Height) { Footing = f };
+
+    static SupportReaction Static(string key, params NodeReaction[] nodes) => new(key, key, false, nodes);
+
+    [Fact]
+    public void Clause_8_4_2_2_a_bar_over_32_mm_bonds_with_eta2_of_132_minus_phi_over_100()
+    {
+        // EN 1992-1-1 8.4.2(2): η2 = 1 for φ ≤ 32 mm and (132 − φ)/100 over it. C25/30: fctk,0.05 = 0.7 · 0.30 · 25^(2/3) = 1.7955 MPa,
+        // fctd = 1.1970 MPa, fbd = 2.25 · fctd = 2.6932 MPa (η2 = 1); fyd = 500/1.15 = 434.78 MPa.
+        // Ø32: lb,rqd = 0.032/4 · 434.78/2.6932 = 1.2915 m. Ø40, η2 = 0.92: fbd = 2.4778 MPa, lb,rqd = 0.040/4 · 434.78/2.4778 = 1.7547 m.
+        // Ø50, η2 = 0.82: fbd = 2.2084 MPa, lb,rqd = 0.050/4 · 434.78/2.2084 = 2.4609 m.
+        Assert.InRange(FootingDesign.Anchorage(0.032, 0.04, C25.Fyd, C25).LbRqd, 1.2915 - 5e-4, 1.2915 + 5e-4);
+        Assert.Equal(1.7547, FootingDesign.Anchorage(0.040, 0.04, C25.Fyd, C25).LbRqd, 3);
+        Assert.Equal(2.4609, FootingDesign.Anchorage(0.050, 0.04, C25.Fyd, C25).LbRqd, 3);
+        Assert.Equal(2.4778, FootingDesign.Anchorage(0.040, 0.04, C25.Fyd, C25).Fbd / 1000, 3);
+    }
+
+    [Fact]
+    public void A_footing_that_needs_no_steel_and_asks_for_none_reads_no_anchorage_rather_than_NaN()
+    {
+        // A profile whose least steel is nought (As,min = max(0 · fctm/fyk, 0) b d) and a column wider than the pad: x = b/2 − 0.35 a
+        // is under nought and reads nought, so no force and no bar. A division by the bars' area then gives 0/0.
+        var none = new ConcreteNdp("test-none", "Test: no least steel", AsMinRatio: 0, AsMinFloor: 0);
+        var wide = new AnalyticalFooting("pad", 2.0, 2.0, 0.8, 3.0, 3.0);
+        var r = FootingDesign.Check(wide, [new FootingLoad("uls/1", "One", 500, 0, 0)], C25 with { Ndp = none });
+        Assert.Equal([0, 0], r.Bars);
+        foreach (var key in new[] { "footing.tension", "footing.anchorage", "footing.anchorageFull" })
+        {
+            var c = Get(r.Checks, key);
+            Assert.True(c.Done, key);
+            Assert.True(double.IsFinite(c.Utilisation) && c.Utilisation == 0, $"{key} {c.Utilisation}");
+            Assert.All(c.Values, v => Assert.True(double.IsFinite(v.Value), $"{key} {v.Name}"));
+        }
+    }
+
+    [Fact]
+    public void A_pressing_combination_with_its_resultant_past_the_base_stays_in_the_result_as_not_verified()
+    {
+        // 2.00 × 2.00 m pad: eL = 1.10 m is past L/2 = 1.00 m, where no effective length is left (EN 1997-2 Annex 1). The first load
+        // alone gives a finished check; with the second beside it the footing reads not verified and names the combination.
+        var fine = new FootingLoad("uls/1", "Centred", 1000, 0, 0);
+        var past = new FootingLoad("uls/2", "Far out", 1000, 1.1, 0);
+        var alone = FootingDesign.Check(Pad, [fine], C25);
+        Assert.All(alone.Checks, c => Assert.True(c.Done, c.Key));
+        var both = FootingDesign.Check(Pad, [fine, past], C25);
+        Assert.Equal("uls/1", Get(both.Checks, "footing.tension").Combination);
+        Assert.True(Get(both.Checks, "footing.tension").Done);
+        var outside = Get(both.Checks, "footing.outside");
+        Assert.False(outside.Done);
+        Assert.Equal("uls/2", outside.Combination);
+        Assert.Equal(1, V(outside, "combinations"), 12);
+        Assert.Contains("1 of the 2 combinations", outside.Note);
+        Assert.Contains(both.Checks, c => !c.Done);
+    }
+
+    [Fact]
+    public void A_column_pulling_the_pad_up_less_than_the_pad_weighs_still_presses_the_soil_with_its_moment()
+    {
+        // EN 1992-1-1 9.8.2 reads the soil's pressure: the pad of 2.00 × 2.00 × 0.80 m weighs 1.35 · 25 · 3.2 = 108 kN, and a column foot
+        // that pulls it up 10 kN leaves 98 kN on the soil. Its 20 kN·m about x puts the load 20/98 = 0.2041 m across (eB = M/N).
+        var support = PadSupport(Pad);
+        var foot = new NodeReaction(new Vec3(0, 0, 0), [0, 0, -10, 20, 0, 0]);
+        var load = Assert.Single(FootingDesign.Loads(support, [Static("uls/up", foot)]));
+        Assert.Equal(98, load.N, 9);
+        Assert.Equal(20.0 / 98, load.EB, 9);
+        Assert.Equal(0, load.EL, 9);
+        // Pulled up by more than the weight: nothing presses the soil, N ≤ 0, and the checks leave the combination out.
+        var lifted = Assert.Single(FootingDesign.Loads(support, [Static("uls/up", new NodeReaction(new Vec3(0, 0, 0), [0, 0, -120, 0, 0, 0]))]));
+        Assert.Equal(-12, lifted.N, 9);
+    }
+
+    [Fact]
+    public void A_strips_net_uplift_is_tested_after_its_weight_is_added()
+    {
+        // A strip of 1.00 m × 0.40 m with a 0.20 × 1.40 m stem, 6 m long: 0.68 m² of concrete, 1.35 · 25 · 0.68 = 22.95 kN/m. One foot
+        // at mid-length takes the whole 6 m (a station's share runs half way to its neighbours, the ends to the strip's): −60 kN there
+        // is −10 kN/m, and the strip still presses 12.95 kN/m on the soil.
+        var strip = new AnalyticalFooting("strip", 1.0, 1.0, 0.4, 1.0, 0.2, 0, null, 0.68);
+        var support = new AnalyticalSupport("strip", "Strip", SupportSpec.Fixed("test"), LineA: new Vec2(0, 0), LineB: new Vec2(6, 0), Width: 1.0, Bottom: -1.0, Top: 0.4) { Footing = strip };
+        var load = Assert.Single(FootingDesign.Loads(support, [Static("uls/up", new NodeReaction(new Vec3(3, 0, 0), [0, 0, -60, 0, 0, 0]))]));
+        Assert.Equal(12.95, load.N, 9);
+    }
+
+    [Fact]
+    public void Nodes_of_a_fine_mesh_along_a_strip_do_not_chain_into_one_station()
+    {
+        // A wall edge of 0.96 m meshed at 0.05 m is 20 intervals of 0.048 m, each node within 5 cm of the one before: a station that
+        // took each node from the one before took all 21 and averaged the foot's reactions over the strip. A station reaches 5 cm from
+        // its first node, so nodes 0.048 m apart pair up: ten pairs and the last node alone (centre 0.96 m; the one before centres at
+        // 0.888 m, so its share would run from 0.924 m to the strip's end, 0.036 m, and a station takes 0.05 m at least).
+        var strip = new AnalyticalFooting("strip", 1.0, 1.0, 0.4, 1.0, 0.2, 0, null, 0.68);
+        var support = new AnalyticalSupport("strip", "Strip", SupportSpec.Fixed("test"), LineA: new Vec2(0, 0), LineB: new Vec2(0.96, 0), Width: 1.0, Bottom: -1.0, Top: 0.4) { Footing = strip };
+        var nodes = Enumerable.Range(0, 21).Select(i => new NodeReaction(new Vec3(0.048 * i, 0, 0), [0, 0, i == 20 ? 36 : 0, 0, 0, 0])).ToArray();
+        var load = Assert.Single(FootingDesign.Loads(support, [Static("uls/1", nodes)]));
+        // The last station: 36 kN over 0.05 m is 720 kN/m, with the strip's 22.95 kN/m. The chained one read 36/0.96 = 37.5 kN/m + 22.95.
+        Assert.Equal(720 + 22.95, load.N, 6);
+    }
+
+    [Fact]
+    public void A_seismic_bounds_resultant_is_formed_from_the_signed_modal_reactions_before_they_are_combined()
+    {
+        // Two feet of one pad at x = ∓0.5 m in a mode that lifts one and presses the other by 100 kN: the pad's resultant is 0 kN with a
+        // 100 kN·m rocking moment about y. The nodes' own combined reactions are magnitudes, 100 kN each, and their sum read 200 kN
+        // and no moment. One mode's AEd is the magnitude of its value, so the combination of one mode is the absolute value.
+        var feet = new[] { new Vec3(-0.5, 0, 0), new Vec3(0.5, 0, 0) };
+        var mode = new[] { new NodeReaction(feet[0], [0, 0, -100, 0, 0, 0]), new NodeReaction(feet[1], [0, 0, 100, 0, 0, 0]) };
+        var staticPart = feet.Select(p => new NodeReaction(p, new double[6])).ToArray();
+        var set = new SupportReaction("seismic/+", "Seismic +", true, staticPart)
+        {
+            Sign = 1,
+            Spectral = quantity => quantity(mode).Select(Math.Abs).ToArray(),
+        };
+        var load = Assert.Single(FootingDesign.Loads(PadSupport(Pad), [set]));
+        // N = the pad's weight alone (the modal Fz cancel); my = −Σ rx Fz = −(−0.5 · −100 + 0.5 · 100) = −100, AEd 100; e = 100/108.
+        Assert.Equal(108, load.N, 9);
+        Assert.Equal(100.0 / 108, Math.Abs(load.EL), 9);
+        Assert.True(load.Seismic);
+        // The lower bound takes the other side of the same moment.
+        var lower = Assert.Single(FootingDesign.Loads(PadSupport(Pad), [set with { Sign = -1 }]));
+        Assert.Equal(108, lower.N, 9);
+        Assert.Equal(-load.EL, lower.EL, 9);
+    }
+}

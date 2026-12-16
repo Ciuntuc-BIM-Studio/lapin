@@ -54,6 +54,13 @@ export interface ElementCheckDto extends CheckedDto {
 }
 export interface ElementChecksDto { id: string; indicative: boolean; members: ElementCheckDto[]; surfaces: ElementCheckDto[]; walls: ElementCheckDto[]; footings?: ElementCheckDto[] }
 
+/** What analysis.check answered, kept with the id it was asked for. */
+export interface AskedChecks { id: string; data: ElementChecksDto | null; asked: boolean }
+/** The answer for this element: another element's answer, still held while this one's is on its way, is none. */
+export function checksOf(state: AskedChecks, id: string): { data: ElementChecksDto | null; asked: boolean } {
+  return state.id === id ? { data: state.data, asked: state.asked } : { data: null, asked: false };
+}
+
 export interface WallForceDto { value: number; combination?: string; combinationName?: string }
 export interface WallDto {
   id: string; sourceId: string; name: string; direction: 'X' | 'Y' | '–' | string; length: number; thickness: number; height: number;

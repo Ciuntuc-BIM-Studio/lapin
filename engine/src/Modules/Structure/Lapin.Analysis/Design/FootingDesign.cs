@@ -79,13 +79,14 @@ public static class FootingDesign
 
     /// <summary>
     /// The straight bar's design anchorage at the stress σsd (kN/m²): fbd = 2.25 η1 η2 fctd (8.4.2(2), good bond at the bottom of
-    /// a footing, φ ≤ 32 mm), lb,rqd = (φ/4) σsd/fbd (8.4.3 eq. 8.3), lbd = α2 lb,rqd (8.4.4 eq. 8.4) with α2 = 1 − 0.15 (cd − φ)/φ
+    /// a footing, η2 = 1 for φ ≤ 32 mm and (132 − φ)/100 over it), lb,rqd = (φ/4) σsd/fbd (8.4.3 eq. 8.3), lbd = α2 lb,rqd (8.4.4 eq. 8.4) with α2 = 1 − 0.15 (cd − φ)/φ
     /// between 0.7 and 1 (Table 8.2, cd the nominal cover as the JRC's Table 4.1.2 takes it), and not under lb,min = max(0.3 lb,rqd,
     /// 10 φ, 100 mm) (8.4.4(1) eq. 8.6). Lengths in m.
     /// </summary>
     public static (double Fbd, double LbRqd, double Alpha2, double Lbd) Anchorage(double phi, double cnom, double sigmaSd, ConcreteValues c)
     {
-        var fbd = 2.25 * c.Fctd * 1000;
+        var eta2 = phi <= 0.032 ? 1 : (132 - phi * 1000) / 100;
+        var fbd = 2.25 * eta2 * c.Fctd * 1000;
         var lbRqd = phi / 4 * sigmaSd / fbd;
         var a2 = Math.Clamp(1 - 0.15 * (cnom - phi) / phi, 0.7, 1.0);
         var lbMin = Math.Max(Math.Max(0.3 * lbRqd, 10 * phi), 0.1);
@@ -129,6 +130,8 @@ public static class FootingDesign
                 "No ultimate combination presses the footing on the soil: no pressure to take, so the bottom steel is not verified.", false));
             return new Result(checks, zeros, none);
         }
+        // A pressing combination whose resultant is past the base's edge has no effective area: it stays in the result as not verified.
+        var outside = pressed.Where(x => SoilPressure(x.N, f.Length, f.Width, x.EL, x.EB) == null).ToList();
         var dirs = f.Kind == "strip" ? new[] { 1 } : new[] { 0, 1 };
         var asOf = new double[2];
         var barsOf = new int[2];
@@ -153,6 +156,8 @@ public static class FootingDesign
             var asNeeded = Math.Max(worst.AsReq, asMin);
             var n = (int)Math.Ceiling(asNeeded / abar - 1e-9);
             var asProv = n * abar;
+            // A least steel of nought and no force to take leaves no bar, so no anchorage to read (and no division by it).
+            var barred = asProv > 0;
             (asOf[dir], barsOf[dir]) = (asNeeded, n);
             var where = dirs.Length > 1 ? $"Direction {(dir == 0 ? "along the length L" : "across the width B")} governs the bars." : "Across the strip.";
             if (!(a > 0)) where += " Nothing stands on it in this direction: the load is taken at its centre (the guide's simplified ze).";
@@ -172,9 +177,9 @@ public static class FootingDesign
             foreach (var k in cases)
             {
                 var fsMin = TensionForce(k.SigmaEff, dir == 0 ? k.P.BEff : k.P.LEff, dir == 0 ? k.P.LEff : k.P.BEff, k.XCrit, zi, xmin);
-                var sigmaSd = fsMin / asProv;
-                var (_, lbRqd, a2, lbd) = Anchorage(phi, cnom, sigmaSd, c);
-                var u = (lbd + cnom) / xmin;
+                var sigmaSd = barred ? fsMin / asProv : 0;
+                var (_, lbRqd, a2, lbd) = barred ? Anchorage(phi, cnom, sigmaSd, c) : (0.0, 0.0, 1.0, 0.0);
+                var u = barred ? (lbd + cnom) / xmin : 0;
                 if (anchorage == null || u > anchorage.Utilisation)
                     anchorage = new Check("footing.anchorage", "Footing bars: anchorage past the first crack", "EN 1992-1-1 9.8.2.2(5)", u,
                     [
@@ -185,12 +190,12 @@ public static class FootingDesign
                     { Combination = k.Load.Key, CombinationName = k.Load.Name };
             }
             // Eq. 9.23: bars of the worst combination's area kept to the end.
-            var (_, lbRqdFull, a2Full, lbNet) = Anchorage(phi, cnom, c.Fyd * asNeeded / asProv, c);
-            var uFull = lbNet / (span / 4);
+            var (_, lbRqdFull, a2Full, lbNet) = barred ? Anchorage(phi, cnom, c.Fyd * asNeeded / asProv, c) : (0.0, 0.0, 1.0, 0.0);
+            var uFull = barred ? lbNet / (span / 4) : 0;
             if (full == null || uFull > full.Utilisation)
                 full = new Check("footing.anchorageFull", "Footing bars kept to the end: net anchorage", "Guía CE 9.6.1 (9.23), EN 1992-1-1 9.8.2.2", uFull,
                 [
-                    new("lb,rqd", lbRqdFull * 1000, "mm"), new("α2", a2Full, ""), new("As,req/As,prov", asNeeded / asProv, ""), new("lb,net", lbNet * 1000, "mm"), new("B/4", span / 4 * 1000, "mm"),
+                    new("lb,rqd", lbRqdFull * 1000, "mm"), new("α2", a2Full, ""), new("As,req/As,prov", barred ? asNeeded / asProv : 0, ""), new("lb,net", lbNet * 1000, "mm"), new("B/4", span / 4 * 1000, "mm"),
                 ],
                 $"{where} The guide's condition for bars sized for the greatest force and kept the whole length: lb,net ≤ B/4 (B the span, {span:0.###} m); otherwise hooks.")
                 { Combination = worst.Load.Key, CombinationName = worst.Load.Name };
@@ -198,6 +203,14 @@ public static class FootingDesign
         if (tension == null)
             checks.Add(new Check("footing.tension", "Footing bottom steel", "EN 1992-1-1 9.8.2.2", 0, [], "The resultant of the loads falls outside the footing's base: not verified.", false));
         else checks.AddRange([tension, anchorage!, full!]);
+        if (outside.Count > 0)
+        {
+            var worstOut = outside.MaxBy(x => Math.Max(Math.Abs(x.EL) / f.Length, Math.Abs(x.EB) / f.Width))!;
+            checks.Add(new Check("footing.outside", "Footing: resultant past the base", "EN 1997-2 Annex 1", 0,
+                [new("combinations", outside.Count, ""), new("NEd", worstOut.N, "kN"), new("eL", worstOut.EL, "m"), new("eB", worstOut.EB, "m")],
+                $"{outside.Count} of the {pressed.Count} combinations that press the footing on the soil put their resultant at or past the base's edge (e ≥ L/2 or B/2), where no effective area is left: not verified. The worst is {worstOut.Name}.", false)
+                { Combination = worstOut.Key, CombinationName = worstOut.Name });
+        }
         return new Result(checks, asOf, barsOf);
     }
 
@@ -208,7 +221,10 @@ public static class FootingDesign
     /// the ends to the strip's) and its eccentricity across, the most loaded station of each combination. The footing is a support
     /// in the analysis, so its reactions leave out its own weight: the load on the soil adds the footing's (and a strip's stem's)
     /// at γG, which the effective pressure σ'Ed = σEd − γG γc h then takes back. Only the soil's compression counts: a combination
-    /// that lifts the footing gives a load of N ≤ 0, which the checks leave out.
+    /// whose reactions and the footing's weight together do not press the footing down gives a load of N ≤ 0, which the checks
+    /// leave out. A seismic bound's resultant is formed mode by mode from the signed reactions of the nodes, then combined
+    /// (<see cref="SupportReaction.Resultant"/>): the nodes' own combined reactions are magnitudes, and opposite ones at two nodes
+    /// are a moment, not a sum.
     /// </summary>
     public static IReadOnlyList<FootingLoad> Loads(AnalyticalSupport s, IReadOnlyList<SupportReaction> sets)
     {
@@ -218,10 +234,10 @@ public static class FootingDesign
         if (f.Kind == "pad" && s.Region is { Count: >= 3 } region)
         {
             var (cx, cy) = (region.Average(p => p.X), region.Average(p => p.Y));
-            foreach (var set in sets)
+            double[] Resultant(IReadOnlyList<NodeReaction> nodes)
             {
                 double n = 0, mx = 0, my = 0;
-                foreach (var node in set.Nodes)
+                foreach (var node in nodes)
                 {
                     var r = node.R;
                     var (rx, ry, rz) = (node.At.X - cx, node.At.Y - cy, node.At.Z - s.Bottom);
@@ -229,8 +245,14 @@ public static class FootingDesign
                     mx += r[3] + ry * r[2] - rz * r[1];
                     my += r[4] + rz * r[0] - rx * r[2];
                 }
-                if (!(n > 1e-9)) { o.Add(new FootingLoad(set.Key, set.Name, n, 0, 0) { Seismic = set.Seismic }); continue; }
+                return [n, mx, my];
+            }
+            foreach (var set in sets)
+            {
+                var res = set.Resultant(Resultant);
+                var (n, mx, my) = (res[0], res[1], res[2]);
                 var onSoil = n + Weight(f);
+                if (!(onSoil > 1e-9)) { o.Add(new FootingLoad(set.Key, set.Name, onSoil, 0, 0) { Seismic = set.Seismic }); continue; }
                 var (ex, ey) = (-my / onSoil, mx / onSoil);
                 o.Add(new FootingLoad(set.Key, set.Name, onSoil, ex * cos + ey * sin, -ex * sin + ey * cos) { Seismic = set.Seismic });
             }
@@ -243,37 +265,45 @@ public static class FootingDesign
         var (tx, ty) = (axis.X / length, axis.Y / length);
         foreach (var set in sets)
         {
-            // The nodes, by where they are along the strip, those within 5 cm of each other one station.
-            var along = set.Nodes.Select(nd => (Node: nd, S: Math.Clamp((nd.At.X - a.X) * tx + (nd.At.Y - a.Y) * ty, 0, length))).OrderBy(x => x.S).ToList();
-            var stations = new List<List<(NodeReaction Node, double S)>>();
+            // The nodes by where they are along the strip; a node joins the last station when it is within 5 cm of that station's first node, so a fine mesh (each node within 5 cm of the one before) does not chain into one station.
+            var along = set.Nodes.Select((nd, i) => (I: i, S: Math.Clamp((nd.At.X - a.X) * tx + (nd.At.Y - a.Y) * ty, 0, length))).OrderBy(x => x.S).ToList();
+            var stations = new List<List<(int I, double S)>>();
             foreach (var x in along)
             {
-                if (stations.Count > 0 && x.S - stations[^1][^1].S <= 0.05) stations[^1].Add(x);
+                if (stations.Count > 0 && x.S - stations[^1][0].S <= 0.05) stations[^1].Add(x);
                 else stations.Add([x]);
             }
             var centres = stations.Select(st => st.Average(x => x.S)).ToList();
+            // Each station's N and the moment about the strip's axis, in turn.
+            double[] Resultant(IReadOnlyList<NodeReaction> nodes)
+            {
+                var v = new double[stations.Count * 2];
+                for (var i = 0; i < stations.Count; i++)
+                    foreach (var (idx, _) in stations[i])
+                    {
+                        var (node, r) = (nodes[idx], nodes[idx].R);
+                        var u = -(node.At.X - a.X) * ty + (node.At.Y - a.Y) * tx;
+                        var rz = node.At.Z - s.Bottom;
+                        // r × F for r = (−u ty, u tx, rz), its part about the strip's axis; the force along it has no arm.
+                        var (mx, my) = (u * tx * r[2] - rz * r[1], rz * r[0] - (-u * ty) * r[2]);
+                        v[2 * i] += r[2];
+                        v[2 * i + 1] += (r[3] + mx) * tx + (r[4] + my) * ty;
+                    }
+                return v;
+            }
+            var res = set.Resultant(Resultant);
             FootingLoad? best = null;
             var worstPressure = double.NegativeInfinity;
             for (var i = 0; i < stations.Count; i++)
             {
                 var (from, to) = (i == 0 ? 0 : (centres[i - 1] + centres[i]) / 2, i == stations.Count - 1 ? length : (centres[i] + centres[i + 1]) / 2);
                 var share = Math.Max(to - from, 0.05);
-                double n = 0, mAxis = 0;
-                foreach (var (node, _) in stations[i])
-                {
-                    var r = node.R;
-                    var u = -(node.At.X - a.X) * ty + (node.At.Y - a.Y) * tx;
-                    var rz = node.At.Z - s.Bottom;
-                    // r × F for r = (−u ty, u tx, rz), its part about the strip's axis; the force along it has no arm.
-                    var (mx, my) = (u * tx * r[2] - rz * r[1], rz * r[0] - (-u * ty) * r[2]);
-                    n += r[2];
-                    mAxis += (r[3] + mx) * tx + (r[4] + my) * ty;
-                }
-                var q = n / share;
-                var onSoil = q > 1e-9 ? q + Weight(f) : q;
-                var load = new FootingLoad(set.Key, set.Name, onSoil, 0, q > 1e-9 ? mAxis / share / onSoil : 0) { Seismic = set.Seismic };
+                var (n, mAxis) = (res[2 * i], res[2 * i + 1]);
+                var onSoil = n / share + Weight(f);
+                var pressing = onSoil > 1e-9;
+                var load = new FootingLoad(set.Key, set.Name, onSoil, 0, pressing ? mAxis / share / onSoil : 0) { Seismic = set.Seismic };
                 // The station that presses the soil hardest: a resultant outside the base is the worst there is, no pressure the least.
-                var pressure = q > 1e-9 ? SoilPressure(load.N, 1, f.Width, 0, load.EB)?.Sigma ?? double.PositiveInfinity : double.NegativeInfinity;
+                var pressure = pressing ? SoilPressure(load.N, 1, f.Width, 0, load.EB)?.Sigma ?? double.PositiveInfinity : double.NegativeInfinity;
                 if (pressure > worstPressure || best == null) { worstPressure = pressure; best = load; }
             }
             if (best != null) o.Add(best);

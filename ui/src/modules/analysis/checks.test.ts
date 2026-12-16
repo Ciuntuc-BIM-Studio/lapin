@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barReinforcementText, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
+  barReinforcementText, checksOf, filterRows, footingReinforcementText, formatArea, formatLength, lengthAxisText, lengthSource, lengthsTitle, formatUtilisation, groupBySource, ownDesign, parseDesignValue, practicesFor, practiceScopeLines, practiceText, practiceVerdict, PROJECT_FIELDS, projectText, projectValue, standardsFor, standardsLine, storeysOf, summary,
   surfaceRows, utilisationBySource, utilisationColour, valuesText, wallRows, wallSums,
   type CheckedDto, type ChecksDto, type SurfaceCheckedDto, type WallStoreyDto,
 } from './checks';
@@ -66,6 +66,19 @@ describe('the footings (EN 1992-1-1 9.8.2)', () => {
     expect(utilisationBySource(c).get('f')).toBe(0.97);
     // An older engine lists no footings.
     expect(utilisationBySource({ ...c, footings: undefined }).has('f')).toBe(false);
+  });
+  it('leaves a footing that was not verified with no utilisation in its row, beside the ones that were', () => {
+    // Intent: a footing with a check left undone is not a checked footing (the review of the footing pull request).
+    const rows = groupBySource([footing('a', 0.4), footing('b', 1.2, { done: false, ok: false }), footing('c', 0.9)]);
+    expect(rows.map((r) => [r.sourceId, r.utilisation])).toEqual([['c', 0.9], ['a', 0.4], ['b', null]]);
+    // The headline counts the ones read: two, none over 1, the worst 0.9.
+    expect(summary(rows)).toEqual({ checked: 2, over: 0, worst: 0.9 });
+  });
+  it('gives no answer of another element while this one\'s is on its way', () => {
+    const answer = { id: 'pad-A', indicative: true, members: [], surfaces: [], walls: [], footings: [] };
+    const held = { id: 'pad-A', data: answer, asked: true };
+    expect(checksOf(held, 'pad-A')).toEqual({ data: answer, asked: true });
+    expect(checksOf(held, 'pad-B')).toEqual({ data: null, asked: false });
   });
   it('lists a pad\'s whole bars each way and a strip\'s across it, the strip having none along', () => {
     const r = { asL: 19.633, asB: 21.4, barsL: 10, barsB: 11 };

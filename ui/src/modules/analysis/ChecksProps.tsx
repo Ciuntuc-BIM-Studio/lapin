@@ -8,23 +8,27 @@ import { useResults } from './useResults';
 import { useAnalysis } from './hooks';
 import { Field, UtilisationBar } from './ChecksSection';
 import {
-  barReinforcementText, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, SYSTEM_LABEL, valuesText,
-  type BarReinforcementDto, type DesignOptionsDto, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
+  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, SYSTEM_LABEL, valuesText,
+  type AskedChecks, type BarReinforcementDto, type DesignOptionsDto, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
 } from './checks';
 import { BAR_CLASSES } from './results';
 
-/** What analysis.check says of an element, asked again for every run (the checks are derived, never kept). */
+/**
+ * What analysis.check says of an element, asked again for every run (the checks are derived, never kept). The answer carries the
+ * id it was asked for: this component keeps its instance when the selection moves to another element, and until that element's
+ * answer comes the last one must not stand in for it.
+ */
 function useElementChecks(id: string): { data: ElementChecksDto | null; asked: boolean } {
   const run = useResults((s) => s.run);
   const stale = useResults((s) => s.stale);
-  const [state, set] = useState<{ data: ElementChecksDto | null; asked: boolean }>({ data: null, asked: false });
+  const [state, set] = useState<AskedChecks>({ id, data: null, asked: false });
   useEffect(() => {
-    if (!run?.ok || stale) { set({ data: null, asked: false }); return; }
+    if (!run?.ok || stale) { set({ id, data: null, asked: false }); return; }
     let live = true;
-    void query<ElementChecksDto>('analysis.check', { id }).then((data) => { if (live) set({ data, asked: true }); });
+    void query<ElementChecksDto>('analysis.check', { id }).then((data) => { if (live) set({ id, data, asked: true }); });
     return () => { live = false; };
   }, [id, run, stale]);
-  return state;
+  return checksOf(state, id);
 }
 
 export function ChecksProps({ node }: { node: NodeDto }) {
@@ -56,7 +60,7 @@ function Member({ m }: { m: ElementCheckDto }) {
     <div className="check-member" data-testid="element-check-member">
       <p className="row between small">
         <b data-no-i18n>{m.name}{m.grade ? ` · ${m.grade}` : ''}</b>
-        <UtilisationBar u={m.utilisation} />
+        <UtilisationBar u={m.done === false ? null : m.utilisation} />
       </p>
       {lines.length > 0 && (
         <table className="standards-table" data-testid="element-check-lines">
@@ -89,10 +93,12 @@ function Reinforcement({ r, kind }: { r: BarReinforcementDto | ReinforcementLaye
     ? LAYERS.map((l) => ({ label: LAYER_LABEL[l], value: `${formatArea(r[l])} cm²/m`, title: undefined }))
     : 'barsL' in r ? footingReinforcementText(r, kind) : barReinforcementText(r).map((x) => ({ ...x, title: undefined }));
   if (rows.length === 0) return null;
+  // A footing's bars read "10 bars · 19.6 cm² required": the words are the interface's, so its text is left to the translator.
+  const words = 'barsL' in r;
   return (
     <dl className="fields" data-testid="element-reinforcement">
       <dt className="eyebrow">Reinforcement required</dt><dd />
-      {rows.map((x) => <Fragment key={x.label}><dt title={x.title}>{x.label}</dt><dd data-no-i18n>{x.value}</dd></Fragment>)}
+      {rows.map((x) => <Fragment key={x.label}><dt title={x.title}>{x.label}</dt><dd data-no-i18n={words ? undefined : true}>{x.value}</dd></Fragment>)}
     </dl>
   );
 }

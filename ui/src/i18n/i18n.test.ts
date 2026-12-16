@@ -48,6 +48,37 @@ describe('the part list\'s grain led by a panel edge (decision 3188)', () => {
   });
 });
 
+describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', () => {
+  const list = 'Pad F1 (on piles), Pad F2 (no fck: Gravel), Strip S1 (a profile footing: its base is not a rectangle) ×2';
+  const notChecked = (names: string) => `Footings not checked: ${names}. A footing is checked when its concrete has a compressive strength (Manage → Materials → Data, or a class in its name) and it stands on the ground without piles or springs, whose pressure is theirs.`;
+  const ACI = "Footings: ACI 318-25's (Chapter 13) are not in this stage: not verified.";
+  const COVERAGE = "Footings: the bottom steel and its anchorage by EN 1992-1-1 9.8.2 (a stepped pad by its lowest step), from the reactions as the soil pressure, indicative; the soil's bearing capacity (EN 1997), the footing's shear and punching (6.2, 6.4) and its top steel are not checked.";
+
+  it('puts them into Romanian, the footings\' names staying as they are and each reason in Romanian', () => {
+    expect(translate('10 bars · 19.6 cm² required', 'ro')).toBe('10 bare · 19.6 cm² necesari');
+    expect(translate('4 bars/m · 4.48 cm²/m required', 'ro')).toBe('4 bare/m · 4.48 cm²/m necesari');
+    expect(translate(notChecked(list), 'ro')).toBe(
+      'Fundații neverificate: Pad F1 (pe piloți), Pad F2 (fără fck: Gravel), Strip S1 (o fundație de profil: baza ei nu e dreptunghi) ×2. O fundație se verifică dacă betonul ei are o rezistență la compresiune (Gestionare → Materiale → Date, sau o clasă în nume) și stă pe teren, fără piloți sau arcuri, care iau ele presiunea.');
+    expect(translate(ACI, 'ro')).toBe('Fundații: cele din ACI 318-25 (capitolul 13) nu sunt în această etapă: neverificate.');
+  });
+
+  it('puts them into every language', () => {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const bars = translate('10 bars · 19.6 cm² required', l);
+      expect(bars, `${l} bars`).not.toBeNull();
+      expect(bars, `${l} bars`).not.toMatch(/bars|required/);
+      expect(bars, `${l} bars`).toContain('19.6 cm²');
+      const note = translate(notChecked('Pad F1 (on piles), Pad F2 (no fck: Gravel)'), l);
+      expect(note, `${l} not checked`).not.toBeNull();
+      expect(note, `${l} not checked`).toContain('Pad F1');
+      expect(note, `${l} not checked`).toContain('Gravel');
+      expect(note, `${l} not checked`).not.toMatch(/\(on piles\)|\(no fck/);
+      expect(translate(ACI, l), `${l} ACI`).not.toBeNull();
+      expect(translate(COVERAGE, l), `${l} coverage`).not.toBeNull();
+    }
+  });
+});
+
 describe('the Lao interface', () => {
   it('puts known phrases into Lao, keeping their spaces, and leaves the others', () => {
     expect(translate('Wall', 'lo')).toBe('ຝາ');

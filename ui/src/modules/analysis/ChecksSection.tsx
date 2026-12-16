@@ -44,7 +44,7 @@ export function ChecksSection() {
   const shownMembers = filterRows(members, material, storey);
   const shownSlabs = filterRows(slabs, material, storey);
   const shownFootings = filterRows(footings, material, storey);
-  const sum = summary(shownMembers);
+  const sum = summary([...shownMembers, ...shownFootings]);
   // The practice table follows the filters above it: a practice of a bar they hide is hidden with it.
   const shownIds = useMemo(() => new Set([...shownMembers.map((r) => r.sourceId), ...shownSlabs.map((r) => r.sourceId), ...shownFootings.map((r) => r.sourceId)]), [shownMembers, shownSlabs, shownFootings]);
   const shownPractices = useMemo(() => practicesFor(checks?.bestPractices ?? [], shownIds), [checks, shownIds]);

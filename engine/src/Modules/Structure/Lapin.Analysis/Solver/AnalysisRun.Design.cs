@@ -8,8 +8,30 @@ namespace Lapin.Analysis.Solver;
 /// <summary>A node's reaction in a combination: where it is and its force and moment, [Fx, Fy, Fz, Mx, My, Mz].</summary>
 public sealed record NodeReaction(Vec3 At, double[] R);
 
-/// <summary>A combination's reactions at the nodes a support holds.</summary>
-public sealed record SupportReaction(string Key, string Name, bool Seismic, IReadOnlyList<NodeReaction> Nodes);
+/// <summary>
+/// A combination's reactions at the nodes a support holds. In a seismic bound <see cref="Nodes"/> are the static part's, and the
+/// spectral part is each mode's signed reactions combined only after a footing has formed its resultant from them
+/// (<see cref="Resultant"/>), as <see cref="AnalysisRun.JointActions"/> does for a joint: the combined reaction of a node is a
+/// magnitude, and the resultant of magnitudes at two nodes is not the magnitude of their resultant.
+/// </summary>
+public sealed record SupportReaction(string Key, string Name, bool Seismic, IReadOnlyList<NodeReaction> Nodes)
+{
+    /// <summary>+1 or −1 in a seismic bound's upper or lower side, and the static part's alone otherwise.</summary>
+    public double Sign { get; init; } = 1;
+
+    /// <summary>The seismic action's AEd of a quantity formed from the nodes' signed reactions, each mode's value combined as the run combines them; null in a static combination.</summary>
+    public Func<Func<IReadOnlyList<NodeReaction>, double[]>, double[]>? Spectral { get; init; }
+
+    /// <summary>A quantity formed from the nodes' reactions (a resultant force and moments): the static part's, and in a seismic bound ± the spectral part's AEd of the same quantity.</summary>
+    public double[] Resultant(Func<IReadOnlyList<NodeReaction>, double[]> quantity)
+    {
+        var o = quantity(Nodes);
+        if (Spectral == null) return o;
+        var e = Spectral(quantity);
+        for (var i = 0; i < o.Length; i++) o[i] += Sign * e[i];
+        return o;
+    }
+}
 
 /// <summary>
 /// What the design checks (S4, docs/plan-fem.md §12) read of an analysis: a member's internal forces along it in every ultimate
@@ -65,6 +87,7 @@ public sealed partial class AnalysisRun
     /// <summary>
     /// A support's reactions in each ultimate combination (and seismic bound): at each node it holds, the force and moment the
     /// support gives the structure (kN, kN·m, global axes; a gravity load gives Fz > 0). The footing checks take the soil's pressure from them.
+    /// A seismic bound's nodes carry its static part; its spectral part comes by <see cref="SupportReaction.Spectral"/>, mode by mode.
     /// </summary>
     public IReadOnlyList<SupportReaction> UlsReactions(AnalyticalSupport support)
     {
@@ -74,7 +97,18 @@ public sealed partial class AnalysisRun
         var at = Problem.Problem.Nodes;
         var o = new List<SupportReaction>();
         for (var i = 0; i < u.States.Count; i++)
-            o.Add(new SupportReaction(u.Sets[i].Key, u.Sets[i].Name, u.Seismic[i], nodes.Select(n => new NodeReaction(at[n], ReactionOf(u.States[i], n))).ToList()));
+        {
+            var state = u.States[i];
+            var held = nodes.Select(n => new NodeReaction(at[n], StaticReactionOf(state, n))).ToList();
+            var reaction = new SupportReaction(u.Sets[i].Key, u.Sets[i].Name, u.Seismic[i], held);
+            if (state.Seismic is { } sp)
+                reaction = reaction with
+                {
+                    Sign = state.Sign,
+                    Spectral = quantity => sp.Run.Combine(mode => quantity(nodes.Select(n => new NodeReaction(at[n], mode.Reactions.TryGetValue(n, out var x) ? x : new double[6])).ToList())),
+                };
+            o.Add(reaction);
+        }
         return o;
     }
 

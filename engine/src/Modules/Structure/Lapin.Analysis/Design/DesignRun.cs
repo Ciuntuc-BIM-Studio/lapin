@@ -54,6 +54,8 @@ public sealed record FootingChecked(string SourceId, string Name, string Kind, s
 {
     public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation);
     public double Utilisation => Governing?.Utilisation ?? 0;
+    /// <summary>Every check was done: one a footing could not verify (no pressing combination, a resultant past the base, a footing no deeper than its cover) leaves it not verified, whatever else passed.</summary>
+    public bool Done => Checks.All(c => c.Done);
 }
 
 /// <summary>A masonry (or concrete) wall's forces at its foot, middle and head in the governing combinations, and its checks.</summary>
@@ -1572,7 +1574,7 @@ public sealed class DesignRun
     /// </summary>
     void CheckFootings(IModelView m, JsonObject? project)
     {
-        var supports = Run.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Where(s => s.ForFrame == null && s.Footing != null).Distinct().ToList();
+        var supports = Run.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Where(s => s.ForFrame == null && (s.Footing != null || s.FootingLeftOut != null)).Distinct().ToList();
         if (supports.Count == 0) return;
         if (DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318)
         {
@@ -1583,10 +1585,10 @@ public sealed class DesignRun
         var left = new List<string>();
         foreach (var s in supports)
         {
-            var f = s.Footing!;
+            if (s.Footing is not { } f) { left.Add($"{s.Name} ({s.FootingLeftOut})"); continue; }
             if (MaterialOf(m, f.MaterialId) is not { } mm || mm.Mat.Kind != "concrete") { left.Add($"{s.Name} (not concrete)"); continue; }
             if (mm.Mat.Fc is not { } fc) { left.Add($"{s.Name} (no fck: {mm.Mat.Name})"); continue; }
-            if (s.Piles is { Count: > 0 }) { left.Add($"{s.Name} (on piles)"); continue; }
+            if (s.Piles is { Count: > 0 } || s.PilesWithoutSpring) { left.Add($"{s.Name} (on piles)"); continue; }
             if (SupportSettings.Of(m.Get(s.SourceId)) != null) { left.Add($"{s.Name} (on springs)"); continue; }
             var sets = Run.UlsReactions(s);
             if (sets.Count == 0) { left.Add($"{s.Name} (holds none of the model)"); continue; }
@@ -1634,7 +1636,7 @@ public sealed class DesignRun
         o["footings"] = new JsonArray(Footings.Where(x => Takes("concrete", x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.SourceId, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = "concrete", ["kind"] = x.Kind, ["storeyId"] = x.StoreyId,
-            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["done"] = x.Checks.Any(c => c.Done), ["governing"] = Gov(x.Governing),
+            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
         }).ToArray());
         // The notices of the modules whose walls are listed (an experimental module's), for every table and colouring to show.
         o["notices"] = Strings(_checkers.Values.Where(c => c.Notice != null && Walls.Any(w => w.Material == c.Kind)).Select(c => c.Notice!));
@@ -1684,7 +1686,7 @@ public sealed class DesignRun
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),
             ["footings"] = new JsonArray(fs.Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.SourceId, ["name"] = x.Name, ["material"] = "concrete", ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["governing"] = Gov(x.Governing),
+                ["id"] = x.SourceId, ["name"] = x.Name, ["material"] = "concrete", ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
                 ["length"] = Math.Round(x.Length, 3), ["width"] = Math.Round(x.Width, 3), ["height"] = Math.Round(x.Height, 3),
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()),
                 ["reinforcement"] = new JsonObject { ["asL"] = Math.Round(x.As[0] * 1e4, 3), ["asB"] = Math.Round(x.As[1] * 1e4, 3), ["barsL"] = x.Bars[0], ["barsB"] = x.Bars[1], ["unit"] = x.Kind == "strip" ? "cm²/m (bars: whole bars of the project's diameter, per metre of the strip)" : "cm² (bars: whole bars of the project's diameter)" },

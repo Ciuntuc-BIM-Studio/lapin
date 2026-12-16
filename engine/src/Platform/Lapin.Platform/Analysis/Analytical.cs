@@ -99,8 +99,12 @@ public sealed record AnalyticalSupport(
 {
     /// <summary>The piles that carry it (decision 1027): each its axis in plan and its axial stiffness; null or none: it rests on the ground.</summary>
     public IReadOnlyList<PileSpring>? Piles { get; init; }
+    /// <summary>A pile stands under it whose axial spring could not be worked out: the support is on piles all the same, never the ground's.</summary>
+    public bool PilesWithoutSpring { get; init; }
     /// <summary>The footing's base as EN 1992-1-1 9.8 reads it (a pad or a strip footing, not a pile cap); null: nothing to check.</summary>
     public AnalyticalFooting? Footing { get; init; }
+    /// <summary>Why a pad or strip footing has no <see cref="Footing"/> to check (a profile's base is no rectangle), said in the run's notes; null where it has one, or is no footing.</summary>
+    public string? FootingLeftOut { get; init; }
 }
 
 /// <summary>
