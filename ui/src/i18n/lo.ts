@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "ຈັດລະບຽບ",
+  "Tool column: show or hide": "ຖັນເຄື່ອງມື: ສະແດງ ຫຼື ເຊື່ອງ",
+  "Show the tool column": "ສະແດງຖັນເຄື່ອງມື",
+  "Hide the tool column": "ເຊື່ອງຖັນເຄື່ອງມື",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "ເຄື່ອງມືຂອງ ribbon ແຍກຕາມໜ້າທີ່ໃນຖັນທີ່ຂອບຊ້າຍ: ກຸ່ມຈະເປີດເພື່ອສະແດງເຄື່ອງມືຂອງມັນ. Ribbon ຍັງຄືເກົ່າ.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "ສະແດງແຖບຂໍ້ມູນ",
   "Fold the Info bar to one line": "ພັບແຖບຂໍ້ມູນໃຫ້ເຫຼືອແຖວດຽວ",

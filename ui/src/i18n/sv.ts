@@ -1,6 +1,12 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organisera",
+  "Tool column: show or hide": "Verktygskolumn: visa eller dölj",
+  "Show the tool column": "Visa verktygskolumnen",
+  "Hide the tool column": "Dölj verktygskolumnen",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Menybandets verktyg efter funktion i en kolumn vid vänstra kanten: en grupp öppnas för att visa sina verktyg. Menybandet förblir som det är.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Visa infofältet",
   "Fold the Info bar to one line": "Fäll ihop infofältet till en rad",

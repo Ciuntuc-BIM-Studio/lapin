@@ -19026,6 +19026,32 @@ export const scenes = [
     },
   },
   {
+    // The tool column (docs/plan-archicad-interface.md, A3, decision 3763): the ribbon's tools by function at the left edge.
+    id: 'tool-column',
+    touches: ['architecture', 'core', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      await t.tool('view.panels.toolColumn');
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=tool-column]').count() === 1, 'View → Panels → Tool column shows the column');
+      t.expect(await t.page.locator('[data-testid=tool-column] [data-col-group]').count() >= 3, 'its groups stand one under the other');
+      t.expect(await t.page.locator('[data-testid=tool-column] [data-col-group=design] .col-tool').count() > 0, 'the Design group opens with tools');
+      await t.page.locator('[data-testid=tool-column] [data-col-group=select] .col-head').click();
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=tool-column] [data-col-group=select] .col-tool').count() > 0, 'opening Select shows the modify tools');
+      await t.page.locator('[data-testid=tool-column] [data-col-group=select] .col-head').click();
+      await t.page.locator('[data-testid=tool-column] [data-tip-tool^="architecture.wall"]').first().click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=tool-column] .col-tool.on').count() === 1, 'the tool that is on is marked');
+      await t.shot('tool-column', { clip: { x: 0, y: 60, width: 360, height: 620 } });
+      await t.keys('Escape');
+      await t.keys('Escape');
+      await t.tool('view.panels.toolColumn');
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=tool-column]').count() === 0, 'the column hides again');
+    },
+  },
+  {
     // The interface's modes (View → Interface…), the panels folding, the keyboard shortcuts (KS) and their table for the page.
     id: 'interface',
     async run(t) {

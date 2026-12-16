@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "整理",
+  "Tool column: show or hide": "工具列：显示或隐藏",
+  "Show the tool column": "显示工具列",
+  "Hide the tool column": "隐藏工具列",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "功能区的工具按功能排在左边缘的一列中：展开一个分组即可看到其中的工具。功能区保持原样。",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "显示信息栏",
   "Fold the Info bar to one line": "将信息栏折叠为一行",

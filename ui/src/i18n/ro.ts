@@ -1,6 +1,12 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organizare",
+  "Tool column: show or hide": "Coloana de unelte: arată sau ascunde",
+  "Show the tool column": "Arată coloana de unelte",
+  "Hide the tool column": "Ascunde coloana de unelte",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Uneltele ribbon-ului pe funcții, într-o coloană pe marginea din stânga: un grup se deschide ca să-și arate uneltele. Ribbon-ul rămâne cum este.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Arată bara de informații",
   "Fold the Info bar to one line": "Pliază bara de informații pe un rând",

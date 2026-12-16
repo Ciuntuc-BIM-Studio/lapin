@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Organizar",
+  "Tool column: show or hide": "Columna de herramientas: mostrar u ocultar",
+  "Show the tool column": "Mostrar la columna de herramientas",
+  "Hide the tool column": "Ocultar la columna de herramientas",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Las herramientas de la cinta por función en una columna en el borde izquierdo: un grupo se abre para mostrar sus herramientas. La cinta queda como está.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Mostrar la barra de información",
   "Fold the Info bar to one line": "Plegar la barra de información a una línea",

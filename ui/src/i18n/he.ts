@@ -17,6 +17,12 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "ארגון",
+  "Tool column: show or hide": "עמודת כלים: הצג או הסתר",
+  "Show the tool column": "הצג את עמודת הכלים",
+  "Hide the tool column": "הסתר את עמודת הכלים",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "כלי הסרט לפי תפקיד בעמודה בקצה השמאלי: קבוצה נפתחת כדי להציג את הכלים שלה. הסרט נשאר כפי שהוא.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "הצג את סרגל המידע",
   "Fold the Info bar to one line": "קפל את סרגל המידע לשורה אחת",

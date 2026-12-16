@@ -273,6 +273,20 @@ Drag the window by its title bar and resize it from its corner; Lapin remembers 
 
 ![The project map over the view](shots/project-map.webp)
 
+### The tool column (optional)
+
+**View → Panels → Tool column** (or the command **Tool column: show or hide**, or **View → Interface… → Tool column**) puts a narrow column of tools at the window's left edge, beside the quick tools. It has no tools of its own: it is the ribbon's tools arranged by what they are for, so it lists the same commands as the ribbon, with the ones you hid with the ⚙ left out and the ones a module adds included.
+
+- **Select** holds the Modify, Edit, Group and Select groups; **Design** the modelling and drafting tabs (Draft, Architecture, Structure, Site, MEP…); **Document** the Annotate tab and the View tab's Views and Cut; **Organise** the Manage tab, the planning tabs and the rest of View.
+- A group is one button until you open it; opening it shows its tools in **sections**, one for each ribbon group (Build, Draw…), and a section opens with its name. Only the first section of a group, and the one with the tool that is on, are open until you open others. Lapin remembers what you opened.
+- The tool that is on is marked. Hover a tool for its name and its key; where two tabs have a command of the same name (Move on Draft and on Architecture), the tip says which tab it comes from.
+- Click a tool as in the ribbon. What it asks next is asked where it always was: in the command line and the options bar. **Right-click** a tool for the ribbon's menu, with **Add to the floating toolbar**; right-click the column's background to hide it.
+- A tool with its own drawn icon (wall, door, window, floor, column, beam, roof, stair, room, dimension, text, line, polyline, rectangle, circle, hatch, section, elevation, 3D, move, copy, rotate, mirror, trim, offset) shows it; any other keeps the icon its ribbon button has.
+
+With the optional **Info bar layout** on (**View → Interface…**, **Layout**), the column is shown by default and its tick there hides it; once you have shown or hidden it yourself, your choice stays. The ribbon is not hidden: it works as before, and the ribbon's own place (**Ribbon position**, or the Focus mode) is still yours to set.
+
+![The tool column with the Design group open](shots/tool-column.webp)
+
 ## The ribbon at a side, and the floating toolbar
 
 **The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.

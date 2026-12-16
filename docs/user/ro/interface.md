@@ -267,6 +267,20 @@ Trage fereastra de bara de titlu și îi schimbi mărimea din colț; Lapin ține
 
 ![Harta proiectului peste vedere](shots/project-map.webp)
 
+### Coloana de unelte (opțională)
+
+**View → Panels → Tool column** (sau comanda **Tool column: show or hide**, sau **View → Interface… → Tool column**) pune o coloană îngustă de unelte pe marginea din stânga a ferestrei, lângă uneltele rapide. Nu are unelte proprii: sunt uneltele ribonului, așezate după rostul lor, deci arată aceleași comenzi ca ribonul, fără cele pe care le-ai ascuns cu ⚙ și cu cele pe care le adaugă un modul.
+
+- **Select** ține grupurile Modify, Edit, Group și Select; **Design** taburile de modelare și de desenare (Draft, Architecture, Structure, Site, MEP…); **Document** tabul Annotate și grupurile Views și Cut din View; **Organise** tabul Manage, taburile de planificare și restul din View.
+- Un grup e un singur buton până îl deschizi; deschis, își arată uneltele pe **secțiuni**, câte una pentru fiecare grup din ribon (Build, Draw…), iar o secțiune se deschide cu numele ei. Până deschizi altele sunt deschise doar prima secțiune a grupului și cea cu unealta pornită. Lapin ține minte ce ai deschis.
+- Unealta pornită e marcată. Ține cursorul peste o unealtă pentru nume și tastă; unde două taburi au o comandă cu același nume (Move în Draft și în Architecture), sfatul spune din ce tab vine.
+- Dai clic pe o unealtă ca în ribon. Ce cere după aceea se cere unde s-a cerut mereu: în linia de comandă și în bara de opțiuni. **Clic dreapta** pe o unealtă dă meniul ribonului, cu **Adaugă la bara plutitoare**; clic dreapta pe fundalul coloanei o ascunde.
+- O unealtă cu pictograma ei desenată (perete, ușă, fereastră, planșeu, stâlp, grindă, acoperiș, scară, cameră, cotă, text, linie, polilinie, dreptunghi, cerc, hașură, secțiune, fațadă, 3D, mutare, copiere, rotire, oglindire, tăiere, decalare) o arată; oricare alta o păstrează pe a butonului din ribon.
+
+Cu **Info bar layout** (opțional) pornit în **View → Interface…**, la **Layout**, coloana apare implicit, iar bifa de acolo o ascunde; după ce ai arătat-o sau ascuns-o tu, rămâne cum ai ales. Ribonul nu e ascuns: merge ca înainte, iar locul lui (**Poziția ribonului**, sau modul Focus) rămâne la alegerea ta.
+
+![Coloana de unelte cu grupul Design deschis](shots/tool-column.webp)
+
 ## Ribonul pe o parte și bara plutitoare
 
 **Ribonul în stânga sau în dreapta.** **View → Interface… → Poziția ribonului** pune ribonul **Sus** (implicit), **În stânga** sau **În dreapta**, pentru spațiul de lucru în care ești (fiecare își ține poziția). Pe o parte, taburile devin o bandă de pictograme lângă vedere: ține cursorul peste una pentru nume, dă clic și grupurile ei se deschid ca un meniu lângă bandă, care se închide după o unealtă, la <kbd>Esc</kbd> sau la un clic în altă parte. Bara de sus păstrează sigla, spațiul de lucru, Commands… și restul. Merge în toate modurile, inclusiv Flow și Comfortable.

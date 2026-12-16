@@ -3,6 +3,12 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Організація",
+  "Tool column: show or hide": "Колонка інструментів: показати або сховати",
+  "Show the tool column": "Показати колонку інструментів",
+  "Hide the tool column": "Сховати колонку інструментів",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Інструменти стрічки за функціями в колонці біля лівого краю: група розкривається, щоб показати свої інструменти. Стрічка лишається як є.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Показати інфопанель",
   "Fold the Info bar to one line": "Згорнути інфопанель в один рядок",

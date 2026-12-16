@@ -1,6 +1,12 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "จัดระเบียบ",
+  "Tool column: show or hide": "คอลัมน์เครื่องมือ: แสดงหรือซ่อน",
+  "Show the tool column": "แสดงคอลัมน์เครื่องมือ",
+  "Hide the tool column": "ซ่อนคอลัมน์เครื่องมือ",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "เครื่องมือของริบบอนแบ่งตามหน้าที่ในคอลัมน์ที่ขอบซ้าย: กลุ่มจะเปิดออกเพื่อแสดงเครื่องมือของมัน ริบบอนยังคงเป็นเหมือนเดิม.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "แสดงแถบข้อมูล",
   "Fold the Info bar to one line": "พับแถบข้อมูลให้เหลือบรรทัดเดียว",

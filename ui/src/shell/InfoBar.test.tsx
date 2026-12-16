@@ -27,7 +27,8 @@ describe('the Info bar (docs/plan-archicad-interface.md, A2)', () => {
     const ids = (s: unknown, at: 'underRibbon' | 'leftEdge') => partsAt(readLayoutStyle(s), at).map((p) => p.id);
     expect(ids(null, 'underRibbon')).toEqual([]);
     expect(ids({ style: 'infoBar' }, 'underRibbon')).toEqual(['infoBar']);
-    expect(ids({ style: 'infoBar' }, 'leftEdge')).toEqual([]);
+    expect(ids({ style: 'infoBar' }, 'leftEdge')).toEqual(['toolColumn']);
+    expect(ids({ style: 'infoBar', parts: { toolColumn: false } }, 'leftEdge')).toEqual([]);
     expect(ids({ style: 'infoBar', parts: { infoBar: false } }, 'underRibbon')).toEqual([]);
     expect(ids({ style: null, parts: { infoBar: true } }, 'underRibbon')).toEqual([]);
   });

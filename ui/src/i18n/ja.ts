@@ -12,6 +12,12 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "整理",
+  "Tool column: show or hide": "ツール列を表示または非表示",
+  "Show the tool column": "ツール列を表示",
+  "Hide the tool column": "ツール列を非表示",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "リボンのツールを機能別に左端の列に並べます。グループを開くとそのツールが表示されます。リボンはそのままです。",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "情報バーを表示",
   "Fold the Info bar to one line": "情報バーを1行にたたむ",

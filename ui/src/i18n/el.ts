@@ -1,6 +1,12 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The tool column (docs/plan-archicad-interface.md, A3).
+  "Organise": "Οργάνωση",
+  "Tool column: show or hide": "Στήλη εργαλείων: εμφάνιση ή απόκρυψη",
+  "Show the tool column": "Εμφάνιση της στήλης εργαλείων",
+  "Hide the tool column": "Απόκρυψη της στήλης εργαλείων",
+  "The ribbon's tools by function in a column at the left edge: a group opens to show its tools. The ribbon stays as it is.": "Τα εργαλεία της κορδέλας ανά λειτουργία σε μια στήλη στο αριστερό άκρο: μια ομάδα ανοίγει για να δείξει τα εργαλεία της. Η κορδέλα μένει όπως είναι.",
   // The Info bar (docs/plan-archicad-interface.md, A2).
   "Show the Info bar": "Εμφάνιση της γραμμής πληροφοριών",
   "Fold the Info bar to one line": "Σύμπτυξη της γραμμής πληροφοριών σε μία γραμμή",
