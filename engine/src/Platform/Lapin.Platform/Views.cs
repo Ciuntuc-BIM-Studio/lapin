@@ -651,9 +651,15 @@ public static class Views
             var spanned = span != null && span.On(m, e, planStorey!);
             // A plan shows its own storey's elements, and the other storeys' only as it says (StoreyDisplay); a roof of another
             // storey also when the plan looks down on it (decided once its body is known, below).
-            var shownHere = !plan || spanned || display.Shows(storey, Spatial.StoreyOf(m, e.Id)?.Id) != null;
-            // Another storey's element the range may hold: one of a storey under the cut (decided once its body is known, below).
-            var byRange = !shownHere && rangeBelow is { } rb && e.Class != IfcClass.Roof && Spatial.StoreyOf(m, e.Id) is { } es && es.Num("elevation") < rb.Cut;
+            var es = plan ? Spatial.StoreyOf(m, e.Id) : null;
+            var shownHere = !plan || spanned || display.Shows(storey, es?.Id) != null;
+            // Another storey's element the plan shows by its Storeys shown (in-app report #329, decision 3678): one whose class a plan
+            // draws by its symbol (a door, a window, a stair, a sofa) draws that symbol, as one the range holds does (below); a roof
+            // keeps its own way (its symbols as its own storey's plan draws them).
+            var otherShown = plan && !site && !spanned && planStorey != null && es != null && es.Id != storey && shownHere && e.Class != IfcClass.Roof;
+            // Another storey's element the range may hold: one of a storey under the cut (decided once its body is known, below),
+            // whether or not the plan also shows its storey.
+            var byRange = (!shownHere || otherShown) && rangeBelow is { } rb && e.Class != IfcClass.Roof && es != null && es.Num("elevation") < rb.Cut;
             if (!shownHere && !(lookingDown != null && e.Class == IfcClass.Roof) && !byRange) continue;
             if (filters.Select(f => f.For(q, view, e)).FirstOrDefault(x => x != null) is { Hide: true }) continue;
             if (vg.Hides(e)) continue;
@@ -669,13 +675,22 @@ public static class Views
             if (vg.Shaped(q, e.Id, building >= PlanDetail.Lod400 ? q.FineGeometry(e.Id) : q.Geometry(e.Id)) is not { } g) continue;
             var smooth = building >= PlanDetail.Lod400 && g.FineShape;
             var fromAbove = lookingDown is { } ld && e.Class == IfcClass.Roof && PlanRoofs.SeenFromAbove(g, ld.Cut, ld.Bottom);
-            var inRange = byRange && PlanReach.Holds(g, rangeBelow!.Value.Cut, rangeBelow.Value.Lowest);
+            var held = byRange && PlanReach.Holds(g, rangeBelow!.Value.Cut, rangeBelow.Value.Lowest);
+            // Its body drawn seen from above, never cut, only for one the plan shows by its range alone: a storey it shows keeps its
+            // elements' bodies as they are.
+            var inRange = held && !shownHere;
             if (!shownHere && !fromAbove && !inRange) continue;
             // An element of another storey the range holds whose class a plan draws by its symbol (forum topic 367, ravk's post 5;
             // decision 2390): drawn as its own storey's plan draws it, by its symbol at the view's level of development (a stair's
             // treads and walking line, a door's swing, a sofa's outline), seen from above and never cut, where nothing the plan sees
             // lies over it; only one with no symbol draws by its body, seen from above.
-            var heldSymbol = inRange && !stored && Generator.SymbolicInPlan.Contains(e.Class) && g.Plan is { Count: > 0 };
+            // One of a storey the plan shows draws its symbol too, whether or not the range holds it (in-app report #329): as its own
+            // storey's plan draws it, never cut, and not hidden by what lies over it unless the range alone shows it (the plan's own
+            // floor would hide a storey the user asked to see).
+            var heldSymbol = (held || otherShown) && !stored && Generator.SymbolicInPlan.Contains(e.Class) && g.Plan is { Count: > 0 };
+            var underlying = heldSymbol && held && !otherShown;
+            // A storey over the plan's: what its own plan draws overhead stays overhead here.
+            var storeyAbove = otherShown && es!.Num("elevation") > planStorey!.Num("elevation") + 1e-6;
             if (cutZ is { } cz && stored && Plan2d.Read(e) is { Count: > 0 } own)
             {
                 OwnPlan(e, g, own, cz, symbols, fills, texts);
@@ -736,7 +751,7 @@ public static class Views
             // A roof seen from above draws by its body, not its symbols; one of a storey the plan shows (StoreyDisplay) by its
             // symbols as one of its own storey does (its eaves overhead, its ridges and hips).
             var symbolsHere = fromAbove ? null : spanned ? span!.PlanOn(m, e, planStorey!) ?? g.Plan
-                : Spatial.StoreyOf(m, e.Id)?.Id is { } s && (s == storey || e.Class == IfcClass.Roof && shownHere) || heldSymbol ? g.Plan : null;
+                : es?.Id is { } s && (s == storey || e.Class == IfcClass.Roof && shownHere) || heldSymbol ? g.Plan : null;
             // Its own storey's cut height is not this plan's: its symbol as its own plan at the default cut draws it.
             if (symbolsHere != null && !spanned && !heldSymbol && atCut.FirstOrDefault(x => x.Handles(e)) is { } hook && hook.PlanAt(m, e, planCut) is { } cutHere) symbolsHere = cutHere;
             if (symbolsHere != null && inView.Count > 0 && inView.FirstOrDefault(x => x.Handles(e)) is { } drawsIn) symbolsHere = drawsIn.PlanIn(m, view, e, symbolsHere);
@@ -775,16 +790,17 @@ public static class Views
                     var symbolStyle = item.Mode != null ? item.Style ?? thin : item.Style;
                     // Held by the range under the plan's level: all of it lies under this plan's cut, seen from above; what its own plan
                     // draws cut (a frame) or overhead (over its own storey's cut) is seen here.
-                    if (heldSymbol && role is LineRole.Cut or LineRole.Overhead) role = LineRole.Projection;
+                    if (heldSymbol && (role == LineRole.Cut || role == LineRole.Overhead && !storeyAbove)) role = LineRole.Projection;
                     // Drawn by where it lies (an MEP run on the ceiling): over the cut as overhead, under the level as beyond, in its style
                     // for that; one the range holds under the level is beyond only under the range's bottom.
-                    (double Cut, double Floor)? rz0 = heldSymbol ? (rangeBelow!.Value.Cut, rangeBelow.Value.Lowest) : reach;
+                    // One shown by its storey alone is drawn whole, as its own plan draws it.
+                    (double Cut, double Floor)? rz0 = heldSymbol ? held ? (rangeBelow!.Value.Cut, rangeBelow.Value.Lowest) : null : reach;
                     if (role != null && item.Heights is { } hz && rz0 is { } rz && (hz.Lo > rz.Cut + 1e-6 || hz.Hi < rz.Floor - 1e-6))
                     {
                         role = hz.Lo > rz.Cut + 1e-6 ? LineRole.Overhead : LineRole.Beyond;
                         symbolStyle = item.AboveStyle ?? (symbolStyle == null ? null : symbolStyle with { Pattern = null });
                     }
-                    if (role != null) symbols.Add(new DrawSymbol(item.Points, item.Closed, e.Id, e.Class, role, symbolStyle) { Under = heldSymbol ? heldTop ??= Top(g) : null });
+                    if (role != null) symbols.Add(new DrawSymbol(item.Points, item.Closed, e.Id, e.Class, role, symbolStyle) { Under = underlying ? heldTop ??= Top(g) : null });
                 }
         }
         return (parts, symbols, fills, texts);
