@@ -389,6 +389,9 @@ public static class DxfImport
         }
     }
 
+    /// <summary>A wipeout's fill as a DXF's WIPEOUT brings it (in-app report #310).</summary>
+    static JsonObject WipeoutInfill() => new() { ["pattern"] = "SOLID", ["scale"] = 1, ["angle"] = 0, ["wipeout"] = true };
+
     sealed class Run(ICommandContext ctx, Entity view, DxfDocument doc, DxfImportOptions o, double factor, string? linkId = null, string? importId = null)
     {
         /// <summary>A new entity, the link's when importing as one, else the import's (<see cref="Underlays3d"/>: shown in 3D by it).</summary>
@@ -445,6 +448,7 @@ public static class DxfImport
                     break;
                 }
                 case DxfSolid so when o.Hatches: AddHatch([so.Pts.Select(f.Apply).ToList()], "SOLID", 1, 0, layer, p.Color); break;
+                case DxfWipeout wo: Add(Map(f, new Polyline(wo.Pts, true)), layer, p.Color, infill: WipeoutInfill()); break;
                 case DxfLeader ld: Add(Map(f, new Polyline(ld.Pts, false)), layer, p.Color); break;
             }
         }
@@ -489,10 +493,11 @@ public static class DxfImport
             _ => null,
         };
 
-        public void Add(Shape shape, string layer, string? color, IReadOnlyList<double>? z = null)
+        public void Add(Shape shape, string layer, string? color, IReadOnlyList<double>? z = null, JsonObject? infill = null)
         {
             // dxf: a drawing brought in, kept on its view (only its lines with heights stand in the 3D view).
             var attrs = new JsonObject { ["viewId"] = view.Id, ["layer"] = layer, ["shape"] = shape.ToJson(), ["dxf"] = true };
+            if (infill != null) attrs[Drafts.InfillKey] = infill;
             if (color != null) attrs["color"] = color;
             // The heights the file gave the line: kept, for the 3D view and for what the civil module makes of the line.
             if (z is { Count: >= 2 }) attrs["heights"] = new JsonArray(z.Select(v => (JsonNode)Math.Round(v, 4)).ToArray());
@@ -760,6 +765,11 @@ public static class DxfImport
                 case DxfSolid so:
                     if (!o.Hatches) { run.Skip("solid"); break; }
                     run.AddHatch([so.Pts.Select(f.Apply).ToList()], "SOLID", 1, 0, layer, p.Color);
+                    break;
+                // A WIPEOUT (in-app report #310): a closed polygon that is a wipeout, its frame by the project's WIPEOUTFRAME (the file
+                // holds no frame of its own).
+                case DxfWipeout wo:
+                    run.Add(Map(f, new Polyline(wo.Pts, true)), layer, p.Color, infill: WipeoutInfill());
                     break;
                 case DxfLeader ld:
                     run.Add(Map(f, new Polyline(ld.Pts, false)), layer, p.Color);

@@ -220,6 +220,15 @@ public sealed record PenHatch(string Pattern, IReadOnlyList<PenPath> Boundary, I
         return new PenHatch(p.Name, boundary, lines, strokes, [], o.AngleDeg, s);
     }
 
+    /// <summary>The name a wipeout's fill goes by (in-app report #310): drawn as a solid fill of the paper, written by DXF as a WIPEOUT.</summary>
+    public const string WipeoutPattern = "WIPEOUT";
+
+    /// <summary>Whether it is a wipeout's fill (<see cref="Wipeout"/>), which DXF writes as a WIPEOUT, not a HATCH.</summary>
+    public bool IsWipeout => Pattern == WipeoutPattern && Lines.Count == 0;
+
+    /// <summary>A wipeout's fill of <paramref name="loops"/> (in-app report #310): a solid fill, its boundary the loops' straight sides.</summary>
+    public static PenHatch Wipeout(IReadOnlyList<IReadOnlyList<Vec2>> loops) => new(WipeoutPattern, Straight(loops), [], [], loops);
+
     /// <summary>A solid fill of <paramref name="loops"/> (as the pen's fill holds them).</summary>
     public static PenHatch Filled(IReadOnlyList<PenPath> boundary, IReadOnlyList<IReadOnlyList<Vec2>> loops) => new("SOLID", boundary, [], [], loops);
 

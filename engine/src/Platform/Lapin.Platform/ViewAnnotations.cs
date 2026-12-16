@@ -94,6 +94,11 @@ public sealed class ViewMark(string? owner)
     public List<(Vec2 A, Vec2 B)> Edges { get; } = [];
     /// <summary>The area a click inside takes (even-odd loops), and whether it is opaque: a solid hatch is, a pattern's lines leave the model under it showing.</summary>
     public (IReadOnlyList<IReadOnlyList<Vec2>> Loops, bool Solid)? Hit { get; set; }
+    /// <summary>
+    /// The layer its fills go on, a pen of their own: a wipeout's (<c>WIPEOUT</c>, in-app report #310), which the screen fills with its
+    /// own background; null: the fill layer of the marks drawn with it (DRAFT-FILL, ROOM-FILL).
+    /// </summary>
+    public string? FillLayer { get; set; }
     /// <summary>Filled areas (even-odd loops) and their colour, under the lines.</summary>
     public List<(IReadOnlyList<IReadOnlyList<Vec2>> Loops, string Color)> Fills { get; } = [];
     /// <summary>Pictures under everything (an orthophoto), by their corners in the view's coordinates; not counted in the view's extent.</summary>

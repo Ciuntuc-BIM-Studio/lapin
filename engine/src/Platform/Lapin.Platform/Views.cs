@@ -1261,8 +1261,9 @@ public static class Views
         {
             foreach (var (loops, color) in mk.Fills)
             {
-                var key = "FILL:" + color;
-                if (!into.TryGetValue(key, out var pen)) into[key] = pen = new Pen(fillLayer, null, 0, color, null);
+                // A mark's own fill layer (a wipeout's, in-app report #310) is a pen of its own; the others share their colour's.
+                var key = mk.FillLayer == null ? "FILL:" + color : $"FILL:{mk.FillLayer}:{color}";
+                if (!into.TryGetValue(key, out var pen)) into[key] = pen = new Pen(mk.FillLayer ?? fillLayer, null, 0, color, null);
                 pen.Loops.AddRange(loops);
                 // A solid hatch goes with the fill pens: DXF finds its loops there (decision 1054).
                 if (mk.Hatches.Count > 0) foreach (var h in mk.Hatches.Where(h => h.Solid)) if (!pen.Hatches.Contains(h)) pen.Hatches.Add(h);
