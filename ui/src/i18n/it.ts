@@ -12455,6 +12455,8 @@ export const IT: Record<string, string> = {
   "Open-end marks": "Segni delle estremità aperte",
   "Open-end marks now show for every system in MEP plans.": "I segni delle estremità aperte ora compaiono per tutti i sistemi nelle piante MEP.",
   "Open-end marks now show for the edited system only.": "I segni delle estremità aperte ora compaiono solo per il sistema in modifica.",
+  "Show the views on this sheet": "Mostra le viste di questo foglio",
+  "Hide the views on this sheet": "Nascondi le viste di questo foglio",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

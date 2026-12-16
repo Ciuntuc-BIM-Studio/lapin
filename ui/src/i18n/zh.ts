@@ -12487,6 +12487,8 @@ export const ZH: Record<string, string> = {
   "Open-end marks": "开口端标记",
   "Open-end marks now show for every system in MEP plans.": "开口端标记现在在 MEP 平面图中显示所有系统的。",
   "Open-end marks now show for the edited system only.": "开口端标记现在仅显示正在编辑的系统的。",
+  "Show the views on this sheet": "显示此图纸上的视图",
+  "Hide the views on this sheet": "隐藏此图纸上的视图",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

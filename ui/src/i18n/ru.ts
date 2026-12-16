@@ -18649,6 +18649,8 @@ export const RU: Record<string, string> = {
   "Open-end marks": "Метки открытых концов",
   "Open-end marks now show for every system in MEP plans.": "Метки открытых концов теперь показываются для всех систем на планах MEP.",
   "Open-end marks now show for the edited system only.": "Метки открытых концов теперь показываются только для редактируемой системы.",
+  "Show the views on this sheet": "Показать виды на этом листе",
+  "Hide the views on this sheet": "Скрыть виды на этом листе",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

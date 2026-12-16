@@ -19004,6 +19004,8 @@ export const JA: Record<string, string> = {
   "Open-end marks": "開放端のマーク",
   "Open-end marks now show for every system in MEP plans.": "開放端のマークを MEP の平面図ですべてのシステムに表示します。",
   "Open-end marks now show for the edited system only.": "開放端のマークを編集中のシステムのみに表示します。",
+  "Show the views on this sheet": "このシートのビューを表示",
+  "Hide the views on this sheet": "このシートのビューを隠す",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

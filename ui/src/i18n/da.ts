@@ -12489,6 +12489,8 @@ export const DA: Record<string, string> = {
   "Open-end marks": "Markeringer af åbne ender",
   "Open-end marks now show for every system in MEP plans.": "Markeringer af åbne ender vises nu for alle systemer i MEP-planer.",
   "Open-end marks now show for the edited system only.": "Markeringer af åbne ender vises nu kun for det redigerede system.",
+  "Show the views on this sheet": "Vis visningerne på dette ark",
+  "Hide the views on this sheet": "Skjul visningerne på dette ark",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

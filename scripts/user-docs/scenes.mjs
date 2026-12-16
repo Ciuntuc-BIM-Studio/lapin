@@ -16302,6 +16302,11 @@ export const scenes = [
       await t.wait(800);
       t.expect(await t.page.locator(`nav.browser [data-browser-row="${target.id}"] [data-testid=on-sheet-mark]`).count() === 1, 'a view on a sheet has its marker in the browser');
       t.expect(await t.page.locator(`nav.browser [data-browser-row="${other.id}"] [data-testid=on-sheet-mark]`).count() === 0, 'a view on no sheet has none');
+      // A sheet's chevron lists its views under it (GitHub issue 234), and a click on one opens the view.
+      await t.page.locator(`nav.browser [data-sheet-views-toggle="${a101.id}"]`).click();
+      t.expect(await t.page.locator(`nav.browser [data-sheet-view="${target.id}"]`).count() === 1, 'a sheet lists the views placed on it');
+      t.expect(await t.page.locator(`nav.browser [data-sheet-view="${other.id}"]`).count() === 0, 'and not the others');
+      await t.page.locator(`nav.browser [data-sheet-views-toggle="${a101.id}"]`).click();
       // The plan shown, its set folded in the browser, the browser folded too.
       await t.ui({ view: 'plan', storeyId, planViewId: target.id, selection: null, selected: [] });
       await t.page.locator('nav.browser .tree-set .tree-label.set .fold').first().click();

@@ -12548,6 +12548,8 @@ export const LO: Record<string, string> = {
   "Open-end marks": "ເຄື່ອງໝາຍປາຍເປີດ",
   "Open-end marks now show for every system in MEP plans.": "ເຄື່ອງໝາຍປາຍເປີດສະແດງຕອນນີ້ສຳລັບທຸກລະບົບໃນແຜນ MEP.",
   "Open-end marks now show for the edited system only.": "ເຄື່ອງໝາຍປາຍເປີດສະແດງຕອນນີ້ສະເພາະລະບົບທີ່ກຳລັງແກ້ໄຂ.",
+  "Show the views on this sheet": "ສະແດງມຸມມອງໃນແຜ່ນນີ້",
+  "Hide the views on this sheet": "ເຊື່ອງມຸມມອງໃນແຜ່ນນີ້",
 };
 
 /** Phrases with a number or a name in them. */

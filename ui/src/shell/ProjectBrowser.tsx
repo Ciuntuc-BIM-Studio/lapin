@@ -32,7 +32,7 @@ import { openDocuments, useDocumentsDialog } from '../modules/core/documents/doc
 import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtScale';
 import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
-import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind } from './browserFind';
+import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
 import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
 import { canRenameItem, renameTargetId } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
@@ -165,6 +165,14 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const show3d = (id: string | null) => useUi.setState({ view: '3d', view3dId: id, ...(id ? { selection: id, selected: [id] } : {}) });
   const showSheet = (id: string) => useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] });
   const showSchedule = (id: string) => useUi.setState({ view: 'schedule', scheduleId: id, selection: id, selected: [id] });
+  // A view listed under its sheet (GitHub issue 234) opens as its own row does.
+  const openItem = (item: BrowserItem) => {
+    if (item.kind === 'plan' || item.kind === 'site') showPlan(item.storeyId ?? '', item.node ? item.id : null);
+    else if (item.kind === 'schedule') showSchedule(item.id);
+    else if (item.kind === 'profile') { if (typeof item.node?.props.line === 'string') openProfile(item.node.props.line); }
+    else if (item.kind === '3d') show3d(item.node ? item.id : null);
+    else showDrawing(item.id);
+  };
   // The "+" list of schedules: Lapin's own kinds, then every module's schedule sources (an extension's too) the engine makes.
   const scheduleKinds = browserScheduleKinds(useScheduleKinds(hasModule('architecture')));
   const remove = (id: string) => void execute('element.delete', { id }).then(() => {
@@ -370,11 +378,24 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                   });
                 }}><ChevronDown size={12} /></button>}
             </>}>
-            {(item) => (
-              <Row item={item} on={view === 'sheet' && ui.sheetId === item.id} open={() => showSheet(item.id)}>
-                <button type="button" className="icon mini" title="Duplicate the sheet (paper, title block and what is drawn on it, without its views)" onClick={() => duplicateSheet(item.id)}><Copy size={13} /></button>
-              </Row>
-            )}
+            {(item) => {
+              // The views placed on the sheet, folded under it (GitHub issue 234): the sheet's row has a chevron for them.
+              const placed = item.node ? viewsOnSheet(item.node, (vid) => items.find((i) => i.id === vid)?.name ?? null) : [];
+              const key = `sheetviews:${item.id}`;
+              const opened = collapsed.has(key);
+              return (
+                <>
+                  <Row item={item} on={view === 'sheet' && ui.sheetId === item.id} open={() => showSheet(item.id)}>
+                    {placed.length > 0 && <button type="button" className="icon mini" data-sheet-views-toggle={item.id} title={opened ? 'Hide the views on this sheet' : 'Show the views on this sheet'} onClick={() => toggle(key)}>{opened ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>}
+                    <button type="button" className="icon mini" title="Duplicate the sheet (paper, title block and what is drawn on it, without its views)" onClick={() => duplicateSheet(item.id)}><Copy size={13} /></button>
+                  </Row>
+                  {opened && placed.map((p) => {
+                    const target = items.find((i) => i.id === p.id);
+                    return <span key={p.id} className="tree-row"><button type="button" className="tree-item sub" data-sheet-view={p.id} onClick={() => target && openItem(target)}>{p.name}</button></span>;
+                  })}
+                </>
+              );
+            }}
           </Kind>}
           {/* Schedules are the Architecture module's views (a product without it has none). */}
           {hasModule('architecture') && segmentShowsKind(segment, 'schedule') && <Kind id={`${id}:schedules`} icon={<Table2 size={13} />} label="Schedules" list={of('schedule')}

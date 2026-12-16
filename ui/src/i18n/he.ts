@@ -18771,6 +18771,8 @@ export const HE: Record<string, string> = {
   "Open-end marks": "סימוני קצוות פתוחים",
   "Open-end marks now show for every system in MEP plans.": "סימוני קצוות פתוחים מוצגים כעת עבור כל המערכות בתוכניות MEP.",
   "Open-end marks now show for the edited system only.": "סימוני קצוות פתוחים מוצגים כעת רק עבור המערכת הנערכת.",
+  "Show the views on this sheet": "הצג את התצוגות שבגיליון זה",
+  "Hide the views on this sheet": "הסתר את התצוגות שבגיליון זה",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

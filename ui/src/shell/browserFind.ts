@@ -69,6 +69,23 @@ export function placedOn(nodes: ReadonlyMap<string, NodeDto>): Map<string, NodeD
   return on;
 }
 
+/**
+ * The views and schedules placed on a sheet, each once, in the order they were placed (GitHub issue 234): what the browser lists
+ * under the sheet. A viewport with content of its own (a legend, a note) has no view and is not listed; a view that is no longer
+ * there (`nameOf` gives null) is left out.
+ */
+export function viewsOnSheet(sheet: NodeDto, nameOf: (viewId: string) => string | null): { id: string; name: string }[] {
+  const vps = Array.isArray(sheet.props.viewports) ? (sheet.props.viewports as { viewId?: unknown }[]) : [];
+  const out: { id: string; name: string }[] = [];
+  for (const v of vps) {
+    const id = v?.viewId;
+    if (typeof id !== 'string' || out.some((o) => o.id === id)) continue;
+    const name = nameOf(id);
+    if (name != null) out.push({ id, name });
+  }
+  return out;
+}
+
 const sheetNumber = (s: NodeDto): string => String(s.props.number ?? '');
 
 /** A sheet as the interface names it: A-101 · Plans. */

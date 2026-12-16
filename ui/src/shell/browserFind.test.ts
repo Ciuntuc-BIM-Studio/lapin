@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../engine/protocol';
-import { canPlace, regionOf, foldsFor, matchingSheets, onSheetTitle, paperForNew, placedOn, sheetLabel, unfold, viewIdOfTab, viewSheetItems } from './browserFind';
+import { canPlace, regionOf, foldsFor, matchingSheets, onSheetTitle, paperForNew, placedOn, sheetLabel, unfold, viewIdOfTab, viewSheetItems, viewsOnSheet } from './browserFind';
 import { groupItems, implicitPlan, itemOf, THREE_D, type BrowserSet } from './browserSets';
 
 const node = (id: string, type: string, name: string, props: Record<string, unknown> = {}): NodeDto => ({ id, type, name, props } as unknown as NodeDto);
@@ -125,5 +125,20 @@ describe('the part of a view the screen shows (decision 1305)', () => {
     expect(regionOf([{ x: 0, y: 1 }, { x: 1, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 2 }])).toEqual({ a: { x: 0, y: 0 }, b: { x: 2, y: 2 } });
     expect(regionOf([{ x: 1, y: 1 }, { x: 1, y: 1 }])).toBeNull();
     expect(regionOf([{ x: Number.NaN, y: 1 }, { x: 2, y: 2 }])).toBeNull();
+  });
+});
+
+describe('the views listed under a sheet (GitHub issue 234)', () => {
+  const names: Record<string, string> = { S1: 'Section 1', 'plan:L1': 'Ground floor', Q1: 'Doors' };
+  const nameOf = (id: string) => names[id] ?? null;
+  it('lists each view once, in the order it was placed', () => {
+    const sheet = node('A9', 'LapinSheet', 'Mixed', { viewports: [{ id: 'a', viewId: 'plan:L1' }, { id: 'b', viewId: 'S1' }, { id: 'c', viewId: 'plan:L1', page: 2 }, { id: 'd', viewId: 'Q1' }] });
+    expect(viewsOnSheet(sheet, nameOf)).toEqual([{ id: 'plan:L1', name: 'Ground floor' }, { id: 'S1', name: 'Section 1' }, { id: 'Q1', name: 'Doors' }]);
+  });
+  it('leaves out content of its own and a view that is gone, and an empty sheet lists none', () => {
+    const sheet = node('A9', 'LapinSheet', 'Mixed', { viewports: [{ id: 'a', content: 'legend' }, { id: 'b', viewId: 'gone' }, { id: 'c', viewId: 'S1' }] });
+    expect(viewsOnSheet(sheet, nameOf)).toEqual([{ id: 'S1', name: 'Section 1' }]);
+    expect(viewsOnSheet(a1010, nameOf)).toEqual([]);
+    expect(viewsOnSheet(node('X', 'LapinSheet', 'No list', {}), nameOf)).toEqual([]);
   });
 });

@@ -12448,6 +12448,8 @@ export const RO: Record<string, string> = {
   "Open-end marks": "Marcaje de capete deschise",
   "Open-end marks now show for every system in MEP plans.": "Marcajele capetelor deschise se văd acum pentru toate sistemele în planurile MEP.",
   "Open-end marks now show for the edited system only.": "Marcajele capetelor deschise se văd acum doar pentru sistemul editat.",
+  "Show the views on this sheet": "Arată vederile de pe această planșă",
+  "Hide the views on this sheet": "Ascunde vederile de pe această planșă",
 };
 
 /** Phrases with a number or a name in them. */
