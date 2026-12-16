@@ -71,7 +71,7 @@ export class StoreError extends Error {
 
 const bad = (msg) => new StoreError(400, msg);
 
-function cleanText(v, max, field) {
+export function cleanText(v, max, field) {
   if (v == null) return '';
   if (typeof v !== 'string') throw bad(`${field} must be a string`);
   const s = v.replace(/\r\n/g, '\n').trim();
@@ -170,13 +170,13 @@ export function decodeUploads(v) {
   });
 }
 
-async function writeAtomic(file, data) {
+export async function writeAtomic(file, data) {
   const tmp = `${file}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   await fsp.writeFile(tmp, data);
   await fsp.rename(tmp, file);
 }
 
-async function readJson(file, fallback) {
+export async function readJson(file, fallback) {
   try {
     return JSON.parse(await fsp.readFile(file, 'utf8'));
   } catch (err) {

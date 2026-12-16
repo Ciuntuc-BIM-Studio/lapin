@@ -23,6 +23,22 @@ Tasks have ids like `DEV-0042`, a type (bug / feature / task / question), a prio
 | `create_task` | a follow-up or a question for the team; `checklist` = acceptance criteria |
 | `complete_task` | finish: commit hash, what changed, verify steps → status `done` |
 
+## Whiteboards (brainstorming)
+
+The team also keeps whiteboards: sticky notes, frames and arrows on an infinite canvas. You can brainstorm there too.
+
+| Tool | Use it for |
+|---|---|
+| `list_boards` | the boards: id, name, size, last change |
+| `get_board` | one board as compact text: every item with id, kind, position, text, colour, votes, linked task; frames list their contents; connectors list what they join. **Read it before you add anything** |
+| `create_board` | a new board (only when no existing one fits) |
+| `add_board_items` | notes (or text, shapes, frames). Without x/y they are placed in free space, or inside the frame named by `frame`. Returns the ids |
+| `connect_items` | an arrow between two items by id, optional label (`leads to`, `blocks`) |
+| `update_board_item` | change one item's text, position, size or colour; only what you name changes |
+| `task_from_note` | turn a note into a dev task (the note then shows its status). Search `list_tasks` first |
+
+Rules for boards: one short idea per note; build on what is there (connect, refine, group in a frame) instead of repeating it; put your ideas in a frame named for the topic when there are several; never rearrange other people's items without being asked. You cannot delete items or boards, archive, or vote (a person does); the server refuses it. Notes you add are marked with your name and shown to everyone within a few seconds. Do not put secrets, tokens, server addresses or customers' data on a board.
+
 ## Working loop
 
 1. **Start every session with `changes_since`.** A task you handed off may have been sent back; its comment says what is wrong. Handle send-backs before new work.
@@ -56,7 +72,9 @@ Tasks have ids like `DEV-0042`, a type (bug / feature / task / question), a prio
 | `fetch failed` | the server is unreachable; tell the person |
 | `401 unauthorized` | the key is missing or revoked; ask the person, never guess keys |
 | `403 … may not set status` / `… sets done with complete_task` | use `complete_task`; you never set `approved` |
-| `403 … may not delete` | by design; tell the person |
+| `403 … may not delete` | by design (tasks, board items and boards); tell the person |
+| `403 … only a person votes` / `… may not archive boards` | by design |
+| `409 … archived` | the board is archived: ask the person to restore it |
 | `409 … already taken by` | someone else holds the task |
 | `400 blocked needs a reason` | add `blocked_reason` |
 | `413 request too large` | attach fewer or smaller files (max 15 MB per file, 40 MB per request) |

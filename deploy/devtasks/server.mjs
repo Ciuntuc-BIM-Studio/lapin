@@ -26,6 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createStore } from './store.mjs';
+import { createBoards } from './boards.mjs';
 import { createDevtasksHandler, parseApiKeys } from './app.mjs';
 import { createNotifier, parsePeopleTargets } from './notify.mjs';
 
@@ -35,6 +36,8 @@ const env = process.env;
 const dataDir = env.DEVTASKS_DATA_DIR || path.join(process.cwd(), 'devtasks-data');
 const store = createStore(dataDir);
 await store.init();
+const boards = createBoards(dataDir);
+await boards.init();
 
 const notify = createNotifier({
   url: env.DEVTASKS_NOTIFY_URL,
@@ -47,6 +50,7 @@ if (!notify) console.warn('[devtasks] DEVTASKS_NOTIFY_URL not set — nobody is 
 
 const handler = createDevtasksHandler({
   store,
+  boards,
   apiKey: env.DEVTASKS_API_KEY || '',
   apiKeys: parseApiKeys('', env.DEVTASKS_API_KEYS),
   uiHtml: fs.readFileSync(path.join(here, 'ui.html'), 'utf8'),

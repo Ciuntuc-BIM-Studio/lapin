@@ -19,7 +19,7 @@ SERVER="${DEPLOY_SERVER:?Set DEPLOY_SERVER (user@host) in deploy/devtasks/.env, 
 REMOTE_DIR="${DEPLOY_DIR:-/opt/lapin}"
 ENV_FILE="$REMOTE_DIR/devtasks.env"
 CONFIG="$HOME/.config/lapin-devtasks"
-FILES=(server.mjs store.mjs app.mjs schedule.mjs notify.mjs ui.html)
+FILES=(server.mjs store.mjs boards.mjs app.mjs schedule.mjs notify.mjs ui.html)
 
 label_of() { printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9._-'; }
 
@@ -89,7 +89,7 @@ esac
 DRY=0
 [[ "${1:-}" == "--dry-run" ]] && DRY=1
 
-for f in server store app schedule notify; do node --check "$HERE/$f.mjs"; done
+for f in server store boards app schedule notify; do node --check "$HERE/$f.mjs"; done
 node --test "$HERE/devtasks.test.mjs" >/dev/null || { echo "✗ The devtasks tests fail: nothing deployed."; exit 1; }
 
 if [[ $DRY == 1 ]]; then

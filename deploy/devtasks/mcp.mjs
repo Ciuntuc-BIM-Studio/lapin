@@ -108,6 +108,38 @@ async function cachedFile(taskId, f) {
 
 const text = (v) => ({ type: 'text', text: typeof v === 'string' ? v : JSON.stringify(v, null, 2) });
 
+// ── Whiteboards as text ─────────────────────────────────────────────────────
+
+const oneLine = (t, max = 200) => { const s = String(t || '').replace(/\n+/g, ' ⏎ '); return s.length > max ? `${s.slice(0, max - 1)}…` : s; };
+const itemLine = (i, max = 200) => i.kind === 'connector'
+  ? `${i.id} connector ${i.from.item ?? `(${i.from.x},${i.from.y})`} -> ${i.to.item ?? `(${i.to.x},${i.to.y})`}${i.text ? ` "${oneLine(i.text, 60)}"` : ''}`
+  : `${i.id} ${i.kind} at (${Math.round(i.x)},${Math.round(i.y)}) ${Math.round(i.w)}x${Math.round(i.h)}${i.text ? ` "${oneLine(i.text, max)}"` : ''}${i.style?.color && i.style.color !== 'none' ? ` ${i.style.color}` : ''}${i.votes?.length ? ` votes:${i.votes.length}` : ''}${i.taskId ? ` task:${i.taskId}` : ''}`;
+
+function describeBoard(b, fullText) {
+  const items = b.items;
+  const line = (i) => itemLine(i, fullText ? 5000 : 200);
+  const frames = items.filter(i => i.kind === 'frame');
+  const inFrame = new Map();
+  for (const i of items) {
+    if (i.kind === 'frame' || i.kind === 'connector') continue;
+    const cx = i.x + i.w / 2; const cy = i.y + i.h / 2;
+    const f = frames.find(fr => cx >= fr.x && cx <= fr.x + fr.w && cy >= fr.y && cy <= fr.y + fr.h);
+    if (f) inFrame.set(i.id, f.id);
+  }
+  const out = [`Board ${b.id} "${b.name}"${b.archived ? ' (archived)' : ''} rev ${b.rev}, ${items.length} items. Coordinates: x right, y down.`];
+  for (const f of frames) {
+    out.push('', `FRAME ${line(f)}`);
+    for (const i of items) if (inFrame.get(i.id) === f.id) out.push(`  ${line(i)}`);
+  }
+  const loose = items.filter(i => i.kind !== 'frame' && i.kind !== 'connector' && !inFrame.has(i.id));
+  if (loose.length) out.push('', 'OUTSIDE FRAMES', ...loose.map(i => `  ${line(i)}`));
+  const links = items.filter(i => i.kind === 'connector');
+  if (links.length) out.push('', 'CONNECTORS', ...links.map(i => `  ${line(i)}`));
+  const tasks = Object.values(b.tasks || {}).filter(t => t.title);
+  if (tasks.length) out.push('', 'LINKED TASKS', ...tasks.map(t => `  ${t.id} [${t.status}] ${t.title}`));
+  return out.join('\n');
+}
+
 const TOOLS = [
   {
     name: 'list_tasks',
@@ -329,6 +361,135 @@ const TOOLS = [
     async run(a) {
       await api(`/api/tasks/${encodeURIComponent(a.id)}/comments`, { method: 'POST', body: JSON.stringify({ text: a.text }) });
       return [text('Comment added')];
+    },
+  },
+  {
+    name: 'list_boards',
+    description: 'List the whiteboards (brainstorming boards): id, name, item count, last change. Boards are shared with the whole team.',
+    inputSchema: { type: 'object', properties: { archived: { type: 'boolean', description: 'List archived boards instead' } } },
+    async run(a) {
+      const list = await api(`/api/boards${a.archived ? '?archived=1' : ''}`);
+      if (!list.length) return [text('No boards.')];
+      return [text(list.map(b => `${b.id}  "${b.name}"  ${b.itemCount} items  rev ${b.rev}  changed ${b.updatedAt}`).join('\n'))];
+    },
+  },
+  {
+    name: 'get_board',
+    description: 'Read a whiteboard as compact text: every item with its id, kind, position (x,y), size, text, colour, votes and linked task; frames list what they contain; connectors show what they join. Read it before adding or connecting, so you build on the team\'s ideas instead of repeating them.',
+    inputSchema: {
+      type: 'object',
+      properties: { board: { type: 'string', description: 'e.g. B-001' }, full_text: { type: 'boolean', description: 'Do not shorten long texts (default: 200 characters)' } },
+      required: ['board'],
+    },
+    async run(a) {
+      const b = await api(`/api/boards/${encodeURIComponent(a.board)}`);
+      return [text(describeBoard(b, a.full_text))];
+    },
+  },
+  {
+    name: 'create_board',
+    description: 'Start a new whiteboard for a brainstorm. Check list_boards first: use an existing board when one fits.',
+    inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+    async run(a) {
+      const b = await api('/api/boards', { method: 'POST', body: JSON.stringify({ name: a.name }) });
+      return [text(`Created ${b.id} "${b.name}"`)];
+    },
+  },
+  {
+    name: 'add_board_items',
+    description: 'Add notes (or text, rectangles, ellipses, frames) to a board. Without x/y each item is placed automatically in free space, or inside the frame named by `frame`. Keep one idea per note, short. Returns the new ids with their positions, ready for connect_items.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        board: { type: 'string' },
+        items: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              kind: { type: 'string', enum: ['note', 'text', 'rect', 'ellipse', 'frame'], description: 'default note' },
+              text: { type: 'string', description: 'up to 5000 characters (a frame\'s name: 200)' },
+              x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' },
+              color: { type: 'string', description: 'fill, #rrggbb (notes: #fde68a yellow, #fbcfe8 pink, #bbf7d0 green, #bfdbfe blue, #fed7aa orange, #ddd6fe purple)' },
+              frame: { type: 'string', description: 'id of a frame to place the item in (when x/y are not given)' },
+            },
+          },
+        },
+      },
+      required: ['board', 'items'],
+    },
+    async run(a) {
+      const ops = (a.items || []).map((i) => ({
+        op: 'add',
+        ...(i.frame ? { in: i.frame } : {}),
+        item: {
+          kind: i.kind || 'note', text: i.text ?? '',
+          ...['x', 'y', 'w', 'h'].reduce((o, k) => (i[k] !== undefined ? { ...o, [k]: i[k] } : o), {}),
+          ...(i.color ? { style: { color: i.color } } : {}),
+        },
+      }));
+      const r = await api(`/api/boards/${encodeURIComponent(a.board)}/patch`, { method: 'POST', body: JSON.stringify({ ops }) });
+      return [text(`Added ${r.items.length} item(s), board rev ${r.rev}:\n${r.items.map(i => itemLine(i)).join('\n')}`)];
+    },
+  },
+  {
+    name: 'connect_items',
+    description: 'Draw an arrow between two items of a board (by id), with an optional label. It follows the items when people move them.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        board: { type: 'string' }, from: { type: 'string', description: 'item id' }, to: { type: 'string', description: 'item id' },
+        label: { type: 'string', description: 'short, e.g. "blocks", "leads to"' },
+        head: { type: 'string', enum: ['end', 'both', 'none'], description: 'default end' },
+        dashed: { type: 'boolean' },
+      },
+      required: ['board', 'from', 'to'],
+    },
+    async run(a) {
+      const style = { ...(a.head ? { head: a.head } : {}), ...(a.dashed ? { dash: 'dashed' } : {}) };
+      const r = await api(`/api/boards/${encodeURIComponent(a.board)}/patch`, {
+        method: 'POST',
+        body: JSON.stringify({ ops: [{ op: 'add', item: { kind: 'connector', from: { item: a.from }, to: { item: a.to }, text: a.label ?? '', ...(Object.keys(style).length ? { style } : {}) } }] }),
+      });
+      return [text(r.items.length ? `Connected ${a.from} -> ${a.to} (${r.items[0].id})` : `Not connected: ${a.from} or ${a.to} is not on the board`)];
+    },
+  },
+  {
+    name: 'update_board_item',
+    description: 'Change one item on a board: its text, position, size or colour. Only what you name changes, so it does not overwrite what others did to the item meanwhile. You cannot delete items or vote: a person does that.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        board: { type: 'string' }, id: { type: 'string', description: 'item id' }, text: { type: 'string' },
+        x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, color: { type: 'string', description: '#rrggbb' },
+      },
+      required: ['board', 'id'],
+    },
+    async run(a) {
+      const set = {};
+      for (const k of ['text', 'x', 'y', 'w', 'h']) if (a[k] !== undefined) set[k] = a[k];
+      if (a.color) set.style = { color: a.color };
+      if (!Object.keys(set).length) throw new Error('nothing to change: give text, x, y, w, h or color');
+      const r = await api(`/api/boards/${encodeURIComponent(a.board)}/patch`, { method: 'POST', body: JSON.stringify({ ops: [{ op: 'update', id: a.id, set }] }) });
+      return [text(r.items.length ? `Updated ${itemLine(r.items[0])}` : `No item ${a.id} on ${a.board} (deleted meanwhile?)`)];
+    },
+  },
+  {
+    name: 'task_from_note',
+    description: 'Turn a note into a dev task: the task gets the note\'s text, the note shows the task\'s status from then on, and both link to each other. Search the backlog first (list_tasks) to avoid a duplicate.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        board: { type: 'string' }, id: { type: 'string', description: 'note id' },
+        type: { type: 'string', enum: ['bug', 'feature', 'task', 'question'] }, priority: { type: 'string', enum: ['low', 'normal', 'high', 'urgent'] },
+      },
+      required: ['board', 'id'],
+    },
+    async run(a) {
+      const r = await api(`/api/boards/${encodeURIComponent(a.board)}/items/${encodeURIComponent(a.id)}/task`, {
+        method: 'POST', body: JSON.stringify({ ...(a.type ? { type: a.type } : {}), ...(a.priority ? { priority: a.priority } : {}) }),
+      });
+      return [text(`Created ${r.task.id} "${r.task.title}" from note ${a.id}`)];
     },
   },
   {

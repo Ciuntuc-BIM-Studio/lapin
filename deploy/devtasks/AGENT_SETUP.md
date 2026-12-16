@@ -29,8 +29,8 @@ Check that the machine reaches the board: `curl -s https://tasks.example/api/hea
      -- node ~/.config/lapin-devtasks/mcp.mjs
    ```
    For one project only, `deploy/devtasks/.mcp.json.example` is the same entry as a project `.mcp.json`; do not commit a `.mcp.json` to the repository root.
-4. Restart Claude Code. The tools `changes_since`, `list_tasks`, `get_task`, `claim_task`, `release_task`, `create_task`, `update_task`, `update_checklist`, `complete_task`, `add_comment` and `attach_files` must appear under `lapin-devtasks`.
-5. Verify with `list_tasks`. An empty list is a valid answer; an error is not (see below).
+4. Restart Claude Code. The tools `changes_since`, `list_tasks`, `get_task`, `claim_task`, `release_task`, `create_task`, `update_task`, `update_checklist`, `complete_task`, `add_comment` and `attach_files`, and for the whiteboards `list_boards`, `get_board`, `create_board`, `add_board_items`, `connect_items`, `update_board_item` and `task_from_note`, must appear under `lapin-devtasks`.
+5. Verify with `list_tasks` (and `list_boards`). An empty list is a valid answer; an error is not (see below).
 
 The key is the person's identity on the board: what you do with it is recorded as "Claude Code (<their label>)". Never copy it anywhere else, never commit it.
 
@@ -70,5 +70,7 @@ On Windows the key file is `%USERPROFILE%\.config\lapin-devtasks\key`, named exa
 | `403 … sets done with complete_task` | a bare status change to `done` is refused; use `complete_task` |
 | `409 … already taken by` | someone else holds the task |
 | `400 blocked needs a reason` | add `blocked_reason` |
-| `403 … may not delete` | by design; tell the person |
+| `403 … may not delete` | by design (tasks, board items, boards); tell the person |
+| `403 … only a person votes` | by design: agents do not vote |
+| `409 … archived` | the board is archived; ask the person to restore it |
 | `413 request too large` | a file over 15 MB, or more than 40 MB in one request |

@@ -27,6 +27,7 @@
 import crypto from 'node:crypto';
 import { StoreError, STATUSES, TYPES, PRIORITIES, CLOSED_STATUSES, normalizeStatus } from './store.mjs';
 import { canSee, personOf, REPEAT_UNITS, REMINDER_UNITS } from './schedule.mjs';
+import { BOARD_ID_RE, MAX_PATCH_BYTES } from './boards.mjs';
 
 export const MAX_BODY_BYTES = 40 * 1024 * 1024;
 
@@ -104,13 +105,14 @@ function sameSecret(a, b) {
 /**
  * @param {{
  *   store: ReturnType<import('./store.mjs').createStore>,
+ *   boards?: ReturnType<import('./boards.mjs').createBoards> | null,
  *   apiKey: string,
  *   apiKeys?: { label: string, key: string }[],
  *   uiHtml?: string,
  *   notify?: ((task: object, event?: object) => Promise<void>) | null,
  * }} cfg
  */
-export function createDevtasksHandler({ store, apiKey, apiKeys = [], uiHtml = '', notify = null }) {
+export function createDevtasksHandler({ store, boards = null, apiKey, apiKeys = [], uiHtml = '', notify = null }) {
   if (!apiKey || apiKey.length < 24) throw new Error('DEVTASKS_API_KEY must be set (24+ characters)');
   const keys = [{ label: 'owner', key: apiKey }, ...apiKeys.filter((k) => k.label !== 'owner')];
   /** Who a task can name: everyone with a key (`key:<label>`). */
@@ -135,6 +137,89 @@ export function createDevtasksHandler({ store, apiKey, apiKeys = [], uiHtml = ''
     return agent
       ? { email: `claude-code:${hit.label}`, name: hit.label === 'owner' ? agentName : `${agentName} (${who})`, actor: 'claude' }
       : { email: `key:${hit.label}`, name: who, actor: 'human' };
+  }
+
+  /**
+   * The live state of every task a board refers to, as this viewer may see it:
+   * notes and cards show the task's status without the client asking for each.
+   */
+  async function tasksOn(boardId, who) {
+    const out = {};
+    for (const id of await boards.taskIds(boardId)) {
+      try {
+        const t = await store.get(id);
+        out[id] = canSee(t, personOf(who))
+          ? { id, title: t.title, status: t.status, priority: t.priority }
+          : { id, hidden: true };
+      } catch { out[id] = { id, missing: true }; }
+    }
+    return out;
+  }
+
+  /** A task's first line, as the title of a task made from a note. */
+  const titleOf = (text) => {
+    const line = String(text).split('\n').map((l) => l.trim()).find(Boolean) ?? '';
+    return line.length > 120 ? `${line.slice(0, 117)}…` : line;
+  };
+
+  /** The /api/boards routes. Returns false when the path is not one of them. */
+  async function handleBoards(req, res, p, url, who) {
+    if (!boards) return false;
+    const m = /^\/api\/boards(?:\/(B-\d{3,6})(?:\/(patch|changes|history)|\/items\/([a-z0-9]{6,20})\/(task))?)?$/.exec(p);
+    if (!m) return false;
+    const [, id, sub, itemId, itemSub] = m;
+    const agent = who.actor === 'claude';
+    const person = personOf(who);
+    if (!id) {
+      if (req.method === 'GET') return send(res, 200, await boards.list({ archived: url.searchParams.get('archived') === '1' })), true;
+      if (req.method === 'POST') return send(res, 201, await boards.create(await readBody(req), who)), true;
+      return false;
+    }
+    if (!BOARD_ID_RE.test(id)) return false;
+    if (!sub && !itemSub) {
+      if (req.method === 'GET') {
+        const b = await boards.get(id);
+        return send(res, 200, { ...b, tasks: await tasksOn(id, who), presence: boards.touch(id, person, who.name, { touch: false }) }), true;
+      }
+      if (req.method === 'PATCH') {
+        return send(res, 200, await boards.updateMeta(id, await readBody(req), who, { archive: !agent })), true;
+      }
+      if (req.method === 'DELETE') {
+        if (agent) return send(res, 403, { error: 'Claude may not delete boards' }), true;
+        await boards.remove(id);
+        return send(res, 204, {}), true;
+      }
+      return false;
+    }
+    if (sub === 'patch' && req.method === 'POST') {
+      const body = await readBody(req, MAX_PATCH_BYTES);
+      return send(res, 200, await boards.patch(id, body.ops, who, { delete: !agent, vote: !agent, person })), true;
+    }
+    if (sub === 'changes' && req.method === 'GET') {
+      const r = await boards.changes(id, url.searchParams.get('since') ?? '0');
+      const num = (k) => (url.searchParams.has(k) ? Number(url.searchParams.get(k)) : NaN);
+      const others = boards.touch(id, person, who.name, { editing: url.searchParams.get('editing'), cx: num('cx'), cy: num('cy'), touch: url.searchParams.get('quiet') !== '1' });
+      return send(res, 200, { ...r, tasks: await tasksOn(id, who), presence: others }), true;
+    }
+    if (sub === 'history' && req.method === 'GET') {
+      return send(res, 200, await boards.history(id, Math.min(300, Number(url.searchParams.get('limit')) || 100))), true;
+    }
+    if (itemSub === 'task' && req.method === 'POST') {
+      const body = await readBody(req);
+      const { board, item } = await boards.item(id, itemId);
+      if (item.taskId) return send(res, 409, { error: `already linked to ${item.taskId}` }), true;
+      const text = item.kind === 'card' ? '' : String(item.text || '').trim();
+      if (!text) return send(res, 400, { error: 'this item has no text to make a task from' }), true;
+      const task = await store.create({
+        title: titleOf(text),
+        description: `${text}\n\n_From the whiteboard "${board.name}" (${board.id}), item ${item.id}._`,
+        type: body.type, priority: body.priority, tags: ['whiteboard'],
+        context: { board: board.id, item: item.id },
+      }, who, agent ? 'claude' : 'manual');
+      const linked = await boards.linkTask(id, itemId, task.id, who);
+      return send(res, 201, { task, item: linked }), true;
+    }
+    return false;
   }
 
   return async function handle(req, res) {
@@ -166,6 +251,7 @@ export function createDevtasksHandler({ store, apiKey, apiKeys = [], uiHtml = ''
           tags: await store.allTags(personOf(who)),
         });
       }
+      if (await handleBoards(req, res, p, url, who)) return;
       if (req.method === 'GET' && p === '/api/changes') {
         return send(res, 200, await store.changes(url.searchParams.get('since') || undefined, 500, personOf(who)));
       }
