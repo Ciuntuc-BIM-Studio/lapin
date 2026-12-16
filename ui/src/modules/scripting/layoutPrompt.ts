@@ -135,7 +135,7 @@ export interface LayoutVerdict { index: number; id?: string; errors: LayoutDiagn
 export async function checkLayoutParts(answer: string, check: (text: string) => Promise<LayoutReadChecked | null>): Promise<LayoutVerdict[]> {
   const out: LayoutVerdict[] = [];
   for (const p of layoutParts(answer)) {
-    let read: LayoutReadChecked | null = null;
+    let read: LayoutReadChecked | null;
     try { read = await check(p.source); } catch (e) {
       out.push({ index: p.index, id: p.id, errors: [{ line: 0, col: 0, message: e instanceof Error ? e.message : String(e) }], read: null });
       continue;

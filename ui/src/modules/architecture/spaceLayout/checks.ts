@@ -76,3 +76,50 @@ export function briefCounts(read: LayoutReadChecked | null | undefined): { met: 
   const brief = layoutChecks(read).filter((c) => c.level === 'brief');
   return { met: brief.filter((c) => c.ok).length, total: brief.length };
 }
+
+// ------------------------------------------------------------ Adjust and the checks
+
+/** Adjust's checks before and after its proposal (`architecture.adjustLayout` → `checks`). */
+export interface AdjustChecks {
+  before: { passed: number; failed: number };
+  after: { passed: number; failed: number };
+  /** Failing as drawn, met with the proposal. */
+  fixed: LayoutCheck[];
+  /** Failing as drawn and with the proposal (as the proposal reads). */
+  stillFailing: LayoutCheck[];
+  /** Met as drawn, missed with the proposal: Adjust's score holds them, so this stays empty. */
+  broken: LayoutCheck[];
+}
+
+/** What Adjust could not meet: `cut` (a different cut), `role` (another role on a side), `need` (held by the rest), or a target, width, door… */
+export interface AdjustUnmet { storey?: string | null; space?: string | null; kind: string; message: string; need?: string | null }
+
+/** The label of an unmet requirement's reason (English, translated where shown). */
+export const UNMET_REASON: Record<string, string> = {
+  cut: 'Needs a different cut',
+  role: 'Needs another role on a side',
+  need: 'Held by the other requirements',
+};
+
+/**
+ * Adjust's report on the requirements: how many fail as drawn and with the proposal, what it fixes, what it would break, and
+ * what it cannot meet with why (the requirements first, by reason, then the targets, widths and doors it falls short of).
+ */
+export function adjustReport(adjust: { checks?: AdjustChecks | null; unmet: AdjustUnmet[] }): {
+  failing: { before: number; after: number } | null;
+  fixed: LayoutCheck[];
+  broken: LayoutCheck[];
+  cannot: { reason: string | null; message: string; need: string | null }[];
+} {
+  const c = adjust.checks;
+  const order = (k: string) => (k === 'cut' ? 0 : k === 'role' ? 1 : k === 'need' ? 2 : 3);
+  const cannot = [...adjust.unmet]
+    .sort((a, b) => order(a.kind) - order(b.kind))
+    .map((u) => ({ reason: UNMET_REASON[u.kind] ?? null, message: u.message, need: u.need ?? null }));
+  return {
+    failing: c ? { before: c.before.failed, after: c.after.failed } : null,
+    fixed: c?.fixed ?? [],
+    broken: c?.broken ?? [],
+    cannot,
+  };
+}

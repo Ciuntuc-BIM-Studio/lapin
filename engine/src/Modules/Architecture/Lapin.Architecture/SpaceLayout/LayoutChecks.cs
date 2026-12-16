@@ -91,6 +91,24 @@ public static class LayoutChecks
         return NeedKinds.Compass.MinBy(p => Diff(p.Bearing, b)).Name;
     }
 
+    /// <summary>
+    /// The outward bearing (degrees clockwise from true north) of a side of a space: on a vertical line (x) or a horizontal one,
+    /// the space west or south of it (<paramref name="spaceIsLow"/>); <paramref name="northAngle"/> as <see cref="Of"/> takes it.
+    /// </summary>
+    public static double OutwardBearing(bool vertical, bool spaceIsLow, double northAngle)
+    {
+        var (vx, vy) = vertical ? (spaceIsLow ? 1.0 : -1.0, 0.0) : (0.0, spaceIsLow ? 1.0 : -1.0);
+        var th = northAngle * Math.PI / 180;
+        var (nx, ny) = (-Math.Sin(th), Math.Cos(th));
+        var (ex, ey) = (Math.Cos(th), Math.Sin(th));
+        var b = Math.Atan2(vx * ex + vy * ey, vx * nx + vy * ny) * 180 / Math.PI;
+        return (b + 360) % 360;
+    }
+
+    /// <summary>Whether a bearing is within 45° of one of the compass points a <c>facade</c> need names.</summary>
+    public static bool Facing(IEnumerable<string> facades, double bearing) =>
+        facades.Any(f => Diff(NeedKinds.Compass.First(c => c.Name == f).Bearing, bearing) <= 45 + 1e-6);
+
     static double Diff(double a, double b)
     {
         var d = Math.Abs(a - b) % 360;
@@ -232,15 +250,7 @@ public static class LayoutChecks
         }
 
         /// <summary>The outward bearing (degrees clockwise from true north) of a space's side.</summary>
-        double Bearing(Piece p, int k)
-        {
-            var (vx, vy) = p.Vertical ? (p.Low == k ? 1.0 : -1.0, 0.0) : (0.0, p.Low == k ? 1.0 : -1.0);
-            var th = northAngle * Math.PI / 180;
-            var (nx, ny) = (-Math.Sin(th), Math.Cos(th));
-            var (ex, ey) = (Math.Cos(th), Math.Sin(th));
-            var b = Math.Atan2(vx * ex + vy * ey, vx * nx + vy * ny) * 180 / Math.PI;
-            return (b + 360) % 360;
-        }
+        double Bearing(Piece p, int k) => OutwardBearing(p.Vertical, p.Low == k, northAngle);
 
         bool Exterior(int other) => other < 0 || L.Programme[other].Kind == SpaceKinds.Outdoor;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCounts, checkMark, checksSummary, layoutChecks, litSpaces, onStorey, type LayoutCheck, type LayoutReadChecked } from '../architecture/spaceLayout/checks';
+import { adjustReport, checkCounts, checkMark, checksSummary, layoutChecks, litSpaces, onStorey, type LayoutCheck, type LayoutReadChecked } from '../architecture/spaceLayout/checks';
 import { layoutSummary } from './layout';
 import { promptContext, parseNotebook } from './notebook';
 
@@ -62,5 +62,31 @@ describe('a layout\'s checks', () => {
     expect(context).toContain('Request: a house');
     expect(context).toContain('Space layout (Python name `house`');
     expect(context).toContain('- bath over wc: bath on E is not over wc on P');
+  });
+});
+
+describe('Adjust\'s report on the requirements', () => {
+  it('counts the failing checks before and after, lists the fixed and broken ones, and the unmet by reason, requirements first', () => {
+    const fixed = { ...CHECKS[1], ok: true, why: 'bath on E is over wc on P (2.10 m² in common)' };
+    const r = adjustReport({
+      checks: { before: { passed: 3, failed: 3 }, after: { passed: 4, failed: 2 }, fixed: [fixed], stillFailing: [CHECKS[2]], broken: [] },
+      unmet: [
+        { storey: 'P', space: 'living', kind: 'area', message: 'Living room on P: 15.41 m² net for a target of 28 m²…' },
+        { storey: 'P', space: 'bed1', kind: 'cut', message: 'bed1 !~ kitchen: needs a different cut (bed1 and kitchen share a side on P)…', need: 'bed1 !~ kitchen' },
+        { storey: 'P', space: 'wc', kind: 'need', message: 'wc door hall: …', need: 'wc door hall' },
+      ],
+    });
+    expect(r.failing).toEqual({ before: 3, after: 2 });
+    expect(r.fixed.map((c) => c.need)).toEqual(['bath over wc']);
+    expect(r.broken).toEqual([]);
+    expect(r.cannot.map((u) => u.reason)).toEqual(['Needs a different cut', 'Held by the other requirements', null]);
+    expect(r.cannot[0].need).toBe('bed1 !~ kitchen');
+  });
+
+  it('reads an older engine\'s answer, without checks', () => {
+    const r = adjustReport({ unmet: [{ kind: 'door', message: 'Bedroom 1 on E: …' }] });
+    expect(r.failing).toBeNull();
+    expect(r.fixed).toEqual([]);
+    expect(r.cannot).toEqual([{ reason: null, message: 'Bedroom 1 on E: …', need: null }]);
   });
 });

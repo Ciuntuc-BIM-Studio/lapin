@@ -21,6 +21,7 @@ import { STARTER, type EditResult } from './edit';
 import { EDITOR_DEFAULTS, extentOf, LayoutCanvas, type EditorState } from './LayoutCanvas';
 import { zoomHost } from '../../../viewport/zoom';
 import { LayoutPanel } from './LayoutPanel';
+import { AdjustReport } from './AdjustReport';
 
 /** The resource class a project's layouts are kept in (the engine's `SpaceLayouts.Class`). */
 export const LAYOUT_CLASS = 'LapinSpaceLayout';
@@ -35,6 +36,8 @@ interface ToolState extends EditorState {
   readOf: string;
   message: string | null;
   proposal: { text: string; read: LayoutRead; adjust: LayoutAdjust } | null;
+  /** Adjust's last report on the requirements (what it fixes, what it cannot meet and why), shown under the panel until the next gesture. */
+  report: LayoutAdjust | null;
   /** The roof Build puts on the top storey's outline (`rules.roof`): none, or a shape the roof engine makes. */
   roof: RoofChoice;
 }
@@ -43,7 +46,7 @@ interface ToolState extends EditorState {
 export const ROOF_CHOICES = [['none', 'No roof'], ['hipped', 'Hip'], ['gable', 'Gable'], ['shed', 'Shed'], ['flat', 'Flat']] as const;
 export type RoofChoice = typeof ROOF_CHOICES[number][0];
 
-export const useSpaceLayout = create<ToolState>(() => ({ ...EDITOR_DEFAULTS, layoutId: null, read: null, readOf: '', message: null, proposal: null, roof: 'none' }));
+export const useSpaceLayout = create<ToolState>(() => ({ ...EDITOR_DEFAULTS, layoutId: null, read: null, readOf: '', message: null, proposal: null, report: null, roof: 'none' }));
 
 export const spaceLayoutOn = () => useScope.getState().scope?.kind === SCOPE;
 
@@ -90,7 +93,7 @@ export function openSpaceLayout(): void {
       properties: SpaceLayoutPanel,
       onDone: () => {
         unsubscribe?.(); unsubscribe = null;
-        useSpaceLayout.setState({ proposal: null, message: null });
+        useSpaceLayout.setState({ proposal: null, report: null, message: null });
       },
     });
   }
@@ -115,7 +118,7 @@ export async function applyEdit(r: EditResult): Promise<void> {
   const { layoutId } = useSpaceLayout.getState();
   if (r.error !== undefined) { useSpaceLayout.setState({ message: r.error }); return; }
   if (!layoutId || r.text === textOf(layoutId)) return;
-  useSpaceLayout.setState({ message: r.note ?? null, proposal: null });
+  useSpaceLayout.setState({ message: r.note ?? null, proposal: null, report: null });
   await execute('architecture.saveLayout', { id: layoutId, text: r.text });
   await refresh();
 }
@@ -138,10 +141,9 @@ export async function adjustLayout(): Promise<void> {
   if (!layoutId || !read?.ok) return;
   const adjust = await query<LayoutAdjust>(ADJUST_QUERY, { text: textOf(layoutId) });
   if (!adjust?.ok || adjust.text == null) { useSpaceLayout.setState({ message: adjust?.errors?.[0]?.message ?? 'Adjust could not make a proposal.' }); return; }
-  if (!adjust.moved.length) { useSpaceLayout.setState({ proposal: null, message: 'Nothing to move: the drawing is as close to its targets as Adjust can bring it.' }); return; }
+  if (!adjust.moved.length) { useSpaceLayout.setState({ proposal: null, report: adjust.unmet.length ? adjust : null, message: 'Nothing to move: the drawing is as close to its targets as Adjust can bring it.' }); return; }
   const proposed = await query<LayoutRead>('architecture.readLayout', { text: adjust.text });
-  const unmet = adjust.unmet.map((u) => u.message).slice(0, 2).join(' ');
-  if (proposed?.ok) useSpaceLayout.setState({ proposal: { text: adjust.text, read: proposed, adjust }, message: `${t('The proposal is shown dashed: accept it or discard it.')}${unmet ? ` ${unmet}` : ''}` });
+  if (proposed?.ok) useSpaceLayout.setState({ proposal: { text: adjust.text, read: proposed, adjust }, report: adjust, message: 'The proposal is shown dashed: accept it or discard it.' });
 }
 
 export const spaceLayoutTool: ToolDef = {
@@ -185,11 +187,12 @@ export function SpaceLayoutPanel() {
               <button type="button" className="btn small" data-testid="sl-adjust" title="Straighten the drawing onto the axes and the module, toward the target areas (shown first as a proposal)" onClick={() => void adjustLayout()} disabled={!st.read?.ok}><WandSparkles size={12} />Adjust</button>
               {st.proposal && <>
                 <button type="button" className="btn small" data-testid="sl-accept" onClick={() => void applyEdit({ text: st.proposal!.text })}>Accept</button>
-                <button type="button" className="btn small" data-testid="sl-discard" onClick={() => useSpaceLayout.setState({ proposal: null, message: null })}>Discard</button>
+                <button type="button" className="btn small" data-testid="sl-discard" onClick={() => useSpaceLayout.setState({ proposal: null, report: null, message: null })}>Discard</button>
               </>}
             </>}
           />
         )}
+      {node && st.report && <AdjustReport adjust={st.report} />}
     </div>
   );
 }
