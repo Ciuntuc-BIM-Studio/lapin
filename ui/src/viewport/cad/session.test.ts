@@ -6,7 +6,7 @@ import type { Vec2 } from '../../platform/module';
 const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: { getState: vi.fn(() => ({ nodes: new Map(), error: null })), setState: vi.fn() } }));
 vi.mock('../../engine/session', () => engine);
 
-import { cancel, feedPoint, HISTORY_LINES, startCommand, submit, useCad } from './session';
+import { cancel, edgePolygon, feedPoint, HISTORY_LINES, regularPolygon, startCommand, submit, useCad } from './session';
 import { useStandards } from '../../engine/unitsStore';
 import { useUi } from '../../app/store';
 
@@ -780,5 +780,85 @@ describe('the prompt history (in-app report #248)', () => {
     expect(h[2]).toMatch(/^LINE: /);
     expect(h.length).toBeGreaterThanOrEqual(4);
     expect(HISTORY_LINES).toBeGreaterThanOrEqual(1000);
+  });
+});
+
+// Forum topic 497: a regular polygon is a plain closed polyline.
+describe('POLYGON (forum topic 497)', () => {
+  const polys = () => engine.execute.mock.calls
+    .filter(([cmd]) => cmd === 'drafting.draw')
+    .flatMap(([, args]) => (args as { shapes: { type: string; pts?: number[][]; closed?: boolean }[] }).shapes);
+  const sideLengths = (pts: number[][]) => pts.map((p, i) => Math.hypot(pts[(i + 1) % pts.length][0] - p[0], pts[(i + 1) % pts.length][1] - p[1]));
+
+  it('inscribed: a vertex lands at the cursor, the others on the circle', () => {
+    const s = regularPolygon(P(1, 1), 6, 2, 0, false) as { pts: Vec2[] };
+    expect(s.pts).toHaveLength(6);
+    expect(s.pts[0].x).toBeCloseTo(3);
+    expect(s.pts[0].y).toBeCloseTo(1);
+    for (const p of s.pts) expect(Math.hypot(p.x - 1, p.y - 1)).toBeCloseTo(2);
+  });
+
+  it('circumscribed: the middle of a side lands at the cursor, the sides touch the circle', () => {
+    const s = regularPolygon(P(0, 0), 4, 1, 0, true) as { pts: Vec2[] };
+    // A square about the unit circle, a side's middle on +X: its corners at (1, ±1) and (-1, ±1).
+    expect(s.pts.map((p) => [Math.round(p.x * 1e6) / 1e6, Math.round(p.y * 1e6) / 1e6])).toEqual([[1, -1], [1, 1], [-1, 1], [-1, -1]]);
+  });
+
+  it('by edge: anticlockwise from the first end to the second, to the left of the edge', () => {
+    const s = edgePolygon(P(0, 0), P(2, 0), 4) as { pts: Vec2[] };
+    expect(s.pts.map((p) => [Math.round(p.x * 1e6) / 1e6, Math.round(p.y * 1e6) / 1e6])).toEqual([[0, 0], [2, 0], [2, 2], [0, 2]]);
+    const t = edgePolygon(P(0, 0), P(2, 0), 6) as { pts: Vec2[] };
+    expect(t.pts).toHaveLength(6);
+    expect(t.pts.every((p) => p.y > -1e-9)).toBe(true);
+  });
+
+  it('draws the default hexagon with the centre and a point, the side count kept for the next one', async () => {
+    await startCommand('POLYGON');
+    await submit('8');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(3, 0));
+    let d = polys();
+    expect(d).toHaveLength(1);
+    expect(d[0]).toMatchObject({ type: 'polyline', closed: true });
+    expect(d[0].pts).toHaveLength(8);
+    expect(useCad.getState().command).toBeNull();
+    await startCommand('POL');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(0, 2));
+    d = polys();
+    expect(d[1].pts).toHaveLength(8);
+    sideLengths(d[1].pts!).forEach((l) => expect(l).toBeCloseTo(sideLengths(d[1].pts!)[0]));
+  });
+
+  it('refuses a side count below 3 and keeps asking', async () => {
+    await startCommand('POLYGON');
+    await submit('2');
+    expect(useCad.getState().polySides).toBe(8);
+    expect(useCad.getState().step?.prompt).toContain('Number of sides');
+  });
+
+  it('C switches to circumscribed, remembered', async () => {
+    useCad.setState({ polySides: 4, polyCircum: false });
+    await startCommand('POLYGON');
+    await feedPoint(P(0, 0));
+    await submit('C');
+    expect(useCad.getState().polyCircum).toBe(true);
+    await feedPoint(P(1, 0));
+    const d = polys();
+    expect(d[0].pts).toHaveLength(4);
+    // Apothem 1: a square of side 2.
+    expect(sideLengths(d[0].pts!)[0]).toBeCloseTo(2);
+    useCad.setState({ polyCircum: false });
+  });
+
+  it('E builds a polygon on an edge', async () => {
+    useCad.setState({ polySides: 3 });
+    await startCommand('POLYGON');
+    await submit('E');
+    await feedPoint(P(0, 0));
+    await feedPoint(P(2, 0));
+    const d = polys();
+    expect(d[0].pts).toHaveLength(3);
+    expect(d[0].pts![2][1]).toBeCloseTo(Math.sqrt(3));
   });
 });

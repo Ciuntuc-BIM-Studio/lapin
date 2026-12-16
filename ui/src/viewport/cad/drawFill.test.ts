@@ -4,7 +4,7 @@ import { drawFillArgs, fillKind, withFillKind, withFillUnits } from './drawFill'
 describe('the fill chosen before drawing (in-app report #226, decision 1124)', () => {
   it('goes with the shapes of PLINE, RECTANGLE, CIRCLE, ELLIPSE and SPLINE, never with LINE or ARC', () => {
     const fill = { pattern: 'lines45', scale: 2, angle: 30, background: '#ffeecc' };
-    for (const c of ['PLINE', 'RECTANGLE', 'CIRCLE', 'ELLIPSE', 'SPLINE']) expect(drawFillArgs(c, fill)).toEqual({ pattern: 'LINES45', scale: 2, angle: 30, background: '#ffeecc' });
+    for (const c of ['PLINE', 'RECTANGLE', 'CIRCLE', 'ELLIPSE', 'POLYGON', 'SPLINE']) expect(drawFillArgs(c, fill)).toEqual({ pattern: 'LINES45', scale: 2, angle: 30, background: '#ffeecc' });
     expect(drawFillArgs('LINE', fill)).toBeNull();
     expect(drawFillArgs('ARC', fill)).toBeNull();
     expect(drawFillArgs(null, fill)).toBeNull();

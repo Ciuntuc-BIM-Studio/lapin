@@ -203,6 +203,10 @@ interface CadState {
   plineArc: boolean;
   /** RECTANGLE draws by three clicks, turned by its first side (R), or by two opposite corners (C) (forum topic 353); kept for the next one. */
   rectRotated: boolean;
+  /** POLYGON's number of sides, kept for the next one (forum topic 497, decision 3679). */
+  polySides: number;
+  /** POLYGON's radius runs to the middle of a side (circumscribed about the circle) rather than to a vertex (inscribed in it); kept for the next one. */
+  polyCircum: boolean;
   /** The fill new polylines, rectangles, circles, ellipses and splines take (in-app report #226, decision 1124); null: none. */
   fill: DrawFill | null;
   /**
@@ -215,7 +219,7 @@ interface CadState {
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, fill: null, pen: null,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, polySides: 6, polyCircum: false, fill: null, pen: null,
 }));
 
 /** The lines the command line keeps: its last two under a view, all of them in the Prompt history (F2, in-app report #248). */
@@ -663,6 +667,84 @@ function ellipse(): Step {
       },
     }),
   };
+}
+
+/** The most sides POLYGON takes. */
+export const POLYGON_MAX_SIDES = 1000;
+/**
+ * A regular polygon about `c`: `n` sides, `r` the radius to a vertex (inscribed) or to the middle of a side (circumscribed). A vertex
+ * (inscribed) or a side's middle (circumscribed) lies at `angle`, so the cursor gives size and turn together (forum topic 497).
+ * A closed polyline, anticlockwise.
+ */
+export function regularPolygon(c: Vec2, n: number, r: number, angle: number, circumscribed: boolean): Shape {
+  const R = circumscribed ? r / Math.cos(Math.PI / n) : r;
+  const a0 = circumscribed ? angle - Math.PI / n : angle;
+  const pts: Vec2[] = [];
+  for (let k = 0; k < n; k++) pts.push({ x: c.x + R * Math.cos(a0 + (2 * Math.PI * k) / n), y: c.y + R * Math.sin(a0 + (2 * Math.PI * k) / n) });
+  return { type: 'polyline', pts, closed: true };
+}
+/** The regular polygon of `n` sides built on the edge a → b, anticlockwise: it lies to the left of the edge. */
+export function edgePolygon(a: Vec2, b: Vec2, n: number): Shape {
+  const pts: Vec2[] = [a, b];
+  let e = { x: b.x - a.x, y: b.y - a.y };
+  const t = (2 * Math.PI) / n, cos = Math.cos(t), sin = Math.sin(t);
+  for (let k = 2; k < n; k++) {
+    e = { x: e.x * cos - e.y * sin, y: e.x * sin + e.y * cos };
+    const q = pts[k - 1];
+    pts.push({ x: q.x + e.x, y: q.y + e.y });
+  }
+  return { type: 'polyline', pts, closed: true };
+}
+
+/**
+ * POLYGON (forum topic 497, decision 3679): the number of sides (typed; kept for the next polygon), then the centre and the radius,
+ * inscribed in the circle (to a vertex) or circumscribed about it (to the middle of a side), the cursor setting size and turn
+ * together; or Edge (E): the two ends of one side, the polygon standing to its left. A plain closed polyline, so grips, offset, trim,
+ * fillet and the DXF export take it as any other; the Fill of the bar goes with it.
+ */
+function polygon(): Step {
+  const sides = () => useCad.getState().polySides;
+  const bad = () => log(tp('The number of sides is a whole number from 3 to {0}.', String(POLYGON_MAX_SIDES)));
+  const setSides = (n: number): boolean => {
+    if (!Number.isInteger(n) || n < 3 || n > POLYGON_MAX_SIDES) { bad(); return false; }
+    useCad.setState({ polySides: n });
+    return true;
+  };
+  const start = (asked: boolean): Step => ({
+    prompt: asked ? 'Centre of the polygon [Edge]' : tp('Number of sides <{0}>, or the centre of the polygon [Edge]', String(sides())), want: 'point',
+    scalar: (n) => (setSides(n) ? start(true) : start(asked)),
+    keywords: { E: edge, EDGE: edge },
+    point: (c) => radius(c),
+  });
+  const radius = (c: Vec2): Step => {
+    const circ = useCad.getState().polyCircum;
+    const turn = (p: Vec2) => Math.atan2(p.y - c.y, p.x - c.x);
+    const mode = (v: boolean) => (): Step => { useCad.setState({ polyCircum: v }); return radius(c); };
+    const make = (r: number, a: number) => regularPolygon(c, sides(), r, a, circ);
+    return {
+      prompt: circ ? 'Circumscribed: radius to the middle of a side (a point or a value) [Inscribed]' : 'Inscribed: radius to a vertex (a point or a value) [Circumscribed]', want: 'point', base: c, lengthIsValue: true,
+      keywords: { I: mode(false), INSCRIBED: mode(false), C: mode(true), CIRCUMSCRIBED: mode(true) },
+      // Enter takes the way already chosen (as CAD's, where it answers the Inscribed / Circumscribed question): the step waits on.
+      enter: () => radius(c),
+      preview: (p) => (dist(c, p) > 1e-9 ? [make(dist(c, p), turn(p)), { type: 'line', a: c, b: p }] : []),
+      point: async (p) => { if (dist(c, p) < 1e-9) return radius(c); await draw([make(dist(c, p), turn(p))]); return null; },
+      value: async (r) => {
+        if (!(r > 0)) return radius(c);
+        const cur = useCad.getState().cursor;
+        await draw([make(r, cur ? turn(cur) : 0)]);
+        return null;
+      },
+    };
+  };
+  const edge = (): Step => ({
+    prompt: 'First end of the edge', want: 'point',
+    point: (a) => ({
+      prompt: 'Second end of the edge (the polygon lies to its left)', want: 'point', base: a,
+      preview: (b) => (dist(a, b) > 1e-9 ? [edgePolygon(a, b, sides())] : []),
+      point: async (b) => { if (dist(a, b) < 1e-9) return null; await draw([edgePolygon(a, b, sides())]); return null; },
+    }),
+  });
+  return start(false);
 }
 
 /** The arc that goes on from the last line's or arc's end, tangent to it: only its end point is picked. */
@@ -1475,6 +1557,7 @@ export const COMMANDS: CommandDef[] = [
   { names: ['CIRCLE', 'C'], label: 'Circle', start: circle },
   { names: ['ARC', 'A'], label: 'Arc', start: arc },
   { names: ['ELLIPSE', 'ELL'], label: 'Ellipse', start: ellipse },
+  { names: ['POLYGON', 'POL'], label: 'Polygon', start: polygon },
   { names: ['MOVE', 'M', 'MV'], label: 'Move', start: () => moveOrCopy(false) },
   { names: ['COPY', 'CO', 'CP'], label: 'Copy', start: () => moveOrCopy(true) },
   { names: ['ROTATE', 'RO'], label: 'Rotate', start: () => rotate() },

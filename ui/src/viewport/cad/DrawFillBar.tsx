@@ -1,5 +1,5 @@
 /**
- * The command bar's Fill while PLINE, RECTANGLE, CIRCLE, ELLIPSE or SPLINE runs (in-app report #226, decision 1124): none,
+ * The command bar's Fill while PLINE, RECTANGLE, CIRCLE, ELLIPSE, POLYGON or SPLINE runs (in-app report #226, decision 1124): none,
  * solid (in a colour of its own, or the line's) or a hatch (its pattern, scale, angle and background), chosen before drawing
  * and kept for the session like the current layer. Every shape drawn takes it; an open polyline's fill closes from its end
  * back to its start.
