@@ -49,6 +49,7 @@ import { ScopeNote } from './shell/ScopeNote';
 import { isDesktop, projectTitle } from './engine/files';
 import { activate, backgrounds, dialog, findTool, moduleView, modules, overlays, productInfo, statusItems } from './platform/modules';
 import { ProjectBrowser } from './shell/ProjectBrowser';
+import { ProjectMap } from './shell/ProjectMap';
 import { LeftRail, RightRail } from './shell/SideRails';
 import { useScope } from './platform/scope';
 import { PropertiesPanel } from './shell/PropertiesPanel';
@@ -644,6 +645,7 @@ function Workspace() {
       <PartBoundary part="Suggested tools" overlay><SuggestNearCursor /></PartBoundary>
       <FloatingPanel panel="browser"><BrowserPanel /></FloatingPanel>
       <FloatingPanel panel="props"><RightPanel /></FloatingPanel>
+      <PartBoundary part="Project map" overlay><ProjectMap /></PartBoundary>
       <DockOverlay />
       <StatusBar />
       <TabDragOverlay />

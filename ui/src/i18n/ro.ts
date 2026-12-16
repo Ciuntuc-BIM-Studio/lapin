@@ -12853,6 +12853,14 @@ export const RO: Record<string, string> = {
   "Site levels": "Cote de teren",
   "Hidden with": "Ascuns împreună cu",
   "Hide its label in plans (platform)": "Ascunde eticheta în planuri (platformă)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Harta proiectului",
+  "Search the project map": "Caută în harta proiectului",
+  "Nothing in the project matches.": "Nimic din proiect nu se potrivește.",
+  "Project map: show or hide": "Harta proiectului: arată sau ascunde",
+  "Show the project map": "Arată harta proiectului",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivelurile, vederile și planșele ca un singur arbore, într-o fereastră peste vedere: dublu clic deschide, F2 redenumește, o vedere se trage pe o planșă deschisă.",
+  "Profile drawings open from the project browser.": "Desenele de profil se deschid din browserul de proiect.",
 };
 
 /** Phrases with a number or a name in them. */

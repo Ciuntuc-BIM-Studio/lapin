@@ -12942,6 +12942,14 @@ export const PT_PT: Record<string, string> = {
   "Site levels": "Cotas do terreno",
   "Hidden with": "Oculto com",
   "Hide its label in plans (platform)": "Ocultar a etiqueta em planta (plataforma)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Mapa do projeto",
+  "Search the project map": "Pesquisar no mapa do projeto",
+  "Nothing in the project matches.": "Nada no projeto corresponde.",
+  "Project map: show or hide": "Mapa do projeto: mostrar ou ocultar",
+  "Show the project map": "Mostrar o mapa do projeto",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Os níveis, vistas e folhas como uma única árvore numa janela sobre a vista: duplo clique abre, F2 muda o nome, uma vista arrasta-se para uma folha aberta.",
+  "Profile drawings open from the project browser.": "Os desenhos de perfil abrem-se a partir do navegador do projeto.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

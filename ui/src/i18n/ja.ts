@@ -19409,6 +19409,14 @@ export const JA: Record<string, string> = {
   "Site levels": "敷地の高さ",
   "Hidden with": "次と一緒に非表示",
   "Hide its label in plans (platform)": "平面図でラベルを隠す（プラットフォーム）",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "プロジェクトマップ",
+  "Search the project map": "プロジェクトマップを検索",
+  "Nothing in the project matches.": "プロジェクト内に一致するものはありません。",
+  "Project map: show or hide": "プロジェクトマップ：表示または非表示",
+  "Show the project map": "プロジェクトマップを表示",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "階、ビュー、シートを1つのツリーにして、ビューの上のウィンドウに表示します。ダブルクリックで開き、F2 で名前を変更し、ビューは開いているシートへドラッグできます。",
+  "Profile drawings open from the project browser.": "プロファイル図面はプロジェクトブラウザーから開きます。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

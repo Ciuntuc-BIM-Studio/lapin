@@ -241,6 +241,20 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 
 ![The properties floating over the view](shots/panel-float.webp)
 
+### The project map
+
+**View → Panels → Project map** (or **View → Interface…**, under **Panel sides**, **Show the project map**; or the command **Project map: show or hide** in **Commands…**) opens a window over the view that shows the whole project as one tree: the **Levels**, each with its floor plan, then the **Sections**, **Elevations**, **3D views**, **Schedules**, **Sheets** (each with the views placed on it, folded under it) and the **Site**. It is the project browser seen another way, not a second list: it reads the same views, sheets and levels and sends the same commands, so a rename or a new view shows in both. The project browser stays as it is.
+
+- **Double-click** a row (or select it and press Enter) to open it; the view that is open is marked. A click on a level makes it the active one.
+- **F2** renames the selected row, as in the browser.
+- **Drag** a plan, section, elevation or schedule from the map onto an open sheet to place it there, as from the browser.
+- The **+** on a group's header makes what the browser's **+** makes: a level, a section line, the four elevations, a 3D view from the camera as it is now, a sheet, a schedule or a site drawing. The arrow beside a group folds it.
+- The search field above the tree keeps the rows whose name has what you type, with the level or sheet they belong to; Esc clears it.
+
+Drag the window by its title bar and resize it from its corner; Lapin remembers where it was, whether it was shown, and which groups were folded.
+
+![The project map over the view](shots/project-map.webp)
+
 ## The ribbon at a side, and the floating toolbar
 
 **The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.

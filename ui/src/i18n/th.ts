@@ -19076,6 +19076,14 @@ export const TH: Record<string, string> = {
   "Site levels": "ระดับพื้นที่",
   "Hidden with": "ซ่อนพร้อมกับ",
   "Hide its label in plans (platform)": "ซ่อนป้ายในแปลน (แท่น)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "แผนที่โครงการ",
+  "Search the project map": "ค้นหาในแผนที่โครงการ",
+  "Nothing in the project matches.": "ไม่มีสิ่งใดในโครงการที่ตรงกัน.",
+  "Project map: show or hide": "แผนที่โครงการ: แสดงหรือซ่อน",
+  "Show the project map": "แสดงแผนที่โครงการ",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "ชั้น มุมมอง และแผ่นงานเป็นต้นไม้เดียวในหน้าต่างเหนือมุมมอง: ดับเบิลคลิกเพื่อเปิด F2 เพื่อเปลี่ยนชื่อ ลากมุมมองไปวางบนแผ่นงานที่เปิดอยู่.",
+  "Profile drawings open from the project browser.": "แบบโปรไฟล์เปิดจากตัวเรียกดูโครงการ.",
 };
 
 /** Phrases with a number or a name in them. */

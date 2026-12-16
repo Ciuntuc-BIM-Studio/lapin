@@ -19019,6 +19019,14 @@ export const EL: Record<string, string> = {
   "Site levels": "Υψόμετρα εδάφους",
   "Hidden with": "Κρυμμένο μαζί με",
   "Hide its label in plans (platform)": "Απόκρυψη ετικέτας στις κατόψεις (πλατφόρμα)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Χάρτης έργου",
+  "Search the project map": "Αναζήτηση στον χάρτη έργου",
+  "Nothing in the project matches.": "Τίποτα στο έργο δεν ταιριάζει.",
+  "Project map: show or hide": "Χάρτης έργου: εμφάνιση ή απόκρυψη",
+  "Show the project map": "Εμφάνιση του χάρτη έργου",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Τα επίπεδα, οι όψεις και τα φύλλα ως ένα δέντρο σε παράθυρο πάνω από την όψη: διπλό κλικ ανοίγει, F2 μετονομάζει, μια όψη σύρεται σε ανοιχτό φύλλο.",
+  "Profile drawings open from the project browser.": "Τα σχέδια προφίλ ανοίγουν από τον περιηγητή έργου.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

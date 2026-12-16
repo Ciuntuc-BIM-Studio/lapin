@@ -19054,6 +19054,14 @@ export const UK: Record<string, string> = {
   "Site levels": "Позначки ділянки",
   "Hidden with": "Приховано разом із",
   "Hide its label in plans (platform)": "Приховати підпис на планах (майданчик)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Карта проєкту",
+  "Search the project map": "Пошук у карті проєкту",
+  "Nothing in the project matches.": "Нічого в проєкті не збігається.",
+  "Project map: show or hide": "Карта проєкту: показати або сховати",
+  "Show the project map": "Показати карту проєкту",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Рівні, види й аркуші одним деревом у вікні над видом: подвійне клацання відкриває, F2 перейменовує, вид перетягується на відкритий аркуш.",
+  "Profile drawings open from the project browser.": "Креслення профілів відкриваються з оглядача проєкту.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

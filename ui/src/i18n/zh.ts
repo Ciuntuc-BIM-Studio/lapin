@@ -12892,6 +12892,14 @@ export const ZH: Record<string, string> = {
   "Site levels": "场地标高",
   "Hidden with": "随之隐藏：",
   "Hide its label in plans (platform)": "在平面图中隐藏标签（平台）",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "项目地图",
+  "Search the project map": "在项目地图中搜索",
+  "Nothing in the project matches.": "项目中没有匹配项。",
+  "Project map: show or hide": "项目地图：显示或隐藏",
+  "Show the project map": "显示项目地图",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "楼层、视图和图纸合成一棵树，显示在视图上方的窗口中：双击打开，F2 重命名，可将视图拖到已打开的图纸上。",
+  "Profile drawings open from the project browser.": "剖面图纸从项目浏览器中打开。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

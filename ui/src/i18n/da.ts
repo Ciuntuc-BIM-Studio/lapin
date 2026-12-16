@@ -12894,6 +12894,14 @@ export const DA: Record<string, string> = {
   "Site levels": "Terrænkoter",
   "Hidden with": "Skjult sammen med",
   "Hide its label in plans (platform)": "Skjul etiketten i planer (plateau)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Projektkort",
+  "Search the project map": "Søg i projektkortet",
+  "Nothing in the project matches.": "Intet i projektet passer.",
+  "Project map: show or hide": "Projektkort: vis eller skjul",
+  "Show the project map": "Vis projektkortet",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Niveauer, visninger og tegningsark som ét træ i et vindue over visningen: dobbeltklik åbner, F2 omdøber, en visning trækkes over på et åbent ark.",
+  "Profile drawings open from the project browser.": "Profiltegninger åbnes fra projektbrowseren.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

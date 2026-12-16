@@ -19176,6 +19176,14 @@ export const HE: Record<string, string> = {
   "Site levels": "מפלסי אתר",
   "Hidden with": "מוסתר יחד עם",
   "Hide its label in plans (platform)": "הסתר את התווית בתוכניות (מצע)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "מפת הפרויקט",
+  "Search the project map": "חיפוש במפת הפרויקט",
+  "Nothing in the project matches.": "דבר בפרויקט אינו תואם.",
+  "Project map: show or hide": "מפת הפרויקט: הצגה או הסתרה",
+  "Show the project map": "הצג את מפת הפרויקט",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "הקומות, התצוגות והגיליונות כעץ אחד בחלון מעל התצוגה: לחיצה כפולה פותחת, F2 משנה שם, אפשר לגרור תצוגה אל גיליון פתוח.",
+  "Profile drawings open from the project browser.": "שרטוטי פרופיל נפתחים מדפדפן הפרויקט.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

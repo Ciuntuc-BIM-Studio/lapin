@@ -19054,6 +19054,14 @@ export const RU: Record<string, string> = {
   "Site levels": "Отметки участка",
   "Hidden with": "Скрыто вместе с",
   "Hide its label in plans (platform)": "Скрыть подпись на планах (площадка)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Карта проекта",
+  "Search the project map": "Поиск по карте проекта",
+  "Nothing in the project matches.": "В проекте ничего не найдено.",
+  "Project map: show or hide": "Карта проекта: показать или скрыть",
+  "Show the project map": "Показать карту проекта",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Уровни, виды и листы одним деревом в окне поверх вида: двойной щелчок открывает, F2 переименовывает, вид перетаскивается на открытый лист.",
+  "Profile drawings open from the project browser.": "Чертежи профилей открываются из обозревателя проекта.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -12899,6 +12899,14 @@ export const PL: Record<string, string> = {
   "Site levels": "Rzędne terenu",
   "Hidden with": "Ukryte razem z",
   "Hide its label in plans (platform)": "Ukryj etykietę w rzutach (platforma)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Mapa projektu",
+  "Search the project map": "Szukaj w mapie projektu",
+  "Nothing in the project matches.": "Nic w projekcie nie pasuje.",
+  "Project map: show or hide": "Mapa projektu: pokaż lub ukryj",
+  "Show the project map": "Pokaż mapę projektu",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Poziomy, widoki i arkusze jako jedno drzewo w oknie nad widokiem: dwukrotne kliknięcie otwiera, F2 zmienia nazwę, widok przeciąga się na otwarty arkusz.",
+  "Profile drawings open from the project browser.": "Rysunki profili otwierają się z przeglądarki projektu.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

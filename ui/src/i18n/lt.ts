@@ -19044,6 +19044,14 @@ export const LT: Record<string, string> = {
   "Site levels": "Sklypo altitudės",
   "Hidden with": "Paslėpta kartu su",
   "Hide its label in plans (platform)": "Slėpti etiketę planuose (aikštelė)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Projekto žemėlapis",
+  "Search the project map": "Ieškoti projekto žemėlapyje",
+  "Nothing in the project matches.": "Projekte niekas neatitinka.",
+  "Project map: show or hide": "Projekto žemėlapis: rodyti arba slėpti",
+  "Show the project map": "Rodyti projekto žemėlapį",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Lygiai, vaizdai ir lapai kaip vienas medis lange virš vaizdo: dukart spustelėjus atidaroma, F2 pervadina, vaizdą galima nuvilkti ant atidaryto lapo.",
+  "Profile drawings open from the project browser.": "Profilių brėžiniai atidaromi iš projekto naršyklės.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

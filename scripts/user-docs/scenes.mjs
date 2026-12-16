@@ -19100,6 +19100,22 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=float-props]').count() === 0, 'the dock button puts the panel back on its side');
       await t.tool('view.panels.default');
       await t.wait(300);
+      // The project map (docs/plan-archicad-interface.md, A4): the levels, views and sheets as one tree in a window over the view.
+      await t.tool('view.panels.projectMap');
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=project-map]').count() === 1, 'View → Panels → Project map shows the map');
+      t.expect(await t.page.locator('[data-testid=project-map] [data-map-group=levels] [data-map-row]').count() > 0, 'the map lists the levels with their plans');
+      await t.page.locator('[data-testid=project-map] input[type=search]').fill('3D');
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=project-map] [data-map-group=3d]').count() === 1, 'the search keeps the 3D views');
+      await t.shot('project-map', { of: '[data-testid=project-map]', pad: 6 });
+      await t.page.locator('[data-testid=project-map] input[type=search]').fill('');
+      await t.page.locator('[data-testid=project-map] [data-map-row="3d"] .tree-item').dblclick();
+      await t.wait(500);
+      t.expect(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().view) === '3d', 'a double-click on a view in the map opens it');
+      await t.page.locator('[data-testid=project-map] button[aria-label=Close]').click();
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=project-map]').count() === 0, 'the map closes');
       // The quick tools the user chooses (decision 259): slot 7 given the stair from View → Quick tools…, slot 2 emptied.
       await t.tool('app.quickTools');
       t.expect(await t.page.locator('.quick-tools-dialog').count() === 1, 'View → Quick tools… opens its dialog');

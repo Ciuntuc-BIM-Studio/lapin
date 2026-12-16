@@ -20,6 +20,7 @@ import { resetLearned } from '../app/toolSuggest';
 import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
+import { setProjectMapOpen, useProjectMap } from './projectMapState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
 import { LayoutStyleChoice } from './layoutParts';
 
@@ -58,6 +59,7 @@ export function InterfaceDialog() {
   const close = () => useUi.setState({ dialog: null });
   const keys = bindingText('app.interface');
   const sides = usePanels((p) => layoutName(p));
+  const mapOpen = useProjectMap((p) => p.open);
   const newFrame = useDialogFrames((f) => f.newFrame);
   const setNewFrame = useDialogFrames((f) => f.setNewFrame);
   const suggestOn = usePrefs((p) => p.suggestTools);
@@ -183,6 +185,13 @@ export function InterfaceDialog() {
                 ))}
                 {sides === 'custom' && <button type="button" role="radio" aria-checked className="seg-item on" disabled>Custom</button>}
               </div>
+            </div>
+            <div className="part-row" data-testid="project-map-row">
+              <span className="part-label">Project map</span>
+              <div className="seg small" role="group" aria-label="Project map">
+                <label className="check small"><input type="checkbox" data-field="project-map" checked={mapOpen} onChange={(e) => setProjectMapOpen(e.target.checked)} /> <span>Show the project map</span></label>
+              </div>
+              <span className="muted small">The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.</span>
             </div>
           </div>
           <div className="interface-tabs">

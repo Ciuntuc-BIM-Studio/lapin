@@ -12953,6 +12953,14 @@ export const LO: Record<string, string> = {
   "Site levels": "ລະດັບພື້ນທີ່",
   "Hidden with": "ເຊື່ອງພ້ອມກັບ",
   "Hide its label in plans (platform)": "ເຊື່ອງປ້າຍໃນແຜນຜັງ (ລານພື້ນ)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "ແຜນທີ່ໂຄງການ",
+  "Search the project map": "ຄົ້ນຫາໃນແຜນທີ່ໂຄງການ",
+  "Nothing in the project matches.": "ບໍ່ມີຫຍັງໃນໂຄງການທີ່ກົງກັນ.",
+  "Project map: show or hide": "ແຜນທີ່ໂຄງການ: ສະແດງ ຫຼື ເຊື່ອງ",
+  "Show the project map": "ສະແດງແຜນທີ່ໂຄງການ",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "ຊັ້ນ, ມຸມມອງ ແລະ ແຜ່ນແບບເປັນຕົ້ນໄມ້ດຽວໃນໜ້າຕ່າງເທິງມຸມມອງ: ກົດສອງເທື່ອເພື່ອເປີດ, F2 ປ່ຽນຊື່, ລາກມຸມມອງໃສ່ແຜ່ນແບບທີ່ເປີດຢູ່.",
+  "Profile drawings open from the project browser.": "ແບບໂປຣໄຟລ໌ເປີດຈາກຕົວທ່ອງໂຄງການ.",
 };
 
 /** Phrases with a number or a name in them. */

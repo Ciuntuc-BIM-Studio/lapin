@@ -235,6 +235,20 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 
 ![Proprietățile plutind peste vedere](shots/panel-float.webp)
 
+### Harta proiectului
+
+**View → Panels → Project map** (sau **View → Interface…**, la **Panel sides**, **Show the project map**; sau comanda **Project map: show or hide** din **Commands…**) deschide peste vedere o fereastră cu tot proiectul ca un singur arbore: **Levels** (nivelurile, fiecare cu planul lui), apoi **Sections**, **Elevations**, **3D views**, **Schedules**, **Sheets** (fiecare cu vederile puse pe ea, strânse sub ea) și **Site**. E browserul de proiect văzut altfel, nu o a doua listă: citește aceleași vederi, planșe și niveluri și trimite aceleași comenzi, deci o redenumire sau o vedere nouă apare în amândouă. Browserul de proiect rămâne cum era.
+
+- **Dublu clic** pe un rând (sau selectezi și apeși Enter) îl deschide; vederea deschisă e marcată. Un clic pe un nivel îl face nivel activ.
+- **F2** redenumește rândul selectat, ca în browser.
+- **Trage** un plan, o secțiune, o fațadă sau un tabel din hartă pe o planșă deschisă ca să-l așezi acolo, ca din browser.
+- **+** de pe antetul unui grup face ce face **+** din browser: un nivel, o linie de secțiune, cele patru fațade, o vedere 3D din camera de acum, o planșă, un tabel sau un desen de amplasament. Săgeata de lângă grup îl strânge.
+- Câmpul de căutare de deasupra arborelui păstrează rândurile al căror nume conține ce scrii, cu nivelul sau planșa de care țin; Esc îl golește.
+
+Trage fereastra de bara de titlu și îi schimbi mărimea din colț; Lapin ține minte unde a fost, dacă era afișată și ce grupuri erau strânse.
+
+![Harta proiectului peste vedere](shots/project-map.webp)
+
 ## Ribonul pe o parte și bara plutitoare
 
 **Ribonul în stânga sau în dreapta.** **View → Interface… → Poziția ribonului** pune ribonul **Sus** (implicit), **În stânga** sau **În dreapta**, pentru spațiul de lucru în care ești (fiecare își ține poziția). Pe o parte, taburile devin o bandă de pictograme lângă vedere: ține cursorul peste una pentru nume, dă clic și grupurile ei se deschid ca un meniu lângă bandă, care se închide după o unealtă, la <kbd>Esc</kbd> sau la un clic în altă parte. Bara de sus păstrează sigla, spațiul de lucru, Commands… și restul. Merge în toate modurile, inclusiv Flow și Comfortable.

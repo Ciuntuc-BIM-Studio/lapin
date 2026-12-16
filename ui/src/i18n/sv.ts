@@ -19076,6 +19076,14 @@ export const SV: Record<string, string> = {
   "Site levels": "Marknivåer",
   "Hidden with": "Dold tillsammans med",
   "Hide its label in plans (platform)": "Dölj etiketten i planer (platå)",
+  // The project map (docs/plan-archicad-interface.md, A4).
+  "Project map": "Projektkarta",
+  "Search the project map": "Sök i projektkartan",
+  "Nothing in the project matches.": "Inget i projektet matchar.",
+  "Project map: show or hide": "Projektkarta: visa eller dölj",
+  "Show the project map": "Visa projektkartan",
+  "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivåerna, vyerna och ritningsbladen som ett enda träd i ett fönster över vyn: dubbelklick öppnar, F2 byter namn, en vy dras till ett öppet blad.",
+  "Profile drawings open from the project browser.": "Profilritningar öppnas från projektbläddraren.",
 };
 
 /** Phrases with a number or a name in them. */
