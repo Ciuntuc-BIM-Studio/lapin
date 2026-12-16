@@ -41,7 +41,16 @@ public static partial class LayoutBuild
             var cells = rects ?? s.Spaces.First(x => x.Space.Id == spaceId).Rects;
             var below = si > 0 ? plan.Storeys[si - 1] : null;
             var above = si + 1 < plan.Storeys.Count ? plan.Storeys[si + 1] : null;
-            var defaults = OutdoorSpaces.Defaults(kind, overRoom ?? Covers(below, cells), Covers(above, cells), si == 0);
+            SettleOutdoor(spaceId, kind, Shift(outline, built, slabOut: false, core: true), OpenChains(s, outline), id, key, overRoom ?? Covers(below, cells), Covers(above, cells), si == 0);
+        }
+
+        /// <summary>
+        /// An outdoor space's settings written (its kind, covered, floor, fall, edges: the rules', else the user's from before, else
+        /// the defaults for where it is), its floor's outline and open sides kept on it, its parts made: on a grid storey or a cut one.
+        /// </summary>
+        void SettleOutdoor(string? spaceId, string kind, List<Vec2> floor, List<List<Vec2>> open, string id, string key, bool overRoom, bool covered, bool ground)
+        {
+            var defaults = OutdoorSpaces.Defaults(kind, overRoom, covered, ground);
             var given = rules["outdoor"] as JsonObject;
             var rule = (spaceId != null ? given?[spaceId] as JsonObject : null) ?? given?[kind] as JsonObject;
             var old = _oldOutdoor.GetValueOrDefault(key);
@@ -66,8 +75,8 @@ public static partial class LayoutBuild
             attrs[OutdoorSpaces.DefaultsKey] = defaults;
             attrs[OutdoorSpaces.PlanKey] = new JsonObject
             {
-                ["outline"] = Points(Shift(outline, built, slabOut: false, core: true)),
-                ["open"] = new JsonArray([.. OpenChains(s, outline).Select(c => (JsonNode)Points(c))]),
+                ["outline"] = Points(floor),
+                ["open"] = new JsonArray([.. open.Select(c => (JsonNode)Points(c))]),
                 ["floorType"] = _floorType,
             };
             ctx.Replace(e.With(attrs: attrs, predefinedType: "EXTERNAL"));

@@ -83,7 +83,14 @@ A footprint with a leaning side (a façade at an angle) is cut into **polygon ce
 
 ![A diagonal knife's end dropped on the axis at x 6, then its body moved half a metre](shots/shell-diagonal.webp)
 
-Cut cells take rooms, needs and styles as the others do. They are built by the shell itself: a wall on each side of the footprint (the leaning one too), a wall where two rooms meet (on an axis a structural one, else a partition), a room per room of the programme, and the floor on the footprint.
+Cut cells take rooms, needs and styles as the others do. They are built by the shell itself, and get what the grid's storeys get:
+
+- a wall on each side of the footprint (the leaning one too) where a room is inside, a wall where two rooms meet (on an axis a structural one, else a partition), a shell wall between a room and an outdoor space, a railing round a double height;
+- the floor out to the outer face of the shell walls' core, with a void over each double height and over the stair coming up from below;
+- the rooms' doors and windows by function, or as the rules or a style ask (`toward` a room, or on a `facade`: a leaning side faces the way nearest to it);
+- the stair through to the storey above, fitted in its cell;
+- outdoor spaces with their floors and edges (a parapet or a railing on their open sides), and the terraces a setback leaves when the rules build them;
+- **Adjust**: the free knives and those at an offset from an axis move on the 10 cm module toward the rooms' targets (never further than Adjust's limit); a diagonal knife stays through its two points.
 
 ![Built: the leaning wall, the diagonal partition and a room per cell](shots/shell-cut-built.webp)
 
@@ -115,7 +122,9 @@ The roles are kept in the shell and built: a glazed boundary becomes a curtain w
 
 ## Attics, roofs and double heights
 
-**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too.
+**Attic.** When the body's top slopes over a storey (a body modelled with a gable, a hip or a shed), each cell's **clear height** is read from the body: the lowest and the highest are shown on the cell, and the Rooms step counts the storey's area in bands: at 2.20 m or more, between 1.80 and 2.20 m, and under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them. The checks say the three areas too. The areas are exact: each cell is cut by the body's faces and by the lines where each face is at the two limits.
+
+**What a room's area counts.** A room built under a sloped top leaves the band under the lower limit out of its **net area** (Lapin's indicative rule: the low band counts 0, the band between the limits in full). Its stamp, its schedule, the usable area and its IFC quantities (`NetFloorArea`, with the three bands and the area left out in Lapin's own `Lapin_SpaceClearHeightQuantities`) read that same number. Your own rule (say, half the reduced band) is set in Python with `.attic_counts(low=0, reduced=0.5)`.
 
 ![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
 
@@ -176,13 +185,19 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 
 ![A wall changed by hand: the shell asks before building it again](shots/shell-conflict.webp)
 
+**Moved by hand:** a wall the shell built on a knife and only moved (nothing else changed) goes back into the shell instead of asking:
+
+- a wall on a free knife moves the knife (on the 10 cm module);
+- a wall on a knife at an offset from an axis changes the offset (`B + 1.20` becomes `B + 1.70`);
+- a wall on a diagonal knife moves the knife's two points;
+- a wall on an axis asks: *move the axis* (the grid axis moves, and everything on it with it) or *keep the wall* where you put it.
+
+Walls only stretched along their own line beside it are built again with it. A wall on a knife at a notebook's value, a wall on the footprint, or a wall changed in any other way still asks *Replace* / *Keep mine*.
+
 ## What is not there yet
 
 - On a storey of cut cells (a leaning side, a diagonal knife), the boundaries take their roles from code; the brush works on the other storeys.
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
-- A wall moved by hand is kept or replaced; it does not move its knife yet.
-- On a storey of cut cells, Adjust moves nothing, doors and windows are not placed by function yet, a stair is not built, and the floor follows the footprint's line (not the walls' outer face).
-- The clear heights are sampled every 10 cm, so the areas by band are close, not exact. A double height on a storey of cut cells has no void yet.
 - In 3D a face moves along its normal on its storey's band; a face's part (a split) is moved in plan.
 
 In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

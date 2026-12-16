@@ -238,8 +238,24 @@ public static partial class LayoutBuild
 
         static JoinerySpec SpecOf(Entity type) => JoinerySpec.From(type.Attrs["spec"]) ?? throw new CommandException($"„{type.Name}” has no configuration.");
 
-        /// <summary>An entry the configurator takes, and the piece it lies on (to check it fits, and to keep a door moved by hand on it).</summary>
-        sealed record Entry(JsonObject Item, Piece? Piece, Entity Type, bool Rule);
+        /// <summary>
+        /// A side of a room a door or window may go in, on a grid storey (a piece of the layout's grid) or a cut one (a shell's
+        /// stretch, docs/plan-shell-volume.md stage 6): from <see cref="A"/> to <see cref="B"/>, its role, the space on its other side
+        /// (a programme index, -1 outside), the façade a shell side faces (N, S, E, W), and the order its kind is listed in (the
+        /// windows' ties broken the same on every build).
+        /// </summary>
+        sealed record Side(Vec2 A, Vec2 B, string Role, int Other, string? Facade, double Length, (double, double, double) Order);
+
+        /// <summary>A grid storey's sides of a space: its pieces, in the storey's order.</summary>
+        List<Side> Sides(StoreyPlan s, SpacePlan sp)
+        {
+            var k = sp.Index;
+            return [.. s.Pieces.Where(p => p.Low == k || p.High == k).Select(p => new Side(Start(p), End(p), p.Role, p.Low == k ? p.High : p.Low,
+                p.Role == SegmentRoles.Shell ? FacadeOf(sp, p) : null, Len(p), (p.Vertical ? 1 : 0, p.C, p.From)))];
+        }
+
+        /// <summary>An entry the configurator takes, and the side it lies on (to check it fits, and to keep a door moved by hand on it).</summary>
+        sealed record Entry(JsonObject Item, Side? Side, Entity Type, bool Rule);
 
         /// <summary>
         /// Each room's doors and windows: its rules' (by id, else by function, else the defaults), what was done by hand to the doors
@@ -247,126 +263,133 @@ public static partial class LayoutBuild
         /// </summary>
         void RoomOpeningRules(int si, StoreyPlan s, JsonObject rooms, List<(Run Run, string Id)> built)
         {
+            var walls = built.Where(x => SegmentRoles.IsWall(x.Run.Role)).Select(x => x.Id).ToList();
+            foreach (var sp in s.Spaces.Where(x => x.Space.Kind == SpaceKinds.Room))
+                RoomOpeningsOf(s.Name, sp.Space, sp.Area, (string)rooms[$"{s.Name}/{sp.Space.Id}"]!, Sides(s, sp), si == 0, walls);
+        }
+
+        /// <summary>
+        /// One room's doors and windows (<paramref name="sides"/>: its sides; <paramref name="walls"/>: the walls built on its storey
+        /// the entries are checked against), whether its storey is a grid's or a cut one.
+        /// </summary>
+        void RoomOpeningsOf(string storey, LayoutSpace space, double gross, string roomId, List<Side> sides, bool ground, IReadOnlyList<string> walls)
+        {
             var all = rules["openings"];
             var off = all is JsonValue av && av.TryGetValue<bool>(out var ab) && !ab;
             var defaults = !off && !(rules["openingDefaults"] is JsonValue dv && dv.TryGetValue<bool>(out var db) && !db);
             var given = all as JsonObject;
             var m = ctx.Model;
-            foreach (var sp in s.Spaces.Where(x => x.Space.Kind == SpaceKinds.Room))
+            var roomKey = $"{storey}|space|{space.Id}";
+            var room = m.Get(roomId)!;
+            var net = Rooms.Live(room, m, ctx.Services)?.NetArea ?? gross;
+            var stated = off ? null : given?[$"{storey}/{space.Id}"] as JsonArray ?? given?[space.Id] as JsonArray
+                ?? (Fn(space) is { Length: > 0 } fn ? given?.FirstOrDefault(kv => string.Equals(kv.Key, fn, StringComparison.OrdinalIgnoreCase)).Value as JsonArray : null);
+            var entries = stated != null ? Stated(storey, space, sides, stated, net) : defaults ? Defaults(storey, space, sides, net, ground) : [];
+            var olds = _oldOpenings.GetValueOrDefault(roomKey);
+
+            // What was done by hand to a door the rules made before: kept.
+            for (var i = 0; i < entries.Count; i++)
             {
-                var roomKey = $"{s.Name}|space|{sp.Space.Id}";
-                var roomId = (string)rooms[$"{s.Name}/{sp.Space.Id}"]!;
-                var room = m.Get(roomId)!;
-                var net = Rooms.Live(room, m, ctx.Services)?.NetArea ?? sp.Area;
-                var stated = off ? null : given?[$"{s.Name}/{sp.Space.Id}"] as JsonArray ?? given?[sp.Space.Id] as JsonArray
-                    ?? (Fn(sp.Space) is { Length: > 0 } fn ? given?.FirstOrDefault(kv => string.Equals(kv.Key, fn, StringComparison.OrdinalIgnoreCase)).Value as JsonArray : null);
-                var entries = stated != null ? Stated(si, s, sp, stated, net, built) : defaults ? Defaults(si, s, sp, net, built) : [];
-                var olds = _oldOpenings.GetValueOrDefault(roomKey);
-
-                // What was done by hand to a door the rules made before: kept.
-                for (var i = 0; i < entries.Count; i++)
+                var e = entries[i];
+                if (olds?.GetValueOrDefault((string)e.Item["key"]!) is not { } old) continue;
+                if (old.Moved is { } moved)
                 {
-                    var e = entries[i];
-                    if (olds?.GetValueOrDefault((string)e.Item["key"]!) is not { } old) continue;
-                    if (old.Moved is { } moved)
-                    {
-                        if (e.Piece is { } p && OnPiece(p, moved)) e.Item["at"] = J(moved);
-                        else _warnings.Add($"„{sp.Space.Id}”'s {(string?)e.Item["kind"]} moved by hand is no longer on the side its rule puts it: back where the rule says.");
-                    }
-                    if (old.Hand != null) e.Item["hand"] = old.Hand.DeepClone();
-                    if (old.Face != null) e.Item["face"] = old.Face.DeepClone();
-                    if (old.Type is { } t && m.Get(t) is { } tt) { e.Item["type"] = t; entries[i] = e with { Type = tt }; }
-                    if (old.Sill is { } sill) e.Item["sill"] = sill;
+                    if (e.Side is { } p && OnSide(p, moved)) e.Item["at"] = J(moved);
+                    else _warnings.Add($"„{space.Id}”'s {(string?)e.Item["kind"]} moved by hand is no longer on the side its rule puts it: back where the rule says.");
                 }
-                // The user's own entries (added in the configurator): kept where they stood.
-                var ruleKeys = entries.Select(e => (string)e.Item["key"]!).ToHashSet();
-                foreach (var old in olds?.Values.Where(o => !o.Rule && !ruleKeys.Contains((string)o.Item["key"]!)) ?? [])
-                {
-                    var item = (JsonObject)old.Item.DeepClone();
-                    item.Remove("fill");
-                    if (old.Here is { } mv) item["at"] = J(mv);
-                    foreach (var (k, v) in new[] { ("hand", old.Hand), ("face", old.Face) }) if (v != null) item[k] = v.DeepClone();
-                    if (old.Type != null) item["type"] = old.Type;
-                    if (old.Sill is { } sl) item["sill"] = sl;
-                    if ((string?)item["type"] is not { } tid || m.Get(tid) is not { } type) continue;
-                    entries.Add(new Entry(item, null, type, false));
-                }
-
-                // Each one checked against its wall as it is now (the hand-placed doors put back, the rooms' before it): one that
-                // does not fit is left out and said, so the build never stops on a door.
-                var list = new JsonArray();
-                var glazed = 0.0;
-                foreach (var e in entries)
-                {
-                    var at = Args.PointOf(e.Item["at"]!);
-                    var wall = WallThrough(at, built);
-                    if (wall == null) { _warnings.Add($"„{sp.Space.Id}” on {s.Name}: no wall there for its {(string?)e.Item["kind"]} „{(string?)e.Item["key"]}”; left out."); continue; }
-                    var spec = SpecOf(e.Type);
-                    var sill = Json.Number(e.Item["sill"]) ?? spec.SillHeight;
-                    try { Openings.CheckFits(m, wall, Openings.AlongOf(wall, at), sill, spec.Width, spec.Height); }
-                    catch (CommandException ex) { _warnings.Add($"„{sp.Space.Id}” on {s.Name}: its {(string?)e.Item["kind"]} „{(string?)e.Item["key"]}” does not fit there ({ex.Message}); left out."); continue; }
-                    if (!spec.IsDoor) glazed += spec.Width * spec.Height;
-                    e.Item["type"] = e.Type.Id;
-                    list.Add((JsonNode)e.Item);
-                }
-                if (Habitable.Contains(Fn(sp.Space)) || entries.Any(e => e.Item["glazing"] != null))
-                {
-                    var share = Glazing(stated);
-                    _glazing.Add((JsonNode)new JsonObject
-                    {
-                        ["storey"] = s.Name, ["space"] = sp.Space.Id, ["net"] = Math.Round(net, 3), ["share"] = share,
-                        ["needed"] = Math.Round(share * net, 3), ["glazed"] = Math.Round(glazed, 3), ["ok"] = glazed >= share * net - 1e-9,
-                    });
-                    if (glazed < share * net - 1e-9) _warnings.Add($"„{sp.Space.Id}” on {s.Name}: glazed {glazed:0.00} m², less than {share:0.###} of its {net:0.00} m² net floor ({share * net:0.00} m²; indicative).");
-                }
-                if (list.Count == 0 && olds == null) continue;
-                foreach (var node in list) ((JsonObject)node!).Remove("glazing");
-                Cmd("architecture.setRoomOpenings", new JsonObject { ["id"] = roomId, ["on"] = list.Count > 0 || RoomOpenings.IsOn(room), ["items"] = list });
-                Count("openingRules");
-
-                // The ids they had, the layout's key on each door and window, the rules' keys on the room.
-                room = m.Get(roomId)!;
-                var attrs = room.CloneAttrs();
-                foreach (var node in (attrs[RoomOpenings.Key] as JsonObject)?["items"] as JsonArray ?? [])
-                {
-                    if (node is not JsonObject it || (string?)it["fill"] is not { } fid || m.Get(fid) is not { } fill) continue;
-                    var key = (string)it["key"]!;
-                    var opening = Openings.OpeningOf(m, fid)?.Id;
-                    if (olds?.GetValueOrDefault(key) is { } old)
-                    {
-                        if (old.FillId is { } was && RenameElement(ctx, fid, was, old.Name)) { fid = was; it["fill"] = was; _keptOpenings++; }
-                        if (old.OpeningId is { } wasOpening && opening != null) RenameElement(ctx, opening, wasOpening);
-                    }
-                    fill = m.Get(fid)!;
-                    var fa = fill.CloneAttrs();
-                    fa[Key] = new JsonObject { ["layout"] = layoutName, ["key"] = $"{roomKey}|opening|{key}" };
-                    ctx.Replace(fill.With(attrs: fa));
-                    Count(fill.Class == IfcClass.Door ? "doors" : "windows");
-                }
-                attrs[RuleKeysKey] = new JsonArray([.. entries.Where(e => e.Rule).Select(e => (JsonNode)(string)e.Item["key"]!)]);
-                ctx.Replace(room.With(attrs: attrs));
+                if (old.Hand != null) e.Item["hand"] = old.Hand.DeepClone();
+                if (old.Face != null) e.Item["face"] = old.Face.DeepClone();
+                if (old.Type is { } t && m.Get(t) is { } tt) { e.Item["type"] = t; entries[i] = e with { Type = tt }; }
+                if (old.Sill is { } sill) e.Item["sill"] = sill;
             }
+            // The user's own entries (added in the configurator): kept where they stood.
+            var ruleKeys = entries.Select(e => (string)e.Item["key"]!).ToHashSet();
+            foreach (var old in olds?.Values.Where(o => !o.Rule && !ruleKeys.Contains((string)o.Item["key"]!)) ?? [])
+            {
+                var item = (JsonObject)old.Item.DeepClone();
+                item.Remove("fill");
+                if (old.Here is { } mv) item["at"] = J(mv);
+                foreach (var (k, v) in new[] { ("hand", old.Hand), ("face", old.Face) }) if (v != null) item[k] = v.DeepClone();
+                if (old.Type != null) item["type"] = old.Type;
+                if (old.Sill is { } sl) item["sill"] = sl;
+                if ((string?)item["type"] is not { } tid || m.Get(tid) is not { } type) continue;
+                entries.Add(new Entry(item, null, type, false));
+            }
+
+            // Each one checked against its wall as it is now (the hand-placed doors put back, the rooms' before it): one that
+            // does not fit is left out and said, so the build never stops on a door.
+            var list = new JsonArray();
+            var glazed = 0.0;
+            foreach (var e in entries)
+            {
+                var at = Args.PointOf(e.Item["at"]!);
+                var wall = WallThrough(at, walls);
+                if (wall == null) { _warnings.Add($"„{space.Id}” on {storey}: no wall there for its {(string?)e.Item["kind"]} „{(string?)e.Item["key"]}”; left out."); continue; }
+                var spec = SpecOf(e.Type);
+                var sill = Json.Number(e.Item["sill"]) ?? spec.SillHeight;
+                try { Openings.CheckFits(m, wall, Openings.AlongOf(wall, at), sill, spec.Width, spec.Height); }
+                catch (CommandException ex) { _warnings.Add($"„{space.Id}” on {storey}: its {(string?)e.Item["kind"]} „{(string?)e.Item["key"]}” does not fit there ({ex.Message}); left out."); continue; }
+                if (!spec.IsDoor) glazed += spec.Width * spec.Height;
+                e.Item["type"] = e.Type.Id;
+                list.Add((JsonNode)e.Item);
+            }
+            if (Habitable.Contains(Fn(space)) || entries.Any(e => e.Item["glazing"] != null))
+            {
+                var share = Glazing(stated);
+                _glazing.Add((JsonNode)new JsonObject
+                {
+                    ["storey"] = storey, ["space"] = space.Id, ["net"] = Math.Round(net, 3), ["share"] = share,
+                    ["needed"] = Math.Round(share * net, 3), ["glazed"] = Math.Round(glazed, 3), ["ok"] = glazed >= share * net - 1e-9,
+                });
+                if (glazed < share * net - 1e-9) _warnings.Add($"„{space.Id}” on {storey}: glazed {glazed:0.00} m², less than {share:0.###} of its {net:0.00} m² net floor ({share * net:0.00} m²; indicative).");
+            }
+            if (list.Count == 0 && olds == null) return;
+            foreach (var node in list) ((JsonObject)node!).Remove("glazing");
+            Cmd("architecture.setRoomOpenings", new JsonObject { ["id"] = roomId, ["on"] = list.Count > 0 || RoomOpenings.IsOn(room), ["items"] = list });
+            Count("openingRules");
+
+            // The ids they had, the layout's key on each door and window, the rules' keys on the room.
+            room = m.Get(roomId)!;
+            var attrs = room.CloneAttrs();
+            foreach (var node in (attrs[RoomOpenings.Key] as JsonObject)?["items"] as JsonArray ?? [])
+            {
+                if (node is not JsonObject it || (string?)it["fill"] is not { } fid || m.Get(fid) is not { } fill) continue;
+                var key = (string)it["key"]!;
+                var opening = Openings.OpeningOf(m, fid)?.Id;
+                if (olds?.GetValueOrDefault(key) is { } old)
+                {
+                    if (old.FillId is { } was && RenameElement(ctx, fid, was, old.Name)) { fid = was; it["fill"] = was; _keptOpenings++; }
+                    if (old.OpeningId is { } wasOpening && opening != null) RenameElement(ctx, opening, wasOpening);
+                }
+                fill = m.Get(fid)!;
+                var fa = fill.CloneAttrs();
+                fa[Key] = new JsonObject { ["layout"] = layoutName, ["key"] = $"{roomKey}|opening|{key}" };
+                ctx.Replace(fill.With(attrs: fa));
+                Count(fill.Class == IfcClass.Door ? "doors" : "windows");
+            }
+            attrs[RuleKeysKey] = new JsonArray([.. entries.Where(e => e.Rule).Select(e => (JsonNode)(string)e.Item["key"]!)]);
+            ctx.Replace(room.With(attrs: attrs));
         }
 
         double Glazing(JsonArray? stated) => Json.Number(rules["glazing"]) is { } g && g > 0 && g < 1 ? g
             : stated?.OfType<JsonObject>().Select(i => Json.Number(i["glazing"])).FirstOrDefault(x => x is > 0 and < 1) ?? DefaultGlazing;
 
-        static bool OnPiece(Piece p, Vec2 at)
+        static bool OnSide(Side p, Vec2 at)
         {
-            var (a, b) = (Start(p), End(p));
+            var (a, b) = (p.A, p.B);
             var d = (b - a).Normalized();
             var t = Vec2.Dot(at - a, d);
             return Math.Abs(Vec2.Cross(d, at - a)) < 2e-3 && t > -1e-3 && t < (b - a).Length + 1e-3;
         }
 
-        /// <summary>The wall built on this storey a point lies in (on its axis, or within its thickness: a configurator entry's point is on the room's side), the nearest.</summary>
-        Entity? WallThrough(Vec2 at, List<(Run Run, string Id)> built)
+        /// <summary>The wall of <paramref name="walls"/> a point lies in (on its axis, or within its thickness: a configurator entry's point is on the room's side), the nearest.</summary>
+        Entity? WallThrough(Vec2 at, IReadOnlyList<string> walls)
         {
             Entity? best = null;
             var bestDistance = double.MaxValue;
-            foreach (var (run, id) in built)
+            foreach (var id in walls)
             {
-                if (!SegmentRoles.IsWall(run.Role) || ctx.Model.Get(id) is not { } wall) continue;
+                if (ctx.Model.Get(id) is not { } wall) continue;
                 var (a, b) = (Walls.Start(wall), Walls.End(wall));
                 var d = b - a;
                 if (d.Length < 1e-9) continue;
@@ -381,7 +404,7 @@ public static partial class LayoutBuild
 
         // ─── Items as the rules state them ───────────────────────────────
 
-        List<Entry> Stated(int si, StoreyPlan s, SpacePlan sp, JsonArray items, double net, List<(Run Run, string Id)> built)
+        List<Entry> Stated(string storey, LayoutSpace space, List<Side> sides, JsonArray items, double net)
         {
             var o = new List<Entry>();
             var n = 0;
@@ -395,11 +418,11 @@ public static partial class LayoutBuild
                 {
                     var share = Json.Number(g) is { } x && x > 0 && x < 1 ? x : Json.Number(rules["glazing"]) ?? DefaultGlazing;
                     var f = ((string?)item["facade"])?.ToUpperInvariant();
-                    var pieces = ShellPieces(s, sp).Where(p => f is null or "ANY" || FacadeOf(sp, p) == f).ToList();
+                    var pieces = ShellSides(sides).Where(p => f is null or "ANY" || p.Facade == f).ToList();
                     o.AddRange(Windows(pieces, type, share * net, key, roundRobin: true, Json.Number(item["sill"])));
                     continue;
                 }
-                var piece = PieceFor(s, sp, item) ?? throw new CommandException($"„{sp.Space.Id}” on {s.Name}: no side {((item["toward"] is { } t) ? $"toward {t.ToJsonString().Trim('"')}" : $"on the {(string?)item["facade"]} façade")} for its {kind}.");
+                var piece = SideFor(space, sides, item) ?? throw new CommandException($"„{space.Id}” on {storey}: no side {((item["toward"] is { } t) ? $"toward {t.ToJsonString().Trim('"')}" : $"on the {(string?)item["facade"]} façade")} for its {kind}.");
                 var count = Math.Max(1, (int)(Json.Number(item["count"]) ?? 1));
                 for (var c = 0; c < count; c++)
                 {
@@ -412,10 +435,10 @@ public static partial class LayoutBuild
             return o;
         }
 
-        /// <summary>Where on its piece: the middle moved by <c>offset</c>, or <c>offset</c> from its <c>from</c> end; several spread evenly.</summary>
-        static Vec2 Place(Piece p, JsonObject item, int c, int count)
+        /// <summary>Where on its side: the middle moved by <c>offset</c>, or <c>offset</c> from its <c>from</c> end; several spread evenly.</summary>
+        static Vec2 Place(Side p, JsonObject item, int c, int count)
         {
-            var (a, b) = (Start(p), End(p));
+            var (a, b) = (p.A, p.B);
             var d = (b - a).Normalized();
             var len = (b - a).Length;
             if (count > 1) return a + d * (len * (c + 0.5) / count);
@@ -429,44 +452,48 @@ public static partial class LayoutBuild
         }
 
         /// <summary>The side an item names: toward a space (or <c>outside</c>, or the first of a list that touches), or on a façade (N, S, E, W, any).</summary>
-        Piece? PieceFor(StoreyPlan s, SpacePlan sp, JsonObject item)
+        Side? SideFor(LayoutSpace space, List<Side> sides, JsonObject item)
         {
-            var k = sp.Index;
-            var mine = s.Pieces.Where(p => p.Low == k || p.High == k).ToList();
             if (item["toward"] is { } towardNode)
             {
                 var names = towardNode is JsonArray arr ? arr.Select(x => (string?)x).OfType<string>().ToList() : [(string?)towardNode ?? ""];
                 foreach (var toward in names)
                 {
                     var other = toward == LayoutText.Outside ? -1 : plan.Layout.Programme.Select((p, i) => (p.Id, i)).Where(x => x.Id == toward).Select(x => x.i).DefaultIfEmpty(-2).First();
-                    if (mine.Where(p => (p.Low == k ? p.High : p.Low) == other).MaxBy(p => p.To - p.From) is { } hit) return hit;
+                    if (sides.Where(p => p.Other == other).MaxBy(p => p.Length) is { } hit) return hit;
                 }
                 return null;
             }
             if (((string?)item["facade"])?.ToUpperInvariant() is { } f)
             {
-                if (f == "ANY") return ShellPieces(s, sp).MaxBy(p => p.To - p.From);
-                if (Facades.Contains(f)) return ShellPieces(s, sp).Where(p => FacadeOf(sp, p) == f).MaxBy(p => p.To - p.From);
+                if (f == "ANY") return ShellSides(sides).MaxBy(p => p.Length);
+                if (Facades.Contains(f)) return ShellSides(sides).Where(p => p.Facade == f).MaxBy(p => p.Length);
             }
-            throw new CommandException($"„{sp.Space.Id}”'s {(string?)item["kind"] ?? "door"}: say toward which space it goes (toward) or on which façade (facade: N, S, E, W or any).");
+            throw new CommandException($"„{space.Id}”'s {(string?)item["kind"] ?? "door"}: say toward which space it goes (toward) or on which façade (facade: N, S, E, W or any).");
         }
 
-        static IEnumerable<Piece> ShellPieces(StoreyPlan s, SpacePlan sp) =>
-            s.Pieces.Where(p => p.Role == SegmentRoles.Shell && (p.Low == sp.Index || p.High == sp.Index));
+        static IEnumerable<Side> ShellSides(List<Side> sides) => sides.Where(p => p.Role == SegmentRoles.Shell);
 
         /// <summary>Which way a shell piece of a space faces: N, S, E or W (the outside's side of it).</summary>
         static string FacadeOf(SpacePlan sp, Piece p) => p.Vertical ? (p.Low == sp.Index ? "E" : "W") : (p.Low == sp.Index ? "N" : "S");
 
+        /// <summary>Which way a leaning shell side faces (its outward normal, the building on its left): the nearest of N, S, E, W.</summary>
+        internal static string FacadeOf(Vec2 a, Vec2 b)
+        {
+            var d = (b - a).Normalized();
+            var (nx, ny) = (d.Y, -d.X);
+            return Math.Abs(nx) >= Math.Abs(ny) ? (nx > 0 ? "E" : "W") : (ny > 0 ? "N" : "S");
+        }
+
         // ─── The defaults by function ────────────────────────────────────
 
-        List<Entry> Defaults(int si, StoreyPlan s, SpacePlan sp, double net, List<(Run Run, string Id)> built)
+        List<Entry> Defaults(string storey, LayoutSpace space, List<Side> sides, double net, bool ground)
         {
             var o = new List<Entry>();
-            var f = Fn(sp.Space);
-            var k = sp.Index;
-            var neighbours = s.Pieces.Where(p => (p.Low == k || p.High == k) && SegmentRoles.IsWall(p.Role) && p.Role != SegmentRoles.Shell)
-                .Select(p => (Piece: p, Other: p.Low == k ? p.High : p.Low)).Where(x => x.Other >= 0 && Prog(x.Other).Kind == SpaceKinds.Room).ToList();
-            bool OpenTo(params string[] fns) => s.Pieces.Any(p => (p.Low == k || p.High == k) && p.Role == SegmentRoles.Open && (p.Low == k ? p.High : p.Low) is var x && x >= 0 && fns.Contains(Fn(Prog(x))));
+            var f = Fn(space);
+            var neighbours = sides.Where(p => SegmentRoles.IsWall(p.Role) && p.Role != SegmentRoles.Shell)
+                .Select(p => (Piece: p, Other: p.Other)).Where(x => x.Other >= 0 && Prog(x.Other).Kind == SpaceKinds.Room).ToList();
+            bool OpenTo(params string[] fns) => sides.Any(p => p.Role == SegmentRoles.Open && p.Other is var x && x >= 0 && fns.Contains(Fn(Prog(x))));
 
             // A door toward the first of these functions it shares a wall with (null: any room), on the longest such side it fits.
             void Door(string typeName, params string[]?[] toward)
@@ -475,9 +502,9 @@ public static partial class LayoutBuild
                 var w = SpecOf(type).Width;
                 foreach (var fns in toward)
                 {
-                    var hit = neighbours.Where(x => (fns == null || fns.Contains(Fn(Prog(x.Other)))) && Len(x.Piece) >= w + 0.3).OrderByDescending(x => x.Piece.To - x.Piece.From).FirstOrDefault();
+                    var hit = neighbours.Where(x => (fns == null || fns.Contains(Fn(Prog(x.Other)))) && x.Piece.Length >= w + 0.3).OrderByDescending(x => x.Piece.Length).FirstOrDefault();
                     if (hit.Piece == null) continue;
-                    o.Add(new Entry(new JsonObject { ["key"] = "door", ["kind"] = "door", ["at"] = J((Start(hit.Piece) + End(hit.Piece)) * 0.5) }, hit.Piece, type, true));
+                    o.Add(new Entry(new JsonObject { ["key"] = "door", ["kind"] = "door", ["at"] = J((hit.Piece.A + hit.Piece.B) * 0.5) }, hit.Piece, type, true));
                     return;
                 }
             }
@@ -485,7 +512,7 @@ public static partial class LayoutBuild
             if (f is "bedroom" or "office" or "dining")
             {
                 Door(DoorTypeName, ["circulation"], ["living", "dining"], null);
-                o.AddRange(Windows(ShellPieces(s, sp).ToList(), JoineryType(rules["windowType"], "window", WindowTypeName), Glazing(null) * net, "window", roundRobin: false, null));
+                o.AddRange(Windows(ShellSides(sides).ToList(), JoineryType(rules["windowType"], "window", WindowTypeName), Glazing(null) * net, "window", roundRobin: false, null));
             }
             else if (f is "living" or "kitchen")
             {
@@ -493,41 +520,43 @@ public static partial class LayoutBuild
                 // or the hall is reached through it, else a door to the hall, else to the living room.
                 if (f == "living" && !OpenTo("circulation")) Door(DoorTypeName, ["circulation"], OpenTo("kitchen", "dining") ? [] : ["kitchen", "dining"]);
                 if (f == "kitchen" && !OpenTo("circulation", "living", "dining")) Door(DoorTypeName, ["circulation"], ["living", "dining"], null);
-                o.AddRange(Windows(ShellPieces(s, sp).ToList(), JoineryType(rules["windowType"], "window", WindowTypeName), Glazing(null) * net, "window", roundRobin: f == "living", null));
+                o.AddRange(Windows(ShellSides(sides).ToList(), JoineryType(rules["windowType"], "window", WindowTypeName), Glazing(null) * net, "window", roundRobin: f == "living", null));
             }
             else if (Wet.Contains(f))
             {
                 Door(NarrowDoorTypeName, ["circulation"], ["bedroom"], null);
                 // An inner bathroom has none; one on the shell a small window high up.
-                if (ShellPieces(s, sp).MaxBy(p => p.To - p.From) is { } shell)
+                if (ShellSides(sides).MaxBy(p => p.Length) is { } shell)
                     o.AddRange(Windows([shell], JoineryType(rules["smallWindowType"], "window", SmallWindowTypeName), 0, "window", roundRobin: false, null));
             }
             else if (Service.Contains(f)) Door(NarrowDoorTypeName, ["circulation"], null);
-            else if (f == "circulation") Entrance(si, s, sp, o);
+            else if (f == "circulation") Entrance(ground, space, sides, o);
             else Door(DoorTypeName, ["circulation"]);
-            NeedDoors(s, sp, o);
+            NeedDoors(space, sides, o);
             return o;
         }
+
+        /// <summary>The programme index of a space by its id (-1 when it has none).</summary>
+        int IndexOf(LayoutSpace space) => plan.Layout.Programme.Select((p, i) => (p.Id, i)).Where(x => x.Id == space.Id).Select(x => x.i).DefaultIfEmpty(-1).First();
 
         /// <summary>
         /// The layout's <c>need a door b</c> lines (stage 4, decision 3587) honoured by the defaults: a room of <c>a</c> with no door
         /// toward a space of <c>b</c> yet gets one on the longest wall it shares with one, where the door fits (else the check says why).
         /// </summary>
-        void NeedDoors(StoreyPlan s, SpacePlan sp, List<Entry> o)
+        void NeedDoors(LayoutSpace space, List<Side> sides, List<Entry> o)
         {
-            var k = sp.Index;
+            var k = IndexOf(space);
             foreach (var n in plan.Layout.Needs.Where(n => n.Kind == NeedKinds.Door && n.B != null))
             {
                 if (!LayoutChecks.Resolve(plan.Layout, n.A).Contains(k)) continue;
                 var b = LayoutChecks.Resolve(plan.Layout, n.B!).Where(x => x != k).ToList();
-                if (o.Any(e => (string?)e.Item["kind"] == "door" && e.Piece is { } p && b.Contains(p.Low == k ? p.High : p.Low))) continue;
-                var f = Fn(sp.Space);
+                if (o.Any(e => (string?)e.Item["kind"] == "door" && e.Side is { } p && b.Contains(p.Other))) continue;
+                var f = Fn(space);
                 var type = JoineryType(rules["doorType"], "door", Wet.Contains(f) || Service.Contains(f) ? NarrowDoorTypeName : DoorTypeName);
                 var w = SpecOf(type).Width;
-                var hit = s.Pieces.Where(p => (p.Low == k || p.High == k) && SegmentRoles.IsWall(p.Role) && b.Contains(p.Low == k ? p.High : p.Low) && Len(p) >= w + 0.3)
-                    .MaxBy(p => p.To - p.From);
+                var hit = sides.Where(p => SegmentRoles.IsWall(p.Role) && b.Contains(p.Other) && p.Length >= w + 0.3).MaxBy(p => p.Length);
                 if (hit == null) continue;
-                o.Add(new Entry(new JsonObject { ["key"] = $"need-door-{n.B}", ["kind"] = "door", ["at"] = J((Start(hit) + End(hit)) * 0.5) }, hit, type, true));
+                o.Add(new Entry(new JsonObject { ["key"] = $"need-door-{n.B}", ["kind"] = "door", ["at"] = J((hit.A + hit.B) * 0.5) }, hit, type, true));
             }
         }
 
@@ -536,34 +565,34 @@ public static partial class LayoutBuild
         /// <c>rules.entrance.room</c> names), on its shell side toward the street (<c>rules.entrance</c>: N, S, E or W, or
         /// <c>{facade, type, room}</c>), else its longest shell side; <c>entrance: false</c>, none.
         /// </summary>
-        void Entrance(int si, StoreyPlan s, SpacePlan sp, List<Entry> o)
+        void Entrance(bool ground, LayoutSpace space, List<Side> sides, List<Entry> o)
         {
             var spec = rules["entrance"];
-            if (_entrance || si != 0 || spec is JsonValue ev && ev.TryGetValue<bool>(out var eb) && !eb) return;
+            if (_entrance || !ground || spec is JsonValue ev && ev.TryGetValue<bool>(out var eb) && !eb) return;
             var cfg = spec as JsonObject;
-            if ((string?)cfg?["room"] is { } named && named != sp.Space.Id) return;
+            if ((string?)cfg?["room"] is { } named && named != space.Id) return;
             var facade = (spec is JsonValue sv && sv.TryGetValue<string>(out var fs) ? fs : (string?)cfg?["facade"])?.ToUpperInvariant();
-            var shell = ShellPieces(s, sp).ToList();
-            var piece = shell.Where(p => FacadeOf(sp, p) == facade).MaxBy(p => p.To - p.From) ?? shell.MaxBy(p => p.To - p.From);
+            var shell = ShellSides(sides).ToList();
+            var piece = shell.Where(p => p.Facade == facade).MaxBy(p => p.Length) ?? shell.MaxBy(p => p.Length);
             if (piece == null) return;
-            if (facade != null && FacadeOf(sp, piece) != facade) _warnings.Add($"„{sp.Space.Id}” has no side on the {facade} façade: its entrance door is on its {FacadeOf(sp, piece)} side.");
+            if (facade != null && piece.Facade != facade) _warnings.Add($"„{space.Id}” has no side on the {facade} façade: its entrance door is on its {piece.Facade} side.");
             var type = JoineryType(cfg?["type"] ?? rules["entranceType"], "door", EntranceTypeName);
-            o.Add(new Entry(new JsonObject { ["key"] = "entrance", ["kind"] = "door", ["at"] = J((Start(piece) + End(piece)) * 0.5) }, piece, type, true));
+            o.Add(new Entry(new JsonObject { ["key"] = "entrance", ["kind"] = "door", ["at"] = J((piece.A + piece.B) * 0.5) }, piece, type, true));
             _entrance = true;
         }
 
         /// <summary>
-        /// Windows of a type on shell pieces until their area reaches <paramref name="needed"/> (at least one): the longest piece filled
-        /// first, or one on each piece in turn (<paramref name="roundRobin"/>, a living room's façades); 0.40 m clear of a piece's ends
-        /// and 0.60 m between windows, spread evenly on each piece.
+        /// Windows of a type on shell sides until their area reaches <paramref name="needed"/> (at least one): the longest side filled
+        /// first, or one on each side in turn (<paramref name="roundRobin"/>, a living room's façades); 0.40 m clear of a side's ends
+        /// and 0.60 m between windows, spread evenly on each side.
         /// </summary>
-        static List<Entry> Windows(List<Piece> pieces, Entity type, double needed, string key, bool roundRobin, double? sill)
+        static List<Entry> Windows(List<Side> pieces, Entity type, double needed, string key, bool roundRobin, double? sill)
         {
             var spec = SpecOf(type);
             var (w, a) = (spec.Width, spec.Width * spec.Height);
             var want = Math.Max(1, (int)Math.Ceiling(needed / a - 1e-9));
-            var order = pieces.OrderByDescending(p => p.To - p.From).ThenBy(p => p.Vertical).ThenBy(p => p.C).ThenBy(p => p.From).ToList();
-            var cap = order.Select(p => Math.Max(0, (int)Math.Floor((Len(p) - 0.8 + 0.6) / (w + 0.6) + 1e-9))).ToArray();
+            var order = pieces.OrderByDescending(p => p.Length).ThenBy(p => p.Order.Item1).ThenBy(p => p.Order.Item2).ThenBy(p => p.Order.Item3).ToList();
+            var cap = order.Select(p => Math.Max(0, (int)Math.Floor((p.Length - 0.8 + 0.6) / (w + 0.6) + 1e-9))).ToArray();
             var on = new int[order.Count];
             var placed = 0;
             if (roundRobin)
@@ -585,7 +614,7 @@ public static partial class LayoutBuild
             for (var i = 0; i < order.Count; i++)
                 for (var c = 0; c < on[i]; c++)
                 {
-                    var (s, e) = (Start(order[i]), End(order[i]));
+                    var (s, e) = (order[i].A, order[i].B);
                     var at = s + (e - s).Normalized() * ((e - s).Length * (c + 0.5) / on[i]);
                     var it = new JsonObject { ["key"] = $"{key}{++n}", ["kind"] = "window", ["at"] = J(at) };
                     if (sill is { } sl) it["sill"] = sl;

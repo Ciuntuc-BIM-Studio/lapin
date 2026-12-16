@@ -55,16 +55,20 @@ public class ShellTopsTests
         var cell = StoreyOf(r, e)["cells"]!.AsArray().Single()!;
         Assert.Equal(1.2, (double)cell["height"]!["min"]!, 1);
         Assert.Equal(2.5, (double)cell["height"]!["max"]!, 1);
-        // Sampled every 10 cm: within a square metre (2 % of the storey) of the exact 12.96, 17.28 and 25.92, adding up to the whole.
-        Assert.InRange((double)attic["full"]!, 11.96, 13.96);
-        Assert.InRange((double)attic["reduced"]!, 16.28, 18.28);
-        Assert.InRange((double)attic["low"]!, 24.92, 26.92);
-        Assert.Equal(56.16, (double)attic["full"]! + (double)attic["reduced"]! + (double)attic["low"]!, 2);
+        // Exact (decision 3755: the cell clipped by the faces and their iso-height lines): 12.96, 17.28 and 25.92, adding up to the whole;
+        // the rooms' net areas count the full and reduced bands (Lapin's indicative rule).
+        Assert.Equal(12.96, (double)attic["full"]!, 3);
+        Assert.Equal(17.28, (double)attic["reduced"]!, 3);
+        Assert.Equal(25.92, (double)attic["low"]!, 3);
+        Assert.Equal(30.24, (double)attic["counted"]!, 3);
+        Assert.Equal(56.16, (double)attic["full"]! + (double)attic["reduced"]! + (double)attic["low"]!, 3);
         Assert.Contains(r["checks"]!.AsArray(), c => (string?)c!["kind"] == "height" && ((string)c["why"]!).Contains("indicative"));
         // The user's own limits: 1.50 and 2.00.
         Op(f, id, new JsonObject { ["op"] = "attic", ["low"] = 1.5, ["high"] = 2.0 });
         var mine = StoreyOf(Read(f, id), e)["attic"]!;
-        Assert.True((double)mine["full"]! > 12.96 + 2 && (double)mine["low"]! < 25.92 - 2);
+        // At 1.50 and 2.00: x = 3.6 and 4.8 from each eave's cut at 2.88.
+        Assert.Equal(2 * 1.2 * 9, (double)mine["full"]!, 3);
+        Assert.Equal(2 * 0.72 * 9, (double)mine["low"]!, 3);
         Assert.Contains(Read(f, id)["checks"]!.AsArray(), c => (string?)c!["kind"] == "height" && ((string)c["why"]!).Contains("your limits"));
         Assert.Throws<CommandException>(() => Op(f, id, new JsonObject { ["op"] = "attic", ["low"] = 2.5 }));
     }
@@ -106,5 +110,41 @@ public class ShellTopsTests
         Op(f, id, new JsonObject { ["op"] = "void", ["storeyId"] = e, ["cells"] = new JsonArray(west), ["on"] = false });
         var b2 = f.Run("architecture.applyShell", new JsonObject { ["id"] = id })!;
         Assert.Null(b2["counts"]!["voids"]);
+    }
+
+    [Fact]
+    public void An_attic_rooms_net_area_leaves_out_the_low_band_and_its_quantities_say_so()
+    {
+        var (f, _, e) = Project();
+        var id = Gable(f);
+        var b = f.Run("architecture.applyShell", new JsonObject { ["id"] = id })!;
+        Assert.True((bool)b["built"]!, b.ToJsonString());
+        var room = f.Model.OfClass(IfcClass.Space).Single(r => Spatial.StoreyOf(f.Model, r.Id)?.Id == e);
+        Assert.NotNull(room.Attrs[ClearHeights.Key]);
+        Assert.True((bool)room.Attrs[ClearHeights.Key]!["indicative"]!);
+        var o = Rooms.Live(room, f.Model, f.Session.Catalog)!;
+        var x = Rooms.MeasuresOf(room, o, f.Model);
+        // Inside the walls: the low band is where x < 4.32 or x > 7.68, from the outline's west and east faces.
+        var (x0, x1) = (o.Outer.Min(p => p.X), o.Outer.Max(p => p.X));
+        var depth = o.Outer.Max(p => p.Y) - o.Outer.Min(p => p.Y);
+        var low = ((4.32 - x0) + (x1 - 7.68)) * depth;
+        Assert.Equal(low, x.Bands!.Low, 3);
+        Assert.Equal(low, x.Excluded, 3);
+        Assert.Equal(o.NetArea - low, x.NetArea, 3);
+        // The build's result and IFC's quantities read the same number.
+        var reported = b["areas"]?.AsArray().FirstOrDefault(a => (string?)a!["id"] == room.Id);
+        if (reported != null) Assert.Equal(Math.Round(x.NetArea, 3), (double)reported["net"]!, 3);
+        var q = Rooms.Quantities(room, null, f.Model).ToList();
+        Assert.Equal(x.NetArea, q.Single(s => s.Name == "Qto_SpaceBaseQuantities").Quantities.Single(v => v.Name == "NetFloorArea").Value, 3);
+        Assert.Equal(low, q.Single(s => s.Name == "Lapin_SpaceClearHeightQuantities").Quantities.Single(v => v.Name == "ExcludedArea").Value, 3);
+        // The user's rule: the reduced band counts half, the low band a quarter; built again, the room says so.
+        Op(f, id, new JsonObject { ["op"] = "attic", ["count"] = new JsonObject { ["low"] = 0.25, ["reduced"] = 0.5 } });
+        Assert.Equal(12.96 + 17.28 * 0.5 + 25.92 * 0.25, (double)StoreyOf(Read(f, id), e)["attic"]!["counted"]!, 3);
+        f.Run("architecture.applyShell", new JsonObject { ["id"] = id });
+        room = f.Model.Get(room.Id)!;
+        Assert.False((bool)room.Attrs[ClearHeights.Key]!["indicative"]!);
+        var y = Rooms.MeasuresOf(room, Rooms.Live(room, f.Model, f.Session.Catalog)!, f.Model);
+        Assert.Equal(y.Bands!.Low * 0.75 + y.Bands.Reduced * 0.5, y.Excluded, 3);
+        Assert.Throws<CommandException>(() => Op(f, id, new JsonObject { ["op"] = "attic", ["count"] = new JsonObject { ["low"] = 2 } }));
     }
 }

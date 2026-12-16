@@ -125,18 +125,31 @@ class Shell:
         """The source's parameters set (``None`` takes a value of the shell's own away)."""
         return self._edit({"op": "values", "values": values})
 
-    def build(self, on_conflict: str = "replace") -> dict:
+    def build(self, on_conflict: str = "replace", axes: dict | None = None, follow: bool = True) -> dict:
         """Built through the space layout's build: walls on the footprint and the knives, floors, a room per cell (or per room
-        of the programme its cells are given to), again with the same GlobalIds. An element built before and changed by hand
+        of the programme its cells are given to), again with the same GlobalIds. A wall built on a free knife or one at an
+        offset and only moved by hand since moves its knife (``follow=False``: it does not). A wall on an axis moved by hand:
+        ``axes={"B": "move"}`` moves the axis with it, ``{"B": "keep"}`` keeps the wall as it is. Anything else changed by hand
         since: ``on_conflict="replace"`` builds it again, ``"keep"`` keeps it as it is (for good), ``"ask"`` builds nothing
-        and answers ``{"conflict": [{id, class, name}]}``."""
-        r = self._client().execute("architecture.applyShell", {"id": self.id, "conflict": on_conflict}) or {}
+        and answers ``{"conflict": [{id, class, name}], "axes": [{wall, axis, by, …}]}``."""
+        args = {"id": self.id, "conflict": on_conflict}
+        if axes:
+            args["axes"] = dict(axes)
+        if not follow:
+            args["follow"] = False
+        r = self._client().execute("architecture.applyShell", args) or {}
         self._read = None
         return r
 
     def edited(self) -> list[dict]:
         """What the last build made that was changed by hand since: ``[{id, class, name}]``."""
         return list((self._client().query("architecture.shellEdited", {"id": self.id}) or {}).get("edited") or [])
+
+    def moved(self) -> dict:
+        """The walls the last build made that were only moved by hand since: ``follows`` (on a free or offset knife: they move
+        their knife on the next build) and ``axes`` (on an axis: the next build asks whether to move the axis)."""
+        r = self._client().query("architecture.shellEdited", {"id": self.id}) or {}
+        return {"follows": list(r.get("follows") or []), "axes": list(r.get("axes") or [])}
 
     # ─── Rooms (stage 4) ────────────────────────────────────────────────
 
@@ -192,6 +205,12 @@ class Shell:
     def attic_limits(self, low: float | None = None, high: float | None = None) -> "Shell":
         """The clear heights the attic's areas are counted by (Lapin's indicative 1.80 and 2.20 m unless set; None resets)."""
         return self._edit({"op": "attic", "low": low, "high": high})
+
+    def attic_counts(self, low: float | None = None, reduced: float | None = None) -> "Shell":
+        """The share of each band an attic room's net area counts (0..1): Lapin's indicative rule leaves the band under the lower
+        limit out (``low=0``) and counts the reduced band in full (``reduced=1``); both None takes the user's rule away."""
+        count = {k: v for k, v in (("low", low), ("reduced", reduced)) if v is not None}
+        return self._edit({"op": "attic", "count": count or None})
 
     def void(self, storey: str, cells: str | list[str], on: bool = True) -> "Shell":
         """Cells of a storey left open to the room below (a double height: a void in its floor, a railing round it)."""

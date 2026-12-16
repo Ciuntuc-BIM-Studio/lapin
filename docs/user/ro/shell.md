@@ -83,7 +83,14 @@ O amprentă cu o latură înclinată (o fațadă în unghi) se taie în **celule
 
 ![Capătul unui cuțit oblic lăsat pe axa de la x 6, apoi corpul lui mutat cu jumătate de metru](shots/shell-diagonal.webp)
 
-Celulele tăiate primesc încăperi, cerințe și stiluri ca celelalte. Anvelopa le construiește singură: un perete pe fiecare latură a amprentei (și pe cea înclinată), un perete unde se întâlnesc două încăperi (pe o axă unul structural, altfel un perete despărțitor), o încăpere pentru fiecare încăpere din program și planșeul pe amprentă.
+Celulele tăiate primesc încăperi, cerințe și stiluri ca celelalte. Anvelopa le construiește singură și le dă tot ce primesc etajele pe grilă:
+
+- un perete pe fiecare latură a amprentei (și pe cea înclinată) unde înăuntru e o încăpere, un perete unde se întâlnesc două încăperi (pe o axă unul structural, altfel un perete despărțitor), un perete de anvelopă între o încăpere și un spațiu exterior, o balustradă în jurul unui spațiu pe două niveluri;
+- planșeul până la fața exterioară a miezului pereților de anvelopă, cu un gol peste fiecare spațiu pe două niveluri și peste scara care urcă de dedesubt;
+- ușile și ferestrele încăperilor după funcțiune sau cum cer regulile ori un stil (`toward` spre o încăpere sau pe o fațadă, `facade`: o latură înclinată privește în direcția cea mai apropiată de ea);
+- scara până la etajul de deasupra, așezată în celula ei;
+- spațiile exterioare cu pardoseala și marginile lor (un atic sau o balustradă pe laturile deschise) și terasele lăsate de o retragere, când regulile le construiesc;
+- **Ajustează**: cuțitele libere și cele la o distanță de o axă se mută pe modulul de 10 cm spre ariile țintă ale încăperilor (niciodată mai departe decât limita lui Ajustează); un cuțit oblic rămâne prin cele două puncte ale lui.
 
 ![Construit: peretele înclinat, peretele despărțitor oblic și o încăpere pe celulă](shots/shell-cut-built.webp)
 
@@ -115,7 +122,9 @@ Rolurile se păstrează în anvelopă și se construiesc: o limită vitrată dev
 
 ## Mansarde, acoperișuri și spații pe două niveluri
 
-**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale. Verificările spun și ele cele trei arii.
+**Mansarda.** Când partea de sus a corpului este în pantă peste un etaj (un corp modelat cu două ape, în patru ape sau într-o apă), **înălțimea liberă** a fiecărei celule se citește din corp: cea mai mică și cea mai mare se arată pe celulă, iar pasul Încăperi numără aria etajului pe benzi: la 2,20 m sau mai mult, între 1,80 și 2,20 m și sub 1,80 m. Sunt valorile indicative ale lui Lapin, nu o normă: scrie alături limitele tale. Verificările spun și ele cele trei arii. Ariile sunt exacte: fiecare celulă e tăiată de fețele corpului și de liniile pe care fiecare față ajunge la cele două limite.
+
+**Ce numără aria unei încăperi.** O încăpere construită sub un acoperiș în pantă lasă banda de sub limita de jos în afara **ariei utile** (regula indicativă a lui Lapin: banda joasă contează 0, banda dintre limite în întregime). Ștampila, tabelul, aria utilă și cantitățile IFC (`NetFloorArea`, cu cele trei benzi și aria lăsată deoparte în setul propriu `Lapin_SpaceClearHeightQuantities`) citesc același număr. Regula ta (de pildă, jumătate din banda redusă) se stabilește în Python cu `.attic_counts(low=0, reduced=0.5)`.
 
 ![O mansardă sub un corp cu două ape: ariile după înălțimea liberă și celula de vest deschisă ca spațiu pe două niveluri](shots/shell-attic.webp)
 
@@ -176,13 +185,19 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 
 ![Un perete modificat manual: anvelopa întreabă înainte să-l construiască din nou](shots/shell-conflict.webp)
 
+**Mutate manual:** un perete construit de anvelopă pe un cuțit și doar mutat (fără altă schimbare) se întoarce în anvelopă în loc să întrebe:
+
+- un perete pe un cuțit liber mută cuțitul (pe modulul de 10 cm);
+- un perete pe un cuțit la o distanță de o axă schimbă distanța (`B + 1.20` devine `B + 1.70`);
+- un perete pe un cuțit oblic mută cele două puncte ale cuțitului;
+- un perete pe o axă întreabă: *mută axa* (axa grilei se mută și tot ce stă pe ea odată cu ea) sau *păstrează peretele* unde l-ai pus.
+
+Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc din nou odată cu el. Un perete pe un cuțit la o valoare din notebook, un perete pe amprentă sau un perete schimbat altfel întreabă în continuare *Înlocuiește* / *Le păstrez pe ale mele*.
+
 ## Ce nu există încă
 
 - Pe un etaj de celule tăiate (o latură înclinată, un cuțit oblic), limitele își iau rolurile din cod; pensula merge pe celelalte etaje.
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
-- Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
-- Pe un etaj de celule tăiate, Ajustează nu mută nimic, ușile și ferestrele nu se pun încă după funcție, o scară nu se construiește, iar planșeul urmează linia amprentei (nu fața exterioară a pereților).
-- Înălțimile libere sunt eșantionate din 10 în 10 cm, așa că ariile pe benzi sunt apropiate, nu exacte. Un spațiu pe două niveluri pe un etaj de celule tăiate nu are încă gol în placă.
 - În 3D o față se mută pe normala ei, în banda etajului ei; o parte de față (o împărțire) se mută în plan.
 
 În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

@@ -61,28 +61,20 @@ public static class ShellTops
     }
 
     /// <summary>
-    /// A cell's clear heights from the storey's level (<paramref name="level"/>) under the body, capped at the storey's height,
-    /// sampled on a grid (10 cm, coarser for a big cell: some ten thousand points); null when the body leaves the whole cell its full height.
+    /// A cell's clear heights from the storey's level (<paramref name="level"/>) under the body's top (<paramref name="faces"/>, its
+    /// upward faces), capped at the storey's height, worked out exactly (decision 3755: the cell clipped by each face's region where
+    /// it is the highest, then by the lines where it is at the two limits); null when the body leaves the whole cell its full height.
     /// </summary>
-    public static CellHeight? Of(IReadOnlyList<Solid> bodies, ShellCell cell, double level, double height, (double Low, double High) limits)
+    public static CellHeight? Of(IReadOnlyList<ClearHeights.Face> faces, ShellCell cell, double level, double height, (double Low, double High) limits)
     {
-        var pts = cell.Rings is { } rs ? rs[0] : cell.Rects.SelectMany(r => new[] { new Vec2(r.X1, r.Y1), new Vec2(r.X2, r.Y2) }).ToList();
-        var (x0, x1, y0, y1) = (pts.Min(p => p.X), pts.Max(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.Y));
-        var step = Math.Max(0.1, Math.Sqrt((x1 - x0) * (y1 - y0) / 10000));
-        var hs = new List<double>();
-        for (var x = x0 + step / 2; x < x1; x += step)
-            for (var y = y0 + step / 2; y < y1; y += step)
-            {
-                var p = new Vec2(x, y);
-                if (!cell.Contains(p)) continue;
-                var top = Top(bodies, p);
-                hs.Add(double.IsNaN(top) ? 0 : Math.Clamp(top - level, 0, height));
-            }
-        if (hs.Count == 0 || hs.All(h => h >= height - 1e-3)) return null;
-        double Share(Func<double, bool> band) => Math.Round(cell.Area * hs.Count(band) / hs.Count, 3);
-        return new CellHeight(Math.Round(hs.Min(), 3), Math.Round(hs.Max(), 3),
-            Share(h => h >= limits.High - 1e-9), Share(h => h >= limits.Low - 1e-9 && h < limits.High - 1e-9), Share(h => h < limits.Low - 1e-9));
+        var loops = cell.Rings is { } rs ? rs.Select(r => (IReadOnlyList<Vec2>)r).ToList()
+            : cell.Rects.Select(r => (IReadOnlyList<Vec2>)new List<Vec2> { new(r.X1, r.Y1), new(r.X2, r.Y1), new(r.X2, r.Y2), new(r.X1, r.Y2) }).ToList();
+        if (ClearHeights.Of(loops, faces, level, height, limits.Low, limits.High) is not { } b) return null;
+        return new CellHeight(Math.Round(b.Min, 3), Math.Round(b.Max, 3), Math.Round(b.Full, 3), Math.Round(b.Reduced, 3), Math.Round(b.Low, 3));
     }
+
+    /// <summary>The share of the low and the reduced band a room's net area counts (Lapin's indicative 0 and 1, the spec's <c>attic.count</c> over them).</summary>
+    public static (double Low, double Reduced) Counts(JsonObject spec) => ClearHeights.Counts(spec["attic"]?["count"]);
 
     /// <summary>
     /// The roof the body's sloped faces propose over its top storey (<paramref name="from"/>: that storey's level): a shed for one

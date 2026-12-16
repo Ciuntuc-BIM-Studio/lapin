@@ -228,8 +228,8 @@ public static partial class LayoutBuild
                     Reattach(key, slab);
                     Count("slabs");
                 }
-                if (below != null && slabs.Count > 0)
-                    foreach (var sp in s.Spaces.Where(x => x.Space.Kind == SpaceKinds.Stair && below.Spaces.Any(b => b.Space.Id == x.Space.Id)))
+                if (slabs.Count > 0)
+                    foreach (var sp in s.Spaces.Where(x => x.Space.Kind == SpaceKinds.Stair && HasSpace(Beside(s.Name, -1), x.Space.Id)))
                         foreach (var loop in sp.Outline.Where(l => !l.Hole))
                         {
                             var pts = Shift(loop, built, slabOut: false);
@@ -261,7 +261,7 @@ public static partial class LayoutBuild
                 {
                     var key = $"{s.Name}|space|{sp.Space.Id}";
                     string id;
-                    if (SpaceKinds.Inside(sp.Space.Kind)) id = Room(storey.Id, sp, key, built, s.Name);
+                    if (SpaceKinds.Inside(sp.Space.Kind)) { id = Room(storey.Id, sp, key, built, s.Name); MarkClearHeights(s.Name, id); }
                     else
                     {
                         var outline = sp.Outline.First(l => !l.Hole);
@@ -278,7 +278,7 @@ public static partial class LayoutBuild
                     areas.Add((JsonNode)new JsonObject
                     {
                         ["storey"] = s.Name, ["space"] = sp.Space.Id, ["id"] = id, ["name"] = sp.Space.DisplayName, ["kind"] = sp.Space.Kind,
-                        ["target"] = sp.Space.Target, ["axes"] = Math.Round(sp.Area, 3), ["net"] = measured == null ? null : Math.Round(measured.NetArea, 3),
+                        ["target"] = sp.Space.Target, ["axes"] = Math.Round(sp.Area, 3), ["net"] = measured == null ? null : Math.Round(NetOf(ctx.Model.Get(id)!, measured), 3),
                     });
                 }
                 // The storey below's roof this one leaves uncovered: proposed, built as terraces when the rules accept them.
@@ -288,7 +288,7 @@ public static partial class LayoutBuild
                 below = s;
                 _built[s.Name] = built;
             }
-            Raw(types, slabType, rooms);
+            Raw(types, slabType, rooms, areas);
             Roof();
             DropDetached();
             DropOrphanOutdoorParts();
@@ -317,6 +317,18 @@ public static partial class LayoutBuild
         }
 
         static Vec2 V(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
+
+        /// <summary>A room under a sloped top (a shell's attic, decision 3755): the top it is measured under, so its net area counts as the rule says.</summary>
+        void MarkClearHeights(string label, string roomId)
+        {
+            if (rules[ClearHeights.Key]?[label] is not JsonObject top || ctx.Model.Get(roomId) is not { } room) return;
+            var attrs = room.CloneAttrs();
+            attrs[ClearHeights.Key] = top.DeepClone();
+            ctx.Replace(room.With(attrs: attrs));
+        }
+
+        /// <summary>A room's net floor area as the build reports it: what its stamp, schedule and IFC quantities read.</summary>
+        double NetOf(Entity room, Rooms.Outline o) => Rooms.MeasuresOf(room, o, ctx.Model).NetArea;
         static JsonArray Points(IEnumerable<Vec2> pts) => new([.. pts.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 6), Math.Round(p.Y, 6)))]);
         static JsonObject Divider(string storeyId, Vec2 a, Vec2 b) => new() { ["storeyId"] = storeyId, ["kind"] = "line", ["points"] = new JsonArray(new JsonArray(a.X, a.Y), new JsonArray(b.X, b.Y)) };
 

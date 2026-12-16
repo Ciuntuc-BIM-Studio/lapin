@@ -22,23 +22,31 @@ public static partial class LayoutBuild
 
         void Stair(int si, StoreyPlan s, Entity storey, List<(Run Run, string Id)> built)
         {
+            var nextLabel = Beside(s.Name, +1);
+            if (StoreyOf(nextLabel) is not { } top) return;
+            foreach (var sp in s.Spaces.Where(x => x.Space.Kind == SpaceKinds.Stair && HasSpace(nextLabel, x.Space.Id)))
+            {
+                var outline = sp.Outline.First(l => !l.Hole);
+                StairIn($"{s.Name}|stair|{sp.Space.Id}", s.Name, sp.Space.Id, storey, top, Shift(outline, built, slabOut: false), outline.Points.Count == 4);
+            }
+        }
+
+        /// <summary>
+        /// A stair in a block (<paramref name="pts"/>: inside its walls' faces), from <paramref name="storey"/> to <paramref name="top"/>,
+        /// fitted in the block's bounding box (a block not a rectangle said), on a grid storey or a cut one.
+        /// </summary>
+        void StairIn(string key, string storeyName, string spaceId, Entity storey, Entity top, List<Vec2> pts, bool rectangle)
+        {
             var cfg = rules["stair"];
             if (cfg is JsonValue v && v.TryGetValue<bool>(out var on) && !on) return;
             var o = cfg as JsonObject;
-            if (si + 1 >= plan.Storeys.Count) return;
-            var next = plan.Storeys[si + 1];
-            var top = ctx.Model.Get(_storeys[next.Name])!;
-            foreach (var sp in s.Spaces.Where(x => x.Space.Kind == SpaceKinds.Stair && next.Spaces.Any(n => n.Space.Id == x.Space.Id)))
             {
-                var key = $"{s.Name}|stair|{sp.Space.Id}";
                 Wanted.Add(key);
-                var outline = sp.Outline.First(l => !l.Hole);
-                var pts = Shift(outline, built, slabOut: false);
                 var (x0, x1, y0, y1) = (pts.Min(p => p.X), pts.Max(p => p.X), pts.Min(p => p.Y), pts.Max(p => p.Y));
-                if (outline.Points.Count != 4) _warnings.Add($"The stair „{sp.Space.Id}” on {s.Name} is not a rectangle: the stair is fitted in its bounding box.");
+                if (!rectangle) _warnings.Add($"The stair „{spaceId}” on {storeyName} is not a rectangle: the stair is fitted in its bounding box.");
                 var (bw, bh) = (x1 - x0, y1 - y0);
                 var height = top.Num("elevation") - storey.Num("elevation");
-                if (height <= 0.3) { _warnings.Add($"The storey over {s.Name} is not above it: no stair."); continue; }
+                if (height <= 0.3) { _warnings.Add($"The storey over {storeyName} is not above it: no stair."); return; }
 
                 // The candidates: the type named (its own shape), else straight and dog-leg in the order the block's proportions say.
                 var (lng, sht) = (Math.Max(bw, bh), Math.Min(bw, bh));
@@ -87,7 +95,7 @@ public static partial class LayoutBuild
                     if (fit != null) break;
                 }
                 var chosen = fit ?? first!.Value;
-                if (fit == null) _warnings.Add($"The stair „{sp.Space.Id}” on {s.Name} needs {chosen.Dx:0.00} × {chosen.Dy:0.00} m, its block has {bw:0.00} × {bh:0.00} m inside its walls: made as it is, larger than its block.");
+                if (fit == null) _warnings.Add($"The stair „{spaceId}” on {storeyName} needs {chosen.Dx:0.00} × {chosen.Dy:0.00} m, its block has {bw:0.00} × {bh:0.00} m inside its walls: made as it is, larger than its block.");
                 var id = Make(key, IfcClass.Stair, () =>
                 {
                     var made = Cmd("architecture.addStair", new JsonObject
@@ -102,7 +110,7 @@ public static partial class LayoutBuild
                 Count("stairs");
                 _stairs.Add((JsonNode)new JsonObject
                 {
-                    ["storey"] = s.Name, ["space"] = sp.Space.Id, ["id"] = id, ["type"] = chosen.Type.Name, ["width"] = Math.Round(chosen.Width, 3),
+                    ["storey"] = storeyName, ["space"] = spaceId, ["id"] = id, ["type"] = chosen.Type.Name, ["width"] = Math.Round(chosen.Width, 3),
                     ["fits"] = fit != null, ["footprint"] = new JsonArray(Math.Round(chosen.Dx, 3), Math.Round(chosen.Dy, 3)), ["block"] = new JsonArray(Math.Round(bw, 3), Math.Round(bh, 3)),
                 });
             }
