@@ -17,6 +17,8 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "בסגנון ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
   "Lapin (as it is)": "Lapin (כפי שהוא)",
   "Info bar layout": "פריסה עם סרגל מידע",

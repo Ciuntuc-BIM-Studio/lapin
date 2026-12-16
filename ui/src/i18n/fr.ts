@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Comme ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
   "Lapin (as it is)": "Lapin (tel quel)",
   "Info bar layout": "Disposition avec barre d'infos",

@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The ArchiCAD-like shortcut preset (docs/plan-archicad-interface.md, A1).
+  "ArchiCAD-like": "Ca în ArchiCAD",
   // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
   "Lapin (as it is)": "Lapin (așa cum este)",
   "Info bar layout": "Aranjament cu bară de informații",

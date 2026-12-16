@@ -216,6 +216,8 @@ describe('aliases and the command line key (decision 473)', () => {
     expect(withPreset('revit', s).aliases).toEqual({ WL: 'cad:LINE' });
     expect(withPreset('revit', s).letters).toBe(false);
     // An older file has neither.
+    expect(importKeymap(JSON.stringify({ format: 'lapin-shortcuts', preset: 'archicad', overrides: {} }))?.preset).toBe('archicad');
+    expect(importKeymap(JSON.stringify({ format: 'lapin-shortcuts', preset: 'toString', overrides: {} }))?.preset).toBe('revit');
     const old = importKeymap(JSON.stringify({ format: 'lapin-shortcuts', version: 1, preset: 'revit', overrides: {} }));
     expect(old).toEqual({ preset: 'revit', overrides: {}, aliases: {}, letters: true });
     expect(importKeymap(JSON.stringify({ format: 'lapin-shortcuts', aliases: { '1x': 'a', ok: 'cad:LINE', bad: 5 } }))?.aliases).toEqual({ OK: 'cad:LINE' });
