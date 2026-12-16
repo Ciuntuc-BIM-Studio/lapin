@@ -13,6 +13,18 @@ export const TH: Record<string, string> = {
   "pick the second point": "เลือกจุดที่สอง",
   "pick the point to take X from": "เลือกจุดที่จะนำค่า X มาใช้",
   "pick the point to take Y from": "เลือกจุดที่จะนำค่า Y มาใช้",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "กำหนดขนาดตาม",
+  "Inner radius and width": "รัศมีด้านในและความกว้าง",
+  "Outer radius and width": "รัศมีด้านนอกและความกว้าง",
+  "Inner and outer radius": "รัศมีด้านในและด้านนอก",
+  "Outer radius": "รัศมีด้านนอก",
+  "Round a pole": "รอบเสากลาง",
+  "Least tread on the inner side": "ลูกนอนต่ำสุดด้านใน",
+  "Measured in from the inner edge": "วัดจากขอบด้านใน",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: ไม่ตรวจสอบ วัดที่ขอบด้านใน หรือห่างจากขอบตามที่ข้อกำหนดของคุณระบุ.",
+  "Smooth underside (a helical slab)": "ท้องบันไดเรียบ (พื้นเกลียว)",
+  "Tread at the inner side": "ลูกนอนด้านใน",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ปักหมุดริบบิน: เปิดค้างไว้ใต้แท็บ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "เลิกปักหมุดริบบิน: ซ่อนหลังใช้เครื่องมือหรือคลิกด้านนอก และเปิดจากแท็บของมัน",

@@ -24,6 +24,18 @@ export const JA: Record<string, string> = {
   "pick the second point": "2点目を指定",
   "pick the point to take X from": "X を取る点を指定",
   "pick the point to take Y from": "Y を取る点を指定",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "寸法の決め方",
+  "Inner radius and width": "内半径と幅",
+  "Outer radius and width": "外半径と幅",
+  "Inner and outer radius": "内半径と外半径",
+  "Outer radius": "外半径",
+  "Round a pole": "中心柱あり",
+  "Least tread on the inner side": "内側の最小踏面",
+  "Measured in from the inner edge": "内側の縁からの測定位置",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0：チェックしません。内側の縁で、または規準が定める距離だけ内側の縁から離れた位置で測ります。",
+  "Smooth underside (a helical slab)": "滑らかな下面（らせん状スラブ）",
+  "Tread at the inner side": "内側の踏面",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "リボンを固定: タブの下で開いたままになります",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "リボンの固定を解除: ツールを使うか外をクリックすると隠れ、タブから開きます",

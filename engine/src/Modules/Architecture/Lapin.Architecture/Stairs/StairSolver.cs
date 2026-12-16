@@ -268,7 +268,8 @@ public static class StairSolver
     static Resolved ResolveRound(StairSpec spec, double height, int n, double h, double b, double width, double? sweepDeg, bool turnLeft)
     {
         var r = spec.Rules;
-        var inner = Math.Max(0.03, spec.InnerRadius);
+        // Sized by its inner radius, its outer one or both (in-app report #323), the width the instance asks taken as the type says.
+        (var inner, width) = spec.RoundSize(width);
         var walk = inner + width / 2;
         var steps = Math.Max(1, n - 1);
         if (sweepDeg is { } sw && sw > 0) b = walk * (sw * Math.PI / 180) / steps;
@@ -287,6 +288,12 @@ public static class StairSolver
             treads.Add(new Winder([.. outer, .. innerPts], (k + 1) * h, k + 1));
         }
         var checks = Checks(r, h, b, width, [n]);
+        // The least tread on the inner side (in-app report #323), where regulations measure it: at the inner edge or some way in from it.
+        if (r.InnerTreadMin > 0)
+        {
+            var narrow = Math.Abs(arc.Step) * (inner + Math.Clamp(r.InnerTreadAt, 0, width));
+            checks.Add(new("innerTread", "Tread at the inner side", narrow, r.InnerTreadMin, null, narrow >= r.InnerTreadMin - 1e-6));
+        }
         if (spec.Shape == "spiral")
         {
             // Headroom where it comes round over itself: the risers in a full turn, less the tread's thickness.

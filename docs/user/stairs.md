@@ -22,7 +22,7 @@ A stair asks the floor above for an opening over itself. Untick **Opening in the
 
 ## Stair shapes and ready-made types
 
-In **Architecture → Stair types**, the **Shape** tab offers: **Straight**, **Straight with landing**, **L shape** and **U shape** (each turning on a landing or with **winders**; a U with no gap is a dog-leg stair), **Spiral** (round a pole, with its **Pole radius**), **Curved** (with its **Inner radius**) and **Split (bifurcated)**: a main flight up the middle to a landing, then two return flights on either side. For a spiral or curved stair, **Turns through (°)** sets how far round it goes; left empty, the risers and the tread decide, and given, the tread follows from it. Each stair can change it too in its properties.
+In **Architecture → Stair types**, the **Shape** tab offers: **Straight**, **Straight with landing**, **L shape** and **U shape** (each turning on a landing or with **winders**; a U with no gap is a dog-leg stair), **Spiral** (round a pole, or without one), **Curved** and **Split (bifurcated)**: a main flight up the middle to a landing, then two return flights on either side. For a spiral or curved stair, **Turns through (°)** sets how far round it goes; left empty, the risers and the tread decide, and given, the tread follows from it. Each stair can change it too in its properties.
 
 With **View → Interface… → Use the new dialog frame** ticked, **Stair types** opens in the dialog frame (see [Interface](interface.md)): the list of types, the library's ready-made ones and the two **New…** entries are at the left, the name above the tabs, and the tabs are **Shape** (the shape, **In plan**, **Climbs**), **Rules**, **Construction** (the structure, the finish, the railing) and **Data** (the mark and the parameters), each with its groups that open and close and say in one line what is inside. At the right the engine's plan and section for the height to try, the numbers and the checks.
 
@@ -41,6 +41,14 @@ On the **Construction** tab, **Built as** chooses a waist slab, solid steps on t
 The **Railing** has its **Design**: **Posts and a handrail**, **Balusters** (at most the **Baluster spacing** apart), **Glass panels**, **Cables** or a **Solid balustrade**; a square or round **Handrail**, its height, **In from the edge**, how far it **Runs on past the ends**, and its colour. In the properties panel, **Railing** puts it on other sides than the type for one stair.
 
 ![The spiral stair's type, its steps numbered](shots/stair-spiral.webp)
+
+### A spiral or curved stair: its size, its pole, its inner tread, its underside
+
+**Sized by** on the **Shape** tab says which two sizes you give: **Inner radius and width** (as before), **Outer radius and width** (the inner radius is what is left; a stair given another width in its properties keeps its outer radius) or **Inner and outer radius** (the width is between them, and a width set in a stair's properties is not taken). The third size is written under the fields. A spiral's **Round a pole** is ticked by default; untick it for a spiral with no pole (its treads carried by a wall, a stringer or the slab): the 3D and the plan leave the pole out.
+
+On the **Rules** tab, a spiral or curved stair has **Least tread on the inner side**: the narrowest tread allowed at the side near the centre, as some regulations ask. **Measured in from the inner edge** says where it is measured: 0 on the inner edge itself, or as far in from it as your regulations say. The check *Tread at the inner side* joins the others in the list and on the stair; 0 leaves it out.
+
+On the **Construction** tab, a spiral or curved stair built as a **Waist slab under the steps** can have a **Smooth underside (a helical slab)**: the slab runs under the steps a waist below their inner corners, one helical surface, instead of each tread stepped under the next. It carries less concrete; the quantities measure it. Open treads and treads on stringers have no slab, so they have no such option.
 
 ### Railings, one by one
 

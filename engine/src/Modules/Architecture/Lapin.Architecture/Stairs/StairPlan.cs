@@ -148,8 +148,8 @@ public static class StairPlan
                 lines.Add(new([a, c2], false, Above(z)));
             }
         var anyBelow = lines.Any(l => !l.Above);
-        if (r.Arc is { } arc0 && r.Spec.Shape == "spiral")
-            lines.Add(new([.. Chords.Ring(arc0.Centre, Math.Max(0.03, Math.Min(0.08, arc0.Inner * 0.8)))], true, false));
+        if (r.Arc is { } arc0 && r.Spec.HasPole)
+            lines.Add(new([.. Chords.Ring(arc0.Centre, StairSpec.PoleRadius(arc0.Inner))], true, false));
 
         // The walking lines: one up the stair, or a split stair's one up each flight.
         var paths = new List<List<WalkSeg>>();

@@ -15,6 +15,18 @@ export const PL: Record<string, string> = {
   "pick the second point": "wskaż drugi punkt",
   "pick the point to take X from": "wskaż punkt, z którego brane jest X",
   "pick the point to take Y from": "wskaż punkt, z którego brane jest Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Wymiarowane według",
+  "Inner radius and width": "Promień wewnętrzny i szerokość",
+  "Outer radius and width": "Promień zewnętrzny i szerokość",
+  "Inner and outer radius": "Promień wewnętrzny i zewnętrzny",
+  "Outer radius": "Promień zewnętrzny",
+  "Round a pole": "Wokół słupa",
+  "Least tread on the inner side": "Najmniejsza szerokość stopnia po stronie wewnętrznej",
+  "Measured in from the inner edge": "Mierzona od krawędzi wewnętrznej",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: nie sprawdzane. Mierzona na krawędzi wewnętrznej lub w odległości od niej, jakiej wymagają Twoje przepisy.",
+  "Smooth underside (a helical slab)": "Gładki spód (płyta śrubowa)",
+  "Tread at the inner side": "Stopień po stronie wewnętrznej",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Przypnij wstążkę: pozostaje otwarta pod kartami",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Odepnij wstążkę: chowa się po narzędziu lub kliknięciu poza nią i otwiera się z karty",

@@ -29,6 +29,18 @@ export const HE: Record<string, string> = {
   "pick the second point": "בחר את הנקודה השנייה",
   "pick the point to take X from": "בחר את הנקודה שממנה נלקח X",
   "pick the point to take Y from": "בחר את הנקודה שממנה נלקח Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "קביעת מידות לפי",
+  "Inner radius and width": "רדיוס פנימי ורוחב",
+  "Outer radius and width": "רדיוס חיצוני ורוחב",
+  "Inner and outer radius": "רדיוס פנימי וחיצוני",
+  "Outer radius": "רדיוס חיצוני",
+  "Round a pole": "סביב עמוד",
+  "Least tread on the inner side": "שלח מזערי בצד הפנימי",
+  "Measured in from the inner edge": "נמדד מהקצה הפנימי",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: לא נבדק. נמדד בקצה הפנימי, או במרחק ממנו שהתקנות שלך קובעות.",
+  "Smooth underside (a helical slab)": "תחתית חלקה (פלטה סלילית)",
+  "Tread at the inner side": "שלח בצד הפנימי",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "הצמד את הסרט: הוא נשאר פתוח מתחת ללשוניות",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "בטל הצמדה של הסרט: הוא מוסתר אחרי כלי או לחיצה מחוצה לו ונפתח מהלשונית שלו",

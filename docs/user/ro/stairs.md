@@ -20,7 +20,7 @@ Scara cere un gol în placa de deasupra ei. Debifează **Gol în placa de deasup
 
 ## Formele scărilor și tipurile gata făcute
 
-În **Arhitectură → Tipuri de scări**, fila **Formă** oferă: **Dreaptă**, **Dreaptă cu podest**, **În L** și **În U** (fiecare cu podest sau cu **trepte balansate**; o scară în U fără gol între rampe e scara „dog-leg”), **În spirală** (în jurul unui stâlp, cu **Raza stâlpului**), **Curbă** (cu **Raza interioară**) și **Bifurcată**: o rampă principală pe mijloc până la un podest, apoi două rampe care se întorc, câte una de fiecare parte. La o scară în spirală sau curbă, **Se rotește cu (°)** spune cât se întoarce; gol, hotărăsc contratreptele și treapta, iar dat, treapta rezultă din el. Fiecare scară îl poate schimba și în proprietățile ei.
+În **Arhitectură → Tipuri de scări**, fila **Formă** oferă: **Dreaptă**, **Dreaptă cu podest**, **În L** și **În U** (fiecare cu podest sau cu **trepte balansate**; o scară în U fără gol între rampe e scara „dog-leg”), **În spirală** (în jurul unui stâlp sau fără el), **Curbă** și **Bifurcată**: o rampă principală pe mijloc până la un podest, apoi două rampe care se întorc, câte una de fiecare parte. La o scară în spirală sau curbă, **Se rotește cu (°)** spune cât se întoarce; gol, hotărăsc contratreptele și treapta, iar dat, treapta rezultă din el. Fiecare scară îl poate schimba și în proprietățile ei.
 
 Cu **Vedere → Interfață… → Folosește noul cadru de dialog** bifat, **Tipuri de scări** se deschide în cadrul de dialog (vezi [Interfața](interface.md)): lista tipurilor, cele gata făcute din bibliotecă și cele două intrări **Nou…** sunt în stânga, numele deasupra taburilor, iar taburile sunt **Formă** (forma, **În plan**, **Urcă**), **Reguli**, **Construcție** (structura, finisajul, balustrada) și **Date** (marca și parametrii), fiecare cu grupurile lui care se deschid și se închid și spun într-o linie ce au înăuntru. În dreapta, planul și secțiunea motorului pentru înălțimea de încercat, numerele și verificările.
 
@@ -39,6 +39,14 @@ Biblioteca adaugă în proiect tipuri gata făcute: scară în U fără gol, sca
 **Balustrada** își are **Modelul**: **Stâlpi și mână curentă**, **Baluștri** (la cel mult **Distanța între baluștri**), **Panouri de sticlă**, **Cabluri** sau **Parapet plin**; **Mâna curentă** pătrată sau rotundă, înălțimea, **Retras de la margine**, cât **Continuă dincolo de capete** și culoarea. În panoul de proprietăți, **Balustradă** o pune pe alte părți decât tipul, pentru o singură scară.
 
 ![Tipul scării în spirală, cu treptele numerotate](shots/stair-spiral.webp)
+
+### Scara în spirală sau curbă: dimensiunile, stâlpul, treapta interioară, intradosul
+
+**Dimensionată după**, în fila **Formă**, spune ce două dimensiuni dai: **Raza interioară și lățimea** (ca înainte), **Raza exterioară și lățimea** (raza interioară e ce rămâne; o scară cu altă lățime în proprietățile ei își păstrează raza exterioară) sau **Raza interioară și cea exterioară** (lățimea e între ele, iar o lățime dată în proprietățile scării nu se ia în seamă). A treia dimensiune e scrisă sub câmpuri. La spirală, **În jurul unui stâlp** e bifat implicit; debifează-l pentru o spirală fără stâlp (cu treptele purtate de un perete, de o vangă sau de placă): 3D-ul și planul nu mai au stâlpul.
+
+În fila **Reguli**, o scară în spirală sau curbă are **Treapta minimă pe latura interioară**: cea mai îngustă treaptă permisă pe latura dinspre centru, cum cer unele norme. **Măsurată de la marginea interioară** spune unde se măsoară: 0 chiar pe marginea interioară, sau cât de departe de ea cer normele tale. Verificarea *Treapta pe latura interioară* se adaugă celorlalte în listă și pe scară; 0 o lasă deoparte.
+
+În fila **Construcție**, o scară în spirală sau curbă făcută cu **Placă înclinată sub trepte** poate avea **Intrados neted (placă elicoidală)**: placa trece pe sub trepte la o grosime sub colțurile lor interioare, o singură suprafață elicoidală, în loc ca fiecare treaptă să fie în trepte sub următoarea. Are mai puțin beton; cantitățile îl măsoară. Treptele libere și cele pe vange nu au placă, deci nici această opțiune.
 
 ### Balustradele, una câte una
 

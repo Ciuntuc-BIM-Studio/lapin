@@ -13,6 +13,18 @@ export const EL: Record<string, string> = {
   "pick the second point": "επιλέξτε το δεύτερο σημείο",
   "pick the point to take X from": "επιλέξτε το σημείο από το οποίο λαμβάνεται το X",
   "pick the point to take Y from": "επιλέξτε το σημείο από το οποίο λαμβάνεται το Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Διαστασιολόγηση κατά",
+  "Inner radius and width": "Εσωτερική ακτίνα και πλάτος",
+  "Outer radius and width": "Εξωτερική ακτίνα και πλάτος",
+  "Inner and outer radius": "Εσωτερική και εξωτερική ακτίνα",
+  "Outer radius": "Εξωτερική ακτίνα",
+  "Round a pole": "Γύρω από κολόνα",
+  "Least tread on the inner side": "Ελάχιστο πάτημα στην εσωτερική πλευρά",
+  "Measured in from the inner edge": "Μετρημένο από την εσωτερική άκρη",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: δεν ελέγχεται. Μετρημένο στην εσωτερική άκρη ή όσο μακριά από αυτήν ορίζουν οι κανονισμοί σας.",
+  "Smooth underside (a helical slab)": "Λεία κάτω επιφάνεια (ελικοειδής πλάκα)",
+  "Tread at the inner side": "Πάτημα στην εσωτερική πλευρά",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Καρφίτσωμα της κορδέλας: μένει ανοιχτή κάτω από τις καρτέλες",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Ξεκαρφίτσωμα της κορδέλας: κρύβεται μετά από ένα εργαλείο ή ένα κλικ εκτός και ανοίγει από την καρτέλα της",

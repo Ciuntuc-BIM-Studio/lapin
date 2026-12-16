@@ -253,6 +253,8 @@ public static class StairBuilder
             // A sketched stair of concrete with a waist slab (report 201): each tread's soffit slopes with the walk, a waist under the
             // steps' inner corners as a flight's (FlightProfile), so together they make the inclined slab, not a stair of blocks.
             if (!plates && !solidKind && r.Sketch is { } sk && SketchTread(r, sk, wd, place, top, waist) is { } sloped) { winders.Add(sloped); }
+            // A spiral's or curved stair's waist slab smooth underneath (in-app report #323): each tread's soffit part of one helix.
+            else if (!plates && !solidKind && spec.Construction.SmoothSoffit && r.Arc is { } ha && HelicalTread(r, ha, wd, place, top, waist, place.Z0 - f - waist) is { } helical) { winders.Add(helical); }
             else
             {
                 var bottom = plates ? top - waist : top - r.RiserHeight - waist;
@@ -262,11 +264,11 @@ public static class StairBuilder
             if (bed > 0 && Prism.ExtrudeFootprint(outline, top, bed, "bed") is { } bs) beds.Add(bs);
         }
         if (winders.Count > 0) parts.Add(new GeometryPart(r.Arc != null ? "Treads" : "Winders", concreteColor, Openings.Combine(winders, "winders"), concrete, "winders"));
-        // A spiral turns round a pole from the floor to the handrail's height over its top.
-        if (spec.Shape == "spiral" && r.Arc is { } arc)
+        // A spiral turns round a pole from the floor to the handrail's height over its top, unless it has none (in-app report #323).
+        if (spec.HasPole && r.Arc is { } arc)
         {
             var c = place.World(arc.Centre);
-            var radius = Math.Max(0.03, Math.Min(0.08, arc.Inner * 0.8));
+            var radius = StairSpec.PoleRadius(arc.Inner);
             if (Prism.Cylinder(c, place.Z0, radius, r.Height + spec.Railing.Height, 16, "pole") is { } pole)
                 parts.Add(new GeometryPart("Pole", "#5a5a5a", pole, null, "pole"));
         }
@@ -441,6 +443,51 @@ public static class StairBuilder
         for (var i = 0; i < ring.Length; i++)
         {
             var j = (i + 1) % ring.Length;
+            faces.Add(new FaceInput([los[i], los[j], his[j], his[i]], null, new Vec3(world[j].Y - world[i].Y, world[i].X - world[j].X, 0), "side"));
+        }
+        return SolidBuilder.Make(verts, faces, "winder");
+    }
+
+    /// <summary>
+    /// A round stair's tread on a smooth waist slab (in-app report #323): its top level, its soffit a helix a waist (measured square
+    /// to the walking line's slope) under the line through the steps' inner corners, never lower than <paramref name="floor"/> (where
+    /// the stepped first tread's foot is). Each riser's line climbs a riser, so the soffits of the treads meet into one surface.
+    /// </summary>
+    static Solid? HelicalTread(Resolved r, ArcRun arc, Winder wd, StairPlacement place, double top, double waist, double floor)
+    {
+        var k = wd.Riser - 1;
+        var (h, b) = (r.RiserHeight, r.Tread);
+        if (k < 0 || b < 1e-6 || wd.Outline.Length < 4 || wd.Outline.Length % 2 != 0) return null;
+        var wv = waist * Math.Sqrt(h * h + b * b) / b;
+        var a0 = arc.Angle(k);
+        // How far round from this tread's front riser (0) to its back one (1) a point of its outline is.
+        double U(Vec2 p)
+        {
+            var d = Math.Atan2(p.Y - arc.Centre.Y, p.X - arc.Centre.X) - a0;
+            d = Math.IEEERemainder(d, 2 * Math.PI);
+            return Math.Clamp(d / arc.Step, 0, 1);
+        }
+        double Lo(Vec2 p) => Math.Max(floor, top - wv - (1 - U(p)) * h);
+        var ring = wd.Outline;
+        if (ring.Any(p => top - Lo(p) < 1e-4)) return null;
+        var verts = new List<Vec3>();
+        var los = ring.Select(p => { verts.Add(place.World(p).At(Lo(p))); return verts.Count - 1; }).ToArray();
+        var his = ring.Select(p => { verts.Add(place.World(p).At(top)); return verts.Count - 1; }).ToArray();
+        var faces = new List<FaceInput> { new(his, null, Vec3.UnitZ, "top") };
+        // The soffit, not flat: in triangles between the outer arc's points (0..m) and the inner one's (back from 2m + 1).
+        var m = ring.Length / 2 - 1;
+        for (var i = 0; i < m; i++)
+        {
+            var (o0, o1, i1, i0) = (i, i + 1, 2 * m - i, 2 * m + 1 - i);
+            faces.Add(new FaceInput([los[o0], los[o1], los[i1]], null, -Vec3.UnitZ, "bottom"));
+            faces.Add(new FaceInput([los[o0], los[i1], los[i0]], null, -Vec3.UnitZ, "bottom"));
+        }
+        // The sides, each square to the plan and facing out of the tread (its outline taken counter-clockwise).
+        var ccw = Polygon2.SignedArea(ring) >= 0;
+        var world = ring.Select(p => place.World(p)).ToArray();
+        for (var n = 0; n < ring.Length; n++)
+        {
+            var (i, j) = ccw ? (n, (n + 1) % ring.Length) : ((n + 1) % ring.Length, n);
             faces.Add(new FaceInput([los[i], los[j], his[j], his[i]], null, new Vec3(world[j].Y - world[i].Y, world[i].X - world[j].X, 0), "side"));
         }
         return SolidBuilder.Make(verts, faces, "winder");

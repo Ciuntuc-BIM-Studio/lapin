@@ -15,6 +15,18 @@ export const LO: Record<string, string> = {
   "pick the second point": "ເລືອກຈຸດທີສອງ",
   "pick the point to take X from": "ເລືອກຈຸດທີ່ຈະເອົາຄ່າ X",
   "pick the point to take Y from": "ເລືອກຈຸດທີ່ຈະເອົາຄ່າ Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "ກຳນົດຂະໜາດຕາມ",
+  "Inner radius and width": "ລັດສະໝີດ້ານໃນ ແລະ ຄວາມກວ້າງ",
+  "Outer radius and width": "ລັດສະໝີດ້ານນອກ ແລະ ຄວາມກວ້າງ",
+  "Inner and outer radius": "ລັດສະໝີດ້ານໃນ ແລະ ດ້ານນອກ",
+  "Outer radius": "ລັດສະໝີດ້ານນອກ",
+  "Round a pole": "ອ້ອມເສົາກາງ",
+  "Least tread on the inner side": "ລູກນອນຕໍ່າສຸດດ້ານໃນ",
+  "Measured in from the inner edge": "ວັດແທກຈາກຂອບດ້ານໃນ",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: ບໍ່ກວດສອບ. ວັດແທກທີ່ຂອບດ້ານໃນ ຫຼື ຫ່າງຈາກມັນຕາມທີ່ລະບຽບຂອງທ່ານກຳນົດ.",
+  "Smooth underside (a helical slab)": "ກ້ອງຂັ້ນໄດລຽບ (ແຜ່ນກ້ຽວວຽນ)",
+  "Tread at the inner side": "ລູກນອນດ້ານໃນ",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ປັກໝຸດ ribbon: ມັນເປີດຄ້າງໄວ້ໃຕ້ແຖບ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "ຖອດໝຸດ ribbon: ມັນຖືກເຊື່ອງຫຼັງໃຊ້ເຄື່ອງມື ຫຼື ກົດພາຍນອກ ແລະ ເປີດຈາກແຖບຂອງມັນ",

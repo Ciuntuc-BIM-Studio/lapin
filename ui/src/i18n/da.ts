@@ -15,6 +15,18 @@ export const DA: Record<string, string> = {
   "pick the second point": "vælg det andet punkt",
   "pick the point to take X from": "vælg punktet X tages fra",
   "pick the point to take Y from": "vælg punktet Y tages fra",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Dimensioneret efter",
+  "Inner radius and width": "Indre radius og bredde",
+  "Outer radius and width": "Ydre radius og bredde",
+  "Inner and outer radius": "Indre og ydre radius",
+  "Outer radius": "Ydre radius",
+  "Round a pole": "Om en spindel",
+  "Least tread on the inner side": "Mindste grund på indersiden",
+  "Measured in from the inner edge": "Målt fra inderkanten",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: kontrolleres ikke. Målt på inderkanten eller så langt fra den, som dine regler kræver.",
+  "Smooth underside (a helical slab)": "Glat underside (skrueformet plade)",
+  "Tread at the inner side": "Grund på indersiden",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fastgør båndet: det forbliver åbent under fanerne",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Frigør båndet: det skjules efter et værktøj eller et klik udenfor og åbnes fra sin fane",

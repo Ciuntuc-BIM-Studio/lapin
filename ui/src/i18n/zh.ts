@@ -15,6 +15,18 @@ export const ZH: Record<string, string> = {
   "pick the second point": "指定第二点",
   "pick the point to take X from": "指定取 X 的点",
   "pick the point to take Y from": "指定取 Y 的点",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "尺寸依据",
+  "Inner radius and width": "内半径和宽度",
+  "Outer radius and width": "外半径和宽度",
+  "Inner and outer radius": "内半径和外半径",
+  "Outer radius": "外半径",
+  "Round a pole": "围绕中柱",
+  "Least tread on the inner side": "内侧最小踏步宽度",
+  "Measured in from the inner edge": "从内边缘起测量",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0：不检查。在内边缘处测量，或按您的规范要求距内边缘一定距离处测量。",
+  "Smooth underside (a helical slab)": "底面平滑（螺旋板）",
+  "Tread at the inner side": "内侧踏步宽度",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "固定功能区：它在选项卡下方保持打开",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "取消固定功能区：使用工具或在外部单击后它会隐藏，并从其选项卡打开",

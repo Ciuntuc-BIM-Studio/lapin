@@ -15,6 +15,18 @@ export const DE: Record<string, string> = {
   "pick the second point": "zweiten Punkt wählen",
   "pick the point to take X from": "Punkt wählen, von dem X genommen wird",
   "pick the point to take Y from": "Punkt wählen, von dem Y genommen wird",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Bemessen nach",
+  "Inner radius and width": "Innenradius und Breite",
+  "Outer radius and width": "Außenradius und Breite",
+  "Inner and outer radius": "Innen- und Außenradius",
+  "Outer radius": "Außenradius",
+  "Round a pole": "Um eine Spindel",
+  "Least tread on the inner side": "Mindestauftritt an der Innenseite",
+  "Measured in from the inner edge": "Gemessen ab dem Innenrand",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: nicht geprüft. Gemessen am Innenrand oder so weit davon entfernt, wie Ihre Vorschriften es verlangen.",
+  "Smooth underside (a helical slab)": "Glatte Unterseite (wendelförmige Platte)",
+  "Tread at the inner side": "Auftritt an der Innenseite",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Menüband anheften: es bleibt unter den Registerkarten offen",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Menüband lösen: es klappt nach einem Werkzeug oder einem Klick außerhalb zu und öffnet sich aus seiner Registerkarte",

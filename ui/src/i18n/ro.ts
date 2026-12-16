@@ -13,6 +13,18 @@ export const RO: Record<string, string> = {
   "pick the second point": "alege al doilea punct",
   "pick the point to take X from": "alege punctul de la care se ia X",
   "pick the point to take Y from": "alege punctul de la care se ia Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Dimensionată după",
+  "Inner radius and width": "Raza interioară și lățimea",
+  "Outer radius and width": "Raza exterioară și lățimea",
+  "Inner and outer radius": "Raza interioară și cea exterioară",
+  "Outer radius": "Raza exterioară",
+  "Round a pole": "În jurul unui stâlp",
+  "Least tread on the inner side": "Treapta minimă pe latura interioară",
+  "Measured in from the inner edge": "Măsurată de la marginea interioară",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: nu se verifică. Măsurată pe marginea interioară sau cât de departe de ea cer normele tale.",
+  "Smooth underside (a helical slab)": "Intrados neted (placă elicoidală)",
+  "Tread at the inner side": "Treapta pe latura interioară",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fixează ribbonul: rămâne deschis sub file",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Eliberează ribbonul: se ascunde după o unealtă sau un clic în afară și se deschide din filă",

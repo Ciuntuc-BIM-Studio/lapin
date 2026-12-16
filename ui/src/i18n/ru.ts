@@ -15,6 +15,18 @@ export const RU: Record<string, string> = {
   "pick the second point": "укажите вторую точку",
   "pick the point to take X from": "укажите точку, откуда берётся X",
   "pick the point to take Y from": "укажите точку, откуда берётся Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Размеры по",
+  "Inner radius and width": "Внутренний радиус и ширина",
+  "Outer radius and width": "Внешний радиус и ширина",
+  "Inner and outer radius": "Внутренний и внешний радиус",
+  "Outer radius": "Внешний радиус",
+  "Round a pole": "Вокруг стойки",
+  "Least tread on the inner side": "Минимальная проступь с внутренней стороны",
+  "Measured in from the inner edge": "Измеряется от внутреннего края",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: не проверяется. Измеряется по внутреннему краю или на таком расстоянии от него, как требуют ваши нормы.",
+  "Smooth underside (a helical slab)": "Гладкий низ (винтовая плита)",
+  "Tread at the inner side": "Проступь с внутренней стороны",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Закрепить ленту: она остаётся открытой под вкладками",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Открепить ленту: она скрывается после инструмента или щелчка снаружи и открывается из своей вкладки",

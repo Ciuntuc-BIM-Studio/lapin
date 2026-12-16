@@ -13,6 +13,18 @@ export const SV: Record<string, string> = {
   "pick the second point": "välj den andra punkten",
   "pick the point to take X from": "välj punkten X hämtas från",
   "pick the point to take Y from": "välj punkten Y hämtas från",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Dimensionerad efter",
+  "Inner radius and width": "Innerradie och bredd",
+  "Outer radius and width": "Ytterradie och bredd",
+  "Inner and outer radius": "Inner- och ytterradie",
+  "Outer radius": "Ytterradie",
+  "Round a pole": "Runt en spindel",
+  "Least tread on the inner side": "Minsta steglängd på insidan",
+  "Measured in from the inner edge": "Mätt från innerkanten",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: kontrolleras inte. Mätt vid innerkanten eller så långt från den som dina regler kräver.",
+  "Smooth underside (a helical slab)": "Slät undersida (spiralformad platta)",
+  "Tread at the inner side": "Steglängd på insidan",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fäst menyfliken: den förblir öppen under flikarna",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Lossa menyfliken: den döljs efter ett verktyg eller ett klick utanför och öppnas från sin flik",

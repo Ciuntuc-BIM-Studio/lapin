@@ -15,6 +15,18 @@ export const ES: Record<string, string> = {
   "pick the second point": "elige el segundo punto",
   "pick the point to take X from": "elige el punto del que se toma X",
   "pick the point to take Y from": "elige el punto del que se toma Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Dimensionada por",
+  "Inner radius and width": "Radio interior y anchura",
+  "Outer radius and width": "Radio exterior y anchura",
+  "Inner and outer radius": "Radios interior y exterior",
+  "Outer radius": "Radio exterior",
+  "Round a pole": "Alrededor de un mástil",
+  "Least tread on the inner side": "Huella mínima en el lado interior",
+  "Measured in from the inner edge": "Medida desde el borde interior",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: no se comprueba. Medida en el borde interior, o tan lejos de él como indique su normativa.",
+  "Smooth underside (a helical slab)": "Intradós liso (losa helicoidal)",
+  "Tread at the inner side": "Huella en el lado interior",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fijar la cinta: queda abierta bajo las pestañas",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Soltar la cinta: se oculta tras una herramienta o un clic fuera, y se abre desde su pestaña",
