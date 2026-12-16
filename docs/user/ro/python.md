@@ -109,6 +109,79 @@ Rulează-o (**Run** sau **Shift+Enter**) și fiecare rând apare cu valorile pus
 - Formulele sunt cele ale parametrilor și ale textului viu, cu unități adăugate; unitățile merg doar în celulele de calcul.
 - **Vedere notă** arată rândurile cu valorile lor, iar **Fă un document** scrie fiecare rând în document cum e arătat. Un prompt AI de sub o celulă de calcul vede rândurile și valorile ei.
 
+### Celule de compartimentare
+
+**+ Compartimentare** adaugă o celulă care ține planul unei case ca un text scurt: axele structurii, încăperile pe care le vrei și, pentru fiecare etaj, cum îi este tăiat conturul în încăperi. Un model AI mic scrie bine un asemenea text, iar tu îl citești dintr-o privire:
+
+```
+x: A=0, B=+4.20, C=+3.60
+y: 1=0, 2=+3.60, 3=+4.20
+
+living  = room Living 16 "Living room"
+kitchen = room Kitchen 13
+hall    = room Circulation 7 "Hall"
+stair   = stair
+terrace = outdoor terrace
+
+P: x@B [ y@2 [kitchen, living], y@2.40,4.80 [wc, hall, stair] ]
+P edge kitchen|living: open
+E: x@B [ y@2 [bed1, terrace], y@2.40,4.80 [bath, hall, stair] ]
+```
+
+- **Axe**: `x:` axele verticale, `y:` cele orizontale; `+4.20` înseamnă 4,20 m după axa dinainte. Poți folosi un nume dintr-o celulă de calcul de deasupra: `B=+bay`.
+- **Programul**: câte un rând pe spațiu, `id = room Funcțiune arie "Nume"`; `stair` pentru scară, `outdoor terrace` (sau `loggia`, `balcony`, `porch`) pentru un spațiu exterior. Un spațiu pe care doar îl numești într-un etaj e ghicit după id (`bed2`, `wc`, `hall`).
+- **Tăieturile unui etaj**: `x@B [a, b]` taie pe axa B într-o parte de vest și una de est; `y@2.40,4.80 [a, b, c]` taie de două ori în trei părți, de la sud la nord. O poziție e o axă, metri (rotunjiți la 10 cm) sau `B+1.20`. `.` lasă o parte goală.
+- **Blocuri**: `E + terrace: A..B, 1..2` dă un dreptunghi unui spațiu (un L e din două blocuri); `E - …` golește unul.
+- **Laturi**: liniile dintre încăperi de pe o axă devin pereți structurali, celelalte pereți despărțitori, conturul pereții exteriori; `P edge kitchen|living: open` nu pune perete acolo (o linie de separare a încăperilor), `glazed` pune un perete cortină, `railing` o balustradă.
+
+**Run** o desenează sub celulă: fiecare etaj (filele **P**, **E**) cu încăperile colorate, numele și ariile lor față de cele dorite, pereții după rol, conturul clădirii, ce lasă neacoperit etajul de deasupra (o terasă) punctat. Erorile apar cu rândul lor. Cu Python pornit, id-ul celulei (aici `house`) ține compartimentarea pentru celulele de dedesubt. Desenul e și un editor, cu aceleași unelte ca Arhitectură → Compartimentare (vezi Încăperi): tai, muți o linie, pictezi, plasezi un bloc, schimbi, blochezi, rolurile liniilor, etajele; fiecare gest rescrie textul celulei, **Anulare** de sub desen dă înapoi, **Text** deschide textul ca să-l editezi de mână.
+
+**Ajustează** îndreaptă o compartimentare schițată: mută liniile dintre încăperi spre aria dorită a fiecărei încăperi (aria ei **utilă**, între pereți, cum o va face construirea), păstrând care încăperi se învecinează cu care. Pereții de pe axe rămân pe axele lor, celelalte linii merg pe pași de 10 cm; încăperile își păstrează o lățime minimă și o proporție potrivite funcțiunii (valorile implicite sunt orientative: scrie `width=2.70` sau `ratio=1.8` pe rândul încăperii din program ca să le dai pe ale tale) și lățimea unei uși pe peretele spre hol; o încăpere marcată `locked` pe rândul ei nu se mișcă, iar scara rămâne în același loc pe fiecare etaj. Propunerea e desenată punctat peste compartimentarea ta, cu aria fiecărei încăperi înainte, după și cea dorită, și cu ce nu s-a putut respecta și de ce. **Acceptă** o scrie în celulă; **Renunță** lasă compartimentarea cum era. În cod, `adjust(house, rules)` dă aceeași propunere (`["text"]`, `["layout"]`) fără să schimbe nimic.
+
+O celulă de cod de dedesubt o construiește, într-un singur pas de anulare:
+
+```python
+for s in shell(house):          # conturul fiecărui etaj, terasele propuse, consolele semnalate
+    print(s["storey"], s["area"], s["terraces"])
+built = build(house, {
+    "types": {"shell": 0.38, "structural": 0.25, "partition": 0.10},   # grosimi, sau nume de tipuri de pereți
+    "slab": 0.20,
+    "openings": {"living": [{"kind": "door", "toward": "hall"}, {"kind": "window", "facade": "S", "glazing": True}]},
+    "entrance": "E",                                                   # ușa de intrare pe latura de est a holului
+    "outdoor": {"terrace": {"edge": "parapet", "fall": 1.5}},
+    "roof": {"kind": "hipped", "pitch": 30, "overhang": 0.6},
+})
+```
+
+Face pereții (cu axa pe liniile compartimentării, pereții exteriori cu fața în afară), o placă pe fiecare etaj cu golul scării, încăperile găsite între pereții lor, cu nume și funcțiune, terasa ca **spațiu exterior** (un spațiu exterior în IFC, numărat separat de aria utilă) cu placa și parapetul ei, scara, acoperișul și ușile și ferestrele. Rulează din nou după ce schimbi o axă sau o tăietură: casa se reface, iar elementele își păstrează ID-urile. Exemplul `python/examples/house_p1e.py` construiește așa o casă cu etaj, pas cu pas: axele și grosimile într-un calcul, tema într-un prompt, compartimentarea cu cerințele ei, Ajustează, construirea cu regulile ei și o celulă de rezultat cu ariile utile, vitrarea și cerințele ([Compartimentare](space-layout.md#intr-un-notebook-de-la-tema-la-casa)).
+
+**Ușile și ferestrele** vin din funcțiunea fiecărei încăperi, dacă regulile nu numesc încăperea (după id, sau `"E/bed1"` pentru un singur etaj) ori funcțiunea ei (`"bedroom"`): un dormitor primește o ușă spre hol și ferestre pe pereții exteriori până când aria lor e cel puțin o optime din pardoseală; o cameră de zi ferestre pe fațadele ei și o ușă spre hol (niciuna unde e deschisă spre bucătărie sau hol); o baie sau un WC o ușă și, doar pe un perete exterior, o ferestruică sus (o baie interioară nu are); holul de la parter ușa de intrare, pe latura numită de `entrance`. Un rând spune `toward` o încăpere (sau o listă, prima pe care o atinge, sau `outside`) ori o `facade` (N, S, E, W, any), tipul (`type`) după nume, `offset` față de mijlocul laturii sau `from` începutul ori sfârșitul ei, un număr (`count`), `glazing: True` pentru câte ferestre cere optimea. Proporția e orientativă: pune-o pe a ta cu `"glazing": 0.10`. `"openingDefaults": False` le lasă doar încăperilor pe care le numești. Sunt [ușile și ferestrele încăperii](rooms.md#uși-și-ferestre-din-încăpere): proprietățile încăperii le arată. O ușă mutată sau întoarsă de mână rămâne unde ai pus-o când casa se reface, o fereastră adăugată acolo rămâne, iar o ușă pusă într-un perete cu unealta obișnuită rămâne cât timp rămâne peretele (`warnings` din rezultat spune când una a trebuit scoasă).
+
+**Blocul scării** devine o scară de la etajul lui la următorul, încadrată între pereții lui: dreaptă într-un bloc lung și îngust, altfel cu două rampe și podest; `"stair": {"shape": "straight", "width": 0.9}` sau numele unui tip de scară, `False` pentru niciuna. **Acoperișul** se pune pe conturul ultimului etaj, cu streașina peste pereți (`hipped` în patru ape, `gable` în două ape, `shed` într-o apă sau `flat` terasă, `pitch` panta în grade, `overhang` streașina în metri); un etaj în L primește dolia de la motorul de acoperișuri, iar timpanele urcă până la el. O parte a etajului de dedesubt rămasă neacoperită apare în `built["terraces"]`; `"terraces": "build"` o face terasă exterioară, cu placa și parapetul ei. Setările unui spațiu exterior sunt în [proprietățile lui](rooms.md#spații-exterioare) sau în `"outdoor"`, după id sau după fel.
+
+#### Cerințe: ce trebuie să îndeplinească compartimentarea
+
+Rândurile care încep cu `need` spun ce vrei de la plan; Lapin le verifică pe fiecare la fiecare rulare a celulei și le arată lângă desen, ✓ îndeplinită sau ✗ nu, cu motivul:
+
+```
+need kitchen ~ living: open     bucătăria și livingul au o latură comună, fără perete
+need bed1 !~ kitchen            dormitorul nu are nicio latură comună cu bucătăria
+need wc door hall               WC-ul are pe hol o latură în care încape o ușă (0,90 m)
+need living facade S            livingul are o latură exterioară spre sud
+need bath over bath             baia de la etaj e deasupra celei de jos
+need hall width 1.20            cel puțin 1,20 m lățime în punctul cel mai îngust, între pereți
+need living area 25..30         aria utilă (între pereți) între 25 și 30 m²
+need bed1 ratio 1.5             latura lungă cel mult de 1,5 ori cea scurtă
+```
+
+În locul id-ului unei încăperi poți scrie funcțiunea, pentru toate încăperile de acel fel: `need bedroom door hall`, `need bedroom facade S,E` (oricare). Sudul e în jos pe plan, dacă nordul geografic al proiectului (Manage → Location) nu spune altfel. Dimensiunile sunt utile: fiecare perete ia din încăpere jumătate din grosimea lui (exterior 0,30, structural 0,25, despărțitor 0,10 m, dacă nu dai grosimile construcției). Lista mai ține aria dorită a fiecărei încăperi (îndeplinită la 10 %), scara în același loc pe fiecare etaj și, marcate **orientativ**, dimensiunile sub minimele aproximative ale Lapin (un dormitor 2,40 m lățime și 8 m², un living 3,00 m și 16 m², o baie 1,50 m și 3,5 m²…): sunt doar avertismente, niciodată o normă, iar un rând `need` al tău le înlocuiește. Treci cu mouse-ul peste un rând ca să-i aprinzi încăperile în desen.
+
+În Python: `lapin.layout.checks(house)` dă aceeași listă (`failing=True` doar pe cele neîndeplinite; `walls={"shell": 0.38}` socotește cu grosimile tale).
+
+#### Cere o compartimentare
+
+O celulă prompt poate scrie compartimentarea pentru tine. Descrie casa: *o casă P+1E pentru 4, trei dormitoare la etaj, livingul spre sud*. Răspunsul e o celulă de compartimentare (axe, încăperile cu ariile lor, cerințe, o primă tăiere a fiecărui etaj) și o celulă de cod care o construiește; Lapin citește compartimentarea înainte s-o păstreze și, dacă un rând nu se citește, îi cere modelului o dată să-l corecteze. Sub o compartimentare, un prompt ca *repară verificările care nu trec* rescrie pe loc acea celulă, păstrându-i cerințele. Verifică rezultatul: prima tăiere a unui model mic e un început, pe care îl muți apoi de mână.
+
 ### O notă de calcul
 
 **Vedere notă**, sus în notebook, îl arată cum îl citește un verificator: celulele de text redate, fiecare celulă de cod pliată la primul ei rând (**Arată codul** o deschide), celulele de referințe ca o listă scurtă cu numele lor, celulele de calcul și de rezultat întregi, prompturile AI ascunse. **Vedere notă** apăsat din nou aduce celulele înapoi.

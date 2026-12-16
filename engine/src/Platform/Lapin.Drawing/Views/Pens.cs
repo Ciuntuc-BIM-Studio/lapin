@@ -781,15 +781,24 @@ public static class Pens
     sealed class EdgeGrid
     {
         const double Size = 0.5;
+        /// <summary>
+        /// An edge sampled at more points than this is kept aside and tested by every query: a wall thousands of km long
+        /// (in-app report #316) put a million samples per face in the cells, and the plan took seconds per wall (as
+        /// MaterialDrawing's SegIndex, decision 3485).
+        /// </summary>
+        const int MaxSamples = 4096;
         readonly List<(int Poly, Vec2 A, Vec2 B)> _edges = [];
         readonly Dictionary<(long, long), List<int>> _cells = [];
+        readonly List<int> _long = [];
         static (long, long) Key(Vec2 p) => ((long)Math.Floor(p.X / Size), (long)Math.Floor(p.Y / Size));
 
         public void Add(int poly, Vec2 a, Vec2 b)
         {
             var at = _edges.Count;
             _edges.Add((poly, a, b));
-            var n = (int)Math.Min(1e6, Math.Ceiling((b - a).Length / (Size / 2)));
+            var samples = Math.Ceiling((b - a).Length / (Size / 2));
+            if (!(samples <= MaxSamples)) { _long.Add(at); return; }
+            var n = (int)samples;
             (long, long)? last = null;
             for (var i = 0; i <= n; i++)
             {
@@ -804,6 +813,8 @@ public static class Pens
         /// <summary>The polygons with an edge holding the segment pq: its middle lies on such an edge, so one of the edge's points is in that cell or next to it.</summary>
         public void Holding(Vec2 p, Vec2 q, HashSet<int> polys)
         {
+            foreach (var e in _long)
+                if (!polys.Contains(_edges[e].Poly) && OnEdge(p, q, _edges[e].A, _edges[e].B)) polys.Add(_edges[e].Poly);
             var (cx, cy) = Key((p + q) * 0.5);
             for (var dx = -1L; dx <= 1; dx++)
                 for (var dy = -1L; dy <= 1; dy++)

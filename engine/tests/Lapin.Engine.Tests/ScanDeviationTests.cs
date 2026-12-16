@@ -292,37 +292,46 @@ public class ScanDeviationTests(ITestOutputHelper output)
         Assert.Equal("ok", (string?)e["verdict"]);
     }
 
-    /// <summary>A wall with a million points round it is measured in well under a second (the measure alone, the octree read apart).</summary>
-    [Fact]
-    public void A_million_points_round_a_wall_are_measured_quickly()
+    /// <summary>
+    /// The measure's speed, timed apart from the parallel tests (<see cref="Scaling.Serial"/>): it spreads its work over every core, so
+    /// the test classes running beside it, which share the cores, took it past its limit in CI (7.3 s pinned to 2 cores with heavy
+    /// classes beside it, 1.9 s alone there). As <see cref="AttachColumnTests"/>' speed tests (issue #81).
+    /// </summary>
+    [Collection(Scaling.Serial)]
+    public sealed class Speed(ITestOutputHelper output)
     {
-        var f = F();
-        var wall = Wall(f);
-        var s = Surface(f, wall);
-        var pts = Sample(s, 1_000_000 / 21.0, seed: 3);
-        var xyz = new float[3 * pts.Count];
-        for (var i = 0; i < pts.Count; i++)
+        /// <summary>A wall with a million points round it is measured in well under a second (the measure alone, the octree read apart).</summary>
+        [Fact]
+        public void A_million_points_round_a_wall_are_measured_quickly()
         {
-            var p = pts[i] - s.Origin;
-            xyz[3 * i] = (float)p.X; xyz[3 * i + 1] = (float)p.Y; xyz[3 * i + 2] = (float)p.Z;
+            var f = F();
+            var wall = Wall(f);
+            var s = Surface(f, wall);
+            var pts = Sample(s, 1_000_000 / 21.0, seed: 3);
+            var xyz = new float[3 * pts.Count];
+            for (var i = 0; i < pts.Count; i++)
+            {
+                var p = pts[i] - s.Origin;
+                xyz[3 * i] = (float)p.X; xyz[3 * i + 1] = (float)p.Y; xyz[3 * i + 2] = (float)p.Z;
+            }
+            // Warm: the first call compiles.
+            ScanDeviation.Distances(s, xyz, 1000, 0.1);
+            // The fastest of up to three runs: a burst of load from outside the process (a neighbour on a shared runner) can slow one.
+            ScanDeviation.Stats stats = null!;
+            double total = double.MaxValue;
+            for (var run = 0; run < 3 && total >= 3; run++)
+            {
+                var clock = Stopwatch.StartNew();
+                var (signed, index) = ScanDeviation.Distances(s, xyz, pts.Count, 0.1);
+                var distances = clock.Elapsed.TotalSeconds;
+                stats = ScanDeviation.Measure(s, xyz, signed, index, 0.02);
+                total = Math.Min(total, clock.Elapsed.TotalSeconds);
+                output.WriteLine($"{pts.Count:N0} points: distances {distances:0.000} s, with the statistics and coverage {clock.Elapsed.TotalSeconds:0.000} s; {stats}");
+            }
+            Assert.True(pts.Count > 900_000);
+            Assert.InRange(stats.Coverage, 0.99, 1);
+            Assert.InRange(stats.Mean, 0.0018, 0.0032);
+            Assert.True(total < 3, $"{total:0.00} s");
         }
-        // Warm: the first call compiles.
-        ScanDeviation.Distances(s, xyz, 1000, 0.1);
-        // The fastest of up to three runs: the whole suite running beside it on every core can slow one several times over.
-        ScanDeviation.Stats stats = null!;
-        double total = double.MaxValue;
-        for (var run = 0; run < 3 && total >= 3; run++)
-        {
-            var clock = Stopwatch.StartNew();
-            var (signed, index) = ScanDeviation.Distances(s, xyz, pts.Count, 0.1);
-            var distances = clock.Elapsed.TotalSeconds;
-            stats = ScanDeviation.Measure(s, xyz, signed, index, 0.02);
-            total = Math.Min(total, clock.Elapsed.TotalSeconds);
-            output.WriteLine($"{pts.Count:N0} points: distances {distances:0.000} s, with the statistics and coverage {clock.Elapsed.TotalSeconds:0.000} s; {stats}");
-        }
-        Assert.True(pts.Count > 900_000);
-        Assert.InRange(stats.Coverage, 0.99, 1);
-        Assert.InRange(stats.Mean, 0.0018, 0.0032);
-        Assert.True(total < 3, $"{total:0.00} s");
     }
 }

@@ -19,6 +19,22 @@ public sealed record ConcreteMember(double B, double H, double L, bool Column, C
     /// the beam's own l0, or 0 when it is a plain rectangle. Hogging, shear, VRd,c, As,min and the depth ratio stay on <see cref="B"/>.
     /// </summary>
     public double Beff { get; init; }
+    /// <summary>For a cantilever, the end it is fixed to: true for its i end (false for j), where 7.4.3's deflection is measured from.</summary>
+    public bool CantileverFixedAtStart { get; init; } = true;
+    /// <summary>False when neither end identifies the cantilever's fixed root; calculated deflection is then not verified.</summary>
+    public bool CantileverRootKnown { get; init; } = true;
+    /// <summary>The source bar's physical length, summed over its pieces when the analysis splits it.</summary>
+    public double SourceLength { get; init; }
+    /// <summary>
+    /// The slab's thickness over each overhang (m), the flange's hf that 6.2.4 takes, 0 where the beam carries no slab on that
+    /// side (or the slab's thickness is not known), and then that junction is not checked. Kept per side: two slabs of different
+    /// depths may meet one beam.
+    /// </summary>
+    public double FlangeH1 { get; init; }
+    public double FlangeH2 { get; init; }
+    /// <summary>The flange's two overhangs (m) either side of the web, b_eff,i of 5.3.2.1; with <see cref="B"/> they make <see cref="Beff"/>.</summary>
+    public double Flange1 { get; init; }
+    public double Flange2 { get; init; }
     /// <summary>The width the sagging bending takes: the flange when the slab gives one, else the web.</summary>
     public double SaggingB => Beff > B ? Beff : B;
     public double Ac => B * H;
@@ -44,7 +60,7 @@ public static class ConcreteMembers
     /// <summary>The norm and edition the member's clauses are cited against: the project's NDP profile's own (<see cref="ConcreteNdp.Norm"/>).</summary>
     static string NormOf(ConcreteMember m) => m.C.Ndp.Norm;
 
-    public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets)
+    public static (List<Check> Checks, Required Need) Check(ConcreteMember m, IReadOnlyList<ForceSet> sets, IReadOnlyList<ForceSet>? quasiPermanent = null, string? exposureClass = null)
     {
         var N = NormOf(m);
         var need = new double[5]; // bottom, top, total, stirrups, side
@@ -61,11 +77,233 @@ public static class ConcreteMembers
                 [new("L/d", actual, ""), new("limit", limit, ""), new("K", m.SystemK, ""), new("ρ", rho * 100, "%"), new("ρ0", Math.Sqrt(c.FckMpa) * 0.1, "%")],
                 $"{m.System} (Table 7.4N); without the 310/σs and long-span factors (7.17)."));
             if (m.ProvidedStirrups is { Count: > 0 } ps) checks.Add(StirrupsProvided(m, sets, ps));
+            if (quasiPermanent is { Count: > 0 })
+            {
+                checks.Add(CrackControl(m, quasiPermanent, need, exposureClass));
+                checks.Add(CalculatedDeflection(m, quasiPermanent, need));
+            }
         }
         else if (m.ProvidedBars is { } pb)
             checks.Add(new Check("concrete.barsProvided", "Bars provided", $"{N} 6.1, 5.8.8", need[2] / pb, [new("As required", Cm2(need[2]), "cm²"), new("As provided", Cm2(pb), "cm²")],
                 "From the type's bars (the rebar module's settings)."));
         return (checks, new Required(need[0], need[1], need[2], need[3], need[4]));
+    }
+
+    /// <summary>
+    /// A beam's crack width under the quasi-permanent SLS combinations (EN 1992-1-1 7.3.4): the steel stress on the cracked
+    /// section from each station's Mqp, with the tension bars the bending check needs (at least As,min) at that face, against
+    /// Table 7.1N's wmax of the exposure class. The worst station and combination govern. Axial tension is not in the bending-only
+    /// section, and invalid geometry is not a pass: either leaves the row not verified.
+    /// </summary>
+    static Check CrackControl(ConcreteMember m, IReadOnlyList<ForceSet> quasi, double[] need, string? exposureClass)
+    {
+        var N = NormOf(m);
+        var c = m.C;
+        var exposure = (exposureClass ?? DesignSettings.DefaultExposure).Trim().ToUpperInvariant();
+        // Axial tension below 0.1% of fctm's gross force is solver noise; any larger tension invalidates the bending-only row.
+        var tensionLimit = 1e-3 * c.Fctm * 1000 * m.B * m.H;
+        (double N, ForceSet Set, double X)? tension = null;
+        foreach (var q in quasi)
+            foreach (var s in q.Sections)
+                if (s.N > tensionLimit && (tension is not { } t || s.N > t.N)) tension = (s.N, q, s.X);
+        var d = m.H - c.Edge;
+        var cover = c.Cover + c.Stirrup;
+        (double My, ForceSet Set, double X)? weak = null;
+        foreach (var q in quasi)
+            foreach (var s in q.Sections)
+                if (Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My)))
+                    weak = (s.My, q, s.X);
+        if (d <= 0 || m.B <= 0 || m.H <= 0 || c.Bar <= 0 || !double.IsFinite(need[0]) || !double.IsFinite(need[1]))
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("d", d * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. Effective depth or section geometry is not positive, or no usable tension steel; crack width is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name, X = 0 };
+        if (weak is { } wkMy)
+        {
+            var weakValues = new List<Shown> { new("My", wkMy.My, "kN·m"), new("wmax", c.Ndp.WmaxOf(exposure), "mm") };
+            if (tension is { } tw) weakValues.Add(new("N tension", tw.N, "kN"));
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0, weakValues,
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. Weak-axis bending (My = {Checks.F(wkMy.My, "0.###")} kN·m) is present and the bending-only crack check covers Mz only, so it is not verified.", false)
+                { Combination = wkMy.Set.Key, CombinationName = wkMy.Set.Name, X = wkMy.X };
+        }
+        (ConcreteDesign.CrackWidthResult R, double Mqp, ForceSet Set, double X, bool Bottom)? best = null;
+        (ForceSet Set, double X)? rejected = null;
+        var anyMoment = false;
+        foreach (var q in quasi)
+            foreach (var s in q.Sections)
+            {
+                if (Math.Abs(s.Mz) < 1e-9) continue;
+                anyMoment = true;
+                var bottom = s.Mz > 0;
+                var asT = bottom ? need[0] : need[1];
+                var asC = bottom ? need[1] : need[0];
+                var mqp = Math.Abs(s.Mz);
+                if (ConcreteDesign.CrackWidth(m.B, m.H, d, c.Edge, asT, asC, mqp, cover, c.Bar, exposureClass, c) is not { } cw) { rejected ??= (q, s.X); continue; }
+                var take = best is not { } b || cw.Utilisation > b.R.Utilisation + 1e-12
+                    || (Math.Abs(cw.Utilisation - b.R.Utilisation) <= 1e-12 && mqp > b.Mqp);
+                if (take) best = (cw, mqp, q, s.X, bottom);
+            }
+        if (rejected is { } rj)
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("d", d * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. A demanded station has an invalid effective depth or no usable tension steel; crack width is not verified.", false)
+                { Combination = rj.Set.Key, CombinationName = rj.Set.Name, X = rj.X };
+        if (best is not { } w)
+        {
+            if (!anyMoment)
+            {
+                if (tension is { } tn)
+                    return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                        [new("N tension", tn.N, "kN"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                        $"Quasi-permanent combination (slsq); exposure class {exposure}. Axial tension (N = {Checks.F(tn.N, "0.###")} kN) is present and the bending-only crack check does not include it, so it is not verified.", false)
+                        { Combination = tn.Set.Key, CombinationName = tn.Set.Name, X = tn.X };
+                return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                    [new("wk", 0, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                    $"Quasi-permanent combination (slsq); exposure class {exposure}. No station had a quasi-permanent moment to read.");
+            }
+            return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", 0,
+                [new("d", d * 1000, "mm"), new("wmax", c.Ndp.WmaxOf(exposure), "mm")],
+                $"Quasi-permanent combination (slsq); exposure class {exposure}. Effective depth or section geometry is not positive, or no usable tension steel; crack width is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name, X = 0 };
+        }
+        var r = w.R;
+        var values = new List<Shown>
+        {
+            new("Mqp", w.Mqp, "kN·m"), new("wk", r.Wk * 1000, "mm"), new("wmax", r.Wmax * 1000, "mm"),
+            new("σs", r.SigmaS / 1000, "MPa"), new("x", r.X * 1000, "mm"), new("hc,ef", r.HcEff * 1000, "mm"),
+            new("ρp,eff", r.RhoEff * 100, "%"), new("s", r.Spacing * 1000, "mm"), new("sr,max", r.SrMax * 1000, "mm"), new("εsm−εcm", r.EpsDiff * 1e3, "‰"),
+            new("Mcr", r.Mcr, "kN·m"), new("As", Cm2(w.Bottom ? need[0] : need[1]), "cm²"),
+        };
+        var note = $"Quasi-permanent combination (slsq); exposure class {exposure} (wmax {Checks.F(r.Wmax * 1000, "0.###")} mm, Table 7.1N). "
+            + $"{(w.Bottom ? "Bottom" : "Top")} tension, {m.B:0.###} × {m.H:0.###} m; As the bars the bending check needs (at least As,min); "
+            + (r.Cracked ? (r.WideSpacing ? "wide bar spacing: eq. 7.14." : "cracked transformed section (7.3.4).") : "Mqp ≤ Mcr: uncracked.");
+        if (tension is { } tx)
+        {
+            values.Add(new("N tension", tx.N, "kN"));
+            note += $" Axial tension (N = {Checks.F(tx.N, "0.###")} kN) is present; the bending-only crack check does not include it, so the row is not verified.";
+        }
+        return new Check("concrete.crack", "Crack width", $"{N} 7.3.4, Table 7.1N", r.Utilisation, values, note, tension is null)
+            { Combination = w.Set.Key, CombinationName = w.Set.Name, X = w.X };
+    }
+
+    /// <summary>
+    /// A beam's deflection by calculation under the quasi-permanent SLS combinations (EN 1992-1-1 7.4.3): at each station along
+    /// the member the curvature interpolates between the uncracked and fully cracked transformed sections (ζ = 1 − β(Mcr/M)²,
+    /// eqs. 7.18-7.19) with the effective modulus Ec,eff = Ecm/(1 + φ) (eq. 7.20), integrated along the member relative to its ends
+    /// (or from the fixed end of a cantilever) and compared with L/250 of 7.4.1(4). The tension steel is the bars the bending
+    /// check needs at the face in tension (at least As,min). Axial tension and invalid geometry leave the row not verified.
+    /// </summary>
+    static Check CalculatedDeflection(ConcreteMember m, IReadOnlyList<ForceSet> quasi, double[] need)
+    {
+        var N = NormOf(m);
+        var c = m.C;
+        var d = m.H - c.Edge;
+        var d2 = c.Edge;
+        var cantilever = m.System == "cantilever";
+        var physicalLength = m.SourceLength > 0 ? m.SourceLength : m.L;
+        var split = m.SourceLength > 0 && m.SourceLength > m.L + 1e-6;
+        var span = cantilever ? 2 * physicalLength : physicalLength;
+        var limitOver = c.Ndp.DeflectionLimit;
+        var limit = span / limitOver;
+        var tensionLimit = 1e-3 * c.Fctm * 1000 * m.B * m.H;
+        (double N, ForceSet Set, double X)? tension = null;
+        (double My, ForceSet Set, double X)? weak = null;
+        foreach (var q in quasi)
+            foreach (var s in q.Sections)
+            {
+                if (s.N > tensionLimit && (tension is not { } t || s.N > t.N)) tension = (s.N, q, s.X);
+                if (Math.Abs(s.My) > 1e-6 && (weak is not { } wm || Math.Abs(s.My) > Math.Abs(wm.My))) weak = (s.My, q, s.X);
+            }
+        if (d <= 0 || d2 < 0 || m.B <= 0 || m.H <= 0 || need[0] <= 0 || need[1] <= 0 || !double.IsFinite(need[0]) || !double.IsFinite(need[1]))
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                [new("d", d * 1000, "mm"), new("limit", limit * 1000, "mm")],
+                $"Quasi-permanent combination (slsq); effective depth or section geometry is not positive, or no usable tension steel; deflection is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+        if (cantilever && !m.CantileverRootKnown)
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                [new("limit", limit * 1000, "mm")],
+                $"Quasi-permanent combination (slsq); the cantilever's restrained end is not identified, so calculated deflection is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+        if (split)
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                [new("L", physicalLength, "m"), new("piece", m.L, "m"), new("limit", limit * 1000, "mm")],
+                $"Quasi-permanent combination (slsq); the source beam ({Checks.F(physicalLength, "0.###")} m) is split into pieces, so calculated deflection over the whole span is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+        if (weak is { } wkMy)
+        {
+            var weakValues = new List<Shown> { new("My", wkMy.My, "kN·m"), new("limit", limit * 1000, "mm") };
+            if (tension is { } tw) weakValues.Add(new("N tension", tw.N, "kN"));
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0, weakValues,
+                $"Quasi-permanent combination (slsq). Weak-axis bending (My = {Checks.F(wkMy.My, "0.###")} kN·m) is present and the bending-only deflection check covers Mz only, so it is not verified.", false)
+                { Combination = wkMy.Set.Key, CombinationName = wkMy.Set.Name, X = wkMy.X };
+        }
+        (double W, double X, ForceSet Set)? best = null;
+        var anyMoment = false;
+        var unusable = false;
+        foreach (var q in quasi)
+        {
+            if (!q.Sections.Any(s => Math.Abs(s.Mz) > 1e-9)) continue;
+            anyMoment = true;
+            var bad = false;
+            double CurvatureAt(double x)
+            {
+                var mm = q.At(x).Mz;
+                if (Math.Abs(mm) < 1e-9) return 0;
+                var bottom = mm > 0;
+                var asT = bottom ? need[0] : need[1];
+                var as2 = bottom ? need[1] : need[0];
+                var r = ConcreteDesign.Curvature(m.B, m.H, d, d2, asT, as2, Math.Abs(mm), c);
+                if (r == null) { bad = true; return 0; }
+                return mm > 0 ? r.Curvature : -r.Curvature;
+            }
+            var (w, xw) = ConcreteDesign.DeflectionFromCurvature(CurvatureAt, m.L, cantilever, m.CantileverFixedAtStart);
+            if (bad) { unusable = true; continue; }
+            if (best is not { } b || w > b.W + 1e-12) best = (w, xw, q);
+        }
+        if (best is not { } wd)
+        {
+            if (!anyMoment && !unusable)
+            {
+                if (tension is { } tn)
+                    return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                        [new("N tension", tn.N, "kN"), new("limit", limit * 1000, "mm")],
+                        $"Quasi-permanent combination (slsq). Axial tension (N = {Checks.F(tn.N, "0.###")} kN) is present and the bending-only deflection check does not include it, so it is not verified.", false)
+                        { Combination = tn.Set.Key, CombinationName = tn.Set.Name, X = tn.X };
+                return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                    [new("w", 0, "mm"), new("limit", limit * 1000, "mm")],
+                    $"Quasi-permanent combination (slsq). No station had a quasi-permanent moment to read.")
+                    { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+            }
+            return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", 0,
+                [new("d", d * 1000, "mm"), new("limit", limit * 1000, "mm")],
+                $"Quasi-permanent combination (slsq); the section's effective depth or tension steel is not usable along the member, so deflection is not verified.", false)
+                { Combination = quasi[0].Key, CombinationName = quasi[0].Name };
+        }
+        var gov = wd.Set.Sections.MaxBy(s => Math.Abs(s.Mz));
+        var bottomFace = gov.Mz >= 0;
+        var asG = bottomFace ? need[0] : need[1];
+        var as2G = bottomFace ? need[1] : need[0];
+        var rG = ConcreteDesign.Curvature(m.B, m.H, d, d2, asG, as2G, Math.Abs(gov.Mz), c)!;
+        var phi = c.Ndp.Creep;
+        var beta = c.Ndp.BetaLong;
+        var values = new List<Shown>
+        {
+            new("w", wd.W * 1000, "mm"), new("limit", limit * 1000, "mm"), new("L", m.L, "m"),
+            new("φ", phi, ""), new("β", beta, ""), new("Ec,eff", rG.EcEff / 1e6, "GPa"),
+            new("Mqp", Math.Abs(gov.Mz), "kN·m"), new("Mcr", rG.Mcr, "kN·m"), new("x", rG.X * 1000, "mm"),
+            new("As", Cm2(asG), "cm²"),
+        };
+        var note = $"Quasi-permanent combination (slsq); cracked-section curvature interpolated by 7.4.3(3) (ζ = 1 − β(Mcr/M)²), integrated along the member relative to its ends; "
+            + $"creep through Ec,eff = Ecm/(1 + φ) (7.4.3(5), eq. 7.20) with φ = {Checks.F(phi, "0.###")} (the NDP profile's, default 2.0 indicative). "
+            + $"Limit L/{Checks.F(limitOver, "0.#")} (7.4.1(4)){(cantilever ? " on twice the cantilever's length" : "")}; shrinkage curvature (7.4.3(6)) not included.";
+        var done = tension is null;
+        if (tension is { } tx)
+        {
+            values.Add(new("N tension", tx.N, "kN"));
+            note += $" Axial tension (N = {Checks.F(tx.N, "0.###")} kN) is present; the bending-only deflection check does not include it, so the row is not verified.";
+        }
+        return new Check("concrete.deflectionCalc", "Deflection (by calculation)", $"{N} 7.4.3, 7.4.1", wd.W / limit, values, note, done)
+            { Combination = wd.Set.Key, CombinationName = wd.Set.Name, X = wd.X };
     }
 
     /// <summary>
@@ -136,6 +374,16 @@ public static class ConcreteMembers
             { Combination = gov[w]?.Key, CombinationName = gov[w]?.Name, X = (zones[w].From + zones[w].To) / 2 };
     }
 
+    /// <summary>
+    /// A section's axial stress σcp (MPa, compression positive) of 6.2.2(1): NEd/Ac, at most 0.2 fcd; a section in net tension
+    /// has it negative, lowering VRd,c. The engine's forces are kN and m, so σcp is the kN/m² of N/Ac over a thousand.
+    /// </summary>
+    static double SigmaCp(ConcreteMember m, Section s)
+    {
+        var c = m.C;
+        return Math.Min(-s.N / m.Ac / 1000, 0.2 * c.Fcd / 1000);
+    }
+
     /// <summary>A beam's bottom and top bars in one combination: the bending's, at least As,min.</summary>
     static (double Bottom, double Top) BeamBars(ConcreteMember m, ForceSet f)
     {
@@ -153,7 +401,7 @@ public static class ConcreteMembers
         var c = m.C;
         var d = m.H - c.Edge;
         var vEd = Math.Abs(s.Vy);
-        var (vrdc, _, _) = ConcreteDesign.VRdc(m.B, d, s.Mz >= 0 ? bottom : top, c);
+        var (vrdc, _, _) = ConcreteDesign.VRdc(m.B, d, s.Mz >= 0 ? bottom : top, c, SigmaCp(m, s));
         return ConcreteDesign.Stirrups(vEd, m.B, d, c) is { } st ? (vEd <= vrdc ? st.AswSMin : st.AswS) : double.PositiveInfinity;
     }
 
@@ -200,20 +448,79 @@ public static class ConcreteMembers
         var vs = f.Sections.MaxBy(s => Math.Abs(s.Vy));
         var vEd = Math.Abs(vs.Vy);
         var asl = vs.Mz >= 0 ? bottom : top;
-        var (vrdc, k, vmin) = ConcreteDesign.VRdc(m.B, d, asl, c);
+        var sigmaCp = SigmaCp(m, vs);
+        var (vrdc, k, vmin) = ConcreteDesign.VRdc(m.B, d, asl, c, sigmaCp);
         var st = ConcreteDesign.Stirrups(vEd, m.B, d, c);
         var vMax1 = ConcreteDesign.VRdMax(m.B, d, c.Ndp.CotThetaMin, c);
         if (st is { } s1)
         {
+            // The stirrups of every section, not only the one with the largest shear: σcp falls along a member, so a section with
+            // less shear and less compression can need the fuller links.
             var asws = vEd <= vrdc ? s1.AswSMin : s1.AswS;
-            need[3] = Math.Max(need[3], asws);
+            var required = asws;
+            foreach (var sec in f.Sections) required = Math.Max(required, StirrupNeed(m, sec, bottom, top));
+            need[3] = Math.Max(need[3], required);
             yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.2, 6.2.3, 9.2.2", vEd / vMax1,
-                [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("k", k, ""), new("cot θ", s1.CotTheta, ""), new("VRd,max", s1.VRdMax, "kN"), new("Asw/s", Cm2(asws), "cm²/m"), new("Asw/s,min", Cm2(s1.AswSMin), "cm²/m")],
-                (vEd <= vrdc ? "VEd ≤ VRd,c: the minimum stirrups. " : "") + "Utilisation: VEd over VRd,max. Torsion not checked.") { X = vs.X };
+                [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("k", k, ""), new("σcp", sigmaCp, "N/mm²"), new("cot θ", s1.CotTheta, ""), new("VRd,max", s1.VRdMax, "kN"), new("Asw/s", Cm2(required), "cm²/m"), new("Asw/s,min", Cm2(s1.AswSMin), "cm²/m")],
+                (vEd <= vrdc ? "VEd ≤ VRd,c: the minimum stirrups. " : "")
+                + (required > asws + 1e-12 ? "A section with less shear and less compression asks for the links above. " : "")
+                + "Utilisation: VEd over VRd,max. VRd,c takes σcp = NEd/Ac (6.2.2(1)); VRd,max is at αcw = 1. Torsion not checked.") { X = vs.X };
         }
         else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
+        // The web–flange junction of 6.2.4, where the beam carries a slab as its compression flange: the flange force grows with the
+        // shear at the section where the moment is sagging (the slab in compression); a hogging section has the slab in tension and
+        // the clause's tension-flange limits (cot θf ≤ 1.25), not taken here.
+        // A depth no cover leaves is no section to divide by: the junction would read a negative stress and pass.
+        if (m.SaggingB > m.B && Math.Max(m.Flange1, m.Flange2) > 0 && Math.Max(m.FlangeH1, m.FlangeH2) > 0 && d > 0)
+        {
+            var sagging = f.Sections.Where(s => s.Mz > 0).ToList();
+            if (sagging.Count > 0) yield return FlangeShear(m, sagging.MaxBy(s => Math.Abs(s.Vy)));
+        }
         if (Math.Abs(f.Tension) > 0.1 * m.Ac * c.Fcd || f.Compression > 0.1 * m.Ac * c.Fcd)
             yield return new Check("concrete.axial", "Axial force in a beam", N, 0, [new("N", Math.Max(f.Tension, f.Compression), "kN")], "The beam carries an axial force over 0.1 Ac fcd: check it as a column.", false);
+    }
+
+    /// <summary>
+    /// The web–flange shear of 6.2.4 at the section of the flange's largest growth (its sagging moment's largest shear), each
+    /// overhang against the web with its own slab's depth, the worse junction shown. The check shows the stress, what 6.2.4(6)
+    /// excuses and, past it, the transverse bars 6.2.4(4) asks for; its utilisation is vEd over the strut's capacity, so it fails
+    /// only where the concrete cannot carry the shear (the bars, once laid, do the rest), and its note says what is left out.
+    /// </summary>
+    static Check FlangeShear(ConcreteMember m, Section at)
+    {
+        var N = NormOf(m);
+        var c = m.C;
+        var d = m.H - c.Edge;
+        // One junction per side, with that side's overhang and slab; the one that asks more of the flange governs.
+        var sides = new[] { (Side: m.Flange1, Hf: m.FlangeH1), (Side: m.Flange2, Hf: m.FlangeH2) }
+            .Where(x => x.Side > 0 && x.Hf > 0)
+            .Select(x => (x.Side, x.Hf, W: ConcreteDesign.WebFlange(m.B, m.SaggingB, x.Side, x.Hf, d, at.Vy, c)))
+            .ToList();
+        // Two overhangs, two junctions, and each carries its share: the utilisation is the higher of the two stresses over the
+        // struts, the bars are the more the two ask for (the values shown are the higher-stressed side's), and the note names the
+        // side the bars come from when it is the other one.
+        var (side, hf, ws) = (sides[0].Side, sides[0].Hf, sides[0].W);
+        foreach (var s in sides) if (s.W.Utilisation > ws.Utilisation) (side, hf, ws) = (s.Side, s.Hf, s.W);
+        var (barsSide, barsHf, bars) = (side, hf, ws.AsfS);
+        foreach (var s in sides) if (s.W.AsfS > bars) (barsSide, barsHf, bars) = (s.Side, s.Hf, s.W.AsfS);
+        var values = new List<Shown>
+        {
+            new("VEd", Math.Abs(at.Vy), "kN"), new("vEd", ws.VEd, "kN/m²"), new("b_i", side, "m"), new("h_f", hf, "m"),
+            new("fctd", ws.Fctd, "kN/m²"), new("k fctd", ws.Limit, "kN/m²"), new("cot θf", ws.CotThetaF, ""),
+            new("vRd,max", ws.VRdMax, "kN/m²"), new("Asf/sf", Cm2(bars), "cm²/m"),
+        };
+        return new Check("concrete.flangeShear", "Shear between web and flange (T-beam)", $"{N} 6.2.4", ws.Utilisation, values,
+            (ws.Utilisation > 1
+                ? "vEd is over the compression strut's capacity even at cot θf = 1: the flange is too thin or the web too narrow (6.2.4(4), eq. 6.22). Even the bars do not help. "
+                : ws.VEd <= ws.Limit
+                    ? "vEd ≤ k fctd: no transverse bars above flexure's (6.2.4(6)). "
+                    : $"vEd over k fctd: transverse bars of Asf/sf = {F(Cm2(bars), "0.##")} cm²/m are needed over the flange's length (6.2.4(4)). ")
+            + "Utilisation: vEd over the strut's capacity; the bars are designed, not read from the model. "
+            + (sides.Select(x => x.Hf).Distinct().Count() > 1 ? "Each overhang is checked with its own slab's depth, the worse stress shown. " : "")
+            + (sides.Count > 1 && bars > ws.AsfS + 1e-12
+                ? $"The other overhang, b_i {F(barsSide, "0.###")} m and h_f {F(barsHf, "0.###")} m, needs the links above, where this side needs {F(Cm2(ws.AsfS), "0.##")} cm²/m. "
+                : "")
+            + "The flange force grows as V/z of the sagging moment's largest shear, z = 0.9 d; combined transverse bending (6.2.4(5)), a tension flange and 6.2.4(7)'s anchorage are not taken.") { X = at.X };
     }
 
     /// <summary>The design moment about one axis (5.8.8): end moments M01, M02, the largest along, e0, the imperfection l0/400 and the second order M2.</summary>
@@ -279,16 +586,33 @@ public static class ConcreteMembers
              new("As required", Cm2(need2), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")],
             (found == null ? "Over 4 %: the section is too small. " : "") + (last.SY || last.SZ ? "Slender: second order by nominal curvature, Kφ = 1 (creep not taken). " : "First order only: λ ≤ λlim. ") +
             "e0 = max(h/30, 20 mm), imperfection l0/400; bars symmetric, half on each face; utilisation: the bars needed over As,max. " + m.LengthsSource);
-        // Shear in a column: the larger of the two directions with the minimum stirrups.
+        // Shear in a column: the larger of the two directions, at the section where it is largest, VRd,c with that section's axial
+        // stress deciding whether the shear asks for more than 9.5.3's minimum links; ρl is the bars on the tension side, half the
+        // symmetric pair the check designs.
+        var vs = f.Sections.MaxBy(s => Math.Max(Math.Abs(s.Vy), Math.Abs(s.Vz)));
         var vEd = Math.Max(f.MaxAbs(1), f.MaxAbs(2));
         var d = m.H - c.Edge;
+        var sigmaCp = SigmaCp(m, vs);
+        var (vrdc, _, _) = ConcreteDesign.VRdc(Math.Min(m.B, m.H), d, need2 / 2, c, sigmaCp);
         var vMax1 = ConcreteDesign.VRdMax(Math.Min(m.B, m.H), d, c.Ndp.CotThetaMin, c);
         if (ConcreteDesign.Stirrups(vEd, Math.Min(m.B, m.H), d, c) is { } st)
         {
-            need[3] = Math.Max(need[3], st.AswS);
-            yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("cot θ", st.CotTheta, ""), new("Asw/s", Cm2(st.AswS), "cm²/m")],
-                "Axial compression's benefit (σcp) not taken.");
+            // As in a beam: σcp varies along the column, so every section's shear is checked for its links, not only the worst one's.
+            var asws = vEd <= vrdc ? st.AswSMin : st.AswS;
+            var required = asws;
+            foreach (var sec in f.Sections)
+            {
+                var v = Math.Max(Math.Abs(sec.Vy), Math.Abs(sec.Vz));
+                var (rc, _, _) = ConcreteDesign.VRdc(Math.Min(m.B, m.H), d, need2 / 2, c, SigmaCp(m, sec));
+                if (ConcreteDesign.Stirrups(v, Math.Min(m.B, m.H), d, c) is { } s2) required = Math.Max(required, v <= rc ? s2.AswSMin : s2.AswS);
+            }
+            need[3] = Math.Max(need[3], required);
+            yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.2, 6.2.3, 9.5.3", vEd / vMax1,
+                [new("VEd", vEd, "kN"), new("VRd,c", vrdc, "kN"), new("σcp", sigmaCp, "N/mm²"), new("cot θ", st.CotTheta, ""), new("Asw/s", Cm2(required), "cm²/m"), new("Asw/s,min", Cm2(st.AswSMin), "cm²/m")],
+                (vEd <= vrdc ? "VEd ≤ VRd,c: 9.5.3's minimum links. " : "")
+                + (required > asws + 1e-12 ? "A section with less shear and less compression asks for the links above. " : "")
+                + "VRd,c takes σcp = NEd/Ac (6.2.2(1)) with half the bars as ρl; VRd,max is at αcw = 1.") { X = vs.X };
         }
-        else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.");
+        else yield return new Check("concrete.shear", "Shear (stirrups)", $"{N} 6.2.3", vEd / vMax1, [new("VEd", vEd, "kN"), new("VRd,max", vMax1, "kN")], "VEd over VRd,max: the section is too small.") { X = vs.X };
     }
 }

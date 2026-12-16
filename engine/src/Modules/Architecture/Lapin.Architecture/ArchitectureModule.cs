@@ -898,12 +898,16 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("finishHatch", "Show floor finish hatch", "bool"),
             // What the room's ceiling is (issue #145): absent, the slab above (as before); „falseCeiling”, the false ceiling over it when it has one.
             new(RoomFinishes.CeilingFromKey, "Ceiling", "choice", Choices: ["slab", RoomFinishes.FalseCeilingValue]),
+            // An outdoor space's own configurator (docs/plan-space-layout.md §1.11, decision 3591): shown only on one.
+            .. SpaceLayout.OutdoorSpaces.Fields,
         ], Rooms.Color));
         r.Geometry(Rooms.Class, Rooms.Geometry);
         r.Quantities(Rooms.Class, Rooms.Quantities);
         ColorSchemes.Register(r);
         // Area plans (forum topic 385, decision 1192): area schemes, areas of their own, area plans, legends and schedules.
         AreaPlans.Register(r);
+        // Space layout (docs/plan-space-layout.md, decisions 3581–3591): a house from cuts and blocks on the axes, read and built.
+        SpaceLayout.SpaceLayouts.Register(r);
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });

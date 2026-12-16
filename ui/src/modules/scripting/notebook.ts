@@ -8,6 +8,7 @@
  *   # %% [result] id="loads"           → a result cell (decision 3503): only its marker; what fills it (`lapin.out`) is kept by the engine
  *   # %% [refs]                        → references picked in the model (`lapin.ref.*` lines Lapin writes; Python, runnable: refs.ts)
  *   # %% [calc] id="beam"              → calculation lines with units (lines prefixed with `# `; decision 3506: calc.ts), evaluated by the engine
+ *   # %% [layout] id="house"           → a space layout's text (lines prefixed with `# `; docs/plan-space-layout.md: layout.ts), read by the engine
  *
  * A marker may carry Jupytext-style metadata (docs/plan-python-notebook-2.md §1.1, decision 3500):
  * `# %% id="k7f2"`, `# %% [prompt] id="p1" wrote="a1,a2"`, and the flags `nocontext`, `replace`, `append`.
@@ -19,8 +20,9 @@
 
 import { describeRefs, parseRefs, type RefLookup } from './refs';
 import { calcNames, calcPython, calcSummary, type CalcInputs, type CalcResult } from './calc';
+import { layoutPython, layoutSummary, type LayoutRead } from './layout';
 
-export type CellKind = 'code' | 'markdown' | 'prompt' | 'result' | 'refs' | 'calc';
+export type CellKind = 'code' | 'markdown' | 'prompt' | 'result' | 'refs' | 'calc' | 'layout';
 
 /** Whether a cell is Python that runs: a code cell, or a reference cell (decision 3504). */
 export const isRunnable = (c: Pick<NotebookCell, 'kind'>): boolean => c.kind === 'code' || c.kind === 'refs';
@@ -63,6 +65,8 @@ export interface NotebookCell {
   /** A calc cell: what its lines gave at its last evaluation (calc.ts), and the values from Python it read; never written into the file. */
   calc?: CalcResult | null;
   calcInputs?: CalcInputs;
+  /** A layout cell: what the engine read of it at its last Run (layout.ts); never written into the file. */
+  layout?: LayoutRead | null;
 }
 
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -86,7 +90,7 @@ export function createCell(kind: CellKind, source = '', taken: Iterable<string> 
 export const isValidCellId = (id: string): boolean => ID_RE.test(id);
 
 /** Matches a percent-format cell delimiter line: `# %%`, `# %% [markdown]`, `# %% [prompt] id="p1"`, `# %% [code]`. */
-const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result|refs|calc)\])?(?:\s+(.*))?$/i;
+const DELIMITER_RE = /^#\s*%%(?:\s+\[(code|markdown|prompt|result|refs|calc|layout)\])?(?:\s+(.*))?$/i;
 
 interface MarkerMeta {
   id?: string;
@@ -242,7 +246,7 @@ export function serializeNotebook(cells: readonly NotebookCell[]): string {
 export function runCode(c: NotebookCell): string | null {
   if (!c.source.trim()) return null;
   if (isRunnable(c)) return c.source;
-  return c.kind === 'calc' ? calcPython(c) : null;
+  return c.kind === 'calc' ? calcPython(c) : c.kind === 'layout' ? layoutPython(c) : null;
 }
 
 /** Combine all non-empty code cells (and calc cells, as their call) into a single executable Python script (for Run All in one undo step). */
@@ -325,6 +329,9 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
         full: `Calculation (its names are Python floats in SI below it${names.length ? `: ${names.join(', ')}` : ''}):\n${calcSummary(c)}`,
         short: `Calculation: ${names.join(', ') || firstLine(c.source)}`,
       });
+    } else if (c.kind === 'layout') {
+      // A space layout (docs/plan-space-layout.md): its text, the name it binds, its spaces' areas when read.
+      entries.push({ full: layoutSummary(c), short: `Space layout ${c.id}: ${firstLine(c.source)}` });
     } else if (c.kind === 'refs') {
       // A reference cell: what each name holds (decision 3504), so a prompt may name them.
       const about = describeRefs(c.source, lookup);
@@ -343,7 +350,8 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
         const a = cells[j];
         if (a.kind === 'result' && !a.noContext && a.summary?.trim()) { parts.push(`Result ${a.id}:\n${a.summary.trim()}`); continue; }
         if (a.noContext || !a.source.trim()) continue;
-        parts.push(a.kind === 'markdown' ? `Note:\n${a.source.trim()}` : fence(a.source));
+        // A layout it wrote is told as a layout cell is (its name, areas and failing checks), so a prompt can fix it.
+        parts.push(a.kind === 'markdown' ? `Note:\n${a.source.trim()}` : a.kind === 'layout' ? layoutSummary(a) : fence(a.source));
       }
       const req = `Request: ${c.source.trim()}`;
       const firstCode = answer.map((j) => cells[j]).find((a) => a.kind === 'code' && a.source.trim());
@@ -376,19 +384,29 @@ export function promptContext(cells: readonly NotebookCell[], cellId: string, bu
   return kept.join('\n\n');
 }
 
-/** One cell of an answer made of several cells. */
-export interface AnswerPart { kind: 'code' | 'markdown' | 'result'; source: string }
+/** One cell of an answer made of several cells; a layout cell (docs/plan-space-layout.md, stage 4) may name its id. */
+export interface AnswerPart { kind: 'code' | 'markdown' | 'result' | 'layout'; source: string; id?: string }
 
 /** Split a model's answer at its `# %%` markers into cells (a plain answer is one code cell). */
 export function splitAnswer(code: string): AnswerPart[] {
-  const parts: AnswerPart[] = parseNotebook(code).map((c) => ({ kind: c.kind === 'markdown' || c.kind === 'result' ? c.kind : 'code', source: c.source }));
+  const parts: AnswerPart[] = parseNotebook(code).map((c) => (
+    c.kind === 'layout'
+      ? { kind: 'layout' as const, source: c.source, ...(hasMarkerId(code, c.id) ? { id: c.id } : {}) }
+      : { kind: c.kind === 'markdown' || c.kind === 'result' ? c.kind : 'code', source: c.source }));
   while (parts.length > 1 && parts[parts.length - 1].kind !== 'result' && !parts[parts.length - 1].source.trim()) parts.pop();
   return parts.length ? parts : [{ kind: 'code', source: '' }];
+}
+
+/** Whether the answer's text gave a cell this id on its marker (parseNotebook makes one up otherwise). */
+function hasMarkerId(code: string, id: string): boolean {
+  return new RegExp(`^#\\s*%%.*\\bid="${id.replace(/[^A-Za-z0-9_-]/g, '')}"`, 'm').test(code);
 }
 
 /**
  * Put an answer's cells right below the prompt `promptId`, in place of the `owned` cells it wrote before
  * (an owned cell of the same kind at the same position keeps its id). The prompt remembers the new ids.
+ * A layout part naming the id of a layout cell the prompt did not write (one above it: "fix the failing checks")
+ * rewrites that cell in place; naming a free id, the new cell takes it, so the code below finds it by its name.
  */
 export function applyAnswer(
   cells: readonly NotebookCell[],
@@ -399,7 +417,19 @@ export function applyAnswer(
   const pIdx = cells.findIndex((c) => c.id === promptId);
   if (pIdx < 0) return { cells: [...cells], ids: [...owned] };
   const old = new Map(cells.filter((c) => owned.includes(c.id)).map((c) => [c.id, c]));
-  const rest = cells.filter((c) => !old.has(c.id));
+  let rest = cells.filter((c) => !old.has(c.id));
+  // Layout parts that rewrite a layout cell outside the answer, in place.
+  const inPlace = new Map<string, string>();
+  for (const part of parts) {
+    if (part.kind === 'layout' && part.id && !old.has(part.id) && rest.some((c) => c.id === part.id && c.kind === 'layout' && c.id !== promptId)) {
+      inPlace.set(part.id, part.source);
+    }
+  }
+  if (inPlace.size) {
+    rest = rest.map((c) => (inPlace.has(c.id) && c.source !== inPlace.get(c.id)
+      ? { ...c, source: inPlace.get(c.id)!, stale: c.layout || c.execCount != null ? true : c.stale } : c));
+    parts = parts.filter((p) => !(p.kind === 'layout' && p.id && inPlace.has(p.id)));
+  }
   const taken = new Set(rest.map((c) => c.id));
   const made: NotebookCell[] = parts.map((part, i) => {
     const prev = old.get(owned[i] ?? '');
@@ -408,10 +438,15 @@ export function applyAnswer(
       return prev.source === part.source ? prev : { ...prev, source: part.source, stale: prev.execCount != null ? true : prev.stale };
     }
     const cell = createCell(part.kind, part.source, taken);
+    if (part.id && isValidCellId(part.id) && !taken.has(part.id) && !old.has(part.id)) cell.id = part.id;
+    else if (part.id && prev?.id === part.id) cell.id = part.id;
     taken.add(cell.id);
     return cell;
   });
-  const at = rest.findIndex((c) => c.id === promptId) + 1;
+  // A layout cell right below the prompt, rewritten in place: the answer's other cells (the code that builds it) go after it,
+  // so a Run all reads the layout before building it (docs/plan-space-layout.md, stage 6).
+  const below = rest.findIndex((c) => c.id === promptId) + 1;
+  const at = rest[below] && inPlace.has(rest[below].id) ? below + 1 : below;
   const ids = made.map((c) => c.id);
   const next = [...rest.slice(0, at), ...made, ...rest.slice(at)].map((c) => (c.id === promptId ? { ...c, wrote: ids } : c));
   return { cells: next, ids };
@@ -421,7 +456,9 @@ export function applyAnswer(
 export function ownedAnswerIds(cells: readonly NotebookCell[], promptIndex: number): string[] {
   const wrote = cells[promptIndex]?.wrote ?? [];
   const ids: string[] = [];
-  for (let j = promptIndex + 1; j < cells.length && wrote.includes(cells[j].id); j++) ids.push(cells[j].id);
+  // Past a layout cell right below the prompt that the answer rewrote in place (applyAnswer puts the rest after it).
+  const start = cells[promptIndex + 1]?.kind === 'layout' && !wrote.includes(cells[promptIndex + 1].id) && wrote.includes(cells[promptIndex + 2]?.id ?? '') ? promptIndex + 2 : promptIndex + 1;
+  for (let j = start; j < cells.length && wrote.includes(cells[j].id); j++) ids.push(cells[j].id);
   if (ids.length) return ids;
   const t = targetCodeCellIndex(cells, promptIndex);
   return t === null ? [] : [cells[t].id];

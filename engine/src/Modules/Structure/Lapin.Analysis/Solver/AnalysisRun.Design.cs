@@ -55,9 +55,16 @@ public sealed partial class AnalysisRun
     }
 
     /// <summary>A member's internal forces in each ultimate combination (and seismic bound): at 21 points and where the extremes are.</summary>
-    public List<ForceSet> MemberForces(int member)
+    public List<ForceSet> MemberForces(int member) => MemberForces(member, Uls());
+
+    /// <summary>
+    /// A member's internal forces in each quasi-permanent SLS combination (slsq): what EN 1992-1-1 7.3.4's crack width reads.
+    /// Empty when the model has no quasi-permanent combination.
+    /// </summary>
+    public List<ForceSet> MemberQuasiPermanentForces(int member) => MemberForces(member, Slsq());
+
+    List<ForceSet> MemberForces(int member, DesignSets u)
     {
-        var u = Uls();
         var l = Problem.Members[member].L;
         var o = new List<ForceSet>();
         for (var i = 0; i < u.States.Count; i++)
@@ -67,6 +74,88 @@ public sealed partial class AnalysisRun
             foreach (var ex in MemberExtremes(member, s.Elements)) { xs.Add(ex.XMax); xs.Add(ex.XMin); }
             var secs = xs.Select(x => Math.Clamp(x, 0, l)).Distinct().Order().Select(x => MemberAt(member, s, x)).ToList();
             o.Add(new ForceSet(u.Sets[i].Key, u.Sets[i].Name, secs, l) { Duration = u.Durations[i], Seismic = u.Seismic[i] });
+        }
+        return o;
+    }
+
+    DesignSets? _slsq;
+
+    /// <summary>The quasi-permanent SLS combinations (slsq, EN 1990 6.5.3) as states: crack control's load combination.</summary>
+    DesignSets Slsq()
+    {
+        lock (_gate)
+        {
+            if (_slsq != null) return _slsq;
+            var sets = QuasiSelection().Sets;
+            var sel = new Selection("envelope", "slsq", "SLS quasi-permanent", sets);
+            var states = States(sel);
+            return _slsq = new DesignSets(sets, states, sets.Select(_ => "long").ToList(), sets.Select(_ => false).ToList());
+        }
+    }
+
+    /// <summary>The quasi-permanent SLS combinations as factors on the cases; empty when the model has none.</summary>
+    Selection QuasiSelection()
+    {
+        var list = Combinations.Where(c => c.Kind == UserCombinations.SlsQuasi && !Failed(c.Key)).ToList();
+        return new Selection("envelope", "slsq", "SLS quasi-permanent", list.SelectMany(SetsOf).ToList());
+    }
+
+    List<ShellForces[]>? _slsqNodal;
+
+    /// <summary>The shells' recovered values at their nodes in each quasi-permanent SLS combination (crack control, 7.3.4).</summary>
+    public List<ShellForces[]> SlsqShellNodal()
+    {
+        lock (_gate)
+            return _slsqNodal ??= SetsNodal(QuasiSelection()).Select(x => x.F).ToList();
+    }
+
+    /// <summary>The quasi-permanent combinations' keys and names (in the order <see cref="SlsqShellNodal"/> returns them).</summary>
+    public List<(string Key, string Name)> SlsqCombinations() => QuasiSelection().Sets.Select(s => (s.Key, s.Name)).ToList();
+
+    /// <summary>One bar end at a joint: its member, the end (0 the start, 1 the far end) and the factor that turns the section's forces there into the joint's own action.</summary>
+    public readonly record struct JointEnd(int Member, int End, double Action);
+
+    /// <summary>What the bar ends at a joint hand it: the axial force (kN) and the plan moment's components along a reference bar's axes 2 and 3 (kN·m, <c>M2</c> along its Ey and <c>M3</c> along its Ez).</summary>
+    public readonly record struct JointAction(double N, double M2, double M3);
+
+    /// <summary>
+    /// What the bar ends at a joint hand it in each ultimate combination (and seismic bound), in the order of <see cref="MemberForces"/>'s
+    /// sets, the moment given on the axes of <paramref name="reference"/> (a member of the joint, a column's own turned axes).
+    /// Each end's section moments are turned into the plan, summed, and projected on the reference's axes 2 and 3; a static set
+    /// sums them signed. A seismic bound adds ± AEd of the joint's own action: the ends' actions summed mode by mode and combined
+    /// on those axes, where each mode's value still has its sign. A section's AEd is a magnitude without one, so summing the ends'
+    /// AEd would cancel the pieces that act the same way and add those that act against each other, whatever the modes did, and
+    /// combining on the plan axes first would lose the sign a turned column's axes need to project them back.
+    /// </summary>
+    public List<JointAction> JointActions(IReadOnlyList<JointEnd> ends, int reference)
+    {
+        var u = Uls();
+        var r = Problem.Members[reference];
+        double At(JointEnd e) => e.End == 0 ? 0 : Problem.Members[e.Member].L;
+        JointAction Sum(Func<JointEnd, Section> section)
+        {
+            double n = 0, mx = 0, my = 0;
+            foreach (var e in ends)
+            {
+                var (s, m) = (section(e), Problem.Members[e.Member]);
+                n += e.Action * s.N;
+                mx += e.Action * (s.My * m.Ey.X + s.Mz * m.Ez.X);
+                my += e.Action * (s.My * m.Ey.Y + s.Mz * m.Ez.Y);
+            }
+            return new JointAction(n, mx * r.Ey.X + my * r.Ey.Y, mx * r.Ez.X + my * r.Ez.Y);
+        }
+        double[]? aed = null;
+        var o = new List<JointAction>();
+        foreach (var s in u.States)
+        {
+            var gravity = Sum(e => MemberAt(e.Member, s.Elements, At(e)));
+            if (s.Seismic is not { } sp) { o.Add(gravity); continue; }
+            aed ??= sp.Run.Combine(c =>
+            {
+                var a = Sum(e => sp.Run.MemberAt(e.Member, c, At(e)));
+                return [a.N, a.M2, a.M3];
+            });
+            o.Add(new JointAction(gravity.N + s.Sign * aed[0], gravity.M2 + s.Sign * aed[1], gravity.M3 + s.Sign * aed[2]));
         }
         return o;
     }
