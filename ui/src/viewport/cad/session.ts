@@ -25,7 +25,7 @@ import { arcThrough, arcTangent, bounds, bulgeAboutCentre, bulgeOfRadius, bulgeT
 import { mapShape } from '../insetMap';
 import { tp } from './prompts';
 import { SNAP_CODES, type SnapOverride } from './snaps';
-import { COMPOUND_CODES, type Compound } from './snapCompound';
+import { COMPOUND_CODES, type Compound } from './snapCompoundTypes';
 import { liveBegin, liveEnd } from '../liveInput';
 import { previousRef } from '../angleDims';
 import { traceBegin, traceEnd } from '../moveTrace';
