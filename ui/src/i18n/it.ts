@@ -266,6 +266,18 @@ export const IT: Record<string, string> = {
   "Menus instead of the ribbon": "Menu al posto della barra multifunzione",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Nasconde le schede e gli strumenti della barra multifunzione: ogni strumento è nei menu. Finestra → Menu al posto della barra multifunzione riporta la barra.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "File, Modifica, Vista, Progetto, Documentazione… come menu sopra la barra multifunzione.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Solaio nervato (monodirezionale)",
+  "Rib spacing (m)": "Interasse delle nervature (m)",
+  "Rib width (m)": "Larghezza della nervatura (m)",
+  "Flange thickness (m)": "Spessore della soletta (m)",
+  "Rib angle (°)": "Angolo delle nervature (°)",
+  "Rib span (m)": "Luce delle nervature (m)",
+  "Cross ribs' clear spacing (m)": "Distanza libera delle nervature trasversali (m)",
+  "Blocks between the ribs": "Blocchi tra le nervature",
+  "Permanent blocks": "Blocchi permanenti",
+  "No permanent blocks": "Nessun blocco permanente",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Interasse, larghezza e soletta insieme fanno del solaio un solaio nervato monodirezionale, verificato come le sue nervature. Un solaio in travetti e pignatte le fornisce da sé; un valore qui ha la precedenza. Vuoto: quello del tipo di solaio, altrimenti una lastra piena.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Altezza e spessore sono quelli del profilo: u fuori dalla faccia del muro, v in alto dal pavimento, il punto d’inserimento sulla faccia al pavimento. Cambiare il profilo (Gestisci → Profili) cambia tutti i battiscopa del tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).

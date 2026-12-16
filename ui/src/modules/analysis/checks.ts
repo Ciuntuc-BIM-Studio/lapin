@@ -319,14 +319,15 @@ export function barReinforcementText(r: BarReinforcementDto): { label: string; v
 
 // ── The design values ──
 
-export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string }
+export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string }
 
 /** The element's own design values as the attribute holds them (anything else dropped). */
 export function ownDesign(attr: unknown): OwnDesign {
   if (!attr || typeof attr !== 'object') return {};
   const a = attr as Record<string, unknown>;
   const n = (k: string): number | undefined => (typeof a[k] === 'number' && Number.isFinite(a[k]) ? (a[k] as number) : undefined);
-  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined };
+  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined,
+    ribSpacing: n('ribSpacing'), ribWidth: n('ribWidth'), ribFlange: n('ribFlange'), ribAngle: n('ribAngle'), ribSpan: n('ribSpan'), ribTransverse: n('ribTransverse'), ribBlocks: typeof a.ribBlocks === 'string' ? a.ribBlocks : undefined };
 }
 
 /** A number typed: empty is null (the default again), a number as typed (a comma too), anything else undefined (not applied). */

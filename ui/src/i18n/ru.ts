@@ -266,6 +266,18 @@ export const RU: Record<string, string> = {
   "Menus instead of the ribbon": "Меню вместо ленты",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Скрывает вкладки и инструменты ленты: каждый инструмент есть в меню. Окно → Меню вместо ленты возвращает ленту.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Правка, Вид, Проектирование, Документация… в виде меню над лентой.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ребристая плита (однонаправленная)",
+  "Rib spacing (m)": "Шаг рёбер (m)",
+  "Rib width (m)": "Ширина ребра (m)",
+  "Flange thickness (m)": "Толщина полки (m)",
+  "Rib angle (°)": "Угол рёбер (°)",
+  "Rib span (m)": "Пролёт рёбер (m)",
+  "Cross ribs' clear spacing (m)": "Расстояние в свету между поперечными рёбрами (m)",
+  "Blocks between the ribs": "Блоки между рёбрами",
+  "Permanent blocks": "Постоянные блоки",
+  "No permanent blocks": "Без постоянных блоков",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Шаг, ширина и полка вместе делают плиту однонаправленной ребристой, и её проверяют как рёбра. Балочно-блочное перекрытие задаёт их само; значение здесь имеет приоритет. Пусто: значения типа перекрытия, иначе сплошная плита.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Высота и толщина берутся из профиля: u наружу от грани стены, v вверх от пола, точка вставки на грани у пола. Изменение профиля (Управление → Профили) меняет все плинтусы этого типа.",
   // The profile manager (docs/plan-profile-manager.md, P1).

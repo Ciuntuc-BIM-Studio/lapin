@@ -264,6 +264,18 @@ export const RO: Record<string, string> = {
   "Menus instead of the ribbon": "Meniuri în loc de ribbon",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Ascunde filele și uneltele ribbon-ului: fiecare unealtă e în meniuri. Fereastră → Meniuri în loc de ribbon aduce ribbon-ul înapoi.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Fișier, Editare, Vizualizare, Proiectare, Documentare… ca meniuri deasupra ribbon-ului.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Planșeu nervurat (pe o direcție)",
+  "Rib spacing (m)": "Distanța dintre nervuri (m)",
+  "Rib width (m)": "Lățimea nervurii (m)",
+  "Flange thickness (m)": "Grosimea plăcii superioare (m)",
+  "Rib angle (°)": "Unghiul nervurilor (°)",
+  "Rib span (m)": "Deschiderea nervurilor (m)",
+  "Cross ribs' clear spacing (m)": "Distanța liberă dintre nervurile transversale (m)",
+  "Blocks between the ribs": "Blocuri între nervuri",
+  "Permanent blocks": "Blocuri permanente",
+  "No permanent blocks": "Fără blocuri permanente",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Distanța, lățimea și placa superioară la un loc fac din planșeu un planșeu nervurat pe o direcție, verificat ca nervurile lui. Un planșeu din grinzi și blocuri le dă singur; o valoare de aici are întâietate. Gol: cele ale tipului de planșeu, altfel o placă plină.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
   // The profile manager (docs/plan-profile-manager.md, P1).

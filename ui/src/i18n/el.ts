@@ -265,6 +265,18 @@ export const EL: Record<string, string> = {
   "Menus instead of the ribbon": "Μενού αντί για την κορδέλα",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Κρύβει τις καρτέλες και τα εργαλεία της κορδέλας: κάθε εργαλείο βρίσκεται στα μενού. Παράθυρο → Μενού αντί για την κορδέλα επαναφέρει την κορδέλα.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Αρχείο, Επεξεργασία, Προβολή, Σχεδιασμός, Τεκμηρίωση… ως μενού πάνω από την κορδέλα.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Πλάκα με νευρώσεις (μονής διεύθυνσης)",
+  "Rib spacing (m)": "Απόσταση νευρώσεων (m)",
+  "Rib width (m)": "Πλάτος νεύρωσης (m)",
+  "Flange thickness (m)": "Πάχος πέλματος (m)",
+  "Rib angle (°)": "Γωνία νευρώσεων (°)",
+  "Rib span (m)": "Άνοιγμα νευρώσεων (m)",
+  "Cross ribs' clear spacing (m)": "Καθαρή απόσταση εγκάρσιων νευρώσεων (m)",
+  "Blocks between the ribs": "Μπλοκ ανάμεσα στις νευρώσεις",
+  "Permanent blocks": "Μόνιμα μπλοκ",
+  "No permanent blocks": "Χωρίς μόνιμα μπλοκ",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Η απόσταση, το πλάτος και το πέλμα μαζί κάνουν την πλάκα πλάκα με νευρώσεις μονής διεύθυνσης, που ελέγχεται όπως οι νευρώσεις της. Μια πλάκα με δοκίδες και στοιχεία πλήρωσης τα δίνει μόνη της· μια τιμή εδώ υπερισχύει. Κενό: του τύπου της πλάκας, αλλιώς συμπαγής πλάκα.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Το ύψος και το πάχος είναι του προφίλ: u έξω από την όψη του τοίχου, v προς τα πάνω από το δάπεδο, το σημείο εισαγωγής στην όψη στο δάπεδο. Η αλλαγή του προφίλ (Διαχείριση → Προφίλ) αλλάζει όλα τα σοβατεπί του τύπου.",
   // The profile manager (docs/plan-profile-manager.md, P1).

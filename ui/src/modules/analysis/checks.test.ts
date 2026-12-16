@@ -146,6 +146,10 @@ describe('an element\'s checks and design values', () => {
   it('reads the own design values and drops what is not a number', () => {
     expect(ownDesign({ ky: 0.7, lcrZ: 'x', serviceClass: 2, system: 'end', junk: 1 })).toEqual({ ky: 0.7, kz: undefined, lcrY: undefined, lcrZ: undefined, llt: undefined, serviceClass: 2, system: 'end' });
     expect(ownDesign(null)).toEqual({});
+    // A ribbed slab's own ribs, as analysis.setDesign keeps them (issue #120): numbers as numbers, the blocks as their word.
+    expect(ownDesign({ ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes', ribJunk: 3 })).toEqual({
+      ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 90, ribSpan: 4.3, ribTransverse: 1.5, ribBlocks: 'yes',
+    });
   });
   it('reads a typed value: empty is the default, a comma is a point, words are refused', () => {
     expect(parseDesignValue('')).toBeNull();

@@ -266,6 +266,18 @@ export const FR: Record<string, string> = {
   "Menus instead of the ribbon": "Menus à la place du ruban",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Masque les onglets et les outils du ruban: chaque outil est dans les menus. Fenêtre → Menus à la place du ruban rétablit le ruban.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Fichier, Édition, Affichage, Conception, Documentation… en menus au-dessus du ruban.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Dalle nervurée (unidirectionnelle)",
+  "Rib spacing (m)": "Entraxe des nervures (m)",
+  "Rib width (m)": "Largeur des nervures (m)",
+  "Flange thickness (m)": "Épaisseur de la table (m)",
+  "Rib angle (°)": "Angle des nervures (°)",
+  "Rib span (m)": "Portée des nervures (m)",
+  "Cross ribs' clear spacing (m)": "Distance libre entre nervures transversales (m)",
+  "Blocks between the ribs": "Entrevous entre les nervures",
+  "Permanent blocks": "Entrevous permanents",
+  "No permanent blocks": "Pas d'entrevous permanents",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "L'entraxe, la largeur et la table réunis font de la dalle un plancher nervuré unidirectionnel, vérifié comme ses nervures. Un plancher à poutrelles et entrevous les donne lui-même ; une valeur saisie ici l'emporte. Vide : celles du type de plancher, sinon une dalle pleine.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sa hauteur et son épaisseur sont celles du profil : u hors de la face du mur, v vers le haut depuis le sol, le point d’insertion sur la face au niveau du sol. Modifier le profil (Gérer → Profils) modifie toutes les plinthes du type.",
   // The profile manager (docs/plan-profile-manager.md, P1).

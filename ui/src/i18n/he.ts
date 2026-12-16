@@ -280,6 +280,18 @@ export const HE: Record<string, string> = {
   "Menus instead of the ribbon": "תפריטים במקום הסרט",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "מסתיר את הלשוניות והכלים של הסרט: כל כלי נמצא בתפריטים. חלון ← תפריטים במקום הסרט מחזיר את הסרט.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "קובץ, עריכה, תצוגה, תכנון, תיעוד… כתפריטים מעל הרצועה.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "תקרת צלעות (חד-כיוונית)",
+  "Rib spacing (m)": "מרווח בין הצלעות (m)",
+  "Rib width (m)": "רוחב הצלע (m)",
+  "Flange thickness (m)": "עובי האוגן (m)",
+  "Rib angle (°)": "זווית הצלעות (°)",
+  "Rib span (m)": "מפתח הצלעות (m)",
+  "Cross ribs' clear spacing (m)": "מרווח נקי בין צלעות רוחביות (m)",
+  "Blocks between the ribs": "בלוקים בין הצלעות",
+  "Permanent blocks": "בלוקים קבועים",
+  "No permanent blocks": "ללא בלוקים קבועים",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "מרווח, רוחב ואוגן יחד הופכים את זה לתקרת צלעות חד-כיוונית, הנבדקת כמו הצלעות שלה. רצפת קורות ובלוקים נותנת אותם בעצמה; ערך כאן גובר. ריק: של סוג הרצפה, אחרת לוח מלא.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "הגובה והעובי הם של הפרופיל: u החוצה מפני הקיר, v למעלה מהרצפה, נקודת ההכנסה על הפנים בגובה הרצפה. שינוי הפרופיל (ניהול ← פרופילים) משנה את כל הפאנלים מהסוג.",
   // The profile manager (docs/plan-profile-manager.md, P1).

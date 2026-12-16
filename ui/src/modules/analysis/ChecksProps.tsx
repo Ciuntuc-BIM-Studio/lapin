@@ -50,6 +50,7 @@ export function ChecksProps({ node }: { node: NodeDto }) {
         <p className="muted small">Indicative: the Eurocodes&apos; recommended values and CR 6-2013; the checks are yours to verify.</p>
       </div>
       {isBar && <DesignFields node={node} />}
+      {node.type === 'IfcSlab' && <RibFields node={node} />}
     </>
   );
 }
@@ -152,6 +153,52 @@ function DesignFields({ node }: { node: NodeDto }) {
       </div>
       <p className="muted small">An empty field takes the default. Each change is one undo step; run the analysis again to check with it.</p>
       <BucklingLengths node={node} />
+    </>
+  );
+}
+
+/**
+ * A slab's ribs (EN 1992-1-1 5.3.1(6), docs/plan-fem.md §12.3): spacing, width and flange together make it a one-way ribbed floor
+ * whose checks are the ribs'; a joist-and-block floor type gives them itself, and a value typed here wins over the type's.
+ */
+function RibFields({ node }: { node: NodeDto }) {
+  const own = ownDesign(node.props.analysisDesign);
+  const ids = selectionWith(node, (n) => n.type === 'IfcSlab');
+  const o = useAnalysis<DesignOptionsDto>('analysis.designOptions');
+  const set = (key: string, v: number | string | null) => void execute('analysis.setDesign', { ids, [key]: v });
+  const num = (key: 'ribSpacing' | 'ribWidth' | 'ribFlange' | 'ribAngle' | 'ribSpan' | 'ribTransverse', label: string, test: string) => (
+    <Field key={key} label={label} title={label} test={test} value={own[key] === undefined ? '' : String(own[key])}
+      onApply={(text) => { const v = parseDesignValue(text); if (v === undefined) return false; set(key, v); return true; }} />
+  );
+  return (
+    <>
+      <dl className="fields" data-testid="rib-values">
+        <dt className="eyebrow">Ribbed slab (one-way)</dt><dd />
+      </dl>
+      <div className="row wrap">
+        {num('ribSpacing', 'Rib spacing (m)', 'design-own-ribSpacing')}
+        {num('ribWidth', 'Rib width (m)', 'design-own-ribWidth')}
+        {num('ribFlange', 'Flange thickness (m)', 'design-own-ribFlange')}
+        {num('ribAngle', 'Rib angle (°)', 'design-own-ribAngle')}
+        {num('ribSpan', 'Rib span (m)', 'design-own-ribSpan')}
+        {num('ribTransverse', "Cross ribs' clear spacing (m)", 'design-own-ribTransverse')}
+        <label className="row small" title="Blocks between the ribs">
+          <span>Blocks between the ribs</span>
+          <select aria-label="Blocks between the ribs" data-testid="design-own-ribBlocks" value={own.ribBlocks ?? ''} onChange={(e) => set('ribBlocks', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default</option>
+            <option value="yes">Permanent blocks</option>
+            <option value="no">No permanent blocks</option>
+          </select>
+        </label>
+        <label className="row small" title="Span system">
+          <span>Span system</span>
+          <select aria-label="Span system" data-testid="design-own-system" value={own.system ?? ''} onChange={(e) => set('system', e.target.value === '' ? null : e.target.value)}>
+            <option value="">Default</option>
+            {(o?.systems ?? Object.keys(SYSTEM_LABEL)).map((s) => <option key={s} value={s}>{SYSTEM_LABEL[s] ?? s}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="muted small">Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type&apos;s, else a solid slab.</p>
     </>
   );
 }

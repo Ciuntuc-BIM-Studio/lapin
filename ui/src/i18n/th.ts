@@ -264,6 +264,18 @@ export const TH: Record<string, string> = {
   "Menus instead of the ribbon": "เมนูแทนริบบอน",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "ซ่อนแท็บและเครื่องมือของริบบอน: ทุกเครื่องมืออยู่ในเมนู. หน้าต่าง → เมนูแทนริบบอน นำริบบอนกลับมา.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ไฟล์ แก้ไข มุมมอง ออกแบบ เอกสาร… เป็นเมนูเหนือริบบอน.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "พื้นซี่โครง (ทิศทางเดียว)",
+  "Rib spacing (m)": "ระยะห่างซี่โครง (m)",
+  "Rib width (m)": "ความกว้างซี่โครง (m)",
+  "Flange thickness (m)": "ความหนาปีก (m)",
+  "Rib angle (°)": "มุมของซี่โครง (°)",
+  "Rib span (m)": "ช่วงพาดของซี่โครง (m)",
+  "Cross ribs' clear spacing (m)": "ระยะห่างสุทธิของซี่โครงขวาง (m)",
+  "Blocks between the ribs": "บล็อกระหว่างซี่โครง",
+  "Permanent blocks": "บล็อกถาวร",
+  "No permanent blocks": "ไม่มีบล็อกถาวร",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "ระยะห่าง ความกว้าง และปีกรวมกันทำให้เป็นพื้นซี่โครงทิศทางเดียว ตรวจสอบแบบซี่โครง พื้นคานและบล็อกให้ค่าเหล่านี้เอง ค่าที่กรอกที่นี่มีลำดับก่อน ว่าง: ใช้ของประเภทพื้น มิฉะนั้นเป็นพื้นตัน.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ความสูงและความหนาเป็นของโปรไฟล์: u ออกจากผิวผนัง v ขึ้นจากพื้น จุดแทรกอยู่บนผิวที่ระดับพื้น การเปลี่ยนโปรไฟล์ (จัดการ → โปรไฟล์) จะเปลี่ยนบัวพื้นทั้งหมดของประเภทนี้.",
   // The profile manager (docs/plan-profile-manager.md, P1).

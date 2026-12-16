@@ -274,6 +274,18 @@ export const LT: Record<string, string> = {
   "Menus instead of the ribbon": "Meniu vietoj juostos",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Paslepia juostos skirtukus ir įrankius: kiekvienas įrankis yra meniu. Langas → Meniu vietoj juostos grąžina juostą.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Failas, Taisa, Rodinys, Projektavimas, Dokumentacija… kaip meniu virš juostelės.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Briaunota plokštė (vienkryptė)",
+  "Rib spacing (m)": "Briaunų žingsnis (m)",
+  "Rib width (m)": "Briaunos plotis (m)",
+  "Flange thickness (m)": "Lentynos storis (m)",
+  "Rib angle (°)": "Briaunų kryptis (°)",
+  "Rib span (m)": "Briaunų tarpatramis (m)",
+  "Cross ribs' clear spacing (m)": "Skersinių briaunų šviesusis atstumas (m)",
+  "Blocks between the ribs": "Blokai tarp briaunų",
+  "Permanent blocks": "Nuolatiniai blokai",
+  "No permanent blocks": "Be nuolatinių blokų",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Žingsnis, plotis ir lentyna kartu paverčia perdangą vienkrypte briaunota plokšte, tikrinama kaip jos briaunos. Sijų ir blokelių perdanga pati pateikia šias reikšmes; čia įvesta reikšmė turi pirmenybę. Tuščia: perdangos tipo, kitaip vientisa plokštė.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Aukštis ir storis yra profilio: u iš sienos paviršiaus, v aukštyn nuo grindų, įterpimo taškas paviršiuje prie grindų. Pakeitus profilį (Tvarkyti → Profiliai), pasikeičia visos šio tipo grindjuostės.",
   // The profile manager (docs/plan-profile-manager.md, P1).

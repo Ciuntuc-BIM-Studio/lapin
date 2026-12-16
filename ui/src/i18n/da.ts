@@ -266,6 +266,18 @@ export const DA: Record<string, string> = {
   "Menus instead of the ribbon": "Menuer i stedet for båndet",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Skjuler båndets faner og værktøjer: hvert værktøj findes i menuerne. Vindue → Menuer i stedet for båndet bringer båndet tilbage.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Filer, Rediger, Vis, Design, Dokumentation… som menuer over båndet.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ribbedæk (envejs)",
+  "Rib spacing (m)": "Ribbeafstand (m)",
+  "Rib width (m)": "Ribbebredde (m)",
+  "Flange thickness (m)": "Flangetykkelse (m)",
+  "Rib angle (°)": "Ribbernes vinkel (°)",
+  "Rib span (m)": "Ribbernes spænd (m)",
+  "Cross ribs' clear spacing (m)": "Fri afstand mellem tværribberne (m)",
+  "Blocks between the ribs": "Blokke mellem ribberne",
+  "Permanent blocks": "Permanente blokke",
+  "No permanent blocks": "Ingen permanente blokke",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Afstand, bredde og flange sammen gør dette til et envejs ribbedæk, der kontrolleres som sine ribber. Et dæk af bjælker og blokke giver dem selv; en værdi her gælder først. Tom: dæktypens, ellers en massiv plade.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Højden og tykkelsen er profilens: u ud fra væggens flade, v op fra gulvet, indsætningspunktet på fladen ved gulvet. Ændres profilen (Administrer → Profiler), ændres alle typens fodlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).

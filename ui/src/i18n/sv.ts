@@ -264,6 +264,18 @@ export const SV: Record<string, string> = {
   "Menus instead of the ribbon": "Menyer i stället för menybandet",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Döljer menybandets flikar och verktyg: varje verktyg finns i menyerna. Fönster → Menyer i stället för menybandet tar tillbaka menybandet.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Arkiv, Redigera, Visa, Design, Dokumentation… som menyer ovanför menyfliksområdet.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ribbplatta (enkelriktad)",
+  "Rib spacing (m)": "Ribbavstånd (m)",
+  "Rib width (m)": "Ribbans bredd (m)",
+  "Flange thickness (m)": "Flänstjocklek (m)",
+  "Rib angle (°)": "Ribbornas vinkel (°)",
+  "Rib span (m)": "Ribbornas spännvidd (m)",
+  "Cross ribs' clear spacing (m)": "Fritt avstånd mellan tvärribborna (m)",
+  "Blocks between the ribs": "Block mellan ribborna",
+  "Permanent blocks": "Permanenta block",
+  "No permanent blocks": "Inga permanenta block",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Avstånd, bredd och fläns tillsammans gör detta till en enkelriktad ribbplatta, som kontrolleras som sina ribbor. Ett balk-och-block-bjälklag ger dem självt; ett värde här gäller först. Tomt: bjälklagstypens, annars en massiv platta.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höjden och tjockleken är profilens: u ut från väggens yta, v upp från golvet, insättningspunkten på ytan vid golvet. Ändras profilen (Hantera → Profiler) ändras alla typens golvlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).

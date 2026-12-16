@@ -275,6 +275,18 @@ export const JA: Record<string, string> = {
   "Menus instead of the ribbon": "リボンの代わりにメニュー",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "リボンのタブとツールを隠します。すべてのツールはメニューにあります。ウィンドウ → リボンの代わりにメニュー でリボンが戻ります。",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ファイル、編集、表示、デザイン、ドキュメント…をリボンの上のメニューとして表示します。",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "リブ付きスラブ（一方向）",
+  "Rib spacing (m)": "リブ間隔 (m)",
+  "Rib width (m)": "リブ幅 (m)",
+  "Flange thickness (m)": "フランジ厚 (m)",
+  "Rib angle (°)": "リブの角度 (°)",
+  "Rib span (m)": "リブのスパン (m)",
+  "Cross ribs' clear spacing (m)": "横リブの内法間隔 (m)",
+  "Blocks between the ribs": "リブ間のブロック",
+  "Permanent blocks": "残置ブロック",
+  "No permanent blocks": "残置ブロックなし",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "間隔・幅・フランジ厚がそろうと、一方向リブ付きスラブとして扱い、リブとして検討します。梁・ブロック床は自らこれらを与え、ここに入れた値が優先されます。空欄：床タイプの値、なければ中実スラブ。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "高さと厚さはプロファイルのものです：uは壁面から外へ、vは床から上へ、挿入点は床位置の壁面上。プロファイルを変更すると（管理 → プロファイル）、このタイプの幅木がすべて変わります。",
   // The profile manager (docs/plan-profile-manager.md, P1).

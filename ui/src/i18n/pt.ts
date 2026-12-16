@@ -266,6 +266,18 @@ export const PT: Record<string, string> = {
   "Menus instead of the ribbon": "Menus em vez da faixa de opções",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Oculta as guias e as ferramentas da faixa de opções: cada ferramenta está nos menus. Janela → Menus em vez da faixa de opções traz a faixa de volta.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Arquivo, Editar, Exibir, Projeto, Documentação… como menus acima da faixa de opções.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Laje nervurada (unidirecional)",
+  "Rib spacing (m)": "Espaçamento das nervuras (m)",
+  "Rib width (m)": "Largura da nervura (m)",
+  "Flange thickness (m)": "Espessura da mesa (m)",
+  "Rib angle (°)": "Ângulo das nervuras (°)",
+  "Rib span (m)": "Vão das nervuras (m)",
+  "Cross ribs' clear spacing (m)": "Distância livre das nervuras transversais (m)",
+  "Blocks between the ribs": "Blocos entre as nervuras",
+  "Permanent blocks": "Blocos permanentes",
+  "No permanent blocks": "Sem blocos permanentes",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Espaçamento, largura e mesa juntos fazem desta uma laje nervurada unidirecional, verificada como as suas nervuras. Uma laje de vigotas e blocos os fornece sozinha; um valor aqui prevalece. Vazio: os do tipo de laje; do contrário, uma laje maciça.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sua altura e espessura são as do perfil: u para fora da face da parede, v para cima a partir do piso, o ponto de inserção na face, no piso. Mudar o perfil (Gerenciar → Perfis) muda todos os rodapés do tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).

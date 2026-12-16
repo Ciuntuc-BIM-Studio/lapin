@@ -266,6 +266,18 @@ export const PL: Record<string, string> = {
   "Menus instead of the ribbon": "Menu zamiast wstążki",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Ukrywa karty i narzędzia wstążki: każde narzędzie jest w menu. Okno → Menu zamiast wstążki przywraca wstążkę.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Plik, Edycja, Widok, Projekt, Dokumentacja… jako menu nad wstążką.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Strop żebrowy (jednokierunkowy)",
+  "Rib spacing (m)": "Rozstaw żeber (m)",
+  "Rib width (m)": "Szerokość żebra (m)",
+  "Flange thickness (m)": "Grubość płyty (m)",
+  "Rib angle (°)": "Kąt żeber (°)",
+  "Rib span (m)": "Rozpiętość żeber (m)",
+  "Cross ribs' clear spacing (m)": "Światło między żebrami poprzecznymi (m)",
+  "Blocks between the ribs": "Pustaki między żebrami",
+  "Permanent blocks": "Pustaki stałe",
+  "No permanent blocks": "Bez pustaków stałych",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Rozstaw, szerokość i płyta razem czynią z tego strop żebrowy jednokierunkowy, sprawdzany jak jego żebra. Strop belkowo-pustakowy podaje je sam; wartość tutaj ma pierwszeństwo. Puste: wartości typu stropu, w przeciwnym razie płyta pełna.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Wysokość i grubość są takie jak profilu: u na zewnątrz od lica ściany, v w górę od podłogi, punkt wstawienia na licu przy podłodze. Zmiana profilu (Zarządzaj → Profile) zmienia wszystkie listwy przypodłogowe tego typu.",
   // The profile manager (docs/plan-profile-manager.md, P1).

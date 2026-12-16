@@ -266,6 +266,18 @@ export const DE: Record<string, string> = {
   "Menus instead of the ribbon": "Menüs statt des Menübands",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Blendet die Register und Werkzeuge des Menübands aus: jedes Werkzeug steht in den Menüs. Fenster → Menüs statt des Menübands bringt das Menüband zurück.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Datei, Bearbeiten, Ansicht, Entwurf, Dokumentation… als Menüs über dem Menüband.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Rippendecke (einachsig)",
+  "Rib spacing (m)": "Rippenabstand (m)",
+  "Rib width (m)": "Rippenbreite (m)",
+  "Flange thickness (m)": "Gurtdicke (m)",
+  "Rib angle (°)": "Rippenwinkel (°)",
+  "Rib span (m)": "Rippenspannweite (m)",
+  "Cross ribs' clear spacing (m)": "Lichter Abstand der Querrippen (m)",
+  "Blocks between the ribs": "Steine zwischen den Rippen",
+  "Permanent blocks": "Verbleibende Steine",
+  "No permanent blocks": "Keine verbleibenden Steine",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Abstand, Breite und Gurt zusammen machen dies zu einer einachsigen Rippendecke, die wie ihre Rippen nachgewiesen wird. Eine Decke aus Trägern und Füllsteinen liefert sie selbst; ein Wert hier gilt vorrangig. Leer: die des Deckentyps, sonst eine Vollplatte.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höhe und Dicke sind die des Profils: u aus der Wandfläche heraus, v vom Boden nach oben, der Einfügepunkt auf der Fläche am Boden. Eine Änderung des Profils (Verwalten → Profile) ändert alle Sockelleisten des Typs.",
   // The profile manager (docs/plan-profile-manager.md, P1).

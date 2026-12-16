@@ -266,6 +266,18 @@ export const PT_PT: Record<string, string> = {
   "Menus instead of the ribbon": "Menus em vez da faixa de opções",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Oculta os separadores e as ferramentas da faixa de opções. Todas as ferramentas estão nos menus. Janela → Menus em vez da faixa de opções repõe a faixa.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Ficheiro, Editar, Vista, Projecto, Documento… em menus acima da faixa de opções.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Laje nervurada (unidirecional)",
+  "Rib spacing (m)": "Afastamento das nervuras (m)",
+  "Rib width (m)": "Largura da nervura (m)",
+  "Flange thickness (m)": "Espessura do banzo (m)",
+  "Rib angle (°)": "Ângulo das nervuras (°)",
+  "Rib span (m)": "Vão das nervuras (m)",
+  "Cross ribs' clear spacing (m)": "Distância livre das nervuras transversais (m)",
+  "Blocks between the ribs": "Blocos entre as nervuras",
+  "Permanent blocks": "Blocos permanentes",
+  "No permanent blocks": "Sem blocos permanentes",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "O afastamento, a largura e o banzo em conjunto fazem desta uma laje nervurada unidirecional, verificada como as suas nervuras. Uma laje de vigotas e blocos fornece-os por si; um valor aqui prevalece. Vazio: os do tipo de laje; caso contrário, uma laje maciça.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "A altura e a espessura são definidas pelo perfil: u para fora da face da parede, v acima do pavimento, com o ponto de inserção na face ao nível do pavimento. Alterar o perfil (Gerir → Perfis) actualiza todos os rodapés desse tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).

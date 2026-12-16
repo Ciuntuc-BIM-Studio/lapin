@@ -266,6 +266,18 @@ export const ZH: Record<string, string> = {
   "Menus instead of the ribbon": "用菜单代替功能区",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "隐藏功能区的选项卡和工具：所有工具都在菜单中。窗口 → 用菜单代替功能区 可恢复功能区。",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "文件、编辑、视图、设计、文档……作为功能区上方的菜单。",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "单向肋梁楼板",
+  "Rib spacing (m)": "肋间距 (m)",
+  "Rib width (m)": "肋宽 (m)",
+  "Flange thickness (m)": "翼缘厚度 (m)",
+  "Rib angle (°)": "肋的角度 (°)",
+  "Rib span (m)": "肋的跨度 (m)",
+  "Cross ribs' clear spacing (m)": "横肋的净间距 (m)",
+  "Blocks between the ribs": "肋间的砌块",
+  "Permanent blocks": "永久砌块",
+  "No permanent blocks": "无永久砌块",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "间距、肋宽和翼缘厚度合在一起，使楼板成为单向肋梁楼板，按其肋来验算。梁块楼板会自行给出这些值；此处填写的值优先。留空：采用楼板类型的值，否则按实心板。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
   // The profile manager (docs/plan-profile-manager.md, P1).

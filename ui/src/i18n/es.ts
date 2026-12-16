@@ -266,6 +266,18 @@ export const ES: Record<string, string> = {
   "Menus instead of the ribbon": "Menús en lugar de la cinta",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Oculta las pestañas y herramientas de la cinta: cada herramienta está en los menús. Ventana → Menús en lugar de la cinta devuelve la cinta.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Archivo, Edición, Vista, Diseño, Documentación… como menús sobre la cinta.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Forjado nervado (unidireccional)",
+  "Rib spacing (m)": "Separación de nervios (m)",
+  "Rib width (m)": "Ancho del nervio (m)",
+  "Flange thickness (m)": "Espesor del ala (m)",
+  "Rib angle (°)": "Ángulo de los nervios (°)",
+  "Rib span (m)": "Luz de los nervios (m)",
+  "Cross ribs' clear spacing (m)": "Separación libre de los nervios transversales (m)",
+  "Blocks between the ribs": "Bloques entre los nervios",
+  "Permanent blocks": "Bloques permanentes",
+  "No permanent blocks": "Sin bloques permanentes",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "La separación, el ancho y el ala juntos hacen de la losa un forjado nervado unidireccional, comprobado como sus nervios. Un forjado de viguetas y bovedillas los da por sí mismo; un valor de aquí prevalece. Vacío: los del tipo de forjado; si no, una losa maciza.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Su altura y espesor son los del perfil: u hacia fuera de la cara del muro, v hacia arriba desde el suelo, el punto de inserción en la cara a nivel del suelo. Cambiar el perfil (Gestionar → Perfiles) cambia todos los rodapiés del tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).

@@ -266,6 +266,18 @@ export const LO: Record<string, string> = {
   "Menus instead of the ribbon": "ເມນູແທນແຖບເຄື່ອງມື",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "ເຊື່ອງແທັບແລະເຄື່ອງມືຂອງແຖບເຄື່ອງມື: ທຸກເຄື່ອງມືຢູ່ໃນເມນູ. ປ່ອງຢ້ຽມ → ເມນູແທນແຖບເຄື່ອງມື ນຳແຖບເຄື່ອງມືກັບຄືນມາ.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ, ອອກແບບ, ເອກະສານ… ເປັນເມນູເທິງຣິບບອນ.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "ພື້ນຊີ່ໂຄງ (ທິດທາງດຽວ)",
+  "Rib spacing (m)": "ໄລຍະຫ່າງຊີ່ໂຄງ (m)",
+  "Rib width (m)": "ຄວາມກວ້າງຊີ່ໂຄງ (m)",
+  "Flange thickness (m)": "ຄວາມໜາປີກ (m)",
+  "Rib angle (°)": "ມຸມຂອງຊີ່ໂຄງ (°)",
+  "Rib span (m)": "ຊ່ວງຂອງຊີ່ໂຄງ (m)",
+  "Cross ribs' clear spacing (m)": "ໄລຍະຫ່າງສຸດທິຂອງຊີ່ໂຄງຂວາງ (m)",
+  "Blocks between the ribs": "ບລັອກລະຫວ່າງຊີ່ໂຄງ",
+  "Permanent blocks": "ບລັອກຖາວອນ",
+  "No permanent blocks": "ບໍ່ມີບລັອກຖາວອນ",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "ໄລຍະຫ່າງ, ຄວາມກວ້າງ ແລະ ປີກລວມກັນເຮັດໃຫ້ເປັນພື້ນຊີ່ໂຄງທິດທາງດຽວ, ກວດສອບແບບຊີ່ໂຄງ. ພື້ນຄານ ແລະ ບລັອກໃຫ້ຄ່າເຫຼົ່ານີ້ເອງ; ຄ່າທີ່ໃສ່ບ່ອນນີ້ມີລຳດັບກ່ອນ. ຫວ່າງ: ໃຊ້ຂອງປະເພດພື້ນ, ຖ້າບໍ່ດັ່ງນັ້ນເປັນພື້ນຕັນ.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ຄວາມສູງ ແລະ ຄວາມໜາແມ່ນຂອງໂປຣໄຟລ໌: u ອອກຈາກໜ້າຝາ, v ຂຶ້ນຈາກພື້ນ, ຈຸດແຊກຢູ່ເທິງໜ້າຝາທີ່ລະດັບພື້ນ. ການປ່ຽນໂປຣໄຟລ໌ (ຈັດການ → ໂປຣໄຟລ໌) ຈະປ່ຽນບົວພື້ນທັງໝົດຂອງປະເພດນີ້.",
   // The profile manager (docs/plan-profile-manager.md, P1).
