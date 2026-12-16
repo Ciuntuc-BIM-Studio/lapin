@@ -1,6 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "กลับไปที่แผ่นงาน",
+  "Stay here": "อยู่ที่นี่",
   // Install from file (decision 3512).
   "Install from file…": "ติดตั้งจากไฟล์…",
   "From a folder…": "จากโฟลเดอร์…",

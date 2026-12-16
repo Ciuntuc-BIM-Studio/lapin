@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "返回图纸",
+  "Stay here": "留在此处",
   // Install from file (decision 3512).
   "Install from file…": "从文件安装…",
   "From a folder…": "从文件夹…",

@@ -67,7 +67,7 @@ The frame and the title block belong to the paper. They are never picked or move
 
 ![A plan on a sheet cropped to a shape of five nodes](shots/sheet-view-shape.webp)
 
-To dimension or write on a placed view, double-click it (or its ✎): the view opens, and what you draw there is the view's, so it shows on every sheet the view is on, cut to its crop. What you draw on the sheet's paper around it (double-click outside the views) belongs to the sheet. A detail drawn at a larger scale is a view of its own: a **Detail callout** (View → Detail callout) makes one, with its own annotations and drafting, placed on a sheet like any view.
+To dimension or write on a placed view, double-click it (or its ✎): the view opens, and what you draw there is the view's, so it shows on every sheet the view is on, cut to its crop. A small notice over the view then offers **Back to sheet** (the sheet it came from) or **Stay here**; it goes by itself when you move to another view. What you draw on the sheet's paper around it (double-click outside the views) belongs to the sheet. A detail drawn at a larger scale is a view of its own: a **Detail callout** (View → Detail callout) makes one, with its own annotations and drafting, placed on a sheet like any view.
 
 ## Your own title block
 

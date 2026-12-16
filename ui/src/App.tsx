@@ -29,6 +29,7 @@ import { installTruncationTitles } from './shell/truncTitles';
 import { resolveTheme, setPrefs, usePrefs } from './app/prefs';
 import { SafeModeBand } from './shell/SafeModeBand';
 import { AbsentExtensionsNotice } from './shell/AbsentExtensionsNotice';
+import { BackToSheetNotice } from './shell/BackToSheetNotice';
 import { MissingPlantsNotice } from './shell/MissingPlantsNotice';
 import { CursorCoords } from './shell/CursorCoords';
 import { NavStyleMenu } from './shell/NavStyleMenu';
@@ -397,6 +398,7 @@ function PaneBody({ i }: { i: number }) {
           {active && <Notice />}
           {active && <AbsentExtensionsNotice />}
           {active && <MissingPlantsNotice />}
+          {active && <BackToSheetNotice />}
         </div>
       </div>
     </PaneContext.Provider>

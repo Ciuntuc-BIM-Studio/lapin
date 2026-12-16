@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "Atgal į lapą",
+  "Stay here": "Likti čia",
   // Install from file (decision 3512).
   "Install from file…": "Įdiegti iš failo…",
   "From a folder…": "Iš aplanko…",

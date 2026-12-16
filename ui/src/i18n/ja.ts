@@ -12,6 +12,9 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "シートに戻る",
+  "Stay here": "ここに留まる",
   // Install from file (decision 3512).
   "Install from file…": "ファイルからインストール…",
   "From a folder…": "フォルダーから…",

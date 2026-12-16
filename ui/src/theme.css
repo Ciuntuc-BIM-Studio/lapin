@@ -549,6 +549,7 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 /* Plants from an extension's catalogue that is not here (docs/plan-plant-providers.md S5): above the absent-extensions notice, its buttons live. */
 .notice.notice-plants { bottom: 132px; pointer-events: auto; display: flex; gap: 10px; align-items: center; max-width: min(640px, calc(100vw - 32px)); }
 .notice.notice-plants button.icon { color: inherit; }
+.notice.notice-back-sheet { bottom: 180px; pointer-events: auto; display: flex; gap: 10px; align-items: center; max-width: min(640px, calc(100vw - 32px)); }
 /* A notice's own button (Open Extensions): its text in the button's colours, not the notice's light text on the button's light panel. */
 .notice .btn { width: auto; padding: 5px 10px; color: var(--ink); white-space: nowrap; }
 [role="dialog"][tabindex="-1"]:focus { outline: none; }

@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "Înapoi la planșă",
+  "Stay here": "Rămâi aici",
   // Install from file (decision 3512).
   "Install from file…": "Instalează din fișier…",
   "From a folder…": "Dintr-un dosar…",

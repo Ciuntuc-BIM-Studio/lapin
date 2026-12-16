@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "ກັບຄືນໄປແຜ່ນງານ",
+  "Stay here": "ຢູ່ບ່ອນນີ້",
   // Install from file (decision 3512).
   "Install from file…": "ຕິດຕັ້ງຈາກໄຟລ໌…",
   "From a folder…": "ຈາກໂຟລເດີ…",

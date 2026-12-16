@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "Επιστροφή στο φύλλο",
+  "Stay here": "Παραμονή εδώ",
   // Install from file (decision 3512).
   "Install from file…": "Εγκατάσταση από αρχείο…",
   "From a folder…": "Από φάκελο…",

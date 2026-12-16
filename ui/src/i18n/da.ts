@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "Tilbage til arket",
+  "Stay here": "Bliv her",
   // Install from file (decision 3512).
   "Install from file…": "Installer fra fil…",
   "From a folder…": "Fra en mappe…",

@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "Назад к листу",
+  "Stay here": "Остаться здесь",
   // Install from file (decision 3512).
   "Install from file…": "Установить из файла…",
   "From a folder…": "Из папки…",

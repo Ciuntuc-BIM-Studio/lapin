@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "Zurück zum Blatt",
+  "Stay here": "Hier bleiben",
   // Install from file (decision 3512).
   "Install from file…": "Aus Datei installieren…",
   "From a folder…": "Aus einem Ordner…",

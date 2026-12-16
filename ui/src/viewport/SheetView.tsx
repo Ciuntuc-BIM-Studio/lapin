@@ -39,6 +39,7 @@ import { useStandards } from '../engine/unitsStore';
 import { otherScales, partOf, placeAgainLabel, sheetOfWholeView } from './placeAtScale';
 import { sheetLabel } from '../shell/browserFind';
 import { openPlaced } from './sheetOpen';
+import { offerSheetReturn } from './sheetReturn';
 import { alignDelta, featureAt, type Feature, type Hit } from './sheetAlign';
 import { openPaper } from './paperView';
 import { listSymbols, placeSymbol, previewSymbol, rememberSymbol, type SymList } from '../modules/core/symbols/symbols';
@@ -295,7 +296,7 @@ export function SheetView() {
   /** Opening what a viewport shows: a 3D view in the 3D pane with its camera (sheetOpen.ts). */
   const open = (vp: Vp) => {
     const to = openPlaced(vp.viewId, nodes.get(vp.viewId));
-    if (to) useUi.setState(to);
+    if (to) { useUi.setState(to); if (sheet) offerSheetReturn(sheet.id, to); }
   };
 
   if (!sheet) return <div className="view-pane"><p className="muted">No sheet.</p></div>;

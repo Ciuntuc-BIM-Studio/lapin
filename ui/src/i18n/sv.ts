@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "Tillbaka till arket",
+  "Stay here": "Stanna här",
   // Install from file (decision 3512).
   "Install from file…": "Installera från fil…",
   "From a folder…": "Från en mapp…",

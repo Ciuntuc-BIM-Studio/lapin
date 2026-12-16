@@ -67,7 +67,7 @@ Chenarul planșei și cartușul sunt ale hârtiei. Nu se selectează și nu se m
 
 ![Un plan pe planșă decupat după o formă cu cinci noduri](shots/sheet-view-shape.webp)
 
-Ca să cotezi sau să scrii pe o vedere pusă pe planșă, dai dublu-clic pe ea (sau pe ✎): vederea se deschide, iar ce desenezi acolo e al vederii, deci apare pe orice planșă pe care e vederea, tăiat după decuparea ei. Ce desenezi pe hârtia planșei în jurul ei (dublu-clic în afara vederilor) e al planșei. Un detaliu desenat la o scară mai mare e o vedere a lui: o **Chemare de detaliu** (Vedere → Chemare de detaliu) face una, cu adnotările și desenul ei, pusă pe planșă ca orice vedere.
+Ca să cotezi sau să scrii pe o vedere pusă pe planșă, dai dublu-clic pe ea (sau pe ✎): vederea se deschide, iar ce desenezi acolo e al vederii, deci apare pe orice planșă pe care e vederea, tăiat după decuparea ei. O notă mică peste vedere îți oferă apoi **Înapoi la planșă** (planșa de unde ai venit) sau **Rămâi aici**; dispare singură când treci la altă vedere. Ce desenezi pe hârtia planșei în jurul ei (dublu-clic în afara vederilor) e al planșei. Un detaliu desenat la o scară mai mare e o vedere a lui: o **Chemare de detaliu** (Vedere → Chemare de detaliu) face una, cu adnotările și desenul ei, pusă pe planșă ca orice vedere.
 
 ## Cartușul tău
 

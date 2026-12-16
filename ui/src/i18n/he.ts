@@ -17,6 +17,9 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Back to the sheet a view was opened from (in-app idea #308).
+  "Back to sheet": "חזרה לגיליון",
+  "Stay here": "הישאר כאן",
   // Install from file (decision 3512).
   "Install from file…": "התקנה מקובץ…",
   "From a folder…": "מתיקייה…",
