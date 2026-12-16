@@ -30,6 +30,7 @@ from ._ui import UI
 from ._ref import Refs
 from ._calc import Calc, CalcError
 from ._layout import Layout, LayoutError, Layouts
+from ._shell import Shell, Shells
 
 __all__ = [
     "__version__", "Lapin", "LapinError", "LapinWarning", "Batch", "Deferred", "Step", "Element", "Model", "Obj",
@@ -41,6 +42,7 @@ __all__ = [
     "ref", "Refs",
     "calc", "Calc", "CalcError",
     "layout", "Layout", "Layouts", "LayoutError",
+    "shell", "Shell", "Shells",
 ]
 
 _default: Lapin | None = None
@@ -59,6 +61,9 @@ calc = Calc(lambda: client())
 
 #: Space layouts (docs/plan-space-layout.md): ``lapin.layout.from_text(...)``, ``.shell``, ``.build``, the notebook's layout cells.
 layout = Layouts(lambda: client())
+
+#: Shells (docs/plan-shell-volume.md): ``lapin.shell.get("Shell 1")`` and its footprints per storey, ``.push``, ``.build``.
+shell = Shells(lambda: client())
 
 
 def connect(port: int | None = None, **options: Any) -> Lapin:

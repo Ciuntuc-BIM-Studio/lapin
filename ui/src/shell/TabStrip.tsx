@@ -132,7 +132,7 @@ export function TabStrip({ tabs, current, open, onPick }: { tabs: RibbonTabDef[]
           <NameEdit value={t.label} label="Tab name" onDone={(v) => { setRenaming(null); const name = v?.trim(); if (name && name !== t.label) renameCustomTab(t.id, name); }} />
         </span>
       ) : (
-        <button type="button" key={t.id} className={`tab${t.id === current ? ' on' : ''}${open && t.id === current ? ' open' : ''}${hot === t.id ? ' drop-hot' : ''}`} onClick={() => onPick(t.id)} data-i18n-ctx={t.i18nCtx} data-tab={t.id} {...mineProps(t.id)}>{t.label}</button>
+        <button type="button" key={t.id} className={`tab${t.id === current ? ' on' : ''}${open && t.id === current ? ' open' : ''}${hot === t.id ? ' drop-hot' : ''}${t.contextual ? ' contextual' : ''}`} onClick={() => onPick(t.id)} data-i18n-ctx={t.i18nCtx} data-tab={t.id} {...mineProps(t.id)}>{t.label}</button>
       ))}
       {more.length > 0 && (
         <button type="button" className="tab more" data-testid="tabs-more" onClick={openMore} title={more.map((t) => t.label).join(' · ')}>More<ChevronDown size={13} /></button>

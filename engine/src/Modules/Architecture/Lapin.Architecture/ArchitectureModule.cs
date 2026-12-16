@@ -910,6 +910,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         AreaPlans.Register(r);
         // Space layout (docs/plan-space-layout.md, decisions 3581–3591): a house from cuts and blocks on the axes, read and built.
         SpaceLayout.SpaceLayouts.Register(r);
+        // The shell (Anvelopă, docs/plan-shell-volume.md, decisions 3668–3676): a building's body by storeys, kept in the project only.
+        Shell.Shells.Register(r);
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });
