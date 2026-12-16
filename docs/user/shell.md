@@ -152,11 +152,19 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 
 ![A wall changed by hand: the shell asks before building it again](shots/shell-conflict.webp)
 
+**Moved by hand:** a wall the shell built on a knife and only moved (nothing else changed) goes back into the shell instead of asking:
+
+- a wall on a free knife moves the knife (on the 10 cm module);
+- a wall on a knife at an offset from an axis changes the offset (`B + 1.20` becomes `B + 1.70`);
+- a wall on a diagonal knife moves the knife's two points;
+- a wall on an axis asks: *move the axis* (the grid axis moves, and everything on it with it) or *keep the wall* where you put it.
+
+Walls only stretched along their own line beside it are built again with it. A wall on a knife at a notebook's value, a wall on the footprint, or a wall changed in any other way still asks *Replace* / *Keep mine*.
+
 ## What is not there yet
 
 - Roles (open, glazed) are set in Python or with `edge` lines in a layout cell; the plan has no brush for them yet.
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
-- A wall moved by hand is kept or replaced; it does not move its knife yet.
 - A diagonal knife is moved by deleting and drawing it again.
 - A side moves as a whole: you cannot yet move part of a side.
 - Push and pull in 3D is not there yet.

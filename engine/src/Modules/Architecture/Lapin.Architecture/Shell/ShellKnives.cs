@@ -166,14 +166,14 @@ public static class ShellKnives
                 if (Json.Number(inputs?[value]) is not { } v) { problems.Add($"On {storeyName}: the knife {id} is at {(axis != null ? axis + " + " : "")}{value}, which the notebook has not given yet (Run all)."); continue; }
                 at = (axisAt ?? 0) + v + offset;
                 kind = "value";
-                rf = (axisText != null ? axisText + "+" : "") + value + (Math.Abs(offset) > 1e-9 ? (offset > 0 ? "+" : "-") + SpaceLayout.LayoutText.Num(Math.Abs(offset)) : "");
+                rf = (axisText != null ? axisText + "+" : "") + value + (Math.Abs(offset) > 1e-9 ? (offset > 0 ? "+" : "-") + Num(Math.Abs(offset)) : "");
                 label = (axis != null ? axis + " + " : "") + value;
             }
             else if (axisAt is { } a0)
             {
                 at = a0 + offset;
                 kind = Math.Abs(offset) > 1e-9 ? "offset" : "axis";
-                rf = kind == "axis" ? axisText! : axisText + (offset > 0 ? "+" : "-") + SpaceLayout.LayoutText.Num(Math.Abs(offset));
+                rf = kind == "axis" ? axisText! : axisText + (offset > 0 ? "+" : "-") + Num(Math.Abs(offset));
                 label = kind == "axis" ? axis! : $"{axis} {(offset > 0 ? "+" : "−")} {Math.Abs(offset).ToString("0.00", CultureInfo.InvariantCulture)}";
             }
             else

@@ -50,7 +50,10 @@ public static class Shells
             var shell = Find(q.Model, (string?)a["id"], required: false);
             var spec = a["spec"] as JsonObject ?? (shell != null ? ShellModel.SpecOf(shell) : throw new CommandException("Which shell?"));
             var op = a["op"] as JsonObject ?? throw new CommandException("Which edit? {op: push | outline | reset | values | source | rules, …}.");
-            var next = ShellModel.Apply(spec, op, ShellModel.Read(q.Model, q.Services, shell, spec), q.Model);
+            // {op: "follow"}: the walls moved by hand on free and offset knives taken into the draft (decision 3751).
+            var next = (string?)op["op"] == "follow" && shell != null
+                ? Follow(q.Model, q.Services, shell, spec, new JsonObject()).Spec
+                : ShellModel.Apply(spec, op, ShellModel.Read(q.Model, q.Services, shell, spec), q.Model);
             return new JsonObject { ["spec"] = next, ["read"] = ToJson(ShellModel.Read(q.Model, q.Services, shell, next), q.Model) };
         });
 
@@ -129,37 +132,52 @@ public static class Shells
         r.Command("applyShell", "Apply shell", (ctx, a) =>
         {
             var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
-            // Elements the last build made and someone changed since (§2.6a): asked first, as a notebook's cells ask (Replace /
-            // Keep mine / Stop): conflict "ask" answers {conflict: [...]} and changes nothing; "keep" keeps them as they are.
+            // Elements the last build made and someone changed since (§2.6a): a wall only moved off its knife goes back into the
+            // shell (decision 3751); one on an axis asks (axes: {tag: move | keep}); the rest asked first, as a notebook's cells ask
+            // (Replace / Keep mine / Stop): conflict "ask" answers {conflict: [...], axes: [...]} and changes nothing.
             var conflict = (string?)a["conflict"] ?? "replace";
-            var edited = Edited(ctx.Model, shell);
-            var spec = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : ShellModel.SpecOf(shell);
+            var given = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : ShellModel.SpecOf(shell);
             var willBuild = !(a["build"] is JsonValue wb && wb.TryGetValue<bool>(out var wbv) && !wbv);
-            if (conflict == "ask" && edited.Count > 0 && willBuild && WouldBuild(ctx.Model, ctx.Services, shell, spec))
-                return new JsonObject { ["conflict"] = edited, ["changed"] = false, ["built"] = false };
+            var plan = Follow(ctx.Model, ctx.Services, shell, given, a);
+            if (conflict == "ask" && (plan.Edited.Count > 0 || plan.Unanswered.Count > 0) && willBuild && (plan.Unanswered.Count > 0 || WouldBuild(ctx.Model, ctx.Services, shell, plan.Spec)))
+                return new JsonObject { ["conflict"] = plan.Edited, ["axes"] = Moves(plan.Unanswered), ["follows"] = Moves(plan.Taken), ["changed"] = false, ["built"] = false };
+            var spec = plan.Spec;
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n && n != shell.Name ? n : null;
             if (name != null && ctx.Model.OfClass(ShellModel.Class).Any(x => x.Id != shell.Id && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))) throw new CommandException($"There is a shell called „{name}” already.");
-            var changed = !JsonNode.DeepEquals(spec, ShellModel.SpecOf(shell)) || name != null;
-            if (changed) shell = Write(ctx, shell, spec, name);
-            var o = new JsonObject { ["changed"] = changed, ["built"] = false };
-            if (a["build"] is JsonValue bv && bv.TryGetValue<bool>(out var b) && !b) return o;
-            var built = Build(ctx, shell, force: false, keep: conflict == "keep" ? [.. edited.Select(x => (string)x!["id"]!)] : []);
+            foreach (var mv in plan.AxisMoves) ShellFollow.MoveAxis(ctx, mv.Axis!, mv.Dir, mv.By);
+            var changed = !JsonNode.DeepEquals(spec, ShellModel.SpecOf(shell)) || name != null || plan.AxisMoves.Count > 0;
+            if (!JsonNode.DeepEquals(spec, ShellModel.SpecOf(shell)) || name != null) shell = Write(ctx, shell, spec, name);
+            var o = new JsonObject { ["changed"] = changed, ["built"] = false, ["followed"] = Moves(plan.Taken), ["axesMoved"] = Moves(plan.AxisMoves) };
+            if (!willBuild) return o;
+            var built = Build(ctx, shell, force: false, keep: [.. (conflict == "keep" ? plan.Edited.Select(x => (string)x!["id"]!) : []), .. plan.Keep]);
             foreach (var (k, v) in built) if (k != "changed") o[k] = v?.DeepClone();
             return o;
         });
 
-        // The shell built again whether or not it changed ({id, conflict?}): what Build in edit mode does.
+        // The shell built again whether or not it changed ({id, conflict?, axes?}): what Build in edit mode does.
         r.Command("buildShell", "Build shell", (ctx, a) =>
         {
             var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
-            var edited = Edited(ctx.Model, shell);
             var conflict = (string?)a["conflict"] ?? "replace";
-            if (conflict == "ask" && edited.Count > 0) return new JsonObject { ["conflict"] = edited, ["built"] = false };
-            return Build(ctx, shell, force: true, keep: conflict == "keep" ? [.. edited.Select(x => (string)x!["id"]!)] : []);
+            var plan = Follow(ctx.Model, ctx.Services, shell, ShellModel.SpecOf(shell), a);
+            if (conflict == "ask" && (plan.Edited.Count > 0 || plan.Unanswered.Count > 0))
+                return new JsonObject { ["conflict"] = plan.Edited, ["axes"] = Moves(plan.Unanswered), ["follows"] = Moves(plan.Taken), ["built"] = false };
+            foreach (var mv in plan.AxisMoves) ShellFollow.MoveAxis(ctx, mv.Axis!, mv.Dir, mv.By);
+            if (!JsonNode.DeepEquals(plan.Spec, ShellModel.SpecOf(shell))) shell = Write(ctx, shell, plan.Spec, null);
+            var o = Build(ctx, shell, force: true, keep: [.. (conflict == "keep" ? plan.Edited.Select(x => (string)x!["id"]!) : []), .. plan.Keep]);
+            o["followed"] = Moves(plan.Taken);
+            o["axesMoved"] = Moves(plan.AxisMoves);
+            return o;
         });
 
         // What the shell's last build made that was changed by hand since ({id}): [{id, class, name}] (the conflict question).
-        r.Query("shellEdited", (q, a) => new JsonObject { ["edited"] = Edited(q.Model, Find(q.Model, (string?)a["id"], required: true)!) });
+        // With what goes back into the shell by itself (follows: a free or offset knife's wall moved) and what asks (axes: a wall on an axis moved).
+        r.Query("shellEdited", (q, a) =>
+        {
+            var shell = Find(q.Model, (string?)a["id"], required: true)!;
+            var plan = Follow(q.Model, q.Services, shell, a["spec"] as JsonObject ?? ShellModel.SpecOf(shell), new JsonObject());
+            return new JsonObject { ["edited"] = plan.Edited, ["follows"] = Moves(plan.Taken), ["axes"] = Moves(plan.Unanswered) };
+        });
 
         // {id}: a shell taken away; what it built stays (as a space layout's does). Undo brings it back.
         r.Command("deleteShell", "Delete shell", (ctx, a) =>
@@ -298,6 +316,45 @@ public static class Shells
         catch (CommandException) { return false; }
     }
 
+    static JsonArray Moves(IEnumerable<ShellFollow.Move> ms) => new([.. ms.Select(x => (JsonNode)ShellFollow.ToJson(x))]);
+
+    /// <summary>What an apply does with the walls moved by hand (decision 3751).</summary>
+    sealed record FollowPlan(JsonObject Spec, List<ShellFollow.Move> Taken, List<ShellFollow.Move> AxisMoves, List<ShellFollow.Move> Unanswered, List<string> Keep, JsonArray Edited);
+
+    /// <summary>
+    /// The walls the last build made that were only moved since: those on a free or offset knife (or a diagonal one) taken into
+    /// <paramref name="spec"/>, those on an axis moved with it or kept as the answer says (<c>axes: {tag: move | keep}</c>), the
+    /// walls only stretched beside them built again with them; what is left changed by hand is the conflict question's.
+    /// <c>follow: false</c> takes nothing back.
+    /// </summary>
+    static FollowPlan Follow(IModelView m, IServices? services, Entity shell, JsonObject spec, JsonObject a)
+    {
+        var edited = Edited(m, shell);
+        if (a["follow"] is JsonValue fv && fv.TryGetValue<bool>(out var follow) && !follow) return new(spec, [], [], [], [], edited);
+        List<ShellFollow.Move> moves;
+        List<string> stretched;
+        try { moves = ShellFollow.Moves(m, shell, ShellModel.Read(m, services, shell), out stretched); }
+        catch (CommandException) { return new(spec, [], [], [], [], edited); }
+        var (next, taken) = ShellFollow.Take(spec, moves);
+        var answers = a["axes"] as JsonObject;
+        var onAxis = moves.Where(x => x.Kind == "axis" && x.Axis != null).ToList();
+        var axisMoves = new List<ShellFollow.Move>();
+        var unanswered = new List<ShellFollow.Move>();
+        var keep = new List<string>();
+        // An axis moved once, however many of its walls were moved (by the first of them); its walls built again on it.
+        foreach (var g in onAxis.GroupBy(x => x.Axis!))
+            switch ((string?)answers?[g.Key])
+            {
+                case "move": axisMoves.Add(g.First()); break;
+                case "keep": keep.AddRange(g.Select(x => x.Wall)); break;
+                default: unanswered.AddRange(g); break;
+            }
+        var handled = taken.Select(x => x.Wall).Concat(axisMoves.SelectMany(x => onAxis.Where(y => y.Axis == x.Axis).Select(y => y.Wall))).Concat(keep).Concat(unanswered.Select(x => x.Wall)).ToHashSet();
+        if (taken.Count > 0 || axisMoves.Count > 0) handled.UnionWith(stretched);
+        var rest = new JsonArray([.. edited.Where(x => !handled.Contains((string?)x?["id"] ?? "")).Select(x => x!.DeepClone())]);
+        return new(next, taken, axisMoves, unanswered, keep, rest);
+    }
+
     /// <summary>What the last build made, changed since by another step (its hash then is not its hash now), less what was kept before.</summary>
     public static JsonArray Edited(IModelView m, Entity shell)
     {
@@ -327,7 +384,12 @@ public static class Shells
         var attrs = now.CloneAttrs();
         var hashes = new JsonObject();
         foreach (var e in BuiltBy(ctx.Model, shell.Id)) if (!kept.Contains(e.Id)) hashes[e.Id] = ScriptOutputs.Hash(e);
-        attrs["built"] = new JsonObject { ["hash"] = hash, ["layout"] = LayoutName(shell.Id), ["hashes"] = hashes, ["kept"] = new JsonArray([.. kept.Select(x => (JsonNode)x)]) };
+        attrs["built"] = new JsonObject
+        {
+            ["hash"] = hash, ["layout"] = LayoutName(shell.Id), ["hashes"] = hashes, ["kept"] = new JsonArray([.. kept.Select(x => (JsonNode)x)]),
+            // What each wall was built for, and its ends (decision 3751): a wall moved by hand goes back into its knife.
+            ["walls"] = ShellFollow.Record(ctx.Model, read, [.. BuiltBy(ctx.Model, shell.Id).Where(e => !kept.Contains(e.Id))]),
+        };
         ctx.Replace(now.With(attrs: attrs));
         return new JsonObject
         {

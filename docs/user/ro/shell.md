@@ -152,11 +152,19 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 
 ![Un perete modificat manual: anvelopa întreabă înainte să-l construiască din nou](shots/shell-conflict.webp)
 
+**Mutate manual:** un perete construit de anvelopă pe un cuțit și doar mutat (fără altă schimbare) se întoarce în anvelopă în loc să întrebe:
+
+- un perete pe un cuțit liber mută cuțitul (pe modulul de 10 cm);
+- un perete pe un cuțit la o distanță de o axă schimbă distanța (`B + 1.20` devine `B + 1.70`);
+- un perete pe un cuțit oblic mută cele două puncte ale cuțitului;
+- un perete pe o axă întreabă: *mută axa* (axa grilei se mută și tot ce stă pe ea odată cu ea) sau *păstrează peretele* unde l-ai pus.
+
+Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc din nou odată cu el. Un perete pe un cuțit la o valoare din notebook, un perete pe amprentă sau un perete schimbat altfel întreabă în continuare *Înlocuiește* / *Le păstrez pe ale mele*.
+
 ## Ce nu există încă
 
 - Rolurile (deschis, vitrat) se stabilesc în Python sau cu linii `edge` într-o celulă de compartimentare; planul nu are încă o pensulă pentru ele.
 - Ajustează pe o celulă de compartimentare desenată dintr-o anvelopă e refuzat: ajustezi cuțitele anvelopei în modul ei de editare sau cu `.adjust()`.
-- Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
 - Un cuțit oblic se mută ștergându-l și desenându-l din nou.
 - O latură se mută întreagă: încă nu poți muta doar o parte din ea.
 - Împingerea și tragerea în 3D nu există încă.

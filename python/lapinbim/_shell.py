@@ -125,18 +125,31 @@ class Shell:
         """The source's parameters set (``None`` takes a value of the shell's own away)."""
         return self._edit({"op": "values", "values": values})
 
-    def build(self, on_conflict: str = "replace") -> dict:
+    def build(self, on_conflict: str = "replace", axes: dict | None = None, follow: bool = True) -> dict:
         """Built through the space layout's build: walls on the footprint and the knives, floors, a room per cell (or per room
-        of the programme its cells are given to), again with the same GlobalIds. An element built before and changed by hand
+        of the programme its cells are given to), again with the same GlobalIds. A wall built on a free knife or one at an
+        offset and only moved by hand since moves its knife (``follow=False``: it does not). A wall on an axis moved by hand:
+        ``axes={"B": "move"}`` moves the axis with it, ``{"B": "keep"}`` keeps the wall as it is. Anything else changed by hand
         since: ``on_conflict="replace"`` builds it again, ``"keep"`` keeps it as it is (for good), ``"ask"`` builds nothing
-        and answers ``{"conflict": [{id, class, name}]}``."""
-        r = self._client().execute("architecture.applyShell", {"id": self.id, "conflict": on_conflict}) or {}
+        and answers ``{"conflict": [{id, class, name}], "axes": [{wall, axis, by, …}]}``."""
+        args = {"id": self.id, "conflict": on_conflict}
+        if axes:
+            args["axes"] = dict(axes)
+        if not follow:
+            args["follow"] = False
+        r = self._client().execute("architecture.applyShell", args) or {}
         self._read = None
         return r
 
     def edited(self) -> list[dict]:
         """What the last build made that was changed by hand since: ``[{id, class, name}]``."""
         return list((self._client().query("architecture.shellEdited", {"id": self.id}) or {}).get("edited") or [])
+
+    def moved(self) -> dict:
+        """The walls the last build made that were only moved by hand since: ``follows`` (on a free or offset knife: they move
+        their knife on the next build) and ``axes`` (on an axis: the next build asks whether to move the axis)."""
+        r = self._client().query("architecture.shellEdited", {"id": self.id}) or {}
+        return {"follows": list(r.get("follows") or []), "axes": list(r.get("axes") or [])}
 
     # ─── Rooms (stage 4) ────────────────────────────────────────────────
 

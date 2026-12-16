@@ -151,6 +151,10 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(fake.asked[-1][2]["op"]["role"], "open")
         body.build(on_conflict="keep")
         self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "keep"})
+        body.build(on_conflict="ask", axes={"B": "move"})
+        self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "ask", "axes": {"B": "move"}})
+        body.build(follow=False)
+        self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "replace", "follow": False})
 
 
 class LiveShellTests(unittest.TestCase):
