@@ -6,7 +6,7 @@ summary: Modelezi o singură dată corpul clădirii, pe etaje, dintr-o piesă pa
 
 **Anvelopa** e corpul clădirii înainte de încăperi: câte o amprentă pe etaj, tăiată dintr-o piesă parametrică la înălțimea de secționare a planului fiecărui etaj. Rămâne doar în proiect și nu se scrie niciodată în IFC; pereții, planșeele și încăperile pe care le construiește sunt elemente obișnuite și se exportă ca de obicei.
 
-Ce merge acum: corpul, etajele lui, retragerile și consolele, cuțitele care taie fiecare etaj în celule, Ajustează pe cuțite și construirea cu o încăpere pe celulă. Pașii care urmează se văd estompați.
+Ce merge acum: corpul, etajele lui, retragerile și consolele, cuțitele care taie fiecare etaj în celule, încăperile făcute din celule, cerințele și verificările, Ajustează pe cuțite și construirea a tot. Pașii care urmează se văd estompați.
 
 ## Pornești o anvelopă
 
@@ -56,6 +56,20 @@ Un **cuțit** e o tăietură verticală prin corp, desenată în plan ca o linie
 
 **Ajustează** propune locuri mai bune pentru cuțite, spre ariile țintă, lățimile și proporțiile încăperilor, ca [Ajustează din compartimentare](space-layout.md). Se mută doar cuțitele libere și cele cu distanță față de axă. Un cuțit pe o axă, un cuțit la o valoare din notebook și laturile amprentei rămân unde sunt. Cuțitele care s-ar muta sunt listate cu locul unde merg și desenate punctat, cu verde. *Acceptă* le păstrează în schiță, iar *Renunță la el* le abandonează.
 
+## Încăperi
+
+Alege **Încăperi** ca să dai celulele încăperilor dorite. Panoul arată **programul** ca o paletă: fiecare încăpere cu culoarea ei, aria ei pe etajul acesta și aria țintă.
+
+- **Adaugi o încăpere:** alegi *Încăpere* și funcția ei (Living, Dormitor, Baie…), *Scară* sau *Spațiu exterior*, scrii o arie țintă dacă ai una și apeși *Adaugă*. Încăperea nouă devine pensula.
+- **Îi dai celule:** dai clic pe o celulă sau tragi peste mai multe. Celulele aceleiași încăperi formează o singură încăpere, fără perete între ele, așa că două celule fac un L. Un clic pe o celulă pe care încăperea o are deja o eliberează. *Radieră (neatribuit)* eliberează fiecare celulă pe care o pictezi.
+- **Celulele neatribuite** sunt hașurate cu roșu și listate sub paletă, cu aria lor. Verificările o spun și ele (*27.0 m² neatribuit la Parter*). La construire, fiecare rămâne o încăpere separată, așa că amprenta rămâne întreagă.
+- **Spațiu exterior:** o celulă dată unui spațiu exterior (o terasă, o logie) rămâne în afara conturului încălzit. Pereții anvelopei o ocolesc.
+- **Cerințe:** scrii cerințele, câte una pe rând, ca în [compartimentare](space-layout.md#cerinte): `kitchen ~ living`, `bed1 facade S`, `bath over bath`. Verificările de sub ele arată ✓ sau ✗ după fiecare modificare, cu țintele și minimele orientative ale lui Lapin.
+
+![Pasul Încăperi: programul ca paletă, livingul pe două celule, celulele neatribuite hașurate, cerințele verificate](shots/shell-rooms.webp)
+
+Odată ce o încăpere are celule, construirea îi pune ușile și ferestrele după funcție, prin configuratorul de încăperi, ca la compartimentare. O scară din program se construiește ca scară.
+
 ## Aplici, construiești, renunți
 
 - **Aplică**, **Gata**, <kbd>Tab</kbd> sau <kbd>Esc</kbd> ies din modul de editare și aplică ce ai schimbat într-un **singur pas de anulare**. Anvelopa construiește pereți pe amprente și pe cuțite (pe o axă un perete structural, în alt loc un perete despărțitor), un planșeu pe fiecare etaj și o încăpere pe celulă, prin aceeași construire ca [compartimentarea](space-layout.md). La reconstruire, fiecare element își păstrează ID-ul. Dacă nu s-a schimbat nimic de la ultima construire, nu se reconstruiește nimic.
@@ -64,15 +78,24 @@ Un **cuțit** e o tăietură verticală prin corp, desenată în plan ca o linie
 
 ![Construită: pereți pe amprentă și pe cuțite, o încăpere pe celulă](shots/shell-built.webp)
 
-Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab</kbd>, sau folosești din nou unealta. Fiecare element știe pentru ce a fost construit: un perete, cuțitul sau latura lui; o încăpere, celula ei.
+Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab</kbd>, sau folosești din nou unealta. Fiecare element știe pentru ce a fost construit: un perete, cuțitul sau latura lui; o încăpere, celulele ei.
+
+**Modificate manual:** dacă editezi un element construit de anvelopă (redenumești un perete, îi schimbi tipul), următoarea construire întreabă mai întâi, ca la celulele unui notebook:
+
+- *Înlocuiește (construiește-le din nou)* le construiește din nou din anvelopă, cu același ID; modificarea ta se pierde.
+- *Le păstrez pe ale mele (așa cum sunt)* le lasă cum sunt, iar orice construire de după nu le mai atinge.
+- <kbd>Esc</kbd> oprește: nu se aplică nimic.
+
+![Un perete modificat manual: anvelopa întreabă înainte să-l construiască din nou](shots/shell-conflict.webp)
 
 ## Ce nu există încă
 
-- Alocarea celulelor către încăperile unui program, rolurile, cerințele și stilurile: etapele următoare. Deocamdată fiecare celulă se construiește ca o încăpere separată.
+- Rolurile (deschis, vitrat) se stabilesc deocamdată doar în Python (`edge`); stilurile vin în etapa următoare.
+- Un perete mutat manual e păstrat sau înlocuit; încă nu își mută cuțitul.
 - Cuțitele merg doar pe x sau pe y.
 - Se construiesc doar amprentele ortogonale. O latură înclinată e citită și semnalată, dar etajul acela nu se construiește.
 - O latură se mută întreagă: încă nu poți muta doar o parte din ea.
 - Împingerea și tragerea în 3D, acoperișurile în pantă (mansardele) și dublele înălțimi vin mai târziu.
 - Schița corpului se editează deocamdată doar prin parametrii ei. Editarea în editorul de piese vine mai târziu.
 
-În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).
+În Python, `lapin.shell.get("Shell 1")` citește amprentele, cuțitele și celulele pe etaje; `.knife("x", axis="B", offset=1.2)` adaugă un cuțit, `.inputs(hall_w=1.5)` dă valorile din notebook, `.room("living", "Living", 28)` și `.assign("Ground floor", ["1.A", "1.B"], "living")` dau celule unei încăperi, `.needs("kitchen ~ living")` stabilește cerințele, `.build(on_conflict="keep")` răspunde la întrebare, iar `lapin.layout_from_shell("Shell 1")` returnează textul compartimentării din care construiește anvelopa; vezi [Scripturi Python](python.md).

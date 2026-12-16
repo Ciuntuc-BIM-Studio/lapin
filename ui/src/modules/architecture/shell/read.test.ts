@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../../engine/protocol';
-import { cellAt, changed, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
+import { cellAt, cellsAlong, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
   ({ id, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), facing, hole: false, axis: null });
@@ -50,7 +50,7 @@ describe('the shell edit mode\'s helpers (decision 3676)', () => {
 
   it('lists the transformation stack in order, the steps built so far live', () => {
     expect(STACK.map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'style', 'build', 'roof']);
-    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'knives', 'adjust', 'build']);
+    expect(STACK.filter((s) => s.live).map((s) => s.id)).toEqual(['body', 'knives', 'rooms', 'adjust', 'build']);
   });
 });
 
@@ -104,5 +104,33 @@ describe('the shell\'s knives in edit mode (stage 3, decision 3670)', () => {
     expect(cellAt(st, { x: 1, y: 1 })?.id).toBe('A.1');
     expect(cellAt(st, { x: 9, y: 1 })?.space).toBe('living');
     expect(cellAt(st, { x: 9, y: 7 })).toBeNull();
+  });
+});
+
+describe('the shell\'s Rooms step (stage 4, decision 3671)', () => {
+  const st: ShellStorey = {
+    ...storey('P', false),
+    cells: [
+      { id: 'A.1', area: 21, seed: [2, 2.5], space: null, rects: [[0, 0, 4.2, 5]] },
+      { id: 'B.1', area: 39, seed: [8, 2.5], space: 'living', rects: [[4.2, 0, 12, 5]] },
+      { id: 'A.k1', area: 48, seed: [6, 7], space: null, rects: [[0, 5, 12, 9]] },
+    ],
+  };
+
+  it('collects the cells a stroke crosses, each once', () => {
+    expect(cellsAlong(st, [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 6, y: 1 }, { x: 6, y: 6 }, { x: 13, y: 6 }])).toEqual(['A.1', 'B.1', 'A.k1']);
+  });
+
+  it('gives cells to the palette\'s entry, toggles a single click, frees with the eraser', () => {
+    expect(paintOp(st, ['A.1', 'B.1'], 'living')).toEqual({ op: 'assign', storeyId: 'P', cells: ['A.1'], space: 'living' });
+    expect(paintOp(st, ['B.1'], 'living')).toEqual({ op: 'assign', storeyId: 'P', cells: ['B.1'], space: null });
+    expect(paintOp(st, ['B.1', 'A.k1'], null)).toEqual({ op: 'assign', storeyId: 'P', cells: ['B.1'], space: null });
+    expect(paintOp(st, ['A.1'], null)).toBeNull();
+  });
+
+  it('colours a room steadily by its id, outdoor spaces green', () => {
+    expect(roomColour('living')).toBe(roomColour('living'));
+    expect(roomColour('living')).not.toBe(roomColour('kitchen'));
+    expect(roomColour('t', 'outdoor')).toBe('hsl(120 35% 62%)');
   });
 });

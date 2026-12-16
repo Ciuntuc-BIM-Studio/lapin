@@ -99,6 +99,8 @@ public static partial class LayoutBuild
         /// <summary>One element made by <paramref name="create"/>, given the old GlobalId of its key (else a leftover of its class) and marked with its key.</summary>
         string Make(string key, string cls, Func<JsonObject?> create)
         {
+            // An element changed by hand that its owner keeps (rules.keep: the shell's Keep mine): it stays as it is, for its key.
+            if (_old.TryGetValue(key, out var mine) && _keep.Contains(mine.Id) && ctx.Model.Get(mine.Id) != null) { _taken.Add(mine.Id); _kept++; return mine.Id; }
             string? reserved = null;
             if (_old.TryGetValue(key, out var old) && old.Class == cls && !_taken.Contains(old.Id)) reserved = old.Id;
             else if (_leftover.TryGetValue(cls, out var q))
@@ -120,6 +122,9 @@ public static partial class LayoutBuild
         /// <summary>The keys this build makes: an old id of one of them is kept for it, never given to another element.</summary>
         readonly HashSet<string> Wanted = new(StringComparer.Ordinal);
 
+        /// <summary>Elements the last build made, changed by hand since, kept as they are (rules.keep).</summary>
+        readonly HashSet<string> _keep = new((rules["keep"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>(), StringComparer.Ordinal);
+
         public JsonObject Run()
         {
             // What the last build of this layout made: taken away, its ids kept to give again.
@@ -135,8 +140,9 @@ public static partial class LayoutBuild
             CaptureOpenings(olds);
             CaptureOutdoor(olds);
             DetachHandPlaced(olds);
+            foreach (var id in _keep) _taken.Add(id);
             foreach (var e in olds.OrderBy(e => e.Class == IfcClass.Wall ? 2 : e.Class == IfcClass.Slab ? 1 : 0))
-                if (ctx.Model.Get(e.Id) != null) ctx.Remove(e.Id);
+                if (!_keep.Contains(e.Id) && ctx.Model.Get(e.Id) != null) ctx.Remove(e.Id);
             foreach (var s in plan.Storeys)
             {
                 foreach (var r in s.Runs) Wanted.Add(r.Key);

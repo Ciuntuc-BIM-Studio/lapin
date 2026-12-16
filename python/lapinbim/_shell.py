@@ -125,12 +125,58 @@ class Shell:
         """The source's parameters set (``None`` takes a value of the shell's own away)."""
         return self._edit({"op": "values", "values": values})
 
-    def build(self) -> dict:
+    def build(self, on_conflict: str = "replace") -> dict:
         """Built through the space layout's build: walls on the footprint and the knives, floors, a room per cell (or per room
-        of the programme its cells are given to), again with the same GlobalIds."""
-        r = self._client().execute("architecture.applyShell", {"id": self.id}) or {}
+        of the programme its cells are given to), again with the same GlobalIds. An element built before and changed by hand
+        since: ``on_conflict="replace"`` builds it again, ``"keep"`` keeps it as it is (for good), ``"ask"`` builds nothing
+        and answers ``{"conflict": [{id, class, name}]}``."""
+        r = self._client().execute("architecture.applyShell", {"id": self.id, "conflict": on_conflict}) or {}
         self._read = None
         return r
+
+    def edited(self) -> list[dict]:
+        """What the last build made that was changed by hand since: ``[{id, class, name}]``."""
+        return list((self._client().query("architecture.shellEdited", {"id": self.id}) or {}).get("edited") or [])
+
+    # ─── Rooms (stage 4) ────────────────────────────────────────────────
+
+    @property
+    def programme(self) -> list[dict]:
+        """The programme: ``id``, ``kind`` (room, stair, outdoor), ``function``, ``name``, ``target`` (net m²), ``area`` (the
+        cells' gross m² it has), ``storeys`` ({storeyId: m²})."""
+        return list(self._r().get("programme") or [])
+
+    @property
+    def checks(self) -> list[dict]:
+        """The checks: cells no room is given (``kind: assigned``), each ``need``, each target, the stair, the indicative minimums."""
+        return list(self._r().get("checks") or [])
+
+    def room(self, id: str, function: str | None = None, target: float | None = None, kind: str = "room",
+             name: str | None = None, **more: Any) -> "Shell":
+        """A programme entry added or changed: ``room("living", "Living", 28)``; ``kind="stair"`` or ``"outdoor"``
+        (function terrace, loggia, balcony, porch); ``width=``, ``ratio=``, ``locked=``, ``style=`` as the layout's."""
+        op: dict[str, Any] = {"op": "room", "id": id, "kind": kind}
+        for k, v in (("function", function), ("target", target), ("name", name), *more.items()):
+            if v is not None:
+                op[k] = v
+        return self._edit(op)
+
+    def delete_room(self, id: str) -> "Shell":
+        """A programme entry taken away; its cells are unassigned."""
+        return self._edit({"op": "deleteRoom", "id": id})
+
+    def assign(self, storey: str, cells: str | list[str], space: str | None) -> "Shell":
+        """Cells of a storey given to a programme entry (several cells make one room, no wall between them); None frees them."""
+        return self._edit({"op": "assign", "storeyId": self.storey(storey)["storeyId"],
+                           "cells": [cells] if isinstance(cells, str) else list(cells), "space": space})
+
+    def needs(self, *lines: str) -> "Shell":
+        """The requirements, as the layout's ``need`` lines: ``needs("kitchen ~ living", "bed1 facade S")``."""
+        return self._edit({"op": "needs", "needs": list(lines)})
+
+    def edge(self, storey: str, a: str, b: str, role: str | None) -> "Shell":
+        """The pieces between two rooms (or a room and ``outside``) given a role (open, glazed, railing, …); None: the default."""
+        return self._edit({"op": "edge", "storeyId": self.storey(storey)["storeyId"], "a": a, "b": b, "role": role})
 
     # ─── Knives (stage 3) ───────────────────────────────────────────────
 

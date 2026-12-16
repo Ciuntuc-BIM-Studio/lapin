@@ -4613,6 +4613,17 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-panel .shell-knife-list .btn { width: auto; flex: 0 0 auto; }
 .shell-panel .shell-knife, .shell-panel .shell-adjust { border-top: 1px solid var(--line, #ddd); margin-top: 6px; padding-top: 4px; }
 .shell-panel .shell-step[role=button] { cursor: pointer; }
+.shell-cell { opacity: 0.55; stroke: none; cursor: cell; }
+.shell-cell.unassigned { fill: color-mix(in srgb, #cc4125 10%, transparent); stroke: #cc4125; stroke-width: 1; stroke-dasharray: 2 3; opacity: 1; }
+.shell-panel .shell-palette { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
+.shell-panel .shell-room { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+.shell-panel .shell-room.on { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.shell-panel .shell-swatch { width: 12px; height: 12px; border-radius: 2px; flex: 0 0 auto; }
+.shell-panel .shell-swatch.unassigned { border: 1px dashed #cc4125; }
+.shell-panel .shell-checks { list-style: none; padding: 0; margin: 6px 0; }
+.shell-panel .shell-checks li.bad { color: #a61c00; }
+.shell-panel .shell-checks li.ok { color: #38761d; }
+.shell-panel textarea { width: 100%; font-family: var(--mono, monospace); }
 .shell-panel .shell-stack { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
 .shell-panel .shell-step { display: flex; justify-content: space-between; padding: 2px 6px; border-left: 3px solid var(--line, #ccc); opacity: 0.55; }
 .shell-panel .shell-step.live { opacity: 1; border-left-color: #e0a458; }

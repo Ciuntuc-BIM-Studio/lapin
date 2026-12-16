@@ -114,6 +114,7 @@ public static class ShellModel
             foreach (var (k, v) in inputs) if (Json.Number(v) is { } d && double.IsFinite(d)) io[k] = d;
             if (io.Count > 0) o["inputs"] = io;
         }
+        ShellRooms.Check(given, o, m);
     }
 
     static JsonObject CheckSource(JsonNode? n, IModelView m)
@@ -612,7 +613,8 @@ public static class ShellModel
                 return o;
             }
             default:
-                throw new CommandException("An edit is push, outline, reset, values, source, rules, knife, moveKnife, setKnife, deleteKnife, axes or inputs.");
+                if (ShellRooms.Apply(o, op, read) is { } rooms) return Check(rooms, m);
+                throw new CommandException("An edit is push, outline, reset, values, source, rules, knife, moveKnife, setKnife, deleteKnife, axes, inputs, room, deleteRoom, assign, needs or edge.");
         }
     }
 

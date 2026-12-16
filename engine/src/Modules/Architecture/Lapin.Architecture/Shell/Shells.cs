@@ -129,20 +129,37 @@ public static class Shells
         r.Command("applyShell", "Apply shell", (ctx, a) =>
         {
             var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
+            // Elements the last build made and someone changed since (§2.6a): asked first, as a notebook's cells ask (Replace /
+            // Keep mine / Stop): conflict "ask" answers {conflict: [...]} and changes nothing; "keep" keeps them as they are.
+            var conflict = (string?)a["conflict"] ?? "replace";
+            var edited = Edited(ctx.Model, shell);
             var spec = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : ShellModel.SpecOf(shell);
+            var willBuild = !(a["build"] is JsonValue wb && wb.TryGetValue<bool>(out var wbv) && !wbv);
+            if (conflict == "ask" && edited.Count > 0 && willBuild && WouldBuild(ctx.Model, ctx.Services, shell, spec))
+                return new JsonObject { ["conflict"] = edited, ["changed"] = false, ["built"] = false };
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n && n != shell.Name ? n : null;
             if (name != null && ctx.Model.OfClass(ShellModel.Class).Any(x => x.Id != shell.Id && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))) throw new CommandException($"There is a shell called „{name}” already.");
             var changed = !JsonNode.DeepEquals(spec, ShellModel.SpecOf(shell)) || name != null;
             if (changed) shell = Write(ctx, shell, spec, name);
             var o = new JsonObject { ["changed"] = changed, ["built"] = false };
             if (a["build"] is JsonValue bv && bv.TryGetValue<bool>(out var b) && !b) return o;
-            var built = Build(ctx, shell, force: false);
+            var built = Build(ctx, shell, force: false, keep: conflict == "keep" ? [.. edited.Select(x => (string)x!["id"]!)] : []);
             foreach (var (k, v) in built) if (k != "changed") o[k] = v?.DeepClone();
             return o;
         });
 
-        // The shell built again whether or not it changed ({id}): what Build in edit mode does.
-        r.Command("buildShell", "Build shell", (ctx, a) => Build(ctx, Find(ctx.Model, (string?)a["id"], required: true)!, force: true));
+        // The shell built again whether or not it changed ({id, conflict?}): what Build in edit mode does.
+        r.Command("buildShell", "Build shell", (ctx, a) =>
+        {
+            var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
+            var edited = Edited(ctx.Model, shell);
+            var conflict = (string?)a["conflict"] ?? "replace";
+            if (conflict == "ask" && edited.Count > 0) return new JsonObject { ["conflict"] = edited, ["built"] = false };
+            return Build(ctx, shell, force: true, keep: conflict == "keep" ? [.. edited.Select(x => (string)x!["id"]!)] : []);
+        });
+
+        // What the shell's last build made that was changed by hand since ({id}): [{id, class, name}] (the conflict question).
+        r.Query("shellEdited", (q, a) => new JsonObject { ["edited"] = Edited(q.Model, Find(q.Model, (string?)a["id"], required: true)!) });
 
         // {id}: a shell taken away; what it built stays (as a space layout's does). Undo brings it back.
         r.Command("deleteShell", "Delete shell", (ctx, a) =>
@@ -246,7 +263,31 @@ public static class Shells
         catch (CommandException) { return false; }
     }
 
-    static JsonObject Build(ICommandContext ctx, Entity shell, bool force)
+    /// <summary>Whether applying <paramref name="spec"/> would build again (what it builds from is not what was last built).</summary>
+    static bool WouldBuild(IModelView m, IServices? services, Entity shell, JsonObject spec)
+    {
+        try
+        {
+            var read = ShellModel.Read(m, services, shell, spec);
+            var text = ShellLayout.Text(read);
+            return (string?)shell.Attrs["built"]?["hash"] != Hash(text, Rules(read, text), m, read) || BuiltBy(m, shell.Id).Count == 0;
+        }
+        catch (CommandException) { return false; }
+    }
+
+    /// <summary>What the last build made, changed since by another step (its hash then is not its hash now), less what was kept before.</summary>
+    public static JsonArray Edited(IModelView m, Entity shell)
+    {
+        var list = new JsonArray();
+        if (shell.Attrs["built"]?["hashes"] is not JsonObject hashes) return list;
+        var kept = (shell.Attrs["built"]?["kept"] as JsonArray ?? []).Select(x => (string?)x).ToHashSet();
+        foreach (var (id, h) in hashes)
+            if (!kept.Contains(id) && m.Get(id) is { } now && ScriptOutputs.Hash(now) != (string?)h)
+                list.Add((JsonNode)new JsonObject { ["id"] = now.Id, ["class"] = now.Class, ["name"] = now.Name });
+        return list;
+    }
+
+    static JsonObject Build(ICommandContext ctx, Entity shell, bool force, IReadOnlyCollection<string>? keep = null)
     {
         var read = ShellModel.Read(ctx.Model, ctx.Services, shell);
         var text = ShellLayout.Text(read);
@@ -254,10 +295,16 @@ public static class Shells
         var hash = Hash(text, rules, ctx.Model, read);
         if (!force && (string?)shell.Attrs["built"]?["hash"] == hash && BuiltBy(ctx.Model, shell.Id).Count > 0)
             return new JsonObject { ["built"] = false, ["upToDate"] = true };
-        var r = LayoutBuild.Build(ctx, new JsonObject { ["text"] = text.Text, ["name"] = LayoutName(shell.Id), ["rules"] = rules, ["inputs"] = text.Inputs.DeepClone() });
+        // Kept: those kept before and still there, and those the answer keeps now.
+        var kept = (shell.Attrs["built"]?["kept"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().Concat(keep ?? []).Where(id => ctx.Model.Get(id) != null).Distinct().ToList();
+        var buildRules = (JsonObject)rules.DeepClone();
+        if (kept.Count > 0) buildRules["keep"] = new JsonArray([.. kept.Select(x => (JsonNode)x)]);
+        var r = LayoutBuild.Build(ctx, new JsonObject { ["text"] = text.Text, ["name"] = LayoutName(shell.Id), ["rules"] = buildRules, ["inputs"] = text.Inputs.DeepClone() });
         var now = ctx.Model.Get(shell.Id)!;
         var attrs = now.CloneAttrs();
-        attrs["built"] = new JsonObject { ["hash"] = hash, ["layout"] = LayoutName(shell.Id) };
+        var hashes = new JsonObject();
+        foreach (var e in BuiltBy(ctx.Model, shell.Id)) if (!kept.Contains(e.Id)) hashes[e.Id] = ScriptOutputs.Hash(e);
+        attrs["built"] = new JsonObject { ["hash"] = hash, ["layout"] = LayoutName(shell.Id), ["hashes"] = hashes, ["kept"] = new JsonArray([.. kept.Select(x => (JsonNode)x)]) };
         ctx.Replace(now.With(attrs: attrs));
         return new JsonObject
         {
@@ -339,9 +386,52 @@ public static class Shells
             },
             ["storeys"] = storeys,
             ["layout"] = read.Id != null ? LayoutName(read.Id) : null,
+            ["programme"] = ProgrammeJson(read),
+            ["checks"] = ChecksJson(read, m),
             ["builtCount"] = made.Count,
             ["upToDate"] = shell != null && read.Problems.Count == 0 && UpToDate(m, read, shell),
         };
+    }
+
+    /// <summary>The programme with the cells' area each entry has on each storey (gross, on the knives' lines).</summary>
+    static JsonArray ProgrammeJson(ShellRead read) => new([.. ShellRooms.Programme(read.Spec).Select(p =>
+    {
+        var per = new JsonObject();
+        var total = 0.0;
+        foreach (var s in read.Storeys)
+        {
+            var a = s.Cells.Where(c => c.Space == p.Id).Sum(c => c.Area);
+            if (a > 0) { per[s.Storey.Id] = Math.Round(a, 4); total += a; }
+        }
+        return (JsonNode)new JsonObject
+        {
+            ["id"] = p.Id, ["kind"] = p.Kind, ["function"] = p.Function, ["name"] = p.DisplayName, ["target"] = p.Target,
+            ["area"] = Math.Round(total, 4), ["storeys"] = per, ["style"] = (string?)(read.Spec["programme"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == p.Id)?["style"],
+        };
+    })]);
+
+    /// <summary>
+    /// The checks the space layout makes of the shell's text (its needs, the targets, the stair, the indicative minimums), net
+    /// sizes with the rules' wall thicknesses, after the shell's own: the cells no room is given (stage 4).
+    /// </summary>
+    static JsonArray ChecksJson(ShellRead read, IModelView m)
+    {
+        var list = new List<LayoutCheck>(ShellRooms.Unassigned(read));
+        if (ShellRooms.Programme(read.Spec).Count > 0)
+            try
+            {
+                var text = ShellLayout.Text(read);
+                var plan = LayoutPlan.Of(text.Text, SpaceLayouts.Inputs(text.Inputs));
+                if (plan.Ok)
+                {
+                    var walls = AdjustOptions.From(null, read.Spec["rules"] as JsonObject, m).Thickness;
+                    // The unassigned cells' rooms have no target: their indicative minimums would only repeat the shell's own check.
+                    list.AddRange(LayoutChecks.Of(plan, Location.Base(m).NorthAngle ?? 0, walls)
+                        .Where(c => !(c.Indicative && c.Spaces.All(x => x.StartsWith('u') && x.Contains('_') || x.StartsWith("body", StringComparison.Ordinal)))));
+                }
+            }
+            catch (CommandException) { }
+        return new JsonArray([.. list.Select(c => (JsonNode)SpaceLayouts.CheckJson(c))]);
     }
 
     /// <summary>A knife as a read answers it: where it is, its reference, how far it runs, its storeys.</summary>

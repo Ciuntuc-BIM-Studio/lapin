@@ -100,6 +100,21 @@ class ShellTests(unittest.TestCase):
         body.delete_knife("k2")
         self.assertEqual(fake.asked[-1][2]["op"], {"op": "deleteKnife", "id": "k2"})
 
+    def test_rooms_go_to_the_engine(self):
+        # Stage 4: the programme, cells given to it, needs, an edge's role, the conflict answer.
+        fake = _Fake()
+        body = Shells(lambda: fake).get("s1")
+        body.room("living", "Living", 28)
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "room", "id": "living", "kind": "room", "function": "Living", "target": 28})
+        body.assign("P", ["A.1", "B.1"], "living")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "assign", "storeyId": "p", "cells": ["A.1", "B.1"], "space": "living"})
+        body.needs("kitchen ~ living")
+        self.assertEqual(fake.asked[-1][2]["op"], {"op": "needs", "needs": ["kitchen ~ living"]})
+        body.edge("P", "kitchen", "living", "open")
+        self.assertEqual(fake.asked[-1][2]["op"]["role"], "open")
+        body.build(on_conflict="keep")
+        self.assertEqual(fake.asked[-1][2], {"id": "s1", "conflict": "keep"})
+
 
 class LiveShellTests(unittest.TestCase):
     @classmethod
@@ -160,6 +175,16 @@ class LiveShellTests(unittest.TestCase):
         body.inputs(hall_w=6.0)
         cells = {c["id"]: c["area"] for c in body.cells(names[-1])}
         self.assertAlmostEqual(min(cells.values()), 54.0, places=6)
+        # Stage 4: the west cell is the living room on every storey; the rest is said unassigned.
+        body.room("living", "Living", 50)
+        given = 0.0
+        for n in names:
+            west = min(body.cells(n), key=lambda c: (c["seed"][0], c["seed"][1]))
+            body.assign(n, west["id"], "living")
+            given += west["area"]
+        self.assertTrue(any(c["kind"] == "assigned" and not c["ok"] for c in body.checks))
+        self.assertAlmostEqual(body.programme[0]["area"], given, places=4)
+        self.assertTrue(body.build()["built"])
 
 
 if __name__ == "__main__":

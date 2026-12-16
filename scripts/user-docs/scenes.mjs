@@ -8144,6 +8144,31 @@ export const scenes = [
       const cells = (await st()).cells.length;
       t.expect(cells >= 6, `the knives cut more cells (${cells})`);
       await t.shot('shell-knives', { pad: 0 });
+      // The Rooms step: a programme, cells given to it by a click and by a stroke across two (one room, no wall between).
+      await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
+      await t.until(async () => await page.locator('[data-testid=shell-rooms]').count() > 0, 'the Rooms step opens its palette');
+      const addRoom = async (kind, fn, area) => {
+        await page.locator('[data-testid=shell-room-kind]').selectOption(kind);
+        if (fn) await page.locator('[data-testid=shell-room-function]').selectOption(fn);
+        await page.locator('[data-testid=shell-room-target]').fill(String(area ?? ''));
+        await page.locator('[data-testid=shell-room-add]').click();
+        await t.wait(500);
+      };
+      await addRoom('room', 'Living', 48);
+      await drag([1, 1], [1, 7]); // the living room: the two west cells
+      await addRoom('room', 'Kitchen', 12);
+      await drag([6.7, 2], [6.75, 2]);
+      await addRoom('room', 'Circulation', 9);
+      await drag([6.7, 7], [6.75, 7]);
+      await addRoom('outdoor', null, null);
+      await drag([10, 1.5], [10.05, 1.5]);
+      const rooms = await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState().read?.programme ?? []);
+      t.expect(rooms.length === 4 && rooms.find((r) => r.function === 'Living')?.area > 40, `four rooms, the living room on two cells (${JSON.stringify(rooms.map((r) => [r.id, r.area]))})`);
+      t.expect(await page.locator('[data-testid=shell-unassigned]').count() > 0, 'the cells left are said unassigned');
+      await page.locator('[data-testid=shell-needs]').fill('kitchen ~ living\ncirculation ~ living');
+      await page.locator('[data-testid=shell-room-target]').click();
+      await t.until(async () => await page.locator('[data-testid=shell-checks] [data-check=adjacent]').count() >= 2, 'the needs are checked');
+      await t.shot('shell-rooms', { pad: 0 });
       // Adjust proposes; discarded.
       await page.locator('[data-testid=shell-stack] [data-step=adjust]').click();
       await t.until(async () => (await st()).proposal !== null || /Adjust/.test((await st()).message ?? ''), 'Adjust proposes');
@@ -8154,11 +8179,23 @@ export const scenes = [
       const made = (list) => Object.fromEntries(list.filter((n) => n.props?.spaceLayout?.layout?.startsWith('shell:')).map((n) => [n.props.spaceLayout.key, n.id]));
       const first = made(await t.nodes());
       t.expect((await t.nodes()).filter((n) => n.type === 'IfcSpace').length >= cells, 'a room per cell');
+      // A wall renamed by hand, then a knife moved and applied: the question, answered Keep mine.
+      const wall = (await t.nodes()).find((n) => n.type === 'IfcWall' && n.props?.spaceLayout?.layout?.startsWith('shell:'));
+      await t.cmd('element.rename', { id: wall.id, name: 'Mine' });
+      await page.locator('[data-testid=shell-stack] [data-step=knives]').click();
+      await page.locator('button[data-knife=k1]').click();
       await drag([7.5, 1], [7.7, 1]);
-      await page.locator('[data-testid=shell-apply]').click();
-      await t.wait(2000);
+      await page.locator('[data-testid=shell-build]').click();
+      await t.until(async () => await page.locator('.ask-box').count() > 0, 'a wall changed by hand: Replace / Keep mine / Stop');
+      await t.shot('shell-conflict', { pad: 0 });
+      await page.locator('.ask-box select').selectOption('keep');
+      await page.locator('.ask-box .btn.primary').click();
+      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built, keeping the wall', 60_000);
       const again = made(await t.nodes());
+      t.expect((await t.nodes()).find((n) => n.id === wall.id)?.name === 'Mine', 'the wall kept as it was');
       t.expect(Object.keys(first).length > 10 && Object.keys(first).every((k) => !again[k] || again[k] === first[k]), 'built again, the elements keep their ids');
+      await page.locator('[data-testid=shell-apply]').click();
+      await t.wait(1500);
       await t.fit();
       await t.shot('shell-built', { of: '[data-testid=plan]', pad: 0 });
     },

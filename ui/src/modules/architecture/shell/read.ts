@@ -72,8 +72,14 @@ export interface ShellSpec {
   inputs?: Record<string, number>;
   [key: string]: unknown;
 }
+/** A programme entry with the cells' area it has (gross), stage 4. */
+export interface ShellRoom { id: string; kind: 'room' | 'stair' | 'outdoor'; function: string | null; name: string; target: number | null; area: number; storeys: Record<string, number>; style?: string | null }
+/** A check of the shell (the cells no room is given, the needs, targets, stair, indicative minimums). */
+export interface ShellCheck { need: string; kind: string; ok: boolean; why: string; level: string; spaces: string[]; storeys: string[] }
 export interface ShellRead {
   id: string | null;
+  programme?: ShellRoom[];
+  checks?: ShellCheck[];
   name: string;
   ok: boolean;
   problems: string[];
@@ -93,7 +99,7 @@ export const SHELL_CLASS = 'LapinShell';
 export const STACK = [
   { id: 'body', label: 'Body', stage: 1, live: true },
   { id: 'knives', label: 'Knives', stage: 3, live: true },
-  { id: 'rooms', label: 'Rooms', stage: 4, live: false },
+  { id: 'rooms', label: 'Rooms', stage: 4, live: true },
   { id: 'adjust', label: 'Adjust', stage: 3, live: true },
   { id: 'style', label: 'Style', stage: 5, live: false },
   { id: 'build', label: 'Build', stage: 2, live: true },
@@ -243,3 +249,36 @@ export function knifeDimension(k: ShellKnife, axes: Axes): { from: number; to: n
 export function cellAt(storey: ShellStorey, p: { x: number; y: number }): ShellCell | null {
   return (storey.cells ?? []).find((c) => c.rects.some(([x1, y1, x2, y2]) => p.x >= x1 && p.x <= x2 && p.y >= y1 && p.y <= y2)) ?? null;
 }
+
+// ─── Rooms (stage 4) ──────────────────────────────────────────────────
+
+/** A programme entry's colour on the plan: steady for its id, outdoor spaces green, the stair grey. */
+export function roomColour(id: string, kind: ShellRoom['kind'] = 'room'): string {
+  if (kind === 'outdoor') return 'hsl(120 35% 62%)';
+  if (kind === 'stair') return 'hsl(220 8% 62%)';
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h} 55% 70%)`;
+}
+
+/** The cells a paint stroke crossed, in order, each once (points along the stroke, m). */
+export function cellsAlong(storey: ShellStorey, points: { x: number; y: number }[]): string[] {
+  const out: string[] = [];
+  for (const p of points) { const c = cellAt(storey, p); if (c && !out.includes(c.id)) out.push(c.id); }
+  return out;
+}
+
+/**
+ * The assignment a click or a stroke makes: the cells given to the palette's entry; a single click on a cell that already
+ * has it frees it (a toggle); the eraser (`space` null) frees them all. Null when nothing changes.
+ */
+export function paintOp(storey: ShellStorey, cells: string[], space: string | null): Record<string, unknown> | null {
+  if (cells.length === 0) return null;
+  const has = (id: string) => (storey.cells ?? []).find((c) => c.id === id)?.space ?? null;
+  if (space && cells.length === 1 && has(cells[0]!) === space) return { op: 'assign', storeyId: storey.storeyId, cells, space: null };
+  const changing = cells.filter((c) => has(c) !== space);
+  return changing.length ? { op: 'assign', storeyId: storey.storeyId, cells: changing, space } : null;
+}
+
+/** The functions offered when a room is added (the space layout's words; any other may be typed in code). */
+export const FUNCTIONS = ['Living', 'Kitchen', 'Dining', 'Bedroom', 'Bath', 'WC', 'Circulation', 'Storage', 'Office', 'Garage', 'Technical'] as const;
