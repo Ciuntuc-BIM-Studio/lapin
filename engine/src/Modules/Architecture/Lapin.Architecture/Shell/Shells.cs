@@ -531,7 +531,7 @@ public static class Shells
     }
 
     /// <summary>
-    /// A grid storey's boundaries with their roles (the segment brush's, decision 3749): each piece of a line between two spaces
+    /// A grid storey's boundaries with their roles (the segment brush's, decision 3757): each piece of a line between two spaces
     /// (or a space and outside, <c>out</c>), its role (from code, or the shell's own edge when <c>override</c>). Null on a cut storey
     /// (stage 6: built by the shell itself, no brush yet).
     /// </summary>
