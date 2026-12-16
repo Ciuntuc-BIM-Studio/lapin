@@ -139,6 +139,8 @@ public sealed class CoreModule : ILapinModule
         // A view's sun shadows, drawn as filled areas under elevations, sections and site plans.
         ViewShadows.Register(r);
         Groups.Register(r);
+        // The Group Manager's visibility per group, for the project and per view (in-app report #269).
+        GroupDisplay.Register(r);
         // A group or a component given an IFC class: one element in schedules and IFC (decision 1203).
         ClassedGroups.Register(r);
         Arrays.Register(r);

@@ -139,6 +139,7 @@ public sealed class VisibilityGraphics
             Subject = ElementViews.SubjectOf(view),
             SubjectFaded = ElementViews.ContextOf(view) == "faded",
             ElementRows = view.Attrs[ElementGraphics.Key] as JsonObject is { Count: > 0 } rows ? rows : null,
+            GroupRows = view.Attrs[GroupDisplay.ViewKey] as JsonObject,
             ViewId = view.Id,
             // An MEP plan's walls, doors and furniture grey under the services (its style's, the view's own choice over it).
             Discipline = style is { HalftonesOthers: true } && DisciplineCategories.TryGetValue(style.Discipline ?? "", out var own) ? own : null,
@@ -210,6 +211,20 @@ public sealed class VisibilityGraphics
     public JsonObject? RulesFor(Entity e) =>
         LinkRow(e.Str(Links.Key)) is { } row && (string?)row["display"] == "custom" ? row : Graphics;
 
+    /// <summary>The view's own group displays (<see cref="GroupDisplay.ViewKey"/>), over the project's; null: none.</summary>
+    public JsonObject? GroupRows { get; private init; }
+
+    Dictionary<string, string>? groupModes;
+
+    /// <summary>
+    /// How an element's group shows it here (in-app report #269): grey or hidden, the view's own display of the group over the
+    /// project's; null when its group is shown or it is in none.
+    /// </summary>
+    public string? GroupModeOf(Entity e) => (groupModes ??= GroupDisplay.Members(m, GroupRows)).GetValueOrDefault(e.Id);
+
+    /// <summary>Whether any group is drawn grey or hidden in this view.</summary>
+    public bool HasGroupModes => (groupModes ??= GroupDisplay.Members(m, GroupRows)).Count > 0;
+
     /// <summary>Whether the view hides an element: the link hidden in this view, its category or IFC class hidden (the link's own when custom).</summary>
     public bool Hides(Entity e)
     {
@@ -218,6 +233,8 @@ public sealed class VisibilityGraphics
         // Outside the view's subject (decision 579): hidden, unless the view shows the rest faded.
         if (!SubjectFaded && OutsideSubject(e)) return true;
         if (LinkRow(e.Str(Links.Key)) is { } row && True(row["hidden"])) return true;
+        // Its group hidden, in the project or in this view (the Group Manager, in-app report #269).
+        if (GroupModeOf(e) == GroupDisplay.Hidden) return true;
         // On a layer switched off (decision 1400): hidden in every view, as its drafted shapes are.
         if (e.Class != IfcClass.Annotation && e.Str(ClassLayers.ElementKey) is { } layer && (offLayers ??= ClassLayers.HiddenLayers(m)).Contains(layer)) return true;
         var g = RulesFor(e);
@@ -256,6 +273,7 @@ public sealed class VisibilityGraphics
 
     /// <summary>Whether a linked element draws halftone in this view (its link's row; Manage → Links halftones it everywhere).</summary>
     public bool Halftone(Entity e) => LinkRow(e.Str(Links.Key)) is { } row && True(row["halftone"])
+        || GroupModeOf(e) == GroupDisplay.Grey
         || (e.Str(DxfImportKey) is { } imp && ImportRow(imp) is { } ir && True(ir["halftone"]));
 
     /// <summary>What a DXF import's shapes carry, and the project's list of the imports (the drafting module's <c>dxfImport</c>, <c>dxfImports</c>).</summary>
@@ -286,7 +304,7 @@ public sealed class VisibilityGraphics
 
     /// <summary>Whether anything in the view's graphics draws an element otherwise than its styles (a filter's colour or lines, a halftone, a transparency).</summary>
     public bool HasOverrides =>
-        HasLinks || HasElementGraphics || Discipline != null || (SubjectFaded && Subject != null) || (Graphics?["filters"] as JsonArray)?.OfType<JsonObject>().Any(r => r.Count > 2 || r.Any(kv => kv.Key is not ("id" or "hidden"))) == true
+        HasLinks || HasElementGraphics || HasGroupModes || Discipline != null || (SubjectFaded && Subject != null) || (Graphics?["filters"] as JsonArray)?.OfType<JsonObject>().Any(r => r.Count > 2 || r.Any(kv => kv.Key is not ("id" or "hidden"))) == true
         || (Graphics?["categories"] as JsonObject)?.Any(c => c.Value?["halftone"] != null || c.Value?["transparency"] != null) == true;
 
     /// <summary>
@@ -539,6 +557,8 @@ public sealed class VisibilityGraphics
     public bool HidesMark(ViewMark mk)
     {
         if (OwnerOf(m, mk.Owner) is not { } e) return false;
+        // Its group hidden here (in-app report #269): a grouped text, dimension or drafted shape goes with it.
+        if (GroupModeOf(e) == GroupDisplay.Hidden) return true;
         // A mark of a category of its own (decision 1168: a parcel's property line, its setback lines): hidden with that category
         // (the link's own when custom), the link hidden here, or its element hidden in the view; not with its owner's category.
         if (mk.Data?["category"] is JsonValue cv && cv.TryGetValue<string>(out var own) && LineStyles.Categories.Contains(own))

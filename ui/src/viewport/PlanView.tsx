@@ -33,7 +33,7 @@ import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, editSequence, execute, onUndone, query, undo, useSession } from '../engine/session';
 import { ownPlanOf, underlayViewIdOf } from './storeyPlan';
 import { useLevelXrefs, XrefCanvas } from './XrefCanvas';
-import { xrefBounds, xrefShapesNear } from './xrefs';
+import { xrefAt, xrefBounds, xrefShapesNear } from './xrefs';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
@@ -474,8 +474,12 @@ export function PlanView() {
       if (hit && (!types || types.includes('*') || types.includes(hit.owner.type))) return hit.pick === hit.owner.id ? hit.owner : { ...hit.owner, id: hit.pick, name: `Axis ${hit.pick.slice(hit.pick.indexOf('#') + 1)}` };
     }
     // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to.
-    return pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), types, ceilingPlan);
-  }, [pickItems, nodes, view.scale, drawing, scope, cycleKey, ceilingPlan]);
+    const hit = pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), types, ceilingPlan);
+    if (hit || scope || !xrefs.length || (types && !types.includes('*') && !types.includes('LapinLink'))) return hit;
+    // Nothing of the model there: a linked DXF's line picks the link, one object (in-app report #274).
+    const x = xrefAt(xrefs, p, 4 / view.scale);
+    return x ? nodes.get(x) ?? null : null;
+  }, [pickItems, nodes, view.scale, drawing, scope, cycleKey, ceilingPlan, xrefs]);
 
   // ─── Gestures ────────────────────────────────────────────────────────────
 
@@ -1716,6 +1720,12 @@ export function PlanView() {
             transform={`matrix(${tr.x - tl.x} ${tr.y - tl.y} ${bl.x - tl.x} ${bl.y - tl.y} ${tl.x} ${tl.y})`} />;
         })}
         <XrefCanvas links={xrefs} view={view} size={size} rot={rot} onDark={onDark} />
+        {/* A linked DXF selected (in-app report #274): its extent framed, dashed, as one object. */}
+        {xrefs.filter((x) => x.bounds && selected.includes(x.id)).map((x) => {
+          const [x0, y0, x1, y1] = x.bounds!;
+          const pts = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }].map(toScreen);
+          return <polygon key={`xref-sel-${x.id}`} className="plan-xref-selected" data-xref-selected={x.id} points={pts.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="6 4" pointerEvents="none" />;
+        })}
         {underDrawing && <g className="plan-underlay" aria-label="Underlay" style={{ opacity: underStyle.opacity, filter: underStyle.color ? 'url(#plan-underlay-tint)' : 'grayscale(1)' }}>
           {underStyle.color && <defs><filter id="plan-underlay-tint" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values={tintMatrix(underStyle.color)} /></filter></defs>}<DrawingLayer drawing={underDrawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}
         {drawing && (planDrawing || siteView) && <g className={fadesDrawing(scope, ownPlan) ? 'scoped-out' : inside ? 'drill-out' : undefined}><DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={view.scale} onDark={onDark} screen={size} turnDeg={(rot * 180) / Math.PI} /></g>}

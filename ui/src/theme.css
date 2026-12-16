@@ -4605,3 +4605,15 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-panel .shell-terrace { color: #38761d; }
 .shell-panel .shell-cantilever { color: #a61c00; }
 .shell-panel .shell-params label { gap: 6px; align-items: center; }
+
+/* The Group Manager (the browser's Groups tab, in-app report #269): a row's name, count, Visible / Grey / Invisible for the project and the view, its actions. */
+.group-manager .gm-row { display: flex; align-items: center; gap: 4px; padding: 1px 6px 1px 18px; min-height: 24px; }
+.group-manager .gm-row:hover { background: var(--wash); }
+.group-manager .gm-name { flex: 1 1 auto; min-width: 60px; }
+.group-manager .gm-count { flex: 0 0 auto; min-width: 18px; text-align: right; }
+.group-manager .gm-modes { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; flex: 0 0 auto; }
+.group-manager .gm-mode { border: 0; background: transparent; padding: 0 5px; font-size: 11px; line-height: 18px; cursor: pointer; color: var(--ink-muted); }
+.group-manager .gm-mode.on { background: var(--accent); color: var(--accent-ink); }
+.group-manager .gm-mode.gm-grey.on { background: #9ca3af; color: #111; }
+.group-manager .gm-mode.gm-hidden.on { background: var(--ink-muted); color: var(--panel); }
+.group-manager .gm-actions { display: inline-flex; flex: 0 0 auto; }

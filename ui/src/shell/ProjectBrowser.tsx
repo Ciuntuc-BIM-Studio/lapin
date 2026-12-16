@@ -20,6 +20,8 @@ import { num, storeys } from '../engine/model';
 import { useCamera } from '../viewport/camera';
 import { disciplineOf, groupItems, implicitPlan, itemOf, setsOf, SHEETABLE, THREE_D, VIEW_DRAG, VIEWS_DRAG, pickRows, type BrowserItem, type BrowserSet } from './browserSets';
 import { IfcTree } from './IfcTree';
+import { GroupManager } from '../modules/core/GroupManager';
+import { useGroupManagerOpen } from '../modules/core/groupRows';
 import { openContextMenu } from './ContextMenu';
 import { toggleSection3d, useSection3d } from '../viewport/section3d';
 import { showLevelIn3d } from '../viewport/storeys3dActions';
@@ -86,16 +88,19 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   // The views picked with Ctrl/⌘ or Shift, dragged onto a sheet together (GitHub issue 235).
   const [picked, setPicked] = useState<string[]>([]);
   const readOnly = useRenameReadOnly();
-  const [kept, setTab] = useState<'project' | 'ifc' | 'catalog'>(() => { try { const t = localStorage.getItem(TAB_KEY); return t === 'ifc' || t === 'catalog' ? t : 'project'; } catch { return 'project'; } });
+  const [kept, setTab] = useState<'project' | 'ifc' | 'catalog' | 'groups'>(() => { try { const t = localStorage.getItem(TAB_KEY); return t === 'ifc' || t === 'catalog' || t === 'groups' ? t : 'project'; } catch { return 'project'; } });
   const [shown, setShown] = useState(show);
   const tab = shown === 'ifc' ? 'ifc' : shown ? 'project' : kept;
+  // Manage → Group Manager, a group's properties: the Groups tab brought up (in-app report #269).
+  const gmOpen = useGroupManagerOpen((s) => s.n);
+  useEffect(() => { if (gmOpen > 0) pickTab('groups'); }, [gmOpen]);
   const levelsOnly = shown === 'levels';
   // The Project tab's segments (T6 part 3): a filter over the tree, All by default, remembered apart from the tab.
   const [kept_segment, setSegmentState] = useState<Segment>(() => { try { return readSegment(localStorage); } catch { return 'all'; } });
   const segment: Segment = levelsOnly ? 'all' : kept_segment;
   const pickSegment = (g: Segment) => { setSegmentState(g); try { writeSegment(localStorage, g); } catch { /* a convenience only */ } };
   const inSeg = (section: Parameters<typeof segmentShowsSection>[1]) => segmentShowsSection(segment, section);
-  const pickTab = (t: 'project' | 'ifc' | 'catalog') => { setShown(undefined); setTab(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* a convenience only */ } };
+  const pickTab = (t: 'project' | 'ifc' | 'catalog' | 'groups') => { setShown(undefined); setTab(t); try { localStorage.setItem(TAB_KEY, t); } catch { /* a convenience only */ } };
   const toggle = (id: string) => {
     const next = new Set(collapsed);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -442,6 +447,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           <button type="button" role="tab" className={`browser-tab${tab === 'project' ? ' on' : ''}`} aria-selected={tab === 'project'} onClick={() => pickTab('project')}>Project</button>
           <button type="button" role="tab" className={`browser-tab${tab === 'ifc' ? ' on' : ''}`} aria-selected={tab === 'ifc'} onClick={() => pickTab('ifc')}>IFC</button>
           <button type="button" role="tab" className={`browser-tab${tab === 'catalog' ? ' on' : ''}`} aria-selected={tab === 'catalog'} data-tab="catalog" onClick={() => pickTab('catalog')}>Library</button>
+          <button type="button" role="tab" className={`browser-tab${tab === 'groups' ? ' on' : ''}`} aria-selected={tab === 'groups'} data-tab="groups" title="Group Manager: the groups and linked files, shown, grey or invisible" onClick={() => pickTab('groups')}>Groups</button>
         </div>
         <button type="button" className="icon mini" title="Organize the browser (sets)" onClick={() => useUi.setState({ dialog: 'browserSets' })}><Settings2 size={14} /></button>
       </div>
@@ -449,6 +455,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       </div>
       {tab === 'ifc' && <IfcTree />}
       {tab === 'catalog' && <Catalog />}
+      {tab === 'groups' && <GroupManager />}
       {tab === 'project' && inSeg('levels') && <div className="tree-group" data-testid="browser-levels">
         <div className="tree-label">
           {!levelsOnly && <button type="button" className="icon mini fold" title={levelsFolded ? 'Expand' : 'Collapse'} aria-expanded={!levelsFolded} onClick={() => toggle(LEVELS_FOLD)}>{levelsFolded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>}

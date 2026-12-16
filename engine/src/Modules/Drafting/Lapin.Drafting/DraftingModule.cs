@@ -62,6 +62,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
         // Linked DXFs (forum topic 434): read-only, kept outside the model, drawn by the plan from tiles, printed on sheets.
         Cad.DxfXrefs.Register(r);
         r.Service<IViewAnnotations>(new Cad.DxfXrefs.PrintMarks());
+        // A linked DXF moved, turned, copied or deleted as an object of the plan (in-app report #274).
+        r.Service<IDrivenElements>(new Cad.DxfXrefs.Driver());
         Cad.Underlays3d.Register(r);
         // Pictures and PDFs to trace over (decision 371).
         Cad.ViewImages.Register(r);

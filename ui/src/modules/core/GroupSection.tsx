@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Copy, Feather, PencilRuler, PenLine, Ungroup, Unlink, MousePointer2 } from 'lucide-react';
+import { Copy, Feather, Group, PencilRuler, PenLine, Ungroup, Unlink, MousePointer2 } from 'lucide-react';
 import { isDesktop } from '../../engine/files';
 import { fileName, openOptimize } from '../../engine/ifcOptimize';
 import type { NodeDto } from '../../engine/protocol';
@@ -13,6 +13,7 @@ import { execute, query, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
 import { membersOf, openGroup } from '../../platform/groups';
 import { addToDetailSet } from './groupTools';
+import { openGroupManager } from './groupRows';
 
 export function GroupSection({ node }: { node: NodeDto }) {
   const relations = useSession((s) => s.relations);
@@ -38,6 +39,7 @@ export function GroupSection({ node }: { node: NodeDto }) {
           useUi.setState({ selected: ids, selection: ids[ids.length - 1] ?? null });
         })}><Ungroup size={14} />Ungroup</button>
         <button type="button" className="btn" onClick={() => useUi.setState({ selected: members, selection: members[members.length - 1] ?? null })}><MousePointer2 size={14} />Select members</button>
+        <button type="button" className="btn" data-action="group-manager" title="Every group, visible, grey or invisible, in the project and in this view" onClick={() => openGroupManager()}><Group size={14} />Group Manager</button>
         {instances.length > 0 && <button type="button" className="btn" data-action="component-instances" onClick={() => useUi.setState({ selected: instances, selection: node.id })}><Copy size={14} />Select instances</button>}
         {instances.length > 0 && <button type="button" className="btn" data-action="component-detail" title="Select the 2D drafting drawn on a plan, a section or an elevation with this instance: every instance draws it" onClick={() => void addToDetailSet()}><PenLine size={14} />Add to detail set</button>}
         {instances.length > 1 && <button type="button" className="btn" data-action="component-unique" title="This instance goes its own way; the others stay as they are" onClick={() => void execute('component.makeUnique', { id: node.id })}><Unlink size={14} />Make unique</button>}

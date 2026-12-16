@@ -267,6 +267,38 @@ export function xrefShapesNear(links: readonly XrefIndex[], p: Vec2, tol: number
   return out;
 }
 
+/**
+ * The linked DXF whose line is nearest a point, within `tol` (in-app report #274: a linked DXF is picked as one object, its
+ * placement and layers then in Properties): from the tiles the plan was sent, the visible links and their layers on only.
+ */
+export function xrefAt(links: readonly XrefIndex[], p: Vec2, tol: number): string | null {
+  let best: string | null = null;
+  let bestD = tol;
+  const box: Box = [p.x - tol, p.y - tol, p.x + tol, p.y + tol];
+  for (const x of links) {
+    if (!x.visible || x.state !== 'ready' || !x.tiles || !x.layers) continue;
+    const off = new Set(x.layersOff.map((n) => n.toLowerCase()));
+    const on = x.layers.map((l) => !off.has(l.name.toLowerCase()));
+    for (const tb of tilesIn(x.tiles, box)) {
+      const t = tileOf(x, tb.k);
+      if (!t) continue;
+      for (const r of t.runs) {
+        if (!on[r.l]) continue;
+        const s = r.s;
+        for (let i = 0; i + 3 < s.length; i += 4) {
+          const x0 = s[i], y0 = s[i + 1], x1 = s[i + 2], y1 = s[i + 3];
+          if (Math.max(x0, x1) < box[0] || Math.min(x0, x1) > box[2] || Math.max(y0, y1) < box[1] || Math.min(y0, y1) > box[3]) continue;
+          const dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy;
+          const u = l2 > 0 ? Math.max(0, Math.min(1, ((p.x - x0) * dx + (p.y - y0) * dy) / l2)) : 0;
+          const d = Math.hypot(x0 + dx * u - p.x, y0 + dy * u - p.y);
+          if (d <= bestD) { bestD = d; best = x.id; }
+        }
+      }
+    }
+  }
+  return best;
+}
+
 /** The links' extent (for Zoom all), null when none is read. */
 export function xrefBounds(links: readonly XrefIndex[]): Box | null {
   let o: Box | null = null;

@@ -55,6 +55,8 @@ import { markSelection, STRUCTURAL_CLASSES, STRUCTURAL_TYPES } from './structura
 import { MatchOptions, matchProperties } from './matchTool';
 import { arraySelection } from './arrayTool';
 import { GroupSection } from './GroupSection';
+import { openGroupManager } from './groupRows';
+import { XrefSection } from './XrefSection';
 import { LayerSection } from './LayerSection';
 import { filedClass } from './classLayersModel';
 import { isLightish, LightSection } from './LightSection';
@@ -384,6 +386,8 @@ const core: LapinModule = {
       ] },
       { label: 'Files', tools: [
         { id: 'manage.links', label: 'Links', icon: Link2, run: () => useUi.setState({ dialog: 'links' }) },
+        // The groups and linked files shown, grey or invisible, for the project and per view (in-app report #269): the browser's Groups tab.
+        { id: 'manage.groupManager', label: 'Group Manager', icon: Group, run: () => openGroupManager() },
         // The catalogue on the components (S15); its Components… button opens the list that renames and selects them.
         { id: 'manage.components', label: 'Components', icon: Boxes, run: () => openPlaceCatalog('components') },
         { id: 'manage.versions', label: 'Versions', icon: History, run: () => useUi.setState({ dialog: 'versions' }) },
@@ -589,6 +593,8 @@ const core: LapinModule = {
   overlays3d: [ImpactReview3D],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
+    // A linked DXF selected in a plan (in-app report #274): its placement, display, layers and file.
+    { id: 'xref', label: 'Linked DXF', classes: ['LapinLink'], shows: (n) => n.props.kind === 'xref', component: XrefSection, replacesFields: () => true },
     // The element's layer (decision 1400): a group only once it is classed as one element.
     { id: 'layer', label: 'Layer', classes: ['*'], shows: (n) => filedClass(n.type) && (n.type !== 'IfcGroup' || typeof n.props.ifcClass === 'string' || typeof n.props.layer === 'string'), component: LayerSection },
     // What a light fixture, a lamp or a glowing element gives off (docs/plan-render.md, S2).

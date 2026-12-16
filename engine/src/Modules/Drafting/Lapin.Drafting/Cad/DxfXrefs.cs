@@ -614,6 +614,54 @@ public static class DxfXrefs
             }
     }
 
+    // ------------------------------------------------------------ an object of the plan (in-app report #274)
+
+    /// <summary>
+    /// A linked DXF selected in a plan is an object (in-app report #274): Move and Rotate place it again (its origin and turn,
+    /// <see cref="Placing"/>), Copy makes another link of the same file with its own placement, Delete unlinks it; the file is
+    /// never written. A link placed by the map is not moved (its place is the map's); none is mirrored. Each is the command's
+    /// one undo step, as for any element.
+    /// </summary>
+    public sealed class Driver : IDrivenElements
+    {
+        public bool Drives(IModelView m, Entity e) => Is(e);
+
+        public void Before(ICommandContext ctx, DrivenEdit edit, DrivenOutcome outcome)
+        {
+            switch (edit.Command)
+            {
+                case "element.transform" when edit.Transform is { } t:
+                    foreach (var id in edit.Ids)
+                    {
+                        var link = ctx.Model.Get(id)!;
+                        if (t.Mirrored) throw new CommandException($"„{link.Name}” is a linked DXF: it is moved, turned or copied, never mirrored.");
+                        var p = PlacingOf(link);
+                        if (p.Map) throw new CommandException($"„{link.Name}” is placed by the map's coordinates: place it by its origin (Properties) to move it.");
+                        var placed = p with { At = t.Point(p.At), Rotation = Normal(p.Rotation + t.Turn * 180 / Math.PI) };
+                        var attrs = link.CloneAttrs();
+                        attrs["options"] = placed.ToJson();
+                        if (edit.Copy)
+                        {
+                            // Another link of the same file: its own placement, the same layers, print and display.
+                            var copy = new Entity(ctx.NewId(), Links.Class, link.Name, attrs);
+                            ctx.Add(copy);
+                            outcome.Made.Add(copy.Id);
+                        }
+                        else ctx.Replace(link.With(attrs: attrs));
+                        outcome.Handled.Add(id);
+                    }
+                    break;
+                case "element.delete":
+                    foreach (var id in edit.Ids) { ctx.Remove(id); outcome.Handled.Add(id); }
+                    break;
+                case "element.copyToStoreys" or "element.moveToStorey" or "element.align" or "element.array" or "group.create" or "group.add":
+                    throw new CommandException("A linked DXF is moved, turned, copied or deleted; its level is set in its properties.");
+            }
+        }
+
+        static double Normal(double deg) { var d = deg % 360; if (d > 180) d -= 360; if (d <= -180) d += 360; return Math.Round(d, 9); }
+    }
+
     // ------------------------------------------------------------ commands
 
     /// <summary>The level a link is placed on: the one given, the plan view's, else the first.</summary>
