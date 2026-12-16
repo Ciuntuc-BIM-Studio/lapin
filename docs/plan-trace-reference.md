@@ -1,6 +1,6 @@
 # Trace & Reference (forum topic 436, Trauma)
 
-Proposed. Trauma asks for Archicad's Trace & Reference (one storey over another, colour and opacity adjustable, to see whether walls and openings line up), a broader library of architectural objects that read in plan, elevation and 3D, and contextual tool suggestions beside the cursor.
+Partly built (16.12.2026): stage 2 (Trace, one reference), stage 4 for plans, B1 and B2 (References); see **Built** at the end. Trauma asks for Archicad's Trace & Reference (one storey over another, colour and opacity adjustable, to see whether walls and openings line up), a broader library of architectural objects that read in plan, elevation and 3D, and contextual tool suggestions beside the cursor.
 
 ## What exists
 
@@ -59,3 +59,13 @@ Asked 25.11.2026 and again 09.12 ("Underlays & Overlays" as a category in the pr
 - Should the look live in the project (shared) or stay per person?
 - Contextual bar: always on, or on a key (as Archicad's Pet Palette)?
 - Library: which object kinds first (doors and windows are done; furniture, sanitary, kitchens, stairs, planting)?
+
+## Built (16.12.2026, heavy order item 4)
+
+The forum's answers decided two points: one reference at a time (Trauma, Luivince: two at once would confuse), and references printed only when the user asks, per plan (Rychlas). They also said the look (colour, opacity) should be personal; decision 2591 keeps it with the plan view, so that stays until Ionuț decides.
+
+- **Stage 2, Trace** (`ui/src/viewport/traceReference.ts`, `PlanView.tsx`): **Trace** in the plan bar and Alt+T (`app.trace`) hide and show the plan's reference for the session, nothing kept, no undo step (`useTraceRef`, per plan key); the arrows button and Alt+Shift+T (`app.traceCycle`) step it to the level below, above, none (`nextTraceReference`), kept like the Underlay list. No second underlay.
+- **Stage 4, plans**: `view.setUnderlay {id, storeyId | viewId}` takes another plan view or a reference (never itself, never a section or a site plan); a level's default plan becomes its plan view to keep it (`OwnView`); a drafting view takes one too (a reference's backdrop). The Underlay list's **Views and references**. Sections, elevations and details against another view of the same cut are not done.
+- **B1–B2, References** (`ViewReferences.cs`, `ui/src/viewport/references.ts`, `shell/ReferencesGroup.tsx`): a reference is a drafting view marked `reference: true` (its own drawing set, as Design B asks, with no new entity class: the importers, the drafting tools and the drawing engine work on it unchanged; a drafting view's coordinates are the plan's). `reference.create {name?, viewId?}` (its backdrop the plan it was made from; a row on that plan), `view.setReference {id, ref, visible?, opacity?, over?, print? | clear}` (one undo step; the plan's `references` row). The browser's **References** (Views segment): eye, opacity, U/O and print per plan in front, Edit reference (opens it, its **Backdrop** select in the drawing view's bar, faded, snapped to), Not in this plan, Delete. A plan draws its references from their own drawings under or over its drawing and snaps to them (`useDrawings`); sheets print a reference's drafting, images and texts only where the row says `print` (`DxfXrefs.ReferencePrints`). A linked DXF is listed too: a plan's row hides it there, gives its opacity and U/O; its print stays the link's own, and a row's `visible: false` keeps it off that plan's sheets.
+- **Left**: B3 (side-view references, placed on a section plane), B4 (the wall tools picking a reference's lines as drafts: Line to Wall, Between two lines, Offset wall; they snap to them now), stage 4 for sections, elevations and details, stage 5 (the contextual bar), opacity on print, a reference's own placement (move, turn, scale as a whole: today its content is moved inside it), and the look personal or shared (the forum's wish against decision 2591).
+- Tests: `ViewReferenceTests` (2), `ViewUnderlayStyleTests` (one more), `traceReference.test.ts`, `browserSegments.test.ts`.

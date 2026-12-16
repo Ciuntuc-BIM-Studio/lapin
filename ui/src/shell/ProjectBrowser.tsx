@@ -20,6 +20,7 @@ import { num, storeys } from '../engine/model';
 import { useCamera } from '../viewport/camera';
 import { disciplineOf, groupItems, implicitPlan, itemOf, setsOf, SHEETABLE, THREE_D, VIEW_DRAG, VIEWS_DRAG, pickRows, type BrowserItem, type BrowserSet } from './browserSets';
 import { IfcTree } from './IfcTree';
+import { ReferencesGroup } from './ReferencesGroup';
 import { GroupManager } from '../modules/core/GroupManager';
 import { useGroupManagerOpen } from '../modules/core/groupRows';
 import { openContextMenu } from './ContextMenu';
@@ -494,6 +495,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
         </div>
       )}
       {tab === 'project' && !levelsOnly && inSeg('sets') && groups.map((g) => <SetGroup key={g.set?.id ?? 'other'} set={g.set} list={g.items} />)}
+      {/* The references (forum topic 270): drawings kept apart from the views, each plan showing them as it says. */}
+      {tab === 'project' && !levelsOnly && inSeg('references') && <ReferencesGroup folded={collapsed.has('references')} toggle={() => toggle('references')} />}
       {/* The written documents (docs/plan-documents.md), after the sets' sheets: a click opens Manage → Documents… on one. */}
       {tab === 'project' && !levelsOnly && inSeg('documents') && (
         <div className="tree-group" data-testid="browser-documents">

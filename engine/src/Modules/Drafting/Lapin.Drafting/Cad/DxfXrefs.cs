@@ -570,6 +570,8 @@ public static class DxfXrefs
             foreach (var link in All(c.Model))
             {
                 if (link.Str("storeyId") != storeyId || !Links.Visible(link) || !Prints(link) || !Shows(c.View, storeyId)) continue;
+                // The plan's own row (forum topic 270): hidden in this plan, not printed with it.
+                if (ViewReferences.UseOf(c.View, link.Id) is { Visible: false }) continue;
                 if (TryStoreOf(c.Model, link, c.Query?.ProjectPath) is not { } s) continue;
                 var off = LayersOff(link);
                 var grey = Links.IsHalftone(link) ? Halftones.ColorOf(c.Model) : null;
@@ -591,6 +593,34 @@ public static class DxfXrefs
                             mk.Text(new PenText(x.At, x.Value, x.Height / c.Mm, x.Angle, "start", "bottom") { Layer = "XREF-" + s.Layers[x.Layer].Name }, grey ?? s.Colors[x.Color]);
                 }
                 if (mk.Lines.Count + mk.Fills.Count + mk.Texts.Count > 0) yield return mk;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The references a plan shows and prints (forum topic 270: printing is the user's choice, off until a plan's row says
+    /// <c>print</c>): a reference view's drafting, pictures and texts drawn under the model (over it when the row says so), on
+    /// sheets and their PDF only; on screen the plan draws them itself from the reference's own drawing.
+    /// </summary>
+    public sealed class ReferencePrints : IViewAnnotations
+    {
+        public IEnumerable<ViewMark> Marks(ViewContext c)
+        {
+            if (!c.Print || c.Kind != "plan") yield break;
+            foreach (var (id, use) in ViewReferences.Uses(c.View))
+            {
+                if (!use.Visible || !use.Print || c.Model.Get(id) is not { } rv || !ViewReferences.Is(rv)) continue;
+                var at = c with { View = rv, Kind = "drafting" };
+                foreach (var mk in ViewImages.Marks(at).Concat(Drafts.Marks(at)).Concat(Texts.Marks(at)))
+                {
+                    // A copy owned by no one (a reference's shapes are never picked in the plan), under the model or over it.
+                    var o = new ViewMark(null) { Under = !use.Over };
+                    o.Lines.AddRange(mk.Lines);
+                    o.Texts.AddRange(mk.Texts);
+                    o.Fills.AddRange(mk.Fills);
+                    o.Images.AddRange(mk.Images);
+                    yield return o;
+                }
             }
         }
     }

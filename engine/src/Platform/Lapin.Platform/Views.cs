@@ -2056,6 +2056,8 @@ public static class Views
         ViewCrops.Register(r);
         SectionBoxViews.Register(r);
         ViewHiding.Register(r);
+        // References kept apart from the views, shown under or over the plans that choose them (forum topic 270).
+        ViewReferences.Register(r);
         QuickSelect.Register(r);
         SectionMarkers.Register(r);
         ElevationMarkers.Register(r);
@@ -2238,19 +2240,27 @@ public static class Views
             return null;
         });
 
-        // A plan's reference level: another storey's plan drawn under this one on screen, faded, snapped to, never printed ({id, storeyId}; null: none).
+        // A plan's reference: another storey's plan, or any other plan view or a reference (docs/plan-trace-reference.md, stage 4),
+        // drawn under this one on screen, faded, snapped to, never printed ({id, storeyId | viewId}; neither: none). A drafting view
+        // (a reference's own, edited) takes one too, as the backdrop it is placed against. A level's default plan is saved as its
+        // plan view to keep it. One undo step; the id of the view that keeps it.
         r.Command("view.setUnderlay", "Reference level", (ctx, a) =>
         {
-            var v = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Class } x && x.Str("kind") == "plan" ? x : throw new CommandException("Not a plan view.");
-            var attrs = v.CloneAttrs();
+            var v = Find(ctx.Model, (string?)a["id"] ?? "") is { } x && x.Str("kind") is "plan" or "drafting" ? x : throw new CommandException("Not a plan view.");
+            string? under = null;
             if ((string?)a["storeyId"] is { Length: > 0 } sid)
             {
                 if (sid == v.Str("storeyId")) throw new CommandException("A plan cannot reference its own level.");
-                attrs["underlay"] = Spatial.Require(ctx.Model, sid, IfcClass.BuildingStorey).Id;
+                under = Spatial.Require(ctx.Model, sid, IfcClass.BuildingStorey).Id;
             }
-            else attrs.Remove("underlay");
-            ctx.Replace(v.With(attrs: attrs));
-            return null;
+            else if ((string?)a["viewId"] is { Length: > 0 } vid)
+            {
+                if (vid == v.Id) throw new CommandException("A view cannot be its own reference.");
+                under = ctx.Model.Get(vid) is { Class: Class } rv && rv.Str("kind") is null or "plan" or "drafting" && SitePlans.Of(rv) == null
+                    ? rv.Id : throw new CommandException("A plan's reference is a level, another plan view or a reference.");
+            }
+            var id = OwnView(ctx, v, attrs => { if (under == null) attrs.Remove("underlay"); else attrs["underlay"] = under; });
+            return new JsonObject { ["id"] = id };
         });
 
         // How a plan draws its reference level (decisions 2300, 2591): a tint colour (#rrggbb; null: the drawing in grey) and an

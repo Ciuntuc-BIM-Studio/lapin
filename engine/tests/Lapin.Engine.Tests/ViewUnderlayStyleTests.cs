@@ -141,4 +141,28 @@ public class ViewUnderlayStyleTests
             Assert.NotNull(EngineDispatcher.AllowedRemote("doc.execute", p, "viewer"));
         }
     }
+
+    [Fact]
+    public void Any_plan_view_or_a_reference_is_a_plan_reference_and_a_default_plan_keeps_it_on_its_plan_view()
+    {
+        var (f, lower, upper) = Two();
+        var id = Plan(f, upper);
+        var other = Plan(f, lower);
+        // Another plan view (stage 4 of docs/plan-trace-reference.md): kept by its id, one undo step.
+        Assert.Equal(id, (string)f.Run("view.setUnderlay", new JsonObject { ["id"] = id, ["viewId"] = other })!["id"]!);
+        Assert.Equal(other, f.Model.Get(id)!.Str("underlay"));
+        f.Session.Undo();
+        Assert.Null(f.Model.Get(id)!.Attrs["underlay"]);
+        // Never itself, never a section.
+        Assert.Throws<CommandException>(() => f.Run("view.setUnderlay", new JsonObject { ["id"] = id, ["viewId"] = id }));
+        var section = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, -1), ["end"] = new JsonArray(4, -1), ["name"] = "S" })!["id"]!;
+        Assert.Throws<CommandException>(() => f.Run("view.setUnderlay", new JsonObject { ["id"] = id, ["viewId"] = section }));
+        // A level's default plan given a view as its reference becomes its plan view, keeping it.
+        var kept = (string)f.Run("view.setUnderlay", new JsonObject { ["id"] = "plan:" + lower, ["viewId"] = id })!["id"]!;
+        Assert.NotEqual("plan:" + lower, kept);
+        Assert.Equal(id, f.Model.Get(kept)!.Str("underlay"));
+        // Neither given: none.
+        f.Run("view.setUnderlay", new JsonObject { ["id"] = kept });
+        Assert.Null(f.Model.Get(kept)!.Attrs["underlay"]);
+    }
 }

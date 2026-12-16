@@ -35,9 +35,9 @@ export function segmentOfKind(kind: string): Exclude<Segment, 'all'> {
 /** Whether a segment shows a drawing kind: All shows every kind. */
 export const segmentShowsKind = (segment: Segment, kind: string): boolean => segment === 'all' || segmentOfKind(kind) === segment;
 
-/** The tree's own sections that are not drawings: the levels and the site are the Model's, the documents are Other's. */
-export type Section = 'levels' | 'site' | 'sets' | 'documents' | 'publish';
-const SECTION_SEGMENT: Record<Section, Exclude<Segment, 'all'> | 'sets'> = { levels: 'model', site: 'model', sets: 'sets', documents: 'other', publish: 'publish' };
+/** The tree's own sections that are not drawings: the levels and the site are the Model's, the references the Views', the documents Other's. */
+export type Section = 'levels' | 'site' | 'sets' | 'references' | 'documents' | 'publish';
+const SECTION_SEGMENT: Record<Section, Exclude<Segment, 'all'> | 'sets'> = { levels: 'model', site: 'model', sets: 'sets', references: 'views', documents: 'other', publish: 'publish' };
 
 /** Whether a segment shows one of the tree's sections; the sets (the groups of views and sheets) are shown by Views and Layouts, each with its own kinds. */
 export function segmentShowsSection(segment: Segment, section: Section): boolean {

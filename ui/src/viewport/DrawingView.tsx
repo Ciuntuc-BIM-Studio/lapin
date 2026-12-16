@@ -25,6 +25,8 @@ import { chainBackAction, setChainBackAvailable, trailPush, trailUndone, useChai
 import { completeTool } from './tools';
 import { DrawingLayer } from './DrawingLayer';
 import { drawsOnDark, useDrawing } from './drawing';
+import { underlayViewIdOf } from './storeyPlan';
+import { referenceViews, storeysByHeight } from './traceReference';
 import { doubleClickEdit } from './doubleClickEdit';
 import { pickDrawing, pickDrawingAll } from './drawingPick';
 import { openContextMenu } from '../shell/ContextMenu';
@@ -45,7 +47,7 @@ import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
 import { fromBase, setDatum, useDatum } from './datum';
 import { DatumMark } from './DatumMark';
-import { useCadCanvas, type Aimed } from './cad/aim';
+import { snapShapes, useCadCanvas, type Aimed } from './cad/aim';
 import { CommandLine } from './cad/CommandLine';
 import { doubleClickStep, feedPoint, finishStep, frameArg, useCad } from './cad/session';
 import { toolMenuItems } from './cad/toolMenu';
@@ -100,6 +102,12 @@ export function DrawingView() {
   // The dark theme: the drawing on the theme's background, its black pens in the theme's ink, as a plan (report #90).
   const onDark = drawsOnDark(useViewTheme());
   const drawing = useDrawing(id);
+  // A reference's backdrop while it is edited (forum topic 270): the level's plan as shown, or the plan view it names, faded behind.
+  const nodesAll = nodes;
+  const backId = node?.props.kind === 'drafting' && typeof node.props.underlay === 'string' && nodesAll.get(node.props.underlay)
+    ? (nodesAll.get(node.props.underlay)!.type === 'LapinView' ? node.props.underlay : underlayViewIdOf(nodesAll, node.props.underlay)) : null;
+  const backdrop = useDrawing(backId);
+  const backdropShapes = useMemo(() => (backdrop ? snapShapes(backdrop).shapes : undefined), [backdrop]);
   // What this section or elevation hides (its clicks take only its drawing's marks), for Properties' note on an element selected from a list (decision 498).
   const render = useSession((s) => s.render);
   const paneKey = useRef(`drawing:${Math.random().toString(36).slice(2)}`).current;
@@ -221,7 +229,7 @@ export function DrawingView() {
 
   /** Everything selectable a region takes in this view (a window or crossing polygon, a marquee). */
   const viewInRegion = (takes: RegionTest) => markIds(takes, nodes, drawing?.marks).filter((x) => inScope(x, nodes));
-  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, scale: v.scale, pickAny, inRegion: viewInRegion });
+  const { aim, acquire } = useCadCanvas({ viewId: id, drawing, extra: backdropShapes, scale: v.scale, pickAny, inRegion: viewInRegion });
 
   /** The inset view the points all fall in, with its mapping into its source (host → source: centre + (p − at) / factor); null when none. */
   const insetUnder = useLeanCallback((points: Vec2[]) => insetUnderMarks(drawing?.marks, points), [drawing]);
@@ -494,6 +502,14 @@ export function DrawingView() {
             {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
           </button>
         )}
+        {/* A reference's backdrop: a level's plan or another plan view, faded behind, snapped to (forum topic 270). */}
+        {id && node?.props.reference === true && <select className={`chip underlay-pick${backId ? ' on' : ''}`} data-testid="reference-backdrop" aria-label="Backdrop" title="Backdrop: a level's plan or a plan view behind the reference, faded, to place it against"
+          value={typeof node.props.underlay === 'string' ? node.props.underlay : ''}
+          onChange={(e) => { const x = e.target.value || null; void execute('view.setUnderlay', x && nodesAll.get(x)?.type === 'LapinView' ? { id, viewId: x } : { id, storeyId: x }); }}>
+          <option value="">No backdrop</option>
+          {storeysByHeight(nodesAll).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+          {referenceViews(nodesAll, id).filter((n) => n.props.kind !== 'drafting').map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+        </select>}
         {!paperSheet && node?.props.kind !== 'paper' && <ScalePicker viewId={id} scale={drawing?.scale ?? Number(node?.props.scale ?? 100)} />}
         {!paperSheet && node?.props.kind !== 'plane' && node?.props.kind !== 'paper' && <StructurePicker viewId={id} kind={typeof node?.props.kind === 'string' ? node.props.kind : null} />}
         <ScaleChip pxPerMetre={v.scale} scale={drawing?.scale ?? 100} onActual={host.actual} />
@@ -671,6 +687,7 @@ export function DrawingView() {
           doubleClickEdit(pickAny(w) ?? null, 'drawing', w);
         }}>
         <rect width="100%" height="100%" className="paper" />
+        {backdrop && <g className="plan-underlay reference-backdrop" aria-label="Backdrop" style={{ opacity: 0.35, filter: 'grayscale(1)' }} pointerEvents="none"><DrawingLayer drawing={backdrop} toScreen={toScreen} pxPerMetre={v.scale} onDark={onDark} screen={size} /></g>}
         {drawing && <DrawingLayer drawing={drawing} toScreen={toScreen} pxPerMetre={v.scale} onDark={onDark} screen={size} />}
         {markPaths((drawing?.marks ?? []).filter((m) => targets.size > 0 && markSelected(m.id, targetList) && !markSelected(m.id, shown)), 'tag', toScreen).map((p) => (
           <path key={p.key} className="plan-mark tag-target" d={p.d} />

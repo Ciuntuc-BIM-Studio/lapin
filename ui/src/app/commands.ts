@@ -6,6 +6,7 @@
  * user's bindings over these; `hint(id)` is what tooltips show.
  */
 
+import { requestTraceCycle, requestTraceToggle } from '../viewport/traceReference';
 import { useMemo } from 'react';
 import { cycleTab, select, useUi } from './store';
 import { toggleBothPanels, togglePanel, showOverlay, showPropsTab, usePanels, applyPanelsPart } from './panels';
@@ -169,6 +170,9 @@ function appCommands(): CommandDef[] {
     { id: 'app.polar', label: 'Polar tracking', category: draw, defaults: ['F10'], run: () => useCad.setState((s) => ({ polar: !s.polar })) },
     { id: 'app.tempDimensions', label: 'Temporary dimensions on or off', category: draw, run: () => setPrefs({ tempDimsOn: !usePrefs.getState().tempDimsOn }) },
     { id: 'app.dynamicInput', label: 'Dynamic input', category: draw, defaults: ['F12'], run: toggleDynamicInput },
+    // Trace (forum topics 436, 270; docs/plan-trace-reference.md stage 2): the plan's reference shown or hidden, or stepped below, above, none.
+    { id: 'app.trace', label: 'Trace: show or hide the reference', category: views, defaults: ['Alt+T'], run: requestTraceToggle },
+    { id: 'app.traceCycle', label: 'Trace reference: below, above, none', category: views, defaults: ['Alt+Shift+T'], run: requestTraceCycle },
     { id: 'app.zoomIn', label: 'Zoom in', category: views, defaults: ['Plus', '='], same: 'ZI', run: zoom((h) => h.zoomBy(1.25)) },
     { id: 'app.zoomOut', label: 'Zoom out', category: views, defaults: ['-'], same: 'ZO', run: zoom((h) => h.zoomBy(0.8)) },
     { id: 'app.zoomSelection', label: 'Zoom to the selection', category: views, defaults: ['Shift+Z'], same: 'ZS', run: zoom((h) => h.fitSelection()) },

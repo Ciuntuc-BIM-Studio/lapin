@@ -24,6 +24,9 @@ describe('browser segments', () => {
     expect(segmentShowsSection('layouts', 'sets')).toBe(true);
     expect(segmentShowsSection('views', 'levels')).toBe(false);
     expect(segmentShowsSection('other', 'documents')).toBe(true);
+    // The references (forum topic 270) are the Views'.
+    expect(segmentShowsSection('views', 'references')).toBe(true);
+    expect(segmentShowsSection('model', 'references')).toBe(false);
     expect(segmentShowsSection('publish', 'publish')).toBe(true);
     expect(segmentShowsSection('publish', 'documents')).toBe(false);
   });
