@@ -50,6 +50,7 @@ import { LayerExtentsSection, hasLayerExtents } from './LayerExtentsSection';
 import { editLayers, editingLayersOf, layerGrips } from './layerEdit';
 import { SpaceLayoutPlan, spaceLayoutTool } from './spaceLayout/tool';
 import { registerShellKeys, ShellPlan, shellTool } from './shell/tool';
+import { Shell3D } from './shell/Shell3D';
 import { wallHeightGrip } from './wallHeightGrip';
 import { LayerEditDrawing, LayerEditPlan, LayerEditWatcher } from './LayerEditOverlays';
 import { RoofSection } from './RoofSection';
@@ -1131,6 +1132,8 @@ const architecture: LapinModule = {
   // A door's, window's or wall opening's temporary dimensions (decision 511).
   // And a wall's (decision 693), selected or being drawn.
   planOverlays: [OpeningDims, WallDims, LayerEditPlan, SpaceLayoutPlan, ShellPlan],
+  // The shell's body in 3D while its edit mode is on (decision 3750); nothing otherwise.
+  overlays3d: [Shell3D],
   overlays: [FinishPainterPanel],
   drawingOverlays: [OpeningDimsInView, LayerEditDrawing],
   grips3d: architectureGrips3d,

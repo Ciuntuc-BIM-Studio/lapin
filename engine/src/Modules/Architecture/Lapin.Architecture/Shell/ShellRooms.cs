@@ -69,7 +69,10 @@ public static class ShellRooms
             {
                 var (sid, a, b, role) = ((string?)e["storeyId"], (string?)e["a"], (string?)e["b"], ((string?)e["role"])?.ToLowerInvariant());
                 if (sid == null || m.Get(sid) is not { Class: IfcClass.BuildingStorey }) continue;
-                if (a == null || b == null || role == null || !SegmentRoles.All.Contains(role)) throw new CommandException($"An edge is {{storeyId, a, b, role}}, its role one of {string.Join(", ", SegmentRoles.All)}.");
+                if (role == null || !SegmentRoles.All.Contains(role)) throw new CommandException($"An edge's role is one of {string.Join(", ", SegmentRoles.All)}.");
+                // A piece of a line (the segment brush without Shift): {storeyId, dir, at, from, to, role}, in metres.
+                if (EdgeLine(e) is { } piece) { piece["storeyId"] = sid; piece["role"] = role; list.Add((JsonNode)piece); continue; }
+                if (a == null || b == null) throw new CommandException("An edge is {storeyId, a, b, role} (the whole boundary between two spaces) or {storeyId, dir, at, from, to, role} (a piece of a line).");
                 list.Add((JsonNode)new JsonObject { ["storeyId"] = sid, ["a"] = a, ["b"] = b, ["role"] = role });
             }
             if (list.Count > 0) o["edges"] = list;
@@ -114,13 +117,28 @@ public static class ShellRooms
         foreach (var e in (read.Spec["edges"] as JsonArray ?? []).OfType<JsonObject>())
             // A cut storey's edges are the shell's own (ShellRaw): the text has no such storey.
             if (labels.TryGetValue((string?)e["storeyId"] ?? "", out var label) && cut?.Contains((string?)e["storeyId"] ?? "") != true)
-                yield return $"{label} edge {(string?)e["a"]}|{(string?)e["b"]}: {(string?)e["role"]}";
+                yield return EdgeLine(e) is { } piece
+                    ? $"{label} edge {(string)piece["dir"]!}={ShellKnives.Num((double)piece["at"]!)} {ShellKnives.Num((double)piece["from"]!)}..{ShellKnives.Num((double)piece["to"]!)}: {(string?)e["role"]}"
+                    : $"{label} edge {(string?)e["a"]}|{(string?)e["b"]}: {(string?)e["role"]}";
+    }
+
+    /// <summary>
+    /// A piece edge read (<c>{dir: x | y, at, from, to}</c>, metres; <c>dir: x</c> a line at an x, as the layout's <c>edge x=…</c>):
+    /// its fields rounded to the millimetre with <c>from</c> below <c>to</c>, or null when the edge names two spaces instead.
+    /// </summary>
+    public static JsonObject? EdgeLine(JsonObject e)
+    {
+        if ((string?)e["dir"] is not ("x" or "y") || Json.Number(e["at"]) is not { } at || Json.Number(e["from"]) is not { } f || Json.Number(e["to"]) is not { } t) return null;
+        if (!double.IsFinite(at) || !double.IsFinite(f) || !double.IsFinite(t) || Math.Abs(t - f) < 1e-3) throw new CommandException("A piece of a line runs between two different positions: from, to.");
+        static double R(double v) => Math.Round(v, 3);
+        return new JsonObject { ["dir"] = (string)e["dir"]!, ["at"] = R(at), ["from"] = R(Math.Min(f, t)), ["to"] = R(Math.Max(f, t)) };
     }
 
     /// <summary>
     /// The edits of the Rooms step, pure (a spec in, a spec out): <c>room {id, kind?, function?, target?, name?, …}</c> adds an
     /// entry or changes one, <c>deleteRoom {id}</c> takes it away with its cells, <c>assign {storeyId, cells: [cellId…], space
-    /// | null}</c> gives cells to an entry (null: unassigned), <c>needs {needs}</c>, <c>edge {storeyId, a, b, role | null}</c>.
+    /// | null}</c> gives cells to an entry (null: unassigned), <c>needs {needs}</c>, <c>edge {storeyId, a, b | dir, at, from, to; role | null}</c>
+    /// (the whole boundary between two spaces, or a piece of a line).
     /// Null when the op is none of these.
     /// </summary>
     public static JsonObject? Apply(JsonObject o, JsonObject op, ShellRead read)
@@ -213,9 +231,20 @@ public static class ShellRooms
             {
                 var edges = o["edges"] as JsonArray ?? (JsonArray)(o["edges"] = new JsonArray());
                 var (sid, a, b) = ((string?)op["storeyId"], (string?)op["a"], (string?)op["b"]);
-                foreach (var e in edges.OfType<JsonObject>().Where(e => (string?)e["storeyId"] == sid
-                    && (((string?)e["a"] == a && (string?)e["b"] == b) || ((string?)e["a"] == b && (string?)e["b"] == a))).ToList()) edges.Remove(e);
-                if ((string?)op["role"] is { Length: > 0 } role) edges.Add((JsonNode)new JsonObject { ["storeyId"] = sid, ["a"] = a, ["b"] = b, ["role"] = role });
+                // A piece of a line (the brush), or the whole boundary between two spaces (Shift): the same target replaced.
+                var piece = EdgeLine(op);
+                bool Same(JsonObject e) => piece != null
+                    ? EdgeLine(e) is { } p && (string?)p["dir"] == (string?)piece["dir"] && (double)p["at"]! == (double)piece["at"]! && (double)p["from"]! == (double)piece["from"]! && (double)p["to"]! == (double)piece["to"]!
+                    : EdgeLine(e) == null && (((string?)e["a"] == a && (string?)e["b"] == b) || ((string?)e["a"] == b && (string?)e["b"] == a));
+                foreach (var e in edges.OfType<JsonObject>().Where(e => (string?)e["storeyId"] == sid && Same(e)).ToList()) edges.Remove(e);
+                if ((string?)op["role"] is { Length: > 0 } role)
+                {
+                    if (piece == null && (a == null || b == null)) throw new CommandException("Which boundary? a and b (two spaces), or dir, at, from and to (a piece of a line).");
+                    var made = piece ?? new JsonObject { ["a"] = a, ["b"] = b };
+                    made["storeyId"] = sid;
+                    made["role"] = role;
+                    edges.Add((JsonNode)made);
+                }
                 if (edges.Count == 0) o.Remove("edges");
                 return o;
             }

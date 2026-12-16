@@ -142,6 +142,40 @@ public static class ShellFootprints
         var n = Outward(p[side], p[(side + 1) % p.Count]);
         p[side] += n * by;
         p[(side + 1) % p.Count] += n * by;
+        return Moved(rings, ring, p);
+    }
+
+    /// <summary>
+    /// Part of a side moved (decision 3751): the stretch of side <paramref name="side"/> between <paramref name="from"/> and
+    /// <paramref name="to"/> (positions along it: x for a side facing N or S, y for one facing E or W, clipped to the side) moved
+    /// <paramref name="by"/> metres along its outward normal, the rest of the side staying: a step in the footprint. The whole side
+    /// given, the side moves as <see cref="Push"/> moves it. Throws as Push does.
+    /// </summary>
+    public static List<FootRing> PushPart(IReadOnlyList<FootRing> rings, int ring, int side, double by, double from, double to)
+    {
+        if (ring < 0 || ring >= rings.Count || side < 0 || side >= rings[ring].Points.Count) throw new Lapin.Platform.CommandException("There is no such side.");
+        if (!IsOrthogonal(rings)) throw new Lapin.Platform.CommandException("Only an orthogonal footprint's sides are pushed or pulled in this stage.");
+        var pts = rings[ring].Points;
+        var (a, b) = (pts[side], pts[(side + 1) % pts.Count]);
+        var alongX = Math.Abs(b.Y - a.Y) < Tol;
+        double Coord(Vec2 v) => alongX ? v.X : v.Y;
+        var (lo, hi) = (Math.Min(Coord(a), Coord(b)), Math.Max(Coord(a), Coord(b)));
+        var (f, t) = (Math.Max(lo, Math.Min(from, to)), Math.Min(hi, Math.Max(from, to)));
+        if (t - f < 1e-3) throw new Lapin.Platform.CommandException("The part to move lies off that side.");
+        if (f - lo < Tol && hi - t < Tol) return Push(rings, ring, side, by);
+        Vec2 At(double c) => alongX ? new Vec2(c, a.Y) : new Vec2(a.X, c);
+        // The part's two ends in the side's own order (from a to b).
+        var (c0, c1) = Coord(a) < Coord(b) ? (f, t) : (t, f);
+        var n = Outward(a, b);
+        var p = pts.ToList();
+        p.InsertRange(side + 1, [At(c0), At(c0) + n * by, At(c1) + n * by, At(c1)]);
+        return Moved(rings, ring, p);
+    }
+
+    /// <summary>A ring's corners moved: checked (not turned inside out, not crossing itself or another ring) and read again.</summary>
+    static List<FootRing> Moved(IReadOnlyList<FootRing> rings, int ring, List<Vec2> p)
+    {
+        var r = rings[ring];
         // Pushed past the side across from it, the ring turns inside out (its area changes sign): refused before it is made canonical.
         if (Polygon2.SignedArea(p) > 0 != Polygon2.SignedArea(r.Points) > 0 || Math.Abs(Polygon2.SignedArea(p)) < 1e-8)
             throw new Lapin.Platform.CommandException("Pushed that far, the side would cross the one across from it.");

@@ -4604,6 +4604,14 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-knife-line { stroke: #7a3e9d; stroke-width: 2; }
 .shell-knife-line.auto { stroke: #c0504d; stroke-width: 1.2; stroke-dasharray: 10 3 2 3; }
 .shell-knife-line.on { stroke: var(--accent); stroke-width: 3.5; }
+/* The shell's later gestures (decisions 3749, 3751): a side's split points and the part picked, a diagonal knife's end grips. */
+.shell-split { stroke: var(--accent); stroke-width: 2; }
+.shell-part-on { stroke: var(--accent); stroke-width: 5; stroke-linecap: butt; opacity: 0.55; pointer-events: none; }
+.shell-grip { fill: var(--bg, #fff); stroke: var(--accent); stroke-width: 2; }
+.shell-role-hit { stroke: transparent; stroke-width: 12; cursor: pointer; }
+.shell-role-hit:hover { stroke: color-mix(in srgb, var(--accent) 18%, transparent); }
+.shell-panel .sl-roles { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0; }
+.shell-panel .sl-roles .btn { width: auto; flex: 0 0 auto; }
 .shell-knife-hit { stroke: transparent; stroke-width: 12; cursor: crosshair; }
 .shell-knife-hit.on { cursor: move; }
 .shell-knife-hit:hover { stroke: color-mix(in srgb, var(--accent) 30%, transparent); }

@@ -8,6 +8,8 @@
  * LOFT are also command-line commands.
  */
 
+import { setPartEditor } from '../../platform/partEditorBridge';
+import { editPartOfType } from './parts/partEditing';
 import { pulldownTool } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
@@ -869,6 +871,8 @@ const addToPart: ToolDef = {
 
 registerSubDEditMode();
 registerEditMode();
+// Other modules open a part in the Parts editor through the platform (the shell's Edit body, decision 3752).
+setPartEditor(editPartOfType);
 registerPartsCatalog();
 Object.assign(partPanels, { browser: PartTreePanel, properties: PartParamsPanel, head: PartsEditorBar });
 const editPartTool: ToolDef = { id: 'studio.editPart', label: 'Parts editor', icon: PencilRuler, run: () => { useUi.setState({ view: '3d' }); editPart(); } };
