@@ -1906,6 +1906,10 @@ button.mode-chip:hover { color: var(--accent); }
 .axis-drag-value input { width: 86px; border: 0; background: transparent; color: var(--ink); font: 600 13px/1.4 ui-monospace, Menlo, monospace; outline: none; padding: 1px 2px; }
 .axis-drag-value input::placeholder { color: var(--ink); opacity: 1; }
 .axis-drag-value input.bad { color: #d33f2f; }
+/* The 3D view's gizmo (in-app idea #322): its way (World, Local, Plane) under it. */
+.gizmo3d-space { position: absolute; z-index: 6; display: inline-flex; gap: 2px; padding: 2px; background: var(--hud); border: 1px solid var(--rule); border-radius: 4px; font-size: 11px; }
+.gizmo3d-space button { border: 0; background: transparent; color: var(--ink); padding: 1px 6px; border-radius: 3px; cursor: pointer; }
+.gizmo3d-space button.active { background: var(--accent); color: #fff; }
 .axis-drag-axis { font: 700 11px/1 ui-sans-serif, system-ui, sans-serif; padding-right: 2px; }
 .axis-drag-chip { position: absolute; bottom: 128px; left: 50%; transform: translateX(-50%); z-index: 7; max-width: calc(100% - 32px); }
 .axis-drag-chip .mode-hint { overflow: hidden; text-overflow: ellipsis; }

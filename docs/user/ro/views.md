@@ -386,6 +386,19 @@ Ce stă pe nivelul lui (un perete, o scară, un stâlp, o placă, o grindă, o b
 
 O tragere în 3D rotește întotdeauna vederea, chiar și când cursorul e pe un element. Ca să muți un element selectat trăgându-l, apasă pe el și ține-l pe loc o clipă (cursorul devine cursor de mutare), apoi trage: se mută la fel, din punctul apăsat, prins, și rămâne unde îl eliberezi. **View → Drag to move in 3D** oprește asta, ca o tragere pe selecție să rotească vederea chiar și după așteptare.
 
+#### Manipulatorul
+
+**View → Gizmo** (și în **Preferences → Mouse**) pune un manipulator pe selecția din 3D, în mijlocul a ce e selectat. E un plus: grip-urile, Move și Rotate rămân cum sunt, și e oprit până îl pornești.
+
+- **Săgețile roșie, verde și albastră** mută selecția pe X, Y sau Z; **pătratele** dintre două săgeți o mută în planul lor. Un colț, un mijloc sau o intersecție a modelului de lângă cursor dă punctul mutării, altfel pasul de prindere al grilei o rotunjește.
+- **Inelele** o rotesc. Inelul albastru (în jurul verticalei) rotește orice element, ca Rotate; inelele roșu și verde și **cuburile mici albe** care o scalează (pe o axă sau în toate direcțiile, cu cubul dintre săgețile roșie și verde) apar când toate elementele selectate sunt solide Studio: fiecare rotire sau scalare devine un pas al solidului (**Rotate**, **Scale**), în lista pașilor lui, refăcut când se schimbă schița. Ține <kbd>Shift</kbd> ca rotirea să meargă din 15 în 15° și scalarea din zecime în zecime.
+- Scrie o valoare în timp ce tragi, sau dă clic pe un mâner fără să tragi și scrie în căsuța care se deschide: o lungime pentru o săgeată, `a, b` pentru un pătrat, grade pentru un inel (`90` culcă un solid Studio pe o parte), un factor sau un procent pentru scalare (`2`, `150%`). <kbd>Enter</kbd> aplică, <kbd>Esc</kbd> renunță.
+- Ține <kbd>Ctrl</kbd> când eliberezi ca originalul să rămână pe loc și să se facă o copie (mutări și rotiri în jurul verticalei).
+- Trage **punctul alb** din mijloc ca să pui pivotul pe un punct al modelului (un colț în jurul căruia să rotești, de pildă) fără să miști nimic; un dublu clic îl pune înapoi în mijloc.
+- **World**, **Local** și **Plane** de sub manipulator îl orientează pe axele modelului, pe direcția primului element (linia unui perete, rotirea unui obiect) sau pe planul de lucru Studio când e unul activ (Sketch on face, un plan de referință).
+
+Fiecare tragere e un singur pas de undo.
+
 ![O scară mutată în 3D de colțul treptei de sus pe colțul plăcii](shots/model-3d-move.webp)
 
 ### Elemente puse în 3D

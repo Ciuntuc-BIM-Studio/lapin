@@ -46,7 +46,7 @@ import { SnapMarkerSettings } from './SnapMarkerSettings';
 import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '../modules/core/firmFolders';
 import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
 
-const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
+const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', gizmo3d: 'gizmo-3d', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
 const DRAWING_TOGGLES: Partial<Record<keyof Display, string>> = { grid: 'grid-show', thinLines: 'thin-lines', drafts3d: 'drafts-3d', dxf3d: 'dxf-3d' };
 
 /** File → Share session…'s settings (decision 1115): a relay of one's own, and the port a session on the local network tries first. */
@@ -208,6 +208,7 @@ const DISPLAY: { key: keyof Display; label: string }[] = [
   { key: 'zoomToCursor', label: 'The wheel zooms to the cursor in 3D' },
   { key: 'orbitSelection', label: 'Orbit round the selection in 3D' },
   { key: 'dragMove3d', label: 'Hold a selected element for a moment, then drag it to move it in 3D' },
+  { key: 'gizmo3d', label: 'A gizmo on the selection in 3D (move, turn, scale)' },
   { key: 'drillSelect', label: 'Clicks drill into assemblies' },
   { key: 'sketchupKeys', label: 'SketchUp’s one-letter keys in 3D' },
 ];

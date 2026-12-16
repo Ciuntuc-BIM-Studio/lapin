@@ -19,12 +19,14 @@ namespace Lapin.Studio;
 /// <item><c>slice</c> {point, normal, keep}: cut by a plane, the side behind it kept (<c>back</c>) or in front (<c>front</c>);</item>
 /// <item><c>array</c> {kind: linear, count, step, rows?, rowStep?, levels?, levelStep?} or {kind: polar, count, angle, centre, axis}:
 /// copies in a row (or a grid: count columns × rows × levels) or round an axis;</item>
-/// <item><c>move</c> {by}, <c>rotate</c> {centre, axis, angle}, <c>mirror</c> {point, normal}: the body placed in 3D.</item>
+/// <item><c>move</c> {by}, <c>rotate</c> {centre, axis, angle}, <c>mirror</c> {point, normal}: the body placed in 3D;</item>
+/// <item><c>scale</c> {centre, factor, axis?}: the body made bigger or smaller about a point, every way (no axis) or along the axis
+/// alone (the 3D view's gizmo, in-app idea #322 and forum topic 541).</item>
 /// </list>
 /// </summary>
 public static class Features
 {
-    public static readonly string[] Ops = ["pushPull", "chamfer", "fillet", "shell", "slice", "array", "move", "rotate", "mirror"];
+    public static readonly string[] Ops = ["pushPull", "chamfer", "fillet", "shell", "slice", "array", "move", "rotate", "mirror", "scale"];
 
     /// <summary>What the steps may need: the booleans, and the inner body of a shell (the operation again, its profile inset).</summary>
     public sealed record Context(ISolidBooleans? Booleans, Func<JsonObject, (Solid? Inner, string? Problem)>? ShellInner = null);
@@ -45,6 +47,7 @@ public static class Features
             "move" => "Move",
             "rotate" => $"Rotate {N(Json.Number(f["angle"]))}°",
             "mirror" => "Mirror",
+            "scale" => $"Scale × {N(Json.Number(f["factor"]))}",
             var x => x ?? "Step",
         };
     }
@@ -214,6 +217,13 @@ public static class Features
                 var n = n0.Normalized();
                 return (SolidBuilder.Transform(cur, p => p - n * (2 * Vec3.Dot(p - at, n))), null);
             }
+            case "scale":
+            {
+                var k = Json.Number(f["factor"]) ?? 1;
+                if (!(k > 1e-6)) return (null, "a scale needs a factor more than 0.");
+                if (Math.Abs(k - 1) < 1e-12) return (null, null);
+                return (SolidBuilder.Transform(cur, Scaling(P(f["centre"]) ?? Vec3.Zero, P(f["axis"]), k)), null);
+            }
         }
         return (null, $"„{(string?)f["op"]}” is not a step Studio knows.");
     }
@@ -221,6 +231,17 @@ public static class Features
     /// <summary>A linear array's rows and levels (1 each in a plain row).</summary>
     static (int Rows, int Levels) GridOf(JsonObject f) =>
         ((int)Math.Round(Json.Number(f["rows"]) ?? 1), (int)Math.Round(Json.Number(f["levels"]) ?? 1));
+
+    /// <summary>A scale's map: about <paramref name="c"/> by <paramref name="k"/>, every way, or along <paramref name="axis"/> alone when one is given.</summary>
+    public static Func<Vec3, Vec3> Scaling(Vec3 c, Vec3? axis, double k)
+    {
+        if (axis is { } a && a.Length > 1e-9)
+        {
+            var d = a.Normalized();
+            return p => p + d * (Vec3.Dot(p - c, d) * (k - 1));
+        }
+        return p => c + (p - c) * k;
+    }
 
     public static Vec3 Turn(Vec3 p, Vec3 c, Vec3 d, double t)
     {

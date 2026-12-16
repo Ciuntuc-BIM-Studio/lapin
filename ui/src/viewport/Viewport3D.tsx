@@ -78,6 +78,7 @@ import { AxisDrag3D } from './AxisDrag3D';
 import { FaceSketch3D } from './FaceSketch3D';
 import { Draft3D } from './Draft3D';
 import { Move3D } from './Move3D';
+import { Gizmo3D } from './Gizmo3D';
 import { Place3D } from './Place3D';
 import { Drop3D } from './Drop3D';
 import { isPointGesture } from './gesture3d';
@@ -3599,6 +3600,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       {!walkStart && <FaceSketch3D camera={camRef} canvas={host} />}
       {!walkStart && <Draft3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <Move3D camera={camRef} canvas={host} scene={scene} invalidate={invalidate} />}
+      {!walkStart && <Gizmo3D camera={camRef} canvas={host} scene={scene} invalidate={invalidate} />}
       {!walkStart && <Place3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <Drop3D camera={camRef} canvas={host} scene={scene} />}
       {!walkStart && <Sketch3D camera={camRef} canvas={host} scene={scene} />}

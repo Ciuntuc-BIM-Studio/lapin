@@ -347,7 +347,7 @@ public sealed partial class StudioModule
         {
             var e = Solid(ctx.Model, id);
             // A pinned solid is not moved, turned or mirrored by a step (decision 449); its shape still changes.
-            if (op is "move" or "rotate" or "mirror") Pins.Refuse([e]);
+            if (op is "move" or "rotate" or "mirror" or "scale") Pins.Refuse([e]);
             var f = Resolve(ctx, e, (JsonObject)given.DeepClone());
             var list = Features0(e);
             list.Add(f);
@@ -357,14 +357,36 @@ public sealed partial class StudioModule
         return new JsonObject { ["added"] = added };
     }
 
+    /// <summary>A step's centre and axis, given in the model, taken into the coordinates a placed solid's steps are done in.</summary>
+    static void Unplace(JsonObject f, double[] m)
+    {
+        Vec3 x = new(m[0], m[1], m[2]), y = new(m[3], m[4], m[5]), z = new(m[6], m[7], m[8]), o = new(m[9], m[10], m[11]);
+        // The placing is a move, a turn and a mirror: its inverse is its transpose.
+        Vec3 Back(Vec3 v) => new(Vec3.Dot(v, x), Vec3.Dot(v, y), Vec3.Dot(v, z));
+        if (Features.P(f["centre"]) is { } c) f["centre"] = Features.J(Back(c - o));
+        if (Features.P(f["axis"]) is { } a) f["axis"] = Features.J(Back(a));
+        if (Vec3.Dot(Vec3.Cross(x, y), z) < 0 && (string?)f["op"] == "rotate" && Json.Number(f["angle"]) is { } ang) f["angle"] = -ang;
+    }
+
     /// <summary>A step's picks turned into what it keeps (an edge's ends, a plane), its numbers checked.</summary>
     internal static JsonObject Resolve(ICommandContext ctx, Entity e, JsonObject f)
     {
         var op = (string?)f["op"];
         List<Solid> Body() => ctx.Query.Geometry(e.Id)?.Parts.Select(x => x.Solid).ToList() ?? [];
         double Positive(string key, string what) => Json.Number(f[key]) is { } v && v > 1e-6 ? v : throw new CommandException($"A {what} needs {key switch { "radius" => "a radius", "thickness" => "a thickness", _ => "a distance" }} more than 0.");
+        // A turn or a scale given in the model (`world`: the 3D view's gizmo) on a solid placed off its sketch (drawn on a section,
+        // an elevation or a reference plane, then moved or turned in plan): its steps are done before the placing, in the
+        // sketch's own coordinates, so the centre and the axis are taken back there (a mirrored placing turns the other way).
+        if (op is "rotate" or "scale" && f["world"] is JsonValue wv && wv.TryGetValue<bool>(out var inWorld))
+        {
+            f.Remove("world");
+            if (inWorld && Placed(e) is { } xf) Unplace(f, xf);
+        }
         switch (op)
         {
+            case "scale":
+                if (!(Json.Number(f["factor"]) is { } k && k > 1e-6)) throw new CommandException("A scale needs a factor more than 0.");
+                break;
             case "chamfer" or "fillet":
             {
                 Positive(op == "chamfer" ? "distance" : "radius", op);
