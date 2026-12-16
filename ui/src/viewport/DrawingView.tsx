@@ -50,6 +50,7 @@ import { CommandLine } from './cad/CommandLine';
 import { doubleClickStep, feedPoint, finishStep, frameArg, useCad } from './cad/session';
 import { toolMenuItems } from './cad/toolMenu';
 import { overridePress, spendOverride } from './cad/snapOverride';
+import { canvasCursorClass, selectingGesture } from './toolCursor';
 import { takeCompound } from './cad/snapCompound';
 import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
@@ -504,7 +505,7 @@ export function DrawingView() {
         <button type="button" className="icon" title="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
       </div>
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}
-      <svg ref={ref} className={`plan-svg drawing-svg${tool?.gesture || cadStep?.want === 'point' ? ' plan-tool' : tool || cadStep ? ' plan-pick' : hoverId ? ' plan-pick' : ''}`} data-testid="drawing"
+      <svg ref={ref} className={`plan-svg drawing-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="drawing"
         onWheel={(e) => {
           // A wheel, a pinch or two fingers up and down zoom; two fingers sideways or Shift pan; one or the other for a whole run.
           const mode = wheelMode.current(e);
@@ -583,8 +584,11 @@ export function DrawingView() {
           setHover(here.aimed);
           {
             const step = useCad.getState().step;
-            const idle = useHighlight.getState().preselect && !tool?.gesture && !d && !editor.dragging && (!step || (step.want === 'pick' && !step.highlight) || step.want === 'select');
-            const id = idle ? pickAny(here.raw) : null;
+            // A tool that only selects (forum topic 530) lights what its click would take, among the classes it works on.
+            const g = tool?.gesture;
+            const selecting = !!g && selectingGesture(g, pts.length);
+            const idle = useHighlight.getState().preselect && (!g || selecting) && !d && !editor.dragging && (!step || (step.want === 'pick' && !step.highlight) || step.want === 'select');
+            const id = idle ? (selecting && g && 'types' in g ? pickFor(here.raw, g.types)?.id ?? null : pickAny(here.raw)) : null;
             setHoverId((cur) => (cur === id ? cur : id));
           }
           trackTagHover(here.raw, { pickElement: pickAny, pickTag: (q) => { const t = pickDrawing(q, 6 / v.scale, drawing?.marks, nodes, (n) => n.props.predefinedType === 'TAG'); return t ?? null; }, anyTags, busy: !!tool?.gesture || !!d });
