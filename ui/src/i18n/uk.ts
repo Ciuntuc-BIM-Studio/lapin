@@ -19017,6 +19017,12 @@ export const UK: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Рамка кожного маскування в проєкті: Вимк. (прихована, не друкується; видима, поки вибрана), Увімк. (видима й друкується), Лише екран (видима, не друкується)",
   "wipeout": "маскування",
   "Display only": "Лише екран",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Майданчики й канави",
+  "Hardscapes": "Тверді покриття",
+  "Site levels": "Позначки ділянки",
+  "Hidden with": "Приховано разом із",
+  "Hide its label in plans (platform)": "Приховати підпис на планах (майданчик)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

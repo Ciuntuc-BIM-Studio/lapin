@@ -19139,6 +19139,12 @@ export const HE: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "המסגרת של כל מסכה בפרויקט: כבוי (מוסתרת, לא מודפסת; מוצגת כשנבחרה), מופעל (מוצגת ומודפסת), תצוגה בלבד (מוצגת, לא מודפסת)",
   "wipeout": "מסכה",
   "Display only": "תצוגה בלבד",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "מצעים ותעלות",
+  "Hardscapes": "שטחים מרוצפים",
+  "Site levels": "מפלסי אתר",
+  "Hidden with": "מוסתר יחד עם",
+  "Hide its label in plans (platform)": "הסתר את התווית בתוכניות (מצע)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

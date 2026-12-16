@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { categoryName, clean, moveRow, sharedSetNotice, withLayerLines, withPattern } from './VisibilityDialog';
+import { categoryName, clean, hiddenParent, moveRow, sharedSetNotice, withLayerLines, withPattern } from './VisibilityDialog';
 
 describe('Visibility / Graphics rows', () => {
   it('drop what says nothing, keeping a shown that is not the default', () => {
@@ -17,6 +17,17 @@ describe('Visibility / Graphics rows', () => {
     expect(categoryName('stirrups')).toBe('Stirrups and ties');
     expect(categoryName('sets')).toBe('Rebar sets');
     expect(categoryName('somethingNew')).toBe('SomethingNew');
+  });
+
+  it('name the site categories and the site levels, and show a platform hidden with Topography (forum topic 546)', () => {
+    expect(categoryName('platforms')).toBe('Platforms and ditches');
+    expect(categoryName('hardscapes')).toBe('Hardscapes');
+    expect(categoryName('siteLevels')).toBe('Site levels');
+    const parents = { platforms: 'topography' };
+    expect(hiddenParent(parents, { topography: { hidden: true } }, 'platforms')).toBe('topography');
+    expect(hiddenParent(parents, { topography: { hidden: false } }, 'platforms')).toBeNull();
+    expect(hiddenParent(parents, undefined, 'platforms')).toBeNull();
+    expect(hiddenParent(parents, { topography: { hidden: true } }, 'hardscapes')).toBeNull();
   });
 
   it('move a view\'s filters up and down, never past the ends', () => {

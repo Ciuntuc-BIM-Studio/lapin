@@ -19039,6 +19039,12 @@ export const TH: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "กรอบของพื้นที่ปิดบังทุกอันในโครงการ: ปิด (ซ่อน ไม่พิมพ์; แสดงขณะเลือก), เปิด (แสดงและพิมพ์), แสดงบนจอเท่านั้น (แสดง ไม่พิมพ์)",
   "wipeout": "พื้นที่ปิดบัง",
   "Display only": "แสดงบนจอเท่านั้น",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "แท่นและคูระบายน้ำ",
+  "Hardscapes": "งานพื้นผิวแข็ง",
+  "Site levels": "ระดับพื้นที่",
+  "Hidden with": "ซ่อนพร้อมกับ",
+  "Hide its label in plans (platform)": "ซ่อนป้ายในแปลน (แท่น)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -12855,6 +12855,12 @@ export const ZH: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "项目中每个遮罩的边框：关（隐藏，不打印；选中时显示）、开（显示并打印）、仅显示（显示，不打印）",
   "wipeout": "遮罩",
   "Display only": "仅显示",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "平台与沟渠",
+  "Hardscapes": "硬质铺装",
+  "Site levels": "场地标高",
+  "Hidden with": "随之隐藏：",
+  "Hide its label in plans (platform)": "在平面图中隐藏标签（平台）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

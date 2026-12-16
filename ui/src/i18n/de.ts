@@ -12820,6 +12820,12 @@ export const DE: Record<string, string> = {
   "Every wipeout's frame in the project: Off (hidden, not printed; shown while selected), On (shown and printed), Display only (shown, not printed)": "Der Rahmen jeder Abdeckung im Projekt: Aus (verborgen, nicht gedruckt; gezeigt solange ausgewählt), Ein (gezeigt und gedruckt), Nur Anzeige (gezeigt, nicht gedruckt)",
   "wipeout": "Abdeckung",
   "Display only": "Nur Anzeige",
+  // Site categories and level labels in Visibility / Graphics (forum topic 546).
+  "Platforms and ditches": "Plateaus und Gräben",
+  "Hardscapes": "Befestigte Flächen",
+  "Site levels": "Geländehöhen",
+  "Hidden with": "Ausgeblendet mit",
+  "Hide its label in plans (platform)": "Beschriftung in Grundrissen ausblenden (Plateau)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -54,6 +54,7 @@ export interface Visibility {
   graphics?: Graphics | null; graphicsSet?: string | null; fromStyle?: boolean; /** How many views draw from the set now. */ usedBy?: number; style?: string; styleSet?: string | null;
   /** Its level of development (decision 404): drawn at, its own (null: its style's), its style's. */ detail?: number; ownDetail?: number | null; styleDetail?: number;
   sets: { id: string; name: string }[]; categories: string[]; subcategories?: Record<string, string[]>;
+  /** A category part of another, hidden with it (forum topic 546: Platforms of Topography). */ parents?: Record<string, string>;
   /** What a subcategory's row may give (decision 682). */ subcategoryFields?: string[];
   /** What a view filter's row may give (decision 683). */ filterFields?: string[];
   /** Hidden until the graphics show them (rooms, in 3D). */ hiddenByDefault?: string[];
@@ -99,6 +100,7 @@ export const CATEGORY_NAMES: Record<string, string> = {
   railings: 'Railings', spaces: 'Spaces', furniture: 'Furniture', topography: 'Topography', other: 'Other', linework: 'Linework', voids: 'Voids',
   entourage: 'Entourage', coverings: 'Coverings', rebar: 'Rebar', formwork: 'Formwork', scaffolds: 'Scaffolds', mep: 'MEP',
   steelConnections: 'Steel connections', transport: 'Transport', shading: 'Shading', propertyLines: 'Property lines', setbackLines: 'Setback lines',
+  platforms: 'Platforms and ditches', hardscapes: 'Hardscapes', siteLevels: 'Site levels',
   core: 'Core', finishes: 'Finishes', insulation: 'Insulation', membranes: 'Membranes', otherLayers: 'Other layers', reveals: 'Reveals',
   dimensions: 'Dimensions', texts: 'Texts', tags: 'Tags', roomTags: 'Room tags', grids: 'Grids', levels: 'Levels', sections: 'Section marks',
   elevations: 'Elevation marks', callouts: 'Callouts', refPlanes: 'Reference planes', viewBoundaries: 'View boundaries', legends: 'Legends', symbols: 'Symbols', keys: 'North arrows and scale bars',
@@ -118,6 +120,11 @@ export function moveRow<T>(list: T[], i: number, by: number): T[] {
   const next = [...list];
   [next[i], next[j]] = [next[j], next[i]];
   return next;
+}
+/** The category a category is part of when the view hides that one (forum topic 546: Topography hides its platforms); null: none hidden. */
+export function hiddenParent(parents: Record<string, string> | undefined, rows: Record<string, { hidden?: boolean }> | undefined, c: string): string | null {
+  const parent = parents?.[c];
+  return parent != null && rows?.[parent]?.hidden ? parent : null;
 }
 export const categoryName = (c: string) => CATEGORY_NAMES[c] ?? (c ? c[0].toUpperCase() + c.slice(1) : c);
 
@@ -241,10 +248,13 @@ export function VisibilityDialog() {
           const subs = sortCats(v.subcategories?.[c] ?? []);
           const key = `${link ?? ''}:${c}`;
           const shown = !(r.hidden ?? (v.hiddenByDefault ?? []).includes(c));
+          // Hidden with the category it is part of (Platforms with Topography).
+          const parent = hiddenParent(v.parents, rulesOf(link).categories, c);
+          const parentHidden = parent != null;
           return (
             <Fragment key={c}>
               <tr data-category={c}>
-                <td><input type="checkbox" aria-label={categoryName(c)} checked={shown} onChange={(e) => setCategory(c, { hidden: !e.target.checked }, link)} /></td>
+                <td><input type="checkbox" aria-label={categoryName(c)} checked={shown && !parentHidden} disabled={parentHidden} title={parent != null ? `${tr('Hidden with')} ${tr(categoryName(parent))}` : undefined} onChange={(e) => setCategory(c, { hidden: !e.target.checked }, link)} /></td>
                 <td>
                   <span className="vv-name">
                     {subs.length > 0
