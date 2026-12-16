@@ -117,6 +117,15 @@ public class SpaceLayoutBriefTests
     }
 
     [Fact]
+    public void A_room_named_for_the_brief_but_of_another_function_is_said_with_its_mend()
+    {
+        var text = TwoStoreys.Replace("wc      = room WC", "shower  = room WC").Replace("[wc, hall, stair]", "[shower, hall, stair]");
+        var c = Brief(text, "brief P: living, kitchen, shower, hall, stair").Single(c => c.Need == "brief P: shower");
+        Assert.False(c.Ok);
+        Assert.Equal("the brief asks for 1 shower (function Bath) on P; the layout has none there; on E: bath; shower is a WC (write shower = room Bath)", c.Why);
+    }
+
+    [Fact]
     public void The_storeys_and_the_stair_on_each_are_checked()
     {
         var one = Brief(TwoStoreys, "brief P: living, kitchen, wc, stair");

@@ -453,7 +453,8 @@ public static class LayoutChecks
                 foreach (var i in b.Items)
                 {
                     var need = $"brief {b.Storey}: {LayoutText.BriefItemText(i)}";
-                    var asks = $"the brief asks for {i.Count} {i.Word}{(i.AtLeast ? " (at least)" : "")} on {b.Storey}";
+                    var fn = i.Kind == SpaceKinds.Room && i.Function is { } f0 && !f0.Equals(i.Word, StringComparison.OrdinalIgnoreCase) ? $" (function {f0})" : "";
+                    var asks = $"the brief asks for {i.Count} {i.Word}{fn}{(i.AtLeast ? " (at least)" : "")} on {b.Storey}";
                     var elsewhere = plan.Storeys.Where(x => x.Name != b.Storey).Select(x => (x, sps: x.Spaces.Where(sp => Matches(i, sp.Space)).ToList())).Where(t => t.sps.Count > 0).ToList();
                     var also = elsewhere.Count > 0 ? $"; on {string.Join(", ", elsewhere.Select(t => $"{t.x.Name}: {Listed(t.sps)}"))}" : "";
                     var otherSpaces = elsewhere.SelectMany(t => t.sps.Select(sp => sp.Space.Id)).ToList();
@@ -465,7 +466,16 @@ public static class LayoutChecks
                     var found = s.Spaces.Where(sp => Matches(i, sp.Space)).ToList();
                     var countOk = i.AtLeast ? found.Count >= i.Count : found.Count == i.Count;
                     var whys = new List<string>();
-                    if (!countOk) whys.Add($"{asks}; the layout has {(found.Count == 0 ? "none" : $"{found.Count} ({Listed(found)})")} there{also}");
+                    if (!countOk)
+                    {
+                        // A space on the storey named for the item but given another function (shower = room WC): said, with the line that mends it.
+                        var named = found.Count < i.Count && i.Kind == SpaceKinds.Room
+                            ? s.Spaces.Where(sp => !Matches(i, sp.Space) && sp.Space.Kind == SpaceKinds.Room && LayoutText.Guess(sp.Space.Id, 0).Function is { } g
+                                && string.Equals(g, i.Function, StringComparison.OrdinalIgnoreCase)).ToList()
+                            : [];
+                        var mend = named.Count > 0 ? $"; {string.Join(", ", named.Select(sp => $"{sp.Space.Id} is a {sp.Space.Function ?? "room with no function"} (write {sp.Space.Id} = room {i.Function})"))}" : "";
+                        whys.Add($"{asks}; the layout has {(found.Count == 0 ? "none" : $"{found.Count} ({Listed(found)})")} there{also}{mend}");
+                    }
                     var areaOk = true;
                     if (i.Area is { } target)
                         foreach (var sp in found)
