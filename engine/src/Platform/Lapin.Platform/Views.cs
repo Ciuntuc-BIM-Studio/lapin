@@ -1096,7 +1096,7 @@ public static class Views
         }
         var project = Spatial.Project(m);
         var graphics = GraphicsSets.Of(m, view);
-        var categories = (graphics?["categories"] as JsonObject)?.Select(c => (c.Key, G: CategoryGraphics.From(c.Value))).Where(x => x.G != null).ToDictionary(x => x.Key, x => x.G!);
+        var categories = CategoryGraphics.WithParents((graphics?["categories"] as JsonObject)?.Select(c => (c.Key, G: CategoryGraphics.From(c.Value))).Where(x => x.G != null).ToDictionary(x => x.Key, x => x.G!));
         var table = LineStyles.ReadTable(project?.Attrs["penTable"]);
         // Elements a module draws in another colour (a phase's override): their lines and fills.
         var colors = new Dictionary<string, string>();

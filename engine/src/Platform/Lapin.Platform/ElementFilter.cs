@@ -271,7 +271,8 @@ public static class ElementFacets
                 var cls = ClassedGroups.ElementClass(m, e);
                 var label = ctx.Query.Describe(cls)?.Label ?? ClassedGroups.Offered.FirstOrDefault(o => o.Class == cls).Label;
                 return new[] { cls, cls.StartsWith("Ifc", StringComparison.Ordinal) ? cls[3..] : null, label }.OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            case "category": return One(LineStyles.CategoryOf(e.Class));
+            // A platform both Platforms and Topography (forum topic 546), so a rule written for Topography still takes it.
+            case "category": return [.. LineStyles.Chain(LineStyles.CategoryOf(e.Class))];
             case "type": return One(ClassedGroups.Is(m, e) ? ClassedGroups.TypeNameOf(m, e) : ReferenceTypes.NameOf(m, e));
             case "name": return One(e.Name);
             case "material": return ctx.MaterialsOf(e).Select(id => m.Get(id)?.Name).OfType<string>().Where(x => x.Length > 0).Distinct().ToList();

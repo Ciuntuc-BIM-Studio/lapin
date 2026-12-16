@@ -94,7 +94,11 @@ public static class LineStyles
         "IFCSTAIR" or "IFCSTAIRFLIGHT" or "IFCRAMP" or "IFCRAMPFLIGHT" => "stairs",
         "IFCRAILING" => "railings",
         "IFCSPACE" => "spaces",
-        "IFCGEOGRAPHICELEMENT" or "IFCEARTHWORKSCUT" or "IFCEARTHWORKSFILL" or "IFCPAVEMENT" or "IFCKERB" or "IFCROAD" or "LAPINSITEFEATURE" => "topography",
+        // A platform (and a ditch, the same IFC class) and a hardscape (forum topic 546): categories of their own, a platform's under
+        // Topography (ParentOf: hidden with it, its graphics when it has none of its own), a hardscape's beside it, as it had none.
+        "IFCEARTHWORKSCUT" => "platforms",
+        "LAPINHARDSCAPE" => "hardscapes",
+        "IFCGEOGRAPHICELEMENT" or "IFCEARTHWORKSFILL" or "IFCPAVEMENT" or "IFCKERB" or "IFCROAD" or "LAPINSITEFEATURE" => "topography",
         "IFCFURNISHINGELEMENT" or "IFCFURNITURE" => "furniture",
         "IFCBUILDINGELEMENTPROXY" or "IFCPLATE" or "IFCFOOTING" => "other",
         // The categories Visibility / Graphics added (decision 391): what had none, hidden only by its IFC class before.
@@ -125,7 +129,43 @@ public static class LineStyles
     };
 
     public static readonly string[] Categories = ["walls", "slabs", "roofs", "columns", "beams", "doors", "windows", "stairs", "railings", "spaces", "furniture", "topography", "other", "linework", "voids", "entourage",
-        "coverings", "rebar", "formwork", "scaffolds", "mep", "steelConnections", "transport", "shading", "propertyLines", "setbackLines"];
+        "coverings", "rebar", "formwork", "scaffolds", "mep", "steelConnections", "transport", "shading", "propertyLines", "setbackLines",
+        "platforms", "hardscapes"];
+
+    /// <summary>
+    /// The category a category is part of (forum topic 546): Platforms under Topography, which held them before. A view hides a
+    /// category's elements when it hides the category or its parent; its lines, colours and fills are its own row's, field by
+    /// field over its parent's, so a project that styled or hid Topography draws its platforms as before. Null: none.
+    /// </summary>
+    public static string? ParentOf(string? category) => category == "platforms" ? "topography" : null;
+
+    /// <summary>A category and the one it is part of, the narrower first.</summary>
+    public static IEnumerable<string> Chain(string? category)
+    {
+        if (category == null) yield break;
+        yield return category;
+        if (ParentOf(category) is { } parent) yield return parent;
+    }
+
+    /// <summary>
+    /// The category a class had before the categories of forum topic 546, for what is keyed by it outside a view's graphics (a
+    /// DXF layer map's {category}, its conditions and its tables): a platform is still Topography there, a hardscape none, so a
+    /// layer map writes the layers it wrote.
+    /// </summary>
+    public static string? ExportCategoryOf(string ifcClass) => CategoryOf(ifcClass) switch
+    {
+        "hardscapes" => null,
+        { } c => ParentOf(c) ?? c,
+        null => null,
+    };
+
+    /// <summary>A category's row in a dictionary of rows, else its parent's (<see cref="ParentOf"/>); null: neither has one.</summary>
+    public static T? RowOf<T>(IReadOnlyDictionary<string, T>? rows, string? category) where T : class
+    {
+        if (rows == null) return null;
+        foreach (var c in Chain(category)) if (rows.TryGetValue(c, out var r)) return r;
+        return null;
+    }
 
     public static LineStyleSpec Merge(LineStyleSpec into, LineStyleSpec? from) => from == null ? into
         // A weight given over a pen given under it: the weight, as the narrower says it (and a pen over a weight, the pen).
@@ -153,8 +193,9 @@ public static class LineStyles
             if (cache.TryGetValue(key, out var hit)) return hit;
             var spec = new LineStyleSpec();
             spec = Merge(spec, LineStyleSpec.From(element?[role]));
-            if (category != null) spec = Merge(spec, LineStyleSpec.From(viewCategories[category]?["lines"]?[role]));
-            if (category != null) spec = Merge(spec, LineStyleSpec.From(objectStyles[category]?[role]));
+            // A category's own row, then its parent's (forum topic 546: Platforms over Topography).
+            foreach (var c in Chain(category)) spec = Merge(spec, LineStyleSpec.From(viewCategories[c]?["lines"]?[role]));
+            foreach (var c in Chain(category)) spec = Merge(spec, LineStyleSpec.From(objectStyles[c]?[role]));
             spec = Merge(spec, LineStyleSpec.From(objectStyles[AllCategories]?[role]));
             ResolvedLine? r = spec.Empty ? null : new ResolvedLine(spec.Weight ?? (spec.Pen is { } p ? PenWidth(table, p, scale) : null), spec.Color, spec.Pattern != null ? Dashes.Of(spec.Pattern, lineTypes) : null)
                 { Complex = LinePatterns.Find(spec.Pattern, lineTypes) };
