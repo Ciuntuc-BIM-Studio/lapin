@@ -36,7 +36,9 @@ class _Fake:
             return {"ok": False, "errors": [{"line": 3, "col": 1, "message": "x@1 cuts in 2 parts, but 3 are given"}], "storeys": []}
         if name == "architecture.adjustLayout":
             return {"ok": True, "text": args["text"].replace("2.40", "2.20"), "spaces": [{"id": "wc", "before": 7.1, "after": 6.4}], "unmet": [],
-                    "moved": [{"storey": "P", "dir": "y", "from": 2.4, "to": 2.2}], "sameTopology": True}
+                    "moved": [{"storey": "P", "dir": "y", "from": 2.4, "to": 2.2}], "sameTopology": True,
+                    "checks": {"before": {"passed": 3, "failed": 1}, "after": {"passed": 4, "failed": 0},
+                               "fixed": [{"need": "wc door hall", "ok": True}], "stillFailing": [], "broken": []}}
         return {"ok": True, "errors": [], "warnings": [], "storeys": [
             {"name": "P", "roomArea": 60.0, "outdoorArea": 0.0, "spaces": [{"id": "kitchen", "area": 15.12}],
              "silhouette": {"loops": [], "area": 60.84, "tees": [[4.2, 0]]}},
@@ -100,6 +102,8 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(r["layout"].inputs, {"bay": 4.2})
         self.assertEqual(r["layout"].name, "house")
         self.assertEqual(r["moved"][0]["to"], 2.2)
+        self.assertEqual([c["need"] for c in r["checks"]["fixed"]], ["wc door hall"])
+        self.assertEqual(r["checks"]["broken"], [])
         with self.assertRaises(LayoutError):
             Layouts(lambda: _Fake(ok=False)).adjust("P: x@1 [a, b, c]")
 
@@ -171,6 +175,7 @@ class LiveLayoutTests(unittest.TestCase):
         lay = lapinbim.layout.from_text(TEXT.replace("P:", "wc = room WC 4\nhall = room Circulation 11\nP:"), namespace={"bay": 4.2})
         r = lapinbim.layout.adjust(lay, {"types": {"shell": 0.38, "structural": 0.25, "partition": 0.10}})
         self.assertTrue(r["ok"])
+        self.assertEqual(r["checks"]["broken"], [])
         self.assertTrue(r["sameTopology"])
         self.assertTrue(r["moved"])
         spaces = {s["id"]: s for s in r["spaces"]}
@@ -215,6 +220,10 @@ class LiveLayoutTests(unittest.TestCase):
         self.assertIn("uncovered below", out.getvalue())
         self.assertIn("Living room", out.getvalue())
         self.assertIn("Adjust would move", out.getvalue())
+        # Adjust aims at the requirements and breaks none of those the example meets.
+        self.assertEqual(ns["proposal"]["checks"]["broken"], [])
+        self.assertEqual(ns["proposal"]["checks"]["after"]["failed"], 0, ns["proposal"]["checks"]["stillFailing"])
+        self.assertNotIn("! broken", out.getvalue())
         # Run all again: the same elements, the same GlobalIds.
         first = self.made()
         with redirect_stdout(io.StringIO()):

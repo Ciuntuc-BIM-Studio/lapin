@@ -5,8 +5,8 @@
  * uncovered below hatched, the axes. Stage 2: the drawing is the space layout editor (`architecture/spaceLayout`), the same gestures
  * as the plan view's tool: each one rewrites the cell's text (Undo steps back through the cell's own edits), read again at once.
  * The text stays the source: Text opens it, Shift+Enter or Run reads it again.
- * Adjust (stage 3, decision 3588) asks the engine for the lines moved toward the targets and draws them dashed over the drawing,
- * with Accept / Cancel.
+ * Adjust (stage 3, decision 3588) asks the engine for the lines moved toward the targets and the requirements and draws them
+ * dashed over the drawing, with what it fixes and what it cannot meet and why (`AdjustReport`), Accept / Cancel.
  */
 
 import { useMemo, useRef, useState } from 'react';
@@ -17,6 +17,7 @@ import { adjustRows, ghostLines, layoutPicture, ROLE_STYLE, type GhostLine, type
 import { acceptLayoutProposal, adjustLayout, readLayout, runLayoutCell, updateCell } from './store';
 import { EDITOR_DEFAULTS, extentOf, LayoutCanvas, type EditorState, type Frame } from '../architecture/spaceLayout/LayoutCanvas';
 import { LayoutPanel } from '../architecture/spaceLayout/LayoutPanel';
+import { AdjustReport } from '../architecture/spaceLayout/AdjustReport';
 import type { EditResult } from '../architecture/spaceLayout/edit';
 
 const LEGEND: [string, string][] = [['shell', 'Shell wall'], ['structural', 'Structural'], ['partition', 'Partition'], ['open', 'Open (no wall)'], ['glazed', 'Glazed'], ['railing', 'Railing']];
@@ -79,12 +80,7 @@ function Proposal({ adjust, storey, onAccept, onCancel }: { adjust: LayoutAdjust
           </tbody>
         </table>
       )}
-      {adjust.unmet.length > 0 && (
-        <details open={adjust.unmet.length <= 3}>
-          <summary>Could not be met</summary>
-          {adjust.unmet.map((u, i) => <p key={i} data-no-i18n>{u.message}</p>)}
-        </details>
-      )}
+      <AdjustReport adjust={adjust} />
       <div className="nb-layout-tabs">
         <button type="button" className="btn nb-btn-sm primary" data-action="nb-layout-accept" disabled={adjust.moved.length === 0} onClick={onAccept} title={t('Write the proposal into the cell and draw it again')}>Accept</button>
         <button type="button" className="btn nb-btn-sm" data-action="nb-layout-cancel" onClick={onCancel}>Cancel</button>

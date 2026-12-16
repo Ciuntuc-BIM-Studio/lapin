@@ -92,8 +92,9 @@
 # ## 3. The shell and Adjust
 #
 # The shell is each storey's silhouette: the exterior walls go round it, and the floor above leaves the terrace
-# uncovered. **Adjust** proposes the lines moved toward each room's target net area, walls on the axes kept on them and
-# the others on the 10 cm module; it changes nothing. The layout cell's **Adjust** button shows the same proposal dashed
+# uncovered. **Adjust** proposes the lines moved toward each room's target net area and the requirements lines can meet
+# (a door's 0.90 m, a width, an area), walls on the axes kept on them and the others on the 10 cm module; it says which
+# requirements it fixes, which need a different cut, and never breaks one that was met. It changes nothing. The layout cell's **Adjust** button shows the same proposal dashed
 # over the drawing, and **Accept** writes it into the cell.
 
 # %% id="shell"
@@ -111,6 +112,12 @@ print(f"Adjust would move {len(proposal['moved'])} line(s):")
 for s in proposal["spaces"]:
     if s["target"]:
         print(f"  {s['storey']} {s['name']}: {s['before']:.2f} → {s['after']:.2f} m² net (target {s['target']} m²)")
+checks = proposal["checks"]
+print(f"Requirements: {checks['before']['failed']} failing as drawn, {checks['after']['failed']} with the proposal")
+for c in checks["fixed"]:
+    print("  ✓ fixed:", c["need"])
+for c in checks["broken"]:
+    print("  ! broken:", c["need"], "—", c["why"])
 for u in proposal["unmet"]:
     print("  ✗", u["message"])
 
