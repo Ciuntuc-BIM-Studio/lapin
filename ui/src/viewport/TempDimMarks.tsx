@@ -31,6 +31,8 @@ export interface Shown {
   cycleRef?: () => void;
   cycleOwn?: () => void;
   commit: (value: number) => Promise<unknown>;
+  /** Only read, not typed (a wall's junction row: forum topic 509). */
+  readOnly?: boolean;
   permanent?: () => void;
   /** How the value is written and read back (a length in the project's unit unless given: an angle, say). */
   format?: (v: number) => string;
@@ -101,7 +103,7 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
               </g>
             )}
             {!editingThis && (
-              <g {...hit} data-value-hit onClick={live ? () => setEditing({ key: d.key, text: value }) : undefined}>
+              <g {...hit} data-value-hit onClick={live && !d.readOnly ? () => setEditing({ key: d.key, text: value }) : undefined}>
                 <rect x={mid.x - half} y={mid.y - 8} width={half * 2} height={16} className="temp-dim-hit" transform={`rotate(${angle} ${mid.x} ${mid.y})`} />
                 <text x={mid.x} y={mid.y} className="temp-dim-text" transform={`rotate(${angle} ${mid.x} ${mid.y})`}>{value}</text>
                 {live && <title>{d.valueTitle ?? t('Click to type the distance: the opening moves to match')}</title>}

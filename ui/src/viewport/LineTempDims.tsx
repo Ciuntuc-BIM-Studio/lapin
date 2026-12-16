@@ -100,8 +100,14 @@ export interface HostDims {
 }
 
 /** The dimensions of one or more hosts (a column's two lines), with the dimension reference's menu on a dot's right click. */
-export function TempDimSet({ testId, className, sets, live, drawing, pick, toScreen, scale, view }:
-  { testId: string; className: string; sets: HostDims[]; live: boolean; drawing?: boolean; pick: (key: string, p: DimPick) => void } & Pick<PlanOverlayProps, 'toScreen' | 'scale' | 'view'>) {
+export function TempDimSet({ testId, className, sets, live, drawing, pick, toScreen, scale, view, extra, lengthOut }:
+  {
+    testId: string; className: string; sets: HostDims[]; live: boolean; drawing?: boolean; pick: (key: string, p: DimPick) => void;
+    /** More dimensions drawn with these (a wall's junction row: forum topic 509). */
+    extra?: Shown[];
+    /** The side (−1: the right) whose length stands one row out, beyond a junction row there (the left's always does). */
+    lengthOut?: 1 | -1;
+  } & Pick<PlanOverlayProps, 'toScreen' | 'scale' | 'view'>) {
   const current = useDimRef();
   const menu = (x: number, y: number, make: DimRef) => dimRefMenu(x, y, make, current);
   const viewId = view.id ?? `plan:${view.storeyId}`;
@@ -115,7 +121,7 @@ export function TempDimSet({ testId, className, sets, live, drawing, pick, toScr
     const endTitle = t('Click: the next reference at this end (near face, far face, core faces, axis)');
     for (const d of dims) items.push({
       // A length on the left stands beyond the dimensions from the free ends.
-      key: d.key, row: d.kind === 'length' && (d.side ?? 1) > 0 ? 1 : 0, a: d.a, b: d.b, pt: (s, out) => toScreen(world(d, s, out)), steps: 1, value: d.value,
+      key: d.key, row: d.kind === 'length' && ((d.side ?? 1) > 0 || lengthOut === -1) ? 1 : 0, a: d.a, b: d.b, pt: (s, out) => toScreen(world(d, s, out)), steps: 1, value: d.value,
       data: { ref: d.target.kind, what: d.options[d.opt].what, own: d.ownWhat, target: d.target.id },
       refTitle: d.kind === 'length' ? `${endTitle} · ${t('Right click: make it the default')}`
         : `${t(d.target.kind === 'axis' ? 'The grid axis' : 'Click: the next reference (near face, far face, core faces, axis)')} · ${d.target.name} · ${t('Right click: make it the default')}`,
@@ -133,6 +139,7 @@ export function TempDimSet({ testId, className, sets, live, drawing, pick, toScr
       } : undefined,
     });
   }
+  if (extra) items.push(...extra);
   if (!items.length) return null;
   return (
     <g className={`temp-dims ${className}`} data-testid={testId} data-drawing={drawing ? 'true' : undefined}>

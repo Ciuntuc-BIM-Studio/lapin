@@ -36,7 +36,7 @@ import {
 
 
 /** The engine's references for an opening (or a wall a door is being placed on), asked again whenever the model changes; the last answer kept until the next. */
-function useRefs(ask: { id: string } | { wallId: string } | null): OpeningRefs | null {
+export function useRefs(ask: { id: string } | { wallId: string } | null): OpeningRefs | null {
   const nodes = useSession((s) => s.nodes);
   const [refs, setRefs] = useState<OpeningRefs | null>(null);
   const asked = useRef(0);
