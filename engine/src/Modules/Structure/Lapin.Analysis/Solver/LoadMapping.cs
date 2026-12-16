@@ -59,6 +59,8 @@ public sealed partial class StructuralProblem
     public required Dictionary<AFrame, EndReleases> Releases { get; init; }
     /// <summary>The members working axially only (rods, ties: <see cref="FrameReleases.Axial"/>), by element id: their weight goes to their ends.</summary>
     public HashSet<string> Axial { get; init; } = [];
+    /// <summary>The solver's nodes of the walls not analysed as shells (S1: held in translation as a line support), whose own weight goes straight to what holds them, outside the loads.</summary>
+    public IReadOnlySet<int> LineWallNodes { get; init; } = new HashSet<int>();
 
     sealed class Piece
     {
@@ -243,7 +245,7 @@ public sealed partial class StructuralProblem
         var sp = new StructuralProblem
         {
             Problem = p, Model = am, Frames = frames, NodeIndex = nodeIndex, Refused = refused, Cases = [], Notes = notes, Releases = releases,
-            Axial = FrameReleases.AxialMembers(am, m), Settings = settings,
+            Axial = FrameReleases.AxialMembers(am, m), Settings = settings, LineWallNodes = wallNodes.Select(n => nodeIndex[n]).ToHashSet(),
         };
         if (sp.Axial.Count > 0)
             notes.Add($"{sp.Axial.Count} rod{(sp.Axial.Count == 1 ? " or tie works" : "s or ties work")} axially: pinned at {(sp.Axial.Count == 1 ? "its" : "their")} own ends, {(sp.Axial.Count == 1 ? "its" : "their")} weight carried to them (no bending under it); analysisAxial on an element changes it.");

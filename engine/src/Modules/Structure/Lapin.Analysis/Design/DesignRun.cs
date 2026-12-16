@@ -1570,7 +1570,7 @@ public sealed class DesignRun
     /// <summary>
     /// The pad and strip footings of the analytical model (EN 1992-1-1 9.8.2, <see cref="FootingDesign"/>): each takes the
     /// reactions of the nodes it holds in the ultimate combinations as its soil pressure. A footing on piles or springs, of a
-    /// material without fck, or under ACI 318 (not in this stage) is left out with a note saying why.
+    /// material without fck, or under ACI 318 (not in this stage) is left out with a note saying why; one under a wall held as a line support (S1) stays, not verified.
     /// </summary>
     void CheckFootings(IModelView m, JsonObject? project)
     {
@@ -1593,6 +1593,10 @@ public sealed class DesignRun
             var sets = Run.UlsReactions(s);
             if (sets.Count == 0) { left.Add($"{s.Name} (holds none of the model)"); continue; }
             var r = FootingDesign.Check(f, FootingDesign.Loads(s, sets), cv with { Fck = fc.Value });
+            // A wall analysed as in S1 is a line support whose own weight goes straight to it, outside the solver's loads: the reactions are short of it.
+            if (Run.Problem.HoldsLineWall(s))
+                r.Checks.Add(new Check("footing.wall", "Footing: the wall's weight", "EN 1992-1-1 9.8.2", 0, [],
+                    "The footing stands under a wall that the analysis holds as a line support (not a shell): the wall's own weight goes straight to it and is not in the reactions, so the soil's pressure is short of it: not verified. Analyse the walls as shells (analysis.setOptions shells) to check this footing.", false));
             Footings.Add(new FootingChecked(s.SourceId, s.Name, f.Kind, Spatial.StoreyOf(m, s.SourceId)?.Id, f.Length, f.Width, f.Height, r.Checks, r.As, r.Bars));
         }
         // Footings of one kind repeat under every column: one entry with the count, not the same words four times.

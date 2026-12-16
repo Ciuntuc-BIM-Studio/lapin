@@ -234,6 +234,9 @@ public static class FootingDesign
         if (f.Kind == "pad" && s.Region is { Count: >= 3 } region)
         {
             var (cx, cy) = (region.Average(p => p.X), region.Average(p => p.Y));
+            // The moments about the pad's own axes (along its length, across its width): turned mode by mode, since a seismic
+            // bound combines each component as a magnitude and a turn applied after it would add magnitudes where the modes' signs
+            // cancel or add. eL = (−my cos + mx sin)/N and eB = (my sin + mx cos)/N for the pad turned by its angle.
             double[] Resultant(IReadOnlyList<NodeReaction> nodes)
             {
                 double n = 0, mx = 0, my = 0;
@@ -245,16 +248,15 @@ public static class FootingDesign
                     mx += r[3] + ry * r[2] - rz * r[1];
                     my += r[4] + rz * r[0] - rx * r[2];
                 }
-                return [n, mx, my];
+                return [n, -my * cos + mx * sin, my * sin + mx * cos];
             }
             foreach (var set in sets)
             {
                 var res = set.Resultant(Resultant);
-                var (n, mx, my) = (res[0], res[1], res[2]);
+                var (n, mL, mB) = (res[0], res[1], res[2]);
                 var onSoil = n + Weight(f);
                 if (!(onSoil > 1e-9)) { o.Add(new FootingLoad(set.Key, set.Name, onSoil, 0, 0) { Seismic = set.Seismic }); continue; }
-                var (ex, ey) = (-my / onSoil, mx / onSoil);
-                o.Add(new FootingLoad(set.Key, set.Name, onSoil, ex * cos + ey * sin, -ex * sin + ey * cos) { Seismic = set.Seismic });
+                o.Add(new FootingLoad(set.Key, set.Name, onSoil, mL / onSoil, mB / onSoil) { Seismic = set.Seismic });
             }
             return o;
         }

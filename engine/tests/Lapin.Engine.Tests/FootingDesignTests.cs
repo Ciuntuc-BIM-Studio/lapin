@@ -145,4 +145,33 @@ public class FootingDesignTests
         Assert.Equal(108, lower.N, 9);
         Assert.Equal(-load.EL, lower.EL, 9);
     }
+
+    [Fact]
+    public void A_turned_pads_modal_moments_are_put_on_its_own_axes_before_the_modes_are_combined()
+    {
+        // The pad of 2.00 × 2.00 m turned 45°. Mode 1 puts +100 kN on the foot at (−0.5, 0) and −100 kN on the foot at (0.5, 0): about y
+        // my = −Σ rx Fz = −(−0.5 · 100 + 0.5 · −100) = +100 kN·m (and nothing about x). Mode 2 does the same about x with the feet at
+        // (0, ∓0.5): mx = Σ ry Fz = (−0.5 · 100 + 0.5 · −100) = −100 kN·m. Along the pad's length (cos 45° = sin 45° = 1/√2) each mode
+        // gives |M| = 100/√2 = 70.71 kN·m, across it the same with opposite signs in the two modes; SRSS of 70.71 and 70.71 is
+        // 100 kN·m on each axis. The footing's weight alone presses the soil (the modal Fz cancel): N = 108 kN, eL = eB = 100/108.
+        // Combined on the global axes first (100 about each) and turned after, the turn adds the two to 0 along the length and 141.42 across.
+        var feet1 = new[] { new Vec3(-0.5, 0, 0), new Vec3(0.5, 0, 0) };
+        var feet2 = new[] { new Vec3(0, -0.5, 0), new Vec3(0, 0.5, 0) };
+        var mode1 = new[] { new NodeReaction(feet1[0], [0, 0, 100, 0, 0, 0]), new NodeReaction(feet1[1], [0, 0, -100, 0, 0, 0]) };
+        var mode2 = new[] { new NodeReaction(feet2[0], [0, 0, 100, 0, 0, 0]), new NodeReaction(feet2[1], [0, 0, -100, 0, 0, 0]) };
+        var footing = Pad with { Angle = Math.PI / 4 };
+        var set = new SupportReaction("seismic/+", "Seismic +", true, [])
+        {
+            Sign = 1,
+            Spectral = quantity =>
+            {
+                var (a, b) = (quantity(mode1), quantity(mode2));
+                return a.Zip(b, (x, y) => Math.Sqrt(x * x + y * y)).ToArray();
+            },
+        };
+        var load = Assert.Single(FootingDesign.Loads(PadSupport(footing), [set]));
+        Assert.Equal(108, load.N, 9);
+        Assert.Equal(100.0 / 108, Math.Abs(load.EL), 9);
+        Assert.Equal(100.0 / 108, Math.Abs(load.EB), 9);
+    }
 }

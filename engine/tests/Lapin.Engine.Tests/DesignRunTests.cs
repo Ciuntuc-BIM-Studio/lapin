@@ -133,13 +133,9 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Contains(aci["notes"]!.AsArray(), n => ((string)n!).StartsWith("Footings: ACI 318-25's"));
     }
 
-    [Fact]
-    public void A_strip_footing_under_a_concrete_wall_is_checked_across_its_width_at_its_most_loaded_station()
+    /// <summary>A concrete wall 6 m long, 3 m high and 200 mm thick (density 2500 kg/m³) on a strip footing of C25/30 1.00 m wide and 0.40 m deep with a 1.40 m stem; the strip's id.</summary>
+    static (Fixture F, string Strip) WallOnAStrip()
     {
-        // A concrete wall 6 m long, 3 m high, 200 mm (density 2500 kg/m³), on a strip footing of C25/30 1.00 m wide and 0.40 m deep with
-        // a 1.40 m stem. The wall's own weight is the only load, so the footing sits under N per metre and no moment across. The wall's
-        // mesh gives the foot a reaction at every 0.5 m; each takes the strip's length half way to its neighbours (the ends' 0.25 m),
-        // and the check reads the station that presses the soil hardest, plus the footing's and its stem's weight.
         var f = LoadCaseTests.F();
         var wt = (string)f.Run("architecture.createWallType", new JsonObject
         {
@@ -157,6 +153,17 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         });
         f.Wall(0, 0, 6, 0, wt, height: 3);
         var strip = (string)f.Run("structure.addStripFooting", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = st })!["id"]!;
+        return (f, strip);
+    }
+
+    [Fact]
+    public void A_strip_footing_under_a_concrete_wall_is_checked_across_its_width_at_its_most_loaded_station()
+    {
+        // A concrete wall 6 m long, 3 m high, 200 mm (density 2500 kg/m³), on a strip footing of C25/30 1.00 m wide and 0.40 m deep with
+        // a 1.40 m stem. The wall's own weight is the only load, so the footing sits under N per metre and no moment across. The wall's
+        // mesh gives the foot a reaction at every 0.5 m; each takes the strip's length half way to its neighbours (the ends' 0.25 m),
+        // and the check reads the station that presses the soil hardest, plus the footing's and its stem's weight.
+        var (f, strip) = WallOnAStrip();
         f.Run("analysis.defaultCases", []);
         var checks = Q(f, "checks");
         var listed = Assert.Single(checks["footings"]!.AsArray())!.AsObject();
@@ -177,6 +184,24 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         // Nothing but the wall's weight acts, so the foot has no moment across to speak of: the pressure is N over the full 1.00 m.
         Assert.Equal(onSoil, FootingValue(tension, "σEd"), 1);
         Assert.Equal(onSoil - 1.35 * 25 * 0.4, FootingValue(tension, "σ'Ed"), 1);
+    }
+
+    [Fact]
+    public void A_strip_under_a_wall_left_out_of_the_shells_is_not_verified_because_the_walls_weight_is_not_in_its_reactions()
+    {
+        // With the walls not analysed as shells (S1) the wall is a line support and its own weight, 6 m · 3 m · 0.2 m · 25 kN/m³ =
+        // 90 kN, goes straight to what holds it, outside the solver's loads (plan-fem §10.10): the strip's reactions leave it out, and
+        // the pressure on the soil would read a wall that weighs nothing. The footing stays in the table, not verified, with the reason.
+        var (f, strip) = WallOnAStrip();
+        AnalysisRunTests.NoShells(f);
+        f.Run("analysis.defaultCases", []);
+        var listed = Assert.Single(Q(f, "checks")["footings"]!.AsArray())!.AsObject();
+        Assert.False((bool)listed["done"]!);
+        Assert.False((bool)listed["ok"]!);
+        var one = Q(f, "check", new JsonObject { ["id"] = strip })["footings"]!.AsArray().Single()!.AsObject();
+        var wall = FootingCheck(one, "footing.wall");
+        Assert.False((bool)wall["done"]!);
+        Assert.Contains("wall's own weight", (string?)wall["note"]);
     }
 
     static string[] PadsUnderTheCorners(AnalysisRunTests.Frame t, double height = 0.8)

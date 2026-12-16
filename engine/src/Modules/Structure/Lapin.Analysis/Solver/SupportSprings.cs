@@ -263,6 +263,9 @@ public sealed partial class StructuralProblem
     /// <summary>The solver's nodes a support holds (the footing checks read their reactions): its own under the columns it carries, and a shell wall's foot along it.</summary>
     public IReadOnlyList<int> NodesHeldBy(AnalyticalSupport support) => _held.TryGetValue(support, out var nodes) ? nodes : [];
 
+    /// <summary>Whether a support holds a node of a wall that is a line support in S1: that wall's own weight is not in the reactions the support gives.</summary>
+    public bool HoldsLineWall(AnalyticalSupport support) => NodesHeldBy(support).Any(LineWallNodes.Contains);
+
     /// <summary>Whether a support's footprint or strip is under a point (as the analytical model finds the feet it holds).</summary>
     static bool Under(AnalyticalSupport s, Vec3 at)
     {

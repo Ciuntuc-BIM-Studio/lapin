@@ -62,6 +62,20 @@ describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', ()
     expect(translate(ACI, 'ro')).toBe('Fundații: cele din ACI 318-25 (capitolul 13) nu sunt în această etapă: neverificate.');
   });
 
+  it('leaves a footing\'s own name as it is when the name reads like a reason (review of the footing pull request)', () => {
+    // The names are the model's: "F1 (on piles)" is a footing's name whose reason is "(not concrete)", and the note keeps it.
+    const names = 'F1 (on piles) (not concrete), F2 (on springs) (on piles) ×2, F3 (not concrete) (on springs)';
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const note = translate(notChecked(names), l)!;
+      expect(note, l).toContain('F1 (on piles) (');
+      expect(note, l).toContain('F2 (on springs) (');
+      expect(note, l).toContain('F3 (not concrete) (');
+      expect(note, l).toContain('×2');
+      // The three reasons are the ones left to translate: none of them stands in English after its name.
+      expect(note.match(/\((?:not concrete|on piles|on springs)\)/g), l).toHaveLength(3);
+    }
+  });
+
   it('puts them into every language', () => {
     for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
       const bars = translate('10 bars · 19.6 cm² required', l);
