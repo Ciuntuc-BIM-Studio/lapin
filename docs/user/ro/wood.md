@@ -35,6 +35,14 @@ Selectezi o ușă sau o fereastră: secțiunea **Wood** arată golul brut, regul
 
 ![O elevație de cadru cu peretele selectat: un mâner pe fiecare montant, un montant mutat de pe modul](shots/wood-frame-grips.webp)
 
+## Pereți cu montanți dubli
+
+Cadrul unui tip de perete poate acoperi mai multe straturi, pentru pereții cu montanți dubli (pereții despărțitori dintre apartamente, pereții fonici). La **Further rows of studs** configuratorul listează straturile alcătuirii care nu sunt miezul și nici nu sunt puse ca plăci; bifezi unul și devine al doilea rând de montanți, încadrat ca primul: tălpile lui, montanții de capăt, rândurile de rigle și, la fiecare ușă și fereastră, montanții întregi și de sprijin, buiandrugul și pervazul lui, pentru că golurile trec prin ambele rânduri. Stratul dintre rânduri (o lamă de aer, o placă de izolație) rămâne un strat simplu: grosimea lui e distanța dintre rânduri.
+
+Fiecare rând poate avea **secțiunea**, **interaxul** și **clasa** lui (gol: ale tipului) și un **decalaj** care îi mută modulul față de al primului rând, pentru montanți decalați. **Insulated** îi umple golurile cu materialul stratului (debifat, pentru un gol de instalații). Peretele de probă desenează fiecare rând sub primul, cu avertismentele lui: un rând cu montanți mai adânci decât stratul o spune. Secțiunea **Wood** a peretelui numără piesele fiecărui rând.
+
+**Extrasul de lemn** numește rândul fiecărei piese pe un perete cu mai multe rânduri (Stud (row 1), Stud (row 2)), fiecare rând cu clasa lui; un tabel pe câmpuri poate adăuga coloana **Row**. Pe materiale, stratul fiecărui rând își numără izolația, fără piese și fără golurile brute. Pe un perete prefabricat, rândurile în plus se taie la rosturile primului rând, ca un panou să le țină pe amândouă. În IFC piesele fiecărui rând sunt IfcMember sub perete, cu **Row** în setul Lapin_Timber. Un tip cu un singur rând funcționează ca înainte.
+
 ## Panouri prefabricate
 
 Bifează **Prefabricated panels** ca structura să fie făcută în atelier: dă **cel mai lung panou** (cât permit masa atelierului și camionul) și **cel mai scurt**. Fiecare perete e tăiat în panouri la cel mai lung rost care încape în lungimea dată, pe modulul montanților unde se poate, niciodată prin montanții întregi, montanții de sprijin, buiandrugul sau pervazul unui gol și nici prin dublura unei intersecții în T. Fiecare panou e încadrat separat, cu montanții de capăt și tălpile lui la rosturi. Un panou care nu poate rămâne în lungime (un gol prea lat pentru el) rămâne întreg, iar peretele o spune.

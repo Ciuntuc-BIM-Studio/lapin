@@ -35,6 +35,14 @@ Select a door or window: its **Wood** section shows its rough opening, the rule 
 
 ![A frame elevation with the wall selected: a grip on each stud, a stud moved off the module](shots/wood-frame-grips.webp)
 
+## Double stud walls
+
+A wall type's frame can cover more than one layer, for double stud walls (separating walls between flats, sound walls). Under **Further rows of studs** the configurator lists the build-up's layers that are neither the core nor laid as boards; tick one and it becomes a second row of studs, framed like the first: its own plates, end studs, noggin rows, and round every door and window its own king and jack studs, header and sill, since the openings go through both rows. The layer between the rows (an air gap, an insulation board) stays a plain layer: its thickness is the gap.
+
+Each row may take its own **section**, **spacing** and **grade** (blank: the type's), and an **offset** that shifts its module from the first row's, for staggered studs. **Insulated** fills its cavities with the layer's own material (untick it for an empty service cavity). The sample wall draws each row under the first, with its warnings: a row whose studs are deeper than its layer says so. The wall's **Wood** section counts each row's members.
+
+The **Timber schedule** names each member's row on a wall with more than one (Stud (row 1), Stud (row 2)), each row with its grade; a field schedule may add the **Row** column. By material, each row's layer counts its insulation less its members and the rough openings. On a prefabricated wall the further rows are cut at the first row's joints, so a panel holds both. In IFC each row's members are IfcMember under the wall, with **Row** in their Lapin_Timber set. A type with one row works as before.
+
 ## Prefabricated panels
 
 Tick **Prefabricated panels** to make the frame in the shop: give the **longest panel** (as long as the shop's table and the truck allow) and the **shortest**. Each wall is cut into panels at the longest joint within that length, on the studs' module where it can be, never through an opening's king studs, jacks, header or sill, nor through a T junction's backing. Each panel is framed on its own, with its own end studs and plates at the joints. A panel that cannot be kept within the length (an opening too wide for it) stays whole and the wall says so.

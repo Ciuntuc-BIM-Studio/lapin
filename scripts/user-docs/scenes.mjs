@@ -5792,6 +5792,15 @@ export const scenes = [
       await t.shot('wood-panels', { of: '.dialog', pad: 0 });
       await dialog.locator('[data-testid=wood-panels]').uncheck();
       await t.wait(600);
+      // A further row of studs (forum topic 519, decision 3740): a layer of the build-up ticked as a second row, framed under the first, then put back.
+      const rowOn = dialog.locator('[data-testid=wood-row-on]').first();
+      if (await rowOn.count() > 0) {
+        await rowOn.check();
+        await t.wait(900);
+        t.expect(await dialog.locator('[data-testid=wood-row-preview] svg[aria-label="Frame elevation"] polygon').count() > 10, 'a second row of studs is framed in the sample wall');
+        await rowOn.uncheck();
+        await t.wait(600);
+      }
       await dialog.locator('.btn.primary').click();
       await t.wait(1200);
       const framed = await t.call('doc.query', { name: 'wood.wall', args: { id: walls[0] } });
