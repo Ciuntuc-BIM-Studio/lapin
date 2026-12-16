@@ -17,6 +17,23 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "הצד הצפוני",
+  "the south side": "הצד הדרומי",
+  "the east side": "הצד המזרחי",
+  "the west side": "הצד המערבי",
+  "Wall on axis": "קיר על ציר",
+  "Move the axis": "הזז את הציר",
+  "Keep the wall": "שמור את הקיר",
+  "Knives moved off the 10 cm module": "סכינים שהוזזו מחוץ למודול של 10 cm",
+  "Round to 10 cm": "עגל ל-10 cm",
+  "Exactly where the walls are": "בדיוק איפה שהקירות",
+  "Changed by hand": "שונו ידנית",
+  "Will follow by themselves": "יעקבו מעצמם",
+  "Walls moved by hand taken back": "קירות שהוזזו ידנית הוחזרו",
+  "Walls moved by hand": "קירות שהוזזו ידנית",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "נשאר במקום שבו הוצב או שבו הוזזו קירותיו ידנית, עד המילימטר; כבוי, הוא עובר למודול של 10 cm",
+  "Exact (not on the 10 cm module)": "מדויק (לא על מודול 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "הגובה והעובי הם של הפרופיל: u החוצה מפני הקיר, v למעלה מהרצפה, נקודת ההכנסה על הפנים בגובה הרצפה. שינוי הפרופיל (ניהול ← פרופילים) משנה את כל הפאנלים מהסוג.",
   // The profile manager (docs/plan-profile-manager.md, P1).

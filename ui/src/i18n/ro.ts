@@ -1,6 +1,24 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "latura de nord",
+  "the south side": "latura de sud",
+  "the east side": "latura de est",
+  "the west side": "latura de vest",
+  "Axis": "Axa",
+  "Wall on axis": "Perete pe axa",
+  "Move the axis": "Mută axa",
+  "Keep the wall": "Păstrează peretele",
+  "Knives moved off the 10 cm module": "Cuțite mutate de pe modulul de 10 cm",
+  "Round to 10 cm": "Rotunjește la 10 cm",
+  "Exactly where the walls are": "Exact unde sunt pereții",
+  "Changed by hand": "Modificate manual",
+  "Will follow by themselves": "Vor urma singure",
+  "Walls moved by hand taken back": "Pereți mutați manual, luați înapoi",
+  "Walls moved by hand": "Pereți mutați manual",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Rămâne unde e pus sau unde i-au fost mutați pereții manual, la milimetru; dezactivat, trece pe modulul de 10 cm",
+  "Exact (not on the 10 cm module)": "Exact (nu pe modulul de 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
   // The profile manager (docs/plan-profile-manager.md, P1).

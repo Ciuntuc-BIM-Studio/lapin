@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "die Nordseite",
+  "the south side": "die Südseite",
+  "the east side": "die Ostseite",
+  "the west side": "die Westseite",
+  "Axis": "Achse",
+  "Wall on axis": "Wand auf Achse",
+  "Move the axis": "Achse verschieben",
+  "Keep the wall": "Wand behalten",
+  "Knives moved off the 10 cm module": "Messer abseits des 10-cm-Moduls",
+  "Round to 10 cm": "Auf 10 cm runden",
+  "Exactly where the walls are": "Genau dort, wo die Wände sind",
+  "Changed by hand": "Von Hand geändert",
+  "Will follow by themselves": "Folgen von selbst",
+  "Walls moved by hand taken back": "Von Hand verschobene Wände zurückgenommen",
+  "Walls moved by hand": "Von Hand verschobene Wände",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Bleibt millimetergenau dort, wo es gesetzt wurde oder wo seine Wände von Hand verschoben wurden; aus, rastet es auf das 10-cm-Modul ein",
+  "Exact (not on the 10 cm module)": "Exakt (nicht auf dem 10-cm-Modul)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höhe und Dicke sind die des Profils: u aus der Wandfläche heraus, v vom Boden nach oben, der Einfügepunkt auf der Fläche am Boden. Eine Änderung des Profils (Verwalten → Profile) ändert alle Sockelleisten des Typs.",
   // The profile manager (docs/plan-profile-manager.md, P1).

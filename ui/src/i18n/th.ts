@@ -1,6 +1,23 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "ด้านเหนือ",
+  "the south side": "ด้านใต้",
+  "the east side": "ด้านตะวันออก",
+  "the west side": "ด้านตะวันตก",
+  "Wall on axis": "ผนังบนแนวแกน",
+  "Move the axis": "ย้ายแนวแกน",
+  "Keep the wall": "เก็บผนังไว้",
+  "Knives moved off the 10 cm module": "มีดตัดที่ออกนอกโมดูล 10 ซม.",
+  "Round to 10 cm": "ปัดเป็น 10 ซม.",
+  "Exactly where the walls are": "ตรงตำแหน่งที่ผนังอยู่พอดี",
+  "Changed by hand": "แก้ไขด้วยมือ",
+  "Will follow by themselves": "จะเปลี่ยนตามเอง",
+  "Walls moved by hand taken back": "นำผนังที่ย้ายด้วยมือกลับคืนแล้ว",
+  "Walls moved by hand": "ผนังที่ย้ายด้วยมือ",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "คงอยู่ตรงที่วางหรือตรงที่ผนังถูกย้ายด้วยมือ ละเอียดถึงมิลลิเมตร; ถ้าปิด จะไปอยู่บนโมดูล 10 ซม.",
+  "Exact (not on the 10 cm module)": "ตรงตามจริง (ไม่อยู่บนโมดูล 10 ซม.)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ความสูงและความหนาเป็นของโปรไฟล์: u ออกจากผิวผนัง v ขึ้นจากพื้น จุดแทรกอยู่บนผิวที่ระดับพื้น การเปลี่ยนโปรไฟล์ (จัดการ → โปรไฟล์) จะเปลี่ยนบัวพื้นทั้งหมดของประเภทนี้.",
   // The profile manager (docs/plan-profile-manager.md, P1).

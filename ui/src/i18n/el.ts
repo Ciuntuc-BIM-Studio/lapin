@@ -1,6 +1,24 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "η βόρεια πλευρά",
+  "the south side": "η νότια πλευρά",
+  "the east side": "η ανατολική πλευρά",
+  "the west side": "η δυτική πλευρά",
+  "Axis": "Άξονας",
+  "Wall on axis": "Τοίχος στον άξονα",
+  "Move the axis": "Μετακίνηση του άξονα",
+  "Keep the wall": "Κράτησε τον τοίχο",
+  "Knives moved off the 10 cm module": "Μαχαίρια εκτός της μονάδας των 10 cm",
+  "Round to 10 cm": "Στρογγυλοποίηση στα 10 cm",
+  "Exactly where the walls are": "Ακριβώς εκεί που είναι οι τοίχοι",
+  "Changed by hand": "Άλλαξαν με το χέρι",
+  "Will follow by themselves": "Θα ακολουθήσουν αυτόματα",
+  "Walls moved by hand taken back": "Τοίχοι που μετακινήθηκαν με το χέρι, επαναφέρθηκαν",
+  "Walls moved by hand": "Τοίχοι που μετακινήθηκαν με το χέρι",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Μένει εκεί που τοποθετήθηκε ή όπου μετακινήθηκαν με το χέρι οι τοίχοι του, στο χιλιοστό· απενεργοποιημένο, πηγαίνει στη μονάδα των 10 cm",
+  "Exact (not on the 10 cm module)": "Ακριβές (όχι στη μονάδα των 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Το ύψος και το πάχος είναι του προφίλ: u έξω από την όψη του τοίχου, v προς τα πάνω από το δάπεδο, το σημείο εισαγωγής στην όψη στο δάπεδο. Η αλλαγή του προφίλ (Διαχείριση → Προφίλ) αλλάζει όλα τα σοβατεπί του τύπου.",
   // The profile manager (docs/plan-profile-manager.md, P1).

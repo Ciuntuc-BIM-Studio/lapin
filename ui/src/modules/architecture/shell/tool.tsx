@@ -18,6 +18,7 @@ import { enterScope, exitScope, tabHandlers, useScope } from '../../../platform/
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { ask } from '../../../shell/AskBox';
+import { asks, followAnswers, followFields, followMessage, type ShellAsked, type ShellMove } from './follow';
 import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
 import { refreshRibbon } from '../../../platform/ribbonTick';
 import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridge';
@@ -140,30 +141,50 @@ export async function editShell(id?: string | null): Promise<boolean> {
     tab: SHELL_TAB,
     onDone: () => applyShell(),
   });
+  await takeMovesIn(shellId);
   return true;
 }
 
 /** The draft applied (one undo step) and built from the footprints; nothing rebuilt when it is what was built. */
-type Applied = { built?: boolean; counts?: Record<string, number>; warnings?: string[]; conflict?: { id: string; class: string; name: string }[] } | null;
+type Applied = ({ built?: boolean; counts?: Record<string, number>; warnings?: string[]; followed?: ShellMove[]; axesMoved?: ShellMove[] } & ShellAsked) | null;
+
+const storeyName = (id: string) => useShell.getState().read?.storeys.find((s) => s.storeyId === id)?.name ?? useSession.getState().nodes.get(id)?.name ?? id;
 
 export async function applyShell(build = true): Promise<void> {
   const { shellId, spec } = useShell.getState();
   if (!shellId || !spec) return;
   let r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: 'ask' }) as Applied;
-  // Elements the shell built and someone changed since (§2.6a): asked as a notebook's cells ask, Replace / Keep mine / Stop.
-  if (r?.conflict?.length) {
-    const names = r.conflict.slice(0, 6).map((x) => x.name).join(', ') + (r.conflict.length > 6 ? '…' : '');
-    const a = await ask(t('Changed by hand since the last build'), [{
-      key: 'answer', label: t('What to do'), value: 'replace',
-      choices: [{ value: 'replace', label: t('Replace (build them again)') }, { value: 'keep', label: t('Keep mine (as they are)') }],
-    }], { message: `${r.conflict.length} · ${names}` });
+  // Walls moved by hand (decisions 3756, 3764): a wall on an axis asks Move the axis / Keep the wall, knives moved off the module
+  // whether to stay exact, the rest changed by hand Replace / Keep mine; the walls that follow their knives by themselves are listed.
+  if (asks(r)) {
+    const a = await ask(t('Changed by hand since the last build'), followFields(r!), { message: followMessage(r!, storeyName) });
     if (!a) { useShell.setState({ message: t('Stopped: nothing was applied.') }); return; }
-    r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: String(a.answer) }) as Applied;
+    r = await execute('architecture.applyShell', { id: shellId, spec, build, ...followAnswers(a) }) as Applied;
   }
   if (!r) return;
   const made = Object.entries(r.counts ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${k}`).join(', ');
-  useShell.setState({ kept: JSON.stringify(spec), message: r.built ? `${t('Built')}${made ? `: ${made}` : ''}.` : t('Nothing to build: the model is what the shell makes.') });
+  const moved = (r.followed?.length ?? 0) + (r.axesMoved?.length ?? 0);
+  useShell.setState({
+    kept: JSON.stringify(spec),
+    message: (r.built ? `${t('Built')}${made ? `: ${made}` : ''}.` : t('Nothing to build: the model is what the shell makes.'))
+      + (moved ? ` ${t('Walls moved by hand taken back')}: ${moved}.` : ''),
+  });
   await readDraft();
+}
+
+/**
+ * Edit mode opened on a shell whose walls were moved by hand (decision 3764): the moves taken into the draft (`shellOp {op:
+ * "follow"}`), so the abstract model shows the knives and sides where the walls are; knives that would leave the module ask first.
+ */
+async function takeMovesIn(shellId: string): Promise<void> {
+  const r = await query<ShellAsked & { edited?: unknown[] }>('architecture.shellEdited', { id: shellId });
+  if (!r?.follows?.length) return;
+  let exact = false;
+  if (r.offModule) {
+    const a = await ask(t('Walls moved by hand'), followFields({ offModule: true }), { message: followMessage({ follows: r.follows }, storeyName) });
+    exact = a?.exact === 'exact';
+  }
+  if (await shellOp({ op: 'follow', exact })) useShell.setState({ message: followMessage({ follows: r.follows }, storeyName) });
 }
 
 /** Edit mode left without applying the draft. */
@@ -416,6 +437,8 @@ function KnivesPanel() {
             <ParamInput value={spec.offset ?? 0} onSet={(v) => set({ offset: v })} testId="shell-knife-offset" /></label>}
           {!spec.axis && !spec.value && <label className="row small"><span className="grow">{t('Position (m)')}</span>
             <ParamInput value={spec.at ?? k.at} onSet={(v) => set({ at: v })} testId="shell-knife-at" /></label>}
+          {!spec.axis && !spec.value && <label className="row small" title={t('Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module')}>
+            <input type="checkbox" checked={!!spec.exact} onChange={(e) => set({ exact: e.target.checked })} data-testid="shell-knife-exact" />{t('Exact (not on the 10 cm module)')}</label>}
           <label className="row small"><span className="grow">{t('Notebook value')}</span>
             <TextInput value={spec.value ?? ''} onSet={(v) => set({ value: v || null })} testId="shell-knife-value" /></label>
           {spec.value && <label className="row small"><span className="grow">{t('Its value until Run all (m)')}</span>

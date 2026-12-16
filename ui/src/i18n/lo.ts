@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "ດ້ານເໜືອ",
+  "the south side": "ດ້ານໃຕ້",
+  "the east side": "ດ້ານຕາເວັນອອກ",
+  "the west side": "ດ້ານຕາເວັນຕົກ",
+  "Axis": "ແກນ",
+  "Wall on axis": "ກຳແພງເທິງແກນ",
+  "Move the axis": "ຍ້າຍແກນ",
+  "Keep the wall": "ຮັກສາກຳແພງ",
+  "Knives moved off the 10 cm module": "ມີດຕັດທີ່ຍ້າຍອອກຈາກໂມດູນ 10 cm",
+  "Round to 10 cm": "ປັດເປັນ 10 cm",
+  "Exactly where the walls are": "ຢູ່ບ່ອນທີ່ກຳແພງຢູ່ພໍດີ",
+  "Changed by hand": "ແກ້ໄຂດ້ວຍມື",
+  "Will follow by themselves": "ຈະຕາມໄປເອງ",
+  "Walls moved by hand taken back": "ກຳແພງທີ່ຍ້າຍດ້ວຍມືຖືກນຳກັບຄືນ",
+  "Walls moved by hand": "ກຳແພງທີ່ຍ້າຍດ້ວຍມື",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "ຄົງຢູ່ບ່ອນທີ່ວາງໄວ້ ຫຼື ບ່ອນທີ່ກຳແພງຖືກຍ້າຍດ້ວຍມື ຕາມມິນລິແມັດ; ຖ້າປິດ ຈະຍ້າຍໄປຢູ່ໂມດູນ 10 cm",
+  "Exact (not on the 10 cm module)": "ຕາມຈິງ (ບໍ່ຢູ່ໂມດູນ 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ຄວາມສູງ ແລະ ຄວາມໜາແມ່ນຂອງໂປຣໄຟລ໌: u ອອກຈາກໜ້າຝາ, v ຂຶ້ນຈາກພື້ນ, ຈຸດແຊກຢູ່ເທິງໜ້າຝາທີ່ລະດັບພື້ນ. ການປ່ຽນໂປຣໄຟລ໌ (ຈັດການ → ໂປຣໄຟລ໌) ຈະປ່ຽນບົວພື້ນທັງໝົດຂອງປະເພດນີ້.",
   // The profile manager (docs/plan-profile-manager.md, P1).

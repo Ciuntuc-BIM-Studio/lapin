@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "il lato nord",
+  "the south side": "il lato sud",
+  "the east side": "il lato est",
+  "the west side": "il lato ovest",
+  "Axis": "Asse",
+  "Wall on axis": "Muro sull'asse",
+  "Move the axis": "Sposta l'asse",
+  "Keep the wall": "Mantieni il muro",
+  "Knives moved off the 10 cm module": "Coltelli fuori dal modulo di 10 cm",
+  "Round to 10 cm": "Arrotonda a 10 cm",
+  "Exactly where the walls are": "Esattamente dove sono i muri",
+  "Changed by hand": "Modificato a mano",
+  "Will follow by themselves": "Seguiranno da soli",
+  "Walls moved by hand taken back": "Muri spostati a mano, ripresi",
+  "Walls moved by hand": "Muri spostati a mano",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Resta dove è messo o dove i suoi muri sono stati spostati a mano, al millimetro; disattivato, passa sul modulo di 10 cm",
+  "Exact (not on the 10 cm module)": "Esatto (non sul modulo di 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Altezza e spessore sono quelli del profilo: u fuori dalla faccia del muro, v in alto dal pavimento, il punto d’inserimento sulla faccia al pavimento. Cambiare il profilo (Gestisci → Profili) cambia tutti i battiscopa del tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).

@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "le côté nord",
+  "the south side": "le côté sud",
+  "the east side": "le côté est",
+  "the west side": "le côté ouest",
+  "Axis": "Axe",
+  "Wall on axis": "Mur sur l'axe",
+  "Move the axis": "Déplacer l'axe",
+  "Keep the wall": "Garder le mur",
+  "Knives moved off the 10 cm module": "Couteaux hors du module de 10 cm",
+  "Round to 10 cm": "Arrondir à 10 cm",
+  "Exactly where the walls are": "Exactement là où sont les murs",
+  "Changed by hand": "Modifié à la main",
+  "Will follow by themselves": "Suivront d'eux-mêmes",
+  "Walls moved by hand taken back": "Murs déplacés à la main, repris",
+  "Walls moved by hand": "Murs déplacés à la main",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Reste où il est placé ou où ses murs ont été déplacés à la main, au millimètre ; désactivé, il passe sur le module de 10 cm",
+  "Exact (not on the 10 cm module)": "Exact (pas sur le module de 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sa hauteur et son épaisseur sont celles du profil : u hors de la face du mur, v vers le haut depuis le sol, le point d’insertion sur la face au niveau du sol. Modifier le profil (Gérer → Profils) modifie toutes les plinthes du type.",
   // The profile manager (docs/plan-profile-manager.md, P1).

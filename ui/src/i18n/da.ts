@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "nordsiden",
+  "the south side": "sydsiden",
+  "the east side": "østsiden",
+  "the west side": "vestsiden",
+  "Axis": "Akse",
+  "Wall on axis": "Væg på akse",
+  "Move the axis": "Flyt aksen",
+  "Keep the wall": "Behold væggen",
+  "Knives moved off the 10 cm module": "Knive flyttet væk fra 10 cm-modulet",
+  "Round to 10 cm": "Afrund til 10 cm",
+  "Exactly where the walls are": "Præcis hvor væggene er",
+  "Changed by hand": "Ændret i hånden",
+  "Will follow by themselves": "Følger af sig selv",
+  "Walls moved by hand taken back": "Manuelt flyttede vægge taget tilbage",
+  "Walls moved by hand": "Manuelt flyttede vægge",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Bliver hvor den er placeret, eller hvor dens vægge er flyttet i hånden, på millimeteren; slået fra går den på 10 cm-modulet",
+  "Exact (not on the 10 cm module)": "Præcis (ikke på 10 cm-modulet)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Højden og tykkelsen er profilens: u ud fra væggens flade, v op fra gulvet, indsætningspunktet på fladen ved gulvet. Ændres profilen (Administrer → Profiler), ændres alle typens fodlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).

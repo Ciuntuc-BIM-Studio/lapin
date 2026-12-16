@@ -1,6 +1,23 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "norra sidan",
+  "the south side": "södra sidan",
+  "the east side": "östra sidan",
+  "the west side": "västra sidan",
+  "Wall on axis": "Vägg på axel",
+  "Move the axis": "Flytta axeln",
+  "Keep the wall": "Behåll väggen",
+  "Knives moved off the 10 cm module": "Knivar utanför 10 cm-modulen",
+  "Round to 10 cm": "Avrunda till 10 cm",
+  "Exactly where the walls are": "Exakt där väggarna är",
+  "Changed by hand": "Ändrade för hand",
+  "Will follow by themselves": "Följer med av sig själva",
+  "Walls moved by hand taken back": "Väggar flyttade för hand, återtagna",
+  "Walls moved by hand": "Väggar flyttade för hand",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Behålls där den placeras eller där dess väggar flyttats för hand, på millimetern; avstängd hamnar den på 10 cm-modulen",
+  "Exact (not on the 10 cm module)": "Exakt (inte på 10 cm-modulen)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höjden och tjockleken är profilens: u ut från väggens yta, v upp från golvet, insättningspunkten på ytan vid golvet. Ändras profilen (Hantera → Profiler) ändras alla typens golvlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).

@@ -11,6 +11,23 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "šiaurinė pusė",
+  "the south side": "pietinė pusė",
+  "the east side": "rytinė pusė",
+  "the west side": "vakarinė pusė",
+  "Wall on axis": "Siena ant ašies",
+  "Move the axis": "Perkelti ašį",
+  "Keep the wall": "Palikti sieną",
+  "Knives moved off the 10 cm module": "Peiliai ne ant 10 cm modulio",
+  "Round to 10 cm": "Suapvalinti iki 10 cm",
+  "Exactly where the walls are": "Tiksliai ten, kur sienos",
+  "Changed by hand": "Pakeista rankiniu būdu",
+  "Will follow by themselves": "Pasikeis savaime",
+  "Walls moved by hand taken back": "Rankiniu būdu perkeltos sienos grąžintos",
+  "Walls moved by hand": "Rankiniu būdu perkeltos sienos",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Lieka ten, kur padėtas arba kur rankiniu būdu perkeltos jo sienos, milimetro tikslumu; išjungus, pereina į 10 cm modulį",
+  "Exact (not on the 10 cm module)": "Tiksliai (ne 10 cm modulyje)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Aukštis ir storis yra profilio: u iš sienos paviršiaus, v aukštyn nuo grindų, įterpimo taškas paviršiuje prie grindų. Pakeitus profilį (Tvarkyti → Profiliai), pasikeičia visos šio tipo grindjuostės.",
   // The profile manager (docs/plan-profile-manager.md, P1).

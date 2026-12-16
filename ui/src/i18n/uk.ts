@@ -3,6 +3,23 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "північна сторона",
+  "the south side": "південна сторона",
+  "the east side": "східна сторона",
+  "the west side": "західна сторона",
+  "Wall on axis": "Стіна на осі",
+  "Move the axis": "Перемістити вісь",
+  "Keep the wall": "Залишити стіну",
+  "Knives moved off the 10 cm module": "Ножі поза модулем 10 см",
+  "Round to 10 cm": "Округлити до 10 см",
+  "Exactly where the walls are": "Точно там, де стіни",
+  "Changed by hand": "Змінено вручну",
+  "Will follow by themselves": "Рухатимуться слідом самі",
+  "Walls moved by hand taken back": "Стіни, переміщені вручну, повернуто",
+  "Walls moved by hand": "Стіни, переміщені вручну",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Лишається там, де поставлений, або там, де його стіни переміщено вручну, з точністю до міліметра; якщо вимкнено, переходить на модуль 10 см",
+  "Exact (not on the 10 cm module)": "Точно (не на модулі 10 см)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Висота й товщина беруться з профілю: u назовні від грані стіни, v угору від підлоги, точка вставлення на грані біля підлоги. Зміна профілю (Керування → Профілі) змінює всі плінтуси цього типу.",
   // The profile manager (docs/plan-profile-manager.md, P1).

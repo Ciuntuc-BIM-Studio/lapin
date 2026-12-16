@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "o lado norte",
+  "the south side": "o lado sul",
+  "the east side": "o lado este",
+  "the west side": "o lado oeste",
+  "Axis": "Eixo",
+  "Wall on axis": "Parede no eixo",
+  "Move the axis": "Mover o eixo",
+  "Keep the wall": "Manter a parede",
+  "Knives moved off the 10 cm module": "Facas fora do módulo de 10 cm",
+  "Round to 10 cm": "Arredondar para 10 cm",
+  "Exactly where the walls are": "Exatamente onde estão as paredes",
+  "Changed by hand": "Alterado à mão",
+  "Will follow by themselves": "Acompanharão por si",
+  "Walls moved by hand taken back": "Paredes movidas à mão, recuperadas",
+  "Walls moved by hand": "Paredes movidas à mão",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Fica onde é colocada ou onde as suas paredes foram movidas à mão, ao milímetro; desligado, passa para o módulo de 10 cm",
+  "Exact (not on the 10 cm module)": "Exato (fora do módulo de 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "A sua altura e espessura são as do perfil: u para fora da face da parede, v para cima a partir do pavimento, o ponto de inserção na face, ao nível do pavimento. Alterar o perfil (Gerir → Perfis) altera todos os rodapés do tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).

@@ -187,12 +187,23 @@ Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab
 
 **Mutate manual:** un perete construit de anvelopă pe un cuțit și doar mutat (fără altă schimbare) se întoarce în anvelopă în loc să întrebe:
 
-- un perete pe un cuțit liber mută cuțitul (pe modulul de 10 cm);
+- un perete pe un cuțit liber mută cuțitul (pe modulul de 10 cm, dacă nu-l păstrezi exact: mai jos);
 - un perete pe un cuțit la o distanță de o axă schimbă distanța (`B + 1.20` devine `B + 1.70`);
 - un perete pe un cuțit oblic mută cele două puncte ale cuțitului;
-- un perete pe o axă întreabă: *mută axa* (axa grilei se mută și tot ce stă pe ea odată cu ea) sau *păstrează peretele* unde l-ai pus.
+- un perete pe latura amprentei împinge latura, doar pe etajul acela: toată latura când ai mutat tot peretele, altfel doar bucata de-a lungul căreia mergea peretele mutat (un decroș);
+- un perete pe o axă întreabă: *Mută axa* (axa grilei se mută și tot ce stă pe ea odată cu ea) sau *Păstrează peretele* unde l-ai pus.
 
-Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc din nou odată cu el. Un perete pe un cuțit la o valoare din notebook, un perete pe amprentă sau un perete schimbat altfel întreabă în continuare *Înlocuiește* / *Le păstrez pe ale mele*.
+Întrebarea vine într-o singură casetă când aplici sau construiești: câte un rând pentru fiecare axă cu un perete mutat pe ea, *Înlocuiește* / *Le păstrez pe ale mele* pentru orice altceva schimbat manual, iar deasupra lor lista pereților care își vor urma singuri cuțitele sau își vor împinge laturile, ca să vezi ce se schimbă înainte să se schimbe.
+
+![Construire după ce ai mutat pereți manual: peretele de pe axa B întreabă, cuțitul care urmează singur e în listă](shots/shell-hand-axis.webp)
+
+**Exact sau pe modul.** Când peretele unui cuțit liber a fost mutat cu o distanță care nu e un număr întreg de 10 cm, ești întrebat dacă îl rotunjești (*Rotunjește la 10 cm*, implicit) sau păstrezi cuțitul *Exact unde sunt pereții*, la milimetru. Un cuțit păstrat exact e marcat așa (*Exact (nu pe modulul de 10 cm)* în pasul Cuțite, unde poți debifa ca să-l pui înapoi pe modul), iar mutările următoare îl păstrează exact fără să mai întrebe.
+
+![Modul de editare deschis după ce un perete a fost mutat cu 0,37 m: cuțitul păstrat exact sau rotunjit](shots/shell-hand-exact.webp)
+
+**Modul de editare** deschis după ce ai mutat pereți preia mutările în modelul abstract imediat, așa că cuțitele și laturile pe care le vezi sunt acolo unde sunt pereții. O celulă de compartimentare dintr-un notebook desenată din anvelopă preia mutările la fel când o construiești, în loc să întrebe.
+
+Pereții doar lungiți sau scurtați pe linia lor, lângă el, se construiesc din nou odată cu el. Un perete pe un cuțit la o valoare din notebook, un perete pe o latură înclinată sau un perete schimbat altfel întreabă în continuare *Înlocuiește* / *Le păstrez pe ale mele*.
 
 ## Ce nu există încă
 

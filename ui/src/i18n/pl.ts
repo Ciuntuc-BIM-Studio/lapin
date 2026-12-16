@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "strona północna",
+  "the south side": "strona południowa",
+  "the east side": "strona wschodnia",
+  "the west side": "strona zachodnia",
+  "Axis": "Oś",
+  "Wall on axis": "Ściana na osi",
+  "Move the axis": "Przesuń oś",
+  "Keep the wall": "Zachowaj ścianę",
+  "Knives moved off the 10 cm module": "Noże poza modułem 10 cm",
+  "Round to 10 cm": "Zaokrąglij do 10 cm",
+  "Exactly where the walls are": "Dokładnie tam, gdzie są ściany",
+  "Changed by hand": "Zmienione ręcznie",
+  "Will follow by themselves": "Podążą samoczynnie",
+  "Walls moved by hand taken back": "Ściany przesunięte ręcznie, przywrócone",
+  "Walls moved by hand": "Ściany przesunięte ręcznie",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Zostaje tam, gdzie je położono lub gdzie ręcznie przesunięto jego ściany, co do milimetra; po wyłączeniu przechodzi na moduł 10 cm",
+  "Exact (not on the 10 cm module)": "Dokładnie (nie na module 10 cm)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Wysokość i grubość są takie jak profilu: u na zewnątrz od lica ściany, v w górę od podłogi, punkt wstawienia na licu przy podłodze. Zmiana profilu (Zarządzaj → Profile) zmienia wszystkie listwy przypodłogowe tego typu.",
   // The profile manager (docs/plan-profile-manager.md, P1).

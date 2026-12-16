@@ -80,7 +80,9 @@ export interface ShellStorey {
   built?: { rooms: string[]; floors: string[]; walls: Record<string, string[]>; knives?: Record<string, string[]>; cells?: Record<string, string> };
 }
 export interface ShellParam { key: string; label: string; kind: string; value: number | null; derived: boolean; project: boolean; own: boolean }
-export interface ShellKnifeSpec { id: string; dir: 'x' | 'y'; axis?: string; offset?: number; value?: string; at?: number; storeys: 'all' | string[]; from?: string; to?: string }
+export interface ShellKnifeSpec { id: string; dir: 'x' | 'y'; axis?: string; offset?: number; value?: string; at?: number; storeys: 'all' | string[]; from?: string; to?: string;
+  /** Kept where it was put, to the millimetre, not on the 10 cm module (decision 3763). */
+  exact?: boolean }
 export interface ShellSpec {
   source: Record<string, unknown>;
   storeys?: Record<string, { edits: unknown[] }>;

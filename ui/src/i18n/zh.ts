@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "北侧",
+  "the south side": "南侧",
+  "the east side": "东侧",
+  "the west side": "西侧",
+  "Axis": "轴线",
+  "Wall on axis": "轴线上的墙",
+  "Move the axis": "移动轴线",
+  "Keep the wall": "保留墙",
+  "Knives moved off the 10 cm module": "偏离 10 cm 模数的切刀",
+  "Round to 10 cm": "取整到 10 cm",
+  "Exactly where the walls are": "恰好在墙所在的位置",
+  "Changed by hand": "已手动更改",
+  "Will follow by themselves": "将自动跟随",
+  "Walls moved by hand taken back": "手动移动的墙已收回",
+  "Walls moved by hand": "手动移动的墙",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "保持在放置的位置或其墙被手动移动到的位置,精确到毫米;关闭后则落到 10 cm 模数上",
+  "Exact (not on the 10 cm module)": "精确(不在 10 cm 模数上)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
   // The profile manager (docs/plan-profile-manager.md, P1).

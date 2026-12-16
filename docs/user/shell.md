@@ -187,12 +187,23 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 
 **Moved by hand:** a wall the shell built on a knife and only moved (nothing else changed) goes back into the shell instead of asking:
 
-- a wall on a free knife moves the knife (on the 10 cm module);
+- a wall on a free knife moves the knife (on the 10 cm module, unless you keep it exact: below);
 - a wall on a knife at an offset from an axis changes the offset (`B + 1.20` becomes `B + 1.70`);
 - a wall on a diagonal knife moves the knife's two points;
-- a wall on an axis asks: *move the axis* (the grid axis moves, and everything on it with it) or *keep the wall* where you put it.
+- a wall on the footprint's side pushes the side, on that storey only: the whole side when you moved the whole wall, else only the stretch the moved wall ran along (a step);
+- a wall on an axis asks: *Move the axis* (the grid axis moves, and everything on it with it) or *Keep the wall* where you put it.
 
-Walls only stretched along their own line beside it are built again with it. A wall on a knife at a notebook's value, a wall on the footprint, or a wall changed in any other way still asks *Replace* / *Keep mine*.
+The question comes in one box when you apply or build: one line per axis with a wall moved on it, *Replace* / *Keep mine* for anything else changed by hand, and, listed above them, the walls that will follow their knives or push their sides by themselves, so you see what changes before it does.
+
+![Build after moving walls by hand: the wall on axis B asks, the knife that follows by itself is listed](shots/shell-hand-axis.webp)
+
+**Exact or on the module.** When a free knife's wall was moved by a distance that is not a whole number of 10 cm, you are asked whether to *Round to 10 cm* (the default) or keep the knife *Exactly where the walls are*, to the millimetre. A knife kept exact is marked so (*Exact (not on the 10 cm module)* in the Knives step, where you can untick it to put it back on the module), and later moves keep it exact without asking.
+
+![Edit mode opened after a wall was moved 0.37 m: keep the knife exact or round it](shots/shell-hand-exact.webp)
+
+**Edit mode** opened after walls were moved takes the moves into the abstract model at once, so the knives and sides you see are where the walls are. A notebook's layout cell drawn from the shell takes the moves back the same way when you build it, instead of asking.
+
+Walls only stretched along their own line beside it are built again with it. A wall on a knife at a notebook's value, a wall on a leaning side, or a wall changed in any other way still asks *Replace* / *Keep mine*.
 
 ## What is not there yet
 

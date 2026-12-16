@@ -12,6 +12,23 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The shell's question about walls moved by hand (decisions 3763, 3764).
+  "the north side": "北側",
+  "the south side": "南側",
+  "the east side": "東側",
+  "the west side": "西側",
+  "Wall on axis": "軸上の壁",
+  "Move the axis": "軸を移動",
+  "Keep the wall": "壁を残す",
+  "Knives moved off the 10 cm module": "10 cmモジュールから外れたナイフ",
+  "Round to 10 cm": "10 cmに丸める",
+  "Exactly where the walls are": "壁のある位置そのまま",
+  "Changed by hand": "手動で変更",
+  "Will follow by themselves": "自動で追従",
+  "Walls moved by hand taken back": "手動で移動した壁を戻しました",
+  "Walls moved by hand": "手動で移動した壁",
+  "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "置いた位置、または壁を手動で移動した位置にミリ単位で保持。オフにすると10 cmモジュールに乗ります",
+  "Exact (not on the 10 cm module)": "正確(10 cmモジュール上ではない)",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "高さと厚さはプロファイルのものです：uは壁面から外へ、vは床から上へ、挿入点は床位置の壁面上。プロファイルを変更すると（管理 → プロファイル）、このタイプの幅木がすべて変わります。",
   // The profile manager (docs/plan-profile-manager.md, P1).
