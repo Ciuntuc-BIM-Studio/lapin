@@ -34,7 +34,12 @@ export interface ShellKnife {
   toKnife: string | null;
   a: XY;
   b: XY;
+  /** A diagonal's own two points (stage 6), where `a` and `b` are where it is drawn across the footprint. */
+  pa?: XY;
+  pb?: XY;
 }
+/** A piece of a boundary on a grid storey (the segment brush, decision 3749): between two spaces (or a space and `outside`), its role. */
+export interface ShellRolePiece { a: XY; b: XY; low: string; high: string; role: string; override: boolean }
 /** A cell: a piece of the footprint between knives (§2.4). Its id names what bounds its south-west corner (`B.1`). */
 export interface ShellCell {
   id: string; area: number; seed: XY; space: string | null; rects: [number, number, number, number][];
@@ -69,6 +74,8 @@ export interface ShellStorey {
   cells?: ShellCell[];
   /** An attic's areas by clear height (stage 7). */
   attic?: { full: number; reduced: number; low: number } | null;
+  /** Its boundaries with their roles (a grid storey; null on a cut one). */
+  roles?: ShellRolePiece[] | null;
   /** What the last build made here: its rooms, floors, each side's and knife's walls, each cell's room. */
   built?: { rooms: string[]; floors: string[]; walls: Record<string, string[]>; knives?: Record<string, string[]>; cells?: Record<string, string> };
 }
@@ -114,6 +121,7 @@ export const STACK = [
   { id: 'body', label: 'Body', stage: 1, live: true },
   { id: 'knives', label: 'Knives', stage: 3, live: true },
   { id: 'rooms', label: 'Rooms', stage: 4, live: true },
+  { id: 'roles', label: 'Roles', stage: 4, live: true },
   { id: 'adjust', label: 'Adjust', stage: 3, live: true },
   { id: 'style', label: 'Style', stage: 5, live: true },
   { id: 'build', label: 'Build', stage: 2, live: true },

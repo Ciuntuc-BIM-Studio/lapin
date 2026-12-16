@@ -8222,6 +8222,117 @@ export const scenes = [
     },
   },
   {
+    // The shell's later gestures (docs/plan-shell-volume.md, decisions 3749–3752): Reset to below greyed as the draft changes, a
+    // side split and pushed in part (a step), a diagonal knife dragged by its end and its body, the segment brush, the body in 3D
+    // with a façade face pulled on its storey's band, and Edit body in the Parts editor and back.
+    id: 'shell-edit',
+    touches: ['architecture', 'studio', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const storey = s.read?.storeys[s.storey];
+        const sc = (await import('/src/platform/scope.ts')).useScope.getState().scope;
+        return { step: s.step, storey: s.storey, knife: s.knife, message: s.message, spec: s.spec, scope: sc?.kind ?? null,
+          areas: (s.read?.storeys ?? []).map((x) => x.area), own: storey?.own ?? false, elevations: (s.read?.storeys ?? []).map((x) => x.elevation),
+          knives: (storey?.knives ?? []).map((k) => ({ id: k.id, dir: k.dir, pa: k.pa ?? null, pb: k.pb ?? null, toKnife: k.toKnife })),
+          roles: (storey?.roles ?? []).map((r) => ({ role: r.role, own: r.override })) };
+      });
+      const drag = async (from, to, mods = []) => {
+        const [a, b] = [await t.planPoint(...from), await t.planPoint(...to)];
+        await page.mouse.move(a[0], a[1]);
+        for (const m of mods) await page.keyboard.down(m);
+        await page.mouse.down();
+        for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12);
+        await page.mouse.up();
+        for (const m of mods) await page.keyboard.up(m);
+        await t.wait(500);
+      };
+      const click = async (x, y, mods = []) => {
+        const [a] = [await t.planPoint(x, y)];
+        for (const m of mods) await page.keyboard.down(m);
+        await page.mouse.click(a[0], a[1]);
+        for (const m of mods) await page.keyboard.up(m);
+        await t.wait(500);
+      };
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [4.5, 4.5] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).areas.length >= 2, 'edit mode opens the new shell over the grid');
+      await t.fit();
+      // Reset to below: greyed on a storey as below, live once its side is pushed, without a selection change.
+      const reset = page.locator('button[data-tip-tool="architecture.shell.reset"]');
+      await page.locator('[data-testid=shell-storeys] button').nth(1).click();
+      await t.wait(300);
+      t.expect(await reset.isDisabled(), 'Reset to below is greyed on a storey as below');
+      await drag([3, 9], [3, 7.52]);
+      await t.until(async () => (await st()).own, 'the upper storey has an edit of its own');
+      await t.until(async () => !(await reset.isDisabled()), 'Reset to below is live at once');
+      await reset.click();
+      await t.until(async () => !(await st()).own && await reset.isDisabled(), 'reset: greyed again');
+      // A side split twice with Alt and its middle part pushed in: a step in the ground floor's footprint.
+      await page.locator('[data-testid=shell-storeys] button').nth(0).click();
+      await t.wait(300);
+      await click(4, 0, ['Alt']);
+      await click(8, 0, ['Alt']);
+      await t.until(async () => await page.locator('.shell-split').count() === 2, 'two split points on the south side');
+      await drag([5, 0], [5, 1.52]);
+      await t.until(async () => Math.abs((await st()).areas[0] - 102) < 1e-6, 'the part pushed in 1.50: 102 m²');
+      await t.shot('shell-step', { of: '[data-testid=plan]', pad: 0 });
+      // A diagonal knife drawn, then its end dragged onto the axis knife at x 6 (a T) and its body moved.
+      await page.locator('[data-testid=shell-stack] [data-step=knives]').click();
+      await drag([1, 5.5], [4.9, 8.4]);
+      await t.until(async () => (await st()).knives.some((k) => k.dir === 'd'), 'a diagonal knife');
+      const d = (await st()).knives.find((k) => k.dir === 'd');
+      if ((await st()).knife !== d.id) await page.locator(`button[data-knife=${d.id}]`).click();
+      await drag(d.pb, [5.97, 8.0]);
+      await t.until(async () => { const k = (await st()).knives.find((x) => x.id === d.id); return k && Math.abs(k.pb[0] - 6) < 1e-6; }, 'its end dropped on the axis at x 6');
+      const k1 = (await st()).knives.find((x) => x.id === d.id);
+      await drag([(k1.pa[0] + k1.pb[0]) / 2, (k1.pa[1] + k1.pb[1]) / 2], [(k1.pa[0] + k1.pb[0]) / 2, (k1.pa[1] + k1.pb[1]) / 2 - 0.5]);
+      await t.until(async () => { const k = (await st()).knives.find((x) => x.id === d.id); return k && Math.abs(k.pa[1] - (k1.pa[1] - 0.5)) < 1e-6; }, 'its body moved half a metre south');
+      await t.shot('shell-diagonal', { of: '[data-testid=plan]', pad: 0 });
+      // The segment brush, on the first floor (the ground floor, cut by the diagonal, takes its roles from code): the axis at x 6
+      // glazed south of 4.5; with Shift, the whole boundary between the two rooms there open.
+      await page.locator('[data-testid=shell-stack] [data-step=roles]').click();
+      await page.locator('[data-testid=shell-storeys] button').nth(1).click();
+      await t.until(async () => await page.locator('[data-testid=shell-roles]').count() > 0, 'the Roles step opens its brush');
+      await page.locator('[data-testid=shell-role-glazed]').click();
+      await click(6, 1.5);
+      await t.until(async () => ((await st()).spec?.edges ?? []).some((e) => e.role === 'glazed' && e.dir === 'x'), 'a piece glazed');
+      await page.locator('[data-testid=shell-role-open]').click();
+      await click(6, 3.0, ['Shift']);
+      await t.until(async () => ((await st()).spec?.edges ?? []).some((e) => e.role === 'open' && e.a), 'the whole boundary open (Shift)');
+      await t.shot('shell-roles', { pad: 0 });
+      // The body in 3D: translucent by storey, the current storey brighter; the upper storey's south face pulled out 1.50.
+      await page.locator('[data-testid=shell-stack] [data-step=body]').click();
+      await page.locator('[data-testid=shell-storeys] button').nth(1).click();
+      await t.ui({ view: '3d', keyPlan: false });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 4.5, z: 3 }, azimuth: -Math.PI * 0.62, pitch: -0.35, distance: 34 }, false));
+      await t.wait(1200);
+      await t.until(async () => Number(await page.locator('[data-testid=view3d] [data-shell-body]').first().getAttribute('data-shell-body').catch(() => '0')) > 0
+        || await page.evaluate(() => !!document.querySelector('[data-shell-body]')), 'the body is drawn in 3D');
+      const z = (await st()).elevations[1] + 1.5;
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const [a, b] = [await screen({ x: 9, y: 0, z }), await screen({ x: 9, y: -1.5, z })];
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      for (let i = 1; i <= 12; i++) await page.mouse.move(a.x + (b.x - a.x) * i / 12, a.y + (b.y - a.y) * i / 12);
+      await page.mouse.up();
+      await t.until(async () => Math.abs((await st()).areas[1] - 126) < 1e-6, 'the upper storey\'s south face pulled out 1.50 in 3D: 126 m²');
+      await t.shot('shell-3d', { pad: 0 });
+      // Edit body: the body opened in the Parts editor as a project part, and the shell back when it closes.
+      await page.locator('[data-testid=shell-edit-body]').click();
+      await t.until(async () => (await st()).scope === 'Part', 'the body opens in the Parts editor', 30_000);
+      await t.shot('shell-body-part', { pad: 0 });
+      await page.locator('[data-testid=part-bar-finish]').click();
+      await t.until(async () => (await st()).scope === 'Shell' && /again/.test((await st()).message ?? ''), 'back in the shell, read again from its part', 30_000);
+      t.expect(!!(await st()).spec?.source?.partId, 'the shell\'s source is a project part');
+      await page.locator('[data-testid=shell-apply]').click();
+      await t.wait(1500);
+    },
+  },
+  {
     // Cut cells and diagonal knives (docs/plan-shell-volume.md stage 6): a body whose east façade leans, cut by a knife across x
     // and a diagonal stroke into polygon cells, built with its leaning wall and a room per cell.
     id: 'shell-cut',

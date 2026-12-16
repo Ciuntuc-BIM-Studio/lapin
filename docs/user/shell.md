@@ -6,7 +6,7 @@ summary: Model a building's body once, by storeys, from a parametric part, cut i
 
 The **shell** (*Anvelopă*) is the building's body before its rooms: one footprint per storey, cut from a parametric part at each storey's plan cut height. It is kept in the project only, never written to IFC; the walls, floors and rooms it builds are ordinary elements and are exported as usual.
 
-What works now: the body, its storeys, setbacks and cantilevers, knives that cut each storey into cells, rooms made of cells, needs and checks, Adjust on the knives, styles, the notebook's layout cells drawn from a shell, and building it all. The steps still to come are shown greyed out.
+What works now: the body, its storeys, setbacks, steps and cantilevers, knives that cut each storey into cells, rooms made of cells, the boundaries' roles, needs and checks, Adjust on the knives, styles, the body in 3D, the body's own sketch in the Parts editor, the notebook's layout cells drawn from a shell, and building it all.
 
 ## Start a shell
 
@@ -20,15 +20,32 @@ Edit mode works like Blender's: you edit the abstract model, and the model chang
 
 - The plan fades, and the shell's footprint on the chosen storey is drawn over it, with the storey below as a dashed ghost.
 - A tab of its own, **Shell**, appears in the ribbon for as long as edit mode is open. It holds the steps, *Reset to below*, *Build*, *Apply* and *Cancel*.
-- The panel on the right shows the steps (Body, Knives, Rooms, Adjust, Style, Build, Roof), the storey tabs, the footprint's area and the part's parameters.
+- The panel on the right shows the steps (Body, Knives, Rooms, Roles, Adjust, Style, Build, Roof), the storey tabs, the footprint's area and the part's parameters.
+- *Reset to below* in the ribbon is live only on a storey with edits of its own, and follows each edit at once.
 
 **Move a side:** drag a side of the footprint. It snaps to the grid's axes, else to 10 cm. You can also click the side and type how far to move it (positive is outward). The move applies to that storey only; hold <kbd>Shift</kbd> while dragging, or press *And above*, to apply it to every storey above too.
+
+**Move part of a side:** <kbd>Alt</kbd>-click a side where it should split; the point snaps to an axis, else to 10 cm, and is marked across the side. Split it once more and drag the part between the two points: only that part moves, and the footprint gets a step. A part at a corner needs one split only. Click a part to pick it, and type how far to move it as for a whole side; *Whole side* goes back to the whole side.
+
+![The south side split twice and its middle part pushed in 1.50 m: a step in the ground floor](shots/shell-step.webp)
 
 **As below:** a storey with no changes of its own takes those of the storey below (a link icon on its tab). Once you change a storey, the one above keeps what it had. *Reset to below* gives a storey back its link.
 
 **Terraces and cantilevers:** where a storey is set back, the roof left over below is shown in green as a terrace; where it goes beyond the storey below, in red as a cantilever, for the structure.
 
 **Parameters:** type a new *Width* or *Depth*. Your changes follow, because each one remembers which way its side faces.
+
+**Edit body…** opens the body in Studio's **Parts editor**: its sketch with its constraints, its steps and its parameters, as for any part. A body kept inside the shell (as a new shell's is) first becomes a part of the project, named after the shell (*Shell 1 body*), in one undo step with what you had changed; from then on the shell reads that part. Edit the sketch, add a step (a push/pull, a boolean), change a default, then *Finish part*: the shell's edit mode comes back, read again from the part. The part is listed with the project's parts, so it can be exported or used again.
+
+![The shell's body in the Parts editor: its sketch fully constrained, its parameters](shots/shell-body-part.webp)
+
+## The body in 3D
+
+Open the 3D view while edit mode is on: the body is drawn by storeys, translucent, outlined at each storey's level where it is cut, the knives as vertical planes, and the storey you are editing brighter. What the shell has built is faded, as in plan.
+
+In the *Body* step, drag a façade face: it moves along its normal on that storey's band only, snapped as in plan (axes, else 10 cm), and the storey above keeps what it had. Hold <kbd>Shift</kbd> when you let go to move it on this storey and every one above. A click on a face picks its storey and side in the panel.
+
+![The upper storey's south face pulled out 1.50 m in 3D: the storey highlighted, its cantilever said in the panel](shots/shell-3d.webp)
 
 ## Knives
 
@@ -62,6 +79,10 @@ A footprint with a leaning side (a façade at an angle) is cut into **polygon ce
 
 ![A leaning east façade, a knife across x and a diagonal knife stopping at it: three cut cells](shots/shell-cut.webp)
 
+**Move a diagonal knife:** select it, then drag one of its ends (the round grips) or its body. The ends stay on the 10 cm module; an end dropped on another knife goes onto its line and stops there, a T. Dragging the body moves both ends together.
+
+![A diagonal knife's end dropped on the axis at x 6, then its body moved half a metre](shots/shell-diagonal.webp)
+
 Cut cells take rooms, needs and styles as the others do. They are built by the shell itself: a wall on each side of the footprint (the leaning one too), a wall where two rooms meet (on an axis a structural one, else a partition), a room per room of the programme, and the floor on the footprint.
 
 ![Built: the leaning wall, the diagonal partition and a room per cell](shots/shell-cut-built.webp)
@@ -79,6 +100,18 @@ Choose **Rooms** to give the cells to the rooms you want. The panel holds the **
 ![The Rooms step: the programme as a palette, the living room on two cells, the unassigned cells hatched, the needs checked](shots/shell-rooms.webp)
 
 Once a room is given cells, the build places its doors and windows by function, through the room configurator, as the space layout does. A stair in the programme is built as a stair.
+
+## Roles
+
+The **Roles** step is the [space layout's segment brush](space-layout.md) on the shell. The boundaries are drawn in the plan's line styles of their roles: a thick line for the shell, grey for structural, thin for a partition, dashed for open (no wall), blue and double for glazed, ticked for a railing. By default the shell's outline is a shell wall, a line on an axis structural and the others partitions.
+
+- Pick a role: *Shell wall*, *Structural*, *Partition*, *Open (no wall)*, *Glazed* or *Railing*, then click a boundary: that piece takes it.
+- Hold <kbd>Shift</kbd> to give it to the whole boundary between the two rooms (or cells) on either side.
+- *From code* takes a piece's own role away. A piece with a role of its own has a dot in its middle.
+
+The roles are kept in the shell and built: a glazed boundary becomes a curtain wall, a railing a railing, an open one a room separation line. On a storey cut by a leaning side or a diagonal knife the boundaries take their roles from code for now.
+
+![The Roles step: a piece glazed, and with Shift the whole boundary between two rooms open](shots/shell-roles.webp)
 
 ## Attics, roofs and double heights
 
@@ -145,12 +178,11 @@ To come back, select any element the shell built and press <kbd>Tab</kbd>, or us
 
 ## What is not there yet
 
-- Roles (open, glazed) are set in Python or with `edge` lines in a layout cell; the plan has no brush for them yet.
+- On a storey of cut cells (a leaning side, a diagonal knife), the boundaries take their roles from code; the brush works on the other storeys.
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
 - A wall moved by hand is kept or replaced; it does not move its knife yet.
-- On a storey of cut cells, Adjust moves nothing, doors and windows are not placed by function yet, a stair is not built, and the floor follows the footprint's line (not the walls' outer face). A diagonal knife is moved by deleting and drawing it again.
-- A side moves as a whole: you cannot yet move part of a side.
-- Push and pull in 3D is not there yet. The clear heights are sampled every 10 cm, so the areas by band are close, not exact. A double height on a storey of cut cells has no void yet.
-- The body's own sketch is edited through its parameters only. Editing it in the Parts editor comes later.
+- On a storey of cut cells, Adjust moves nothing, doors and windows are not placed by function yet, a stair is not built, and the floor follows the footprint's line (not the walls' outer face).
+- The clear heights are sampled every 10 cm, so the areas by band are close, not exact. A double height on a storey of cut cells has no void yet.
+- In 3D a face moves along its normal on its storey's band; a face's part (a split) is moved in plan.
 
 In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

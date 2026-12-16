@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { Box, Check, Hammer, Link2, ListChecks, Palette, PenLine, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
+import { Box, Check, Hammer, Link2, ListChecks, Palette, PenLine, PencilRuler, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
 import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../../../engine/session';
 import type { PlanOverlayProps, RibbonTabDef, ToolDef } from '../../../platform/module';
@@ -19,6 +19,11 @@ import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { ask } from '../../../shell/AskBox';
 import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
+import { refreshRibbon } from '../../../platform/ribbonTick';
+import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridge';
+import { ROLE_STYLE } from '../spaceLayout/read';
+import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
+import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, roleOp, SHELL_ROLES, sideParts, splitAt, type DiagonalGrip, type ShellBrush } from './edit';
 import { cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
@@ -45,15 +50,24 @@ interface ShellState {
   space: string | null;
   /** Adjust's proposal over the draft, shown as a ghost until accepted. */
   proposal: { spec: ShellSpec; read: ShellRead; knives: { id: string; from: number; to: number }[]; message?: string | null } | null;
+  /** The Roles step's brush (decision 3749): a role, or `default` (back to the role from code). */
+  brush: ShellBrush;
+  /** Where the sides are split (Alt-click, decision 3751), by `storeyId:segmentId`: positions along each side. */
+  splits: Record<string, number[]>;
+  /** The part of the selected side picked (from, to along it), or null for the whole side. */
+  part: [number, number] | null;
 }
 
 export const useShell = create<ShellState>(() => ({
   shellId: null, spec: null, kept: '', read: null, storey: 0, selected: null, message: null, above: false,
-  step: 'body', knife: null, every: false, proposal: null, space: null,
+  step: 'body', knife: null, every: false, proposal: null, space: null, brush: 'glazed', splits: {}, part: null,
 }));
 
+// The ribbon's greyed tools (Reset to below) follow the draft, not only the selection (decision 3751).
+useShell.subscribe((s, was) => { if (s.read !== was.read || s.storey !== was.storey || s.step !== was.step) refreshRibbon(); });
+
 /** A step of the stack opened (its own tools on the plan, its part of the panel). */
-export function setStep(step: StackStep) { useShell.setState({ step, selected: null, knife: null, message: null }); }
+export function setStep(step: StackStep) { useShell.setState({ step, selected: null, knife: null, message: null, part: null }); }
 
 /** Adjust on the draft (a query): free knives and knives at an offset moved toward the rooms' targets, shown before it is kept. */
 export async function adjustShell(): Promise<void> {
@@ -95,7 +109,9 @@ export async function shellOp(op: Record<string, unknown>): Promise<boolean> {
   if (!shellId || !spec) return false;
   try {
     const r = await engine.call<{ spec: ShellSpec; read: ShellRead }>('doc.query', { name: 'architecture.shellOp', args: { id: shellId, spec, op } });
-    useShell.setState({ spec: r.spec, read: r.read, message: null, proposal: null });
+    // A footprint changed renumbers its sides: the split points (kept by side) go with it.
+    const reshaped = ['push', 'outline', 'reset', 'values', 'source'].includes(String(op.op));
+    useShell.setState({ spec: r.spec, read: r.read, message: null, proposal: null, ...(reshaped ? { splits: {}, part: null, selected: null } : {}) });
     return true;
   } catch (e) {
     useShell.setState({ message: errorOf(e) });
@@ -116,7 +132,7 @@ export async function editShell(id?: string | null): Promise<boolean> {
   if (!read) return false;
   const viewStorey = useUi.getState().storeyId;
   const at = read.storeys.findIndex((s) => s.storeyId === viewStorey);
-  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at >= 0 ? at : 0, selected: null, message: null, knife: null, proposal: null });
+  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at >= 0 ? at : 0, selected: null, message: null, knife: null, proposal: null, splits: {}, part: null });
   enterScope({
     id: 'shell:' + shellId, kind: SCOPE, label: read.name,
     includes: () => false,
@@ -156,20 +172,43 @@ export async function cancelShell(): Promise<void> {
   await exitScope(false);
 }
 
+/**
+ * *Edit body* (decision 3752): the shell's source opened in Studio's Parts editor (its sketch, constraints and steps). A source kept
+ * inside the shell is moved first into a project part (with the draft, one undo step), so the editor edits it as any part and the
+ * shell reads it live; edit mode is left without applying, and entered again (the shell read anew) when the Parts editor closes.
+ */
+export async function editBody(): Promise<void> {
+  const { shellId, spec } = useShell.getState();
+  if (!shellId || !spec) return;
+  if (!hasPartEditor()) { useShell.setState({ message: t('The Parts editor is Studio\'s, not in this edition.') }); return; }
+  const r = await execute('architecture.shellSourceToPart', { id: shellId, spec }) as { partId?: string } | null;
+  if (!r?.partId) { useShell.setState({ message: useSession.getState().error ?? t('The body could not be opened.') }); return; }
+  useShell.setState({ spec: null, message: null, selected: null });
+  await exitScope(false);
+  const placed = await openPartEditor(r.partId);
+  if (!placed) { void editShell(shellId); return; }
+  bodyReturn = shellId;
+}
+
+/** The shell whose body the Parts editor has open: its edit mode comes back when the editor closes. */
+let bodyReturn: string | null = null;
+useScope.subscribe((st) => {
+  if (!bodyReturn || st.scope) return;
+  const id = bodyReturn;
+  bodyReturn = null;
+  void editShell(id).then((ok) => ok && useShell.setState({ message: t('The body was read again from its part.') }));
+});
+
 /** Leave edit mode, applying (Done, Esc and Tab do the same). */
 export const finishShell = () => void exitScope(true);
 
-function setStorey(i: number) { useShell.setState({ storey: i, selected: null, knife: null }); }
+function setStorey(i: number) { useShell.setState({ storey: i, selected: null, knife: null, part: null }); }
 
 export const shellTool: ToolDef = {
   id: 'architecture.shell', label: 'Building shell', icon: Box, shortcut: 'AV',
   tooltip: 'The building\'s body by storeys, cut into rooms: edit mode on the abstract model, applied on leaving',
   run: () => void editShell(),
 };
-
-const later = (id: string, label: string, icon: ToolDef['icon']): ToolDef => ({
-  id: `architecture.shell.${id}`, label, icon, tooltip: `Not built yet`, run: () => {}, enabled: () => false,
-});
 
 /** The contextual tab edit mode shows (decision 3676): the steps, then Build, Apply and Cancel. */
 export const SHELL_TAB: RibbonTabDef = {
@@ -182,7 +221,8 @@ export const SHELL_TAB: RibbonTabDef = {
         { id: 'architecture.shell.knives', label: 'Knives', icon: Slice, tooltip: 'Cut the storeys into cells: draw a line; it keeps its reference (an axis, an offset, a notebook value, or free on the module)', run: () => setStep('knives') },
         { id: 'architecture.shell.rooms', label: 'Rooms', icon: LayoutGrid, tooltip: 'Give the cells to the programme\'s rooms: pick a room, click or paint cells (several cells make one room)', run: () => setStep('rooms') },
       ],
-      small: [later('roles', 'Roles', PenLine), { id: 'architecture.shell.needs', label: 'Needs', icon: ListChecks, tooltip: 'The requirements and the checks, in the Rooms step', run: () => setStep('rooms') },
+      small: [{ id: 'architecture.shell.roles', label: 'Roles', icon: PenLine, tooltip: 'Give the boundaries between the cells a role: shell, structural, partition, open, glazed, railing (Shift: the whole boundary between two spaces)', run: () => setStep('roles') },
+        { id: 'architecture.shell.needs', label: 'Needs', icon: ListChecks, tooltip: 'The requirements and the checks, in the Rooms step', run: () => setStep('rooms') },
         { id: 'architecture.shell.adjust', label: 'Adjust', icon: WandSparkles, tooltip: 'Propose the free knives and offsets moved toward the rooms\' targets; axes and the body stay', run: () => void adjustShell() },
         { id: 'architecture.shell.style', label: 'Style', icon: Palette, tooltip: 'The layout style the shell builds with: named rules kept in the project and in code', run: () => setStep('style') }],
     },
@@ -238,7 +278,7 @@ export function ShellPanel() {
   const push = (above: boolean) => {
     const v = Number(by.replace(',', '.'));
     if (!storey || !seg || !Number.isFinite(v) || v === 0) return;
-    void shellOp({ op: 'push', storeyId: storey.storeyId, segment: seg.id, by: v, above }).then((ok) => ok && setBy(''));
+    void shellOp(pushOp(storey, seg, v, above, st.part)).then((ok) => ok && setBy(''));
   };
   return (
     <div className="pad shell-panel" data-testid="shell-panel">
@@ -264,6 +304,7 @@ export function ShellPanel() {
       {st.proposal && <AdjustProposal />}
       {storey && st.step === 'knives' && <KnivesPanel />}
       {storey && st.step === 'rooms' && <RoomsPanel />}
+      {storey && st.step === 'roles' && <RolesPanel />}
       {st.step === 'style' && <StylePanel />}
       {st.step === 'roof' && <RoofPanel />}
       {storey && st.step === 'body' && <>
@@ -278,6 +319,10 @@ export function ShellPanel() {
         {seg ? (
           <div className="shell-side" data-testid="shell-side">
             <div className="small"><b>{t('Side')}</b> <span data-no-i18n>{seg.id} · {seg.facing ?? '—'} · {seg.length.toFixed(2)} m{seg.axis ? ` · ${seg.axis}` : ''}</span></div>
+            {st.part && sideParts(seg, st.splits[`${storey.storeyId}:${seg.id}`]).length > 1 && (
+              <div className="small" data-testid="shell-side-part"><b>{t('Part of the side')}</b> <span data-no-i18n>{st.part[0].toFixed(2)} – {st.part[1].toFixed(2)} m</span>{' '}
+                <button type="button" className="btn small" onClick={() => useShell.setState({ part: null })}>{t('Whole side')}</button></div>
+            )}
             <div className="row">
               <input className="input small" value={by} onChange={(e) => setBy(e.target.value)} placeholder={t('Move by (m), + out')} data-testid="shell-by"
                 onKeyDown={(e) => { if (e.key === 'Enter') push(e.shiftKey); }} />
@@ -286,7 +331,17 @@ export function ShellPanel() {
             </div>
           </div>
         ) : <p className="muted small">{t('Click a side of the footprint to move it, or drag it (Shift: this storey and above).')}</p>}
+        <p className="muted small">{t('Alt-click a side to split it there; then drag one part to push only that part (a step in the footprint).')}</p>
       </>}
+      {st.step === 'body' && (
+        <div className="row wrap small shell-source" data-testid="shell-source">
+          <span className="grow muted">{(read.spec.source as { partId?: string }).partId
+            ? <>{t('The body is the part')} <b data-no-i18n>{nodes.get((read.spec.source as { partId: string }).partId)?.name ?? ''}</b></>
+            : t('The body is kept in the shell')}</span>
+          <button type="button" className="btn small" onClick={() => void editBody()} disabled={!hasPartEditor()} data-testid="shell-edit-body"
+            title={t('Open the body in the Parts editor: its sketch, constraints and steps. The shell reads it again when you come back.')}><PencilRuler size={12} />{t('Edit body…')}</button>
+        </div>
+      )}
       {st.step === 'body' && read.params.length > 0 && (
         <div className="shell-params" data-testid="shell-params">
           <div className="small"><b>{t('Parameters')}</b></div>
@@ -471,6 +526,31 @@ function RoomsPanel() {
   );
 }
 
+/** The Roles step (decision 3749): the space layout's segment brush, on the shell's boundaries. */
+function RolesPanel() {
+  const st = useShell();
+  const storey = st.read!.storeys[st.storey]!;
+  const own = (storey.roles ?? []).filter((r) => r.override).length;
+  return (
+    <div className="shell-roles" data-testid="shell-roles">
+      <p className="muted small">{t('Click a boundary to give it the role chosen; Shift gives it to the whole boundary between its two spaces. From code takes a boundary\'s own role away.')}</p>
+      {storey.roles == null
+        ? <p className="small warn">{t('This storey is cut by a leaning side or a diagonal knife: its boundaries take their roles from code for now.')}</p>
+        : <>
+          <div className="row wrap sl-roles">
+            {[...SHELL_ROLES, 'default' as const].map((r) => (
+              <button key={r} type="button" className={`btn small${st.brush === r ? ' primary' : ''}`} data-testid={`shell-role-${r}`} onClick={() => useShell.setState({ brush: r })}>
+                {r !== 'default' && <svg width="18" height="8" aria-hidden><line x1="1" y1="4" x2="17" y2="4" stroke={ROLE_STYLE[r]!.color} strokeWidth={Math.min(4, ROLE_STYLE[r]!.width)} strokeDasharray={ROLE_STYLE[r]!.dash} /></svg>}
+                {r === 'default' ? t('From code') : t(ROLE_LABELS[r]!)}
+              </button>
+            ))}
+          </div>
+          <p className="small" data-testid="shell-roles-own">{t('Boundaries with a role of their own')}: <span data-no-i18n>{own}</span></p>
+        </>}
+    </div>
+  );
+}
+
 /** The Roof step (stage 7): the roof the body's sloped faces propose, and the roof the rules ask for. */
 function RoofPanel() {
   const st = useShell();
@@ -585,9 +665,11 @@ function ShellOutlines({ toScreen, view }: PlanOverlayProps) {
   return <g className="shell-outlines" data-testid="shell-outlines" pointerEvents="none">{items}</g>;
 }
 
-type Drag = { seg: ShellSegment; at: { x: number; y: number } | null; above: boolean } | null;
+type Drag = { seg: ShellSegment; at: { x: number; y: number } | null; above: boolean; part: [number, number] | null } | null;
 /** A knife being drawn (from where the stroke started) or moved (the knife and where it is dropped, Alt to detach). */
-type KnifeDrag = { kind: 'draw'; p0: { x: number; y: number }; p: { x: number; y: number } } | { kind: 'move'; knife: ShellKnife; p: { x: number; y: number } | null; alt: boolean } | null;
+type KnifeDrag = { kind: 'draw'; p0: { x: number; y: number }; p: { x: number; y: number } }
+  | { kind: 'move'; knife: ShellKnife; p: { x: number; y: number } | null; alt: boolean }
+  | { kind: 'diagonal'; knife: ShellKnife; grip: DiagonalGrip; p0: { x: number; y: number }; p: { x: number; y: number } | null } | null;
 
 function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   const st = useShell();
@@ -619,14 +701,24 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     if (e.button !== 0) return;
     e.stopPropagation();
     svgRef.current = e.currentTarget.ownerSVGElement;
-    useShell.setState({ selected: seg.id, message: null });
-    let current: Drag = { seg, at: null, above: e.shiftKey };
-    setDrag(current);
     const p0 = world(e);
+    const key = `${s.storeyId}:${seg.id}`;
+    // Alt: the side split where it was clicked (on the module or an axis), so a part of it can be pushed (decision 3751).
+    if (e.altKey && p0) {
+      const at = splitAt(seg, p0, read.axes, 0.1, 12 * px);
+      const was = useShell.getState().splits;
+      if (at != null) useShell.setState({ splits: { ...was, [key]: [...(was[key] ?? []).filter((v) => Math.abs(v - at) > 1e-9), at] }, selected: seg.id, part: null, message: null });
+      return;
+    }
+    const splits = useShell.getState().splits[key];
+    const part = p0 && splits?.length ? partAt(seg, splits, p0) : null;
+    useShell.setState({ selected: seg.id, part, message: null });
+    let current: Drag = { seg, at: null, above: e.shiftKey, part };
+    setDrag(current);
     const move = (ev: PointerEvent) => {
       const p = world(ev);
       if (!p || !p0 || Math.hypot(p.x - p0.x, p.y - p0.y) < 6 * px) return;
-      current = { seg, at: p, above: ev.shiftKey };
+      current = { seg, at: p, above: ev.shiftKey, part };
       setDrag(current);
     };
     const up = () => {
@@ -636,7 +728,7 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       setDrag(null);
       if (!d?.at) return;
       const r = pushTo(d.seg, d.at, read.axes, 0.1, 12 * px);
-      if (Math.abs(r.by) >= 0.001) void shellOp({ op: 'push', storeyId: s.storeyId, segment: d.seg.id, by: r.by, above: d.above });
+      if (Math.abs(r.by) >= 0.001) void shellOp(pushOp(s, d.seg, r.by, d.above, d.part));
     };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
@@ -676,6 +768,29 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     svgRef.current = e.currentTarget.ownerSVGElement;
     useShell.setState({ knife: k.id, message: null });
     const p0 = world(e);
+    // A diagonal (decision 3751): its ends dragged, or its body, on the module; an end dropped on a knife stops there.
+    if (k.dir === 'd') {
+      const grip = p0 ? diagonalGrip(k, p0, 12 * px) : null;
+      if (!grip || !p0) return;
+      let dcur: KnifeDrag = { kind: 'diagonal', knife: k, grip, p0, p: null };
+      const dmove = (ev: PointerEvent) => {
+        const p = world(ev);
+        if (!p || Math.hypot(p.x - p0.x, p.y - p0.y) < 6 * px) return;
+        dcur = { kind: 'diagonal', knife: k, grip, p0, p };
+        setKdrag(dcur);
+      };
+      const dup = () => {
+        window.removeEventListener('pointermove', dmove, true);
+        window.removeEventListener('pointerup', dup, true);
+        setKdrag(null);
+        if (dcur?.kind !== 'diagonal' || !dcur.p) return;
+        const r = diagonalDrop(k, grip, p0, dcur.p, s, 12 * px);
+        if (r) void shellOp(r.op);
+      };
+      window.addEventListener('pointermove', dmove, true);
+      window.addEventListener('pointerup', dup, true);
+      return;
+    }
     let cur: KnifeDrag = { kind: 'move', knife: k, p: null, alt: e.altKey };
     const move = (ev: PointerEvent) => {
       const p = world(ev);
@@ -701,11 +816,13 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const [nx, ny] = [drag.seg.b[1] - drag.seg.a[1], drag.seg.a[0] - drag.seg.b[0]];
     const l = Math.hypot(nx, ny) || 1;
     const off: [number, number] = [nx / l * r.by, ny / l * r.by];
-    const a: [number, number] = [drag.seg.a[0] + off[0], drag.seg.a[1] + off[1]];
-    const b: [number, number] = [drag.seg.b[0] + off[0], drag.seg.b[1] + off[1]];
+    const [ea, eb] = drag.part ? partEnds(drag.seg, drag.part) : [drag.seg.a, drag.seg.b];
+    const a: [number, number] = [ea[0] + off[0], ea[1] + off[1]];
+    const b: [number, number] = [eb[0] + off[0], eb[1] + off[1]];
     const mid = toScreen({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 });
     preview = <g data-testid="shell-push-preview">
       <line {...line(a, b)} className="shell-preview" />
+      {drag.part && <><line {...line(ea, a)} className="shell-preview" /><line {...line(eb, b)} className="shell-preview" /></>}
       <text x={mid.x + 6} y={mid.y - 6} className="shell-preview-text" data-no-i18n>{`${r.by > 0 ? '+' : ''}${r.by.toFixed(2)} m${r.axis ? ` → ${r.axis}` : ''}${drag.above ? ' ⇡' : ''}`}</text>
     </g>;
   }
@@ -783,6 +900,13 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       kpreview = <g data-testid="shell-knife-preview"><line {...line(ends[0], ends[1])} className="shell-preview" />
         <text x={q.x + 6} y={q.y - 6} className="shell-preview-text" data-no-i18n>{k.axis ?? at.toFixed(2)}{k.from ? ` ⊢${k.from}` : ''}{k.to ? ` ⊣${k.to}` : ''}</text></g>;
     }
+  } else if (kdrag?.kind === 'diagonal' && kdrag.p) {
+    const r = diagonalDrop(kdrag.knife, kdrag.grip, kdrag.p0, kdrag.p, s, 12 * px);
+    if (r) {
+      const q = toScreen({ x: r.b[0], y: r.b[1] });
+      kpreview = <g data-testid="shell-knife-preview"><line {...line(r.a, r.b)} className="shell-preview" />
+        <text x={q.x + 6} y={q.y - 6} className="shell-preview-text" data-no-i18n>{`${r.a[0].toFixed(1)},${r.a[1].toFixed(1)} → ${r.b[0].toFixed(1)},${r.b[1].toFixed(1)}${typeof r.op.to === 'string' || typeof r.op.from === 'string' ? ' ⊣' : ''}`}</text></g>;
+    }
   } else if (kdrag?.kind === 'move' && kdrag.p) {
     const op = knifeDrop(kdrag.knife, kdrag.p, read.axes, kdrag.alt, 12 * px);
     const raw = kdrag.knife.dir === 'x' ? kdrag.p.x : kdrag.p.y;
@@ -796,6 +920,42 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   }
   const ghostKnives = st.proposal ? (st.proposal.read.storeys.find((x) => x.storeyId === s.storeyId)?.knives ?? []).filter((k) => st.proposal!.knives.some((m) => m.id === k.id))
     .map((k) => <line key={`p${k.id}`} {...line(k.a, k.b)} className="shell-knife-proposal" data-testid="shell-knife-proposal" />) : null;
+  // The Roles step (decision 3749): each boundary in the plan's line style of its role; a click paints it, Shift its whole boundary.
+  const rolesStep = st.step === 'roles';
+  const paintRole = (e: React.PointerEvent<SVGLineElement>, i: number) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    const pc = (s.roles ?? [])[i];
+    if (!pc) return;
+    const r = roleOp(s, pc, useShell.getState().brush, e.shiftKey);
+    if ('error' in r) useShell.setState({ message: t(r.error) }); else void shellOp(r.op);
+  };
+  const roleLines = rolesStep ? (s.roles ?? []).map((pc, i) => {
+    const rs = ROLE_STYLE[pc.role] ?? ROLE_STYLE.partition!;
+    const l = line(pc.a, pc.b);
+    return (
+      <g key={`r${i}`} data-role={pc.role} data-role-own={pc.override ? '1' : undefined}>
+        {rs.double
+          ? <><line {...l} stroke={rs.color} strokeWidth={rs.width + 2.5} /><line {...l} stroke="#fff" strokeWidth={rs.width - 0.8} /></>
+          : <line {...l} stroke={rs.color} strokeWidth={rs.width} strokeDasharray={rs.dash} strokeLinecap="square" />}
+        {pc.override && <circle cx={(l.x1 + l.x2) / 2} cy={(l.y1 + l.y2) / 2} r={2.2} className="sl-override" />}
+        <line {...l} className="shell-role-hit" data-overlay-hit data-role-hit={i} pointerEvents="all" onPointerDown={(e) => paintRole(e, i)} />
+      </g>
+    );
+  }) : null;
+  // The side's split points (Alt-click) and the part picked.
+  const splitMarks = st.step === 'body' ? s.segments.flatMap((seg) => {
+    const cuts = st.splits[`${s.storeyId}:${seg.id}`] ?? [];
+    const [nx, ny] = [seg.b[1] - seg.a[1], seg.a[0] - seg.b[0]];
+    const l = Math.hypot(nx, ny) || 1;
+    const tick = 0.25;
+    return cuts.map((v) => {
+      const [p] = partEnds(seg, [v, v]);
+      return <line key={`x${seg.id}${v}`} {...line([p[0] - nx / l * tick, p[1] - ny / l * tick], [p[0] + nx / l * tick, p[1] + ny / l * tick])} className="shell-split" data-split={`${seg.id}@${v}`} />;
+    });
+  }) : null;
+  const selSeg = s.segments.find((x) => x.id === st.selected);
+  const partMark = st.step === 'body' && selSeg && st.part ? (() => { const [a, b] = partEnds(selSeg, st.part); return <line {...line(a, b)} className="shell-part-on" data-testid="shell-part-on" />; })() : null;
   const tl = toScreen({ x: bx0 - 2, y: by1 + 2 }), br = toScreen({ x: bx1 + 2, y: by0 - 2 });
   return (
     <g className="shell-edit" data-testid="shell-edit" data-storey={s.name} data-step={st.step}>
@@ -817,9 +977,13 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
             onPointerDown={(e) => press(e, seg)} />}
         </g>
       ))}
+      {roleLines}
+      {splitMarks}
+      {partMark}
       {preview}
       {kpreview}
       {dim}
+      {sel?.dir === 'd' && knivesStep && sel.pa && sel.pb && [sel.pa, sel.pb].map((q, i) => { const c = toScreen({ x: q[0], y: q[1] }); return <circle key={`g${i}`} cx={c.x} cy={c.y} r={4} className="shell-grip" data-diagonal-grip={i ? 'b' : 'a'} pointerEvents="none" />; })}
     </g>
   );
 }

@@ -17,6 +17,7 @@ import { BrandName } from './BrandMark';
 import { useUi } from '../app/store';
 import { ribbonTabs } from '../platform/modules';
 import { useScope } from '../platform/scope';
+import { useRibbonTick } from '../platform/ribbonTick';
 import { redo, undo, useSession } from '../engine/session';
 import { fileActions, GUEST_SECTIONS, hostSections, runFileAction, type FileSection } from './fileActions';
 import { openProject, projectTitle, recentProjects } from '../engine/files';
@@ -175,6 +176,8 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   // A tool that works for some selections only (`enabled`) is asked again as the selection or the model changes.
   useUi((s) => s.selected);
   useSession((s) => s.version);
+  // Or as a module's own state changes (the shell's Reset to below, after each edit of its draft).
+  useRibbonTick((s) => s.tick);
   const off = (tl: ToolDef) => (tl.enabled ? !tl.enabled() : false);
   useBindings();
   const [bandRef, tight] = useTight();
