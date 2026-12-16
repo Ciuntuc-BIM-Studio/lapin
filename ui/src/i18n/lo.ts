@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (ຕາມເດີມ)",
+  "Info bar layout": "ການຈັດວາງແບບແຖບຂໍ້ມູນ",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "ການຕັ້ງຄ່າຂອງເຄື່ອງມືທີ່ໃຊ້ຢູ່ໃນແຖບດຽວເທິງມຸມມອງ, ຂ້າງໆແຖບຣິບບອນ ແລະ ແຖວຄຳສັ່ງ, ເຊິ່ງຍັງຄືເດີມ.",
+  "Layout parts": "ສ່ວນຂອງການຈັດວາງ",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "ທາງເລືອກ: ການຈັດວາງທີ່ໄດ້ແຮງບັນດານໃຈຈາກໂປຣແກຣມ BIM ອື່ນ, ໂດຍຮັກສາຣິບບອນ, ແຖວຄຳສັ່ງ ແລະ ແຜງໄວ້. ເມື່ອປິດ, ໜ້າຕາຍັງຄືເດີມ; ໂຄງການຂອງທ່ານບໍ່ຖືກແຕະຕ້ອງ.",
+  "Info bar": "ແຖບຂໍ້ມູນ",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "ປະເພດ, ຂະໜາດ ແລະ ວິທີຂອງເຄື່ອງມືທີ່ໃຊ້ຢູ່, ຫຼື ຊ່ອງຫຼັກຂອງສິ່ງທີ່ເລືອກ, ໃນແຖບດຽວໃຕ້ຣິບບອນ.",
+  "Tool column": "ຖັນເຄື່ອງມື",
+  "The tools grouped by task in a column at the window's left edge.": "ເຄື່ອງມືຈັດກຸ່ມຕາມວຽກໃນຖັນທີ່ຂອບຊ້າຍຂອງໜ້າຕ່າງ.",
+  "Project map": "ແຜນທີ່ໂຄງການ",
+  "The project's storeys, views and sheets in one panel.": "ຊັ້ນ, ມຸມມອງ ແລະ ແຜ່ນຂອງໂຄງການໃນແຜງດຽວ.",
+  "Classic menus": "ເມນູແບບດັ້ງເດີມ",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ, ອອກແບບ, ເອກະສານ… ເປັນເມນູເທິງຣິບບອນ.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ຄວາມສູງ ແລະ ຄວາມໜາແມ່ນຂອງໂປຣໄຟລ໌: u ອອກຈາກໜ້າຝາ, v ຂຶ້ນຈາກພື້ນ, ຈຸດແຊກຢູ່ເທິງໜ້າຝາທີ່ລະດັບພື້ນ. ການປ່ຽນໂປຣໄຟລ໌ (ຈັດການ → ໂປຣໄຟລ໌) ຈະປ່ຽນບົວພື້ນທັງໝົດຂອງປະເພດນີ້.",
   // The profile manager (docs/plan-profile-manager.md, P1).

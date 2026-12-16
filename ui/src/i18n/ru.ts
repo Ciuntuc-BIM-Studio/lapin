@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (как есть)",
+  "Info bar layout": "Компоновка с инфопанелью",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Настройки активного инструмента в одной панели над видом, рядом с лентой и командной строкой, которые остаются как есть.",
+  "Layout parts": "Части компоновки",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Необязательно: компоновка по образцу других BIM-программ, лента, командная строка и панели сохраняются. Выключено: интерфейс как всегда; ваши проекты не затрагиваются.",
+  "Info bar": "Инфопанель",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Тип, размеры и способ активного инструмента или основные поля выделения в одной панели под лентой.",
+  "Tool column": "Колонка инструментов",
+  "The tools grouped by task in a column at the window's left edge.": "Инструменты, сгруппированные по задачам, в колонке у левого края окна.",
+  "Project map": "Карта проекта",
+  "The project's storeys, views and sheets in one panel.": "Этажи, виды и листы проекта в одной панели.",
+  "Classic menus": "Классические меню",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Правка, Вид, Проектирование, Документация… в виде меню над лентой.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Высота и толщина берутся из профиля: u наружу от грани стены, v вверх от пола, точка вставки на грани у пола. Изменение профиля (Управление → Профили) меняет все плинтусы этого типа.",
   // The profile manager (docs/plan-profile-manager.md, P1).

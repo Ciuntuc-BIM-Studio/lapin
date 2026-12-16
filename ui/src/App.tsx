@@ -85,6 +85,7 @@ import { canRenameViewId } from './shell/viewRename';
 import { openPlaceOnSheet, PlaceOnSheetDialog } from './shell/PlaceOnSheetDialog';
 import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
+import { LayoutSlot } from './shell/layoutParts';
 import { EdgePalette } from './shell/EdgePalette';
 import { OnboardingMissions } from './shell/OnboardingMissions';
 import { useOnboarding } from './app/onboarding';
@@ -618,11 +619,15 @@ function Workspace() {
   useKeepFloatsInWindow();
   return (
     <div className={`workspace ui-${ui.preset} rows-${ui.parts.rows}`}>
+      {/* The optional layout's parts (app/layoutStyle.ts): nothing is drawn while it is off. */}
+      <LayoutSlot at="aboveRibbon" />
       <Ribbon />
       <ToolTipHost />
+      <LayoutSlot at="underRibbon" />
       {/* The tool rails at the window's edges (decision 2430): the quick tools at the far left, the general tools at the far right. */}
       <div className="side-rails">
       <PartBoundary part="Quick tools rail" overlay><LeftRail /></PartBoundary>
+      <LayoutSlot at="leftEdge" />
       <RibbonSide>
       <div className="body" style={{ gridTemplateColumns: columns(panels) }}>
         <SideColumn side="left" />

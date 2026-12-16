@@ -1,6 +1,20 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (som det är)",
+  "Info bar layout": "Layout med infofält",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Det aktiva verktygets inställningar i ett fält ovanför vyn, bredvid menyfliksområdet och kommandoraden, som förblir som de är.",
+  "Layout parts": "Layoutens delar",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Valfritt: en layout inspirerad av andra BIM-program, där menyfliksområdet, kommandoraden och panelerna behålls. Avstängd är gränssnittet som alltid; dina projekt rörs inte.",
+  "Info bar": "Infofält",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Det aktiva verktygets typ, mått och metod, eller markeringens viktigaste fält, i ett fält under menyfliksområdet.",
+  "Tool column": "Verktygskolumn",
+  "The tools grouped by task in a column at the window's left edge.": "Verktygen grupperade efter uppgift i en kolumn vid fönstrets vänsterkant.",
+  "Project map": "Projektkarta",
+  "The project's storeys, views and sheets in one panel.": "Projektets våningar, vyer och ritningsblad i en panel.",
+  "Classic menus": "Klassiska menyer",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Arkiv, Redigera, Visa, Design, Dokumentation… som menyer ovanför menyfliksområdet.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höjden och tjockleken är profilens: u ut från väggens yta, v upp från golvet, insättningspunkten på ytan vid golvet. Ändras profilen (Hantera → Profiler) ändras alla typens golvlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).

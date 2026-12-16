@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (bez zmian)",
+  "Info bar layout": "Układ z paskiem informacji",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Ustawienia aktywnego narzędzia w jednym pasku nad widokiem, obok wstążki i wiersza poleceń, które pozostają bez zmian.",
+  "Layout parts": "Części układu",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Opcjonalnie: układ inspirowany innymi programami BIM, z zachowaniem wstążki, wiersza poleceń i paneli. Wyłączony: interfejs jak zawsze; projekty pozostają nietknięte.",
+  "Info bar": "Pasek informacji",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Typ, wymiary i metoda aktywnego narzędzia albo główne pola zaznaczenia w jednym pasku pod wstążką.",
+  "Tool column": "Kolumna narzędzi",
+  "The tools grouped by task in a column at the window's left edge.": "Narzędzia pogrupowane według zadań w kolumnie przy lewej krawędzi okna.",
+  "Project map": "Mapa projektu",
+  "The project's storeys, views and sheets in one panel.": "Kondygnacje, widoki i arkusze projektu w jednym panelu.",
+  "Classic menus": "Klasyczne menu",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Plik, Edycja, Widok, Projekt, Dokumentacja… jako menu nad wstążką.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Wysokość i grubość są takie jak profilu: u na zewnątrz od lica ściany, v w górę od podłogi, punkt wstawienia na licu przy podłodze. Zmiana profilu (Zarządzaj → Profile) zmienia wszystkie listwy przypodłogowe tego typu.",
   // The profile manager (docs/plan-profile-manager.md, P1).

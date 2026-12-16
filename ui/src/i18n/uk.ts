@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (як є)",
+  "Info bar layout": "Компонування з інфопанеллю",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Налаштування активного інструмента в одній панелі над видом, поруч зі стрічкою та командним рядком, які залишаються як є.",
+  "Layout parts": "Частини компонування",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Необов'язково: компонування за зразком інших BIM-програм, стрічка, командний рядок і панелі зберігаються. Вимкнено: інтерфейс як завжди; ваші проєкти не зачіпаються.",
+  "Info bar": "Інфопанель",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Тип, розміри та спосіб активного інструмента або основні поля виділення в одній панелі під стрічкою.",
+  "Tool column": "Колонка інструментів",
+  "The tools grouped by task in a column at the window's left edge.": "Інструменти, згруповані за завданнями, у колонці біля лівого краю вікна.",
+  "Project map": "Мапа проєкту",
+  "The project's storeys, views and sheets in one panel.": "Поверхи, види та аркуші проєкту в одній панелі.",
+  "Classic menus": "Класичні меню",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Редагування, Вигляд, Проєктування, Документація… у вигляді меню над стрічкою.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Висота й товщина беруться з профілю: u назовні від грані стіни, v угору від підлоги, точка вставлення на грані біля підлоги. Зміна профілю (Керування → Профілі) змінює всі плінтуси цього типу.",
   // The profile manager (docs/plan-profile-manager.md, P1).

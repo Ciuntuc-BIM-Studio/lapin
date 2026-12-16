@@ -1,6 +1,20 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (așa cum este)",
+  "Info bar layout": "Aranjament cu bară de informații",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Setările uneltei active într-o singură bară deasupra vederii, alături de ribbon și de linia de comandă, care rămân cum sunt.",
+  "Layout parts": "Părțile aranjamentului",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Opțional: un aranjament inspirat de alte programe BIM, cu ribbon-ul, linia de comandă și panourile păstrate. Oprit, interfața e cum a fost mereu; proiectele nu sunt atinse.",
+  "Info bar": "Bara de informații",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Tipul, dimensiunile și metoda uneltei active, sau câmpurile principale ale selecției, într-o singură bară sub ribbon.",
+  "Tool column": "Coloana de unelte",
+  "The tools grouped by task in a column at the window's left edge.": "Uneltele grupate pe sarcini într-o coloană pe marginea din stânga a ferestrei.",
+  "Project map": "Harta proiectului",
+  "The project's storeys, views and sheets in one panel.": "Nivelurile, vederile și planșele proiectului într-un singur panou.",
+  "Classic menus": "Meniuri clasice",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Fișier, Editare, Vizualizare, Proiectare, Documentare… ca meniuri deasupra ribbon-ului.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
   // The profile manager (docs/plan-profile-manager.md, P1).

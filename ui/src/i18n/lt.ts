@@ -11,6 +11,20 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (kaip yra)",
+  "Info bar layout": "Išdėstymas su informacijos juosta",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Aktyvaus įrankio nustatymai vienoje juostoje virš vaizdo, šalia juostelės ir komandų eilutės, kurios lieka kaip buvo.",
+  "Layout parts": "Išdėstymo dalys",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Neprivaloma: išdėstymas, įkvėptas kitų BIM programų, paliekant juostelę, komandų eilutę ir skydelius. Išjungus sąsaja tokia, kokia buvo visada; jūsų projektai neliečiami.",
+  "Info bar": "Informacijos juosta",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Aktyvaus įrankio tipas, matmenys ir būdas arba pagrindiniai pasirinkimo laukai vienoje juostoje po juostele.",
+  "Tool column": "Įrankių stulpelis",
+  "The tools grouped by task in a column at the window's left edge.": "Įrankiai, sugrupuoti pagal užduotis, stulpelyje kairiajame lango krašte.",
+  "Project map": "Projekto žemėlapis",
+  "The project's storeys, views and sheets in one panel.": "Projekto aukštai, vaizdai ir lapai viename skydelyje.",
+  "Classic menus": "Klasikiniai meniu",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Failas, Taisa, Rodinys, Projektavimas, Dokumentacija… kaip meniu virš juostelės.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Aukštis ir storis yra profilio: u iš sienos paviršiaus, v aukštyn nuo grindų, įterpimo taškas paviršiuje prie grindų. Pakeitus profilį (Tvarkyti → Profiliai), pasikeičia visos šio tipo grindjuostės.",
   // The profile manager (docs/plan-profile-manager.md, P1).

@@ -1,6 +1,20 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (ως έχει)",
+  "Info bar layout": "Διάταξη με γραμμή πληροφοριών",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Οι ρυθμίσεις του ενεργού εργαλείου σε μία γραμμή πάνω από την προβολή, δίπλα στην κορδέλα και στη γραμμή εντολών, που μένουν ως έχουν.",
+  "Layout parts": "Μέρη της διάταξης",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Προαιρετικό: μια διάταξη εμπνευσμένη από άλλα προγράμματα BIM, με την κορδέλα, τη γραμμή εντολών και τα πάνελ να παραμένουν. Απενεργοποιημένη, η διεπαφή είναι όπως πάντα· τα έργα σας δεν αγγίζονται.",
+  "Info bar": "Γραμμή πληροφοριών",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Ο τύπος, οι διαστάσεις και η μέθοδος του ενεργού εργαλείου, ή τα κύρια πεδία της επιλογής, σε μία γραμμή κάτω από την κορδέλα.",
+  "Tool column": "Στήλη εργαλείων",
+  "The tools grouped by task in a column at the window's left edge.": "Τα εργαλεία ομαδοποιημένα ανά εργασία σε μια στήλη στο αριστερό άκρο του παραθύρου.",
+  "Project map": "Χάρτης έργου",
+  "The project's storeys, views and sheets in one panel.": "Οι όροφοι, οι προβολές και τα φύλλα του έργου σε ένα πάνελ.",
+  "Classic menus": "Κλασικά μενού",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Αρχείο, Επεξεργασία, Προβολή, Σχεδιασμός, Τεκμηρίωση… ως μενού πάνω από την κορδέλα.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Το ύψος και το πάχος είναι του προφίλ: u έξω από την όψη του τοίχου, v προς τα πάνω από το δάπεδο, το σημείο εισαγωγής στην όψη στο δάπεδο. Η αλλαγή του προφίλ (Διαχείριση → Προφίλ) αλλάζει όλα τα σοβατεπί του τύπου.",
   // The profile manager (docs/plan-profile-manager.md, P1).

@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (tel quel)",
+  "Info bar layout": "Disposition avec barre d'infos",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Les réglages de l'outil actif dans une seule barre au-dessus de la vue, à côté du ruban et de la ligne de commande, qui restent tels quels.",
+  "Layout parts": "Parties de la disposition",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Facultatif : une disposition inspirée d'autres logiciels BIM, en gardant le ruban, la ligne de commande et les panneaux. Désactivée, l'interface reste celle de toujours ; vos projets ne sont pas modifiés.",
+  "Info bar": "Barre d'infos",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Le type, les dimensions et la méthode de l'outil actif, ou les champs principaux de la sélection, dans une seule barre sous le ruban.",
+  "Tool column": "Colonne d'outils",
+  "The tools grouped by task in a column at the window's left edge.": "Les outils groupés par tâche dans une colonne au bord gauche de la fenêtre.",
+  "Project map": "Carte du projet",
+  "The project's storeys, views and sheets in one panel.": "Les niveaux, vues et feuilles du projet dans un seul panneau.",
+  "Classic menus": "Menus classiques",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Fichier, Édition, Affichage, Conception, Documentation… en menus au-dessus du ruban.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sa hauteur et son épaisseur sont celles du profil : u hors de la face du mur, v vers le haut depuis le sol, le point d’insertion sur la face au niveau du sol. Modifier le profil (Gérer → Profils) modifie toutes les plinthes du type.",
   // The profile manager (docs/plan-profile-manager.md, P1).

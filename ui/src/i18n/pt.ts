@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (como está)",
+  "Info bar layout": "Layout com barra de informações",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "As configurações da ferramenta ativa em uma única barra sobre a vista, ao lado da faixa de opções e da linha de comando, que continuam como estão.",
+  "Layout parts": "Partes do layout",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Opcional: um layout inspirado em outros programas BIM, mantendo a faixa de opções, a linha de comando e os painéis. Desligado, a interface é a de sempre; seus projetos não são alterados.",
+  "Info bar": "Barra de informações",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "O tipo, as medidas e o método da ferramenta ativa, ou os campos principais da seleção, em uma única barra abaixo da faixa de opções.",
+  "Tool column": "Coluna de ferramentas",
+  "The tools grouped by task in a column at the window's left edge.": "As ferramentas agrupadas por tarefa em uma coluna na borda esquerda da janela.",
+  "Project map": "Mapa do projeto",
+  "The project's storeys, views and sheets in one panel.": "Os pavimentos, vistas e folhas do projeto em um único painel.",
+  "Classic menus": "Menus clássicos",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Arquivo, Editar, Exibir, Projeto, Documentação… como menus acima da faixa de opções.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sua altura e espessura são as do perfil: u para fora da face da parede, v para cima a partir do piso, o ponto de inserção na face, no piso. Mudar o perfil (Gerenciar → Perfis) muda todos os rodapés do tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).

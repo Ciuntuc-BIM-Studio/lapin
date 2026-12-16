@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin（保持原样）",
+  "Info bar layout": "信息栏布局",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "当前工具的设置集中在视图上方的一个栏中，功能区和命令行保持不变。",
+  "Layout parts": "布局组成部分",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "可选：借鉴其他 BIM 软件的布局，保留功能区、命令行和面板。关闭时界面保持原样；不会改动你的项目。",
+  "Info bar": "信息栏",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "当前工具的类型、尺寸和方法，或所选对象的主要字段，集中在功能区下方的一个栏中。",
+  "Tool column": "工具栏列",
+  "The tools grouped by task in a column at the window's left edge.": "按任务分组的工具，位于窗口左边缘的一列中。",
+  "Project map": "项目地图",
+  "The project's storeys, views and sheets in one panel.": "项目的楼层、视图和图纸集中在一个面板中。",
+  "Classic menus": "经典菜单",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "文件、编辑、视图、设计、文档……作为功能区上方的菜单。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
   // The profile manager (docs/plan-profile-manager.md, P1).

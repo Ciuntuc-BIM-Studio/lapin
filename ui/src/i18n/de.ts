@@ -3,6 +3,20 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // The optional interface layout (docs/plan-archicad-interface.md): its choice and parts.
+  "Lapin (as it is)": "Lapin (wie bisher)",
+  "Info bar layout": "Layout mit Infoleiste",
+  "The active tool's settings in one bar over the view, beside the ribbon and the command line, which stay as they are.": "Die Einstellungen des aktiven Werkzeugs in einer Leiste über der Ansicht, neben dem Menüband und der Befehlszeile, die bleiben, wie sie sind.",
+  "Layout parts": "Teile des Layouts",
+  "Optional: an arrangement inspired by other BIM programs, with the ribbon, the command line and the panels kept. Off, the interface is as it always was; your projects are not touched.": "Optional: eine Anordnung nach dem Vorbild anderer BIM-Programme, Menüband, Befehlszeile und Bereiche bleiben. Aus ist die Oberfläche wie immer; Ihre Projekte bleiben unberührt.",
+  "Info bar": "Infoleiste",
+  "The active tool's type, sizes and method, or the selection's main fields, in one bar under the ribbon.": "Typ, Maße und Methode des aktiven Werkzeugs oder die wichtigsten Felder der Auswahl in einer Leiste unter dem Menüband.",
+  "Tool column": "Werkzeugspalte",
+  "The tools grouped by task in a column at the window's left edge.": "Die Werkzeuge nach Aufgabe gruppiert in einer Spalte am linken Fensterrand.",
+  "Project map": "Projektkarte",
+  "The project's storeys, views and sheets in one panel.": "Geschosse, Ansichten und Pläne des Projekts in einem Bereich.",
+  "Classic menus": "Klassische Menüs",
+  "File, Edit, View, Design, Document… as menus over the ribbon.": "Datei, Bearbeiten, Ansicht, Entwurf, Dokumentation… als Menüs über dem Menüband.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höhe und Dicke sind die des Profils: u aus der Wandfläche heraus, v vom Boden nach oben, der Einfügepunkt auf der Fläche am Boden. Eine Änderung des Profils (Verwalten → Profile) ändert alle Sockelleisten des Typs.",
   // The profile manager (docs/plan-profile-manager.md, P1).

@@ -21,6 +21,7 @@ import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbon
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
+import { LayoutStyleChoice } from './layoutParts';
 
 const PRESET_LABELS: Record<InterfacePreset, { label: string; note: string }> = {
   comfortable: { label: 'Comfortable', note: 'The ribbon with names, a command line under each drawing, the HUD over the view.' },
@@ -173,6 +174,7 @@ export function InterfaceDialog() {
               </div>
               <span className="muted small">Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.</span>
             </div>
+            <LayoutStyleChoice />
             <div className="part-row" data-testid="panel-sides">
               <span className="part-label">Panel sides</span>
               <div className="seg small" role="radiogroup" aria-label="Panel sides">
