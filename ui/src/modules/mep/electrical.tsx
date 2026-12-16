@@ -17,6 +17,7 @@ import { schedule } from './tools';
 import { setMep, useMep } from './prefs';
 import { systemsOf } from './network';
 import { t, useLang } from '../../i18n';
+import { boardText, LoadCircuitRow, RunCircuitsRows, type RunCircuitInfo } from './circuits';
 
 /** How a cable is laid (E3, decision 3370): its method, the circuits grouped with it, the ambient, and their factors. */
 export interface LaidInfo { method: string; methodFactor: number; grouped: number; groupingFactor: number; ambient: number; ambientFactor: number; factor: number }
@@ -31,16 +32,19 @@ export interface CircuitInfo {
   connected: number; demand: number; current: number; length: number; drop: number; dropPercent: number; limit: number; ok: boolean;
   capacity: number | null; suggested: number | null; cableOk: boolean;
   laid?: LaidInfo | null; iz?: number | null; device?: DeviceInfo | null; protectionOk?: boolean; suggestedRating?: number | null;
+  /** A circuit record's (decision 3679) rather than one worked out from a board's run; its system, board, nominal voltage, the loads its runs do not reach. */
+  record?: boolean; systemId?: string | null; boardId?: string | null; voltage?: number; unrouted?: string[]; runs?: RunInfo[]; loads?: string[];
 }
 export interface BoardInfo {
   id: string; name: string; phases: number; connected: number; diversity: number; demand: number; current: number; circuits: CircuitInfo[];
   rating: number | null; overloaded: boolean; faultCurrent?: number | null;
 }
-interface RunInfo { current: number; length: number; section: number; conductor: string; drop: number; dropAtEnd: number; capacity: number | null; suggested: number | null; cableOk: boolean; laid?: LaidInfo | null }
+interface RunInfo { id?: string; current: number; length: number; section: number; conductor: string; drop: number; dropAtEnd: number; capacity: number | null; suggested: number | null; cableOk: boolean; laid?: LaidInfo | null }
 export type ElectricalOf =
   | { kind: 'board'; board: BoardInfo }
-  | { kind: 'circuit' | 'run'; circuit: CircuitInfo; run: RunInfo; board: string }
-  | { kind: 'load'; load: number; circuit: CircuitInfo | null; board?: string; drop?: number; dropPercent?: number };
+  | { kind: 'circuit' | 'run'; circuit: CircuitInfo | null; run: RunInfo | null; board: string | null; circuits?: RunCircuitInfo[] }
+  | { kind: 'load'; load: number; circuit: CircuitInfo | null; board?: string; drop?: number; dropPercent?: number; assigned?: string | null }
+  | { kind: 'record'; circuit: CircuitInfo | null; board: string | null; system: string };
 
 /** A number as the rows show it: to the digits given, no trailing zeros past them. */
 export const fmt = (v: number, digits = 2): string => (Math.round(v * 10 ** digits) / 10 ** digits).toString();
@@ -211,6 +215,7 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
       </>
     );
   }
+  if (info.kind === 'record') return null;
   if (info.kind === 'load') {
     return (
       <>
@@ -219,11 +224,31 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
           {info.circuit && <span className="muted small" data-no-i18n> · {info.board} {info.circuit.name}{info.dropPercent != null ? ` · ΔU ${fmt(info.dropPercent)} %` : ''}</span>}
           {!info.circuit && <span className="muted small" title="No run joins it to a board">on no board</span>}
         </dd>
+        <LoadCircuitRow node={node} assigned={info.assigned ?? null} />
       </>
     );
   }
   const c = info.circuit;
   const r = info.run;
+  const circuits = info.circuits ?? [];
+  // A run of circuit records (decision 3679): each circuit listed with what it carries here; the run's own cable while it carries one, how it is laid.
+  if (!c || !r || info.kind === 'run' && (c.record || circuits.length > 1)) {
+    return (
+      <>
+        <RunCircuitsRows node={node} circuits={circuits} />
+        {r && <dd className={r.cableOk ? 'small wide' : 'small wide warn'} data-no-i18n data-mep-electrical="run">{fmt(r.length)} m{circuits.length === 1 ? ` · ${r.section} mm² ${r.conductor === 'aluminium' ? 'Al' : 'Cu'}${r.capacity != null ? ` · ${fmt(r.current, 1)} A ${r.cableOk ? '≤' : '>'} ${fmt(r.capacity, 1)} A` : ''}` : ''}</dd>}
+        {r?.laid && <dd className="small muted wide" data-no-i18n data-mep-electrical="laid">{laidText({ ...r.laid, method: METHOD_LABELS[r.laid.method] ?? r.laid.method })}</dd>}
+        {circuits.length === 1 && (
+          <>
+            <dt>Own section</dt>
+            <dd><NumberField value={typeof node.props.section === 'number' ? node.props.section : null} placeholder={r ? String(r.section) : '—'} suffix="mm²" readOnly={ro} min={0.5} max={400}
+              title="This run's own cross-section; empty: the circuit's" onCommit={(v) => void execute('mep.setCircuit', { runId: node.id, section: v })} /></dd>
+          </>
+        )}
+        {circuits.length > 0 && <LaidFields target={{ runId: node.id }} props={node.props} systemId={systemOfNode(node)} laid={r?.laid ?? null} readOnly={ro} />}
+      </>
+    );
+  }
   return (
     <>
       <dt>Circuit</dt>
@@ -241,31 +266,100 @@ export function ElectricalRows({ node }: { node: NodeDto }) {
       <dt>This run</dt>
       <dd className={r.cableOk ? 'small' : 'small warn'} data-no-i18n>{fmt(r.current, 1)} A · {fmt(r.length)} m · {r.section} mm² {r.conductor === 'aluminium' ? 'Al' : 'Cu'} · ΔU {fmt(r.drop)} V{r.capacity != null ? ` · ${r.cableOk ? '≤' : '>'} ${fmt(r.capacity, 1)} A` : ''}</dd>
       {r.laid && <dd className="small muted wide" data-no-i18n data-mep-electrical="laid">{laidText({ ...r.laid, method: METHOD_LABELS[r.laid.method] ?? r.laid.method })}</dd>}
-      {info.kind === 'circuit' && <CircuitFields node={node} c={c} readOnly={ro} />}
+      {info.kind === 'circuit' && <CircuitFields target={{ runId: node.id }} props={node.props} systemId={systemOfNode(node)} c={c} readOnly={ro} />}
       {info.kind === 'run' && (
         <>
           <dt>Own section</dt>
           <dd><NumberField value={typeof node.props.section === 'number' ? node.props.section : null} placeholder={String(r.section)} suffix="mm²" readOnly={ro} min={0.5} max={400}
             title="This run's own cross-section; empty: the circuit's" onCommit={(v) => void execute('mep.setCircuit', { runId: node.id, section: v })} /></dd>
-          <LaidFields node={node} laid={r.laid ?? null} readOnly={ro} />
+          <LaidFields target={{ runId: node.id }} props={node.props} systemId={systemOfNode(node)} laid={r.laid ?? null} readOnly={ro} />
         </>
       )}
+      <RunCircuitsRows node={node} circuits={circuits} />
     </>
   );
 }
 
-/** A circuit's data on its home run, each over the system's values (empty: the system's). */
-function CircuitFields({ node, c, readOnly }: { node: NodeDto; c: CircuitInfo; readOnly: boolean }) {
-  const set = (k: string, v: unknown) => void execute('mep.setCircuit', { runId: node.id, [k]: v });
-  const own = (k: string) => (typeof node.props[k] === 'number' ? (node.props[k] as number) : null);
+const systemOfNode = (n: NodeDto): string | null => (typeof n.props.systemId === 'string' ? n.props.systemId : null);
+
+/**
+ * A circuit record's Properties (decision 3679): its results (load, current, ΔU against its limit, its cable, its protection), its
+ * system and board, its runs' length and its devices, and its own data over its system's.
+ */
+export function CircuitSection({ node }: { node: NodeDto }) {
+  useLang((s) => s.lang);
+  const info = useElectricalOf(node.id);
+  const nodes = useSession((s) => s.nodes);
+  const systems = systemsOf(nodes).filter((s) => s.props.service === 'electrical');
+  const boards = [...nodes.values()].filter((n) => n.props.role === 'panel').sort((a, b) => a.name.localeCompare(b.name));
+  const ro = !node.editable;
+  const c = info?.kind === 'record' ? info.circuit : null;
+  const own = typeof node.props.boardId === 'string' ? node.props.boardId : null;
+  const set = (patch: Record<string, unknown>) => void execute('mep.setCircuit', { circuitId: node.id, ...patch });
+  return (
+    <div className="layers">
+      <dl className="fields" data-mep-circuit={node.id}>
+        <dt>Name</dt>
+        <dd><input type="text" key={node.name} defaultValue={node.name} readOnly={ro} data-no-i18n data-testid="mep-circuit-name"
+          onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== node.name) set({ name: v }); }} /></dd>
+        <dt title="The electrical system the circuit belongs to (a system holds several circuits)">System</dt>
+        <dd>
+          <select value={systemOfNode(node) ?? ''} disabled={ro} onChange={(e) => void execute('mep.moveCircuit', { circuitId: node.id, systemId: e.target.value })}>
+            {systems.map((s) => <option key={s.id} value={s.id} data-no-i18n>{s.name}</option>)}
+          </select>
+        </dd>
+        <dt title="The board the circuit leaves: its own, else the one its runs reach">Distribution board</dt>
+        <dd>
+          <select value={own ?? ''} disabled={ro} onChange={(e) => set({ boardId: e.target.value || null })}>
+            <option value="" data-no-i18n>{boardText(null, c?.boardId ?? null, nodes)}</option>
+            {boards.map((b) => <option key={b.id} value={b.id} data-no-i18n>{b.name}</option>)}
+          </select>
+        </dd>
+        {c && (
+          <>
+            <dt>Circuit</dt>
+            <dd data-mep-electrical="record" className={c.ok ? '' : 'warn'}>
+              <span data-no-i18n>{fmt(c.connected, 0)} W → {fmt(c.demand, 0)} W · {fmt(c.current, 1)} A · {fmt(c.voltage ?? 230, 0)} V · {checkText(c)}</span>
+            </dd>
+            <dt title="The lengths of the runs that carry it, summed">Length</dt>
+            <dd data-no-i18n data-mep-electrical="length">{fmt(c.length)} m · {c.runs?.length ?? 0} {t((c.runs?.length ?? 0) === 1 ? 'run' : 'runs')} · {c.loads?.length ?? 0} {t((c.loads?.length ?? 0) === 1 ? 'load' : 'loads')}</dd>
+            {(c.unrouted?.length ?? 0) > 0 && <dd className="small warn wide" title="Devices assigned to the circuit that its runs do not reach: in its load, their drop not known">{c.unrouted!.length} {t('not on its runs')}</dd>}
+            <dt title="The circuit's current against what its section carries (the system's cable table), and the smallest section that carries it">Cable</dt>
+            <dd data-mep-electrical="cable" className={c.cableOk ? 'small' : 'small warn'} data-no-i18n>{c.section} mm² {c.conductor === 'aluminium' ? 'Al' : 'Cu'} · {cableText(c)}</dd>
+            {c.device && (
+              <>
+                <dt title="The circuit's protective device against its current and its weakest cable: Ib ≤ In ≤ Iz, I2 ≤ 1.45 Iz">Protection</dt>
+                <dd data-mep-electrical="protection" className={c.device.ok ? 'small' : 'small warn'} data-no-i18n>{deviceText(c.device)} · {coordinationText(c.device)}</dd>
+              </>
+            )}
+            <dt title="The circuit's nominal voltage; empty: the system's (U₀, or U three phase)">Nominal voltage</dt>
+            <dd><NumberField value={typeof node.props.voltage === 'number' ? node.props.voltage : null} placeholder={fmt(c.voltage ?? 230, 0)} suffix="V" readOnly={ro} min={1} max={100000} onCommit={(v) => set({ voltage: v })} /></dd>
+            <CircuitFields target={{ circuitId: node.id }} props={node.props} systemId={systemOfNode(node)} c={c} readOnly={ro} named={false} />
+          </>
+        )}
+      </dl>
+      <div className="row" style={{ gap: 4, marginTop: 6 }}>
+        <button type="button" className="btn small" disabled={ro} title="Delete the circuit: its runs and devices let go of it" onClick={() => void execute('mep.deleteCircuit', { id: node.id })}>Delete circuit</button>
+      </div>
+    </div>
+  );
+}
+
+type Props = NodeDto['props'];
+type Target = { runId: string } | { circuitId: string };
+
+/** A circuit's data (on its record, or on a derived circuit's home run, which makes it a record), each over the system's values (empty: the system's). */
+function CircuitFields({ target, props, systemId, c, readOnly, named = true }: { target: Target; props: Props; systemId: string | null; c: CircuitInfo; readOnly: boolean; named?: boolean }) {
+  const set = (k: string, v: unknown) => void execute('mep.setCircuit', { ...target, [k]: v });
+  const own = (k: string) => (typeof props[k] === 'number' ? (props[k] as number) : null);
   return (
     <>
-      <dt>Circuit name</dt>
-      <dd><input type="text" defaultValue={typeof node.props.circuit === 'string' ? node.props.circuit : ''} placeholder={c.name} readOnly={readOnly} data-no-i18n
-        onBlur={(e) => { const v = e.target.value.trim(); if (v !== (node.props.circuit ?? '')) set('circuit', v || null); }} /></dd>
+      {named && <dt>Circuit name</dt>}
+      {named && <dd><input type="text" defaultValue={typeof props.circuit === 'string' ? props.circuit : ''} placeholder={c.name} readOnly={readOnly} data-no-i18n
+        onBlur={(e) => { const v = e.target.value.trim(); if (v !== (props.circuit ?? '')) set('circuit', v || null); }} /></dd>}
       <dt>Use</dt>
       <dd>
-        <select value={typeof node.props.use === 'string' ? node.props.use : ''} disabled={readOnly} onChange={(e) => set('use', e.target.value || null)}>
+        <select value={typeof props.use === 'string' ? props.use : ''} disabled={readOnly} onChange={(e) => set('use', e.target.value || null)}>
           <option value="">Auto</option><option value="lighting">Lighting</option><option value="power">Power</option><option value="other">Other</option>
         </select>
         <select value={String(c.phases)} disabled={readOnly} onChange={(e) => set('phases', Number(e.target.value))}>
@@ -285,16 +379,16 @@ function CircuitFields({ node, c, readOnly }: { node: NodeDto; c: CircuitInfo; r
       </dd>
       <dt>Voltage drop limit</dt>
       <dd><NumberField value={own('dropLimit')} placeholder={fmt(c.limit, 1)} suffix="%" readOnly={readOnly} min={0.1} max={20} onCommit={(v) => set('dropLimit', v)} /></dd>
-      <LaidFields node={node} laid={c.laid ?? null} readOnly={readOnly} />
+      <LaidFields target={target} props={props} systemId={systemId} laid={c.laid ?? null} readOnly={readOnly} />
       <dt title="The circuit's protective device on its board: kind, rated current In, curve or class, breaking capacity, residual current">Device</dt>
       <dd data-mep-electrical="device">
         <span className="row">
-          <select value={typeof node.props.protection === 'string' ? node.props.protection : ''} disabled={readOnly} onChange={(e) => set('protection', e.target.value || null)} data-testid="mep-circuit-protection">
+          <select value={typeof props.protection === 'string' ? props.protection : ''} disabled={readOnly} onChange={(e) => set('protection', e.target.value || null)} data-testid="mep-circuit-protection">
             <option value="">None</option><option value="mcb">Circuit breaker (MCB)</option><option value="rcbo">RCBO</option><option value="fuse">Fuse</option>
           </select>
           <NumberField value={own('rated')} placeholder={c.suggestedRating != null ? String(c.suggestedRating) : 'In'} suffix="A" readOnly={readOnly} min={0.1} max={5000}
             title="Rated current In; the placeholder is the smallest of the system's ratings that carries the circuit's current" onCommit={(v) => set('rated', v)} testId="mep-circuit-rated" />
-          <select value={typeof node.props.curve === 'string' ? node.props.curve : ''} disabled={readOnly} onChange={(e) => set('curve', e.target.value || null)} title="Curve (breakers) or class (fuses)">
+          <select value={typeof props.curve === 'string' ? props.curve : ''} disabled={readOnly} onChange={(e) => set('curve', e.target.value || null)} title="Curve (breakers) or class (fuses)">
             <option value="">—</option>
             {CURVES.map((x) => <option key={x} value={x} data-no-i18n>{x}</option>)}
           </select>
@@ -312,24 +406,23 @@ function CircuitFields({ node, c, readOnly }: { node: NodeDto; c: CircuitInfo; r
 const CURVES = ['B', 'C', 'D', 'K', 'Z', 'gG', 'aM'];
 
 /** How a circuit's cable (on its home run) or a run's own is laid: its method, the circuits grouped with it, the ambient (empty: the circuit's, else the system's). */
-function LaidFields({ node, laid, readOnly }: { node: NodeDto; laid: LaidInfo | null; readOnly: boolean }) {
+function LaidFields({ target, props, systemId, laid, readOnly }: { target: Target; props: Props; systemId: string | null; laid: LaidInfo | null; readOnly: boolean }) {
   const [methods, setMethods] = useState<string[]>([]);
   const version = useSession((s) => s.version);
-  const systemId = typeof node.props.systemId === 'string' ? node.props.systemId : null;
   useEffect(() => {
     let live = true;
     if (!systemId) return;
     void query<SettingsInfo>('mep.electricalSettings', { systemId }).then((r) => { if (live && r) setMethods(((r.values.methods ?? []) as [string, number][]).map(([n]) => n)); });
     return () => { live = false; };
   }, [systemId, version]);
-  const set = (k: string, v: unknown) => void execute('mep.setCircuit', { runId: node.id, [k]: v });
-  const own = (k: string) => (typeof node.props[k] === 'number' ? (node.props[k] as number) : null);
+  const set = (k: string, v: unknown) => void execute('mep.setCircuit', { ...target, [k]: v });
+  const own = (k: string) => (typeof props[k] === 'number' ? (props[k] as number) : null);
   return (
     <>
       <dt title="How the cable is laid: its method's factor × the grouping factor × the ambient factor over the cable table give Iz">Installation method</dt>
       <dd data-mep-electrical="installation">
         <span className="row">
-          <select value={typeof node.props.method === 'string' ? node.props.method : ''} disabled={readOnly} onChange={(e) => set('method', e.target.value || null)} data-testid="mep-circuit-method">
+          <select value={typeof props.method === 'string' ? props.method : ''} disabled={readOnly} onChange={(e) => set('method', e.target.value || null)} data-testid="mep-circuit-method">
             <option value="">Auto</option>
             {methods.map((x) => METHOD_LABELS[x] ? <option key={x} value={x}>{METHOD_LABELS[x]}</option> : <option key={x} value={x} data-no-i18n>{x}</option>)}
           </select>

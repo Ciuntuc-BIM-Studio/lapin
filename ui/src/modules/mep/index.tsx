@@ -15,7 +15,8 @@ import { AlarmSmoke, BellRing, CloudDrizzle, Cog, Droplet, FireExtinguisher, Git
 import { LayoutGrid, ListOrdered, Replace, Shapes } from 'lucide-react';
 import { CirclePlus, SquareDashed } from 'lucide-react';
 import { boxChoice, equipmentPlan, equipmentToggle, frameSchedule } from './frames';
-import { circuitSchedule, electricalSettings, ElectricalDialog } from './electrical';
+import { CircuitSection, circuitSchedule, electricalSettings, ElectricalDialog } from './electrical';
+import { CIRCUIT_CLASS, CircuitsDialog, circuitsTool } from './circuits';
 import { drainageSchedule, plumbingSettings, PlumbingDialog, waterSchedule } from './plumbing';
 import { airRoomSchedule, ductSchedule, hasAir, ventilationSettings, VentilationDialog } from './ventilation';
 import { emitterSchedule, hasHeating, heatingSchedule, heatingSettings, HeatingDialog, heatLossSchedule, RoomHvacSection } from './heating';
@@ -598,7 +599,7 @@ const mep: LapinModule = {
       {
         label: 'System',
         tools: [pulldownTool('mep.more.newSystem', 'New system', Workflow, newSystems), edit],
-        small: [systems, symbolSets, electricalSettings, plumbingSettings, ventilationSettings, heatingSettings, mepPlan, openPorts, convertRuns, tagSystem, mepLegend,
+        small: [systems, symbolSets, electricalSettings, circuitsTool, plumbingSettings, ventilationSettings, heatingSettings, mepPlan, openPorts, convertRuns, tagSystem, mepLegend,
           pulldownTool('mep.more.schedules', 'Schedules', ListOrdered, [equipmentSchedule, deviceSchedule, frameSchedule, circuitSchedule, waterSchedule, drainageSchedule, ductSchedule, airRoomSchedule, heatLossSchedule, heatingSchedule, emitterSchedule, runSchedule, gasSchedule, fireSchedule, carrierSchedule, fanSchedule, fanRoomCheck])],
       },
       {
@@ -629,11 +630,12 @@ const mep: LapinModule = {
   hotbar: [run, oldNode('radiator'), oldNode('valve')],
   propertySections: [
     { id: 'mep', label: 'MEP', classes: PICKABLE, component: MepSection, fieldKeys: (n) => (isRun(n) ? RUN_FIELDS : isNode(n) ? (isTerminal(n) ? TERMINAL_FIELDS : NODE_FIELDS) : null) },
+    { id: 'mepCircuit', label: 'Electrical circuit', classes: [CIRCUIT_CLASS], component: CircuitSection },
     { id: 'fan', label: 'Exhaust fan', classes: [FAN_CLASS], component: FanSection },
     { id: 'carrier', label: 'Cable carrier', classes: [CARRIER_CLASS], component: CarrierSection },
     { id: 'mepRoom', label: 'Ventilation and heating', classes: ['IfcSpace'], shows: () => hasAir() || hasHeating(), component: RoomHvacSection },
   ],
-  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog, mepElectrical: ElectricalDialog, mepPlumbing: PlumbingDialog, mepVentilation: VentilationDialog, mepHeating: HeatingDialog, mepConvertRuns: ConvertRunsDialog },
+  dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog, mepElectrical: ElectricalDialog, mepCircuits: CircuitsDialog, mepPlumbing: PlumbingDialog, mepVentilation: VentilationDialog, mepHeating: HeatingDialog, mepConvertRuns: ConvertRunsDialog },
   // The centrelines Convert to MEP runs reads, while its dialog is open.
   overlays3d: [ConvertRuns3D],
   background: Background,
