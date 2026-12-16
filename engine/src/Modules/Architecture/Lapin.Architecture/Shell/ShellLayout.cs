@@ -33,7 +33,7 @@ public static class ShellLayout
         public JsonObject Raw { get; init; } = new();
         /// <summary>The double heights' openings by storey label (stage 7): <c>{label: [loop…]}</c> (the build's <c>rules.voids</c>).</summary>
         public JsonObject Voids { get; init; } = new();
-        /// <summary>The attic storeys' tops by label (decision 3750): what each room built there carries (<see cref="ClearHeights.Key"/>), the build's <c>rules.clearHeights</c>.</summary>
+        /// <summary>The attic storeys' tops by label (decision 3755): what each room built there carries (<see cref="ClearHeights.Key"/>), the build's <c>rules.clearHeights</c>.</summary>
         public JsonObject Attic { get; init; } = new();
     }
 

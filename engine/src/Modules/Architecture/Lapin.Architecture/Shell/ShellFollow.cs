@@ -6,7 +6,7 @@ using Lapin.Platform;
 namespace Lapin.Architecture.Shell;
 
 /// <summary>
-/// Two-way edits (docs/plan-shell-volume.md §2.6a, decision 3751): a wall the shell built on a knife, moved by hand in model mode
+/// Two-way edits (docs/plan-shell-volume.md §2.6a, decision 3756): a wall the shell built on a knife, moved by hand in model mode
 /// (only moved: across its line, nothing else changed), goes back into the abstract model instead of the conflict question:
 /// <list type="bullet">
 /// <item>a free knife's wall moves the knife (<c>at</c>, on the 10 cm module); a diagonal knife's wall moves both its points;</item>

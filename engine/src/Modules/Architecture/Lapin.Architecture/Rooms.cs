@@ -133,7 +133,7 @@ public static class Rooms
     /// </summary>
     public sealed record RoomMeasures(Outline Gross, Outline Net, double Height, double? FinishedHeight, double? FloorFinish)
     {
-        /// <summary>Under a sloped top (a shell's attic, decision 3750): the net floor by clear height, exact; null for a flat ceiling.</summary>
+        /// <summary>Under a sloped top (a shell's attic, decision 3755): the net floor by clear height, exact; null for a flat ceiling.</summary>
         public ClearHeights.Bands? Bands { get; init; }
         /// <summary>The area the clear-height rule leaves out of the net area (the band under the lower limit, by Lapin's indicative rule).</summary>
         public double Excluded { get; init; }
@@ -183,7 +183,7 @@ public static class Rooms
         q.Add(new("NetVolume", x.NetVolume, "VOLUME", "Net volume"));
         q.Add(new("GrossVolume", x.GrossVolume, "VOLUME", "Gross volume"));
         yield return new QuantitySet("Qto_SpaceBaseQuantities", q);
-        // Under a sloped top: the net floor by clear height, and what the rule leaves out (decision 3750; Lapin's own set).
+        // Under a sloped top: the net floor by clear height, and what the rule leaves out (decision 3755; Lapin's own set).
         if (x.Bands is { } b)
             yield return new QuantitySet("Lapin_SpaceClearHeightQuantities",
             [

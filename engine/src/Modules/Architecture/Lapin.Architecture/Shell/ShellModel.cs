@@ -25,7 +25,7 @@ public sealed record ShellStorey(Entity Storey, double Cut, List<FootRing> Base,
     public ShellKnives.Grid? Grid { get; init; }
     /// <summary>The cells the body does not leave their full height (stage 7: an attic): their clear heights and areas by band.</summary>
     public Dictionary<string, CellHeight> Heights { get; init; } = [];
-    /// <summary>The body's upward faces over an attic storey (decision 3750), what its rooms' net areas are worked out under.</summary>
+    /// <summary>The body's upward faces over an attic storey (decision 3755), what its rooms' net areas are worked out under.</summary>
     public List<ClearHeights.Face> TopFaces { get; init; } = [];
 }
 
@@ -129,7 +129,7 @@ public static class ShellModel
             var ao = new JsonObject();
             foreach (var k in new[] { "low", "high" }) if (Json.Number(attic[k]) is { } v && v > 0 && v < 10) ao[k] = Math.Round(v, 3);
             if (ao["low"] is { } lo && ao["high"] is { } hi && (double)lo > (double)hi) throw new CommandException("The attic's lower limit is under its higher one.");
-            // The share of each band a room's net area counts (decision 3750): Lapin's indicative low 0, reduced 1, the user's own over them.
+            // The share of each band a room's net area counts (decision 3755): Lapin's indicative low 0, reduced 1, the user's own over them.
             if (attic["count"] is JsonObject count)
             {
                 var co = new JsonObject();

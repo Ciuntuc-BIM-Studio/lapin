@@ -48,7 +48,7 @@ public static class ShellAdjust
                     break;
                 }
             }
-        // The cut storeys (stage 6, decision 3749): their free and offset knives moved on the module toward the targets.
+        // The cut storeys (stage 6, decision 3754): their free and offset knives moved on the module toward the targets.
         var anyCut = read.Storeys.Any(x => x.Grid == null);
         if (anyCut) Cut(read, next, moves, o);
         var ok = r.Ok || (anyCut && !read.Storeys.Any(x => x.Grid != null));
@@ -62,7 +62,7 @@ public static class ShellAdjust
     }
 
     /// <summary>
-    /// Adjust on the cut storeys (a leaning side, a diagonal knife: decision 3749): each free or offset knife across x or y moved on
+    /// Adjust on the cut storeys (a leaning side, a diagonal knife: decision 3754): each free or offset knife across x or y moved on
     /// the 10 cm module, as far as the options' <c>maxMove</c>, to bring the spaces' areas on that storey (on the knives' lines, as the
     /// cells count them) nearest their targets; the cells it bounds keep their ids (no knife crosses another or a corner), a locked
     /// space keeps its area, a diagonal knife stays through its points on the module, and a knife already moved on a storey below

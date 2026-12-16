@@ -5,7 +5,7 @@ using Lapin.Platform;
 namespace Lapin.Architecture;
 
 /// <summary>
-/// A room's floor under a sloped top, by clear height, worked out exactly (docs/plan-shell-volume.md §2.7, decision 3750): the top is
+/// A room's floor under a sloped top, by clear height, worked out exactly (docs/plan-shell-volume.md §2.7, decision 3755): the top is
 /// the highest of some planar faces seen in plan (each a region with its plane, z = a·x + b·y + c); the floor is clipped by each face's
 /// region where no other face is higher (the line two planes meet on splits them), then by the lines where the face is at the two
 /// limits over the floor's level. What no face covers has no height. The areas are exact (polygons, no sampling).

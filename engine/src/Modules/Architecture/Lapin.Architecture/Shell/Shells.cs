@@ -50,7 +50,7 @@ public static class Shells
             var shell = Find(q.Model, (string?)a["id"], required: false);
             var spec = a["spec"] as JsonObject ?? (shell != null ? ShellModel.SpecOf(shell) : throw new CommandException("Which shell?"));
             var op = a["op"] as JsonObject ?? throw new CommandException("Which edit? {op: push | outline | reset | values | source | rules, …}.");
-            // {op: "follow"}: the walls moved by hand on free and offset knives taken into the draft (decision 3751).
+            // {op: "follow"}: the walls moved by hand on free and offset knives taken into the draft (decision 3756).
             var next = (string?)op["op"] == "follow" && shell != null
                 ? Follow(q.Model, q.Services, shell, spec, new JsonObject()).Spec
                 : ShellModel.Apply(spec, op, ShellModel.Read(q.Model, q.Services, shell, spec), q.Model);
@@ -133,7 +133,7 @@ public static class Shells
         {
             var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
             // Elements the last build made and someone changed since (§2.6a): a wall only moved off its knife goes back into the
-            // shell (decision 3751); one on an axis asks (axes: {tag: move | keep}); the rest asked first, as a notebook's cells ask
+            // shell (decision 3756); one on an axis asks (axes: {tag: move | keep}); the rest asked first, as a notebook's cells ask
             // (Replace / Keep mine / Stop): conflict "ask" answers {conflict: [...], axes: [...]} and changes nothing.
             var conflict = (string?)a["conflict"] ?? "replace";
             var given = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : ShellModel.SpecOf(shell);
@@ -318,7 +318,7 @@ public static class Shells
 
     static JsonArray Moves(IEnumerable<ShellFollow.Move> ms) => new([.. ms.Select(x => (JsonNode)ShellFollow.ToJson(x))]);
 
-    /// <summary>What an apply does with the walls moved by hand (decision 3751).</summary>
+    /// <summary>What an apply does with the walls moved by hand (decision 3756).</summary>
     sealed record FollowPlan(JsonObject Spec, List<ShellFollow.Move> Taken, List<ShellFollow.Move> AxisMoves, List<ShellFollow.Move> Unanswered, List<string> Keep, JsonArray Edited);
 
     /// <summary>
@@ -387,7 +387,7 @@ public static class Shells
         attrs["built"] = new JsonObject
         {
             ["hash"] = hash, ["layout"] = LayoutName(shell.Id), ["hashes"] = hashes, ["kept"] = new JsonArray([.. kept.Select(x => (JsonNode)x)]),
-            // What each wall was built for, and its ends (decision 3751): a wall moved by hand goes back into its knife.
+            // What each wall was built for, and its ends (decision 3756): a wall moved by hand goes back into its knife.
             ["walls"] = ShellFollow.Record(ctx.Model, read, [.. BuiltBy(ctx.Model, shell.Id).Where(e => !kept.Contains(e.Id))]),
         };
         ctx.Replace(now.With(attrs: attrs));
@@ -512,7 +512,7 @@ public static class Shells
         {
             var a = s.Cells.Where(c => c.Space == p.Id).Sum(c => c.Area);
             if (a > 0) { per[s.Storey.Id] = Math.Round(a, 4); total += a; }
-            // Under a sloped top (decision 3750): the area its rooms' net area counts, by the bands' shares.
+            // Under a sloped top (decision 3755): the area its rooms' net area counts, by the bands' shares.
             foreach (var c in s.Cells.Where(c => c.Space == p.Id))
                 counted -= s.Heights.TryGetValue(c.Id, out var h) ? h.Low * (1 - cl) + h.Reduced * (1 - cr) : 0;
         }

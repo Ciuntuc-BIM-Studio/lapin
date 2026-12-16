@@ -318,7 +318,7 @@ public static partial class LayoutBuild
 
         static Vec2 V(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
 
-        /// <summary>A room under a sloped top (a shell's attic, decision 3750): the top it is measured under, so its net area counts as the rule says.</summary>
+        /// <summary>A room under a sloped top (a shell's attic, decision 3755): the top it is measured under, so its net area counts as the rule says.</summary>
         void MarkClearHeights(string label, string roomId)
         {
             if (rules[ClearHeights.Key]?[label] is not JsonObject top || ctx.Model.Get(roomId) is not { } room) return;

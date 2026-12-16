@@ -12,7 +12,7 @@ using Xunit;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Cut storeys on a par with the grid's (docs/plan-shell-volume.md, decision 3749): on a storey with a leaning side or a diagonal
+/// Cut storeys on a par with the grid's (docs/plan-shell-volume.md, decision 3754): on a storey with a leaning side or a diagonal
 /// knife, Adjust moves the free and offset knives toward the targets and leaves a diagonal knife through its points; the rooms get
 /// their doors and windows by function and by the rules; the stair goes through to the storey above with its void; outdoor spaces
 /// and the terraces a setback leaves get their floors and edges; the floor runs out to the shell walls' face; a double height opens

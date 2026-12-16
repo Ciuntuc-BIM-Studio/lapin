@@ -55,7 +55,7 @@ public class ShellTopsTests
         var cell = StoreyOf(r, e)["cells"]!.AsArray().Single()!;
         Assert.Equal(1.2, (double)cell["height"]!["min"]!, 1);
         Assert.Equal(2.5, (double)cell["height"]!["max"]!, 1);
-        // Exact (decision 3750: the cell clipped by the faces and their iso-height lines): 12.96, 17.28 and 25.92, adding up to the whole;
+        // Exact (decision 3755: the cell clipped by the faces and their iso-height lines): 12.96, 17.28 and 25.92, adding up to the whole;
         // the rooms' net areas count the full and reduced bands (Lapin's indicative rule).
         Assert.Equal(12.96, (double)attic["full"]!, 3);
         Assert.Equal(17.28, (double)attic["reduced"]!, 3);

@@ -62,7 +62,7 @@ public static class ShellTops
 
     /// <summary>
     /// A cell's clear heights from the storey's level (<paramref name="level"/>) under the body's top (<paramref name="faces"/>, its
-    /// upward faces), capped at the storey's height, worked out exactly (decision 3750: the cell clipped by each face's region where
+    /// upward faces), capped at the storey's height, worked out exactly (decision 3755: the cell clipped by each face's region where
     /// it is the highest, then by the lines where it is at the two limits); null when the body leaves the whole cell its full height.
     /// </summary>
     public static CellHeight? Of(IReadOnlyList<ClearHeights.Face> faces, ShellCell cell, double level, double height, (double Low, double High) limits)

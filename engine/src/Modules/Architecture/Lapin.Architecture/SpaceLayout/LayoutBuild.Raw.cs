@@ -35,7 +35,7 @@ public static partial class LayoutBuild
             label == null ? null : _storeys.TryGetValue(label, out var id) ? ctx.Model.Get(id) : ctx.Model.Get((string?)rules["raw"]?[label]?["storeyId"] ?? "");
 
         /// <summary>
-        /// Storeys given as they are (<c>rules.raw</c>, docs/plan-shell-volume.md stages 6 and their parity, decisions 3746, 3749: a
+        /// Storeys given as they are (<c>rules.raw</c>, docs/plan-shell-volume.md stages 6 and their parity, decisions 3746, 3754: a
         /// shell's cut storeys, a leaning side or a diagonal knife the layout's grid cannot hold): <c>{label: {storeyId, ground, walls:
         /// [{key, a, b, role}], floors: [{key, loops}], voids: [loop], rooms: [{key, space, kind, at, name, function?, area, loop, sides:
         /// [{a, b, role, other}], outdoor?, open?, over?, covered?}], terraces: [{key, loop, area, open}]}}</c>. Walls of the role's type

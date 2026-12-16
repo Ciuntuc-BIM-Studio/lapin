@@ -10,7 +10,7 @@ using Xunit;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Two-way edits (docs/plan-shell-volume.md §2.6a, decision 3751): a wall the shell built, moved by hand, goes back into the shell
+/// Two-way edits (docs/plan-shell-volume.md §2.6a, decision 3756): a wall the shell built, moved by hand, goes back into the shell
 /// on the next apply instead of the conflict question: a free knife's wall moves the knife, an offset knife's wall its offset, a wall
 /// on an axis asks whether to move the axis or keep the wall; anything else changed by hand still asks Replace / Keep mine / Stop.
 /// </summary>

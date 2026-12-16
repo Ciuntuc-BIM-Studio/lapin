@@ -5,7 +5,7 @@ using Lapin.Architecture.SpaceLayout;
 namespace Lapin.Architecture.Shell;
 
 /// <summary>
-/// A cut storey as the build takes it (docs/plan-shell-volume.md stage 6, its parity with the grid's storeys: decision 3749): the
+/// A cut storey as the build takes it (docs/plan-shell-volume.md stage 6, its parity with the grid's storeys: decision 3754): the
 /// shell works out what lies where, the layout's build makes it (<see cref="LayoutBuild"/>'s <c>rules.raw</c>), so a cut storey
 /// gets what a grid storey gets:
 /// <list type="bullet">
