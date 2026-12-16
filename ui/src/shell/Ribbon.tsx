@@ -39,6 +39,8 @@ import { IDLE, nextTips, type TipEvent, type TipState } from './altTap';
 import type { FileAction, RibbonGroupDef, RibbonTabDef, ToolDef } from '../platform/module';
 import { iconInGroup } from '../platform/discipline';
 import { groupLayout } from '../app/ribbonLayout';
+import { useMenusInsteadOfRibbon } from '../app/classicMenus';
+import { ClassicMenuBar } from './ClassicMenuBar';
 
 export { wheelAcross } from './wheelAcross';
 import { wheelAcross } from './wheelAcross';
@@ -306,6 +308,8 @@ export function Ribbon() {
   const { tabs, tab } = useRibbonTabs();
   // The ribbon docked at a side of the view (decision 1470): its tabs are the rail's (RibbonRail), the top keeps the brand and the commands.
   const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
+  // The Classic menus instead of the ribbon (the Info bar layout's choice, app/classicMenus.ts): no tabs, no bands, the menus in their place.
+  const menus = useMenusInsteadOfRibbon();
   const theme = useUi((s) => s.theme);
   const mode = useInterface((s) => s.parts.ribbon);
   // Forum topic 523: how the band looks when it opens, and the pin that keeps it open.
@@ -355,18 +359,20 @@ export function Ribbon() {
   }, [keyTipsMode]);
   const paletteKeys = bindingText('app.palette');
   return (
-    <header className={`topbar ribbon-${mode}${side ? ' ribbon-side' : ''}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>
+    <header className={`topbar ribbon-${mode}${side ? ' ribbon-side' : ''}${menus ? ' ribbon-menus' : ''}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>
       <div className="tabs-row">
         <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
         <QuickAccess />
+        {menus ? <ClassicMenuBar /> : <>
         {/* The menus File, Edit, Project and Tools stand in the tabs' row, before the tabs (the Help menu stays at its end with Ask Me). */}
         <FileMenu />
         <TopMenu menu="edit" />
         <TopMenu menu="project" />
         <TopMenu menu="tools" />
         <WorkspaceSwitch />
-        {side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && (dropped || pinned)} onPick={pickTab} />}
-        {!side && mode === 'dropdown' && (
+        </>}
+        {menus || side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && (dropped || pinned)} onPick={pickTab} />}
+        {!side && !menus && mode === 'dropdown' && (
           <button type="button" className={`icon ribbon-pin${pinned ? ' on' : ''}`} data-testid="ribbon-pin" aria-pressed={pinned}
             title={pinned ? 'Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab' : 'Pin the ribbon: it stays open under the tabs'}
             onClick={() => setRibbonOpen({ pinned: !pin })}>{pinned ? <PinOff size={14} /> : <Pin size={14} />}</button>
@@ -376,10 +382,10 @@ export function Ribbon() {
         <button type="button" className="icon" title="Theme" onClick={() => { const next = quickToggleTheme(theme, usePrefs.getState().lastLight); setPrefs({ theme: next }); useUi.setState({ theme: next }); }}>{theme !== 'graphite' ? <Moon size={15} /> : <Sun size={15} />}</button>
         <HelpMenu />
       </div>
-      {tab && !side && mode === 'large' && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={false} /> : <Band tab={tab} icons={false} />)}
-      {tab && !side && mode === 'icons' && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons /> : <Band tab={tab} icons />)}
-      {tab && !side && pinned && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={opened === 'icons'} /> : <Band tab={tab} icons={opened === 'icons'} />)}
-      {tab && !side && mode === 'dropdown' && !pinned && dropped && (opened === 'icons'
+      {tab && !side && !menus && mode === 'large' && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={false} /> : <Band tab={tab} icons={false} />)}
+      {tab && !side && !menus && mode === 'icons' && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons /> : <Band tab={tab} icons />)}
+      {tab && !side && !menus && pinned && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={opened === 'icons'} /> : <Band tab={tab} icons={opened === 'icons'} />)}
+      {tab && !side && !menus && mode === 'dropdown' && !pinned && dropped && (opened === 'icons'
         ? (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons drop onPicked={() => setDropped(false)} /> : <Band tab={tab} icons drop onPicked={() => setDropped(false)} />)
         : <div className="band-drop-large">{isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={false} drop onPicked={() => setDropped(false)} /> : <Band tab={tab} icons={false} drop onPicked={() => setDropped(false)} />}</div>)}
     </header>

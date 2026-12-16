@@ -4703,3 +4703,19 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .tool-column .col-tool.on { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); }
 .tool-column .col-tool:disabled { opacity: 0.4; cursor: default; }
 .tool-column .col-tool .pulldown-mark { position: absolute; right: 1px; bottom: 1px; }
+/* The Classic menus (the Info bar layout's A5): a bar over the ribbon, or in the ribbon's own row when they stand instead of it. */
+.classic-bar { display: flex; align-items: center; padding: 0 8px; background: var(--panel); border-bottom: 1px solid var(--rule); }
+.classic-menus { display: flex; align-items: center; gap: 0; flex: 0 0 auto; }
+.classic-menus .classic-title { padding: 5px 10px 6px; }
+.classic-menus .classic-title u { text-decoration: underline; text-underline-offset: 2px; }
+.classic-menu .menu { min-width: 300px; }
+.classic-menu .menu button { align-items: center; }
+.classic-menu .menu button kbd { white-space: nowrap; }
+.classic-menu .menu button:disabled { opacity: 0.45; cursor: default; }
+.classic-menu .menu button:disabled:hover { background: none; }
+.classic-label { display: inline-flex; align-items: center; gap: 6px; }
+.classic-tick { display: inline-flex; width: 14px; justify-content: center; flex: 0 0 14px; }
+.menu-pop.from-left { left: 0; right: auto; }
+.classic-menu .menu-pop { min-width: 240px; }
+/* Menus instead of the ribbon: its tabs and bands are gone; the Help ? is the menu bar's. */
+.topbar.ribbon-menus .help-menu:not(.menu-host) > button.icon { display: none; }

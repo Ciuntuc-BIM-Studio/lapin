@@ -29,6 +29,14 @@ export const FR: Record<string, string> = {
   "Project map": "Carte du projet",
   "The project's storeys, views and sheets in one panel.": "Les niveaux, vues et feuilles du projet dans un seul panneau.",
   "Classic menus": "Menus classiques",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "Conception",
+  "menu|Window": "Fenêtre",
+  "Open views": "Vues ouvertes",
+  "Workspaces": "Espaces de travail",
+  "Menus": "Menus",
+  "Menus instead of the ribbon": "Menus à la place du ruban",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Masque les onglets et les outils du ruban: chaque outil est dans les menus. Fenêtre → Menus à la place du ruban rétablit le ruban.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Fichier, Édition, Affichage, Conception, Documentation… en menus au-dessus du ruban.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sa hauteur et son épaisseur sont celles du profil : u hors de la face du mur, v vers le haut depuis le sol, le point d’insertion sur la face au niveau du sol. Modifier le profil (Gérer → Profils) modifie toutes les plinthes du type.",

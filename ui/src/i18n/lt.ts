@@ -37,6 +37,14 @@ export const LT: Record<string, string> = {
   "Project map": "Projekto žemėlapis",
   "The project's storeys, views and sheets in one panel.": "Projekto aukštai, vaizdai ir lapai viename skydelyje.",
   "Classic menus": "Klasikiniai meniu",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "Projektavimas",
+  "menu|Window": "Langas",
+  "Open views": "Atidaryti vaizdai",
+  "Workspaces": "Darbo aplinkos",
+  "Menus": "Meniu",
+  "Menus instead of the ribbon": "Meniu vietoj juostos",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Paslepia juostos skirtukus ir įrankius: kiekvienas įrankis yra meniu. Langas → Meniu vietoj juostos grąžina juostą.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Failas, Taisa, Rodinys, Projektavimas, Dokumentacija… kaip meniu virš juostelės.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Aukštis ir storis yra profilio: u iš sienos paviršiaus, v aukštyn nuo grindų, įterpimo taškas paviršiuje prie grindų. Pakeitus profilį (Tvarkyti → Profiliai), pasikeičia visos šio tipo grindjuostės.",

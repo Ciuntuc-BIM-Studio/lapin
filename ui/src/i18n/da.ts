@@ -29,6 +29,14 @@ export const DA: Record<string, string> = {
   "Project map": "Projektkort",
   "The project's storeys, views and sheets in one panel.": "Projektets etager, visninger og ark i ét panel.",
   "Classic menus": "Klassiske menuer",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "Design",
+  "menu|Window": "Vindue",
+  "Open views": "Åbne visninger",
+  "Workspaces": "Arbejdsområder",
+  "Menus": "Menuer",
+  "Menus instead of the ribbon": "Menuer i stedet for båndet",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Skjuler båndets faner og værktøjer: hvert værktøj findes i menuerne. Vindue → Menuer i stedet for båndet bringer båndet tilbage.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Filer, Rediger, Vis, Design, Dokumentation… som menuer over båndet.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Højden og tykkelsen er profilens: u ud fra væggens flade, v op fra gulvet, indsætningspunktet på fladen ved gulvet. Ændres profilen (Administrer → Profiler), ændres alle typens fodlister.",

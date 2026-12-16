@@ -38,6 +38,14 @@ export const JA: Record<string, string> = {
   "Project map": "プロジェクトマップ",
   "The project's storeys, views and sheets in one panel.": "プロジェクトの階、ビュー、シートを1つのパネルにまとめます。",
   "Classic menus": "クラシックメニュー",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "設計",
+  "menu|Window": "ウィンドウ",
+  "Open views": "開いているビュー",
+  "Workspaces": "ワークスペース",
+  "Menus": "メニュー",
+  "Menus instead of the ribbon": "リボンの代わりにメニュー",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "リボンのタブとツールを隠します。すべてのツールはメニューにあります。ウィンドウ → リボンの代わりにメニュー でリボンが戻ります。",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ファイル、編集、表示、デザイン、ドキュメント…をリボンの上のメニューとして表示します。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "高さと厚さはプロファイルのものです：uは壁面から外へ、vは床から上へ、挿入点は床位置の壁面上。プロファイルを変更すると（管理 → プロファイル）、このタイプの幅木がすべて変わります。",

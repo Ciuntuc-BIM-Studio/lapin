@@ -43,6 +43,14 @@ export const HE: Record<string, string> = {
   "Project map": "מפת הפרויקט",
   "The project's storeys, views and sheets in one panel.": "הקומות, התצוגות והגיליונות של הפרויקט בחלונית אחת.",
   "Classic menus": "תפריטים קלאסיים",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "תכנון",
+  "menu|Window": "חלון",
+  "Open views": "תצוגות פתוחות",
+  "Workspaces": "סביבות עבודה",
+  "Menus": "תפריטים",
+  "Menus instead of the ribbon": "תפריטים במקום הסרט",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "מסתיר את הלשוניות והכלים של הסרט: כל כלי נמצא בתפריטים. חלון ← תפריטים במקום הסרט מחזיר את הסרט.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "קובץ, עריכה, תצוגה, תכנון, תיעוד… כתפריטים מעל הרצועה.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "הגובה והעובי הם של הפרופיל: u החוצה מפני הקיר, v למעלה מהרצפה, נקודת ההכנסה על הפנים בגובה הרצפה. שינוי הפרופיל (ניהול ← פרופילים) משנה את כל הפאנלים מהסוג.",

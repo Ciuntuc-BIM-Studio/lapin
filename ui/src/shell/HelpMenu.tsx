@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useMenuOpen } from './openMenu';
 import { Copy, HelpCircle, X } from 'lucide-react';
 import { notify } from '../app/store';
 import { useSession } from '../engine/session';
@@ -113,8 +114,18 @@ function ReportDialog({ onClose, start }: { onClose: () => void; start?: ReportS
   );
 }
 
-export function HelpMenu() {
-  const [open, setOpen] = useState(false);
+/**
+ * With `bar`, the Help menu of the Classic menus (shell/ClassicMenuBar.tsx): the same entries and dialogs, opened from that bar's own
+ * title button (`button`), by its keys (`onKey`, `popRef`); no Ask Me, and F1 and the reports asked for stay with the top bar's own.
+ */
+export interface HelpInBar { button: React.ReactNode; onKey: (e: React.KeyboardEvent<HTMLDivElement>) => void; popRef: (el: HTMLDivElement | null) => void }
+
+export function HelpMenu({ bar }: { bar?: HelpInBar } = {}) {
+  const [openHere, setOpenHere] = useState(false);
+  const shared = useMenuOpen('classic:help');
+  const inBar = !!bar;
+  const open = inBar ? shared.open : openHere;
+  const setOpen = bar ? shared.set : setOpenHere;
   const [report, setReport] = useState<ReportStart | true | false>(false);
   const [asking, setAsking] = useState(false);
   const [about, setAbout] = useState(false);
@@ -128,27 +139,28 @@ export function HelpMenu() {
   const lang = useLang((s) => s.lang);
   // A report asked for elsewhere (a part of the window that stopped): its form, filled in.
   const asked = useReportRequest((s) => s.start);
-  useEffect(() => { if (asked) { setReport(asked); useReportRequest.setState({ start: null }); } }, [asked]);
+  useEffect(() => { if (asked && !inBar) { setReport(asked); useReportRequest.setState({ start: null }); } }, [asked, inBar]);
   // F1 (the command Help: Ask Lapin, rebindable): Ask Lapin, from anywhere.
   useEffect(() => {
+    if (inBar) return;
     const onAsk = () => setAsking(true);
     window.addEventListener(ASK_LAPIN_EVENT, onAsk);
     return () => window.removeEventListener(ASK_LAPIN_EVENT, onAsk);
-  }, []);
+  }, [inBar]);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const away = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener('mousedown', away);
     return () => window.removeEventListener('mousedown', away);
-  }, [open]);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-    <button type="button" className="ask-me" title="Ask Lapin how to do something (F1)" onClick={() => setAsking(true)}><BunnyIcon size={17} /><span data-no-i18n>Ask Me</span></button>
-    <div className="help-menu" ref={ref}>
-       <button type="button" className="icon" title="Help: ask Lapin (F1), report an issue, community" onClick={() => setOpen(!open)}><HelpCircle size={15} />{hasKey && unread > 0 && <span className="badge" data-no-i18n>{unread}</span>}</button>
+    {!bar && <button type="button" className="ask-me" title="Ask Lapin how to do something (F1)" onClick={() => setAsking(true)}><BunnyIcon size={17} /><span data-no-i18n>Ask Me</span></button>}
+    <div className={bar ? 'help-menu menu-host classic-menu' : 'help-menu'} ref={ref}>
+       {bar ? bar.button : <button type="button" className="icon" title="Help: ask Lapin (F1), report an issue, community" onClick={() => setOpen(!open)}><HelpCircle size={15} />{hasKey && unread > 0 && <span className="badge" data-no-i18n>{unread}</span>}</button>}
       {open && (
-        <div className="menu-pop" role="menu">
+        <div className={bar ? 'menu-pop from-left' : 'menu-pop'} role="menu" ref={bar?.popRef} onKeyDown={bar?.onKey}>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); setAsking(true); }}>Ask Lapin…<kbd>{bindingText('app.askLapin')}</kbd></button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); openOnboarding('role'); }}>Interactive missions…</button>
           <button type="button" role="menuitem" onClick={() => { setOpen(false); openLink('guide'); }}>User guide</button>

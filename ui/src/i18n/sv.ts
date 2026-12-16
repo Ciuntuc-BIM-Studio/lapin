@@ -27,6 +27,14 @@ export const SV: Record<string, string> = {
   "Project map": "Projektkarta",
   "The project's storeys, views and sheets in one panel.": "Projektets våningar, vyer och ritningsblad i en panel.",
   "Classic menus": "Klassiska menyer",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "Design",
+  "menu|Window": "Fönster",
+  "Open views": "Öppna vyer",
+  "Workspaces": "Arbetsytor",
+  "Menus": "Menyer",
+  "Menus instead of the ribbon": "Menyer i stället för menybandet",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Döljer menybandets flikar och verktyg: varje verktyg finns i menyerna. Fönster → Menyer i stället för menybandet tar tillbaka menybandet.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Arkiv, Redigera, Visa, Design, Dokumentation… som menyer ovanför menyfliksområdet.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höjden och tjockleken är profilens: u ut från väggens yta, v upp från golvet, insättningspunkten på ytan vid golvet. Ändras profilen (Hantera → Profiler) ändras alla typens golvlister.",

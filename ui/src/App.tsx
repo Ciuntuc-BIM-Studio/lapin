@@ -88,6 +88,8 @@ import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
 import { LayoutSlot } from './shell/layoutParts';
 import { ToolColumn } from './shell/ToolColumn';
+import { useMenusInsteadOfRibbon } from './app/classicMenus';
+import { viewTabLabel } from './shell/viewTabLabel';
 import { EdgePalette } from './shell/EdgePalette';
 import { OnboardingMissions } from './shell/OnboardingMissions';
 import { useOnboarding } from './app/onboarding';
@@ -238,18 +240,7 @@ function PaneTabs({ i }: { i: number }) {
   // The tab whose view's name is being typed in place (double-click, or Rename in its menu).
   const [renamingTab, setRenamingTab] = useState<string | null>(null);
   if (!pane) return null;
-  const label = (t: ViewTab): string => {
-    switch (t.view) {
-      case 'plan': return t.planViewId ? nodes.get(t.planViewId)?.name ?? 'Plan' : t.storeyId ? nodes.get(t.storeyId)?.name ?? 'Plan' : 'Plan';
-      case '3d': return t.view3dId ? nodes.get(t.view3dId)?.name ?? '3D' : '3D';
-      case 'drawing': return (t.drawingViewId && nodes.get(t.drawingViewId)?.name) || 'Drawing';
-      case 'sheet': return (t.sheetId && nodes.get(t.sheetId)?.name) || 'Sheet';
-      case 'gantt': return moduleView('gantt')?.label ?? 'Gantt';
-      case 'estimate': return moduleView('estimate')?.label ?? 'Estimate';
-      case 'costTime': return moduleView('costTime')?.label ?? 'Cost over time';
-      default: return (t.view !== 'schedule' ? moduleView(t.view)?.label : null) ?? ((t.scheduleId && nodes.get(t.scheduleId)?.name) || 'Schedule');
-    }
-  };
+  const label = (t: ViewTab): string => viewTabLabel(t, nodes);
   const renamable = (t: ViewTab) => canRenameViewId(viewIdOfTab(t, nodes), nodes, readOnly);
   const mine = tabKey({ ...pane, storeyId: pane.view === 'plan' ? storeyId : null });
   // A tab's own menu (decision 445): a window of its own, the other pane or a split, closing.
@@ -608,7 +599,9 @@ function useOpenPropsOnSelect(): void {
 function RibbonSide({ children }: { children: React.ReactNode }) {
   const workspace = useInterface((s) => s.workspace);
   const place = useRibbonDock((d) => placeOf(d, workspace));
-  if (place === 'top') return <>{children}</>;
+  // The Classic menus instead of the ribbon (app/classicMenus.ts): no rail either.
+  const menus = useMenusInsteadOfRibbon();
+  if (place === 'top' || menus) return <>{children}</>;
   return <div className={`rail-row rail-row-${place}`}>{place === 'left' && <RibbonRail />}{children}{place === 'right' && <RibbonRail />}</div>;
 }
 

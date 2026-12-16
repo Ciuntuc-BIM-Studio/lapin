@@ -29,6 +29,14 @@ export const ZH: Record<string, string> = {
   "Project map": "项目地图",
   "The project's storeys, views and sheets in one panel.": "项目的楼层、视图和图纸集中在一个面板中。",
   "Classic menus": "经典菜单",
+  // The Classic menus (docs/plan-archicad-interface.md, A5): menu names in the menu bar, and the choice of menus instead of the ribbon.
+  "menu|Design": "设计",
+  "menu|Window": "窗口",
+  "Open views": "已打开的视图",
+  "Workspaces": "工作区",
+  "Menus": "菜单",
+  "Menus instead of the ribbon": "用菜单代替功能区",
+  "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "隐藏功能区的选项卡和工具：所有工具都在菜单中。窗口 → 用菜单代替功能区 可恢复功能区。",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "文件、编辑、视图、设计、文档……作为功能区上方的菜单。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
