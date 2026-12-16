@@ -166,6 +166,16 @@ public static class SpaceLayouts
                 ["id"] = p.Id, ["kind"] = p.Kind, ["function"] = p.RoomFunction, ["name"] = p.DisplayName, ["target"] = p.Target, ["declared"] = p.Declared, ["locked"] = p.Locked,
             })]),
         };
+        // The brief, summarised (brief … lines): read even when the layout does not, so a prompt's repair keeps it.
+        o["brief"] = new JsonObject
+        {
+            ["storeys"] = new JsonArray([.. l.Brief.Select(b => (JsonNode)new JsonObject
+            {
+                ["storey"] = b.Storey, ["line"] = b.Line, ["text"] = "brief " + LayoutText.BriefText(b),
+                ["items"] = new JsonArray([.. b.Items.Select(i => (JsonNode)new JsonObject { ["word"] = i.Word, ["kind"] = i.Kind, ["function"] = i.Function, ["count"] = i.Count, ["area"] = i.Area })]),
+            })]),
+            ["roof"] = l.BriefRoof,
+        };
         if (!plan.Ok) { o["storeys"] = new JsonArray(); o["checks"] = new JsonArray(); return o; }
         o["text"] = LayoutText.Write(l);
         var storeys = new JsonArray();

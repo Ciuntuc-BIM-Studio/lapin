@@ -46,7 +46,7 @@ import { t, useLang } from '../../i18n';
 import { noteCells, remadeMessage } from './note';
 import { calcInputsAbove, calcPython, kernelNumbers, type CalcInputs, type CalcResult } from './calc';
 import { layoutPython, type LayoutAdjust, type LayoutRead } from './layout';
-import { layoutVerdictLine } from './layoutPrompt';
+import { briefVerdictLine, layoutVerdictLine } from './layoutPrompt';
 
 export const VIEW_KIND = 'scripting';
 
@@ -805,6 +805,10 @@ export async function runPromptCell(promptCellId: string): Promise<void> {
       for (const c of get().cells) if (c.kind === 'layout' && ids.has(c.id) && c.source.trim()) await readLayout(c.id);
       const line = layoutVerdictLine(res.layouts);
       if (line) say('info', line);
+      // The brief, summarised at the top of the layout cell, and how much of it the layout holds (stage 6 follow-up).
+      for (const note of res.briefNotes ?? []) say('info', note);
+      const briefLine = briefVerdictLine(res.layouts);
+      if (briefLine) say('info', res.briefRepaired ? `${briefLine} Repaired once against the brief.` : briefLine);
     }
     // Lapin's own lines, each one phrase the interface translates (its patterns): the model and the numbers in them.
     const stats = res.tokens && res.seconds ? ` in ${res.seconds.toFixed(1)} s (${res.tokens} tokens)` : '';

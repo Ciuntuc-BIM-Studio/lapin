@@ -194,8 +194,31 @@ function occlusion(scene: THREE.Scene, camera: THREE.Camera, w: number, h: numbe
   const pass = new GTAOPass(scene, camera, w, h);
   const p = pass as unknown as Record<string, unknown> & { _visibilityCache: THREE.Object3D[] };
   const name = typeof p._overrideVisibility === 'function' ? '_overrideVisibility' : 'overrideVisibility';
-  p[name] = () => hideFromOcclusion(scene, p._visibilityCache);
+  const back = typeof p._restoreVisibility === 'function' ? '_restoreVisibility' : 'restoreVisibility';
+  const restore = (p[back] as () => void).bind(pass);
+  const ordered: Ordered = [];
+  p[name] = () => hideFromOcclusion(scene, p._visibilityCache, ordered);
+  p[back] = () => { restore(); restoreOrder(ordered); };
   return pass;
+}
+
+/** The groups of instanced draws given a later order for the occlusion's normals, with the order each had. */
+export type Ordered = [THREE.Object3D, number][];
+
+/**
+ * The order the occlusion's normals draw the instanced draws in: after everything else (orbiting, step 4). The pass draws the
+ * scene with one material in place of each object's, and three sorts what it draws by the objects' own materials: instanced
+ * and plain draws came one after the other, and at each change three looked that one material's program up again (an
+ * instanced and a plain one) and switched to it, hundreds of times a frame on the stress tower. A group of instances
+ * (`userData.instances`, mergedInstances.ts) sorts its draws by its own render order first (three's group order), so given a
+ * later one for this pass only, the plain draws come first and the instanced ones after: two programs, one change.
+ */
+export const INSTANCED_AO_ORDER = 1;
+
+/** The groups' orders as they were before the occlusion's normals. */
+export function restoreOrder(ordered: Ordered): void {
+  for (const [o, order] of ordered) o.renderOrder = order;
+  ordered.length = 0;
 }
 
 /**
@@ -204,9 +227,10 @@ function occlusion(scene: THREE.Scene, camera: THREE.Camera, w: number, h: numbe
  * Only what is drawn is looked at: a hidden object's subtree is passed by. three's own and the wrapper before it went over the
  * whole scene, twice a frame: a tower of 16,000 elements and 60,000 meshes and line sets spent 27 ms of every frame there in
  * the Diagram, Medium and Realistic displays (forum topic 391), though the merged elements are hidden for the frame
- * (MergedLayer.begin) and only their batches are drawn.
+ * (MergedLayer.begin) and only their batches are drawn. `ordered`: the groups of instanced draws met on the way are given
+ * INSTANCED_AO_ORDER (their orders before kept there, put back by restoreOrder).
  */
-export function hideFromOcclusion(scene: THREE.Object3D, hidden: THREE.Object3D[]): void {
+export function hideFromOcclusion(scene: THREE.Object3D, hidden: THREE.Object3D[], ordered?: Ordered): void {
   const through = (x: THREE.Material) => x.transparent || ((x as THREE.MeshPhysicalMaterial).transmission ?? 0) > 0;
   const stack: THREE.Object3D[] = [scene];
   while (stack.length) {
@@ -218,6 +242,8 @@ export function hideFromOcclusion(scene: THREE.Object3D, hidden: THREE.Object3D[
       const m = x.material;
       if (o.userData.noAo || (Array.isArray(m) ? m.every(through) : through(m))) { o.visible = false; hidden.push(o); continue; }
     }
+    // A group of instanced draws: drawn after the plain ones (INSTANCED_AO_ORDER).
+    if (ordered && o.userData.instances && (o as THREE.Group).isGroup && o.renderOrder !== INSTANCED_AO_ORDER) { ordered.push([o, o.renderOrder]); o.renderOrder = INSTANCED_AO_ORDER; }
     const k = o.children;
     for (let i = 0; i < k.length; i++) stack.push(k[i]);
   }

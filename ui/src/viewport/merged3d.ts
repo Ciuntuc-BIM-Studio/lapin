@@ -34,6 +34,11 @@ export const SETTLE_MS = 800;
 /** How long after the last change the chunks are merged again (ms), and the work done between two frames (ms). */
 export const DEBOUNCE_MS = 150;
 const SLICE_MS = 24;
+/** The time in which the sweep looks at every record (ms of frames: `MergedLayer.sweep`), and the most of a frame's time it counts. */
+export const SWEEP_MS = 1000;
+export const SWEEP_SLICE_MS = 33;
+/** What looking at a record did: took it out, back or marked its chunk (the counts change), or it waits to settle. */
+const TOUCHED = 1, WAIT = 2;
 
 let wanted: boolean | null = null;
 /** Merging on, unless turned off for this browser (localStorage `lapin.merge3d` = '0': every element drawn as itself, as before). */
@@ -560,7 +565,14 @@ export class MergedLayer {
   private hidden: THREE.Object3D[] = [];
   private enabled_ = true;
   private scratch: number[] = [];
-  private lastFull = 0;
+  /** The sweep's place in the records (`sweep`), when it last looked and when its round began (ms). */
+  private cursor: IterableIterator<Rec> | null = null;
+  private lastSweep: number | null = null;
+  private roundStart: number | null = null;
+  private wasMoving = false;
+  /** The glass's blockers found by the last walk of the scene (`throughFrame`), kept while only the camera moves. */
+  private blocked = new Set<number>();
+  private thrWalked = { stale: true, version: -1, children: -1 };
   /** The merge's worker (decision 1207), or the page itself where there is none. */
   private readonly runner: MergeRunner;
   /** Each chunk's latest merge sent to the worker: an answer to an older one is let go. */
@@ -641,8 +653,8 @@ export class MergedLayer {
     if (on) this.schedule();
   }
 
-  /** Something but the camera changed: the next frame compares the merged elements' states. */
-  stale(): void { this.stale_ = true; }
+  /** Something but the camera changed: the next frame compares the merged elements' states (and walks the scene for the glass's blockers). */
+  stale(): void { this.stale_ = true; this.thrWalked.stale = true; }
 
   /** The view's elements now: those added or rebuilt (a new object) merged a moment later, those gone taken out. */
   sync(live: ReadonlyMap<string, MergeEntry>): void {
@@ -667,6 +679,7 @@ export class MergedLayer {
       this.dirty.add(chunk);
     }
     this.stale_ = true;
+    this.thrWalked.stale = true;
     this.schedule(DEBOUNCE_MS, true);
   }
 
@@ -698,32 +711,67 @@ export class MergedLayer {
     this.version++;
   }
 
-  /** The merged elements' states compared with what they were merged as (after a change, or now and then while turning). */
+  /** The merged elements' states compared with what they were merged as (after a change: `stale`, a merge, a settling wait). */
   check(): void {
     const t = this.now();
     this.stale_ = false;
-    this.lastFull = t;
+    // A whole look counts as the sweep's round (the next one starts afresh, now).
+    this.cursor = null;
+    this.lastSweep = t;
+    this.roundStart = t;
     let wait = false;
-    for (const r of this.records.values()) {
-      const s = stateOf(r.object, this.scratch);
-      if (r.in) {
-        if (same(r.baked, s)) continue;
-        this.leave(r);
-        r.seen = s.slice();
-        r.since = t;
-        wait = true;
-        continue;
-      }
-      if (r.baked && (r.placed.length || r.thrPlaced.length || r.inst.length) && same(r.baked, s)) { this.back(r); r.seen = r.baked; r.since = null; continue; }
-      if (!same(r.seen, s)) { r.seen = s.slice(); r.since = t; wait = true; continue; }
-      if (r.since === null) continue;
-      if (t - r.since < SETTLE_MS) { wait = true; continue; }
-      r.since = null;
-      // Settled as it is now: merged again with its chunk, when it can be (a lit or a level-of-detail element cannot).
-      if (anyMerged(mergeable(r.object))) this.dirty.add(r.chunk);
-    }
+    for (const r of this.records.values()) if (this.look(r, t) & WAIT) wait = true;
     this.count();
     if (this.dirty.size || wait) this.schedule(wait && !this.dirty.size ? SETTLE_MS : DEBOUNCE_MS);
+  }
+
+  /**
+   * The states looked at now and then while nothing says they changed (the safety net for a change made without `stale`). The
+   * whole look once a second was the p95 of a turn on the stress tower (orbiting, step 4); now each frame looks at a share of
+   * the records by the time since the last frame (at most SWEEP_SLICE_MS of it, so the first frame after a pause does not take
+   * a big share; the still frame after a move takes none: `before`), going round them. A round not done within SWEEP_MS (frames slower than
+   * SWEEP_SLICE_MS, or a pause) ends in a whole look, as before: every record is still looked at within a second of the last
+   * look, on any frame. Each record is looked at as `check` does.
+   */
+  private sweep(): void {
+    const t = this.now();
+    if (this.roundStart === null) this.roundStart = t;
+    if (t - this.roundStart > SWEEP_MS) { this.check(); return; }
+    const dt = this.lastSweep === null ? SWEEP_SLICE_MS : Math.min(SWEEP_SLICE_MS, Math.max(0, t - this.lastSweep));
+    this.lastSweep = t;
+    // Paced to go round in three quarters of SWEEP_MS, so that a round is done before the whole look would be due.
+    let n = Math.min(this.records.size, Math.ceil((this.records.size * dt) / (SWEEP_MS * 0.75)));
+    let flags = 0, wrapped = false;
+    while (n > 0) {
+      this.cursor ??= this.records.values();
+      const next = this.cursor.next();
+      // The end of a round: the next starts from the first record, now (once a sweep: n is never more than the records).
+      if (next.done) { this.cursor = null; this.roundStart = t; if (wrapped) break; wrapped = true; continue; }
+      n--;
+      flags |= this.look(next.value, t);
+    }
+    if (flags & (TOUCHED | WAIT)) this.count();
+    if (this.dirty.size || flags & WAIT) this.schedule(flags & WAIT && !this.dirty.size ? SETTLE_MS : DEBOUNCE_MS);
+  }
+
+  /** One record's state against what it was merged as: out of its batches if it changed, back if it came back as merged. */
+  private look(r: Rec, t: number): number {
+    const s = stateOf(r.object, this.scratch);
+    if (r.in) {
+      if (same(r.baked, s)) return 0;
+      this.leave(r);
+      r.seen = s.slice();
+      r.since = t;
+      return TOUCHED | WAIT;
+    }
+    if (r.baked && (r.placed.length || r.thrPlaced.length || r.inst.length) && same(r.baked, s)) { this.back(r); r.seen = r.baked; r.since = null; return TOUCHED; }
+    if (!same(r.seen, s)) { r.seen = s.slice(); r.since = t; return TOUCHED | WAIT; }
+    if (r.since === null) return 0;
+    if (t - r.since < SETTLE_MS) return WAIT;
+    r.since = null;
+    // Settled as it is now: merged again with its chunk, when it can be (a lit or a level-of-detail element cannot).
+    if (anyMerged(mergeable(r.object))) this.dirty.add(r.chunk);
+    return TOUCHED;
   }
 
   /**
@@ -1010,7 +1058,10 @@ export class MergedLayer {
       for (const p of this.pools.values()) if ((p.lines || p.skip) && p.object.visible) { p.object.visible = false; this.held.push(p.object); }
       for (const b of this.inst.batches.values()) if ((b.lines || b.skip) && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
       for (const b of this.through.values()) if (b.skip && b.object.visible) { b.object.visible = false; this.held.push(b.object); }
-    } else if (this.stale_ || this.now() - this.lastFull > 1000) this.check();
+    } else if (this.stale_) this.check();
+    // Not on the still frame after a move (the picture that stays, drawn once): the round goes on with the next frames.
+    else if (this.moving || !this.wasMoving) this.sweep();
+    this.wasMoving = this.moving;
     for (const r of this.records.values()) {
       if (!r.in) continue;
       // Skipped by the capture: its batches are not drawn.
@@ -1042,11 +1093,17 @@ export class MergedLayer {
    */
   private throughFrame(): void {
     const t0 = this.now();
-    const blocked = new Set<number>();
     const root = this.group.parent;
     const byOrder = new Map<number, number>();
     for (const b of this.through.values()) byOrder.set(b.renderOrder, (byOrder.get(b.renderOrder) ?? 0) + 1);
-    if (root) {
+    // While only the camera moves, what blocks the glass is what blocked it last (orbiting, step 4: the walk of the scene was
+    // 0.4 ms of each moving frame on the stress tower). Walked again after any change (`stale`, an element added, gone, out of
+    // or back into its batches, the batches made again), when the scene's own children change, and on every still frame.
+    const w = this.thrWalked, children = root?.children.length ?? -1;
+    const keep = this.moving && !w.stale && w.version === this.version && w.children === children;
+    const blocked = keep ? this.blocked : new Set<number>();
+    if (!keep) { this.blocked = blocked; w.stale = false; w.version = this.version; w.children = children; }
+    if (root && !keep) {
       const stack: [THREE.Object3D, number][] = [];
       for (const c of root.children) stack.push([c, 0]);
       while (stack.length) {

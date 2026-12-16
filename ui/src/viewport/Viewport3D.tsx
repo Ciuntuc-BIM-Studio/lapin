@@ -58,7 +58,8 @@ import { finished, progressOf, readout, setRenderSettings, setRendering, toggleR
 import { projectTitle, saveFile } from '../engine/files';
 import { fixtureGlow, kelvinRgb, LightRig, useLightBudget, whiteBalanceGains, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { onVoxels, placeProbes, probeBudget, weakGpu, type Vec3 as ProbeVec3 } from './probes';
-import { cascadedSun, cascadeKey, cascadeMode, sunCascadeFit, type CascadeMode, type NestedSunShadow } from './sunCascades';
+import { cacheUniformArrays } from './uniformArrays';
+import { cameraOnlyRefit, cascadedSun, fitKey, cascadeMode, sunCascadeFit, type CascadeMode, type NestedSunShadow } from './sunCascades';
 import { setViewport3dStats, setViewportGl } from '../app/diagnostics';
 import { FrameSampler, setPerfSource, snapshotOf, usePerfStatus } from './perfStats';
 import { GpuTimer } from './perfProbe';
@@ -1202,6 +1203,12 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     // on every frame while the rooms' lamps cast shadows (their pooled lights follow the eye). See draw().
     renderer.shadowMap.autoUpdate = false;
     let shadowsStale = true;
+    // The cascades not fitted again while the camera moves (orbiting, step 4: see fitShadow): the still frame fits them. A level
+    // of detail changed since the shadows were drawn (an element's, the copies', the merged drawing's, the plants'), and the
+    // shadows owed to the still frame for it (see draw()).
+    let fitOwed = false;
+    let levelShadows = false;
+    let shadowsOwed = false;
     /** The view drawn, its shadows first drawn again when they are stale: every drawing of the scene goes through it. */
     const drawScene = (camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, distance: number) => {
       if (shadowsStale) { renderer.shadowMap.needsUpdate = true; shadowsStale = false; }
@@ -1256,16 +1263,25 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       // View → Grid (F7) switches it off too (forum topic 466: this line used to put it back on every frame).
       if (grid) grid.visible = !spec.ground && useDisplay.getState().grid;
     };
-    const fitShadow = () => {
+    /**
+     * `moving`: a frame of a move with the effects while moving on. The cascades follow the point looked at, which an orbit about
+     * a point under the cursor, a pan or a zoom moves on every frame: each refit drew the sun's two maps again (about 330 draws a
+     * frame close to the stress tower, half its GPU time: orbiting, step 4). While moving the maps are kept where they were
+     * drawn (the coarse one still reaches eight times as far), and fitted again on the still frame (`fitOwed`).
+     */
+    const fitShadow = (moving = false) => {
       placeGround();
+      fitOwed = false;
       if (!sun.castShadow) return;
       const dir = useSunlight.getState().dir;
       if (!dir) return;
       const box = boxOfModel();
       if (cascades) {
         const fit = sunCascadeFit(box, controls.target, controls.target.distanceTo(cam.position), cascades.reach);
-        const key = `c${cascades.mapSize};${cascadeKey(fit, dir)}`;
+        const key = fitKey(cascades.mapSize, fit, dir);
         if (key === fitted) return;
+        // Only the camera moved the fit (the map's size and the sun the same): kept until the camera stops.
+        if (moving && cameraOnlyRefit(fitted, cascades.mapSize, dir)) { fitOwed = true; return; }
         fitted = key;
         shadowsStale = true;
         cascShadow.cascades = fit;
@@ -1499,12 +1515,12 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
         if (!sets) continue;
         for (const set of sets) {
           const k = levelFor(set.errors, pixelsPerMetre(c, set.centre, set.radius), q);
-          set.levels.forEach((g, i) => { if (g.visible !== (i === k)) { g.visible = i === k; shadowsStale = true; } });
+          set.levels.forEach((g, i) => { if (g.visible !== (i === k)) { g.visible = i === k; levelShadows = true; } });
         }
       }
       if (!layer.hasCopies()) return;
       const now = performance.now();
-      if (now - lastInstanceLod >= LOD_EVERY) { lastInstanceLod = now; if (layer.relevel(c, q)) shadowsStale = true; }
+      if (now - lastInstanceLod >= LOD_EVERY) { lastInstanceLod = now; if (layer.relevel(c, q)) levelShadows = true; }
       else if (!trailing) trailing = window.setTimeout(() => { trailing = 0; invalidate.current(); }, LOD_EVERY);
     };
     let frame = 0;
@@ -1951,13 +1967,19 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
         // Moving at the last effects' step: far small elements left out as at Fast; the shadows drawn while still kept meanwhile
         // (made again once still, when the levels come back).
         const lodQuality = effects.fastLod && qualityRef.current !== 'precise' ? 'fast' : qualityRef.current;
-        if (mergedLayer.relevel(lodCamera(), lp, { quality: lodQuality, edges: on, faces: on, protectFaces: useTemporary.getState().isolated !== null || (renderer.clippingPlanes?.length ?? 0) > 0 }) && !effects.fastLod) shadowsStale = true;
+        if (mergedLayer.relevel(lodCamera(), lp, { quality: lodQuality, edges: on, faces: on, protectFaces: useTemporary.getState().isolated !== null || (renderer.clippingPlanes?.length ?? 0) > 0 }) && !effects.fastLod) levelShadows = true;
       }
       if (veg.group.visible) {
-        if (veg.relevel(lodCamera())) shadowsStale = true;
+        if (veg.relevel(lodCamera())) levelShadows = true;
         if (host.current) host.current.dataset.vegetation = `${veg.last.plants}/${veg.last.triangles}/${veg.last.batches}/${veg.last.levels.join(',')}`;
       }
-      clouds.update(cam, lodCamera(), qualityRef.current, engineInBrowser); splats.update(cam, renderer, qualityRef.current, engineInBrowser); fitShadow(); placeLights();
+      // A level changed: the shadows drawn again, but not on a moving frame with the effects while moving on (orbiting, step 4).
+      // Close to the model the levels change on most moving frames, and each change drew every shadow map again (the sun's two
+      // cascades: about 330 draws a frame close to the stress tower); the maps drawn when still are kept while moving (a small
+      // far element come or gone casts its shadow as it did meanwhile) and drawn again on the still frame.
+      if (levelShadows) { levelShadows = false; if (fxMoving) shadowsOwed = true; else shadowsStale = true; }
+      if (shadowsOwed && !camMoving) { shadowsOwed = false; shadowsStale = true; }
+      clouds.update(cam, lodCamera(), qualityRef.current, engineInBrowser); splats.update(cam, renderer, qualityRef.current, engineInBrowser); fitShadow(fxMoving); placeLights();
       // A few faces of the rooms' probes, before the frame that reads them (not while the path tracer draws).
       const eye = (cam as THREE.PerspectiveCamera).isPerspectiveCamera ? cam.position : controls.target;
       const tracing = useRenderMode.getState().on;
@@ -1989,6 +2011,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
             sm.counts = { calls: inf.render.calls, triangles: inf.render.triangles, lines: inf.render.lines, points: inf.render.points, geometries: inf.memory.geometries, textures: inf.memory.textures };
           }
         } else drawScene(cam, controls.target.distanceTo(cam.position));
+        // The programs this frame made: their shared arrays (probes, lamps' boxes) sent only when they change (uniformArrays.ts).
+        cacheUniformArrays(renderer);
       }
       if (host.current) {
         host.current.dataset.cloudPoints = String(clouds.drawn());
@@ -2017,7 +2041,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       frameAvg = frameAvg ? frameAvg * 0.9 + (t1 - t0) * 0.1 : t1 - t0;
       if (moving) { dyn.frame(t1 - Math.max(askedAt, drawnAt), t1); if (appliedScale < 1 || dyn.level > 0) armRestore(); }
       if (fxMoving) fx.frame(t1 - t0, t1);
-      stillOwed = camMoving && (effectsCut || bakes.owed || (mergedLayer.enabled && mergedLayer.throughDeferred()));
+      stillOwed = camMoving && (effectsCut || bakes.owed || fitOwed || shadowsOwed || (mergedLayer.enabled && mergedLayer.throughDeferred()));
       if (stillOwed || (fxMoving && fx.level > 0)) armRestore();
       drawnAt = t1;
       if (host.current) host.current.dataset.dynres = `${appliedScale}/${dyn.level}/${dyn.lastAvg.toFixed(1)}`;

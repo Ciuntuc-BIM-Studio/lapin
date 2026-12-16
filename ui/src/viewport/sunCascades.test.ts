@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { SunLight } from 'three/examples/jsm/lights/SunLight.js';
-import { cascadeKey, cascadeMode, chunkPatched, NestedSunShadow, patchedChunk, sunCascadeFit, UNUSED } from './sunCascades';
+import { cameraOnlyRefit, cascadeKey, cascadeMode, chunkPatched, fitKey, NestedSunShadow, patchedChunk, sunCascadeFit, UNUSED } from './sunCascades';
 
 /** The sun's cascaded shadows (GitHub issue #15, decision 1450). */
 describe('sun cascades', () => {
@@ -85,5 +85,21 @@ describe('sun cascades', () => {
     const cam = shadow.getCamera(0);
     expect(cam.position.z).toBeCloseTo(60, 6);
     expect(cam.getWorldDirection(new THREE.Vector3()).z).toBeCloseTo(-1, 6);
+  });
+});
+
+describe('the cascades kept while the camera moves (orbiting, step 4)', () => {
+  it('a refit that only follows the camera waits; another sun or map size does not', () => {
+    const box = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(200, 200, 90));
+    const sun = [0.3, -0.5, 0.8];
+    const drawn = fitKey(2048, sunCascadeFit(box, new THREE.Vector3(20, 20, 10), 25, 8), sun);
+    // The point looked at moved (an orbit about a point under the cursor): a new key, the same size and sun.
+    const next = fitKey(2048, sunCascadeFit(box, new THREE.Vector3(24, 18, 10), 25, 8), sun);
+    expect(next).not.toBe(drawn);
+    expect(cameraOnlyRefit(drawn, 2048, sun)).toBe(true);
+    expect(cameraOnlyRefit(drawn, 3072, sun)).toBe(false);
+    expect(cameraOnlyRefit(drawn, 2048, [0.3, -0.5, 0.81])).toBe(false);
+    // Nothing drawn yet (or the sun just aimed): fitted at once.
+    expect(cameraOnlyRefit('', 2048, sun)).toBe(false);
   });
 });
