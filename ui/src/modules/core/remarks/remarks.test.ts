@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assigneesOf, documentLabel, filterRemarks, noFilter, placeInFront, withDocument, type Remark } from './remarks';
+import { assigneesOf, cleanPeople, documentLabel, filterRemarks, linesOf, nameOf, noFilter, personId, placeInFront, withDocument, type Remark } from './remarks';
 
 const remark = (p: Partial<Remark>): Remark => ({
   id: 'x', guid: 'g', title: 'A remark', creationDate: '2026-10-30T10:00:00Z', creationAuthor: 'ionut', labels: [], comments: [], viewpoints: [], open: true, ...p,
@@ -59,5 +59,35 @@ describe('the documents a remark is tied to', () => {
     const choices = [{ kind: 'sheet' as const, id: 's1', label: 'A-101 Ground floor plan', document: 'PRJ-ORG-ZZ-00-DR-A-0101' }];
     expect(documentLabel(choices, 'prj-org-zz-00-dr-a-0101')).toBe('A-101 Ground floor plan · PRJ-ORG-ZZ-00-DR-A-0101');
     expect(documentLabel(choices, 'PRJ-ORG-ZZ-00-DR-A-0999')).toBe('PRJ-ORG-ZZ-00-DR-A-0999');
+  });
+});
+
+describe('the project\'s remark lists (forum topic 500)', () => {
+  it('reads a list typed one per line: trimmed, each once ignoring case, no empty line', () => {
+    expect(linesOf(' Issue \n\nClash\r\nissue\nFault ')).toEqual(['Issue', 'Clash', 'Fault']);
+  });
+
+  it('keeps the people typed, each by their id (the e-mail address, else the name)', () => {
+    const people = cleanPeople([
+      { name: ' Ana Pérez ', email: 'ana@office.ro', role: ' Architect ' },
+      { name: '', email: 'dan@office.ro' },
+      { name: '', email: '' },
+      { name: 'Ana', email: 'ANA@office.ro' },
+      { name: 'Site manager' },
+    ]);
+    expect(people).toEqual([
+      { name: 'Ana Pérez', email: 'ana@office.ro', role: 'Architect' },
+      { name: 'dan@office.ro', email: 'dan@office.ro', role: null },
+      { name: 'Site manager', email: null, role: null },
+    ]);
+    expect(people.map(personId)).toEqual(['ana@office.ro', 'dan@office.ro', 'Site manager']);
+  });
+
+  it('names an assignee as the list does, else as written', () => {
+    const people = [{ name: 'Ana Pérez', email: 'ana@office.ro' }];
+    expect(nameOf(people, 'ANA@office.ro')).toBe('Ana Pérez');
+    expect(nameOf(people, 'ana pérez')).toBe('Ana Pérez');
+    expect(nameOf(people, 'andrei')).toBe('andrei');
+    expect(nameOf(people, undefined)).toBe('');
   });
 });

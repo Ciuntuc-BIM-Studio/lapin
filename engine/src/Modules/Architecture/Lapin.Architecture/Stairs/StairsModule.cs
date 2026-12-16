@@ -126,6 +126,24 @@ public static class StairsModule
             return null;
         });
 
+        // Every stair type of the project at once (forum topic 501): how a plan of the storey above draws the flight from the lower
+        // storey, {style: continuous, dashed or halftone}; one undo step. Ramps are left as they are. Answers how many changed.
+        r.Command("setStairLowerFlight", "Flight from the lower storey", (ctx, a) =>
+        {
+            var style = (string?)a["style"] is { } st && StairSpec.LowerFlights.Contains(st) ? st
+                : throw new CommandException("Choose continuous, dashed or halftone.");
+            var changed = 0;
+            foreach (var type in ctx.Model.OfClass(IfcClass.StairType).ToList())
+            {
+                if (StairSpec.From(type.Attrs["spec"]) is not { } spec || spec.IsRamp || spec.LowerFlightStyle == style) continue;
+                var attrs = type.CloneAttrs();
+                attrs["spec"] = (spec with { LowerFlight = style }).ToJson();
+                ctx.Replace(type.With(attrs: attrs));
+                changed++;
+            }
+            return new JsonObject { ["changed"] = changed };
+        });
+
         // A stair: its foot (the centre of the first riser), the way it climbs (a second point, or an angle), which way it turns.
         // A stair with a rise of its own (entrance steps) arrives at its storey's level unless a base offset is given: from −rise up to ±0.00.
         r.Command("addStair", "Stair", (ctx, a) =>

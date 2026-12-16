@@ -23,7 +23,7 @@ import {
 import { openContextMenu, type MenuItem } from './ContextMenu';
 import { useFlip } from './flip';
 import { useInterface } from '../app/interface';
-import { addToFloatingBar, barOf, removeFromFloatingBar, useRibbonDock } from '../app/ribbonDock';
+import { addToFloatingBar, barHasTool, barOf, removeFromFloatingBarEverywhere, useRibbonDock } from '../app/ribbonDock';
 import { pressTool } from './pulldown';
 import { SplitArrow } from './SplitArrow';
 import { wheelAcross } from './wheelAcross';
@@ -105,7 +105,7 @@ export function toolMenu(e: MouseEvent, tl: ToolDef): void {
       : { label: t.label, raw: true, onSelect: () => addToMyTools(tl.id, null, t.id) }))) });
   }
   const ws = useInterface.getState().workspace;
-  if (barOf(useRibbonDock.getState(), ws)?.tools.includes(tl.id)) items.push({ label: 'Remove from the floating toolbar', onSelect: () => removeFromFloatingBar(ws, tl.id) });
+  if ((() => { const bar = barOf(useRibbonDock.getState(), ws); return !!bar && barHasTool(bar, tl.id); })()) items.push({ label: 'Remove from the floating toolbar', onSelect: () => removeFromFloatingBarEverywhere(ws, tl.id) });
   else items.push({ label: 'Add to the floating toolbar', onSelect: () => addToFloatingBar(ws, tl.id) });
   items.push({ label: 'New custom tab…', onSelect: () => void newCustomTab() });
   items.push({ label: 'Customize My tools…', onSelect: () => openMyToolsDialog() });

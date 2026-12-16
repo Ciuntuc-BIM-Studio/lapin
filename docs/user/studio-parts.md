@@ -140,7 +140,7 @@ Depth, angle and offsets accept a value in the project's unit or a formula of th
 ![The browser: origin, bodies with their sketches, steps](shots/studio-part-tree.webp)
 
 - **Origin**: the part's three planes, top (xy), front (xz) and right (yz). Point at one to see it in 3D, or click it to keep it shown.
-- **Bodies**, in order, each with its sketch under it. The buttons of a body change it (operation, depth, material, name), move it earlier or later or remove it. A body made only when a condition holds shows it (*made when HasShelf*) and is greyed while it is off. Click a sketch to draw in it again; beside it are its offset, rename and remove.
+- **Bodies**, in order, each with its sketch under it. The buttons of a body change it (operation, depth, material, name), move it earlier or later or remove it. A body made only when a condition holds shows it (*made when HasShelf*) and is greyed while it is off. Click a sketch to draw in it again; beside it are its offset, rename and remove. Click a body's name, or the body itself in the 3D view, to select it alone: it lights up in the view and its row is marked; click it again to go back to the whole part. (In a plan or a section the part is one drawing: bodies are picked in 3D or in the browser.)
 - **Steps**: what the 3D tools did. Switch one off or on, move or remove it; its numbers are edited in its row.
 - **Elements**: what the part holds (below).
 

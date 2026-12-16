@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Vilkimas perkelia elementą, jo prieš tai nepasirinkus",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "Planuose, pjūviuose, fasaduose ir brėžinių vaizduose: spustelėkite elementą (taip pat užpildytą plotą, štrichuotę ar tekstą) ir vilkite, ir jis bus pasirinktas ir perkeltas vienu judesiu, kaip „Vectorworks“. Paspaudimas ant tuščios vietos vis dar pradeda žymėjimo langą, Shift ir Alt išlaiko savo reikšmę, Ctrl arba Cmd vilkimo metu kopijuoja, o pasirinkto elemento rankenėlės veikia kaip anksčiau. Pagal numatytuosius nustatymus išjungta; „Revit“ stiliaus režimas tai daro visada.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Laikinas sekimo taškas",
   "From (offset from a point)": "Nuo (poslinkis nuo taško)",
@@ -23,6 +26,22 @@ export const LT: Record<string, string> = {
   "pick the second point": "nurodykite antrąjį tašką",
   "pick the point to take X from": "nurodykite tašką, iš kurio imamas X",
   "pick the point to take Y from": "nurodykite tašką, iš kurio imamas Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Matmenys pagal",
+  "Inner radius and width": "Vidinis spindulys ir plotis",
+  "Outer radius and width": "Išorinis spindulys ir plotis",
+  "Inner and outer radius": "Vidinis ir išorinis spindulys",
+  "Outer radius": "Išorinis spindulys",
+  "Round a pole": "Aplink stulpą",
+  "Least tread on the inner side": "Mažiausias pakopos plotis vidinėje pusėje",
+  "Measured in from the inner edge": "Matuojama nuo vidinio krašto",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: netikrinama. Matuojama ties vidiniu kraštu arba tokiu atstumu nuo jo, kokio reikalauja jūsų normos.",
+  "Smooth underside (a helical slab)": "Lygi apačia (sraigtinė plokštė)",
+  "Tread at the inner side": "Pakopa vidinėje pusėje",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Sluoksniai iš viršaus į apačią: paskutinis yra lubų apatinė pusė.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Sluoksnių sandara (pvz., plokštė po izoliacija) vietoj vienos plokštės; kiekvienas sluoksnis braižomas, užbrūkšniuojamas ir skaičiuojamas atskirai",
+  "The layer that carries the ceiling (the board)": "Sluoksnis, laikantis lubas (plokštė)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Prisegti juostą: ji lieka atvira po kortelėmis",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Atsegti juostą: ji paslepiama po įrankio ar paspaudimo šalia ir atsidaro iš savo kortelės",
@@ -18728,6 +18747,68 @@ export const LT: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Pritaikyti dabar ir pastatyti sienas, perdangas ir vieną patalpą aukšte (tie patys ID perstatant)",
   "Leave edit mode, applying the changes in one undo step": "Išeiti iš redagavimo režimo, pritaikant pakeitimus vienu atšaukimo žingsniu",
   "Leave edit mode without applying": "Išeiti iš redagavimo režimo nepritaikant",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Ašies žymė",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Pasirinkti kūną: jis nušvinta 3D rodinyje, kur tą patį daro spustelėjimas ant kūno",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Pastabų sąrašai",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Pasirinkimai, kuriuos siūlo šio projekto pastabos. Jie įrašomi į eksportuojamus BCF failus ir skaitomi iš importuojamų, kad kitos programos siūlytų tuos pačius. Tuščias tipų, būsenų ar prioritetų sąrašas grąžina Lapin sąrašus.",
+  "Add person": "Pridėti asmenį",
+  "Statuses": "Būsenos",
+  "Priorities": "Prioritetai",
+  "Stages": "Etapai",
+  "One per line": "Po vieną eilutėje",
+  "Save as BCF…": "Įrašyti kaip BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Įrašomi, tada vieni įrašomi į BCF failą (be pastabų): Importuoti BCF… kitame projekte nuskaito komandą ir pasirinkimus",
+  "Lists…": "Sąrašai…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Asmenys, kuriems priskiriamos pastabos, ir siūlomi tipai, būsenos, prioritetai, žymos bei etapai; jie keliauja BCF failuose",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Tarp sienų, kurios susikerta su šia, palei jos paviršių",
+  "Flight from the lower storey in upper plans": "Maršas iš žemesnio aukšto viršutinių aukštų planuose",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Aukščiau esančio aukšto plane: laiptų dalis po jų pačių aukšto pjūvio plokštuma, prieš nutraukimo liniją",
+  "Sets this choice on every stair type of the project (one undo step)": "Nustato šį pasirinkimą visiems projekto laiptų tipams (vienas atšaukimo žingsnis)",
+  "Apply to all stair types": "Taikyti visiems laiptų tipams",
+  "EQ: space equally": "EQ: išdėstyti vienodai",
+  "EQ: show the values": "EQ: rodyti reikšmes",
+  "EQ needs a string of three points or more.": "EQ reikia trijų ar daugiau taškų grandinės.",
+  "Choose continuous, dashed or halftone.": "Pasirinkite ištisinę, brūkšninę arba pustonę.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Taškas tarp galų nieko nelaiko: ten nėra ką perkelti.",
+  "A point between the ends holds on the same element as an end, which stays.": "Taškas tarp galų laiko tą patį elementą kaip galas, kuris lieka vietoje.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Taškas tarp galų laiko elementą, laikomą ir kitame taške: jis negali judėti dviem būdais.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Sujungia dvi linijas ar sienas ties susikirtimu: kiekviena apkarpoma arba pratęsiama iki kampo (Combine sujungia jas į vieną laužtę)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Sluoksnių matomumas",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Spustelėkite objektą, kad paslėptumėte arba užrakintumėte visą jo sluoksnį; užvedus žymeklį sluoksnis pirmiausia paryškinamas",
+  "Invisible": "Nematomas",
+  "Visible": "Matomas",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Spustelėjus paslepiamas visas objekto sluoksnis (vėl parodykite būsenos juostos sluoksnių meniu)",
+  "A click locks the object's whole layer: it stays shown": "Spustelėjus užrakinamas visas objekto sluoksnis: jis lieka matomas",
+  "A click shows and unlocks the object's whole layer": "Spustelėjus parodomas ir atrakinamas visas objekto sluoksnis",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Laisva ranka",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Piešti pele nelaikant mygtuko: spustelėkite, judinkite, spustelėkite dar kartą; po tašką kas atkarpos ilgį, su glotninimu",
+  "Low": "Maža",
+  "High": "Didelė",
+  "A shorter segment: more points, closer to the hand": "Trumpesnė atkarpa: daugiau taškų, arčiau rankos judesio",
+  "Segment length: a point is kept each time the mouse has moved this far": "Atkarpos ilgis: taškas išsaugomas, kai pelė pajuda tiek",
+  "A longer segment: fewer points, a simpler line": "Ilgesnė atkarpa: mažiau taškų, paprastesnė linija",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Glotninimas: kiek tiksliai linija seka pelę (jokio: laužtė kaip nupiešta; didesnis: splainas per mažiau taškų)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Pridėti skirtuką",
+  "Add a divider after": "Pridėti skirtuką po",
+  "Add a named divider…": "Pridėti pavadintą skirtuką…",
+  "Add a named divider after…": "Pridėti pavadintą skirtuką po…",
+  "Name the divider": "Skirtuko pavadinimas",
+  "Divider name": "Skirtuko pavadinimas",
+  "Rename the divider…": "Pervadinti skirtuką…",
+  "Remove the divider": "Pašalinti skirtuką",
+  "New tab…": "Nauja kortelė…",
+  "Rename the tab…": "Pervadinti kortelę…",
+  "Rename the tab": "Pervadinti kortelę",
+  "Remove the tab": "Pašalinti kortelę",
+  "Floating toolbar tabs": "Plaukiojančios įrankių juostos kortelės",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

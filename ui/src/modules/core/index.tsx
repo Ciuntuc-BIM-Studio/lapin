@@ -25,6 +25,10 @@ import { registerCommand, startCommand } from '../../viewport/cad/session';
 // ALIGN (Modify → Align, Revit's; forum topics 109, 170, 171).
 import '../../viewport/cad/align';
 import '../../viewport/cad/arrange';
+// LAYERVIS (Draft → Layers, in-app idea #326).
+import '../../viewport/cad/layerVisibility';
+// FREEHAND (Draft → Draw, in-app idea #311).
+import '../../viewport/cad/freehand';
 import type { GripView, LapinModule, ToolDef } from '../../platform/module';
 import { voidLabelGrips } from '../../platform/labelParts';
 import { HATCH_ORIGIN_TYPES } from './hatchOrigin';

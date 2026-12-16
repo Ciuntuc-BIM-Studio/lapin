@@ -27,6 +27,21 @@ public static class BcfWriter
                 if (!v3) w.WriteElementString("DetailedVersion", file.Version);
                 w.WriteEndElement();
             }));
+            if (file.Extensions is { IsEmpty: false } lists)
+            {
+                if (v3) Put(zip, "extensions.xml", Xml(w => Extensions30(w, lists)));
+                else
+                {
+                    // 2.1: the project file names the schema (its ExtensionSchema is required; the project itself optional).
+                    Put(zip, "project.bcfp", Xml(w =>
+                    {
+                        w.WriteStartElement("ProjectExtension");
+                        w.WriteElementString("ExtensionSchema", Extensions21Name);
+                        w.WriteEndElement();
+                    }));
+                    Put(zip, Extensions21Name, Xml(w => Extensions21(w, lists)));
+                }
+            }
             foreach (var topic in file.Topics)
             {
                 var folder = topic.Guid.ToString("D");
@@ -41,6 +56,65 @@ public static class BcfWriter
             }
         }
         return ms.ToArray();
+    }
+
+    public const string Extensions21Name = "extensions.xsd";
+
+    /// <summary>BCF 3.0's extensions.xml: each list wrapped, in the order its schema fixes (users before stages).</summary>
+    static void Extensions30(XmlWriter w, BcfExtensions x)
+    {
+        w.WriteStartElement("Extensions");
+        foreach (var (outer, inner, values) in new[]
+        {
+            ("TopicTypes", "TopicType", x.Types), ("TopicStatuses", "TopicStatus", x.Statuses), ("Priorities", "Priority", x.Priorities),
+            ("TopicLabels", "TopicLabel", x.Labels), ("Users", "User", x.Users), ("Stages", "Stage", x.Stages),
+        })
+        {
+            if (values.Count == 0) continue;
+            w.WriteStartElement(outer);
+            foreach (var v in values) w.WriteElementString(inner, v);
+            w.WriteEndElement();
+        }
+        w.WriteEndElement();
+    }
+
+    /// <summary>
+    /// BCF 2.1's extension schema, as buildingSMART's sample writes it: markup.xsd redefined, each list a restriction of its simple
+    /// type by enumerations (TopicType, TopicStatus, TopicLabel, Priority, UserIdType, Stage), and the extended elements declared.
+    /// </summary>
+    static void Extensions21(XmlWriter w, BcfExtensions x)
+    {
+        const string xs = "http://www.w3.org/2001/XMLSchema";
+        w.WriteStartElement("xs", "schema", xs);
+        w.WriteStartElement("redefine", xs);
+        w.WriteAttributeString("schemaLocation", "markup.xsd");
+        var lists = new[] { ("TopicType", x.Types), ("TopicStatus", x.Statuses), ("TopicLabel", x.Labels), ("Priority", x.Priorities), ("UserIdType", x.Users), ("Stage", x.Stages) };
+        foreach (var (type, values) in lists)
+        {
+            if (values.Count == 0) continue;
+            w.WriteStartElement("simpleType", xs);
+            w.WriteAttributeString("name", type);
+            w.WriteStartElement("restriction", xs);
+            w.WriteAttributeString("base", type);
+            foreach (var v in values)
+            {
+                w.WriteStartElement("enumeration", xs);
+                w.WriteAttributeString("value", v);
+                w.WriteEndElement();
+            }
+            w.WriteEndElement();
+            w.WriteEndElement();
+        }
+        w.WriteEndElement(); // redefine
+        foreach (var (type, values) in lists)
+        {
+            if (values.Count == 0 || type == "Stage") continue;
+            w.WriteStartElement("element", xs);
+            w.WriteAttributeString("name", "Extended" + type);
+            w.WriteAttributeString("type", type);
+            w.WriteEndElement();
+        }
+        w.WriteEndElement(); // schema
     }
 
     /// <summary>The first viewpoint's files are named as BCF 2.1's convention (viewpoint.bcfv, snapshot.png); the others after their GUID.</summary>

@@ -495,6 +495,8 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .plan-item.foreign { stroke: var(--ink-muted); stroke-dasharray: 4 3; }
 .plan-item.selected { stroke: var(--hl-select, var(--accent)); fill: var(--hl-select-wash, var(--accent-wash)); stroke-width: 2; }
 .plan-item.hit.selected { stroke-dasharray: 4 3; stroke-width: 1.5; }
+/* A selected item on a locked layer (forum topic 540): faded and dashed, so it reads as selected but not editable. */
+.plan-item.selected.locked-layer { stroke: var(--ink-muted); fill: none; stroke-dasharray: 5 3; stroke-width: 1.5; opacity: 0.7; }
 .plan-label { font-size: 11px; fill: var(--ink-muted); }
 .plan-preview line, .plan-preview polyline, .plan-preview rect { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .plan-preview line.closing { opacity: 0.5; }
@@ -4244,7 +4246,17 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .floating-toolbar.moving .fb-grip { cursor: grabbing; }
 .floating-toolbar .fb-btn { display: grid; place-items: center; width: 18px; height: 18px; border: 0; background: transparent; color: var(--ink); border-radius: 3px; cursor: pointer; }
 .floating-toolbar .fb-btn:hover { background: rgba(127, 127, 127, 0.2); }
-.floating-toolbar .fb-tools { display: flex; flex-wrap: wrap; gap: 1px; padding: 2px 4px 4px; }
+.floating-toolbar .fb-tools { display: flex; flex-wrap: wrap; gap: 1px; padding: 2px 4px 4px; flex: 1; min-width: 0; }
+/* Tabs, dividers and named groups (forum topic 454): the tabs stand at the side, a divider is a line (with a name, a heading) between tools. */
+.floating-toolbar .fb-body { display: flex; align-items: stretch; }
+.floating-toolbar .fb-tabs { display: flex; flex-direction: column; gap: 1px; padding: 3px 0 3px 3px; border-right: 1px solid var(--rule); }
+.floating-toolbar .fb-tab { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; line-height: 1; padding: 6px 3px; max-height: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: transparent; color: var(--ink); border-radius: 3px; cursor: pointer; }
+.floating-toolbar .fb-tab:hover { background: rgba(127, 127, 127, 0.2); }
+.floating-toolbar .fb-tab.on { background: color-mix(in srgb, var(--accent) 22%, transparent); font-weight: 600; }
+.floating-toolbar .fb-div { flex-basis: 100%; height: 0; margin: 3px 0; border-top: 1px solid var(--rule-strong); cursor: context-menu; }
+.floating-toolbar .fb-div.named { height: auto; margin: 4px 0 1px; border-top: 0; display: flex; align-items: center; gap: 4px; }
+.floating-toolbar .fb-div.named::after { content: ''; flex: 1; border-top: 1px solid var(--rule-strong); }
+.floating-toolbar .fb-div-label { font-size: 10px; opacity: 0.75; }
 
 .floating-toolbar .fb-suggested { border-top: 1px dashed var(--rule); align-items: center; opacity: 0.92; }
 .floating-toolbar .fb-spark { color: var(--accent); margin: 0 2px; flex-shrink: 0; }

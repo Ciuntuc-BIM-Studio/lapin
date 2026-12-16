@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_BAR, clampBar, placeOf, readDock, withBar, withBarTool, withPlace, withoutBarTool } from './ribbonDock';
+import {
+  DIVIDER, EMPTY_BAR, activeItems, barHasTool, clampBar, dividerLabel, isDivider, namedDivider, placeOf, readDock, tabName, withActiveTab, withBar, withBarTool, withDivider,
+  withNewTab, withPlace, withTabName, withoutBarItemAt, withoutBarTool, withoutTab,
+} from './ribbonDock';
 
 describe('ribbon dock', () => {
   it('defaults to the top ribbon and no bar', () => {
@@ -37,5 +40,71 @@ describe('ribbon dock', () => {
   it('keeps the bar inside the window', () => {
     expect(clampBar(-20, 5000, { w: 1000, h: 700 })).toEqual({ x: 0, y: 660 });
     expect(clampBar(2000, 10, { w: 1000, h: 700 })).toEqual({ x: 940, y: 10 });
+  });
+
+  describe('dividers, groups and tabs (forum topic 454)', () => {
+    it('a divider is an item of the list, named or not; tools never look like one', () => {
+      expect(isDivider(DIVIDER)).toBe(true);
+      expect(isDivider(namedDivider('Walls'))).toBe(true);
+      expect(dividerLabel(namedDivider('Walls'))).toBe('Walls');
+      expect(dividerLabel(DIVIDER)).toBe('');
+      expect(isDivider('wall')).toBe(false);
+      expect(namedDivider('  ')).toBe(DIVIDER);
+    });
+    it('puts a divider where asked (at the end by default), as many as wanted, between tools', () => {
+      let b = withBarTool(withBarTool(EMPTY_BAR, 'wall'), 'door');
+      b = withDivider(b);
+      b = withBarTool(b, 'window');
+      b = withDivider(b, 1, 'Openings');
+      expect(b.tools).toEqual(['wall', namedDivider('Openings'), 'door', DIVIDER, 'window']);
+      expect(withoutBarItemAt(b, 1).tools).toEqual(['wall', 'door', DIVIDER, 'window']);
+      expect(withoutBarTool(b, 'door').tools).toEqual(['wall', namedDivider('Openings'), DIVIDER, 'window']);
+    });
+    it('a tool is once on a tab, but may be on several', () => {
+      let b = withBarTool(EMPTY_BAR, 'wall');
+      b = withNewTab(b, 'Openings');
+      b = withBarTool(b, 'wall');
+      b = withBarTool(b, 'wall');
+      expect(b.tabs).toEqual([{ name: 'Openings', tools: ['wall'] }]);
+      expect(b.tools).toEqual(['wall']);
+      expect(barHasTool(b, 'wall')).toBe(true);
+      expect(barHasTool(b, 'door')).toBe(false);
+    });
+    it('a new tab becomes the active one, tools go to the active tab, and tabs can be switched, renamed and removed', () => {
+      let b = withBarTool(EMPTY_BAR, 'wall');
+      b = withNewTab(b, 'Openings');
+      expect(b.tab).toBe(1);
+      b = withDivider(withBarTool(b, 'door'));
+      expect(activeItems(b)).toEqual(['door', DIVIDER]);
+      b = withActiveTab(b, 0);
+      expect(activeItems(b)).toEqual(['wall']);
+      expect(tabName(b, 0)).toBe('Tools');
+      b = withTabName(b, 0, 'Main');
+      b = withTabName(b, 1, 'Doors');
+      expect(tabName(b, 0)).toBe('Main');
+      expect(tabName(b, 1)).toBe('Doors');
+      b = withActiveTab(b, 1);
+      b = withoutTab(b, 1);
+      expect(b.tabs).toBeUndefined();
+      expect(b.tab ?? 0).toBe(0);
+      expect(activeItems(b)).toEqual(['wall']);
+    });
+    it('removing the main tab with others makes the first other the main one', () => {
+      let b = withBarTool(EMPTY_BAR, 'wall');
+      b = withNewTab(b, 'Second');
+      b = withBarTool(b, 'door');
+      b = withoutTab(b, 0);
+      expect(b.tools).toEqual(['door']);
+      expect(b.tabs).toBeUndefined();
+      expect(b.tab ?? 0).toBe(0);
+    });
+    it('an active tab that is gone reads as the first, and what was kept comes back', () => {
+      const s = readDock({ bars: { a: { tools: ['x', '-', 'x', '-:G'], tabs: [{ name: 'T', tools: ['y', 'y', 7] }, { tools: ['z'] }, 3], tab: 9, mainName: 'Mine', x: 1, y: 2, collapsed: false } } });
+      expect(s.bars.a.tools).toEqual(['x', '-', '-:G']);
+      expect(s.bars.a.tabs).toEqual([{ name: 'T', tools: ['y'] }, { name: 'Tab 3', tools: ['z'] }]);
+      expect(s.bars.a.tab).toBeUndefined();
+      expect(s.bars.a.mainName).toBe('Mine');
+      expect(activeItems(s.bars.a)).toEqual(['x', '-', '-:G']);
+    });
   });
 });

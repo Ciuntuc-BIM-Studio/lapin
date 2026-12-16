@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Η σύρση μετακινεί ένα στοιχείο χωρίς να το επιλέξετε πρώτα",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "Σε κατόψεις, τομές, όψεις και σχεδιαστικές προβολές: πατήστε πάνω σε ένα στοιχείο (και σε γεμισμένη περιοχή, διαγράμμιση ή κείμενο) και σύρετε, και επιλέγεται και μετακινείται με μία κίνηση, όπως στο Vectorworks. Το πάτημα σε κενό χώρο εξακολουθεί να ξεκινά παράθυρο επιλογής, τα Shift και Alt διατηρούν τον ρόλο τους, το Ctrl ή Cmd κατά τη σύρση αντιγράφει, και οι λαβές ενός επιλεγμένου στοιχείου λειτουργούν όπως πριν. Απενεργοποιημένο από προεπιλογή· το στιλ τύπου Revit το κάνει πάντα.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Προσωρινό σημείο ιχνηλάτησης",
   "From (offset from a point)": "Από (μετατόπιση από ένα σημείο)",
@@ -13,6 +16,22 @@ export const EL: Record<string, string> = {
   "pick the second point": "επιλέξτε το δεύτερο σημείο",
   "pick the point to take X from": "επιλέξτε το σημείο από το οποίο λαμβάνεται το X",
   "pick the point to take Y from": "επιλέξτε το σημείο από το οποίο λαμβάνεται το Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Διαστασιολόγηση κατά",
+  "Inner radius and width": "Εσωτερική ακτίνα και πλάτος",
+  "Outer radius and width": "Εξωτερική ακτίνα και πλάτος",
+  "Inner and outer radius": "Εσωτερική και εξωτερική ακτίνα",
+  "Outer radius": "Εξωτερική ακτίνα",
+  "Round a pole": "Γύρω από κολόνα",
+  "Least tread on the inner side": "Ελάχιστο πάτημα στην εσωτερική πλευρά",
+  "Measured in from the inner edge": "Μετρημένο από την εσωτερική άκρη",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: δεν ελέγχεται. Μετρημένο στην εσωτερική άκρη ή όσο μακριά από αυτήν ορίζουν οι κανονισμοί σας.",
+  "Smooth underside (a helical slab)": "Λεία κάτω επιφάνεια (ελικοειδής πλάκα)",
+  "Tread at the inner side": "Πάτημα στην εσωτερική πλευρά",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Στρώσεις από πάνω προς τα κάτω: η τελευταία είναι η κάτω όψη της οροφής.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Μια διαστρωμάτωση (μια πλάκα κάτω από μόνωση, π.χ.) αντί για μία μόνο πλάκα· κάθε στρώση σχεδιάζεται, διαγραμμίζεται και μετράται χωριστά",
+  "The layer that carries the ceiling (the board)": "Η στρώση που φέρει την οροφή (η πλάκα)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Καρφίτσωμα της κορδέλας: μένει ανοιχτή κάτω από τις καρτέλες",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Ξεκαρφίτσωμα της κορδέλας: κρύβεται μετά από ένα εργαλείο ή ένα κλικ εκτός και ανοίγει από την καρτέλα της",
@@ -18703,6 +18722,68 @@ export const EL: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Εφαρμογή τώρα και κατασκευή τοίχων, πλακών και ενός χώρου ανά όροφο (ίδια ID στην ανακατασκευή)",
   "Leave edit mode, applying the changes in one undo step": "Έξοδος από τη λειτουργία επεξεργασίας με εφαρμογή των αλλαγών σε ένα βήμα αναίρεσης",
   "Leave edit mode without applying": "Έξοδος από τη λειτουργία επεξεργασίας χωρίς εφαρμογή",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Ετικέτα άξονα",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Επιλογή του σώματος: φωτίζεται στην τρισδιάστατη προβολή, όπου το ίδιο κάνει ένα κλικ σε ένα σώμα",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Λίστες παρατηρήσεων",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Οι επιλογές που προσφέρουν οι παρατηρήσεις αυτού του έργου. Γράφονται στα αρχεία BCF που εξάγει και διαβάζονται από όσα εισάγει, ώστε άλλα προγράμματα να προσφέρουν τις ίδιες. Μια κενή λίστα τύπων, καταστάσεων ή προτεραιοτήτων επαναφέρει αυτές του Lapin.",
+  "Add person": "Προσθήκη ατόμου",
+  "Statuses": "Καταστάσεις",
+  "Priorities": "Προτεραιότητες",
+  "Stages": "Στάδια",
+  "One per line": "Ένα ανά γραμμή",
+  "Save as BCF…": "Αποθήκευση ως BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Αποθηκεύονται και μετά γράφονται μόνες σε αρχείο BCF (χωρίς παρατηρήσεις): η Εισαγωγή BCF… σε άλλο έργο διαβάζει την ομάδα και τις επιλογές",
+  "Lists…": "Λίστες…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Τα άτομα στα οποία ανατίθενται οι παρατηρήσεις και οι τύποι, καταστάσεις, προτεραιότητες, ετικέτες και στάδια που προσφέρονται· ταξιδεύουν στα αρχεία BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Ανάμεσα στους τοίχους που συναντούν αυτόν, κατά μήκος της όψης του",
+  "Flight from the lower storey in upper plans": "Σκέλος από τον κάτω όροφο στις κατόψεις των πάνω ορόφων",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Σε κάτοψη του ορόφου από πάνω: το τμήμα της σκάλας κάτω από την τομή του δικού της ορόφου, πριν από τη γραμμή διακοπής",
+  "Sets this choice on every stair type of the project (one undo step)": "Ορίζει αυτή την επιλογή σε όλους τους τύπους σκάλας του έργου (ένα βήμα αναίρεσης)",
+  "Apply to all stair types": "Εφαρμογή σε όλους τους τύπους σκάλας",
+  "EQ: space equally": "EQ: ίσες αποστάσεις",
+  "EQ: show the values": "EQ: εμφάνιση τιμών",
+  "EQ needs a string of three points or more.": "Το EQ χρειάζεται αλυσίδα τριών σημείων ή περισσότερων.",
+  "Choose continuous, dashed or halftone.": "Επιλέξτε συνεχής, διακεκομμένη ή ημιτονική.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Ένα σημείο ανάμεσα στα άκρα δεν είναι δεμένο σε τίποτα: δεν υπάρχει κάτι να μετακινηθεί εκεί.",
+  "A point between the ends holds on the same element as an end, which stays.": "Ένα σημείο ανάμεσα στα άκρα είναι δεμένο στο ίδιο στοιχείο με ένα άκρο, που μένει στη θέση του.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Ένα σημείο ανάμεσα στα άκρα είναι δεμένο σε στοιχείο δεμένο και σε άλλο σημείο: δεν μπορεί να κινηθεί με δύο τρόπους.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Φέρνει δύο γραμμές ή τοίχους εκεί όπου συναντιούνται: καθεμιά κόβεται ή προεκτείνεται ώς τη γωνία (το Combine τις ενώνει σε μία πολυγραμμή)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Ορατότητα επιπέδων",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Κάντε κλικ σε ένα αντικείμενο για να κρύψετε ή να κλειδώσετε ολόκληρο το επίπεδό του· στο πέρασμα του δείκτη το επίπεδο φωτίζεται πρώτα",
+  "Invisible": "Αόρατο",
+  "Visible": "Ορατό",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ένα κλικ κρύβει ολόκληρο το επίπεδο του αντικειμένου (εμφανίστε το ξανά από το αναδυόμενο μενού επιπέδων της γραμμής κατάστασης)",
+  "A click locks the object's whole layer: it stays shown": "Ένα κλικ κλειδώνει ολόκληρο το επίπεδο του αντικειμένου: παραμένει ορατό",
+  "A click shows and unlocks the object's whole layer": "Ένα κλικ εμφανίζει και ξεκλειδώνει ολόκληρο το επίπεδο του αντικειμένου",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Ελεύθερο χέρι",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Σχεδιάστε με το ποντίκι χωρίς να κρατάτε πλήκτρο: κλικ, μετακίνηση, ξανά κλικ· κρατιέται ένα σημείο ανά μήκος τμήματος, με εξομάλυνση",
+  "Low": "Χαμηλή",
+  "High": "Υψηλή",
+  "A shorter segment: more points, closer to the hand": "Μικρότερο τμήμα: περισσότερα σημεία, πιο κοντά στο χέρι",
+  "Segment length: a point is kept each time the mouse has moved this far": "Μήκος τμήματος: κρατιέται ένα σημείο κάθε φορά που το ποντίκι μετακινείται τόσο",
+  "A longer segment: fewer points, a simpler line": "Μεγαλύτερο τμήμα: λιγότερα σημεία, απλούστερη γραμμή",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Εξομάλυνση: πόσο στενά ακολουθεί η γραμμή το ποντίκι (καμία: πολυγραμμή όπως σχεδιάστηκε· περισσότερη: καμπύλη μέσα από λιγότερα σημεία)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Προσθήκη διαχωριστικού",
+  "Add a divider after": "Προσθήκη διαχωριστικού μετά",
+  "Add a named divider…": "Προσθήκη διαχωριστικού με όνομα…",
+  "Add a named divider after…": "Προσθήκη διαχωριστικού με όνομα μετά…",
+  "Name the divider": "Όνομα διαχωριστικού",
+  "Divider name": "Όνομα διαχωριστικού",
+  "Rename the divider…": "Μετονομασία διαχωριστικού…",
+  "Remove the divider": "Αφαίρεση διαχωριστικού",
+  "New tab…": "Νέα καρτέλα…",
+  "Rename the tab…": "Μετονομασία καρτέλας…",
+  "Rename the tab": "Μετονομασία καρτέλας",
+  "Remove the tab": "Αφαίρεση καρτέλας",
+  "Floating toolbar tabs": "Καρτέλες της κινητής γραμμής εργαλείων",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -253,6 +253,8 @@ public static class StairBuilder
             // A sketched stair of concrete with a waist slab (report 201): each tread's soffit slopes with the walk, a waist under the
             // steps' inner corners as a flight's (FlightProfile), so together they make the inclined slab, not a stair of blocks.
             if (!plates && !solidKind && r.Sketch is { } sk && SketchTread(r, sk, wd, place, top, waist) is { } sloped) { winders.Add(sloped); }
+            // A spiral's or curved stair's waist slab smooth underneath (in-app report #323): each tread's soffit part of one helix.
+            else if (!plates && !solidKind && spec.Construction.SmoothSoffit && r.Arc is { } ha && HelicalTread(r, ha, wd, place, top, waist, place.Z0 - f - waist) is { } helical) { winders.Add(helical); }
             else
             {
                 var bottom = plates ? top - waist : top - r.RiserHeight - waist;
@@ -262,11 +264,11 @@ public static class StairBuilder
             if (bed > 0 && Prism.ExtrudeFootprint(outline, top, bed, "bed") is { } bs) beds.Add(bs);
         }
         if (winders.Count > 0) parts.Add(new GeometryPart(r.Arc != null ? "Treads" : "Winders", concreteColor, Openings.Combine(winders, "winders"), concrete, "winders"));
-        // A spiral turns round a pole from the floor to the handrail's height over its top.
-        if (spec.Shape == "spiral" && r.Arc is { } arc)
+        // A spiral turns round a pole from the floor to the handrail's height over its top, unless it has none (in-app report #323).
+        if (spec.HasPole && r.Arc is { } arc)
         {
             var c = place.World(arc.Centre);
-            var radius = Math.Max(0.03, Math.Min(0.08, arc.Inner * 0.8));
+            var radius = StairSpec.PoleRadius(arc.Inner);
             if (Prism.Cylinder(c, place.Z0, radius, r.Height + spec.Railing.Height, 16, "pole") is { } pole)
                 parts.Add(new GeometryPart("Pole", "#5a5a5a", pole, null, "pole"));
         }
@@ -441,6 +443,51 @@ public static class StairBuilder
         for (var i = 0; i < ring.Length; i++)
         {
             var j = (i + 1) % ring.Length;
+            faces.Add(new FaceInput([los[i], los[j], his[j], his[i]], null, new Vec3(world[j].Y - world[i].Y, world[i].X - world[j].X, 0), "side"));
+        }
+        return SolidBuilder.Make(verts, faces, "winder");
+    }
+
+    /// <summary>
+    /// A round stair's tread on a smooth waist slab (in-app report #323): its top level, its soffit a helix a waist (measured square
+    /// to the walking line's slope) under the line through the steps' inner corners, never lower than <paramref name="floor"/> (where
+    /// the stepped first tread's foot is). Each riser's line climbs a riser, so the soffits of the treads meet into one surface.
+    /// </summary>
+    static Solid? HelicalTread(Resolved r, ArcRun arc, Winder wd, StairPlacement place, double top, double waist, double floor)
+    {
+        var k = wd.Riser - 1;
+        var (h, b) = (r.RiserHeight, r.Tread);
+        if (k < 0 || b < 1e-6 || wd.Outline.Length < 4 || wd.Outline.Length % 2 != 0) return null;
+        var wv = waist * Math.Sqrt(h * h + b * b) / b;
+        var a0 = arc.Angle(k);
+        // How far round from this tread's front riser (0) to its back one (1) a point of its outline is.
+        double U(Vec2 p)
+        {
+            var d = Math.Atan2(p.Y - arc.Centre.Y, p.X - arc.Centre.X) - a0;
+            d = Math.IEEERemainder(d, 2 * Math.PI);
+            return Math.Clamp(d / arc.Step, 0, 1);
+        }
+        double Lo(Vec2 p) => Math.Max(floor, top - wv - (1 - U(p)) * h);
+        var ring = wd.Outline;
+        if (ring.Any(p => top - Lo(p) < 1e-4)) return null;
+        var verts = new List<Vec3>();
+        var los = ring.Select(p => { verts.Add(place.World(p).At(Lo(p))); return verts.Count - 1; }).ToArray();
+        var his = ring.Select(p => { verts.Add(place.World(p).At(top)); return verts.Count - 1; }).ToArray();
+        var faces = new List<FaceInput> { new(his, null, Vec3.UnitZ, "top") };
+        // The soffit, not flat: in triangles between the outer arc's points (0..m) and the inner one's (back from 2m + 1).
+        var m = ring.Length / 2 - 1;
+        for (var i = 0; i < m; i++)
+        {
+            var (o0, o1, i1, i0) = (i, i + 1, 2 * m - i, 2 * m + 1 - i);
+            faces.Add(new FaceInput([los[o0], los[o1], los[i1]], null, -Vec3.UnitZ, "bottom"));
+            faces.Add(new FaceInput([los[o0], los[i1], los[i0]], null, -Vec3.UnitZ, "bottom"));
+        }
+        // The sides, each square to the plan and facing out of the tread (its outline taken counter-clockwise).
+        var ccw = Polygon2.SignedArea(ring) >= 0;
+        var world = ring.Select(p => place.World(p)).ToArray();
+        for (var n = 0; n < ring.Length; n++)
+        {
+            var (i, j) = ccw ? (n, (n + 1) % ring.Length) : ((n + 1) % ring.Length, n);
             faces.Add(new FaceInput([los[i], los[j], his[j], his[i]], null, new Vec3(world[j].Y - world[i].Y, world[i].X - world[j].X, 0), "side"));
         }
         return SolidBuilder.Make(verts, faces, "winder");
@@ -1163,13 +1210,27 @@ public static class StairMarks
             var mark = new ViewMark(stair.Id);
             Vec2 V(Vec2 local) => c.Map(place.World(local), place.Z0);
             var hc = cut - place.Z0;
-            var plan = StairPlan.Of(r, hc, symbols.AboveCut, symbols.Break, 3 * c.Mm);
+            // A plan of a storey above (forum topic 501): the stair broken where its own storey's plan cuts it (as high over
+            // its storey as this plan's cut is over this one), the flight from below that break dashed or in halftone as the
+            // type says; continuous (a type saved before), the stair whole as it always was.
+            var lowerStyle = spec.LowerFlightStyle;
+            double? lowerCut = upper && lowerStyle != "continuous" && cut is { } cz0 && storeyZ is { } sz0 && Spatial.StoreyOf(m, stair.Id) is { } own
+                ? own.Num("elevation") + (cz0 - sz0) : null;
+            var plan = lowerCut is { } lc ? StairPlan.Of(r, lc - place.Z0, "dashed", symbols.Break, 3 * c.Mm) : StairPlan.Of(r, hc, symbols.AboveCut, symbols.Break, 3 * c.Mm);
             if (!site)
             {
                 var seen = pens.Of(stair, LineRole.Projection, filtered?.Color);
                 var over = pens.Of(stair, LineRole.Overhead, filtered?.Color);
+                var below = LowerFlightPen(lowerStyle, seen, over, graphics);
                 foreach (var line in plan.Lines.Concat(plan.Walk))
                 {
+                    if (lowerCut != null)
+                    {
+                        // Over the lower plan's cut: this storey's part, seen; under it: the flight from below.
+                        var (lw, lInk, lDash) = line.Above ? seen : below;
+                        mark.Polyline(line.Points.Select(V).ToList(), line.Closed, line.Above ? "STAIR" : "STAIR-BELOW", lw, lInk, lDash);
+                        continue;
+                    }
                     var (w, ink, dash) = line.Above ? over : seen;
                     mark.Polyline(line.Points.Select(V).ToList(), line.Closed, line.Above ? "STAIR-OVERHEAD" : "STAIR", w, ink, dash);
                 }
@@ -1234,6 +1295,18 @@ public static class StairMarks
                             pieces.Add((x, b.P, b.Z > cz));
                         }
                         else pieces.Add((a.P, b.P, cut is { } cz2 && Math.Max(a.Z, b.Z) > cz2 + 1e-9));
+                        // A plan of a storey above: the railing under the lower plan's cut drawn as the flight from below (forum topic 501).
+                        if (lowerCut is { } lcz)
+                        {
+                            var bel = LowerFlightPen(lowerStyle, seen, over, graphics);
+                            foreach (var (pa, pb) in SplitAt(a, b, lcz))
+                            {
+                                var under = Math.Max(Lerp(a, b, pa), Lerp(a, b, pb)) <= lcz + 1e-9;
+                                var (w, ink, dash) = under ? bel : seen;
+                                rail.Line(c.Map(pa, place.Z0), c.Map(pb, place.Z0), under ? "STAIR-BELOW" : "STAIR", w, ink, dash);
+                            }
+                            continue;
+                        }
                         foreach (var (pa, pb, above) in pieces)
                         {
                             if (above && symbols.AboveCut == "hidden") continue;
@@ -1246,6 +1319,38 @@ public static class StairMarks
             }
             if (mark.Texts.Count > 0 || mark.Lines.Count > 0) yield return mark;
         }
+    }
+
+    /// <summary>
+    /// The pen of the flight from the lower storey in a plan above (forum topic 501): the seen pen dashed (the overhead pen's
+    /// dash), or the seen pen in the project's halftone grey.
+    /// </summary>
+    static (double Width, string Color, double[]? Dash) LowerFlightPen(string style,
+        (double Width, string Color, double[]? Dash) seen, (double Width, string Color, double[]? Dash) over, VisibilityGraphics graphics) => style switch
+    {
+        "dashed" => (seen.Width, seen.Color, over.Dash ?? [2, 1]),
+        "halftone" => (seen.Width, graphics.HalftoneColor, seen.Dash),
+        _ => seen,
+    };
+
+    /// <summary>A railing's segment split where its height passes <paramref name="z"/>, in plan.</summary>
+    static IEnumerable<(Vec2 A, Vec2 B)> SplitAt((Vec2 P, double Z) a, (Vec2 P, double Z) b, double z)
+    {
+        if ((a.Z - z) * (b.Z - z) < 0)
+        {
+            var x = a.P + (b.P - a.P) * ((z - a.Z) / (b.Z - a.Z));
+            yield return (a.P, x);
+            yield return (x, b.P);
+        }
+        else yield return (a.P, b.P);
+    }
+
+    /// <summary>The height at a point of a railing's segment in plan (between its ends).</summary>
+    static double Lerp((Vec2 P, double Z) a, (Vec2 P, double Z) b, Vec2 p)
+    {
+        var d = b.P - a.P;
+        var t = d.Length < 1e-12 ? 0 : Math.Clamp(Vec2.Dot(p - a.P, d) / Vec2.Dot(d, d), 0, 1);
+        return a.Z + (b.Z - a.Z) * t;
     }
 
     /// <summary>

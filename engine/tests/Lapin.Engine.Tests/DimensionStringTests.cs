@@ -324,4 +324,44 @@ public class DimensionStringTests
         Import(g, false);
         Assert.Equal(4, Dims(g).Count);
     }
+
+    /// <summary>
+    /// In-app report #321 (Revit's EQ): EQ on a string keeps its ends and spaces what its middle points hold on equally, each
+    /// segment then written "EQ"; one undo step; moved apart, the values come back; off, the values again, nothing moving.
+    /// </summary>
+    [Fact]
+    public void EQ_spaces_a_string_s_middle_elements_equally_and_writes_EQ_while_they_stay_so()
+    {
+        var f = F();
+        var walls = new[] { 0.0, 2, 7, 9 }.Select(x => f.Wall(x, 0, x, 4)).ToList();
+        var id = String(f, Pts((0, 2), (2, 2), (7, 2), (9, 2)), (0, 6));
+        Assert.Equal([2.0, 5.0, 2.0], Values(f, id));
+        f.Run("drafting.setDimensionEq", new JsonObject { ["id"] = id, ["on"] = true });
+        Assert.Equal([3.0, 3.0, 3.0], Values(f, id));
+        Assert.Equal([0.0, 3, 6, 9], walls.Select(w => Math.Round(X(f, w), 6)));
+        Assert.Equal(6, Stored(f, id)[2].X, 6);
+        Assert.Equal(3, Texts(Draw(f, Plan(f))).Count(t => t == "EQ"));
+        // One undo step.
+        f.Session.Undo();
+        Assert.Equal([0.0, 2, 7, 9], walls.Select(w => Math.Round(X(f, w), 6)));
+        Assert.DoesNotContain("EQ", Texts(Draw(f, Plan(f))));
+        f.Session.Redo();
+
+        // A segment's own text stays; moved apart, the values come back.
+        f.Run("drafting.setDimensionText", new JsonObject { ["id"] = id, ["segment"] = 0, ["text"] = "<> typ." });
+        Assert.Equal(2, Texts(Draw(f, Plan(f))).Count(t => t == "EQ"));
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(walls[1]), ["op"] = "move", ["by"] = new JsonArray(0.5, 0) });
+        Assert.DoesNotContain("EQ", Texts(Draw(f, Plan(f))));
+        Assert.True(Dimensions.IsEq(f.Model.Get(id)!.Attrs));
+        // Off: the values, nothing moves.
+        f.Run("drafting.setDimensionEq", new JsonObject { ["id"] = id, ["on"] = false });
+        Assert.False(Dimensions.IsEq(f.Model.Get(id)!.Attrs));
+        Assert.Equal(3.5, X(f, walls[1]), 6);
+
+        // Two points are no string to space; a middle point holding on nothing cannot move.
+        var two = String(f, Pts((0, 1), (9, 1)), (0, -3));
+        Assert.Throws<CommandException>(() => f.Run("drafting.setDimensionEq", new JsonObject { ["id"] = two }));
+        var free = String(f, Pts((0, -1), (4, -1), (9, -1)), (0, -5));
+        Assert.Throws<CommandException>(() => f.Run("drafting.setDimensionEq", new JsonObject { ["id"] = free }));
+    }
 }

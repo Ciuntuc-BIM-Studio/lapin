@@ -22,6 +22,92 @@ public static class Remarks
     public static readonly string[] Types = ["Issue", "Clash", "Request", "Remark", "Question"];
     public static readonly string[] Priorities = ["Low", "Normal", "High", "Critical"];
 
+    /// <summary>A person a remark can be assigned to (forum topic 500): a name, an e-mail address, a role; BCF knows them by their id, the address when there is one.</summary>
+    public sealed record Person(string Name, string? Email = null, string? Role = null)
+    {
+        public string Id => Email is { Length: > 0 } e ? e : Name;
+        public JsonObject ToJson() => new() { ["name"] = Name, ["email"] = Email, ["role"] = Role, ["id"] = Id };
+
+        public static Person? From(JsonNode? n)
+        {
+            if (n is not JsonObject o) return null;
+            string? T(string k) => ((string?)o[k])?.Trim() is { Length: > 0 } v ? v : null;
+            var email = T("email");
+            return (T("name") ?? email) is { } name ? new(name, email, T("role")) : null;
+        }
+
+        public bool Is(string who) => string.Equals(Id, who, StringComparison.OrdinalIgnoreCase) || string.Equals(Name, who, StringComparison.OrdinalIgnoreCase)
+            || (Email != null && string.Equals(Email, who, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// The project's remark lists (forum topic 500): the types, statuses and priorities offered (Lapin's when the project has none of
+    /// its own), the labels and stages, and the people remarks are assigned to. Kept on the project as <see cref="ListsKey"/>; a project
+    /// without them offers what it always did, so none needs an upgrade.
+    /// </summary>
+    public sealed record Lists(IReadOnlyList<string> Types, IReadOnlyList<string> Statuses, IReadOnlyList<string> Priorities, IReadOnlyList<string> Labels,
+        IReadOnlyList<string> Stages, IReadOnlyList<Person> People)
+    {
+        public JsonObject ToJson()
+        {
+            static JsonArray A(IEnumerable<string> v) => new([.. v.Select(x => (JsonNode)x)]);
+            return new() { ["types"] = A(Types), ["statuses"] = A(Statuses), ["priorities"] = A(Priorities), ["labels"] = A(Labels), ["stages"] = A(Stages),
+                ["people"] = new JsonArray([.. People.Select(p => (JsonNode)p.ToJson())]) };
+        }
+    }
+
+    public const string ListsKey = "remarkLists";
+
+    /// <summary>Text values trimmed, each once (ignoring case), none empty, in their order.</summary>
+    static List<string> Clean(IEnumerable<string?> values) => [.. values.Select(v => v?.Trim()).OfType<string>().Where(v => v.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase)];
+
+    public static Lists ListsOf(IModelView m)
+    {
+        var o = Spatial.Project(m)?.Attrs[ListsKey] as JsonObject;
+        List<string> L(string key, IReadOnlyList<string> fallback) => Clean(Bcf.Strings(o?[key])) is { Count: > 0 } own ? own : [.. fallback];
+        var people = new List<Person>();
+        foreach (var p in (o?["people"] as JsonArray ?? []).Select(Person.From).OfType<Person>())
+            if (!people.Any(x => x.Is(p.Id))) people.Add(p);
+        return new(L("types", Types), L("statuses", Statuses), L("priorities", Priorities), L("labels", []), L("stages", []), people);
+    }
+
+    static void WriteLists(IEdit edit, Lists lists)
+    {
+        var project = Spatial.Project(edit.Model) ?? throw new CommandException("The model has no project.");
+        var attrs = project.CloneAttrs();
+        var o = lists.ToJson();
+        foreach (var p in (JsonArray)o["people"]!) ((JsonObject)p!).Remove("id");
+        attrs[ListsKey] = o;
+        edit.Replace(project.With(attrs: attrs));
+    }
+
+    /// <summary>The lists a BCF file carries (forum topic 500): the project's, with what the topics use (so a 2.1 file is valid against its own schema).</summary>
+    public static BcfExtensions ExtensionsOf(Lists lists, IReadOnlyList<BcfTopic> topics) => new(
+        Clean([.. lists.Types, .. topics.Select(t => t.Type)]), Clean([.. lists.Statuses, .. topics.Select(t => t.Status)]),
+        Clean([.. lists.Priorities, .. topics.Select(t => t.Priority)]), Clean([.. lists.Labels, .. topics.SelectMany(t => t.Labels)]),
+        Clean([.. lists.People.Select(p => p.Id), .. topics.SelectMany(t => new[] { t.AssignedTo, t.CreationAuthor, t.ModifiedAuthor }.Concat(t.Comments.SelectMany(c => new[] { c.Author, c.ModifiedAuthor })))]),
+        Clean([.. lists.Stages, .. topics.Select(t => t.Stage)]));
+
+    /// <summary>
+    /// The project's lists with a file's added (forum topic 500): its new values after the project's, its users not known by their id,
+    /// name or e-mail as new people (an address as their e-mail too). Null when nothing is new.
+    /// </summary>
+    public static Lists? Merged(Lists lists, BcfExtensions x)
+    {
+        var changed = false;
+        List<string> M(IReadOnlyList<string> mine, IReadOnlyList<string> theirs)
+        {
+            var o = mine.ToList();
+            foreach (var v in Clean(theirs)) if (!o.Contains(v, StringComparer.OrdinalIgnoreCase)) { o.Add(v); changed = true; }
+            return o;
+        }
+        var people = lists.People.ToList();
+        foreach (var u in Clean(x.Users))
+            if (!people.Any(p => p.Is(u))) { people.Add(new Person(u, u.Contains('@') ? u : null)); changed = true; }
+        var merged = new Lists(M(lists.Types, x.Types), M(lists.Statuses, x.Statuses), M(lists.Priorities, x.Priorities), M(lists.Labels, x.Labels), M(lists.Stages, x.Stages), people);
+        return changed ? merged : null;
+    }
+
     /// <summary>A remark is open unless closed (a resolved one still waits for whoever raised it).</summary>
     public static bool IsOpen(string? status) => !string.Equals(status, "Closed", StringComparison.OrdinalIgnoreCase);
 
@@ -182,20 +268,46 @@ public static class Remarks
             return null;
         });
 
-        // The remarks, each with its comments and viewpoints (without the snapshots), and the choices the interface offers.
-        r.Query("remarks.list", (q, _) => new JsonObject
+        // The project's lists (forum topic 500), each given replaced: types, statuses, priorities (empty: Lapin's again), labels, stages, people ({name, email?, role?}).
+        r.Command("remarks.setLists", "Remark lists", (ctx, a) =>
         {
-            ["remarks"] = new JsonArray(All(q.Model).Select(t =>
+            var was = ListsOf(ctx.Model);
+            List<string> L(string key, IReadOnlyList<string> current) => a.ContainsKey(key) ? Clean(Bcf.Strings(a[key])) : [.. current];
+            var people = was.People.ToList();
+            if (a.ContainsKey("people"))
             {
-                var o = t.ToJson(withSnapshots: false);
-                o["id"] = IdOf(t.Guid); o["title"] = t.Title; o["open"] = IsOpen(t.Status);
-                o["referenceLinks"] = new JsonArray([.. t.Links.Select(x => (JsonNode)x)]);
-                o["documents"] = new JsonArray([.. t.Documents.Select(x => (JsonNode)x)]);
-                return (JsonNode)o;
-            }).ToArray()),
-            ["statuses"] = new JsonArray(Statuses.Select(s => (JsonNode)s).ToArray()),
-            ["types"] = new JsonArray(Types.Select(s => (JsonNode)s).ToArray()),
-            ["priorities"] = new JsonArray(Priorities.Select(s => (JsonNode)s).ToArray()),
+                people = [];
+                foreach (var p in (a["people"] as JsonArray ?? []).Select(Person.From).OfType<Person>())
+                    if (!people.Any(x => x.Is(p.Id))) people.Add(p);
+            }
+            var lists = new Lists(L("types", was.Types), L("statuses", was.Statuses), L("priorities", was.Priorities), L("labels", was.Labels), L("stages", was.Stages), people);
+            // Lapin's own lists are not stored: an empty one, or one equal to them, keeps the project as one without lists of its own would be.
+            static List<string> Own(IReadOnlyList<string> v, string[] lapin) => v.SequenceEqual(lapin) ? [] : [.. v];
+            WriteLists(ctx, lists with { Types = Own(lists.Types, Types), Statuses = Own(lists.Statuses, Statuses), Priorities = Own(lists.Priorities, Priorities) });
+            return ListsOf(ctx.Model).ToJson();
+        });
+
+        // The remarks, each with its comments and viewpoints (without the snapshots), and the choices the interface offers (the project's lists).
+        r.Query("remarks.list", (q, _) =>
+        {
+            var lists = ListsOf(q.Model);
+            return new JsonObject
+            {
+                ["remarks"] = new JsonArray(All(q.Model).Select(t =>
+                {
+                    var o = t.ToJson(withSnapshots: false);
+                    o["id"] = IdOf(t.Guid); o["title"] = t.Title; o["open"] = IsOpen(t.Status);
+                    o["referenceLinks"] = new JsonArray([.. t.Links.Select(x => (JsonNode)x)]);
+                    o["documents"] = new JsonArray([.. t.Documents.Select(x => (JsonNode)x)]);
+                    return (JsonNode)o;
+                }).ToArray()),
+                ["statuses"] = new JsonArray(lists.Statuses.Select(s => (JsonNode)s).ToArray()),
+                ["types"] = new JsonArray(lists.Types.Select(s => (JsonNode)s).ToArray()),
+                ["priorities"] = new JsonArray(lists.Priorities.Select(s => (JsonNode)s).ToArray()),
+                ["labels"] = new JsonArray(lists.Labels.Select(s => (JsonNode)s).ToArray()),
+                ["stages"] = new JsonArray(lists.Stages.Select(s => (JsonNode)s).ToArray()),
+                ["people"] = new JsonArray([.. lists.People.Select(p => (JsonNode)p.ToJson())]),
+            };
         });
 
         // The documents a remark can be tied to (the project's sheets, written documents and the model, by the names an issue gives them),
@@ -254,6 +366,8 @@ public static class Remarks
             comments += t.Comments.Count;
             viewpoints += t.Viewpoints.Count;
         }
+        // The file's lists (forum topic 500): their new values and people into the project's, in the same step.
+        if (file.Extensions is { } x && Merged(ListsOf(edit.Model), x) is { } merged) WriteLists(edit, merged);
         return new ImportResult(file.Topics.Count, added, updated, comments, viewpoints, file.Version);
     }
 
@@ -270,6 +384,7 @@ public static class Remarks
         else if (a["open"] is JsonValue ov && ov.TryGetValue<bool>(out var open) && open) chosen = all.Where(t => IsOpen(t.Status));
         var version = (string?)a["version"] == Bcf.Version30 ? Bcf.Version30 : Bcf.Version21;
         var topics = chosen.Select((t, i) => t.Index is null ? t with { Index = i } : t).ToList();
-        return new BcfFile(version, topics);
+        // The project's lists travel with the file (forum topic 500): with none chosen, a file of the lists alone (the team for another project).
+        return new BcfFile(version, topics, ExtensionsOf(ListsOf(m), topics));
     }
 }

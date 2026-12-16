@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Arrastrar mueve un elemento sin seleccionarlo antes",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "En plantas, secciones, alzados y vistas de dibujo: pulsa sobre un elemento (incluida una zona rellena, un sombreado o un texto) y arrastra, y se selecciona y se mueve en un solo gesto, como en Vectorworks. Pulsar en un espacio vacío sigue iniciando una ventana de selección, Mayús y Alt conservan su función, Ctrl o Cmd al arrastrar copia, y los tiradores de un elemento seleccionado funcionan como antes. Desactivado por defecto; el estilo tipo Revit lo hace siempre.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Punto de seguimiento temporal",
   "From (offset from a point)": "Desde (desfase desde un punto)",
@@ -15,6 +18,22 @@ export const ES: Record<string, string> = {
   "pick the second point": "elige el segundo punto",
   "pick the point to take X from": "elige el punto del que se toma X",
   "pick the point to take Y from": "elige el punto del que se toma Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Dimensionada por",
+  "Inner radius and width": "Radio interior y anchura",
+  "Outer radius and width": "Radio exterior y anchura",
+  "Inner and outer radius": "Radios interior y exterior",
+  "Outer radius": "Radio exterior",
+  "Round a pole": "Alrededor de un mástil",
+  "Least tread on the inner side": "Huella mínima en el lado interior",
+  "Measured in from the inner edge": "Medida desde el borde interior",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: no se comprueba. Medida en el borde interior, o tan lejos de él como indique su normativa.",
+  "Smooth underside (a helical slab)": "Intradós liso (losa helicoidal)",
+  "Tread at the inner side": "Huella en el lado interior",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Capas de arriba abajo: la última es la cara inferior del techo.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Un conjunto de capas (una placa bajo el aislamiento, por ejemplo) en lugar de una sola placa; cada capa dibujada, rayada y medida por separado",
+  "The layer that carries the ceiling (the board)": "La capa que sostiene el techo (la placa)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fijar la cinta: queda abierta bajo las pestañas",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Soltar la cinta: se oculta tras una herramienta o un clic fuera, y se abre desde su pestaña",
@@ -12583,6 +12602,68 @@ export const ES: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Aplicar ahora y construir los muros, forjados y una estancia por planta (los mismos ID al reconstruir)",
   "Leave edit mode, applying the changes in one undo step": "Salir del modo de edición aplicando los cambios en un solo paso de deshacer",
   "Leave edit mode without applying": "Salir del modo de edición sin aplicar",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Etiqueta del eje",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Seleccionar el cuerpo: se ilumina en la vista 3D, donde un clic sobre un cuerpo hace lo mismo",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Listas de observaciones",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Las opciones que ofrecen las observaciones de este proyecto. Se escriben en los archivos BCF que exporta y se leen de los que importa, para que otros programas ofrezcan las mismas. Una lista vacía de tipos, estados o prioridades devuelve las de Lapin.",
+  "Add person": "Añadir persona",
+  "Statuses": "Estados",
+  "Priorities": "Prioridades",
+  "Stages": "Etapas",
+  "One per line": "Uno por línea",
+  "Save as BCF…": "Guardar como BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Guardadas, y luego escritas solas en un archivo BCF (sin observaciones): Importar BCF… en otro proyecto lee el equipo y las opciones",
+  "Lists…": "Listas…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Las personas a las que se asignan las observaciones y los tipos, estados, prioridades, etiquetas y etapas ofrecidos; viajan en los archivos BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Entre los muros que se encuentran con este, a lo largo de su cara",
+  "Flight from the lower storey in upper plans": "Tramo desde la planta inferior en las plantas superiores",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "En una planta del nivel superior: la parte de la escalera bajo el corte de su propia planta, antes de la línea de rotura",
+  "Sets this choice on every stair type of the project (one undo step)": "Aplica esta opción a todos los tipos de escalera del proyecto (un solo paso de deshacer)",
+  "Apply to all stair types": "Aplicar a todos los tipos de escalera",
+  "EQ: space equally": "EQ: espaciar por igual",
+  "EQ: show the values": "EQ: mostrar los valores",
+  "EQ needs a string of three points or more.": "EQ necesita una cadena de tres puntos o más.",
+  "Choose continuous, dashed or halftone.": "Elige continua, discontinua o atenuada.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Un punto entre los extremos no se apoya en nada: no hay nada que mover allí.",
+  "A point between the ends holds on the same element as an end, which stays.": "Un punto entre los extremos se apoya en el mismo elemento que un extremo, que se queda.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punto entre los extremos se apoya en un elemento sujeto también en otro punto: no puede moverse de dos maneras.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Lleva dos líneas o muros hasta donde se cruzan: cada uno se recorta o se alarga hasta la esquina (Combine los une en una polilínea)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Visibilidad de capas",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Haz clic en un objeto para ocultar o bloquear toda su capa; al pasar el cursor, la capa se ilumina antes",
+  "Invisible": "Invisible",
+  "Visible": "Visible",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic oculta toda la capa del objeto (vuelve a mostrarla en el menú Capas de la barra de estado)",
+  "A click locks the object's whole layer: it stays shown": "Un clic bloquea toda la capa del objeto: sigue visible",
+  "A click shows and unlocks the object's whole layer": "Un clic muestra y desbloquea toda la capa del objeto",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Mano alzada",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Dibuja con el ratón sin mantener pulsado un botón: clic, mover, clic de nuevo; se guarda un punto cada longitud de segmento, con suavizado",
+  "Low": "Baja",
+  "High": "Alta",
+  "A shorter segment: more points, closer to the hand": "Un segmento más corto: más puntos, más fiel a la mano",
+  "Segment length: a point is kept each time the mouse has moved this far": "Longitud del segmento: se guarda un punto cada vez que el ratón avanza tanto",
+  "A longer segment: fewer points, a simpler line": "Un segmento más largo: menos puntos, una línea más simple",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Suavizado: cuánto sigue la línea al ratón (ninguno: una polilínea como se dibujó; más: una spline por menos puntos)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Añadir un separador",
+  "Add a divider after": "Añadir un separador después",
+  "Add a named divider…": "Añadir un separador con nombre…",
+  "Add a named divider after…": "Añadir un separador con nombre después…",
+  "Name the divider": "Nombre del separador",
+  "Divider name": "Nombre del separador",
+  "Rename the divider…": "Renombrar el separador…",
+  "Remove the divider": "Quitar el separador",
+  "New tab…": "Nueva pestaña…",
+  "Rename the tab…": "Renombrar la pestaña…",
+  "Rename the tab": "Renombrar la pestaña",
+  "Remove the tab": "Quitar la pestaña",
+  "Floating toolbar tabs": "Pestañas de la barra flotante",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

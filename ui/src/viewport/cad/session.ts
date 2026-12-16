@@ -1298,15 +1298,18 @@ function splitElement(): Step {
  * the corner: architecture.filletRailings). A fillet's radius on walls is their axis's, or the inside or outside face's of
  * the bend (Axis/Inside/Outside); walls or railings that differ are filleted with the first one's when Yes is answered.
  */
-function corner(kind: 'fillet' | 'chamfer'): Step {
+function corner(kind: 'fillet' | 'chamfer', connect = false): Step {
   const fillet = kind === 'fillet';
-  const size = () => (fillet ? useCad.getState().radius : useCad.getState().chamfer);
+  // CONNECT is FILLET with a radius of nothing (report #320, decision 3716): each piece cut back or carried on to where they cross,
+  // the remembered radius untouched; Combine (C) then joins the two into one polyline.
+  let combine = false;
+  const size = () => (connect ? 0 : fillet ? useCad.getState().radius : useCad.getState().chamfer);
   const classOf = (id: string) => useSession.getState().nodes.get(id)?.type;
   const lineWord = () => ({ axis: 'Axis', inside: 'Inside', outside: 'Outside' })[useCad.getState().filletLine];
   const kinds: Record<string, 'Walls' | 'Railings'> = { IfcWall: 'Walls', LapinRailing: 'Railings' };
   const elementCorner = (a: string, atA: Vec2 | null): Next => {
     const what = kinds[classOf(a) ?? ''];
-    if (!what) { log('Fillet and chamfer take two lines, two walls or a railing.'); return first(); }
+    if (!what || (connect && what !== 'Walls')) { log(connect ? 'Connect takes two lines or two walls.' : 'Fillet and chamfer take two lines, two walls or a railing.'); return first(); }
     const send = async (b: string, atB: Vec2 | null, matchFirst = false): Promise<Step | null> => {
       if (kinds[classOf(b) ?? ''] !== what) { log(what === 'Walls' ? 'Pick another wall.' : 'Pick the railing again on another segment, or another railing.'); return second; }
       const args = argsFor(b, atB);
@@ -1322,7 +1325,7 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
     };
     const argsFor = (b: string, atB: Vec2 | null): Record<string, unknown> => {
       const args: Record<string, unknown> = { a, b, ...(atA ? { atA: xy(atA) } : {}), ...(atB ? { atB: xy(atB) } : {}), ...(fillet ? { radius: size() } : { distance: size() }) };
-      if (what === 'Walls' && fillet) args.line = useCad.getState().filletLine;
+      if (what === 'Walls' && fillet) args.line = connect ? 'axis' : useCad.getState().filletLine;
       return args;
     };
     const second: Step = {
@@ -1352,12 +1355,14 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
     },
   });
   const first = (): Step => ({
-    prompt: fillet
+    prompt: connect
+      ? `First line or wall, on the part to keep [Combine: ${combine ? 'Yes' : 'No'}]`
+      : fillet
       ? `First line, wall or railing (radius ${len(size())}; type a value to change) [Polyline/Axis/Inside/Outside: ${lineWord()}]`
       : `First line, wall or railing (distance ${len(size())}; type a value to change) [Polyline]`,
     want: 'pick',
-    value: (v) => { if (v >= 0) useCad.setState(fillet ? { radius: v } : { chamfer: v }); return first(); },
-    keywords: fillet ? {
+    value: (v) => { if (!connect && v >= 0) useCad.setState(fillet ? { radius: v } : { chamfer: v }); return first(); },
+    keywords: connect ? { C: () => { combine = !combine; return first(); }, COMBINE: () => { combine = !combine; return first(); } } : fillet ? {
       A: () => { useCad.setState({ filletLine: 'axis' }); return first(); }, AXIS: () => { useCad.setState({ filletLine: 'axis' }); return first(); },
       I: () => { useCad.setState({ filletLine: 'inside' }); return first(); }, INSIDE: () => { useCad.setState({ filletLine: 'inside' }); return first(); },
       O: () => { useCad.setState({ filletLine: 'outside' }); return first(); }, OUTSIDE: () => { useCad.setState({ filletLine: 'outside' }); return first(); },
@@ -1366,14 +1371,18 @@ function corner(kind: 'fillet' | 'chamfer'): Step {
     pick: (a, atA) => {
       const argsFor = (b: string, atB: Vec2) => {
         const s = useCad.getState();
-        return fillet ? { a: a.id, atA: xy(atA), b, atB: xy(atB), radius: s.radius } : { a: a.id, atA: xy(atA), b, atB: xy(atB), d1: s.chamfer, d2: s.chamfer };
+        return fillet ? { a: a.id, atA: xy(atA), b, atB: xy(atB), radius: connect ? 0 : s.radius } : { a: a.id, atA: xy(atA), b, atB: xy(atB), d1: s.chamfer, d2: s.chamfer };
       };
       return {
         prompt: 'Second line', want: 'pick',
         // The arc (or the chamfer's line) and both lines brought to it, in halftone before the click (decision 1792).
         outcome: (at) => { const u = pickedAt(at); return u && 'hit' in u ? { command: `drafting.${kind}`, args: argsFor(u.hit.id, at) } : null; },
         pick: async (b, atB) => {
-          await execute(`drafting.${kind}`, argsFor(b.id, atB));
+          const done = await execute(`drafting.${kind}`, argsFor(b.id, atB));
+          if (connect && combine && done !== null && a.id !== b.id) {
+            const r = await execute('drafting.join', { ids: [a.id, b.id] }) as { joined?: number } | null;
+            log(r?.joined ? 'Combined into one polyline.' : 'The two did not meet end to end: they were connected, not combined.');
+          }
           return null;
         },
       };
@@ -1578,6 +1587,8 @@ export const COMMANDS: CommandDef[] = [
   { names: ['SPLITELEMENT', 'SPLIT'], label: 'Split element', start: splitElement },
   { names: ['FILLET', 'F'], label: 'Fillet', start: () => corner('fillet') },
   { names: ['CHAMFER', 'CHA'], label: 'Chamfer', start: () => corner('chamfer') },
+  // Connect two lines (or walls) at their intersection, trimming or extending each: FILLET with no radius (in-app idea #320, decision 3716).
+  { names: ['CONNECT', 'CORNER', 'CON'], label: 'Connect', start: () => corner('fillet', true) },
   { names: ['HATCH', 'H', 'BHATCH'], label: 'Hatch', start: () => hatch() },
   { names: ['HATCHDRAW', 'HATCHPOINTS'], label: 'Hatch by points', start: () => hatch(true) },
   { names: ['TEXT', 'T', 'DT', 'MTEXT'], label: 'Text', start: text },
@@ -1610,6 +1621,7 @@ export function registerCommand(c: CommandDef): void {
 export const cadLog = log;
 export const cadHost = host;
 export { moved as movedShape };
+export { draw as drawShapes };
 
 // ─── Input ─────────────────────────────────────────────────────────────────
 

@@ -139,7 +139,8 @@ sealed class MepProvisions : IProvisionOpenings
     /// <summary>The run's outside: width and height across it (its insulation round it; a gas pipe its sleeve), and whether it is round.</summary>
     static (double W, double H, bool Round) Section(IModelView m, Entity run, Runs.Setting s)
     {
-        var insulation = Runs.SystemOf(m, run) is { } system ? Systems.Of(system).Insulation : 0;
+        // The run's own insulation over its system's (report #284).
+        var insulation = s.Insulation;
         if (Services.IsAir(s.Service) && run.NumOrNull("height") is { } height) return (s.Size + 2 * insulation, height + 2 * insulation, false);
         var d = Services.IsFuel(s.Service) ? s.Size + 2 * Sleeves.Gap : s.Size + 2 * insulation;
         return (d, d, true);

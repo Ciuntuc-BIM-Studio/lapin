@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Przeciągnięcie przesuwa element bez wcześniejszego zaznaczania",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "W rzutach, przekrojach, elewacjach i widokach rysunkowych: naciśnij element (także wypełniony obszar, kreskowanie lub tekst) i przeciągnij, a zostanie zaznaczony i przesunięty jednym ruchem, jak w Vectorworks. Naciśnięcie pustego miejsca nadal rozpoczyna okno zaznaczenia, Shift i Alt zachowują swoje znaczenie, Ctrl lub Cmd podczas przeciągania kopiuje, a uchwyty zaznaczonego elementu działają jak dotąd. Domyślnie wyłączone; styl w stylu Revit robi to zawsze.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Tymczasowy punkt śledzenia",
   "From (offset from a point)": "Od (przesunięcie od punktu)",
@@ -15,6 +18,22 @@ export const PL: Record<string, string> = {
   "pick the second point": "wskaż drugi punkt",
   "pick the point to take X from": "wskaż punkt, z którego brane jest X",
   "pick the point to take Y from": "wskaż punkt, z którego brane jest Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Wymiarowane według",
+  "Inner radius and width": "Promień wewnętrzny i szerokość",
+  "Outer radius and width": "Promień zewnętrzny i szerokość",
+  "Inner and outer radius": "Promień wewnętrzny i zewnętrzny",
+  "Outer radius": "Promień zewnętrzny",
+  "Round a pole": "Wokół słupa",
+  "Least tread on the inner side": "Najmniejsza szerokość stopnia po stronie wewnętrznej",
+  "Measured in from the inner edge": "Mierzona od krawędzi wewnętrznej",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: nie sprawdzane. Mierzona na krawędzi wewnętrznej lub w odległości od niej, jakiej wymagają Twoje przepisy.",
+  "Smooth underside (a helical slab)": "Gładki spód (płyta śrubowa)",
+  "Tread at the inner side": "Stopień po stronie wewnętrznej",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Warstwy od góry do dołu: ostatnia to spód sufitu.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Układ warstw (np. płyta pod izolacją) zamiast jednej płyty; każda warstwa rysowana, kreskowana i liczona osobno",
+  "The layer that carries the ceiling (the board)": "Warstwa, która niesie sufit (płyta)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Przypnij wstążkę: pozostaje otwarta pod kartami",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Odepnij wstążkę: chowa się po narzędziu lub kliknięciu poza nią i otwiera się z karty",
@@ -12583,6 +12602,68 @@ export const PL: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Zastosuj teraz i zbuduj ściany, stropy i jedno pomieszczenie na kondygnację (te same ID przy przebudowie)",
   "Leave edit mode, applying the changes in one undo step": "Wyjdź z trybu edycji, stosując zmiany w jednym kroku cofania",
   "Leave edit mode without applying": "Wyjdź z trybu edycji bez stosowania",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Etykieta osi",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Zaznacz bryłę: podświetla się w widoku 3D, gdzie to samo robi kliknięcie bryły",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Listy uwag",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Wybory oferowane przez uwagi tego projektu. Są zapisywane w eksportowanych plikach BCF i odczytywane z importowanych, aby inne programy oferowały te same. Pusta lista typów, statusów lub priorytetów przywraca listy Lapina.",
+  "Add person": "Dodaj osobę",
+  "Statuses": "Statusy",
+  "Priorities": "Priorytety",
+  "Stages": "Etapy",
+  "One per line": "Jeden w wierszu",
+  "Save as BCF…": "Zapisz jako BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Zapisane, a potem zapisane same w pliku BCF (bez uwag): Importuj BCF… w innym projekcie wczytuje zespół i wybory",
+  "Lists…": "Listy…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Osoby, którym przypisuje się uwagi, oraz oferowane typy, statusy, priorytety, etykiety i etapy; podróżują w plikach BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Między ścianami, które spotykają tę ścianę, wzdłuż jej lica",
+  "Flight from the lower storey in upper plans": "Bieg z niższej kondygnacji na rzutach wyższych",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Na rzucie kondygnacji powyżej: część schodów pod przekrojem ich własnej kondygnacji, przed linią przerwania",
+  "Sets this choice on every stair type of the project (one undo step)": "Ustawia ten wybór dla wszystkich typów schodów w projekcie (jeden krok cofania)",
+  "Apply to all stair types": "Zastosuj do wszystkich typów schodów",
+  "EQ: space equally": "EQ: rozstaw równo",
+  "EQ: show the values": "EQ: pokaż wartości",
+  "EQ needs a string of three points or more.": "EQ wymaga łańcucha z trzech punktów lub więcej.",
+  "Choose continuous, dashed or halftone.": "Wybierz ciągłą, przerywaną lub półtonową.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Punkt między końcami nie jest do niczego przypięty: nie ma tam czego przesunąć.",
+  "A point between the ends holds on the same element as an end, which stays.": "Punkt między końcami jest przypięty do tego samego elementu co koniec, który zostaje na miejscu.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Punkt między końcami jest przypięty do elementu przypiętego też w innym punkcie: nie może przesunąć się na dwa sposoby.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Doprowadza dwie linie lub ściany do miejsca, w którym się spotykają: każda jest przycinana lub wydłużana do narożnika (Combine łączy je w jedną polilinię)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Widoczność warstw",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Kliknij obiekt, aby ukryć lub zablokować całą jego warstwę; po najechaniu warstwa najpierw się podświetla",
+  "Invisible": "Niewidoczna",
+  "Visible": "Widoczna",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Kliknięcie ukrywa całą warstwę obiektu (pokaż ją ponownie w oknie Warstwy na pasku stanu)",
+  "A click locks the object's whole layer: it stays shown": "Kliknięcie blokuje całą warstwę obiektu: pozostaje widoczna",
+  "A click shows and unlocks the object's whole layer": "Kliknięcie pokazuje i odblokowuje całą warstwę obiektu",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Odręcznie",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Rysuj myszą bez przytrzymywania przycisku: kliknij, przesuń, kliknij ponownie; punkt jest zachowywany co długość odcinka, z wygładzaniem",
+  "Low": "Niska",
+  "High": "Wysoka",
+  "A shorter segment: more points, closer to the hand": "Krótszy odcinek: więcej punktów, wierniej niż ręka",
+  "Segment length: a point is kept each time the mouse has moved this far": "Długość odcinka: punkt jest zachowywany za każdym razem, gdy mysz przesunie się tak daleko",
+  "A longer segment: fewer points, a simpler line": "Dłuższy odcinek: mniej punktów, prostsza linia",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Wygładzanie: jak wiernie linia podąża za myszą (brak: polilinia jak narysowana; więcej: krzywa przez mniej punktów)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Dodaj separator",
+  "Add a divider after": "Dodaj separator po",
+  "Add a named divider…": "Dodaj nazwany separator…",
+  "Add a named divider after…": "Dodaj nazwany separator po…",
+  "Name the divider": "Nazwa separatora",
+  "Divider name": "Nazwa separatora",
+  "Rename the divider…": "Zmień nazwę separatora…",
+  "Remove the divider": "Usuń separator",
+  "New tab…": "Nowa karta…",
+  "Rename the tab…": "Zmień nazwę karty…",
+  "Rename the tab": "Zmień nazwę karty",
+  "Remove the tab": "Usuń kartę",
+  "Floating toolbar tabs": "Karty pływającego paska narzędzi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

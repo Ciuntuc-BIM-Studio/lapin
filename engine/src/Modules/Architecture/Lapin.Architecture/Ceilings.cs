@@ -24,6 +24,11 @@ public sealed record CeilingSpec(
     public static readonly string[] Systems = ["grid", "plain"];
     public static readonly string[] Placements = ["slab", "floor"];
     public const double DefaultHeight = 2.7;
+    /// <summary>
+    /// The thickest a ceiling's board, or its layers together, can be (in-app report #328: insulation 500 mm deep in a ceiling;
+    /// it was 100 mm). A type of old reads as it did: nothing it held was over the old cap.
+    /// </summary>
+    public const double MaxThickness = 1.0;
 
     /// <summary>How deep the ceiling is from its underside to its top: a board's thickness; a grid's tees or its tiles on them, the deeper.</summary>
     public double Depth => System == "plain" ? Thickness : Math.Max(GridDepth, 0.003 + Thickness);
@@ -42,7 +47,7 @@ public sealed record CeilingSpec(
             {
                 System = Systems.Contains(s.System) ? s.System : "grid",
                 TileWidth = Math.Clamp(s.TileWidth, 0.1, 3), TileLength = Math.Clamp(s.TileLength, 0.1, 3),
-                Thickness = Math.Clamp(s.Thickness, 0.005, 0.1), GridWidth = Math.Clamp(s.GridWidth, 0.005, 0.1), GridDepth = Math.Clamp(s.GridDepth, 0.01, 0.2),
+                Thickness = Math.Clamp(s.Thickness, 0.005, MaxThickness), GridWidth = Math.Clamp(s.GridWidth, 0.005, 0.1), GridDepth = Math.Clamp(s.GridDepth, 0.01, 0.2),
                 HangerSpacing = Math.Clamp(s.HangerSpacing, 0.3, 3),
                 // The defaults kept as nothing, so a type reads as before.
                 Placement = s.Placement == "floor" ? "floor" : null,
@@ -60,6 +65,8 @@ public sealed record CeilingSpec(
 /// <see cref="CeilingSpec"/>); its grid laid from <c>origin</c> (by default centred, so the border tiles are
 /// even) and its cells' <c>fixtures</c>: light panels and air diffusers, one per cell, placed by a click or
 /// laid out every so many cells. Exported as IfcCovering CEILING.
+/// A plain ceiling's type may hold layers (in-app report #328, decision 3708): an IfcMaterialLayerSet of its own, as a floor
+/// type's, listed from the top down; each ceiling of it a usage (AXIS3, NEGATIVE from its layers' top), built up from its underside.
 /// </summary>
 public static class Ceilings
 {
@@ -91,16 +98,27 @@ public static class Ceilings
             var spec = CeilingSpec.From(a["spec"]) ?? throw new CommandException("The ceiling type cannot be read.");
             // `mark` and `params` (issues #146, #147): the new type's mark and parameters, in the same step.
             var given = NewTypeArgs.Read(a, TypeClass);
-            return NewTypeArgs.Made(ctx, CreateType(ctx, spec), given);
+            var layers = LayersArg(a, spec);
+            if (layers != null) spec = spec with { Thickness = layers.Sum(l => l.Thickness) };
+            var type = CreateType(ctx, spec);
+            if (layers != null) LayerSets.Attach(ctx, type, layers);
+            return NewTypeArgs.Made(ctx, type, given);
         });
         r.Command("updateCeilingType", "Change ceiling type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["id"], TypeClass);
             var spec = CeilingSpec.From(a["spec"]) ?? throw new CommandException("The ceiling type cannot be read.");
             EnsureMaterials(ctx, spec);
+            // Its layers (report #328): those given, none when an empty list or a grid system; else as they were.
+            var layers = LayersArg(a, spec);
+            var drop = spec.System != "plain" || (a.ContainsKey("layers") && layers == null);
+            if (layers != null) LayerSets.Rewrite(ctx, type, layers);
+            else if (drop && LayerSets.Of(ctx.Model, type.Id) is { } set) ctx.Remove(set.Id);
+            if (LayerSets.Of(ctx.Model, type.Id) is { } kept) spec = spec with { Thickness = Math.Clamp(Layers.Read(kept).Sum(l => l.Thickness), 0.005, CeilingSpec.MaxThickness) };
             var attrs = type.CloneAttrs();
             attrs["spec"] = spec.ToJson();
             ctx.Replace(type.With(name: spec.Name, attrs: attrs));
+            foreach (var c in ctx.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(x => x.Class == Class).ToList()) LayOut(ctx, c, ctx.Model.Get(type.Id)!);
             return null;
         });
 
@@ -152,7 +170,7 @@ public static class Ceilings
             var ceiling = new Entity(ctx.NewId(), Class, $"Ceiling {Numbering.Next(ctx.Model.OfClass(Class))}", attrs, "CEILING");
             ctx.Add(ceiling);
             Spatial.Contain(ctx, storeyId, ceiling.Id);
-            ctx.Relate(IfcClass.RelDefinesByType, type.Id, ceiling.Id);
+            SetType(ctx, ceiling, type);
             return new JsonObject { ["id"] = ceiling.Id };
         });
 
@@ -181,8 +199,8 @@ public static class Ceilings
             if (a.ContainsKey("origin")) { if (a["origin"] is JsonArray o && o.Count == 2) attrs["origin"] = o.DeepClone(); else attrs.Remove("origin"); }
             // The grid's own turn (degrees) on top of the type's rotation; null: the type's alone.
             if (a.ContainsKey(TurnKey)) { if (Json.Number(a[TurnKey]) is { } turn && Math.Abs(turn) > 1e-9) attrs[TurnKey] = turn; else attrs.Remove(TurnKey); }
-            if ((string?)a["typeId"] is { } tid) ctx.Relate(IfcClass.RelDefinesByType, Spatial.Require(ctx.Model, tid, TypeClass).Id, c.Id);
             ctx.Replace(c.With(attrs: attrs));
+            if ((string?)a["typeId"] is { } tid) SetType(ctx, ctx.Model.Get(c.Id)!, Spatial.Require(ctx.Model, tid, TypeClass));
             return null;
         });
 
@@ -246,6 +264,42 @@ public static class Ceilings
 
     public static CeilingSpec SpecOf(IModelView m, Entity c) =>
         (m.RelatingOf(c.Id, IfcClass.RelDefinesByType) is { } t ? CeilingSpec.From(t.Attrs["spec"]) : null) ?? CeilingSpec.Default();
+
+    /// <summary>
+    /// A type's layers as a command gives them (report #328): null when none are given or the list is empty. Only a plain
+    /// (continuous) ceiling holds layers; together no thicker than <see cref="CeilingSpec.MaxThickness"/>.
+    /// </summary>
+    static IReadOnlyList<LayerSpec>? LayersArg(JsonObject a, CeilingSpec spec)
+    {
+        if (a["layers"] is not JsonArray { Count: > 0 } given) return null;
+        if (spec.System != "plain") throw new CommandException("Only a continuous (plasterboard) ceiling holds layers: a grid's tiles lie in its cells.");
+        var layers = LayerSets.Parse(given, "A ceiling type");
+        LayerSets.Validate(layers, "A ceiling type");
+        if (layers.Sum(l => l.Thickness) > CeilingSpec.MaxThickness + 1e-9)
+            throw new CommandException($"A ceiling's layers together are at most {LayerSets.Millimetres(CeilingSpec.MaxThickness)} mm thick.");
+        return layers;
+    }
+
+    /// <summary>The ceiling of a type: its usage of the type's layers (none when it has none), from their top down to its underside.</summary>
+    public static void SetType(IEdit edit, Entity ceiling, Entity type)
+    {
+        edit.Relate(IfcClass.RelDefinesByType, type.Id, ceiling.Id);
+        LayOut(edit, edit.Model.Get(ceiling.Id)!, type);
+    }
+
+    static void LayOut(IEdit edit, Entity ceiling, Entity type) =>
+        LayerSets.LayOut(edit, ceiling, type, "AXIS3", (layers, negative) => negative ? layers.Sum(l => l.Thickness) : 0, negativeWhenNew: true);
+
+    /// <summary>
+    /// A plain ceiling's layers as bands over its underside (report #328), the first listed on top; null when its type has none
+    /// (or it is a grid). Measured from the lowest, so a usage turned over still builds up from the underside.
+    /// </summary>
+    public static IReadOnlyList<LayerBand>? Bands(IModelView m, Entity c, CeilingSpec spec)
+    {
+        if (spec.System != "plain" || LayerSets.BandsOf(m, c.Id) is not { Count: > 0 } bands) return null;
+        var low = bands.Min(b => b.From);
+        return bands.Select(b => b with { From = b.From - low, To = b.To - low }).ToList();
+    }
 
     static Entity CreateType(ICommandContext ctx, CeilingSpec spec)
     {
@@ -373,7 +427,14 @@ public static class Ceilings
         // Its own holes (audit S4): islands of its outline; a plain board is built round them, the rest cut by them below.
         var holes = OutlineHoles.Built(c);
         plan.AddRange(holes.Select(h => new PlanItem("overhead", true, h)));
-        if (spec.System == "plain")
+        if (Bands(m, c, spec) is { } bands)
+        {
+            // Layered (report #328): a body per layer, round its holes, from the underside up.
+            foreach (var b in bands)
+                if (b.To - b.From > 1e-9 && Prism.ExtrudeFootprint(ccw, holes, z + b.From, b.To - b.From, b.Name) is { } layer)
+                    parts.Add(new GeometryPart(b.Name, Materials.ColorOf(m, b.Material), layer, b.Material, $"layer:{b.Index}"));
+        }
+        else if (spec.System == "plain")
         {
             if (Prism.ExtrudeFootprint(ccw, holes, z, spec.Thickness, "board") is { } board)
                 parts.Add(new GeometryPart("Board", spec.TileColor, board, tileMat, "tiles"));
@@ -460,7 +521,22 @@ public static class Ceilings
         // Exactly, its arcs as arcs (forum topic 97).
         var area = Slabs.Area(c) - OutlineHoles.Area(c);
         var perimeter = Slabs.Perimeter(c);
-        yield return new QuantitySet("Qto_CoveringBaseQuantities", [new("Width", spec.Thickness, "LENGTH"), new("GrossArea", area, "AREA"), new("NetArea", area, "AREA")]);
+        var bands = Bands(m, c, spec);
+        var width = bands != null ? bands.Max(b => b.To) : spec.Thickness;
+        yield return new QuantitySet("Qto_CoveringBaseQuantities", [new("Width", width, "LENGTH"), new("GrossArea", area, "AREA"), new("NetArea", area, "AREA")]);
+        // Each layer (report #328): its thickness, area and volume, as a floor's layers are measured; one of no thickness its area alone.
+        foreach (var b in bands ?? [])
+        {
+            var parts = g?.Parts.Where(p => p.Key == $"layer:{b.Index}").ToList() ?? [];
+            var t = b.To - b.From;
+            var v = parts.Sum(p => Measure.Volume(p.Solid));
+            yield return new QuantitySet("Lapin_CeilingLayerQuantities",
+            [
+                new("Width", t, "LENGTH"),
+                new("NetArea", t > 1e-9 ? v / t : area, "AREA", "Net area"),
+                new("NetVolume", v, "VOLUME", "Net volume"),
+            ], $"layer:{b.Index}", b.Name, b.Material);
+        }
         yield return new QuantitySet("Lapin_CeilingQuantities",
         [
             new("Perimeter", perimeter, "LENGTH"), new("WholeTiles", spec.System == "grid" ? grid.WholeCells().Count() - fixtures.Count : 0, "COUNT", "Whole tiles"),

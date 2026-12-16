@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Dra flyttar ett element utan att markera det först",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "I planer, sektioner, fasader och ritvyer: tryck på ett element (även en fylld yta, en skraffering eller en text) och dra, så markeras och flyttas det i ett enda grepp, som i Vectorworks. Ett tryck på tom yta startar fortfarande ett markeringsfönster, Skift och Alt behåller sin betydelse, Ctrl eller Cmd under dragningen kopierar, och handtagen på ett markerat element fungerar som förut. Av som standard; Revit-liknande stil gör det alltid.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Tillfällig spårningspunkt",
   "From (offset from a point)": "Från (förskjutning från en punkt)",
@@ -13,6 +16,22 @@ export const SV: Record<string, string> = {
   "pick the second point": "välj den andra punkten",
   "pick the point to take X from": "välj punkten X hämtas från",
   "pick the point to take Y from": "välj punkten Y hämtas från",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Dimensionerad efter",
+  "Inner radius and width": "Innerradie och bredd",
+  "Outer radius and width": "Ytterradie och bredd",
+  "Inner and outer radius": "Inner- och ytterradie",
+  "Outer radius": "Ytterradie",
+  "Round a pole": "Runt en spindel",
+  "Least tread on the inner side": "Minsta steglängd på insidan",
+  "Measured in from the inner edge": "Mätt från innerkanten",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: kontrolleras inte. Mätt vid innerkanten eller så långt från den som dina regler kräver.",
+  "Smooth underside (a helical slab)": "Slät undersida (spiralformad platta)",
+  "Tread at the inner side": "Steglängd på insidan",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Skikt uppifrån och ned: det sista är takets undersida.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "En skiktuppbyggnad (t.ex. en skiva under isolering) i stället för en enda skiva; varje skikt ritas, skrafferas och mäts för sig",
+  "The layer that carries the ceiling (the board)": "Skiktet som bär taket (skivan)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fäst menyfliken: den förblir öppen under flikarna",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Lossa menyfliken: den döljs efter ett verktyg eller ett klick utanför och öppnas från sin flik",
@@ -18760,6 +18779,68 @@ export const SV: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Tillämpa nu och bygg väggarna, bjälklagen och ett rum per våning (samma ID:n vid ombyggnad)",
   "Leave edit mode, applying the changes in one undo step": "Lämna redigeringsläget och tillämpa ändringarna i ett ångra-steg",
   "Leave edit mode without applying": "Lämna redigeringsläget utan att tillämpa",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Axelns beteckning",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Markera kroppen: den lyser upp i 3D-vyn, där ett klick på en kropp gör detsamma",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Anmärkningslistor",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "De val som projektets anmärkningar erbjuder. De skrivs till de BCF-filer det exporterar och läses från dem det importerar, så att andra program erbjuder samma. En tom lista med typer, statusar eller prioriteter ger tillbaka Lapins egna.",
+  "Add person": "Lägg till person",
+  "Statuses": "Statusar",
+  "Priorities": "Prioriteter",
+  "Stages": "Skeden",
+  "One per line": "En per rad",
+  "Save as BCF…": "Spara som BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Sparade, sedan skrivna ensamma som en BCF-fil (ingen anmärkning): Importera BCF… i ett annat projekt läser teamet och valen",
+  "Lists…": "Listor…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Personerna som anmärkningar tilldelas och de typer, statusar, prioriteter, etiketter och skeden som erbjuds; de följer med i BCF-filerna",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Mellan väggarna som möter denna, längs dess yta",
+  "Flight from the lower storey in upper plans": "Lopp från våningen under i planer ovanför",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "I en plan av våningen ovanför: den del av trappan som ligger under snittet i dess egen våning, före brytlinjen",
+  "Sets this choice on every stair type of the project (one undo step)": "Sätter detta val på alla trapptyper i projektet (ett ångra-steg)",
+  "Apply to all stair types": "Använd för alla trapptyper",
+  "EQ: space equally": "EQ: fördela lika",
+  "EQ: show the values": "EQ: visa värdena",
+  "EQ needs a string of three points or more.": "EQ behöver en kedja med tre punkter eller fler.",
+  "Choose continuous, dashed or halftone.": "Välj heldragen, streckad eller halvton.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "En punkt mellan ändarna hänger inte på något: det finns inget att flytta där.",
+  "A point between the ends holds on the same element as an end, which stays.": "En punkt mellan ändarna hänger på samma element som en ände, som står kvar.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "En punkt mellan ändarna hänger på ett element som även hänger på en annan punkt: det kan inte flyttas på två sätt.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "För två linjer eller väggar fram till där de möts: var och en trimmas eller förlängs till hörnet (Combine slår ihop dem till en polylinje)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Lagersynlighet",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Klicka på ett objekt för att dölja eller låsa hela dess lager; när du pekar på det lyses lagret upp först",
+  "Invisible": "Osynlig",
+  "Visible": "Synlig",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ett klick döljer objektets hela lager (visa det igen i lagermenyn i statusfältet)",
+  "A click locks the object's whole layer: it stays shown": "Ett klick låser objektets hela lager: det förblir synligt",
+  "A click shows and unlocks the object's whole layer": "Ett klick visar och låser upp objektets hela lager",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Frihand",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Rita med musen utan att hålla ned en knapp: klicka, flytta, klicka igen; en punkt sparas för varje segmentlängd, med utjämning",
+  "Low": "Låg",
+  "High": "Hög",
+  "A shorter segment: more points, closer to the hand": "Ett kortare segment: fler punkter, närmare handen",
+  "Segment length: a point is kept each time the mouse has moved this far": "Segmentlängd: en punkt sparas varje gång musen har rört sig så långt",
+  "A longer segment: fewer points, a simpler line": "Ett längre segment: färre punkter, en enklare linje",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Utjämning: hur nära linjen följer musen (ingen: en polylinje som ritad; mer: en spline genom färre punkter)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Lägg till en avdelare",
+  "Add a divider after": "Lägg till en avdelare efter",
+  "Add a named divider…": "Lägg till en namngiven avdelare…",
+  "Add a named divider after…": "Lägg till en namngiven avdelare efter…",
+  "Name the divider": "Namn på avdelaren",
+  "Divider name": "Avdelarens namn",
+  "Rename the divider…": "Byt namn på avdelaren…",
+  "Remove the divider": "Ta bort avdelaren",
+  "New tab…": "Ny flik…",
+  "Rename the tab…": "Byt namn på fliken…",
+  "Rename the tab": "Byt namn på fliken",
+  "Remove the tab": "Ta bort fliken",
+  "Floating toolbar tabs": "Flikar i det flytande verktygsfältet",
 };
 
 /** Phrases with a number or a name in them. */

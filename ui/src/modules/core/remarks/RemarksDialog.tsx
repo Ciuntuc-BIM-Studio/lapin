@@ -17,15 +17,16 @@
 import { confirmAction } from '../../../shell/prompts';
 import { backdropClose } from '../../../shell/Dialog';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Download, Eye, FileText, MessageSquare, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { Camera, Download, Eye, FileText, ListChecks, MessageSquare, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { useSession } from '../../../engine/session';
 import { useCamera } from '../../../viewport/camera';
 import {
-  ANY, assigneesOf, author, commentRemark, createRemark, deleteRemarks, documentLabel, exportBcf, filterRemarks, found, importBcf, listRemarks, noFilter, openViewpoint,
+  ANY, assigneesOf, author, commentRemark, createRemark, deleteRemarks, documentLabel, exportBcf, filterRemarks, found, importBcf, listRemarks, nameOf, noFilter, openViewpoint, personId,
   placeInFront, remarkDocuments, retakeViewpoint, setAuthor, snapshotOf, updateRemark, viewpointNow, when, withDocument, type DocumentChoice, type Filter, type NewRemark, type RemarkList,
 } from './remarks';
 import { PendingDialog } from '../PendingDialog';
+import { RemarkListsDialog } from './RemarkListsDialog';
 import { choicesFor, issueInfo, personName, rightsOf, statusesFor, type IssueInfo } from './issues';
 import { syncIssues } from '../../../engine/remote';
 
@@ -94,6 +95,7 @@ export function RemarksDialog() {
   const [info, setInfo] = useState<IssueInfo | null>(null);
   const [choices, setChoices] = useState<DocumentChoice[]>([]);
   const [draftDocs, setDraftDocs] = useState<string[]>([]);
+  const [editingLists, setEditingLists] = useState(false);
   const close = () => useUi.setState({ dialog: null });
 
   // Only the latest list is kept (one asked before it, answering late, is dropped).
@@ -136,7 +138,9 @@ export function RemarksDialog() {
   const startNew = () => {
     setCreating(true);
     setCurrent(null);
-    setDraft(blank);
+    // The project's first type and status, its Normal priority (else its first): its lists may not hold Lapin's.
+    setDraft(data ? { ...blank, type: data.types.includes(blank.type) ? blank.type : data.types[0] ?? blank.type, status: data.statuses.includes(blank.status) ? blank.status : data.statuses[0] ?? blank.status,
+      priority: data.priorities.includes(blank.priority) ? blank.priority : data.priorities[0] ?? blank.priority } : blank);
     const can = view === '3d' && hasCamera;
     setWithView(can);
     setPreview(can ? useCamera.getState().api?.snapshot(640) ?? null : null);
@@ -179,7 +183,7 @@ export function RemarksDialog() {
   const types = choicesFor(info, info?.extensions?.types, data.types);
   const priorities = choicesFor(info, info?.extensions?.priorities, data.priorities);
   const people = Object.entries(info?.people ?? {}).sort((a, b) => a[1].localeCompare(b[1]));
-  const who = (x: string | undefined) => personName(info, x);
+  const who = (x: string | undefined) => (linked ? personName(info, x) : nameOf(data.people, x));
   const fieldsOff = busy || !can.edit || can.statusOnly;
   const assignee = (value: string, onChange: (v: string) => void, disabled: boolean) => linked && people.length > 0
     ? <select value={value} onChange={(e) => onChange(e.target.value)} aria-label="Assigned to" disabled={disabled}>
@@ -187,7 +191,11 @@ export function RemarksDialog() {
         {value && !people.some(([e]) => e === value.toLowerCase()) && <option value={value} data-no-i18n>{value}</option>}
         {people.map(([email, name]) => <option key={email} value={email} data-no-i18n>{name}</option>)}
       </select>
-    : null;
+    // The project's people (forum topic 500): offered as the field is typed, any other name still allowed.
+    : !linked && data.people.length > 0
+      ? <input list="remark-people" defaultValue={value} key={`p${remark?.id ?? 'new'}${remark?.modifiedDate ?? ''}`} disabled={disabled} aria-label="Assigned to"
+          onChange={(e) => !remark && onChange(e.target.value)} onBlur={(e) => remark && e.target.value !== value && onChange(e.target.value)} />
+      : null;
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide remarks" role="dialog" aria-label="Remarks" onClick={(e) => e.stopPropagation()}>
@@ -206,11 +214,14 @@ export function RemarksDialog() {
               <option value="3.0">BCF 3.0</option>
             </select>
           </span>
+          {!linked && <button type="button" className="btn" data-remarks="lists" onClick={() => setEditingLists(true)} disabled={busy} title="The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files"><ListChecks size={13} /> Lists…</button>}
           <span className="grow" />
           {linked
             ? <span className="muted small" data-remarks="synced">{info?.syncedAt ? <><span>Synced</span> {when(info.syncedAt)}</> : <span>Not synced yet</span>}{(info?.pending ?? 0) > 0 && <> · <span className="badge">{info!.pending} not sent</span></>}</span>
             : <label className="row small"><span className="muted">Your name</span><input value={me} onChange={(e) => nameMe(e.target.value)} placeholder="On what you write" aria-label="Your name" style={{ width: 120 }} /></label>}
         </div>
+        <datalist id="remark-people">{data.people.map((p) => <option key={personId(p)} value={personId(p)} data-no-i18n>{p.role ? `${p.name} · ${p.role}` : p.name}</option>)}</datalist>
+        {editingLists && <RemarkListsDialog lists={data} version={version} onClose={() => setEditingLists(false)} onSaved={() => void reload()} />}
         <div className="remarks-filters">
           <input value={filter.text} onChange={(e) => setFilter({ ...filter, text: e.target.value })} placeholder="Search…" aria-label="Search remarks" />
           <Choice value={filter.status} choices={data.statuses} onChange={(v) => setFilter({ ...filter, status: v })} label="Status filter" any="Any status" />
@@ -251,7 +262,7 @@ export function RemarksDialog() {
                   <label className="row"><span className="muted small loc-label">Priority</span><Choice value={draft.priority} choices={priorities} onChange={(v) => setDraft({ ...draft, priority: v })} label="Priority" /></label>
                   <label className="row"><span className="muted small loc-label">Assigned to</span>{assignee(draft.assignedTo, (v) => setDraft({ ...draft, assignedTo: v }), false) ?? <input value={draft.assignedTo} onChange={(e) => setDraft({ ...draft, assignedTo: e.target.value })} aria-label="Assigned to" />}</label>
                   <label className="row"><span className="muted small loc-label">Due</span><input type="date" value={draft.dueDate.slice(0, 10)} onChange={(e) => setDraft({ ...draft, dueDate: e.target.value ? `${e.target.value}T00:00:00Z` : '' })} aria-label="Due date" /></label>
-                  <label className="row"><span className="muted small loc-label">Labels</span><input value={draft.labels.join(', ')} onChange={(e) => setDraft({ ...draft, labels: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} placeholder="Comma-separated" aria-label="Labels" /></label>
+                  <label className="row"><span className="muted small loc-label">Labels</span><input value={draft.labels.join(', ')} onChange={(e) => setDraft({ ...draft, labels: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} placeholder={data.labels.length ? data.labels.join(', ') : 'Comma-separated'} aria-label="Labels" /></label>
                 </div>
                 <div className="row"><span className="muted small loc-label">Documents</span><DocumentsField documents={draftDocs} choices={choices} onChange={setDraftDocs} /></div>
                 <label className="row small"><input type="checkbox" checked={withView && inThreeD} disabled={!inThreeD} onChange={(e) => setWithView(e.target.checked)} /> With the 3D view: its camera, the selection, the section box, a snapshot</label>
@@ -276,7 +287,7 @@ export function RemarksDialog() {
                   <label className="row"><span className="muted small loc-label">Type</span><Choice value={remark.type ?? ''} choices={types} onChange={(v) => void field('type', v)} label="Type" disabled={fieldsOff} /></label>
                   <label className="row"><span className="muted small loc-label">Assigned to</span>{assignee(remark.assignedTo ?? '', (v) => void field('assignedTo', v), fieldsOff) ?? <input defaultValue={remark.assignedTo ?? ''} disabled={fieldsOff} key={`a${remark.id}${remark.modifiedDate}`} onBlur={(e) => e.target.value !== (remark.assignedTo ?? '') && void field('assignedTo', e.target.value)} aria-label="Assigned to" />}</label>
                   <label className="row"><span className="muted small loc-label">Due</span><input type="date" disabled={fieldsOff} defaultValue={remark.dueDate?.slice(0, 10) ?? ''} key={`d${remark.id}${remark.modifiedDate}`} onChange={(e) => void field('dueDate', e.target.value ? `${e.target.value}T00:00:00Z` : '')} aria-label="Due date" /></label>
-                  <label className="row"><span className="muted small loc-label">Labels</span><input disabled={fieldsOff} defaultValue={remark.labels.join(', ')} key={`l${remark.id}${remark.modifiedDate}`} onBlur={(e) => e.target.value !== remark.labels.join(', ') && void labels(e.target.value)} aria-label="Labels" placeholder={linked && info?.extensions?.labels?.length ? info.extensions.labels.join(', ') : undefined} /></label>
+                  <label className="row"><span className="muted small loc-label">Labels</span><input disabled={fieldsOff} defaultValue={remark.labels.join(', ')} key={`l${remark.id}${remark.modifiedDate}`} onBlur={(e) => e.target.value !== remark.labels.join(', ') && void labels(e.target.value)} aria-label="Labels" placeholder={linked && info?.extensions?.labels?.length ? info.extensions.labels.join(', ') : data.labels.length ? data.labels.join(', ') : undefined} /></label>
                 </div>
                 <div className="row"><span className="muted small loc-label">Documents</span><DocumentsField documents={remark.documents ?? []} choices={choices} onChange={(next) => void tie(next)} disabled={fieldsOff} /></div>
                 {(remark.referenceLinks ?? []).some((l) => !/^lapin-document:/i.test(l)) && (

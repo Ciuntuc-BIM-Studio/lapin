@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "拖动即可移动元素,无需先选择",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "在平面、剖面、立面和绘图视图中:按住元素(包括填充区域、填充图案或文字)并拖动,即可像 Vectorworks 那样一次操作完成选择和移动。在空白处按下仍然开始框选,Shift 和 Alt 保持原有作用,拖动时按 Ctrl 或 Cmd 为复制,已选元素的夹点照常工作。默认关闭;类 Revit 样式始终如此。",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "临时追踪点",
   "From (offset from a point)": "自(从某点偏移)",
@@ -15,6 +18,22 @@ export const ZH: Record<string, string> = {
   "pick the second point": "指定第二点",
   "pick the point to take X from": "指定取 X 的点",
   "pick the point to take Y from": "指定取 Y 的点",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "尺寸依据",
+  "Inner radius and width": "内半径和宽度",
+  "Outer radius and width": "外半径和宽度",
+  "Inner and outer radius": "内半径和外半径",
+  "Outer radius": "外半径",
+  "Round a pole": "围绕中柱",
+  "Least tread on the inner side": "内侧最小踏步宽度",
+  "Measured in from the inner edge": "从内边缘起测量",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0：不检查。在内边缘处测量，或按您的规范要求距内边缘一定距离处测量。",
+  "Smooth underside (a helical slab)": "底面平滑（螺旋板）",
+  "Tread at the inner side": "内侧踏步宽度",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "各层自上而下：最后一层是吊顶的底面。",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "用分层构造（例如保温层下的一块板）代替单块板；每层分别绘制、填充和计量",
+  "The layer that carries the ceiling (the board)": "承托吊顶的层（板）",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "固定功能区：它在选项卡下方保持打开",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "取消固定功能区：使用工具或在外部单击后它会隐藏，并从其选项卡打开",
@@ -12576,6 +12595,68 @@ export const ZH: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "立即应用并生成墙、楼板和每层一个房间（重新生成时 ID 不变）",
   "Leave edit mode, applying the changes in one undo step": "退出编辑模式，以一个撤销步骤应用修改",
   "Leave edit mode without applying": "退出编辑模式而不应用",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "轴线标签",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "选择实体：它会在三维视图中高亮，在三维视图中点击实体效果相同",
+  // The remark lists (forum topic 500).
+  "Remark lists": "批注列表",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "本项目批注提供的选项。它们写入导出的 BCF 文件，并从导入的文件中读取，使其他程序提供相同的选项。类型、状态或优先级列表为空时恢复 Lapin 自带的列表。",
+  "Add person": "添加人员",
+  "Statuses": "状态",
+  "Priorities": "优先级",
+  "Stages": "阶段",
+  "One per line": "每行一项",
+  "Save as BCF…": "另存为 BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "已保存，然后单独写成 BCF 文件（不含批注）：在另一个项目中“导入 BCF…”即可读取团队和选项",
+  "Lists…": "列表…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "批注所指派的人员以及提供的类型、状态、优先级、标签和阶段；它们随 BCF 文件一起传递",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "在与此墙相交的墙之间，沿其表面",
+  "Flight from the lower storey in upper plans": "上层平面中来自下层楼层的梯段",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "在上一楼层的平面中：楼梯位于其所在楼层剖切面以下、折断线之前的部分",
+  "Sets this choice on every stair type of the project (one undo step)": "将此选项应用于项目的所有楼梯类型（一步撤销）",
+  "Apply to all stair types": "应用于所有楼梯类型",
+  "EQ: space equally": "EQ：等距分布",
+  "EQ: show the values": "EQ：显示数值",
+  "EQ needs a string of three points or more.": "EQ 需要三个或更多点的尺寸串。",
+  "Choose continuous, dashed or halftone.": "请选择实线、虚线或淡显。",
+  "A point between the ends holds on nothing: there is nothing to move there.": "两端之间的某个点未附着于任何对象：那里没有可移动的东西。",
+  "A point between the ends holds on the same element as an end, which stays.": "两端之间的某个点附着于与一端相同的元素，而该端保持不动。",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "两端之间的某个点附着于一个在另一点也被附着的元素：它无法朝两个方向移动。",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "将两条线或两面墙带到相交处:各自被修剪或延伸到转角(Combine 会把它们合并为一条多段线)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "图层可见性",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "点击对象即可隐藏或锁定其整个图层;指针悬停时先高亮该图层",
+  "Invisible": "不可见",
+  "Visible": "可见",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "点击会隐藏该对象的整个图层(可在状态栏的图层弹出菜单中重新显示)",
+  "A click locks the object's whole layer: it stays shown": "点击会锁定该对象的整个图层:它仍然显示",
+  "A click shows and unlocks the object's whole layer": "点击会显示并解锁该对象的整个图层",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "手绘",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "无需按住按钮即可用鼠标绘制:点击、移动、再次点击;每隔一个线段长度保留一个点,可平滑",
+  "Low": "低",
+  "High": "高",
+  "A shorter segment: more points, closer to the hand": "更短的线段:点更多,更贴近手的轨迹",
+  "Segment length: a point is kept each time the mouse has moved this far": "线段长度:鼠标每移动这么远就保留一个点",
+  "A longer segment: fewer points, a simpler line": "更长的线段:点更少,线条更简单",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "平滑:线条跟随鼠标的紧密程度(无:按所画的多段线;更强:穿过更少点的样条)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "添加分隔线",
+  "Add a divider after": "在后面添加分隔线",
+  "Add a named divider…": "添加带名称的分隔线…",
+  "Add a named divider after…": "在后面添加带名称的分隔线…",
+  "Name the divider": "分隔线名称",
+  "Divider name": "分隔线名称",
+  "Rename the divider…": "重命名分隔线…",
+  "Remove the divider": "删除分隔线",
+  "New tab…": "新建标签页…",
+  "Rename the tab…": "重命名标签页…",
+  "Rename the tab": "重命名标签页",
+  "Remove the tab": "删除标签页",
+  "Floating toolbar tabs": "浮动工具栏的标签页",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

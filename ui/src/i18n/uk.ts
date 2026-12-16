@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Перетягування переміщує елемент без попереднього вибору",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "У планах, розрізах, фасадах і кресленнях: натисніть на елемент (зокрема на заповнену ділянку, штрихування або текст) і потягніть, і його буде вибрано та переміщено одним рухом, як у Vectorworks. Натискання на порожнє місце, як і раніше, починає рамку вибору, Shift і Alt зберігають своє значення, Ctrl або Cmd під час перетягування копіює, а ручки вибраного елемента працюють як раніше. За замовчуванням вимкнено; стиль у дусі Revit робить це завжди.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Тимчасова точка відстеження",
   "From (offset from a point)": "Від (зсув від точки)",
@@ -15,6 +18,22 @@ export const UK: Record<string, string> = {
   "pick the second point": "вкажіть другу точку",
   "pick the point to take X from": "вкажіть точку, звідки береться X",
   "pick the point to take Y from": "вкажіть точку, звідки береться Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Розміри за",
+  "Inner radius and width": "Внутрішній радіус і ширина",
+  "Outer radius and width": "Зовнішній радіус і ширина",
+  "Inner and outer radius": "Внутрішній і зовнішній радіус",
+  "Outer radius": "Зовнішній радіус",
+  "Round a pole": "Навколо стійки",
+  "Least tread on the inner side": "Мінімальна проступ з внутрішнього боку",
+  "Measured in from the inner edge": "Вимірюється від внутрішнього краю",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: не перевіряється. Вимірюється по внутрішньому краю або на такій відстані від нього, як вимагають ваші норми.",
+  "Smooth underside (a helical slab)": "Гладкий низ (гвинтова плита)",
+  "Tread at the inner side": "Проступ з внутрішнього боку",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Шари згори вниз: останній — нижня поверхня стелі.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Багатошарова конструкція (наприклад, плита під утеплювачем) замість однієї плити; кожен шар креслиться, штрихується й рахується окремо",
+  "The layer that carries the ceiling (the board)": "Шар, що несе стелю (плита)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Закріпити стрічку: вона залишається відкритою під вкладками",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Відкріпити стрічку: вона ховається після інструмента або клацання поза нею й відкривається зі своєї вкладки",
@@ -18738,6 +18757,68 @@ export const UK: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Застосувати зараз і збудувати стіни, перекриття та одне приміщення на поверх (ті самі ID під час перебудови)",
   "Leave edit mode, applying the changes in one undo step": "Вийти з режиму редагування, застосувавши зміни одним кроком скасування",
   "Leave edit mode without applying": "Вийти з режиму редагування без застосування",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Підпис осі",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Вибрати тіло: воно підсвічується в 3D-вигляді, де те саме робить клацання по тілу",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Списки зауважень",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Варіанти, які пропонують зауваження цього проєкту. Вони записуються у файли BCF, що експортуються, і читаються з тих, що імпортуються, щоб інші програми пропонували ті самі. Порожній список типів, статусів або пріоритетів повертає списки Lapin.",
+  "Add person": "Додати особу",
+  "Statuses": "Статуси",
+  "Priorities": "Пріоритети",
+  "Stages": "Стадії",
+  "One per line": "По одному в рядку",
+  "Save as BCF…": "Зберегти як BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Зберігаються, потім записуються самі у файл BCF (без зауважень): Імпорт BCF… в іншому проєкті читає команду й варіанти",
+  "Lists…": "Списки…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Особи, яким призначаються зауваження, і запропоновані типи, статуси, пріоритети, мітки та стадії; вони передаються у файлах BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Між стінами, що примикають до цієї, уздовж її грані",
+  "Flight from the lower storey in upper plans": "Марш з нижнього поверху на верхніх планах",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "На плані поверху вище: частина сходів нижче січної площини їхнього власного поверху, до лінії обриву",
+  "Sets this choice on every stair type of the project (one undo step)": "Застосовує цей вибір до всіх типів сходів проєкту (один крок скасування)",
+  "Apply to all stair types": "Застосувати до всіх типів сходів",
+  "EQ: space equally": "EQ: розставити порівну",
+  "EQ: show the values": "EQ: показати значення",
+  "EQ needs a string of three points or more.": "Для EQ потрібен ланцюжок із трьох точок або більше.",
+  "Choose continuous, dashed or halftone.": "Виберіть суцільну, штрихову або напівтонову.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Точка між кінцями ні до чого не прив'язана: там нічого рухати.",
+  "A point between the ends holds on the same element as an end, which stays.": "Точка між кінцями прив'язана до того самого елемента, що й кінець, який лишається на місці.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка між кінцями прив'язана до елемента, прив'язаного й в іншій точці: він не може зрушити двома способами.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Підводить дві лінії або стіни до місця їх перетину: кожна обрізається або продовжується до кута (Combine об'єднує їх в одну полілінію)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Видимість шарів",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Клацніть об'єкт, щоб сховати або заблокувати весь його шар; при наведенні шар спочатку підсвічується",
+  "Invisible": "Невидимий",
+  "Visible": "Видимий",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Клацання ховає весь шар об'єкта (показати знову можна у спливному меню шарів у рядку стану)",
+  "A click locks the object's whole layer: it stays shown": "Клацання блокує весь шар об'єкта: він залишається видимим",
+  "A click shows and unlocks the object's whole layer": "Клацання показує й розблоковує весь шар об'єкта",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Від руки",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Малюйте мишею, не утримуючи кнопку: клацання, рух, ще клацання; точка зберігається через кожну довжину сегмента, зі згладжуванням",
+  "Low": "Низьке",
+  "High": "Високе",
+  "A shorter segment: more points, closer to the hand": "Коротший сегмент: більше точок, ближче до руки",
+  "Segment length: a point is kept each time the mouse has moved this far": "Довжина сегмента: точка зберігається щоразу, коли миша перемістилась на стільки",
+  "A longer segment: fewer points, a simpler line": "Довший сегмент: менше точок, простіша лінія",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Згладжування: наскільки точно лінія слідує за мишею (немає: полілінія як намальована; більше: сплайн через менше точок)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Додати роздільник",
+  "Add a divider after": "Додати роздільник після",
+  "Add a named divider…": "Додати іменований роздільник…",
+  "Add a named divider after…": "Додати іменований роздільник після…",
+  "Name the divider": "Назва роздільника",
+  "Divider name": "Назва роздільника",
+  "Rename the divider…": "Перейменувати роздільник…",
+  "Remove the divider": "Видалити роздільник",
+  "New tab…": "Нова вкладка…",
+  "Rename the tab…": "Перейменувати вкладку…",
+  "Rename the tab": "Перейменувати вкладку",
+  "Remove the tab": "Видалити вкладку",
+  "Floating toolbar tabs": "Вкладки плаваючої панелі",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -27,7 +27,49 @@ export interface Remark {
   /** BCF reference links (URLs and Lapin's own `lapin-document:<document>`), and the documents those name. */
   referenceLinks?: string[]; documents?: string[];
 }
-export interface RemarkList { remarks: Remark[]; statuses: string[]; types: string[]; priorities: string[] }
+/** A person a remark can be assigned to (forum topic 500); BCF knows them by their id: the e-mail address when there is one, else the name. */
+export interface Person { name: string; email?: string | null; role?: string | null; id?: string }
+/** The project's lists (forum topic 500): written to a BCF file's extensions and read back from one. */
+export interface RemarkLists { types: string[]; statuses: string[]; priorities: string[]; labels: string[]; stages: string[]; people: Person[] }
+export interface RemarkList extends RemarkLists { remarks: Remark[] }
+
+/** A list typed one per line: trimmed, each once (ignoring case), no empty line. */
+export function linesOf(text: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const v = raw.trim();
+    if (v && !seen.has(v.toLowerCase())) { seen.add(v.toLowerCase()); out.push(v); }
+  }
+  return out;
+}
+
+/** A person's id as BCF writes it. */
+export const personId = (p: Person): string => p.email?.trim() || p.name.trim();
+
+/** The people as typed: trimmed, a row with neither name nor e-mail left out, the name the address when only that is given, each id once. */
+export function cleanPeople(rows: Person[]): Person[] {
+  const seen = new Set<string>();
+  const out: Person[] = [];
+  for (const r of rows) {
+    const email = r.email?.trim() || null;
+    const name = r.name.trim() || email;
+    if (!name) continue;
+    const p: Person = { name, email, role: r.role?.trim() || null };
+    const id = personId(p).toLowerCase();
+    if (!seen.has(id)) { seen.add(id); out.push(p); }
+  }
+  return out;
+}
+
+/** Who a remark names, as the project's people list names them (by id, e-mail or name, ignoring case), else as written. */
+export function nameOf(people: Person[], who: string | undefined | null): string {
+  if (!who) return '';
+  const w = who.trim().toLowerCase();
+  return people.find((p) => [personId(p), p.email ?? '', p.name].some((x) => x.toLowerCase() === w))?.name ?? who;
+}
+
+export const setRemarkLists = (lists: Partial<RemarkLists>) => execute('remarks.setLists', { ...lists });
 
 export const ANY = '';
 
@@ -182,6 +224,12 @@ export async function importBcf(): Promise<ImportResult | null> {
     notify(e instanceof Error ? e.message : String(e));
     return null;
   }
+}
+
+/** The project's lists alone as a BCF file (no topic, its extensions only): the team and the choices, for another project or another tool. */
+export async function exportRemarkLists(version: '2.1' | '3.0' = '2.1'): Promise<void> {
+  const ext = version === '3.0' ? 'bcf' : 'bcfzip';
+  await exportFile('project.exportBcf', { ids: [], version }, `remark-lists.${ext}`, ext);
 }
 
 /** The remarks as a BCF file: all, the open ones, or those given; 2.1 (.bcfzip) unless 3.0 (.bcf) is asked. */

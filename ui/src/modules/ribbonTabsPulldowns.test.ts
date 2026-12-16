@@ -108,7 +108,7 @@ describe('Ribbon pulldowns of every tab (forum topic 439)', () => {
       expect(g.tools.length, `Draft/${g.label}`).toBe(0);
       expect((g.small ?? []).length, `Draft/${g.label}`).toBeLessThanOrEqual(9);
     }
-    const ids = ['cad.line', 'cad.pline', 'cad.spline', 'cad.rect', 'cad.circle', 'cad.arc', 'cad.ellipse', 'cad.revcloud', 'cad.move', 'cad.copy', 'cad.rotate', 'cad.mirror', 'cad.stretch', 'cad.scale', 'cad.array', 'cad.erase', 'cad.offset', 'cad.trim', 'cad.extend', 'cad.fillet', 'cad.chamfer', 'cad.join', 'cad.explode', 'cad.divide', 'cad.measureAlong', 'cad.symbol', 'cad.saveSymbol', 'cad.linework', 'drafting.convert', 'drafting.convertLayers', 'drafting.layers', 'drafting.importDxf', 'drafting.importTrace', 'drafting.order.front', 'drafting.orderSteps'];
+    const ids = ['cad.line', 'cad.pline', 'cad.spline', 'cad.rect', 'cad.circle', 'cad.arc', 'cad.ellipse', 'cad.freehand', 'cad.revcloud', 'cad.move', 'cad.copy', 'cad.rotate', 'cad.mirror', 'cad.stretch', 'cad.scale', 'cad.array', 'cad.erase', 'cad.offset', 'cad.trim', 'cad.extend', 'cad.fillet', 'cad.connect', 'cad.chamfer', 'cad.join', 'cad.explode', 'cad.divide', 'cad.measureAlong', 'cad.symbol', 'cad.saveSymbol', 'cad.linework', 'drafting.convert', 'drafting.convertLayers', 'drafting.layers', 'cad.layerVis', 'drafting.importDxf', 'drafting.importTrace', 'drafting.order.front', 'drafting.orderSteps'];
     const inside = new Set(flat(draft.groups.flatMap((g) => [...g.tools, ...(g.small ?? [])])).map((t) => t.id));
     for (const id of ids) { expect(findTool(id), id).toBeTruthy(); }
     expect([...inside].filter((id) => ids.includes(id)).length).toBeGreaterThan(30);

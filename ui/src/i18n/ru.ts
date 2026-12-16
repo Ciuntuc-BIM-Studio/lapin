@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Перетаскивание перемещает элемент без предварительного выбора",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "В планах, разрезах, фасадах и чертёжных видах: нажмите на элемент (в том числе на закрашенную область, штриховку или текст) и потяните, и он будет выбран и перемещён одним движением, как в Vectorworks. Нажатие на пустое место по-прежнему начинает рамку выбора, Shift и Alt сохраняют своё значение, Ctrl или Cmd при перетаскивании копирует, а ручки выбранного элемента работают как прежде. По умолчанию выключено; стиль в духе Revit делает это всегда.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Временная точка отслеживания",
   "From (offset from a point)": "От (смещение от точки)",
@@ -15,6 +18,22 @@ export const RU: Record<string, string> = {
   "pick the second point": "укажите вторую точку",
   "pick the point to take X from": "укажите точку, откуда берётся X",
   "pick the point to take Y from": "укажите точку, откуда берётся Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Размеры по",
+  "Inner radius and width": "Внутренний радиус и ширина",
+  "Outer radius and width": "Внешний радиус и ширина",
+  "Inner and outer radius": "Внутренний и внешний радиус",
+  "Outer radius": "Внешний радиус",
+  "Round a pole": "Вокруг стойки",
+  "Least tread on the inner side": "Минимальная проступь с внутренней стороны",
+  "Measured in from the inner edge": "Измеряется от внутреннего края",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: не проверяется. Измеряется по внутреннему краю или на таком расстоянии от него, как требуют ваши нормы.",
+  "Smooth underside (a helical slab)": "Гладкий низ (винтовая плита)",
+  "Tread at the inner side": "Проступь с внутренней стороны",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Слои сверху вниз: последний — нижняя поверхность потолка.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "Многослойная конструкция (например, плита под утеплителем) вместо одной плиты; каждый слой чертится, штрихуется и считается отдельно",
+  "The layer that carries the ceiling (the board)": "Слой, который несёт потолок (плита)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Закрепить ленту: она остаётся открытой под вкладками",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Открепить ленту: она скрывается после инструмента или щелчка снаружи и открывается из своей вкладки",
@@ -18738,6 +18757,68 @@ export const RU: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Применить сейчас и построить стены, перекрытия и одно помещение на этаж (те же ID при перестроении)",
   "Leave edit mode, applying the changes in one undo step": "Выйти из режима редактирования, применив изменения одним шагом отмены",
   "Leave edit mode without applying": "Выйти из режима редактирования без применения",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Подпись оси",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Выбрать тело: оно подсвечивается в 3D-виде, где то же делает щелчок по телу",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Списки замечаний",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Варианты, которые предлагают замечания этого проекта. Они записываются в экспортируемые файлы BCF и читаются из импортируемых, чтобы другие программы предлагали те же. Пустой список типов, статусов или приоритетов возвращает списки Lapin.",
+  "Add person": "Добавить человека",
+  "Statuses": "Статусы",
+  "Priorities": "Приоритеты",
+  "Stages": "Стадии",
+  "One per line": "По одному в строке",
+  "Save as BCF…": "Сохранить как BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Сохраняются, затем записываются одни в файл BCF (без замечаний): Импорт BCF… в другом проекте читает команду и варианты",
+  "Lists…": "Списки…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Люди, которым назначаются замечания, и предлагаемые типы, статусы, приоритеты, метки и стадии; они передаются в файлах BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Между стенами, примыкающими к этой, вдоль её грани",
+  "Flight from the lower storey in upper plans": "Марш с нижнего этажа на верхних планах",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "На плане этажа выше: часть лестницы ниже секущей плоскости её собственного этажа, до линии обрыва",
+  "Sets this choice on every stair type of the project (one undo step)": "Применяет этот выбор ко всем типам лестниц проекта (один шаг отмены)",
+  "Apply to all stair types": "Применить ко всем типам лестниц",
+  "EQ: space equally": "EQ: расставить поровну",
+  "EQ: show the values": "EQ: показать значения",
+  "EQ needs a string of three points or more.": "Для EQ нужна цепочка из трёх точек или больше.",
+  "Choose continuous, dashed or halftone.": "Выберите сплошную, штриховую или полутоновую.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Точка между концами ни к чему не привязана: там нечего двигать.",
+  "A point between the ends holds on the same element as an end, which stays.": "Точка между концами привязана к тому же элементу, что и конец, который остаётся на месте.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка между концами привязана к элементу, привязанному и в другой точке: он не может сдвинуться двумя способами.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Подводит две линии или стены к точке их пересечения: каждая обрезается или продлевается до угла (Combine объединяет их в одну полилинию)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Видимость слоёв",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Щёлкните объект, чтобы скрыть или заблокировать весь его слой; при наведении слой сначала подсвечивается",
+  "Invisible": "Невидимый",
+  "Visible": "Видимый",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Щелчок скрывает весь слой объекта (показать снова можно во всплывающем меню слоёв в строке состояния)",
+  "A click locks the object's whole layer: it stays shown": "Щелчок блокирует весь слой объекта: он остаётся видимым",
+  "A click shows and unlocks the object's whole layer": "Щелчок показывает и разблокирует весь слой объекта",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "От руки",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Рисуйте мышью, не удерживая кнопку: щелчок, движение, ещё щелчок; точка сохраняется через каждую длину сегмента, со сглаживанием",
+  "Low": "Низкое",
+  "High": "Высокое",
+  "A shorter segment: more points, closer to the hand": "Короче сегмент: больше точек, ближе к движению руки",
+  "Segment length: a point is kept each time the mouse has moved this far": "Длина сегмента: точка сохраняется каждый раз, когда мышь переместилась на столько",
+  "A longer segment: fewer points, a simpler line": "Длиннее сегмент: меньше точек, проще линия",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Сглаживание: насколько точно линия следует за мышью (нет: полилиния как нарисована; больше: сплайн через меньше точек)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Добавить разделитель",
+  "Add a divider after": "Добавить разделитель после",
+  "Add a named divider…": "Добавить именованный разделитель…",
+  "Add a named divider after…": "Добавить именованный разделитель после…",
+  "Name the divider": "Название разделителя",
+  "Divider name": "Название разделителя",
+  "Rename the divider…": "Переименовать разделитель…",
+  "Remove the divider": "Удалить разделитель",
+  "New tab…": "Новая вкладка…",
+  "Rename the tab…": "Переименовать вкладку…",
+  "Rename the tab": "Переименовать вкладку",
+  "Remove the tab": "Удалить вкладку",
+  "Floating toolbar tabs": "Вкладки плавающей панели",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

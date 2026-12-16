@@ -74,3 +74,27 @@ export function fillGhost(props: Record<string, unknown>, at: Vec2, thickness: n
   }
   return out;
 }
+
+/**
+ * An opening of a shape being placed (forum topic 528): its jambs across the wall at its two edges and the wall's two faces
+ * between them, following the wall's curve on a curved wall (the hole is cut radially there), and its axis dashed across the
+ * middle. Kept inside the wall as the engine keeps it. Pure geometry, the plan's metres.
+ */
+export function openingGhost(props: Record<string, unknown>, at: Vec2, thickness: number, width: number): Vec2[][] {
+  const c = arcOf(props);
+  if (!c) return [];
+  const length = arcLength(c);
+  const w = Math.min(width, length);
+  const s = Math.min(Math.max(project(c, at), w / 2), length - w / 2);
+  const half = thickness / 2;
+  /** The point `off` across the axis (to its left) at `along`. */
+  const P = (along: number, off: number): Vec2 => { const o = pointAt(c, along), t = tangentAt(c, along); return { x: o.x - t.y * off, y: o.y + t.x * off }; };
+  const steps = Math.abs(c.rise) > 1e-6 ? 16 : 1;
+  const face = (off: number): Vec2[] => Array.from({ length: steps + 1 }, (_, i) => P(s - w / 2 + (w * i) / steps, off));
+  return [
+    [P(s - w / 2, -half), P(s - w / 2, half)],
+    [P(s + w / 2, -half), P(s + w / 2, half)],
+    face(half), face(-half),
+    [P(s, -half - Math.min(0.1, w / 4)), P(s, half + Math.min(0.1, w / 4))],
+  ];
+}

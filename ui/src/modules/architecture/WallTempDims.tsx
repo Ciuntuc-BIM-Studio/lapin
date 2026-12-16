@@ -25,11 +25,14 @@ import { TempDimSet, dimRefMenu, useAxes, useDimLines, useDimRef, usePicks } fro
 import { Marks, ROW_PX, type Shown } from '../../viewport/TempDimMarks';
 import { arcDims, arcPoint, circleOf, commitArcLength, commitRadius, type ArcDim, type ArcHost } from '../../viewport/arcDims';
 import { refOfPlace, type DimLineInfo, type DimPick, type DimRef } from '../../viewport/lineDims';
+import type { OpeningRefs } from './openingDims';
 import { hasModule } from '../../platform/brand';
 import { t } from '../../i18n';
 import { chainMode } from '../core/chainTool';
 import { newWallSection } from './newWallSection';
 import { acrossMove, commitEnd, commitLength, hostOf, wallDims, type Host } from './wallDims';
+import { useRefs } from './TempDimensions';
+import { junctionRow, type JunctionRow } from './wallJunctionDims';
 
 export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
   const tool = useUi((s) => s.tool);
@@ -44,6 +47,9 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
   const all = useDimLines(wall || drawing ? view.storeyId : null);
   const axes = useAxes(view.storeyId);
   const [picks, pick] = usePicks(`${wall?.id ?? ''}|${mode}`);
+  // The walls meeting a selected straight wall, as an opening's dimensions find them (forum topic 509).
+  const axisNow = wall ? arcOf(wall.props) : null;
+  const refs = useRefs(wall && axisNow && !isArc(axisNow) ? { wallId: wall.id } : null);
   if (!all || !(scale > 0)) return null;
   // A wall measures to walls and grid axes, as it did before columns and beams had temporary dimensions.
   const lines = all.filter((l) => l.kind === 'wall');
@@ -80,8 +86,11 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
   const update = (to: { a: { x: number; y: number }; b: { x: number; y: number } } | null) =>
     to && wall ? execute('architecture.updateWall', { id: wall.id, x1: to.a.x, y1: to.a.y, x2: to.b.x, y2: to.b.y, arc: 0, detachJoinedEnds: true }) : Promise.resolve(null);
   const move = (by: [number, number] | null) => by && wall ? execute('element.transform', { ids: [wall.id], op: 'move', by }) : Promise.resolve(null);
+  const row = wall && refs?.wallId === wall.id ? junctionRow(refs, mode) : null;
+  const extra = row && wall ? junctionItems(row, wall.id, refs!, toScreen, scale, view.id ?? `plan:${view.storeyId}`) : undefined;
   return (
     <TempDimSet testId="wall-dims" className="wall-dims" live={live} drawing={!!drawing && !wall} pick={pick} toScreen={toScreen} scale={scale} view={view}
+      extra={extra} lengthOut={row ? (row.side === 'left' ? 1 : -1) : undefined}
       sets={[{
         host, dims,
         commit: (d, v) => d.kind === 'across' ? move(acrossMove(host, d, v)) : update(d.kind === 'length' ? commitLength(host, d, v) : commitEnd(host, d, v)),
@@ -91,6 +100,33 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
         ownTitle: t('Click: measure from the wall\'s reference line, its near face or its far face'),
       }]} />
   );
+}
+
+/**
+ * A straight wall's junction row (forum topic 509, wallJunctionDims.ts): along the face more walls meet, broken at the faces of
+ * each wall meeting it, next to the face; its length stands one row out. Read only; the padlock on its first piece makes the
+ * whole row one permanent dimension string of the view, each break held on the wall it measured.
+ */
+function junctionItems(row: JunctionRow, hostId: string, refs: OpeningRefs, toScreen: PlanOverlayProps['toScreen'], scale: number, viewId: string): Shown[] {
+  const [sx, sy] = refs.start ?? [0, 0], [dx, dy] = refs.dir ?? [1, 0];
+  const sgn = row.side === 'left' ? 1 : -1;
+  // A place `s` along the axis, `t` m left of it.
+  const world = (s: number, t: number) => ({ x: sx + dx * s - dy * t, y: sy + dy * s + dx * t });
+  const permanent = hasModule('drafting') ? () => {
+    const at = world((row.breaks[0].s + row.breaks[row.breaks.length - 1].s) / 2, row.y + (sgn * ROW_PX[0]) / scale);
+    void execute('drafting.addDimension', {
+      viewId, pts: row.breaks.map((b) => { const p = world(b.s, row.y); return [p.x, p.y]; }), at: [at.x, at.y],
+      holds: row.breaks.map((b) => b.wall ?? hostId),
+    });
+  } : undefined;
+  return row.segments.map((g, i): Shown => ({
+    key: `j:${i}`, row: 0, a: g.a, b: g.b, steps: 1, value: g.value, readOnly: true,
+    pt: (s, out) => toScreen(world(s, row.y + (sgn * out) / scale)),
+    data: { ref: 'junction', what: row.breaks[i].what, own: row.breaks[i + 1].what, target: row.breaks[i + 1].wall ?? row.breaks[i].wall ?? hostId },
+    valueTitle: t('Between the walls meeting this one, along its face'),
+    commit: () => Promise.resolve(null),
+    permanent: i === 0 ? permanent : undefined,
+  }));
 }
 
 /**

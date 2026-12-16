@@ -836,7 +836,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     const g = tool?.gesture;
     // A member of a group picks the group (docs/groups.md); drilling, a part its wholes first (platform/assemblies.ts).
     if (!g) {
-      for (const h of pickHandlers) if (h(nodeId ?? null)) return;
+      for (const h of pickHandlers) if (h(nodeId ?? null, part)) return;
       const node = nodeId ? useSession.getState().nodes.get(nodeId) : undefined;
       // A part its module selects on its own (a stair's railing, forum topic 102): owner#tag, as a grid's axis.
       const tag = node && part ? subSelectionTag(node, part) : null;

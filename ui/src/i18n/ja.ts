@@ -12,6 +12,9 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "選択せずにドラッグで要素を移動",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "平面図・断面図・立面図・作図ビューで、要素(塗りつぶし領域、ハッチング、文字を含む)を押してドラッグすると、Vectorworks のように1回の操作で選択と移動が行われます。何もない場所を押したときは従来どおり選択ウィンドウが始まり、Shift と Alt の役割は変わらず、ドラッグ中の Ctrl または Cmd はコピーになり、選択中の要素のグリップも従来どおり使えます。初期設定ではオフです。Revit 風スタイルでは常にこの動作になります。",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "一時トラッキング点",
   "From (offset from a point)": "基準点から(点からのオフセット)",
@@ -24,6 +27,22 @@ export const JA: Record<string, string> = {
   "pick the second point": "2点目を指定",
   "pick the point to take X from": "X を取る点を指定",
   "pick the point to take Y from": "Y を取る点を指定",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "寸法の決め方",
+  "Inner radius and width": "内半径と幅",
+  "Outer radius and width": "外半径と幅",
+  "Inner and outer radius": "内半径と外半径",
+  "Outer radius": "外半径",
+  "Round a pole": "中心柱あり",
+  "Least tread on the inner side": "内側の最小踏面",
+  "Measured in from the inner edge": "内側の縁からの測定位置",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0：チェックしません。内側の縁で、または規準が定める距離だけ内側の縁から離れた位置で測ります。",
+  "Smooth underside (a helical slab)": "滑らかな下面（らせん状スラブ）",
+  "Tread at the inner side": "内側の踏面",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "層は上から下へ：最後の層が天井の下面です。",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "1枚のボードの代わりに層構成（断熱材の下のボードなど）。各層を個別に作図・ハッチング・数量算出します",
+  "The layer that carries the ceiling (the board)": "天井を支える層（ボード）",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "リボンを固定: タブの下で開いたままになります",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "リボンの固定を解除: ツールを使うか外をクリックすると隠れ、タブから開きます",
@@ -19093,6 +19112,68 @@ export const JA: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "今すぐ適用し、壁・床と各階に一室を生成（再生成時も同じ ID）",
   "Leave edit mode, applying the changes in one undo step": "変更を 1 回の元に戻す操作で適用して編集モードを終了",
   "Leave edit mode without applying": "適用せずに編集モードを終了",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "通り芯の符号",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "ボディを選択します。3D ビューで強調表示され、3D ビューでボディをクリックしても同じ操作になります",
+  // The remark lists (forum topic 500).
+  "Remark lists": "指摘リスト",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "このプロジェクトの指摘が提示する選択肢です。エクスポートする BCF ファイルに書き込まれ、インポートするファイルから読み込まれるので、ほかのプログラムでも同じ選択肢が使えます。種類、状態、優先度のリストを空にすると Lapin の既定に戻ります。",
+  "Add person": "人を追加",
+  "Statuses": "状態",
+  "Priorities": "優先度",
+  "Stages": "段階",
+  "One per line": "1 行に 1 つ",
+  "Save as BCF…": "BCF として保存…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "保存してから、それだけを BCF ファイル（指摘なし）に書き出します：別のプロジェクトで「BCF をインポート…」するとチームと選択肢が読み込まれます",
+  "Lists…": "リスト…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "指摘の担当者と、提示する種類、状態、優先度、ラベル、段階。BCF ファイルと一緒に渡ります",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "この壁に接する壁の間、その面に沿って",
+  "Flight from the lower storey in upper plans": "上階平面図での下階からの階段",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "上の階の平面図で：階段のうち、自身の階の切断面より下、破断線より手前の部分",
+  "Sets this choice on every stair type of the project (one undo step)": "この選択をプロジェクトのすべての階段タイプに適用します（1 回で元に戻せます）",
+  "Apply to all stair types": "すべての階段タイプに適用",
+  "EQ: space equally": "EQ：等間隔にする",
+  "EQ: show the values": "EQ：値を表示",
+  "EQ needs a string of three points or more.": "EQ には 3 点以上の寸法列が必要です。",
+  "Choose continuous, dashed or halftone.": "実線、破線、ハーフトーンから選んでください。",
+  "A point between the ends holds on nothing: there is nothing to move there.": "両端の間の点が何にも付いていません：そこには動かすものがありません。",
+  "A point between the ends holds on the same element as an end, which stays.": "両端の間の点が、動かない端と同じ要素に付いています。",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "両端の間の点が、別の点にも付いている要素に付いています：2 通りには動かせません。",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "2本の線または壁を交点まで持っていきます。それぞれが角まで切り詰められるか延長されます(Combine で1本のポリラインにまとめます)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "レイヤーの表示",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "オブジェクトをクリックすると、そのレイヤー全体を非表示またはロックします。ポインターを重ねると先にレイヤーが強調表示されます",
+  "Invisible": "非表示",
+  "Visible": "表示",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "クリックするとオブジェクトのレイヤー全体を非表示にします(再表示はステータスバーのレイヤーポップアップから)",
+  "A click locks the object's whole layer: it stays shown": "クリックするとオブジェクトのレイヤー全体をロックします。表示されたままです",
+  "A click shows and unlocks the object's whole layer": "クリックするとオブジェクトのレイヤー全体を表示してロック解除します",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "フリーハンド",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "ボタンを押し続けずにマウスで描きます。クリック、移動、もう一度クリック。セグメント長ごとに点を残し、平滑化もできます",
+  "Low": "低",
+  "High": "高",
+  "A shorter segment: more points, closer to the hand": "短いセグメント:点が増え、手の動きに近づきます",
+  "Segment length: a point is kept each time the mouse has moved this far": "セグメント長:マウスがこれだけ動くたびに点を残します",
+  "A longer segment: fewer points, a simpler line": "長いセグメント:点が減り、単純な線になります",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "平滑化:線がマウスにどれだけ忠実に従うか(なし:描いたままのポリライン、強め:より少ない点を通るスプライン)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "区切りを追加",
+  "Add a divider after": "後ろに区切りを追加",
+  "Add a named divider…": "名前付きの区切りを追加…",
+  "Add a named divider after…": "後ろに名前付きの区切りを追加…",
+  "Name the divider": "区切りの名前",
+  "Divider name": "区切りの名前",
+  "Rename the divider…": "区切りの名前を変更…",
+  "Remove the divider": "区切りを削除",
+  "New tab…": "新しいタブ…",
+  "Rename the tab…": "タブの名前を変更…",
+  "Rename the tab": "タブの名前を変更",
+  "Remove the tab": "タブを削除",
+  "Floating toolbar tabs": "フローティングツールバーのタブ",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

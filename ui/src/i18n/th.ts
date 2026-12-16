@@ -1,6 +1,9 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "ลากเพื่อย้ายองค์ประกอบโดยไม่ต้องเลือกก่อน",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "ในแปลน หน้าตัด รูปด้าน และมุมมองแบบร่าง: กดบนองค์ประกอบ (รวมถึงพื้นที่แรเงาทึบ ลายแฮตช์ หรือข้อความ) แล้วลาก องค์ประกอบจะถูกเลือกและย้ายในการเคลื่อนไหวเดียว เหมือนใน Vectorworks การกดบนพื้นที่ว่างยังคงเริ่มกรอบเลือก Shift และ Alt ยังคงหน้าที่เดิม Ctrl หรือ Cmd ขณะลากคือการคัดลอก และจุดจับขององค์ประกอบที่เลือกทำงานเหมือนเดิม ปิดไว้เป็นค่าเริ่มต้น สไตล์แบบ Revit ทำเช่นนี้เสมอ.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "จุดติดตามชั่วคราว",
   "From (offset from a point)": "จาก (ระยะเลื่อนจากจุดหนึ่ง)",
@@ -13,6 +16,22 @@ export const TH: Record<string, string> = {
   "pick the second point": "เลือกจุดที่สอง",
   "pick the point to take X from": "เลือกจุดที่จะนำค่า X มาใช้",
   "pick the point to take Y from": "เลือกจุดที่จะนำค่า Y มาใช้",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "กำหนดขนาดตาม",
+  "Inner radius and width": "รัศมีด้านในและความกว้าง",
+  "Outer radius and width": "รัศมีด้านนอกและความกว้าง",
+  "Inner and outer radius": "รัศมีด้านในและด้านนอก",
+  "Outer radius": "รัศมีด้านนอก",
+  "Round a pole": "รอบเสากลาง",
+  "Least tread on the inner side": "ลูกนอนต่ำสุดด้านใน",
+  "Measured in from the inner edge": "วัดจากขอบด้านใน",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: ไม่ตรวจสอบ วัดที่ขอบด้านใน หรือห่างจากขอบตามที่ข้อกำหนดของคุณระบุ.",
+  "Smooth underside (a helical slab)": "ท้องบันไดเรียบ (พื้นเกลียว)",
+  "Tread at the inner side": "ลูกนอนด้านใน",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "ชั้นจากบนลงล่าง: ชั้นสุดท้ายคือผิวล่างของฝ้าเพดาน.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "ชั้นประกอบ (เช่น แผ่นบอร์ดใต้ฉนวน) แทนแผ่นเดียว; แต่ละชั้นวาด แรเงา และวัดปริมาณแยกกัน",
+  "The layer that carries the ceiling (the board)": "ชั้นที่รับฝ้าเพดาน (แผ่นบอร์ด)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ปักหมุดริบบิน: เปิดค้างไว้ใต้แท็บ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "เลิกปักหมุดริบบิน: ซ่อนหลังใช้เครื่องมือหรือคลิกด้านนอก และเปิดจากแท็บของมัน",
@@ -18760,6 +18779,68 @@ export const TH: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "นำไปใช้ตอนนี้และสร้างผนัง พื้น และหนึ่งห้องต่อชั้น (ID เดิมเมื่อสร้างใหม่)",
   "Leave edit mode, applying the changes in one undo step": "ออกจากโหมดแก้ไข โดยนำการเปลี่ยนแปลงไปใช้ในขั้นเลิกทำเดียว",
   "Leave edit mode without applying": "ออกจากโหมดแก้ไขโดยไม่นำไปใช้",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "ป้ายชื่อแกน",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "เลือกตัวชิ้นงาน: จะสว่างขึ้นในมุมมอง 3 มิติ ซึ่งการคลิกที่ตัวชิ้นงานก็ทำเช่นเดียวกัน",
+  // The remark lists (forum topic 500).
+  "Remark lists": "รายการข้อสังเกต",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "ตัวเลือกที่ข้อสังเกตของโครงการนี้มีให้ ตัวเลือกเหล่านี้จะถูกเขียนลงในไฟล์ BCF ที่ส่งออกและอ่านจากไฟล์ที่นำเข้า เพื่อให้โปรแกรมอื่นมีตัวเลือกเดียวกัน รายการประเภท สถานะ หรือลำดับความสำคัญที่ว่างจะคืนค่าของ Lapin เอง.",
+  "Add person": "เพิ่มบุคคล",
+  "Statuses": "สถานะ",
+  "Priorities": "ลำดับความสำคัญ",
+  "Stages": "ระยะ",
+  "One per line": "หนึ่งรายการต่อบรรทัด",
+  "Save as BCF…": "บันทึกเป็น BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "บันทึกแล้ว จากนั้นเขียนเป็นไฟล์ BCF เพียงลำพัง (ไม่มีข้อสังเกต): นำเข้า BCF… ในอีกโครงการหนึ่งจะอ่านทีมและตัวเลือก",
+  "Lists…": "รายการ…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "บุคคลที่ได้รับมอบหมายข้อสังเกต และประเภท สถานะ ลำดับความสำคัญ ป้ายกำกับ และระยะที่มีให้ ทั้งหมดเดินทางไปกับไฟล์ BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "ระหว่างผนังที่มาบรรจบกับผนังนี้ ตามผิวของมัน",
+  "Flight from the lower storey in upper plans": "ช่วงบันไดจากชั้นล่างในแปลนชั้นบน",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "ในแปลนของชั้นที่อยู่เหนือ: ส่วนของบันไดที่อยู่ใต้ระนาบตัดของชั้นของมันเอง ก่อนเส้นตัด",
+  "Sets this choice on every stair type of the project (one undo step)": "ตั้งตัวเลือกนี้ให้บันไดทุกประเภทในโครงการ (ย้อนกลับได้ในขั้นเดียว)",
+  "Apply to all stair types": "ใช้กับบันไดทุกประเภท",
+  "EQ: space equally": "EQ: เว้นระยะเท่ากัน",
+  "EQ: show the values": "EQ: แสดงค่า",
+  "EQ needs a string of three points or more.": "EQ ต้องการสายมิติที่มีสามจุดขึ้นไป.",
+  "Choose continuous, dashed or halftone.": "เลือกเส้นทึบ เส้นประ หรือสีจาง.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "จุดหนึ่งระหว่างปลายทั้งสองไม่ได้ยึดกับสิ่งใด: ไม่มีอะไรให้ย้ายที่นั่น.",
+  "A point between the ends holds on the same element as an end, which stays.": "จุดหนึ่งระหว่างปลายทั้งสองยึดกับองค์ประกอบเดียวกับปลายข้างหนึ่ง ซึ่งอยู่กับที่.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "จุดหนึ่งระหว่างปลายทั้งสองยึดกับองค์ประกอบที่ยึดกับอีกจุดหนึ่งด้วย: มันย้ายสองทางไม่ได้.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "นำเส้นหรือผนังสองอันมาบรรจบกันที่จุดตัด: แต่ละอันถูกตัดหรือต่อให้ยาวถึงมุม (Combine รวมเป็นโพลีไลน์เดียว)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "การมองเห็นเลเยอร์",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "คลิกวัตถุเพื่อซ่อนหรือล็อกทั้งเลเยอร์ของวัตถุนั้น; เมื่อเลื่อนเมาส์ไปชี้ เลเยอร์จะสว่างขึ้นก่อน",
+  "Invisible": "มองไม่เห็น",
+  "Visible": "มองเห็นได้",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "คลิกเพื่อซ่อนทั้งเลเยอร์ของวัตถุ (แสดงอีกครั้งได้ในเมนูเลเยอร์บนแถบสถานะ)",
+  "A click locks the object's whole layer: it stays shown": "คลิกเพื่อล็อกทั้งเลเยอร์ของวัตถุ: ยังคงแสดงอยู่",
+  "A click shows and unlocks the object's whole layer": "คลิกเพื่อแสดงและปลดล็อกทั้งเลเยอร์ของวัตถุ",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "วาดอิสระ",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "วาดด้วยเมาส์โดยไม่ต้องกดค้าง: คลิก เลื่อน คลิกอีกครั้ง; เก็บจุดทุกระยะความยาวช่วง พร้อมการทำให้เรียบ",
+  "Low": "ต่ำ",
+  "High": "สูง",
+  "A shorter segment: more points, closer to the hand": "ช่วงสั้นลง: จุดมากขึ้น ใกล้มือมากขึ้น",
+  "Segment length: a point is kept each time the mouse has moved this far": "ความยาวช่วง: เก็บหนึ่งจุดทุกครั้งที่เมาส์เคลื่อนไปไกลเท่านี้",
+  "A longer segment: fewer points, a simpler line": "ช่วงยาวขึ้น: จุดน้อยลง เส้นง่ายขึ้น",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "การทำให้เรียบ: เส้นตามเมาส์ใกล้เพียงใด (ไม่มี: โพลีไลน์ตามที่วาด; มากขึ้น: สไปลน์ผ่านจุดที่น้อยลง)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "เพิ่มเส้นแบ่ง",
+  "Add a divider after": "เพิ่มเส้นแบ่งหลังจากนี้",
+  "Add a named divider…": "เพิ่มเส้นแบ่งที่มีชื่อ…",
+  "Add a named divider after…": "เพิ่มเส้นแบ่งที่มีชื่อหลังจากนี้…",
+  "Name the divider": "ชื่อเส้นแบ่ง",
+  "Divider name": "ชื่อเส้นแบ่ง",
+  "Rename the divider…": "เปลี่ยนชื่อเส้นแบ่ง…",
+  "Remove the divider": "ลบเส้นแบ่ง",
+  "New tab…": "แท็บใหม่…",
+  "Rename the tab…": "เปลี่ยนชื่อแท็บ…",
+  "Rename the tab": "เปลี่ยนชื่อแท็บ",
+  "Remove the tab": "ลบแท็บ",
+  "Floating toolbar tabs": "แท็บของแถบเครื่องมือลอย",
 };
 
 /** Phrases with a number or a name in them. */

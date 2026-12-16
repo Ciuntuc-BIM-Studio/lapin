@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "ລາກເພື່ອຍ້າຍອົງປະກອບໂດຍບໍ່ຕ້ອງເລືອກກ່ອນ",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "ໃນແປນ, ໜ້າຕັດ, ດ້ານໜ້າ ແລະ ມຸມມອງແຕ້ມ: ກົດໃສ່ອົງປະກອບ (ລວມທັງພື້ນທີ່ຖົມສີ, ລາຍແຮັດ ຫຼື ຂໍ້ຄວາມ) ແລ້ວລາກ, ມັນຈະຖືກເລືອກ ແລະ ຍ້າຍໃນການເຄື່ອນໄຫວດຽວ ຄືກັບໃນ Vectorworks. ການກົດໃສ່ບ່ອນຫວ່າງຍັງເລີ່ມປ່ອງເລືອກຢູ່, Shift ແລະ Alt ຮັກສາໜ້າທີ່ເດີມ, Ctrl ຫຼື Cmd ຕອນລາກແມ່ນການສຳເນົາ, ແລະ ຈັບຂອງອົງປະກອບທີ່ເລືອກເຮັດວຽກຄືເກົ່າ. ປິດຄືຄ່າເລີ່ມຕົ້ນ; ແບບ Revit ເຮັດແບບນີ້ສະເໝີ.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "ຈຸດຕິດຕາມຊົ່ວຄາວ",
   "From (offset from a point)": "ຈາກ (ໄລຍະຍ້າຍຈາກຈຸດໜຶ່ງ)",
@@ -15,6 +18,22 @@ export const LO: Record<string, string> = {
   "pick the second point": "ເລືອກຈຸດທີສອງ",
   "pick the point to take X from": "ເລືອກຈຸດທີ່ຈະເອົາຄ່າ X",
   "pick the point to take Y from": "ເລືອກຈຸດທີ່ຈະເອົາຄ່າ Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "ກຳນົດຂະໜາດຕາມ",
+  "Inner radius and width": "ລັດສະໝີດ້ານໃນ ແລະ ຄວາມກວ້າງ",
+  "Outer radius and width": "ລັດສະໝີດ້ານນອກ ແລະ ຄວາມກວ້າງ",
+  "Inner and outer radius": "ລັດສະໝີດ້ານໃນ ແລະ ດ້ານນອກ",
+  "Outer radius": "ລັດສະໝີດ້ານນອກ",
+  "Round a pole": "ອ້ອມເສົາກາງ",
+  "Least tread on the inner side": "ລູກນອນຕໍ່າສຸດດ້ານໃນ",
+  "Measured in from the inner edge": "ວັດແທກຈາກຂອບດ້ານໃນ",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: ບໍ່ກວດສອບ. ວັດແທກທີ່ຂອບດ້ານໃນ ຫຼື ຫ່າງຈາກມັນຕາມທີ່ລະບຽບຂອງທ່ານກຳນົດ.",
+  "Smooth underside (a helical slab)": "ກ້ອງຂັ້ນໄດລຽບ (ແຜ່ນກ້ຽວວຽນ)",
+  "Tread at the inner side": "ລູກນອນດ້ານໃນ",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "ຊັ້ນຈາກເທິງລົງລຸ່ມ: ຊັ້ນສຸດທ້າຍແມ່ນໜ້າລຸ່ມຂອງເພດານ.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "ຊັ້ນປະກອບ (ເຊັ່ນ ແຜ່ນໃຕ້ສະນວນ) ແທນແຜ່ນດຽວ; ແຕ່ລະຊັ້ນຖືກແຕ້ມ, ລາຍເສັ້ນ ແລະ ວັດແທກແຍກກັນ",
+  "The layer that carries the ceiling (the board)": "ຊັ້ນທີ່ຮັບເພດານ (ແຜ່ນ)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "ປັກໝຸດ ribbon: ມັນເປີດຄ້າງໄວ້ໃຕ້ແຖບ",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "ຖອດໝຸດ ribbon: ມັນຖືກເຊື່ອງຫຼັງໃຊ້ເຄື່ອງມື ຫຼື ກົດພາຍນອກ ແລະ ເປີດຈາກແຖບຂອງມັນ",
@@ -12637,6 +12656,68 @@ export const LO: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "ນຳໃຊ້ດຽວນີ້ ແລະ ສ້າງຝາ, ພື້ນ ແລະ ໜຶ່ງຫ້ອງຕໍ່ຊັ້ນ (ID ເດີມເມື່ອສ້າງຄືນ)",
   "Leave edit mode, applying the changes in one undo step": "ອອກຈາກໂໝດແກ້ໄຂ, ນຳໃຊ້ການປ່ຽນແປງໃນຂັ້ນຍົກເລີກດຽວ",
   "Leave edit mode without applying": "ອອກຈາກໂໝດແກ້ໄຂໂດຍບໍ່ນຳໃຊ້",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "ປ້າຍແກນ",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "ເລືອກຕົວແບບ: ມັນຈະສະຫວ່າງໃນມຸມມອງ 3D ເຊິ່ງການຄລິກໃສ່ຕົວແບບກໍເຮັດຄືກັນ",
+  // The remark lists (forum topic 500).
+  "Remark lists": "ລາຍການຂໍ້ສັງເກດ",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "ຕົວເລືອກທີ່ຂໍ້ສັງເກດຂອງໂຄງການນີ້ສະເໜີ. ພວກມັນຖືກຂຽນໃສ່ໄຟລ໌ BCF ທີ່ມັນສົ່ງອອກ ແລະ ອ່ານຈາກໄຟລ໌ທີ່ມັນນຳເຂົ້າ, ເພື່ອໃຫ້ໂປຣແກຣມອື່ນສະເໜີອັນດຽວກັນ. ລາຍການປະເພດ, ສະຖານະ ຫຼື ຄວາມສຳຄັນທີ່ຫວ່າງເປົ່າຈະໃຫ້ລາຍການຂອງ Lapin ຄືນ.",
+  "Add person": "ເພີ່ມບຸກຄົນ",
+  "Statuses": "ສະຖານະ",
+  "Priorities": "ລຳດັບຄວາມສຳຄັນ",
+  "Stages": "ໄລຍະ",
+  "One per line": "ໜຶ່ງອັນຕໍ່ແຖວ",
+  "Save as BCF…": "ບັນທຶກເປັນ BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "ບັນທຶກແລ້ວ, ຈາກນັ້ນຂຽນຢ່າງດຽວເປັນໄຟລ໌ BCF (ບໍ່ມີຂໍ້ສັງເກດ): ນຳເຂົ້າ BCF… ໃນໂຄງການອື່ນຈະອ່ານທີມ ແລະ ຕົວເລືອກ",
+  "Lists…": "ລາຍການ…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "ບຸກຄົນທີ່ໄດ້ຮັບມອບໝາຍຂໍ້ສັງເກດ ແລະ ປະເພດ, ສະຖານະ, ຄວາມສຳຄັນ, ປ້າຍ ແລະ ໄລຍະທີ່ສະເໜີ; ພວກມັນໄປພ້ອມໄຟລ໌ BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "ລະຫວ່າງຝາທີ່ມາພົບກັບຝານີ້, ຕາມໜ້າຂອງມັນ",
+  "Flight from the lower storey in upper plans": "ຊ່ວງຂັ້ນໄດຈາກຊັ້ນລຸ່ມໃນແຜນຜັງຊັ້ນເທິງ",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "ໃນແຜນຜັງຂອງຊັ້ນເທິງ: ສ່ວນຂອງຂັ້ນໄດທີ່ຢູ່ລຸ່ມການຕັດຂອງຊັ້ນຂອງມັນເອງ, ກ່ອນເສັ້ນຕັດ",
+  "Sets this choice on every stair type of the project (one undo step)": "ຕັ້ງຕົວເລືອກນີ້ໃຫ້ທຸກປະເພດຂັ້ນໄດຂອງໂຄງການ (ຍົກເລີກໄດ້ໃນຂັ້ນດຽວ)",
+  "Apply to all stair types": "ນຳໃຊ້ກັບທຸກປະເພດຂັ້ນໄດ",
+  "EQ: space equally": "EQ: ຈັດໄລຍະເທົ່າກັນ",
+  "EQ: show the values": "EQ: ສະແດງຄ່າ",
+  "EQ needs a string of three points or more.": "EQ ຕ້ອງການສາຍຂອງສາມຈຸດຂຶ້ນໄປ.",
+  "Choose continuous, dashed or halftone.": "ເລືອກເສັ້ນຕໍ່ເນື່ອງ, ເສັ້ນປະ ຫຼື ເສັ້ນຈາງ.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງບໍ່ໄດ້ຕິດກັບຫຍັງ: ບໍ່ມີຫຍັງໃຫ້ຍ້າຍຢູ່ບ່ອນນັ້ນ.",
+  "A point between the ends holds on the same element as an end, which stays.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງຕິດກັບອົງປະກອບດຽວກັນກັບປາຍໜຶ່ງ, ເຊິ່ງຢູ່ກັບທີ່.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງຕິດກັບອົງປະກອບທີ່ຕິດຢູ່ຈຸດອື່ນນຳ: ມັນບໍ່ສາມາດຍ້າຍໄດ້ສອງທາງ.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "ນຳເສັ້ນ ຫຼື ກຳແພງສອງອັນໄປຈົນຮອດຈຸດທີ່ມັນພົບກັນ: ແຕ່ລະອັນຖືກຕັດ ຫຼື ຕໍ່ຍາວໄປຮອດມຸມ (Combine ລວມພວກມັນເປັນເສັ້ນຫຼາຍຂ້ອຍດຽວ)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "ການເບິ່ງເຫັນຊັ້ນ",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "ກົດໃສ່ວັດຖຸເພື່ອເຊື່ອງ ຫຼື ລັອກທັງຊັ້ນຂອງມັນ; ເມື່ອເອົາເມົາສ໌ໄປໃສ່ ຊັ້ນຈະສະຫວ່າງກ່ອນ",
+  "Invisible": "ເບິ່ງບໍ່ເຫັນ",
+  "Visible": "ເບິ່ງເຫັນ",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "ການກົດຈະເຊື່ອງທັງຊັ້ນຂອງວັດຖຸ (ສະແດງຄືນໄດ້ໃນເມນູຊັ້ນຢູ່ແຖບສະຖານະ)",
+  "A click locks the object's whole layer: it stays shown": "ການກົດຈະລັອກທັງຊັ້ນຂອງວັດຖຸ: ຍັງສະແດງຢູ່",
+  "A click shows and unlocks the object's whole layer": "ການກົດຈະສະແດງ ແລະ ປົດລັອກທັງຊັ້ນຂອງວັດຖຸ",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "ຂີດດ້ວຍມື",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "ແຕ້ມດ້ວຍເມົາສ໌ໂດຍບໍ່ຕ້ອງກົດຄ້າງ: ກົດ, ເລື່ອນ, ກົດອີກຄັ້ງ; ເກັບຈຸດໜຶ່ງທຸກໆຄວາມຍາວສ່ວນ, ມີການເຮັດໃຫ້ລຽບ",
+  "Low": "ຕ່ຳ",
+  "High": "ສູງ",
+  "A shorter segment: more points, closer to the hand": "ສ່ວນສັ້ນລົງ: ຈຸດຫຼາຍຂຶ້ນ, ໃກ້ມືຂຶ້ນ",
+  "Segment length: a point is kept each time the mouse has moved this far": "ຄວາມຍາວສ່ວນ: ເກັບຈຸດໜຶ່ງທຸກຄັ້ງທີ່ເມົາສ໌ເລື່ອນໄປໄກເທົ່ານີ້",
+  "A longer segment: fewer points, a simpler line": "ສ່ວນຍາວຂຶ້ນ: ຈຸດໜ້ອຍລົງ, ເສັ້ນງ່າຍຂຶ້ນ",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "ການເຮັດໃຫ້ລຽບ: ເສັ້ນຕາມເມົາສ໌ໃກ້ຊິດພຽງໃດ (ບໍ່ມີ: ເສັ້ນຫຼາຍຂ້ອຍຕາມທີ່ແຕ້ມ; ຫຼາຍຂຶ້ນ: ສະໄປລນ໌ຜ່ານຈຸດໜ້ອຍລົງ)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "ເພີ່ມເສັ້ນແບ່ງ",
+  "Add a divider after": "ເພີ່ມເສັ້ນແບ່ງຫຼັງ",
+  "Add a named divider…": "ເພີ່ມເສັ້ນແບ່ງທີ່ມີຊື່…",
+  "Add a named divider after…": "ເພີ່ມເສັ້ນແບ່ງທີ່ມີຊື່ຫຼັງ…",
+  "Name the divider": "ຊື່ເສັ້ນແບ່ງ",
+  "Divider name": "ຊື່ເສັ້ນແບ່ງ",
+  "Rename the divider…": "ປ່ຽນຊື່ເສັ້ນແບ່ງ…",
+  "Remove the divider": "ລຶບເສັ້ນແບ່ງ",
+  "New tab…": "ແຖບໃໝ່…",
+  "Rename the tab…": "ປ່ຽນຊື່ແຖບ…",
+  "Rename the tab": "ປ່ຽນຊື່ແຖບ",
+  "Remove the tab": "ລຶບແຖບ",
+  "Floating toolbar tabs": "ແຖບຂອງແຖບເຄື່ອງມືລອຍ",
 };
 
 /** Phrases with a number or a name in them. */

@@ -495,6 +495,47 @@ describe('constraints recorded while drawing (decision 520, C2)', () => {
   });
 });
 
+describe('CONNECT (in-app idea #320)', () => {
+  const nodes = new Map([['w1', { id: 'w1', type: 'IfcWall' }], ['w2', { id: 'w2', type: 'IfcWall' }], ['r1', { id: 'r1', type: 'LapinRailing' }]]);
+  beforeEach(() => { engine.useSession.getState.mockImplementation(() => ({ nodes, error: null }) as never); });
+  afterEach(() => { engine.useSession.getState.mockImplementation(() => ({ nodes: new Map(), error: null })); });
+
+  it('two drafted lines go to their crossing: fillet with a radius of nothing, the remembered radius untouched', async () => {
+    useCad.setState({ radius: 0.7 });
+    let n = 0;
+    useCad.getState().host!.pickDraft = () => ({ id: `d${++n}`, shape: { type: 'line', a: P(0, 0), b: P(1, 0) } });
+    await startCommand('CONNECT');
+    await feedPoint(P(0.5, 0));
+    await feedPoint(P(2, 1));
+    expect(engine.execute).toHaveBeenCalledWith('drafting.fillet', { a: 'd1', atA: [0.5, 0], b: 'd2', atB: [2, 1], radius: 0 });
+    expect(useCad.getState().radius).toBe(0.7);
+    expect(engine.execute).not.toHaveBeenCalledWith('drafting.join', expect.anything());
+  });
+
+  it('Combine then joins the two into one polyline', async () => {
+    let n = 0;
+    useCad.getState().host!.pickDraft = () => ({ id: `d${++n}`, shape: { type: 'line', a: P(0, 0), b: P(1, 0) } });
+    engine.execute.mockImplementation(() => Promise.resolve({ joined: 1 }));
+    await startCommand('CONNECT');
+    await submit('C');
+    await feedPoint(P(0.5, 0));
+    await feedPoint(P(2, 1));
+    expect(engine.execute).toHaveBeenLastCalledWith('drafting.join', { ids: ['d1', 'd2'] });
+    expect(useCad.getState().history.at(-1)).toContain('Combined');
+  });
+
+  it('two walls are connected on their axes with a radius of nothing; a railing is refused', async () => {
+    const pickAt = (id: string) => (useCad.getState().host!.pickAny = () => id);
+    useCad.setState({ filletLine: 'inside' });
+    await startCommand('CORNER');
+    pickAt('r1'); await feedPoint(P(1, 0));
+    expect(engine.execute).not.toHaveBeenCalled();
+    pickAt('w1'); await feedPoint(P(1, 0));
+    pickAt('w2'); await feedPoint(P(5, 3));
+    expect(engine.execute).toHaveBeenCalledWith('architecture.filletWalls', { a: 'w1', b: 'w2', atA: [1, 0], atB: [5, 3], radius: 0, line: 'axis' });
+  });
+});
+
 describe('FILLET and CHAMFER on walls and railings', () => {
   const nodes = new Map([['w1', { id: 'w1', type: 'IfcWall' }], ['w2', { id: 'w2', type: 'IfcWall' }], ['r1', { id: 'r1', type: 'LapinRailing' }]]);
   const pickAt = (id: string) => (useCad.getState().host!.pickAny = () => id);

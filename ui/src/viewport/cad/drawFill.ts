@@ -30,7 +30,7 @@ export function withFillUnits(fill: DrawFill, units: 'paper' | 'model' | null, w
 }
 
 /** The commands whose shapes take the fill: those that draw shapes able to carry one. */
-export const FILL_COMMANDS: ReadonlySet<string> = new Set(['PLINE', 'RECTANGLE', 'CIRCLE', 'ELLIPSE', 'POLYGON', 'SPLINE']);
+export const FILL_COMMANDS: ReadonlySet<string> = new Set(['PLINE', 'RECTANGLE', 'CIRCLE', 'ELLIPSE', 'POLYGON', 'SPLINE', 'FREEHAND']);
 
 export const isSolid = (f: DrawFill | null | undefined) => !!f && f.pattern.toUpperCase() === 'SOLID';
 

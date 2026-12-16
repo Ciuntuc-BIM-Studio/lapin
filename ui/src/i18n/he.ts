@@ -17,6 +17,9 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "גרירה מזיזה רכיב בלי לבחור אותו קודם",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "בתוכניות, חתכים, חזיתות ותצוגות שרטוט: לחצו על רכיב (כולל אזור מלא, קווקוו או טקסט) וגררו, והוא נבחר ומוזז בתנועה אחת, כמו ב־Vectorworks. לחיצה על מקום ריק עדיין פותחת חלון בחירה, Shift ו־Alt שומרים על משמעותם, Ctrl או Cmd בזמן הגרירה מעתיקים, והידיות של רכיב שנבחר פועלות כמקודם. כבוי כברירת מחדל; הסגנון דמוי Revit עושה זאת תמיד.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "נקודת מעקב זמנית",
   "From (offset from a point)": "מ… (היסט מנקודה)",
@@ -29,6 +32,22 @@ export const HE: Record<string, string> = {
   "pick the second point": "בחר את הנקודה השנייה",
   "pick the point to take X from": "בחר את הנקודה שממנה נלקח X",
   "pick the point to take Y from": "בחר את הנקודה שממנה נלקח Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "קביעת מידות לפי",
+  "Inner radius and width": "רדיוס פנימי ורוחב",
+  "Outer radius and width": "רדיוס חיצוני ורוחב",
+  "Inner and outer radius": "רדיוס פנימי וחיצוני",
+  "Outer radius": "רדיוס חיצוני",
+  "Round a pole": "סביב עמוד",
+  "Least tread on the inner side": "שלח מזערי בצד הפנימי",
+  "Measured in from the inner edge": "נמדד מהקצה הפנימי",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: לא נבדק. נמדד בקצה הפנימי, או במרחק ממנו שהתקנות שלך קובעות.",
+  "Smooth underside (a helical slab)": "תחתית חלקה (פלטה סלילית)",
+  "Tread at the inner side": "שלח בצד הפנימי",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "שכבות מלמעלה למטה: האחרונה היא הפן התחתון של התקרה.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "הרכב שכבות (למשל לוח מתחת לבידוד) במקום לוח יחיד; כל שכבה משורטטת, מקווקוות ונמדדת בנפרד",
+  "The layer that carries the ceiling (the board)": "השכבה שנושאת את התקרה (הלוח)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "הצמד את הסרט: הוא נשאר פתוח מתחת ללשוניות",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "בטל הצמדה של הסרט: הוא מוסתר אחרי כלי או לחיצה מחוצה לו ונפתח מהלשונית שלו",
@@ -18860,6 +18879,68 @@ export const HE: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "החל עכשיו ובנה את הקירות, התקרות וחדר אחד לכל קומה (אותם מזהים בבנייה מחדש)",
   "Leave edit mode, applying the changes in one undo step": "יציאה ממצב עריכה תוך החלת השינויים בצעד ביטול אחד",
   "Leave edit mode without applying": "יציאה ממצב עריכה בלי להחיל",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "תווית הציר",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "בחירת הגוף: הוא מואר בתצוגה התלת־ממדית, שבה לחיצה על גוף עושה את אותו הדבר",
+  // The remark lists (forum topic 500).
+  "Remark lists": "רשימות הערות",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "האפשרויות שהערות הפרויקט הזה מציעות. הן נכתבות לקובצי ה-BCF שהוא מייצא ונקראות מאלה שהוא מייבא, כך שתוכנות אחרות יציעו את אותן אפשרויות. רשימה ריקה של סוגים, מצבים או עדיפויות מחזירה את אלה של Lapin.",
+  "Add person": "הוספת אדם",
+  "Statuses": "מצבים",
+  "Priorities": "עדיפויות",
+  "Stages": "שלבים",
+  "One per line": "אחד בכל שורה",
+  "Save as BCF…": "שמירה כ-BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "נשמרות, ואז נכתבות לבדן לקובץ BCF (ללא הערות): ייבוא BCF… בפרויקט אחר קורא את הצוות ואת האפשרויות",
+  "Lists…": "רשימות…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "האנשים שהערות מוקצות להם והסוגים, המצבים, העדיפויות, התוויות והשלבים המוצעים; הם עוברים בקובצי ה-BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "בין הקירות הפוגשים קיר זה, לאורך פניו",
+  "Flight from the lower storey in upper plans": "מהלך מהקומה התחתונה בתוכניות העליונות",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "בתוכנית של הקומה שמעל: חלק המדרגות שמתחת לחתך של הקומה שלהן, לפני קו השבירה",
+  "Sets this choice on every stair type of the project (one undo step)": "מחיל בחירה זו על כל סוגי המדרגות בפרויקט (צעד ביטול אחד)",
+  "Apply to all stair types": "החל על כל סוגי המדרגות",
+  "EQ: space equally": "EQ: ריווח שווה",
+  "EQ: show the values": "EQ: הצג את הערכים",
+  "EQ needs a string of three points or more.": "EQ דורש שרשרת של שלוש נקודות או יותר.",
+  "Choose continuous, dashed or halftone.": "בחר רציף, מקווקו או חצי-גוון.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "נקודה בין הקצוות אינה מחוברת לשום דבר: אין שם מה להזיז.",
+  "A point between the ends holds on the same element as an end, which stays.": "נקודה בין הקצוות מחוברת לאותו רכיב כמו קצה, שנשאר במקומו.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "נקודה בין הקצוות מחוברת לרכיב המחובר גם בנקודה אחרת: הוא לא יכול לזוז בשתי דרכים.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "מביא שני קווים או קירות למקום שבו הם נפגשים: כל אחד נחתך או מורחב עד הפינה (Combine מאחד אותם לפוליליין אחת)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "נראות שכבות",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "לחץ על אובייקט כדי להסתיר או לנעול את כל השכבה שלו; מעבר העכבר מדגיש קודם את השכבה",
+  "Invisible": "בלתי נראה",
+  "Visible": "גלוי",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "לחיצה מסתירה את כל השכבה של האובייקט (להצגה מחדש: חלון השכבות בשורת המצב)",
+  "A click locks the object's whole layer: it stays shown": "לחיצה נועלת את כל השכבה של האובייקט: היא נשארת גלויה",
+  "A click shows and unlocks the object's whole layer": "לחיצה מציגה ומשחררת את כל השכבה של האובייקט",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "יד חופשית",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "ציור בעכבר בלי להחזיק כפתור: לחיצה, תנועה, לחיצה נוספת; נשמרת נקודה בכל אורך מקטע, עם החלקה",
+  "Low": "נמוכה",
+  "High": "גבוהה",
+  "A shorter segment: more points, closer to the hand": "מקטע קצר יותר: יותר נקודות, קרוב יותר ליד",
+  "Segment length: a point is kept each time the mouse has moved this far": "אורך מקטע: נשמרת נקודה בכל פעם שהעכבר נע כל כך",
+  "A longer segment: fewer points, a simpler line": "מקטע ארוך יותר: פחות נקודות, קו פשוט יותר",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "החלקה: עד כמה הקו עוקב אחר העכבר (ללא: פוליליין כפי שנצייר; יותר: ספליין דרך פחות נקודות)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "הוסף מפריד",
+  "Add a divider after": "הוסף מפריד אחרי",
+  "Add a named divider…": "הוסף מפריד עם שם…",
+  "Add a named divider after…": "הוסף מפריד עם שם אחרי…",
+  "Name the divider": "שם המפריד",
+  "Divider name": "שם המפריד",
+  "Rename the divider…": "שנה את שם המפריד…",
+  "Remove the divider": "הסר את המפריד",
+  "New tab…": "לשונית חדשה…",
+  "Rename the tab…": "שנה את שם הלשונית…",
+  "Rename the tab": "שנה את שם הלשונית",
+  "Remove the tab": "הסר את הלשונית",
+  "Floating toolbar tabs": "לשוניות סרגל הכלים הצף",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

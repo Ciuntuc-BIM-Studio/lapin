@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Trage ca să muți un element fără să-l selectezi mai întâi",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "În plan, secțiuni, fațade și desen: apeși pe un element (inclusiv o zonă umplută, o hașură sau un text) și tragi, iar el este selectat și mutat dintr-o singură mișcare, ca în Vectorworks. O apăsare pe spațiu gol pornește tot o fereastră de selecție, Shift și Alt își păstrează rolul, Ctrl sau Cmd în timpul tragerii copiază, iar mânerele unui element selectat merg ca înainte. Dezactivat implicit; stilul de tip Revit o face mereu.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Punct temporar de urmărire",
   "From (offset from a point)": "De la (decalaj de la un punct)",
@@ -13,6 +16,22 @@ export const RO: Record<string, string> = {
   "pick the second point": "alege al doilea punct",
   "pick the point to take X from": "alege punctul de la care se ia X",
   "pick the point to take Y from": "alege punctul de la care se ia Y",
+  // Spiral stairs sized by their radii, with no pole, the inner tread checked, a smooth underside (in-app report #323).
+  "Sized by": "Dimensionată după",
+  "Inner radius and width": "Raza interioară și lățimea",
+  "Outer radius and width": "Raza exterioară și lățimea",
+  "Inner and outer radius": "Raza interioară și cea exterioară",
+  "Outer radius": "Raza exterioară",
+  "Round a pole": "În jurul unui stâlp",
+  "Least tread on the inner side": "Treapta minimă pe latura interioară",
+  "Measured in from the inner edge": "Măsurată de la marginea interioară",
+  "0: not checked. Measured on the inner edge, or as far in from it as your regulations say.": "0: nu se verifică. Măsurată pe marginea interioară sau cât de departe de ea cer normele tale.",
+  "Smooth underside (a helical slab)": "Intrados neted (placă elicoidală)",
+  "Tread at the inner side": "Treapta pe latura interioară",
+  // Layers in a ceiling type (in-app report #328).
+  "Layers from the top down: the last one is the ceiling's underside.": "Straturile de sus în jos: ultimul e fața de dedesubt a tavanului.",
+  "A build-up of layers (a board under insulation, say) instead of a single board; each layer drawn, hatched and measured on its own": "O stratificație (o placă sub izolație, de pildă) în locul unei singure plăci; fiecare strat desenat, hașurat și măsurat separat",
+  "The layer that carries the ceiling (the board)": "Stratul care poartă tavanul (placa)",
   // Ribbon pin and how the ribbon opens (forum topic 523).
   "Pin the ribbon: it stays open under the tabs": "Fixează ribbonul: rămâne deschis sub file",
   "Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab": "Eliberează ribbonul: se ascunde după o unealtă sau un clic în afară și se deschide din filă",
@@ -12537,6 +12556,68 @@ export const RO: Record<string, string> = {
   "Apply now and build the walls, floors and a room per storey (the same IDs when built again)": "Aplică acum și construiește pereții, planșeele și o încăpere pe etaj (aceleași ID-uri la reconstruire)",
   "Leave edit mode, applying the changes in one undo step": "Ieși din modul de editare, aplicând modificările într-un singur pas de anulare",
   "Leave edit mode without applying": "Ieși din modul de editare fără să aplici",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Eticheta axei",
+  // Pick one body of a part in the Parts editor (in-app idea #327)
+  "Select the body: it lights up in the 3D view, where a click on a body does the same": "Selectează corpul: se luminează în vederea 3D, unde un clic pe corp face la fel",
+  // The remark lists (forum topic 500).
+  "Remark lists": "Liste de observații",
+  "The choices this project's remarks offer. They are written to the BCF files it exports and read from those it imports, so other programs offer the same. An empty list of types, statuses or priorities gives Lapin's own back.": "Opțiunile pe care le oferă observațiile acestui proiect. Sunt scrise în fișierele BCF pe care le exportă și citite din cele pe care le importă, ca alte programe să ofere aceleași. O listă goală de tipuri, stări sau priorități readuce listele Lapin.",
+  "Add person": "Adaugă o persoană",
+  "Statuses": "Stări",
+  "Priorities": "Priorități",
+  "Stages": "Etape",
+  "One per line": "Câte unul pe rând",
+  "Save as BCF…": "Salvează ca BCF…",
+  "Saved, then written alone as a BCF file (no remark): Import BCF… in another project reads the team and the choices": "Salvate, apoi scrise singure într-un fișier BCF (fără observații): Importă BCF… în alt proiect citește echipa și opțiunile",
+  "Lists…": "Liste…",
+  "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Persoanele cărora li se atribuie observațiile și tipurile, stările, prioritățile, etichetele și etapele oferite; ele circulă în fișierele BCF",
+  // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
+  "Between the walls meeting this one, along its face": "Între pereții care îl întâlnesc, de-a lungul feței",
+  "Flight from the lower storey in upper plans": "Rampa de la nivelul inferior în planurile de sus",
+  "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Într-un plan al nivelului de deasupra: partea scării de sub secționarea propriului nivel, înainte de linia de întrerupere",
+  "Sets this choice on every stair type of the project (one undo step)": "Pune această alegere pe toate tipurile de scară din proiect (un singur pas de anulare)",
+  "Apply to all stair types": "Aplică la toate tipurile de scară",
+  "EQ: space equally": "EQ: distanțe egale",
+  "EQ: show the values": "EQ: arată valorile",
+  "EQ needs a string of three points or more.": "EQ are nevoie de un lanț de trei puncte sau mai multe.",
+  "Choose continuous, dashed or halftone.": "Alege continuu, întrerupt sau estompat.",
+  "A point between the ends holds on nothing: there is nothing to move there.": "Un punct dintre capete nu e legat de nimic: nu are ce muta acolo.",
+  "A point between the ends holds on the same element as an end, which stays.": "Un punct dintre capete e legat de același element ca un capăt, care rămâne pe loc.",
+  "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punct dintre capete e legat de un element legat și în alt punct: nu se poate mișca în două feluri.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Aduce două linii sau pereți acolo unde se întâlnesc: fiecare e tăiat sau prelungit până la colț (Combine le unește într-o singură polilinie)",
+  // Layer visibility (in-app idea #326, decision 3717)
+  "Layer visibility": "Vizibilitatea layerelor",
+  "Click an object to hide or lock its whole layer; hovering lights the layer first": "Fă clic pe un obiect ca să ascunzi sau să blochezi tot layerul lui; la trecerea cursorului, layerul se luminează întâi",
+  "Invisible": "Invizibil",
+  "Visible": "Vizibil",
+  "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic ascunde tot layerul obiectului (arată-l din nou în meniul Layere din bara de stare)",
+  "A click locks the object's whole layer: it stays shown": "Un clic blochează tot layerul obiectului: rămâne vizibil",
+  "A click shows and unlocks the object's whole layer": "Un clic arată și deblochează tot layerul obiectului",
+  // Freehand (in-app idea #311, decision 3718)
+  "Freehand": "Mână liberă",
+  "Draw with the mouse without holding a button: click, move, click again; a point is kept every segment length, with smoothing": "Desenează cu mouse-ul fără să ții un buton apăsat: clic, mișcare, încă un clic; se păstrează un punct la fiecare lungime de segment, cu netezire",
+  "Low": "Mică",
+  "High": "Mare",
+  "A shorter segment: more points, closer to the hand": "Un segment mai scurt: mai multe puncte, mai aproape de mână",
+  "Segment length: a point is kept each time the mouse has moved this far": "Lungimea segmentului: se păstrează un punct de fiecare dată când mouse-ul s-a mișcat atât",
+  "A longer segment: fewer points, a simpler line": "Un segment mai lung: mai puține puncte, o linie mai simplă",
+  "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Netezire: cât de aproape urmează linia mouse-ul (fără: o polilinie așa cum a fost desenată; mai multă: o spline prin mai puține puncte)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Adaugă un separator",
+  "Add a divider after": "Adaugă un separator după",
+  "Add a named divider…": "Adaugă un separator cu nume…",
+  "Add a named divider after…": "Adaugă un separator cu nume după…",
+  "Name the divider": "Numele separatorului",
+  "Divider name": "Numele separatorului",
+  "Rename the divider…": "Redenumește separatorul…",
+  "Remove the divider": "Elimină separatorul",
+  "New tab…": "Filă nouă…",
+  "Rename the tab…": "Redenumește fila…",
+  "Rename the tab": "Redenumește fila",
+  "Remove the tab": "Elimină fila",
+  "Floating toolbar tabs": "Filele barei plutitoare",
 };
 
 /** Phrases with a number or a name in them. */
