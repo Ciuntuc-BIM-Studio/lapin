@@ -18754,6 +18754,8 @@ export const UK: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Точка між кінцями ні до чого не прив'язана: там нічого рухати.",
   "A point between the ends holds on the same element as an end, which stays.": "Точка між кінцями прив'язана до того самого елемента, що й кінець, який лишається на місці.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка між кінцями прив'язана до елемента, прив'язаного й в іншій точці: він не може зрушити двома способами.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Підводить дві лінії або стіни до місця їх перетину: кожна обрізається або продовжується до кута (Combine об'єднує їх в одну полілінію)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

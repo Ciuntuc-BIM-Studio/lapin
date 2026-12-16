@@ -18776,6 +18776,8 @@ export const TH: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "จุดหนึ่งระหว่างปลายทั้งสองไม่ได้ยึดกับสิ่งใด: ไม่มีอะไรให้ย้ายที่นั่น.",
   "A point between the ends holds on the same element as an end, which stays.": "จุดหนึ่งระหว่างปลายทั้งสองยึดกับองค์ประกอบเดียวกับปลายข้างหนึ่ง ซึ่งอยู่กับที่.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "จุดหนึ่งระหว่างปลายทั้งสองยึดกับองค์ประกอบที่ยึดกับอีกจุดหนึ่งด้วย: มันย้ายสองทางไม่ได้.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "นำเส้นหรือผนังสองอันมาบรรจบกันที่จุดตัด: แต่ละอันถูกตัดหรือต่อให้ยาวถึงมุม (Combine รวมเป็นโพลีไลน์เดียว)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -19109,6 +19109,8 @@ export const JA: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "両端の間の点が何にも付いていません：そこには動かすものがありません。",
   "A point between the ends holds on the same element as an end, which stays.": "両端の間の点が、動かない端と同じ要素に付いています。",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "両端の間の点が、別の点にも付いている要素に付いています：2 通りには動かせません。",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "2本の線または壁を交点まで持っていきます。それぞれが角まで切り詰められるか延長されます(Combine で1本のポリラインにまとめます)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

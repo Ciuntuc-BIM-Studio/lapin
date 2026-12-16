@@ -12553,6 +12553,8 @@ export const RO: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Un punct dintre capete nu e legat de nimic: nu are ce muta acolo.",
   "A point between the ends holds on the same element as an end, which stays.": "Un punct dintre capete e legat de același element ca un capăt, care rămâne pe loc.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punct dintre capete e legat de un element legat și în alt punct: nu se poate mișca în două feluri.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Aduce două linii sau pereți acolo unde se întâlnesc: fiecare e tăiat sau prelungit până la colț (Combine le unește într-o singură polilinie)",
 };
 
 /** Phrases with a number or a name in them. */

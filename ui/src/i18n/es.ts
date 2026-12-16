@@ -12599,6 +12599,8 @@ export const ES: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Un punto entre los extremos no se apoya en nada: no hay nada que mover allí.",
   "A point between the ends holds on the same element as an end, which stays.": "Un punto entre los extremos se apoya en el mismo elemento que un extremo, que se queda.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Un punto entre los extremos se apoya en un elemento sujeto también en otro punto: no puede moverse de dos maneras.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Lleva dos líneas o muros hasta donde se cruzan: cada uno se recorta o se alarga hasta la esquina (Combine los une en una polilínea)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

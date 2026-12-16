@@ -12592,6 +12592,8 @@ export const ZH: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "两端之间的某个点未附着于任何对象：那里没有可移动的东西。",
   "A point between the ends holds on the same element as an end, which stays.": "两端之间的某个点附着于与一端相同的元素，而该端保持不动。",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "两端之间的某个点附着于一个在另一点也被附着的元素：它无法朝两个方向移动。",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "将两条线或两面墙带到相交处:各自被修剪或延伸到转角(Combine 会把它们合并为一条多段线)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

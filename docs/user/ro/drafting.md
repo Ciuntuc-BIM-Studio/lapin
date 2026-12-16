@@ -36,7 +36,7 @@ Fiecare unealtă își arată literele când ții mouse-ul peste ea; le poți sc
 | Acoperiș | <kbd>RF</kbd> | Mută, copiază | <kbd>M</kbd>, <kbd>CO</kbd> |
 | Scară, încăpere | <kbd>ST</kbd>, <kbd>RM</kbd> | Rotește, oglindește, scalează | <kbd>RO</kbd>, <kbd>MI</kbd>, <kbd>SC</kbd> |
 | Stâlp, grindă | <kbd>CL</kbd>, <kbd>BM</kbd> | Paralelă, taie, prelungește | <kbd>O</kbd>, <kbd>TR</kbd>, <kbd>EX</kbd> |
-| Secțiune | <kbd>SE</kbd> | Racordare, teșire | <kbd>F</kbd>, <kbd>CHA</kbd> |
+| Secțiune | <kbd>SE</kbd> | Racordare, teșire, conectare | <kbd>F</kbd>, <kbd>CHA</kbd>, <kbd>CON</kbd> |
 | Măsoară | <kbd>ME</kbd> | Hașură, text | <kbd>H</kbd>, <kbd>T</kbd> |
 | Încadrează tot | <kbd>ZE</kbd> | Șterge | <kbd>E</kbd> |
 
@@ -248,6 +248,8 @@ Fiecare e un singur pas de anulare. Cu două forme sau mai multe selectate, meni
 ![PLINE în modul arc: bara comenzii cu Line, Arc și opțiunile arcului Angle, Direction, Second point, Radius și Centre](shots/pline-arc-options.webp)
 
 **Racordare și teșire pe o polilinie.** **Fillet** (<kbd>F</kbd>) cu ambele clicuri pe aceeași polilinie, pe două laturi care se întâlnesc, rotunjește colțul acela cu o latură în arc de raza scrisă, în aceeași polilinie (fără un arc separat), ca în AutoCAD; oricare latură poate fi în arc și rămâne pe cercul ei. **Chamfer** pune acolo o latură dreaptă (doar între laturi drepte). Fillet unește și o linie, un arc sau latura de capăt a unei polilinii deschise (dreaptă sau în arc) cu alta: fiecare e tăiată sau prelungită până unde o atinge arcul racordării, o latură în arc rămânând pe cercul ei. Fiecare e un singur pas de anulare. **Chamfer** teșește și un colț cu o latură în arc, distanța măsurată pe arc. Ca să rotunjești sau să teșești toate colțurile unei polilinii deodată, ca FILLET P din AutoCAD, tastează <kbd>P</kbd> (**Polyline**) la primul prompt al lui Fillet sau Chamfer și dă clic pe polilinie: fiecare colț primește latura lui în arc (sau dreaptă); un colț ale cărui laturi sunt prea scurte pentru rază (sau distanță), după colțurile dinaintea lui, e sărit, iar linia de comandă spune câte s-au făcut și câte au fost sărite. Colțurile deja rotunjite rămân cum sunt. E un singur pas de anulare.
+
+**Două linii conectate în intersecția lor.** **Connect** (<kbd>CON</kbd>, **CONNECT** sau **CORNER** în linia de comandă; în fila **Draft**, grupul **Modify**) este **Fillet** cu raza zero, pornit dintr-un cuvânt: faci clic pe prima linie, apoi pe a doua, fiecare pe partea pe care vrei s-o păstrezi, și fiecare e tăiată sau prelungită până unde se încrucișează, așa că un gol se închide și o depășire se taie dintr-un pas. Primește două linii, arce sau laturile de capăt ale unor polilinii deschise (drepte sau arc) și doi pereți (axele lor se întâlnesc într-un colț ascuțit; îmbinările și golurile peretelui urmează ca la **Fillet**). Scrie <kbd>C</kbd> (**Combine**) la prompt ca să pornești **Combine**: cele două piese desenate sunt atunci și unite într-o singură polilinie; ține cât durează comanda. Raza pe care o ține minte **Fillet** nu se schimbă. O linie tăiată sau prelungită până la alta care rămâne cum e: **Trim** sau **Extend** (scrie <kbd>B</kbd> la prompt pentru o limită aleasă întâi, care servește mai multe linii deodată). Fiecare e un pas de anulare.
 
 ![Trei linii și un arc de semicerc îmbinate într-o singură polilinie închisă: arcul rămâne latură în arc, cu un mâner la mijloc](shots/polyline-arcs.webp)
 

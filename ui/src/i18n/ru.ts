@@ -18754,6 +18754,8 @@ export const RU: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Точка между концами ни к чему не привязана: там нечего двигать.",
   "A point between the ends holds on the same element as an end, which stays.": "Точка между концами привязана к тому же элементу, что и конец, который остаётся на месте.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Точка между концами привязана к элементу, привязанному и в другой точке: он не может сдвинуться двумя способами.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Подводит две линии или стены к точке их пересечения: каждая обрезается или продлевается до угла (Combine объединяет их в одну полилинию)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

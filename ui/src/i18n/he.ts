@@ -18876,6 +18876,8 @@ export const HE: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "נקודה בין הקצוות אינה מחוברת לשום דבר: אין שם מה להזיז.",
   "A point between the ends holds on the same element as an end, which stays.": "נקודה בין הקצוות מחוברת לאותו רכיב כמו קצה, שנשאר במקומו.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "נקודה בין הקצוות מחוברת לרכיב המחובר גם בנקודה אחרת: הוא לא יכול לזוז בשתי דרכים.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "מביא שני קווים או קירות למקום שבו הם נפגשים: כל אחד נחתך או מורחב עד הפינה (Combine מאחד אותם לפוליליין אחת)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

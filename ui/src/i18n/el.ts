@@ -18719,6 +18719,8 @@ export const EL: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Ένα σημείο ανάμεσα στα άκρα δεν είναι δεμένο σε τίποτα: δεν υπάρχει κάτι να μετακινηθεί εκεί.",
   "A point between the ends holds on the same element as an end, which stays.": "Ένα σημείο ανάμεσα στα άκρα είναι δεμένο στο ίδιο στοιχείο με ένα άκρο, που μένει στη θέση του.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Ένα σημείο ανάμεσα στα άκρα είναι δεμένο σε στοιχείο δεμένο και σε άλλο σημείο: δεν μπορεί να κινηθεί με δύο τρόπους.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Φέρνει δύο γραμμές ή τοίχους εκεί όπου συναντιούνται: καθεμιά κόβεται ή προεκτείνεται ώς τη γωνία (το Combine τις ενώνει σε μία πολυγραμμή)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

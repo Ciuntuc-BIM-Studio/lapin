@@ -36,7 +36,7 @@ Every tool shows its letters in its tooltip; you can change them in **View → K
 | Roof | <kbd>RF</kbd> | Move, copy | <kbd>M</kbd>, <kbd>CO</kbd> |
 | Stair, room | <kbd>ST</kbd>, <kbd>RM</kbd> | Rotate, mirror, scale | <kbd>RO</kbd>, <kbd>MI</kbd>, <kbd>SC</kbd> |
 | Column, beam | <kbd>CL</kbd>, <kbd>BM</kbd> | Offset, trim, extend | <kbd>O</kbd>, <kbd>TR</kbd>, <kbd>EX</kbd> |
-| Section | <kbd>SE</kbd> | Fillet, chamfer | <kbd>F</kbd>, <kbd>CHA</kbd> |
+| Section | <kbd>SE</kbd> | Fillet, chamfer, connect | <kbd>F</kbd>, <kbd>CHA</kbd>, <kbd>CON</kbd> |
 | Measure | <kbd>ME</kbd> | Hatch, text | <kbd>H</kbd>, <kbd>T</kbd> |
 | Fit everything | <kbd>ZE</kbd> | Erase | <kbd>E</kbd> |
 
@@ -248,6 +248,8 @@ Each is one undo step. With two shapes or more selected, the right-click menu of
 ![PLINE in arc mode: the command bar with Line, Arc and the arc's options Angle, Direction, Second point, Radius and Centre](shots/pline-arc-options.webp)
 
 **Fillet and chamfer on a polyline.** **Fillet** (<kbd>F</kbd>) with both clicks on one polyline, on two sides that meet, rounds that corner with an arc side of the radius you typed, in the same polyline (no separate arc), as AutoCAD does; either side may be an arc side, kept on its circle. **Chamfer** puts a straight side there instead (straight sides only). Fillet also joins a line, an arc or an open polyline's end side (straight or an arc) to another one: each is cut or carried on to where the fillet's arc touches it, an arc side staying on its circle. Each is one undo step. **Chamfer** also cuts a corner with an arc side, its distance measured along the arc. To round or cut every corner of a polyline at once, as AutoCAD's FILLET P, type <kbd>P</kbd> (**Polyline**) at Fillet's or Chamfer's first prompt and click the polyline: each corner gets its arc side (or straight one); a corner whose sides are too short for the radius (or the distance), after the corners before it, is skipped, and the command line says how many were done and how many skipped. Corners already rounded are left as they are. It is one undo step.
+
+**Connect two lines at their intersection.** **Connect** (<kbd>CON</kbd>, **CONNECT** or **CORNER** on the command line; in the **Draft** tab, **Modify**) is **Fillet** with a radius of nothing, started with one word: click the first line, then the second, each on the part you want to keep, and each is cut back or carried on to where the two cross, so a gap closes and an overshoot is trimmed in one step. It takes two lines, arcs or open polylines' end sides (straight or arc), and two walls (their axes meet at a sharp corner; a wall's joins and openings follow as for **Fillet**). Type <kbd>C</kbd> (**Combine**) at its prompt to switch **Combine** on: the two drafted pieces are then also joined into one polyline, which lasts for that run of the command. The radius that **Fillet** remembers is not changed. One line cut or carried on to another line that stays as it is: **Trim** or **Extend** (type <kbd>B</kbd> at their prompt for a boundary picked first, which serves several lines at once). Each is one undo step.
 
 ![Three lines and a half-circle arc joined into one closed polyline: the arc stays an arc side, with a grip at its middle](shots/polyline-arcs.webp)
 

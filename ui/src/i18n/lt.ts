@@ -18744,6 +18744,8 @@ export const LT: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Taškas tarp galų nieko nelaiko: ten nėra ką perkelti.",
   "A point between the ends holds on the same element as an end, which stays.": "Taškas tarp galų laiko tą patį elementą kaip galas, kuris lieka vietoje.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Taškas tarp galų laiko elementą, laikomą ir kitame taške: jis negali judėti dviem būdais.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Sujungia dvi linijas ar sienas ties susikirtimu: kiekviena apkarpoma arba pratęsiama iki kampo (Combine sujungia jas į vieną laužtę)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

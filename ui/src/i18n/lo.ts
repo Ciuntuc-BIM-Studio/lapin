@@ -12653,6 +12653,8 @@ export const LO: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງບໍ່ໄດ້ຕິດກັບຫຍັງ: ບໍ່ມີຫຍັງໃຫ້ຍ້າຍຢູ່ບ່ອນນັ້ນ.",
   "A point between the ends holds on the same element as an end, which stays.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງຕິດກັບອົງປະກອບດຽວກັນກັບປາຍໜຶ່ງ, ເຊິ່ງຢູ່ກັບທີ່.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "ຈຸດໜຶ່ງລະຫວ່າງປາຍທັງສອງຕິດກັບອົງປະກອບທີ່ຕິດຢູ່ຈຸດອື່ນນຳ: ມັນບໍ່ສາມາດຍ້າຍໄດ້ສອງທາງ.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "ນຳເສັ້ນ ຫຼື ກຳແພງສອງອັນໄປຈົນຮອດຈຸດທີ່ມັນພົບກັນ: ແຕ່ລະອັນຖືກຕັດ ຫຼື ຕໍ່ຍາວໄປຮອດມຸມ (Combine ລວມພວກມັນເປັນເສັ້ນຫຼາຍຂ້ອຍດຽວ)",
 };
 
 /** Phrases with a number or a name in them. */

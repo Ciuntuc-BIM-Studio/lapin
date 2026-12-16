@@ -12599,6 +12599,8 @@ export const PL: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Punkt między końcami nie jest do niczego przypięty: nie ma tam czego przesunąć.",
   "A point between the ends holds on the same element as an end, which stays.": "Punkt między końcami jest przypięty do tego samego elementu co koniec, który zostaje na miejscu.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Punkt między końcami jest przypięty do elementu przypiętego też w innym punkcie: nie może przesunąć się na dwa sposoby.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Doprowadza dwie linie lub ściany do miejsca, w którym się spotykają: każda jest przycinana lub wydłużana do narożnika (Combine łączy je w jedną polilinię)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

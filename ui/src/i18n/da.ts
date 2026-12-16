@@ -12594,6 +12594,8 @@ export const DA: Record<string, string> = {
   "A point between the ends holds on nothing: there is nothing to move there.": "Et punkt mellem enderne hænger ikke på noget: der er intet at flytte der.",
   "A point between the ends holds on the same element as an end, which stays.": "Et punkt mellem enderne hænger på samme element som en ende, der bliver stående.",
   "A point between the ends holds on an element held at another point too: it cannot move two ways.": "Et punkt mellem enderne hænger på et element, der også hænger på et andet punkt: det kan ikke flytte sig på to måder.",
+  // Connect (in-app idea #320, decision 3716)
+  "Bring two lines or walls to where they meet: each is cut back or carried on to the corner (Combine joins them into one polyline)": "Før to linjer eller vægge frem til det sted, hvor de mødes: hver bliver trimmet eller forlænget til hjørnet (Combine samler dem i én polylinje)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
