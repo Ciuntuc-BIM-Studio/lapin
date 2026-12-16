@@ -19128,6 +19128,20 @@ export const JA: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "セグメント長:マウスがこれだけ動くたびに点を残します",
   "A longer segment: fewer points, a simpler line": "長いセグメント:点が減り、単純な線になります",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "平滑化:線がマウスにどれだけ忠実に従うか(なし:描いたままのポリライン、強め:より少ない点を通るスプライン)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "区切りを追加",
+  "Add a divider after": "後ろに区切りを追加",
+  "Add a named divider…": "名前付きの区切りを追加…",
+  "Add a named divider after…": "後ろに名前付きの区切りを追加…",
+  "Name the divider": "区切りの名前",
+  "Divider name": "区切りの名前",
+  "Rename the divider…": "区切りの名前を変更…",
+  "Remove the divider": "区切りを削除",
+  "New tab…": "新しいタブ…",
+  "Rename the tab…": "タブの名前を変更…",
+  "Rename the tab": "タブの名前を変更",
+  "Remove the tab": "タブを削除",
+  "Floating toolbar tabs": "フローティングツールバーのタブ",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

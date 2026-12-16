@@ -18895,6 +18895,20 @@ export const HE: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "אורך מקטע: נשמרת נקודה בכל פעם שהעכבר נע כל כך",
   "A longer segment: fewer points, a simpler line": "מקטע ארוך יותר: פחות נקודות, קו פשוט יותר",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "החלקה: עד כמה הקו עוקב אחר העכבר (ללא: פוליליין כפי שנצייר; יותר: ספליין דרך פחות נקודות)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "הוסף מפריד",
+  "Add a divider after": "הוסף מפריד אחרי",
+  "Add a named divider…": "הוסף מפריד עם שם…",
+  "Add a named divider after…": "הוסף מפריד עם שם אחרי…",
+  "Name the divider": "שם המפריד",
+  "Divider name": "שם המפריד",
+  "Rename the divider…": "שנה את שם המפריד…",
+  "Remove the divider": "הסר את המפריד",
+  "New tab…": "לשונית חדשה…",
+  "Rename the tab…": "שנה את שם הלשונית…",
+  "Rename the tab": "שנה את שם הלשונית",
+  "Remove the tab": "הסר את הלשונית",
+  "Floating toolbar tabs": "לשוניות סרגל הכלים הצף",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

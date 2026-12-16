@@ -18795,6 +18795,20 @@ export const TH: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "ความยาวช่วง: เก็บหนึ่งจุดทุกครั้งที่เมาส์เคลื่อนไปไกลเท่านี้",
   "A longer segment: fewer points, a simpler line": "ช่วงยาวขึ้น: จุดน้อยลง เส้นง่ายขึ้น",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "การทำให้เรียบ: เส้นตามเมาส์ใกล้เพียงใด (ไม่มี: โพลีไลน์ตามที่วาด; มากขึ้น: สไปลน์ผ่านจุดที่น้อยลง)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "เพิ่มเส้นแบ่ง",
+  "Add a divider after": "เพิ่มเส้นแบ่งหลังจากนี้",
+  "Add a named divider…": "เพิ่มเส้นแบ่งที่มีชื่อ…",
+  "Add a named divider after…": "เพิ่มเส้นแบ่งที่มีชื่อหลังจากนี้…",
+  "Name the divider": "ชื่อเส้นแบ่ง",
+  "Divider name": "ชื่อเส้นแบ่ง",
+  "Rename the divider…": "เปลี่ยนชื่อเส้นแบ่ง…",
+  "Remove the divider": "ลบเส้นแบ่ง",
+  "New tab…": "แท็บใหม่…",
+  "Rename the tab…": "เปลี่ยนชื่อแท็บ…",
+  "Rename the tab": "เปลี่ยนชื่อแท็บ",
+  "Remove the tab": "ลบแท็บ",
+  "Floating toolbar tabs": "แท็บของแถบเครื่องมือลอย",
 };
 
 /** Phrases with a number or a name in them. */

@@ -18738,6 +18738,20 @@ export const EL: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Μήκος τμήματος: κρατιέται ένα σημείο κάθε φορά που το ποντίκι μετακινείται τόσο",
   "A longer segment: fewer points, a simpler line": "Μεγαλύτερο τμήμα: λιγότερα σημεία, απλούστερη γραμμή",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Εξομάλυνση: πόσο στενά ακολουθεί η γραμμή το ποντίκι (καμία: πολυγραμμή όπως σχεδιάστηκε· περισσότερη: καμπύλη μέσα από λιγότερα σημεία)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Προσθήκη διαχωριστικού",
+  "Add a divider after": "Προσθήκη διαχωριστικού μετά",
+  "Add a named divider…": "Προσθήκη διαχωριστικού με όνομα…",
+  "Add a named divider after…": "Προσθήκη διαχωριστικού με όνομα μετά…",
+  "Name the divider": "Όνομα διαχωριστικού",
+  "Divider name": "Όνομα διαχωριστικού",
+  "Rename the divider…": "Μετονομασία διαχωριστικού…",
+  "Remove the divider": "Αφαίρεση διαχωριστικού",
+  "New tab…": "Νέα καρτέλα…",
+  "Rename the tab…": "Μετονομασία καρτέλας…",
+  "Rename the tab": "Μετονομασία καρτέλας",
+  "Remove the tab": "Αφαίρεση καρτέλας",
+  "Floating toolbar tabs": "Καρτέλες της κινητής γραμμής εργαλείων",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

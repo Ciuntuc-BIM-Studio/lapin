@@ -21,7 +21,12 @@ import { pressTool } from './pulldown';
 import { openContextMenu } from './ContextMenu';
 import { usePrefs } from '../app/prefs';
 import { currentContext, suggest, useLearned } from '../app/toolSuggest';
-import { EMPTY_BAR, addToFloatingBar, barOf, changeBar, clampBar, clearFloatingBar, placeOf, removeFromFloatingBar, setRibbonPlace, useRibbonDock } from '../app/ribbonDock';
+import {
+  EMPTY_BAR, activeItems, activeTab, addToFloatingBar, allBarTools, barOf, changeBar, clampBar, clearFloatingBar, dividerLabel, isDivider, placeOf, removeFromFloatingBar, setRibbonPlace, tabName, useRibbonDock,
+  withActiveTab, withDivider, withDividerName, withNewTab, withTabName, withoutBarItemAt, withoutTab,
+} from '../app/ribbonDock';
+import { ask, textField } from './AskBox';
+import { t } from '../i18n';
 
 /** A tab's icon on the rail: the first tool's icon of its first group (a tab has none of its own). */
 function tabIcon(t: RibbonTabDef): ToolDef['icon'] {
@@ -102,7 +107,7 @@ export function SuggestNearCursor() {
   const pointer = useRef({ x: 400, y: 300 });
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const bar = useRibbonDock((d) => barOf(d, useInterface.getState().workspace));
-  const tools = useSuggested(bar?.tools ?? [], 5);
+  const tools = useSuggested(bar ? allBarTools(bar) : [], 5);
   useEffect(() => {
     const move = (e: PointerEvent) => { pointer.current = { x: e.clientX, y: e.clientY }; };
     window.addEventListener('pointermove', move, true);
@@ -139,12 +144,13 @@ export function FloatingToolbar() {
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
   const [over, setOver] = useState(false);
   const el = useRef<HTMLDivElement>(null);
-  const suggested = useSuggested(kept?.tools ?? []);
+  const suggested = useSuggested(kept ? allBarTools(kept) : []);
   // Pinned tools make the bar; with Suggest tools on it is there for the suggestions too.
   if (!kept && suggested.length === 0) return null;
   const bar = kept ?? EMPTY_BAR;
-  if (bar.tools.length === 0 && suggested.length === 0) return null;
-  const tools = bar.tools.map((id) => findTool(id)).filter((t): t is ToolDef => !!t);
+  if (allBarTools(bar).length === 0 && suggested.length === 0) return null;
+  const items = activeItems(bar);
+  const front = activeTab(bar);
   const down = (e: RPointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
     const r = el.current!.getBoundingClientRect();
@@ -169,13 +175,49 @@ export function FloatingToolbar() {
     e.preventDefault();
     addToFloatingBar(workspace, tool);
   };
-  const itemMenu = (e: React.MouseEvent, id: string) => {
+  // Names asked for in a small box (a divider's, a tab's); null: dropped, nothing changes.
+  const named = async (title: string, label: string, initial = '') => {
+    const r = await ask(title, [textField('v', label, initial)]);
+    return r ? String(r.v).trim() : null;
+  };
+  const itemMenu = (e: React.MouseEvent, id: string, at: number) => {
     e.preventDefault();
-    openContextMenu(e.clientX, e.clientY, [{ label: 'Remove from the floating toolbar', onSelect: () => removeFromFloatingBar(workspace, id) }]);
+    e.stopPropagation();
+    openContextMenu(e.clientX, e.clientY, [
+      { label: 'Add a divider after', onSelect: () => changeBar(workspace, (b) => withDivider(b, at + 1)) },
+      { label: 'Add a named divider after…', onSelect: () => void named('Name the divider', 'Divider name').then((n) => { if (n !== null) changeBar(workspace, (b) => withDivider(b, at + 1, n)); }) },
+      { label: 'Remove from the floating toolbar', onSelect: () => removeFromFloatingBar(workspace, id) },
+    ]);
+  };
+  const dividerMenu = (e: React.MouseEvent, item: string, at: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openContextMenu(e.clientX, e.clientY, [
+      { label: 'Rename the divider…', onSelect: () => void named('Name the divider', 'Divider name', dividerLabel(item)).then((n) => { if (n !== null) changeBar(workspace, (b) => withDividerName(b, at, n)); }) },
+      { label: 'Remove the divider', onSelect: () => changeBar(workspace, (b) => withoutBarItemAt(b, at)) },
+    ]);
+  };
+  // The first tab's own name, or Tools in the interface's language.
+  const shownTab = (i: number) => (i === 0 && !bar.mainName ? t('Tools') : tabName(bar, i));
+  const newTab = () => void named('New tab', 'Tab name').then((n) => { if (n !== null) changeBar(workspace, (b) => withNewTab(b, n)); });
+  const tabMenu = (e: React.MouseEvent, i: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openContextMenu(e.clientX, e.clientY, [
+      { label: 'Rename the tab…', onSelect: () => void named('Rename the tab', 'Tab name', tabName(bar, i)).then((n) => { if (n) changeBar(workspace, (b) => withTabName(b, i, n)); }) },
+      { label: 'Remove the tab', disabled: !bar.tabs?.length, onSelect: () => changeBar(workspace, (b) => withoutTab(b, i)) },
+      { label: 'New tab…', onSelect: newTab },
+    ]);
   };
   const barMenu = (e: React.MouseEvent) => {
     e.preventDefault();
-    openContextMenu(e.clientX, e.clientY, [{ label: 'Remove the floating toolbar', onSelect: () => clearFloatingBar(workspace) }]);
+    openContextMenu(e.clientX, e.clientY, [
+      { label: 'Add a divider', onSelect: () => changeBar(workspace, (b) => withDivider(b)) },
+      { label: 'Add a named divider…', onSelect: () => void named('Name the divider', 'Divider name').then((n) => { if (n !== null) changeBar(workspace, (b) => withDivider(b, undefined, n)); }) },
+      { label: 'New tab…', onSelect: newTab },
+      ...(bar.tabs?.length ? [{ label: 'Rename the tab…', onSelect: () => void named('Rename the tab', 'Tab name', tabName(bar, front)).then((n) => { if (n) changeBar(workspace, (b) => withTabName(b, front, n)); }) }, { label: 'Remove the tab', onSelect: () => changeBar(workspace, (b) => withoutTab(b, front)) }] : []),
+      { label: 'Remove the floating toolbar', onSelect: () => clearFloatingBar(workspace) },
+    ]);
   };
   return (
     <div ref={el} className={`floating-toolbar${bar.collapsed ? ' collapsed' : ''}${over ? ' over' : ''}${drag ? ' moving' : ''}`} role="toolbar" aria-label="Floating toolbar" data-testid="floating-toolbar"
@@ -188,12 +230,33 @@ export function FloatingToolbar() {
         <button type="button" className="fb-btn" title="Remove the floating toolbar" aria-label="Remove the floating toolbar" onClick={() => clearFloatingBar(workspace)}><X size={13} /></button>
       </div>
       {!bar.collapsed && (
-        <div className="fb-tools">
-          {tools.map((tl) => (
-            <button type="button" key={tl.id} className={`tool icon-only${toolId === tl.id ? ' on' : ''}`} title={hint(tl.id, tl.label)} data-tip-tool={tl.id} aria-label={tl.label} {...toolDragProps(tl.id)} onContextMenu={(e) => itemMenu(e, tl.id)} onClick={(e) => pressTool(tl, e.currentTarget)}>
-              <tl.icon size={18} strokeWidth={1.5} />
-            </button>
-          ))}
+        <div className="fb-body">
+          {bar.tabs?.length ? (
+            <div className="fb-tabs" role="tablist" aria-label="Floating toolbar tabs" data-testid="floating-tabs">
+              {[0, ...bar.tabs.map((_, i) => i + 1)].map((i) => (
+                <button type="button" key={i} role="tab" aria-selected={front === i} className={`fb-tab${front === i ? ' on' : ''}`} title={shownTab(i)} data-no-i18n
+                  onClick={() => changeBar(workspace, (b) => withActiveTab(b, i))} onContextMenu={(e) => tabMenu(e, i)}>{shownTab(i)}</button>
+              ))}
+            </div>
+          ) : null}
+          <div className="fb-tools">
+            {items.map((id, at) => {
+              if (isDivider(id)) {
+                const label = dividerLabel(id);
+                return (
+                  <div key={`d${at}`} className={`fb-div${label ? ' named' : ''}`} role="separator" data-testid="floating-divider" onContextMenu={(e) => dividerMenu(e, id, at)}>
+                    {label && <span className="fb-div-label" data-no-i18n>{label}</span>}
+                  </div>
+                );
+              }
+              const tl = findTool(id);
+              return tl ? (
+                <button type="button" key={tl.id} className={`tool icon-only${toolId === tl.id ? ' on' : ''}`} title={hint(tl.id, tl.label)} data-tip-tool={tl.id} aria-label={tl.label} {...toolDragProps(tl.id)} onContextMenu={(e) => itemMenu(e, tl.id, at)} onClick={(e) => pressTool(tl, e.currentTarget)}>
+                  <tl.icon size={18} strokeWidth={1.5} />
+                </button>
+              ) : null;
+            })}
+          </div>
         </div>
       )}
       {!bar.collapsed && suggested.length > 0 && (

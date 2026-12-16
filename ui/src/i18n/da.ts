@@ -12613,6 +12613,20 @@ export const DA: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Segmentlængde: et punkt gemmes hver gang musen har bevæget sig så langt",
   "A longer segment: fewer points, a simpler line": "Et længere segment: færre punkter, en enklere linje",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Udjævning: hvor tæt linjen følger musen (ingen: en polylinje som tegnet; mere: en spline gennem færre punkter)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Tilføj en skillelinje",
+  "Add a divider after": "Tilføj en skillelinje efter",
+  "Add a named divider…": "Tilføj en navngivet skillelinje…",
+  "Add a named divider after…": "Tilføj en navngivet skillelinje efter…",
+  "Name the divider": "Navngiv skillelinjen",
+  "Divider name": "Skillelinjens navn",
+  "Rename the divider…": "Omdøb skillelinjen…",
+  "Remove the divider": "Fjern skillelinjen",
+  "New tab…": "Ny fane…",
+  "Rename the tab…": "Omdøb fanen…",
+  "Rename the tab": "Omdøb fanen",
+  "Remove the tab": "Fjern fanen",
+  "Floating toolbar tabs": "Faner på den svævende værktøjslinje",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

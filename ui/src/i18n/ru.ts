@@ -18773,6 +18773,20 @@ export const RU: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Длина сегмента: точка сохраняется каждый раз, когда мышь переместилась на столько",
   "A longer segment: fewer points, a simpler line": "Длиннее сегмент: меньше точек, проще линия",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Сглаживание: насколько точно линия следует за мышью (нет: полилиния как нарисована; больше: сплайн через меньше точек)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Добавить разделитель",
+  "Add a divider after": "Добавить разделитель после",
+  "Add a named divider…": "Добавить именованный разделитель…",
+  "Add a named divider after…": "Добавить именованный разделитель после…",
+  "Name the divider": "Название разделителя",
+  "Divider name": "Название разделителя",
+  "Rename the divider…": "Переименовать разделитель…",
+  "Remove the divider": "Удалить разделитель",
+  "New tab…": "Новая вкладка…",
+  "Rename the tab…": "Переименовать вкладку…",
+  "Rename the tab": "Переименовать вкладку",
+  "Remove the tab": "Удалить вкладку",
+  "Floating toolbar tabs": "Вкладки плавающей панели",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

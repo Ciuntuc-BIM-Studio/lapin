@@ -18795,6 +18795,20 @@ export const SV: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Segmentlängd: en punkt sparas varje gång musen har rört sig så långt",
   "A longer segment: fewer points, a simpler line": "Ett längre segment: färre punkter, en enklare linje",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Utjämning: hur nära linjen följer musen (ingen: en polylinje som ritad; mer: en spline genom färre punkter)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Lägg till en avdelare",
+  "Add a divider after": "Lägg till en avdelare efter",
+  "Add a named divider…": "Lägg till en namngiven avdelare…",
+  "Add a named divider after…": "Lägg till en namngiven avdelare efter…",
+  "Name the divider": "Namn på avdelaren",
+  "Divider name": "Avdelarens namn",
+  "Rename the divider…": "Byt namn på avdelaren…",
+  "Remove the divider": "Ta bort avdelaren",
+  "New tab…": "Ny flik…",
+  "Rename the tab…": "Byt namn på fliken…",
+  "Rename the tab": "Byt namn på fliken",
+  "Remove the tab": "Ta bort fliken",
+  "Floating toolbar tabs": "Flikar i det flytande verktygsfältet",
 };
 
 /** Phrases with a number or a name in them. */

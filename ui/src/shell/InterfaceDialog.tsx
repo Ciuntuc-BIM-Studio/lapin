@@ -17,7 +17,7 @@ import { ribbonTabs } from '../platform/modules';
 import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
 import { setPrefs, usePrefs } from '../app/prefs';
 import { resetLearned } from '../app/toolSuggest';
-import { RIBBON_PLACES, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
+import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
@@ -125,7 +125,7 @@ export function InterfaceDialog() {
               <span className="part-label">Floating toolbar</span>
               <div className="seg small" role="group" aria-label="Floating toolbar">
                 <span className="muted small">{bar && bar.tools.length > 0 ? '' : 'Right-click a ribbon tool → Add to the floating toolbar'}</span>
-                {bar && bar.tools.length > 0 && <button type="button" className="btn" onClick={() => clearFloatingBar(s.workspace)}>Remove</button>}
+                {bar && allBarTools(bar).length > 0 && <button type="button" className="btn" onClick={() => clearFloatingBar(s.workspace)}>Remove</button>}
               </div>
             </div>
             <div className="part-row" data-testid="compact-props-row">

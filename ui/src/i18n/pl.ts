@@ -12618,6 +12618,20 @@ export const PL: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Długość odcinka: punkt jest zachowywany za każdym razem, gdy mysz przesunie się tak daleko",
   "A longer segment: fewer points, a simpler line": "Dłuższy odcinek: mniej punktów, prostsza linia",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Wygładzanie: jak wiernie linia podąża za myszą (brak: polilinia jak narysowana; więcej: krzywa przez mniej punktów)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Dodaj separator",
+  "Add a divider after": "Dodaj separator po",
+  "Add a named divider…": "Dodaj nazwany separator…",
+  "Add a named divider after…": "Dodaj nazwany separator po…",
+  "Name the divider": "Nazwa separatora",
+  "Divider name": "Nazwa separatora",
+  "Rename the divider…": "Zmień nazwę separatora…",
+  "Remove the divider": "Usuń separator",
+  "New tab…": "Nowa karta…",
+  "Rename the tab…": "Zmień nazwę karty…",
+  "Rename the tab": "Zmień nazwę karty",
+  "Remove the tab": "Usuń kartę",
+  "Floating toolbar tabs": "Karty pływającego paska narzędzi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

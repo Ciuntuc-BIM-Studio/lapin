@@ -12611,6 +12611,20 @@ export const ZH: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "线段长度:鼠标每移动这么远就保留一个点",
   "A longer segment: fewer points, a simpler line": "更长的线段:点更少,线条更简单",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "平滑:线条跟随鼠标的紧密程度(无:按所画的多段线;更强:穿过更少点的样条)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "添加分隔线",
+  "Add a divider after": "在后面添加分隔线",
+  "Add a named divider…": "添加带名称的分隔线…",
+  "Add a named divider after…": "在后面添加带名称的分隔线…",
+  "Name the divider": "分隔线名称",
+  "Divider name": "分隔线名称",
+  "Rename the divider…": "重命名分隔线…",
+  "Remove the divider": "删除分隔线",
+  "New tab…": "新建标签页…",
+  "Rename the tab…": "重命名标签页…",
+  "Rename the tab": "重命名标签页",
+  "Remove the tab": "删除标签页",
+  "Floating toolbar tabs": "浮动工具栏的标签页",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

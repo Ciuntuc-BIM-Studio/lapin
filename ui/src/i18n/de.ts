@@ -12576,6 +12576,20 @@ export const DE: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Segmentlänge: ein Punkt wird behalten, sooft die Maus sich so weit bewegt hat",
   "A longer segment: fewer points, a simpler line": "Ein längeres Segment: weniger Punkte, eine einfachere Linie",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Glättung: wie genau die Linie der Maus folgt (keine: Polylinie wie gezeichnet; mehr: ein Spline durch weniger Punkte)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Trennlinie hinzufügen",
+  "Add a divider after": "Trennlinie danach hinzufügen",
+  "Add a named divider…": "Benannte Trennlinie hinzufügen …",
+  "Add a named divider after…": "Benannte Trennlinie danach hinzufügen …",
+  "Name the divider": "Trennlinie benennen",
+  "Divider name": "Name der Trennlinie",
+  "Rename the divider…": "Trennlinie umbenennen …",
+  "Remove the divider": "Trennlinie entfernen",
+  "New tab…": "Neuer Reiter …",
+  "Rename the tab…": "Reiter umbenennen …",
+  "Rename the tab": "Reiter umbenennen",
+  "Remove the tab": "Reiter entfernen",
+  "Floating toolbar tabs": "Reiter der schwebenden Werkzeugleiste",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

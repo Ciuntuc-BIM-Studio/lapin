@@ -12672,6 +12672,20 @@ export const LO: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "ຄວາມຍາວສ່ວນ: ເກັບຈຸດໜຶ່ງທຸກຄັ້ງທີ່ເມົາສ໌ເລື່ອນໄປໄກເທົ່ານີ້",
   "A longer segment: fewer points, a simpler line": "ສ່ວນຍາວຂຶ້ນ: ຈຸດໜ້ອຍລົງ, ເສັ້ນງ່າຍຂຶ້ນ",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "ການເຮັດໃຫ້ລຽບ: ເສັ້ນຕາມເມົາສ໌ໃກ້ຊິດພຽງໃດ (ບໍ່ມີ: ເສັ້ນຫຼາຍຂ້ອຍຕາມທີ່ແຕ້ມ; ຫຼາຍຂຶ້ນ: ສະໄປລນ໌ຜ່ານຈຸດໜ້ອຍລົງ)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "ເພີ່ມເສັ້ນແບ່ງ",
+  "Add a divider after": "ເພີ່ມເສັ້ນແບ່ງຫຼັງ",
+  "Add a named divider…": "ເພີ່ມເສັ້ນແບ່ງທີ່ມີຊື່…",
+  "Add a named divider after…": "ເພີ່ມເສັ້ນແບ່ງທີ່ມີຊື່ຫຼັງ…",
+  "Name the divider": "ຊື່ເສັ້ນແບ່ງ",
+  "Divider name": "ຊື່ເສັ້ນແບ່ງ",
+  "Rename the divider…": "ປ່ຽນຊື່ເສັ້ນແບ່ງ…",
+  "Remove the divider": "ລຶບເສັ້ນແບ່ງ",
+  "New tab…": "ແຖບໃໝ່…",
+  "Rename the tab…": "ປ່ຽນຊື່ແຖບ…",
+  "Rename the tab": "ປ່ຽນຊື່ແຖບ",
+  "Remove the tab": "ລຶບແຖບ",
+  "Floating toolbar tabs": "ແຖບຂອງແຖບເຄື່ອງມືລອຍ",
 };
 
 /** Phrases with a number or a name in them. */

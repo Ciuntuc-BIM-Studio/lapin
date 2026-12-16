@@ -11,9 +11,24 @@ import { create } from 'zustand';
 export type RibbonPlace = 'top' | 'left' | 'right';
 export const RIBBON_PLACES: readonly RibbonPlace[] = ['top', 'left', 'right'];
 
+/** A divider in a bar's list: a line between tools, or (with a name) a heading that names the group after it (forum topic 454). */
+export const DIVIDER = '-';
+export const namedDivider = (name: string): string => (name.trim() ? `-:${name.trim()}` : DIVIDER);
+export const isDivider = (item: string): boolean => item === DIVIDER || item.startsWith('-:');
+export const dividerLabel = (item: string): string => (item.startsWith('-:') ? item.slice(2) : '');
+
+/** A tab of the bar beside the first one: its own list of tools and dividers. */
+export interface BarTab { name: string; tools: string[] }
+
 export interface FloatingBar {
-  /** Tool ids in order. */
+  /** Tool ids in order, with dividers (`-`, `-:Name`): the first tab's. */
   tools: string[];
+  /** The first tab's name (none: Tools). */
+  mainName?: string;
+  /** The other tabs, shown at the bar's side once there is one (forum topic 454). */
+  tabs?: BarTab[];
+  /** The tab in front: 0 the first, 1 the first of `tabs`… (none: the first). */
+  tab?: number;
   /** The bar's top-left corner in the window, px. */
   x: number;
   y: number;
@@ -28,6 +43,9 @@ export interface RibbonDockState {
 const KEY = 'lapin.ribbonDock';
 export const EMPTY_BAR: FloatingBar = { tools: [], x: 280, y: 120, collapsed: false };
 
+/** A list of tools and dividers as kept: text only, a tool once (dividers as often as wanted). */
+const cleanItems = (raw: unknown): string[] => (Array.isArray(raw) ? raw.filter((t): t is string => typeof t === 'string' && t.length > 0).filter((t, i, a) => isDivider(t) || a.indexOf(t) === i) : []);
+
 /** The state from what was kept; anything unreadable is left out. */
 export function readDock(raw: unknown): RibbonDockState {
   const out: RibbonDockState = { place: {}, bars: {} };
@@ -36,8 +54,15 @@ export function readDock(raw: unknown): RibbonDockState {
   for (const [w, p] of Object.entries(o.place ?? {})) if (RIBBON_PLACES.includes(p as RibbonPlace) && p !== 'top') out.place[w] = p as RibbonPlace;
   for (const [w, b] of Object.entries(o.bars ?? {})) {
     if (!b || typeof b !== 'object') continue;
-    const tools = Array.isArray(b.tools) ? b.tools.filter((t): t is string => typeof t === 'string').filter((t, i, a) => a.indexOf(t) === i) : [];
-    out.bars[w] = { tools, x: Number.isFinite(b.x) ? b.x! : EMPTY_BAR.x, y: Number.isFinite(b.y) ? b.y! : EMPTY_BAR.y, collapsed: b.collapsed === true };
+    const tools = cleanItems(b.tools);
+    const tabs: BarTab[] = [];
+    for (const t of Array.isArray(b.tabs) ? b.tabs : []) if (t && typeof t === 'object') tabs.push({ name: typeof t.name === 'string' && t.name.trim() ? t.name.trim() : `Tab ${tabs.length + 2}`, tools: cleanItems(t.tools) });
+    out.bars[w] = {
+      tools, x: Number.isFinite(b.x) ? b.x! : EMPTY_BAR.x, y: Number.isFinite(b.y) ? b.y! : EMPTY_BAR.y, collapsed: b.collapsed === true,
+      ...(typeof b.mainName === 'string' && b.mainName.trim() ? { mainName: b.mainName.trim() } : {}),
+      ...(tabs.length ? { tabs } : {}),
+      ...(tabs.length && Number.isInteger(b.tab) && b.tab! >= 1 && b.tab! <= tabs.length ? { tab: b.tab } : {}),
+    };
   }
   return out;
 }
@@ -66,14 +91,67 @@ export function withBar(s: RibbonDockState, workspace: string, f: (b: FloatingBa
   return { ...s, bars: { ...s.bars, [workspace]: f(s.bars[workspace] ?? EMPTY_BAR) } };
 }
 
-/** A tool added at the end (or at `at`), once; an added tool opens a collapsed bar. */
-export const withBarTool = (b: FloatingBar, tool: string, at?: number): FloatingBar => {
-  const rest = b.tools.filter((t) => t !== tool);
-  const i = at === undefined ? rest.length : Math.max(0, Math.min(at, rest.length));
-  return { ...b, tools: [...rest.slice(0, i), tool, ...rest.slice(i)], collapsed: false };
+/** The tab in front (0: the first). */
+export const activeTab = (b: FloatingBar): number => (b.tab != null && b.tab >= 1 && b.tab <= (b.tabs?.length ?? 0) ? b.tab : 0);
+/** Every tool the bar holds, on any tab (dividers left out), once. */
+export const allBarTools = (b: FloatingBar): string[] => [...new Set([...b.tools, ...(b.tabs ?? []).flatMap((t) => t.tools)].filter((t) => !isDivider(t)))];
+/** The tools and dividers of the tab in front. */
+export const activeItems = (b: FloatingBar): string[] => { const t = activeTab(b); return t === 0 ? b.tools : b.tabs![t - 1].tools; };
+export const tabName = (b: FloatingBar, i: number): string => (i === 0 ? b.mainName ?? 'Tools' : b.tabs?.[i - 1]?.name ?? '');
+/** Whether any tab holds the tool. */
+export const barHasTool = (b: FloatingBar, tool: string): boolean => b.tools.includes(tool) || !!b.tabs?.some((t) => t.tools.includes(tool));
+/** The tab in front with its list made by `f`. */
+const withItems = (b: FloatingBar, f: (items: string[]) => string[]): FloatingBar => {
+  const t = activeTab(b);
+  return t === 0 ? { ...b, tools: f(b.tools) } : { ...b, tabs: b.tabs!.map((x, i) => (i === t - 1 ? { ...x, tools: f(x.tools) } : x)) };
+};
+const insertAt = (items: string[], item: string, at?: number): string[] => {
+  const i = at === undefined ? items.length : Math.max(0, Math.min(at, items.length));
+  return [...items.slice(0, i), item, ...items.slice(i)];
 };
 
-export const withoutBarTool = (b: FloatingBar, tool: string): FloatingBar => ({ ...b, tools: b.tools.filter((t) => t !== tool) });
+/** A tool added at the end (or at `at`) of the tab in front, once on a tab; an added tool opens a collapsed bar. */
+export const withBarTool = (b: FloatingBar, tool: string, at?: number): FloatingBar => ({ ...withItems(b, (items) => insertAt(items.filter((t) => t !== tool), tool, at)), collapsed: false });
+
+/** A divider (named: a heading for the group after it) at `at`, the end by default, of the tab in front. */
+export const withDivider = (b: FloatingBar, at?: number, name = ''): FloatingBar => withItems(b, (items) => insertAt(items, namedDivider(name), at));
+
+/** A tool taken out of the tab in front. */
+export const withoutBarTool = (b: FloatingBar, tool: string): FloatingBar => withItems(b, (items) => items.filter((t) => t !== tool));
+
+/** The item at a place of the tab in front taken out (how a divider goes). */
+export const withoutBarItemAt = (b: FloatingBar, i: number): FloatingBar => withItems(b, (items) => items.filter((_, k) => k !== i));
+
+/** The divider at a place of the tab in front given another name (empty: a plain line). */
+export const withDividerName = (b: FloatingBar, i: number, name: string): FloatingBar => withItems(b, (items) => items.map((t, k) => (k === i && isDivider(t) ? namedDivider(name) : t)));
+
+/** A new, empty tab, in front. */
+export const withNewTab = (b: FloatingBar, name: string): FloatingBar => {
+  const tabs = [...(b.tabs ?? []), { name: name.trim() || `Tab ${(b.tabs?.length ?? 0) + 2}`, tools: [] }];
+  return { ...b, tabs, tab: tabs.length, collapsed: false };
+};
+
+export const withActiveTab = (b: FloatingBar, i: number): FloatingBar => {
+  const { tab: _was, ...rest } = b;
+  return i >= 1 && i <= (b.tabs?.length ?? 0) ? { ...rest, tab: i } : rest;
+};
+
+export const withTabName = (b: FloatingBar, i: number, name: string): FloatingBar => {
+  const n = name.trim();
+  if (i === 0) { const { mainName: _was, ...rest } = b; return n ? { ...rest, mainName: n } : rest; }
+  return n && b.tabs?.[i - 1] ? { ...b, tabs: b.tabs.map((t, k) => (k === i - 1 ? { ...t, name: n } : t)) } : b;
+};
+
+/** A tab removed; taking the first away makes the next the first. The last tab cannot go: remove the bar instead. */
+export const withoutTab = (b: FloatingBar, i: number): FloatingBar => {
+  const tabs = b.tabs ?? [];
+  if (!tabs.length) return b;
+  const { tab: _was, ...rest } = b;
+  if (i === 0) { const [first, ...others] = tabs; const { mainName: _n, tabs: _all, ...bare } = rest; return { ...bare, tools: first.tools, ...(first.name ? { mainName: first.name } : {}), ...(others.length ? { tabs: others } : {}) }; }
+  const others = tabs.filter((_, k) => k !== i - 1);
+  const { tabs: _t, ...bare } = rest;
+  return { ...bare, ...(others.length ? { tabs: others } : {}) };
+};
 
 /** The bar's corner kept inside a window, with room for its header. */
 export function clampBar(x: number, y: number, win: { w: number; h: number }): { x: number; y: number } {
@@ -84,4 +162,6 @@ export const setRibbonPlace = (workspace: string, place: RibbonPlace) => commit(
 export const changeBar = (workspace: string, f: (b: FloatingBar) => FloatingBar) => commit(withBar(useRibbonDock.getState(), workspace, f));
 export const addToFloatingBar = (workspace: string, tool: string, at?: number) => changeBar(workspace, (b) => withBarTool(b, tool, at));
 export const removeFromFloatingBar = (workspace: string, tool: string) => changeBar(workspace, (b) => withoutBarTool(b, tool));
+export const removeFromFloatingBarEverywhere = (workspace: string, tool: string) =>
+  changeBar(workspace, (b) => ({ ...b, tools: b.tools.filter((t) => t !== tool), ...(b.tabs ? { tabs: b.tabs.map((t) => ({ ...t, tools: t.tools.filter((x) => x !== tool) })) } : {}) }));
 export const clearFloatingBar = (workspace: string) => { const bars = { ...useRibbonDock.getState().bars }; delete bars[workspace]; commit({ ...useRibbonDock.getState(), bars }); };

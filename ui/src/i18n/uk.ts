@@ -18773,6 +18773,20 @@ export const UK: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Довжина сегмента: точка зберігається щоразу, коли миша перемістилась на стільки",
   "A longer segment: fewer points, a simpler line": "Довший сегмент: менше точок, простіша лінія",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Згладжування: наскільки точно лінія слідує за мишею (немає: полілінія як намальована; більше: сплайн через менше точок)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Додати роздільник",
+  "Add a divider after": "Додати роздільник після",
+  "Add a named divider…": "Додати іменований роздільник…",
+  "Add a named divider after…": "Додати іменований роздільник після…",
+  "Name the divider": "Назва роздільника",
+  "Divider name": "Назва роздільника",
+  "Rename the divider…": "Перейменувати роздільник…",
+  "Remove the divider": "Видалити роздільник",
+  "New tab…": "Нова вкладка…",
+  "Rename the tab…": "Перейменувати вкладку…",
+  "Rename the tab": "Перейменувати вкладку",
+  "Remove the tab": "Видалити вкладку",
+  "Floating toolbar tabs": "Вкладки плаваючої панелі",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

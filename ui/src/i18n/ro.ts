@@ -12572,6 +12572,20 @@ export const RO: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Lungimea segmentului: se păstrează un punct de fiecare dată când mouse-ul s-a mișcat atât",
   "A longer segment: fewer points, a simpler line": "Un segment mai lung: mai puține puncte, o linie mai simplă",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Netezire: cât de aproape urmează linia mouse-ul (fără: o polilinie așa cum a fost desenată; mai multă: o spline prin mai puține puncte)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Adaugă un separator",
+  "Add a divider after": "Adaugă un separator după",
+  "Add a named divider…": "Adaugă un separator cu nume…",
+  "Add a named divider after…": "Adaugă un separator cu nume după…",
+  "Name the divider": "Numele separatorului",
+  "Divider name": "Numele separatorului",
+  "Rename the divider…": "Redenumește separatorul…",
+  "Remove the divider": "Elimină separatorul",
+  "New tab…": "Filă nouă…",
+  "Rename the tab…": "Redenumește fila…",
+  "Rename the tab": "Redenumește fila",
+  "Remove the tab": "Elimină fila",
+  "Floating toolbar tabs": "Filele barei plutitoare",
 };
 
 /** Phrases with a number or a name in them. */

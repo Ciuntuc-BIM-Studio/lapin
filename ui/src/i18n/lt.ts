@@ -18763,6 +18763,20 @@ export const LT: Record<string, string> = {
   "Segment length: a point is kept each time the mouse has moved this far": "Atkarpos ilgis: taškas išsaugomas, kai pelė pajuda tiek",
   "A longer segment: fewer points, a simpler line": "Ilgesnė atkarpa: mažiau taškų, paprastesnė linija",
   "Smoothing: how closely the line follows the mouse (none: a polyline as drawn; more: a spline through fewer points)": "Glotninimas: kiek tiksliai linija seka pelę (jokio: laužtė kaip nupiešta; didesnis: splainas per mažiau taškų)",
+  // Floating toolbar dividers and tabs (forum topic 454, decision 3719)
+  "Add a divider": "Pridėti skirtuką",
+  "Add a divider after": "Pridėti skirtuką po",
+  "Add a named divider…": "Pridėti pavadintą skirtuką…",
+  "Add a named divider after…": "Pridėti pavadintą skirtuką po…",
+  "Name the divider": "Skirtuko pavadinimas",
+  "Divider name": "Skirtuko pavadinimas",
+  "Rename the divider…": "Pervadinti skirtuką…",
+  "Remove the divider": "Pašalinti skirtuką",
+  "New tab…": "Nauja kortelė…",
+  "Rename the tab…": "Pervadinti kortelę…",
+  "Rename the tab": "Pervadinti kortelę",
+  "Remove the tab": "Pašalinti kortelę",
+  "Floating toolbar tabs": "Plaukiojančios įrankių juostos kortelės",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
