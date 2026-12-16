@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Box } from 'lucide-react';
+import { DoorIcon } from './index';
 import shapes from './column.json';
 import { COLUMN_ICON_NAMES, COLUMN_TOOL_ICONS, columnIcon, columnToolIcon } from './column';
 
@@ -13,13 +14,13 @@ describe('the tool column\'s icons', () => {
     for (const n of [...LISTED, ...GROUPS]) expect(COLUMN_ICON_NAMES, n).toContain(n);
   });
 
-  it('renders each with a 24 viewBox, a 2 stroke, round joins and one colour (currentColor)', () => {
+  it('renders each with a 24 viewBox, a 1.5 stroke (the weight of the other icons), round joins and one colour (currentColor)', () => {
     for (const n of COLUMN_ICON_NAMES) {
       const I = columnIcon(n);
       const html = renderToStaticMarkup(<I />);
       expect(html, n).toMatch(/viewBox="0 0 24 24"/);
       expect(html, n).toMatch(/stroke="currentColor"/);
-      expect(html, n).toMatch(/stroke-width="2"/);
+      expect(html, n).toMatch(/stroke-width="1.5"/);
       expect(html, n).toMatch(/stroke-linejoin="round"/);
       expect(html, n).toMatch(/stroke-linecap="round"/);
       expect(html, n).toMatch(/fill="none"/);
@@ -44,6 +45,23 @@ describe('the tool column\'s icons', () => {
     expect(renderToStaticMarkup(<I size={16} />)).toMatch(/width="16" height="16"/);
     expect(columnToolIcon('cad.line', Box)).toBe(columnIcon('line'));
     expect(columnToolIcon('manage.levels', Box)).toBe(Box);
+  });
+
+  it('draws at the weight of the existing icon set', () => {
+    const w = (h: string) => h.match(/stroke-width="([\d.]+)"/)?.[1];
+    const Wall = columnIcon('wall');
+    expect(w(renderToStaticMarkup(<Wall />))).toBe(w(renderToStaticMarkup(<DoorIcon />)));
+  });
+
+  it('draws dashes as separate strokes (no dash pattern to blur at 16 px) and the roof, section, mirror and trim as their own shapes', () => {
+    for (const nodes of Object.values(shapes) as [string, Record<string, string | number>][][]) for (const [, a] of nodes) expect(a).not.toHaveProperty('strokeDasharray');
+    for (const n of ['roof', 'section', 'mirror', 'trim'] as const) expect(shapes[n].length, n).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shows the window for the Opening tool when its kind is window, and the door otherwise', () => {
+    expect(columnToolIcon('architecture.opening', Box, 'window')).toBe(columnIcon('window'));
+    expect(columnToolIcon('architecture.opening', Box, 'door')).toBe(columnIcon('door'));
+    expect(columnToolIcon('architecture.opening', Box)).toBe(columnIcon('door'));
   });
 
   it('maps tool ids only to icons that exist', () => {

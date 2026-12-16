@@ -1,7 +1,7 @@
 /**
  * The tool column's own icons (docs/plan-archicad-interface.md, A6), drawn from scratch for Lapin and MIT like the rest of the
- * code: a 24-unit grid, strokes of 2 in `currentColor` (one colour, the accent when a tool is on), round caps and joins, kept to
- * what still reads at 16 px (no stroke closer than 3 units to another). They show the element or the action as a plain symbol
+ * code: a 24-unit grid, strokes of 1.5, the weight of Lapin's other icons (`icons/index.tsx`), in `currentColor` (one colour, the accent when a tool is on), round caps and joins, kept to
+ * what still reads at 16 px (no stroke closer than 3 units to another; a dashed line is drawn as separate dashes of 4 with gaps of 3, not with a dash pattern, so the gaps survive the small size). They show the element or the action as a plain symbol
  * and copy no other program's pictures. The shapes live in `column.json`; a tool without one keeps the icon its ribbon button has
  * (lucide's or Lapin's other own), so the set grows one tool at a time.
  */
@@ -36,6 +36,9 @@ export const COLUMN_TOOL_ICONS: Readonly<Record<string, ColumnIconName>> = {
   'modify.trimExtend': 'trim', 'cad.trim': 'trim', 'modify.offset': 'offset', 'cad.offset': 'offset',
 };
 
+/** A tool that puts several things (the Opening tool's kinds) shows the icon of the one it puts now: `toolId:mode` (the tool's `mode()`). */
+export const COLUMN_MODE_ICONS: Readonly<Record<string, ColumnIconName>> = { 'architecture.opening:window': 'window' };
+
 const made = new Map<string, Icon>();
 
 /** One of the column's icons as a component, by its name. */
@@ -43,7 +46,7 @@ export function columnIcon(name: ColumnIconName): Icon {
   let i = made.get(name);
   if (!i) {
     const nodes = shapes[name] as Node[];
-    const C = forwardRef<SVGSVGElement, IconProps>(({ size = 24, strokeWidth = 2, color = 'currentColor', className, ...rest }, ref) => (
+    const C = forwardRef<SVGSVGElement, IconProps>(({ size = 24, strokeWidth = 1.5, color = 'currentColor', className, ...rest }, ref) => (
       <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}
         strokeLinecap="round" strokeLinejoin="round" className={className ? `lapin-icon column-icon ${className}` : 'lapin-icon column-icon'} aria-hidden="true" data-column-icon={name} {...rest}>
         {nodes.map(([tag, attrs], k) => createElement(tag, { key: k, ...attrs }))}
@@ -56,7 +59,7 @@ export function columnIcon(name: ColumnIconName): Icon {
 }
 
 /** The icon the column draws for a tool: its own drawing when it has one, else the tool's icon (the fallback). */
-export function columnToolIcon(toolId: string, fallback: Icon): Icon {
-  const name = COLUMN_TOOL_ICONS[toolId];
+export function columnToolIcon(toolId: string, fallback: Icon, mode?: string): Icon {
+  const name = (mode ? COLUMN_MODE_ICONS[`${toolId}:${mode}`] : undefined) ?? COLUMN_TOOL_ICONS[toolId];
   return name ? columnIcon(name) : fallback;
 }

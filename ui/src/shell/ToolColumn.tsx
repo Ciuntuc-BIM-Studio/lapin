@@ -15,6 +15,7 @@ import { useHiddenTools } from '../app/hiddenTools';
 import { usePrefs } from '../app/prefs';
 import { useSession } from '../engine/session';
 import type { ToolDef } from '../platform/module';
+import { useToolTick } from '../platform/modules';
 import { columnIcon, columnToolIcon, type ColumnIconName } from '../icons/column';
 import { useRibbonTabs } from './Ribbon';
 import { toolDragProps, toolMenu } from './MyToolsBand';
@@ -33,6 +34,8 @@ export function ToolColumn() {
   const openGroups = useToolColumn((s) => s.groups);
   const chosen = useToolColumn((s) => s.sections);
   const pulldownLast = usePulldownActive();
+  // A tool with kinds (Opening) shows the icon of the kind it puts now; a change of kind ticks this.
+  useToolTick((s) => s.n);
   // A tool that works for some selections only (`enabled`) is asked again as the selection or the model changes, as in the ribbon.
   useUi((s) => s.selected);
   useSession((s) => s.version);
@@ -77,13 +80,13 @@ export function ToolColumn() {
                     <div className="col-tools">
                       {s.tools.map((tl) => {
                         const shownTool = tl.items?.length ? shownPulldownTool(tl, tool, pulldownLast) : tl;
-                        const Icon = columnToolIcon(shownTool.id, shownTool.icon);
+                        const Icon = columnToolIcon(shownTool.id, shownTool.icon, shownTool.mode?.());
                         const off = tl.enabled ? !tl.enabled() : false;
                         return (
                           <button type="button" key={tl.id} className={`col-tool${on(tl) ? ' on' : ''}`} disabled={off} aria-pressed={on(tl)} aria-label={shownTool.label} title={tip(g, tl)}
                             data-tip-tool={shownTool.id} data-pulldown={tl.items?.length ? tl.id : undefined}
                             onClick={(e) => pressTool(tl, e.currentTarget)} {...toolDragProps(tl.id)} onContextMenu={(e) => toolMenu(e, tl)}>
-                            <Icon size={18} strokeWidth={Icon === shownTool.icon ? 1.6 : 2} />
+                            <Icon size={18} strokeWidth={1.5} />
                             {tl.items?.length && !tl.split ? <ChevronDown className="pulldown-mark" size={8} strokeWidth={2} aria-hidden /> : null}
                           </button>
                         );
