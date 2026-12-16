@@ -8,7 +8,7 @@
 import { membersOf, pickTarget, shownSelection, useExpansion } from '../platform/groups';
 import { drillInside, pickByMods, pickClick, pickRegion, useDrill, wholeOf } from '../platform/assemblies';
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor, type Mods } from '../app/navStyle';
-import { clickAddsNow, currentNavStyle } from '../app/navStyleStore';
+import { clickAddsNow, currentNavStyle, dragMovesNow } from '../app/navStyleStore';
 import { orthophotos } from './textures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
@@ -172,7 +172,7 @@ export function PlanView() {
   const lang = useLang((s) => s.lang); // its reason, written by the cursor, in the language the interface speaks
   const [ortho, setOrtho] = useState(false);
   /** A press: where, the view then, whether it moved; `carry`: the selection it was pressed on (a drag moves it, or copies it with Ctrl), from `base` (the press, snapped). */
-  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean; /** Pressed on an element that is not selected, to be moved: selected when the drag starts (reports #275, #313). */ pre?: string } | null>(null);
   /** A selection box or lasso being dragged (screen px): left to right a window, right to left crossing; Space turns the box into a lasso. */
   const [box, setBox] = useState<SelectDrag | null>(null);
   useLassoKey(!!box, setBox);
@@ -1063,16 +1063,18 @@ export function PlanView() {
     if (editor.onPointerDown(e)) return;
     // Pressed on what is selected, with no tool or command running: a drag carries the selection.
     let carry: string[] | undefined;
+    let pre: string | undefined;
     if (e.button === 0 && !tool?.gesture && !useCad.getState().step) {
       const rect = svgRef.current!.getBoundingClientRect();
       const hit = pick(toWorld(e.clientX - rect.left, e.clientY - rect.top));
       const sel = useUi.getState().selected;
       if (hit && sel.includes(hit.id)) carry = sel;
+      else if (hit && dragMovesNow(modsOf(e))) { pre = pickTarget(hit.id) ?? hit.id; carry = [pre]; }
     }
     const base = carry ? snapAt(e.clientX, e.clientY).point : undefined;
     // A drag tool (a contour dragged): the press is its first point, whatever follows.
     if (e.button === 0 && tool?.gesture?.kind === 'twoPoints' && tool.gesture.drag && !useCad.getState().step) setPts([snapAt(e.clientX, e.clientY).point]);
-    drag.current = { x: e.clientX, y: e.clientY, view, moved: false, carry, copy: e.altKey || e.ctrlKey || e.metaKey, base, pan: pansIn2d(currentNavStyle(), e.button, modsOf(e)) };
+    drag.current = { x: e.clientX, y: e.clientY, view, moved: false, carry, pre, copy: e.altKey || e.ctrlKey || e.metaKey, base, pan: pansIn2d(currentNavStyle(), e.button, modsOf(e)) };
   };
   const onPointerMove = (e: React.PointerEvent) => {
     if (peers.length) { const rect = svgRef.current!.getBoundingClientRect(); const w = toWorld(e.clientX - rect.left, e.clientY - rect.top); reportPresence({ cursor: [w.x, w.y] }); }
@@ -1092,6 +1094,8 @@ export function PlanView() {
       }
       // Left drag on the selection: carried as a move grip carries it (the trace from the press, the readout, snaps from the base).
       if (d.moved && (e.buttons === 1 || autoholdOn()) && d.carry && d.base) {
+        // Pressed on what was not selected: it is selected as the drag starts, and what that takes in (its group) is what moves.
+        if (d.pre) { pickByMods(d.pre, { shift: false, ctrl: false, alt: false }, currentNavStyle(), false); d.carry = useUi.getState().selected; d.pre = undefined; }
         if (!carrying()) {
           const host = useCad.getState().host;
           const { carry: ids, base, copy } = d;

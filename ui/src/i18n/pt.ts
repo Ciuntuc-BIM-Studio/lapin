@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Arrastar move um elemento sem selecioná-lo antes",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "Em plantas, cortes, elevações e vistas de desenho: pressione sobre um elemento (incluindo uma área preenchida, uma hachura ou um texto) e arraste, e ele é selecionado e movido num só gesto, como no Vectorworks. Pressionar em espaço vazio continua a iniciar uma janela de seleção, Shift e Alt mantêm o seu papel, Ctrl ou Cmd ao arrastar copia, e as alças de um elemento selecionado funcionam como antes. Desativado por padrão; o estilo tipo Revit faz isso sempre.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Ponto de rastreamento temporário",
   "From (offset from a point)": "A partir de (deslocamento de um ponto)",

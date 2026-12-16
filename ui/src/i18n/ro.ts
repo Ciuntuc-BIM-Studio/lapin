@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Trage ca să muți un element fără să-l selectezi mai întâi",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "În plan, secțiuni, fațade și desen: apeși pe un element (inclusiv o zonă umplută, o hașură sau un text) și tragi, iar el este selectat și mutat dintr-o singură mișcare, ca în Vectorworks. O apăsare pe spațiu gol pornește tot o fereastră de selecție, Shift și Alt își păstrează rolul, Ctrl sau Cmd în timpul tragerii copiază, iar mânerele unui element selectat merg ca înainte. Dezactivat implicit; stilul de tip Revit o face mereu.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Punct temporar de urmărire",
   "From (offset from a point)": "De la (decalaj de la un punct)",

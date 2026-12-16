@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "ລາກເພື່ອຍ້າຍອົງປະກອບໂດຍບໍ່ຕ້ອງເລືອກກ່ອນ",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "ໃນແປນ, ໜ້າຕັດ, ດ້ານໜ້າ ແລະ ມຸມມອງແຕ້ມ: ກົດໃສ່ອົງປະກອບ (ລວມທັງພື້ນທີ່ຖົມສີ, ລາຍແຮັດ ຫຼື ຂໍ້ຄວາມ) ແລ້ວລາກ, ມັນຈະຖືກເລືອກ ແລະ ຍ້າຍໃນການເຄື່ອນໄຫວດຽວ ຄືກັບໃນ Vectorworks. ການກົດໃສ່ບ່ອນຫວ່າງຍັງເລີ່ມປ່ອງເລືອກຢູ່, Shift ແລະ Alt ຮັກສາໜ້າທີ່ເດີມ, Ctrl ຫຼື Cmd ຕອນລາກແມ່ນການສຳເນົາ, ແລະ ຈັບຂອງອົງປະກອບທີ່ເລືອກເຮັດວຽກຄືເກົ່າ. ປິດຄືຄ່າເລີ່ມຕົ້ນ; ແບບ Revit ເຮັດແບບນີ້ສະເໝີ.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "ຈຸດຕິດຕາມຊົ່ວຄາວ",
   "From (offset from a point)": "ຈາກ (ໄລຍະຍ້າຍຈາກຈຸດໜຶ່ງ)",

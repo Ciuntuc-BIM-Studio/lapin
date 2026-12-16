@@ -4,7 +4,7 @@ import { boxEdges, projectSegments, takes } from '../viewport/select3d';
 import { dragTo, isWindow, regionTestOf, toggleLasso, type SelectDrag } from '../viewport/selectDrag';
 import { DEFAULT_PREFS, readPrefs } from './prefs';
 import {
-  NAV_STYLES, NAV_STYLE_IDS, clickMode, clickSelection, dragAction, plainClickAdds, modsOf, navStyleOf, pansIn2d, picksLeaf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods,
+  NAV_STYLES, NAV_STYLE_IDS, clickMode, clickSelection, dragAction, dragMovesFirst, plainClickAdds, modsOf, navStyleOf, pansIn2d, picksLeaf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods,
 } from './navStyle';
 
 const none: Mods = { shift: false, ctrl: false, alt: false };
@@ -223,5 +223,20 @@ describe('Click adds to the selection (in-app report #304)', () => {
     expect(clickSelection(['a', 'b'], 'b', mode)).toEqual(['a', 'b']);
     expect(clickSelection(['a', 'b'], 'b', clickMode(NAV_STYLES.autocad, m('shift'), true))).toEqual(['a']);
     expect(regionMode(NAV_STYLES.autocad, none)).toBe('replace');
+  });
+});
+
+describe('Drag moves an element without selecting it first (reports #275 and #313)', () => {
+  it('is off in every style unless the preference is on, but for Revit\'s own convention', () => {
+    expect(DEFAULT_PREFS.dragMoves).toBe(false);
+    expect(readPrefs({}).dragMoves).toBe(false);
+    expect(readPrefs({ dragMoves: true }).dragMoves).toBe(true);
+    for (const id of NAV_STYLE_IDS) expect(dragMovesFirst(NAV_STYLES[id], false, none)).toBe(id === 'revit');
+    for (const id of NAV_STYLE_IDS) expect(dragMovesFirst(NAV_STYLES[id], true, none)).toBe(true);
+  });
+  it('leaves Shift and Alt their meaning, and lets Ctrl copy', () => {
+    expect(dragMovesFirst(NAV_STYLES.lapin, true, { ...none, shift: true })).toBe(false);
+    expect(dragMovesFirst(NAV_STYLES.lapin, true, { ...none, alt: true })).toBe(false);
+    expect(dragMovesFirst(NAV_STYLES.lapin, true, { ...none, ctrl: true })).toBe(true);
   });
 });

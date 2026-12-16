@@ -72,6 +72,8 @@ export interface Prefs {
   navStyle: NavStyleId;
   /** In the AutoCAD-like style a plain click adds to the selection (AutoCAD's PICKADD = 2; Shift removes); off: it replaces it (in-app report #304, decision 3479). */
   clickAdds: boolean;
+  /** Pressing on an element that is not selected and dragging moves it at once, with no click to select it first (reports #275 and #313, Vectorworks'); off by default. */
+  dragMoves: boolean;
   /**
    * How fast a drag orbits the 3D view (forum topic 405, decision 2190): the part of a full turn a drag across the pane's height
    * makes (1: a full turn, as three's orbit controls; 0.5 by default, a half turn, nearer SketchUp's).
@@ -209,7 +211,7 @@ export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
   profileStandardsHidden: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
-  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
+  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
@@ -287,6 +289,7 @@ export function readPrefs(stored: unknown): Prefs {
     externalEditor: typeof o.externalEditor === 'string' && o.externalEditor.trim() ? o.externalEditor.trim() : null,
     navStyle: pick(o.navStyle, NAV_STYLE_IDS, d.navStyle),
     clickAdds: o.clickAdds === true,
+    dragMoves: o.dragMoves === true,
     orbitSpeed: pick(o.orbitSpeed, ORBIT_SPEEDS, d.orbitSpeed),
     orbitSlowerClose: o.orbitSlowerClose !== false,
     constrainWhileDrawing: o.constrainWhileDrawing !== false,

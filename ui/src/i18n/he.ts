@@ -17,6 +17,9 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "גרירה מזיזה רכיב בלי לבחור אותו קודם",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "בתוכניות, חתכים, חזיתות ותצוגות שרטוט: לחצו על רכיב (כולל אזור מלא, קווקוו או טקסט) וגררו, והוא נבחר ומוזז בתנועה אחת, כמו ב־Vectorworks. לחיצה על מקום ריק עדיין פותחת חלון בחירה, Shift ו־Alt שומרים על משמעותם, Ctrl או Cmd בזמן הגרירה מעתיקים, והידיות של רכיב שנבחר פועלות כמקודם. כבוי כברירת מחדל; הסגנון דמוי Revit עושה זאת תמיד.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "נקודת מעקב זמנית",
   "From (offset from a point)": "מ… (היסט מנקודה)",

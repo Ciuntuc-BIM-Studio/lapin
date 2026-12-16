@@ -38,7 +38,7 @@ import { symbolMenuItems } from '../modules/core/symbols/symbolTools';
 import { membersOf, pickTarget, shownSelection } from '../platform/groups';
 import { pickByMods, pickRegion, wholeOf } from '../platform/assemblies';
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor } from '../app/navStyle';
-import { clickAddsNow, currentNavStyle } from '../app/navStyleStore';
+import { clickAddsNow, currentNavStyle, dragMovesNow } from '../app/navStyleStore';
 import { clearShown, hiddenInDrawing, publishShown } from './cad/shown';
 import { drawOrderItems, isDrafted } from './drawOrder';
 import { CadOverlay } from './cad/canvas';
@@ -124,7 +124,7 @@ export function DrawingView() {
   /** What a click would select under the cursor now (lit; null while a tool or a step takes the point). */
   const [hoverId, setHoverId] = useState<string | null>(null);
   /** A press; `carry`: the selection it was pressed on (a drag moves it, or copies it with Ctrl/⌘/Alt), from `base` (the press, snapped). */
-  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean; /** Pressed on an element that is not selected, to be moved: selected when the drag starts (reports #275, #313). */ pre?: string } | null>(null);
   /** A selection box or lasso being dragged (screen px); Space turns the box into a lasso. */
   const [box, setBox] = useState<SelectDrag | null>(null);
   useLassoKey(!!box, setBox);
@@ -534,13 +534,15 @@ export function DrawingView() {
           // Pressed on what is selected, with no tool or command running: a drag carries the selection.
           let carry: string[] | undefined;
           let base: Vec2 | undefined;
+          let pre: string | undefined;
           if (e.button === 0 && !tool?.gesture && !useCad.getState().step) {
             const { raw, aimed } = at(e);
             const hit = pickAny(raw);
             const sel = useUi.getState().selected;
             if (hit && (sel.includes(hit) || sel.includes(pickTarget(hit) ?? hit) || markSelected(hit, sel))) { carry = sel; base = aimed.point; }
+            else if (hit && dragMovesNow(modsOf(e))) { pre = pickTarget(hit) ?? hit; carry = [pre]; base = aimed.point; }
           }
-          drag.current = { x: e.clientX, y: e.clientY, view: v, moved: false, carry, copy: e.altKey || e.ctrlKey || e.metaKey, base, pan: e.button === 0 || pansIn2d(currentNavStyle(), e.button, modsOf(e)) };
+          drag.current = { x: e.clientX, y: e.clientY, view: v, moved: false, carry, pre, copy: e.altKey || e.ctrlKey || e.metaKey, base, pan: e.button === 0 || pansIn2d(currentNavStyle(), e.button, modsOf(e)) };
           (e.target as Element).setPointerCapture?.(e.pointerId);
         }}
         onPointerMove={(e) => {
@@ -551,6 +553,8 @@ export function DrawingView() {
             const step = useCad.getState().step;
             // Left drag on the selection: carried as a move grip carries it (the trace from the press, the readout, snaps from the base).
             if (d.moved && (e.buttons === 1 || autoholdOn()) && d.carry && d.base) {
+              // Pressed on what was not selected: it is selected as the drag starts, and what that takes in (its group) is what moves.
+              if (d.pre) { pickByMods(d.pre, { shift: false, ctrl: false, alt: false }, currentNavStyle(), false); d.carry = useUi.getState().selected; d.pre = undefined; }
               const { carry: ids, base, copy } = d;
               if (!carrying()) {
                 const ghost = (drawing?.marks ?? []).filter((m) => markSelected(m.id, ids)).flatMap((m) => {

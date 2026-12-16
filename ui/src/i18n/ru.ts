@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Перетаскивание перемещает элемент без предварительного выбора",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "В планах, разрезах, фасадах и чертёжных видах: нажмите на элемент (в том числе на закрашенную область, штриховку или текст) и потяните, и он будет выбран и перемещён одним движением, как в Vectorworks. Нажатие на пустое место по-прежнему начинает рамку выбора, Shift и Alt сохраняют своё значение, Ctrl или Cmd при перетаскивании копирует, а ручки выбранного элемента работают как прежде. По умолчанию выключено; стиль в духе Revit делает это всегда.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Временная точка отслеживания",
   "From (offset from a point)": "От (смещение от точки)",

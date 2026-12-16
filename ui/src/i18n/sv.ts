@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Dra flyttar ett element utan att markera det först",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "I planer, sektioner, fasader och ritvyer: tryck på ett element (även en fylld yta, en skraffering eller en text) och dra, så markeras och flyttas det i ett enda grepp, som i Vectorworks. Ett tryck på tom yta startar fortfarande ett markeringsfönster, Skift och Alt behåller sin betydelse, Ctrl eller Cmd under dragningen kopierar, och handtagen på ett markerat element fungerar som förut. Av som standard; Revit-liknande stil gör det alltid.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Tillfällig spårningspunkt",
   "From (offset from a point)": "Från (förskjutning från en punkt)",

@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "拖动即可移动元素,无需先选择",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "在平面、剖面、立面和绘图视图中:按住元素(包括填充区域、填充图案或文字)并拖动,即可像 Vectorworks 那样一次操作完成选择和移动。在空白处按下仍然开始框选,Shift 和 Alt 保持原有作用,拖动时按 Ctrl 或 Cmd 为复制,已选元素的夹点照常工作。默认关闭;类 Revit 样式始终如此。",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "临时追踪点",
   "From (offset from a point)": "自(从某点偏移)",

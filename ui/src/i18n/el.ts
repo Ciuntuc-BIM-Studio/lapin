@@ -1,6 +1,9 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Η σύρση μετακινεί ένα στοιχείο χωρίς να το επιλέξετε πρώτα",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "Σε κατόψεις, τομές, όψεις και σχεδιαστικές προβολές: πατήστε πάνω σε ένα στοιχείο (και σε γεμισμένη περιοχή, διαγράμμιση ή κείμενο) και σύρετε, και επιλέγεται και μετακινείται με μία κίνηση, όπως στο Vectorworks. Το πάτημα σε κενό χώρο εξακολουθεί να ξεκινά παράθυρο επιλογής, τα Shift και Alt διατηρούν τον ρόλο τους, το Ctrl ή Cmd κατά τη σύρση αντιγράφει, και οι λαβές ενός επιλεγμένου στοιχείου λειτουργούν όπως πριν. Απενεργοποιημένο από προεπιλογή· το στιλ τύπου Revit το κάνει πάντα.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Προσωρινό σημείο ιχνηλάτησης",
   "From (offset from a point)": "Από (μετατόπιση από ένα σημείο)",

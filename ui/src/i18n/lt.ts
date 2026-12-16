@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "Vilkimas perkelia elementą, jo prieš tai nepasirinkus",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "Planuose, pjūviuose, fasaduose ir brėžinių vaizduose: spustelėkite elementą (taip pat užpildytą plotą, štrichuotę ar tekstą) ir vilkite, ir jis bus pasirinktas ir perkeltas vienu judesiu, kaip „Vectorworks“. Paspaudimas ant tuščios vietos vis dar pradeda žymėjimo langą, Shift ir Alt išlaiko savo reikšmę, Ctrl arba Cmd vilkimo metu kopijuoja, o pasirinkto elemento rankenėlės veikia kaip anksčiau. Pagal numatytuosius nustatymus išjungta; „Revit“ stiliaus režimas tai daro visada.",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "Laikinas sekimo taškas",
   "From (offset from a point)": "Nuo (poslinkis nuo taško)",

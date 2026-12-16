@@ -55,6 +55,8 @@ export interface NavStyle {
   region: RegionMode;
   /** The middle button pressed twice fits the 3D view (the 2D views always do). */
   fitDouble3d: boolean;
+  /** Pressing on an element that is not selected and dragging moves it at once, as the program does (reports #275 and #313); else only when the preference says so. */
+  dragMoves?: boolean;
 }
 
 const L = (action: DragAction, mods?: readonly Mod[]): DragBinding => ({ button: 'left', mods, action });
@@ -74,7 +76,7 @@ export const NAV_STYLES: Record<NavStyleId, NavStyle> = {
     hint: 'Middle drag pans, Shift + middle drag orbits; left drag selects a window or crossing; Ctrl adds, Shift removes',
     drags: [M('pan'), M('orbit', ['shift']), L('region')], pan2d: [M('pan')],
     wheel: { invert: false, toCursor: true },
-    clicks: [{ mods: ['ctrl'], mode: 'add' }, { mods: ['shift'], mode: 'remove' }], leaf: ['alt'], region: 'direction', fitDouble3d: true,
+    clicks: [{ mods: ['ctrl'], mode: 'add' }, { mods: ['shift'], mode: 'remove' }], leaf: ['alt'], region: 'direction', fitDouble3d: true, dragMoves: true,
   },
   autocad: {
     id: 'autocad', label: 'AutoCAD-like', native: false,
@@ -154,6 +156,13 @@ export function clickMode(style: NavStyle, mods: Mods, clickAdds = false): Click
   if (own) return own;
   return clickAdds && style.id === 'autocad' && !mods.alt ? 'add' : 'replace';
 }
+
+/**
+ * Whether pressing on an element that is not selected and dragging moves it at once (reports #275 and #313, as Vectorworks does): the
+ * preference "Drag moves an element without selecting it first", or the style's own convention (Revit's). Shift and Alt keep their
+ * own meaning (a toggle, Lapin's region); Ctrl or Cmd copies, as it does on a selection. A press on empty space is still a window.
+ */
+export const dragMovesFirst = (style: NavStyle, pref: boolean, mods: Mods): boolean => (pref || !!style.dragMoves) && !mods.shift && !mods.alt;
 
 /** Whether a plain click on empty space lets go of the selection while `clickAdds` makes a click add (it does, as AutoCAD's). */
 export const plainClickAdds = (style: NavStyle, mods: Mods, clickAdds: boolean): boolean =>

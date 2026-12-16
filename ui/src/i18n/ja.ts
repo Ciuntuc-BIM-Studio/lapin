@@ -12,6 +12,9 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Drag moves an element without selecting it first (reports #275, #313).
+  "Drag moves an element without selecting it first": "選択せずにドラッグで要素を移動",
+  "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "平面図・断面図・立面図・作図ビューで、要素(塗りつぶし領域、ハッチング、文字を含む)を押してドラッグすると、Vectorworks のように1回の操作で選択と移動が行われます。何もない場所を押したときは従来どおり選択ウィンドウが始まり、Shift と Alt の役割は変わらず、ドラッグ中の Ctrl または Cmd はコピーになり、選択中の要素のグリップも従来どおり使えます。初期設定ではオフです。Revit 風スタイルでは常にこの動作になります。",
   // Snap override: track point, From, Mid between 2 points, point filters (forum topics 154, 538).
   "Temporary track point": "一時トラッキング点",
   "From (offset from a point)": "基準点から(点からのオフセット)",
