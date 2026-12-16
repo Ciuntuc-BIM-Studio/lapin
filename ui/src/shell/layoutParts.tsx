@@ -11,7 +11,13 @@ import { chooseLayoutStyle, LAYOUT_PARTS, LAYOUT_STYLES, layoutPartOn, showLayou
 import { PartBoundary } from './PartBoundary';
 
 /** Each built part's component (A2 adds the Info bar; A3–A5 add theirs here). */
-export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = {};
+/**
+ * The project map (A4) is a window the Workspace draws itself, shown at any time from View → Panels, so its part draws nothing
+ * here: registering it offers it in View → Interface… and lets the layout show the window by default (`projectMapState.ts`).
+ */
+const ProjectMapPart = () => null;
+
+export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { projectMap: ProjectMapPart };
 
 /** The parts built so far: those the Interface dialog offers. */
 export const builtLayoutParts = (): LayoutPartDef[] => LAYOUT_PARTS.filter((p) => !!LAYOUT_COMPONENTS[p.id]);

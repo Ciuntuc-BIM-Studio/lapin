@@ -12862,7 +12862,6 @@ export const FR: Record<string, string> = {
   "Hidden with": "Masqué avec",
   "Hide its label in plans (platform)": "Masquer l'étiquette en plan (plateforme)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Carte du projet",
   "Search the project map": "Rechercher dans la carte du projet",
   "Nothing in the project matches.": "Rien dans le projet ne correspond.",
   "Project map: show or hide": "Carte du projet : afficher ou masquer",

@@ -12954,7 +12954,6 @@ export const LO: Record<string, string> = {
   "Hidden with": "ເຊື່ອງພ້ອມກັບ",
   "Hide its label in plans (platform)": "ເຊື່ອງປ້າຍໃນແຜນຜັງ (ລານພື້ນ)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "ແຜນທີ່ໂຄງການ",
   "Search the project map": "ຄົ້ນຫາໃນແຜນທີ່ໂຄງການ",
   "Nothing in the project matches.": "ບໍ່ມີຫຍັງໃນໂຄງການທີ່ກົງກັນ.",
   "Project map: show or hide": "ແຜນທີ່ໂຄງການ: ສະແດງ ຫຼື ເຊື່ອງ",

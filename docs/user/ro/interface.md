@@ -245,7 +245,7 @@ Apasă o pictogramă de pe bara unui panou pliat ca să-l deschizi peste vedere 
 - **+** de pe antetul unui grup face ce face **+** din browser: un nivel, o linie de secțiune, cele patru fațade, o vedere 3D din camera de acum, o planșă, un tabel sau un desen de amplasament. Săgeata de lângă grup îl strânge.
 - Câmpul de căutare de deasupra arborelui păstrează rândurile al căror nume conține ce scrii, cu nivelul sau planșa de care țin; Esc îl golește.
 
-Trage fereastra de bara de titlu și îi schimbi mărimea din colț; Lapin ține minte unde a fost, dacă era afișată și ce grupuri erau strânse.
+Trage fereastra de bara de titlu și îi schimbi mărimea din colț; Lapin ține minte unde a fost, dacă era afișată și ce grupuri erau strânse. Cu **Info bar layout** (opțional) pornit în **View → Interface…**, la **Layout**, harta apare implicit, iar bifa de acolo o ascunde; după ce ai arătat-o sau ascuns-o tu, rămâne cum ai ales.
 
 ![Harta proiectului peste vedere](shots/project-map.webp)
 

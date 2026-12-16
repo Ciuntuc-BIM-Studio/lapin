@@ -6,9 +6,11 @@
 
 import { create } from 'zustand';
 import { clampFloat, type FloatRect } from '../app/panels';
+import { layoutPartOn, useLayoutStyle } from '../app/layoutStyle';
 
 export interface ProjectMapState {
-  open: boolean;
+  /** Shown (true), hidden (false), or null: as the optional layout says (its Project map part, on by default there). */
+  open: boolean | null;
   rect: FloatRect;
   /** Keys of the folded nodes (`MapNode.key`). */
   folded: string[];
@@ -24,11 +26,11 @@ function load(): ProjectMapState {
     const r = p?.rect;
     const ok = r && [r.x, r.y, r.w, r.h].every((n) => typeof n === 'number' && Number.isFinite(n));
     return {
-      open: p?.open === true,
+      open: typeof p?.open === 'boolean' ? p.open : null,
       rect: clampFloat(ok ? (r as FloatRect) : DEFAULT_RECT, win()),
       folded: Array.isArray(p?.folded) ? p.folded.filter((k): k is string => typeof k === 'string') : [],
     };
-  } catch { return { open: false, rect: DEFAULT_RECT, folded: [] }; }
+  } catch { return { open: null, rect: DEFAULT_RECT, folded: [] }; }
 }
 
 export const useProjectMap = create<ProjectMapState>(() => load());
@@ -38,8 +40,21 @@ function save(): void {
   try { localStorage.setItem(KEY, JSON.stringify({ open, rect, folded })); } catch { /* a convenience only */ }
 }
 
+/** Whether the window is shown: the user's own choice, else what the optional layout's Project map part says. */
+export const mapVisible = (open: boolean | null, layoutOn: boolean): boolean => open ?? layoutOn;
+
+/** The same, from the stores now. */
+export const projectMapShown = (): boolean => mapVisible(useProjectMap.getState().open, layoutPartOn(useLayoutStyle.getState(), 'projectMap'));
+
+/** As a React hook. */
+export function useProjectMapShown(): boolean {
+  const open = useProjectMap((s) => s.open);
+  const layout = useLayoutStyle((s) => layoutPartOn(s, 'projectMap'));
+  return mapVisible(open, layout);
+}
+
 export function setProjectMapOpen(open: boolean): void { useProjectMap.setState({ open }); save(); }
-export function toggleProjectMap(): void { setProjectMapOpen(!useProjectMap.getState().open); }
+export function toggleProjectMap(): void { setProjectMapOpen(!projectMapShown()); }
 export function setProjectMapRect(rect: FloatRect): void { useProjectMap.setState({ rect: clampFloat(rect, win()) }); save(); }
 export function toggleMapFold(key: string): void {
   const f = useProjectMap.getState().folded;

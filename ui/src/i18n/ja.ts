@@ -19410,7 +19410,6 @@ export const JA: Record<string, string> = {
   "Hidden with": "次と一緒に非表示",
   "Hide its label in plans (platform)": "平面図でラベルを隠す（プラットフォーム）",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "プロジェクトマップ",
   "Search the project map": "プロジェクトマップを検索",
   "Nothing in the project matches.": "プロジェクト内に一致するものはありません。",
   "Project map: show or hide": "プロジェクトマップ：表示または非表示",

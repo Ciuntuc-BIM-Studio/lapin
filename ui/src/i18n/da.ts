@@ -12895,7 +12895,6 @@ export const DA: Record<string, string> = {
   "Hidden with": "Skjult sammen med",
   "Hide its label in plans (platform)": "Skjul etiketten i planer (plateau)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Projektkort",
   "Search the project map": "Søg i projektkortet",
   "Nothing in the project matches.": "Intet i projektet passer.",
   "Project map: show or hide": "Projektkort: vis eller skjul",

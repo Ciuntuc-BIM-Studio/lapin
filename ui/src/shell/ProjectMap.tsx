@@ -25,7 +25,7 @@ import { canRenameItem, renameTargetId } from './viewRename';
 import { createScheduleOf } from './fieldSchedule';
 import { cameraNow } from './ProjectBrowser';
 import { currentItemId, filterMap, mapTree, type MapNode } from './mapTree';
-import { setProjectMapOpen, setProjectMapRect, toggleMapFold, useProjectMap } from './projectMapState';
+import { setProjectMapOpen, setProjectMapRect, toggleMapFold, useProjectMap, useProjectMapShown } from './projectMapState';
 
 const made = (r: unknown): string | null => (r as { id?: string } | null)?.id ?? null;
 const win = () => ({ w: window.innerWidth, h: window.innerHeight });
@@ -58,7 +58,7 @@ export function ProjectMap() {
   useUi((s) => s.storeyId);
   const folded = useProjectMap((s) => s.folded);
   const rect = useProjectMap((s) => s.rect);
-  const open = useProjectMap((s) => s.open);
+  const open = useProjectMapShown();
   const readOnly = useRenameReadOnly();
   const [typed, setTyped] = useState('');
   const [renaming, setRenaming] = useState<string | null>(null);

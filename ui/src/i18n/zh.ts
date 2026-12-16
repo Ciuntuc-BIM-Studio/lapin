@@ -12893,7 +12893,6 @@ export const ZH: Record<string, string> = {
   "Hidden with": "随之隐藏：",
   "Hide its label in plans (platform)": "在平面图中隐藏标签（平台）",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "项目地图",
   "Search the project map": "在项目地图中搜索",
   "Nothing in the project matches.": "项目中没有匹配项。",
   "Project map: show or hide": "项目地图：显示或隐藏",

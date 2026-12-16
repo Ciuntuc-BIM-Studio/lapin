@@ -19077,7 +19077,6 @@ export const SV: Record<string, string> = {
   "Hidden with": "Dold tillsammans med",
   "Hide its label in plans (platform)": "Dölj etiketten i planer (platå)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Projektkarta",
   "Search the project map": "Sök i projektkartan",
   "Nothing in the project matches.": "Inget i projektet matchar.",
   "Project map: show or hide": "Projektkarta: visa eller dölj",

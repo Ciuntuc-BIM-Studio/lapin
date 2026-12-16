@@ -12854,7 +12854,6 @@ export const RO: Record<string, string> = {
   "Hidden with": "Ascuns împreună cu",
   "Hide its label in plans (platform)": "Ascunde eticheta în planuri (platformă)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Harta proiectului",
   "Search the project map": "Caută în harta proiectului",
   "Nothing in the project matches.": "Nimic din proiect nu se potrivește.",
   "Project map: show or hide": "Harta proiectului: arată sau ascunde",

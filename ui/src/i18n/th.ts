@@ -19077,7 +19077,6 @@ export const TH: Record<string, string> = {
   "Hidden with": "ซ่อนพร้อมกับ",
   "Hide its label in plans (platform)": "ซ่อนป้ายในแปลน (แท่น)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "แผนที่โครงการ",
   "Search the project map": "ค้นหาในแผนที่โครงการ",
   "Nothing in the project matches.": "ไม่มีสิ่งใดในโครงการที่ตรงกัน.",
   "Project map: show or hide": "แผนที่โครงการ: แสดงหรือซ่อน",

@@ -19020,7 +19020,6 @@ export const EL: Record<string, string> = {
   "Hidden with": "Κρυμμένο μαζί με",
   "Hide its label in plans (platform)": "Απόκρυψη ετικέτας στις κατόψεις (πλατφόρμα)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Χάρτης έργου",
   "Search the project map": "Αναζήτηση στον χάρτη έργου",
   "Nothing in the project matches.": "Τίποτα στο έργο δεν ταιριάζει.",
   "Project map: show or hide": "Χάρτης έργου: εμφάνιση ή απόκρυψη",

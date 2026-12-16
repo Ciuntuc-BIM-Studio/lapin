@@ -19177,7 +19177,6 @@ export const HE: Record<string, string> = {
   "Hidden with": "מוסתר יחד עם",
   "Hide its label in plans (platform)": "הסתר את התווית בתוכניות (מצע)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "מפת הפרויקט",
   "Search the project map": "חיפוש במפת הפרויקט",
   "Nothing in the project matches.": "דבר בפרויקט אינו תואם.",
   "Project map: show or hide": "מפת הפרויקט: הצגה או הסתרה",

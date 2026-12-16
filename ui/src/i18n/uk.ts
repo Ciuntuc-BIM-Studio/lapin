@@ -19055,7 +19055,6 @@ export const UK: Record<string, string> = {
   "Hidden with": "Приховано разом із",
   "Hide its label in plans (platform)": "Приховати підпис на планах (майданчик)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Карта проєкту",
   "Search the project map": "Пошук у карті проєкту",
   "Nothing in the project matches.": "Нічого в проєкті не збігається.",
   "Project map: show or hide": "Карта проєкту: показати або сховати",

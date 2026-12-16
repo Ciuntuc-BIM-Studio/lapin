@@ -251,7 +251,7 @@ Click an icon on a folded panel's rail to open the panel over the view without u
 - The **+** on a group's header makes what the browser's **+** makes: a level, a section line, the four elevations, a 3D view from the camera as it is now, a sheet, a schedule or a site drawing. The arrow beside a group folds it.
 - The search field above the tree keeps the rows whose name has what you type, with the level or sheet they belong to; Esc clears it.
 
-Drag the window by its title bar and resize it from its corner; Lapin remembers where it was, whether it was shown, and which groups were folded.
+Drag the window by its title bar and resize it from its corner; Lapin remembers where it was, whether it was shown, and which groups were folded. With the optional **Info bar layout** on (**View → Interface…**, **Layout**), the map is shown by default, and its tick there hides it again; once you have shown or hidden it yourself, your choice stays.
 
 ![The project map over the view](shots/project-map.webp)
 

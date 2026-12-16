@@ -12858,7 +12858,6 @@ export const DE: Record<string, string> = {
   "Hidden with": "Ausgeblendet mit",
   "Hide its label in plans (platform)": "Beschriftung in Grundrissen ausblenden (Plateau)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Projektkarte",
   "Search the project map": "Projektkarte durchsuchen",
   "Nothing in the project matches.": "Nichts im Projekt passt.",
   "Project map: show or hide": "Projektkarte: ein- oder ausblenden",

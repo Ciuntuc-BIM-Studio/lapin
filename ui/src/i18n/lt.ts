@@ -19045,7 +19045,6 @@ export const LT: Record<string, string> = {
   "Hidden with": "Paslėpta kartu su",
   "Hide its label in plans (platform)": "Slėpti etiketę planuose (aikštelė)",
   // The project map (docs/plan-archicad-interface.md, A4).
-  "Project map": "Projekto žemėlapis",
   "Search the project map": "Ieškoti projekto žemėlapyje",
   "Nothing in the project matches.": "Projekte niekas neatitinka.",
   "Project map: show or hide": "Projekto žemėlapis: rodyti arba slėpti",
