@@ -1174,3 +1174,91 @@ the occlusion's normal material between instanced and plain draws at each shape 
 `throughFrame`, which walks the scene each frame for the glass's blockers (about 0.4 ms on the tower), and its state comparison
 every second (`check`, a walk of every element: the p95 of a turn); Realistic's close pose is now bound by its GPU time
 (shadow cascades and probes over a million triangles).
+
+## Orbiting, step 4: arrays sent once, shadows kept while moving, the states looked at a share a frame (decision 3667, 16.12.2026)
+
+Step 3 left four things on the list: the realistic view's uniform arrays sent at every draw, the occlusion's normals switching
+their one material between instanced and plain draws in Medium's still frame, the merged drawing's walk of the scene for the
+glass's blockers on every frame (`throughFrame`, about 0.4 ms), and its comparison of every element's state once a second
+(`check`, a frame of 15–30 ms each second: the slow tail of a turn).
+
+Measuring first changed the picture of the first item. A frame's real draws, counted per framebuffer, showed where Realistic's
+second set of draws comes from: not the sun's cascades but three's transmission pass (the glass lets light through in
+Realistic: every opaque object drawn again into the texture the glass refracts, every frame, about 230 draws at either pose).
+The cascades were drawn again only at the close pose, but there on every moving frame (about 330 draws, and 300 in Medium): the
+sharp cascade follows the point looked at, which an orbit about the point under the cursor moves on each frame, and the levels
+of detail change on most frames that close, each change drawing every shadow map again. Each cascade is already culled by its own
+frustum (three's shadow pass, `NestedSunShadow._frustums`) and the depth material's instanced variant already comes once a pass
+(step 2's group), so neither needed work.
+
+**Uniform arrays** (`uniformArrays.ts`). three sends a material's uniforms at each draw that changes the material or program,
+arrays without looking at what the program holds (it keeps a copy for single values only). GL keeps uniforms per program, so
+after each frame the renderer's new programs have their shared arrays (the probes' `probeA`–`probeD`, the lamps' boxes and the
+bounced light's room table, three's light probe grids) given a setter that compares the values with those it last sent that
+program, as three does for single values. Values that change are sent as before, so every draw reads what it read before. On the
+tower: 476 → 452 uniform calls and 9,770 → 8,810 floats a moving frame in Realistic (few of its materials are glossy, and it has
+no lamps): a small saving here, larger on a model of glossy floors and lit rooms.
+
+**Shadows while moving** (`Viewport3D.tsx`, `sunCascades.ts` `cameraOnlyRefit`). With *Effects while moving* on Automatic, a
+moving frame keeps the shadow maps drawn when still: a refit of the cascades that only follows the camera (the same sun and map
+size) waits, and so does a redraw for a level of detail changed; the still frame fits and draws them (`fitOwed`, `shadowsOwed`
+owe it, as the bakes do). The coarse cascade reaches eight times as far as the sharp one, so the shadows stay while moving,
+coarser where the sharp one has not followed yet; a small far element that came or went casts its shadow as it did until the
+camera stops. Off keeps drawing them on every frame as before. The single map (Drawing, Diagram, a weak chip) is unchanged: it
+has no coarse map to fall back on.
+
+**The occlusion's normals** (`render3d.ts`). The pass draws the scene with one material in place of each object's; three sorts
+by the objects' own materials, so instanced and plain draws alternated and three looked the material's program up again at each
+change. The groups of instanced draws (`userData.instances`) are given a later render order for this pass only (three sorts by
+the nearest group's order first) and their orders put back after it: the pass now changes program twice (5 → 2 on the tower).
+
+**The state comparison** (`merged3d.ts` `sweep`). The look once a second is now spread: each frame looks at a share of the
+records by the time since the last frame (paced to go round in three quarters of a second, a frame's share counted at most 33 ms;
+the still frame after a move takes none), each record looked at as `check` does. A round not done within a second (frames slower
+than 33 ms, or a pause) ends in a whole look, as before, so every record is still looked at within a second of the last look on
+any frame; a change announced by `stale` is looked at on the next frame, whole, as before. Every change it caught is caught.
+
+**The glass's blockers** (`merged3d.ts` `throughFrame`). While only the camera moves, what blocked the glass on the last walk
+still blocks it: the walk is made again after any change (`stale`, an element added, gone, out of or back into its batches, the
+batches made again), when the scene's own children change, and on every still frame.
+
+Measured as steps 1–3 were (M1 Max, Chrome 159 on Metal, vsync off, canvas 1886 × 1247, a production build, a Release engine, a
+real 500 Hz drag of 3 s, *Effects while moving* Automatic, resolution while moving off), from the reset pose and from the close
+one, base (step 3, e70498949) and this build one right after the other per display, three runs each and a traced fourth, each
+started with the 1-minute load under 9 (5.4–8.3 at the starts; it rose to 22 during Realistic's base runs, whose times are
+therefore a little high). p99 and the longest frame from a second set of runs (Drawing, Diagram, Medium: three runs a build).
+
+| Orbiting the stress tower, base → now | Drawing | Diagram | Medium | Realistic |
+|---|---|---|---|---|
+| Frame interval p50 (p95), ms, reset pose | 4.4 (5.7) → 4.5 (6.1) | 5.1 (7.2) → 5.4 (7.2) | 7.1 (32.7) → 5.5 (10.1) | 6.2 (21.5) → 6.0 (10.7) |
+| Frame interval p50 (p95), ms, close pose | 4.1 (5.1) → 4.1 (5.2) | 5.1 (9.4) → 5.4 (10.6) | 12.0 (25.8) → 6.5 (26.1) | 12.6 (27.0) → 12.1 (25.1) |
+| Second set, p50 (p95) [p99], reset pose | 4.0 (5.3) [6.1] → 3.9 (5.1) [5.9] | 4.7 (6.0) [7.7] → 4.6 (5.9) [6.5] | 4.8 (6.1) [7.2] → 5.0 (6.3) [7.2] | p99 69.6 → 12.9 (first set) |
+| Second set, p50 (p95) [p99], close pose | 4.0 (4.9) [5.5] → 3.7 (4.5) [5.1] | 4.6 (5.6) [6.4] → 4.6 (5.7) [6.7] | 5.5 (11.8) [16.2] → 4.8 (10.4) [12.7] | p99 35.8 → 30.0 (first set) |
+| Frames over 20 ms in a 3 s drag, reset / close | 4 / 4 → 2 / 2 | 4 / 4 → 2 / 2 | 4 / 4 → 2 / 2 | 18 / 31 → 2 / 28 |
+| Longest frame interval, ms, reset pose | 33 → 32 | 74 → 33 | 35 → 38 | 175 → 46 |
+| Main thread of a frame (`draw`), p50, ms, reset / close | 2.5 / 2.3 → 2.3 / 2.2 | 2.8 / 3.1 → 3.0 / 3.1 | 4.8 / 9.9 → 3.1 / 4.4 | 3.6 / 10.6 → 3.6 / 10.2 |
+| The still frame's `draw` after the drag, ms, reset / close | 2.8 / 2.8 → 2.7 / 2.9 | 4.0 / 3.6 → 4.7 / 4.1 | 6.4 / 3.8 → 4.3 / 4.0 (second set 3.4 / 3.8 → 3.8 / 4.2) | 8.6 / 3.1 → 3.5 / 3.9 |
+| Real draws, reset / close | 227 / 227 → 227 / 227 | 225 / 371 → 225 / 368 | 213 / 567 → 230 / 231 | 465 / 796 → 462 / 463 |
+| Graphics process, ms a frame, reset pose | 4.7 → 4.8 | 4.8 → 5.0 | 2.3 → 2.8 | 6.9 → 4.4 |
+| GPU time of a frame (timer query), ms, close pose | 4.6 → 4.7 | 8.3 → 9.3 | 22.4 → 20.0 | 22.6 → 21.5 |
+
+The two sets disagree in Medium (the first set's base was slower than the second's: the machine was shared), so only each pair
+is compared. What holds in both: the frames over 20 ms halve (the two left are a drag's first frames), the longest frame of a
+Realistic turn falls from 175 to 46 ms, Medium's and Realistic's close pose draw about half (the shadow maps no longer drawn on
+each moving frame: Medium's close turn 12.0 → 6.5 and 5.5 → 4.8 ms), and Realistic's p95 at the reset pose halves. Realistic's
+close pose barely moves (12.6 → 12.1 ms): its GPU time is the transmission pass's and the main pass's shading, not the shadows'.
+Diagram and Drawing are unchanged within the runs' spread (Diagram's first set 0.3 ms slower, its second 0.1 ms faster). The
+still frame after the drag is the same within the spread, a little slower at the close pose in Medium and Realistic (0.4–0.8 ms:
+it now draws the shadow maps the moving frames kept); the occlusion's normals changing program twice instead of five times is
+not measurable there.
+
+Still pictures (the reset pose before and after the drag, and the close pose) differ from the base build's only in the
+performance panel's numbers and the occlusion's noise: in Realistic 0.55 % (reset) and 1.2 % (close) of pixels by more than 2 of
+255, 0.07–0.09 % by more than 8 and 0.02–0.04 % by more than 16, which is what the base build differs from itself between two
+runs (0.54–0.58 %, 1.21 %; 0.07–0.10 %; 0.03–0.06 %). The render guard passes its 42 cases; the scale guard passes (its turning
+frames keep every effect, so its draws are the same: 194 / 367 / 390 / 591).
+
+What remains: Realistic's close pose is GPU-bound by the transmission pass (every opaque object shaded twice, into a multisampled
+half-float target with its mipmaps, every frame while glass is in view): a lower `transmissionResolutionScale` while moving, or
+the pass skipped for glass far off, is the next gain there; the single shadow map (Diagram) is still fitted again on moving
+frames at the close pose (about 145 draws); the state look's total work is the same as before, only spread.
