@@ -7,7 +7,7 @@
  */
 
 import type { NotebookCell } from './notebook';
-import { checksSummary } from '../architecture/spaceLayout/checks';
+import { checksSummary, type AdjustChecks, type AdjustUnmet } from '../architecture/spaceLayout/checks';
 import type { LayoutDiagnostic, LayoutRead, XY } from '../architecture/spaceLayout/read';
 
 export * from '../architecture/spaceLayout/read';
@@ -40,16 +40,19 @@ export interface AdjustSpace {
   storey: string; id: string; name: string; kind: string; function: string; target?: number | null; before: number; after: number;
   width: { before: number; after: number; min: number }; ratio: { before: number; after: number; max: number }; locked: boolean;
 }
-/** What `architecture.adjustLayout` answers: the proposed text (not applied), each space's report, what was not met, the lines moved. */
+/** What `architecture.adjustLayout` answers: the proposed text (not applied), each space's report, what was not met, the lines moved, the checks before and after. */
 export interface LayoutAdjust {
   ok: boolean;
   errors: LayoutDiagnostic[];
   text: string | null;
   spaces: AdjustSpace[];
-  unmet: { storey?: string | null; space?: string | null; kind: string; message: string }[];
+  /** What it could not meet, with why; a requirement's (`need`) said as needing a different cut (`cut`), another role (`role`) or held by the rest (`need`). */
+  unmet: AdjustUnmet[];
   moved: { storey: string; dir: 'x' | 'y'; from: number; to: number }[];
   score: { before: number; after: number };
   sameTopology: boolean;
+  /** The layout's checks before and after the proposal: fixed, still failing, broken (absent from an older engine). */
+  checks?: AdjustChecks;
   ms: number;
 }
 
