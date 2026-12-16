@@ -18728,6 +18728,8 @@ export const SV: Record<string, string> = {
   "Edit symbol…": "Redigera symbol…",
   "This symbol is not in the project any more.": "Den här symbolen finns inte längre i projektet.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapins egna symboler är skrivskyddade: den här använder nu en kopia i projektet, öppnad i symbolredigeraren.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Axelns beteckning",
 };
 
 /** Phrases with a number or a name in them. */

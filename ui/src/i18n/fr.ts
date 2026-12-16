@@ -12513,6 +12513,8 @@ export const FR: Record<string, string> = {
   "Edit symbol…": "Modifier le symbole…",
   "This symbol is not in the project any more.": "Ce symbole n'est plus dans le projet.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Les symboles propres à Lapin sont en lecture seule : celui-ci utilise maintenant une copie dans le projet, ouverte dans l'éditeur de symboles.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Libellé de l'axe",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

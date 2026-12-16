@@ -12505,6 +12505,8 @@ export const RO: Record<string, string> = {
   "Edit symbol…": "Editează simbolul…",
   "This symbol is not in the project any more.": "Simbolul acesta nu mai e în proiect.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Simbolurile proprii ale Lapin sunt doar pentru citire: acesta folosește acum o copie din proiect, deschisă în editorul de simboluri.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Eticheta axei",
 };
 
 /** Phrases with a number or a name in them. */

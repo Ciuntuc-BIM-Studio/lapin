@@ -18671,6 +18671,8 @@ export const EL: Record<string, string> = {
   "Edit symbol…": "Επεξεργασία συμβόλου…",
   "This symbol is not in the project any more.": "Αυτό το σύμβολο δεν υπάρχει πια στο έργο.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Τα δικά του σύμβολα του Lapin είναι μόνο για ανάγνωση: αυτό χρησιμοποιεί τώρα ένα αντίγραφο στο έργο, ανοιχτό στον επεξεργαστή συμβόλων.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Ετικέτα άξονα",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

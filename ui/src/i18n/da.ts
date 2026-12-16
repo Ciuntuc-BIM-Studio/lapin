@@ -12546,6 +12546,8 @@ export const DA: Record<string, string> = {
   "Edit symbol…": "Rediger symbol…",
   "This symbol is not in the project any more.": "Dette symbol findes ikke længere i projektet.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapins egne symboler er skrivebeskyttede: dette bruger nu en kopi i projektet, åbnet i symbolEditoren.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Aksens etiket",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

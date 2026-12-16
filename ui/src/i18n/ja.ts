@@ -19061,6 +19061,8 @@ export const JA: Record<string, string> = {
   "Edit symbol…": "シンボルを編集…",
   "This symbol is not in the project any more.": "このシンボルはもうプロジェクトにありません。",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapin 標準のシンボルは読み取り専用です。このシンボルはプロジェクト内のコピーを使うようになり、シンボルエディターで開きました。",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "通り芯の符号",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

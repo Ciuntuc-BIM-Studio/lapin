@@ -18828,6 +18828,8 @@ export const HE: Record<string, string> = {
   "Edit symbol…": "ערוך סמל…",
   "This symbol is not in the project any more.": "הסמל הזה כבר אינו בפרויקט.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "הסמלים של Lapin הם לקריאה בלבד: סמל זה משתמש כעת בעותק בפרויקט, שנפתח בעורך הסמלים.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "תווית הציר",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

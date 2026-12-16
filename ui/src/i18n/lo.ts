@@ -12605,6 +12605,8 @@ export const LO: Record<string, string> = {
   "Edit symbol…": "ແກ້ໄຂສັນຍາລັກ…",
   "This symbol is not in the project any more.": "ສັນຍາລັກນີ້ບໍ່ຢູ່ໃນໂຄງການອີກແລ້ວ.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "ສັນຍາລັກຂອງ Lapin ອ່ານໄດ້ຢ່າງດຽວ: ອັນນີ້ຕອນນີ້ໃຊ້ສຳເນົາໃນໂຄງການ, ເປີດໃນຕົວແກ້ໄຂສັນຍາລັກ.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "ປ້າຍແກນ",
 };
 
 /** Phrases with a number or a name in them. */

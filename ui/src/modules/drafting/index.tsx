@@ -34,6 +34,7 @@ import { BoundarySection, boundaryGrips, viewBoundary } from './ViewBoundary';
 import { xy } from '../../platform/vec';
 import { GridDialog, GridSection } from './GridDialog';
 import { RenumberAxesDialog } from './RenumberAxesDialog';
+import './axisLabelEdit';
 import { TagByCategoryDialog } from './TagByCategoryDialog';
 import { DimensionRulesDialog } from './DimensionRulesDialog';
 import { drawableElement } from '../core/shopDrawing';

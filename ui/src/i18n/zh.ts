@@ -12544,6 +12544,8 @@ export const ZH: Record<string, string> = {
   "Edit symbol…": "编辑符号…",
   "This symbol is not in the project any more.": "此符号已不在项目中。",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Lapin 自带的符号是只读的：此符号现在使用项目中的一个副本，并已在符号编辑器中打开。",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "轴线标签",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

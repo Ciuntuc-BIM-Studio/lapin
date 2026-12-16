@@ -12551,6 +12551,8 @@ export const PL: Record<string, string> = {
   "Edit symbol…": "Edytuj symbol…",
   "This symbol is not in the project any more.": "Tego symbolu nie ma już w projekcie.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Własne symbole Lapin są tylko do odczytu: ten używa teraz kopii w projekcie, otwartej w edytorze symboli.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Etykieta osi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

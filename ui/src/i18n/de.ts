@@ -12509,6 +12509,8 @@ export const DE: Record<string, string> = {
   "Edit symbol…": "Symbol bearbeiten…",
   "This symbol is not in the project any more.": "Dieses Symbol ist nicht mehr im Projekt.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Die eigenen Symbole von Lapin sind schreibgeschützt: dieses verwendet jetzt eine Kopie im Projekt, geöffnet im Symbol-Editor.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Achsbezeichnung",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

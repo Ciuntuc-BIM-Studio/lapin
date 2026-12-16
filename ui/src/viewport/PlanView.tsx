@@ -20,6 +20,8 @@ import { openContextOrQuad } from '../shell/quad';
 import { viewHideItems } from '../shell/viewHideMenu';
 import { regionOf, viewSheetItems } from '../shell/browserFind';
 import { dimensionItems } from '../modules/drafting/dimensionMenu';
+import { lockedLayerNames, onLockedLayer } from './cad/lockedLayers';
+import { useLayers } from './cad/layers';
 import { noteAxisClick } from '../modules/drafting/gridDims';
 import { symbolMenuItems } from '../modules/core/symbols/symbolTools';
 import { drawOrderItems, isDrafted } from './drawOrder';
@@ -442,6 +444,8 @@ export function PlanView() {
   // What the selection draws highlighted: a group's members with it.
   const expansion = useExpansion((s) => s.version);
   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // A drafted item on a locked layer is selected but dimmed and dashed (forum topic 540): it cannot be edited.
+  const lockedLayers = lockedLayerNames(useLayers());
   const shown = useMemo(() => shownSelection(selected, nodes, relations), [selected, nodes, relations, expansion]);
   const shownList = useMemo(() => [...shown], [shown]);
   // What the selected or hovered tags tag, and what the TAG command hovers (report #130).
@@ -1716,7 +1720,7 @@ export function PlanView() {
             <text key={key} x={at.x} y={at.y} className="plan-label">{text}</text>
           ) : (
             <path key={key} d={d} strokeDasharray={pattern && DASHES[pattern] ? DASHES[pattern].map((mm) => mm * (drawing?.scale ?? 100) / 1000 * view.scale).join(' ') : undefined}
-              className={`plan-item ${kind}${closed ? ' closed' : ''}${r.editable ? '' : ' foreign'}${shown.has(r.nodeId) ? ' selected' : targets.has(r.nodeId) ? ' tag-target' : ''}${scope && pickable(nodes.get(r.nodeId)) ? ' in-scope' : ''}${inside?.has(r.nodeId) ? ' in-drill' : ''}`} />
+              className={`plan-item ${kind}${closed ? ' closed' : ''}${r.editable ? '' : ' foreign'}${shown.has(r.nodeId) ? (onLockedLayer(nodes.get(r.nodeId), lockedLayers) ? ' selected locked-layer' : ' selected') : targets.has(r.nodeId) ? ' tag-target' : ''}${scope && pickable(nodes.get(r.nodeId)) ? ' in-scope' : ''}${inside?.has(r.nodeId) ? ' in-drill' : ''}`} />
           ))}
         </g>
         {hoverId && !shown.has(hoverId) && (

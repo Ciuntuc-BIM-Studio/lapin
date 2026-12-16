@@ -491,6 +491,8 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .plan-item.foreign { stroke: var(--ink-muted); stroke-dasharray: 4 3; }
 .plan-item.selected { stroke: var(--hl-select, var(--accent)); fill: var(--hl-select-wash, var(--accent-wash)); stroke-width: 2; }
 .plan-item.hit.selected { stroke-dasharray: 4 3; stroke-width: 1.5; }
+/* A selected item on a locked layer (forum topic 540): faded and dashed, so it reads as selected but not editable. */
+.plan-item.selected.locked-layer { stroke: var(--ink-muted); fill: none; stroke-dasharray: 5 3; stroke-width: 1.5; opacity: 0.7; }
 .plan-label { font-size: 11px; fill: var(--ink-muted); }
 .plan-preview line, .plan-preview polyline, .plan-preview rect { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .plan-preview line.closing { opacity: 0.5; }

@@ -18696,6 +18696,8 @@ export const LT: Record<string, string> = {
   "Edit symbol…": "Redaguoti simbolį…",
   "This symbol is not in the project any more.": "Šio simbolio projekte nebėra.",
   "Lapin's own symbols are read only: this one now uses a copy in the project, opened in the symbol editor.": "Pačios Lapin simboliai yra tik skaitomi: šis dabar naudoja kopiją projekte, atidarytą simbolių redaktoriuje.",
+  // Double-click an axis to retype its label (forum topic 540)
+  "Axis label": "Ašies žymė",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
