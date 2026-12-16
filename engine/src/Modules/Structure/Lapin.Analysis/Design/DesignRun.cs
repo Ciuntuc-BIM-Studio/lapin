@@ -1574,7 +1574,9 @@ public sealed class DesignRun
     /// </summary>
     void CheckFootings(IModelView m, JsonObject? project)
     {
-        var supports = Run.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Where(s => s.ForFrame == null && (s.Footing != null || s.FootingLeftOut != null)).Distinct().ToList();
+        // The footings the nodes stand in first, then those no node stands in (a pad away from every column), which the loop below names as holding none of the model.
+        var supports = Run.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Concat(Run.Problem.Model.GroundSupports)
+            .Where(s => s.ForFrame == null && (s.Footing != null || s.FootingLeftOut != null)).Distinct().ToList();
         if (supports.Count == 0) return;
         if (DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318)
         {
@@ -1595,7 +1597,7 @@ public sealed class DesignRun
             var r = FootingDesign.Check(f, FootingDesign.Loads(s, sets), cv with { Fck = fc.Value });
             // A wall analysed as in S1 is a line support whose own weight goes straight to it, outside the solver's loads: the reactions are short of it.
             if (Run.Problem.HoldsLineWall(s))
-                r.Checks.Add(new Check("footing.wall", "Footing: the wall's weight", "EN 1992-1-1 9.8.2", 0, [],
+                r.Checks.Add(new Check("footing.wall", "Footing: the wall's weight", $"{cv.Ndp.Norm} 9.8.2", 0, [],
                     "The footing stands under a wall that the analysis holds as a line support (not a shell): the wall's own weight goes straight to it and is not in the reactions, so the soil's pressure is short of it: not verified. Analyse the walls as shells (analysis.setOptions shells) to check this footing.", false));
             Footings.Add(new FootingChecked(s.SourceId, s.Name, f.Kind, Spatial.StoreyOf(m, s.SourceId)?.Id, f.Length, f.Width, f.Height, r.Checks, r.As, r.Bars));
         }

@@ -114,11 +114,12 @@ public static class FootingDesign
         var zeros = new double[2];
         var none = new int[2];
         var minDia = c.Ndp.FootingBarMin / 1000;
-        checks.Add(new Check("footing.bars", "Footing bars: least diameter", "EN 1992-1-1 9.8.2.1(1)", minDia / phi,
+        var norm = c.Ndp.Norm;
+        checks.Add(new Check("footing.bars", "Footing bars: least diameter", $"{norm} 9.8.2.1(1)", minDia / phi,
             [new("φ", phi * 1000, "mm"), new("φmin", minDia * 1000, "mm")], $"The bars are the project's φ {phi * 1000:0.##} mm (analysis.setDesign bar); the profile's least is {minDia * 1000:0.##} mm."));
         if (!(d > 0) || !(h > 0))
         {
-            checks.Add(new Check("footing.tension", "Footing bottom steel", "EN 1992-1-1 9.8.2.2", 0, [], $"The footing is {h * 1000:0} mm deep, no deeper than its cover and bars: not verified (analysis.setDesign footingCover, bar).", false));
+            checks.Add(new Check("footing.tension", "Footing bottom steel", $"{norm} 9.8.2.2", 0, [], $"The footing is {h * 1000:0} mm deep, no deeper than its cover and bars: not verified (analysis.setDesign footingCover, bar).", false));
             return new Result(checks, zeros, none);
         }
         var zi = 0.9 * d;
@@ -126,7 +127,7 @@ public static class FootingDesign
         var pressed = loads.Where(x => x.N > 0).ToList();
         if (pressed.Count == 0)
         {
-            checks.Add(new Check("footing.tension", "Footing bottom steel", "EN 1992-1-1 9.8.2.2", 0, [],
+            checks.Add(new Check("footing.tension", "Footing bottom steel", $"{norm} 9.8.2.2", 0, [],
                 "No ultimate combination presses the footing on the soil: no pressure to take, so the bottom steel is not verified.", false));
             return new Result(checks, zeros, none);
         }
@@ -164,7 +165,7 @@ public static class FootingDesign
             var ac = across * h;
             var util = asNeeded / (0.04 * ac);
             if (tension == null || util > tension.Utilisation)
-                tension = new Check("footing.tension", "Footing bottom steel", "EN 1992-1-1 9.8.2.2 (9.13), 9.1", util,
+                tension = new Check("footing.tension", "Footing bottom steel", $"{norm} 9.8.2.2 (9.13), 9.1", util,
                 [
                     new("NEd", worst.Load.N, "kN"), new("σEd", worst.P.Sigma, "kN/m²"), new("σ'Ed", worst.SigmaEff, "kN/m²"),
                     new("x", worst.XCrit, "m"), new("zi", zi, "m"), new("Fs,max", worst.FsMax, "kN"), new("As,req", worst.AsReq * 1e4, "cm²"),
@@ -181,7 +182,7 @@ public static class FootingDesign
                 var (_, lbRqd, a2, lbd) = barred ? Anchorage(phi, cnom, sigmaSd, c) : (0.0, 0.0, 1.0, 0.0);
                 var u = barred ? (lbd + cnom) / xmin : 0;
                 if (anchorage == null || u > anchorage.Utilisation)
-                    anchorage = new Check("footing.anchorage", "Footing bars: anchorage past the first crack", "EN 1992-1-1 9.8.2.2(5)", u,
+                    anchorage = new Check("footing.anchorage", "Footing bars: anchorage past the first crack", $"{norm} 9.8.2.2(5)", u,
                     [
                         new("Fs(xmin)", fsMin, "kN"), new("σsd", sigmaSd / 1000, "MPa"), new("lb,rqd", lbRqd * 1000, "mm"), new("α2", a2, ""),
                         new("lb", lbd * 1000, "mm"), new("cnom", cnom * 1000, "mm"), new("xmin", xmin * 1000, "mm"),
@@ -193,7 +194,7 @@ public static class FootingDesign
             var (_, lbRqdFull, a2Full, lbNet) = barred ? Anchorage(phi, cnom, c.Fyd * asNeeded / asProv, c) : (0.0, 0.0, 1.0, 0.0);
             var uFull = barred ? lbNet / (span / 4) : 0;
             if (full == null || uFull > full.Utilisation)
-                full = new Check("footing.anchorageFull", "Footing bars kept to the end: net anchorage", "Guía CE 9.6.1 (9.23), EN 1992-1-1 9.8.2.2", uFull,
+                full = new Check("footing.anchorageFull", "Footing bars kept to the end: net anchorage", $"Guía CE 9.6.1 (9.23), {norm} 9.8.2.2", uFull,
                 [
                     new("lb,rqd", lbRqdFull * 1000, "mm"), new("α2", a2Full, ""), new("As,req/As,prov", barred ? asNeeded / asProv : 0, ""), new("lb,net", lbNet * 1000, "mm"), new("B/4", span / 4 * 1000, "mm"),
                 ],
@@ -201,7 +202,7 @@ public static class FootingDesign
                 { Combination = worst.Load.Key, CombinationName = worst.Load.Name };
         }
         if (tension == null)
-            checks.Add(new Check("footing.tension", "Footing bottom steel", "EN 1992-1-1 9.8.2.2", 0, [], "The resultant of the loads falls outside the footing's base: not verified.", false));
+            checks.Add(new Check("footing.tension", "Footing bottom steel", $"{norm} 9.8.2.2", 0, [], "The resultant of the loads falls outside the footing's base: not verified.", false));
         else checks.AddRange([tension, anchorage!, full!]);
         if (outside.Count > 0)
         {
@@ -224,7 +225,10 @@ public static class FootingDesign
     /// whose reactions and the footing's weight together do not press the footing down gives a load of N ≤ 0, which the checks
     /// leave out. A seismic bound's resultant is formed mode by mode from the signed reactions of the nodes, then combined
     /// (<see cref="SupportReaction.Resultant"/>): the nodes' own combined reactions are magnitudes, and opposite ones at two nodes
-    /// are a moment, not a sum.
+    /// are a moment, not a sum. The combined values carry no sign, and a mode can lower the vertical force while it raises a
+    /// moment, so each bound takes the vertical force on its own side (upper N + AEd, lower N − AEd) and every moment on the side
+    /// that adds to the static one (|M| + AEd): the footing reads the size of the eccentricity, and the least axial force with the
+    /// greatest moment is the state that puts the resultant furthest out.
     /// </summary>
     public static IReadOnlyList<FootingLoad> Loads(AnalyticalSupport s, IReadOnlyList<SupportReaction> sets)
     {
@@ -252,7 +256,7 @@ public static class FootingDesign
             }
             foreach (var set in sets)
             {
-                var res = set.Resultant(Resultant);
+                var res = set.Resultant(Resultant, i => i > 0);
                 var (n, mL, mB) = (res[0], res[1], res[2]);
                 var onSoil = n + Weight(f);
                 if (!(onSoil > 1e-9)) { o.Add(new FootingLoad(set.Key, set.Name, onSoil, 0, 0) { Seismic = set.Seismic }); continue; }
@@ -293,7 +297,7 @@ public static class FootingDesign
                     }
                 return v;
             }
-            var res = set.Resultant(Resultant);
+            var res = set.Resultant(Resultant, i => i % 2 == 1);
             FootingLoad? best = null;
             var worstPressure = double.NegativeInfinity;
             for (var i = 0; i < stations.Count; i++)

@@ -256,6 +256,12 @@ public sealed partial class StructuralProblem
             if (Problem.Held[n] == null || HoldingSupport(n, anode, supports) is not { } sup) continue;
             if (!held.TryGetValue(sup, out var list)) held[sup] = list = [];
             list.Add(n);
+            // A steel column's base holds the node in the footing's place, and the footing still carries what the base gives.
+            if (anode.TryGetValue(n, out var a) && a.Footing is { } footing && !ReferenceEquals(footing, sup))
+            {
+                if (!held.TryGetValue(footing, out var under)) held[footing] = under = [];
+                under.Add(n);
+            }
         }
         _held = held;
     }

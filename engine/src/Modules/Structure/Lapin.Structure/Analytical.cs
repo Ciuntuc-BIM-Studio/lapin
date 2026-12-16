@@ -111,13 +111,19 @@ public sealed class StructureAnalytical : IAnalyticalElements
         return new AnalyticalFooting("pad", step.Length, step.Width, step.Height, a, b, angle, type.Str("concrete"), volume);
     }
 
-    /// <summary>A strip's base for the footing checks: one metre of its run, its footing's width and height and the thickness of the stem's core on it (the stem's weight counts, its layers other than the core do not); none for a profile footing, with <paramref name="why"/> saying so.</summary>
+    /// <summary>A strip's base for the footing checks: one metre of its run, its footing's width and height and the thickness of the stem's core on it (the stem's weight counts, its layers other than the core do not); none for a profile footing or a curved one, with <paramref name="why"/> saying so.</summary>
     static AnalyticalFooting? StripBase(Entity strip, IModelView m, Vec2 axis, out string? why)
     {
         why = null;
         if (StripFootings.Base(strip, m) is not { } b || !(b.Width > 0 && b.Height > 0))
         {
             why = "a profile footing: its base is not a rectangle";
+            return null;
+        }
+        // The support keeps the chord's endpoints, so the loads per metre and the moment across it would be read along the chord, not the arc.
+        if (PathCurve.Of(strip).IsArc)
+        {
+            why = "a curved strip footing";
             return null;
         }
         return new AnalyticalFooting("strip", 1.0, b.Width, b.Height, 1.0, b.Core, Math.Atan2(axis.Y, axis.X), Place.TypeOf(m, strip.Id)?.Str("concrete"), b.Width * b.Height + b.Core * b.Stem);

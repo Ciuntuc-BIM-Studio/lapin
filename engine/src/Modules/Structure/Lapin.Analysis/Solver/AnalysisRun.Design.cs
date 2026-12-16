@@ -31,6 +31,22 @@ public sealed record SupportReaction(string Key, string Name, bool Seismic, IRea
         for (var i = 0; i < o.Length; i++) o[i] += Sign * e[i];
         return o;
     }
+
+    /// <summary>
+    /// <see cref="Resultant"/> with the components <paramref name="onEitherSide"/> names (a footing's moments, of which it reads
+    /// only the size) taking the spectral part on the side that adds to the static one, whichever the bound's sign. The combined
+    /// spectral values are magnitudes: one mode can lower a force while it raises a moment, which no single sign for all the
+    /// components gives, so a bound that lowers the axial force (and has the most eccentricity) would have taken the moment's
+    /// least size.
+    /// </summary>
+    public double[] Resultant(Func<IReadOnlyList<NodeReaction>, double[]> quantity, Func<int, bool> onEitherSide)
+    {
+        var o = quantity(Nodes);
+        if (Spectral == null) return o;
+        var e = Spectral(quantity);
+        for (var i = 0; i < o.Length; i++) o[i] += onEitherSide(i) ? (o[i] < 0 ? -e[i] : e[i]) : Sign * e[i];
+        return o;
+    }
 }
 
 /// <summary>

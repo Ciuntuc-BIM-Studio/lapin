@@ -76,6 +76,39 @@ describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', ()
     }
   });
 
+  it('counts the bars in the plural of Russian, Ukrainian, Polish and Lithuanian (third review of the footing pull request)', () => {
+    const bars = (count: number, l: 'ru' | 'uk' | 'pl' | 'lt') => translate(`${count} bars/m · 4.48 cm²/m required`, l)!;
+    // Russian and Ukrainian: 1 and 21 take the singular, 2–4 and 22–24 the few form, 5, 11–14 and 20 the many form.
+    expect(bars(21, 'ru')).toContain('21 стержень/m');
+    expect(bars(4, 'ru')).toContain('4 стержня/m');
+    expect(bars(12, 'ru')).toContain('12 стержней/m');
+    expect(bars(21, 'uk')).toContain('21 стрижень/m');
+    expect(bars(4, 'uk')).toContain('4 стрижні/m');
+    expect(bars(11, 'uk')).toContain('11 стрижнів/m');
+    // Polish: 1 pręt, 2–4 pręty, 5–21 prętów, 22–24 pręty.
+    expect(bars(1, 'pl')).toContain('1 pręt/m');
+    expect(bars(3, 'pl')).toContain('3 pręty/m');
+    expect(bars(10, 'pl')).toContain('10 prętów/m');
+    // Lithuanian: 1 strypas, 2–9 strypai, 10–20 strypų.
+    expect(bars(1, 'lt')).toContain('1 strypas/m');
+    expect(bars(3, 'lt')).toContain('3 strypai/m');
+    expect(bars(10, 'lt')).toContain('10 strypų/m');
+  });
+
+  it('translates the reason whole when a material\'s name has a bracket or a footing\'s name has a dash (third review of the footing pull request)', () => {
+    // The engine writes "(no fck: <material's name>)": a material named "Concrete (old)" closes its bracket before the reason's own,
+    // and a footing named "A — West" reads like a title and its subtitle to the pattern that splits those.
+    const names = 'A — West (no fck: Concrete (old)), B (no fck: Beton (Fundament)) ×2, C (on piles), D (a curved strip footing)';
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const note = translate(notChecked(names), l)!;
+      expect(note, l).not.toBeNull();
+      expect(note, l).toContain('A — West (');
+      expect(note, l).toContain('Concrete (old))');
+      expect(note, l).toContain('Beton (Fundament))');
+      expect(note, l).not.toMatch(/no fck|on piles|curved strip|Footings not checked|A footing is checked/);
+    }
+  });
+
   it('puts them into every language', () => {
     for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
       const bars = translate('10 bars · 19.6 cm² required', l);

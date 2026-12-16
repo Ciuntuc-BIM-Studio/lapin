@@ -140,10 +140,81 @@ public class FootingDesignTests
         Assert.Equal(108, load.N, 9);
         Assert.Equal(100.0 / 108, Math.Abs(load.EL), 9);
         Assert.True(load.Seismic);
-        // The lower bound takes the other side of the same moment.
+        // The footing reads the size of the eccentricity, not its side, so each bound puts the spectral moment on the side that adds to
+        // the static one: with no static moment it is the spectral part's own, in both bounds, and the bounds differ in N only.
         var lower = Assert.Single(FootingDesign.Loads(PadSupport(Pad), [set with { Sign = -1 }]));
         Assert.Equal(108, lower.N, 9);
-        Assert.Equal(-load.EL, lower.EL, 9);
+        Assert.Equal(load.EL, lower.EL, 9);
+    }
+
+    [Fact]
+    public void A_pad_seismic_bound_takes_the_moment_that_adds_to_the_static_one_with_either_axial_bound()
+    {
+        // Third review of the footing pull request. Static: N = 892 kN + the pad's 108 = 1000 kN with 100 kN·m along the length.
+        // One mode's increment is N 500 kN with −100 kN·m: the combination gives magnitudes (500; 100), so the lower bound read
+        // N = 500 kN with 100 − 100 = 0 kN·m, where the mode itself (N 500, M 100 + 100) puts the resultant 200/500 = 0.40 m out.
+        // The footing reads |e|, so each bound takes |M| = 100 + 100 = 200 kN·m: the upper N = 1500 kN, e = 200/1500, the lower e = 0.40 m.
+        var at = new Vec3(0, 0, -0.8);
+        var staticPart = new[] { new NodeReaction(at, [0, 0, 892, 0, -100, 0]) };
+        var mode = new[] { new NodeReaction(at, [0, 0, 500, 0, 100, 0]) };
+        var set = new SupportReaction("seismic/+", "Seismic +", true, staticPart)
+        {
+            Sign = 1,
+            Spectral = quantity => quantity(mode).Select(Math.Abs).ToArray(),
+        };
+        var upper = Assert.Single(FootingDesign.Loads(PadSupport(Pad), [set]));
+        Assert.Equal(1500, upper.N, 9);
+        Assert.Equal(200.0 / 1500, upper.EL, 9);
+        var lower = Assert.Single(FootingDesign.Loads(PadSupport(Pad), [set with { Sign = -1 }]));
+        Assert.Equal(500, lower.N, 9);
+        Assert.Equal(0.4, lower.EL, 9);
+        Assert.Equal(0, lower.EB, 9);
+    }
+
+    [Fact]
+    public void A_strip_seismic_bound_takes_the_moment_that_adds_to_the_static_one_with_either_axial_bound()
+    {
+        // The same at a strip's station, per metre of its 6 m run (one foot at mid-length takes the whole run): static 600 kN and
+        // 60 kN·m about the strip's axis, 100 kN/m and 10 kN·m/m; the mode's increment 300 kN with −60 kN·m, magnitudes (300; 60).
+        // The lower bound: 300 kN, 50 kN/m with the strip's 22.95 kN/m = 72.95 kN/m, and |M| = 60 + 60 = 120 kN·m, 20 kN·m/m: eB = 20/72.95.
+        // Taken as 60 − 60 = 0 it read the strip centred.
+        var strip = new AnalyticalFooting("strip", 1.0, 1.0, 0.4, 1.0, 0.2, 0, null, 0.68);
+        var support = new AnalyticalSupport("strip", "Strip", SupportSpec.Fixed("test"), LineA: new Vec2(0, 0), LineB: new Vec2(6, 0), Width: 1.0, Bottom: -1.0, Top: 0.4) { Footing = strip };
+        var at = new Vec3(3, 0, -1.0);
+        var staticPart = new[] { new NodeReaction(at, [0, 0, 600, 60, 0, 0]) };
+        var mode = new[] { new NodeReaction(at, [0, 0, 300, -60, 0, 0]) };
+        var set = new SupportReaction("seismic/+", "Seismic +", true, staticPart)
+        {
+            Sign = 1,
+            Spectral = quantity => quantity(mode).Select(Math.Abs).ToArray(),
+        };
+        var upper = Assert.Single(FootingDesign.Loads(support, [set]));
+        Assert.Equal(150 + 22.95, upper.N, 9);
+        Assert.Equal(20 / (150 + 22.95), upper.EB, 9);
+        var lower = Assert.Single(FootingDesign.Loads(support, [set with { Sign = -1 }]));
+        Assert.Equal(50 + 22.95, lower.N, 9);
+        Assert.Equal(20 / (50 + 22.95), lower.EB, 9);
+    }
+
+    [Fact]
+    public void A_profile_that_names_its_own_norm_is_cited_by_the_concrete_clauses_of_every_footing_check()
+    {
+        // Third review of the footing pull request: the concrete clauses cite the norm of the project's NDP profile, finished or not
+        // (docs/plan-fem.md §12.3); the guide's and EN 1997-2's references stay as they are.
+        var une = new ConcreteNdp("test-footing-norm", "Test: UNE EN 1992-1-1", Norm: "UNE EN 1992-1-1:2013");
+        var c = C25 with { Ndp = une };
+        var pressed = new FootingLoad("uls/1", "One", 1000, 0, 0);
+        var done = FootingDesign.Check(Pad, [pressed], c).Checks;
+        Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.1(1)", Get(done, "footing.bars").Clause);
+        Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.2 (9.13), 9.1", Get(done, "footing.tension").Clause);
+        Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.2(5)", Get(done, "footing.anchorage").Clause);
+        Assert.Equal("Guía CE 9.6.1 (9.23), UNE EN 1992-1-1:2013 9.8.2.2", Get(done, "footing.anchorageFull").Clause);
+        var thin = new AnalyticalFooting("pad", 2.0, 2.0, 0.05, 0.5, 0.5);
+        Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.2", Get(FootingDesign.Check(thin, [pressed], c).Checks, "footing.tension").Clause);
+        Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.2", Get(FootingDesign.Check(Pad, [new FootingLoad("uls/2", "Up", -5, 0, 0)], c).Checks, "footing.tension").Clause);
+        var past = FootingDesign.Check(Pad, [new FootingLoad("uls/3", "Far out", 1000, 1.1, 0)], c).Checks;
+        Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.2", Get(past, "footing.tension").Clause);
+        Assert.Equal("EN 1997-2 Annex 1", Get(past, "footing.outside").Clause);
     }
 
     [Fact]
