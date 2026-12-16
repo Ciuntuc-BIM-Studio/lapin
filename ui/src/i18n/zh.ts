@@ -8775,7 +8775,7 @@ export const ZH: Record<string, string> = {
   "Seismic (with AEd)": "地震（含 AEd）",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "每个所取工况填一个系数；留空的栏表示不取该工况。承载能力和偶然组合进入承载能力包络和验算，正常使用组合进入各自的包络（标准组合还进入挠度验算）；地震组合为其系数 ± AEd，需先给出地震参数。",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "仅供参考：CR 0-2012（γG 1.35、γQ 1.5，依其表 7.2；ψ 依其表 7.1：雪 0.7、0.5、0.4；风 0.7、0.2、0）.",
-  "Indicative: CTE DB SE (Spain), as the Código Estructural's application guide gives it (its Tables 1.6.3.a and 1.6.4.a): γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "仅供参考：CTE DB SE（西班牙），按《结构规范》（Código Estructural）应用指南给出的值（其表 1.6.3.a 和 1.6.4.a）：γG 不利时 1.35、有利时 0.80，γQ 1.5，ψ 按其表（雪荷载适用于海拔 1000 m 以下的场地；风 0.6、0.5、0）；土压力 1.35 和 0.70，水压力 1.20 和 0.90，用于这些类型的永久工况.",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "仅供参考：CTE DB SE（西班牙），其表 4.1 和 4.2：γG 不利时 1.35、有利时 0.80，γQ 1.5，ψ 按其表（雪荷载适用于海拔 1000 m 以下的场地；风 0.6、0.5、0）；土压力 1.35 和 0.70，水压力 1.20 和 0.90，用于这些类型的永久工况.",
   "Edition of the rules": "规范版本",
   "The edition the values were read from: rules change, so a pack names the one it follows": "取值所依据的版本：规范会变化，因此规则包会注明其所遵循的版本",
   "Sources, one a line": "来源，每行一个",
@@ -13160,6 +13160,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `仅供参考：EN 1990 附录 A1，推荐值，使用项目自己的系数：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `仅供参考：CR 0-2012，使用项目自己的系数：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `仅供参考：CTE DB SE (Spain)，使用项目自己的系数：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `所用规则没有系数组“${m[1]}”：组合采用 ${m[2]}.`],
   [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `“${m[1]}”是${m[2] === 'earth' ? '土压力' : '水压力'}：不利时 γ ${m[3]}，有利时 ${m[4]}（${m[5]}）.`],
   [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `“${m[1]}”是${m[2] === 'earth' ? '土压力' : '水压力'}，而 ${m[3]} 没有为它给出专门的系数：采用 γG.`],

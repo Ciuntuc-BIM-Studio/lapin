@@ -105,19 +105,18 @@ public sealed record CombinationSettings
     public static readonly FactorSet Asce7Set = new(Asce7, "ASCE/SEI 7-22 §2.3.1 (LRFD)", 1.2, 0.9, 1.6, TableFrom(Categories.TableOf));
 
     /// <summary>
-    /// Spain's Código Técnico de la Edificación (DB SE) as the Código Estructural's application guide to concrete buildings prints
-    /// it (<i>Guía de aplicación del Código Estructural a la edificación. Hormigón armado</i>, Ministerio de Vivienda y Agenda Urbana,
-    /// 2025). Table 1.6.4.a (printed page 13): γG 1.35 unfavourable and 0.80 favourable for the self weight and the weight of the
-    /// ground, γQ 1.5; earth pressure 1.35 and 0.70, water pressure 1.20 and 0.90 (<see cref="FactorSet.PermanentKinds"/>). Table 1.6.3.a
-    /// (page 12), ψ: A 0.7/0.5/0.3 (Lapin's A, A-stairs, A-balcony); B 0.7/0.7/0.3; C and D 0.7/0.7/0.6 (C1 to C5, D1, D2); its E, traffic
-    /// and parking of vehicles under 30 kN, 0.7/0.7/0.6 (Lapin's F); its G, roofs for maintenance only, 0/0/0 (Lapin's H); snow up to
-    /// 1000 m 0.5/0.2/0 (above it 0.7/0.5/0.5, the project's own ψ: the set's zones are by s0,k); wind 0.6/0.5/0. Storage (E1) and
-    /// vehicles of 30 to 160 kN (G) have no row in the guide and keep EN's; the guide's temperature and ground actions are not categories.
+    /// Spain's Código Técnico de la Edificación, Documento Básico SE (Seguridad Estructural, December 2019). Table 4.1 (SE-10): γG 1.35
+    /// unfavourable and 0.80 favourable for the self weight and the weight of the ground, γQ 1.5; earth pressure 1.35 and 0.70, water
+    /// pressure 1.20 and 0.90 (<see cref="FactorSet.PermanentKinds"/>). Table 4.2 (SE-11), ψ: A and B 0.7/0.5/0.3 (Lapin's A, A-stairs,
+    /// A-balcony and B); C and D 0.7/0.7/0.6 (C1 to C5, D1, D2); its E, traffic and parking of vehicles under 30 kN, 0.7/0.7/0.6
+    /// (Lapin's F); its G, roofs for maintenance only, 0/0/0 (Lapin's H); snow up to 1000 m 0.5/0.2/0 (above it 0.7/0.5/0.2, the
+    /// project's own ψ: the set's zones are by s0,k); wind 0.6/0.5/0. Storage (E1) and vehicles of 30 to 160 kN (G) have no row in the
+    /// table and keep EN's; its temperature and ground actions are not categories. The Código Estructural's application guide to
+    /// concrete buildings reprints both tables (1.6.4.a, 1.6.3.a) with two misprints in ψ (B's ψ1 and snow's ψ2 above 1000 m): the DB SE wins.
     /// </summary>
     public static readonly FactorSet EsSet = new(Es, "CTE DB SE (Spain)", 1.35, 0.80, 1.5, TableFrom(c => c switch
     {
-        "A" or "A-stairs" or "A-balcony" => new Psi(0.7, 0.5, 0.3),
-        "B" => new Psi(0.7, 0.7, 0.3),
+        "A" or "A-stairs" or "A-balcony" or "B" => new Psi(0.7, 0.5, 0.3),
         "C1" or "C2" or "C3" or "C4" or "C5" or "D1" or "D2" or "F" => new Psi(0.7, 0.7, 0.6),
         "H" => new Psi(0, 0, 0),
         Categories.Snow => new Psi(0.5, 0.2, 0),

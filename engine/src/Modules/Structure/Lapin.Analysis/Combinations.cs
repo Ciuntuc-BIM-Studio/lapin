@@ -216,7 +216,7 @@ public static class Combinations
         else if (settings.Set == CombinationSettings.Cr0 && !own && settings.BuiltinFactors)
             notes.Add("Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).");
         else if (settings.Set == CombinationSettings.Es && !own && settings.BuiltinFactors)
-            notes.Add("Indicative: CTE DB SE (Spain), as the Código Estructural's application guide gives it (its Tables 1.6.3.a and 1.6.4.a): γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.");
+            notes.Add("Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.");
         else if (!own)
             notes.Add($"Indicative: {settings.Factors.Label}, the rules' values: γG,sup {N(gSup)}, γG,inf {N(gInf)}, γQ {N(gQ)}; yours to check against the edition in force.");
         else

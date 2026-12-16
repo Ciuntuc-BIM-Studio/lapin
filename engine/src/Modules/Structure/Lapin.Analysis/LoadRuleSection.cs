@@ -178,6 +178,14 @@ public sealed class LoadRuleSection : IRuleSection
         }
         else if (s["permanentKinds"] is not null) throw new CommandException(what("the permanent kinds are an object: {earth, water}, each {unfavourable, favourable}."));
         else foreach (var (k, had) in basis.PermanentKinds) kinds[k] = had;
+        // A listed set carries its factors on a group as written, and asce7 without a list takes its own formulas: the generator reads no
+        // kind there, so a pack that gives one is refused rather than saved and then not applied.
+        if (listed.Count > 0 || name == CombinationSettings.Asce7)
+        {
+            if (s["permanentKinds"] is JsonObject { Count: > 0 })
+                throw new CommandException(what($"the permanent kinds do not apply to {(listed.Count > 0 ? "a set with a list of combinations, each factor on its group as written" : "the ASCE 7 formulas")}: leave permanentKinds out."));
+            kinds.Clear();
+        }
 
         return new CombinationSettings.FactorSet(name, label, gSup, gInf, gQ, psi)
         {

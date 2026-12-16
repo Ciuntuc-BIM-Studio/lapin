@@ -6,10 +6,11 @@ namespace Lapin.Engine.Tests;
 
 /// <summary>
 /// Spain's combination factors as a set of their own beside <c>en</c> and <c>cr0</c> (the Código Técnico de la Edificación's, issue
-/// #120), chosen apart from the concrete NDP profile: the partial factors of <i>Guía de aplicación del Código Estructural a la
-/// edificación — Hormigón Armado</i> (Ministerio de Vivienda y Agenda Urbana, March 2025, revised October 2025), Table 1.6.4.a
-/// on printed page 13, and the ψ of its Table 1.6.3.a on page 12. Each expected value is typed from those tables, and the
-/// combinations are worked by hand from them, never read back from the code under test.
+/// #120), chosen apart from the concrete NDP profile. Each expected value is typed from the Documento Básico SE, Seguridad
+/// Estructural (December 2019 text), <b>Table 4.1</b> for the partial factors (SE-10) and <b>Table 4.2</b> for the ψ (SE-11), and
+/// the combinations are worked by hand from them, never read back from the code under test. The Código Estructural's application
+/// guide for concrete buildings (March 2025, revised October 2025) reprints both as its Tables 1.6.4.a and 1.6.3.a; its Table 1.6.3.a
+/// has two misprints against the DB SE (ψ1 of category B 0.7 for 0.5, and ψ2 of snow above 1000 m 0.5 for 0.2), so the DB SE wins.
 /// </summary>
 public class SpainCombinationFactorsTests
 {
@@ -67,7 +68,7 @@ public class SpainCombinationFactorsTests
     }
 
     [Fact]
-    public void Table_1_6_4_a_p13_gives_the_partial_factors_of_the_permanent_and_variable_actions()
+    public void Table_4_1_gives_the_partial_factors_of_the_permanent_and_variable_actions()
     {
         var f = LoadCaseTests.F();
         var o = Options(f, new JsonObject { ["set"] = "es" });
@@ -83,17 +84,18 @@ public class SpainCombinationFactorsTests
         Assert.Equal(1.20, (double)kinds["water"]!["unfavourable"]!);
         Assert.Equal(0.90, (double)kinds["water"]!["favourable"]!);
         Assert.Equal(2, kinds.AsObject().Count);
-        // The code's own γ are one expression (EN's 6.10), with no 6.10a and 6.10b.
+        // One expression, EN's 6.10, with no 6.10a and 6.10b: the Código Estructural (Anejo 18, Apéndice A.1) asks for it in buildings.
         Assert.Equal("6.10", (string)o["expression"]!);
     }
 
     [Theory]
-    // The guide's rows are the Código Técnico's categories of use: A residential; B administrative; C public; D commercial;
-    // E traffic and parking of light vehicles under 30 kN, which Lapin's F is; G roofs reached only for maintenance, Lapin's H.
+    // The table's rows are the Código Técnico's categories of use (DB SE-AE Table 3.1): A residential; B administrative; C public; D commercial;
+    // E traffic and parking of light vehicles under 30 kN, which Lapin's F is; G roofs reached only for maintenance, Lapin's H
+    // (its F, walkable roofs, takes the values of the use they are reached from, note 1).
     [InlineData("A", 0.7, 0.5, 0.3)]
     [InlineData("A-stairs", 0.7, 0.5, 0.3)]
     [InlineData("A-balcony", 0.7, 0.5, 0.3)]
-    [InlineData("B", 0.7, 0.7, 0.3)]
+    [InlineData("B", 0.7, 0.5, 0.3)]
     [InlineData("C1", 0.7, 0.7, 0.6)]
     [InlineData("C2", 0.7, 0.7, 0.6)]
     [InlineData("C3", 0.7, 0.7, 0.6)]
@@ -103,10 +105,10 @@ public class SpainCombinationFactorsTests
     [InlineData("D2", 0.7, 0.7, 0.6)]
     [InlineData("F", 0.7, 0.7, 0.6)]
     [InlineData("H", 0.0, 0.0, 0.0)]
-    // Snow for altitudes up to 1000 m (above it the guide has 0.7, 0.5, 0.5) and wind.
+    // Snow for altitudes up to 1000 m (above it the table has 0.7, 0.5, 0.2) and wind.
     [InlineData("snow", 0.5, 0.2, 0.0)]
     [InlineData("wind", 0.6, 0.5, 0.0)]
-    public void Table_1_6_3_a_p12_gives_psi_by_category(string category, double psi0, double psi1, double psi2)
+    public void Table_4_2_gives_psi_by_category(string category, double psi0, double psi1, double psi2)
     {
         var f = LoadCaseTests.F();
         Options(f, new JsonObject { ["set"] = "es" });
@@ -114,9 +116,9 @@ public class SpainCombinationFactorsTests
     }
 
     [Fact]
-    public void Where_the_guide_has_no_row_for_a_category_the_set_keeps_the_recommended_psi()
+    public void Where_the_table_has_no_row_for_a_category_the_set_keeps_the_recommended_psi()
     {
-        // Storage (E1) and vehicles of 30 to 160 kN (G) are in EN 1990 Table A1.1 but not in the guide's table, which also gives
+        // Storage (E1) and vehicles of 30 to 160 kN (G) are in EN 1990 Table A1.1 but not in the table, which also gives
         // temperature and variable actions of the ground, categories Lapin does not have: those rows are not carried.
         var f = LoadCaseTests.F();
         Options(f, new JsonObject { ["set"] = "es" });
@@ -125,7 +127,7 @@ public class SpainCombinationFactorsTests
     }
 
     [Fact]
-    public void The_combinations_of_a_project_under_es_are_worked_from_the_guide_s_factors()
+    public void The_combinations_of_a_project_under_es_are_worked_from_the_tables_factors()
     {
         var (f, id) = Loaded();
         Options(f, new JsonObject { ["set"] = "es" });
@@ -142,15 +144,15 @@ public class SpainCombinationFactorsTests
         Assert.Equal("G1 + G2 + 0.3 Q-A + 0.2 S", Name(f, $"slsf/{id["S"]}"));
         Assert.Equal("G1 + G2 + 0.3 Q-A", Name(f, "slsq"));
         var notes = Q(f)["notes"]!.AsArray().Select(n => (string)n!).ToList();
-        Assert.Contains(notes, n => n.StartsWith("Indicative: CTE DB SE (Spain), as the Código Estructural's application guide gives it (its Tables 1.6.3.a and 1.6.4.a)"));
-        // The same project under en: the same factors but the favourable γG and wind's ψ1 (the two the guide changes).
+        Assert.Contains(notes, n => n.StartsWith("Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2"));
+        // The same project under en: the same factors but the favourable γG and wind's ψ1 (the two the DB SE changes).
         Options(f, new JsonObject { ["set"] = "en" });
         Assert.Equal("G1 + G2 + 0.3 Q-A + 0.2 W", Name(f, $"slsf/{id["W"]}"));
         Assert.Equal("G1 + G2 + 1.5 W", Name(f, "uls/wind-uplift"));
     }
 
     [Fact]
-    public void Earth_and_water_pressure_cases_take_the_guide_s_own_factors_and_the_other_permanent_cases_theirs()
+    public void Earth_and_water_pressure_cases_take_the_tables_own_factors_and_the_other_permanent_cases_theirs()
     {
         var (f, id) = Loaded("G1", "Q-A", "W");
         Options(f, new JsonObject { ["set"] = "es" });
@@ -166,7 +168,7 @@ public class SpainCombinationFactorsTests
         Assert.Equal("G1 + G3 + G4 + Q-A + 0.6 W", Name(f, $"slsc/{id["Q-A"]}"));
         Assert.Contains(Q(f)["notes"]!.AsArray(), n => (string?)n == "„G3” is earth pressure: γ 1.35 unfavourable and 0.7 favourable (CTE DB SE (Spain)).");
         Assert.Contains(Q(f)["notes"]!.AsArray(), n => (string?)n == "„G4” is water pressure: γ 1.2 unfavourable and 0.9 favourable (CTE DB SE (Spain)).");
-        // The project's own γG,sup and γG,inf are for the cases that take the set's γG; the pressures keep the guide's.
+        // The project's own γG,sup and γG,inf are for the cases that take the set's γG; the pressures keep the table's.
         Options(f, new JsonObject { ["gammaGSup"] = 1.5, ["gammaGInf"] = 0.9 });
         Assert.Equal("1.5 G1 + 1.35 G3 + 1.2 G4 + 1.5 Q-A + 0.9 W", Name(f, $"uls/{id["Q-A"]}"));
         Assert.Equal("0.9 G1 + 0.7 G3 + 0.9 G4 + 1.5 W", Name(f, "uls/wind-uplift"));
@@ -202,6 +204,27 @@ public class SpainCombinationFactorsTests
     }
 
     [Fact]
+    public void A_project_that_changes_a_gamma_of_es_gets_the_note_of_its_own_factors_the_interface_translates()
+    {
+        // The interface matches this exact sentence for the set's label, in every language (review of the pull request).
+        var (f, _) = Loaded("G1", "Q-A");
+        Options(f, new JsonObject { ["set"] = "es", ["gammaGSup"] = 1.4 });
+        Assert.Contains(Q(f)["notes"]!.AsArray(), n => (string?)n == "Indicative: CTE DB SE (Spain), with the project's own factors: γG,sup 1.4, γG,inf 0.8, γQ 1.5.");
+    }
+
+    [Fact]
+    public void The_inspector_takes_earth_and_water_for_a_permanent_case_as_the_command_does_and_still_refuses_them_for_a_variable_one()
+    {
+        // The same edit through element.update, which reads the class's registered choices (review of the pull request).
+        var f = LoadCaseTests.F();
+        var g = (string)f.Run("analysis.addCase", new JsonObject { ["name"] = "Retained soil", ["actionType"] = "PERMANENT_G" })!["id"]!;
+        f.Run("element.update", new JsonObject { ["id"] = g, ["attrs"] = new JsonObject { ["category"] = "earth" } });
+        Assert.Equal("earth", (string?)LoadCaseTests.Cases(f)["cases"]!.AsArray().Single(c => (string?)c!["id"] == g)!["category"]);
+        var q = (string)f.Run("analysis.addCase", new JsonObject { ["name"] = "Offices", ["actionType"] = "VARIABLE_Q", ["category"] = "B" })!["id"]!;
+        Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = q, ["attrs"] = new JsonObject { ["category"] = "water" } }));
+    }
+
+    [Fact]
     public void The_es_set_is_Lapin_s_as_rule_pack_data_and_reads_back_as_it_was_written()
     {
         var d = LoadRuleSection.Instance.Default;
@@ -233,5 +256,24 @@ public class SpainCombinationFactorsTests
         var es = s.Check(new JsonObject { ["sets"] = new JsonObject { ["es"] = new JsonObject { ["permanentKinds"] = new JsonObject { ["earth"] = new JsonObject { ["unfavourable"] = 1.4, ["favourable"] = 0.6 } } } } });
         Assert.Equal(1.4, (double)es["sets"]!["es"]!["permanentKinds"]!["earth"]!["unfavourable"]!);
         Assert.Equal(1.20, (double)es["sets"]!["es"]!["permanentKinds"]!["water"]!["unfavourable"]!);
+    }
+
+    [Fact]
+    public void A_rule_pack_gives_no_pressure_factors_to_a_set_whose_generator_reads_none()
+    {
+        var s = LoadRuleSection.Instance;
+        var kinds = new JsonObject { ["earth"] = new JsonObject { ["unfavourable"] = 1.4, ["favourable"] = 0.6 } };
+        JsonObject Pack(string set, JsonObject body) => new() { ["sets"] = new JsonObject { [set] = body } };
+        // asce7 without a list takes its own formulas and a listed set its factors as written: neither reads a kind, so one is refused, with why.
+        var asce = Assert.Throws<CommandException>(() => s.Check(Pack("asce7", new JsonObject { ["permanentKinds"] = kinds.DeepClone() })));
+        Assert.Contains("ASCE 7", asce.Message);
+        var listed = new JsonObject { ["factors"] = new JsonObject { ["G"] = 1.35, ["Q"] = 1.5 } };
+        var withList = Assert.Throws<CommandException>(() => s.Check(Pack("mine", new JsonObject { ["combinations"] = new JsonArray(listed.DeepClone()), ["permanentKinds"] = kinds.DeepClone() })));
+        Assert.Contains("list of combinations", withList.Message);
+        // A listed set made from es keeps no kind it would only inherit, so the pack reads back as the generator uses it.
+        var fromEs = s.Check(Pack("es", new JsonObject { ["combinations"] = new JsonArray(listed.DeepClone()) }));
+        Assert.Null(fromEs["sets"]!["es"]!["permanentKinds"]);
+        // Lapin's own asce7 holds none, as before.
+        Assert.Null(LoadRuleSection.Instance.Default["sets"]!["asce7"]!["permanentKinds"]);
     }
 }
