@@ -122,12 +122,13 @@ public static class Combinations
         }
         var multi = slots.Where(s => s.Count > 1).SelectMany(s => s).ToHashSet();
         var o = new List<Combination>();
-        // A combination of the permanent cases (factor gp), the lead (fl) and the others chosen (each its factor), the cases in
-        // their order; its key says the alternatives it took (those with a factor) only, so a project without alternatives
-        // keeps its keys, and two choices that differ only by a factor of zero are one combination.
-        void Add(string key, string kind, LoadCase? lead, HashSet<LoadCase> others, double gp, double fl, Func<LoadCase, double> fo)
+        // A combination of the permanent cases (each its factor gp: γG,sup, or the kind's of an earth or water pressure case), the lead
+        // (fl) and the others chosen (each its factor), the cases in their order; its key says the alternatives it took (those with
+        // a factor) only, so a project without alternatives keeps its keys, and two choices that differ only by a factor of zero
+        // are one combination.
+        void Add(string key, string kind, LoadCase? lead, HashSet<LoadCase> others, Func<LoadCase, double> gp, double fl, Func<LoadCase, double> fo)
         {
-            var factors = g.Select(c => new Factor(c, gp)).Concat(q.Where(c => c == lead || others.Contains(c)).Select(c => new Factor(c, c == lead ? fl : fo(c)))).ToList();
+            var factors = g.Select(c => new Factor(c, gp(c))).Concat(q.Where(c => c == lead || others.Contains(c)).Select(c => new Factor(c, c == lead ? fl : fo(c)))).ToList();
             var suffix = string.Concat(q.Where(c => c != lead && others.Contains(c) && multi.Contains(c) && Math.Abs(fo(c)) > 1e-12).Select(c => "+" + c.Id));
             var full = key + suffix;
             if (o.Any(x => x.Key == full)) return;
@@ -154,40 +155,49 @@ public static class Combinations
             // 6.10a: the permanent actions with γG,sup, every variable one at its combination value; 6.10b: ξ γG,sup, each lead in turn.
             if (q.Count > 0)
                 foreach (var others in Choices(null))
-                    Add("uls/6.10a", "uls", null, others, gd * gSup, 0, c => gd * gQ * c.Psi.Psi0);
+                    Add("uls/6.10a", "uls", null, others, c => gd * settings.GammaUnfavourable(c), 0, c => gd * gQ * c.Psi.Psi0);
             foreach (var lead in q)
                 foreach (var others in Choices(lead))
-                    Add($"uls/{lead.Id}", "uls", lead, others, gd * settings.Xi * gSup, gd * gQ, c => gd * gQ * c.Psi.Psi0);
+                    Add($"uls/{lead.Id}", "uls", lead, others, c => gd * settings.Xi * settings.GammaUnfavourable(c), gd * gQ, c => gd * gQ * c.Psi.Psi0);
         }
         else
             foreach (var lead in q)
                 foreach (var others in Choices(lead))
-                    Add($"uls/{lead.Id}", "uls", lead, others, gd * gSup, gd * gQ, c => gd * gQ * c.Psi.Psi0);
+                    Add($"uls/{lead.Id}", "uls", lead, others, c => gd * settings.GammaUnfavourable(c), gd * gQ, c => gd * gQ * c.Psi.Psi0);
         if (listed.Count == 0)
         {
-            if (g.Count > 0) o.Add(Make("uls/permanent", "uls", g.Select(c => new Factor(c, gd * gSup))));
+            if (g.Count > 0) o.Add(Make("uls/permanent", "uls", g.Select(c => new Factor(c, gd * settings.GammaUnfavourable(c)))));
             // Wind with the permanent actions favourable: the uplift; a wind case of the roofs' pressure set lifts nothing.
             var winds = q.Where(c => c.Wind && c.RoofCpe != "max").ToList();
             foreach (var wind in winds)
-                o.Add(Make(winds.Count == 1 ? "uls/wind-uplift" : $"uls/wind-uplift/{wind.Id}", "uls", g.Select(c => new Factor(c, gInf)).Append(new Factor(wind, gd * gQ))));
+                o.Add(Make(winds.Count == 1 ? "uls/wind-uplift" : $"uls/wind-uplift/{wind.Id}", "uls", g.Select(c => new Factor(c, settings.GammaFavourable(c))).Append(new Factor(wind, gd * gQ))));
         }
         if (!listedSls)
         {
         foreach (var lead in q)
             foreach (var others in Choices(lead))
-                Add($"slsc/{lead.Id}", "sls-characteristic", lead, others, 1, 1, c => c.Psi.Psi0);
+                Add($"slsc/{lead.Id}", "sls-characteristic", lead, others, _ => 1, 1, c => c.Psi.Psi0);
         foreach (var lead in q)
             foreach (var others in Choices(lead))
-                Add($"slsf/{lead.Id}", "sls-frequent", lead, others, 1, lead.Psi.Psi1, c => c.Psi.Psi2);
+                Add($"slsf/{lead.Id}", "sls-frequent", lead, others, _ => 1, lead.Psi.Psi1, c => c.Psi.Psi2);
         if (g.Count > 0 || q.Count > 0)
             foreach (var others in Choices(null))
-                Add("slsq", "sls-quasi", null, others, 1, 0, c => c.Psi.Psi2);
+                Add("slsq", "sls-quasi", null, others, _ => 1, 0, c => c.Psi.Psi2);
         }
         o.RemoveAll(c => c.Factors.Count == 0);
         if (multi.Count > 0)
             notes.Add($"The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them ({o.Count} combinations).");
 
         var own = settings.OwnGammaGSup != null || settings.OwnGammaGInf != null || settings.OwnGammaQ != null || settings.OwnPsi.Count > 0;
+        // A permanent case that is earth or water pressure: the set's own γ for it, or a word that the set gives it none and γG applies.
+        if (listed.Count == 0)
+            foreach (var c in g.Where(c => c.Category is { } k && Categories.PermanentKinds.Contains(k)))
+            {
+                var what = c.Category == Categories.Earth ? "earth pressure" : "water pressure";
+                notes.Add(settings.KindOf(c) is { } kf
+                    ? $"„{c.Code}” is {what}: γ {N(kf.Unfavourable)} unfavourable and {N(kf.Favourable)} favourable ({settings.Factors.Label})."
+                    : $"„{c.Code}” is {what} and {settings.Factors.Label} gives it no factors of its own: it takes γG.");
+            }
         if (settings.MissingSet != null)
             notes.Add($"The rules in use have no set of factors „{settings.MissingSet}”: the combinations take {settings.Factors.Label}.");
         if (listed.Count > 0)
@@ -205,6 +215,8 @@ public static class Combinations
             notes.Add("Indicative: EN 1990 Annex A1, the recommended values (γG 1.35, γQ 1.5, ψ by Table A1.1, snow for sites up to 1000 m).");
         else if (settings.Set == CombinationSettings.Cr0 && !own && settings.BuiltinFactors)
             notes.Add("Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).");
+        else if (settings.Set == CombinationSettings.Es && !own && settings.BuiltinFactors)
+            notes.Add("Indicative: CTE DB SE (Spain), as the Código Estructural's application guide gives it (its Tables 1.6.3.a and 1.6.4.a): γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.");
         else if (!own)
             notes.Add($"Indicative: {settings.Factors.Label}, the rules' values: γG,sup {N(gSup)}, γG,inf {N(gInf)}, γQ {N(gQ)}; yours to check against the edition in force.");
         else

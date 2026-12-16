@@ -40,6 +40,25 @@ describe('the start screen\'s Back button', () => {
   });
 });
 
+describe('Spain\'s factor set, in the combinations tab and its notes (issue #120)', () => {
+  const note = '„G3” is earth pressure: γ 1.35 unfavourable and 0.7 favourable (CTE DB SE (Spain)).';
+  const plain = '„G3” is water pressure and EN 1990 Annex A1, recommended gives it no factors of its own: it takes γG.';
+  it('reads the set, the two kinds of permanent case and the notes the engine writes in Romanian and Spanish', () => {
+    expect(translate('CTE DB SE (Spain)', 'ro')).toBe('CTE DB SE (Spania)');
+    expect(translate('Earth pressure', 'ro')).toBe('Împingerea pământului');
+    expect(translate(note, 'ro')).toBe('„G3” este împingerea pământului: γ 1.35 nefavorabil și 0.7 favorabil (CTE DB SE (Spain)).');
+    expect(translate(plain, 'ro')).toBe('„G3” este presiunea apei, iar EN 1990 Annex A1, recommended nu îi dă coeficienți proprii: ia γG.');
+    expect(translate('CTE DB SE (Spain)', 'es')).toBe('CTE DB SE (España)');
+    expect(translate(note, 'es')).toBe('„G3” es empuje del terreno: γ 1.35 desfavorable y 0.7 favorable (CTE DB SE (Spain)).');
+  });
+
+  it('is in every language', () => {
+    const sentence = 'Indicative: CTE DB SE (Spain), as the Código Estructural\'s application guide gives it (its Tables 1.6.3.a and 1.6.4.a): γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.';
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
+      for (const phrase of ['CTE DB SE (Spain)', 'Earth pressure', 'Water pressure', sentence, note, plain]) expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).not.toBeNull();
+  });
+});
+
 describe('the part list\'s grain led by a panel edge (decision 3188)', () => {
   it('names the edge in every language, as the engine writes it', () => {
     expect(translate('Along its left edge', 'ro')).toBe('În lungul laturii din stânga');

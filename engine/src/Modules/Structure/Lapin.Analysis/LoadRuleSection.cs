@@ -9,8 +9,9 @@ namespace Lapin.Analysis;
 /// The loads in a rule pack (docs/plan-national-packs.md, stage N1): the factor sets the combinations read and the imposed loads
 /// of the categories of use, as data. Each set: its label, γG,sup, γG,inf, γQ, the fundamental combination's expression (6.10 or
 /// 6.10a and 6.10b) and ξ, ψ by category (of use, snow, wind), ψ of snow by the site's s0,k (zones, each from an s0,k up), and
-/// γd by safety class (on the load side, as some national rules give it). Lapin's own pack holds <c>en</c> (EN 1990 Annex A1,
-/// recommended) and <c>cr0</c> (CR 0-2012) with exactly the values the code always had, and the imposed loads of
+/// γd by safety class (on the load side, as some national rules give it), and γ of its own for the permanent actions of a kind
+/// (earth and water pressure). Lapin's own pack holds <c>en</c> (EN 1990 Annex A1, recommended), <c>cr0</c> (CR 0-2012),
+/// <c>asce7</c> and <c>es</c> (Spain's CTE DB SE) with exactly the values the code has, and the imposed loads of
 /// <see cref="Categories.All"/>; a set the pack does not name falls back to Lapin's of that name. Every value is indicative and
 /// the user's to check against the edition in force; nothing of a norm's text is shipped.
 /// </summary>
@@ -27,6 +28,7 @@ public sealed class LoadRuleSection : IRuleSection
         new Dictionary<string, CombinationSettings.FactorSet>
         {
             [CombinationSettings.En] = CombinationSettings.EnSet, [CombinationSettings.Cr0] = CombinationSettings.Cr0Set, [CombinationSettings.Asce7] = CombinationSettings.Asce7Set,
+            [CombinationSettings.Es] = CombinationSettings.EsSet,
         };
 
     public JsonObject Default => new()
@@ -42,7 +44,7 @@ public sealed class LoadRuleSection : IRuleSection
         ["psi"] = new JsonObject(CombinationSettings.PsiKeys.Select(k => KeyValuePair.Create(k, (JsonNode?)(s.Table(k) ?? Categories.Fallback).ToJson()))),
         ["snowPsi"] = new JsonArray(s.SnowZones.Select(z => (JsonNode)new JsonObject { ["from"] = z.From, ["psi"] = z.Psi.ToJson() }).ToArray()),
         ["safetyClasses"] = new JsonObject(s.SafetyClasses.Select(x => KeyValuePair.Create(x.Key, (JsonNode?)x.Value))),
-    }.WithListed(s);
+    }.WithListed(s).WithKinds(s);
 
     const int MaxListed = 40;
 
@@ -157,9 +159,29 @@ public sealed class LoadRuleSection : IRuleSection
         else if (s["combinations"] is not null) throw new CommandException(what("the combinations are a list."));
         else listed.AddRange(basis.Listed);
 
+        var kinds = new Dictionary<string, CombinationSettings.KindFactors>();
+        if (s["permanentKinds"] is JsonObject ko)
+        {
+            foreach (var (k, _) in ko)
+                if (!Categories.PermanentKinds.Contains(k)) throw new CommandException(what($"„{k}” is not a kind of permanent action: one of {string.Join(", ", Categories.PermanentKinds)}."));
+            foreach (var k in Categories.PermanentKinds)
+            {
+                if (ko[k] is JsonObject kv)
+                {
+                    if (kv["unfavourable"] is null || kv["favourable"] is null) throw new CommandException(what($"{k}: give γ unfavourable and favourable, {{\"unfavourable\": γ, \"favourable\": γ}}."));
+                    kinds[k] = new(RulePacks.Num(kv, new JsonObject(), "unfavourable", 1.0, 2.0, what($"γ of {k}, unfavourable")),
+                        RulePacks.Num(kv, new JsonObject(), "favourable", 0, 1.5, what($"γ of {k}, favourable")));
+                }
+                else if (ko[k] is not null) throw new CommandException(what($"{k} is {{\"unfavourable\": γ, \"favourable\": γ}}."));
+                else if (basis.PermanentKinds.TryGetValue(k, out var had)) kinds[k] = had;
+            }
+        }
+        else if (s["permanentKinds"] is not null) throw new CommandException(what("the permanent kinds are an object: {earth, water}, each {unfavourable, favourable}."));
+        else foreach (var (k, had) in basis.PermanentKinds) kinds[k] = had;
+
         return new CombinationSettings.FactorSet(name, label, gSup, gInf, gQ, psi)
         {
-            Expression = expression, Xi = xi, SnowZones = zones.OrderBy(z => z.From).ToList(), SafetyClasses = classes, Listed = listed,
+            Expression = expression, Xi = xi, SnowZones = zones.OrderBy(z => z.From).ToList(), SafetyClasses = classes, Listed = listed, PermanentKinds = kinds,
         };
     }
 
@@ -210,6 +232,15 @@ public sealed class LoadRuleSection : IRuleSection
 
 static class ListedJson
 {
+    /// <summary>A set's JSON with its permanent kinds' factors, when it has any (Lapin's en, cr0 and asce7 have none, so their JSON is as before).</summary>
+    public static JsonObject WithKinds(this JsonObject o, CombinationSettings.FactorSet s)
+    {
+        if (s.PermanentKinds.Count > 0)
+            o["permanentKinds"] = new JsonObject(Categories.PermanentKinds.Where(s.PermanentKinds.ContainsKey).Select(k =>
+                KeyValuePair.Create(k, (JsonNode?)new JsonObject { ["unfavourable"] = s.PermanentKinds[k].Unfavourable, ["favourable"] = s.PermanentKinds[k].Favourable })));
+        return o;
+    }
+
     /// <summary>A set's JSON with its listed combinations, when it lists any (Lapin's own list none, so their JSON is as before).</summary>
     public static JsonObject WithListed(this JsonObject o, CombinationSettings.FactorSet s)
     {
