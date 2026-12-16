@@ -580,7 +580,7 @@ public static class ShellModel
             {
                 var knives = o["knives"] as JsonArray ?? (JsonArray)(o["knives"] = new JsonArray());
                 var k = new JsonObject { ["id"] = (string?)op["id"] is { Length: > 0 } given ? given : ShellKnives.NextId(knives), ["dir"] = (string?)op["dir"] };
-                foreach (var key in new[] { "axis", "offset", "value", "at", "from", "to", "a", "b" }) if (op[key] is { } v) k[key] = v.DeepClone();
+                foreach (var key in new[] { "axis", "offset", "value", "at", "from", "to", "a", "b", "exact" }) if (op[key] is { } v) k[key] = v.DeepClone();
                 var every = op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var eb) && eb;
                 k["storeys"] = op["storeys"] is JsonArray st ? st.DeepClone()
                     : every ? "all"
@@ -606,7 +606,7 @@ public static class ShellModel
                 else if (op["detach"] is JsonValue dv && dv.TryGetValue<bool>(out var detach) && detach)
                 {
                     foreach (var key in new[] { "axis", "offset", "value" }) k.Remove(key);
-                    k["at"] = Math.Round(t / ShellKnives.Module) * ShellKnives.Module;
+                    k["at"] = ShellKnives.Snap(t, k["exact"] != null);
                 }
                 else if (k["value"] != null)
                     throw new CommandException($"The knife {(string?)k["id"]} is where the notebook's value {(string?)k["value"]} puts it: change the value, or drag with Alt to detach it.");
@@ -616,7 +616,7 @@ public static class ShellModel
                     var off = Math.Round(t - at, 2);
                     if (Math.Abs(off) < 1e-9) k.Remove("offset"); else k["offset"] = off;
                 }
-                else { k.Remove("axis"); k.Remove("offset"); k["at"] = Math.Round(t / ShellKnives.Module) * ShellKnives.Module; }
+                else { k.Remove("axis"); k.Remove("offset"); k["at"] = ShellKnives.Snap(t, k["exact"] != null); }
                 return Check(o, m);
             }
             case "setKnife":
@@ -627,7 +627,7 @@ public static class ShellModel
                     && read.Storeys.SelectMany(s => s.Knives).FirstOrDefault(x => x.Id == (string?)k["id"]) is { } was
                     && (was.Dir == 'x' ? read.AxesX : read.AxesY).FirstOrDefault(a => a.Name == newAxis) is { Name: not null } ax2)
                     op = new JsonObject(op.Select(kv => KeyValuePair.Create(kv.Key, kv.Value?.DeepClone()))) { ["offset"] = Math.Round(was.At - ax2.At, 4) };
-                foreach (var key in new[] { "axis", "offset", "value", "at", "storeys", "from", "to", "a", "b" })
+                foreach (var key in new[] { "axis", "offset", "value", "at", "storeys", "from", "to", "a", "b", "exact" })
                     if (op.ContainsKey(key)) { if (op[key] is null) k.Remove(key); else k[key] = op[key]!.DeepClone(); }
                 if (op["every"] is JsonValue ev && ev.TryGetValue<bool>(out var every))
                     k["storeys"] = every ? "all" : (string?)op["storeyId"] is { Length: > 0 } sid ? new JsonArray(sid) : k["storeys"]?.DeepClone();

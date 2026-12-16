@@ -59,6 +59,9 @@ public static class ShellKnives
 
     static double R6(double v) => Math.Round(v, 6);
 
+    /// <summary>A free position: on the 10 cm module, or to the millimetre for an exact knife.</summary>
+    public static double Snap(double v, bool exact) => exact ? Math.Round(v, 3) : Math.Round(Math.Round(v / Module) * Module, 4);
+
     /// <summary>A knife of the spec checked: its known keys only.</summary>
     public static JsonObject Check(JsonNode? n)
     {
@@ -68,11 +71,14 @@ public static class ShellKnives
         var dir = (string?)k["dir"];
         if (dir is not ("x" or "y" or "d")) throw new CommandException("A knife is a line across x (dir: x, a line at an x), across y, or a diagonal (dir: d, from a to b).");
         var o = new JsonObject { ["id"] = id, ["dir"] = dir };
+        // Exact (decision 3763): a free knife kept where it was put, to the millimetre, not on the 10 cm module.
+        var exact = k["exact"] is JsonValue ev && ev.TryGetValue<bool>(out var eb) && eb;
+        if (exact) o["exact"] = true;
         if (dir == "d")
         {
             // A diagonal knife: two points on the 10 cm module, free (stage 6).
             JsonArray Pt(JsonNode? n) => n is JsonArray { Count: 2 } a && Json.Number(a[0]) is { } x && Json.Number(a[1]) is { } y
-                ? new JsonArray(Math.Round(Math.Round(x / Module) * Module, 4), Math.Round(Math.Round(y / Module) * Module, 4))
+                ? new JsonArray(Snap(x, exact), Snap(y, exact))
                 : throw new CommandException("A diagonal knife runs through two points: a: [x, y], b: [x, y].");
             var (pa, pb) = (Pt(k["a"]), Pt(k["b"]));
             if (Math.Abs((double)pa[0]! - (double)pb[0]!) < 1e-9 && Math.Abs((double)pa[1]! - (double)pb[1]!) < 1e-9) throw new CommandException("A diagonal knife's two points are apart.");
@@ -91,7 +97,7 @@ public static class ShellKnives
             o["value"] = value;
         }
         if (o["axis"] == null && o["value"] == null)
-            o["at"] = Math.Round(Math.Round((Json.Number(k["at"]) ?? throw new CommandException("A free knife says where it is: at, in metres.")) / Module) * Module, 4);
+            o["at"] = Snap(Json.Number(k["at"]) ?? throw new CommandException("A free knife says where it is: at, in metres."), exact);
         if (k["storeys"] is JsonArray st) o["storeys"] = new JsonArray([.. st.Select(x => (string?)x).Where(x => x is { Length: > 0 }).Distinct().Select(x => (JsonNode)x!)]);
         else o["storeys"] = "all";
         if ((string?)k["from"] is { Length: > 0 } from) o["from"] = from;

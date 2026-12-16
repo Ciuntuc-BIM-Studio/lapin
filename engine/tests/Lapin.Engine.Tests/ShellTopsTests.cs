@@ -147,4 +147,42 @@ public class ShellTopsTests
         Assert.Equal(y.Bands!.Low * 0.75 + y.Bands.Reduced * 0.5, y.Excluded, 3);
         Assert.Throws<CommandException>(() => Op(f, id, new JsonObject { ["op"] = "attic", ["count"] = new JsonObject { ["low"] = 2 } }));
     }
+    [Fact]
+    public void A_programme_entrys_cells_are_given_by_band_on_an_attic_storey()
+    {
+        var (f, p, e) = Project();
+        var id = Gable(f);
+        Op(f, id, new JsonObject { ["op"] = "room", ["id"] = "bed", ["function"] = "Bedroom" });
+        var cell = (string)StoreyOf(Read(f, id), e)["cells"]!.AsArray().Single()!["id"]!;
+        Op(f, id, new JsonObject { ["op"] = "assign", ["storeyId"] = e, ["space"] = "bed", ["cells"] = new JsonArray(cell) });
+        var bed = Read(f, id)["programme"]!.AsArray().Single(x => (string?)x!["id"] == "bed")!;
+        var b = bed["bands"]![e]!;
+        Assert.Equal(12.96, (double)b["full"]!, 3);
+        Assert.Equal(17.28, (double)b["reduced"]!, 3);
+        Assert.Equal(25.92, (double)b["low"]!, 3);
+        Assert.Equal(30.24, (double)b["counted"]!, 3);
+        Assert.Null(bed["bands"]![p]);
+    }
+
+    [Fact]
+    public void A_room_drawn_by_hand_under_the_body_is_measured_under_its_top()
+    {
+        var (f, p, e) = Project();
+        var id = Gable(f);
+        Assert.True((bool)f.Run("architecture.applyShell", new JsonObject { ["id"] = id })!["built"]!);
+        var built = f.Model.OfClass(IfcClass.Space).Single(r => Spatial.StoreyOf(f.Model, r.Id)?.Id == e);
+        var was = Rooms.MeasuresOf(built, Rooms.Live(built, f.Model, f.Session.Catalog)!, f.Model);
+        // The shell's room taken away and one drawn by hand in the same walls: no top of its own, measured under the shell's.
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(built.Id) });
+        var mine = f.Model.Get((string)f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = e, ["x"] = 6, ["y"] = 4.5, ["name"] = "Mine" })!["id"]!)!;
+        Assert.Null(mine.Attrs[ClearHeights.Key]);
+        var x = Rooms.MeasuresOf(mine, Rooms.Live(mine, f.Model, f.Session.Catalog)!, f.Model);
+        Assert.NotNull(x.Bands);
+        Assert.Equal(was.Bands!.Low, x.Bands!.Low, 3);
+        Assert.Equal(was.NetArea, x.NetArea, 3);
+        Assert.Contains(Rooms.Quantities(mine, null, f.Model), q => q.Name == "Lapin_SpaceClearHeightQuantities");
+        // A room on the ground floor (under no sloped top) is measured as any room.
+        var ground = f.Model.OfClass(IfcClass.Space).First(r => Spatial.StoreyOf(f.Model, r.Id)?.Id == p);
+        Assert.Null(Rooms.MeasuresOf(ground, Rooms.Live(ground, f.Model, f.Session.Catalog)!, f.Model).Bands);
+    }
 }
