@@ -98,6 +98,7 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 - Trace & Reference (plan underlay with colour and opacity built; any-view reference, Trace toggle, contextual bar proposed): `docs/plan-trace-reference.md`
 - Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`; native elements from scans and splats, guided by a local AI (proposed): `docs/plan-scan-to-bim.md`
 - Members from lines (trusses and frames drawn as lines, a profile per line, one assembly; M1 built, decision 3266): `docs/plan-members-from-lines.md`
+- Slanted columns and beams (sloped beams by end heights, leaning columns, portal and attic frames; proposed, decisions 3778–3784, forum topic 544): `docs/plan-slanted-members.md`
 - Stairs, terrain, CAD drafting: `docs/spec-stairs.md`, `docs/spec-terrain.md`, `docs/spec-drafting-cad.md`; align to faces in 3D, grid ends and scope boxes, holes in hardscapes, continue path, path junctions, temporary dimensions re-referenced (forum topic 421; proposed): `docs/plan-modelling-workflow-421.md`
 - Rich text on views and sheets (in-place editing, runs, lists; proposed): `docs/plan-rich-text.md`
 - Studio (solids, sketches, thick solids): `docs/spec-studio.md`, `docs/plan-studio-editor.md`, `docs/plan-studio-sketch.md`, `docs/plan-studio-thick.md`, `docs/plan-3d-modelling.md`; parametric parts, sketch constraints, STEP and FreeCAD interop (proposed): `docs/plan-studio-parametric.md`; free-form surfaces, SubD and NURBS (ideas from a reference add-on, none built): `docs/plan-studio-freeform.md`
