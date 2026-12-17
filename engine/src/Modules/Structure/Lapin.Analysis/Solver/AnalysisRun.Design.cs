@@ -1,7 +1,60 @@
+using Lapin.Geometry;
+using Lapin.Platform.Analysis;
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Seismic;
 
 namespace Lapin.Analysis.Solver;
+
+/// <summary>A node's reaction in a combination: where it is and its force and moment, [Fx, Fy, Fz, Mx, My, Mz].</summary>
+public sealed record NodeReaction(Vec3 At, double[] R);
+
+/// <summary>
+/// A combination's reactions at the nodes a support holds. In a seismic bound <see cref="Nodes"/> are the static part's, and the
+/// spectral part is each mode's signed reactions combined only after a footing has formed its resultant from them
+/// (<see cref="Resultant"/>), as <see cref="AnalysisRun.JointActions"/> does for a joint: the combined reaction of a node is a
+/// magnitude, and the resultant of magnitudes at two nodes is not the magnitude of their resultant.
+/// </summary>
+public sealed record SupportReaction(string Key, string Name, bool Seismic, IReadOnlyList<NodeReaction> Nodes)
+{
+    /// <summary>+1 or −1 in a seismic bound's upper or lower side, and the static part's alone otherwise.</summary>
+    public double Sign { get; init; } = 1;
+
+    /// <summary>
+    /// The factor the combination puts on its permanent cases (1.35 γG,sup, ξ γG,sup in 6.10b, 1.0 γG,inf in the wind-uplift
+    /// combination and in a seismic bound's G + ψ2 Q); null when it holds no permanent case. A footing's own weight is a permanent
+    /// action and takes it.
+    /// </summary>
+    public double? PermanentFactor { get; init; }
+
+    /// <summary>The seismic action's AEd of a quantity formed from the nodes' signed reactions, each mode's value combined as the run combines them; null in a static combination.</summary>
+    public Func<Func<IReadOnlyList<NodeReaction>, double[]>, double[]>? Spectral { get; init; }
+
+    /// <summary>A quantity formed from the nodes' reactions (a resultant force and moments): the static part's, and in a seismic bound ± the spectral part's AEd of the same quantity.</summary>
+    public double[] Resultant(Func<IReadOnlyList<NodeReaction>, double[]> quantity)
+    {
+        var o = quantity(Nodes);
+        if (Spectral == null) return o;
+        var e = Spectral(quantity);
+        for (var i = 0; i < o.Length; i++) o[i] += Sign * e[i];
+        return o;
+    }
+
+    /// <summary>
+    /// <see cref="Resultant"/> with the components <paramref name="onEitherSide"/> names (a footing's moments, of which it reads
+    /// only the size) taking the spectral part on the side that adds to the static one, whichever the bound's sign. The combined
+    /// spectral values are magnitudes: one mode can lower a force while it raises a moment, which no single sign for all the
+    /// components gives, so a bound that lowers the axial force (and has the most eccentricity) would have taken the moment's
+    /// least size.
+    /// </summary>
+    public double[] Resultant(Func<IReadOnlyList<NodeReaction>, double[]> quantity, Func<int, bool> onEitherSide)
+    {
+        var o = quantity(Nodes);
+        if (Spectral == null) return o;
+        var e = Spectral(quantity);
+        for (var i = 0; i < o.Length; i++) o[i] += onEitherSide(i) ? (o[i] < 0 ? -e[i] : e[i]) : Sign * e[i];
+        return o;
+    }
+}
 
 /// <summary>
 /// What the design checks (S4, docs/plan-fem.md §12) read of an analysis: a member's internal forces along it in every ultimate
@@ -52,6 +105,46 @@ public sealed partial class AnalysisRun
             }
             return _uls = new DesignSets(sel.Sets, states, durations, seismic);
         }
+    }
+
+    /// <summary>
+    /// A support's reactions in each ultimate combination (and seismic bound): at each node it holds, the force and moment the
+    /// support gives the structure (kN, kN·m, global axes; a gravity load gives Fz > 0). The footing checks take the soil's pressure from them.
+    /// A seismic bound's nodes carry its static part; its spectral part comes by <see cref="SupportReaction.Spectral"/>, mode by mode.
+    /// </summary>
+    public IReadOnlyList<SupportReaction> UlsReactions(AnalyticalSupport support)
+    {
+        var nodes = Problem.NodesHeldBy(support);
+        if (nodes.Count == 0) return [];
+        var u = Uls();
+        var at = Problem.Problem.Nodes;
+        var o = new List<SupportReaction>();
+        for (var i = 0; i < u.States.Count; i++)
+        {
+            var state = u.States[i];
+            var held = nodes.Select(n => new NodeReaction(at[n], StaticReactionOf(state, n))).ToList();
+            var reaction = new SupportReaction(u.Sets[i].Key, u.Sets[i].Name, u.Seismic[i], held) { PermanentFactor = PermanentFactorOf(u.Sets[i].Terms) };
+            if (state.Seismic is { } sp)
+                reaction = reaction with
+                {
+                    Sign = state.Sign,
+                    Spectral = quantity => sp.Run.Combine(mode => quantity(nodes.Select(n => new NodeReaction(at[n], mode.Reactions.TryGetValue(n, out var x) ? x : new double[6])).ToList())),
+                };
+            o.Add(reaction);
+        }
+        return o;
+    }
+
+    /// <summary>The factor a combination's terms put on its permanent cases (the largest when they differ); null when it holds none.</summary>
+    double? PermanentFactorOf(List<(int Case, double Factor)> terms)
+    {
+        double? o = null;
+        foreach (var (ci, k) in Underlying(terms))
+        {
+            if (!(k > 1e-12) || !Report.Cases.First(x => x.Id == Solution!.Cases[ci].Id).Permanent) continue;
+            o = Math.Max(o ?? 0, k);
+        }
+        return o;
     }
 
     /// <summary>A member's internal forces in each ultimate combination (and seismic bound): at 21 points and where the extremes are.</summary>

@@ -327,9 +327,12 @@ public sealed partial class AnalysisRun
 
     double NodeU(State s, int n, int d) => s.U[n * 6 + d] + (s.Seismic is { } sp ? s.Sign * sp.Node(n)[d] : 0);
 
+    /// <summary>A node's reaction in a state without its seismic action (the gravity and other static cases').</summary>
+    double[] StaticReactionOf(State s, int n) => s.Reactions.TryGetValue(n, out var x) ? (double[])x.Clone() : new double[6];
+
     double[] ReactionOf(State s, int n)
     {
-        var r = s.Reactions.TryGetValue(n, out var x) ? (double[])x.Clone() : new double[6];
+        var r = StaticReactionOf(s, n);
         if (s.Seismic is { } sp && Problem.Problem.Held[n] != null) { var e = sp.Reaction(n); for (var d = 0; d < 6; d++) r[d] += s.Sign * e[d]; }
         return r;
     }

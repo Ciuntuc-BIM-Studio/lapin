@@ -57,5 +57,8 @@ public static class ConcreteNdpAnnexes
         // coefficient is not an NDP (the guide gives it by the member's age and size): the indicative 2.0 stays.
         // Left at the recommended values because the guide prints none: 6.2.2's σcp coefficient, 3.1.6(2)'s αct, 6.2.4's flange
         // shear k and cot θf, the internal tie's force and the lever arm's cap.
-        DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0);
+        DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0,
+        // §9.6 (page 148): "En cimientos, el diámetro mínimo de barra que puede emplearse es φ = 12 mm", where 9.8.2.1(1)
+        // recommends 8 mm.
+        FootingBarMin: 12);
 }

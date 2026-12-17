@@ -10145,6 +10145,48 @@ export const scenes = [
     },
   },
   {
+    // Footing checks (EN 1992-1-1 9.8.2, docs/plan-fem.md §12.3): the pad footings under a concrete frame in the Checks section,
+    // and one footing's checks and the bars it needs in its properties.
+    id: 'analysis-footings',
+    touches: ['core', 'architecture', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const slab = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const pad = (await t.cmd('structure.createPadType', { name: 'Pad 2.00 x 2.00 x 0.80', steps: [{ length: 2.0, width: 2.0, height: 0.8 }], material: concrete })).id;
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (const [x, y] of corners) await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col });
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
+      await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slab });
+      const pads = [];
+      for (const [x, y] of corners) pads.push((await t.cmd('structure.addPadFooting', { storeyId: ground, x, y, typeId: pad })).id);
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 100 });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
+      await t.ui({ dialog: 'analysisResults' });
+      const checks = t.page.locator('[data-testid=analysis-checks]');
+      await t.until(async () => (await checks.locator('[data-testid=checks-footings] tbody tr').count()) === 4, 'the Checks section lists the four pad footings');
+      const found = await t.call('doc.query', { name: 'analysis.checks', args: {} });
+      t.expect(found.footings.length === 4 && found.footings.every((f) => f.done), `the engine checks the four footings (${JSON.stringify(found.notes)})`);
+      await tallShot(t, 'analysis-footings', '[data-testid=checks-footings]', { pad: 17 });
+      // One footing: its checks (the bottom steel, the anchorage, the least bar) and the bars it needs each way, in its properties.
+      await t.ui({ dialog: null });
+      await select(t, pads[0]);
+      await propsTab(t, 'data');
+      await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) >= 4, 'a footing lists its checks in its properties');
+      t.expect(await t.page.locator('[data-testid=element-reinforcement]').count() === 1, 'a footing lists the bars it needs');
+      await t.page.locator('[data-group=analysisChecks]').first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
+      await t.shot('analysis-footing', { of: '[data-group=analysisChecks]', pad: 6 });
+    },
+  },
+  {
     // Structural analysis, stage S5 (docs/plan-fem.md §14): second order (P-Δ), the critical load factors αcr and their class, a footing on Winkler's bed, a brace that works in tension only.
     id: 'analysis-stability',
     touches: ['core', 'architecture', 'structure', 'analysis'],
