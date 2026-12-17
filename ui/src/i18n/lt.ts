@@ -873,6 +873,11 @@ export const LT: Record<string, string> = {
   "No profile matches.": "Joks profilis netinka.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompaktiškos savybės",
+  "Interface text size": "Sąsajos teksto dydis",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Keičia juostos, skydelių, šoninių juostų, įrankių stulpelio, dialogų ir būsenos juostos dydį, bet ne paties brėžinio. Ctrl+= didesnis, Ctrl+- mažesnis, Ctrl+0 grįžta į 100 %.",
+  "Interface text: bigger": "Sąsajos tekstas: didesnis",
+  "Interface text: smaller": "Sąsajos tekstas: mažesnis",
+  "Interface text: back to 100 %": "Sąsajos tekstas: atgal į 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "18 px eilutės, sutraukiamos grupės su viena eilute apie turinį ir taškas su atstatymu ten, kur reikšmė skiriasi nuo tipo. Be varnelės skydelis lieka toks, koks yra.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Apdailos sluoksniai",
@@ -19811,4 +19816,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Pašalinta atskaitos plokštumų: ${m[1]}; palikta, nes naudojamos: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Pašalinta atskaitos plokštumų: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Sąsajos teksto dydis: ${m[1]} %`],
 ];

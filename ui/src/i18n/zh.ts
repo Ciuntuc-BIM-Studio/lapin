@@ -865,6 +865,11 @@ export const ZH: Record<string, string> = {
   "No profile matches.": "没有匹配的型材。",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "紧凑属性",
+  "Interface text size": "界面文字大小",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "缩放功能区、面板、侧栏、工具列、对话框和状态栏，不缩放图纸本身。Ctrl+= 放大，Ctrl+- 缩小，Ctrl+0 恢复到 100 %。",
+  "Interface text: bigger": "界面文字：放大",
+  "Interface text: smaller": "界面文字：缩小",
+  "Interface text: back to 100 %": "界面文字：恢复到 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "18 像素的行、可折叠且用一行说明内容的分组，以及在值与类型不同处显示的圆点和重置按钮。不勾选时，面板保持原样。",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "饰面层",
@@ -13711,4 +13716,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}；因正在使用而保留：${m[2]}。`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}。`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `界面文字大小：${m[1]} %`],
 ];

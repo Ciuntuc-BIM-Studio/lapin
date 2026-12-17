@@ -865,6 +865,11 @@ export const DE: Record<string, string> = {
   "No profile matches.": "Kein Profil passt.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompakte Eigenschaften",
+  "Interface text size": "Textgröße der Oberfläche",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Skaliert das Menüband, die Paneele, die Seitenleisten, die Werkzeugspalte, die Dialoge und die Statusleiste, nicht die Zeichnung selbst. Strg+= größer, Strg+- kleiner, Strg+0 zurück auf 100 %.",
+  "Interface text: bigger": "Oberflächentext: größer",
+  "Interface text: smaller": "Oberflächentext: kleiner",
+  "Interface text: back to 100 %": "Oberflächentext: zurück auf 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Zeilen von 18 px, Gruppen, die sich mit einer Zeile zum Inhalt einklappen lassen, und ein Punkt mit Zurücksetzen, wo ein Wert vom Typ abweicht. Ohne Haken bleibt die Leiste wie sie ist.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Oberflächenschichten",
@@ -13679,4 +13684,6 @@ export const DE_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Referenzebenen entfernt: ${m[1]}; behalten, da verwendet: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referenzebenen entfernt: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Textgröße der Oberfläche: ${m[1]} %`],
 ];

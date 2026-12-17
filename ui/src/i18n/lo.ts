@@ -865,6 +865,11 @@ export const LO: Record<string, string> = {
   "No profile matches.": "ບໍ່ມີໂປຣໄຟລ໌ທີ່ກົງກັນ.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "ຄຸນສົມບັດແບບກະທັດຮັດ",
+  "Interface text size": "ຂະໜາດຕົວອັກສອນຂອງສ່ວນຕິດຕໍ່",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "ປັບຂະໜາດ ribbon, ແຜງ, ແຖບຂ້າງ, ຖັນເຄື່ອງມື, ກ່ອງໂຕ້ຕອບ ແລະ ແຖບສະຖານະ, ບໍ່ແມ່ນຮູບແຕ້ມເອງ. Ctrl+= ໃຫຍ່ຂຶ້ນ, Ctrl+- ນ້ອຍລົງ, Ctrl+0 ກັບຄືນ 100 %.",
+  "Interface text: bigger": "ຕົວອັກສອນສ່ວນຕິດຕໍ່: ໃຫຍ່ຂຶ້ນ",
+  "Interface text: smaller": "ຕົວອັກສອນສ່ວນຕິດຕໍ່: ນ້ອຍລົງ",
+  "Interface text: back to 100 %": "ຕົວອັກສອນສ່ວນຕິດຕໍ່: ກັບຄືນ 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "ແຖວສູງ 18 px, ກຸ່ມທີ່ພັບໄດ້ພ້ອມແຖວດຽວບອກວ່າມີຫຍັງຢູ່ພາຍໃນ, ແລະຈຸດພ້ອມປຸ່ມຣີເຊັດບ່ອນທີ່ຄ່າຕ່າງຈາກຊະນິດ. ຖ້າບໍ່ເລືອກ ແຜງຈະຄືເກົ່າ.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "ຊັ້ນຜິວສຳເລັດ",
@@ -13773,4 +13778,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `ລະນາບອ້າງອີງທີ່ລຶບແລ້ວ: ${m[1]}; ເກັບໄວ້ເພາະກຳລັງໃຊ້: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `ລະນາບອ້າງອີງທີ່ລຶບແລ້ວ: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `ຂະໜາດຕົວອັກສອນຂອງສ່ວນຕິດຕໍ່: ${m[1]} %`],
 ];

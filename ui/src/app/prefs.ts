@@ -187,6 +187,19 @@ export interface Prefs {
    * `always` whenever it touches anything; `off` never.
    */
   reviewLevelMoves: ReviewMode;
+  /** The interface's text size, per cent (View → Interface…, Ctrl+= / Ctrl+- / Ctrl+0): the chrome scales (app/uiTextSize.ts), the drawing does not; 100 is the interface as it always was. */
+  uiTextSize: number;
+}
+
+/** The interface text sizes: 90 % to 150 % in steps of 5; 100 is today's look. */
+export const UI_TEXT_MIN = 90;
+export const UI_TEXT_MAX = 150;
+export const UI_TEXT_STEP = 5;
+export const UI_TEXT_DEFAULT = 100;
+/** A size kept or typed, as the nearest step within the range; anything else is 100. */
+export function clampUiTextSize(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return UI_TEXT_DEFAULT;
+  return Math.min(UI_TEXT_MAX, Math.max(UI_TEXT_MIN, Math.round(v / UI_TEXT_STEP) * UI_TEXT_STEP));
 }
 
 /** The interface styles offered at the first start (issue #112): what each sets is in app/interfaceStyle.ts. */
@@ -250,6 +263,7 @@ export const DEFAULT_PREFS: Prefs = {
   shareLanPort: 47830,
   autosaveMinutes: 0,
   reviewLevelMoves: 'auto',
+  uiTextSize: UI_TEXT_DEFAULT,
 };
 
 const names = (v: unknown): string[] | null => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()))] : null);
@@ -333,6 +347,7 @@ export function readPrefs(stored: unknown): Prefs {
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),
     reviewLevelMoves: pick(o.reviewLevelMoves, REVIEW_MODES, d.reviewLevelMoves),
+    uiTextSize: clampUiTextSize(o.uiTextSize),
     openingAlong: {
       from: pick((o.openingAlong as { from?: unknown } | undefined)?.from, ['start', 'face', 'core'] as const, d.openingAlong.from),
       point: pick((o.openingAlong as { point?: unknown } | undefined)?.point, ['start', 'centre', 'end'] as const, d.openingAlong.point),

@@ -954,6 +954,11 @@ export const HE: Record<string, string> = {
   "No profiles yet.": "אין עדיין פרופילים.",
   "No profile matches.": "אין פרופיל מתאים.",
   "Compact Properties": "מאפיינים קומפקטיים",
+  "Interface text size": "גודל טקסט הממשק",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "משנה את גודל הסרט, הלוחות, פסי הצד, עמודת הכלים, תיבות הדו-שיח ושורת המצב, לא את השרטוט עצמו. Ctrl+= גדול יותר, Ctrl+- קטן יותר, Ctrl+0 חזרה ל-100%.",
+  "Interface text: bigger": "טקסט הממשק: גדול יותר",
+  "Interface text: smaller": "טקסט הממשק: קטן יותר",
+  "Interface text: back to 100 %": "טקסט הממשק: חזרה ל-100%",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "שורות של 18 px, קבוצות שמתקפלות עם שורה אחת שאומרת מה בתוכן, ונקודה עם איפוס במקום שבו ערך שונה מזה של הסוג שלו. כשאינו מסומן, החלונית נשארת כפי שהיא.",
   "Finish layers": "שכבות גימור",
   "As a lintel": "כמשקוף עליון",
@@ -19993,4 +19998,6 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `מישורי ייחוס שהוסרו: ${m[1]}; נשמרו כי הם בשימוש: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `מישורי ייחוס שהוסרו: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `גודל טקסט הממשק: ${m[1]}%`],
 ];

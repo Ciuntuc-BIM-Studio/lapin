@@ -88,6 +88,7 @@ import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
 import { LayoutSlot } from './shell/layoutParts';
 import { ToolColumn } from './shell/ToolColumn';
+import { useUiTextSize } from './app/uiTextSize';
 import { useMenusInsteadOfRibbon } from './app/classicMenus';
 import { viewTabLabel } from './shell/viewTabLabel';
 import { EdgePalette } from './shell/EdgePalette';
@@ -441,7 +442,7 @@ function SideSep({ side }: { side: Side }) {
     const st = usePanels.getState();
     const first = panelsOn(st, side).find((p) => (p === 'browser' ? st.browserOpen : st.propsOpen)) ?? 'browser';
     const width = first === 'browser' ? st.browserWidth : st.propsWidth;
-    const move = (ev: PointerEvent) => setPanelWidth(first, width + (side === 'left' ? ev.clientX - start : start - ev.clientX));
+    const move = (ev: PointerEvent) => setPanelWidth(first, width + (side === 'left' ? ev.clientX - start : start - ev.clientX) / (usePrefs.getState().uiTextSize / 100));
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -611,6 +612,7 @@ function Workspace() {
   const Dialog = open ? dialog(open, shareDialogs) : null;
   const panels = usePanels();
   const ui = useInterface();
+  const uiScale = usePrefs((p) => p.uiTextSize) / 100;
   useKeepFloatsInWindow();
   return (
     <div className={`workspace ui-${ui.preset} rows-${ui.parts.rows}`}>
@@ -625,7 +627,7 @@ function Workspace() {
       <LayoutSlot at="leftEdge" />
       <PartBoundary part="Tool column" overlay><ToolColumn /></PartBoundary>
       <RibbonSide>
-      <div className="body" style={{ gridTemplateColumns: columns(panels) }}>
+      <div className="body" style={{ gridTemplateColumns: columns(panels, uiScale) }}>
         <SideColumn side="left" />
         {panelsOn(panels, 'left').some((p) => (p === 'browser' ? panels.browserOpen : panels.propsOpen)) ? <SideSep side="left" /> : <span />}
         <main className="views"><Panes /></main>
@@ -681,6 +683,7 @@ export function App() {
   const screen = useUi((s) => s.screen);
   const theme = useUi((s) => s.theme);
   useShortcuts();
+  useUiTextSize();
   useXrayPeekKeys();
   usePiePointer();
   useDialogLayer();
