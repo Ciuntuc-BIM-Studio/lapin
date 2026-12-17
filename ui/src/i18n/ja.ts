@@ -15223,6 +15223,8 @@ export const JA: Record<string, string> = {
   "Cantilever": "片持ち",
   "Flat slab": "フラットスラブ",
   "Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.": "目安の検討（docs/plan-fem.md §12）：Eurocodeの推奨値（Lapinが確認できた範囲ではルーマニア附属書のもの）とCR 6-2013。署名付きの設計は引き続き技術者が行います。",
+  "Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.": "目安の検討（docs/plan-fem.md §12）：コンクリートはCódigo Estructural, Anejo 19（スペイン）、その他はEurocodeの推奨値とCR 6-2013。署名付きの設計は引き続き技術者が行います。",
+  "Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry's application guide (2025) prints them, and XA3's wmax 0.1 mm Lapin's own (the guide's Table 7.1.1.a stops at XA2); yours to check against the edition in force.": "参考値：Código Estructural, Anejo 19（スペイン）、値は同省の適用ガイド（2025）に記載のとおり。XA3のwmax 0.1 mmはLapin独自の値です（ガイドの表7.1.1.aはXA2まで）。現行版に照らしてご確認ください。",
   "There are no ULS combinations: nothing to check.": "ULS組み合わせがありません：検討するものがありません。",
   "The analysis did not run: analysis.run says why.": "解析が実行されませんでした：理由はanalysis.runで確認してください。",
   "Laterally restrained by the slab it carries: no lateral torsional buckling.": "支持するスラブにより横方向に拘束：横ねじれ座屈なし。",

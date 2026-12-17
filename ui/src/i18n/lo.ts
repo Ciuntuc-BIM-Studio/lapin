@@ -8970,6 +8970,8 @@ export const LO: Record<string, string> = {
   "Cantilever": "ຄານຍື່ນ",
   "Flat slab": "ພື້ນແບນ",
   "Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.": "ການກວດສອບເປັນພຽງຕົວຢ່າງ (docs/plan-fem.md §12): ຄ່າທີ່ແນະນຳຂອງ Eurocode (ຮັກສາໄວ້ໂດຍພາກຜະໜວກຂອງໂຣມາເນຍບ່ອນທີ່ Lapin ອ່ານໄດ້) ແລະ CR 6-2013; ການອອກແບບທີ່ລົງນາມຍັງເປັນຂອງວິສະວະກອນ.",
+  "Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.": "ການກວດສອບເປັນພຽງຕົວຢ່າງ (docs/plan-fem.md §12): ຄອນກຣີດຕາມ Código Estructural, Anejo 19 (ສະເປນ), ສ່ວນທີ່ເຫຼືອຕາມຄ່າທີ່ແນະນຳຂອງ Eurocode ແລະ CR 6-2013; ການອອກແບບທີ່ລົງນາມຍັງເປັນຂອງວິສະວະກອນ.",
+  "Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry's application guide (2025) prints them, and XA3's wmax 0.1 mm Lapin's own (the guide's Table 7.1.1.a stops at XA2); yours to check against the edition in force.": "ເປັນຄ່າແນະນຳ: Código Estructural, Anejo 19 (ສະເປນ), ຄ່າຕາມທີ່ຄູ່ມືການນຳໃຊ້ຂອງກະຊວງ (2025) ພິມໄວ້, ແລະ wmax 0.1 mm ຂອງ XA3 ເປັນຄ່າຂອງ Lapin ເອງ (ຕາຕະລາງ 7.1.1.a ຂອງຄູ່ມືສິ້ນສຸດທີ່ XA2); ທ່ານຕ້ອງກວດສອບກັບສະບັບທີ່ມີຜົນບັງຄັບໃຊ້.",
   "There are no ULS combinations: nothing to check.": "ບໍ່ມີການປະສົມ ULS: ບໍ່ມີຫຍັງໃຫ້ກວດສອບ.",
   "The analysis did not run: analysis.run says why.": "ການວິເຄາະບໍ່ໄດ້ແລ່ນ: analysis.run ບອກເຫດຜົນ.",
   "Laterally restrained by the slab it carries: no lateral torsional buckling.": "ຖືກຍຶດດ້ານຂ້າງໂດຍແຜ່ນພື້ນທີ່ມັນຮັບ: ບໍ່ມີການບິດງໍດ້ານຂ້າງ.",

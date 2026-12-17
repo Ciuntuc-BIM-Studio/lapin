@@ -189,6 +189,30 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void Under_spains_es_profile_the_run_names_the_codigo_estructural_and_says_its_values_are_indicative()
+    {
+        // PR #232's follow-up: under the es profile the general note and the standards line name the Código Estructural, not the
+        // Eurocodes' recommended values or SR EN 1992-1-1, with an indicative note of its own that marks XA3's 0.1 mm as Lapin's.
+        var (f, strip) = WallOnAStrip();
+        f.Run("analysis.defaultCases", []);
+        var plain = Q(f, "checks");
+        Assert.Contains(plain["notes"]!.AsArray(), n => ((string)n!).StartsWith("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values"));
+        Assert.Equal("SR EN 1992-1-1", (string?)plain["standards"]!["concrete"]!["label"]);
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es" });
+        var es = Q(f, "checks");
+        var notes = es["notes"]!.AsArray().Select(n => (string)n!).ToList();
+        Assert.Contains("Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.", notes);
+        Assert.DoesNotContain(notes, n => n.Contains("kept by the Romanian annexes"));
+        Assert.Contains(notes, n => n.StartsWith("Indicative: Código Estructural, Anejo 19 (Spain)") && n.Contains("XA3's wmax 0.1 mm Lapin's own") && n.EndsWith("yours to check against the edition in force."));
+        Assert.Equal("Código Estructural, Anejo 19", (string?)es["standards"]!["concrete"]!["label"]);
+        Assert.Equal(DesignStandards.Ec2, (string?)es["standards"]!["concrete"]!["key"]);
+        Assert.Contains("Real Decreto 470/2021", (string?)es["standards"]!["concrete"]!["edition"]);
+        Assert.Equal("SR EN 1993-1-1", (string?)es["standards"]!["steel"]!["label"]);
+        var one = Q(f, "check", new JsonObject { ["id"] = strip })["footings"]!.AsArray().Single()!.AsObject();
+        Assert.StartsWith("CodE A19 ", (string?)FootingCheck(one, "footing.bars")["clause"]);
+    }
+
+    [Fact]
     public void A_strip_under_a_wall_left_out_of_the_shells_is_not_verified_because_the_walls_weight_is_not_in_its_reactions()
     {
         // With the walls not analysed as shells (S1) the wall is a line support and its own weight, 6 m · 3 m · 0.2 m · 25 kN/m³ =

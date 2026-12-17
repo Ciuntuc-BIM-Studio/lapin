@@ -15051,6 +15051,8 @@ export const TH: Record<string, string> = {
   "Cantilever": "คานยื่น",
   "Flat slab": "พื้นไร้คาน",
   "Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.": "การตรวจสอบเป็นค่าบ่งชี้ (docs/plan-fem.md §12): ค่าแนะนำของ Eurocode (คงตามภาคผนวกของโรมาเนียเท่าที่ Lapin อ่านได้) และ CR 6-2013; การลงนามรับรองการออกแบบยังเป็นหน้าที่ของวิศวกร.",
+  "Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.": "การตรวจสอบเป็นค่าบ่งชี้ (docs/plan-fem.md §12): คอนกรีตตาม Código Estructural, Anejo 19 (สเปน) ส่วนที่เหลือตามค่าแนะนำของ Eurocode และ CR 6-2013; การลงนามรับรองการออกแบบยังเป็นหน้าที่ของวิศวกร.",
+  "Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry's application guide (2025) prints them, and XA3's wmax 0.1 mm Lapin's own (the guide's Table 7.1.1.a stops at XA2); yours to check against the edition in force.": "ค่าบ่งชี้: Código Estructural, Anejo 19 (สเปน) ค่าตามที่คู่มือการใช้งานของกระทรวง (2025) พิมพ์ไว้ และ wmax 0.1 mm ของ XA3 เป็นค่าของ Lapin เอง (ตาราง 7.1.1.a ของคู่มือสิ้นสุดที่ XA2); โปรดตรวจสอบกับฉบับที่มีผลบังคับใช้.",
   "There are no ULS combinations: nothing to check.": "ไม่มีการรวมน้ำหนักบรรทุก ULS: ไม่มีอะไรให้ตรวจสอบ.",
   "The analysis did not run: analysis.run says why.": "การวิเคราะห์ไม่ได้ทำงาน: analysis.run บอกสาเหตุ.",
   "Laterally restrained by the slab it carries: no lateral torsional buckling.": "ถูกยึดรั้งด้านข้างโดยพื้นที่รองรับ: ไม่มีการโก่งเดาะแบบบิดด้านข้าง.",

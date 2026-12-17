@@ -15113,6 +15113,8 @@ export const HE: Record<string, string> = {
   "Cantilever": "זיז",
   "Flat slab": "תקרה שטוחה",
   "Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.": "בדיקות מנחות (docs/plan-fem.md §12): הערכים המומלצים של האירוקודים (כפי שנשמרו בנספחים הרומניים במקום ש-Lapin יכלה לקרוא אותם) ו-CR 6-2013; התכן החתום נשאר באחריות המהנדס.",
+  "Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.": "בדיקות מנחות (docs/plan-fem.md §12): הבטון לפי Código Estructural, Anejo 19 (ספרד), השאר לפי הערכים המומלצים של האירוקודים ו-CR 6-2013; התכן החתום נשאר באחריות המהנדס.",
+  "Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry's application guide (2025) prints them, and XA3's wmax 0.1 mm Lapin's own (the guide's Table 7.1.1.a stops at XA2); yours to check against the edition in force.": "מנחה: Código Estructural, Anejo 19 (ספרד), ערכיו כפי שמדריך היישום של המשרד (2025) מדפיס אותם, ו-wmax של 0.1 mm ל-XA3 הוא ערך של Lapin (טבלה 7.1.1.a של המדריך נעצרת ב-XA2); לבדיקתך מול המהדורה התקפה.",
   "There are no ULS combinations: nothing to check.": "אין צירופי ULS: אין מה לבדוק.",
   "The analysis did not run: analysis.run says why.": "הניתוח לא הורץ: analysis.run מסביר מדוע.",
   "Laterally restrained by the slab it carries: no lateral torsional buckling.": "מוחזקת צידית על ידי התקרה שהיא נושאת: ללא קריסה צידית־פיתולית.",

@@ -8909,6 +8909,8 @@ export const ZH: Record<string, string> = {
   "Cantilever": "悬臂",
   "Flat slab": "无梁楼板",
   "Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.": "仅供参考的验算 (docs/plan-fem.md §12)：欧洲规范的推荐值（Lapin 能读到的地方沿用罗马尼亚附录）和 CR 6-2013；签字的设计仍由工程师负责。",
+  "Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.": "仅供参考的验算 (docs/plan-fem.md §12)：混凝土按 Código Estructural, Anejo 19（西班牙），其余按欧洲规范的推荐值和 CR 6-2013；签字的设计仍由工程师负责。",
+  "Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry's application guide (2025) prints them, and XA3's wmax 0.1 mm Lapin's own (the guide's Table 7.1.1.a stops at XA2); yours to check against the edition in force.": "仅供参考：Código Estructural, Anejo 19（西班牙），其数值按该部应用指南（2025）所印，XA3 的 wmax 0.1 mm 为 Lapin 自定（指南表 7.1.1.a 止于 XA2）；请对照现行版本自行核对。",
   "There are no ULS combinations: nothing to check.": "没有承载能力极限状态组合：无需验算。",
   "The analysis did not run: analysis.run says why.": "分析未运行：analysis.run 会说明原因。",
   "Laterally restrained by the slab it carries: no lateral torsional buckling.": "由其承托的楼板提供侧向支撑：无侧向扭转屈曲。",

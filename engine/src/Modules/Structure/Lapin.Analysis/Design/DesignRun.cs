@@ -112,6 +112,8 @@ public sealed class DesignRun
     }
 
     readonly Dictionary<string, (StructuralMaterial Mat, Entity Entity)?> _materials = [];
+    /// <summary>The project's concrete NDP profile, which names the concrete standard of the run (the Código Estructural under <c>es</c>).</summary>
+    ConcreteNdp _concreteNdp = ConcreteNdp.RecommendedProfile;
     /// <summary>The wall checkers modules add, by material kind (docs/plan-earth-buildings.md S1).</summary>
     Dictionary<string, IWallChecker> _checkers = [];
     /// <summary>Whether a wall of this kind is checked: masonry, or a kind a module's checker takes.</summary>
@@ -134,9 +136,18 @@ public sealed class DesignRun
         if (!run.Ok) { Notes.Add("The analysis did not run: analysis.run says why."); return; }
         if (!run.Combinations.Any(c => UserCombinations.Ultimate(c.Kind))) { Notes.Add("There are no ULS combinations: nothing to check."); return; }
         Ok = true;
-        Notes.Add("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.");
         var project = DesignSettings.Project(m);
         var ndp = ConcreteNdp.Of(m, DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
+        _concreteNdp = ndp;
+        if (DesignStandards.ConcreteOf(project, ndp) == DesignStandards.Ec2SpainStandard)
+        {
+            // Spain's profile: the concrete is the Código Estructural's, not the Eurocodes' recommended values, and its own values
+            // are as indicative as CR 0's combination set (docs/plan-fem.md §12.3). XA3's wmax is Lapin's, not the guide's.
+            Notes.Add("Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.");
+            Notes.Add("Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry's application guide (2025) prints them, and XA3's wmax 0.1 mm Lapin's own (the guide's Table 7.1.1.a stops at XA2); yours to check against the edition in force.");
+        }
+        else
+            Notes.Add("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.");
         // A project keeps the profile it named even when the pack in use no longer lists it (it switched packs, or the profile was
         // removed): the checks then take the recommended values, which changes the reinforcement, so the run says so.
         if (project?[ConcreteNdp.Key] is JsonValue nv && nv.TryGetValue<string>(out var named) && named.Trim() is { Length: > 0 } stored
@@ -204,7 +215,7 @@ public sealed class DesignRun
     /// </summary>
     void StandardNotes(IModelView m, JsonObject? project)
     {
-        var concrete = ConcreteStandard = DesignStandards.ConcreteOf(project);
+        var concrete = ConcreteStandard = DesignStandards.ConcreteOf(project, _concreteNdp);
         var steel = SteelStandard = DesignStandards.SteelOf(project);
         foreach (var s in new[] { concrete, steel }.Where(s => s.Key is DesignStandards.Aci318 or DesignStandards.Aisc360))
             Notes.Add($"{(s.Material == "concrete" ? "Concrete" : "Steel")}: {s.Edition}, indicative: {s.Checks}. Not checked: {s.NotChecked}.");
@@ -233,7 +244,7 @@ public sealed class DesignRun
         var serviceDefault = (int)(DesignSettings.Num(project, "serviceClass") ?? 1);
         var cv = Values(m, project);
         if (DesignSettings.Fyk(m, project, cv.Fyk).Note is { } fykNote) Notes.Add(fykNote);
-        var concreteStd = DesignStandards.ConcreteOf(project);
+        var concreteStd = DesignStandards.ConcreteOf(project, _concreteNdp);
         var steelStd = DesignStandards.SteelOf(project);
         var unchecked_ = new HashSet<string>();
         var alphaMembers = 0;
