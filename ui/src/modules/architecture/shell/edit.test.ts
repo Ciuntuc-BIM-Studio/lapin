@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
+import { DRAFT_HISTORY, recordDraft, redoDraft, undoDraft, type DraftHistory, bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
 import type { ShellKnife, ShellRead, ShellRolePiece, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
@@ -155,5 +155,28 @@ describe('the source solid, before it is cut (decision 3785)', () => {
     expect(m.indices).toEqual([0, 1, 2, 3, 4, 5]);
     expect(m.edges).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 3, 1, 0, 3]);
     expect(sourceMesh(null)).toEqual({ positions: [], indices: [], edges: [] });
+  });
+});
+
+describe('the draft\'s own history in edit mode (decision 3844)', () => {
+  it('steps back and forward through the drafts; a new gesture drops what was undone', () => {
+    let h: DraftHistory<number> = { back: [], forward: [] };
+    expect(undoDraft(h, 0)).toBeNull();
+    h = recordDraft(h, 0);
+    h = recordDraft(h, 1);
+    const u = undoDraft(h, 2)!;
+    expect(u.spec).toBe(1);
+    const u2 = undoDraft(u.history, 1)!;
+    expect(u2.spec).toBe(0);
+    const r = redoDraft(u2.history, 0)!;
+    expect(r.spec).toBe(1);
+    expect(recordDraft(r.history, 1).forward).toEqual([]);
+  });
+
+  it('keeps at most a hundred drafts', () => {
+    let h: DraftHistory<number> = { back: [], forward: [] };
+    for (let i = 0; i < 150; i++) h = recordDraft(h, i);
+    expect(h.back.length).toBe(DRAFT_HISTORY);
+    expect(h.back[0]).toBe(50);
   });
 });

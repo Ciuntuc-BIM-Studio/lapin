@@ -280,3 +280,27 @@ export function sourceMesh(body: ShellSourceBody | null): { positions: number[];
   }
   return { positions, indices, edges };
 }
+
+// ─── The draft's own history in edit mode (decision 3844) ─────────────
+
+/** The drafts before the one shown (newest last) and those undone (newest last), at most `DRAFT_HISTORY` each. */
+export interface DraftHistory<S> { back: S[]; forward: S[] }
+
+export const DRAFT_HISTORY = 100;
+
+/** A gesture changed the draft from `was`: it goes on the back list, and what was undone is dropped. */
+export function recordDraft<S>(h: DraftHistory<S>, was: S): DraftHistory<S> {
+  return { back: [...h.back, was].slice(-DRAFT_HISTORY), forward: [] };
+}
+
+/** Undo in edit mode: the draft before `now`, or null when there is none. */
+export function undoDraft<S>(h: DraftHistory<S>, now: S): { history: DraftHistory<S>; spec: S } | null {
+  if (!h.back.length) return null;
+  return { spec: h.back[h.back.length - 1]!, history: { back: h.back.slice(0, -1), forward: [...h.forward, now].slice(-DRAFT_HISTORY) } };
+}
+
+/** Redo in edit mode: the draft undone last, or null. */
+export function redoDraft<S>(h: DraftHistory<S>, now: S): { history: DraftHistory<S>; spec: S } | null {
+  if (!h.forward.length) return null;
+  return { spec: h.forward[h.forward.length - 1]!, history: { back: [...h.back, now].slice(-DRAFT_HISTORY), forward: h.forward.slice(0, -1) } };
+}

@@ -40,6 +40,8 @@ export const TH: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "สคริปต์กำลังแสดงเปลือกอาคารอื่น: การเปลี่ยนแปลงของคุณในอันนี้ยังไม่ได้นำไปใช้ จึงยังเปิดอยู่.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "การเปลี่ยนแปลงของคุณยังไม่ได้นำไปใช้ จึงถูกเก็บไว้: นำไปใช้หรือยกเลิก แล้วเปลือกอาคารจะติดตามสคริปต์อีกครั้ง.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "กำลังติดตามสคริปต์: ทุกการเปลี่ยนแปลงที่สคริปต์ทำจะวาดที่นี่ Esc เพื่อออก ไม่มีสิ่งใดถูกนำไปใช้.",
+  "Updating…": "กำลังอัปเดต…",
+  "A script is editing the model: the house is built when you press Done.": "สคริปต์กำลังแก้ไขแบบจำลอง: บ้านจะถูกสร้างเมื่อคุณกด เสร็จสิ้น.",
   "Walls moved by hand": "ผนังที่ย้ายด้วยมือ",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "คงอยู่ตรงที่วางหรือตรงที่ผนังถูกย้ายด้วยมือ ละเอียดถึงมิลลิเมตร; ถ้าปิด จะไปอยู่บนโมดูล 10 ซม.",
   "Exact (not on the 10 cm module)": "ตรงตามจริง (ไม่อยู่บนโมดูล 10 ซม.)",

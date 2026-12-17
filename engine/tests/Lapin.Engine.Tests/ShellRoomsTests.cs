@@ -112,7 +112,7 @@ public class ShellRoomsTests
         Assert.Empty(f.Session.Query("architecture.shellEdited", new JsonObject { ["id"] = id })!["edited"]!.AsArray());
         // A wall renamed by hand.
         var wall = (string)Storey(Read(f, id))["built"]!["knives"]!["k1"]![0]!;
-        f.Run("element.rename", new JsonObject { ["id"] = wall, ["name"] = "Mine" });
+        ShellLegacy.ByHand(f, "element.rename", new JsonObject { ["id"] = wall, ["name"] = "Mine" });
         var edited = f.Session.Query("architecture.shellEdited", new JsonObject { ["id"] = id })!["edited"]!.AsArray();
         Assert.Equal(wall, (string)edited.Single()!["id"]!);
         // Unchanged, leaving edit mode builds nothing and asks nothing.
@@ -130,7 +130,7 @@ public class ShellRoomsTests
         var (g, id2, _) = Project();
         g.Run("architecture.applyShell", new JsonObject { ["id"] = id2 });
         var w2 = (string)Storey(Read(g, id2))["built"]!["knives"]!["k1"]![0]!;
-        g.Run("element.rename", new JsonObject { ["id"] = w2, ["name"] = "Mine" });
+        ShellLegacy.ByHand(g, "element.rename", new JsonObject { ["id"] = w2, ["name"] = "Mine" });
         g.Run("architecture.applyShell", new JsonObject { ["id"] = id2, ["spec"] = ShellSpecWithKnife(g, id2, 5.0), ["conflict"] = "replace" });
         Assert.NotNull(g.Model.Get(w2));
         Assert.NotEqual("Mine", g.Model.Get(w2)!.Name);

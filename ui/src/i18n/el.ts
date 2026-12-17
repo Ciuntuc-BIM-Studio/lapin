@@ -40,6 +40,8 @@ export const EL: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "Ένα σενάριο δείχνει άλλο κέλυφος: οι αλλαγές σας σε αυτό δεν έχουν εφαρμοστεί ακόμη, οπότε μένει ανοιχτό.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "Οι αλλαγές σας δεν έχουν εφαρμοστεί ακόμη, οπότε διατηρούνται: εφαρμόστε ή ακυρώστε τις και το κέλυφος ακολουθεί ξανά το σενάριο.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "Ακολουθεί το σενάριο: κάθε αλλαγή που κάνει σχεδιάζεται εδώ. Το Esc βγαίνει· τίποτα δεν εφαρμόζεται.",
+  "Updating…": "Ενημέρωση…",
+  "A script is editing the model: the house is built when you press Done.": "Ένα σενάριο επεξεργάζεται το μοντέλο: το σπίτι κατασκευάζεται όταν πατήσετε Τέλος.",
   "Walls moved by hand": "Τοίχοι που μετακινήθηκαν με το χέρι",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Μένει εκεί που τοποθετήθηκε ή όπου μετακινήθηκαν με το χέρι οι τοίχοι του, στο χιλιοστό· απενεργοποιημένο, πηγαίνει στη μονάδα των 10 cm",
   "Exact (not on the 10 cm module)": "Ακριβές (όχι στη μονάδα των 10 cm)",

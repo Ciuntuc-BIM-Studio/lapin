@@ -40,6 +40,8 @@ export const RO: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "Un script arată altă anvelopă: modificările dvs. la aceasta nu sunt încă aplicate, așa că rămâne deschisă.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "Modificările dvs. nu sunt încă aplicate, așa că sunt păstrate: aplicați-le sau anulați-le și anvelopa urmează din nou scriptul.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "Urmărește scriptul: fiecare modificare pe care o face e desenată aici. Esc iese; nu se aplică nimic.",
+  "Updating…": "Se actualizează…",
+  "A script is editing the model: the house is built when you press Done.": "Un script modifică modelul: casa se construiește când apeși Gata.",
   "Walls moved by hand": "Pereți mutați manual",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Rămâne unde e pus sau unde i-au fost mutați pereții manual, la milimetru; dezactivat, trece pe modulul de 10 cm",
   "Exact (not on the 10 cm module)": "Exact (nu pe modulul de 10 cm)",

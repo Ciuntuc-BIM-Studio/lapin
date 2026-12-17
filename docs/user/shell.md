@@ -1,12 +1,12 @@
 ---
 title: Shell
 order: 46.5
-summary: Model a building's body once, by storeys, from a parametric part, cut it into cells with knives that keep their references (an axis, an offset, a notebook value), and build it into walls, floors and rooms with the same IDs every time.
+summary: Model a building's body once, by storeys, from a parametric part, cut it into cells with knives that keep their references (an axis, an offset, a notebook value), and see it built live into walls, floors and rooms with the same IDs every time.
 ---
 
 The **shell** (*Anvelopă*) is the building's body before its rooms: one footprint per storey, cut from a parametric part at each storey's plan cut height. It is kept in the project only, never written to IFC; the walls, floors and rooms it builds are ordinary elements and are exported as usual.
 
-What works now: the body, its storeys, setbacks, steps and cantilevers, knives that cut each storey into cells, rooms made of cells, the boundaries' roles, needs and checks, Adjust on the knives, styles, the body in 3D, the body's own sketch in the Parts editor, the notebook's layout cells drawn from a shell, and building it all.
+What works now: the body, its storeys, setbacks, steps and cantilevers, knives that cut each storey into cells, rooms made of cells, the boundaries' roles, needs and checks, Adjust on the knives, styles, the body in 3D, the body's own sketch in the Parts editor, the notebook's layout cells drawn from a shell, and the house built live as you edit.
 
 ## Start a shell
 
@@ -16,11 +16,12 @@ The body is a parametric part with a *Width* and a *Depth*, from the ground floo
 
 ## Edit mode
 
-Edit mode works like Blender's: you edit the abstract model, and the model changes only when you leave.
+Edit mode works like Blender's: you edit the abstract model (the schema), and the house follows it.
 
 - The plan fades, and the shell's footprint on the chosen storey is drawn over it, with the storey below as a dashed ghost.
-- A tab of its own, **Shell**, appears in the ribbon for as long as edit mode is open. It holds the steps, *Reset to below*, *Built model*, *Build*, *Apply* and *Cancel*.
-- **What the shell built is hidden** in plan, sections and 3D while you edit, so only the schema (body, cells, knives, rooms) shows, over the rest of the model faded as before. Nothing is deleted or saved, and it comes back when you leave edit mode. **Built model → Fade built** shows it faded behind the schema instead; **Hide built** hides it again. The choice is kept for the session.
+- A tab of its own, **Shell**, appears in the ribbon for as long as edit mode is open. It holds the steps, *Reset to below*, *Built model*, **Done** and **Cancel**.
+- **The house follows live.** A moment after each change (a side pushed, a knife drawn, a cell given to a room, a style), the house is built again from the schema, with the same IDs. **What the shell built is hidden** in plan, sections and 3D while you edit, so only the schema shows; **Built model → Fade built** shows the house faded behind it instead, following each change; **Hide built** hides it again. The choice is kept for the session.
+- **Done** (or <kbd>Tab</kbd>, <kbd>Esc</kbd>) leaves edit mode and keeps everything you changed as **one undo step**. **Cancel** leaves and puts the house back as it was before edit mode, with the same IDs. Inside edit mode, <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> step back and forward through your changes.
 - The panel on the right shows the steps (Body, Knives, Rooms, Roles, Adjust, Style, Build, Roof), the storey tabs, the footprint's area and the part's parameters.
 - *Reset to below* in the ribbon is live only on a storey with edits of its own, and follows each edit at once.
 
@@ -145,7 +146,7 @@ A room you draw by hand on an attic storey, under the body, is measured under th
 
 ![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
 
-**Roof.** The **Roof** step shows the roof the body's sloped faces propose: a shed when they face one way, a gable for two, hipped for more, with their mean pitch. *Use the body's roof* writes it into the shell's rules, and Build makes it on the top storey through the roof tool. A style or the rules may ask for another.
+**Roof.** The **Roof** step shows the roof the body's sloped faces propose: a shed when they face one way, a gable for two, hipped for more, with their mean pitch. *Use the body's roof* writes it into the shell's rules, and the house gets it on the top storey through the roof tool. A style or the rules may ask for another.
 
 ![The roof the body proposes](shots/shell-roof.webp)
 
@@ -163,7 +164,7 @@ The rules are written as in a notebook's build (see [Python scripts](python.md))
 { "types": { "shell": 0.38, "partition": 0.10 }, "slab": 0.2, "roof": { "kind": "hipped", "pitch": 35 } }
 ```
 
-The shell's own rules win over its style, key by key. Change a style and every shell that uses it is out of date: applying it builds again. A room can carry a style of its own on its programme line (`living = room Living 25 style=glazed-south`): it takes that style's doors and windows.
+The shell's own rules win over its style, key by key. Change a style and every shell that uses it is out of date: it is built again the next time you edit it. A room can carry a style of its own on its programme line (`living = room Living 25 style=glazed-south`): it takes that style's doors and windows.
 
 ### The Modern style
 
@@ -199,59 +200,29 @@ need kitchen ~ living
 
 In code, `style("Brick house", roof={"pitch": 30})` gives a project style with a local change, and `lapin.styles.save(name, rules)` writes one.
 
-**Watch the script build it.** In a Python notebook, `body.show("knives")` (or `lapin.shell.show("Shell 1", "body", storey="Ground floor")`) opens the shell in the window as edit mode shows it, on that step and storey, and keeps following it: each edit the next cells make (a side pushed, a knife, rooms given cells) is drawn by itself in plan, in 3D and in the panel, while the script goes on. In 3D the **Body** step shows each storey's slice of the body at its plan cut, where its footprint is read, and every step shows the knives on each floor, so you see the cells. The panel says *Following the script*. <kbd>Esc</kbd> or **Done** leaves it and applies nothing. If you change the shell yourself while it follows, your changes are kept and it stops following until you apply or cancel them.
+**Watch the script build it.** In a Python notebook, `body.show("knives")` (or `lapin.shell.show("Shell 1", "body", storey="Ground floor")`) opens the shell in the window as edit mode shows it, on that step and storey, and keeps following it: each edit the next cells make (a side pushed, a knife, rooms given cells) is drawn by itself in plan, in 3D and in the panel, while the script goes on. In 3D the **Body** step shows each storey's slice of the body at its plan cut, where its footprint is read, and every step shows the knives on each floor, so you see the cells. The panel says *Following the script*. <kbd>Esc</kbd> or **Done** leaves it and applies nothing. If you change the shell yourself while it follows, your changes are kept and it stops following until you press Done or Cancel.
 
 ![The shell followed while a script cuts it: the knife the script made drawn by itself](shots/shell-show.webp)
 
 ![The Body step in 3D: each storey's slice of the body at its plan cut, the knives on each floor](shots/shell-show-3d.webp)
 
-## Apply, build, cancel
+## The built house
 
-- **Apply**, **Done**, <kbd>Tab</kbd> or <kbd>Esc</kbd> leave edit mode and apply what you changed in **one undo step**. The shell builds walls on its footprints and its knives (on an axis a structural wall, elsewhere a partition), a floor on each storey and a room per cell, through the same build as the [space layout](space-layout.md). Built again, every element keeps its ID. When nothing changed since the last build, nothing is rebuilt.
-- **Build** applies and builds now, and stays in edit mode.
-- **Cancel** leaves without applying anything.
+The shell builds walls on its footprints and its knives (on an axis a structural wall, elsewhere a partition), a floor on each storey and a room per cell, through the same build as the [space layout](space-layout.md). Built again, every element keeps its ID; when nothing changed, nothing is rebuilt.
 
 ![Built: walls on the footprint and the knives, a room per cell](shots/shell-built.webp)
 
-**One group.** Everything the shell builds (walls, floors, rooms, doors, windows, stairs, roofs, a terrace's floor and railings) is one group, named after the shell, and stays the same group at every build. A click on any of it selects the group; **double-click** it (or select it and press <kbd>Tab</kbd>, or use the tool again) to come back to edit mode. To pick its elements one by one, right-click → **Edit group** (or the group's properties); each element knows what it was built for: a wall its knife or side, a room its cells.
-
-The group belongs to the shell: its elements cannot be put in another group, taken out of it one by one or made a component, nothing else goes into it, and it is not moved as one (the shell places it: move the body in edit mode). A copy of one of its elements is a plain element of yours.
+**One group, changed through the shell.** Everything the shell builds (walls, floors, rooms, doors, windows, stairs, roofs, a terrace's floor and railings) is one group, named after the shell, the same group at every build. A click on any of it selects the group; **double-click** it (or select it and press <kbd>Tab</kbd>, or use the tool again) to come back to edit mode. Its elements are changed only through the shell: moving, renaming, retyping or deleting one of them is refused with a message that says where to go (double-click the house, or Explode). Right-click → **Edit group** still lets you pick them one by one to read their properties; each knows what it was built for: a wall its knife or side, a room its cells. A copy of one of them is a plain element of yours.
 
 **Explode.** Right-click → **Explode** (or *Explode* in the group's properties) makes its elements plain Lapin elements with no tie to the shell, in one undo step, after asking. The shell stays in the project, unbuilt: building it again makes new elements in a new group, so move or delete the exploded ones first (they would stand where the new ones go). Deleting the shell leaves its elements plain the same way. The IFC export always writes the shell's elements as plain elements: no group and nothing of the shell.
 
 ![The shell's group selected: Edit shell, Edit group and Explode in its properties](shots/shell-group.webp)
 
-**Changed by hand:** if you edit an element the shell built (rename a wall, change its type), the next build asks first, as a notebook's cells do:
-
-- *Replace* builds it again from the shell, with the same ID; your edit is lost.
-- *Keep mine* keeps it as it is, and every later build leaves it alone.
-- *Esc* stops: nothing is applied.
-
-![A wall changed by hand: the shell asks before building it again](shots/shell-conflict.webp)
-
-**Moved by hand:** a wall the shell built on a knife and only moved (nothing else changed) goes back into the shell instead of asking:
-
-- a wall on a free knife moves the knife (on the 10 cm module, unless you keep it exact: below);
-- a wall on a knife at an offset from an axis changes the offset (`B + 1.20` becomes `B + 1.70`);
-- a wall on a diagonal knife moves the knife's two points;
-- a wall on the footprint's side pushes the side, on that storey only: the whole side when you moved the whole wall, else only the stretch the moved wall ran along (a step);
-- a wall on an axis asks: *Move the axis* (the grid axis moves, and everything on it with it) or *Keep the wall* where you put it.
-
-The question comes in one box when you apply or build: one line per axis with a wall moved on it, *Replace* / *Keep mine* for anything else changed by hand, and, listed above them, the walls that will follow their knives or push their sides by themselves, so you see what changes before it does.
-
-![Build after moving walls by hand: the wall on axis B asks, the knife that follows by itself is listed](shots/shell-hand-axis.webp)
-
-**Exact or on the module.** When a free knife's wall was moved by a distance that is not a whole number of 10 cm, you are asked whether to *Round to 10 cm* (the default) or keep the knife *Exactly where the walls are*, to the millimetre. A knife kept exact is marked so (*Exact (not on the 10 cm module)* in the Knives step, where you can untick it to put it back on the module), and later moves keep it exact without asking.
-
-![Edit mode opened after a wall was moved 0.37 m: keep the knife exact or round it](shots/shell-hand-exact.webp)
-
-**Edit mode** opened after walls were moved takes the moves into the abstract model at once, so the knives and sides you see are where the walls are. A notebook's layout cell drawn from the shell takes the moves back the same way when you build it, instead of asking.
-
-Walls only stretched along their own line beside it are built again with it. A wall on a knife at a notebook's value, a wall on a leaning side, or a wall changed in any other way still asks *Replace* / *Keep mine*.
+**Older projects.** A shell built before this rule may hold walls you moved by hand. The first time you open its edit mode, they are taken in as they are: a knife goes exactly where its wall is, a side is pushed to its wall, and a wall moved off an axis, or anything else you changed by hand, is kept as it is. Nothing is asked, and the house builds the same.
 
 ## What is not there yet
 
 - Adjust on a layout cell drawn from a shell is refused: adjust the shell's knives in its edit mode or with `.adjust()`.
 - In 3D a face moves on its own storey's band (or with <kbd>Shift</kbd>, this storey and those above); several storeys' faces are not dragged at once.
 
-In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build(on_conflict="keep")` answers the question, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).
+In Python, `lapin.shell.get("Shell 1")` reads the footprints, knives and cells per storey; `.knife("x", axis="B", offset=1.2)` adds a knife, `.inputs(hall_w=1.5)` gives the notebook's values, and `.room("living", "Living", 28)` and `.assign("Ground floor", ["1.A", "1.B"], "living")` give cells to a room, `.needs("kitchen ~ living")` sets the requirements, `.build()` builds it, and `lapin.layout_from_shell("Shell 1")` returns the space layout's text the shell builds from; see [Python scripts](python.md).

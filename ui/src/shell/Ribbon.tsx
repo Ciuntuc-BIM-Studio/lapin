@@ -71,8 +71,8 @@ function QuickAccess() {
     <span className="quick-access" role="group" aria-label="Quick access">
       {!guest && <button type="button" className="qa-btn" onClick={() => void runFileAction('file.open')} title={plain('Open…', 'app.open')} aria-label="Open…"><FolderOpen size={15} strokeWidth={1.8} /></button>}
       {!guest && <button type="button" className="qa-btn" onClick={() => void runFileAction('file.save')} title={plain('Save', 'app.save')} aria-label="Save"><Save size={15} strokeWidth={1.8} /></button>}
-      <button type="button" className="qa-btn" disabled={!doc?.canUndo} onClick={() => void undo()} title={undoTitle('Undo', doc?.undoLabel, keys('app.undo'))} aria-label="Undo"><Undo2 size={15} strokeWidth={1.8} /></button>
-      <button type="button" className="qa-btn" disabled={!doc?.canRedo} onClick={() => void redo()} title={undoTitle('Redo', doc?.redoLabel, keys('app.redo'))} aria-label="Redo"><Redo2 size={15} strokeWidth={1.8} /></button>
+      <button type="button" className="qa-btn" disabled={!doc?.canUndo} onClick={() => { if (!useScope.getState().scope?.undo?.()) void undo(); }} title={undoTitle('Undo', doc?.undoLabel, keys('app.undo'))} aria-label="Undo"><Undo2 size={15} strokeWidth={1.8} /></button>
+      <button type="button" className="qa-btn" disabled={!doc?.canRedo} onClick={() => { if (!useScope.getState().scope?.redo?.()) void redo(); }} title={undoTitle('Redo', doc?.redoLabel, keys('app.redo'))} aria-label="Redo"><Redo2 size={15} strokeWidth={1.8} /></button>
       {!guest && <button type="button" className="qa-btn" onClick={() => void runFileAction('file.publish')} title="Publish…" aria-label="Publish…"><Printer size={15} strokeWidth={1.8} /></button>}
     </span>
   );

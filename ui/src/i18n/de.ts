@@ -42,6 +42,8 @@ export const DE: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "Ein Skript zeigt eine andere Hülle: Ihre Änderungen an dieser sind noch nicht angewendet, daher bleibt sie offen.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "Ihre Änderungen sind noch nicht angewendet und bleiben erhalten: Wenden Sie sie an oder verwerfen Sie sie, dann folgt die Hülle wieder dem Skript.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "Folgt dem Skript: Jede Änderung, die es macht, wird hier gezeichnet. Esc beendet; nichts wird angewendet.",
+  "Updating…": "Wird aktualisiert…",
+  "A script is editing the model: the house is built when you press Done.": "Ein Skript bearbeitet das Modell: Das Haus wird gebaut, wenn Sie auf Fertig klicken.",
   "Walls moved by hand": "Von Hand verschobene Wände",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Bleibt millimetergenau dort, wo es gesetzt wurde oder wo seine Wände von Hand verschoben wurden; aus, rastet es auf das 10-cm-Modul ein",
   "Exact (not on the 10 cm module)": "Exakt (nicht auf dem 10-cm-Modul)",

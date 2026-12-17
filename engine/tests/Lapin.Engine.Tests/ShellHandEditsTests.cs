@@ -47,7 +47,7 @@ public class ShellHandEditsTests
         Op(f, id, new JsonObject { ["op"] = "knife", ["id"] = "k1", ["dir"] = "y", ["at"] = 4, ["storeyId"] = p });
         Assert.True((bool)f.Run("architecture.applyShell", new JsonObject { ["id"] = id })!["built"]!);
         var w = KnifeWall(f, id, p, "k1");
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 4.5, ["y2"] = 4.5 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 4.5, ["y2"] = 4.5 });
         // Edit mode opened: the draft takes the move in; applying that draft moves the knife once, not twice.
         var draft = f.Session.Query("architecture.shellOp", new JsonObject { ["id"] = id, ["op"] = new JsonObject { ["op"] = "follow" } })!["spec"]!.AsObject();
         Assert.Equal(4.5, (double)draft["knives"]!.AsArray().Single()!["at"]!, 6);
@@ -57,7 +57,7 @@ public class ShellHandEditsTests
         Assert.Equal(4.5, Walls.Start(f.Model.Get(w)!).Y, 6);
 
         // Moved off the module (by 0.237): asked whether to keep it exact; nothing changes until answered.
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 4.737, ["y2"] = 4.737 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 4.737, ["y2"] = 4.737 });
         var edited = f.Session.Query("architecture.shellEdited", new JsonObject { ["id"] = id })!;
         Assert.True((bool)edited["offModule"]!);
         var asked = f.Run("architecture.applyShell", new JsonObject { ["id"] = id, ["conflict"] = "ask" })!;
@@ -71,7 +71,7 @@ public class ShellHandEditsTests
         Assert.True((bool)Knife(f, id, "k1")["exact"]!);
         Assert.Equal(4.737, Walls.Start(f.Model.Get(w)!).Y, 6);
         // An exact knife moved again needs no question; one moved in edit mode stays exact too.
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 4.811, ["y2"] = 4.811 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 4.811, ["y2"] = 4.811 });
         Assert.False((bool)f.Session.Query("architecture.shellEdited", new JsonObject { ["id"] = id })!["offModule"]!);
         Assert.True((bool)f.Run("architecture.applyShell", new JsonObject { ["id"] = id, ["conflict"] = "ask" })!["built"]!);
         Assert.Equal(4.811, (double)Knife(f, id, "k1")["at"]!, 6);
@@ -82,7 +82,7 @@ public class ShellHandEditsTests
         Assert.Equal(5.0, (double)Knife(f, id, "k1")["at"]!, 6);
         Assert.Null(Knife(f, id, "k1")["exact"]);
         Assert.True((bool)f.Run("architecture.applyShell", new JsonObject { ["id"] = id })!["built"]!);
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 5.333, ["y2"] = 5.333 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 5.333, ["y2"] = 5.333 });
         var round = f.Run("architecture.applyShell", new JsonObject { ["id"] = id, ["conflict"] = "ask", ["exact"] = false })!;
         Assert.True((bool)round["built"]!, round.ToJsonString());
         Assert.Equal(5.3, (double)Knife(f, id, "k1")["at"]!, 6);
@@ -101,7 +101,7 @@ public class ShellHandEditsTests
         foreach (var w in south)
         {
             var (a, b) = (Walls.Start(w), Walls.End(w));
-            f.Run("architecture.updateWall", new JsonObject { ["id"] = w.Id, ["y1"] = a.Y - 1, ["y2"] = b.Y - 1 });
+            ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w.Id, ["y1"] = a.Y - 1, ["y2"] = b.Y - 1 });
         }
         var edited = f.Session.Query("architecture.shellEdited", new JsonObject { ["id"] = id })!;
         Assert.Contains(edited["follows"]!.AsArray(), x => (string?)x!["kind"] == "side" && (string?)x["facing"] == "S" && Math.Abs((double)x["by"]! - 1) < 1e-6);
@@ -128,7 +128,7 @@ public class ShellHandEditsTests
         var north = WallsAlongY(f, id, e, 9);
         Assert.True(north.Count >= 1, string.Join(" | ", north.Select(w => $"{Walls.Start(w)}→{Walls.End(w)}")));
         var east = north.Single(w => Math.Min(Walls.Start(w).X, Walls.End(w).X) > 2.5);
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = east.Id, ["y1"] = Walls.Start(east).Y + 1, ["y2"] = Walls.End(east).Y + 1 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = east.Id, ["y1"] = Walls.Start(east).Y + 1, ["y2"] = Walls.End(east).Y + 1 });
         var rp = f.Run("architecture.applyShell", new JsonObject { ["id"] = id, ["conflict"] = "ask" })!;
         Assert.True((bool)rp["built"]!, rp.ToJsonString());
         var push = Read(f, id)["storeys"]!.AsArray().Single(s => (string?)s!["storeyId"] == e)!["edits"]!.AsArray().OfType<JsonObject>().Last(x => (string?)x["kind"] == "push");
@@ -149,7 +149,7 @@ public class ShellHandEditsTests
         var b = f.Run("architecture.buildLayout", new JsonObject { ["text"] = text });
         Assert.True((bool)b!["built"]!, b.ToJsonString());
         var w = KnifeWall(f, id, p, "k1");
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 5, ["y2"] = 5 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w, ["y1"] = 5, ["y2"] = 5 });
         // Run again, asking: nothing asked, the knife moved back into the shell, the wall built there with its id.
         var again = f.Run("architecture.buildLayout", new JsonObject { ["text"] = text, ["conflict"] = "ask" })!;
         Assert.Null(again["conflict"]);

@@ -300,6 +300,22 @@ class LiveShellTests(unittest.TestCase):
         self.assertTrue(r.get("built") or r.get("upToDate"))
         self.assertIn("kitchen", [p["id"] for p in lapinbim.shell.get("Body").programme])
 
+    def test_the_built_house_is_edited_through_the_shell_only(self):
+        # Decision 3841: a wall the shell built cannot be moved by hand; moved() answers nothing moved (it stays for older projects).
+        body = lapinbim.shell.create("Body", rectangle=(0, 0, 12, 9))
+        name = body.storeys[0]["name"]
+        body.knife("y", at=4.0, storey=name, id="k1")
+        self.assertTrue(body.build()["built"])
+        wall = body.storey(name)["built"]["knives"]["k1"][0]
+        with self.assertRaises(lapinbim.LapinError) as refused:
+            self.lapin.execute("architecture.updateWall", {"id": wall, "y1": 4.5, "y2": 4.5})
+        self.assertIn("double-click", str(refused.exception))
+        self.assertEqual(body.moved(), {"follows": [], "axes": [], "offModule": False})
+        self.assertEqual(body.edited(), [])
+        # The shell moves it: the same wall, its id kept.
+        body.move_knife("k1", to=4.5)
+        body.build()
+        self.assertEqual(body.storey(name)["built"]["knives"]["k1"][0], wall)
 
     def test_show_reaches_the_window_at_once(self):
         # A window of this computer (another connection) is told; the script's own call is answered without waiting for it.

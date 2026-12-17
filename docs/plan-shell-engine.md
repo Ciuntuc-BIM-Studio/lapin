@@ -289,6 +289,8 @@ body.solve_status("E")           # {status, dof, free, redundant, conflicting}
 
 ## 3. Stages
 
+**Postponed by `docs/plan-shell-simple.md` (17.12.2026, decision 3848):** S1 and S2 become that plan's item 4 (precision by temporary dimensions with automatic references and a padlock); **S3–S7 are postponed** until a concrete need. This plan stays their design.
+
 Each stage is shippable alone. Each comes with its tests first, the guide page sections (EN, RO) and their scene, translations, `docs/history.md` and the decisions' status.
 
 | Stage | What | What the user sees after it | Models |

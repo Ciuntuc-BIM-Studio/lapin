@@ -8108,7 +8108,7 @@ export const scenes = [
       const st = () => page.evaluate(async () => {
         const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
         const storey = s.read?.storeys[s.storey];
-        return { step: s.step, knife: s.knife, message: s.message, proposal: s.proposal?.knives.length ?? null, spec: s.spec,
+        return { step: s.step, knife: s.knife, message: s.message, proposal: s.proposal?.knives.length ?? null, spec: s.spec, building: s.building,
           knives: (storey?.knives ?? []).map((k) => ({ id: k.id, kind: k.kind, at: k.at, label: k.label, axis: k.axis, toKnife: k.toKnife })),
           cells: (storey?.cells ?? []).map((c) => ({ id: c.id, area: c.area, space: c.space })), storeys: s.read?.storeys.length ?? 0 };
       });
@@ -8184,27 +8184,26 @@ export const scenes = [
       await page.locator('[data-testid=shell-stack] [data-step=adjust]').click();
       await t.until(async () => (await st()).proposal !== null || /Adjust/.test((await st()).message ?? ''), 'Adjust proposes');
       if ((await st()).proposal) await page.locator('[data-testid=shell-adjust-discard]').click();
-      // Applied: walls on the knives, a room per cell.
-      await page.locator('[data-testid=shell-build]').click();
-      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'Build says what it made', 60_000);
+      // The live preview (decision 3843): the house is built behind the schema a moment after each gesture, no Build button.
+      t.expect(await page.locator('[data-testid=shell-build]').count() === 0, 'no Build button: the house follows live');
       const made = (list) => Object.fromEntries(list.filter((n) => n.props?.spaceLayout?.layout?.startsWith('shell:')).map((n) => [n.props.spaceLayout.key, n.id]));
+      await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcSpace').length >= cells && (await st()).building === 'idle', 'the preview built a room per cell', 60_000);
       const first = made(await t.nodes());
-      t.expect((await t.nodes()).filter((n) => n.type === 'IfcSpace').length >= cells, 'a room per cell');
-      // A wall renamed by hand, then a knife moved and applied: the question, answered Keep mine.
-      const wall = (await t.nodes()).find((n) => n.type === 'IfcWall' && n.props?.spaceLayout?.layout?.startsWith('shell:'));
-      await t.cmd('element.rename', { id: wall.id, name: 'Mine' });
+      // A knife moved: the house follows, its elements keeping their ids.
       await page.locator('[data-testid=shell-stack] [data-step=knives]').click();
       await page.locator('button[data-knife=k1]').click();
       await drag([7.5, 1], [7.7, 1]);
-      await page.locator('[data-testid=shell-build]').click();
-      await t.until(async () => await page.locator('.ask-box').count() > 0, 'a wall changed by hand: Replace / Keep mine / Stop');
-      await t.shot('shell-conflict', { pad: 0 });
-      await page.locator('.ask-box select').selectOption('keep');
-      await page.locator('.ask-box .btn.primary').click();
-      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built, keeping the wall', 60_000);
+      await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.at > 7.6 && (await st()).building === 'idle', 'the knife moved and the house built again', 60_000);
       const again = made(await t.nodes());
-      t.expect((await t.nodes()).find((n) => n.id === wall.id)?.name === 'Mine', 'the wall kept as it was');
       t.expect(Object.keys(first).length > 10 && Object.keys(first).every((k) => !again[k] || again[k] === first[k]), 'built again, the elements keep their ids');
+      // A built wall cannot be changed by hand (decision 3841): refused, with the way to go.
+      const wall = (await t.nodes()).find((n) => n.type === 'IfcWall' && n.props?.spaceLayout?.layout?.startsWith('shell:'));
+      const refused = await page.evaluate(async (id) => {
+        const s = await import('/src/engine/session.ts');
+        await s.execute('element.rename', { id, name: 'Mine' });
+        return s.useSession.getState().error ?? '';
+      }, wall.id);
+      t.expect(/double-click/.test(refused), `a built wall renamed by hand is refused (${refused})`);
       // A style kept in the project (stage 5): made in the dialog, chosen for the shell.
       await page.locator('[data-testid=shell-stack] [data-step=style]').click();
       await page.locator('[data-testid=shell-styles-edit]').click();
@@ -8215,7 +8214,7 @@ export const scenes = [
       await page.locator('[data-dialog=layoutStyles] .dialog-head button[aria-label=Close]').click();
       await page.locator('[data-testid=shell-style-select]').selectOption('Brick house');
       await t.until(async () => (await st()).spec?.style === 'Brick house', 'the shell takes the style');
-      await page.locator('[data-testid=shell-apply]').click();
+      await page.locator('[data-testid=shell-done]').click();
       await t.wait(1500);
       await t.fit();
       await t.shot('shell-built', { of: '[data-testid=plan]', pad: 0 });
@@ -8415,14 +8414,13 @@ export const scenes = [
       await page.locator('[data-testid=part-bar-finish]').click();
       await t.until(async () => (await st()).scope === 'Shell' && /again/.test((await st()).message ?? ''), 'back in the shell, read again from its part', 30_000);
       t.expect(!!(await st()).spec?.source?.partId, 'the shell\'s source is a project part');
-      await page.locator('[data-testid=shell-apply]').click();
+      await page.locator('[data-testid=shell-done]').click();
       await t.wait(1500);
     },
   },
   {
-    // Walls moved by hand going back into the shell (docs/plan-shell-volume.md, decisions 3770, 3771, 3774): a free knife's wall
-    // moved off the module and a wall on an axis moved; edit mode takes the knife's move in (asked: exact), Build asks Move the
-    // axis / Keep the wall with the walls that follow listed; then in 3D a face split with Alt and its part pushed alone.
+    // A face split in 3D and its part pulled out alone (decision 3774), in edit mode with the live preview (decision 3843); the
+    // walls the shell built cannot be moved by hand any more (decision 3841), so nothing is asked.
     id: 'shell-hand',
     touches: ['architecture', 'drafting'],
     async run(t) {
@@ -8439,30 +8437,9 @@ export const scenes = [
       const made = await t.cmd('architecture.createShell', {});
       await t.cmd('architecture.editShell', { id: made.id, op: { op: 'knife', id: 'k1', dir: 'y', at: 4, every: true } });
       await t.cmd('architecture.applyShell', { id: made.id });
-      const read = await page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('architecture.readShell', { id }), made.id);
-      const knives = read.storeys[0].built.knives;
-      const axisB = Object.keys(knives).find((k) => k.startsWith('ax.') && k !== 'ax.1');
-      // By hand, in model mode: the free knife's wall moved 0.37 north, the wall on the axis 0.50 east.
-      await t.cmd('architecture.updateWall', { id: knives.k1[0], y1: 4.37, y2: 4.37 });
-      const wall = (await t.nodes()).find((n) => n.id === knives[axisB][0]);
-      t.expect(!!wall, 'the wall on the axis');
-      const x = read.axes.x.find((a) => `ax.${a.name}` === axisB).at;
-      await t.cmd('architecture.updateWall', { id: knives[axisB][0], x1: x + 0.5, x2: x + 0.5 });
-      // Edit mode opened: the knife's move taken into the draft, asked first whether to keep it exact.
       await t.tool('architecture.shell');
-      await page.waitForSelector('.ask-box', { timeout: 20_000 });
-      await t.fit();
-      await t.shot('shell-hand-exact', { of: '.ask-box', pad: 8 });
-      await page.locator('.ask-box select[data-field=exact]').selectOption('exact');
-      await page.locator('.ask-box .btn.primary').click();
-      await t.until(async () => Math.abs(((await st()).spec?.knives ?? []).find((k) => k.id === 'k1')?.at - 4.37) < 1e-6, 'the knife exactly where its wall is: 4.37');
-      // Build: the wall on the axis asks, the walls that follow listed.
-      await page.locator('[data-testid=shell-build]').click();
-      await page.waitForSelector('.ask-box select[data-field^="axis:"]', { timeout: 20_000 });
-      await t.shot('shell-hand-axis', { of: '.ask-box', pad: 8 });
-      await page.locator('.ask-box .btn.primary').click();
-      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built', 90_000);
-      await t.until(async () => Math.abs((await st()).axes.x.find((a) => `ax.${a.name}` === axisB).at - (x + 0.5)) < 1e-6, 'the axis moved with its wall');
+      await t.until(async () => (await st()).scope === 'Shell', 'edit mode opens');
+      t.expect(await page.locator('.ask-box').count() === 0, 'nothing asked on opening');
       // In 3D (seen from the north): the ground floor's north face split twice with Alt, its middle pulled out alone.
       await t.ui({ view: '3d', keyPlan: false });
       await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
@@ -8487,7 +8464,7 @@ export const scenes = [
       await t.wait(1500);
       { const x2 = await st(); t.expect(Math.abs(x2.areas[0] - (before + 6)) < 1e-6, `only the middle part pulled out 1.50: 6 m² more (${before} → ${JSON.stringify(x2.areas)}, splits ${JSON.stringify(x2.splits)}, edits ${JSON.stringify(x2.spec?.storeys)})`); }
       await t.shot('shell-hand-3d', { pad: 0 });
-      await page.locator('[data-testid=shell-apply]').click();
+      await page.locator('[data-testid=shell-done]').click();
       await t.wait(1500);
     },
   },
@@ -8521,11 +8498,10 @@ export const scenes = [
       await drag([0.3, 4.6], [5.02, 8.6]);
       await t.until(async () => (await st()).knives.some((k) => k.dir === 'd') && (await st()).cells.length === 3, 'a knife across x and a diagonal: three cut cells');
       await t.shot('shell-cut', { of: '[data-testid=plan]', pad: 0 });
-      await page.locator('[data-testid=shell-build]').click();
-      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built', 60_000);
-      const walls = (await t.nodes()).filter((n) => n.type === 'IfcWall' && n.props?.spaceLayout?.layout?.startsWith('shell:'));
-      t.expect(walls.length >= 6, `walls on the leaning side and the knives (${walls.length})`);
-      await page.locator('[data-testid=shell-apply]').click();
+      // Built live behind the schema (decision 3843), kept by Done.
+      const shellWalls = async () => (await t.nodes()).filter((n) => n.type === 'IfcWall' && n.props?.spaceLayout?.layout?.startsWith('shell:'));
+      await t.until(async () => (await shellWalls()).length >= 6, 'the preview built the leaning wall and the knives\' walls', 60_000);
+      await page.locator('[data-testid=shell-done]').click();
       await t.wait(1200);
       await t.fit();
       await t.shot('shell-cut-built', { of: '[data-testid=plan]', pad: 0 });
@@ -8592,8 +8568,9 @@ export const scenes = [
       await page.locator('[data-testid=shell-roof-use]').click();
       await t.until(async () => (await st()).rules?.roof?.kind === 'gable', 'the roof taken into the rules');
       await t.shot('shell-roof', { of: '[data-testid=shell-roof]', pad: 8 });
-      await page.locator('[data-testid=shell-build]').click();
-      await t.until(async () => /^Built/.test((await st()).message ?? ''), 'built', 90_000);
+      // Built live behind the schema (decision 3843).
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcRoof'), 'the preview built the roof', 90_000);
+      await page.locator('[data-testid=shell-done]').click();
       const nodes = await t.nodes();
       t.expect(nodes.some((n) => n.type === 'IfcRoof'), 'a roof');
       t.expect(nodes.some((n) => n.type === 'IfcOpeningElement'), 'the double height\'s void in the floor');

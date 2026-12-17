@@ -42,6 +42,8 @@ export const RU: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "Скрипт показывает другую оболочку: ваши изменения в этой ещё не применены, поэтому она остаётся открытой.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "Ваши изменения ещё не применены, поэтому они сохранены: примените или отмените их, и оболочка снова будет следовать за скриптом.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "Следует за скриптом: каждое его изменение рисуется здесь. Esc — выход; ничего не применяется.",
+  "Updating…": "Обновление…",
+  "A script is editing the model: the house is built when you press Done.": "Скрипт редактирует модель: дом будет построен, когда вы нажмёте «Готово».",
   "Walls moved by hand": "Стены, перемещённые вручную",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Остаётся там, где поставлен, или там, где его стены перемещены вручную, с точностью до миллиметра; если выключено, переходит на модуль 10 см",
   "Exact (not on the 10 cm module)": "Точно (не на модуле 10 см)",

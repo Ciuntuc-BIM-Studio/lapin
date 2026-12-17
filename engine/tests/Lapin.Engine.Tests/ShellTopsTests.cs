@@ -173,7 +173,7 @@ public class ShellTopsTests
         var built = f.Model.OfClass(IfcClass.Space).Single(r => Spatial.StoreyOf(f.Model, r.Id)?.Id == e);
         var was = Rooms.MeasuresOf(built, Rooms.Live(built, f.Model, f.Session.Catalog)!, f.Model);
         // The shell's room taken away and one drawn by hand in the same walls: no top of its own, measured under the shell's.
-        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(built.Id) });
+        ShellLegacy.ByHand(f, "element.delete", new JsonObject { ["ids"] = new JsonArray(built.Id) });
         var mine = f.Model.Get((string)f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = e, ["x"] = 6, ["y"] = 4.5, ["name"] = "Mine" })!["id"]!)!;
         Assert.Null(mine.Attrs[ClearHeights.Key]);
         var x = Rooms.MeasuresOf(mine, Rooms.Live(mine, f.Model, f.Session.Catalog)!, f.Model);

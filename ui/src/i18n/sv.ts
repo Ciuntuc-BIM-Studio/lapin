@@ -40,6 +40,8 @@ export const SV: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "Ett skript visar ett annat skal: dina ändringar i detta är inte tillämpade än, så det förblir öppet.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "Dina ändringar är inte tillämpade än, så de behålls: tillämpa eller avbryt dem så följer skalet skriptet igen.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "Följer skriptet: varje ändring det gör ritas här. Esc lämnar; inget tillämpas.",
+  "Updating…": "Uppdaterar…",
+  "A script is editing the model: the house is built when you press Done.": "Ett skript redigerar modellen: huset byggs när du trycker på Klar.",
   "Walls moved by hand": "Väggar flyttade för hand",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Behålls där den placeras eller där dess väggar flyttats för hand, på millimetern; avstängd hamnar den på 10 cm-modulen",
   "Exact (not on the 10 cm module)": "Exakt (inte på 10 cm-modulen)",

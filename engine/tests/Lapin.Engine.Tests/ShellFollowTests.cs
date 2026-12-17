@@ -44,8 +44,8 @@ public class ShellFollowTests
         var (w1, w2) = (KnifeWall(f, id, p, "k1"), KnifeWall(f, id, p, "k2"));
         var (s1, s2) = (Walls.Start(f.Model.Get(w1)!), Walls.Start(f.Model.Get(w2)!));
         // Moved by hand: k1's wall 0.5 m north, k2's 0.5 m east.
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w1, ["y1"] = 4.5, ["y2"] = 4.5 });
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w2, ["x1"] = s2.X + 0.5, ["x2"] = s2.X + 0.5 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w1, ["y1"] = 4.5, ["y2"] = 4.5 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w2, ["x1"] = s2.X + 0.5, ["x2"] = s2.X + 0.5 });
         var edited = f.Session.Query("architecture.shellEdited", new JsonObject { ["id"] = id })!;
         Assert.Equal(2, edited["follows"]!.AsArray().Count);
         Assert.Empty(edited["edited"]!.AsArray());
@@ -68,7 +68,7 @@ public class ShellFollowTests
         var (f, id, p, ax) = Project();
         Assert.True((bool)f.Run("architecture.applyShell", new JsonObject { ["id"] = id })!["built"]!);
         var w = KnifeWall(f, id, p, ShellKnives.AxisId(ax[1]));
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w, ["x1"] = 6.5, ["x2"] = 6.5 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w, ["x1"] = 6.5, ["x2"] = 6.5 });
         // Asked: the axis, how far; nothing changes.
         var r = f.Run("architecture.applyShell", new JsonObject { ["id"] = id, ["conflict"] = "ask", ["spec"] = ShellModel.SpecOf(f.Model.Get(id)!) })!;
         var q = r["axes"]!.AsArray().Single()!;
@@ -90,7 +90,7 @@ public class ShellFollowTests
         var (f, id, p, ax) = Project();
         Assert.True((bool)f.Run("architecture.applyShell", new JsonObject { ["id"] = id })!["built"]!);
         var w = KnifeWall(f, id, p, ShellKnives.AxisId(ax[1]));
-        f.Run("architecture.updateWall", new JsonObject { ["id"] = w, ["x1"] = 6.5, ["x2"] = 6.5 });
+        ShellLegacy.ByHand(f, "architecture.updateWall", new JsonObject { ["id"] = w, ["x1"] = 6.5, ["x2"] = 6.5 });
         var r = f.Run("architecture.applyShell", new JsonObject { ["id"] = id, ["conflict"] = "ask", ["axes"] = new JsonObject { [ax[1]] = "move" } })!;
         Assert.True((bool)r["built"]!, r.ToJsonString());
         Assert.Equal(6.5, Read(f, id)["axes"]!["x"]![1]!["at"]!.GetValue<double>(), 6);
@@ -98,7 +98,7 @@ public class ShellFollowTests
         Assert.Empty(f.Session.Query("architecture.shellEdited", new JsonObject { ["id"] = id })!["edited"]!.AsArray());
         // A wall renamed is no move: the question as before.
         var side = (string)Read(f, id)["storeys"]![0]!["built"]!["walls"]!.AsObject().First().Value![0]!;
-        f.Run("element.rename", new JsonObject { ["id"] = side, ["name"] = "Mine" });
+        ShellLegacy.ByHand(f, "element.rename", new JsonObject { ["id"] = side, ["name"] = "Mine" });
         Op(f, id, new JsonObject { ["op"] = "knife", ["dir"] = "y", ["at"] = 3, ["storeyId"] = p });
         var c = f.Run("architecture.applyShell", new JsonObject { ["id"] = id, ["conflict"] = "ask" })!;
         Assert.Contains(c["conflict"]!.AsArray(), x => (string?)x!["id"] == side);

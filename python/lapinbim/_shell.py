@@ -142,7 +142,11 @@ class Shell:
         A wall on the footprint's side moved by hand pushes the side (the part its walls ran along). A free knife's wall moved
         off the 10 cm module: ``exact=True`` keeps the knife exactly there (to the millimetre, marked exact), ``exact=False``
         rounds it to the module; unsaid, it is rounded (and ``"ask"`` asks, ``offModule``). What it built is one group, named as
-        the shell and the same at every build: the answer's ``group`` is its id (decision 3811)."""
+        the shell and the same at every build: the answer's ``group`` is its id (decision 3811).
+
+        Since decision 3841 what a shell builds cannot be edited by hand (a command aimed at one of its elements is refused), so
+        ``on_conflict``, ``axes``, ``follow`` and ``exact`` only matter for a project saved before then, whose elements may have
+        been moved or changed by hand since their last build; they work as they always did."""
         args: dict[str, Any] = {"id": self.id, "conflict": on_conflict}
         if axes:
             args["axes"] = dict(axes)
@@ -178,7 +182,10 @@ class Shell:
         """The walls the last build made that were only moved by hand since: ``follows`` (on a free or offset knife: they move
         their knife on the next build; on the footprint's side, ``kind: side``: they push the side), ``axes`` (on an axis: the
         next build asks whether to move the axis) and ``offModule`` (a free knife would land off the 10 cm module: say ``exact``
-        to :meth:`build`). Each move is ``{wall, storeyId, kind, by, knife | side, axis | facing}``."""
+        to :meth:`build`). Each move is ``{wall, storeyId, kind, by, knife | side, axis | facing}``.
+
+        Kept for projects saved before decision 3841: a shell built since cannot have its walls moved by hand (the window and
+        the engine refuse it), so it answers nothing moved."""
         r = self._client().query("architecture.shellEdited", {"id": self.id}) or {}
         return {"follows": list(r.get("follows") or []), "axes": list(r.get("axes") or []), "offModule": bool(r.get("offModule"))}
 

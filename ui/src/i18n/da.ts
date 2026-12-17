@@ -42,6 +42,8 @@ export const DA: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "Et script viser en anden skal: dine ændringer i denne er ikke anvendt endnu, så den forbliver åben.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "Dine ændringer er ikke anvendt endnu, så de beholdes: anvend eller annuller dem, så følger skallen scriptet igen.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "Følger scriptet: hver ændring, det laver, tegnes her. Esc forlader; intet anvendes.",
+  "Updating…": "Opdaterer…",
+  "A script is editing the model: the house is built when you press Done.": "Et script redigerer modellen: huset bygges, når du trykker på Færdig.",
   "Walls moved by hand": "Manuelt flyttede vægge",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Bliver hvor den er placeret, eller hvor dens vægge er flyttet i hånden, på millimeteren; slået fra går den på 10 cm-modulet",
   "Exact (not on the 10 cm module)": "Præcis (ikke på 10 cm-modulet)",

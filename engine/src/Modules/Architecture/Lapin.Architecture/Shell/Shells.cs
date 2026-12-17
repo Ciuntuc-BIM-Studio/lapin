@@ -148,6 +148,8 @@ public static class Shells
             // shell (decision 3756); one on an axis asks (axes: {tag: move | keep}); the rest asked first, as a notebook's cells ask
             // (Replace / Keep mine / Stop): conflict "ask" answers {conflict: [...], axes: [...]} and changes nothing.
             var conflict = (string?)a["conflict"] ?? "replace";
+            // auto (edit mode's preview and Done, decision 3842): nothing asked; an older build's hand edits read once so it builds the same.
+            if (conflict == "auto") (conflict, a) = Auto(shell, a);
             var given = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : ShellModel.SpecOf(shell);
             var willBuild = !(a["build"] is JsonValue wb && wb.TryGetValue<bool>(out var wbv) && !wbv);
             var plan = Follow(ctx.Model, ctx.Services, shell, given, a);
@@ -171,6 +173,7 @@ public static class Shells
         {
             var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
             var conflict = (string?)a["conflict"] ?? "replace";
+            if (conflict == "auto") (conflict, a) = Auto(shell, a);
             var plan = Follow(ctx.Model, ctx.Services, shell, ShellModel.SpecOf(shell), a);
             if (conflict == "ask" && (plan.Edited.Count > 0 || plan.Unanswered.Count > 0 || plan.OffModule))
                 return new JsonObject { ["conflict"] = plan.Edited, ["axes"] = Moves(plan.Unanswered), ["follows"] = Moves(plan.Taken), ["offModule"] = plan.OffModule, ["built"] = false };
@@ -226,6 +229,27 @@ public static class Shells
             ctx.Remove(shell.Id);
             return null;
         });
+    }
+
+    /// <summary>
+    /// <c>conflict: "auto"</c> (docs/plan-shell-simple.md §2.3, decision 3842): what edit mode's live preview and Done send, never a
+    /// question. A shell built under the guard has nothing moved by hand to take back (its elements cannot be edited): nothing is
+    /// followed, and what changed by cascade is built again. An older build (no guard) has its hand edits read once so that it
+    /// builds the same: knives exactly where their walls were put, sides pushed, walls moved off an axis and anything else changed
+    /// by hand kept as they are. The answers the caller gave itself (axes, exact, follow) win.
+    /// </summary>
+    static (string Conflict, JsonObject Args) Auto(Entity shell, JsonObject a)
+    {
+        var args = (JsonObject)a.DeepClone();
+        args["conflict"] = null;
+        if (shell.Attrs["built"] == null || ShellGroups.Guarded(shell))
+        {
+            if (args["follow"] == null) args["follow"] = false;
+            return ("replace", args);
+        }
+        if (args["exact"] == null) args["exact"] = true;
+        if (args["axes"] == null) args["axes"] = "keep";
+        return ("keep", args);
     }
 
     /// <summary>A footprint given as one ring ([[x, y], …]) or several ([[[x, y], …], …]).</summary>
@@ -401,13 +425,15 @@ public static class Shells
         next = pushed;
         taken.AddRange(sides);
         var answers = a["axes"] as JsonObject;
+        // axes: "keep" | "move" answers every axis at once (decision 3842: edit mode's auto keeps an older build's walls where they were put).
+        var all = a["axes"] is JsonValue av && av.TryGetValue<string>(out var aw) ? aw : null;
         var onAxis = moves.Where(x => x.Kind == "axis" && x.Axis != null).ToList();
         var axisMoves = new List<ShellFollow.Move>();
         var unanswered = new List<ShellFollow.Move>();
         var keep = new List<string>();
         // An axis moved once, however many of its walls were moved (by the first of them); its walls built again on it.
         foreach (var g in onAxis.GroupBy(x => x.Axis!))
-            switch ((string?)answers?[g.Key])
+            switch ((string?)answers?[g.Key] ?? all)
             {
                 case "move": axisMoves.Add(g.First()); break;
                 case "keep": keep.AddRange(g.Select(x => x.Wall)); break;
@@ -452,6 +478,8 @@ public static class Shells
         attrs["built"] = new JsonObject
         {
             ["hash"] = hash, ["layout"] = LayoutName(shell.Id), ["hashes"] = hashes, ["kept"] = new JsonArray([.. kept.Select(x => (JsonNode)x)]),
+            // Built under the guard (decision 3841): its elements are changed through the shell only.
+            ["guard"] = true,
             // What each wall was built for, and its ends (decision 3756): a wall moved by hand goes back into its knife.
             ["walls"] = ShellFollow.Record(ctx.Model, read, [.. BuiltBy(ctx.Model, shell.Id).Where(e => !kept.Contains(e.Id))]),
         };
