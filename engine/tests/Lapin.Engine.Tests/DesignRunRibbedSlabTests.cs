@@ -165,6 +165,52 @@ public class DesignRunRibbedSlabTests
     }
 
     [Fact]
+    public void A_condition_the_ribs_already_fail_makes_the_conditions_row_a_finding_though_the_cross_ribs_are_not_stated()
+    {
+        // Ribs 1.6 m apart break 5.3.1(6) whatever the cross ribs are: the row is a known failure (1.6/1.5), so it counts as read, goes red and
+        // is not greyed as "not verified". Only a row that passes the conditions it reads is left unverified for the one it cannot.
+        var t = Loaded();
+        Ribs(t.F, t.Slab, spacing: 1.6, width: 0.1, flange: 0.15);
+        var row = Check(Surface(t.F, t.Slab), "concrete.ribConditions");
+        Assert.True((bool)row["done"]!);
+        Assert.False((bool)row["ok"]!);
+        Assert.Equal(1.6 / 1.5, (double)row["utilisation"]!, 4);
+        Assert.DoesNotContain(row["values"]!.AsArray(), v => ((string)v!["name"]!).StartsWith("cross rib"));
+    }
+
+    [Fact]
+    public void A_slab_too_shallow_for_its_bars_is_checked_as_a_solid_slab_and_the_note_says_so()
+    {
+        // 90 mm cover, a 8 mm stirrup and half a 16 mm bar take 106 mm from a face of the 200 mm slab: d = 94 mm is under d' = 106 mm, so a
+        // rib has no lever arm between its bars. The slab keeps its solid rows and says why, and the run does not fail.
+        var t = Loaded();
+        t.F.Run("analysis.setDesign", new JsonObject { ["cover"] = 0.09 });
+        Ribs(t.F, t.Slab);
+        var surface = Surface(t.F, t.Slab);
+        Assert.Empty(Keys(surface).Intersect(RibKeys));
+        Assert.Contains(surface["notes"]!.AsArray().Select(n => (string)n!), n => n.Contains("too shallow") && n.Contains("200 mm") && n.Contains("106 mm"));
+    }
+
+    [Theory]
+    [InlineData(0.0, true)]
+    [InlineData(90.0, true)]
+    [InlineData(180.0, true)]
+    [InlineData(30.0, false)]
+    [InlineData(45.0, false)]
+    [InlineData(135.0, false)]
+    public void Ribs_are_designed_along_x_or_along_y_and_an_oblique_way_is_checked_as_a_solid_slab_with_a_note(double angle, bool ribbed)
+    {
+        // A slab reports its bars in its x and y layers, so a rib at 30° would have its bars filed in a layer along neither of them. Until
+        // the output carries the ribs' direction, such a floor is checked as a solid slab and the note names the angle.
+        var t = Loaded();
+        Ribs(t.F, t.Slab, angle: angle);
+        var surface = Surface(t.F, t.Slab);
+        Assert.Equal(ribbed, Keys(surface).Intersect(RibKeys).Any());
+        if (!ribbed)
+            Assert.Contains(surface["notes"]!.AsArray().Select(n => (string)n!), n => n.Contains("ribs run at " + angle + "°") && n.Contains("along x or along y"));
+    }
+
+    [Fact]
     public void A_floors_shear_is_per_rib_and_its_deflection_is_the_span_the_ribs_lie_along()
     {
         var t = Loaded();

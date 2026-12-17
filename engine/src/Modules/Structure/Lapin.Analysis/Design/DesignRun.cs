@@ -946,7 +946,9 @@ public sealed class DesignRun
     /// <c>ribFlange</c>, <c>ribAngle</c>, <c>ribSpan</c>, <c>ribTransverse</c>, <c>ribBlocks</c>) one at a time over what its floor type
     /// gives (a beam-and-block floor's joists), the ribs' way else the short way of the outline's box (as a joist floor lays them), and
     /// their span else the slab's extent along them. Spacing, width and flange are needed together: a slab that names some and has no
-    /// type to give the rest is checked as a solid slab, and the note says so. Null with a note too when they do not make a section.
+    /// type to give the rest is checked as a solid slab, and the note says so. Null with a note too when they do not make a section, when
+    /// the slab is too shallow for its bars to have a lever arm, or when the ribs run along neither x nor y (a slab reports its bars along
+    /// those two only, so the ribs' bars of an oblique floor would be filed in a layer they do not lie in).
     /// </summary>
     static (RibInput? Ribs, string? Note) RibsOf(IModelView m, ConcreteValues c, string sourceId, AnalyticalShell? source, double depth)
     {
@@ -959,16 +961,20 @@ public sealed class DesignRun
                 : null);
         if (bw >= sp || hf >= depth)
             return (null, $"The slab's ribs do not make a section (the width {Checks.F(bw * 1000, "0.#")} mm must be under the spacing {Checks.F(sp * 1000, "0.#")} mm and the flange {Checks.F(hf * 1000, "0.#")} mm under the overall depth {Checks.F(depth * 1000, "0.#")} mm), so it is checked as a solid slab.");
-        var blocks = (string?)own?[DesignSettings.RibBlocksKey] is { } yn ? yn == "yes" : type?.PermanentBlocks ?? false;
+        var section = new RibSection(sp, bw, hf, depth, (string?)own?[DesignSettings.RibBlocksKey] is { } yn ? yn == "yes" : type?.PermanentBlocks ?? false);
+        if (!RibbedSlab.Designable(section, c))
+            return (null, $"The slab is too shallow for its ribs' bars: the {Checks.F(depth * 1000, "0.#")} mm slab's bars lie {Checks.F(c.Edge * 1000, "0.#")} mm from a face (cover, stirrup and half a bar), so a rib has no lever arm between them (6.1), and it is checked as a solid slab.");
         var outline = source?.Outline;
         var angle = DesignSettings.Num(own, "ribAngle") ?? type?.Angle
             ?? (outline is { Count: > 0 } o && o.Max(q => q.X) - o.Min(q => q.X) > o.Max(q => q.Y) - o.Min(q => q.Y) + 1e-9 ? 90 : 0);
+        if (!RibbedSlab.OnAxis(angle))
+            return (null, $"The slab's ribs run at {Checks.F(angle, "0.##")}° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.");
         var (cos, sin) = (Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
         var span = DesignSettings.Num(own, "ribSpan")
             ?? (outline is { Count: > 0 } ol ? ol.Max(q => q.X * cos + q.Y * sin) - ol.Min(q => q.X * cos + q.Y * sin) : 0);
         var system = (string?)own?["system"] is { } given && DesignSettings.Systems.Contains(given) ? given : "simple";
         var name = system switch { "cantilever" => "cantilever", "end" => "end span of a continuous slab", "interior" => "interior span", "flat" => "flat slab", _ => "simply supported" };
-        return (new RibInput(new RibSection(sp, bw, hf, depth, blocks), angle, span, name, c.Ndp.KOf(system), DesignSettings.Num(own, "ribTransverse")), null);
+        return (new RibInput(section, angle, span, name, c.Ndp.KOf(system), DesignSettings.Num(own, "ribTransverse")), null);
     }
 
     /// <summary>

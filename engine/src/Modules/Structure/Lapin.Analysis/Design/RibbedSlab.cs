@@ -73,7 +73,9 @@ public static class RibbedSlab
     /// The bars of a rib in sagging for its moment <paramref name="mRib"/> (kN·m): the flange is in compression, so the section is a
     /// rectangle the width of the spacing while the stress block stays in the flange (the books' "by inspection, the neutral axis is in
     /// the flange"), else a T: the flange's outstands take their block at its own arm, the web the rest as a rectangle (doubly
-    /// reinforced past K'). <paramref name="d"/> and <paramref name="d2"/> are the depths of the tension and compression bars.
+    /// reinforced past K'). The block never goes deeper than its ductility limit λ·xu,max·d: where that limit is already inside the flange
+    /// the section stays the rectangle at any moment (past K' it takes compression bars), so the bars do not jump as the moment
+    /// crosses the flange's own resistance. <paramref name="d"/> and <paramref name="d2"/> are the depths of the tension and compression bars.
     /// </summary>
     public static RibBending Sagging(double mRib, RibSection s, double d, double d2, ConcreteValues c)
     {
@@ -81,12 +83,21 @@ public static class RibbedSlab
         if (mRib <= 0) return new(0, 0, 0, z, true);
         var stress = c.BlockRatio * c.Fck / 1000;
         var mFlange = stress * s.Spacing * s.Flange * (d - s.Flange / 2);
-        if (mRib <= mFlange) return new(a, a2, k, z, true);
+        if (mRib <= mFlange || c.Lambda * c.XuMax * d <= s.Flange) return new(a, a2, k, z, true);
         var arm = d - s.Flange / 2;
         var m1 = stress * (s.Spacing - s.Width) * s.Flange * arm;
         var web = ConcreteDesign.Bending(mRib - m1, s.Width, d, d2, c);
         return new(m1 / (c.Fyd * arm) + web.As, web.As2, k, web.Z, false);
     }
+
+    /// <summary>
+    /// Whether a rib's bars have a lever arm (6.1): the tension bars' depth d = h − edge must lie under the compression bars' edge distance d'
+    /// = edge (cover, stirrup and half a bar), or d − d' is not above 0 and the doubly reinforced section has no bars to find.
+    /// </summary>
+    public static bool Designable(RibSection s, ConcreteValues c) => s.Depth - c.Edge > c.Edge;
+
+    /// <summary>Whether the ribs run along x or along y (to 0.01°), the two ways a slab reports its bars in.</summary>
+    public static bool OnAxis(double angleDegrees) => Math.Abs(Math.IEEERemainder(angleDegrees, 90)) < 0.01;
 
     /// <summary>The bars of a rib in hogging: the flange is in tension, so the rectangle is the rib's web alone (as a T-beam's hogging).</summary>
     public static RibBending Hogging(double mRib, RibSection s, double d, double d2, ConcreteValues c)
@@ -121,12 +132,16 @@ public static class RibbedSlab
     /// A ribbed slab's reinforcement and checks from its nodes' moments and shears (a metre, in the slab's axes, the +z face in
     /// tension positive): at each node the bars a rib needs in each combination along the ribs' way, the layers the slab reports a metre
     /// (the ribs' bars over their spacing along the ribs' way, the flange's minimum across), and the four checks. Where the ribs run
-    /// closer to y than to x the ribs' layers are the y ones.
+    /// along y the ribs' layers are the y ones. A rib that is not <see cref="Designable"/>, or that runs along neither axis (a slab reports
+    /// its bars along x and along y only, so an oblique rib's would be filed in a layer along neither), is refused with an
+    /// <see cref="ArgumentException"/>: the caller checks the slab as a solid one.
     /// </summary>
     public static (double[][] Layers, List<Check> Checks) Design(RibInput r, ConcreteValues c, int[] nodes, int[] idx, HashSet<int> supported,
         IReadOnlyList<ShellForces[]> nodal, IReadOnlyList<(string Key, string Name)> sets)
     {
         var s = r.Section;
+        if (!Designable(s, c)) throw new ArgumentException($"A {s.Depth * 1000:0.#} mm rib has no lever arm for bars {c.Edge * 1000:0.#} mm from its faces.", nameof(r));
+        if (!OnAxis(r.AngleDegrees)) throw new ArgumentException($"Ribs at {r.AngleDegrees}° run along neither x nor y.", nameof(r));
         var n = idx.Length;
         var (cos, sin) = (Math.Cos(r.AngleDegrees * Math.PI / 180), Math.Sin(r.AngleDegrees * Math.PI / 180));
         var d = s.Depth - c.Edge;
@@ -136,6 +151,9 @@ public static class RibbedSlab
         var top = new double[n];
         var worstSag = (M: 0.0, Set: -1, K: 0.0);
         var worstHog = (M: 0.0, Set: -1, K: 0.0);
+        // The most tension bars a rib needs in either face (the floor of As,min), and the combination that needs them.
+        var sagTension = (As: asMin, Set: -1);
+        var hogTension = (As: asMin, Set: -1);
         var worstV = (Util: 0.0, V: 0.0, Vrd: 0.0, Set: -1);
         for (var j = 0; j < n; j++)
         {
@@ -149,6 +167,8 @@ public static class RibbedSlab
                 var hog = Hogging(Math.Max(0, mu) * s.Spacing, s, d, c.Edge, c);
                 b = Math.Max(b, Math.Max(sag.As, hog.As2));
                 t = Math.Max(t, Math.Max(hog.As, sag.As2));
+                if (sag.As > sagTension.As) sagTension = (sag.As, si);
+                if (hog.As > hogTension.As) hogTension = (hog.As, si);
                 if (-mu * s.Spacing > worstSag.M) worstSag = (-mu * s.Spacing, si, sag.K);
                 if (mu * s.Spacing > worstHog.M) worstHog = (mu * s.Spacing, si, hog.K);
                 // Off the supports' lines, where the slab hands its shear over (the nodes' values there are the mesh's singularity).
@@ -186,13 +206,20 @@ public static class RibbedSlab
             shown.Add(new(key.Item2, x.Limit, x.Unit));
         }
         var stated = r.TransverseClear is not null;
+        // A condition the slab already fails is a finding whether or not the cross ribs are stated; the row is left unverified only when
+        // what it can read passes and the condition it cannot read might not.
+        var failed = conditions.Any(x => !x.Ok);
         checks.Add(new Check("concrete.ribConditions", "Ribbed slab taken as a slab", $"{norm} 5.3.1(6)", conditions.Max(x => x.Utilisation), shown,
             "A ribbed slab need not be treated as discrete ribs where the ribs are at most " + F(ndp.RibSpacingMax, "0.###") + " m apart, their depth below the flange at most "
             + F(ndp.RibDepthRatio, "0.###") + " their width, the flange at least " + F(ndp.RibFlangeFraction, "0.###") + " of the clear distance or " + F(1000 * (s.PermanentBlocks ? ndp.RibFlangeMinBlocks : ndp.RibFlangeMin), "0") + " mm"
             + (s.PermanentBlocks ? " (permanent blocks)" : "") + ", and the cross ribs at most " + F(ndp.RibTransverseRatio, "0.###") + " the overall depth apart (clear). Utilisation: the largest of value over limit."
-            + (stated ? "" : " The cross ribs' clear spacing is not stated (the slab's cross-rib design value), so that condition is not read and the row is not verified."), stated));
+            + (stated ? "" : " The cross ribs' clear spacing is not stated (the slab's cross-rib design value), so that condition is not read"
+                + (failed ? "; a condition read already fails." : " and the row is not verified.")), stated || failed));
 
-        var sagSet = worstSag.Set >= 0 ? sets[Math.Min(worstSag.Set, sets.Count - 1)] : default;
+        // The face that needs the most tension bars governs the row, and its combination is the one named; where no moment needs more than
+        // As,min no combination is.
+        var governing = hogTension.As > sagTension.As ? hogTension : sagTension;
+        var governingSet = governing.Set >= 0 ? sets[Math.Min(governing.Set, sets.Count - 1)] : default;
         var maxB = bottom.Length > 0 ? bottom.Max() : asMin;
         var maxT = top.Length > 0 ? top.Max() : asMin;
         checks.Add(new Check("concrete.ribBars", "Rib reinforcement", $"{norm} 6.1, 9.2.1.1", (maxB + maxT) / asMax,
@@ -200,8 +227,8 @@ public static class RibbedSlab
              new("As bottom", maxB * 1e4, "cm²/rib"), new("As top", maxT * 1e4, "cm²/rib"), new("As,min", asMin * 1e4, "cm²/rib"), new("As,max", asMax * 1e4, "cm²/rib"),
              new("s", s.Spacing, "m"), new("bw", s.Width, "m"), new("hf", s.Flange, "m"), new("d", d, "m")],
             "The slab's moments a metre about the ribs' axis times the rib spacing; sagging as a T-section on the spacing (the stress block in the flange is a rectangle), hogging on the web alone. "
-            + "The slab stays a solid shell for its weight and stiffness. Utilisation: the bars needed over As,max = 0.04 Ac of the rib's strip.")
-        { Combination = worstSag.Set >= 0 ? sagSet.Key : null, CombinationName = worstSag.Set >= 0 ? sagSet.Name : null, X = 0 });
+            + "The slab stays a solid shell for its weight and stiffness. Utilisation: the bars needed over As,max = 0.04 Ac of the rib's strip; the combination named is the one whose face needs the most tension bars.")
+        { Combination = governing.Set >= 0 ? governingSet.Key : null, CombinationName = governing.Set >= 0 ? governingSet.Name : null, X = 0 });
 
         if (worstV.Set >= 0)
         {
@@ -212,11 +239,14 @@ public static class RibbedSlab
         }
 
         var ratio = r.Span / d;
-        var limit = SpanDepth(s, maxB, d, r.K, c);
+        // 7.4.2's ρ counts the tension bars of the span (the sagging face), at the support of a cantilever; a rib that never sags is read at its support.
+        // The compression bars a support or a heavy span needs are no part of it.
+        var tension = r.System == "cantilever" || worstSag.Set < 0 ? hogTension.As : sagTension.As;
+        var limit = SpanDepth(s, tension, d, r.K, c);
         checks.Add(new Check("concrete.ribDeflection", "Rib deflection (span/depth)", $"{norm} 7.4.2, eq. 7.16", ratio / limit,
-            [new("L", r.Span, "m"), new("L/d", ratio, ""), new("limit", limit, ""), new("K", r.K, ""), new("ρ", maxB / (s.Spacing * d) * 100, "%"),
+            [new("L", r.Span, "m"), new("L/d", ratio, ""), new("limit", limit, ""), new("K", r.K, ""), new("ρ", tension / (s.Spacing * d) * 100, "%"),
              new("ρ0", Math.Sqrt(c.FckMpa) * 0.1, "%"), new("b/bw", s.FlangeRatio, "")],
-            $"{r.System} (Table 7.4N); ρ over the rib spacing and d, with the factor {F(SpanDepthFactor(s, ndp), "0.###")} for b/bw above {F(ndp.RibWideFlangeRatio, "0.###")} (7.4.2(2)); without the 310/σs and long-span factors (7.17)."));
+            $"{r.System} (Table 7.4N); ρ over the rib spacing and d, with the factor {F(SpanDepthFactor(s, ndp), "0.###")} for b/bw above {F(ndp.RibWideFlangeRatio, "0.###")} (7.4.2(2)); without the 310/σs and long-span factors (7.17). ρ is the tension bars of the sagging face (of the hogging one for a cantilever, or a rib that never sags)."));
         return (layers, checks);
     }
 }

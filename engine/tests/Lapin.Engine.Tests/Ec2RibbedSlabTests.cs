@@ -1,4 +1,5 @@
 using Lapin.Analysis.Design;
+using Lapin.Analysis.Solver;
 
 namespace Lapin.Engine.Tests;
 
@@ -274,5 +275,111 @@ public class Ec2RibbedSlabTests
         Assert.Equal(10, p.RibTransverseRatio);
         Assert.Equal(3, p.RibWideFlangeRatio);
         Assert.Equal(0.8, p.RibWideFlangeFactor);
+    }
+
+    [Fact]
+    public void Clause_6_1_a_rib_just_over_the_flanges_moment_has_the_bars_of_the_rectangle_when_its_stress_block_stays_in_the_flange()
+    {
+        // A 100 mm flange on a 500 mm spacing, 300 mm deep, C25/30, d = 254 mm, d' = 46 mm: the flange alone resists
+        // M = η αcc fck/γc s hf (d − hf/2) = 16667 × 0.5 × 0.1 × 0.204 = 170.0 kN·m a rib. The stress block at its limit, λ x = 0.8 × 0.45 × d =
+        // 91.4 mm, is still inside the 100 mm flange, so above 170.0 the section stays the rectangle of the spacing, doubly reinforced past
+        // K' = 0.1968 (K = 0.2108): As' = (K − K') fck s d²/(fyd (d − d')) = 124.85 mm², and the bars do not jump with the moment.
+        var s = new RibSection(0.5, 0.12, 0.10, 0.30);
+        var below = RibbedSlab.Sagging(169.99983, s, 0.254, 0.046, C25);
+        var above = RibbedSlab.Sagging(170.00017, s, 0.254, 0.046, C25);
+        Assert.True(below.InFlange);
+        Assert.True(above.InFlange);
+        Assert.InRange(below.As2 * 1e6, 124.83, 124.87);
+        Assert.InRange(above.As2 * 1e6, 124.83, 124.87);
+        Assert.InRange(below.As * 1e6, 1877.3, 1877.6);
+        Assert.InRange(above.As * 1e6, 1877.3, 1877.6);
+        // A thinner flange (50 mm) is below the block's limit depth: there the T-section split of the book applies, as above.
+        Assert.False(RibbedSlab.Sagging(170.00017, new RibSection(0.5, 0.12, 0.05, 0.30), 0.254, 0.046, C25).InFlange);
+    }
+
+    [Theory]
+    [InlineData(0.23, true)]
+    [InlineData(0.10, true)]
+    [InlineData(0.09, false)]
+    [InlineData(0.05, false)]
+    public void Clause_6_1_a_rib_is_designed_only_where_its_bars_lie_below_the_compression_bars_edge_distance(double depth, bool designable)
+    {
+        // The edge distance 30 + 8 + 8 = 46 mm (cover, stirrup, half a 16 mm bar) is d' of the compression bars and h − d of the tension
+        // bars: the effective depth d = h − 46 mm must be over d', or there is no lever arm between them (d − d' ≤ 0).
+        Assert.Equal(designable, RibbedSlab.Designable(new RibSection(0.5, 0.1, 0.05, depth), C25));
+    }
+
+    [Fact]
+    public void Clause_6_1_a_rib_too_shallow_for_its_bars_is_refused_and_not_designed_to_a_negative_lever_arm()
+    {
+        var input = new RibInput(new RibSection(0.5, 0.1, 0.05, 0.09), 0, 4, "simple", 1.0, null);
+        var f = new ShellForces(0, 0, 0, -20, 0, 0, 0, 0);
+        Assert.Throws<ArgumentException>(() => RibbedSlab.Design(input, C25, [0], [0], [], [[f]], [("c", "C")]));
+    }
+
+    static List<Check> RibChecks(RibSection s, double angle, params ShellForces[][] sets) =>
+        RibbedSlab.Design(new RibInput(s, angle, 4, "simple", 1.0, 3.0), C25, Enumerable.Range(0, sets[0].Length).ToArray(), Enumerable.Range(0, sets[0].Length).ToArray(), [],
+            sets, sets.Select((_, i) => ($"c{i}", $"Set {i}")).ToList()).Checks;
+
+    static double Rho(List<Check> checks) => checks.Single(c => c.Key == "concrete.ribDeflection").Values.Single(v => v.Name == "ρ").Value;
+
+    [Fact]
+    public void Clause_7_4_2_the_ribs_rho_is_the_tension_bars_of_the_sagging_face_and_not_the_compression_bars_a_support_needs()
+    {
+        // The JRC-like rib 500 mm apart, 120 mm wide, a 50 mm flange, 300 mm deep (d = 254 mm), C25/30. A midspan of 30 kN·m a rib (60 kN·m/m)
+        // is a rectangle on the spacing: K = 0.0372, As = 279.69 mm², ρ = As/(s d) = 0.2202 %. A support of 100 kN·m a rib hogs on the web
+        // alone: K = 0.5167 is past K' = 0.1968, so its compression bars below, As' = 684.6 mm², are no tension bars of the span and must
+        // not enter ρ of the span's deflection check.
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        ShellForces M(double mx) => new(0, 0, 0, mx, 0, 0, 0, 0);
+        var checks = RibChecks(s, 0, new[] { M(-60), M(200) });
+        Assert.Equal(0.2202, Rho(checks), 4);
+    }
+
+    [Fact]
+    public void Clause_7_4_2_a_rib_that_only_hogs_takes_rho_from_its_top_bars_as_a_cantilever_does()
+    {
+        // 15 kN·m a rib hogging on the 120 mm web, d = 254 mm: K = 0.0775, As = 144.80 mm² on top, ρ = As/(s d) = 0.1140 %; the bottom
+        // bars are only the 40.65 mm² minimum (0.0320 %), which the deflection of a hogging-only rib is not read from.
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        var checks = RibChecks(s, 0, new[] { new ShellForces(0, 0, 0, 30, 0, 0, 0, 0) });
+        Assert.Equal(0.1140, Rho(checks), 4);
+    }
+
+    [Fact]
+    public void Clause_7_4_2_a_cantilevers_rho_is_read_at_its_support_though_a_node_of_the_mesh_sags_beside_it()
+    {
+        // The same rib as above as a cantilever (K = 0.4): its support hogs 15 kN·m a rib (As = 144.80 mm², ρ = 0.1140 %) and a node of the
+        // mesh sags 30 kN·m a rib (As = 279.69 mm², ρ = 0.2202 %): 7.4.2(1) reads a cantilever's ρ at its support, so it is the first.
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        var forces = new[] { new ShellForces(0, 0, 0, 30, 0, 0, 0, 0), new ShellForces(0, 0, 0, -60, 0, 0, 0, 0) };
+        var checks = RibbedSlab.Design(new RibInput(s, 0, 2, "cantilever", 0.4, 3.0), C25, [0, 1], [0, 1], [], [forces], [("c0", "Set 0")]).Checks;
+        Assert.Equal(0.1140, Rho(checks), 4);
+    }
+
+    [Fact]
+    public void Clause_6_1_ribs_along_neither_axis_are_refused_for_their_bars_would_be_filed_in_the_wrong_layer()
+    {
+        var f = new ShellForces(0, 0, 0, -20, 0, 0, 0, 0);
+        var oblique = new RibInput(new RibSection(0.5, 0.1, 0.05, 0.3), 30, 4, "simple", 1.0, null);
+        Assert.Throws<ArgumentException>(() => RibbedSlab.Design(oblique, C25, [0], [0], [], [[f]], [("c", "C")]));
+        Assert.True(RibbedSlab.OnAxis(90));
+        Assert.True(RibbedSlab.OnAxis(180));
+        Assert.True(RibbedSlab.OnAxis(89.999));
+        Assert.False(RibbedSlab.OnAxis(89.9));
+    }
+
+    [Fact]
+    public void Clause_6_1_the_rib_bars_row_names_the_combination_of_the_face_that_needs_the_most_tension_bars()
+    {
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        ShellForces M(double mx) => new(0, 0, 0, mx, 0, 0, 0, 0);
+        string? Combination(List<Check> checks) => checks.Single(c => c.Key == "concrete.ribBars").Combination;
+        // 30 kN·m a rib sagging (279.7 mm²) in set 0 and 100 kN·m a rib hogging (the web alone: 1105 mm² on top) in set 1: the top bars govern.
+        Assert.Equal("c1", Combination(RibChecks(s, 0, new[] { M(-60), M(0) }, new[] { M(0), M(200) })));
+        // 80 kN·m sagging (the flange alone resists 95 kN·m: a rectangle, 788 mm²) against 15 kN·m hogging (144.8 mm²): the bottom bars govern.
+        Assert.Equal("c0", Combination(RibChecks(s, 0, new[] { M(-160), M(0) }, new[] { M(0), M(30) })));
+        // A hogging-only rib has no sagging combination: the row still names the one that hogs most.
+        Assert.Equal("c1", Combination(RibChecks(s, 0, new[] { M(0), M(10) }, new[] { M(0), M(30) })));
     }
 }
