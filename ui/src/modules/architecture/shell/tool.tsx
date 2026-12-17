@@ -3,14 +3,14 @@
  * Blender's. In model mode the plan shows the built walls, floors and rooms, and the shell only as a thin outline with its name.
  * The tool (or Tab on an element the shell built) enters edit mode: an edit scope (the model faded, nothing else picked) with a
  * contextual ribbon tab, *Shell*, the abstract model drawn over the plan (the storey's footprint, its sides, the storey below as a
- * ghost, the axes, terraces and cantilevers) and the transformation stack in place of Properties. Edits change a draft only
- * (`architecture.shellOp`, a query): nothing in the model changes while editing. Leaving edit mode (Done, Esc, Tab or Apply)
- * applies the draft in one undo step (`architecture.applyShell`: the same GlobalIds, nothing rebuilt when unchanged); Cancel
- * leaves without applying.
+ * ghost, the axes, terraces and cantilevers) and the transformation stack in place of Properties. Edits change a draft
+ * (`architecture.shellOp`, a query), and a moment after each one the draft is built into the model behind the schema (the live
+ * preview, docs/plan-shell-simple.md §2.4, decision 3843: preview.ts), inside one step held open on the engine. Done (Esc, Tab)
+ * keeps it as one undo step; Cancel takes it back, the model and its GlobalIds as before edit mode. Ctrl+Z steps back the draft.
  */
 
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Box, Check, Eye, EyeOff, Hammer, Link2, ListChecks, Palette, PenLine, PencilRuler, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
+import { Box, Check, Eye, EyeOff, Link2, ListChecks, Palette, PenLine, PencilRuler, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
 import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../../../engine/session';
 import type { PlanOverlayProps, RibbonTabDef, ToolDef } from '../../../platform/module';
@@ -20,8 +20,7 @@ import { builtIds, useBuiltModel } from './builtModel';
 import { addGroupKind } from '../../../platform/groups';
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
-import { ask } from '../../../shell/AskBox';
-import { asks, followAnswers, followFields, followMessage, type ShellAsked, type ShellMove } from './follow';
+import { createPreview, type Preview, type PreviewStatus } from './preview';
 import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
 import { followAction, readShow, showAction, storeyIndex, type ShowRequest } from './show';
 import { notify } from '../../../app/store';
@@ -29,7 +28,7 @@ import { refreshRibbon } from '../../../platform/ribbonTick';
 import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridge';
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
-import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, roleOp, SHELL_ROLES, sideParts, splitAt, type DiagonalGrip, type ShellBrush } from './edit';
+import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, roleOp, SHELL_ROLES, sideParts, splitAt, undoDraft, type DiagonalGrip, type DraftHistory, type ShellBrush } from './edit';
 import { bandsLine, cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
@@ -67,11 +66,16 @@ interface ShellState {
    * changes, while the draft has no edits of the user's own; left without applying when it has none.
    */
   follow: boolean;
+  /** The drafts before this one and those undone (Ctrl+Z / Ctrl+Y in edit mode, decision 3844). */
+  history: DraftHistory<ShellSpec>;
+  /** The live preview's state: building, waiting for a script's step to end, or a build refused. */
+  building: PreviewStatus;
 }
 
 export const useShell = create<ShellState>(() => ({
   shellId: null, spec: null, kept: '', read: null, storey: 0, selected: null, message: null, above: false,
   step: 'body', knife: null, every: false, proposal: null, space: null, brush: 'glazed', splits: {}, part: null, follow: false,
+  history: { back: [], forward: [] }, building: 'idle',
 }));
 
 // The ribbon's greyed tools (Reset to below) follow the draft, not only the selection (decision 3751).
@@ -100,8 +104,11 @@ export async function adjustShell(): Promise<void> {
 
 /** Adjust's proposal kept as the draft (still applied only on leaving edit mode). */
 export function acceptAdjust() {
-  const p = useShell.getState().proposal;
-  if (p) useShell.setState({ spec: p.spec, read: p.read, proposal: null });
+  const st = useShell.getState();
+  const p = st.proposal;
+  if (!p) return;
+  useShell.setState({ spec: p.spec, read: p.read, proposal: null, ...(st.spec ? { history: recordDraft(st.history, st.spec) } : {}) });
+  livePreview(p.spec);
 }
 
 export const shellEditOn = () => useScope.getState().scope?.kind === SCOPE;
@@ -129,7 +136,10 @@ export async function shellOp(op: Record<string, unknown>): Promise<boolean> {
     const r = await engine.call<{ spec: ShellSpec; read: ShellRead }>('doc.query', { name: 'architecture.shellOp', args: { id: shellId, spec, op } });
     // A footprint changed renumbers its sides: the split points (kept by side) go with it.
     const reshaped = ['push', 'outline', 'reset', 'values', 'source'].includes(String(op.op));
-    useShell.setState({ spec: r.spec, read: r.read, message: null, proposal: null, ...(reshaped ? { splits: {}, part: null, selected: null } : {}) });
+    const moved = JSON.stringify(r.spec) !== JSON.stringify(spec);
+    useShell.setState({ spec: r.spec, read: r.read, message: null, proposal: null, ...(reshaped ? { splits: {}, part: null, selected: null } : {}),
+      ...(moved ? { history: recordDraft(useShell.getState().history, spec) } : {}) });
+    if (moved) livePreview(r.spec);
     return true;
   } catch (e) {
     useShell.setState({ message: errorOf(e) });
@@ -154,7 +164,9 @@ export async function editShell(id?: string | null, follow?: { storey: string | 
   if (!read) return false;
   const viewStorey = useUi.getState().storeyId;
   const at = storeyIndex(read.storeys, follow?.storey ?? null, viewStorey, 0);
-  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at, selected: null, message: null, knife: null, proposal: null, splits: {}, part: null, follow: !!follow });
+  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at, selected: null, message: null, knife: null, proposal: null, splits: {}, part: null, follow: !!follow,
+    history: { back: [], forward: [] }, building: 'idle' });
+  preview = makePreview(shellId);
   enterScope({
     id: 'shell:' + shellId, kind: SCOPE, label: read.name,
     includes: () => false,
@@ -163,7 +175,11 @@ export async function editShell(id?: string | null, follow?: { storey: string | 
     properties: ShellPanel,
     tab: SHELL_TAB,
     // Following a script with nothing of the user's own: left as it is (the script applies its own edits).
-    onDone: () => { const s = useShell.getState(); return s.follow && !changed(s.spec, s.kept) ? undefined : applyShell(); },
+    onDone: () => doneShell(),
+    // Ctrl+Z / Ctrl+Y step through the draft (decision 3844); with no draft to go back to, the project's own undo is not run
+    // while the preview's step is open (it would be refused), and runs as usual before the first gesture.
+    undo: () => stepDraft('back'),
+    redo: () => stepDraft('forward'),
   });
   if (follow) showStoreyInPlan(read.storeys[at]?.storeyId ?? null);
   else await takeMovesIn(shellId);
@@ -247,53 +263,86 @@ function listenShow(): void {
   useScope.subscribe((s) => { if (s.scope?.kind !== SCOPE && useShell.getState().follow) useShell.setState({ follow: false }); });
 }
 
-/** The draft applied (one undo step) and built from the footprints; nothing rebuilt when it is what was built. */
-type Applied = ({ built?: boolean; counts?: Record<string, number>; warnings?: string[]; followed?: ShellMove[]; axesMoved?: ShellMove[] } & ShellAsked) | null;
+/** The live preview of this edit-mode session (decision 3843): its builds held in one engine step until Done or Cancel. */
+let preview: Preview<ShellSpec> | null = null;
 
-const storeyName = (id: string) => useShell.getState().read?.storeys.find((s) => s.storeyId === id)?.name ?? useSession.getState().nodes.get(id)?.name ?? id;
-
-export async function applyShell(build = true): Promise<void> {
-  const { shellId, spec } = useShell.getState();
-  if (!shellId || !spec) return;
-  let r = await execute('architecture.applyShell', { id: shellId, spec, build, conflict: 'ask' }) as Applied;
-  // Walls moved by hand (decisions 3756, 3771): a wall on an axis asks Move the axis / Keep the wall, knives moved off the module
-  // whether to stay exact, the rest changed by hand Replace / Keep mine; the walls that follow their knives by themselves are listed.
-  if (asks(r)) {
-    const a = await ask(t('Changed by hand since the last build'), followFields(r!), { message: followMessage(r!, storeyName) });
-    if (!a) { useShell.setState({ message: t('Stopped: nothing was applied.') }); return; }
-    r = await execute('architecture.applyShell', { id: shellId, spec, build, ...followAnswers(a) }) as Applied;
-  }
-  if (!r) return;
-  const made = Object.entries(r.counts ?? {}).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${k}`).join(', ');
-  const moved = (r.followed?.length ?? 0) + (r.axesMoved?.length ?? 0);
-  useShell.setState({
-    kept: JSON.stringify(spec),
-    message: (r.built ? `${t('Built')}${made ? `: ${made}` : ''}.` : t('Nothing to build: the model is what the shell makes.'))
-      + (moved ? ` ${t('Walls moved by hand taken back')}: ${moved}.` : ''),
+function makePreview(shellId: string): Preview<ShellSpec> {
+  return createPreview<ShellSpec>({
+    begin: async () => { try { await engine.call('doc.begin', { label: 'Apply shell' }); return true; } catch { return false; } },
+    apply: async (spec) => {
+      const r = await execute('architecture.applyShell', { id: shellId, spec, conflict: 'auto' });
+      if (r == null) { useShell.setState({ message: useSession.getState().error ?? null }); return false; }
+      if (useShell.getState().shellId === shellId) await readDraft();
+      return true;
+    },
+    commit: async () => { await engine.call('doc.commit'); },
+    rollback: async () => { await engine.call('doc.rollback'); },
+    status: (building) => useShell.setState({ building,
+      ...(building === 'blocked' ? { message: t('A script is editing the model: the house is built when you press Done.') } : {}) }),
   });
-  await readDraft();
+}
+
+/** A gesture changed the draft: the house behind the schema built from it a moment later (not while following a script untouched). */
+function livePreview(spec: ShellSpec): void {
+  const s = useShell.getState();
+  if (!preview || !shellEditOn() || (s.follow && !changed(spec, s.kept))) return;
+  preview.schedule(spec);
+}
+
+/** Ctrl+Z / Ctrl+Y in edit mode: the draft before (or after) this one, built again by the preview. */
+function stepDraft(way: 'back' | 'forward'): boolean {
+  const s = useShell.getState();
+  if (!s.spec) return false;
+  const r = way === 'back' ? undoDraft(s.history, s.spec) : redoDraft(s.history, s.spec);
+  if (!r) return !!preview?.open;
+  useShell.setState({ spec: r.spec, history: r.history, proposal: null, selected: null, knife: null, part: null, splits: {}, message: null });
+  void readDraft();
+  livePreview(r.spec);
+  return true;
 }
 
 /**
- * Edit mode opened on a shell whose walls were moved by hand (decision 3771): the moves taken into the draft (`shellOp {op:
- * "follow"}`), so the abstract model shows the knives and sides where the walls are; knives that would leave the module ask first.
+ * Done (Esc, Tab, the ribbon): the last draft built and the preview's step kept as one undo step (*Apply shell*). With no step
+ * (nothing built yet, or a script held the engine) the draft is applied as one command, as before; nothing is rebuilt when it is
+ * what was built. Following a script with nothing of the user's own: left as it is.
+ */
+export async function doneShell(): Promise<void> {
+  const { shellId, spec, follow, kept } = useShell.getState();
+  const p = preview;
+  preview = null;
+  if (!shellId || !spec) { await p?.cancel(); return; }
+  if (follow && !changed(spec, kept) && !p?.open) return;
+  const had = p ? await p.done(spec) : false;
+  if (!had) await execute('architecture.applyShell', { id: shellId, spec, conflict: 'auto' });
+  useShell.setState({ kept: JSON.stringify(spec), history: { back: [], forward: [] } });
+}
+
+/**
+ * Edit mode opened on a shell built before the guard whose walls were moved by hand (decisions 3771, 3842): the moves taken into
+ * the draft at once and exactly, so the schema shows the knives and sides where the walls are and the house builds the same.
  */
 async function takeMovesIn(shellId: string): Promise<void> {
-  const r = await query<ShellAsked & { edited?: unknown[] }>('architecture.shellEdited', { id: shellId });
+  const r = await query<{ follows?: unknown[] }>('architecture.shellEdited', { id: shellId });
   if (!r?.follows?.length) return;
-  let exact = false;
-  if (r.offModule) {
-    const a = await ask(t('Walls moved by hand'), followFields({ offModule: true }), { message: followMessage({ follows: r.follows }, storeyName) });
-    exact = a?.exact === 'exact';
-  }
-  if (await shellOp({ op: 'follow', exact })) useShell.setState({ message: followMessage({ follows: r.follows }, storeyName) });
+  if (await shellOp({ op: 'follow', exact: true })) useShell.setState({ message: `${t('Walls moved by hand taken back')}: ${r.follows.length}.` });
 }
 
 /** Edit mode left without applying the draft. */
 export async function cancelShell(): Promise<void> {
-  useShell.setState({ spec: null, message: null, selected: null, follow: false });
+  const p = preview;
+  preview = null;
+  await p?.cancel();
+  useShell.setState({ spec: null, message: null, selected: null, follow: false, history: { back: [], forward: [] } });
   await exitScope(false);
 }
+
+// Edit mode left another way (another edit scope opened over it): what the preview built is kept, as Done keeps it.
+useScope.subscribe((s, was) => {
+  if (was.scope?.kind !== SCOPE || s.scope?.kind === SCOPE || !preview) return;
+  const p = preview;
+  preview = null;
+  void p.done(useShell.getState().spec);
+});
 
 /**
  * *Edit body* (decision 3752): the shell's source opened in Studio's Parts editor (its sketch, constraints and steps). A source kept
@@ -306,6 +355,10 @@ export async function editBody(): Promise<void> {
   if (!hasPartEditor()) { useShell.setState({ message: t('The Parts editor is Studio\'s, not in this edition.') }); return; }
   const r = await execute('architecture.shellSourceToPart', { id: shellId, spec }) as { partId?: string } | null;
   if (!r?.partId) { useShell.setState({ message: useSession.getState().error ?? t('The body could not be opened.') }); return; }
+  // What the preview built, and the body made a part, kept as one undo step before the Parts editor opens.
+  const p = preview;
+  preview = null;
+  await p?.done(null);
   useShell.setState({ spec: null, message: null, selected: null });
   await exitScope(false);
   const placed = await openPartEditor(r.partId);
@@ -322,7 +375,7 @@ useScope.subscribe((st) => {
   void editShell(id).then((ok) => ok && useShell.setState({ message: t('The body was read again from its part.') }));
 });
 
-/** Leave edit mode, applying (Done, Esc and Tab do the same). */
+/** Leave edit mode, keeping what was changed (Done, Esc and Tab do the same). */
 export const finishShell = () => void exitScope(true);
 
 function setStorey(i: number) { useShell.setState({ storey: i, selected: null, knife: null, part: null }); }
@@ -333,7 +386,7 @@ export const shellTool: ToolDef = {
   run: () => void editShell(),
 };
 
-/** The contextual tab edit mode shows (decision 3676): the steps, then Build, Apply and Cancel. */
+/** The contextual tab edit mode shows (decision 3676): the steps, then Done and Cancel (decision 3843: the house follows live). */
 export const SHELL_TAB: RibbonTabDef = {
   id: SHELL_TAB_ID, label: 'Shell', i18nCtx: 'envelope', order: 10_000, contextual: true,
   groups: [
@@ -365,8 +418,7 @@ export const SHELL_TAB: RibbonTabDef = {
     {
       label: 'Edit mode',
       tools: [
-        { id: 'architecture.shell.build', label: 'Build', icon: Hammer, tooltip: 'Apply now and build the walls on the footprint and the knives, the floors and a room per cell (the same IDs when built again)', run: () => void applyShell() },
-        { id: 'architecture.shell.apply', label: 'Apply', icon: Check, tooltip: 'Leave edit mode, applying the changes in one undo step', run: finishShell },
+        { id: 'architecture.shell.done', label: 'Done', icon: Check, tooltip: 'Leave edit mode, applying the changes in one undo step', run: finishShell },
         { id: 'architecture.shell.cancel', label: 'Cancel', icon: X, tooltip: 'Leave edit mode without applying', run: () => void cancelShell() },
       ],
     },
@@ -431,7 +483,7 @@ export function ShellPanel() {
             role={s.live && s.id !== 'build' ? 'button' : undefined}
             onClick={s.live ? () => (s.id === 'adjust' ? void adjustShell() : s.id === 'build' ? undefined : setStep(s.id)) : undefined}>
             <span>{t(s.label)}</span>
-            <span className="muted small">{s.id === 'build' ? (read.upToDate ? t('built') : read.builtCount ? t('out of date') : t('a room per cell')) : s.live ? '' : `${t('Stage')} ${s.stage}`}</span>
+            <span className="muted small" data-testid={s.id === 'build' ? 'shell-build-state' : undefined}>{s.id === 'build' ? (st.building === 'building' ? t('Updating…') : read.upToDate ? t('built') : read.builtCount ? t('out of date') : t('a room per cell')) : s.live ? '' : `${t('Stage')} ${s.stage}`}</span>
           </div>
         ))}
       </div>
@@ -498,8 +550,7 @@ export function ShellPanel() {
         </div>
       )}
       <div className="row wrap">
-        <button type="button" className="btn small primary" onClick={() => void applyShell()} data-testid="shell-build"><Hammer size={12} />{t('Build')}</button>
-        <button type="button" className="btn small" onClick={finishShell} data-testid="shell-apply"><Check size={12} />{t('Apply')}</button>
+        <button type="button" className="btn small primary" onClick={finishShell} data-testid="shell-done" title={t('Leave edit mode, applying the changes in one undo step')}><Check size={12} />{t('Done')}</button>
         <button type="button" className="btn small" onClick={() => void cancelShell()} data-testid="shell-cancel"><X size={12} />{t('Cancel')}</button>
         {projectShells(nodes).length === 0 && <button type="button" className="btn small" onClick={() => void editShell()}><Plus size={12} />{t('New shell')}</button>}
       </div>

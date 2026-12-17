@@ -48,6 +48,8 @@ export const HE: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "סקריפט מציג מעטפת אחרת: השינויים שלכם בזו עוד לא הוחלו, ולכן היא נשארת פתוחה.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "השינויים שלכם עוד לא הוחלו, ולכן הם נשמרים: החילו או בטלו אותם והמעטפת תעקוב שוב אחר הסקריפט.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "עוקב אחר הסקריפט: כל שינוי שהוא עושה מצויר כאן. Esc יוצא; דבר אינו מוחל.",
+  "Updating…": "מתעדכן…",
+  "A script is editing the model: the house is built when you press Done.": "סקריפט עורך את המודל: הבית ייבנה כשתלחץ על סיום.",
   "Walls moved by hand": "קירות שהוזזו ידנית",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "נשאר במקום שבו הוצב או שבו הוזזו קירותיו ידנית, עד המילימטר; כבוי, הוא עובר למודול של 10 cm",
   "Exact (not on the 10 cm module)": "מדויק (לא על מודול 10 cm)",

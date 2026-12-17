@@ -42,6 +42,8 @@ export const LT: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "Scenarijus rodo kitą apvalkalą: jūsų šio apvalkalo pakeitimai dar nepritaikyti, todėl jis lieka atidarytas.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "Jūsų pakeitimai dar nepritaikyti, todėl jie išsaugomi: pritaikykite arba atšaukite juos ir apvalkalas vėl seks scenarijų.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "Seka scenarijų: kiekvienas jo pakeitimas piešiamas čia. Esc išeina; niekas nepritaikoma.",
+  "Updating…": "Atnaujinama…",
+  "A script is editing the model: the house is built when you press Done.": "Scenarijus redaguoja modelį: namas bus pastatytas, kai paspausite Atlikta.",
   "Walls moved by hand": "Rankiniu būdu perkeltos sienos",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "Lieka ten, kur padėtas arba kur rankiniu būdu perkeltos jo sienos, milimetro tikslumu; išjungus, pereina į 10 cm modulį",
   "Exact (not on the 10 cm module)": "Tiksliai (ne 10 cm modulyje)",

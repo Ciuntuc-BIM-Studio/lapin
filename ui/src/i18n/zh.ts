@@ -34,6 +34,8 @@ export const ZH: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "脚本正在显示另一个外壳：您对此外壳的更改尚未应用，因此它保持打开。",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "您的更改尚未应用，因此予以保留：应用或取消后，外壳将再次跟随脚本。",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "正在跟随脚本：它所做的每个更改都会在此绘制。按 Esc 退出；不会应用任何内容。",
+  "Updating…": "正在更新…",
+  "A script is editing the model: the house is built when you press Done.": "脚本正在编辑模型：按“完成”时才会生成房屋。",
   "Walls moved by hand": "手动移动的墙",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "保持在放置的位置或其墙被手动移动到的位置,精确到毫米;关闭后则落到 10 cm 模数上",
   "Exact (not on the 10 cm module)": "精确(不在 10 cm 模数上)",

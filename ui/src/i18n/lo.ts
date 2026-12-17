@@ -34,6 +34,8 @@ export const LO: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "ສະຄຣິບກຳລັງສະແດງເປືອກອາຄານອື່ນ: ການປ່ຽນແປງຂອງທ່ານໃນອັນນີ້ຍັງບໍ່ໄດ້ນຳໃຊ້ ຈຶ່ງຍັງເປີດຢູ່.",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "ການປ່ຽນແປງຂອງທ່ານຍັງບໍ່ໄດ້ນຳໃຊ້ ຈຶ່ງຖືກເກັບໄວ້: ນຳໃຊ້ ຫຼື ຍົກເລີກ ແລ້ວເປືອກອາຄານຈະຕິດຕາມສະຄຣິບອີກຄັ້ງ.",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "ກຳລັງຕິດຕາມສະຄຣິບ: ທຸກການປ່ຽນແປງທີ່ມັນເຮັດຈະຖືກແຕ້ມຢູ່ນີ້. Esc ເພື່ອອອກ; ບໍ່ມີຫຍັງຖືກນຳໃຊ້.",
+  "Updating…": "ກຳລັງອັບເດດ…",
+  "A script is editing the model: the house is built when you press Done.": "ສະຄຣິບກຳລັງແກ້ໄຂແບບຈຳລອງ: ເຮືອນຈະຖືກສ້າງເມື່ອທ່ານກົດ ສຳເລັດ.",
   "Walls moved by hand": "ກຳແພງທີ່ຍ້າຍດ້ວຍມື",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "ຄົງຢູ່ບ່ອນທີ່ວາງໄວ້ ຫຼື ບ່ອນທີ່ກຳແພງຖືກຍ້າຍດ້ວຍມື ຕາມມິນລິແມັດ; ຖ້າປິດ ຈະຍ້າຍໄປຢູ່ໂມດູນ 10 cm",
   "Exact (not on the 10 cm module)": "ຕາມຈິງ (ບໍ່ຢູ່ໂມດູນ 10 cm)",

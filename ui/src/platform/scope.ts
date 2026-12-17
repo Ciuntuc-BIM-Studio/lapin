@@ -41,6 +41,12 @@ export interface Scope {
   /** Called on Done, before the scope closes. */
   onDone?: () => void | Promise<void>;
   /**
+   * Undo and Redo while the scope is on (decision 3844: the shell's edit mode steps through its draft): true when the scope took
+   * the key, false to let the project's own undo or redo go on.
+   */
+  undo?: () => boolean;
+  redo?: () => boolean;
+  /**
    * The view whose drawing the engine already draws for the scope (a sketch board's: the rest halftone, the board's own lines at
    * full ink, `Halftones.MarkSketchBoard`). Shown there, the plan does not fade its drawing again (forum topic 430).
    */

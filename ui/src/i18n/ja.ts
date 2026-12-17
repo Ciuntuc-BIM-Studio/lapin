@@ -43,6 +43,8 @@ export const JA: Record<string, string> = {
   "A script shows another shell: your changes to this one are not applied yet, so it stays open.": "スクリプトが別のシェルを表示しています。このシェルへの変更はまだ適用されていないため、開いたままにします。",
   "Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.": "変更はまだ適用されていないため保持されます。適用またはキャンセルすると、シェルは再びスクリプトに従います。",
   "Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.": "スクリプトに追従中：スクリプトの変更はここに描画されます。Esc で終了、何も適用されません。",
+  "Updating…": "更新中…",
+  "A script is editing the model: the house is built when you press Done.": "スクリプトがモデルを編集中です。完了を押すと家が作成されます。",
   "Walls moved by hand": "手動で移動した壁",
   "Kept where it is put or where its walls were moved by hand, to the millimetre; off, it goes onto the 10 cm module": "置いた位置、または壁を手動で移動した位置にミリ単位で保持。オフにすると10 cmモジュールに乗ります",
   "Exact (not on the 10 cm module)": "正確(10 cmモジュール上ではない)",
