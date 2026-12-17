@@ -26,9 +26,12 @@ namespace Lapin.Model;
 /// holds them (its cut outline, its separator lines, hatch, fill… and their steps by scale, <c>byScale</c>). Null: its material's alone (as before).
 /// Its <see cref="Bridge"/> (forum topic 412, decisions 1880–1881): the studs that interrupt it (EN ISO 6946 § 6.7), which the U-value
 /// takes by the standard's upper and lower limits. Null: a homogeneous layer (as before).
+/// Its <see cref="ThermalResistance"/> (m²K/W): a declared R of the product the layer is at its thickness (a board, a membrane), which
+/// wins over d/λ in the thermal resistance and U-value (decision 717's follow-up); the type's, not the material's, since it holds
+/// for that thickness only. Written in IFC as Lapin_LayerThermal.ThermalResistance on the IfcMaterialLayer. Null: d/λ (as before).
 /// </summary>
 public sealed record MaterialLayer(string Material, double Thickness, bool Core = false, string? Name = null, double? From = null, double? To = null, List<LayerPart>? Parts = null, int? Priority = null, string? Note = null,
-    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null, LayerBridge? Bridge = null);
+    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null, LayerBridge? Bridge = null, double? ThermalResistance = null);
 
 /// <summary>
 /// The studs bridging a layer (forum topic 412): their material (an IfcMaterial id), their width and centre-to-centre spacing (m), from
