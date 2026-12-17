@@ -206,4 +206,108 @@ public sealed class ThermalTests
         Assert.Equal(0.15, Thermal.AirResistance(0.01, "horizontal"), 9);
         Assert.Equal(0.21, Thermal.AirResistance(0.05, "downward"), 9);
     }
+
+    static JsonObject P(string pset, string name, double value) => new() { ["pset"] = pset, ["name"] = name, ["value"] = value };
+
+    [Fact]
+    public void Each_layer_reads_its_materials_density_specific_heat_and_mu_and_works_out_sd()
+    {
+        var f = F();
+        var type = f.Type("Mass wall", ("Render", 0.01, false), ("Mineral wool", 0.15, false), ("Brick", 0.25, true), ("Plaster", 0.015, false));
+        void Data(string material, params JsonObject[] ps) =>
+            f.Run("material.setData", new JsonObject { ["id"] = Materials.Find(f.Model, material)!.Id, ["params"] = new JsonArray([.. ps]) });
+        // Mineral wool: μ the same both ways, one value. Brick: μ 5 wet, 10 dry, both kept, upper first.
+        Data("Mineral wool", P("Pset_MaterialThermal", "ThermalConductivity", 0.035), P("Pset_MaterialCommon", "MassDensity", 40),
+            P("Pset_MaterialThermal", "SpecificHeatCapacity", 1030),
+            P("Pset_MaterialHygroscopic", "UpperVaporResistanceFactor", 1), P("Pset_MaterialHygroscopic", "LowerVaporResistanceFactor", 1));
+        Data("Brick", P("Pset_MaterialThermal", "ThermalConductivity", 0.80), P("Pset_MaterialCommon", "MassDensity", 1800),
+            P("Pset_MaterialThermal", "SpecificHeatCapacity", 1000),
+            P("Pset_MaterialHygroscopic", "UpperVaporResistanceFactor", 5), P("Pset_MaterialHygroscopic", "LowerVaporResistanceFactor", 10));
+        var t = Thermal.Of(f.Model, f.Model.Get(type)!)!;
+        var wool = t.Layers[1];
+        Assert.Equal((40.0, 1030.0), (wool.Density, wool.SpecificHeat));
+        Assert.Equal([1.0], wool.Mu);
+        Assert.Equal(0.15, Assert.Single(wool.Sd), 9);           // by hand: 1 × 0.15 m
+        var brick = t.Layers[2];
+        Assert.Equal((1800.0, 1000.0), (brick.Density, brick.SpecificHeat));
+        Assert.Equal([5.0, 10.0], brick.Mu);
+        Assert.Equal(1.25, brick.Sd[0], 9);                       // by hand: 5 × 0.25 m
+        Assert.Equal(2.5, brick.Sd[1], 9);                        // by hand: 10 × 0.25 m
+        // Render and plaster have none of the three: they stay empty, never indicative (their λ is).
+        foreach (var l in new[] { t.Layers[0], t.Layers[3] })
+        {
+            Assert.Equal("indicative", l.Source);
+            Assert.Null(l.Density);
+            Assert.Null(l.SpecificHeat);
+            Assert.Empty(l.Mu!);
+            Assert.Empty(l.Sd);
+        }
+        // The query gives them; derived, not stored: a change follows at once.
+        var q = (JsonObject)f.Session.Query("thermal.of", new JsonObject { ["id"] = type })!;
+        var qb = (JsonObject)((JsonArray)q["layers"]!)[2]!;
+        Assert.Equal(1800, (double)qb["density"]!);
+        Assert.Equal(1000, (double)qb["specificHeat"]!);
+        Assert.Equal([5.0, 10.0], ((JsonArray)qb["mu"]!).Select(x => (double)x!));
+        Assert.Equal([1.25, 2.5], ((JsonArray)qb["sd"]!).Select(x => (double)x!));
+        Assert.Null(((JsonObject)((JsonArray)q["layers"]!)[0]!)["density"]);
+        Data("Brick", P("Pset_MaterialThermal", "ThermalConductivity", 0.80), P("Pset_MaterialHygroscopic", "LowerVaporResistanceFactor", 8));
+        brick = Thermal.Of(f.Model, f.Model.Get(type)!)!.Layers[2];
+        Assert.Null(brick.Density);
+        Assert.Equal([8.0], brick.Mu);
+        Assert.Equal(2.0, Assert.Single(brick.Sd), 9);           // by hand: 8 × 0.25 m
+    }
+
+    [Fact]
+    public void A_declared_layer_r_wins_over_d_over_lambda_and_goes_to_ifc_and_back()
+    {
+        var f = F();
+        var type = f.Type("Declared board", ("Insulation board", 0.10, false), ("Brick", 0.25, true));
+        Lambda(f, "Insulation board", 0.035);
+        Lambda(f, "Brick", 0.80);
+        f.Wall(0, 0, 6, 0, type);
+        JsonObject Layer(string material, double d, bool core = false, double? r = null)
+        {
+            var o = new JsonObject { ["material"] = material, ["thickness"] = d, ["core"] = core };
+            if (r != null) o["thermalResistance"] = r;
+            return o;
+        }
+        void Relayer(double? r) => f.Run("architecture.updateWallType", new JsonObject { ["id"] = type, ["layers"] = new JsonArray(Layer("Insulation board", 0.10, r: r), Layer("Brick", 0.25, true)) });
+        Relayer(3.00);
+        Assert.Equal(3.00, LayerSets.LayersOf(f.Model, type)[0].ThermalResistance);
+        // By hand: R = 0.13 + 3.00 (declared) + 0.25/0.80 + 0.04 = 3.4825 m²K/W, U = 1/3.4825 = 0.287150 W/m²K.
+        var t = Thermal.Of(f.Model, f.Model.Get(type)!)!;
+        Assert.Equal("declared", t.Layers[0].Source);
+        Assert.Null(t.Layers[0].Lambda);
+        Assert.Equal(3.00, t.Layers[0].R!.Value, 9);
+        Assert.Equal("material", t.Layers[1].Source);
+        Assert.Equal(0.3125, t.Layers[1].R!.Value, 9);
+        Assert.Equal(3.4825, t.RTotal, 9);
+        Assert.Equal(0.287150, t.U!.Value, 6);
+        Assert.Equal("declared", (string?)((JsonObject)((JsonArray)((JsonObject)f.Session.Query("thermal.of", new JsonObject { ["id"] = type })!)["layers"]!)[0]!)["source"]);
+        // To IFC, on the layer in Lapin's own set, and back.
+        var dir = Path.Combine(Path.GetTempPath(), $"thermal-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var ifc = Path.Combine(dir, "declared.ifc");
+            IfcExport.Write(f.Session, ifc, null);
+            var text = File.ReadAllText(ifc);
+            Assert.Contains("'Lapin_LayerThermal'", text);
+            Assert.Contains("'ThermalResistance',$,IFCTHERMALRESISTANCEMEASURE(3.)", text);
+            var b = new Fixture(new ArchitectureModule());
+            IfcImport.Run(b.Session, ifc, null, out _);
+            var back = b.Model.OfClass(IfcClass.WallType).Single(x => x.Name == "Declared board");
+            Assert.Equal(new double?[] { 3.00, null }, LayerSets.LayersOf(b.Model, back.Id).Select(l => l.ThermalResistance));
+        }
+        finally { Directory.Delete(dir, true); }
+        // Cleared: back to d/λ. By hand: R = 0.13 + 0.10/0.035 + 0.25/0.80 + 0.04 = 3.339643, U = 0.299433.
+        Relayer(null);
+        t = Thermal.Of(f.Model, f.Model.Get(type)!)!;
+        Assert.Equal("material", t.Layers[0].Source);
+        Assert.Equal(0.13 + 0.10 / 0.035 + 0.3125 + 0.04, t.RTotal, 9);
+        Assert.Equal(0.299433, t.U!.Value, 6);
+        // Not a resistance: refused.
+        Assert.Throws<CommandException>(() => Relayer(-1));
+        Assert.Throws<CommandException>(() => Relayer(0));
+    }
 }
