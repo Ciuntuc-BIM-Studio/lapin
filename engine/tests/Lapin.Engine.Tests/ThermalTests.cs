@@ -310,4 +310,120 @@ public sealed class ThermalTests
         Assert.Throws<CommandException>(() => Relayer(-1));
         Assert.Throws<CommandException>(() => Relayer(0));
     }
+
+    /// <summary>A wall type "Declared board": Insulation board 100 (λ 0.035, its R declared <paramref name="r"/>) and Brick 250 (core, λ 0.80).</summary>
+    static string DeclaredBoard(Fixture f, double? r, string name = "Declared board", double brick = 0.25)
+    {
+        var type = f.Type(name, ("Insulation board", 0.10, false), ("Brick", brick, true));
+        Lambda(f, "Insulation board", 0.035);
+        Lambda(f, "Brick", 0.80);
+        var board = new JsonObject { ["material"] = "Insulation board", ["thickness"] = 0.10 };
+        if (r != null) board["thermalResistance"] = r;
+        f.Run("architecture.updateWallType", new JsonObject { ["id"] = type, ["layers"] = new JsonArray(board, new JsonObject { ["material"] = "Brick", ["thickness"] = brick, ["core"] = true }) });
+        return type;
+    }
+
+    sealed class Q(Fixture f) : IQueryContext
+    {
+        public IModelView Model => f.Model;
+        public IServices Services => f.Session.Catalog;
+        public ElementGeometry? Geometry(string entityId) => f.Session.Geometry(entityId);
+    }
+
+    [Fact]
+    public void The_energy_export_takes_a_declared_layer_r_as_the_thermal_section_does()
+    {
+        // PR #247's worked case in a room of four walls: R = 0.13 + 3.00 (declared) + 0.25/0.80 + 0.04 = 3.4825, U = 0.287150.
+        var f = F();
+        var type = DeclaredBoard(f, 3.00);
+        string[] walls = [f.Wall(0, 0, 5, 0, type), f.Wall(5, 0, 5, 4, type), f.Wall(5, 4, 0, 4, type), f.Wall(0, 4, 0, 0, type)];
+        f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2.5, ["y"] = 2, ["height"] = 2.8, ["name"] = "Office" });
+        var thermal = Thermal.Of(f.Model, f.Model.Get(walls[0])!)!;
+        Assert.Equal(0.287150, thermal.U!.Value, 6);
+        var e = Lapin.Architecture.Energy.EnergyModel.Build(new Q(f));
+        var wall = e.Surfaces.First(x => x.Type == "ExteriorWall");
+        var con = e.Construction(wall.ConstructionId);
+        Assert.Equal(3.4825, con.Rsi + con.RLayers + con.Rse, 9);
+        Assert.Equal(0.287150, con.U!.Value, 6);
+        Assert.Equal(thermal.U!.Value, con.U!.Value, 9);
+        Assert.DoesNotContain(e.Issues, i => i.Kind == "noThermal");
+        // The board: R as declared, written with the conductivity it implies (0.10 / 3.00), so EnergyPlus's d/λ gives the same R.
+        var board = e.Materials.Single(x => x.Name == "Insulation board");
+        Assert.Equal("declared", board.Source);
+        Assert.Equal(3.00, board.R!.Value, 9);
+        Assert.Equal(0.10 / 3.00, board.Lambda!.Value, 12);
+        Assert.Contains("R declared for the layer", System.Text.Encoding.UTF8.GetString(Lapin.Architecture.Energy.GbXml.Write(e)));
+
+        // Two build-ups differing only in the declared R are two constructions; with none, d/λ as before (U = 0.299433).
+        var plain = DeclaredBoard(f, null, "Plain board");
+        f.Run("architecture.setWallType", new JsonObject { ["ids"] = new JsonArray(walls[0]), ["typeId"] = plain });
+        e = Lapin.Architecture.Energy.EnergyModel.Build(new Q(f));
+        var cons = e.Surfaces.Where(x => x.Type == "ExteriorWall").Select(x => e.Construction(x.ConstructionId)).DistinctBy(c => c.Id).ToList();
+        Assert.Equal(2, cons.Count);
+        Assert.Equal([0.287150, 0.299433], cons.Select(c => Math.Round(c.U!.Value, 6)).Order());
+    }
+
+    [Fact]
+    public void A_new_wall_thickness_never_takes_a_type_that_differs_only_in_the_declared_r()
+    {
+        var f = F();
+        var declared = DeclaredBoard(f, 3.00);
+        // The same build-up at 400 mm, its board without R: the resize must not pick it.
+        var plain = DeclaredBoard(f, null, "Declared board 400mm", brick: 0.30);
+        var a = f.Wall(0, 0, 4, 0, declared);
+        var b = f.Wall(0, 3, 4, 3, declared);
+        f.Run("architecture.setWallThickness", new JsonObject { ["ids"] = new JsonArray(a), ["thickness"] = 0.40 });
+        var made = Walls.TypeOf(f.Model, a)!;
+        Assert.NotEqual(plain, made.Id);
+        Assert.Equal(new double?[] { 3.00, null }, LayerSets.LayersOf(f.Model, made.Id).Select(l => l.ThermalResistance));
+        // Equal R: the same type again.
+        f.Run("architecture.setWallThickness", new JsonObject { ["ids"] = new JsonArray(b), ["thickness"] = 0.40 });
+        Assert.Equal(made.Id, Walls.TypeOf(f.Model, b)!.Id);
+        Assert.NotEqual(WallThickness.Key(LayerSets.LayersOf(f.Model, made.Id)), WallThickness.Key(LayerSets.LayersOf(f.Model, plain)));
+    }
+
+    [Fact]
+    public void One_limit_for_a_declared_r_an_import_above_it_keeps_d_over_lambda_and_stays_saveable()
+    {
+        Assert.Equal(50, LayerSets.MaxDeclaredResistance);
+        var f = F();
+        var type = DeclaredBoard(f, 3.00);
+        f.Wall(0, 0, 6, 0, type);
+        // The limit itself is taken; above it, refused by the command.
+        void Relayer(double r) => f.Run("architecture.updateWallType", new JsonObject { ["id"] = type, ["layers"] = new JsonArray(
+            new JsonObject { ["material"] = "Insulation board", ["thickness"] = 0.10, ["thermalResistance"] = r }, new JsonObject { ["material"] = "Brick", ["thickness"] = 0.25, ["core"] = true }) });
+        Relayer(50);
+        Assert.Throws<CommandException>(() => Relayer(50.5));
+        Relayer(3.00);
+        var dir = Path.Combine(Path.GetTempPath(), $"thermal-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var ifc = Path.Combine(dir, "declared.ifc");
+            IfcExport.Write(f.Session, ifc, null);
+            // A file declaring 75 m²K/W (a slip: no 100 mm board is that): left out, said, the layer back on d/λ.
+            var text = File.ReadAllText(ifc);
+            Assert.Contains("IFCTHERMALRESISTANCEMEASURE(3.)", text);
+            File.WriteAllText(ifc, text.Replace("IFCTHERMALRESISTANCEMEASURE(3.)", "IFCTHERMALRESISTANCEMEASURE(75.)"));
+            var b = new Fixture(new ArchitectureModule());
+            var result = IfcImport.Run(b.Session, ifc, null, out _);
+            Assert.Contains(result.Notes, n => n.StartsWith("1 layer(s) declared a thermal resistance above 50 m²K/W", StringComparison.Ordinal));
+            var back = b.Model.OfClass(IfcClass.WallType).Single(x => x.Name == "Declared board");
+            Assert.All(LayerSets.LayersOf(b.Model, back.Id), l => Assert.Null(l.ThermalResistance));
+            // Saved again as the editor sends it: accepted.
+            var layers = new JsonArray([.. LayerSets.LayersOf(b.Model, back.Id).Select(l => (JsonNode)new JsonObject { ["material"] = b.Model.Get(l.Material)!.Name, ["thickness"] = l.Thickness, ["core"] = l.Core })]);
+            b.Run("architecture.updateWallType", new JsonObject { ["id"] = back.Id, ["layers"] = layers });
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void Specific_heat_is_read_under_the_names_the_energy_export_reads()
+    {
+        var f = F();
+        var type = f.Type("Brick wall", ("Brick", 0.25, true));
+        f.Run("material.setData", new JsonObject { ["id"] = Materials.Find(f.Model, "Brick")!.Id, ["params"] = new JsonArray(new JsonObject { ["name"] = "Specific heat", ["kind"] = "number", ["value"] = 840 }) });
+        Assert.Equal(840, Thermal.Of(f.Model, f.Model.Get(type)!)!.Layers[0].SpecificHeat);
+        Assert.Contains("Specific heat", Thermal.SpecificHeatKeys);
+    }
 }

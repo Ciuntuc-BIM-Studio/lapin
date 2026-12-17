@@ -30,6 +30,17 @@ public static class LayerSets
     /// <summary>A thickness (metres) in millimetres for a type's name, to a tenth (report #94: a 12.5 mm board), whole ones without decimals: "300", "12.5".</summary>
     public static string Millimetres(double m) => (Math.Round(m * 10000) / 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
+    /// <summary>
+    /// The largest declared thermal resistance a layer takes (m²K/W; PR #247, issue #124), one limit for the commands, the type
+    /// editors, a type file and IFC import: a 400 mm board of λ 0.008 is 50, so more is a slip (a unit, an R-value in ft²·°F·h/BTU)
+    /// rather than a product. An IFC import leaves a larger one out (the layer keeps d/λ) and says so, so every type it makes stays
+    /// saveable; it never clamps, which would invent a value the file did not give.
+    /// </summary>
+    public const double MaxDeclaredResistance = 50;
+
+    /// <summary>Whether a declared layer R is one a layer takes: above 0, finite, at most <see cref="MaxDeclaredResistance"/>.</summary>
+    public static bool DeclaredResistanceOk(double r) => r > 0 && r <= MaxDeclaredResistance && double.IsFinite(r);
+
     public static Entity? Of(IModelView m, string typeId) =>
         m.RelatingOf(typeId, IfcClass.RelAssociatesMaterial) is { Class: IfcClass.MaterialLayerSet } set ? set : null;
 
@@ -79,7 +90,8 @@ public static class LayerSets
             double? declared = null;
             if (l["thermalResistance"] is JsonValue rv)
             {
-                if (Json.Number(rv) is not { } rn || !(rn > 0 && rn <= 50)) throw new CommandException("A layer's declared thermal resistance is above 0 and at most 50 m²K/W.");
+                if (Json.Number(rv) is not { } rn || !DeclaredResistanceOk(rn))
+                    throw new CommandException($"A layer's declared thermal resistance is above 0 and at most {MaxDeclaredResistance.ToString(System.Globalization.CultureInfo.InvariantCulture)} m²K/W.");
                 declared = rn;
             }
             o.Add(new LayerSpec(material, thickness.Value, l["core"] is JsonValue c && c.TryGetValue<bool>(out var core) && core, (string?)l["color"], (string?)l["name"], from, to, ParseParts(l["parts"]), priority, note,

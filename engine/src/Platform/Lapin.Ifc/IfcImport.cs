@@ -227,7 +227,8 @@ public static partial class IfcImport
 
         static readonly Dictionary<string, string> ProperNames = BuildNames();
 
-        public IfcImportResult Result() => new(elements, updated, references, storeys, notes, recognized, recognizedByClass, referencesByClass, recognition?.Skipped, Fidelity: fidelity, SkippedWhy: recognition?.SkippedWhy);
+        public IfcImportResult Result() => new(elements, updated, references, storeys,
+            resistancesLeft > 0 ? [.. notes, $"{resistancesLeft} layer(s) declared a thermal resistance above {LayerSets.MaxDeclaredResistance.ToString(System.Globalization.CultureInfo.InvariantCulture)} m²K/W: left out, their R comes from thickness ÷ λ."] : notes, recognized, recognizedByClass, referencesByClass, recognition?.Skipped, Fidelity: fidelity, SkippedWhy: recognition?.SkippedWhy);
 
         public void Apply(IEdit edit)
         {
@@ -985,17 +986,29 @@ public static partial class IfcImport
             return null;
         }
 
-        /// <summary>A layer's declared thermal resistance (m²K/W), from its Lapin_LayerThermal; null without one.</summary>
+        /// <summary>
+        /// A layer's declared thermal resistance (m²K/W), from its Lapin_LayerThermal: read in SI (by the property's own unit, else the
+        /// project's THERMALRESISTANCEUNIT); null without one. One above <see cref="Lapin.Platform.LayerSets.MaxDeclaredResistance"/> is
+        /// left out, never clamped (the layer keeps d/λ and the type stays saveable), and counted for the import's note.
+        /// </summary>
         double? LayerResistance(int layer)
         {
             foreach (var props in Rels.PropertiesOf[layer])
             {
                 if (Str(props[0]) != IfcExport.LayerThermalSetName) continue;
                 foreach (var p in Items(props[2]))
-                    if (p.Type == "IFCPROPERTYSINGLEVALUE" && Str(p[0]) == "ThermalResistance" && p[2] is StepTyped t && Num(t.Value) is var v && v > 0 && double.IsFinite(v)) return v;
+                    if (p.Type == "IFCPROPERTYSINGLEVALUE" && Str(p[0]) == "ThermalResistance" && p[2] is StepTyped t && Num(t.Value) * model.UnitOf(p[3], "THERMALRESISTANCEUNIT") is var v && v > 0 && double.IsFinite(v))
+                    {
+                        if (LayerSets.DeclaredResistanceOk(v)) return Math.Round(v, 9);
+                        resistancesLeft++;
+                        return null;
+                    }
             }
             return null;
         }
+
+        /// <summary>The layers whose declared R was above the limit, left out (<see cref="LayerResistance"/>).</summary>
+        int resistancesLeft;
 
         /// <summary>A layer set as the model's entity, its id derived from its owner's (a type) so a second import finds it.</summary>
         string LayerSet(IEdit edit, int fileSet, string ownerId)

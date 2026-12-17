@@ -178,8 +178,11 @@ public static class Thermal
         return null;
     }
 
-    /// <summary>The material's own specific heat capacity c (J/(kg·K)): Pset_MaterialThermal.SpecificHeatCapacity, else a parameter named so; null without one.</summary>
-    public static double? OwnSpecificHeat(Entity? material) => Own(material, "Pset_MaterialThermal.SpecificHeatCapacity", "SpecificHeatCapacity");
+    /// <summary>The names a material's specific heat capacity is read under, the first found wins: the energy export reads the same (PR #247).</summary>
+    public static readonly string[] SpecificHeatKeys = ["Pset_MaterialThermal.SpecificHeatCapacity", "SpecificHeatCapacity", "Specific heat", "c"];
+
+    /// <summary>The material's own specific heat capacity c (J/(kg·K)): Pset_MaterialThermal.SpecificHeatCapacity, else a parameter named so (<see cref="SpecificHeatKeys"/>); null without one.</summary>
+    public static double? OwnSpecificHeat(Entity? material) => Own(material, SpecificHeatKeys);
 
     /// <summary>
     /// The material's own water vapour resistance factor μ: Pset_MaterialHygroscopic's UpperVaporResistanceFactor and LowerVaporResistanceFactor,
