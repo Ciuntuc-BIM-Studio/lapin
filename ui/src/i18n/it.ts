@@ -867,6 +867,11 @@ export const IT: Record<string, string> = {
   "No profile matches.": "Nessun profilo corrisponde.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Proprietà compatte",
+  "Interface text size": "Dimensione del testo dell’interfaccia",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Scala la barra multifunzione, i pannelli, le barre laterali, la colonna degli strumenti, le finestre di dialogo e la barra di stato, non il disegno stesso. Ctrl+= più grande, Ctrl+- più piccolo, Ctrl+0 torna al 100 %.",
+  "Interface text: bigger": "Testo dell’interfaccia: più grande",
+  "Interface text: smaller": "Testo dell’interfaccia: più piccolo",
+  "Interface text: back to 100 %": "Testo dell’interfaccia: torna al 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Righe da 18 px, gruppi comprimibili con una riga che dice cosa contengono, e un punto con ripristino dove un valore differisce da quello del tipo. Se deselezionato, il pannello resta com’è.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Strati di finitura",
@@ -13683,4 +13688,6 @@ export const IT_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Piani di riferimento rimossi: ${m[1]}; mantenuti perché in uso: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Piani di riferimento rimossi: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Dimensione del testo dell’interfaccia: ${m[1]} %`],
 ];

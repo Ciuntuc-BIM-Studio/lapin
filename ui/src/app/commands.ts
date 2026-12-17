@@ -41,6 +41,7 @@ import { nudgeSelection } from '../viewport/nudge';
 import { useMove3d } from '../viewport/moveIn3d';
 import { cancel as cancelStep } from '../viewport/cad/session';
 import { notify } from './store';
+import { biggerUiText, resetUiText, smallerUiText } from './uiTextSize';
 import { useCamera } from '../viewport/camera';
 import { canPlace, findInBrowser, placeOnSheet, viewIdOfTab } from '../shell/browserFind';
 import { BOOKMARK_SLOTS, gotoCameraBookmark, saveCameraBookmark } from './cameraBookmarks';
@@ -136,6 +137,10 @@ function appCommands(): CommandDef[] {
     { id: 'app.quad', label: 'Quad: the selection\'s properties and commands at the cursor', category: general, defaults: ['Shift+F12'], run: () => { if (!toggleQuad()) notify('Select something first, then open the Quad.'); } },
     { id: 'app.shortcuts', label: 'Keyboard shortcuts…', category: general, defaults: [], run: dialog('shortcuts') },
     { id: 'app.interface', label: 'Interface…', category: general, defaults: ['Ctrl+.'], run: dialog('interface') },
+    // The interface text size (decision 3830): Ctrl+= and Ctrl+Plus bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.
+    { id: 'app.textBigger', label: 'Interface text: bigger', category: general, defaults: ['Ctrl+=', 'Ctrl+Plus'], run: () => { biggerUiText(); } },
+    { id: 'app.textSmaller', label: 'Interface text: smaller', category: general, defaults: ['Ctrl+-'], run: () => { smallerUiText(); } },
+    { id: 'app.textReset', label: 'Interface text: back to 100 %', category: general, defaults: ['Ctrl+0'], run: () => { resetUiText(); } },
     { id: 'app.preferences', label: 'Preferences…', category: general, defaults: ['Ctrl+,'], run: dialog('preferences') },
     { id: 'app.quickTools', label: 'Quick tools…', category: general, defaults: [], run: dialog('quickTools') },
     { id: 'app.myTools', label: 'Customize My tools…', category: general, defaults: [], run: dialog('myTools') },

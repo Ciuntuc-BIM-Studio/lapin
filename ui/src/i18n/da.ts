@@ -867,6 +867,11 @@ export const DA: Record<string, string> = {
   "No profile matches.": "Ingen profil passer.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompakte egenskaber",
+  "Interface text size": "Tekststørrelse i grænsefladen",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Skalerer båndet, panelerne, sidelinjerne, værktøjskolonnen, dialogerne og statuslinjen, ikke selve tegningen. Ctrl+= større, Ctrl+- mindre, Ctrl+0 tilbage til 100 %.",
+  "Interface text: bigger": "Grænsefladens tekst: større",
+  "Interface text: smaller": "Grænsefladens tekst: mindre",
+  "Interface text: back to 100 %": "Grænsefladens tekst: tilbage til 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rækker på 18 px, grupper der kan foldes sammen med én linje om indholdet, og en prik med nulstil, hvor en værdi afviger fra typen. Uden hak forbliver panelet som det er.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Afslutningslag",
@@ -13718,4 +13723,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Referenceplaner fjernet: ${m[1]}; beholdt, da de er i brug: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referenceplaner fjernet: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Tekststørrelse i grænsefladen: ${m[1]} %`],
 ];

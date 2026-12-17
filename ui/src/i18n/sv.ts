@@ -865,6 +865,11 @@ export const SV: Record<string, string> = {
   "No profile matches.": "Ingen profil matchar.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Kompakta egenskaper",
+  "Interface text size": "Textstorlek i gränssnittet",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Skalar menyfliken, panelerna, sidofälten, verktygskolumnen, dialogrutorna och statusfältet, inte själva ritningen. Ctrl+= större, Ctrl+- mindre, Ctrl+0 tillbaka till 100 %.",
+  "Interface text: bigger": "Gränssnittets text: större",
+  "Interface text: smaller": "Gränssnittets text: mindre",
+  "Interface text: back to 100 %": "Gränssnittets text: tillbaka till 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rader på 18 px, grupper som viks ihop med en rad om innehållet, och en punkt med återställ där ett värde skiljer sig från typen. Utan bock förblir panelen som den är.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Ytskikt",
@@ -19897,4 +19902,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Referensplan borttagna: ${m[1]}; behållna eftersom de används: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referensplan borttagna: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Textstorlek i gränssnittet: ${m[1]} %`],
 ];

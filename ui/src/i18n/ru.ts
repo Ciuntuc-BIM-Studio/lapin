@@ -867,6 +867,11 @@ export const RU: Record<string, string> = {
   "No profile matches.": "Нет подходящих профилей.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Компактные свойства",
+  "Interface text size": "Размер текста интерфейса",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Масштабирует ленту, панели, боковые полосы, колонку инструментов, диалоги и строку состояния, но не сам чертёж. Ctrl+= крупнее, Ctrl+- мельче, Ctrl+0 возвращает 100 %.",
+  "Interface text: bigger": "Текст интерфейса: крупнее",
+  "Interface text: smaller": "Текст интерфейса: мельче",
+  "Interface text: back to 100 %": "Текст интерфейса: вернуть 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Строки по 18 px, сворачиваемые группы с одной строкой о содержимом и точка со сбросом там, где значение отличается от типа. Без галочки панель остаётся как есть.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Отделочные слои",
@@ -19880,4 +19885,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Удалено опорных плоскостей: ${m[1]}; оставлено, так как используются: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Удалено опорных плоскостей: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Размер текста интерфейса: ${m[1]} %`],
 ];

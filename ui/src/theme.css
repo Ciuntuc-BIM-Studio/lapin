@@ -256,7 +256,7 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .side-sep:hover { background: var(--accent-wash); }
 .panel.rail { align-items: center; padding-top: 6px; gap: 10px; overflow: hidden; }
 .panel.rail .icon.mini { margin: 0; }
-.rail-label { writing-mode: vertical-rl; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+.rail-label { writing-mode: vertical-rl; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
 .browser-pinned { position: sticky; top: 0; z-index: 3; flex: none; background: var(--panel); }
 .browser-tabs { display: flex; gap: 2px; margin-top: 8px; border-bottom: 1px solid var(--rule); }
 /* The browser's head is its tab row (the project's name is in the window's title); the fold button sits at its end. */
@@ -1691,7 +1691,14 @@ button.mode-chip:hover { color: var(--accent); }
 .interface-style-dialog { max-width: min(640px, calc(100vw - 32px)); }
 .role-cards.interface-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
 .interface-parts { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 12px; }
-.interface-parts .part-row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 12px; }
+.interface-parts .part-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 4px 12px; }
+/* Label left; the control(s) and the description each on their own line in the right column, so a third child never falls under the label. */
+.interface-parts .part-row > :not(.part-label) { grid-column: 2; }
+.interface-parts .part-row > .part-label { grid-column: 1; }
+.interface-parts .seg { flex-wrap: wrap; max-width: 100%; }
+.interface-parts .seg .check { white-space: nowrap; margin-right: 0; padding: 2px 8px; }
+.interface-parts .seg .check + .check { border-left: 1px solid var(--rule); }
+@media (max-width: 560px) { .interface-parts .part-row { grid-template-columns: minmax(0, 1fr); } .interface-parts .part-row > * { grid-column: 1 !important; } }
 .interface-parts .part-label { color: var(--ink-muted); }
 .interface-tabs { display: grid; grid-template-columns: 170px 1fr; align-items: start; gap: 4px 12px; margin-bottom: 12px; }
 .interface-tabs .tab-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
@@ -4685,16 +4692,16 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .tree-row.map-row .icon.mini.fold { opacity: 1; color: var(--ink-muted); }
 
 /* The tool column (A3, docs/plan-archicad-interface.md): the ribbon's tools by function at the left edge; a group and its sections open to show their tools. */
-.tool-column { flex: none; width: 64px; display: flex; flex-direction: column; gap: 2px; padding: 4px 3px; background: var(--panel); border-right: 1px solid var(--rule); overflow-y: auto; overflow-x: hidden; min-height: 0; }
+.tool-column { flex: none; width: 68px; display: flex; flex-direction: column; gap: 2px; padding: 4px 3px; background: var(--panel); border-right: 1px solid var(--rule); overflow-y: auto; overflow-x: hidden; min-height: 0; }
 .tool-column .col-group { display: flex; flex-direction: column; gap: 1px; border-bottom: 1px solid var(--rule); padding-bottom: 3px; }
 .tool-column .col-head { display: grid; grid-template-columns: 1fr 11px; grid-template-rows: auto auto; align-items: center; justify-items: center; width: 100%; padding: 3px 2px 2px; border: 0; border-radius: 4px; background: transparent; color: var(--ink); cursor: pointer; position: relative; }
 .tool-column .col-head > svg:first-child { grid-column: 1 / -1; }
-.tool-column .col-head-label { font-size: 10px; letter-spacing: 0.02em; color: var(--ink-muted); }
+.tool-column .col-head-label { font-size: 11.5px; letter-spacing: 0.02em; color: var(--ink-muted); }
 .tool-column .col-head > svg:last-child { color: var(--ink-muted); }
 .tool-column .col-head:hover { background: var(--hover, rgba(127, 127, 127, 0.15)); }
 .tool-column .col-head.within { color: var(--accent); }
 .tool-column .col-head:focus-visible, .tool-column .col-sec-head:focus-visible, .tool-column .col-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.tool-column .col-sec-head { display: flex; align-items: center; gap: 2px; width: 100%; padding: 1px 2px; border: 0; background: transparent; color: var(--ink-muted); font-size: 9.5px; text-align: left; cursor: pointer; }
+.tool-column .col-sec-head { display: flex; align-items: center; gap: 2px; width: 100%; padding: 1px 2px; border: 0; background: transparent; color: var(--ink-muted); font-size: 10.5px; text-align: left; cursor: pointer; }
 .tool-column .col-sec-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tool-column .col-sec-head:hover { color: var(--ink); }
 .tool-column .col-tools { display: grid; grid-template-columns: repeat(2, 28px); gap: 2px; justify-content: center; padding: 1px 0 3px; }
@@ -4719,3 +4726,11 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .classic-menu .menu-pop { min-width: 240px; }
 /* Menus instead of the ribbon: its tabs and bands are gone; the Help ? is the menu bar's. */
 .topbar.ribbon-menus .help-menu:not(.menu-host) > button.icon { display: none; }
+
+/* Interface text size (View → Interface…, Ctrl+= / Ctrl+- / Ctrl+0; app/uiTextSize.ts): the chrome's containers scale with CSS zoom, set on the root only
+   when the size is not 100 %. The drawing areas are in none of them, so the canvas, its picking and its size are untouched. */
+html[data-ui-zoom] :is(.topbar, .classic-bar, .tool-column, .tool-rail, .side-col, .status) { zoom: var(--ui-zoom); }
+html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px) / var(--ui-zoom)); max-height: calc((100vh - 64px) / var(--ui-zoom)); min-width: min(560px, calc((100vw - 32px) / var(--ui-zoom))); }
+.ui-text-size { display: inline-flex; align-items: center; gap: 8px; }
+.ui-text-size input[type=range] { width: 180px; }
+.ui-text-size output { min-width: 4ch; font-variant-numeric: tabular-nums; }

@@ -867,6 +867,11 @@ export const PL: Record<string, string> = {
   "No profile matches.": "Żaden profil nie pasuje.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Zwarte właściwości",
+  "Interface text size": "Rozmiar tekstu interfejsu",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Skaluje wstążkę, panele, paski boczne, kolumnę narzędzi, okna dialogowe i pasek stanu, ale nie sam rysunek. Ctrl+= większy, Ctrl+- mniejszy, Ctrl+0 wraca do 100 %.",
+  "Interface text: bigger": "Tekst interfejsu: większy",
+  "Interface text: smaller": "Tekst interfejsu: mniejszy",
+  "Interface text: back to 100 %": "Tekst interfejsu: powrót do 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Wiersze po 18 px, grupy zwijane z jedną linią mówiącą, co zawierają, oraz kropka z przywracaniem tam, gdzie wartość różni się od typu. Bez zaznaczenia panel zostaje taki, jaki jest.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Warstwy wykończeniowe",
@@ -13728,4 +13733,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Usunięte płaszczyzny odniesienia: ${m[1]}; zachowane, bo używane: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Usunięte płaszczyzny odniesienia: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Rozmiar tekstu interfejsu: ${m[1]} %`],
 ];

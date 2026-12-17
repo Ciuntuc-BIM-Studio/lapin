@@ -865,6 +865,11 @@ export const EL: Record<string, string> = {
   "No profile matches.": "Κανένα προφίλ δεν ταιριάζει.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Συμπαγείς ιδιότητες",
+  "Interface text size": "Μέγεθος κειμένου διεπαφής",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Κλιμακώνει την κορδέλα, τα πάνελ, τις πλευρικές γραμμές, τη στήλη εργαλείων, τους διαλόγους και τη γραμμή κατάστασης, όχι το ίδιο το σχέδιο. Ctrl+= μεγαλύτερο, Ctrl+- μικρότερο, Ctrl+0 επιστροφή στο 100 %.",
+  "Interface text: bigger": "Κείμενο διεπαφής: μεγαλύτερο",
+  "Interface text: smaller": "Κείμενο διεπαφής: μικρότερο",
+  "Interface text: back to 100 %": "Κείμενο διεπαφής: επιστροφή στο 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Γραμμές των 18 px, ομάδες που διπλώνουν με μία γραμμή για το περιεχόμενό τους, και μια τελεία με επαναφορά όπου μια τιμή διαφέρει από τον τύπο. Χωρίς επιλογή, ο πίνακας μένει όπως είναι.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Στρώσεις φινιρίσματος",
@@ -19808,4 +19813,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}· κρατήθηκαν επειδή χρησιμοποιούνται: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Μέγεθος κειμένου διεπαφής: ${m[1]} %`],
 ];

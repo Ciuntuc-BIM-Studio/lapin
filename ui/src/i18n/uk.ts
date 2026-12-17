@@ -867,6 +867,11 @@ export const UK: Record<string, string> = {
   "No profile matches.": "Немає відповідних профілів.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Компактні властивості",
+  "Interface text size": "Розмір тексту інтерфейсу",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Масштабує стрічку, панелі, бічні смуги, колонку інструментів, діалоги та рядок стану, але не саме креслення. Ctrl+= більше, Ctrl+- менше, Ctrl+0 повертає 100 %.",
+  "Interface text: bigger": "Текст інтерфейсу: більше",
+  "Interface text: smaller": "Текст інтерфейсу: менше",
+  "Interface text: back to 100 %": "Текст інтерфейсу: повернути 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Рядки по 18 px, групи, що згортаються з одним рядком про вміст, і крапка зі скиданням там, де значення відрізняється від типу. Без позначки панель залишається як є.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Оздоблювальні шари",
@@ -19882,4 +19887,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Вилучено опорних площин: ${m[1]}; залишено, бо використовуються: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Вилучено опорних площин: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Розмір тексту інтерфейсу: ${m[1]} %`],
 ];

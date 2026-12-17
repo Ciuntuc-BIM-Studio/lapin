@@ -265,18 +265,18 @@ export function applyPanelsPart(part: 'docked' | 'browserRail' | 'bothRail' | 'h
   save();
 }
 /** A side's width and separator: its first open panel's width, else a rail for the folded ones, else nothing. */
-function sideCols(s: PanelsState, side: Side): { width: string; sep: string } {
+function sideCols(s: PanelsState, side: Side, scale = 1): { width: string; sep: string } {
   const rail = s.railsHidden ? 0 : RAIL;
   const ps = panelsOn(s, side);
   if (!ps.length) return { width: '0px', sep: '0px' };
   const open = ps.filter((p) => (p === 'browser' ? s.browserOpen : s.propsOpen));
-  if (!open.length) return { width: `${rail}px`, sep: '0px' };
-  return { width: `${open[0] === 'browser' ? s.browserWidth : s.propsWidth}px`, sep: '6px' };
+  if (!open.length) return { width: `${Math.round(rail * scale)}px`, sep: '0px' };
+  return { width: `${Math.round((open[0] === 'browser' ? s.browserWidth : s.propsWidth) * scale)}px`, sep: '6px' };
 }
 
-/** The grid's columns: each side's width (or its rail), a separator beside each open side, the views between. */
-export function columns(s: PanelsState): string {
-  const l = sideCols(s, 'left'), r = sideCols(s, 'right');
+/** The grid's columns: each side's width (or its rail), a separator beside each open side, the views between. `scale`: the interface text size (1.3 at 130 %), the panels' widths follow it. */
+export function columns(s: PanelsState, scale = 1): string {
+  const l = sideCols(s, 'left', scale), r = sideCols(s, 'right', scale);
   return `${l.width} ${l.sep} minmax(0, 1fr) ${r.sep} ${r.width}`;
 }
 

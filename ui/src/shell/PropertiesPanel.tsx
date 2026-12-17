@@ -200,7 +200,7 @@ function startResize(e: React.PointerEvent): void {
   const st = usePanels.getState();
   const x0 = e.clientX, w0 = governor(st, 'props') === 'browser' ? st.browserWidth : st.propsWidth;
   const dir = st.propsSide === 'left' ? 1 : -1;
-  const move = (ev: PointerEvent) => setPanelWidth('props', w0 + dir * (ev.clientX - x0));
+  const move = (ev: PointerEvent) => setPanelWidth('props', w0 + dir * (ev.clientX - x0) / (usePrefs.getState().uiTextSize / 100));
   const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
 }

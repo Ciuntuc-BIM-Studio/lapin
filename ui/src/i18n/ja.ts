@@ -964,6 +964,11 @@ export const JA: Record<string, string> = {
   "No profile matches.": "一致するプロファイルがありません。",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "コンパクトプロパティ",
+  "Interface text size": "インターフェースの文字サイズ",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "リボン、パネル、サイドバー、ツール列、ダイアログ、ステータスバーを拡大縮小します。図面そのものは変わりません。Ctrl+= で拡大、Ctrl+- で縮小、Ctrl+0 で 100 % に戻します。",
+  "Interface text: bigger": "インターフェースの文字: 大きく",
+  "Interface text: smaller": "インターフェースの文字: 小さく",
+  "Interface text: back to 100 %": "インターフェースの文字: 100 % に戻す",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "行の高さ18 px、内容を1行で示して折りたためるグループ、タイプと値が異なる箇所にはリセット付きのドット。オフにすると、パネルは従来のまま。",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "仕上げ層",
@@ -20228,4 +20233,6 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。使用中のため残したもの：${m[2]}。`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `インターフェースの文字サイズ: ${m[1]} %`],
 ];

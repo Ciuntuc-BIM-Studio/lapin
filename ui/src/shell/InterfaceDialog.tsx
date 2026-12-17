@@ -15,7 +15,8 @@ import { QUICK_CONTROLS, setQuickShown, useStatusQuick, type QuickControl } from
 import { turnOnFlowExtras } from '../app/prefs';
 import { ribbonTabs } from '../platform/modules';
 import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
-import { setPrefs, usePrefs } from '../app/prefs';
+import { setPrefs, usePrefs, UI_TEXT_DEFAULT, UI_TEXT_MAX, UI_TEXT_MIN, UI_TEXT_STEP } from '../app/prefs';
+import { resetUiText, setUiTextSize } from '../app/uiTextSize';
 import { resetLearned } from '../app/toolSuggest';
 import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
@@ -69,6 +70,7 @@ export function InterfaceDialog() {
   const iconColours = usePrefs((p) => p.iconColours);
   const compactProps = usePrefs((p) => p.compactProps);
   const iconPalette = usePrefs((p) => p.iconPalette);
+  const textSize = usePrefs((p) => p.uiTextSize);
   const place = useRibbonDock((d) => placeOf(d, s.workspace));
   const bar = useRibbonDock((d) => barOf(d, s.workspace));
   const quick = useStatusQuick();
@@ -102,6 +104,9 @@ export function InterfaceDialog() {
                     <button type="button" key={v} role="radio" aria-checked={s.parts[part.key] === v} className={`seg-item${s.parts[part.key] === v ? ' on' : ''}`}
                       onClick={() => choosePart(part.key, v as never)}>{part.choices[v]}</button>
                   ))}
+                </div>
+              </div>
+            ))}
             {s.parts.ribbon === 'dropdown' && (
               <div className="part-row" data-testid="ribbon-opened">
                 <span className="part-label">Ribbon when it opens</span>
@@ -115,9 +120,6 @@ export function InterfaceDialog() {
                 </div>
               </div>
             )}
-                </div>
-              </div>
-            ))}
             <div className="part-row" data-testid="ribbon-place">
               <span className="part-label">Ribbon position</span>
               <div className="seg small" role="radiogroup" aria-label="Ribbon position">
@@ -177,6 +179,15 @@ export function InterfaceDialog() {
                 <label className="check small"><input type="checkbox" data-field="prefs-newDialogFrame" checked={newFrame} onChange={(e) => setNewFrame(e.target.checked)} /> <span>Use the new dialog frame</span></label>
               </div>
               <span className="muted small">Tabs, groups with a summary, a preview that answers a click, and a fixed Pick and Edit column. Doors and windows first; the old layout is kept until you choose.</span>
+            </div>
+            <div className="part-row" data-testid="ui-text-size-row">
+              <span className="part-label">Interface text size</span>
+              <div className="ui-text-size">
+                <input type="range" data-field="ui-text-size" aria-label="Interface text size" min={UI_TEXT_MIN} max={UI_TEXT_MAX} step={UI_TEXT_STEP} value={textSize} onChange={(e) => setUiTextSize(Number(e.target.value))} />
+                <output data-no-i18n>{textSize} %</output>
+                <button type="button" className="btn" data-action="ui-text-size-reset" disabled={textSize === UI_TEXT_DEFAULT} onClick={resetUiText}>100 %</button>
+              </div>
+              <span className="muted small">Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.</span>
             </div>
             <LayoutStyleChoice />
             <div className="part-row" data-testid="panel-sides">

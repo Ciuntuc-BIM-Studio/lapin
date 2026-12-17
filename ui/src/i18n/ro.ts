@@ -865,6 +865,11 @@ export const RO: Record<string, string> = {
   "No profile matches.": "Niciun profil nu se potrivește.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "Properties compact",
+  "Interface text size": "Mărimea textului interfeței",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "Scalează panglica, panourile, barele laterale, coloana de unelte, dialogurile și bara de stare, nu desenul însuși. Ctrl+= mai mare, Ctrl+- mai mic, Ctrl+0 înapoi la 100 %.",
+  "Interface text: bigger": "Textul interfeței: mai mare",
+  "Interface text: smaller": "Textul interfeței: mai mic",
+  "Interface text: back to 100 %": "Textul interfeței: înapoi la 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "Rânduri de 18 px, grupuri care se pliază cu o linie ce spune ce e înăuntru și un punct cu resetare unde o valoare diferă de a tipului. Debifat, panoul rămâne cum e.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "Straturi de finisaj",
@@ -13675,4 +13680,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Planuri de referință șterse: ${m[1]}; păstrate, fiind folosite: ${m[2]}.`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `Planuri de referință șterse: ${m[1]}.`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `Mărimea textului interfeței: ${m[1]} %`],
 ];

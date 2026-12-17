@@ -865,6 +865,11 @@ export const TH: Record<string, string> = {
   "No profile matches.": "ไม่มีโปรไฟล์ที่ตรงกัน.",
   // The compact Properties panel (T5, decision 2660).
   "Compact Properties": "คุณสมบัติแบบกะทัดรัด",
+  "Interface text size": "ขนาดข้อความของอินเทอร์เฟซ",
+  "Scales the ribbon, panels, rails, tool column, dialogs and status bar, not the drawing itself. Ctrl+= bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.": "ปรับขนาดริบบิ้น แผง แถบด้านข้าง คอลัมน์เครื่องมือ กล่องโต้ตอบ และแถบสถานะ ไม่รวมตัวแบบเอง Ctrl+= ใหญ่ขึ้น, Ctrl+- เล็กลง, Ctrl+0 กลับเป็น 100 %.",
+  "Interface text: bigger": "ข้อความอินเทอร์เฟซ: ใหญ่ขึ้น",
+  "Interface text: smaller": "ข้อความอินเทอร์เฟซ: เล็กลง",
+  "Interface text: back to 100 %": "ข้อความอินเทอร์เฟซ: กลับเป็น 100 %",
   "Rows of 18 px, groups that fold with one line saying what is inside, and a dot with a reset where a value differs from its type. Unchecked, the panel stays as it is.": "แถวสูง 18 px กลุ่มที่พับได้พร้อมบรรทัดเดียวบอกว่ามีอะไรอยู่ข้างใน และจุดพร้อมปุ่มรีเซ็ตตรงที่ค่าต่างจากชนิด หากไม่เลือก แผงจะคงเดิม.",
   // The structure and furniture type dialogs in the dialog frame (T2, third stage, decisions 2650-2652).
   "Finish layers": "ชั้นผิวสำเร็จ",
@@ -19897,4 +19902,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Purge unused planes (decision 3801).
   [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `ลบระนาบอ้างอิงแล้ว: ${m[1]}; เก็บไว้เพราะกำลังใช้งาน: ${m[2]}`],
   [/^Reference planes removed: (\d+)\.$/, (m) => `ลบระนาบอ้างอิงแล้ว: ${m[1]}`],
+  // Interface text size.
+  [/^Interface text size: (\d+) %$/, (m) => `ขนาดข้อความของอินเทอร์เฟซ: ${m[1]} %`],
 ];
