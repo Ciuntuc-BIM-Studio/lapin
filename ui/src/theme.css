@@ -4734,3 +4734,23 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .ui-text-size { display: inline-flex; align-items: center; gap: 8px; }
 .ui-text-size input[type=range] { width: 180px; }
 .ui-text-size output { min-width: 4ch; font-variant-numeric: tabular-nums; }
+
+/* The shell's checks panel and boundary menu (docs/plan-shell-simple.md, decisions 3845, 3846). */
+.shell-panel .shell-checks-panel { border-top: 1px solid var(--line, #ddd); margin-top: 8px; padding-top: 6px; }
+.shell-panel .shell-checks li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.shell-panel .shell-checks li > span { flex: 1 1 auto; }
+.shell-panel .shell-checks li > div { flex: 1 0 100%; }
+.shell-panel .shell-advanced summary, .shell-role-menu .shell-advanced summary { cursor: pointer; color: var(--ink-muted); padding: 4px 0; }
+.shell-panel .shell-rooms-tools { gap: 4px; margin: 4px 0; }
+.shell-role-menu { min-width: 200px; }
+.shell-role-menu .context-item.on { background: var(--accent-wash); color: var(--accent); }
+.shell-role-menu .shell-advanced { padding: 0 10px 4px; }
+.shell-role-menu .shell-advanced .context-item { width: 100%; }
+.shell-panel .shell-room-add > select, .shell-panel .shell-room-add > input { flex: 1 1 0; min-width: 0; width: auto; }
+.shell-panel .shell-room-add > button, .shell-panel .shell-checks-panel .row > button { flex: 0 0 auto; width: auto; }
+.shell-panel .shell-checks-panel .row > b { min-width: 0; }
+.shell-panel .shell-need-add > select { flex: 1 1 0; min-width: 0; width: auto; }
+.shell-panel { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.shell-panel .shell-room-add, .shell-panel .shell-need-add { flex-wrap: wrap; }
+.shell-panel .shell-room-add > select, .shell-panel .shell-need-add > select { flex: 1 1 90px; }
+.shell-panel .shell-room-add > input { flex: 0 0 60px; }

@@ -141,18 +141,36 @@ export interface ShellRead {
 /** The class a shell is kept in (the engine's `ShellModel.Class`). */
 export const SHELL_CLASS = 'LapinShell';
 
-/** The steps of the transformation stack (§2.6a), in order, and the stage that brings each; `live`: working in this build. */
+/**
+ * The edit mode's three steps (docs/plan-shell-simple.md §2.6, decision 3845): *Shape* (the body, storeys, setbacks, cantilevers,
+ * its parameters), *Rooms* (cut, give cells to rooms, double heights, the boundaries' walls), *Look* (the style and the roof). The
+ * needs, checks and Improve (Adjust) are a panel always shown under them. `was`: the old steps each takes in.
+ */
 export const STACK = [
-  { id: 'body', label: 'Body', stage: 1, live: true },
-  { id: 'knives', label: 'Knives', stage: 3, live: true },
-  { id: 'rooms', label: 'Rooms', stage: 4, live: true },
-  { id: 'roles', label: 'Roles', stage: 4, live: true },
-  { id: 'adjust', label: 'Adjust', stage: 3, live: true },
-  { id: 'style', label: 'Style', stage: 5, live: true },
-  { id: 'build', label: 'Build', stage: 2, live: true },
-  { id: 'roof', label: 'Roof', stage: 7, live: true },
+  { id: 'shape', label: 'Shape', was: ['body'] },
+  { id: 'rooms', label: 'Rooms', was: ['knives', 'rooms', 'roles'] },
+  { id: 'look', label: 'Look', was: ['style', 'roof', 'build'] },
 ] as const;
 export type StackStep = typeof STACK[number]['id'];
+
+/** The Rooms step's two tools: *Cut* (draw lines across the footprint) and *Assign* (give cells to rooms, click a boundary for its wall). */
+export type RoomsTool = 'cut' | 'assign';
+
+/**
+ * Where a step's name opens edit mode, the eight old names mapped onto the three (so `Shell.show("knives")` and scenes naming
+ * them keep working): `body` → Shape; `knives` → Rooms, Cut; `rooms`, `roles` → Rooms, Assign; `style`, `roof`, `build` → Look;
+ * `adjust` → the checks panel's Improve. Null for a name it does not know.
+ */
+export function stepOf(name: string): { step: StackStep | null; tool?: RoomsTool; improve?: boolean } | null {
+  switch (name) {
+    case 'shape': case 'body': return { step: 'shape' };
+    case 'knives': return { step: 'rooms', tool: 'cut' };
+    case 'rooms': case 'roles': return { step: 'rooms', tool: 'assign' };
+    case 'look': case 'style': case 'roof': case 'build': return { step: 'look' };
+    case 'adjust': return { step: null, improve: true };
+    default: return null;
+  }
+}
 
 /** The shell a built element came from (its `spaceLayout.layout` is `shell:<id>`), or whose group this is (decision 3811), or null. */
 export function shellOf(node: NodeDto | null | undefined): string | null {
