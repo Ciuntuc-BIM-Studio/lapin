@@ -14,7 +14,7 @@ import type { Vec2 } from '../../platform/module';
 import { notify, select, useUi } from '../../app/store';
 import { execute, query, undo, useSession } from '../../engine/session';
 import { beginMove3d } from '../moveIn3d';
-import { useWorkPlane } from '../sketch/sketch3d';
+import { sketchPlaneOpen } from '../sketch/sketch3d';
 import { deleteElements } from '../../engine/dependents';
 import { ucsOf, useLocation } from '../../app/location';
 import { directionFrom, directionOf, normalizeTurn, rotatedShape, rotationFromReference } from './rotate';
@@ -111,6 +111,11 @@ export interface Step {
   escape?: () => void | Promise<void>;
   /** An element clicked in the 3D view (where a click has no point on a drawing): the step takes it, rather than the selection. */
   element?: (id: string) => Next;
+  /**
+   * A point of the model clicked in the 3D view (CPLANE's Face and 3Point, decision 3801): the element and the face's way when
+   * the click met one, else the point on the work plane (no element, no normal).
+   */
+  model?: (hit: { id: string | null; point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } | null }) => Next;
   /** The previous point of the line or polyline being drawn (decision 738): the live box measures the angle to that segment too. */
   angleFrom?: Vec2;
   /** A line's or polyline's segment (decision 738): its angle at its start is drawn (to `angleFrom`, the element it starts on, or X). */
@@ -915,7 +920,7 @@ function moveOrCopy(copy: boolean): Step | null | void | Promise<Step | null | v
 }
 
 /** Whether a move is the 3D view's own: in 3D, no sketch's work plane open. */
-const in3dModel = () => useUi.getState().view === '3d' && !useWorkPlane.getState().plane;
+const in3dModel = () => useUi.getState().view === '3d' && !sketchPlaneOpen();
 /** Drafted shapes and annotations only: they lie on their view's plane. */
 const draftsOnly = (ids: readonly string[]) => { const nodes = useSession.getState().nodes; return ids.every((id) => nodes.get(id)?.type === 'IfcAnnotation'); };
 
@@ -1776,6 +1781,13 @@ export const feedPoint = (p: Vec2, typed?: { length?: number; angle?: number }, 
 export function feedElement(id: string): boolean {
   if (!useCad.getState().step?.element) return false;
   void serial(async () => { const step = useCad.getState().step; if (step?.element) await advance(step.element(id)); })();
+  return true;
+}
+
+/** A point of the model clicked in the 3D view while a step takes one (`model`): true when it took it. */
+export function feedModel(hit: Parameters<NonNullable<Step['model']>>[0]): boolean {
+  if (!useCad.getState().step?.model) return false;
+  void serial(async () => { const step = useCad.getState().step; if (step?.model) await advance(step.model(hit)); })();
   return true;
 }
 

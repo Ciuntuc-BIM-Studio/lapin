@@ -12958,6 +12958,26 @@ export const ZH: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "梁末端（第二次点击）的顶部，与顶部偏移一样从其楼层顶部量起：水平梁留空。仅限直梁。",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "梁从第一次点击到第二次点击的坡度，以 % 或 ° 表示（25% 或 14°）：每根梁的末端顶部由此算出。水平梁留空。",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "梁从起点到末端的坡度，由其两个顶部偏移算出：以 % 或 ° 输入以设置末端顶部",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "工作平面：",
+  "Named": "已命名",
+  "The face under the first point, else the level; Shift: the previous plane": "第一个点下方的面，否则为标高；Shift：上一个平面",
+  "Esc with no command goes back to auto": "无命令时按 Esc 回到自动",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "单击模型的一个面：在您释放之前，它的平面就是工作平面（如已创建过则重新使用）",
+  "Open the plane in a 2D view, to draw on it there": "在 2D 视图中打开该平面，以便在那里绘制",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "释放平面：回到自动工作平面（自动平面按 Esc）",
+  "Let the plane go": "释放平面",
+  "Purge unused planes": "清除未使用的平面",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "没有任何内容绘制、附着或锁定在其上、且没有图纸显示的参照平面。勾选要删除的平面：撤销一次即可恢复。",
+  "Looking for unused planes…": "正在查找未使用的平面…",
+  "Every reference plane is in use: nothing to purge.": "所有参照平面都在使用中：无需清除。",
+  "on a face": "在面上",
+  "Remove ticked": "删除已勾选",
+  "Work plane (CPLANE)": "工作平面 (CPLANE)",
+  "Work plane": "工作平面",
+  "Tick the planes to remove.": "请勾选要删除的平面。",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "该平面正在使用：有内容绘制、附着或锁定在其上。",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "这些平面正在使用：有内容绘制、附着或锁定在其上。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -13648,4 +13668,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `第 ${m[1]} 排（${m[2]}）厚 ${m[3]} mm，其立柱深 ${m[4]} mm。`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `第 ${m[1]} 排：第 ${m[2]} 层无法容纳框架（不存在、为核心层或以板材铺设）。`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `该类型没有用于附加立柱排的第 ${m[1]} 层。`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}；因正在使用而保留：${m[2]}。`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}。`],
 ];

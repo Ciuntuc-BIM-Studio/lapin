@@ -19142,6 +19142,26 @@ export const TH: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "ด้านบนของปลายคาน (คลิกที่สอง) วัดจากด้านบนของชั้นเหมือนระยะเลื่อนด้านบน: เว้นว่างสำหรับคานแนวนอน. ใช้กับคานตรงเท่านั้น.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "ความลาดของคานจากคลิกแรกถึงคลิกที่สอง เป็น % หรือ ° (25% หรือ 14°): ด้านบนของปลายคำนวณให้แต่ละคาน. เว้นว่างสำหรับคานแนวนอน.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "ความลาดของคานจากต้นถึงปลาย คำนวณจากระยะเลื่อนด้านบนทั้งสอง: พิมพ์เป็น % หรือ ° เพื่อกำหนดด้านบนของปลาย",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "ระนาบทำงาน:",
+  "Named": "มีชื่อ",
+  "The face under the first point, else the level; Shift: the previous plane": "ผิวใต้จุดแรก หรือระดับชั้นถ้าไม่มี; Shift: ระนาบก่อนหน้า",
+  "Esc with no command goes back to auto": "กด Esc ขณะไม่มีคำสั่งเพื่อกลับไปเป็นอัตโนมัติ",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "คลิกผิวของโมเดล: ระนาบของผิวนั้นเป็นระนาบทำงานจนกว่าคุณจะปล่อย (ใช้ซ้ำหากเคยสร้างไว้แล้ว)",
+  "Open the plane in a 2D view, to draw on it there": "เปิดระนาบในมุมมอง 2D เพื่อวาดบนระนาบนั้น",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "ปล่อยระนาบ: กลับไปใช้ระนาบทำงานอัตโนมัติ (Esc สำหรับระนาบอัตโนมัติ)",
+  "Let the plane go": "ปล่อยระนาบ",
+  "Purge unused planes": "ล้างระนาบที่ไม่ได้ใช้",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "ระนาบอ้างอิงที่ไม่มีสิ่งใดวาด ฝัง หรือล็อกอยู่ และไม่มีแผ่นงานใดแสดง เลือกระนาบที่จะลบ: การเลิกทำหนึ่งครั้งจะนำกลับมา.",
+  "Looking for unused planes…": "กำลังค้นหาระนาบที่ไม่ได้ใช้…",
+  "Every reference plane is in use: nothing to purge.": "ระนาบอ้างอิงทั้งหมดกำลังใช้งาน: ไม่มีอะไรให้ล้าง.",
+  "on a face": "บนผิว",
+  "Remove ticked": "ลบที่เลือก",
+  "Work plane (CPLANE)": "ระนาบทำงาน (CPLANE)",
+  "Work plane": "ระนาบทำงาน",
+  "Tick the planes to remove.": "เลือกระนาบที่จะลบ.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "ระนาบนี้กำลังใช้งาน: มีบางอย่างวาด ฝัง หรือล็อกอยู่.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "ระนาบเหล่านี้กำลังใช้งาน: มีบางอย่างวาด ฝัง หรือล็อกอยู่.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -19832,4 +19852,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `แถว ${m[1]} (${m[2]}) หนา ${m[3]} มม. และเสาเคร่าลึก ${m[4]} มม.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `แถว ${m[1]}: ชั้น ${m[2]} รับโครงไม่ได้ (ไม่มี เป็นแกนกลาง หรือปูเป็นแผ่น).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `ชนิดนี้ไม่มีชั้น ${m[1]} สำหรับแถวเสาเคร่าเพิ่มเติม.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `ลบระนาบอ้างอิงแล้ว: ${m[1]}; เก็บไว้เพราะกำลังใช้งาน: ${m[2]}`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `ลบระนาบอ้างอิงแล้ว: ${m[1]}`],
 ];

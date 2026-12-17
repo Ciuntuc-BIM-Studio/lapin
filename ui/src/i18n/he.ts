@@ -19242,6 +19242,26 @@ export const HE: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "החלק העליון של קצה הקורה (הלחיצה השנייה), מהחלק העליון של המפלס שלה כמו ההיסט העליון: ריק לקורה אופקית. לקורה ישרה בלבד.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "שיפוע הקורה מהלחיצה הראשונה לשנייה, ב-% או ב-° (25% או 14°): החלק העליון של הקצה מחושב לכל קורה. ריק לקורה אופקית.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "שיפוע הקורה מתחילתה לקצה, מחושב משני ההיסטים העליונים שלה: הקלד אותו ב-% או ב-° כדי לקבוע את החלק העליון של הקצה",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "מישור עבודה:",
+  "Named": "בעל שם",
+  "The face under the first point, else the level; Shift: the previous plane": "הפאה שמתחת לנקודה הראשונה, אחרת המפלס; Shift: המישור הקודם",
+  "Esc with no command goes back to auto": "Esc ללא פקודה חוזר לאוטומטי",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "לחצו על פאה של המודל: המישור שלה הוא מישור העבודה עד שתשחררו אותו (יימצא שוב אם כבר נוצר)",
+  "Open the plane in a 2D view, to draw on it there": "פתיחת המישור בתצוגה דו-ממדית, כדי לשרטט עליו שם",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "שחרור המישור: חזרה למישור העבודה האוטומטי (Esc למישור האוטומטי)",
+  "Let the plane go": "שחרור המישור",
+  "Purge unused planes": "ניקוי מישורים שאינם בשימוש",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "מישורי ייחוס שדבר אינו משורטט עליהם, מתארח בהם או נעול אליהם, ושאף גיליון אינו מציג. סמנו את אלה להסרה: ביטול אחד מחזיר אותם.",
+  "Looking for unused planes…": "מחפש מישורים שאינם בשימוש…",
+  "Every reference plane is in use: nothing to purge.": "כל מישורי הייחוס בשימוש: אין מה לנקות.",
+  "on a face": "על פאה",
+  "Remove ticked": "הסרת המסומנים",
+  "Work plane (CPLANE)": "מישור עבודה (CPLANE)",
+  "Work plane": "מישור עבודה",
+  "Tick the planes to remove.": "סמנו את המישורים להסרה.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "המישור הזה בשימוש: משהו משורטט עליו, מתארח בו או נעול אליו.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "המישורים האלה בשימוש: משהו משורטט עליהם, מתארח בהם או נעול אליהם.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19930,4 +19950,7 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `שורה ${m[1]} (${m[2]}) בעובי ${m[3]} מ״מ והקורות שלה בעומק ${m[4]} מ״מ.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `שורה ${m[1]}: שכבה ${m[2]} אינה יכולה להכיל את השלד (חסרה, היא הליבה או מונחת כלוחות).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `לסוג אין שכבה ${m[1]} לשורה נוספת של קורות זקופות.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `מישורי ייחוס שהוסרו: ${m[1]}; נשמרו כי הם בשימוש: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `מישורי ייחוס שהוסרו: ${m[1]}.`],
 ];

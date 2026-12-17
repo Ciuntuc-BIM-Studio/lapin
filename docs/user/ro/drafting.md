@@ -292,7 +292,7 @@ O imagine e transparentă (**Opacitate**, 0,5 implicit, în proprietățile ei) 
 
 ### Desen în vederea 3D
 
-**Linie**, **Polilinie**, **Dreptunghi**, **Cerc**, **Arc** și editările din Desen merg și în vederea 3D, cu linia de comandă jos. Cât timp rulează o comandă, eticheta de sus spune pe ce desenezi: la cota nivelului activ sau pe planul de referință selectat. **Alege o față** din etichetă, apoi un clic pe o față a modelului, face pe fața aceea un plan de referință și desenează pe el. Punctele se prind ca într-un plan: pe liniile tăiate ale planului (colțurile și fețele pereților) și pe ce e desenat pe același plan, cu orto și liniile de urmărire. Ce desenezi e același element desenat ca unul făcut pe plan și se vede și acolo.
+**Linie**, **Polilinie**, **Dreptunghi**, **Cerc**, **Arc** și editările din Desen merg și în vederea 3D, cu linia de comandă jos. Cât timp rulează o comandă, eticheta de sus spune planul de lucru: când niciunul nu e numit, primul punct îl alege, fața plană de sub el (planul ei, făcut o dată și regăsit) sau, în spațiul gol, cota nivelului activ; un plan de referință selectat, sau unul numit cu **CPLANE**, are întâietate. **Alege o față** din etichetă, apoi un clic pe o față a modelului, numește planul feței aceleia ([Planuri de lucru în 3D](commands.md#planuri-de-lucru-în-3d)). Punctele se prind ca într-un plan: pe liniile tăiate ale planului (colțurile și fețele pereților) și pe ce e desenat pe același plan, cu orto și liniile de urmărire. Ce desenezi e același element desenat ca unul făcut pe plan și se vede și acolo.
 
 ![Desen în vederea 3D: eticheta spune planul, linia urmează mouse-ul la cota nivelului](shots/draft-3d.webp)
 

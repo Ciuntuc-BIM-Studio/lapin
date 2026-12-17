@@ -27,3 +27,20 @@ Grupul **Schiță** din fila **Studio** pornește comenzile de mai sus:
 - **Linie**, **Dreptunghi**, **Cerc**, **Paralelă** și **Polilinie**, **Arcul prin 3 puncte**, iar **Taie**, **Prelungește** și **Racordare** sub **Editări de schiță**, în vederea din fața ta: într-un plan, o secțiune sau o fațadă sunt comenzile filei Desen, desenând în acea vedere; pe un plan de lucru în 3D desenează pe el.
 - În vederea 3D fără plan de lucru (nicio față schițată, niciun plan de referință activ), butoanele Linie, Dreptunghi, Cerc și Ofset desenează direct pe fața de sub cursor, ca în SketchUp ([Schițare în 3D](studio.md#schițare-în-3d)).
 - Tastele lor, <kbd>KL</kbd>, <kbd>KR</kbd>, <kbd>KC</kbd>, <kbd>KA</kbd> și <kbd>KO</kbd>, rămân cum erau.
+
+## Planuri de lucru în 3D
+
+În vederea 3D o comandă desenează pe un **plan de lucru**, iar o singură etichetă sus spune care: *Plan de lucru: Parter · Automat*.
+
+- **Automat**, ca planul de construcție automat din Rhino și fețele din SketchUp: când niciun plan nu e numit, primul punct al comenzii alege planul. Deasupra unei fețe plane a modelului, eticheta numește deja planul feței (*Perete 1, fața de sud*); dai clic, iar linia, dreptunghiul sau cercul se desenează pe fața aceea. În spațiul gol este cota nivelului activ. Planul ales rămâne pentru comanda aceea și pentru cele de după ea; <kbd>Esc</kbd> fără nicio comandă pornită revine la automat. Ține <kbd>Shift</kbd> la primul clic ca să păstrezi planul folosit înainte.
+- Planul unei fețe se face o singură dată. Când alegi din nou aceeași față (prin planul automat, **Alege o față** din etichetă, **Plan pe față** sau **Schiță pe față** din Studio), se găsește planul care stă deja acolo, în loc să se facă altul.
+- **CPLANE** (cuvântul din Rhino, sau **WP**) numește planul, prin cuvintele lui cheie: **Face** (clic pe o față plană), **3Point** (originea, un punct pe axa x, un punct pe plan), **View** (perpendicular pe direcția camerei în 3D; într-un plan, o secțiune sau o fațadă, planul vederii), **Elevation** (planul pe care e desenată o fațadă: North, South, East sau West), **Offset** (paralel cu planul pe care desenezi acum, la o distanță), **World** (**Top**: cota nivelului; **Front** și **Right**: prin origine), **Named** (un plan de referință al proiectului, după nume sau după numărul din listă), **Previous** și **Auto** (<kbd>Enter</kbd>). Un plan numit rămâne până la **×** din etichetă. **Privește planul** întoarce vederea drept spre el, **Deschide în 2D** îl deschide ca vedere. Într-un plan sau o secțiune, CPLANE deschide planul pe care îl face. **UCS** își păstrează sensul în planuri.
+- Studio → **Planuri de lucru** are **Plan de lucru (CPLANE)** lângă celelalte feluri de a face un plan.
+
+![Planul de lucru automat: primul punct pe fața peretelui i-a luat planul, iar eticheta îl numește](shots/commands-work-plane.webp)
+
+### Curăță planurile nefolosite
+
+Înainte de această versiune, alegerea unei fețe făcea un plan nou la fiecare clic. **Gestionare → Curăță planurile nefolosite** (și sub Studio → **Planuri de lucru**) arată planurile de referință pe care nu e desenat, găzduit sau blocat nimic și pe care nu le arată nicio planșă. Bifează-le pe cele de șters și apasă **Șterge bifatele**: o anulare le aduce înapoi. Lapin nu face asta niciodată singur.
+
+![Curăță planurile nefolosite: planurile pe care nu le folosește nimic, bifate](shots/commands-purge-planes.webp)

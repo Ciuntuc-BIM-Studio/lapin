@@ -12919,6 +12919,26 @@ export const RO: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Partea de sus a capătului grinzii (al doilea clic), de la partea de sus a nivelului ei, ca decalajul de sus: gol pentru o grindă orizontală. Doar pentru o grindă dreaptă.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Panta grinzii de la primul clic la al doilea, în % sau ° (25% sau 14°): partea de sus a capătului se calculează pentru fiecare grindă. Gol pentru o grindă orizontală.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Panta grinzii de la început la capăt, calculată din cele două decalaje de sus: scrie-o în % sau ° ca să stabilești partea de sus a capătului",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Plan de lucru:",
+  "Named": "Numit",
+  "The face under the first point, else the level; Shift: the previous plane": "Fața de sub primul punct, altfel nivelul; Shift: planul anterior",
+  "Esc with no command goes back to auto": "Esc fără comandă revine la automat",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Fă clic pe o față a modelului: planul ei e planul de lucru până îl eliberezi (regăsit dacă a mai fost făcut)",
+  "Open the plane in a 2D view, to draw on it there": "Deschide planul într-o vedere 2D, ca să desenezi pe el acolo",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Eliberează planul: înapoi la planul de lucru automat (Esc pentru planul automat)",
+  "Let the plane go": "Eliberează planul",
+  "Purge unused planes": "Curăță planurile nefolosite",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Planuri de referință pe care nu e desenat, găzduit sau blocat nimic și pe care nu le arată nicio planșă. Bifează-le pe cele de șters: un pas de anulare le aduce înapoi.",
+  "Looking for unused planes…": "Caut planurile nefolosite…",
+  "Every reference plane is in use: nothing to purge.": "Toate planurile de referință sunt folosite: nimic de curățat.",
+  "on a face": "pe o față",
+  "Remove ticked": "Șterge bifatele",
+  "Work plane (CPLANE)": "Plan de lucru (CPLANE)",
+  "Work plane": "Plan de lucru",
+  "Tick the planes to remove.": "Bifează planurile de șters.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Planul e folosit: ceva e desenat pe el, găzduit pe el sau blocat de el.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Planurile sunt folosite: ceva e desenat pe ele, găzduit pe ele sau blocat de ele.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -13610,4 +13630,7 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Rândul ${m[1]} (${m[2]}) are ${m[3]} mm grosime și montanții lui ${m[4]} mm adâncime.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rândul ${m[1]}: stratul ${m[2]} nu poate ține cadrul (lipsește, e miezul sau e pus ca plăci).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Tipul nu are stratul ${m[1]} pentru un rând suplimentar de montanți.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Planuri de referință șterse: ${m[1]}; păstrate, fiind folosite: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Planuri de referință șterse: ${m[1]}.`],
 ];

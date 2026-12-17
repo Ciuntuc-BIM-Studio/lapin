@@ -97,6 +97,91 @@ public static class RefPlanes
     /// <summary>A plane parallel to another, <paramref name="offset"/> metres towards its viewer (away when negative), x along its x.</summary>
     public static JsonObject Offset(WorkPlane p, double offset) => Attrs(p.Origin + p.Normal * offset, p.Normal, p.Right);
 
+    /// <summary>The field a reference plane made for a face keeps: the element it was drawn on (Studio's draw on face, the 3D view's auto work plane).</summary>
+    public const string OnFaceKey = "onFace";
+
+    /// <summary>How far apart two planes may lie, along their normal, and still be the same plane (0.1 mm: a pick's rounding on a big model).</summary>
+    public const double SameTolerance = 1e-4;
+
+    /// <summary>
+    /// The reference plane lying in the plane through <paramref name="at"/> facing <paramref name="normal"/>, if one was made
+    /// (by a shape drawn on a face, Sketch on face, Pick a face, the auto work plane or CPLANE; docs/plan-unified-modelling.md
+    /// §4.2, decision 3801): picking the same face again finds it, so no plane is made twice. Its x axis may differ: the plane is
+    /// the same, what is drawn on it stays where it is.
+    /// </summary>
+    public static Entity? Find(IModelView m, Vec3 at, Vec3 normal, double tolerance = 1e-5)
+    {
+        if (normal.Length < 1e-12) return null;
+        var n = normal.Normalized();
+        foreach (var v in m.OfClass(Views.Class))
+        {
+            if (v.Str("kind") != Kind) continue;
+            var pl = Of(v);
+            if (Vec3.Dot(pl.Normal, n) > 1 - 1e-7 && Math.Abs(Vec3.Dot(at - pl.Origin, pl.Normal)) < tolerance) return v;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// The reference plane on an element's face: the one already lying there (<see cref="Find"/>), else a new one through the
+    /// point, facing out of the face, named after the element and the face's side, marked as the face's (<see cref="OnFaceKey"/>).
+    /// </summary>
+    public static Entity OnFacePlane(ICommandContext ctx, Entity? element, Vec3 at, Vec3 normal, string? name = null, double tolerance = 1e-5)
+    {
+        if (Find(ctx.Model, at, normal, tolerance) is { } found) return found;
+        var attrs = new JsonObject { ["kind"] = Kind, ["scale"] = 50 };
+        if (element != null) attrs[OnFaceKey] = element.Id;
+        foreach (var (k, val) in OnFace(at, normal)) attrs[k] = val?.DeepClone();
+        var view = new Entity(ctx.NewId(), Views.Class, name ?? (element != null ? $"{element.Name}, {SideOf(normal)}" : NextName(ctx.Model)), attrs);
+        ctx.Add(view);
+        return view;
+    }
+
+    /// <summary>A new reference plane's name: Plane 1, Plane 2… by how many there are.</summary>
+    public static string NextName(IModelView m) => $"Plane {m.OfClass(Views.Class).Count(v => v.Str("kind") == Kind) + 1}";
+
+    /// <summary>Which face a normal is, in words: the top, the underside, or the compass way it faces (sloping when it leans).</summary>
+    public static string SideOf(Vec3 n)
+    {
+        n = n.Length > 1e-12 ? n.Normalized() : n;
+        if (n.Z > 0.999) return "top face";
+        if (n.Z < -0.999) return "underside";
+        var deg = (Math.Atan2(n.Y, n.X) * 180 / Math.PI + 360) % 360;
+        string[] ways = ["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"];
+        var way = ways[(int)Math.Round(deg / 45) % 8];
+        return Math.Abs(n.Z) > 0.02 ? $"{way} slope" : $"{way} face";
+    }
+
+    /// <summary>
+    /// The reference planes nothing uses (Purge unused planes, decision 3801): no shape drawn on one, no element locked to it, no
+    /// sheet showing it, nothing whose fields name it. Read from the whole model once, on request: every field of every entity
+    /// and relation that names a plane keeps it.
+    /// </summary>
+    public static List<Entity> Unused(IModelView m)
+    {
+        var planes = m.OfClass(Views.Class).Where(v => v.Str("kind") == Kind).ToList();
+        if (planes.Count == 0) return planes;
+        var ids = planes.Select(v => v.Id).ToHashSet();
+        var used = new HashSet<string>();
+        void Walk(JsonNode? n, string self)
+        {
+            switch (n)
+            {
+                case JsonObject o: foreach (var (_, v) in o) Walk(v, self); break;
+                case JsonArray a: foreach (var v in a) Walk(v, self); break;
+                case JsonValue v when v.TryGetValue<string>(out var s) && s != self && ids.Contains(s): used.Add(s); break;
+            }
+        }
+        foreach (var e in m.AnyOrder) Walk(e.Attrs, e.Id);
+        foreach (var r in m.Relations)
+        {
+            if (ids.Contains(r.Relating)) used.Add(r.Relating);
+            foreach (var id in r.Related) if (ids.Contains(id)) used.Add(id);
+            if (r.Attrs != null) Walk(r.Attrs, r.Id);
+        }
+        return planes.Where(v => !used.Contains(v.Id)).ToList();
+    }
+
     /// <summary>The plane's drawing: a section on it (a hair towards the viewer, so a face lying on the plane is seen, not cut), looking against its normal.</summary>
     public static ViewSpec Spec(Entity view, bool hidden)
     {

@@ -12926,6 +12926,26 @@ export const IT: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "La quota superiore della fine della trave (il secondo clic), dalla sommità del suo livello come lo scostamento superiore: vuoto per una trave orizzontale. Solo una trave dritta.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pendenza della trave dal primo clic al secondo, in % o ° (25% o 14°): la quota superiore della fine è calcolata per ogni trave. Vuoto per una trave orizzontale.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pendenza della trave dall'inizio alla fine, calcolata dai suoi due scostamenti superiori: scrivila in % o ° per fissare la quota superiore della fine",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Piano di lavoro:",
+  "Named": "Con nome",
+  "The face under the first point, else the level; Shift: the previous plane": "La faccia sotto il primo punto, altrimenti il livello; Maiusc: il piano precedente",
+  "Esc with no command goes back to auto": "Esc senza comando torna ad automatico",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Fai clic su una faccia del modello: il suo piano è il piano di lavoro finché non lo rilasci (ritrovato se era già stato creato)",
+  "Open the plane in a 2D view, to draw on it there": "Apri il piano in una vista 2D, per disegnarci sopra",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Rilascia il piano: torna al piano di lavoro automatico (Esc per il piano automatico)",
+  "Let the plane go": "Rilascia il piano",
+  "Purge unused planes": "Elimina i piani inutilizzati",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Piani di riferimento su cui non c'è nulla di disegnato, ospitato o bloccato, e che nessuna tavola mostra. Spunta quelli da rimuovere: un annulla li riporta.",
+  "Looking for unused planes…": "Ricerca dei piani inutilizzati…",
+  "Every reference plane is in use: nothing to purge.": "Ogni piano di riferimento è in uso: nulla da eliminare.",
+  "on a face": "su una faccia",
+  "Remove ticked": "Rimuovi spuntati",
+  "Work plane (CPLANE)": "Piano di lavoro (CPLANE)",
+  "Work plane": "Piano di lavoro",
+  "Tick the planes to remove.": "Spunta i piani da rimuovere.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Quel piano è in uso: qualcosa vi è disegnato, ospitato o bloccato.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Quei piani sono in uso: qualcosa vi è disegnato, ospitato o bloccato.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13618,4 +13638,7 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `La fila ${m[1]} (${m[2]}) è spessa ${m[3]} mm e i suoi montanti sono profondi ${m[4]} mm.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Fila ${m[1]}: lo strato ${m[2]} non può contenere il telaio (mancante, è il nucleo o posato a lastre).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Il tipo non ha lo strato ${m[1]} per una fila di montanti aggiuntiva.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Piani di riferimento rimossi: ${m[1]}; mantenuti perché in uso: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Piani di riferimento rimossi: ${m[1]}.`],
 ];

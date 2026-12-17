@@ -292,7 +292,7 @@ An image is see-through (its **Opacity**, 0.5 by default, in its properties) and
 
 ### Drafting in the 3D view
 
-**Line**, **Polyline**, **Rectangle**, **Circle**, **Arc** and the Draft edits work in the 3D view too, with the command line at the bottom. While a command runs, the chip at the top says where you draw: on the active storey's level, or on the reference plane you selected. **Pick a face** in the chip, then a click on a face of the model, makes a reference plane on that face and draws on it. Points snap as on a plan: to the plan's cut lines (the walls' corners and faces) and to what is drafted on the same plane, with ortho and the tracking guides. What you draw is the same drafted element as one drawn on the plan, and shows there too.
+**Line**, **Polyline**, **Rectangle**, **Circle**, **Arc** and the Draft edits work in the 3D view too, with the command line at the bottom. While a command runs, the chip at the top says the work plane: with none named, the first point chooses it, the flat face under it (its plane, made once and found again) or, in empty space, the active storey's level; a reference plane you selected, or one named with **CPLANE**, takes over. **Pick a face** in the chip, then a click on a face of the model, names that face's plane ([Work planes in 3D](commands.md#work-planes-in-3d)). Points snap as on a plan: to the plan's cut lines (the walls' corners and faces) and to what is drafted on the same plane, with ortho and the tracking guides. What you draw is the same drafted element as one drawn on the plan, and shows there too.
 
 ![Drafting in the 3D view: the chip says the plane, the line follows the mouse on the storey's level](shots/draft-3d.webp)
 

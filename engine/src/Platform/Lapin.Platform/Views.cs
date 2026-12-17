@@ -359,20 +359,37 @@ public static class Views
         if (V(a["point"]) is { } at)
         {
             var n = V(a["normal"]) ?? throw new CommandException("A plane on a face needs the face's normal [x, y, z].");
-            // On an element's named face: its normal, exactly, rather than the triangle's.
-            if ((string?)a["elementId"] is { } eid && ctx.Model.Get(eid) is { } el && ElementFaces.At(ElementFaces.Of(ctx.Services, el, ctx.Model), at, n) is { IsEdge: false } face)
-                n = face.Normal;
+            (at, n) = OnNamedFace(ctx.Model, ctx.Services, (string?)a["elementId"], at, n);
             return RefPlanes.OnFace(at, n);
         }
         if ((string?)a["fromView"] is { } vid)
         {
             var v = Find(ctx.Model, vid) ?? throw new CommandException("There is no such view.");
-            var p = PlaneOf(ctx.Model, ctx.Services, v) ?? throw new CommandException(v.Str("kind") == "elevation"
-                ? "The elevation has no sketch plane yet." : "That view lies on no plane (a 3D view).");
+            // An elevation's plane where it is drawn now, fixed or not (decision 3777's one reading, decision 3801).
+            var p = PlaneNow(ctx.Query, v) ?? throw new CommandException("That view lies on no plane (a 3D view).");
             return RefPlanes.Offset(p, Json.Number(a["offset"]) ?? 0);
         }
         throw new CommandException("A reference plane is made through three points, on a face (a point and its normal), or from a view's plane.");
     }
+
+    /// <summary>
+    /// A point picked on an element's named face, with the triangle's normal: the face's own normal, exactly, and the point put
+    /// on the face's plane (a mesh's rounding taken off), so picking the same face twice gives the same plane. Else as given.
+    /// </summary>
+    public static (Vec3 At, Vec3 Normal) OnNamedFace(IModelView m, IServices services, string? elementId, Vec3 at, Vec3 normal)
+    {
+        if (elementId == null || m.Get(elementId) is not { } el || ElementFaces.At(ElementFaces.Of(services, el, m), at, normal) is not { IsEdge: false, Curve: false } face) return (at, normal);
+        var n = face.Normal.Normalized();
+        var off = Vec3.Dot(at - face.Outline[0], n);
+        return (Math.Abs(off) < 0.01 ? at - n * off : at, n);
+    }
+
+    /// <summary>
+    /// The plane a view is drawn on now (decision 3801): <see cref="PlaneOf"/>, and an elevation's where it is drawn even before
+    /// its plane is fixed (<see cref="ElevationPlaneNow"/>), so drawing on an elevation never says "no plane". Null for a 3D view.
+    /// </summary>
+    public static WorkPlane? PlaneNow(IQueryContext q, Entity view, double? atX = null) =>
+        PlaneOf(q.Model, q.Services, view, atX) ?? ElevationPlaneNow(q, view);
 
     /// <summary>
     /// The plane a view's drawing lies on in the model, what is drawn on it stands on: a plan's its storey's level (facing
@@ -2054,12 +2071,28 @@ public static class Views
                     name = (string?)a["name"] ?? $"{char.ToUpperInvariant(dir[0])}{dir[1..]} elevation";
                     break;
                 case RefPlanes.Kind:
+                {
                     // A reference plane: through three points, on a face, or a view's plane moved by an offset.
                     attrs["scale"] = Json.Number(a["scale"]) ?? 50;
-                    foreach (var (k, val) in PlaneFrom(ctx, a)) attrs[k] = val?.DeepClone();
+                    var placed = PlaneFrom(ctx, a);
+                    foreach (var (k, val) in placed) attrs[k] = val?.DeepClone();
                     if (Json.Number(a["depth"]) is { } pd) attrs["depth"] = pd;
-                    name = (string?)a["name"] ?? $"Plane {ctx.Model.OfClass(Class).Count(v => v.Str("kind") == RefPlanes.Kind) + 1}";
+                    name = (string?)a["name"] ?? RefPlanes.NextName(ctx.Model);
+                    // reuse (CPLANE, Pick a face, the auto work plane; decision 3801): a plane already lying there is the one
+                    // answered, none made; a new one on an element's face is named after it and kept as the face's, as Studio's.
+                    if (a["reuse"] is JsonValue rv && rv.TryGetValue<bool>(out var reuse) && reuse)
+                    {
+                        var wp = RefPlanes.Of(new Entity("", Class, "", placed));
+                        if (RefPlanes.Find(ctx.Model, wp.Origin, wp.Normal, RefPlanes.SameTolerance) is { } same)
+                            return new JsonObject { ["id"] = same.Id, ["name"] = same.Name, ["reused"] = true };
+                        if (a["point"] != null && (string?)a["elementId"] is { } onId && ctx.Model.Get(onId) is { } onEl)
+                        {
+                            attrs[RefPlanes.OnFaceKey] = onEl.Id;
+                            name = (string?)a["name"] ?? $"{onEl.Name}, {RefPlanes.SideOf(wp.Normal)}";
+                        }
+                    }
                     break;
+                }
                 default: throw new CommandException("A view is a plan, a section, an elevation, a reference plane or a 3D view.");
             }
             // Its own partial structure display (decision 500: a level's default plan given one from its corner becomes its plan view with it, one step).
@@ -2071,8 +2104,10 @@ public static class Views
             // A site view's north arrow and scale bar (decision 722): annotations of its own, standing by themselves until moved (drafting's class: a product with it).
             if (SitePlans.Of(v) != null && ctx.Describe(IfcClass.Annotation) != null) foreach (var key in DrawingKeys.SiteKeys(ctx.NewId, v.Id)) ctx.Add(key);
             if (first != null) StoreyPlans.Rehome(ctx, first, v.Id);
-            return new JsonObject { ["id"] = v.Id };
+            return kind == RefPlanes.Kind ? new JsonObject { ["id"] = v.Id, ["name"] = v.Name } : new JsonObject { ["id"] = v.Id };
         });
+
+        WorkPlanes.Register(r);
 
         Insets.Register(r);
         Callouts.Register(r);

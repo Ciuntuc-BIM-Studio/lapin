@@ -12923,6 +12923,26 @@ export const DE: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Die Oberkante am Ende des Trägers (zweiter Klick), von der Oberkante seiner Ebene gemessen wie der Versatz oben: leer für einen waagerechten Träger. Nur bei einem geraden Träger.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Die Neigung des Trägers vom ersten Klick zum zweiten, in % oder ° (25% oder 14°): die Oberkante am Ende wird für jeden Träger berechnet. Leer für einen waagerechten Träger.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Die Neigung des Trägers vom Anfang zum Ende, aus seinen beiden Versätzen oben berechnet: in % oder ° eingeben, um die Oberkante am Ende festzulegen",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Arbeitsebene:",
+  "Named": "Benannt",
+  "The face under the first point, else the level; Shift: the previous plane": "Die Fläche unter dem ersten Punkt, sonst die Ebene des Geschosses; Umschalt: die vorige Ebene",
+  "Esc with no command goes back to auto": "Esc ohne Befehl kehrt zu automatisch zurück",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Klicken Sie auf eine Fläche des Modells: ihre Ebene ist die Arbeitsebene, bis Sie sie loslassen (wiedergefunden, falls sie schon angelegt wurde)",
+  "Open the plane in a 2D view, to draw on it there": "Die Ebene in einer 2D-Ansicht öffnen, um dort darauf zu zeichnen",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Ebene loslassen: zurück zur automatischen Arbeitsebene (Esc bei der automatischen Ebene)",
+  "Let the plane go": "Ebene loslassen",
+  "Purge unused planes": "Unbenutzte Ebenen bereinigen",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Referenzebenen, auf denen nichts gezeichnet, gehostet oder fixiert ist und die kein Plan zeigt. Haken Sie die zu entfernenden an: ein Rückgängig-Schritt holt sie zurück.",
+  "Looking for unused planes…": "Unbenutzte Ebenen werden gesucht…",
+  "Every reference plane is in use: nothing to purge.": "Jede Referenzebene wird verwendet: nichts zu bereinigen.",
+  "on a face": "auf einer Fläche",
+  "Remove ticked": "Angehakte entfernen",
+  "Work plane (CPLANE)": "Arbeitsebene (CPLANE)",
+  "Work plane": "Arbeitsebene",
+  "Tick the planes to remove.": "Haken Sie die zu entfernenden Ebenen an.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Diese Ebene wird verwendet: etwas ist darauf gezeichnet, gehostet oder daran fixiert.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Diese Ebenen werden verwendet: etwas ist darauf gezeichnet, gehostet oder daran fixiert.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13616,4 +13636,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Reihe ${m[1]} (${m[2]}) ist ${m[3]} mm dick und ihre Ständer ${m[4]} mm tief.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Reihe ${m[1]}: Schicht ${m[2]} kann den Rahmen nicht aufnehmen (fehlt, ist der Kern oder als Platten verlegt).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Der Typ hat keine Schicht ${m[1]} für eine weitere Ständerreihe.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Referenzebenen entfernt: ${m[1]}; behalten, da verwendet: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Referenzebenen entfernt: ${m[1]}.`],
 ];

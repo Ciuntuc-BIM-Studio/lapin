@@ -19142,6 +19142,26 @@ export const SV: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Överkanten vid balkens ände (det andra klicket), räknat från överkanten av dess nivå som toppförskjutningen: tomt för en vågrät balk. Endast en rak balk.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Balkens lutning från det första klicket till det andra, i % eller ° (25% eller 14°): överkanten vid änden räknas ut för varje balk. Tomt för en vågrät balk.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Balkens lutning från början till änden, uträknad ur dess två toppförskjutningar: skriv den i % eller ° för att ange överkanten vid änden",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Arbetsplan:",
+  "Named": "Namngivet",
+  "The face under the first point, else the level; Shift: the previous plane": "Ytan under den första punkten, annars nivån; Skift: det föregående planet",
+  "Esc with no command goes back to auto": "Esc utan kommando går tillbaka till automatiskt",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Klicka på en yta i modellen: dess plan är arbetsplanet tills du släpper det (återfunnet om det redan skapats)",
+  "Open the plane in a 2D view, to draw on it there": "Öppna planet i en 2D-vy för att rita på det där",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Släpp planet: tillbaka till det automatiska arbetsplanet (Esc för det automatiska planet)",
+  "Let the plane go": "Släpp planet",
+  "Purge unused planes": "Rensa oanvända plan",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Referensplan som inget är ritat på, värdat på eller låst till och som inget ark visar. Kryssa i de som ska tas bort: ett ångra tar tillbaka dem.",
+  "Looking for unused planes…": "Letar efter oanvända plan…",
+  "Every reference plane is in use: nothing to purge.": "Alla referensplan används: inget att rensa.",
+  "on a face": "på en yta",
+  "Remove ticked": "Ta bort ikryssade",
+  "Work plane (CPLANE)": "Arbetsplan (CPLANE)",
+  "Work plane": "Arbetsplan",
+  "Tick the planes to remove.": "Kryssa i planen som ska tas bort.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Det planet används: något är ritat på det, värdat på det eller låst till det.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "De planen används: något är ritat på dem, värdat på dem eller låst till dem.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -19832,4 +19852,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Rad ${m[1]} (${m[2]}) är ${m[3]} mm tjock och dess reglar ${m[4]} mm djupa.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rad ${m[1]}: skikt ${m[2]} kan inte rymma stommen (saknas, är kärnan eller lagt som skivor).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Typen har inget skikt ${m[1]} för en extra reglrad.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Referensplan borttagna: ${m[1]}; behållna eftersom de används: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Referensplan borttagna: ${m[1]}.`],
 ];

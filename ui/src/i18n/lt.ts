@@ -19110,6 +19110,26 @@ export const LT: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Sijos galo viršus (antrasis spustelėjimas), matuojamas nuo jos lygio viršaus kaip viršaus poslinkis: tuščia horizontaliai sijai. Tik tiesiai sijai.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Sijos nuolydis nuo pirmojo spustelėjimo iki antrojo, % arba ° (25% arba 14°): galo viršus apskaičiuojamas kiekvienai sijai. Tuščia horizontaliai sijai.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Sijos nuolydis nuo pradžios iki galo, apskaičiuotas iš dviejų viršaus poslinkių: įveskite jį % arba °, kad nustatytumėte galo viršų",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Darbo plokštuma:",
+  "Named": "Pavadinta",
+  "The face under the first point, else the level; Shift: the previous plane": "Paviršius po pirmuoju tašku, kitaip – lygis; Shift: ankstesnė plokštuma",
+  "Esc with no command goes back to auto": "Esc be komandos grąžina į automatinę",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Spustelėkite modelio paviršių: jo plokštuma tampa darbo plokštuma, kol ją atleisite (surandama, jei jau buvo sukurta)",
+  "Open the plane in a 2D view, to draw on it there": "Atidaryti plokštumą 2D vaizde ir piešti joje ten",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Atleisti plokštumą: grįžti į automatinę darbo plokštumą (Esc automatinei plokštumai)",
+  "Let the plane go": "Atleisti plokštumą",
+  "Purge unused planes": "Išvalyti nenaudojamas plokštumas",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Atskaitos plokštumos, ant kurių niekas nenubraižyta, nepriglausta ir neužfiksuota ir kurių nerodo joks lapas. Pažymėkite šalintinas: vienas atšaukimas jas grąžina.",
+  "Looking for unused planes…": "Ieškoma nenaudojamų plokštumų…",
+  "Every reference plane is in use: nothing to purge.": "Visos atskaitos plokštumos naudojamos: nėra ką išvalyti.",
+  "on a face": "ant paviršiaus",
+  "Remove ticked": "Šalinti pažymėtas",
+  "Work plane (CPLANE)": "Darbo plokštuma (CPLANE)",
+  "Work plane": "Darbo plokštuma",
+  "Tick the planes to remove.": "Pažymėkite šalintinas plokštumas.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ši plokštuma naudojama: ant jos kažkas nubraižyta, priglausta ar prie jos užfiksuota.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Šios plokštumos naudojamos: ant jų kažkas nubraižyta, priglausta ar prie jų užfiksuota.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -19748,4 +19768,7 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `${m[1]} eilė (${m[2]}) yra ${m[3]} mm storio, o jos stovai ${m[4]} mm gylio.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `${m[1]} eilė: ${m[2]} sluoksnyje karkaso negali būti (jo nėra, tai šerdis arba jis klojamas plokštėmis).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Tipas neturi ${m[1]} sluoksnio papildomai stovų eilei.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Pašalinta atskaitos plokštumų: ${m[1]}; palikta, nes naudojamos: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Pašalinta atskaitos plokštumų: ${m[1]}.`],
 ];

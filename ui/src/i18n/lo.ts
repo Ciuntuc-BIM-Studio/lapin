@@ -13019,6 +13019,26 @@ export const LO: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "ເທິງຂອງປາຍຄານ (ການຄລິກທີສອງ), ວັດຈາກເທິງຂອງຊັ້ນຂອງມັນ ຄືກັບໄລຍະເລື່ອນເທິງ: ປ່ອຍຫວ່າງສຳລັບຄານນອນ. ສະເພາະຄານຊື່ເທົ່ານັ້ນ.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "ຄວາມຄ້ອຍຂອງຄານຈາກການຄລິກທຳອິດຫາການຄລິກທີສອງ, ເປັນ % ຫຼື ° (25% ຫຼື 14°): ເທິງຂອງປາຍຈະຄິດໄລ່ສຳລັບແຕ່ລະຄານ. ປ່ອຍຫວ່າງສຳລັບຄານນອນ.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "ຄວາມຄ້ອຍຂອງຄານຈາກຕົ້ນຫາປາຍ, ຄິດໄລ່ຈາກໄລຍະເລື່ອນເທິງທັງສອງ: ພິມເປັນ % ຫຼື ° ເພື່ອກຳນົດເທິງຂອງປາຍ",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "ລະນາບເຮັດວຽກ:",
+  "Named": "ມີຊື່",
+  "The face under the first point, else the level; Shift: the previous plane": "ໜ້າຢູ່ກ້ອງຈຸດທຳອິດ, ຖ້າບໍ່ມີແມ່ນລະດັບຊັ້ນ; Shift: ລະນາບກ່ອນໜ້າ",
+  "Esc with no command goes back to auto": "ກົດ Esc ຕອນບໍ່ມີຄຳສັ່ງເພື່ອກັບໄປເປັນອັດຕະໂນມັດ",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "ຄລິກໜ້າຂອງໂມເດວ: ລະນາບຂອງໜ້ານັ້ນເປັນລະນາບເຮັດວຽກຈົນກວ່າທ່ານຈະປ່ອຍ (ໃຊ້ຄືນຖ້າເຄີຍສ້າງແລ້ວ)",
+  "Open the plane in a 2D view, to draw on it there": "ເປີດລະນາບໃນມຸມມອງ 2D ເພື່ອແຕ້ມໃສ່ມັນຢູ່ນັ້ນ",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "ປ່ອຍລະນາບ: ກັບໄປໃຊ້ລະນາບເຮັດວຽກອັດຕະໂນມັດ (Esc ສຳລັບລະນາບອັດຕະໂນມັດ)",
+  "Let the plane go": "ປ່ອຍລະນາບ",
+  "Purge unused planes": "ລຶບລະນາບທີ່ບໍ່ໄດ້ໃຊ້",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "ລະນາບອ້າງອີງທີ່ບໍ່ມີຫຍັງແຕ້ມ, ຝັງ ຫຼື ລັອກໃສ່, ແລະ ບໍ່ມີແຜ່ນງານໃດສະແດງ. ເລືອກອັນທີ່ຈະລຶບ: ການຍົກເລີກໜຶ່ງຄັ້ງຈະເອົາຄືນມາ.",
+  "Looking for unused planes…": "ກຳລັງຊອກຫາລະນາບທີ່ບໍ່ໄດ້ໃຊ້…",
+  "Every reference plane is in use: nothing to purge.": "ລະນາບອ້າງອີງທັງໝົດກຳລັງໃຊ້ຢູ່: ບໍ່ມີຫຍັງໃຫ້ລຶບ.",
+  "on a face": "ຢູ່ເທິງໜ້າ",
+  "Remove ticked": "ລຶບອັນທີ່ເລືອກ",
+  "Work plane (CPLANE)": "ລະນາບເຮັດວຽກ (CPLANE)",
+  "Work plane": "ລະນາບເຮັດວຽກ",
+  "Tick the planes to remove.": "ເລືອກລະນາບທີ່ຈະລຶບ.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "ລະນາບນີ້ກຳລັງໃຊ້ຢູ່: ມີບາງຢ່າງແຕ້ມ, ຝັງ ຫຼື ລັອກໃສ່ມັນ.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "ລະນາບເຫຼົ່ານີ້ກຳລັງໃຊ້ຢູ່: ມີບາງຢ່າງແຕ້ມ, ຝັງ ຫຼື ລັອກໃສ່ພວກມັນ.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -13710,4 +13730,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `ແຖວ ${m[1]} (${m[2]}) ໜາ ${m[3]} mm ແລະ ເສົາຕັ້ງເລິກ ${m[4]} mm.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `ແຖວ ${m[1]}: ຊັ້ນ ${m[2]} ຮັບໂຄງບໍ່ໄດ້ (ບໍ່ມີ, ເປັນແກນກາງ ຫຼື ປູເປັນແຜ່ນ).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `ປະເພດນີ້ບໍ່ມີຊັ້ນ ${m[1]} ສຳລັບແຖວເສົາຕັ້ງເພີ່ມເຕີມ.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `ລະນາບອ້າງອີງທີ່ລຶບແລ້ວ: ${m[1]}; ເກັບໄວ້ເພາະກຳລັງໃຊ້: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `ລະນາບອ້າງອີງທີ່ລຶບແລ້ວ: ${m[1]}.`],
 ];

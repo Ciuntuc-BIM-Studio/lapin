@@ -13008,6 +13008,26 @@ export const PT_PT: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "O topo do fim da viga (o segundo clique), a partir do topo do seu nível como o desvio do topo: em branco para uma viga horizontal. Apenas viga reta.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "A inclinação da viga do primeiro clique ao segundo, em % ou ° (25% ou 14°): o topo do fim é calculado para cada viga. Em branco para uma viga horizontal.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "A inclinação da viga do início ao fim, calculada a partir dos seus dois desvios do topo: escreva-a em % ou ° para definir o topo do fim",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Plano de trabalho:",
+  "Named": "Com nome",
+  "The face under the first point, else the level; Shift: the previous plane": "A face sob o primeiro ponto, senão o nível; Shift: o plano anterior",
+  "Esc with no command goes back to auto": "Esc sem comando volta ao automático",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Clique numa face do modelo: o seu plano é o plano de trabalho até o largar (reutilizado se já tiver sido criado)",
+  "Open the plane in a 2D view, to draw on it there": "Abrir o plano numa vista 2D, para desenhar nele aí",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Largar o plano: volta ao plano de trabalho automático (Esc para o plano automático)",
+  "Let the plane go": "Largar o plano",
+  "Purge unused planes": "Limpar planos não utilizados",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Planos de referência em que nada está desenhado, alojado ou bloqueado, e que nenhuma folha mostra. Assinale os que quer remover: um anular trá-los de volta.",
+  "Looking for unused planes…": "A procurar planos não utilizados…",
+  "Every reference plane is in use: nothing to purge.": "Todos os planos de referência estão em uso: nada a limpar.",
+  "on a face": "numa face",
+  "Remove ticked": "Remover assinalados",
+  "Work plane (CPLANE)": "Plano de trabalho (CPLANE)",
+  "Work plane": "Plano de trabalho",
+  "Tick the planes to remove.": "Assinale os planos a remover.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Esse plano está em uso: algo está desenhado, alojado ou bloqueado nele.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Esses planos estão em uso: algo está desenhado, alojado ou bloqueado neles.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13693,4 +13713,7 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `A fiada ${m[1]} (${m[2]}) tem ${m[3]} mm de espessura e os seus prumos ${m[4]} mm de profundidade.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Fiada ${m[1]}: a camada ${m[2]} não pode receber a estrutura (inexistente, é o núcleo ou assente em placas).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `O tipo não tem a camada ${m[1]} para uma fiada adicional de prumos.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Planos de referência removidos: ${m[1]}; mantidos por estarem em uso: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Planos de referência removidos: ${m[1]}.`],
 ];

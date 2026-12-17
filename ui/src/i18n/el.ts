@@ -19085,6 +19085,26 @@ export const EL: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Η άνω πλευρά του τέλους της δοκού (το δεύτερο κλικ), από την κορυφή της στάθμης της όπως η μετατόπιση άνω: κενό για οριζόντια δοκό. Μόνο για ευθεία δοκό.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Η κλίση της δοκού από το πρώτο κλικ στο δεύτερο, σε % ή ° (25% ή 14°): η άνω πλευρά του τέλους υπολογίζεται για κάθε δοκό. Κενό για οριζόντια δοκό.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Η κλίση της δοκού από την αρχή στο τέλος, υπολογισμένη από τις δύο μετατοπίσεις άνω: πληκτρολογήστε τη σε % ή ° για να ορίσετε την άνω πλευρά του τέλους",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Επίπεδο εργασίας:",
+  "Named": "Με όνομα",
+  "The face under the first point, else the level; Shift: the previous plane": "Η όψη κάτω από το πρώτο σημείο, αλλιώς η στάθμη· Shift: το προηγούμενο επίπεδο",
+  "Esc with no command goes back to auto": "Το Esc χωρίς εντολή επιστρέφει στο αυτόματο",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Κάντε κλικ σε μια όψη του μοντέλου: το επίπεδό της είναι το επίπεδο εργασίας μέχρι να το αφήσετε (βρίσκεται ξανά αν είχε ήδη δημιουργηθεί)",
+  "Open the plane in a 2D view, to draw on it there": "Άνοιγμα του επιπέδου σε προβολή 2D, για σχεδίαση πάνω του εκεί",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Αφήστε το επίπεδο: πίσω στο αυτόματο επίπεδο εργασίας (Esc για το αυτόματο επίπεδο)",
+  "Let the plane go": "Αφήστε το επίπεδο",
+  "Purge unused planes": "Εκκαθάριση αχρησιμοποίητων επιπέδων",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Επίπεδα αναφοράς στα οποία τίποτα δεν είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο και που κανένα φύλλο δεν δείχνει. Επιλέξτε όσα θα αφαιρεθούν: μία αναίρεση τα επαναφέρει.",
+  "Looking for unused planes…": "Αναζήτηση αχρησιμοποίητων επιπέδων…",
+  "Every reference plane is in use: nothing to purge.": "Όλα τα επίπεδα αναφοράς χρησιμοποιούνται: τίποτα για εκκαθάριση.",
+  "on a face": "σε όψη",
+  "Remove ticked": "Αφαίρεση επιλεγμένων",
+  "Work plane (CPLANE)": "Επίπεδο εργασίας (CPLANE)",
+  "Work plane": "Επίπεδο εργασίας",
+  "Tick the planes to remove.": "Επιλέξτε τα επίπεδα προς αφαίρεση.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Αυτό το επίπεδο χρησιμοποιείται: κάτι είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο σε αυτό.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Αυτά τα επίπεδα χρησιμοποιούνται: κάτι είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο σε αυτά.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -19743,4 +19763,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Η σειρά ${m[1]} (${m[2]}) έχει πάχος ${m[3]} mm και οι ορθοστάτες της βάθος ${m[4]} mm.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Σειρά ${m[1]}: η στρώση ${m[2]} δεν μπορεί να φέρει τον σκελετό (λείπει, είναι ο πυρήνας ή είναι από πλάκες).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Ο τύπος δεν έχει στρώση ${m[1]} για επιπλέον σειρά ορθοστατών.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}· κρατήθηκαν επειδή χρησιμοποιούνται: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}.`],
 ];

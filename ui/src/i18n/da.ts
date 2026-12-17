@@ -12960,6 +12960,26 @@ export const DA: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Toppen af bjælkens ende (det andet klik), målt fra toppen af dens niveau som topforskydningen: tom for en vandret bjælke. Kun en lige bjælke.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Bjælkens hældning fra det første klik til det andet, i % eller ° (25% eller 14°): toppen ved enden beregnes for hver bjælke. Tom for en vandret bjælke.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Bjælkens hældning fra start til ende, beregnet ud fra dens to topforskydninger: skriv den i % eller ° for at sætte toppen ved enden",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Arbejdsplan:",
+  "Named": "Navngivet",
+  "The face under the first point, else the level; Shift: the previous plane": "Fladen under det første punkt, ellers niveauet; Skift: det forrige plan",
+  "Esc with no command goes back to auto": "Esc uden kommando går tilbage til automatisk",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Klik på en flade i modellen: dens plan er arbejdsplanet, indtil du slipper det (genfundet, hvis det er lavet før)",
+  "Open the plane in a 2D view, to draw on it there": "Åbn planet i en 2D-visning for at tegne på det der",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Slip planet: tilbage til det automatiske arbejdsplan (Esc for det automatiske plan)",
+  "Let the plane go": "Slip planet",
+  "Purge unused planes": "Ryd ubrugte planer",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Referenceplaner, som intet er tegnet på, hostet på eller låst til, og som intet ark viser. Afkryds dem, der skal fjernes: ét fortryd bringer dem tilbage.",
+  "Looking for unused planes…": "Leder efter ubrugte planer…",
+  "Every reference plane is in use: nothing to purge.": "Alle referenceplaner er i brug: intet at rydde.",
+  "on a face": "på en flade",
+  "Remove ticked": "Fjern afkrydsede",
+  "Work plane (CPLANE)": "Arbejdsplan (CPLANE)",
+  "Work plane": "Arbejdsplan",
+  "Tick the planes to remove.": "Afkryds de planer, der skal fjernes.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Det plan er i brug: noget er tegnet på det, hostet på det eller låst til det.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "De planer er i brug: noget er tegnet på dem, hostet på dem eller låst til dem.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13653,4 +13673,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Række ${m[1]} (${m[2]}) er ${m[3]} mm tyk og dens stolper ${m[4]} mm dybe.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Række ${m[1]}: lag ${m[2]} kan ikke rumme skelettet (mangler, er kernen eller lagt som plader).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Typen har intet lag ${m[1]} til en ekstra stolperække.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Referenceplaner fjernet: ${m[1]}; beholdt, da de er i brug: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Referenceplaner fjernet: ${m[1]}.`],
 ];

@@ -19120,6 +19120,26 @@ export const UK: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Верх кінця балки (друге клацання), від верху її рівня, як зміщення верху: порожньо для горизонтальної балки. Лише для прямої балки.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Ухил балки від першого клацання до другого, у % або ° (25% або 14°): верх кінця обчислюється для кожної балки. Порожньо для горизонтальної балки.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Ухил балки від початку до кінця, обчислений за двома зміщеннями верху: введіть його у % або °, щоб задати верх кінця",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Робоча площина:",
+  "Named": "Іменована",
+  "The face under the first point, else the level; Shift: the previous plane": "Грань під першою точкою, інакше рівень; Shift: попередня площина",
+  "Esc with no command goes back to auto": "Esc без команди повертає до автоматичної",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Клацніть грань моделі: її площина стане робочою, доки ви її не відпустите (знайдеться знову, якщо вже була створена)",
+  "Open the plane in a 2D view, to draw on it there": "Відкрити площину у 2D-виді, щоб креслити на ній там",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Відпустити площину: назад до автоматичної робочої площини (Esc для автоматичної)",
+  "Let the plane go": "Відпустити площину",
+  "Purge unused planes": "Вилучити невикористані площини",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Опорні площини, на яких нічого не накреслено, не розміщено й не закріплено і яких не показує жоден аркуш. Позначте ті, що треба вилучити: одне скасування їх поверне.",
+  "Looking for unused planes…": "Пошук невикористаних площин…",
+  "Every reference plane is in use: nothing to purge.": "Усі опорні площини використовуються: нічого вилучати.",
+  "on a face": "на грані",
+  "Remove ticked": "Вилучити позначені",
+  "Work plane (CPLANE)": "Робоча площина (CPLANE)",
+  "Work plane": "Робоча площина",
+  "Tick the planes to remove.": "Позначте площини для вилучення.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ця площина використовується: на ній щось накреслено, розміщено або до неї закріплено.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Ці площини використовуються: на них щось накреслено, розміщено або до них закріплено.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -19817,4 +19837,7 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Ряд ${m[1]} (${m[2]}) завтовшки ${m[3]} мм, а його стояки завглибшки ${m[4]} мм.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Ряд ${m[1]}: шар ${m[2]} не може вмістити каркас (відсутній, це осердя або укладений плитами).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Тип не має шару ${m[1]} для додаткового ряду стояків.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Вилучено опорних площин: ${m[1]}; залишено, бо використовуються: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Вилучено опорних площин: ${m[1]}.`],
 ];

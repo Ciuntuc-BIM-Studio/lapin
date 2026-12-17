@@ -12927,6 +12927,26 @@ export const FR: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Le dessus de la fin de la poutre (le second clic), depuis le haut de son niveau comme le décalage du dessus : vide pour une poutre horizontale. Poutre droite uniquement.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pente de la poutre du premier clic au second, en % ou en ° (25% ou 14°) : le dessus de la fin est calculé pour chaque poutre. Vide pour une poutre horizontale.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pente de la poutre de son début à sa fin, calculée à partir de ses deux décalages du dessus : saisissez-la en % ou en ° pour fixer le dessus de la fin",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Plan de travail :",
+  "Named": "Nommé",
+  "The face under the first point, else the level; Shift: the previous plane": "La face sous le premier point, sinon le niveau ; Maj : le plan précédent",
+  "Esc with no command goes back to auto": "Échap sans commande revient en automatique",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Cliquez une face du modèle : son plan est le plan de travail jusqu'à ce que vous le lâchiez (retrouvé s'il a déjà été créé)",
+  "Open the plane in a 2D view, to draw on it there": "Ouvrir le plan dans une vue 2D, pour y dessiner",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Lâcher le plan : retour au plan de travail automatique (Échap pour le plan automatique)",
+  "Let the plane go": "Lâcher le plan",
+  "Purge unused planes": "Purger les plans inutilisés",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Plans de référence sur lesquels rien n'est dessiné, hébergé ni verrouillé, et qu'aucune feuille ne montre. Cochez ceux à supprimer : une annulation les ramène.",
+  "Looking for unused planes…": "Recherche des plans inutilisés…",
+  "Every reference plane is in use: nothing to purge.": "Chaque plan de référence est utilisé : rien à purger.",
+  "on a face": "sur une face",
+  "Remove ticked": "Supprimer les cochés",
+  "Work plane (CPLANE)": "Plan de travail (CPLANE)",
+  "Work plane": "Plan de travail",
+  "Tick the planes to remove.": "Cochez les plans à supprimer.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ce plan est utilisé : quelque chose y est dessiné, hébergé ou verrouillé.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Ces plans sont utilisés : quelque chose y est dessiné, hébergé ou verrouillé.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -13620,4 +13640,7 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `La rangée ${m[1]} (${m[2]}) fait ${m[3]} mm d’épaisseur et ses montants ${m[4]} mm de profondeur.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rangée ${m[1]} : la couche ${m[2]} ne peut pas recevoir l’ossature (absente, âme ou posée en panneaux).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Le type n’a pas de couche ${m[1]} pour une rangée de montants supplémentaire.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Plans de référence supprimés : ${m[1]} ; conservés car utilisés : ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Plans de référence supprimés : ${m[1]}.`],
 ];

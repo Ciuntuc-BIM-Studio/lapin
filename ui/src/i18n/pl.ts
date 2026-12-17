@@ -12965,6 +12965,26 @@ export const PL: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Góra końca belki (drugie kliknięcie), mierzona od góry jej poziomu jak odsunięcie góry: puste dla belki poziomej. Tylko belka prosta.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Nachylenie belki od pierwszego kliknięcia do drugiego, w % lub ° (25% lub 14°): góra końca jest obliczana dla każdej belki. Puste dla belki poziomej.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Nachylenie belki od początku do końca, obliczone z jej dwóch odsunięć góry: wpisz je w % lub °, aby ustawić górę końca",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Płaszczyzna robocza:",
+  "Named": "Nazwana",
+  "The face under the first point, else the level; Shift: the previous plane": "Powierzchnia pod pierwszym punktem, w przeciwnym razie poziom; Shift: poprzednia płaszczyzna",
+  "Esc with no command goes back to auto": "Esc bez polecenia wraca do automatycznej",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Kliknij powierzchnię modelu: jej płaszczyzna jest płaszczyzną roboczą, dopóki jej nie zwolnisz (odnaleziona, jeśli już powstała)",
+  "Open the plane in a 2D view, to draw on it there": "Otwórz płaszczyznę w widoku 2D, by na niej rysować",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Zwolnij płaszczyznę: powrót do automatycznej płaszczyzny roboczej (Esc dla automatycznej)",
+  "Let the plane go": "Zwolnij płaszczyznę",
+  "Purge unused planes": "Usuń nieużywane płaszczyzny",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Płaszczyzny odniesienia, na których nic nie jest narysowane, osadzone ani zablokowane i których nie pokazuje żaden arkusz. Zaznacz te do usunięcia: jedno cofnięcie je przywraca.",
+  "Looking for unused planes…": "Szukanie nieużywanych płaszczyzn…",
+  "Every reference plane is in use: nothing to purge.": "Każda płaszczyzna odniesienia jest używana: nic do usunięcia.",
+  "on a face": "na powierzchni",
+  "Remove ticked": "Usuń zaznaczone",
+  "Work plane (CPLANE)": "Płaszczyzna robocza (CPLANE)",
+  "Work plane": "Płaszczyzna robocza",
+  "Tick the planes to remove.": "Zaznacz płaszczyzny do usunięcia.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ta płaszczyzna jest używana: coś jest na niej narysowane, osadzone lub do niej zablokowane.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Te płaszczyzny są używane: coś jest na nich narysowane, osadzone lub do nich zablokowane.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -13663,4 +13683,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Rząd ${m[1]} (${m[2]}) ma ${m[3]} mm grubości, a jego słupki ${m[4]} mm głębokości.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Rząd ${m[1]}: warstwa ${m[2]} nie może mieścić szkieletu (brak jej, jest rdzeniem lub ułożona z płyt).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Typ nie ma warstwy ${m[1]} na dodatkowy rząd słupków.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Usunięte płaszczyzny odniesienia: ${m[1]}; zachowane, bo używane: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Usunięte płaszczyzny odniesienia: ${m[1]}.`],
 ];

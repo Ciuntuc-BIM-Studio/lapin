@@ -27,3 +27,20 @@ The **Sketch** group of the **Studio** tab starts the commands above:
 - **Line**, **Rectangle**, **Circle**, **Offset** and **Polyline**, the **3-point arc**, and **Trim**, **Extend** and **Fillet** under **Sketch edits**, in the view in front of you: in a plan, a section or an elevation they are the commands of the Draft tab, drawing in that view; on a work plane in 3D they draw on it.
 - In the 3D view with no work plane (no face sketched on, no reference plane active), the Line, Rectangle, Circle and Offset buttons draw straight on the face under the cursor, as in SketchUp ([Sketching in 3D](studio.md#sketching-in-3d)).
 - Their keys, <kbd>KL</kbd>, <kbd>KR</kbd>, <kbd>KC</kbd>, <kbd>KA</kbd> and <kbd>KO</kbd>, stay as they were.
+
+## Work planes in 3D
+
+In the 3D view a command draws on a **work plane**, and one chip at the top says which: *Work plane: Ground floor · Auto*.
+
+- **Auto**, as Rhino's automatic construction plane and SketchUp's faces: with no plane named, a command's first point chooses the plane. Over a flat face of the model the chip already names the face's plane (*Wall 1, south face*); click, and the line, the rectangle or the circle is drawn on that face. In empty space it is the active storey's level. The plane chosen stays for that command and the ones after it; <kbd>Esc</kbd> with no command running goes back to auto. Hold <kbd>Shift</kbd> at the first click to keep the plane used before.
+- A face's plane is made once. Picking the same face again (by the auto plane, **Pick a face** in the chip, Studio's **Plane on face** or **Sketch on face**) finds the plane already lying there instead of making another one.
+- **CPLANE** (Rhino's word, or **WP**) names the plane, by its keywords: **Face** (click a flat face), **3Point** (the origin, a point on the x axis, a point on the plane), **View** (square to the camera in 3D; in a plan, a section or an elevation, the view's own plane), **Elevation** (the plane an elevation is drawn on: North, South, East or West), **Offset** (parallel to the plane drawn on now, at a distance), **World** (**Top**: the storey's level; **Front** and **Right**: through the origin), **Named** (a reference plane of the project, by its name or its number in the list), **Previous**, and **Auto** (<kbd>Enter</kbd>). A named plane stays until **×** in the chip. **Look at plane** turns the view square to it, **Open in 2D** opens it as a view. In a plan or a section, CPLANE opens the plane it makes. **UCS** keeps its meaning in plans.
+- Studio → **Work planes** has **Work plane (CPLANE)** beside the other ways to make a plane.
+
+![The auto work plane: the first point on the wall's face took its plane, and the chip names it](shots/commands-work-plane.webp)
+
+### Purge unused planes
+
+Before this version, picking a face made a new plane at every click. **Manage → Purge unused planes** (also under Studio → **Work planes**) lists the reference planes nothing is drawn on, hosted on or locked to, and that no sheet shows. Tick the ones to remove and press **Remove ticked**: one undo brings them back. Lapin never does it by itself.
+
+![Purge unused planes: the planes nothing uses, ticked](shots/commands-purge-planes.webp)

@@ -19059,7 +19059,7 @@ export const scenes = [
     // The typed vocabulary (decision 3800, docs/plan-unified-modelling.md U1): Rhino's words start the same command as AutoCAD's,
     // and HELP <word> lists a command's words, where it runs and what it asks. The Commands page's table is the same data.
     id: 'commands',
-    touches: ['studio', 'drafting'],
+    touches: ['studio', 'drafting', 'core'],
     async run(t) {
       await t.fresh();
       await house(t, { roof: false });
@@ -19086,6 +19086,75 @@ export const scenes = [
       t.expect(/SWEEP1/.test(said) && /Runs in/.test(said) && /path/i.test(said), `HELP lists the sweep's words, where it runs and its prompts (it says: ${said.replace(/\s+/g, ' ').slice(-200)})`);
       await t.shot('commands-help', { of: '[data-testid=prompt-history]', pad: 8 });
       await t.page.keyboard.press('F2');
+
+      // The work plane (decision 3801, U2): in 3D, LINE's first point on the south wall's face takes that face's plane (the chip
+      // names it as the cursor passes), drawn on; the same face again finds the same plane; CPLANE World Front names a plane; the
+      // chip's × lets it go; Purge unused planes lists the plane nothing is drawn on, and removes it.
+      const page = t.page;
+      await open3d(t);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: Math.PI / 2, pitch: -0.22, distance: 17, target: { x: 6, y: 0, z: 1.3 } }, false));
+      await t.wait(1200);
+      const planes = async () => (await t.nodes()).filter((n) => n.type === 'LapinView' && n.props.kind === 'plane');
+      const box = await page.locator('[data-testid=view3d]').boundingBox();
+      const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
+      const lineOnWall = async () => {
+        await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+        await t.keys('l', 'Enter');
+        await t.wait(500);
+        const [x0, y0] = at(0.42, 0.5);
+        await page.mouse.move(x0, y0, { steps: 8 });
+        await t.wait(900);
+        await page.mouse.click(x0, y0);
+        await t.wait(900);
+        const [x1, y1] = at(0.58, 0.42);
+        await page.mouse.move(x1, y1, { steps: 8 });
+        await page.mouse.click(x1, y1);
+        await t.wait(600);
+      };
+      const before = (await t.nodes()).filter((n) => n.props.predefinedType === 'DRAFT').length;
+      await lineOnWall();
+      const chip = page.locator('[data-workplane=auto]');
+      t.expect(await chip.count() === 1, 'the chip says the auto work plane');
+      const onWall = await planes();
+      t.expect(onWall.length === 1 && !!onWall[0].props.onFace, `the first point on the wall's face took that face's plane (${onWall.map((p) => p.name).join(', ')})`);
+      const drafts = (await t.nodes()).filter((n) => n.props.predefinedType === 'DRAFT');
+      t.expect(drafts.length === before + 1 && drafts.at(-1).props.viewId === onWall[0]?.id, 'the line is drawn on the face\'s plane');
+      const [mx, my] = at(0.66, 0.38);
+      await page.mouse.move(mx, my, { steps: 6 });
+      await t.wait(500);
+      await t.shot('commands-work-plane', { of: '[data-testid=view3d]', pad: 0 });
+      // Esc ends the command, Esc again goes back to auto; the same face again: the same plane, no other made.
+      await t.keys('Escape', 'Escape');
+      await t.wait(300);
+      t.expect(await page.evaluate(async () => (await import('/src/viewport/sketch/sketch3d.ts')).useWorkPlane.getState().plane) === null, 'Esc with no command goes back to auto');
+      await lineOnWall();
+      await t.keys('Escape', 'Escape');
+      t.expect((await planes()).length === 1, `picking the same face again finds its plane (${(await planes()).length} planes)`);
+      // CPLANE, World, Front: a plane through the origin facing south, the work plane until ×.
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.keyboard.type('CPLANE');
+      await page.keyboard.press('Enter');
+      await t.wait(200);
+      await t.keys('w', 'Enter');
+      await t.wait(200);
+      await t.keys('f', 'Enter');
+      await t.wait(800);
+      const named = await page.evaluate(async () => (await import('/src/viewport/sketch/sketch3d.ts')).useWorkPlane.getState().plane);
+      t.expect(named?.name === 'Front' && named.cplane === true, `CPLANE World Front names the work plane (${named?.name})`);
+      t.expect(await page.locator('[data-workplane=named]').count() === 1, 'the chip says the named plane');
+      await page.locator('[data-draft3d=letgo]').click();
+      await t.wait(300);
+      t.expect(await page.evaluate(async () => (await import('/src/viewport/sketch/sketch3d.ts')).useWorkPlane.getState().plane) === null, 'the chip\'s × lets the plane go');
+      // Purge unused planes: Front is listed (nothing on it), the wall's face plane is not (a line is drawn on it).
+      await t.tool('manage.purgePlanes');
+      await page.waitForSelector('[data-testid=purge-planes-list]', { timeout: 8000 });
+      const listed = await page.locator('[data-testid=purge-planes-list] li').allInnerTexts();
+      t.expect(listed.length === 1 && /Front/.test(listed[0]), `Purge lists only the unused plane (${listed.join(' | ')})`);
+      await t.shot('commands-purge-planes', { of: '[data-testid=purge-planes]', pad: 8 });
+      await page.locator('[data-testid=purge-planes-go]').click();
+      await t.wait(800);
+      const left = await planes();
+      t.expect(left.length === 1 && left[0].id === onWall[0]?.id, `Purge removed Front and kept the plane drawn on (${left.map((p) => p.name).join(', ')})`);
     },
   },
   {

@@ -19120,6 +19120,26 @@ export const RU: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Верх конца балки (второй щелчок), от верха её уровня, как смещение верха: пусто для горизонтальной балки. Только для прямой балки.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Уклон балки от первого щелчка ко второму, в % или ° (25% или 14°): верх конца вычисляется для каждой балки. Пусто для горизонтальной балки.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Уклон балки от начала к концу, вычисленный по двум смещениям верха: введите его в % или °, чтобы задать верх конца",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Рабочая плоскость:",
+  "Named": "Именованная",
+  "The face under the first point, else the level; Shift: the previous plane": "Грань под первой точкой, иначе уровень; Shift: предыдущая плоскость",
+  "Esc with no command goes back to auto": "Esc без команды возвращает к автоматической",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Щёлкните грань модели: её плоскость станет рабочей, пока вы её не отпустите (найдётся снова, если уже была создана)",
+  "Open the plane in a 2D view, to draw on it there": "Открыть плоскость в 2D-виде, чтобы чертить на ней там",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Отпустить плоскость: назад к автоматической рабочей плоскости (Esc для автоматической)",
+  "Let the plane go": "Отпустить плоскость",
+  "Purge unused planes": "Удалить неиспользуемые плоскости",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Опорные плоскости, на которых ничего не начерчено, не размещено и не закреплено и которые не показывает ни один лист. Отметьте удаляемые: одна отмена вернёт их.",
+  "Looking for unused planes…": "Поиск неиспользуемых плоскостей…",
+  "Every reference plane is in use: nothing to purge.": "Все опорные плоскости используются: удалять нечего.",
+  "on a face": "на грани",
+  "Remove ticked": "Удалить отмеченные",
+  "Work plane (CPLANE)": "Рабочая плоскость (CPLANE)",
+  "Work plane": "Рабочая плоскость",
+  "Tick the planes to remove.": "Отметьте плоскости для удаления.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Эта плоскость используется: на ней что-то начерчено, размещено или к ней закреплено.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Эти плоскости используются: на них что-то начерчено, размещено или к ним закреплено.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -19815,4 +19835,7 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Ряд ${m[1]} (${m[2]}) толщиной ${m[3]} мм, а его стойки глубиной ${m[4]} мм.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Ряд ${m[1]}: слой ${m[2]} не может вместить каркас (отсутствует, это сердцевина или он уложен листами).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `У типа нет слоя ${m[1]} для дополнительного ряда стоек.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Удалено опорных плоскостей: ${m[1]}; оставлено, так как используются: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Удалено опорных плоскостей: ${m[1]}.`],
 ];

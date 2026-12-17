@@ -19475,6 +19475,26 @@ export const JA: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "梁の終端（2回目のクリック）の天端。天端オフセットと同じくそのレベルの上端から測ります：水平な梁は空欄。直線の梁のみ。",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "1回目のクリックから2回目までの梁の勾配。% または °（25% または 14°）で指定：終端の天端は梁ごとに計算されます。水平な梁は空欄。",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "始端から終端までの梁の勾配。2つの天端オフセットから計算：% または ° で入力すると終端の天端が決まります",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "作業平面:",
+  "Named": "名前付き",
+  "The face under the first point, else the level; Shift: the previous plane": "最初の点の下の面、なければレベル。Shift：前の平面",
+  "Esc with no command goes back to auto": "コマンドなしで Esc を押すと自動に戻ります",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "モデルの面をクリック：解除するまでその面の平面が作業平面になります（作成済みなら再利用）",
+  "Open the plane in a 2D view, to draw on it there": "平面を 2D ビューで開いて、そこで描く",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "平面を解除：自動の作業平面に戻る（自動の平面は Esc）",
+  "Let the plane go": "平面を解除",
+  "Purge unused planes": "未使用の平面を削除",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "何も描かれず、ホストされず、ロックされておらず、どのシートにも表示されていない参照平面。削除するものにチェックを入れてください。元に戻す 1 回で戻ります。",
+  "Looking for unused planes…": "未使用の平面を探しています…",
+  "Every reference plane is in use: nothing to purge.": "すべての参照平面が使用中です：削除するものはありません。",
+  "on a face": "面上",
+  "Remove ticked": "チェックしたものを削除",
+  "Work plane (CPLANE)": "作業平面 (CPLANE)",
+  "Work plane": "作業平面",
+  "Tick the planes to remove.": "削除する平面にチェックを入れてください。",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "この平面は使用中です：何かが描かれている、ホストされている、またはロックされています。",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "これらの平面は使用中です：何かが描かれている、ホストされている、またはロックされています。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20163,4 +20183,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `${m[1]}列目（${m[2]}）は厚さ${m[3]} mm、間柱の奥行きは${m[4]} mmです。`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `${m[1]}列目：層${m[2]}には枠組みを置けません（存在しない、コア、またはボード張り）。`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `タイプに追加の間柱列用の層${m[1]}がありません。`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。使用中のため残したもの：${m[2]}。`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。`],
 ];
