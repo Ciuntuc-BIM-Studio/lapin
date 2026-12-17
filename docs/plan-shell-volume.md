@@ -9,6 +9,8 @@ Asked by the user on 16.12.2026 (in Romanian), after the space layout's six stag
 
 This note analyses the idea against what is built. It proposes decisions 3668–3676; stages 1 and 2 are built (their status after §2.8). The user's answers of 16.12.2026 are in §4 and are folded into the decisions below; the interface name is **Anvelopă** (English: Shell).
 
+**Simplified** (17.12.2026, decisions 3840–3851): rooms first, three steps (Shape, Rooms, Look), a live house in edit mode with Done and Cancel, edits only through the shell, in `docs/plan-shell-simple.md`; it postpones the knife engine's S3–S7.
+
 **Next: the knife engine** (17.12.2026, proposed, decisions 3825–3837): fine control of the knives off the axes, with temporary dimensions and Lock, references to other knives and to body faces, constraints solved by Studio's sketch solver, and oblique and polyline knives, in `docs/plan-shell-engine.md`.
 
 ## 0. In short
