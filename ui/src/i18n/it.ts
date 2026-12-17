@@ -13373,6 +13373,7 @@ export const IT: Record<string, string> = {
   "Remove support": "Rimuovi vincolo",
   "Show the placed and derived supports on the views": "Mostra i vincoli posizionati e derivati nelle viste",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Scollegato: nessun nodo di analisi è entro 1 cm dalla sua ancora; l'analisi rifiuta di eseguirsi. Spostalo su un nodo o eliminalo.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflitto: un altro vincolo posizionato si risolve sullo stesso nodo; l'analisi rifiuta di eseguirsi. Elimina o sposta uno dei due.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base del pilastro segue il suo collegamento: Incastrato o Cerniera qui cambia solo le molle; posiziona un vincolo di nodo per bloccare una base a cerniera.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un vincolo posizionato possiede i sei gradi di libertà del nodo negli assi globali; le molle del terreno derivate (Winkler, pali) restano sotto. Indicativo: da dare all'ingegnere.",
   "Pick an analysis node to place the support on.": "Scegli un nodo di analisi su cui posizionare il vincolo.",

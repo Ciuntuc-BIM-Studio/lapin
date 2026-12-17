@@ -13466,6 +13466,7 @@ export const LO: Record<string, string> = {
   "Remove support": "ລຶບທີ່ຮັບ",
   "Show the placed and derived supports on the views": "ສະແດງທີ່ຮັບທີ່ວາງ ແລະ ທີ່ມາຈາກແບບໃນແຕ່ລະມຸມມອງ",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "ຫຼຸດອອກ: ບໍ່ມີຈຸດຕໍ່ການວິເຄາະຢູ່ໃນ 1 cm ຈາກຈຸດຍຶດ; ການວິເຄາະຈະບໍ່ດຳເນີນ. ຍ້າຍໄປໃສ່ຈຸດຕໍ່ ຫຼື ລຶບມັນ.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "ຂັດແຍ້ງ: ຈຸດຮັບອີກອັນໜຶ່ງຢູ່ຈຸດຕໍ່ດຽວກັນ; ການວິເຄາະຈະບໍ່ດຳເນີນ. ລຶບ ຫຼື ຍ້າຍອັນໃດອັນໜຶ່ງ.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ຖານເສົາປະຕິບັດຕາມການເຊື່ອມຂອງມັນ: ຍຶດແນ່ນ ຫຼື ບານພັບ ຢູ່ນີ້ປ່ຽນພຽງສະປຣິງ; ວາງທີ່ຮັບຈຸດຕໍ່ເພື່ອຍຶດຖານບານພັບ.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ທີ່ຮັບທີ່ວາງໄວ້ເປັນເຈົ້າຂອງຫົກອົງສາອິດສະຫຼະຂອງຈຸດຕໍ່ໃນແກນຮ່ວມ; ສະປຣິງດິນທີ່ມາຈາກແບບ (Winkler, ເສົາເຂັມ) ຍັງຢູ່ຂ້າງລຸ່ມ. ບົ່ງບອກ: ວິສະວະກອນເປັນຜູ້ໃຫ້.",
   "Pick an analysis node to place the support on.": "ເລືອກຈຸດຕໍ່ການວິເຄາະເພື່ອວາງທີ່ຮັບ.",

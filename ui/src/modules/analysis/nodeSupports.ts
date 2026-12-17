@@ -69,7 +69,7 @@ export function parseStiffness(text: string): number | null | undefined {
 
 export interface PlacedSupportDto {
   id: string; name: string; at: number[]; hostId: string | null; hostName: string | null;
-  node: string | null; nodeAt: number[] | null; detached: boolean; overrides: string | null;
+  node: string | null; nodeAt: number[] | null; detached: boolean; conflict?: boolean; overrides: string | null;
   kind: string; held: number; dofs: DofState[]; springs: (number | null)[]; compressionOnly: boolean;
   storeyId?: string | null;
 }
@@ -112,12 +112,36 @@ export function refreshSupports(at?: unknown): Promise<void> {
   return run;
 }
 
+/** Cached supports are valid only for the model revision they were queried for. */
+export function freshSupports(data: SupportsDto | null, at: unknown, nodes: unknown): SupportsDto | null {
+  return data && at === nodes ? data : null;
+}
+
 /** analysis.supports for the model's revision, asked once for every overlay and section that shows it. */
 export function useSupportsData(enabled = true): SupportsDto | null {
   const nodes = useSession((s) => s.nodes);
-  const data = useSupportsCache((s) => s.data);
+  const data = useSupportsCache((s) => freshSupports(s.data, s.at, nodes));
   useEffect(() => { if (enabled) void refreshSupports(nodes); }, [enabled, nodes]);
   return enabled ? data : null;
+}
+
+/** The plan overlay's storey rule: a node without a storey shows in every plan. */
+export const visibleOnStorey = (storeyId: string | null | undefined, viewStoreyId: string | null | undefined): boolean =>
+  !viewStoreyId || !storeyId || storeyId === viewStoreyId;
+
+/** Plan picks only see the active storey's nodes; 3D, section and elevation picks see every node. */
+export function pickCandidates(nodes: readonly SupportNodeDto[], input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, storeyId: string | null | undefined): readonly SupportNodeDto[] {
+  const plan = !input.frame && input.heights == null;
+  return plan ? nodes.filter((n) => visibleOnStorey(n.storeyId, storeyId)) : nodes;
+}
+
+/** Whether a point lies in a section's visible depth behind its cut plane (none: unlimited). */
+export function inFrameDepth(at: readonly number[], frame: { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number }): boolean {
+  if (frame.depth == null || !frame.dir) return true;
+  const dz = (at[0]! - frame.origin[0]!) * (frame.dir[0] ?? 0)
+    + (at[1]! - frame.origin[1]!) * (frame.dir[1] ?? 0)
+    + (at[2]! - frame.origin[2]!) * (frame.dir[2] ?? 0);
+  return dz >= -1e-6 && dz <= frame.depth + 1e-6;
 }
 
 /** The nearest analysis node to a picked point (in a plan: plan distance; in a section or elevation: projected on its plane; in 3D: all three). */
@@ -129,6 +153,7 @@ export function nearestSupportNode(nodes: readonly SupportNodeDto[], input: Pick
     const at = n.at;
     let d: number;
     if (input.frame) {
+      if (!inFrameDepth(at, input.frame)) continue;
       const o = input.frame.origin, r = input.frame.right, u = input.frame.up;
       const d3 = [at[0]! - o[0]!, at[1]! - o[1]!, at[2]! - o[2]!];
       const px = d3[0]! * r[0]! + d3[1]! * r[1]! + d3[2]! * r[2]!;

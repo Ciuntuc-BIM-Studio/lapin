@@ -1134,29 +1134,40 @@ public sealed class AnalyticalModel
     /// <summary>
     /// The placed node supports: resolved to a node within <see cref="Tolerance"/> of the anchor (preferring one of the host
     /// element when it still has one there). A placed support owns the node's six degrees of freedom; the physical support
-    /// stays on the node for its ground springs, named as overridden. One that finds no node stays in <see cref="PlacedSupports"/>
-    /// detached, and the analysis refuses to run rather than drop it.
+    /// stays on the node for its ground springs, named as overridden. Two supports resolving to one node are both left
+    /// unapplied and marked <see cref="PlacedSupport.Conflict"/>; one that finds no node stays detached. In both cases the
+    /// analysis refuses to run rather than drop or overwrite a support.
     /// </summary>
     void ApplyPlacedSupports(IModelView m)
     {
         bool Touches(ANode n, string host) => Frames.Any(f => (f.I == n || f.J == n) && f.Source.SourceId == host)
             || Shells.Any(s => s.Nodes.Contains(n) && s.Source.SourceId == host);
         var placed = PlacedSupport.All(m).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
-        foreach (var p in placed)
+        var resolved = placed.Select(p =>
         {
             var near = Nodes.Where(n => (n.At - p.At).Length <= Tolerance + 1e-9).ToList();
             var node = near.Count == 0 ? null
                 : p.HostId is { } host ? near.Where(n => Touches(n, host)).OrderBy(n => (n.At - p.At).Length).FirstOrDefault() ?? near.OrderBy(n => (n.At - p.At).Length).First()
                 : near.OrderBy(n => (n.At - p.At).Length).First();
+            return (Support: p, Node: node);
+        }).ToList();
+        foreach (var group in resolved.Where(x => x.Node != null).GroupBy(x => x.Node!))
+        {
+            if (group.Count() > 1)
+            {
+                foreach (var item in group) { item.Support.Node = group.Key; item.Support.Conflict = true; }
+                continue;
+            }
+            var (p, node) = (group.Single().Support, group.Key);
             p.Node = node;
-            p.Overrides = node?.Support?.Name;
-            if (node == null) continue;
+            p.Overrides = node.Support?.Name;
             node.Restraints = p.Spec.Restraints;
             node.RestraintKind = p.Spec.Kind;
             node.RestraintSource = $"placed support „{p.Name}”";
             node.Placed = p;
             FreeBases.Remove(node);
         }
+        foreach (var (p, node) in resolved.Where(x => x.Node == null)) { p.Node = null; p.Overrides = null; }
         PlacedSupports.AddRange(placed);
     }
 

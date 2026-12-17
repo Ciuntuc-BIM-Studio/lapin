@@ -19557,6 +19557,7 @@ export const LT: Record<string, string> = {
   "Remove support": "Pašalinti atramą",
   "Show the placed and derived supports on the views": "Rodyti įdėtas ir išvestines atramas vaizduose",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Atjungta: nė vienas analizės mazgas nėra per 1 cm nuo jos tvirtinimo; analizė nevykdoma. Perkelkite ją į mazgą arba pašalinkite.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konfliktas: kita patalpinta atrama patenka į tą patį mazgą; analizė nevykdoma. Pašalinkite arba perkelkite vieną iš jų.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Kolona prie pagrindo seka jos sujungimą: Įtvirtinta ar Šarnyrinė čia keičia tik jos spyruokles; įdėkite mazgo atramą, kad užfiksuotumėte šarnyrinį pagrindą.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Įdėta atrama valdo šešis mazgo laisvės laipsnius pasaulinėse ašyse; išvestinės grunto spyruoklės (Winkler, poliai) lieka po ja. Orientacinis: nurodo inžinierius.",
   "Pick an analysis node to place the support on.": "Pasirinkite analizės mazgą atramai įdėti.",

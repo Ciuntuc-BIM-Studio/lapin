@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DOF_NAMES, DOF_UNITS, heldCount, kindOf, nearestSupportNode, ownSupport, parseStiffness, presetOfKind, presetSprings, presetStates, withDofState,
+  DOF_NAMES, DOF_UNITS, freshSupports, heldCount, inFrameDepth, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, withDofState,
   type SupportNodeDto,
 } from './nodeSupports';
 import { fixityPreset, fixitySprings } from './stability';
@@ -69,6 +69,36 @@ describe('picking an analysis node', () => {
     })?.node).toBe('N2');
     expect(nearestSupportNode(nodes, { points: [{ x: 2, y: 2 }] })).toBeNull();
   });
+  it('picks only the displayed storey in plan, and respects a section frame at every node', () => {
+    const two = [
+      { node: 'G', at: [0, 0, 0], storeyId: 'g', placed: null },
+      { node: 'U', at: [0, 0, 3], storeyId: 'u', placed: null },
+    ];
+    expect(pickCandidates(two, { points: [{ x: 0, y: 0 }] }, 'u').map((n) => n.node)).toEqual(['U']);
+    expect(nearestSupportNode(pickCandidates(two, { points: [{ x: 0, y: 0 }] }, 'u'), { points: [{ x: 0, y: 0 }] })?.node).toBe('U');
+    expect(pickCandidates(two, { points: [{ x: 0, y: 0 }], heights: [0] }, 'u')).toHaveLength(2);
+    expect(pickCandidates(two, { points: [{ x: 0, y: 0 }], frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1] } }, 'u')).toHaveLength(2);
+    expect(nearestSupportNode(two, { points: [{ x: 0, y: 0 }] })?.node).toBe('G');
+
+    const frame = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], depth: 1 };
+    const outside = { node: 'Out', at: [0, 10, 0.2], storeyId: 's', placed: null };
+    const inside = { node: 'In', at: [0, 0.5, 0.2], storeyId: 's', placed: null };
+    expect(inFrameDepth(outside.at, frame)).toBe(false);
+    expect(inFrameDepth(inside.at, frame)).toBe(true);
+    expect(inFrameDepth(outside.at, { ...frame, depth: undefined })).toBe(true);
+    expect(nearestSupportNode([outside, inside], { points: [{ x: 0, y: 0.2 }], frame })?.node).toBe('In');
+    expect(nearestSupportNode([outside], { points: [{ x: 0, y: 0.2 }], frame })).toBeNull();
+  });
+
+  it('hides a cached support answer from the model revision before the current one', () => {
+    const data = { supports: [], derived: [], nodes: [] };
+    const before = {};
+    const current = {};
+    expect(freshSupports(data, before, before)).toBe(data);
+    expect(freshSupports(data, before, current)).toBeNull();
+    expect(freshSupports(null, before, before)).toBeNull();
+  });
+
 });
 
 describe('the existing physical support editor shares the presets', () => {

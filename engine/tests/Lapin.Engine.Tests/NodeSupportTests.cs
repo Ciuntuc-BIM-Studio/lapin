@@ -279,4 +279,97 @@ public class NodeSupportTests
         Assert.Equal(before["reactions"]!.ToJsonString(), now["reactions"]!.ToJsonString());
         Assert.Equal(before["frames"]!.ToJsonString(), now["frames"]!.ToJsonString());
     }
+
+    [Fact]
+    public void Structured_support_fields_are_read_only_through_element_update()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        var id = Place(f, (string)a["node"]!, "pinned");
+        Place(f, (string)b["node"]!, "pinned");
+        var before = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
+        foreach (var (key, value) in new (string, JsonNode?)[] { ("at", "0,0,0"), ("dofs", "free"), ("springs", new JsonArray(1, 2, 3, 4, 5, 6)) })
+        {
+            var attrs = new JsonObject { [key] = value };
+            Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = attrs }));
+        }
+        Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["dofs"] = null } }));
+        var after = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
+        Assert.Equal(before["at"]!.ToJsonString(), after["at"]!.ToJsonString());
+        Assert.Equal(before["dofs"]!.ToJsonString(), after["dofs"]!.ToJsonString());
+        Assert.Equal(before["springs"]!.ToJsonString(), after["springs"]!.ToJsonString());
+        Assert.True((bool)Run(f)["ok"]!);
+    }
+
+    [Fact]
+    public void Placing_with_dofs_and_no_preset_keeps_their_springs()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = (string)NodeOf(f, 0, 0)["node"]!;
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject
+        {
+            ["node"] = a,
+            ["dofs"] = new JsonArray("free", "free", "spring", "free", "free", "free"),
+            ["springs"] = new JsonArray(null, null, 2000, null, null, null),
+        })!["id"]!;
+        var placed = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
+        Assert.Equal("custom", (string?)placed["kind"]);
+        Assert.Equal("spring", (string?)placed["dofs"]![2]);
+        Assert.Equal(2000, (double)placed["springs"]![2]!);
+        Assert.Throws<CommandException>(() => f.Run("analysis.placeSupport", new JsonObject
+        {
+            ["node"] = (string)NodeOf(f, 6, 0)["node"]!,
+            ["preset"] = "pinned",
+            ["dofs"] = new JsonArray("free", "free", "free", "free", "free", "free"),
+        }));
+        var other = (string)NodeOf(f, 6, 0)["node"]!;
+        var defaultId = (string)f.Run("analysis.placeSupport", new JsonObject { ["node"] = other })!["id"]!;
+        var defaulted = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == defaultId);
+        Assert.Equal("pinned", (string?)defaulted["kind"]);
+    }
+
+    [Fact]
+    public void Compression_only_toggles_without_changing_dofs_or_springs()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = (string)NodeOf(f, 0, 0)["node"]!;
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject
+        {
+            ["node"] = a,
+            ["dofs"] = new JsonArray("free", "free", "spring", "free", "free", "free"),
+            ["springs"] = new JsonArray(null, null, 2000, null, null, null),
+        })!["id"]!;
+        f.Run("analysis.setNodeSupport", new JsonObject { ["id"] = id, ["compressionOnly"] = true });
+        var on = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
+        Assert.True((bool)on["compressionOnly"]!);
+        Assert.Equal("spring", (string?)on["dofs"]![2]);
+        Assert.Equal(2000, (double)on["springs"]![2]!);
+        f.Run("analysis.setNodeSupport", new JsonObject { ["id"] = id, ["compressionOnly"] = false });
+        var off = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
+        Assert.False((bool)off["compressionOnly"]!);
+        Assert.Equal("spring", (string?)off["dofs"]![2]);
+        Assert.Equal(2000, (double)off["springs"]![2]!);
+        Assert.Throws<CommandException>(() => f.Run("analysis.setNodeSupport", new JsonObject { ["id"] = id, ["compressionOnly"] = "yes" }));
+    }
+
+    [Fact]
+    public void Two_supports_resolving_to_one_node_refuse_the_run_and_are_reported()
+    {
+        var (f, ground, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        Place(f, (string)a["node"]!, "pinned");
+        var second = Place(f, (string)b["node"]!, "pinned");
+        PointLoad(f, ground, 3, 0, (double)a["at"]![2]!, 10);
+        Assert.True((bool)Run(f)["ok"]!);
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(second), ["op"] = "move", ["by"] = new JsonArray(-6, 0) });
+        var supports = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal(2, supports.Count);
+        Assert.All(supports, s => Assert.True((bool)s["conflict"]!));
+        var run = Run(f);
+        Assert.False((bool)run["ok"]!);
+        Assert.Equal(2, run["conflictingSupports"]!.AsArray().Count);
+        Assert.Contains("conflict", run["notes"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+    }
 }

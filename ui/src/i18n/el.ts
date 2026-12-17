@@ -19532,6 +19532,7 @@ export const EL: Record<string, string> = {
   "Remove support": "Αφαίρεση στήριξης",
   "Show the placed and derived supports on the views": "Εμφάνιση των τοποθετημένων και παράγωγων στηρίξεων στις όψεις",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Αποσυνδεδεμένη: κανένας κόμβος ανάλυσης δεν βρίσκεται εντός 1 cm από την άγκυρά της· η ανάλυση αρνείται να εκτελεστεί. Μετακινήστε τη σε κόμβο ή διαγράψτε τη.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Σύγκρουση: μια άλλη τοποθετημένη στήριξη καταλήγει στον ίδιο κόμβο· η ανάλυση αρνείται να εκτελεστεί. Διαγράψτε ή μετακινήστε μία από αυτές.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Η βάση υποστυλώματος ακολουθεί τη σύνδεσή της: Πάκτωση ή Άρθρωση εδώ αλλάζει μόνο τα ελατήριά της· τοποθετήστε στήριξη κόμβου για να ασφαλίσετε αρθρωτή βάση.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Μια τοποθετημένη στήριξη κατέχει τους έξι βαθμούς ελευθερίας του κόμβου σε σφαιρικούς άξονες· τα παράγωγα ελατήρια εδάφους (Winkler, πάσσαλοι) παραμένουν από κάτω. Ενδεικτικά: του μηχανικού.",
   "Pick an analysis node to place the support on.": "Επιλέξτε κόμβο ανάλυσης για να τοποθετήσετε τη στήριξη.",

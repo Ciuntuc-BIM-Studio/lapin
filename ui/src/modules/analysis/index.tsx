@@ -26,7 +26,7 @@ import { SupportSection } from './SupportSection';
 import { NodeSupportSection } from './NodeSupportSection';
 import { SupportOption } from './SupportOption';
 import { Supports3D, SupportNodesDrawing, SupportNodesPlan } from './SupportOverlays';
-import { nearestSupportNode, useSupportView, type SupportsDto } from './nodeSupports';
+import { nearestSupportNode, pickCandidates, useSupportView, type SupportsDto } from './nodeSupports';
 import { query } from '../../engine/session';
 import { SUPPORT_CLASSES } from './stability';
 import { Utilisation3D } from './Utilisation3D';
@@ -72,7 +72,7 @@ const support: ToolDef = {
   gesture: { kind: 'point' },
   complete: async (input, ctx) => {
     const data = await query<SupportsDto>('analysis.supports');
-    const node = data ? nearestSupportNode(data.nodes, input) : null;
+    const node = data ? nearestSupportNode(pickCandidates(data.nodes, input, ctx.storeyId), input) : null;
     if (!node) { notify('Pick an analysis node to place the support on.'); return; }
     await ctx.execute('analysis.placeSupport', { node: node.node, preset: useSupportView.getState().preset });
   },

@@ -13370,6 +13370,7 @@ export const DE: Record<string, string> = {
   "Remove support": "Lager entfernen",
   "Show the placed and derived supports on the views": "Platzierte und abgeleitete Lager in den Ansichten zeigen",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Gelöst: Kein Analyseknoten liegt innerhalb von 1 cm am Anker; die Analyse läuft nicht. Auf einen Knoten verschieben oder löschen.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: Eine andere gesetzte Lagerung fällt auf denselben Knoten; die Analyse läuft nicht. Löschen oder verschieben Sie eine davon.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Ein Stützenfuß folgt seinem Anschluss: Fest oder Gelenkig ändert hier nur seine Federn; ein Knotenlager setzen, um einen gelenkigen Fuß festzuhalten.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ein platziertes Lager besitzt die sechs Freiheitsgrade des Knotens in globalen Achsen; abgeleitete Bodenfedern (Winkler, Pfähle) bleiben darunter. Richtwert: Angaben des Ingenieurs.",
   "Pick an analysis node to place the support on.": "Einen Analyseknoten wählen, auf dem das Lager sitzt.",

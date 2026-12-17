@@ -19567,6 +19567,7 @@ export const UK: Record<string, string> = {
   "Remove support": "Видалити опору",
   "Show the placed and derived supports on the views": "Показувати розміщені та похідні опори у видах",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Від'єднана: жоден вузол розрахунку не лежить у межах 1 см від її прив'язки; розрахунок не запускається. Перенесіть її на вузол або видаліть.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Конфлікт: інша розміщена опора потрапляє на той самий вузол; розрахунок не запускається. Видаліть або перемістіть одну з них.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "База колони слідує своєму примиканню: Жорстка або Шарнірна тут змінює лише її пружини; розмістіть вузлову опору, щоб зафіксувати шарнірну базу.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Розміщена опора володіє шістьма ступенями свободи вузла в глобальних осях; похідні ґрунтові пружини (Вінклер, палі) залишаються під нею. Орієнтовно: задає інженер.",
   "Pick an analysis node to place the support on.": "Виберіть вузол розрахунку для розміщення опори.",

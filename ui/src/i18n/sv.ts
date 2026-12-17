@@ -19589,6 +19589,7 @@ export const SV: Record<string, string> = {
   "Remove support": "Ta bort stöd",
   "Show the placed and derived supports on the views": "Visa placerade och härledda stöd i vyerna",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Lös: ingen analysknut ligger inom 1 cm från dess ankare; analysen kör inte. Flytta den till en knut eller ta bort den.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: ett annat placerat stöd hamnar på samma knut; analysen kör inte. Ta bort eller flytta ett av dem.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En pelarfot följer sin anslutning: Fast eller Ledad ändrar här bara dess fjädrar; placera ett knutstöd för att låsa en ledad fot.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ett placerat stöd äger knutens sex frihetsgrader i globala axlar; härledda markfjädrar (Winkler, pålar) finns kvar under det. Vägledande: ingenjörens egna.",
   "Pick an analysis node to place the support on.": "Välj en analysknut att placera stödet på.",

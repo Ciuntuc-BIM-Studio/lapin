@@ -260,7 +260,7 @@ export function DrawingView() {
     // Drawn on an inset view: it goes on the source view, in its own coordinates, and shows here through the inset.
     const inset = insetUnder(points);
     if (inset && !PLACES_INSETS.has(tool.id)) await completeTool(tool, { points: points.map(inset.map), entity, typed }, inset.source);
-    else await completeTool(tool, { points, entity, typed, ...(drawing?.frame ? { frame: drawing.frame } : {}) });
+    else await completeTool(tool, { points, entity, typed, ...(drawing?.frame ? { frame: { ...drawing.frame, ...(drawing.depth != null ? { depth: drawing.depth } : {}) } } : {}) });
     if (piece) trail.current = trailPush(trail.current, { ...piece, prev: null, seq: editSequence() });
     if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) setPts([points[points.length - 1]]);
     else setPts([]);
@@ -736,7 +736,7 @@ export function DrawingView() {
         {editor.render}
         <Crosshair at={hover ? toScreen(hover.point) : null} width={size.w} height={size.h} />
         <DrawingOverlays toScreen={toScreen} toWorld={toWorld} scale={v.scale} view={{ id: id ?? null }}
-          drawing={drawing ? { kind: drawing.kind, frame: drawing.frame, developed: (drawing.frames?.length ?? 0) > 0, marks: drawing.marks } : null} />
+          drawing={drawing ? { kind: drawing.kind, frame: drawing.frame, depth: drawing.depth, developed: (drawing.frames?.length ?? 0) > 0, marks: drawing.marks } : null} />
         {(cadStep || editor.dragging || dragTrace || (tool?.gesture && hover)) && <CadOverlay aimed={hover} toScreen={toScreen} />}
         <MarqueeShape viewId={id} toScreen={toScreen} toWorld={toWorld} inRegion={viewInRegion} />
       </svg>

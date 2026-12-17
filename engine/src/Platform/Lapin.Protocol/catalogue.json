@@ -17,7 +17,7 @@
     {"name":"analysis.setCombinationOptions","module":"analysis","label":"Combination factors","args":[{"name":"set","type":"str"},{"name":"safetyClass","type":"str"},{"name":"expression","type":"str"},{"name":"psi","type":"dict"}]},
     {"name":"analysis.setDesign","module":"analysis","label":"Design values","args":[{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"analysis.setImposedLoad","module":"analysis","label":"Imposed load","args":[{"name":"category","type":"str"},{"name":"qk","type":"float"}]},
-    {"name":"analysis.setNodeSupport","module":"analysis","label":"Node support","args":[{"name":"id","type":"str"},{"name":"preset","type":"str"},{"name":"dofs","type":"list"},{"name":"springs"},{"name":"compressionOnly"}]},
+    {"name":"analysis.setNodeSupport","module":"analysis","label":"Node support","args":[{"name":"id","type":"str"},{"name":"preset","type":"str"},{"name":"compressionOnly","type":"bool"},{"name":"dofs","type":"list"},{"name":"springs"}]},
     {"name":"analysis.setOccupancy","module":"analysis","label":"Category of use","args":[{"name":"category","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"analysis.setOnly","module":"analysis","label":"Tension or compression only","args":[{"name":"only","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"analysis.setOptions","module":"analysis","label":"Analysis options","args":[{"name":"shells","type":"str"},{"name":"meshSize","type":"float"},{"name":"secondOrder","type":"bool"},{"name":"imperfections","type":"bool"}]},

@@ -19922,6 +19922,7 @@ export const JA: Record<string, string> = {
   "Remove support": "支点を削除",
   "Show the placed and derived supports on the views": "配置した支点と派生支点をビューに表示",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "切断: アンカーから 1 cm 以内に解析節点がありません。解析は実行されません。節点上へ移動するか削除してください。",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "競合: 別の配置された支点が同じ節点に解決されます。解析は実行されません。どちらかを削除または移動してください。",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚は接合に従います。ここで固定またはピンを選んでもばねだけが変わります。ピン柱脚を固定するには節点支点を配置してください。",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "配置した支点はグローバル軸で節点の 6 自由度を持ちます。派生した地盤ばね（Winkler、杭）はその下に残ります。目安: 値は技術者が与えます。",
   "Pick an analysis node to place the support on.": "支点を配置する解析節点を選択してください。",

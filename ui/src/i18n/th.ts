@@ -19589,6 +19589,7 @@ export const TH: Record<string, string> = {
   "Remove support": "ลบที่รองรับ",
   "Show the placed and derived supports on the views": "แสดงที่รองรับที่วางและที่ได้มาในมุมมอง",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "หลุด: ไม่มีโหนดวิเคราะห์อยู่ภายใน 1 ซม. จากจุดยึด; การวิเคราะห์จะไม่รัน ย้ายไปยังโหนดหรือลบออก.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "ขัดแย้ง: ที่รองรับที่วางไว้อีกอันหนึ่งอยู่ที่โหนดเดียวกัน; การวิเคราะห์จะไม่รัน ลบหรือย้ายอันใดอันหนึ่ง.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ฐานเสาเป็นไปตามการเชื่อมต่อ: ยึดแน่นหรือบานพับที่นี่เปลี่ยนเพียงสปริง; วางที่รองรับโหนดเพื่อยึดฐานบานพับ.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ที่รองรับที่วางไว้เป็นเจ้าขององศาอิสระทั้งหกของโหนดในแกนโลก; สปริงพื้นดินที่ได้มา (Winkler, เสาเข็ม) ยังคงอยู่ใต้มัน ใช้เป็นแนวทาง: ค่าของวิศวกร.",
   "Pick an analysis node to place the support on.": "เลือกโหนดวิเคราะห์เพื่อวางที่รองรับ.",

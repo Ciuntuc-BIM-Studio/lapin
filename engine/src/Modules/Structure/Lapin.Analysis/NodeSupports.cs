@@ -25,10 +25,12 @@ public static class NodeSupports
     {
         r.Class(new(Class, "Node support",
         [
-            new("at", "Anchor", "text"),
+            // Structured attributes are written only by placeSupport/setNodeSupport: element.update stores text as-is,
+            // which would leave the entity unreadable and silently drop the support from the analysis and exports.
+            new("at", "Anchor", "text", ReadOnly: true),
             new("hostId", "Host element", "ref"),
-            new("dofs", "Degrees of freedom", "text"),
-            new("springs", "Springs", "text"),
+            new("dofs", "Degrees of freedom", "text", ReadOnly: true),
+            new("springs", "Springs", "text", ReadOnly: true),
         ], Color, Kind: "annotation"));
         r.Geometry(Class, Geometry);
 
@@ -52,7 +54,8 @@ public static class NodeSupports
             var existing = PlacedSupport.All(ctx.Model).ToList();
             if (existing.Any(p => (p.At - anchor).Length <= Tolerance + 1e-9) || am.PlacedSupports.Any(p => p.Node == node))
                 throw new CommandException($"There is already a support at node {node.Id}.");
-            var preset = (string?)a["preset"] ?? "pinned";
+            if (a.ContainsKey("preset") && a.ContainsKey("dofs")) throw new CommandException("Say a preset or its six degrees of freedom, not both.");
+            var preset = a.ContainsKey("dofs") ? null : (string?)a["preset"] ?? "pinned";
             var spec = ParseSpec(a, preset, null);
             var host = HostOf(am, node);
             var name = (string?)a["name"] is { Length: > 0 } given ? given.Trim() : NextName(ctx.Model);
@@ -80,7 +83,11 @@ public static class NodeSupports
                 spec = ParseSpec(a, preset, current.Spec);
             }
             else if (a.ContainsKey("dofs")) spec = ParseSpec(a, null, current.Spec);
-            else if (a.ContainsKey("compressionOnly") && a.Count == 2) spec = current.Spec;
+            else if (a.ContainsKey("compressionOnly"))
+            {
+                if (a["compressionOnly"] is not JsonValue cv || !cv.TryGetValue<bool>(out var only)) throw new CommandException("compressionOnly is true or false.");
+                spec = new PlacedSupportSpec([.. current.Spec.States], [.. current.Spec.Springs], only);
+            }
             else throw new CommandException("Say a preset (fixed, pinned, roller or custom) or its six degrees of freedom (dofs).");
             var attrs = e.CloneAttrs();
             WriteSpec(attrs, spec);
@@ -171,7 +178,7 @@ public static class NodeSupports
             placed.Add((JsonNode)new JsonObject
             {
                 ["id"] = p.Id, ["name"] = p.Name, ["at"] = V3(p.At), ["hostId"] = p.HostId, ["hostName"] = p.HostId != null ? q.Model.Get(p.HostId)?.Name : null,
-                ["node"] = p.Node?.Id, ["nodeAt"] = p.Node != null ? V3(p.Node.At) : null, ["storeyId"] = p.Node?.StoreyId, ["detached"] = p.Detached, ["overrides"] = p.Overrides,
+                ["node"] = p.Node?.Id, ["nodeAt"] = p.Node != null ? V3(p.Node.At) : null, ["storeyId"] = p.Node?.StoreyId, ["detached"] = p.Detached, ["conflict"] = p.Conflict, ["overrides"] = p.Overrides,
                 ["kind"] = p.Spec.Kind, ["held"] = p.Spec.Held, ["dofs"] = new JsonArray(p.Spec.States.Select(s => (JsonNode)s).ToArray()),
                 ["springs"] = new JsonArray(p.Spec.Springs.Select(x => (JsonNode?)(x is { } v ? JsonValue.Create(v) : null)).ToArray()),
                 ["compressionOnly"] = p.Spec.CompressionOnly,

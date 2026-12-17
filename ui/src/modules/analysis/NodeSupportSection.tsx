@@ -27,10 +27,13 @@ export function NodeSupportSection({ node }: { node: NodeDto }) {
   const data = useSupportsData(true);
   const placed = data?.supports.find((s) => s.id === node.id) ?? null;
   const own = ownSupport(node.props);
-  const dofs = placed?.dofs ?? own.dofs;
-  const springs = placed?.springs ?? own.springs;
-  const compressionOnly = placed?.compressionOnly ?? own.compressionOnly;
-  const kind = placed?.kind ?? kindOf(dofs, springs);
+  // Edit the values on the entity itself: the diff updates node.props before analysis.supports requeries, so a
+  // cached answer from the previous revision would otherwise restore the previous value on the next edit.
+  const hasOwn = Array.isArray(node.props.dofs);
+  const dofs = hasOwn ? own.dofs : placed?.dofs ?? own.dofs;
+  const springs = hasOwn ? own.springs : placed?.springs ?? own.springs;
+  const compressionOnly = hasOwn ? own.compressionOnly : placed?.compressionOnly ?? own.compressionOnly;
+  const kind = kindOf(dofs, springs);
   const shownPreset: SupportPreset = presetOfKind(kind);
   const set = (args: Record<string, unknown>) => void execute('analysis.setNodeSupport', { id: node.id, ...args });
   const changePreset = (p: SupportPreset) => set({ preset: p });
@@ -55,6 +58,9 @@ export function NodeSupportSection({ node }: { node: NodeDto }) {
           {SUPPORT_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
         </select>
       </label>
+      {placed?.conflict && (
+        <p className="warn-text small" data-testid="node-support-conflict">Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.</p>
+      )}
       {placed?.detached && (
         <p className="warn-text small" data-testid="node-support-detached">Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.</p>
       )}

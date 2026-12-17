@@ -68,6 +68,8 @@ public sealed class PlacedSupport
     /// <summary>The analytical node it resolved to on the last build (null: detached: no node within 1 cm of its anchor).</summary>
     public ANode? Node { get; set; }
     public bool Detached => Node == null;
+    /// <summary>True when another placed support resolved to the same node: neither is applied and the analysis refuses to run.</summary>
+    public bool Conflict { get; set; }
     /// <summary>The physical support whose node it overrides (a footing, a base, a pile, a slab or a wall), when one held the node; null otherwise.</summary>
     public string? Overrides { get; set; }
 

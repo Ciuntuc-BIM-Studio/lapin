@@ -13366,6 +13366,7 @@ export const RO: Record<string, string> = {
   "Remove support": "Elimină reazemul",
   "Show the placed and derived supports on the views": "Arată reazemele plasate și derivate în vederi",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Desprins: niciun nod de analiză nu se află la 1 cm de ancora lui; analiza refuză să ruleze. Mută-l pe un nod sau șterge-l.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflict: un alt reazem amplasat ajunge pe același nod; analiza refuză să ruleze. Șterge sau mută unul dintre ele.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Baza stâlpului urmează legătura lui: Încastrat sau Articulat aici schimbă doar arcurile; plasează un reazem de nod ca să fixezi o bază articulată.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un reazem plasat deține cele șase grade de libertate ale nodului în axele globale; arcurile de la teren derivate (Winkler, piloți) rămân sub el. Indicativ: ale inginerului de dat.",
   "Pick an analysis node to place the support on.": "Alege un nod de analiză pe care să plasezi reazemul.",

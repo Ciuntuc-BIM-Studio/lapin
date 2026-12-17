@@ -13407,6 +13407,7 @@ export const DA: Record<string, string> = {
   "Remove support": "Fjern understøtning",
   "Show the placed and derived supports on the views": "Vis de placerede og afledte understøtninger i visningerne",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Løsnet: ingen analyseuden ligger inden for 1 cm af dens anker; analysen kører ikke. Flyt den til en knude eller slet den.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: en anden placeret understøtning falder på samme knude; analysen kører ikke. Slet eller flyt en af dem.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En søjlefod følger sin samling: Fast eller Leddet ændrer her kun dens fjedre; placer en knudeunderstøtning for at fastholde en leddet fod.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "En placeret understøtning ejer knudens seks frihedsgrader i globale akser; afledte jordfjedre (Winkler, pæle) bliver under den. Vejledende: ingeniørens egne.",
   "Pick an analysis node to place the support on.": "Vælg en analyseuden at placere understøtningen på.",

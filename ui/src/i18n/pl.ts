@@ -13412,6 +13412,7 @@ export const PL: Record<string, string> = {
   "Remove support": "Usuń podporę",
   "Show the placed and derived supports on the views": "Pokaż podpory umieszczone i pochodne w widokach",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Odłączona: żaden węzeł analizy nie leży w odległości 1 cm od jej kotwy; analiza odmawia uruchomienia. Przenieś ją na węzeł albo usuń.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: inne umieszczone podparcie trafia na ten sam węzeł; analiza odmawia uruchomienia. Usuń lub przenieś jedno z nich.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Podstawa słupa wynika z jego połączenia: Utwierdzony lub Przegubowy zmienia tu tylko sprężyny; umieść podporę węzłową, by utwierdzić przegubową podstawę.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Umieszczona podpora przejmuje sześć stopni swobody węzła w osiach globalnych; pochodne sprężyny gruntu (Winkler, pale) pozostają pod nią. Poglądowo: wartości podaje inżynier.",
   "Pick an analysis node to place the support on.": "Wybierz węzeł analizy, na którym umieścić podporę.",

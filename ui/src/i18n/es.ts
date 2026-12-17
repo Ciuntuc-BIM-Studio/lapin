@@ -13412,6 +13412,7 @@ export const ES: Record<string, string> = {
   "Remove support": "Quitar apoyo",
   "Show the placed and derived supports on the views": "Mostrar los apoyos colocados y derivados en las vistas",
   "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Separado: ningún nodo de análisis está a 1 cm de su anclaje; el análisis se niega a ejecutarse. Muévelo a un nodo o elimínalo.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflicto: otro apoyo colocado se resuelve en el mismo nodo; el análisis se niega a ejecutarse. Elimina o mueve uno de ellos.",
   "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base de pilar sigue su conexión: Empotrado o Articulado aquí solo cambia sus muelles; coloca un apoyo de nodo para fijar una base articulada.",
   "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un apoyo colocado es dueño de los seis grados de libertad del nodo en ejes globales; los muelles del terreno derivados (Winkler, pilotes) permanecen debajo. Orientativo: los da el ingeniero.",
   "Pick an analysis node to place the support on.": "Elige un nodo de análisis para colocar el apoyo.",
