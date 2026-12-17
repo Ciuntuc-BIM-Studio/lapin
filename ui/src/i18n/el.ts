@@ -19259,6 +19259,9 @@ export const EL: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Πώς τελειώνει ο οδηγός στο σημείο που δείχνει· κενό: όπως λέει το στυλ κειμένου του (Διαχείριση → Πρότυπα σχεδίασης → Κείμενο)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Σκιασμένο", "Shaded with edges": "Σκιασμένο με ακμές", "Wireframe": "Σκελετός", "The 3D view is back to shaded.": "Η τρισδιάστατη προβολή επέστρεψε σε σκιασμένο.", "The 3D view is back to wireframe.": "Η τρισδιάστατη προβολή επέστρεψε σε σκελετό.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Εμφάνιση: οπτικό στυλ, ακτίνες Χ, ομίχλη, ποιότητα εμφάνισης, ουρανός και τοπίο, ο ήλιος",
+  "Whole case": "Ολόκληρη η περίπτωση",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Η ζώνη της ομάδας της περίπτωσης στην οποία βρίσκεται το φορτίο· ολόκληρη η περίπτωση: χωρίς ζωνική φόρτιση",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Οι ζώνες μιας περίπτωσης με ζωνική φόρτιση, χωρισμένες με κόμματα, π.χ. L, C, R",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -19284,6 +19284,9 @@ export const LT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Kaip išnašos linija baigiasi taške, kurį rodo; tuščia: kaip nurodo jos teksto stilius (Valdymas → Braižymo standartai → Tekstas)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Šešėliuotas", "Shaded with edges": "Šešėliuotas su briaunomis", "Wireframe": "Karkasas", "The 3D view is back to shaded.": "3D vaizdas grįžo į šešėliuotą.", "The 3D view is back to wireframe.": "3D vaizdas grįžo į karkasą.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Rodymas: vaizdo stilius, rentgenas, rūkas, rodymo kokybė, dangus ir kraštovaizdis, saulė",
+  "Whole case": "Visas atvejis",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Atvejo grupės zona, kurioje yra apkrova; visas atvejis: be zoninės apkrovos",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zoninės apkrovos atvejo zonos, atskirtos kableliais, pvz., L, C, R",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

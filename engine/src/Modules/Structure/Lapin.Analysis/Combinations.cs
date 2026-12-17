@@ -122,17 +122,49 @@ public static class Combinations
         }
         var multi = slots.Where(s => s.Count > 1).SelectMany(s => s).ToHashSet();
         var o = new List<Combination>();
-        // A combination of the permanent cases (each its factor gp: γG,sup, or the kind's of an earth or water pressure case), the lead
-        // (fl) and the others chosen (each its factor), the cases in their order; its key says the alternatives it took (those with
-        // a factor) only, so a project without alternatives keeps its keys, and two choices that differ only by a factor of zero
-        // are one combination.
-        void Add(string key, string kind, LoadCase? lead, HashSet<LoadCase> others, Func<LoadCase, double> gp, double fl, Func<LoadCase, double> fo)
+        // A zoned variable case's zones that hold a load, in the group's order; empty when it is not zoned (pattern loading is
+        // the variable actions': a permanent case's zones are part 2's per-span factors).
+        IReadOnlyList<string> zonesOf(LoadCase c) => c.Variable ? report.Zones(c) : [];
+        // A sub-case as a load case for a combination: its id the solver's (caseId or caseId:zone), its code naming the zone.
+        LoadCase Sub(LoadCase c, string? zone) => zone == null
+            ? c with { ZoneGroup = [] }
+            : c with { Id = $"{c.Id}:{zone}", Code = $"{c.Code}:{zone}", Name = $"{c.Name} ({zone})", ZoneGroup = [] };
+        // A case's factors at one value: a zoned variable case's whole-case load and each loaded zone's sub-case, else the case itself.
+        IEnumerable<Factor> At(LoadCase c, double value)
         {
-            var factors = g.Select(c => new Factor(c, gp(c))).Concat(q.Where(c => c == lead || others.Contains(c)).Select(c => new Factor(c, c == lead ? fl : fo(c)))).ToList();
-            var suffix = string.Concat(q.Where(c => c != lead && others.Contains(c) && multi.Contains(c) && Math.Abs(fo(c)) > 1e-12).Select(c => "+" + c.Id));
+            var zones = zonesOf(c);
+            if (zones.Count == 0) return [new Factor(c, value)];
+            var factors = new List<Factor>();
+            if (report.WholeCase(c)) factors.Add(new Factor(Sub(c, null), value));
+            factors.AddRange(zones.Select(z => new Factor(Sub(c, z), value)));
+            return factors;
+        }
+        // A combination of the permanent cases (each its factor gp) and the variable cases in their order: the lead's factors at its
+        // place, the others chosen each its factors. Its key says the alternatives it took (those with a factor) only, so a project
+        // without alternatives keeps its keys.
+        void Add(string key, string kind, LoadCase? lead, IEnumerable<Factor> leadFactors, HashSet<LoadCase> others, Func<LoadCase, double> gp, Func<LoadCase, double> fo)
+        {
+            var factors = g.Select(c => new Factor(c, gp(c)))
+                .Concat(q.Where(c => c == lead || others.Contains(c)).SelectMany(c => c == lead ? leadFactors : At(c, fo(c))))
+                .ToList();
+            var suffix = string.Concat(others.Where(c => multi.Contains(c) && Math.Abs(fo(c)) > 1e-12).Select(c => "+" + c.Id));
             var full = key + suffix;
             if (o.Any(x => x.Key == full)) return;
             o.Add(Make(full, kind, factors));
+        }
+        // A ULS lead: a zoned variable case its 2^n on/off arrangements (each loaded zone at fl, the rest off, the whole-case load
+        // always on), its key naming the zones present (uls/&lt;id&gt;:L+C); a case without zones one combination as before.
+        void Lead(string prefix, string kind, LoadCase lead, HashSet<LoadCase> others, Func<LoadCase, double> gp, double fl, Func<LoadCase, double> fo)
+        {
+            var zones = zonesOf(lead);
+            if (zones.Count == 0) { Add(prefix + lead.Id, kind, lead, [new Factor(lead, fl)], others, gp, fo); return; }
+            var whole = report.WholeCase(lead) ? new[] { new Factor(Sub(lead, null), fl) } : Array.Empty<Factor>();
+            for (var mask = 0; mask < 1 << zones.Count; mask++)
+            {
+                var on = zones.Where((_, i) => (mask & (1 << i)) != 0).ToList();
+                var leadFactors = whole.Concat(zones.Select(z => new Factor(Sub(lead, z), on.Contains(z) ? fl : 0.0)));
+                Add(prefix + lead.Id + (on.Count > 0 ? ":" + string.Join("+", on) : ""), kind, lead, leadFactors, others, gp, fo);
+            }
         }
         // The set's own list (docs/plan-national-packs.md P4): each listed combination with every choice among the alternatives,
         // its groups' factors on their cases, named by the list and its factors; one the same as another made already is left out.
@@ -143,7 +175,7 @@ public static class Combinations
                 var prefix = lc.Kind switch { "sls-characteristic" => "slsc", "sls-frequent" => "slsf", "sls-quasi" => "slsq", _ => "uls" };
                 foreach (var others in Choices(null))
                 {
-                    var factors = g.Select(c => new Factor(c, lc.Of("G"))).Concat(q.Where(others.Contains).Select(c => new Factor(c, lc.Of(GroupOf(c))))).ToList();
+                    var factors = g.Select(c => new Factor(c, lc.Of("G"))).Concat(q.Where(others.Contains).SelectMany(c => At(c, lc.Of(GroupOf(c))))).ToList();
                     var suffix = string.Concat(q.Where(c => others.Contains(c) && multi.Contains(c) && Math.Abs(lc.Of(GroupOf(c))) > 1e-12).Select(c => "+" + c.Id));
                     var made = Make($"{prefix}/list/{i}{suffix}", lc.Kind, factors);
                     if (made.Factors.Count == 0 || o.Any(x => x.Key == made.Key || x.Kind == made.Kind && x.Formula == made.Formula)) continue;
@@ -155,15 +187,15 @@ public static class Combinations
             // 6.10a: the permanent actions with γG,sup, every variable one at its combination value; 6.10b: ξ γG,sup, each lead in turn.
             if (q.Count > 0)
                 foreach (var others in Choices(null))
-                    Add("uls/6.10a", "uls", null, others, c => gd * settings.GammaUnfavourable(c), 0, c => gd * gQ * c.Psi.Psi0);
+                    Add("uls/6.10a", "uls", null, [], others, c => gd * settings.GammaUnfavourable(c), c => gd * gQ * c.Psi.Psi0);
             foreach (var lead in q)
                 foreach (var others in Choices(lead))
-                    Add($"uls/{lead.Id}", "uls", lead, others, c => gd * settings.Xi * settings.GammaUnfavourable(c), gd * gQ, c => gd * gQ * c.Psi.Psi0);
+                    Lead("uls/", "uls", lead, others, c => gd * settings.Xi * settings.GammaUnfavourable(c), gd * gQ, c => gd * gQ * c.Psi.Psi0);
         }
         else
             foreach (var lead in q)
                 foreach (var others in Choices(lead))
-                    Add($"uls/{lead.Id}", "uls", lead, others, c => gd * settings.GammaUnfavourable(c), gd * gQ, c => gd * gQ * c.Psi.Psi0);
+                    Lead("uls/", "uls", lead, others, c => gd * settings.GammaUnfavourable(c), gd * gQ, c => gd * gQ * c.Psi.Psi0);
         if (listed.Count == 0)
         {
             if (g.Count > 0) o.Add(Make("uls/permanent", "uls", g.Select(c => new Factor(c, gd * settings.GammaUnfavourable(c)))));
@@ -176,13 +208,13 @@ public static class Combinations
         {
         foreach (var lead in q)
             foreach (var others in Choices(lead))
-                Add($"slsc/{lead.Id}", "sls-characteristic", lead, others, _ => 1, 1, c => c.Psi.Psi0);
+                Add($"slsc/{lead.Id}", "sls-characteristic", lead, At(lead, 1), others, _ => 1, c => c.Psi.Psi0);
         foreach (var lead in q)
             foreach (var others in Choices(lead))
-                Add($"slsf/{lead.Id}", "sls-frequent", lead, others, _ => 1, lead.Psi.Psi1, c => c.Psi.Psi2);
+                Add($"slsf/{lead.Id}", "sls-frequent", lead, At(lead, lead.Psi.Psi1), others, _ => 1, c => c.Psi.Psi2);
         if (g.Count > 0 || q.Count > 0)
             foreach (var others in Choices(null))
-                Add("slsq", "sls-quasi", null, others, _ => 1, 0, c => c.Psi.Psi2);
+                Add("slsq", "sls-quasi", null, [], others, _ => 1, c => c.Psi.Psi2);
         }
         o.RemoveAll(c => c.Factors.Count == 0);
         if (multi.Count > 0)
@@ -316,5 +348,14 @@ public static class Combinations
         return o;
     }
 
-    public static StructuralCombinationData ToData(Combination c) => new(c.Key, c.Kind, c.Name, c.Factors.Select(f => (f.Case.Id, f.Value)).ToList());
+    public static StructuralCombinationData ToData(Combination c)
+    {
+        // A zoned combination's factors name sub-cases (caseId:zone): collapsed to their case, one factor each, for the IFC
+        // structural view (IFC has no zones; the sub-cases are never written as separate cases).
+        var factors = c.Factors
+            .GroupBy(f => LoadsReport.Parent(f.Case.Id))
+            .Select(g => (g.Key, g.Max(f => f.Value)))
+            .ToList();
+        return new StructuralCombinationData(c.Key, c.Kind, c.Name, factors);
+    }
 }

@@ -59,6 +59,21 @@ public sealed class LoadsReport
     /// <summary>Whether a case holds anything: the self weight of a member, a derived load or a user's.</summary>
     public bool Empty(LoadCase c) => !UserLoads.Any(l => l.CaseId == c.Id) && !Derived.Any(d => d.CaseId == c.Id);
 
+    /// <summary>The zones of a case's group that hold a tagged load, in the group's order; empty when the case is not zoned.</summary>
+    public IReadOnlyList<string> Zones(LoadCase c) =>
+        c.ZoneGroup.Where(z => UserLoads.Any(l => l.CaseId == c.Id && l.Zone == z)).ToList();
+
+    /// <summary>Whether a case holds loads outside its zones (a whole-case user load or a derived load), which stay in the case itself.</summary>
+    public bool WholeCase(LoadCase c) =>
+        UserLoads.Any(l => l.CaseId == c.Id && l.Zone == null) || Derived.Any(d => d.CaseId == c.Id);
+
+    /// <summary>The case id a solver case id names: a zoned case's sub-case (caseId:zone) names its case.</summary>
+    public static string Parent(string solverCaseId)
+    {
+        var i = solverCaseId.IndexOf(':');
+        return i < 0 ? solverCaseId : solverCaseId[..i];
+    }
+
     static string N(double v) => Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
 
     public static LoadsReport Compute(IQueryContext q, AnalyticalOptions? options = null)

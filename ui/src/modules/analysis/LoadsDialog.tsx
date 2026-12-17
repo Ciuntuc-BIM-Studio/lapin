@@ -62,7 +62,7 @@ function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {
   return (
     <>
       <table className="standards-table">
-        <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Source</th><th>Category</th><th title="Combination factors ψ0, ψ1, ψ2; empty: the table's">ψ0 ψ1 ψ2</th><th /></tr></thead>
+        <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Source</th><th>Category</th><th title="Combination factors ψ0, ψ1, ψ2; empty: the table's">ψ0 ψ1 ψ2</th><th title="The zones of a pattern-loaded case, comma-separated, e.g. L, C, R">Zones</th><th /></tr></thead>
         <tbody>
           {loads.cases.map((c) => (
             <tr key={c.id}>
@@ -72,6 +72,11 @@ function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {
               <td><select value={c.actionSource} onChange={(e) => update(c.id, { actionSource: e.target.value })}>{ACTION_SOURCES.map((t) => <option key={t} value={t}>{ACTION_SOURCE_LABEL[t]}</option>)}</select></td>
               <td><select value={c.category ?? ''} onChange={(e) => update(c.id, { category: e.target.value || null })}>{caseCategoryKeys(c.actionType, usageKeys).map((k) => <option key={k} value={k}>{k === 'snow' ? 'Snow' : k === 'wind' ? 'Wind' : PERMANENT_KIND_LABEL[k] ?? (k || '(none)')}</option>)}</select></td>
               <td><PsiFields c={c} onChange={(psi) => update(c.id, { psi })} /></td>
+              <td><input key={c.id + c.zoneGroup.join(',')} style={{ width: 96 }} defaultValue={c.zoneGroup.join(', ')} aria-label="Zones" placeholder="L, C, R"
+                onBlur={(e) => {
+                  const next = e.target.value.split(/[,\s]+/).map((z) => z.trim()).filter(Boolean);
+                  if (next.join(',') !== c.zoneGroup.join(',')) update(c.id, { zoneGroup: next });
+                }} /></td>
               <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => void execute('analysis.removeCase', { id: c.id })}><Trash2 size={12} /></button></td>
             </tr>
           ))}

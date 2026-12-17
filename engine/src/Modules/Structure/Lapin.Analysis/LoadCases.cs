@@ -11,6 +11,8 @@ public sealed record LoadCase(string Id, string Code, string Name, string Action
     public string? WindDirection { get; init; }
     /// <summary>A wind case's set of the roofs' pressure coefficients: min (suction) or max (pressure).</summary>
     public string? RoofCpe { get; init; }
+    /// <summary>The ordered zone names of a zoned case (pattern loading, part 1 of the load arrangements); empty: not zoned.</summary>
+    public IReadOnlyList<string> ZoneGroup { get; init; } = [];
     /// <summary>The cases whose loads are alternatives of one action (the arrangements of the snow, the directions of the wind): a combination takes one of them.</summary>
     public string? Exclusive => Takes(LoadCases.Snow) ? LoadCases.Snow : Takes(LoadCases.Wind) ? LoadCases.Wind : null;
     public bool Permanent => ActionType == LoadCases.Permanent;
@@ -43,6 +45,13 @@ public static class LoadCases
     public const string Finishes = "finishes", Partitions = "partitions", Occupancy = "occupancy", Snow = "snow", Wind = "wind";
     public static readonly string[] DerivedKinds = [Finishes, Partitions, Occupancy, Snow, Wind];
 
+    /// <summary>At most this many zones in a case's zone group: the 2^n arrangements stay in the user's hands.</summary>
+    public const int MaxZones = 8;
+
+    /// <summary>A zone's name: letters, digits, _ or -, at most 16 characters.</summary>
+    public static bool ZoneNameOk(string name) =>
+        name.Length is >= 1 and <= 16 && name.All(c => c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9') or '_' or '-');
+
     public static LoadCase Read(Entity e) => new(
         e.Id, e.Str("code") ?? e.Name, e.Name, e.Str("actionType") ?? Variable, e.Str("actionSource") ?? "USERDEFINED", e.Bool("selfWeight"),
         (e.Attrs["derives"] as JsonArray)?.Select(x => (string?)x).OfType<string>().Where(DerivedKinds.Contains).Distinct().ToList() ?? [],
@@ -50,6 +59,7 @@ public static class LoadCases
     {
         WindDirection = e.Str("windDirection") is { } d && Climate.Directions.Contains(d) ? d : null,
         RoofCpe = e.Str("roofCpe") is { } r && Climate.RoofSets.Contains(r) ? r : null,
+        ZoneGroup = (e.Attrs["zoneGroup"] as JsonArray)?.Select(x => (string?)x).OfType<string>().Where(ZoneNameOk).Distinct().ToList() ?? [],
     };
 
     static Psi? ReadPsi(JsonNode? n) =>
@@ -252,6 +262,32 @@ public static class LoadCases
             }
             else if (Taking(others, k) is { } o) throw new CommandException($"The {k} are in „{o.Code}” already: a derived load goes in one case.");
         }
+
+        if (a.ContainsKey("zoneGroup"))
+        {
+            if (a["zoneGroup"] is null or JsonArray) attrs.Remove("zoneGroup");
+            else throw new CommandException("A case's zone group is a list of zone names, e.g. [\"L\", \"C\", \"R\"].");
+        }
+        var zoneGroup = (attrs["zoneGroup"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToList() ?? [];
+        if (a["zoneGroup"] is JsonArray given)
+        {
+            zoneGroup = new List<string>();
+            foreach (var x in given)
+            {
+                if (x is not JsonValue v || !v.TryGetValue<string>(out var zone) || zone == null || !ZoneNameOk(zone))
+                    throw new CommandException("A zone's name is letters, digits, _ or -, at most 16 characters.");
+                if (zoneGroup.Contains(zone)) throw new CommandException($"The zone „{zone}” is in the group twice.");
+                zoneGroup.Add(zone);
+            }
+        }
+        if (zoneGroup.Any(z => !ZoneNameOk(z))) throw new CommandException("A zone's name is letters, digits, _ or -, at most 16 characters.");
+        if (zoneGroup.Distinct().Count() != zoneGroup.Count) throw new CommandException("A case's zone group names each zone once.");
+        if (zoneGroup.Count > MaxZones) throw new CommandException($"A case's zone group holds {MaxZones} zones at most.");
+        if (zoneGroup.Count > 0) attrs["zoneGroup"] = new JsonArray(zoneGroup.Select(z => (JsonNode)z).ToArray());
+        else attrs.Remove("zoneGroup");
+        // A load's zone names one of its case's zones: changing or clearing the group may not strand a load's zone.
+        foreach (var l in UserLoads.All(m).Where(l => l.CaseId == was?.Id && l.Zone != null && !zoneGroup.Contains(l.Zone)))
+            throw new CommandException($"The load „{l.Entity.Name}” is in the zone „{l.Zone}”, which is not in the case's zone group.");
 
         if (a.ContainsKey("psi"))
         {

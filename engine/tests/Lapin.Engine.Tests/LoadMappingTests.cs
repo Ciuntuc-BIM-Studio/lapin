@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Analysis;
 using Lapin.Analysis.Solver;
 using Lapin.Geometry;
 
@@ -196,5 +197,28 @@ public class LoadMappingTests
         Assert.Equal(-24, q.Loads.Sum.Z, 9);
         Assert.Equal(0, q.Unmapped);
         Assert.Contains(AnalysisRunTests.Run(f)["notes"]!.AsArray(), n => ((string)n!).Contains("shared by the slab piece's corners"));
+    }
+
+    [Fact]
+    public void A_zoned_case_splits_into_one_sub_case_per_zone_and_the_whole_case_holds_what_is_not_tagged()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        AnalysisRunTests.NoShells(t.F);
+        var f = t.F;
+        var q = LoadCaseTests.IdOf(f, "Q-A");
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+        // A point load on three columns' heads, each tagged to one zone; one untagged load stays whole-case.
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = t.First, ["at"] = new JsonArray(0, 0), ["value"] = 5, ["caseId"] = q, ["zone"] = "L" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = t.First, ["at"] = new JsonArray(6, 0), ["value"] = 5, ["caseId"] = q, ["zone"] = "C" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = t.First, ["at"] = new JsonArray(6, 4), ["value"] = 5, ["caseId"] = q, ["zone"] = "R" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = t.First, ["at"] = new JsonArray(0, 4), ["value"] = 7, ["caseId"] = q });
+
+        var subs = AnalysisRun.Of(f.Session.Reader).Problem.Cases.Where(c => LoadsReport.Parent(c.Loads.Id) == q).ToList();
+        // The case itself (its whole-case load) and one sub-case per zone, each summing only its own loads.
+        Assert.Equal([q, $"{q}:C", $"{q}:L", $"{q}:R"], subs.Select(c => c.Loads.Id).OrderBy(x => x).ToList());
+        Assert.Equal(-7, subs.Single(c => c.Loads.Id == q).Loads.Sum.Z, 9);
+        Assert.Equal(-5, subs.Single(c => c.Loads.Id == $"{q}:L").Loads.Sum.Z, 9);
+        Assert.Equal(-5, subs.Single(c => c.Loads.Id == $"{q}:C").Loads.Sum.Z, 9);
+        Assert.Equal(-5, subs.Single(c => c.Loads.Id == $"{q}:R").Loads.Sum.Z, 9);
     }
 }

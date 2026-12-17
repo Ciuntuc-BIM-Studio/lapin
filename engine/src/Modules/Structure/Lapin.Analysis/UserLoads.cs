@@ -11,6 +11,8 @@ public sealed record UserLoad(Entity Entity, string Kind, string? CaseId, IReadO
 {
     /// <summary>The force's unit vector.</summary>
     public Vec3 Dir => UserLoads.Vector(Direction);
+    /// <summary>The zone of its case's zone group this load lies in; null: whole-case (not pattern-loaded).</summary>
+    public string? Zone { get; init; }
     /// <summary>The kind as IFC's structural actions name it: planar, curve, point.</summary>
     public string ActionKind => Kind switch { UserLoads.Area => "planar", UserLoads.Line => "curve", _ => "point" };
     /// <summary>The area or length the value is per (1 for a point load).</summary>
@@ -63,7 +65,10 @@ public static class UserLoads
             Line => Args.TryPoint(e.Attrs["a"]) is { } a && Args.TryPoint(e.Attrs["b"]) is { } b ? [a, b] : [],
             _ => Args.TryPoint(e.Attrs["at"]) is { } p ? [p] : [],
         };
-        return new UserLoad(e, kind, e.Str("caseId"), pts, e.Num("z"), e.Num("value"), e.Str("direction") is { } d && Directions.Contains(d) ? d : "down");
+        return new UserLoad(e, kind, e.Str("caseId"), pts, e.Num("z"), e.Num("value"), e.Str("direction") is { } d && Directions.Contains(d) ? d : "down")
+        {
+            Zone = e.Str("zone"),
+        };
     }
 
     public static IEnumerable<UserLoad> All(IModelView m) => Classes.SelectMany(m.OfClass).Select(Read).OfType<UserLoad>();
@@ -124,6 +129,15 @@ public static class UserLoads
                   ?? throw new CommandException($"There is no load case „{named}”.")
                 : LoadCases.DefaultForLoads(ctx);
         attrs["caseId"] = caseId;
+        // Its zone, one of its case's zone group; a case without zones takes no zone.
+        var zone = (string?)a["zone"];
+        if (zone != null)
+        {
+            var zones = LoadCases.Read(ctx.Model.Get(caseId)!).ZoneGroup;
+            if (zones.Count == 0) throw new CommandException("This load case has no zone group: leave the zone out.");
+            if (!zones.Contains(zone)) throw new CommandException($"The zone „{zone}” is not in the case's zone group ({string.Join(", ", zones)}).");
+            attrs["zone"] = zone;
+        }
         var e = new Entity(ctx.NewId(), cls, name, attrs);
         ctx.Add(e);
         Spatial.Contain(ctx, storey.Id, e.Id);
@@ -133,12 +147,15 @@ public static class UserLoads
     public static double CheckValue(double v) =>
         double.IsFinite(v) && v > 0 && v < 1e6 ? v : throw new CommandException("A load's value is a number above zero.");
 
-    /// <summary>What element.update has changed checked: a value above zero, a case of the project, a height that is a number.</summary>
+    /// <summary>What element.update has changed checked: a value above zero, a case of the project, a height that is a number, a zone of the case's group.</summary>
     public static void Check(IModelView m, Entity e)
     {
         CheckValue(e.Num("value"));
-        if (LoadCases.Find(m, e.Str("caseId")) == null) throw new CommandException("A load is in a load case of the project.");
+        var c = LoadCases.Find(m, e.Str("caseId")) ?? throw new CommandException("A load is in a load case of the project.");
         if (!double.IsFinite(e.Num("z"))) throw new CommandException("A load's height above its storey is a number of metres.");
+        var zone = e.Str("zone");
+        if (zone != null && (c.ZoneGroup.Count == 0 || !c.ZoneGroup.Contains(zone)))
+            throw new CommandException($"The zone „{zone}” is not in the case's zone group" + (c.ZoneGroup.Count > 0 ? $" ({string.Join(", ", c.ZoneGroup)})." : "."));
     }
 
     /// <summary>A load's storey level (m).</summary>

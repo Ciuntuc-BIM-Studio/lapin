@@ -100,4 +100,35 @@ public class CombinationTests
         Assert.Equal("G1 + 0.5 Q1", (string?)c[$"slsf/{q}"]["name"]);
         Assert.Contains(notes, n => n.Contains("„Q1” has no category"));
     }
+
+    [Fact]
+    public void A_zoned_variable_case_makes_the_2_to_the_n_arrangements_and_patterns_its_quasi_permanent_combination()
+    {
+        var (f, id) = Loaded("G1", "G2");
+        var q = id["Q-A"];
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+        foreach (var (zone, x) in new[] { ("L", 1.0), ("C", 2.0), ("R", 3.0) })
+            f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(x, 1), ["value"] = 1, ["caseId"] = q, ["zone"] = zone });
+
+        var (c, keys, _) = Combinations(f);
+
+        // 8 ULS arrangements (2^3): the all-off one and each non-empty subset of the zones, each key naming the zones present.
+        Assert.Equal(
+        [
+            $"uls/{q}", $"uls/{q}:L", $"uls/{q}:C", $"uls/{q}:L+C",
+            $"uls/{q}:R", $"uls/{q}:L+R", $"uls/{q}:C+R", $"uls/{q}:L+C+R",
+            "uls/permanent", $"slsc/{q}", $"slsf/{q}", "slsq",
+        ], keys);
+        Assert.Equal(8, c.Values.Count(x => (string?)x["kind"] == "uls" && (string?)x["key"] != "uls/permanent"));
+
+        // The all-off arrangement holds only the permanent cases; one zone adds γQ on that zone only; two on both; three on all.
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35 }, Factors(c[$"uls/{q}"]));
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5 }, Factors(c[$"uls/{q}:L"]));
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5, ["Q-A:C"] = 1.5 }, Factors(c[$"uls/{q}:L+C"]));
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5, ["Q-A:C"] = 1.5, ["Q-A:R"] = 1.5 }, Factors(c[$"uls/{q}:L+C+R"]));
+
+        // The quasi-permanent combination patterns its zones: ψ2 (0.3) on each loaded zone's sub-case, never every zone at once.
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1, ["G2"] = 1, ["Q-A:L"] = 0.3, ["Q-A:C"] = 0.3, ["Q-A:R"] = 0.3 }, Factors(c["slsq"]));
+        Assert.Equal("G1 + G2 + 0.3 Q-A:L + 0.3 Q-A:C + 0.3 Q-A:R", (string?)c["slsq"]["name"]);
+    }
 }

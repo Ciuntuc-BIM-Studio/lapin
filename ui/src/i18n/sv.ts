@@ -19316,6 +19316,9 @@ export const SV: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hur hänvisningslinjen slutar vid punkten den visar; tom: som dess textstil säger (Hantera → Ritningsstandarder → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skuggad", "Shaded with edges": "Skuggad med kanter", "Wireframe": "Trådmodell", "The 3D view is back to shaded.": "3D-vyn är tillbaka till skuggad.", "The 3D view is back to wireframe.": "3D-vyn är tillbaka till trådmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuell stil, röntgen, dimma, visningskvalitet, himmel och landskap, solen",
+  "Whole case": "Hela fallet",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zonen i fallets grupp där lasten ligger; hela fallet: ingen zonlast",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonerna i ett fall med zonlast, åtskilda med kommatecken, t.ex. L, C, R",
 };
 
 /** Phrases with a number or a name in them. */

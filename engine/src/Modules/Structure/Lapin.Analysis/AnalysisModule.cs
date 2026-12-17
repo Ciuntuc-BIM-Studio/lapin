@@ -492,6 +492,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             {
                 ["id"] = c.Id, ["code"] = c.Code, ["name"] = c.Name, ["actionType"] = c.ActionType, ["actionSource"] = c.ActionSource, ["category"] = c.Category,
                 ["selfWeight"] = c.SelfWeight, ["derives"] = new JsonArray(c.Derives.Select(d => (JsonNode)d).ToArray()),
+                ["zoneGroup"] = new JsonArray(c.ZoneGroup.Select(z => (JsonNode)z).ToArray()),
                 ["psi"] = c.Variable ? c.Psi.ToJson() : null, ["windDirection"] = c.WindDirection, ["roofCpe"] = c.RoofCpe,
                 ["userLoads"] = rep.UserLoads.Count(l => l.CaseId == c.Id), ["total"] = R(rep.Total(c)), ["empty"] = rep.Empty(c),
             });

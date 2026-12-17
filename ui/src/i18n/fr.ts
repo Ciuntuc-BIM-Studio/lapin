@@ -13101,6 +13101,9 @@ export const FR: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Comment la ligne de repère se termine au point qu'elle montre ; vide : comme le dit son style de texte (Gérer → Normes de dessin → Texte)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Ombré", "Shaded with edges": "Ombré avec arêtes", "Wireframe": "Fil de fer", "The 3D view is back to shaded.": "La vue 3D revient à l'ombré.", "The 3D view is back to wireframe.": "La vue 3D revient au fil de fer.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Affichage : style visuel, rayons X, brouillard, qualité d'affichage, ciel et paysage, le soleil",
+  "Whole case": "Cas entier",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "La zone du groupe du cas où se trouve la charge ; cas entier : pas de charge par zones",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Les zones d'un cas à charge par zones, séparées par des virgules, p. ex. L, C, R",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

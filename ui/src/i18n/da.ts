@@ -13134,6 +13134,9 @@ export const DA: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hvordan henvisningslinjen ender ved det punkt, den viser; tom: som dens tekststil siger (Administrer → Tegningsstandarder → Tekst)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skygget", "Shaded with edges": "Skygget med kanter", "Wireframe": "Trådmodel", "The 3D view is back to shaded.": "3D-visningen er tilbage til skygget.", "The 3D view is back to wireframe.": "3D-visningen er tilbage til trådmodel.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuel stil, røntgen, tåge, visningskvalitet, himmel og landskab, solen",
+  "Whole case": "Hele tilfældet",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zonen i tilfældets gruppe, hvor lasten ligger; hele tilfældet: ingen zonelast",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonerne i et tilfælde med zonelast, adskilt af kommaer, f.eks. L, C, R",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

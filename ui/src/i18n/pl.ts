@@ -13139,6 +13139,9 @@ export const PL: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Jak odnośnik kończy się w punkcie, który wskazuje; puste: jak mówi jego styl tekstu (Zarządzaj → Standardy rysunkowe → Tekst)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Cieniowany", "Shaded with edges": "Cieniowany z krawędziami", "Wireframe": "Szkielet", "The 3D view is back to shaded.": "Widok 3D wrócił do cieniowanego.", "The 3D view is back to wireframe.": "Widok 3D wrócił do szkieletu.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Wyświetlanie: styl wizualny, rentgen, mgła, jakość wyświetlania, niebo i krajobraz, słońce",
+  "Whole case": "Cały przypadek",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Strefa grupy przypadku, w której leży obciążenie; cały przypadek: bez obciążenia strefowego",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Strefy przypadku z obciążeniem strefowym, rozdzielone przecinkami, np. L, C, R",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

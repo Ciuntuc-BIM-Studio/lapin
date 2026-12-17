@@ -13093,6 +13093,9 @@ export const RO: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cum se termină indicatorul în punctul arătat; gol: cum spune stilul de text (Gestionare → Standarde de desen → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Umbrit", "Shaded with edges": "Umbrit cu muchii", "Wireframe": "Schelet", "The 3D view is back to shaded.": "Vederea 3D e înapoi la umbrit.", "The 3D view is back to wireframe.": "Vederea 3D e înapoi la schelet.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Afișare: stil vizual, raze X, ceață, calitatea afișării, cer și peisaj, soarele",
+  "Whole case": "Întreg cazul",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zona din grupul cazului în care stă încărcarea; întreg cazul: fără încărcare pe zone",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonele unui caz cu încărcare pe zone, separate prin virgulă, de ex. L, C, R",
 };
 
 /** Phrases with a number or a name in them. */

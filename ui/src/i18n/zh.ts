@@ -13132,6 +13132,9 @@ export const ZH: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引线在所指点处如何结束；留空：按其文字样式（管理 → 绘图标准 → 文字）",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "着色", "Shaded with edges": "带边着色", "Wireframe": "线框", "The 3D view is back to shaded.": "3D 视图已恢复为着色。", "The 3D view is back to wireframe.": "3D 视图已恢复为线框。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "显示：视觉样式、X 光、雾、显示质量、天空和景观、太阳",
+  "Whole case": "整个工况",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "荷载所在工况组中的分区；整个工况：不按分区加载",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "分区加载工况的分区，用逗号分隔，例如 L、C、R",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

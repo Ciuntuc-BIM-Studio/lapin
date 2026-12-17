@@ -13,6 +13,8 @@ export type Psi = Record<'0' | '1' | '2', number>;
 export interface LoadCaseDto {
   id: string; code: string; name: string; actionType: string; actionSource: string; category?: string | null;
   selfWeight: boolean; derives: string[]; psi?: Psi | null; userLoads: number; total: number; empty: boolean;
+  /** A zoned case's ordered zone names (pattern loading); empty: not zoned. */
+  zoneGroup: string[];
   /** A wind case's direction (+x, -x, +y, -y), a snow case's drift; a wind case's roof coefficients (min: suction, max: pressure). */
   windDirection?: string | null; roofCpe?: string | null;
 }
@@ -145,9 +147,12 @@ export const combinationName = (c: CombinationDto): string => c.name || c.formul
 /** The arguments of the three load commands, `caseId` left out when none is chosen (the engine then takes Q-A). */
 export interface Pt { x: number; y: number }
 const withCase = (caseId: string | null) => (caseId ? { caseId } : {});
-export const areaLoadArgs = (storeyId: string, points: Pt[], value: number, caseId: string | null) => ({ storeyId, points: points.map((p) => [p.x, p.y]), value, ...withCase(caseId) });
-export const lineLoadArgs = (storeyId: string, a: Pt, b: Pt, value: number, caseId: string | null) => ({ storeyId, a: [a.x, a.y], b: [b.x, b.y], value, ...withCase(caseId) });
-export const pointLoadArgs = (storeyId: string, at: Pt, value: number, caseId: string | null) => ({ storeyId, at: [at.x, at.y], value, ...withCase(caseId) });
+export const areaLoadArgs = (storeyId: string, points: Pt[], value: number, caseId: string | null, zone?: string | null) =>
+  ({ storeyId, points: points.map((p) => [p.x, p.y]), value, ...withCase(caseId), ...(zone ? { zone } : {}) });
+export const lineLoadArgs = (storeyId: string, a: Pt, b: Pt, value: number, caseId: string | null, zone?: string | null) =>
+  ({ storeyId, a: [a.x, a.y], b: [b.x, b.y], value, ...withCase(caseId), ...(zone ? { zone } : {}) });
+export const pointLoadArgs = (storeyId: string, at: Pt, value: number, caseId: string | null, zone?: string | null) =>
+  ({ storeyId, at: [at.x, at.y], value, ...withCase(caseId), ...(zone ? { zone } : {}) });
 
 /** The psi factors typed (three fields): null when all are empty (the table's default), undefined when one does not read. */
 export function psiFrom(t0: string, t1: string, t2: string): Psi | null | undefined {

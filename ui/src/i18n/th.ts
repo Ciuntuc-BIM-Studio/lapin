@@ -19316,6 +19316,9 @@ export const TH: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "เส้นชี้จบอย่างไรที่จุดที่มันชี้; ว่าง: ตามที่สไตล์ข้อความของมันกำหนด (จัดการ → มาตรฐานการเขียนแบบ → ข้อความ)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "แรเงา", "Shaded with edges": "แรเงาพร้อมขอบ", "Wireframe": "โครงลวด", "The 3D view is back to shaded.": "มุมมอง 3D กลับเป็นแบบแรเงาแล้ว.", "The 3D view is back to wireframe.": "มุมมอง 3D กลับเป็นแบบโครงลวดแล้ว.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "การแสดงผล: รูปแบบภาพ, เอกซเรย์, หมอก, คุณภาพการแสดงผล, ท้องฟ้าและทิวทัศน์, ดวงอาทิตย์",
+  "Whole case": "ทั้งกรณี",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "โซนของกลุ่มกรณีที่โหลดอยู่; ทั้งกรณี: ไม่แยกตามโซน",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "โซนของกรณีที่แยกโหลดตามโซน คั่นด้วยจุลภาค เช่น L, C, R",
 };
 
 /** Phrases with a number or a name in them. */

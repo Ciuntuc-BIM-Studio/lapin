@@ -13193,6 +13193,9 @@ export const LO: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "ເສັ້ນຊີ້ສິ້ນສຸດແນວໃດຢູ່ຈຸດທີ່ມັນຊີ້; ຫວ່າງ: ຕາມທີ່ຮູບແບບຂໍ້ຄວາມຂອງມັນບອກ (ຈັດການ → ມາດຕະຖານການແຕ້ມ → ຂໍ້ຄວາມ)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "ມີເງົາ", "Shaded with edges": "ມີເງົາພ້ອມຂອບ", "Wireframe": "ໂຄງຮ່າງເສັ້ນ", "The 3D view is back to shaded.": "ມຸມມອງ 3D ກັບເປັນແບບມີເງົາ.", "The 3D view is back to wireframe.": "ມຸມມອງ 3D ກັບເປັນແບບໂຄງຮ່າງເສັ້ນ.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "ການສະແດງ: ຮູບແບບພາບ, ເອັກສເຣ, ໝອກ, ຄຸນນະພາບການສະແດງ, ທ້ອງຟ້າ ແລະ ພູມສັນຖານ, ແສງຕາເວັນ",
+  "Whole case": "ກໍລະນີທັງໝົດ",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "ເຂດຂອງກຸ່ມກໍລະນີທີ່ບັນຈຸແຮງ; ກໍລະນີທັງໝົດ: ບໍ່ແບ່ງຕາມເຂດ",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "ເຂດຂອງກໍລະນີທີ່ແບ່ງແຮງຕາມເຂດ, ຄັ້ນດ້ວຍຈຸດຈຸດ, ເຊັ່ນ L, C, R",
 };
 
 /** Phrases with a number or a name in them. */

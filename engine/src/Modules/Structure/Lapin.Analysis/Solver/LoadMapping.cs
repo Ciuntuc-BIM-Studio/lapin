@@ -283,10 +283,22 @@ public sealed partial class StructuralProblem
 
         var actions = AnalysisModule.Actions(m, rep);
         var selfCase = rep.SelfWeightCase;
+        var zoneByLoad = rep.UserLoads.Where(l => l.Zone != null).ToDictionary(l => l.Entity.Id, l => l.Zone!);
         foreach (var c in rep.Cases)
         {
-            var mc = new MappedCase(new CaseLoads(c.Id)) { Snow = c.ActionSource == "SNOW_S" || c.Category == Categories.Snow };
-            Cases.Add(mc);
+            var zones = c.Variable ? rep.Zones(c) : [];
+            // A zoned case's sub-cases: the case itself (its whole-case loads, the self weight) and one per zone; else the case alone.
+            var subs = new Dictionary<string, MappedCase>();
+            MappedCase Sub(string subId)
+            {
+                if (subs.TryGetValue(subId, out var had)) return had;
+                var made = new MappedCase(new CaseLoads(subId)) { Snow = c.ActionSource == "SNOW_S" || c.Category == Categories.Snow };
+                subs[subId] = made;
+                Cases.Add(made);
+                return made;
+            }
+            MappedCase For(string? zone) => zones.Count == 0 ? Sub(c.Id) : Sub(zone == null ? c.Id : $"{c.Id}:{zone}");
+            var mc = Sub(c.Id);
             if (c.Id == selfCase?.Id)
             {
                 var down = new Vec3(0, 0, -1);
@@ -327,11 +339,13 @@ public sealed partial class StructuralProblem
             foreach (var a in actions.Where(a => a.CaseId == c.Id))
             {
                 var source = a.Derived ? a.SourceId ?? a.Id : a.Id;
+                var zone = a.Derived ? null : zoneByLoad.GetValueOrDefault(a.Id);
+                var target = For(zone);
                 switch (a.Kind)
                 {
-                    case "planar" when a.Points.Count >= 3: Planar(mc, a, source); break;
-                    case "curve" when a.Points.Count >= 2: Curve(mc, a, source); break;
-                    case "point": PointLoad(mc, a, source); break;
+                    case "planar" when a.Points.Count >= 3: Planar(target, a, source); break;
+                    case "curve" when a.Points.Count >= 2: Curve(target, a, source); break;
+                    case "point": PointLoad(target, a, source); break;
                 }
             }
         }
