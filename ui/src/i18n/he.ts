@@ -19766,10 +19766,10 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `מנחה: EN 1990 Annex A1, ערכים מומלצים, עם מקדמי הפרויקט עצמו: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `מנחה: CR 0-2012, עם מקדמי הפרויקט עצמו: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
-  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `מנחה: CTE DB SE (Spain), עם מקדמי הפרויקט עצמו: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `מנחה: CTE DB SE (ספרד), עם מקדמי הפרויקט עצמו: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `בכללים שבשימוש אין קבוצת מקדמים „${m[1]}”: הצירופים משתמשים ב-${m[2]}.`],
-  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” הוא ${m[2] === 'earth' ? 'לחץ קרקע' : 'לחץ מים'}: γ ${m[3]} כשהוא בלתי נוח ו-${m[4]} כשהוא נוח (${m[5]}).`],
-  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” הוא ${m[2] === 'earth' ? 'לחץ קרקע' : 'לחץ מים'} ו-${m[3]} אינו נותן לו מקדמים משלו: הוא לוקח γG.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” הוא ${m[2] === 'earth' ? 'לחץ קרקע' : 'לחץ מים'}: γ ${m[3]} כשהוא בלתי נוח ו-${m[4]} כשהוא נוח (${HE[m[5]] ?? m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” הוא ${m[2] === 'earth' ? 'לחץ קרקע' : 'לחץ מים'} ו-${HE[m[3]] ?? m[3]} אינו נותן לו מקדמים משלו: הוא לוקח γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `מנחה: ${m[1]}, ערכי הכללים: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; באחריותך לבדוק מול המהדורה התקפה.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `סיווג בטיחות ${m[1]}: γd ${m[2]} על הפעולות הלא־מיטיבות של הצירופים הגבוליים (הקבועות המיטיבות נשארות עם γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `בקבוצה אין סיווג בטיחות „${m[1]}”: γd 1.`],

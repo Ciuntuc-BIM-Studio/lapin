@@ -47,12 +47,12 @@ describe('Spain\'s factor set, in the combinations tab and its notes (issue #120
   it('reads the set, the two kinds of permanent case and the notes the engine writes in Romanian and Spanish', () => {
     expect(translate('CTE DB SE (Spain)', 'ro')).toBe('CTE DB SE (Spania)');
     expect(translate('Earth pressure', 'ro')).toBe('Împingerea pământului');
-    expect(translate(note, 'ro')).toBe('„G3” este împingerea pământului: γ 1.35 nefavorabil și 0.7 favorabil (CTE DB SE (Spain)).');
-    expect(translate(plain, 'ro')).toBe('„G3” este presiunea apei, iar EN 1990 Annex A1, recommended nu îi dă coeficienți proprii: ia γG.');
+    expect(translate(note, 'ro')).toBe('„G3” este împingerea pământului: γ 1.35 nefavorabil și 0.7 favorabil (CTE DB SE (Spania)).');
+    expect(translate(plain, 'ro')).toBe('„G3” este presiunea apei, iar EN 1990 Anexa A1, valori recomandate nu îi dă coeficienți proprii: ia γG.');
     expect(translate('CTE DB SE (Spain)', 'es')).toBe('CTE DB SE (España)');
-    expect(translate(note, 'es')).toBe('„G3” es empuje del terreno: γ 1.35 desfavorable y 0.7 favorable (CTE DB SE (Spain)).');
+    expect(translate(note, 'es')).toBe('„G3” es empuje del terreno: γ 1.35 desfavorable y 0.7 favorable (CTE DB SE (España)).');
     // The note the engine writes when the project overrides the set's γ keeps the three values.
-    expect(translate(own, 'ro')).toBe('Orientativ: CTE DB SE (Spain), cu coeficienții proprii ai proiectului: γG,sup 1.4, γG,inf 0.8, γQ 1.5.');
+    expect(translate(own, 'ro')).toBe('Orientativ: CTE DB SE (Spania), cu coeficienții proprii ai proiectului: γG,sup 1.4, γG,inf 0.8, γQ 1.5.');
     expect(translate(own, 'es')).toMatch(/γG,sup 1\.4, γG,inf 0\.8, γQ 1\.5\.$/);
   });
 
@@ -60,6 +60,16 @@ describe('Spain\'s factor set, in the combinations tab and its notes (issue #120
     const sentence = 'Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.';
     for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
       for (const phrase of ['CTE DB SE (Spain)', 'Earth pressure', 'Water pressure', sentence, note, plain, own]) expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).not.toBeNull();
+  });
+
+  it('names the set in each language inside its notes too, never „(Spain)” left in English', () => {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const label = translate('CTE DB SE (Spain)', l)!;
+      for (const phrase of [note, own]) {
+        expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).toContain(label);
+        expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).not.toContain('(Spain)');
+      }
+    }
   });
 });
 

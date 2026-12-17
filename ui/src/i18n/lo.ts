@@ -13545,10 +13545,10 @@ export const LO_PATTERNS: Language['patterns'] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `ເປັນຄ່າແນະນຳ: EN 1990 ເອກະສານຊ້ອນທ້າຍ A1, ຄ່າທີ່ແນະນຳ, ດ້ວຍສຳປະສິດຂອງໂຄງການເອງ: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `ເປັນຄ່າແນະນຳ: CR 0-2012, ດ້ວຍສຳປະສິດຂອງໂຄງການເອງ: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
-  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `ເປັນຄ່າແນະນຳ: CTE DB SE (Spain), ດ້ວຍສຳປະສິດຂອງໂຄງການເອງ: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `ເປັນຄ່າແນະນຳ: CTE DB SE (ສະເປນ), ດ້ວຍສຳປະສິດຂອງໂຄງການເອງ: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `ກົດທີ່ໃຊ້ຢູ່ບໍ່ມີຊຸດສຳປະສິດ „${m[1]}”: ການປະສົມໃຊ້ ${m[2]}.`],
-  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” ແມ່ນ${m[2] === 'earth' ? 'ແຮງດັນດິນ' : 'ແຮງດັນນ້ຳ'}: γ ${m[3]} ເມື່ອບໍ່ເອື້ອອຳນວຍ ແລະ ${m[4]} ເມື່ອເອື້ອອຳນວຍ (${m[5]}).`],
-  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” ແມ່ນ${m[2] === 'earth' ? 'ແຮງດັນດິນ' : 'ແຮງດັນນ້ຳ'} ແລະ ${m[3]} ບໍ່ໃຫ້ສຳປະສິດຂອງຕົນເອງ: ໃຊ້ γG.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” ແມ່ນ${m[2] === 'earth' ? 'ແຮງດັນດິນ' : 'ແຮງດັນນ້ຳ'}: γ ${m[3]} ເມື່ອບໍ່ເອື້ອອຳນວຍ ແລະ ${m[4]} ເມື່ອເອື້ອອຳນວຍ (${LO[m[5]] ?? m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” ແມ່ນ${m[2] === 'earth' ? 'ແຮງດັນດິນ' : 'ແຮງດັນນ້ຳ'} ແລະ ${LO[m[3]] ?? m[3]} ບໍ່ໃຫ້ສຳປະສິດຂອງຕົນເອງ: ໃຊ້ γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `ເປັນຄ່າແນະນຳ: ${m[1]}, ຄ່າຂອງກົດ: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; ທ່ານຕ້ອງກວດສອບກັບສະບັບທີ່ມີຜົນບັງຄັບໃຊ້ເອງ.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `ຊັ້ນຄວາມປອດໄພ ${m[1]}: γd ${m[2]} ກັບການກະທຳທີ່ບໍ່ເອື້ອອຳນວຍຂອງການປະສົມຂັ້ນສູງສຸດ (ການກະທຳຖາວອນທີ່ເອື້ອຍັງຄົງ γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `ຊຸດບໍ່ມີຊັ້ນຄວາມປອດໄພ „${m[1]}”: γd 1.`],

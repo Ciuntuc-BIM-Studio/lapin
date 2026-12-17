@@ -19999,10 +19999,10 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `参考値：EN 1990 Annex A1 の推奨値、プロジェクト固有の係数付き：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}。`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `参考値：CR 0-2012、プロジェクト固有の係数付き：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}。`],
-  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `参考値：CTE DB SE (Spain)、プロジェクト固有の係数付き：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}。`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `参考値：CTE DB SE（スペイン）、プロジェクト固有の係数付き：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}。`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `使用中のルールには係数セット「${m[1]}」がありません。組合せは ${m[2]} を使用します。`],
-  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `「${m[1]}」は${m[2] === 'earth' ? '土圧' : '水圧'}です：不利な側 γ ${m[3]}、有利な側 ${m[4]}（${m[5]}）。`],
-  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `「${m[1]}」は${m[2] === 'earth' ? '土圧' : '水圧'}ですが、${m[3]} には専用の係数がなく、γG を使います。`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `「${m[1]}」は${m[2] === 'earth' ? '土圧' : '水圧'}です：不利な側 γ ${m[3]}、有利な側 ${m[4]}（${JA[m[5]] ?? m[5]}）。`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `「${m[1]}」は${m[2] === 'earth' ? '土圧' : '水圧'}ですが、${JA[m[3]] ?? m[3]} には専用の係数がなく、γG を使います。`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `参考値：${m[1]}、ルールの値：γG,sup ${m[2]}、γG,inf ${m[3]}、γQ ${m[4]}。有効な版との照合はご自身で行ってください。`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `安全クラス ${m[1]}：終局限界状態の組合せの不利な作用に γd ${m[2]} を適用（有利な永続作用は γG,inf のまま）。`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `セットに安全クラス「${m[1]}」がありません。γd は 1 とします。`],

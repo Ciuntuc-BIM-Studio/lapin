@@ -13483,10 +13483,10 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `仅供参考：EN 1990 附录 A1，推荐值，使用项目自己的系数：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `仅供参考：CR 0-2012，使用项目自己的系数：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}.`],
-  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `仅供参考：CTE DB SE (Spain)，使用项目自己的系数：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `仅供参考：CTE DB SE（西班牙），使用项目自己的系数：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `所用规则没有系数组“${m[1]}”：组合采用 ${m[2]}.`],
-  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `“${m[1]}”是${m[2] === 'earth' ? '土压力' : '水压力'}：不利时 γ ${m[3]}，有利时 ${m[4]}（${m[5]}）.`],
-  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `“${m[1]}”是${m[2] === 'earth' ? '土压力' : '水压力'}，而 ${m[3]} 没有为它给出专门的系数：采用 γG.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `“${m[1]}”是${m[2] === 'earth' ? '土压力' : '水压力'}：不利时 γ ${m[3]}，有利时 ${m[4]}（${ZH[m[5]] ?? m[5]}）.`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `“${m[1]}”是${m[2] === 'earth' ? '土压力' : '水压力'}，而 ${ZH[m[3]] ?? m[3]} 没有为它给出专门的系数：采用 γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `仅供参考：${m[1]}，规则的数值：γG,sup ${m[2]}、γG,inf ${m[3]}、γQ ${m[4]}；请你对照现行版本自行核对.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `安全等级 ${m[1]}：承载能力极限状态组合中的不利作用乘以 γd ${m[2]}（有利的永久作用保持 γG,inf）.`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `该系数组没有安全等级“${m[1]}”：γd 1.`],
