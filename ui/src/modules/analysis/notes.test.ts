@@ -227,6 +227,38 @@ export const CASE_NAMES = ['Self weight', 'Finishes and partitions', 'Imposed, c
 
 const LANGS: Lang[] = ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh'];
 
+/** The numbers and axis signs (+X, -Y) a note carries. A translation may move them about but must keep every one. */
+const TOKENS = /[+-][XY]\b|\d+(?:\.\d+)?(?:e-?\d+)?/g;
+
+/**
+ * The tokens of the English note that its translation has fewer of. Counted as whole tokens: "500" is not a "50", so a translation that
+ * drops a flange of 50 mm beside a spacing of 500 mm is caught.
+ */
+export function missingTokens(source: string, out: string): string[] {
+  const have = new Map<string, number>();
+  for (const x of out.match(TOKENS) ?? []) have.set(x, (have.get(x) ?? 0) + 1);
+  const missing: string[] = [];
+  for (const x of source.match(TOKENS) ?? []) {
+    const left = have.get(x) ?? 0;
+    if (left > 0) have.set(x, left - 1); else missing.push(x);
+  }
+  return missing;
+}
+
+describe('missingTokens', () => {
+  it('finds a number a translation dropped even where a longer one holds it as a substring', () => {
+    expect(missingTokens('The flange 50 mm and the spacing 500 mm.', 'Der Abstand 500 mm.')).toEqual(['50']);
+  });
+  it('finds a number said fewer times, and lets the order and the words change', () => {
+    expect(missingTokens('Beam 1 of 3 and Beam 1 of 3.', 'Grinda 3 din 1 și 3 din 1.')).toEqual([]);
+    expect(missingTokens('Beam 1 of 3 and Beam 1 of 3.', 'Grinda 1 din 3 și 3.')).toEqual(['1']);
+  });
+  it('reads a decimal and an axis sign as one token each', () => {
+    expect(missingTokens('Wind towards +X, 12.35 kN.', 'Vânt spre +X, 12.35 kN.')).toEqual([]);
+    expect(missingTokens('Wind towards +X, 12.35 kN.', 'Vânt, 12 kN.')).toEqual(['+X', '12.35']);
+  });
+});
+
 describe('the analysis\' notes and cases in every language', () => {
   for (const lang of LANGS) {
     it(`are in ${lang}, keeping their numbers and codes`, () => {
@@ -234,7 +266,7 @@ describe('the analysis\' notes and cases in every language', () => {
         const out = translate(s, lang);
         expect(out, `${lang}: ${s}`).not.toBeNull();
         // A word may read the same (German Wind): it is still there.
-        for (const x of s.match(/[+-][XY]\b|\d+(?:\.\d+)?(?:e-?\d+)?/g) ?? []) expect(out, `${lang}: ${s} → ${out}`).toContain(x);
+        expect(missingTokens(s, out!), `${lang}: ${s} → ${out}`).toEqual([]);
       }
     });
   }
@@ -247,7 +279,7 @@ describe('the analysis\' notes and cases in every language', () => {
         const out = translate(s, lang);
         expect(out, `${lang}: ${s}`).not.toBeNull();
         expect(out, `${lang}: ${s}`).not.toBe(s);
-        for (const x of s.match(/\d+(?:\.\d+)?/g) ?? []) expect(out, `${lang}: ${s} → ${out}`).toContain(x);
+        expect(missingTokens(s, out!), `${lang}: ${s} → ${out}`).toEqual([]);
       }
     });
   }
