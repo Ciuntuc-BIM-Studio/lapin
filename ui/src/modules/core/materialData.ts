@@ -10,11 +10,12 @@ export type MeasureBy = 'area' | 'volume' | 'mass' | 'count';
 export interface Measure { by: MeasureBy; thicknesses?: number[]; unit?: string; board?: [number, number] }
 export interface MaterialParam { name: string; kind: string; value: unknown; pset?: string; options?: string[] }
 
-/** The parameters the Data tab offers ready-made: λ, μ and density in IFC's own sets (SI values), the rest the user's. */
+/** The parameters the Data tab offers ready-made: λ, μ, density and specific heat capacity in IFC's own sets (SI values), the rest the user's. */
 export const PARAM_PRESETS: { label: string; param: MaterialParam; unit: string }[] = [
   { label: 'Thermal conductivity λ', unit: 'W/(m·K)', param: { pset: 'Pset_MaterialThermal', name: 'ThermalConductivity', kind: 'number', value: 0 } },
   { label: 'Vapour resistance μ', unit: '', param: { pset: 'Pset_MaterialHygroscopic', name: 'UpperVaporResistanceFactor', kind: 'number', value: 0 } },
   { label: 'Density', unit: 'kg/m³', param: { pset: 'Pset_MaterialCommon', name: 'MassDensity', kind: 'number', value: 0 } },
+  { label: 'Specific heat capacity c', unit: 'J/(kg·K)', param: { pset: 'Pset_MaterialThermal', name: 'SpecificHeatCapacity', kind: 'number', value: 0 } },
   { label: 'Reaction to fire', unit: '', param: { name: 'Reaction to fire', kind: 'text', value: '' } },
   { label: 'Compressive strength', unit: 'MPa', param: { name: 'Compressive strength', kind: 'number', value: 0 } },
   /** Read by the structural analysis (StructuralMaterials.OwnModulus), in MPa; IFC's export writes it as Pset_MaterialMechanical.YoungModulus in Pa. */

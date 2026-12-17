@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caseChoice, fmtLambda, fmtMm, fmtPercent, fmtR, fmtU, isIndicative, parseResistance, type Thermal, type ThermalLayer } from './thermal';
+import { caseChoice, fmtLambda, fmtMm, fmtMu, fmtPercent, fmtR, fmtSd, fmtU, fmtWhole, isIndicative, parseResistance, type Thermal, type ThermalLayer } from './thermal';
 
 describe('thermal formatting', () => {
   it('shows U and R to three decimals', () => {
@@ -18,6 +18,23 @@ describe('thermal formatting', () => {
     expect(fmtMm(0.15)).toBe('150');
     expect(fmtMm(0.015)).toBe('15');
     expect(fmtMm(0.0075)).toBe('7.5');
+  });
+});
+
+describe('a layer\'s ρ, c, μ and sd', () => {
+  it('shows ρ and c as whole numbers, empty without one', () => {
+    expect(fmtWhole(1800)).toBe('1800');
+    expect(fmtWhole(1030.4)).toBe('1030');
+    expect(fmtWhole(null)).toBe('');
+  });
+  it('shows one μ, or upper and lower when they differ, and an sd for each', () => {
+    expect(fmtMu([1])).toBe('1');
+    expect(fmtMu([5, 10])).toBe('5 / 10');
+    expect(fmtMu([1.25])).toBe('1.25');
+    expect(fmtMu([])).toBe('');
+    expect(fmtSd([1.25, 2.5])).toBe('1.25 / 2.5');
+    expect(fmtSd([0.15])).toBe('0.15');
+    expect(fmtSd([])).toBe('');
   });
 });
 
@@ -41,5 +58,6 @@ describe('the case and the layers', () => {
   it('marks only the layers whose λ is by name', () => {
     expect(isIndicative({ source: 'indicative' } as ThermalLayer)).toBe(true);
     expect(isIndicative({ source: 'material' } as ThermalLayer)).toBe(false);
+    expect(isIndicative({ source: 'declared' } as ThermalLayer)).toBe(false);
   });
 });

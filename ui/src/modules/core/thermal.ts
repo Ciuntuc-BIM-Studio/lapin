@@ -2,7 +2,9 @@
 
 export interface ThermalLayer {
   index: number; name: string; material: string | null; materialId: string | null; thickness: number;
-  lambda: number | null; source: 'material' | 'indicative' | 'air' | 'none' | 'skipped'; as: string | null; r: number | null;
+  lambda: number | null; source: 'declared' | 'material' | 'indicative' | 'air' | 'none' | 'skipped'; as: string | null; r: number | null;
+  /** The material's own ρ (kg/m³), c (J/(kg·K)) and μ (one value, or IFC's upper and lower when they differ); sd = μ·d (m), one per μ. Never indicative. */
+  density: number | null; specificHeat: number | null; mu: number[]; sd: number[];
   /** The studs bridging it (forum topic 412): their width, spacing and fraction (derived, or typed as the fallback), their λ and R, from the layer or a timber frame; metal ones flagged. */
   bridge?: ThermalBridge | null;
 }
@@ -36,6 +38,12 @@ export const fmtLambda = (l: number) => String(Number(l.toFixed(3)));
 export const fmtPercent = (f: number) => `${Number((f * 100).toFixed(1))} %`;
 /** A thickness in metres as millimetres, one decimal at most (10, 15, 7.5). */
 export const fmtMm = (m: number) => String(Math.round(m * 10000) / 10);
+
+/** Density in kg/m³ and specific heat capacity in J/(kg·K): whole numbers; '' when the material has none. */
+export const fmtWhole = (v: number | null) => (v == null ? '' : String(Math.round(v)));
+/** μ, or sd in metres: up to two (μ) or three (sd) decimals, zeros dropped, upper and lower joined by a slash; '' when there is none. */
+export const fmtMu = (mu: number[]) => mu.map((v) => String(Number(v.toFixed(2)))).join(' / ');
+export const fmtSd = (sd: number[]) => sd.map((v) => String(Number(v.toFixed(3)))).join(' / ');
 
 /** A surface resistance typed in a box: a number of 0 or more (a comma is a decimal point); null when it is not one. */
 export function parseResistance(text: string): number | null {
