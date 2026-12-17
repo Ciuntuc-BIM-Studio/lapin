@@ -96,7 +96,7 @@ public sealed class SeismicRun
         var rep = Static.Report;
         for (var ci = 0; ci < Static.Solution!.Cases.Count; ci++)
         {
-            var c = rep.Cases.FirstOrDefault(x => x.Id == Static.Solution.Cases[ci].Id);
+            var c = rep.Cases.FirstOrDefault(x => x.Id == LoadsReport.Parent(Static.Solution.Cases[ci].Id));
             if (c == null || rep.Empty(c)) continue;
             double f;
             if (c.Permanent) f = 1;

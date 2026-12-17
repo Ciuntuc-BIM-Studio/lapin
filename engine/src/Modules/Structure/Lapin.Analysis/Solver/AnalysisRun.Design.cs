@@ -98,7 +98,7 @@ public sealed partial class AnalysisRun
                 foreach (var (ci, k) in Underlying(terms))
                 {
                     if (Math.Abs(k) < 1e-12) continue;
-                    var c = Report.Cases.First(x => x.Id == Solution!.Cases[ci].Id);
+                    var c = Report.Cases.First(x => x.Id == LoadsReport.Parent(Solution!.Cases[ci].Id));
                     shortest = Math.Max(shortest, Array.IndexOf(Durations, DurationOf(c, SnowDuration)));
                 }
                 durations.Add(Durations[shortest]);
@@ -141,7 +141,7 @@ public sealed partial class AnalysisRun
         double? o = null;
         foreach (var (ci, k) in Underlying(terms))
         {
-            if (!(k > 1e-12) || !Report.Cases.First(x => x.Id == Solution!.Cases[ci].Id).Permanent) continue;
+            if (!(k > 1e-12) || !Report.Cases.First(x => x.Id == LoadsReport.Parent(Solution!.Cases[ci].Id)).Permanent) continue;
             o = Math.Max(o ?? 0, k);
         }
         return o;

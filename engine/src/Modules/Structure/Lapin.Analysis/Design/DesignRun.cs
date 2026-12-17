@@ -730,7 +730,7 @@ public sealed class DesignRun
             foreach (var (ci, k) in terms)
             {
                 var id = cases[ci].Id;
-                var lc = Run.Report.Cases.First(c => c.Id == id);
+                var lc = Run.Report.Cases.First(c => c.Id == LoadsReport.Parent(id));
                 var phi = lc.Permanent ? 1 : lc.Psi.Psi2;
                 var wc = w[id];
                 for (var i = 0; i < 21; i++) { inst[i] += k * wc[i]; fin[i] += k * wc[i] + kdef * phi * wc[i]; }

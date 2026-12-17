@@ -147,7 +147,7 @@ public static class Combinations
             var factors = g.Select(c => new Factor(c, gp(c)))
                 .Concat(q.Where(c => c == lead || others.Contains(c)).SelectMany(c => c == lead ? leadFactors : At(c, fo(c))))
                 .ToList();
-            var suffix = string.Concat(others.Where(c => multi.Contains(c) && Math.Abs(fo(c)) > 1e-12).Select(c => "+" + c.Id));
+            var suffix = string.Concat(q.Where(c => c != lead && others.Contains(c) && multi.Contains(c) && Math.Abs(fo(c)) > 1e-12).Select(c => "+" + c.Id));
             var full = key + suffix;
             if (o.Any(x => x.Key == full)) return;
             o.Add(Make(full, kind, factors));
