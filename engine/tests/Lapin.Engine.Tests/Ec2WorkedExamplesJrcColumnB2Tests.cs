@@ -110,7 +110,9 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         // = 0.086 and ν = 0.877, which the book answers with 8φ20 (2513 mm², 0.2 ω) in two faces of four. By strain
         // compatibility (εcu3 = 3.5 ‰, the pivot εc2 = 2 ‰ at 3h/7 above x = h) Lapin's resistance is 331.7 kN·m with them,
         // 315.7 kN·m with the 2299 mm² the book reads, and 217.0 kN·m with As,min alone: all over the book's 214.82, so its bars
-        // carry its moment.
+        // carry its moment. At this load the neutral axis is below the section (x > h) and Lapin's uniform block there is 9 %
+        // over the parabola-rectangle of 3.1.7(1) integrated over the same section (303.4 kN·m with the 8φ20); the test pins
+        // Lapin's own values, not that integration.
         const double asBook = 8 * Math.PI * 0.010 * 0.010;
         Assert.Equal(0.0859, 214.82 / (0.5 * 0.5 * 0.5 * 20000), 4);
         var c = C30;
