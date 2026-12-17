@@ -45,5 +45,7 @@ public class ZonedDesignTests
         Assert.Contains(ids, id => id.EndsWith(":L"));
         Assert.Contains(ids, id => id.EndsWith(":C"));
         Assert.Contains(ids, id => id.EndsWith(":R"));
+        // The name names each case once, not once per sub-case.
+        Assert.Equal("G1 + 0.3 Q-A", sr.GravityName);
     }
 }
