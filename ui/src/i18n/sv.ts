@@ -19134,6 +19134,14 @@ export const SV: Record<string, string> = {
   "Show the project map": "Visa projektkartan",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivåerna, vyerna och ritningsbladen som ett enda träd i ett fönster över vyn: dubbelklick öppnar, F2 byter namn, en vy dras till ett öppet blad.",
   "Profile drawings open from the project browser.": "Profilritningar öppnas från projektbläddraren.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Överkant vid änden",
+  "Top offset (end)": "Toppförskjutning (ände)",
+  "Beam slope": "Balkens lutning",
+  "level beam": "vågrät balk",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Överkanten vid balkens ände (det andra klicket), räknat från överkanten av dess nivå som toppförskjutningen: tomt för en vågrät balk. Endast en rak balk.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Balkens lutning från det första klicket till det andra, i % eller ° (25% eller 14°): överkanten vid änden räknas ut för varje balk. Tomt för en vågrät balk.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Balkens lutning från början till änden, uträknad ur dess två toppförskjutningar: skriv den i % eller ° för att ange överkanten vid änden",
 };
 
 /** Phrases with a number or a name in them. */

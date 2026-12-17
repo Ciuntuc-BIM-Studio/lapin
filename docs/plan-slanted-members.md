@@ -8,7 +8,7 @@ Decisions 3778–3784 (17.12.2026). Forum topic 544 "Slanted columns, beams":
   and slanted and horizontal concrete beams underneath. Modern attics have concrete slanted frames and timber rafters for
   increased rigidity and fire protection."
 
-The user asked for a plan only. **Status: proposed, nothing built.**
+The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2–S8 proposed.**
 
 ## 1. The capability
 

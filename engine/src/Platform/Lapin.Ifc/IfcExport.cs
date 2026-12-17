@@ -1136,7 +1136,7 @@ public static partial class IfcExport
                 reps.Add(BodyOf(parts.Select((p, i) => partItems[i] ?? Brep(p.Solid, StyleKey(p), fr))));
             }
             if (grouped && o.FloorBody && kind.Class == IfcClass.Slab && FloorBodyOf(e, fr, parts) is { } plain) reps.Add(plain);
-            if (AxisOf(e) is { } ax) reps.Add(ax);
+            if (AxisOf(e, fr) is { } ax) reps.Add(ax);
             if (ArcFootprint(e) is { } fp) reps.Add(fp);
             else if (ArcAxis(e) is { } aa) reps.Add(aa);
             reps.AddRange(Plan2dOf(e));
@@ -1924,9 +1924,13 @@ public static partial class IfcExport
         }
 
         /// <summary>A path element's axis, start to end, as IFC's Axis representation.</summary>
-        string? AxisOf(Entity e)
+        string? AxisOf(Entity e, Frame fr)
         {
             if (!s.Catalog.IsPath(e.Class) || Pt(e.Attrs["start"]) is not { } a || Pt(e.Attrs["end"]) is not { } b) return null;
+            // An axis in space (a sloped beam, decision 3782): a Curve3D through its points, storey-local.
+            foreach (var src in s.Catalog.All<IIfcAxes>())
+                if (src.AxisOf(m, e) is { Count: >= 2 } pts3)
+                    return f.Add("IFCSHAPEREPRESENTATION", axis, S("Axis"), S("Curve3D"), L(new[] { f.Add("IFCPOLYLINE", L(pts3.Select(p => { var q = fr.Local(p); return f.Add("IFCCARTESIANPOINT", L(new[] { R(q.X), R(q.Y), R(q.Z) })); }).ToArray())) }));
             // An arc as the polyline it is drawn with (steps of at most 5°).
             var c = PathCurve.Of(e);
             var pts = c.IsArc ? c.Line(0, c.Length, 0) : [a, b];

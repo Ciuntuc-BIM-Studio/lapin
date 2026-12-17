@@ -19234,6 +19234,14 @@ export const HE: Record<string, string> = {
   "Show the project map": "הצג את מפת הפרויקט",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "הקומות, התצוגות והגיליונות כעץ אחד בחלון מעל התצוגה: לחיצה כפולה פותחת, F2 משנה שם, אפשר לגרור תצוגה אל גיליון פתוח.",
   "Profile drawings open from the project browser.": "שרטוטי פרופיל נפתחים מדפדפן הפרויקט.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "עליון בקצה",
+  "Top offset (end)": "היסט עליון (קצה)",
+  "Beam slope": "שיפוע הקורה",
+  "level beam": "קורה אופקית",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "החלק העליון של קצה הקורה (הלחיצה השנייה), מהחלק העליון של המפלס שלה כמו ההיסט העליון: ריק לקורה אופקית. לקורה ישרה בלבד.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "שיפוע הקורה מהלחיצה הראשונה לשנייה, ב-% או ב-° (25% או 14°): החלק העליון של הקצה מחושב לכל קורה. ריק לקורה אופקית.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "שיפוע הקורה מתחילתה לקצה, מחושב משני ההיסטים העליונים שלה: הקלד אותו ב-% או ב-° כדי לקבוע את החלק העליון של הקצה",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

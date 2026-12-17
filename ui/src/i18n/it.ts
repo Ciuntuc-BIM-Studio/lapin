@@ -12918,6 +12918,14 @@ export const IT: Record<string, string> = {
   "Show the project map": "Mostra la mappa del progetto",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "I livelli, le viste e i fogli come un unico albero in una finestra sopra la vista: doppio clic apre, F2 rinomina, una vista si trascina su un foglio aperto.",
   "Profile drawings open from the project browser.": "I disegni di profilo si aprono dal browser di progetto.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Superiore alla fine",
+  "Top offset (end)": "Scostamento superiore (fine)",
+  "Beam slope": "Pendenza della trave",
+  "level beam": "trave orizzontale",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "La quota superiore della fine della trave (il secondo clic), dalla sommità del suo livello come lo scostamento superiore: vuoto per una trave orizzontale. Solo una trave dritta.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pendenza della trave dal primo clic al secondo, in % o ° (25% o 14°): la quota superiore della fine è calcolata per ogni trave. Vuoto per una trave orizzontale.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pendenza della trave dall'inizio alla fine, calcolata dai suoi due scostamenti superiori: scrivila in % o ° per fissare la quota superiore della fine",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

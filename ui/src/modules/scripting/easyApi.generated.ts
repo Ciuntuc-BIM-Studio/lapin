@@ -72,11 +72,16 @@ export const EASY_CREATORS: Record<string, EasyCreator> = {
     "keywords": [
       "storey",
       "type",
+      "z1",
+      "z2",
+      "insertion",
       "join_style",
       "x3",
       "y3",
       "top",
-      "top_offset"
+      "top_end",
+      "top_offset",
+      "top_offset_end"
     ]
   },
   "door": {

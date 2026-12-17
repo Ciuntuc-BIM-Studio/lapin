@@ -15,8 +15,8 @@ def slab(points: Sequence[Sequence[float]], t: float | None = None, *, storey: S
 def column(at: Sequence[float], h: float | None = None, *, storey: Storey = None, type: Any = None, section: str | None = None, rotation: float | None = None, base: float | None = None, height: float | None = None, base_offset: float | None = None) -> Element | Obj:
     """A column at `at` ((x, y)), `h` high."""
 
-def beam(start: Sequence[float], end: Sequence[float], *, storey: Storey = None, type: Any = None, join_style: Any = None, x3: float | None = None, y3: float | None = None, top: float | None = None, top_offset: float | None = None) -> Element | Obj:
-    """A beam from `start` to `end` ((x, y))."""
+def beam(start: Sequence[float], end: Sequence[float], *, storey: Storey = None, type: Any = None, z1: float | None = None, z2: float | None = None, insertion: str | None = None, join_style: Any = None, x3: float | None = None, y3: float | None = None, top: float | None = None, top_end: float | None = None, top_offset: float | None = None, top_offset_end: float | None = None) -> Element | Obj:
+    """A beam from `start` to `end` ((x, y)); `top_end` its end's top offset (a sloped beam), `insertion` the line the heights give (top, center, bottom)."""
 
 def door(wall: Any, at: float | None = None, *, type: Any = None, x: float | None = None, y: float | None = None, sill_from: str | None = None, sill: float | None = None, width: float | None = None, height: float | None = None, flip_hand: bool | None = None, flip_side: bool | None = None) -> Element | Obj:
     """A door in `wall`, `at` metres along it."""

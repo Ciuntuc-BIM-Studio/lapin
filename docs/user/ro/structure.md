@@ -17,6 +17,24 @@ Tabul **Structură** are cadrele și fundațiile.
 
 **Schimbarea tipului și a mărimii unui stâlp sau a unei grinzi.** Selectează-l: **Proprietăți → Model (3D) → Structură** are **Tipul** lui (mai multe selectate se schimbă împreună) și materialul. Mărimea secțiunii ține de tip: **Tipuri de structură…** de lângă listă o schimbă pentru toate elementele tipului sau face un tip nou pentru acesta.
 
+## Grinzi înclinate
+
+O grindă poate fi înclinată: dă-i capătului o față de sus a lui. Grinzile înclinate de beton de sub căpriorii unui acoperiș, cadrul unei mansarde, grinda înclinată a unui portal se desenează cu aceeași unealtă **Grindă**, în plan.
+
+- **În bara uneltei**: **Sus la capăt** e fața de sus a capătului grinzii (al doilea clic), măsurată ca **Decalaj sus**, de la partea de sus a nivelului ei; gol lasă grinda orizontală. Sau scrie-i **Panta**, în % sau ° (`25%`, `14°`): fața de sus a capătului se calculează pentru fiecare grindă desenată, urcând de la primul clic la al doilea (o pantă negativă coboară). Fixarea uneia o golește pe cealaltă; amândouă se păstrează pe acest calculator.
+- **În Proprietăți**: **Decalaj sus** e al începutului, **Decalaj sus (capăt)** al capătului (golește-l ca grinda să fie din nou orizontală); **Panta** arată panta calculată din cele două și din lungimea în plan și primește una nouă în % sau °: fiecare grindă selectată își ia fața de sus a capătului din propria lungime, într-un singur pas de anulare. **Linia de referință** spune ce linie a secțiunii dau cotele: **sus** (de obicei), **centru** sau **jos** (util când grinda stă pe un intrados înclinat).
+- **Secțiunea rămâne perpendiculară pe grindă**, cum e turnată o grindă înclinată: o grindă de 250 × 400 are 400 înălțime perpendicular pe pantă, deci e mai înaltă măsurată pe verticală (400 / cos α). Fețele laterale rămân verticale și **capetele sunt tăiate vertical**: două jumătăți care se întâlnesc la coamă se îmbină pe o față verticală, iar colțurile și îmbinările în T cu alte grinzi în plan merg ca la grinzile orizontale.
+- **Stâlpi**: o grindă înclinată se oprește la fața unui stâlp pe care îl întâlnește la înălțimea ei de acolo, ca o grindă orizontală.
+- **Cantitățile** iau **lungimea reală** pe pantă: o grindă de 6 m în plan care urcă 1,5 m are 6,185 m, iar volumul ei e secțiunea înmulțită cu lungimea aceasta.
+- **IFC**: grinda e un IfcBeam cu axa în spațiu (o linie 3D prin cele două capete) și corpul profilului extrudat pe pantă și tăiat vertical la capete; fața de sus a capătului merge în setul `Lapin_Intent`, așa că Lapin o citește înapoi ca aceeași grindă înclinată.
+- Încă nu: o grindă **curbă** nu poate fi înclinată (rămâne orizontală la înălțimea începutului, iar Proprietățile spun de ce), iar tăieturile de capăt, variația de înălțime și găurile unei grinzi metalice nu se construiesc pe o grindă înclinată. Plasarea grinzilor în secțiuni și fațade, sub acoperiș, și stâlpii înclinați urmează.
+
+![Două grinzi înclinate care se întâlnesc la coamă între doi stâlpi](shots/structure-sloped-beam-3d.webp)
+
+![Panta unei grinzi înclinate în Proprietăți](shots/structure-sloped-beam-properties.webp)
+
+![Sus la capăt și Panta în unealta Grindă](shots/structure-sloped-beam-tool.webp)
+
 ## Ferme și cadre din linii
 
 Desenează o fermă (sau orice cadru din bare: contravântuiri, o grindă cu zăbrele, cadrul unei pergole) ca linii, dă liniilor profile, iar Lapin face din ea un singur element.

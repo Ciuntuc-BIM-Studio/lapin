@@ -13011,6 +13011,14 @@ export const LO: Record<string, string> = {
   "Show the project map": "ສະແດງແຜນທີ່ໂຄງການ",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "ຊັ້ນ, ມຸມມອງ ແລະ ແຜ່ນແບບເປັນຕົ້ນໄມ້ດຽວໃນໜ້າຕ່າງເທິງມຸມມອງ: ກົດສອງເທື່ອເພື່ອເປີດ, F2 ປ່ຽນຊື່, ລາກມຸມມອງໃສ່ແຜ່ນແບບທີ່ເປີດຢູ່.",
   "Profile drawings open from the project browser.": "ແບບໂປຣໄຟລ໌ເປີດຈາກຕົວທ່ອງໂຄງການ.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "ເທິງຢູ່ປາຍ",
+  "Top offset (end)": "ໄລຍະເລື່ອນເທິງ (ປາຍ)",
+  "Beam slope": "ຄວາມຄ້ອຍຂອງຄານ",
+  "level beam": "ຄານນອນ",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "ເທິງຂອງປາຍຄານ (ການຄລິກທີສອງ), ວັດຈາກເທິງຂອງຊັ້ນຂອງມັນ ຄືກັບໄລຍະເລື່ອນເທິງ: ປ່ອຍຫວ່າງສຳລັບຄານນອນ. ສະເພາະຄານຊື່ເທົ່ານັ້ນ.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "ຄວາມຄ້ອຍຂອງຄານຈາກການຄລິກທຳອິດຫາການຄລິກທີສອງ, ເປັນ % ຫຼື ° (25% ຫຼື 14°): ເທິງຂອງປາຍຈະຄິດໄລ່ສຳລັບແຕ່ລະຄານ. ປ່ອຍຫວ່າງສຳລັບຄານນອນ.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "ຄວາມຄ້ອຍຂອງຄານຈາກຕົ້ນຫາປາຍ, ຄິດໄລ່ຈາກໄລຍະເລື່ອນເທິງທັງສອງ: ພິມເປັນ % ຫຼື ° ເພື່ອກຳນົດເທິງຂອງປາຍ",
 };
 
 /** Phrases with a number or a name in them. */

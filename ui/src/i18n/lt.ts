@@ -19102,6 +19102,14 @@ export const LT: Record<string, string> = {
   "Show the project map": "Rodyti projekto žemėlapį",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Lygiai, vaizdai ir lapai kaip vienas medis lange virš vaizdo: dukart spustelėjus atidaroma, F2 pervadina, vaizdą galima nuvilkti ant atidaryto lapo.",
   "Profile drawings open from the project browser.": "Profilių brėžiniai atidaromi iš projekto naršyklės.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Viršus gale",
+  "Top offset (end)": "Viršaus poslinkis (galas)",
+  "Beam slope": "Sijos nuolydis",
+  "level beam": "horizontali sija",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Sijos galo viršus (antrasis spustelėjimas), matuojamas nuo jos lygio viršaus kaip viršaus poslinkis: tuščia horizontaliai sijai. Tik tiesiai sijai.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Sijos nuolydis nuo pirmojo spustelėjimo iki antrojo, % arba ° (25% arba 14°): galo viršus apskaičiuojamas kiekvienai sijai. Tuščia horizontaliai sijai.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Sijos nuolydis nuo pradžios iki galo, apskaičiuotas iš dviejų viršaus poslinkių: įveskite jį % arba °, kad nustatytumėte galo viršų",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

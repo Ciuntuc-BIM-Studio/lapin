@@ -7,7 +7,8 @@ import { ofClass, typeOf } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
 import { describeType } from './describe';
 import { sameKind } from '../../shell/params';
-import { LengthField } from '../../shell/cells';
+import { Cell, LengthField } from '../../shell/cells';
+import { formatSlope, parseSlope, slopeOfBeam } from './beamOptions';
 import type { PadLevel } from './padLevel';
 import { anchorageParts, embedSource, type PileLevel } from './piles';
 import { openTypeDialog } from '../../shell/typeToEdit';
@@ -48,6 +49,7 @@ export function StructureSection({ node }: { node: NodeDto }) {
       {pad && node.type === 'IfcFooting' && <PadLevelFields node={node} />}
       {node.type === 'IfcPile' && <PileLevelFields node={node} />}
       {node.type === 'IfcPile' && <PileSoilOverride node={node} />}
+      {node.type === 'IfcBeam' && <BeamSlopeField node={node} />}
     </div>
   );
 }
@@ -136,5 +138,28 @@ function PileLevelFields({ node }: { node: NodeDto }) {
           onClick={() => void execute('structure.updatePile', { id: node.id, capId: null })}>Free from the footing</button>
       )}
     </div>
+  );
+}
+
+/**
+ * A beam's slope (decision 3783): worked out from its two top offsets and its run in plan, typed in % or ° to set its end's top
+ * (each selected beam from its own run, one step); blank or 0 makes it level again. A curved beam stays level.
+ */
+function BeamSlopeField({ node }: { node: NodeDto }) {
+  const nodes = useSession((s) => s.nodes);
+  if (typeof node.props.arc === 'number' && Math.abs(node.props.arc) > 1e-9) return null;
+  const beams = () => sameKind(node).filter((id) => nodes.get(id)?.type === 'IfcBeam');
+  const slope = slopeOfBeam(node.props);
+  const varies = beams().some((id) => Math.abs(slopeOfBeam(nodes.get(id)?.props ?? {}) - slope) > 1e-9);
+  return (
+    <dl className="fields" data-testid="beam-slope-field">
+      <dt title="The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top">Slope</dt>
+      <dd><Cell value={varies ? '' : slope ? formatSlope(slope) : ''} placeholder={varies ? 'varies' : 'level beam'} readOnly={node.editable === false} testId="beam-slope-prop"
+        onCommit={(t) => {
+          const v = t.trim() ? parseSlope(t) : 0;
+          if (v == null) return false;
+          void execute('structure.setBeamSlope', { ids: beams(), slope: v });
+        }} /></dd>
+    </dl>
   );
 }

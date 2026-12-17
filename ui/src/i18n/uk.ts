@@ -19112,6 +19112,14 @@ export const UK: Record<string, string> = {
   "Show the project map": "Показати карту проєкту",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Рівні, види й аркуші одним деревом у вікні над видом: подвійне клацання відкриває, F2 перейменовує, вид перетягується на відкритий аркуш.",
   "Profile drawings open from the project browser.": "Креслення профілів відкриваються з оглядача проєкту.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Верх у кінці",
+  "Top offset (end)": "Зміщення верху (кінець)",
+  "Beam slope": "Ухил балки",
+  "level beam": "горизонтальна балка",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Верх кінця балки (друге клацання), від верху її рівня, як зміщення верху: порожньо для горизонтальної балки. Лише для прямої балки.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Ухил балки від першого клацання до другого, у % або ° (25% або 14°): верх кінця обчислюється для кожної балки. Порожньо для горизонтальної балки.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Ухил балки від початку до кінця, обчислений за двома зміщеннями верху: введіть його у % або °, щоб задати верх кінця",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

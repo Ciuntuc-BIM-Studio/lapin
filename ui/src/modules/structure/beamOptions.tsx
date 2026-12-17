@@ -7,7 +7,7 @@
  */
 
 import { create } from 'zustand';
-import { LengthCell } from '../../shell/cells';
+import { Cell, LengthCell } from '../../shell/cells';
 
 const KEY = 'lapin.beam.topOffset';
 
@@ -24,8 +24,101 @@ export function setBeamTopOffset(metres: number | null): void {
   useBeamPrefs.setState({ topOffset: v });
 }
 
-/** What addBeam is asked besides the points: the top offset when it is not 0. */
-export const beamArgs = (): Record<string, unknown> => { const { topOffset } = useBeamPrefs.getState(); return topOffset ? { topOffset } : {}; };
+/** What addBeam is asked besides the points: the top offset when it is not 0; with both points of a straight beam, its end's top when it slopes. */
+export const beamArgs = (a?: { x: number; y: number }, b?: { x: number; y: number }): Record<string, unknown> => {
+  const { topOffset } = useBeamPrefs.getState();
+  const o: Record<string, unknown> = topOffset ? { topOffset } : {};
+  const end = a && b ? beamEndTop(topOffset, Math.hypot(b.x - a.x, b.y - a.y)) : null;
+  if (end != null) o.topOffsetEnd = end;
+  return o;
+};
+
+// ─── A sloped beam (docs/plan-slanted-members.md S1, decision 3783) ───
+
+const END_KEY = 'lapin.beam.topOffsetEnd';
+const SLOPE_KEY = 'lapin.beam.slope';
+
+function readNullable(key: string): number | null {
+  try { const v = JSON.parse(localStorage.getItem(key) ?? 'null'); if (typeof v === 'number' && Number.isFinite(v)) return v; } catch { /* none */ }
+  return null;
+}
+
+/**
+ * The Beam tool's sloped beam: its end's top offset (null: the start's, a level beam), or its slope (rise over run, positive
+ * rising from the first click to the second) from which the end is worked out for each beam drawn. One or the other: setting
+ * one clears the other. Kept on this computer.
+ */
+export const useBeamSlope = create<{ topOffsetEnd: number | null; slope: number | null }>(() => ({ topOffsetEnd: readNullable(END_KEY), slope: readNullable(SLOPE_KEY) }));
+
+function keep(key: string, v: number | null): void {
+  try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch { /* kept for this session only */ }
+}
+
+export function setBeamTopOffsetEnd(metres: number | null): void {
+  const v = typeof metres === 'number' && Number.isFinite(metres) ? metres : null;
+  keep(END_KEY, v); keep(SLOPE_KEY, null);
+  useBeamSlope.setState({ topOffsetEnd: v, slope: null });
+}
+
+export function setBeamSlope(slope: number | null): void {
+  const v = typeof slope === 'number' && Number.isFinite(slope) && slope !== 0 ? slope : null;
+  keep(SLOPE_KEY, v); keep(END_KEY, null);
+  useBeamSlope.setState({ slope: v, topOffsetEnd: null });
+}
+
+/** The end's top offset of a straight beam `run` metres long in plan: the one set, or the start's raised by the slope; null for a level beam. */
+export function beamEndTop(topOffset: number, run: number): number | null {
+  const { topOffsetEnd, slope } = useBeamSlope.getState();
+  const end = topOffsetEnd ?? (slope != null && run > 0 ? topOffset + slope * run : null);
+  return end == null || Math.abs(end - topOffset) < 1e-9 ? null : Math.round(end * 1e6) / 1e6;
+}
+
+/** A slope as typed: "25%" or "25" (per cent), "14°" (degrees), or as shown ("25 % · 14.04°"), as rise over run; null when it is not one (or steeper than 89°). */
+export function parseSlope(text: string): number | null {
+  const t = text.trim().replace(',', '.');
+  if (!t) return null;
+  const m = /^(-?\d+(?:\.\d+)?)\s*(%|°|deg)?(?:\s*·.*)?$/.exec(t);
+  if (!m) return null;
+  const n = Number(m[1]);
+  if (m[2] === '°' || m[2] === 'deg') return Math.abs(n) < 89 ? Math.tan((n * Math.PI) / 180) : null;
+  return n / 100;
+}
+
+/** A slope as shown: per cent and degrees ("25 % · 14.04°"). */
+export function formatSlope(slope: number): string {
+  const pc = Math.round(slope * 10000) / 100;
+  const deg = Math.round((Math.atan(slope) * 180 / Math.PI) * 100) / 100;
+  return `${pc} % · ${deg}°`;
+}
+
+/** A beam's slope from its attributes: (end − start) over its run in plan; 0 for a level beam (no end of its own). */
+export function slopeOfBeam(props: Record<string, unknown>): number {
+  const s = props.start as number[] | undefined, e = props.end as number[] | undefined;
+  if (!Array.isArray(s) || !Array.isArray(e) || typeof props.topOffsetEnd !== 'number') return 0;
+  const run = Math.hypot(e[0] - s[0], e[1] - s[1]);
+  return run > 1e-9 ? (props.topOffsetEnd - (typeof props.topOffset === 'number' ? props.topOffset : 0)) / run : 0;
+}
+
+/** The End top and Slope fields in the Beam tool's bar. */
+export function BeamSlopeOption() {
+  const { topOffsetEnd, slope } = useBeamSlope();
+  const on = topOffsetEnd != null || slope != null;
+  return (
+    <>
+      <label className={`cad-layer${topOffsetEnd != null ? ' on' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+        title="The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.">
+        <span>End top</span>
+        <LengthCell metres={topOffsetEnd} placeholder="level beam" onCommit={setBeamTopOffsetEnd} />
+      </label>
+      <label className={`cad-layer${slope != null ? ' on' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+        title="The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.">
+        <span>Slope</span>
+        <Cell value={slope != null ? formatSlope(slope) : ''} placeholder={on ? '' : 'level beam'} style={{ width: 110 }} testId="beam-slope"
+          onCommit={(t) => { if (!t.trim()) { setBeamSlope(null); return; } const v = parseSlope(t); if (v == null) return false; setBeamSlope(v); }} />
+      </label>
+    </>
+  );
+}
 
 /** The field in the Beam tool's bar. */
 export function BeamOffsetOption() {

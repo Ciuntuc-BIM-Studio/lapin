@@ -144,6 +144,9 @@ public static class MemberAxes
                 if (span.Curve.IsArc || span.Empty) return null;
                 var top = Beams.Top(m, e);
                 var section = Beams.Spec(m, e).Section;
+                // A sloped beam (decision 3778): its top line in space, the section square to it; no taper on it yet.
+                if (Beams.SlopeOf(m, e) is { } slope)
+                    return new MemberAxis(span.Start.At(slope.TopAt(span.Start)), span.End.At(slope.TopAt(span.End)), section, 0, "top", e.Bool("flipped"));
                 return new MemberAxis(span.Start.At(top), span.End.At(top), section, 0, "top", e.Bool("flipped")) { Taper = section.IsProfile ? Taper.On(e, section) : null };
             }
             case IfcClass.Column:

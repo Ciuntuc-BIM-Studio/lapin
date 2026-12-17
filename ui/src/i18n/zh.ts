@@ -12950,6 +12950,14 @@ export const ZH: Record<string, string> = {
   "Show the project map": "显示项目地图",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "楼层、视图和图纸合成一棵树，显示在视图上方的窗口中：双击打开，F2 重命名，可将视图拖到已打开的图纸上。",
   "Profile drawings open from the project browser.": "剖面图纸从项目浏览器中打开。",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "末端顶部",
+  "Top offset (end)": "顶部偏移（末端）",
+  "Beam slope": "梁坡度",
+  "level beam": "水平梁",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "梁末端（第二次点击）的顶部，与顶部偏移一样从其楼层顶部量起：水平梁留空。仅限直梁。",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "梁从第一次点击到第二次点击的坡度，以 % 或 ° 表示（25% 或 14°）：每根梁的末端顶部由此算出。水平梁留空。",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "梁从起点到末端的坡度，由其两个顶部偏移算出：以 % 或 ° 输入以设置末端顶部",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

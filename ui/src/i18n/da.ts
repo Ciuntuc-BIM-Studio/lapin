@@ -12952,6 +12952,14 @@ export const DA: Record<string, string> = {
   "Show the project map": "Vis projektkortet",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Niveauer, visninger og tegningsark som ét træ i et vindue over visningen: dobbeltklik åbner, F2 omdøber, en visning trækkes over på et åbent ark.",
   "Profile drawings open from the project browser.": "Profiltegninger åbnes fra projektbrowseren.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Top ved enden",
+  "Top offset (end)": "Topforskydning (ende)",
+  "Beam slope": "Bjælkens hældning",
+  "level beam": "vandret bjælke",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Toppen af bjælkens ende (det andet klik), målt fra toppen af dens niveau som topforskydningen: tom for en vandret bjælke. Kun en lige bjælke.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Bjælkens hældning fra det første klik til det andet, i % eller ° (25% eller 14°): toppen ved enden beregnes for hver bjælke. Tom for en vandret bjælke.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Bjælkens hældning fra start til ende, beregnet ud fra dens to topforskydninger: skriv den i % eller ° for at sætte toppen ved enden",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

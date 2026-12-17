@@ -147,6 +147,8 @@ public static class ElementRise
         var fields = c?.Fields.Where(f => f.Kind == "length" && !f.ReadOnly).Select(f => f.Key).ToHashSet() ?? [];
         bool Has(string k) => fields.Contains(k) || Json.Number(e.Attrs[k]) != null;
         var keys = new[] { "baseOffset", "topOffset" }.Where(Has).ToList();
+        // A sloped beam's end height (decision 3784) moves with its start's; only when it holds one, so a level beam stays level.
+        if (keys.Contains("topOffset") && Json.Number(e.Attrs["topOffsetEnd"]) != null) keys.Add("topOffsetEnd");
         if (keys.Count > 0) return keys;
         foreach (var k in new[] { "eaveOffset", "offset" })
             if (Has(k)) return [k];

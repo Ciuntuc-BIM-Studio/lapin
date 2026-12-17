@@ -12915,6 +12915,14 @@ export const DE: Record<string, string> = {
   "Show the project map": "Projektkarte anzeigen",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Die Ebenen, Ansichten und Pläne als ein Baum in einem Fenster über der Ansicht: Doppelklick öffnet, F2 benennt um, eine Ansicht lässt sich auf einen offenen Plan ziehen.",
   "Profile drawings open from the project browser.": "Profilzeichnungen öffnen sich im Projektbrowser.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Oberkante Ende",
+  "Top offset (end)": "Versatz oben (Ende)",
+  "Beam slope": "Trägerneigung",
+  "level beam": "waagerechter Träger",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Die Oberkante am Ende des Trägers (zweiter Klick), von der Oberkante seiner Ebene gemessen wie der Versatz oben: leer für einen waagerechten Träger. Nur bei einem geraden Träger.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Die Neigung des Trägers vom ersten Klick zum zweiten, in % oder ° (25% oder 14°): die Oberkante am Ende wird für jeden Träger berechnet. Leer für einen waagerechten Träger.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Die Neigung des Trägers vom Anfang zum Ende, aus seinen beiden Versätzen oben berechnet: in % oder ° eingeben, um die Oberkante am Ende festzulegen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

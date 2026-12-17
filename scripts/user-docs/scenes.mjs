@@ -9444,6 +9444,38 @@ export const scenes = [
     },
   },
   {
+    // Sloped beams by their two end heights (docs/plan-slanted-members.md S1, decision 3783, forum topic 544).
+    id: 'structure-sloped-beam',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      for (const x of [0, 8]) await t.cmd('structure.addColumn', { storeyId: s, x, y: 0 });
+      // Two raking beams from the columns' tops up to a ridge 1.5 m higher, meeting on a plumb joint, and a level tie between the columns.
+      const left = (await t.cmd('structure.addBeam', { storeyId: s, x1: 0, y1: 0, x2: 4, y2: 0, topOffsetEnd: 1.5 })).id;
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 4, y1: 0, x2: 8, y2: 0, topOffset: 1.5, topOffsetEnd: 0 });
+      const beams = (await t.nodes()).filter((n) => n.type === 'IfcBeam');
+      t.expect(beams.length === 2 && beams.every((b) => typeof b.props.topOffsetEnd === 'number'), 'two sloped beams, each with its end top');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.0, pitch: -0.2, distance: 16, target: { x: 4, y: 0, z: 3.5 } }, false));
+      await t.wait(1500);
+      await t.shot('structure-sloped-beam-3d', { of: 'canvas', pad: 0 });
+      // Its slope in Properties: worked out from its two top offsets, typed to change it.
+      await select(t, left);
+      await t.until(async () => (await t.page.locator('[data-testid=beam-slope-field]').count()) === 1, 'a beam shows its slope');
+      const shown = await t.page.locator('[data-field=beam-slope-prop]').inputValue();
+      t.expect(shown.startsWith('37.5 %'), `the slope reads 37.5 % (${shown})`);
+      await t.shot('structure-sloped-beam-properties', { of: 'aside.props [data-testid=beam-slope-field]', pad: 6 });
+      // The Beam tool's End top and Slope.
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('structure.beam');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-field=beam-slope]').count() === 1, 'the Beam tool offers a Slope');
+      await t.shot('structure-sloped-beam-tool', { of: '[data-testid=command-line]', pad: 0 });
+      await t.page.keyboard.press('Escape');
+    },
+  },
+  {
     id: 'structure',
     async run(t) {
       await t.fresh();

@@ -12957,6 +12957,14 @@ export const ES: Record<string, string> = {
   "Show the project map": "Mostrar el mapa del proyecto",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Los niveles, vistas y láminas como un solo árbol en una ventana sobre la vista: doble clic abre, F2 renombra, una vista se arrastra a una lámina abierta.",
   "Profile drawings open from the project browser.": "Los dibujos de perfil se abren desde el explorador del proyecto.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Superior en el extremo",
+  "Top offset (end)": "Desfase superior (extremo)",
+  "Beam slope": "Pendiente de la viga",
+  "level beam": "viga horizontal",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "La cara superior del extremo de la viga (el segundo clic), desde la parte superior de su nivel, como el desfase superior: en blanco para una viga horizontal. Solo una viga recta.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pendiente de la viga del primer clic al segundo, en % o ° (25% o 14°): la cara superior del extremo se calcula para cada viga. En blanco para una viga horizontal.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pendiente de la viga de su inicio a su extremo, calculada a partir de sus dos desfases superiores: escríbala en % o ° para fijar la cara superior del extremo",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

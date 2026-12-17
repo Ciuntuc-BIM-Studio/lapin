@@ -143,6 +143,15 @@ public interface IIfcRecesses
     Solid? RecessOf(IModelView model, IServices services, Entity element);
 }
 
+/// <summary>
+/// A module's path elements whose axis runs in space, not level (a sloped beam, decision 3782): the IFC export writes their Axis
+/// representation as a Curve3D through these points (world metres); null for the others, whose axis stays the plan's Curve2D.
+/// </summary>
+public interface IIfcAxes
+{
+    IReadOnlyList<Vec3>? AxisOf(IModelView model, Entity element);
+}
+
 /// <summary>A module's elements whose bodies the IFC export writes as constructive solids rather than as B-reps; null for the others.</summary>
 public interface IIfcSweptBodies
 {

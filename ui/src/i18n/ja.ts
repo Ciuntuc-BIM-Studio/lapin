@@ -19467,6 +19467,14 @@ export const JA: Record<string, string> = {
   "Show the project map": "プロジェクトマップを表示",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "階、ビュー、シートを1つのツリーにして、ビューの上のウィンドウに表示します。ダブルクリックで開き、F2 で名前を変更し、ビューは開いているシートへドラッグできます。",
   "Profile drawings open from the project browser.": "プロファイル図面はプロジェクトブラウザーから開きます。",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "終端の天端",
+  "Top offset (end)": "天端オフセット（終端）",
+  "Beam slope": "梁の勾配",
+  "level beam": "水平な梁",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "梁の終端（2回目のクリック）の天端。天端オフセットと同じくそのレベルの上端から測ります：水平な梁は空欄。直線の梁のみ。",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "1回目のクリックから2回目までの梁の勾配。% または °（25% または 14°）で指定：終端の天端は梁ごとに計算されます。水平な梁は空欄。",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "始端から終端までの梁の勾配。2つの天端オフセットから計算：% または ° で入力すると終端の天端が決まります",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

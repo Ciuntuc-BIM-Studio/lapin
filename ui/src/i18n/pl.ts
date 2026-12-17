@@ -12957,6 +12957,14 @@ export const PL: Record<string, string> = {
   "Show the project map": "Pokaż mapę projektu",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Poziomy, widoki i arkusze jako jedno drzewo w oknie nad widokiem: dwukrotne kliknięcie otwiera, F2 zmienia nazwę, widok przeciąga się na otwarty arkusz.",
   "Profile drawings open from the project browser.": "Rysunki profili otwierają się z przeglądarki projektu.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Góra na końcu",
+  "Top offset (end)": "Odsunięcie góry (koniec)",
+  "Beam slope": "Nachylenie belki",
+  "level beam": "belka pozioma",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Góra końca belki (drugie kliknięcie), mierzona od góry jej poziomu jak odsunięcie góry: puste dla belki poziomej. Tylko belka prosta.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Nachylenie belki od pierwszego kliknięcia do drugiego, w % lub ° (25% lub 14°): góra końca jest obliczana dla każdej belki. Puste dla belki poziomej.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Nachylenie belki od początku do końca, obliczone z jej dwóch odsunięć góry: wpisz je w % lub °, aby ustawić górę końca",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

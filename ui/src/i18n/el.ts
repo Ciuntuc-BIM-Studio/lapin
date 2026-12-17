@@ -19077,6 +19077,14 @@ export const EL: Record<string, string> = {
   "Show the project map": "Εμφάνιση του χάρτη έργου",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Τα επίπεδα, οι όψεις και τα φύλλα ως ένα δέντρο σε παράθυρο πάνω από την όψη: διπλό κλικ ανοίγει, F2 μετονομάζει, μια όψη σύρεται σε ανοιχτό φύλλο.",
   "Profile drawings open from the project browser.": "Τα σχέδια προφίλ ανοίγουν από τον περιηγητή έργου.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Άνω στο τέλος",
+  "Top offset (end)": "Μετατόπιση άνω (τέλος)",
+  "Beam slope": "Κλίση δοκού",
+  "level beam": "οριζόντια δοκός",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Η άνω πλευρά του τέλους της δοκού (το δεύτερο κλικ), από την κορυφή της στάθμης της όπως η μετατόπιση άνω: κενό για οριζόντια δοκό. Μόνο για ευθεία δοκό.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Η κλίση της δοκού από το πρώτο κλικ στο δεύτερο, σε % ή ° (25% ή 14°): η άνω πλευρά του τέλους υπολογίζεται για κάθε δοκό. Κενό για οριζόντια δοκό.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Η κλίση της δοκού από την αρχή στο τέλος, υπολογισμένη από τις δύο μετατοπίσεις άνω: πληκτρολογήστε τη σε % ή ° για να ορίσετε την άνω πλευρά του τέλους",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

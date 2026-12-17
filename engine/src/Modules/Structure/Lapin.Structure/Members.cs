@@ -255,6 +255,23 @@ public sealed record BeamSpan(PathCurve Curve, double S0, double S1, IReadOnlyLi
 }
 
 /// <summary>
+/// A sloped beam's top (decision 3778): the plane over its axis, at <see cref="Top"/> at the axis's start <see cref="A"/>,
+/// rising <see cref="Rise"/> per metre along its plan direction <see cref="U"/> (<see cref="PlanLength"/> long); its section
+/// square to the axis, <see cref="VerticalDepth"/> deep vertically (the depth over <see cref="Cos"/>).
+/// </summary>
+public sealed record BeamSlope(Vec2 A, Vec2 U, double PlanLength, double Top, double Rise, double Cos, double VerticalDepth)
+{
+    /// <summary>The top of the body over a plan point (its sides are plumb, so the same across the beam).</summary>
+    public double TopAt(Vec2 p) => Top + Rise * Vec2.Dot(p - A, U);
+
+    /// <summary>A plan length along the axis as its length along the slope.</summary>
+    public double True(double plan) => plan / Cos;
+
+    /// <summary>The slope's angle, degrees (positive rising from start to end).</summary>
+    public double Degrees => Math.Atan(Rise) * 180 / Math.PI;
+}
+
+/// <summary>
 /// Beams: an IfcBeam runs along its axis, its section from its IfcBeamType,
 /// its top at the level above its storey (plus its own offset). Beams join
 /// in plan at corners and in T as walls do; a beam is a path element. Drawn
@@ -284,8 +301,11 @@ public static class Beams
     {
         var c = PathCurve.Of(beam);
         var length = c.Length;
+        var slope = SlopeOf(m, beam);
         var top = Top(m, beam);
         var bottom = top - Spec(m, beam).Section.Depth;
+        // A sloped beam (decision 3780): a column is read when it reaches the beam's height over the stretch of the axis inside it.
+        if (slope != null) (top, bottom) = (Math.Max(slope.TopAt(c.Start), slope.TopAt(c.End)), Math.Min(slope.TopAt(c.Start), slope.TopAt(c.End)) - slope.VerticalDepth);
         var hits = new List<(double In, double Out)>();
         // A beam kept as its body came (ThroughColumns: received from triangles, running into its columns as its model has it).
         if (length > 1e-9 && !beam.Bool(ThroughColumnsKey))
@@ -305,7 +325,15 @@ public static class Beams
                 if (outline.Count < 3) continue;
                 var reach = outline.Max(p => p.Length);
                 if (c.Distance(at) > reach + 1e-6) continue;
-                Inside(c, Place.Placed(outline, at, column.Num("rotation")), hits);
+                if (slope == null) { Inside(c, Place.Placed(outline, at, column.Num("rotation")), hits); continue; }
+                var mine = new List<(double In, double Out)>();
+                Inside(c, Place.Placed(outline, at, column.Num("rotation")), mine);
+                foreach (var (i0, i1) in mine)
+                {
+                    var (t0, t1) = (slope.TopAt(c.PointAt(i0)), slope.TopAt(c.PointAt(i1)));
+                    if (z0 >= Math.Max(t0, t1) - 1e-6 || z0 + height <= Math.Min(t0, t1) - slope.VerticalDepth + 1e-6) continue;
+                    hits.Add((i0, i1));
+                }
             }
         hits.Sort((x, y) => x.In.CompareTo(y.In));
         var merged = new List<(double In, double Out)>();
@@ -388,7 +416,77 @@ public static class Beams
         return (Section.From(type?.Attrs["section"]) ?? Section.Rectangle(0.25, 0.4), type?.Str("material"));
     }
 
-    public static double Top(IModelView m, Entity beam) => Place.Elevation(m, beam) + Place.StoreyHeight(m, beam) + beam.Num("topOffset");
+    /// <summary>
+    /// The top of the beam's body at the start of its axis: its storey's top plus its <c>topOffset</c>, raised by its
+    /// <see cref="InsertionKey"/> when its heights give its centre or bottom line (docs/plan-slanted-members.md §3.1). A beam
+    /// without an insertion: as always, the storey's top plus its offset.
+    /// </summary>
+    public static double Top(IModelView m, Entity beam) => SlopeOf(m, beam) is { } s ? s.Top
+        : beam.Str(InsertionKey) is "center" or "bottom" ? Reference(m, beam) + Raise(beam, Spec(m, beam).Section.Depth) : Reference(m, beam);
+
+    /// <summary>The beam's own end height (decision 3778): the end's top offset, below the level above as <c>topOffset</c> is; absent or equal, a level beam.</summary>
+    public const string TopEndKey = "topOffsetEnd";
+
+    /// <summary>Which line of the section the heights give: its top (absent: today's meaning), its centre or its bottom (steel's words).</summary>
+    public const string InsertionKey = "insertion";
+    public static readonly string[] Insertions = ["top", "center", "bottom"];
+
+    /// <summary>The height <c>topOffset</c> is measured from: the top of the beam's storey (where the level above starts).</summary>
+    static double Reference(IModelView m, Entity beam) => Place.Elevation(m, beam) + Place.StoreyHeight(m, beam) + beam.Num("topOffset");
+
+    /// <summary>How far the body's top stands over the line the heights give, for a section <paramref name="depth"/> deep vertically.</summary>
+    static double Raise(Entity beam, double depth) => beam.Str(InsertionKey) switch { "center" => depth / 2, "bottom" => depth, _ => 0 };
+
+    /// <summary>Whether the beam holds an end height of its own other than its start's (it may still be refused: an arc).</summary>
+    public static bool Sloped(Entity beam) => beam.NumOrNull(TopEndKey) is { } e && Math.Abs(e - beam.Num("topOffset")) > 1e-9;
+
+    /// <summary>
+    /// A sloped beam's slope (decision 3778): null for a level beam, and for one whose slope is refused (an arc, said by its
+    /// geometry as a problem, <see cref="Refused"/>). Its section stays square to its axis, so its vertical depth is
+    /// <c>depth / cos α</c>; its sides stay plumb (no roll).
+    /// </summary>
+    public static BeamSlope? SlopeOf(IModelView m, Entity beam)
+    {
+        if (!Sloped(beam) || Refused(beam) != null) return null;
+        var c = PathCurve.Of(beam);
+        var length = (c.End - c.Start).Length;
+        if (length < 1e-3) return null;
+        var start = Reference(m, beam);
+        var rise = beam.Num(TopEndKey) - beam.Num("topOffset");
+        var cos = length / Math.Sqrt(length * length + rise * rise);
+        var vertical = Spec(m, beam).Section.Depth / cos;
+        return new BeamSlope(c.Start, (c.End - c.Start) * (1 / length), length, start + Raise(beam, vertical), rise / length, cos, vertical);
+    }
+
+    /// <summary>
+    /// A sloped beam's axis in space (decision 3782): its drawn ends at the heights it was given, on the line of the section
+    /// they give (<see cref="InsertionKey"/>); null for a level beam (its axis is its plan's).
+    /// </summary>
+    public static (Vec3 Start, Vec3 End)? AxisInSpace(IModelView m, Entity beam)
+    {
+        if (SlopeOf(m, beam) is null) return null;
+        var c = PathCurve.Of(beam);
+        var z = Place.Elevation(m, beam) + Place.StoreyHeight(m, beam);
+        return (c.Start.At(z + beam.Num("topOffset")), c.End.At(z + beam.Num(TopEndKey)));
+    }
+
+    /// <summary>Why a beam's end height is not built (it stands level at its start's): an arc, null otherwise.</summary>
+    public static string? Refused(Entity beam) =>
+        Sloped(beam) && Math.Abs(beam.Num(PathCurve.Key)) > 1e-9 ? "A curved beam cannot slope yet: it is built level at its start's height (its end top is kept)." : null;
+
+    /// <summary>
+    /// A footprint in plan as a sloped beam's body over it: its points on the bottom plane, swept up by the vertical depth
+    /// (plumb sides and ends, the plan's joins exact; caps tagged bottom and top as a level beam's).
+    /// </summary>
+    static Solid? SlopedPrism(IReadOnlyList<Vec2> fp, BeamSlope s)
+    {
+        if (fp.Count < 3) return null;
+        var solid = Prism.Extrude(fp.Select(p => p.At(s.TopAt(p) - s.VerticalDepth)).ToList(), null, new Vec3(0, 0, s.VerticalDepth), "beam");
+        return solid == null ? null : solid with
+        {
+            Faces = solid.Faces.Select(f => f.Tag switch { "start" => f with { Tag = "bottom" }, "end" => f with { Tag = "top" }, _ => f }).ToArray(),
+        };
+    }
 
     public static JoinWall? Frame(Entity beam, IModelView m)
     {
@@ -411,6 +509,8 @@ public static class Beams
         var c = span.Curve;
         var (a, b) = (span.Start, span.End);
         IReadOnlyList<Vec2> fp = c.IsArc ? c.Band(_ => span.S0, _ => span.S1, f.YMin, f.YMax) : [a + left * f.YMin, b + left * f.YMin, b + left * f.YMax, a + left * f.YMax];
+        // Sloped (decision 3780): the same footprint under the beam's sloped top, so a wall's head under it is cut along the slope.
+        if (SlopeOf(m, beam) is { } slope) return SlopedPrism(fp, slope);
         return Prism.ExtrudeFootprint(fp, Top(m, beam) - depth, depth, "beam");
     }
 
@@ -437,8 +537,26 @@ public static class Beams
         var (ownOutline, ownHoles) = fine ? section.Real() : (section.Outline(), section.Holes());
         // Flipped, the section is mirrored across the axis (an angle or a channel faces the other way).
         var outline = ownOutline.Select(p => beam.Bool("flipped") ? p with { X = -p.X } : p).ToList();
+        // Sloped (decision 3778): an arc stands level with a problem; steel ends, a taper and holes wait for the steel module's 3D ends (S2).
+        if (Refused(beam) is { } refused) problems.Add(refused);
+        var slope = SlopeOf(m, beam);
+        if (slope != null && (beam.Attrs["steelEnds"] is JsonObject || beam.Attrs[Taper.Key] is JsonObject || beam.Attrs["holes"] is JsonArray { Count: > 0 }))
+            problems.Add("A sloped beam's steel ends, taper and holes are not built yet: the beam is built without them.");
         Solid? solid;
-        if (section.IsProfile && c.IsArc)
+        if (slope != null && section.IsProfile)
+        {
+            // A steel profile along the slope (no roll): its section square to the axis is the plumb section stretched by 1 / cos α,
+            // swept along the 3D axis between plumb ends, its web upright, its top on the sloped top.
+            var u = (f.End - f.Start).Normalized();
+            var side = new Vec3(-u.Y, u.X, 0);
+            var run = (f.End - f.Start).Length;
+            var origin = f.Start.At(slope.TopAt(f.Start) - slope.VerticalDepth / 2);
+            Vec3 At(Vec2 p) => origin + side * (beam.Bool("flipped") ? -p.X : p.X) + new Vec3(0, 0, p.Y / slope.Cos);
+            var holes = ownHoles.Select(h => (IReadOnlyList<Vec3>)h.Select(At).ToList()).ToList();
+            solid = Prism.Extrude(ownOutline.Select(At).ToList(), holes, new Vec3(u.X * run, u.Y * run, slope.Rise * run), "beam");
+        }
+        else if (slope != null) solid = SlopedPrism(fp, slope);
+        else if (section.IsProfile && c.IsArc)
         {
             // A steel profile swept along the arc, its web upright.
             var mid = Top(m, beam) - section.Depth / 2;
@@ -478,6 +596,8 @@ public static class Beams
         if (g == null || g.Parts.Count == 0) yield break;
         var section = Spec(m, beam).Section;
         var length = SpanOf(m, beam).ClearLength;
+        // Sloped (decision 3781): the true clear length along the axis; with plumb ends the body holds exactly area × that length.
+        if (SlopeOf(m, beam) is { } slope) length = slope.True(length);
         var net = g.Parts.Sum(p => Measure.Volume(p.Solid)) * section.RealRatio;
         yield return new QuantitySet("Qto_BeamBaseQuantities",
         [
@@ -525,9 +645,42 @@ sealed class FrameIfcBodies : IIfcSweptBodies
         var span = Beams.SpanOf(m, e);
         if (span.Curve.IsArc || span.Empty) return null;
         var (beamSection, _) = Beams.Spec(m, e);
+        if (Beams.SlopeOf(m, e) is { } slope) return services != null ? Sloped(m, services, e, span, beamSection, slope) : null;
         var u = (span.End - span.Start).Normalized();
         var origin = span.Start.At(Beams.Top(m, e) - beamSection.Depth / 2);
         return new IfcSweptBody(beamSection.Sweep(m, origin, new Vec3(-u.Y, u.X, 0), new Vec3(u.X, u.Y, 0), (span.End - span.Start).Length, e.Bool("flipped")), [], []);
+    }
+
+    /// <summary>
+    /// A sloped beam (decision 3782): its type's section, square to the 3D axis, swept along it from a little before its
+    /// start to a little past its end, clipped by the two plumb planes its body ends on. Only when that is its body (not
+    /// mitred at a join, nor cut by the cut order): the volume of what the views draw is the sweep's; else its B-rep.
+    /// </summary>
+    static IfcSweptBody? Sloped(IModelView m, IServices services, Entity e, BeamSpan span, Section section, BeamSlope slope)
+    {
+        if (Beams.Geometry(e, m, services) is not { Parts.Count: 1 } g) return null;
+        var (a, b) = (span.Start, span.End);
+        var run = (b - a).Length;
+        var u = (b - a) * (1 / run);
+        var axis = new Vec3(u.X * slope.Cos, u.Y * slope.Cos, slope.Rise * slope.Cos);
+        var length = slope.True(run);
+        var area = Math.Abs(Polygon2.SignedArea(section.Outline())) - section.Holes().Sum(h => Math.Abs(Polygon2.SignedArea(h)));
+        if (Math.Abs(length * area - Measure.Volume(g.Parts[0].Solid)) > Math.Max(1e-9, length * area * 1e-6)) return null;
+        // And its box: a mitre keeps the volume of the beam to its axis's end, not its box.
+        var w = section.Width / 2;
+        var left = new Vec2(-u.Y, u.X);
+        var corners = new[] { a + left * w, a - left * w, b + left * w, b - left * w }.SelectMany(p => new[] { p.At(slope.TopAt(p)), p.At(slope.TopAt(p) - slope.VerticalDepth) }).ToList();
+        if (Measure.Bounds(g.Parts[0].Solid) is not { } box) return null;
+        const double Tol = 1e-6;
+        if (Math.Abs(corners.Min(p => p.X) - box.Min.X) > Tol || Math.Abs(corners.Max(p => p.X) - box.Max.X) > Tol || Math.Abs(corners.Min(p => p.Y) - box.Min.Y) > Tol
+            || Math.Abs(corners.Max(p => p.Y) - box.Max.Y) > Tol || Math.Abs(corners.Min(p => p.Z) - box.Min.Z) > Tol || Math.Abs(corners.Max(p => p.Z) - box.Max.Z) > Tol) return null;
+        // The section square to the axis reaches depth/2 · sin α past a plumb end either way: swept that much longer at both ends.
+        var over = section.Depth * Math.Abs(slope.Rise) * slope.Cos;
+        var mid = a.At(slope.TopAt(a) - slope.VerticalDepth / 2);
+        var origin = mid - axis * over;
+        var plan = new Vec3(u.X, u.Y, 0);
+        IfcClip[] clips = [new(a.At(slope.TopAt(a)), plan * -1), new(b.At(slope.TopAt(b)), plan)];
+        return new IfcSweptBody(section.Sweep(m, origin, new Vec3(-u.Y, u.X, 0), axis, length + 2 * over, e.Bool("flipped")), clips, []);
     }
 
     static IfcSweptBody? Clipped(IModelView m, IServices services, Entity e, BuiltColumn b)
@@ -556,4 +709,10 @@ sealed class FrameIfcBodies : IIfcSweptBodies
         var r = e.Num("rotation") * Math.PI / 180;
         return new IfcSweptBody(b.Section.Sweep(m, at.At(z0), new Vec3(Math.Cos(r), Math.Sin(r), 0), Vec3.UnitZ, z1 - z0, false), clips, []);
     }
+}
+
+/// <summary>A sloped beam's axis in IFC (decision 3782): a Curve3D through its two ends on its reference line.</summary>
+sealed class BeamIfcAxes : IIfcAxes
+{
+    public IReadOnlyList<Vec3>? AxisOf(IModelView m, Entity e) => e.Class == IfcClass.Beam && Beams.AxisInSpace(m, e) is var (a, b) ? [a, b] : null;
 }

@@ -19134,6 +19134,14 @@ export const TH: Record<string, string> = {
   "Show the project map": "แสดงแผนที่โครงการ",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "ชั้น มุมมอง และแผ่นงานเป็นต้นไม้เดียวในหน้าต่างเหนือมุมมอง: ดับเบิลคลิกเพื่อเปิด F2 เพื่อเปลี่ยนชื่อ ลากมุมมองไปวางบนแผ่นงานที่เปิดอยู่.",
   "Profile drawings open from the project browser.": "แบบโปรไฟล์เปิดจากตัวเรียกดูโครงการ.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "ด้านบนที่ปลาย",
+  "Top offset (end)": "ระยะเลื่อนด้านบน (ปลาย)",
+  "Beam slope": "ความลาดของคาน",
+  "level beam": "คานแนวนอน",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "ด้านบนของปลายคาน (คลิกที่สอง) วัดจากด้านบนของชั้นเหมือนระยะเลื่อนด้านบน: เว้นว่างสำหรับคานแนวนอน. ใช้กับคานตรงเท่านั้น.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "ความลาดของคานจากคลิกแรกถึงคลิกที่สอง เป็น % หรือ ° (25% หรือ 14°): ด้านบนของปลายคำนวณให้แต่ละคาน. เว้นว่างสำหรับคานแนวนอน.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "ความลาดของคานจากต้นถึงปลาย คำนวณจากระยะเลื่อนด้านบนทั้งสอง: พิมพ์เป็น % หรือ ° เพื่อกำหนดด้านบนของปลาย",
 };
 
 /** Phrases with a number or a name in them. */

@@ -12911,6 +12911,14 @@ export const RO: Record<string, string> = {
   "Show the project map": "Arată harta proiectului",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Nivelurile, vederile și planșele ca un singur arbore, într-o fereastră peste vedere: dublu clic deschide, F2 redenumește, o vedere se trage pe o planșă deschisă.",
   "Profile drawings open from the project browser.": "Desenele de profil se deschid din browserul de proiect.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Sus la capăt",
+  "Top offset (end)": "Decalaj sus (capăt)",
+  "Beam slope": "Panta grinzii",
+  "level beam": "grindă orizontală",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Partea de sus a capătului grinzii (al doilea clic), de la partea de sus a nivelului ei, ca decalajul de sus: gol pentru o grindă orizontală. Doar pentru o grindă dreaptă.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Panta grinzii de la primul clic la al doilea, în % sau ° (25% sau 14°): partea de sus a capătului se calculează pentru fiecare grindă. Gol pentru o grindă orizontală.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Panta grinzii de la început la capăt, calculată din cele două decalaje de sus: scrie-o în % sau ° ca să stabilești partea de sus a capătului",
 };
 
 /** Phrases with a number or a name in them. */

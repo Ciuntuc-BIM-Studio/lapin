@@ -401,6 +401,8 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
     public ElementGeometry? Apply(Entity entity, ElementGeometry geometry, IModelView model, IServices services)
     {
         if (entity.Class is not (IfcClass.Beam or IfcClass.Column) || entity.Attrs[SteelEnd.Key] is not JsonObject && entity.Attrs[Taper.Key] is not JsonObject && !MemberHoles.Has(entity)) return null;
+        // A sloped structure beam keeps the structure's body until steel's ends are read on a 3D axis (decision 3778, S2).
+        if (entity.Class == IfcClass.Beam && Beams.SlopeOf(model, entity) != null) return null;
         if (MemberAxes.Of(model, entity) is not { Section.IsProfile: true } ax || geometry.Parts.Count == 0) return null;
         var part = geometry.Parts[0];
         var built = Body(entity, model, services, ax, part.Name, part.Color, part.Material);
@@ -421,6 +423,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
     {
         if (element.Class is not (Member or IfcClass.Beam or IfcClass.Column)) return null;
         if (element.Class != Member && element.Attrs[SteelEnd.Key] is not JsonObject && element.Attrs[Taper.Key] is not JsonObject && !MemberHoles.Has(element)) return null;
+        if (element.Class == IfcClass.Beam && Beams.SlopeOf(model, element) != null) return null;
         if (MemberAxes.Of(model, element) is not { } ax || element.Class != Member && !ax.Section.IsProfile) return null;
         var (start, end) = SteelEnd.Of(element);
         if (SteelBody.Swept(model, ax, start, end) is not { } swept) return null;

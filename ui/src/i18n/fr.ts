@@ -12919,6 +12919,14 @@ export const FR: Record<string, string> = {
   "Show the project map": "Afficher la carte du projet",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Les niveaux, vues et planches en un seul arbre, dans une fenêtre au-dessus de la vue : un double-clic ouvre, F2 renomme, une vue se glisse sur une planche ouverte.",
   "Profile drawings open from the project browser.": "Les dessins de profil s’ouvrent depuis le navigateur de projet.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Dessus à la fin",
+  "Top offset (end)": "Décalage du dessus (fin)",
+  "Beam slope": "Pente de la poutre",
+  "level beam": "poutre horizontale",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Le dessus de la fin de la poutre (le second clic), depuis le haut de son niveau comme le décalage du dessus : vide pour une poutre horizontale. Poutre droite uniquement.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pente de la poutre du premier clic au second, en % ou en ° (25% ou 14°) : le dessus de la fin est calculé pour chaque poutre. Vide pour une poutre horizontale.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pente de la poutre de son début à sa fin, calculée à partir de ses deux décalages du dessus : saisissez-la en % ou en ° pour fixer le dessus de la fin",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

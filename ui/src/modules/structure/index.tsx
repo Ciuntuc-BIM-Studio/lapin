@@ -23,7 +23,7 @@ import { arcAlias, chainTool, setChainMode } from '../core/chainTool';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
-import { BeamOffsetOption, ColumnOffsetOption, beamArgs, columnArgs } from './beamOptions';
+import { BeamOffsetOption, BeamSlopeOption, ColumnOffsetOption, beamArgs, columnArgs } from './beamOptions';
 import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePilePrefs } from './pileOptions';
 import { underFootingsArgs, underFootingsIds } from './piles';
 import { ask, numberField } from '../../shell/AskBox';
@@ -43,8 +43,9 @@ const column: ToolDef = {
   complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column'), ...columnArgs() }); },
 };
 const beam: ToolDef = chainTool({
-  id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><DimRefChoice /></>,
-  line: async (a, b, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...typeArg('beam'), ...beamArgs() }); },
+  id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><BeamSlopeOption /><DimRefChoice /></>,
+  // A straight beam takes the bar's End top or Slope (decision 3783); a curved one stays level (an arc cannot slope yet).
+  line: async (a, b, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...typeArg('beam'), ...beamArgs(a, b) }); },
   arc: async (a, b, p, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, ...typeArg('beam'), ...beamArgs() }); },
 });
 /** The old Curved beam: the Beam tool, in Arc. */

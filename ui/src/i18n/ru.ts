@@ -19112,6 +19112,14 @@ export const RU: Record<string, string> = {
   "Show the project map": "Показать карту проекта",
   "The levels, views and sheets as one tree in a window over the view: double-click opens, F2 renames, a view drags onto an open sheet.": "Уровни, виды и листы одним деревом в окне поверх вида: двойной щелчок открывает, F2 переименовывает, вид перетаскивается на открытый лист.",
   "Profile drawings open from the project browser.": "Чертежи профилей открываются из обозревателя проекта.",
+  // Sloped beams (docs/plan-slanted-members.md S1, decision 3783).
+  "End top": "Верх в конце",
+  "Top offset (end)": "Смещение верха (конец)",
+  "Beam slope": "Уклон балки",
+  "level beam": "горизонтальная балка",
+  "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Верх конца балки (второй щелчок), от верха её уровня, как смещение верха: пусто для горизонтальной балки. Только для прямой балки.",
+  "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Уклон балки от первого щелчка ко второму, в % или ° (25% или 14°): верх конца вычисляется для каждой балки. Пусто для горизонтальной балки.",
+  "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Уклон балки от начала к концу, вычисленный по двум смещениям верха: введите его в % или °, чтобы задать верх конца",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

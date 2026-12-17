@@ -44,6 +44,8 @@ public sealed class StructureAnalytical : IAnalyticalElements
             if (taper != null) section = taper.Mid(section);
             var z = Beams.Top(m, b) - full.Depth / 2;
             var pts = (curve.IsArc ? curve.Stations(0, curve.Length).Select(curve.PointAt) : [curve.Start, curve.End]).Select(p => p.At(z)).ToList();
+            // A sloped beam (decision 3781): its two ends each at its centre line there, half its vertical depth under its top.
+            if (Beams.SlopeOf(m, b) is { } slope) pts = [curve.Start.At(slope.TopAt(curve.Start) - slope.VerticalDepth / 2), curve.End.At(slope.TopAt(curve.End) - slope.VerticalDepth / 2)];
             into.Frames.Add(new AnalyticalFrame(b.Id, b.Name, b.Class, "beam", AnalyticalKinds.Beams, pts, Vec3.UnitZ, SectionOf(m, b, section, "Beam", taper), material,
                 Spatial.StoreyOf(m, b.Id)?.Id, section.Depth, section.Width, Mirrored: b.Bool("flipped"),
                 Note: curve.IsArc ? $"curved: {pts.Count - 1} chords, at most 1 mm off the arc" : taper != null ? TaperNote(section) : null));

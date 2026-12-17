@@ -17,6 +17,24 @@ The **Structure** tab holds the frame and the foundations.
 
 **Changing a column's or a beam's type and size.** Select it: **Properties → Model (3D) → Structure** has its **Type** (several selected change together) and its material. Its section's size belongs to its type: **Structure types…** beside the list changes it for every element of the type, or makes a new type for this one.
 
+## Sloped beams
+
+A beam may slope: give its end a top of its own. Raking concrete beams under a roof's rafters, an attic's frame, a portal's sloped beam are drawn with the same **Beam** tool, in plan.
+
+- **In the tool's bar**: **End top** is the top of the beam's end (your second click), measured as **Top offset** is, from the top of its level; blank keeps the beam level. Or type its **Slope**, in % or ° (`25%`, `14°`): the end's top is worked out for each beam you draw, rising from the first click to the second (a negative slope falls). Setting one clears the other; both are kept on this computer.
+- **In Properties**: **Top offset** is the start's, **Top offset (end)** the end's (empty it to make the beam level again); **Slope** shows the slope worked out from the two and its length in plan, and takes a new one in % or °: each selected beam takes its own end top from its own length, in one undo step. **Reference line** says which line of the section the heights give: its **top** (the usual), its **center** or its **bottom** (handy when the beam sits on a sloped soffit).
+- **The section stays square to the beam**, as a cast raking beam is: a 250 × 400 beam is 400 deep across its slope, so it is deeper measured plumb (400 / cos α). Its sides stay plumb, and **its ends are cut plumb**: two halves meeting at a ridge meet on a vertical face, and corners and T joins with other beams in plan work as for level beams.
+- **Columns**: a sloped beam stops at the face of a column it meets at its own height there, as a level beam does.
+- **Quantities** take the **true length** along the slope: a beam 6 m long in plan rising 1.5 m is 6.185 m long, and its volume is its section times that length.
+- **IFC**: the beam is an IfcBeam whose axis runs in space (a 3D line through its two ends) and whose body is its profile swept along the slope and cut plumb at its ends; its end top travels in its `Lapin_Intent` set, so Lapin reads it back as the same sloped beam.
+- Not yet: a **curved** beam cannot slope (it stays level at its start's height, and Properties says why), and a steel beam's end cuts, taper and holes are not built on a sloped beam. Placing beams in sections and elevations, under a roof, and leaning columns come next.
+
+![Two raking beams meeting at a ridge between two columns](shots/structure-sloped-beam-3d.webp)
+
+![A sloped beam's Slope in Properties](shots/structure-sloped-beam-properties.webp)
+
+![The Beam tool's End top and Slope](shots/structure-sloped-beam-tool.webp)
+
 ## Trusses and frames from lines
 
 Draw a truss (or any frame of members: bracing, a lattice girder, a pergola's frame) as lines, give the lines profiles, and Lapin makes it one element.
