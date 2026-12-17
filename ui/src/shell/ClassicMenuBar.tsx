@@ -25,7 +25,7 @@ import { useLayoutStyle } from '../app/layoutStyle';
 import { MenuSub } from './MenuSub';
 import { setMenu, useMenuOpen, useOpenMenuId } from './openMenu';
 import { HelpMenu } from './HelpMenu';
-import { builtLayoutParts } from './layoutParts';
+import { builtLayoutParts } from './layoutBuilt';
 import { buildClassicMenus, isHead, isSep, itemsOf, mnemonics, type ClassicEntry, type ClassicItem, type ClassicMenu } from './classicMenuModel';
 
 const idOf = (m: string) => `classic:${m}`;
