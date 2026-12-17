@@ -61,7 +61,7 @@ public class FootingDesignTests
     [Fact]
     public void A_pressing_combination_with_its_resultant_past_the_base_stays_in_the_result_as_not_verified()
     {
-        // 2.00 × 2.00 m pad: eL = 1.10 m is past L/2 = 1.00 m, where no effective length is left (EN 1997-2 Annex 1). The first load
+        // 2.00 × 2.00 m pad: eL = 1.10 m is past L/2 = 1.00 m, where no effective length is left (EN 1997-1 Annex D). The first load
         // alone gives a finished check; with the second beside it the footing reads not verified and names the combination.
         var fine = new FootingLoad("uls/1", "Centred", 1000, 0, 0);
         var past = new FootingLoad("uls/2", "Far out", 1000, 1.1, 0);
@@ -282,7 +282,7 @@ public class FootingDesignTests
     public void A_profile_that_names_its_own_norm_is_cited_by_the_concrete_clauses_of_every_footing_check()
     {
         // Third review of the footing pull request: the concrete clauses cite the norm of the project's NDP profile, finished or not
-        // (docs/plan-fem.md §12.3); the guide's and EN 1997-2's references stay as they are.
+        // (docs/plan-fem.md §12.3); the guide's and EN 1997-1's references stay as they are.
         var une = new ConcreteNdp("test-footing-norm", "Test: UNE EN 1992-1-1", Norm: "UNE EN 1992-1-1:2013");
         var c = C25 with { Ndp = une };
         var pressed = new FootingLoad("uls/1", "One", 1000, 0, 0);
@@ -296,7 +296,7 @@ public class FootingDesignTests
         Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.2", Get(FootingDesign.Check(Pad, [new FootingLoad("uls/2", "Up", -5, 0, 0)], c).Checks, "footing.tension").Clause);
         var past = FootingDesign.Check(Pad, [new FootingLoad("uls/3", "Far out", 1000, 1.1, 0)], c).Checks;
         Assert.Equal("UNE EN 1992-1-1:2013 9.8.2.2", Get(past, "footing.tension").Clause);
-        Assert.Equal("EN 1997-2 Annex 1", Get(past, "footing.outside").Clause);
+        Assert.Equal("EN 1997-1 Annex D", Get(past, "footing.outside").Clause);
     }
 
     [Fact]

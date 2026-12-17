@@ -61,7 +61,7 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     {
         // Issue 120's footing stage: a 2.00 × 2.00 × 0.80 m pad under each corner column (300 × 300) of the frame, of C25/30. Its soil
         // pressure is the ULS reaction of the column foot plus the footing's own weight, over the effective area of the moment about the
-        // base (EN 1997-2 Annex 1, the JRC's §4.2.1.1); the critical section is x = b/2 − 0.35 a from the edge with a the column's 0.30 m.
+        // base (EN 1997-1 Annex D, the JRC's §4.2.1.1); the critical section is x = b/2 − 0.35 a from the edge with a the column's 0.30 m.
         var t = AnalysisRunTests.Frame6x4(footings: false);
         var f = t.F;
         var type = (string)f.Run("structure.createPadType", new JsonObject

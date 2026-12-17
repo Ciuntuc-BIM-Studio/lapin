@@ -5,7 +5,7 @@ using Lapin.Platform.Analysis;
 namespace Lapin.Analysis.Design;
 
 /// <summary>
-/// The soil pressure of a footing carrying <c>N</c> over the effective area of EN 1997-2 Annex 1: σ = N / (L' B'), L' = L − 2 eL,
+/// The soil pressure of a footing carrying <c>N</c> over the effective area of EN 1997-1 Annex D: σ = N / (L' B'), L' = L − 2 eL,
 /// B' = B − 2 eB (the JRC's worked example, "Eurocode 2: design of concrete buildings", §4.2.1.1, page 107).
 /// </summary>
 public readonly record struct FootingPressure(double Sigma, double LEff, double BEff);
@@ -47,7 +47,7 @@ public static class FootingDesign
     public static double Weight(AnalyticalFooting f, double gamma = GammaG) => gamma * ConcreteWeight * f.Volume;
 
     /// <summary>
-    /// σ = N / (L' B') over the effective area (EN 1997-2 Annex 1). Null when N does not press the footing on the soil (uplift),
+    /// σ = N / (L' B') over the effective area (EN 1997-1 Annex D). Null when N does not press the footing on the soil (uplift),
     /// or the resultant falls outside the base (an effective length or width of nothing).
     /// </summary>
     public static FootingPressure? SoilPressure(double n, double l, double b, double eL, double eB)
@@ -212,7 +212,7 @@ public static class FootingDesign
             // A strip gives a load for each of its stations, and the message counts combinations.
             var (outsideCombinations, pressedCombinations) = (outside.Select(x => x.Key).Distinct().Count(), pressed.Select(x => x.Key).Distinct().Count());
             var worstOut = outside.MaxBy(x => Math.Max(Math.Abs(x.EL) / f.Length, Math.Abs(x.EB) / f.Width))!;
-            checks.Add(new Check("footing.outside", "Footing: resultant past the base", "EN 1997-2 Annex 1", 0,
+            checks.Add(new Check("footing.outside", "Footing: resultant past the base", "EN 1997-1 Annex D", 0,
                 [new("combinations", outsideCombinations, ""), new("NEd", worstOut.N, "kN"), new("eL", worstOut.EL, "m"), new("eB", worstOut.EB, "m")],
                 $"{outsideCombinations} of the {pressedCombinations} combinations that press the footing on the soil put their resultant at or past the base's edge (e ≥ L/2 or B/2), where no effective area is left: not verified. The worst is {worstOut.Name}.", false)
                 { Combination = worstOut.Key, CombinationName = worstOut.Name });

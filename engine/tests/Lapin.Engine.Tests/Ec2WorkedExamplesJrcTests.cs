@@ -9,7 +9,7 @@ namespace Lapin.Engine.Tests;
 /// design of concrete buildings", §3.2.1.1-3.2.1.3, printed pages 53-58: the continuous T-beam of axis 2, web 250 mm,
 /// h 500 mm, d 372 mm, span 7125 mm, a 5750 mm bay each side (b_1 = b_2 = 2875 mm), C25/30. The b_eff the report derives at
 /// mid-span (2611 mm, page 54) and the sagging and hogging reinforcement it gets from it (pages 57-58), and §3.2.1.5's slab
-/// strip (page 66), whose arm runs above 0.95 d. And §4.2.1.1, pages 107-110, the footing B-2: the soil pressure of EN 1997-2
+/// strip (page 66), whose arm runs above 0.95 d. And §4.2.1.1, pages 107-110, the footing B-2: the soil pressure of EN 1997-1
 /// Annex 1, the tension force of EN 1992-1-1 9.8.2.2 and its bars, and Table 4.1.2 (page 104)'s anchorage lengths of footings.
 /// </summary>
 public class Ec2WorkedExamplesJrcTests
@@ -369,7 +369,7 @@ public class Ec2WorkedExamplesJrcTests
     [Fact]
     public void Clause_9_8_2_2_a_rectangular_pad_with_eccentric_load_takes_the_effective_area_and_its_worse_direction()
     {
-        // A 2.50 × 2.00 m pad under a 500 × 400 mm column, the JRC's NEd and depth, with eL = 0.30 m and eB = 0.10 m (EN 1997-2 Annex 1):
+        // A 2.50 × 2.00 m pad under a 500 × 400 mm column, the JRC's NEd and depth, with eL = 0.30 m and eB = 0.10 m (EN 1997-1 Annex D):
         // L' = 2.50 − 0.60 = 1.90 m, B' = 2.00 − 0.20 = 1.80 m, σEd = 5780.18/(1.90 · 1.80) = 1690.11 kN/m², σ'Ed = 1663.11 kN/m².
         // Along the length (the span L = 2.50 m, across B' = 1.80 m): x = 1.25 − 0.35 · 0.5 = 1.075 m, Fs,max = σ'Ed B' x²/(2 zi) with zi 0.6624 m
         // = 2611.3 kN, As = 6006 mm², 30 Ø16; across the width (the span B = 2.00 m, across L' = 1.90 m): x = 1.00 − 0.35 · 0.4 = 0.86 m,
