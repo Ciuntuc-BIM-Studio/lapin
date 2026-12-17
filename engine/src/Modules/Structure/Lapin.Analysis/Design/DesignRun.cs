@@ -46,6 +46,18 @@ public sealed record SurfaceDesign(string Group, string SourceId, string Name, s
     public double Utilisation => Governing?.Utilisation ?? 0;
 }
 
+/// <summary>
+/// A pad or strip footing's checks (EN 1992-1-1 9.8.2): its base, the bottom steel each direction needs (m², as the whole bars of
+/// the project's diameter that cover it) and its checks.
+/// </summary>
+public sealed record FootingChecked(string SourceId, string Name, string Kind, string? StoreyId, double Length, double Width, double Height, List<Check> Checks, double[] As, int[] Bars)
+{
+    public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation);
+    public double Utilisation => Governing?.Utilisation ?? 0;
+    /// <summary>Every check was done: one a footing could not verify (no pressing combination, a resultant past the base, a footing no deeper than its cover) leaves it not verified, whatever else passed.</summary>
+    public bool Done => Checks.All(c => c.Done);
+}
+
 /// <summary>A masonry (or concrete) wall's forces at its foot, middle and head in the governing combinations, and its checks.</summary>
 public sealed record WallDesign(string Group, string SourceId, string Name, string Material, string? StoreyId, string Direction, double Length, double Thickness, double Height,
     List<WallForceSet> Sets, List<Check> Checks, MasonryWall? Wall, List<string> Notes)
@@ -64,6 +76,8 @@ public sealed class DesignRun
     public List<MemberDesign> Members { get; } = [];
     public List<SurfaceDesign> Surfaces { get; } = [];
     public List<WallDesign> Walls { get; } = [];
+    /// <summary>The pad and strip footings (EN 1992-1-1 9.8.2), each checked in the ultimate combinations of its reactions.</summary>
+    public List<FootingChecked> Footings { get; } = [];
     public List<string> Notes { get; } = [];
     /// <summary>The project's best practices as its rule pack lists them (§12.12), and each against the design as it stands.</summary>
     public IReadOnlyList<BestPracticeRuleSection.Rule> BestPracticeRules { get; private set; } = [];
@@ -98,6 +112,8 @@ public sealed class DesignRun
     }
 
     readonly Dictionary<string, (StructuralMaterial Mat, Entity Entity)?> _materials = [];
+    /// <summary>The project's concrete NDP profile, which names the concrete standard of the run (the Código Estructural under <c>es</c>).</summary>
+    ConcreteNdp _concreteNdp = ConcreteNdp.RecommendedProfile;
     /// <summary>The wall checkers modules add, by material kind (docs/plan-earth-buildings.md S1).</summary>
     Dictionary<string, IWallChecker> _checkers = [];
     /// <summary>Whether a wall of this kind is checked: masonry, or a kind a module's checker takes.</summary>
@@ -120,9 +136,18 @@ public sealed class DesignRun
         if (!run.Ok) { Notes.Add("The analysis did not run: analysis.run says why."); return; }
         if (!run.Combinations.Any(c => UserCombinations.Ultimate(c.Kind))) { Notes.Add("There are no ULS combinations: nothing to check."); return; }
         Ok = true;
-        Notes.Add("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.");
         var project = DesignSettings.Project(m);
         var ndp = ConcreteNdp.Of(m, DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
+        _concreteNdp = ndp;
+        if (DesignStandards.ConcreteOf(project, ndp) == DesignStandards.Ec2SpainStandard)
+        {
+            // Spain's profile: the concrete is the Código Estructural's, not the Eurocodes' recommended values, and its own values
+            // are as indicative as CR 0's combination set (docs/plan-fem.md §12.3). XA3's wmax is Lapin's, not the guide's.
+            Notes.Add("Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes' recommended values and CR 6-2013; the signed design remains the engineer's.");
+            Notes.Add("Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry's application guide (2025) prints them, and XA3's wmax 0.1 mm Lapin's own (the guide's Table 7.1.1.a stops at XA2); yours to check against the edition in force.");
+        }
+        else
+            Notes.Add("Indicative checks (docs/plan-fem.md §12): the Eurocodes' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer's.");
         // A project keeps the profile it named even when the pack in use no longer lists it (it switched packs, or the profile was
         // removed): the checks then take the recommended values, which changes the reinforcement, so the run says so.
         if (project?[ConcreteNdp.Key] is JsonValue nv && nv.TryGetValue<string>(out var named) && named.Trim() is { Length: > 0 } stored
@@ -139,6 +164,8 @@ public sealed class DesignRun
         try { Bars(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
         try { Shells(m, project); }
+        catch (CommandException ex) { Notes.Add(ex.Message); }
+        try { CheckFootings(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
         try { Practices(m); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
@@ -188,7 +215,7 @@ public sealed class DesignRun
     /// </summary>
     void StandardNotes(IModelView m, JsonObject? project)
     {
-        var concrete = ConcreteStandard = DesignStandards.ConcreteOf(project);
+        var concrete = ConcreteStandard = DesignStandards.ConcreteOf(project, _concreteNdp);
         var steel = SteelStandard = DesignStandards.SteelOf(project);
         foreach (var s in new[] { concrete, steel }.Where(s => s.Key is DesignStandards.Aci318 or DesignStandards.Aisc360))
             Notes.Add($"{(s.Material == "concrete" ? "Concrete" : "Steel")}: {s.Edition}, indicative: {s.Checks}. Not checked: {s.NotChecked}.");
@@ -217,7 +244,7 @@ public sealed class DesignRun
         var serviceDefault = (int)(DesignSettings.Num(project, "serviceClass") ?? 1);
         var cv = Values(m, project);
         if (DesignSettings.Fyk(m, project, cv.Fyk).Note is { } fykNote) Notes.Add(fykNote);
-        var concreteStd = DesignStandards.ConcreteOf(project);
+        var concreteStd = DesignStandards.ConcreteOf(project, _concreteNdp);
         var steelStd = DesignStandards.SteelOf(project);
         var unchecked_ = new HashSet<string>();
         var alphaMembers = 0;
@@ -496,7 +523,7 @@ public sealed class DesignRun
         return d with
         {
             Fyk = DesignSettings.Fyk(m, project, d.Fyk).Fyk, Cover = DesignSettings.Num(project, "cover") ?? d.Cover, Bar = DesignSettings.Num(project, "bar") ?? d.Bar,
-            Stirrup = DesignSettings.Num(project, "stirrup") ?? d.Stirrup, GammaC = DesignSettings.Num(project, "gammaC") ?? ndp.GammaC,
+            Stirrup = DesignSettings.Num(project, "stirrup") ?? d.Stirrup, FootingCover = DesignSettings.Num(project, "footingCover") ?? d.FootingCover, GammaC = DesignSettings.Num(project, "gammaC") ?? ndp.GammaC,
             GammaS = DesignSettings.Num(project, "gammaS") ?? ndp.GammaS, AlphaCc = DesignSettings.Num(project, "alphaCc") ?? ndp.AlphaCc,
         };
     }
@@ -1689,6 +1716,50 @@ public sealed class DesignRun
         return best;
     }
 
+    // ------------------------------------------------------------ footings
+
+    /// <summary>
+    /// The pad and strip footings of the analytical model (EN 1992-1-1 9.8.2, <see cref="FootingDesign"/>): each takes the
+    /// reactions of the nodes it holds in the ultimate combinations as its soil pressure. A footing on piles or springs, of a
+    /// material without fck, or under ACI 318 (not in this stage) is left out with a note saying why; one under a wall held as a line support (S1) stays, not verified.
+    /// </summary>
+    void CheckFootings(IModelView m, JsonObject? project)
+    {
+        // The footings the nodes stand in first, then those no node stands in (a pad away from every column), which the loop below names as holding none of the model.
+        var supports = Run.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Concat(Run.Problem.Model.GroundSupports)
+            .Where(s => s.ForFrame == null && (s.Footing != null || s.FootingLeftOut != null)).Distinct().ToList();
+        if (supports.Count == 0) return;
+        if (DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318)
+        {
+            Notes.Add("Footings: ACI 318-25's (Chapter 13) are not in this stage: not verified.");
+            return;
+        }
+        var cv = Values(m, project);
+        var left = new List<string>();
+        foreach (var s in supports)
+        {
+            if (s.Footing is not { } f) { left.Add($"{s.Name} ({s.FootingLeftOut})"); continue; }
+            if (MaterialOf(m, f.MaterialId) is not { } mm || mm.Mat.Kind != "concrete") { left.Add($"{s.Name} (not concrete)"); continue; }
+            if (mm.Mat.Fc is not { } fc) { left.Add($"{s.Name} (no fck: {mm.Mat.Name})"); continue; }
+            if (s.Piles is { Count: > 0 } || s.PilesWithoutSpring) { left.Add($"{s.Name} (on piles)"); continue; }
+            if (SupportSettings.Of(m.Get(s.SourceId)) != null) { left.Add($"{s.Name} (on springs)"); continue; }
+            var sets = Run.UlsReactions(s);
+            if (sets.Count == 0) { left.Add($"{s.Name} (holds none of the model)"); continue; }
+            var r = FootingDesign.Check(f, FootingDesign.Loads(s, sets), cv with { Fck = fc.Value });
+            // A wall analysed as in S1 is a line support whose own weight goes straight to it, outside the solver's loads: the reactions are short of it.
+            if (Run.Problem.HoldsLineWall(s))
+                r.Checks.Add(new Check("footing.wall", "Footing: the wall's weight", $"{cv.Ndp.Norm} 9.8.2", 0, [],
+                    "The footing stands under a wall that the analysis holds as a line support (not a shell): the wall's own weight goes straight to it and is not in the reactions, so the soil's pressure is short of it: not verified. Analyse the walls as shells (analysis.setOptions shells) to check this footing.", false));
+            Footings.Add(new FootingChecked(s.SourceId, s.Name, f.Kind, Spatial.StoreyOf(m, s.SourceId)?.Id, f.Length, f.Width, f.Height, r.Checks, r.As, r.Bars));
+        }
+        // Footings of one kind repeat under every column: one entry with the count, not the same words four times.
+        var names = left.GroupBy(x => x).Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key).ToList();
+        if (left.Count > 0)
+            Notes.Add($"Footings not checked: {string.Join(", ", names.Take(8))}{(names.Count > 8 ? "…" : "")}. A footing is checked when its concrete has a compressive strength (Manage → Materials → Data, or a class in its name) and it stands on the ground without piles or springs, whose pressure is theirs.");
+        if (Footings.Count > 0)
+            Notes.Add("Footings: the bottom steel and its anchorage by EN 1992-1-1 9.8.2 (a stepped pad by its lowest step), from the reactions as the soil pressure, indicative; the soil's bearing capacity (EN 1997), the footing's shear and punching (6.2, 6.4) and its top steel are not checked.");
+    }
+
     // ------------------------------------------------------------ JSON
 
     static JsonObject Gov(Check? c) => c == null ? new JsonObject() : new JsonObject
@@ -1719,6 +1790,11 @@ public sealed class DesignRun
             ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = x.Material, ["storeyId"] = x.StoreyId,
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
         }).ToArray());
+        o["footings"] = new JsonArray(Footings.Where(x => Takes("concrete", x.StoreyId)).Select(x => (JsonNode)new JsonObject
+        {
+            ["id"] = x.SourceId, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = "concrete", ["kind"] = x.Kind, ["storeyId"] = x.StoreyId,
+            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
+        }).ToArray());
         // The notices of the modules whose walls are listed (an experimental module's), for every table and colouring to show.
         o["notices"] = Strings(_checkers.Values.Where(c => c.Notice != null && Walls.Any(w => w.Material == c.Kind)).Select(c => c.Notice!));
         o["bestPracticeRules"] = BestPracticeRules.Count;
@@ -1748,7 +1824,8 @@ public sealed class DesignRun
         var ms = Members.Where(x => x.Id == id || x.SourceId == id).ToList();
         var ss = Surfaces.Where(x => x.Group == id || x.SourceId == id).ToList();
         var ws = Walls.Where(x => x.Group == id || x.SourceId == id).ToList();
-        if (ms.Count == 0 && ss.Count == 0 && ws.Count == 0) throw new CommandException("That element is not checked (not a bar, slab or wall of the analysis, or of a material without rules).");
+        var fs = Footings.Where(x => x.SourceId == id).ToList();
+        if (ms.Count == 0 && ss.Count == 0 && ws.Count == 0 && fs.Count == 0) throw new CommandException("That element is not checked (not a bar, slab, wall or footing of the analysis, or of a material without rules).");
         return new JsonObject
         {
             ["id"] = id, ["indicative"] = true,
@@ -1764,6 +1841,13 @@ public sealed class DesignRun
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
             }).ToArray()),
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),
+            ["footings"] = new JsonArray(fs.Select(x => (JsonNode)new JsonObject
+            {
+                ["id"] = x.SourceId, ["name"] = x.Name, ["material"] = "concrete", ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
+                ["length"] = Math.Round(x.Length, 3), ["width"] = Math.Round(x.Width, 3), ["height"] = Math.Round(x.Height, 3),
+                ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()),
+                ["reinforcement"] = new JsonObject { ["asL"] = Math.Round(x.As[0] * 1e4, 3), ["asB"] = Math.Round(x.As[1] * 1e4, 3), ["barsL"] = x.Bars[0], ["barsB"] = x.Bars[1], ["unit"] = x.Kind == "strip" ? "cm²/m (bars: whole bars of the project's diameter, per metre of the strip)" : "cm² (bars: whole bars of the project's diameter)" },
+            }).ToArray()),
         };
     }
 

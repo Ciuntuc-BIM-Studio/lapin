@@ -217,6 +217,30 @@ public class NdpRuleSectionTests
     }
 
     [Fact]
+    public void A_profile_may_set_the_least_footing_bar_between_4_and_40_mm_and_the_checks_read_it()
+    {
+        var s = NdpRuleSection.Instance;
+        JsonObject One(JsonObject profile) => Profiles(profile);
+        JsonObject Value(double v) => One(new JsonObject { ["name"] = "spain", ["values"] = new JsonObject { ["footingBarMin"] = v } });
+        // 9.8.2.1(1): the bound is the bar a footing may take, 4 to 40 mm; a value outside is refused with why.
+        Assert.Contains("between 4 and 40", Assert.Throws<CommandException>(() => s.Check(Value(3))).Message);
+        Assert.Contains("between 4 and 40", Assert.Throws<CommandException>(() => s.Check(Value(41))).Message);
+        Assert.Equal(12, (double)s.Check(Value(12))["profiles"]![0]!["values"]!["footingBarMin"]!, 9);
+        // Through a project's pack the profile reads as the recommended one with that bar; one that sets none keeps 8 mm.
+        var f = LoadCaseTests.F();
+        var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Mine", ["activate"] = true })!["id"]!;
+        f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(
+                new JsonObject { ["name"] = "spain", ["values"] = new JsonObject { ["footingBarMin"] = 12 } },
+                new JsonObject { ["name"] = "plain" }),
+        });
+        Assert.Equal(12, ConcreteNdp.Of(f.Session.Reader.Model, "spain").FootingBarMin, 12);
+        Assert.Equal(8, ConcreteNdp.Of(f.Session.Reader.Model, "plain").FootingBarMin, 12);
+    }
+
+    [Fact]
     public void A_value_that_is_not_text_and_a_pair_of_angles_the_wrong_way_round_are_refused_with_why()
     {
         var s = NdpRuleSection.Instance;

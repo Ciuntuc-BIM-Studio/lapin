@@ -174,7 +174,8 @@ export function translate(text: string, lang: Lang = useLang.getState().lang, ct
   if (exact != null) return text.replace(core, exact);
   for (const [re, f] of patterns) {
     const m = re.exec(core);
-    if (m) return text.replace(core, f(m));
+    // A replacer function: a string would be read for $&, $$, $` and $', and a pattern's translation holds names the model's users typed.
+    if (m) { const out = f(m); return text.replace(core, () => out); }
   }
   return null;
 }

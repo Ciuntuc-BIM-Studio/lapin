@@ -47,12 +47,12 @@ describe('Spain\'s factor set, in the combinations tab and its notes (issue #120
   it('reads the set, the two kinds of permanent case and the notes the engine writes in Romanian and Spanish', () => {
     expect(translate('CTE DB SE (Spain)', 'ro')).toBe('CTE DB SE (Spania)');
     expect(translate('Earth pressure', 'ro')).toBe('Împingerea pământului');
-    expect(translate(note, 'ro')).toBe('„G3” este împingerea pământului: γ 1.35 nefavorabil și 0.7 favorabil (CTE DB SE (Spain)).');
-    expect(translate(plain, 'ro')).toBe('„G3” este presiunea apei, iar EN 1990 Annex A1, recommended nu îi dă coeficienți proprii: ia γG.');
+    expect(translate(note, 'ro')).toBe('„G3” este împingerea pământului: γ 1.35 nefavorabil și 0.7 favorabil (CTE DB SE (Spania)).');
+    expect(translate(plain, 'ro')).toBe('„G3” este presiunea apei, iar EN 1990 Anexa A1, valori recomandate nu îi dă coeficienți proprii: ia γG.');
     expect(translate('CTE DB SE (Spain)', 'es')).toBe('CTE DB SE (España)');
-    expect(translate(note, 'es')).toBe('„G3” es empuje del terreno: γ 1.35 desfavorable y 0.7 favorable (CTE DB SE (Spain)).');
+    expect(translate(note, 'es')).toBe('„G3” es empuje del terreno: γ 1.35 desfavorable y 0.7 favorable (CTE DB SE (España)).');
     // The note the engine writes when the project overrides the set's γ keeps the three values.
-    expect(translate(own, 'ro')).toBe('Orientativ: CTE DB SE (Spain), cu coeficienții proprii ai proiectului: γG,sup 1.4, γG,inf 0.8, γQ 1.5.');
+    expect(translate(own, 'ro')).toBe('Orientativ: CTE DB SE (Spania), cu coeficienții proprii ai proiectului: γG,sup 1.4, γG,inf 0.8, γQ 1.5.');
     expect(translate(own, 'es')).toMatch(/γG,sup 1\.4, γG,inf 0\.8, γQ 1\.5\.$/);
   });
 
@@ -61,6 +61,16 @@ describe('Spain\'s factor set, in the combinations tab and its notes (issue #120
     for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
       for (const phrase of ['CTE DB SE (Spain)', 'Earth pressure', 'Water pressure', sentence, note, plain, own]) expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).not.toBeNull();
   });
+
+  it('names the set in each language inside its notes too, never „(Spain)” left in English', () => {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const label = translate('CTE DB SE (Spain)', l)!;
+      for (const phrase of [note, own]) {
+        expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).toContain(label);
+        expect(translate(phrase, l), `${l}: ${phrase.slice(0, 40)}`).not.toContain('(Spain)');
+      }
+    }
+  });
 });
 
 describe('the part list\'s grain led by a panel edge (decision 3188)', () => {
@@ -68,6 +78,95 @@ describe('the part list\'s grain led by a panel edge (decision 3188)', () => {
     expect(translate('Along its left edge', 'ro')).toBe('În lungul laturii din stânga');
     for (const side of ['left', 'right', 'front', 'back', 'bottom', 'top'])
       for (const l of ['da', 'de', 'el', 'es', 'fr', 'it', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) expect(translate(`Along its ${side} edge`, l), `${l} ${side}`).not.toBeNull();
+  });
+});
+
+describe('the footing checks\' run notes and bar counts (EN 1992-1-1 9.8.2)', () => {
+  const list = 'Pad F1 (on piles), Pad F2 (no fck: Gravel), Strip S1 (a profile footing: its base is not a rectangle) ×2';
+  const notChecked = (names: string) => `Footings not checked: ${names}. A footing is checked when its concrete has a compressive strength (Manage → Materials → Data, or a class in its name) and it stands on the ground without piles or springs, whose pressure is theirs.`;
+  const ACI = "Footings: ACI 318-25's (Chapter 13) are not in this stage: not verified.";
+  const COVERAGE = "Footings: the bottom steel and its anchorage by EN 1992-1-1 9.8.2 (a stepped pad by its lowest step), from the reactions as the soil pressure, indicative; the soil's bearing capacity (EN 1997), the footing's shear and punching (6.2, 6.4) and its top steel are not checked.";
+
+  it('puts them into Romanian, the footings\' names staying as they are and each reason in Romanian', () => {
+    expect(translate('10 bars · 19.6 cm² required', 'ro')).toBe('10 bare · 19.6 cm² necesari');
+    expect(translate('4 bars/m · 4.48 cm²/m required', 'ro')).toBe('4 bare/m · 4.48 cm²/m necesari');
+    expect(translate(notChecked(list), 'ro')).toBe(
+      'Fundații neverificate: Pad F1 (pe piloți), Pad F2 (fără fck: Gravel), Strip S1 (o fundație de profil: baza ei nu e dreptunghi) ×2. O fundație se verifică dacă betonul ei are o rezistență la compresiune (Gestionare → Materiale → Date, sau o clasă în nume) și stă pe teren, fără piloți sau arcuri, care iau ele presiunea.');
+    expect(translate(ACI, 'ro')).toBe('Fundații: cele din ACI 318-25 (capitolul 13) nu sunt în această etapă: neverificate.');
+  });
+
+  it('leaves a footing\'s own name as it is when the name reads like a reason (review of the footing pull request)', () => {
+    // The names are the model's: "F1 (on piles)" is a footing's name whose reason is "(not concrete)", and the note keeps it.
+    const names = 'F1 (on piles) (not concrete), F2 (on springs) (on piles) ×2, F3 (not concrete) (on springs)';
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const note = translate(notChecked(names), l)!;
+      expect(note, l).toContain('F1 (on piles) (');
+      expect(note, l).toContain('F2 (on springs) (');
+      expect(note, l).toContain('F3 (not concrete) (');
+      expect(note, l).toContain('×2');
+      // The three reasons are the ones left to translate: none of them stands in English after its name.
+      expect(note.match(/\((?:not concrete|on piles|on springs)\)/g), l).toHaveLength(3);
+    }
+  });
+
+  it('puts a footing\'s name into the note as it was typed when the name holds a dollar sign (fourth review of the footing pull request)', () => {
+    // String.replace reads $&, $$, $` and $' in a replacement string: the translated note was put into the text as such, so a name
+    // like "P$&1" came out as the whole English note in its place.
+    const names = "P$&1 (on piles), P$$2 (on springs), P$'3 (not concrete), P$`4 (on piles)";
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const note = translate(notChecked(names), l)!;
+      for (const name of ['P$&1 (', 'P$$2 (', "P$'3 (", 'P$`4 (']) expect(note, `${l} ${name}`).toContain(name);
+      expect(note, l).not.toContain('Footings not checked');
+    }
+  });
+
+  it('counts the bars in the plural of Russian, Ukrainian, Polish and Lithuanian (third review of the footing pull request)', () => {
+    const bars = (count: number, l: 'ru' | 'uk' | 'pl' | 'lt') => translate(`${count} bars/m · 4.48 cm²/m required`, l)!;
+    // Russian and Ukrainian: 1 and 21 take the singular, 2–4 and 22–24 the few form, 5, 11–14 and 20 the many form.
+    expect(bars(21, 'ru')).toContain('21 стержень/m');
+    expect(bars(4, 'ru')).toContain('4 стержня/m');
+    expect(bars(12, 'ru')).toContain('12 стержней/m');
+    expect(bars(21, 'uk')).toContain('21 стрижень/m');
+    expect(bars(4, 'uk')).toContain('4 стрижні/m');
+    expect(bars(11, 'uk')).toContain('11 стрижнів/m');
+    // Polish: 1 pręt, 2–4 pręty, 5–21 prętów, 22–24 pręty.
+    expect(bars(1, 'pl')).toContain('1 pręt/m');
+    expect(bars(3, 'pl')).toContain('3 pręty/m');
+    expect(bars(10, 'pl')).toContain('10 prętów/m');
+    // Lithuanian: 1 strypas, 2–9 strypai, 10–20 strypų.
+    expect(bars(1, 'lt')).toContain('1 strypas/m');
+    expect(bars(3, 'lt')).toContain('3 strypai/m');
+    expect(bars(10, 'lt')).toContain('10 strypų/m');
+  });
+
+  it('translates the reason whole when a material\'s name has a bracket or a footing\'s name has a dash (third review of the footing pull request)', () => {
+    // The engine writes "(no fck: <material's name>)": a material named "Concrete (old)" closes its bracket before the reason's own,
+    // and a footing named "A — West" reads like a title and its subtitle to the pattern that splits those.
+    const names = 'A — West (no fck: Concrete (old)), B (no fck: Beton (Fundament)) ×2, C (on piles), D (a curved strip footing)';
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const note = translate(notChecked(names), l)!;
+      expect(note, l).not.toBeNull();
+      expect(note, l).toContain('A — West (');
+      expect(note, l).toContain('Concrete (old))');
+      expect(note, l).toContain('Beton (Fundament))');
+      expect(note, l).not.toMatch(/no fck|on piles|curved strip|Footings not checked|A footing is checked/);
+    }
+  });
+
+  it('puts them into every language', () => {
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const) {
+      const bars = translate('10 bars · 19.6 cm² required', l);
+      expect(bars, `${l} bars`).not.toBeNull();
+      expect(bars, `${l} bars`).not.toMatch(/bars|required/);
+      expect(bars, `${l} bars`).toContain('19.6 cm²');
+      const note = translate(notChecked('Pad F1 (on piles), Pad F2 (no fck: Gravel)'), l);
+      expect(note, `${l} not checked`).not.toBeNull();
+      expect(note, `${l} not checked`).toContain('Pad F1');
+      expect(note, `${l} not checked`).toContain('Gravel');
+      expect(note, `${l} not checked`).not.toMatch(/\(on piles\)|\(no fck/);
+      expect(translate(ACI, l), `${l} ACI`).not.toBeNull();
+      expect(translate(COVERAGE, l), `${l} coverage`).not.toBeNull();
+    }
   });
 });
 

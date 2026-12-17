@@ -17,7 +17,7 @@ Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = pow
   iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
   constraints, with elements dissociated on the fly.
 
-The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3817, 3818); U3–U8 not built.**
+The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3–U8 not built.**
 
 ## 1. The capability
 
@@ -410,7 +410,7 @@ Ionuț approved **every proposed answer** (the first option of each, marked "pro
 - Guide: `docs/user/commands.md` (and `ro/`), table generated from the same JSON; scene `commands`.
 - CPlane, Block (Save as part) and Dissociate are not words yet: their commands come with U2, U7 and U4.
 
-## 12. U2 as built (17.12.2026, decisions 3817, 3818)
+## 12. U2 as built (17.12.2026, decisions 3822, 3823)
 
 - **One rule for a face's plane.** `RefPlanes.Find` (a reference plane lying in that plane, facing its way) and `RefPlanes.OnFacePlane` (found, else made, named *<element>, <side> face* and marked `onFace`) moved from Studio into the platform; `studio.onFace` uses them, and `view.create {kind: plane, reuse: true}` answers an equal plane (`{id, name, reused: true}`, no undo step) for every way of making one (a face, three points, a view's plane with an offset, a point and a normal). A pick on an element's named face takes the face's own normal and is put on its plane (`Views.OnNamedFace`), so a mesh's rounding gives the same plane. Without `reuse`, `view.create` makes a plane each time, as scripts expect.
 - **`Views.PlaneNow`**: `PlaneOf`, and an elevation's plane where it is drawn even before it is fixed (`ElevationPlaneNow`); `view.create {fromView}` reads it, so CPLANE View or Elevation on an unfixed elevation works without fixing it.
@@ -419,6 +419,6 @@ Ionuț approved **every proposed answer** (the first option of each, marked "pro
 - **CPLANE / WP / CPlane** (`ui/src/viewport/cplane.ts`, word in `vocabulary.json`): Face, 3Point (clicks on the model in 3D, a new `Step.model` input), View (3D: square to the camera through its target; 2D: the view's own plane), Elevation (North/South/East/West), Offset (from the plane drawn on now), World (Top: the storey's level; Front, Right: through the origin, named so), Named (by name or number), Previous, Auto (Enter). In 3D the plane becomes the named work plane (`cplane: true`, kept until ×); in a 2D view the plane made is opened, as REFPLANE does.
 - **One chip** in 3D (`data-workplane` auto | named | sketch): *Work plane: <name> · Auto | Named | Sketch*, with Pick a face (now naming the face's plane, found again), Finish sketch for a Studio sketch, Look at plane, Open in 2D, and × (let go). Studio's own sketch bar stays for its Sketch on face and Sketch on plane boards; the auto and CPLANE planes are not boards, and a move in 3D stays the 3D move while one is active (`sketchPlaneOpen`).
 - Studio's **Plane on face** and **Plane by 3 points** pass `reuse`; Studio → Work planes gains **Work plane (CPLANE)** and **Purge unused planes**, also in Manage → Settings (a dialog with a tick per plane, the plane drawn on now and the view in front left unticked).
-- `session.catalogue` serves the vocabulary (`words`) from the embedded `catalogue.json` (decision 3818; the engine change U1 left).
+- `session.catalogue` serves the vocabulary (`words`) from the embedded `catalogue.json` (decision 3823; the engine change U1 left).
 - No upgrade: nothing stored changes shape (an `onFace` field was already Studio's). The planes Pick a face duplicated before stay until the user purges them.
 

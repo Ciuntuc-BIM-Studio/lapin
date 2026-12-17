@@ -47,7 +47,8 @@ public static class ConcreteNdpAnnexes
         PunchK: 1.5,
         // Table 7.1.1.a (page 104): wmax of the exposure classes, reinforced members under the quasi-permanent combination. X0 and
         // XC1 0.4 mm, XC2 to XC4 0.3 mm; XS1, XS2, XD1 to XD3 and XA1 0.2 mm; XS3 and XA2 0.1 mm. The table's rows stop at XA2, so
-        // XA3 takes 0.1 mm, the strictest it gives: a class more aggressive than XA2 cannot be looser.
+        // XA3 takes 0.1 mm, the strictest it gives: a class more aggressive than XA2 cannot be looser. That 0.1 mm is Lapin's
+        // indicative value, not the guide's: the run's notes say so, and the project is to verify it.
         WmaxX0: 0.4, WmaxXc1: 0.4, WmaxXc2: 0.3, WmaxXc3: 0.3, WmaxXc4: 0.3,
         WmaxXd1: 0.2, WmaxXd2: 0.2, WmaxXd3: 0.2, WmaxXs1: 0.2, WmaxXs2: 0.2, WmaxXs3: 0.1,
         WmaxXa1: 0.2, WmaxXa2: 0.1, WmaxXa3: 0.1,
@@ -57,5 +58,8 @@ public static class ConcreteNdpAnnexes
         // coefficient is not an NDP (the guide gives it by the member's age and size): the indicative 2.0 stays.
         // Left at the recommended values because the guide prints none: 6.2.2's σcp coefficient, 3.1.6(2)'s αct, 6.2.4's flange
         // shear k and cot θf, the internal tie's force and the lever arm's cap.
-        DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0);
+        DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0,
+        // §9.6 (page 148): "En cimientos, el diámetro mínimo de barra que puede emplearse es φ = 12 mm", where 9.8.2.1(1)
+        // recommends 8 mm.
+        FootingBarMin: 12);
 }

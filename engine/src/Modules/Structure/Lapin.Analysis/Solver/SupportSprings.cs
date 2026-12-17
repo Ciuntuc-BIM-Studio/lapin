@@ -27,6 +27,7 @@ public sealed partial class StructuralProblem
     void SupportSprings(IModelView m)
     {
         var p = Problem;
+        RecordHolders();
         var settings = new Dictionary<string, SupportSettings?>();
         SupportSettings? Of(string id) => settings.TryGetValue(id, out var s) ? s : settings[id] = SupportSettings.Of(m.Get(id));
         // A support on springs: its own (analysisSupport), else the piles that carry it (decision 1027).
@@ -37,7 +38,7 @@ public sealed partial class StructuralProblem
             for (var n = 0; n < p.Nodes.Count; n++)
             {
                 if (p.Held[n] == null) continue;
-                var sup = anode.TryGetValue(n, out var a) && a.Support is { } own ? own : supports.FirstOrDefault(s => s.ForFrame == null && Under(s, p.Nodes[n]));
+                var sup = HoldingSupport(n, anode, supports);
                 if (sup == null || !supports.Contains(sup)) continue;
                 if (!nodesOf.TryGetValue(sup, out var list)) nodesOf[sup] = list = [];
                 list.Add(n);
@@ -233,6 +234,45 @@ public sealed partial class StructuralProblem
         var (jxx, jyy, jxy) = (ixx / 12, iyy / 12, ixy / 24);
         return (Math.Abs(a), Math.Abs(jxx - a * yc * yc), Math.Abs(jyy - a * xc * xc), Math.Sign(a) * (jxy - a * xc * yc));
     }
+
+    /// <summary>The support that holds a node: the one its analytical node carries, else the first of <paramref name="supports"/> under it (a shell wall's foot along a strip).</summary>
+    AnalyticalSupport? HoldingSupport(int n, Dictionary<int, ANode> analyticalNode, IEnumerable<AnalyticalSupport> supports) =>
+        analyticalNode.TryGetValue(n, out var a) && a.Support is { } own ? own : supports.FirstOrDefault(s => s.ForFrame == null && Under(s, Problem.Nodes[n]));
+
+    Dictionary<AnalyticalSupport, List<int>> _held = [];
+
+    /// <summary>
+    /// Which nodes each support holds, noted before the springs go on: a slab on Winkler's bed holds its own nodes' ux and uy
+    /// (and gives them a spring) after this, and those nodes are the slab's, not the footing's under or beside it that the 2 m
+    /// above its top would reach.
+    /// </summary>
+    void RecordHolders()
+    {
+        var held = new Dictionary<AnalyticalSupport, List<int>>();
+        // The ground supports come after those the nodes carry: a strip whose both ends are steel column bases carries no node, and the
+        // wall's foot nodes between the ends (restrained like them) are found under it only through this list.
+        var supports = Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().Concat(Model.GroundSupports).Distinct().ToList();
+        var anode = NodeIndex.ToDictionary(x => x.Value, x => x.Key);
+        for (var n = 0; n < Problem.Nodes.Count; n++)
+        {
+            if (Problem.Held[n] == null || HoldingSupport(n, anode, supports) is not { } sup) continue;
+            if (!held.TryGetValue(sup, out var list)) held[sup] = list = [];
+            list.Add(n);
+            // A steel column's base holds the node in the footing's place, and the footing still carries what the base gives.
+            if (anode.TryGetValue(n, out var a) && a.Footing is { } footing && !ReferenceEquals(footing, sup))
+            {
+                if (!held.TryGetValue(footing, out var under)) held[footing] = under = [];
+                under.Add(n);
+            }
+        }
+        _held = held;
+    }
+
+    /// <summary>The solver's nodes a support holds (the footing checks read their reactions): its own under the columns it carries, and a shell wall's foot along it.</summary>
+    public IReadOnlyList<int> NodesHeldBy(AnalyticalSupport support) => _held.TryGetValue(support, out var nodes) ? nodes : [];
+
+    /// <summary>Whether a support holds a node of a wall that is a line support in S1: that wall's own weight is not in the reactions the support gives.</summary>
+    public bool HoldsLineWall(AnalyticalSupport support) => NodesHeldBy(support).Any(LineWallNodes.Contains);
 
     /// <summary>Whether a support's footprint or strip is under a point (as the analytical model finds the feet it holds).</summary>
     static bool Under(AnalyticalSupport s, Vec3 at)
