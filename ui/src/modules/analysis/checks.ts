@@ -338,6 +338,20 @@ export function parseDesignValue(text: string): number | null | undefined {
   return Number.isFinite(v) ? v : undefined;
 }
 
+/** The range of each rib value of a slab that analysis.setDesign takes (DesignSettings.Numbers); the engine refuses a number outside it. */
+export const RIB_RANGE = {
+  ribSpacing: [0.1, 3], ribWidth: [0.02, 1], ribFlange: [0.02, 0.5], ribAngle: [0, 180], ribSpan: [0.5, 50], ribTransverse: [0.1, 50],
+} as const;
+export type RibKey = keyof typeof RIB_RANGE;
+
+/** A typed rib value: as {@link parseDesignValue}, with a number outside the engine's range not applied (undefined), so the field goes back to its saved value. */
+export function parseRibValue(key: RibKey, text: string): number | null | undefined {
+  const v = parseDesignValue(text);
+  if (v == null) return v;
+  const [min, max] = RIB_RANGE[key];
+  return v >= min && v <= max ? v : undefined;
+}
+
 export const SYSTEM_LABEL: Record<string, string> = {
   simple: 'Simply supported', end: 'End span', interior: 'Interior span', cantilever: 'Cantilever', flat: 'Flat slab',
 };

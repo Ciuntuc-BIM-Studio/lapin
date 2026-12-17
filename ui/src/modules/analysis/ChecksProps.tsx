@@ -8,8 +8,8 @@ import { useResults } from './useResults';
 import { useAnalysis } from './hooks';
 import { Field, UtilisationBar } from './ChecksSection';
 import {
-  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, SYSTEM_LABEL, valuesText,
-  type AskedChecks, type BarReinforcementDto, type DesignOptionsDto, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
+  barReinforcementText, checksOf, footingReinforcementText, formatArea, formatLength, lengthSource, LAYERS, LAYER_LABEL, ownDesign, parseDesignValue, parseRibValue, SYSTEM_LABEL, valuesText,
+  type AskedChecks, type BarReinforcementDto, type DesignOptionsDto, type RibKey, type ElementCheckDto, type ElementChecksDto, type FootingReinforcementDto, type LengthAxisDto, type LengthsDto, type ReinforcementLayersDto,
 } from './checks';
 import { BAR_CLASSES } from './results';
 
@@ -166,15 +166,15 @@ function RibFields({ node }: { node: NodeDto }) {
   const ids = selectionWith(node, (n) => n.type === 'IfcSlab');
   const o = useAnalysis<DesignOptionsDto>('analysis.designOptions');
   const set = (key: string, v: number | string | null) => void execute('analysis.setDesign', { ids, [key]: v });
-  const num = (key: 'ribSpacing' | 'ribWidth' | 'ribFlange' | 'ribAngle' | 'ribSpan' | 'ribTransverse', label: string, test: string) => (
+  const num = (key: RibKey, label: string, test: string) => (
     <Field key={key} inGrid label={label} title={label} test={test} value={own[key] === undefined ? '' : String(own[key])}
-      onApply={(text) => { const v = parseDesignValue(text); if (v === undefined) return false; set(key, v); return true; }} />
+      onApply={(text) => { const v = parseRibValue(key, text); if (v === undefined) return false; set(key, v); return true; }} />
   );
   return (
     <>
       <p className="eyebrow">Ribbed slab (one-way)</p>
       <dl className="fields wrap-labels" data-testid="rib-values">
-        {num('ribSpacing', 'Rib spacing (m)', 'design-own-ribSpacing')}
+        {num('ribSpacing', 'Rib axis spacing (m)', 'design-own-ribSpacing')}
         {num('ribWidth', 'Rib width (m)', 'design-own-ribWidth')}
         {num('ribFlange', 'Flange thickness (m)', 'design-own-ribFlange')}
         {num('ribAngle', 'Rib angle (°)', 'design-own-ribAngle')}
@@ -196,7 +196,7 @@ function RibFields({ node }: { node: NodeDto }) {
           </select>
         </dd>
       </dl>
-      <p className="muted small">Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type&apos;s, else a solid slab.</p>
+      <p className="muted small">Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab&apos;s depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type&apos;s, else a solid slab. The cross ribs&apos; clear spacing is optional: empty, that condition is not verified.</p>
     </>
   );
 }

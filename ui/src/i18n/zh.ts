@@ -268,7 +268,7 @@ export const ZH: Record<string, string> = {
   "File, Edit, View, Design, Document… as menus over the ribbon.": "文件、编辑、视图、设计、文档……作为功能区上方的菜单。",
   // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
   "Ribbed slab (one-way)": "单向肋梁楼板",
-  "Rib spacing (m)": "肋间距 (m)",
+  "Rib axis spacing (m)": "肋的轴线间距 (m)",
   "Rib width (m)": "肋宽 (m)",
   "Flange thickness (m)": "翼缘厚度 (m)",
   "Rib angle (°)": "肋的角度 (°)",
@@ -277,7 +277,9 @@ export const ZH: Record<string, string> = {
   "Blocks between the ribs": "肋间的砌块",
   "Permanent blocks": "永久砌块",
   "No permanent blocks": "无永久砌块",
-  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "间距、肋宽和翼缘厚度合在一起，使楼板成为单向肋梁楼板，按其肋来验算。梁块楼板会自行给出这些值；此处填写的值优先。留空：采用楼板类型的值，否则按实心板。",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "间距、肋宽和翼缘厚度合在一起，使楼板成为单向肋梁楼板，按其肋来验算：肋宽必须小于间距，翼缘厚度必须小于板厚，且肋必须沿 x 或 y 方向（0°、90° 或 180°）。梁块楼板会自行给出这些值；此处填写的值优先。留空：采用楼板类型的值，否则按实心板。横肋的净间距为可选项：留空时，该条件不作验证。",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "楼板只给出了部分肋的数值，而不是间距、肋宽和翼缘厚度三项，因此按实心板验算 (analysis.setDesign: ribSpacing, ribWidth, ribFlange)。",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "单向肋梁楼板 (EN 1992-1-1 5.3.1(6))：分析中的自重和刚度取全厚实心板的值，因此每米的弯矩沿肋方向读取并按单根肋取值；肋的裂缝宽度 (7.3.4)、腹板与翼缘间的剪力 (6.2.4) 以及支座处的实心区在此不验算，其柱的冲切 (6.4) 也不验算。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13437,6 +13439,9 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `其类型“${m[1]}”决定其类：请在类型上更改`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `重新按其自身写出（${m[1]}）`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `楼板的肋不能构成截面（肋宽 ${m[1]} mm 必须小于间距 ${m[2]} mm，翼缘厚度 ${m[3]} mm 必须小于总厚 ${m[4]} mm），因此按实心板验算。`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `楼板对其肋的钢筋来说太薄：厚 ${m[1]} mm 的楼板的钢筋距板面 ${m[2]} mm（保护层、箍筋和半根钢筋），肋在它们之间没有内力臂 (6.1)，因此按实心板验算。`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `楼板的肋走向为 ${m[1]}°，其钢筋沿 x 和 y 方向给出：只有沿 x 或沿 y（0°、90° 或 180°）的肋才按肋验算，因此按实心板验算。`],
   [/^Node (.+) found\.$/, (m) => `已找到 Node ${m[1]}。`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `已找到 Node ${m[1]}，需要 22 或更新版本。`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

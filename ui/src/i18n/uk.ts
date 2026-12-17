@@ -268,7 +268,7 @@ export const UK: Record<string, string> = {
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Редагування, Вигляд, Проєктування, Документація… у вигляді меню над стрічкою.",
   // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
   "Ribbed slab (one-way)": "Ребриста плита (односпрямована)",
-  "Rib spacing (m)": "Крок ребер (m)",
+  "Rib axis spacing (m)": "Відстань між осями ребер (m)",
   "Rib width (m)": "Ширина ребра (m)",
   "Flange thickness (m)": "Товщина полиці (m)",
   "Rib angle (°)": "Кут ребер (°)",
@@ -277,7 +277,9 @@ export const UK: Record<string, string> = {
   "Blocks between the ribs": "Блоки між ребрами",
   "Permanent blocks": "Постійні блоки",
   "No permanent blocks": "Без постійних блоків",
-  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are. A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab.": "Крок, ширина і полиця разом роблять плиту односпрямованою ребристою, і її перевіряють як ребра. Балково-блокове перекриття задає їх саме; значення тут має пріоритет. Порожньо: значення типу перекриття, інакше суцільна плита.",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Крок, ширина і полиця разом роблять плиту односпрямованою ребристою, і її перевіряють як ребра: ширина має бути меншою за крок, а полиця тоншою за плиту, і ребра мають іти вздовж x або y (0°, 90° або 180°). Балково-блокове перекриття задає їх саме; значення тут має пріоритет. Порожньо: значення типу перекриття, інакше суцільна плита. Світла відстань між поперечними ребрами необов'язкова: якщо порожньо, ця умова не перевіряється.",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "У плиті задано не всі три величини ребер (крок, ширина і полиця), тому її перевіряють як суцільну плиту (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Односпрямована ребриста плита (EN 1992-1-1 5.3.1(6)): її вага і жорсткість у розрахунку дорівнюють вазі й жорсткості суцільної плити повної товщини, тому її моменти на метр зчитуються вздовж ребер і беруться на одне ребро; ширина розкриття тріщин (7.3.4) у ребрах, їхній зсув між стінкою і полицею (6.2.4) та суцільні зони біля опор тут не перевіряються, як і продавлювання (6.4) її колон.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Висота й товщина беруться з профілю: u назовні від грані стіни, v угору від підлоги, точка вставлення на грані біля підлоги. Зміна профілю (Керування → Профілі) змінює всі плінтуси цього типу.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19609,6 +19611,9 @@ export const UK_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Його тип «${m[1]}» задає клас: змініть його в типі`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Знову записаний таким, яким він є сам (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Ребра плити не утворюють перерізу (ширина ${m[1]} мм має бути меншою за крок ${m[2]} мм, а полиця ${m[3]} мм тоншою за повну товщину ${m[4]} мм), тому плиту перевіряють як суцільну.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Плита занадто тонка для арматури її ребер: стрижні плити завтовшки ${m[1]} мм лежать за ${m[2]} мм від грані (захисний шар, хомут і половина стрижня), тому ребро не має плеча внутрішньої пари між ними (6.1), і плиту перевіряють як суцільну.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Ребра плити йдуть під кутом ${m[1]}°, а її арматуру видають уздовж x і вздовж y: як ребра перевіряють лише ребра вздовж x або y (0°, 90° або 180°), тому плиту перевіряють як суцільну.`],
   [/^Node (.+) found\.$/, (m) => `Знайдено Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Знайдено Node ${m[1]}, потрібна версія 22 або новіша.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

@@ -7,6 +7,15 @@ import { loadAllLanguages, translate, type Lang } from '../../i18n';
 
 await loadAllLanguages();
 
+/** A one-way ribbed slab's notes (Lapin.Analysis/Design: DesignRun.RibsOf and the surface's notes), one of each as the engine writes it. */
+export const RIB_NOTES = [
+  'The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).',
+  'The slab\'s ribs do not make a section (the width 600 mm must be under the spacing 500 mm and the flange 50 mm under the overall depth 200 mm), so it is checked as a solid slab.',
+  'The slab is too shallow for its ribs\' bars: the 200 mm slab\'s bars lie 106 mm from a face (cover, stirrup and half a bar), so a rib has no lever arm between them (6.1), and it is checked as a solid slab.',
+  'The slab\'s ribs run at 30° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.',
+  'A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab\'s of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.',
+];
+
 /** One of each note as the engine writes it (Lapin.Analysis: DerivedLoads, Combinations, ClimateLoads, LoadMapping, AnalysisRun). */
 export const ENGINE_NOTES = [
   '3 members have no density or section, their self weight left out: Beam 1, Beam 2, Beam 3.',
@@ -209,6 +218,7 @@ export const ENGINE_NOTES = [
   'A mechanism once 1 member went slack: nothing holds node N3 (ux).',
   'One-way members slack in 1 combination: Brace 1.',
   'Supports lifted in 1 combination: 1 node.',
+  ...RIB_NOTES,
 ];
 
 /** The cases' default names (Lapin.Analysis: LoadCases, Climate). */
@@ -225,6 +235,19 @@ describe('the analysis\' notes and cases in every language', () => {
         expect(out, `${lang}: ${s}`).not.toBeNull();
         // A word may read the same (German Wind): it is still there.
         for (const x of s.match(/[+-][XY]\b|\d+(?:\.\d+)?(?:e-?\d+)?/g) ?? []) expect(out, `${lang}: ${s} → ${out}`).toContain(x);
+      }
+    });
+  }
+
+  // The pattern of each note has to read the engine's numbers back out in every language the interface has, not the ten above only.
+  const ALL_LANGS: Lang[] = ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'pt-PT', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he'];
+  for (const lang of ALL_LANGS) {
+    it(`has the ribbed slab's notes in ${lang}, with the engine's numbers in them`, () => {
+      for (const s of RIB_NOTES) {
+        const out = translate(s, lang);
+        expect(out, `${lang}: ${s}`).not.toBeNull();
+        expect(out, `${lang}: ${s}`).not.toBe(s);
+        for (const x of s.match(/\d+(?:\.\d+)?/g) ?? []) expect(out, `${lang}: ${s} → ${out}`).toContain(x);
       }
     });
   }
