@@ -17,6 +17,14 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "התנגדות תרמית R מוצהרת של שכבה זו (m²K/W), למוצר הנמכר עם ערך כזה בעובי שלו (לוח, ממברנה): היא גוברת על d/λ בערך U; ריק: d/λ",
+  "Declared R": "R מוצהר",
+  "declared R": "R מוצהר",
+  "Specific heat capacity (J/(kg·K))": "קיבול חום סגולי (J/(kg·K))",
+  "Water vapour resistance factor": "מקדם התנגדות לדיפוזיית אדי מים",
+  "Equivalent air layer thickness sd = μ·d (m)": "עובי שכבת אוויר שקולה sd = μ·d (m)",
+  "Specific heat capacity c": "קיבול חום סגולי c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "לא ניתן לקרוא את גבולות הקומה הזו: ראה את בעיות הקליפה.",
   // The shell's attic in the Rooms step (decision 3772).

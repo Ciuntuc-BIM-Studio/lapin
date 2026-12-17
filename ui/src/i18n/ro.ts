@@ -1,6 +1,14 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Rezistența termică R declarată a acestui strat (m²K/W), pentru un produs vândut cu una la grosimea lui (o placă, o membrană): are prioritate față de d/λ în valoarea U; gol: d/λ",
+  "Declared R": "R declarat",
+  "declared R": "R declarat",
+  "Specific heat capacity (J/(kg·K))": "Capacitate termică masică (J/(kg·K))",
+  "Water vapour resistance factor": "Factorul rezistenței la difuzia vaporilor de apă",
+  "Equivalent air layer thickness sd = μ·d (m)": "Grosimea stratului de aer echivalent sd = μ·d (m)",
+  "Specific heat capacity c": "Capacitate termică masică c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Limitele acestui etaj nu pot fi citite: vezi problemele anvelopei.",
   // The shell's attic in the Rooms step (decision 3772).

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Una resistenza termica R dichiarata di questo strato (m²K/W), per un prodotto venduto con una al suo spessore (un pannello, una membrana): prevale su d/λ nella trasmittanza U; vuoto: d/λ",
+  "Declared R": "R dichiarata",
+  "declared R": "R dichiarata",
+  "Specific heat capacity (J/(kg·K))": "Capacità termica specifica (J/(kg·K))",
+  "Water vapour resistance factor": "Fattore di resistenza alla diffusione del vapore acqueo",
+  "Equivalent air layer thickness sd = μ·d (m)": "Spessore d’aria equivalente sd = μ·d (m)",
+  "Specific heat capacity c": "Capacità termica specifica c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Non si possono leggere i confini di questo piano: vedi i problemi dell'involucro.",
   // The shell's attic in the Rooms step (decision 3772).

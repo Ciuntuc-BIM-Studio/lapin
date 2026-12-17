@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "ຄ່າຕ້ານທານຄວາມຮ້ອນ R ທີ່ປະກາດໄວ້ຂອງຊັ້ນນີ້ (m²K/W), ສຳລັບຜະລິດຕະພັນທີ່ຂາຍພ້ອມຄ່ານີ້ຕາມຄວາມໜາຂອງມັນ (ແຜ່ນ, ເຍື່ອ): ໃຊ້ແທນ d/λ ໃນຄ່າ U; ວ່າງ: d/λ",
+  "Declared R": "R ທີ່ປະກາດ",
+  "declared R": "R ທີ່ປະກາດ",
+  "Specific heat capacity (J/(kg·K))": "ຄວາມຈຸຄວາມຮ້ອນຈຳເພາະ (J/(kg·K))",
+  "Water vapour resistance factor": "ຕົວປະກອບຕ້ານທານການແຜ່ຂອງໄອນ້ຳ",
+  "Equivalent air layer thickness sd = μ·d (m)": "ຄວາມໜາຊັ້ນອາກາດທຽບເທົ່າ sd = μ·d (m)",
+  "Specific heat capacity c": "ຄວາມຈຸຄວາມຮ້ອນຈຳເພາະ c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "ບໍ່ສາມາດອ່ານຂອບເຂດຂອງຊັ້ນນີ້ໄດ້: ເບິ່ງບັນຫາຂອງເປືອກອາຄານ.",
   // The shell's attic in the Rooms step (decision 3772).

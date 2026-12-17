@@ -43,7 +43,9 @@ export const fmtMm = (m: number) => String(Math.round(m * 10000) / 10);
 export const fmtWhole = (v: number | null) => (v == null ? '' : String(Math.round(v)));
 /** μ, or sd in metres: up to two (μ) or three (sd) decimals, zeros dropped, upper and lower joined by a slash; '' when there is none. */
 export const fmtMu = (mu: number[]) => mu.map((v) => String(Number(v.toFixed(2)))).join(' / ');
-export const fmtSd = (sd: number[]) => sd.map((v) => String(Number(v.toFixed(3)))).join(' / ');
+/** An sd under a millimetre (a thin membrane's) by its first two significant digits, never as 0: 0.0001, 0.00025. */
+const sdText = (v: number) => (v !== 0 && Math.abs(v) < 0.001 ? Number(v.toPrecision(2)).toFixed(Math.min(20, 2 - Math.floor(Math.log10(Math.abs(v))))).replace(/0+$/, '') : String(Number(v.toFixed(3))));
+export const fmtSd = (sd: number[]) => sd.map(sdText).join(' / ');
 
 /** A surface resistance typed in a box: a number of 0 or more (a comma is a decimal point); null when it is not one. */
 export function parseResistance(text: string): number | null {

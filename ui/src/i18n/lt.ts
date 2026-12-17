@@ -11,6 +11,14 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Deklaruota šio sluoksnio šiluminė varža R (m²K/W) gaminiui, parduodamam su tokia verte esant jo storiui (plokštei, membranai): U vertėje ji turi pirmenybę prieš d/λ; tuščia: d/λ",
+  "Declared R": "Deklaruota R",
+  "declared R": "deklaruota R",
+  "Specific heat capacity (J/(kg·K))": "Savitoji šiluminė talpa (J/(kg·K))",
+  "Water vapour resistance factor": "Vandens garų difuzinės varžos faktorius",
+  "Equivalent air layer thickness sd = μ·d (m)": "Ekvivalentinis oro sluoksnio storis sd = μ·d (m)",
+  "Specific heat capacity c": "Savitoji šiluminė talpa c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Šio aukšto ribų nepavyksta nuskaityti: žr. kevalo problemas.",
   // The shell's attic in the Rooms step (decision 3772).

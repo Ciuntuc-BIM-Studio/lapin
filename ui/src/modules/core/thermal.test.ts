@@ -35,6 +35,11 @@ describe('a layer\'s ρ, c, μ and sd', () => {
     expect(fmtSd([1.25, 2.5])).toBe('1.25 / 2.5');
     expect(fmtSd([0.15])).toBe('0.15');
     expect(fmtSd([])).toBe('');
+    // A thin membrane's sd is never shown as 0 (PR #247's follow-up).
+    expect(fmtSd([0.0001])).toBe('0.0001');
+    expect(fmtSd([0.00025])).toBe('0.00025');
+    expect(fmtSd([0.0000012])).toBe('0.0000012');
+    expect(fmtSd([0.0004, 0.002])).toBe('0.0004 / 0.002');
   });
 });
 

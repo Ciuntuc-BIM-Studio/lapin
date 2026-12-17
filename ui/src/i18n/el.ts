@@ -1,6 +1,14 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Δηλωμένη θερμική αντίσταση R αυτής της στρώσης (m²K/W), για προϊόν που πωλείται με τέτοια τιμή στο πάχος του (πλάκα, μεμβράνη): υπερισχύει του d/λ στον συντελεστή U· κενό: d/λ",
+  "Declared R": "Δηλωμένη R",
+  "declared R": "δηλωμένη R",
+  "Specific heat capacity (J/(kg·K))": "Ειδική θερμοχωρητικότητα (J/(kg·K))",
+  "Water vapour resistance factor": "Συντελεστής αντίστασης στη διάχυση υδρατμών",
+  "Equivalent air layer thickness sd = μ·d (m)": "Ισοδύναμο πάχος στρώματος αέρα sd = μ·d (m)",
+  "Specific heat capacity c": "Ειδική θερμοχωρητικότητα c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Τα όρια αυτού του ορόφου δεν μπορούν να διαβαστούν: δείτε τα προβλήματα του κελύφους.",
   // The shell's attic in the Rooms step (decision 3772).

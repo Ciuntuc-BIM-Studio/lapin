@@ -58,10 +58,9 @@ import { useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrame
 import { FrameLayerStack } from '../../shell/FrameLayerStack';
 import { addLayer, removeLayer, setCore } from '../../shell/layerStackOps';
 import { MaterialPick } from './MaterialPick';
+import { DECLARED_R_TIP, LayerDeclaredR } from './LayerDeclaredR';
 import { WALL_TABS, wallSummaries } from './typeFrameTabs';
 
-/** The declared R column (decision 717's follow-up): a layer's own thermal resistance over d/λ. */
-const DECLARED_R_TIP = "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ";
 
 /** A layer as the editor holds it: lengths in metres; from and to null for the whole height. */
 /** `graphics`: the layer's own graphics in this type (decision 758: its pens by scale), null for its material's. */
@@ -269,6 +268,7 @@ export function WallTypesDialog() {
           <label title="Down: through the layers of the floor the wall stands on ranked under this one"><input type="checkbox" data-testid="layer-extend-down" checked={r.down} onChange={(e) => set(i, { down: e.target.checked })} />↓</label>
           <label title="Up: through the lower layers of the floor over the wall ranked under this one"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label></span></div>
         <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
+        <label className="field-line"><span className="eyebrow" title={DECLARED_R_TIP}>Declared R</span><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></label>
         {pensOpen.has(i) && (
           <div className="layer-parts"><span className="eyebrow" title={LAYER_PENS_TIP}>{t('Pens by scale')} · {r.material || '—'}</span>
             <LayerPens id={`${editing ?? 'new'}:${i}`} graphics={r.graphics} onChange={(graphics) => set(i, { graphics })} /></div>
@@ -440,8 +440,7 @@ export function WallTypesDialog() {
                       <label title="Up: through the lower layers of the floor over the wall ranked under this one, to the underside of the first ranked as high or higher"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label>
                     </td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
-                    <td><NumberField className="layer-r" testId="layer-thermal-resistance" value={r.thermalResistance} placeholder="d/λ" blank min={0.001} max={50} title={DECLARED_R_TIP}
-                      onCommit={(n) => set(i, { thermalResistance: n })} /></td>
+                    <td><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
                     <td className="row-tools">
                       <button type="button" className="icon mini" title="Up" onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                       <button type="button" className="icon mini" title="Down" onClick={() => move(i, 1)}><ArrowDown size={12} /></button>

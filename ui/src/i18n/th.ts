@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "ค่าความต้านทานความร้อน R ที่ระบุไว้ของชั้นนี้ (m²K/W) สำหรับผลิตภัณฑ์ที่จำหน่ายพร้อมค่านี้ตามความหนา (แผ่น, เมมเบรน): ใช้แทน d/λ ในค่า U; ว่าง: d/λ",
+  "Declared R": "R ที่ระบุ",
+  "declared R": "R ที่ระบุ",
+  "Specific heat capacity (J/(kg·K))": "ความจุความร้อนจำเพาะ (J/(kg·K))",
+  "Water vapour resistance factor": "สัมประสิทธิ์ความต้านทานการแพร่ของไอน้ำ",
+  "Equivalent air layer thickness sd = μ·d (m)": "ความหนาชั้นอากาศเทียบเท่า sd = μ·d (m)",
+  "Specific heat capacity c": "ความจุความร้อนจำเพาะ c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "อ่านขอบเขตของชั้นนี้ไม่ได้: ดูปัญหาของเปลือกอาคาร.",
   // The shell's attic in the Rooms step (decision 3772).

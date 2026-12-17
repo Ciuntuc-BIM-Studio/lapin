@@ -34,10 +34,9 @@ import { FrameLayerStack } from '../../shell/FrameLayerStack';
 import { addLayer, removeLayer, setCore, totalThickness } from '../../shell/layerStackOps';
 import { formatLength } from '../../engine/unitsStore';
 import { MaterialPick } from './MaterialPick';
+import { DECLARED_R_TIP, LayerDeclaredR } from './LayerDeclaredR';
 import { SLAB_TABS, layersSummary } from './typeFrameTabs';
 
-/** The declared R column (decision 717's follow-up): a layer's own thermal resistance over d/λ. */
-const DECLARED_R_TIP = "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ";
 
 /** A layer as the editor holds it: the thickness in metres; its priority (null: its material's, else 50 for the core and 0 for the rest) and category (null: its material's). */
 /** `graphics`: the layer's own graphics (decision 758), kept as they are when the type is saved again. */
@@ -132,6 +131,7 @@ export function SlabTypesDialog() {
           <NumberField className="layer-priority" testId="layer-priority" value={r.priority ?? null} placeholder={String(layerRankHint(model, r.material, r.core))} blank min={0} max={100} integer title={PRIORITY_TIP} onCommit={(n) => set(i, { priority: n })} /></label>
         <label className="field-line"><span className="eyebrow" title={CATEGORY_TIP}>Category</span><LayerCategory value={r.category ?? null} onChange={(category) => set(i, { category })} /></label>
         <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note ?? ''} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
+        <label className="field-line"><span className="eyebrow" title={DECLARED_R_TIP}>Declared R</span><LayerDeclaredR value={r.thermalResistance ?? null} onCommit={(n) => set(i, { thermalResistance: n })} /></label>
       </>
     );
     const group = (tab: string, id: string, content: React.ReactNode, summary?: string[]) => {
@@ -229,8 +229,7 @@ export function SlabTypesDialog() {
                       title={PRIORITY_TIP} onCommit={(n) => set(i, { priority: n })} /></td>
                     <td><LayerCategory value={r.category ?? null} onChange={(category) => set(i, { category })} /></td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note ?? ''} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
-                    <td><NumberField className="layer-r" testId="layer-thermal-resistance" value={r.thermalResistance ?? null} placeholder="d/λ" blank min={0.001} max={50} title={DECLARED_R_TIP}
-                      onCommit={(n) => set(i, { thermalResistance: n })} /></td>
+                    <td><LayerDeclaredR value={r.thermalResistance ?? null} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
                     <td className="row-tools">
                       <button type="button" className="icon mini" data-testid="layer-up" title="Move layer up" aria-label="Move layer up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                       <button type="button" className="icon mini" data-testid="layer-down" title="Move layer down" aria-label="Move layer down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>

@@ -12,6 +12,14 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "この層の公称熱抵抗 R（m²K/W）。その厚さでの値が表示された製品（ボード、メンブレン）用：U 値では d/λ より優先されます。空欄：d/λ",
+  "Declared R": "公称 R",
+  "declared R": "公称 R",
+  "Specific heat capacity (J/(kg·K))": "比熱容量（J/(kg·K)）",
+  "Water vapour resistance factor": "水蒸気拡散抵抗係数",
+  "Equivalent air layer thickness sd = μ·d (m)": "等価空気層厚さ sd = μ·d（m）",
+  "Specific heat capacity c": "比熱容量 c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "このフロアの境界を読み取れません:シェルの問題を参照してください。",
   // The shell's attic in the Rooms step (decision 3772).

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "该层的声明热阻 R（m²K/W），适用于按其厚度标有热阻的产品（板材、膜材）：在 U 值中优先于 d/λ；留空：d/λ",
+  "Declared R": "声明 R",
+  "declared R": "声明 R",
+  "Specific heat capacity (J/(kg·K))": "比热容（J/(kg·K)）",
+  "Water vapour resistance factor": "水蒸气扩散阻力系数",
+  "Equivalent air layer thickness sd = μ·d (m)": "等效空气层厚度 sd = μ·d（m）",
+  "Specific heat capacity c": "比热容 c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "无法读取此楼层的边界:请查看外壳的问题。",
   // The shell's attic in the Rooms step (decision 3772).

@@ -1,6 +1,14 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Ett deklarerat värmemotstånd R för detta skikt (m²K/W), för en produkt som säljs med ett sådant vid sin tjocklek (en skiva, ett membran): det går före d/λ i U-värdet; tomt: d/λ",
+  "Declared R": "Deklarerat R",
+  "declared R": "deklarerat R",
+  "Specific heat capacity (J/(kg·K))": "Specifik värmekapacitet (J/(kg·K))",
+  "Water vapour resistance factor": "Ångdiffusionsmotståndsfaktor",
+  "Equivalent air layer thickness sd = μ·d (m)": "Ekvivalent luftskiktstjocklek sd = μ·d (m)",
+  "Specific heat capacity c": "Specifik värmekapacitet c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Det här planets gränser kan inte läsas: se skalets problem.",
   // The shell's attic in the Rooms step (decision 3772).
