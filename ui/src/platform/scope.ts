@@ -8,7 +8,7 @@
 
 import type { ComponentType } from 'react';
 import { create } from 'zustand';
-import type { NodeDto } from '../engine/protocol';
+import type { NodeDto, RelationDto } from '../engine/protocol';
 import type { RibbonTabDef } from './module';
 import { useUi } from '../app/store';
 
@@ -21,6 +21,12 @@ export interface Scope {
   kind?: string;
   /** Whether an element belongs to the scope (read again as the model changes). */
   includes: (node: NodeDto) => boolean;
+  /**
+   * The ids the scope hides while it is on, in plans, sections, elevations and 3D (decision 3815: the model a shell built, to show
+   * its schema alone); read again as the model changes and when the module calls `refreshScopeHidden`. Not saved, not undone,
+   * apart from the user's own temporary hide (scopeHidden.ts).
+   */
+  hides?: (nodes: ReadonlyMap<string, NodeDto>, relations: ReadonlyMap<string, RelationDto>) => string[];
   /** True while the module takes Esc itself (a sketch edited inside the scope): the shell's Esc does not leave the scope then. */
   holdsEsc?: () => boolean;
   /** The module's own part of the scope's bar, before Done (an MEP system's open ends). */

@@ -10,11 +10,13 @@
  */
 
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Box, Check, Hammer, Link2, ListChecks, Palette, PenLine, PencilRuler, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
+import { Box, Check, Eye, EyeOff, Hammer, Link2, ListChecks, Palette, PenLine, PencilRuler, Plus, RotateCcw, Slice, WandSparkles, LayoutGrid, X } from 'lucide-react';
 import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../../../engine/session';
 import type { PlanOverlayProps, RibbonTabDef, ToolDef } from '../../../platform/module';
 import { enterScope, exitScope, tabHandlers, useScope } from '../../../platform/scope';
+import { refreshScopeHidden } from '../../../platform/scopeHidden';
+import { builtIds, useBuiltModel } from './builtModel';
 import { addGroupKind } from '../../../platform/groups';
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
@@ -74,6 +76,13 @@ export const useShell = create<ShellState>(() => ({
 
 // The ribbon's greyed tools (Reset to below) follow the draft, not only the selection (decision 3751).
 useShell.subscribe((s, was) => { if (s.read !== was.read || s.storey !== was.storey || s.step !== was.step) refreshRibbon(); });
+
+/** The built model hidden or faded while editing (kept for the session). */
+export function setBuiltModel(mode: 'hidden' | 'faded'): void {
+  useBuiltModel.setState({ mode });
+  refreshScopeHidden();
+  refreshRibbon();
+}
 
 /** A step of the stack opened (its own tools on the plan, its part of the panel). */
 export function setStep(step: StackStep) { useShell.setState({ step, selected: null, knife: null, message: null, part: null }); }
@@ -149,6 +158,8 @@ export async function editShell(id?: string | null, follow?: { storey: string | 
   enterScope({
     id: 'shell:' + shellId, kind: SCOPE, label: read.name,
     includes: () => false,
+    // The model this shell built is hidden by default (the ribbon's Built model brings it back faded), so the schema shows alone.
+    hides: (nodes, relations) => (useBuiltModel.getState().mode === 'hidden' ? builtIds(shellId, nodes, relations) : []),
     properties: ShellPanel,
     tab: SHELL_TAB,
     // Following a script with nothing of the user's own: left as it is (the script applies its own edits).
@@ -343,6 +354,13 @@ export const SHELL_TAB: RibbonTabDef = {
       tools: [{ id: 'architecture.shell.reset', label: 'Reset to below', icon: RotateCcw, tooltip: 'The storey takes the storey below\'s edits again',
         run: () => { const s = useShell.getState(); const st = s.read?.storeys[s.storey]; if (st) void shellOp({ op: 'reset', storeyId: st.storeyId }); },
         enabled: () => { const s = useShell.getState(); return !!s.read?.storeys[s.storey]?.own; } }],
+    },
+    {
+      label: 'Built model',
+      tools: [
+        { id: 'architecture.shell.built.hidden', label: 'Hide built', icon: EyeOff, tooltip: 'Hide what this shell built while editing, so only the schema shows (not saved; it comes back on leaving)', run: () => setBuiltModel('hidden'), lit: () => useBuiltModel.getState().mode === 'hidden' },
+        { id: 'architecture.shell.built.faded', label: 'Fade built', icon: Eye, tooltip: 'Show what this shell built faded behind the schema', run: () => setBuiltModel('faded'), lit: () => useBuiltModel.getState().mode === 'faded' },
+      ],
     },
     {
       label: 'Edit mode',
