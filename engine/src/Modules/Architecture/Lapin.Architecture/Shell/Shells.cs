@@ -43,6 +43,17 @@ public static class Shells
             return ToJson(ShellModel.Read(q.Model, q.Services, shell, spec), q.Model);
         });
 
+        // The source solid before it is cut ({id} its own spec, or {id?, spec} a draft; decision 3785): built by the part's own code,
+        // as triangles and edges, {ok, key, volume, bodies: [{positions, indices, edges, volume}], message?}. Edit mode's 3D view asks
+        // for it only when readShell's bodyKey changes; scripts read its volume (Shell.body()).
+        r.Query("shellBody", (q, a) =>
+        {
+            var shell = Find(q.Model, (string?)a["id"] ?? (string?)a["name"], required: a["spec"] == null);
+            var spec = a["spec"] as JsonObject ?? ShellModel.SpecOf(shell!);
+            try { return ShellBody.Json(ShellModel.Source(spec, q.Model, q.Services).Bodies); }
+            catch (CommandException ex) { var o = ShellBody.Json([]); o["message"] = ex.Message; return o; }
+        });
+
         // An edit made to a draft ({spec, id?, op}; ShellModel.Apply's ops): {spec, read}. Nothing in the model changes: edit mode
         // keeps its draft and applies it on leaving (architecture.applyShell).
         r.Query("shellOp", (q, a) =>
@@ -541,6 +552,8 @@ public static class Shells
             ["layout"] = read.Id != null ? LayoutName(read.Id) : null,
             ["programme"] = ProgrammeJson(read),
             ["roof"] = read.Roof?.DeepClone(),
+            // The source solid's key (decision 3785): the window asks for its mesh (architecture.shellBody) only when it changes.
+            ["bodyKey"] = ShellBody.Key(read.Bodies),
             ["atticLimits"] = new JsonObject
             {
                 ["low"] = ShellTops.Limits(read.Spec).Low, ["high"] = ShellTops.Limits(read.Spec).High, ["own"] = read.Spec["attic"] != null,

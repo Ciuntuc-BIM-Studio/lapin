@@ -35,6 +35,8 @@ public sealed record ShellRead(string? Id, string Name, JsonObject Spec, List<Sh
 {
     /// <summary>The roof the body's sloped faces propose (stage 7), or null.</summary>
     public JsonObject? Roof { get; init; }
+    /// <summary>The source's solids in the project's frame, before they are cut (what the body in 3D draws, decision 3785).</summary>
+    public List<Solid> Bodies { get; init; } = [];
 }
 
 /// <summary>
@@ -420,7 +422,7 @@ public static class ShellModel
             if (heights.Count > 0) storeys[i] = s with { Heights = heights, TopFaces = faces };
         }
         var roof = bodies.Count > 0 && storeys.Count > 0 ? ShellTops.Roof(bodies, storeys[^1].Storey.Num("elevation")) : null;
-        return new ShellRead(shell?.Id, shell?.Name ?? "Shell", spec, storeys, problems, ps, ax, ay) { Roof = roof };
+        return new ShellRead(shell?.Id, shell?.Name ?? "Shell", spec, storeys, problems, ps, ax, ay) { Roof = roof, Bodies = bodies };
     }
 
     /// <summary>The edits replayed on a storey's base, in order; an edit that no longer applies is said and left out.</summary>

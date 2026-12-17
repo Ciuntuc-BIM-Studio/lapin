@@ -8496,6 +8496,18 @@ export const scenes = [
       await t.until(async () => await page.locator('[data-testid^=shell-room-bands-]').count() > 0, 'the room\'s areas by clear height');
       t.expect(await page.locator('[data-testid=shell-attic-count-low]').count() > 0, 'the shares counted, editable');
       await t.shot('shell-attic', { pad: 0 });
+      // The source solid before it is cut (decision 3785): the Body step in 3D draws the gable body whole, the slices inside it.
+      await page.locator('[data-testid=shell-stack] [data-step=body]').click();
+      await page.evaluate(async () => {
+        const ui = (await import('/src/app/store.ts')).useUi;
+        const pane = ui.getState().panes.find((x) => x.view === '3d') ?? { ...ui.getState().panes[0], view: '3d' };
+        ui.setState({ panes: [pane], pane: 0, view: '3d', keyPlan: false });
+      });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.until(async () => Number(await page.locator('[data-shell-source]').first().getAttribute('data-shell-source').catch(() => '0')) > 0, 'the source solid drawn in 3D');
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 4.5, z: 2.5 }, azimuth: -Math.PI * 0.3, pitch: -0.4, distance: 30 }, false));
+      await t.wait(1200);
+      await t.shot('shell-source-3d', { pad: 0 });
       await page.locator('[data-testid=shell-stack] [data-step=roof]').click();
       await t.until(async () => (await st()).roof?.kind === 'gable', 'the body proposes a gable roof');
       await page.locator('[data-testid=shell-roof-use]').click();
@@ -8571,6 +8583,7 @@ export const scenes = [
         await onePane('3d');
         await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
         await t.until(async () => (await page.locator('[data-shell-step=body]').count()) > 0, 'the body drawn in 3D');
+        await t.until(async () => Number(await page.locator('[data-shell-source]').first().getAttribute('data-shell-source').catch(() => '0')) > 0, 'the source solid drawn round the slices');
         await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 4.5, z: 3 }, azimuth: -Math.PI * 0.3, pitch: -0.45, distance: 34 }, false));
         await t.wait(1200);
         await t.shot('shell-show-3d', { pad: 0 });

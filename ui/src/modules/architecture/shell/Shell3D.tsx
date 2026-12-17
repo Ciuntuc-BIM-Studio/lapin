@@ -17,11 +17,12 @@ import type { Overlay3DProps } from '../../../platform/module';
 import { useScope } from '../../../platform/scope';
 import { useUi } from '../../../app/store';
 import { insideView, rayAt, type ViewRefs } from '../../../viewport/scene3d';
-import { bodyFaces, cellRings, faceAtRay, faceDrag, facePart, knifePlanes, partEnds, pushOp, ringTriangles, splitFace, type BodyFace } from './edit';
+import { engine } from '../../../engine/session';
+import { bodyFaces, cellRings, faceAtRay, faceDrag, facePart, knifePlanes, needsSource, partEnds, pushOp, ringTriangles, sourceMesh, splitFace, type BodyFace, type ShellSourceBody } from './edit';
 import { outward, roomColour, type ShellRead, type StackStep } from './read';
 import { shellOp, useShell } from './tool';
 
-const BODY = 0xb98a5c, CURRENT = 0xe07b2a, KNIFE = 0x7a3e9d, PREVIEW = 0x2f7de1, CUT = 0xd0342c;
+const BODY = 0xb98a5c, CURRENT = 0xe07b2a, KNIFE = 0x7a3e9d, PREVIEW = 0x2f7de1, CUT = 0xd0342c, SOURCE = 0x4f6478;
 
 /** A face (or a part of it, from–to along its side) moved `by` along its outward normal: its two triangles. */
 function quad(f: BodyFace, by = 0, part: [number, number] | null = null): number[] {
@@ -32,7 +33,7 @@ function quad(f: BodyFace, by = 0, part: [number, number] | null = null): number
 }
 
 /** The body as objects of the scene: two translucent meshes (the other storeys, the current one), the cut outlines, the knives. */
-export function bodyGroup(read: ShellRead, current: number, preview: { face: BodyFace; by: number; part?: [number, number] | null } | null, splits: Record<string, number[]> = {}, step: StackStep = 'body'): THREE.Group {
+export function bodyGroup(read: ShellRead, current: number, preview: { face: BodyFace; by: number; part?: [number, number] | null } | null, splits: Record<string, number[]> = {}, step: StackStep = 'body', source: ShellSourceBody | null = null): THREE.Group {
   const group = new THREE.Group();
   group.name = 'shell-body';
   const mats: THREE.Material[] = [];
@@ -53,6 +54,20 @@ export function bodyGroup(read: ShellRead, current: number, preview: { face: Bod
   mesh(faces.filter((f) => f.storey === current).flatMap((f) => quad(f)), CURRENT, 0.3);
   mesh(knifePlanes(read).flatMap((k) => [k.a[0], k.a[1], k.z0, k.b[0], k.b[1], k.z0, k.b[0], k.b[1], k.z1, k.a[0], k.a[1], k.z0, k.b[0], k.b[1], k.z1, k.a[0], k.a[1], k.z1]), KNIFE, 0.18);
   if (preview) mesh(quad(preview.face, preview.by, preview.part ?? null), PREVIEW, 0.45);
+  // The Body step: the source solid before it is cut, as the engine builds the part (its sloped tops whole), the slices inside it.
+  const src = step === 'body' ? sourceMesh(source) : null;
+  if (src && src.indices.length > 0) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(src.positions, 3));
+    g.setIndex(src.indices);
+    const m = new THREE.MeshBasicMaterial({ color: SOURCE, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide });
+    mats.push(m);
+    const o = new THREE.Mesh(g, m);
+    o.name = 'shell-source';
+    o.raycast = () => undefined;
+    o.renderOrder = 3;
+    group.add(o);
+  }
   // The Body step: each storey's slice of the body at its plan cut, where its footprint is read (before the storey's own edits).
   if (step === 'body') mesh(read.storeys.flatMap((s) => ringTriangles(s.base, s.cut)), CUT, 0.22);
   // The Rooms step: each cell on its storey's floor in its room's colour (cells given no room are left out).
@@ -93,6 +108,7 @@ export function bodyGroup(read: ShellRead, current: number, preview: { face: Bod
     group.add(ls);
   };
   segments(lines, BODY, 0.9);
+  if (src) segments(src.edges, SOURCE, 0.85);
   // The knives on each storey's floor and top: with the footprint's outlines, the cells' edges as the plan draws them.
   segments(knifePlanes(read).flatMap((k) => [k.z0, k.z1].flatMap((z) => [k.a[0], k.a[1], z, k.b[0], k.b[1], z])), KNIFE, 0.8);
   // The Body step: the slice's outline at each storey's plan cut.
@@ -114,6 +130,19 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
   const step = useShell((s) => s.step);
   const splits = useShell((s) => s.splits);
   const [preview, setPreview] = useState<{ face: BodyFace; by: number; part: [number, number] | null } | null>(null);
+  // The source solid (decision 3785): asked for when the read's key names another body than the one held, never outside edit mode.
+  const bodyKey = read?.bodyKey ?? null;
+  const [source, setSource] = useState<ShellSourceBody | null>(null);
+  useEffect(() => {
+    if (!on || !bodyKey) { setSource(null); return; }
+    if (!needsSource(on, bodyKey, source?.key)) return;
+    let live = true;
+    const { shellId, spec } = useShell.getState();
+    engine.call<ShellSourceBody>('doc.query', { name: 'architecture.shellBody', args: spec ? { id: shellId, spec } : { id: shellId } })
+      .then((b) => { if (live && b.key === useShell.getState().read?.bodyKey) setSource(b); })
+      .catch(() => { if (live) setSource(null); });
+    return () => { live = false; };
+  }, [on, bodyKey, source?.key]);
   // The view makes its scene after its overlays first mount: wait for it.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -126,19 +155,22 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
   useEffect(() => {
     const s = scene?.current;
     if (!on || !ready || !s || !read) return;
-    const group = bodyGroup(read, current, preview, splits, step);
+    const group = bodyGroup(read, current, preview, splits, step, source);
     s.add(group);
     const host = canvas.current;
     // For the guide's scenes: how many faces the body shows.
-    if (host) { host.dataset.shellBody = String(bodyFaces(read).length); host.dataset.shellStep = step; }
+    if (host) {
+      host.dataset.shellBody = String(bodyFaces(read).length); host.dataset.shellStep = step;
+      host.dataset.shellSource = step === 'body' ? String(sourceMesh(source).indices.length / 3) : '0';
+    }
     invalidate?.current?.();
     return () => {
       s.remove(group);
-      if (host) { delete host.dataset.shellBody; delete host.dataset.shellStep; }
+      if (host) { delete host.dataset.shellBody; delete host.dataset.shellStep; delete host.dataset.shellSource; }
       (group.userData.dispose as () => void)();
       invalidate?.current?.();
     };
-  }, [on, ready, scene, canvas, invalidate, read, current, preview, splits, step]);
+  }, [on, ready, scene, canvas, invalidate, read, current, preview, splits, step, source]);
 
   // The Body step: a façade face pressed is dragged along its normal, on its storey's band.
   const refs = useRef<ViewRefs>({ camera, canvas, scene: scene ?? { current: null } });

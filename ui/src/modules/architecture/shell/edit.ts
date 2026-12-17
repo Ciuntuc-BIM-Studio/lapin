@@ -252,3 +252,31 @@ export function cellRings(c: ShellCell): { points: XY[]; hole: boolean }[] {
   if (c.rings?.length) return c.rings.map((points, i) => ({ points, hole: i > 0 }));
   return c.rects.map(([x1, y1, x2, y2]) => ({ points: [[x1, y1], [x2, y1], [x2, y2], [x1, y2]] as XY[], hole: false }));
 }
+
+// ─── The source solid, before it is cut (decision 3785) ─────────────────
+
+/** The source solid as `architecture.shellBody` answers: each body's triangles (positions, indices) and its fold edges. */
+export interface ShellSourceBody {
+  ok: boolean;
+  key: string | null;
+  volume: number;
+  bodies: { positions: number[]; indices: number[]; edges: number[]; volume: number }[];
+  message?: string;
+}
+
+/** Whether the window must ask for the source solid again: edit mode on, the read naming a body, and not the one it holds. */
+export function needsSource(on: boolean, readKey: string | null | undefined, held: string | null | undefined): boolean {
+  return on && !!readKey && readKey !== held;
+}
+
+/** The bodies merged into one indexed mesh and one list of edges, as the 3D view draws them. */
+export function sourceMesh(body: ShellSourceBody | null): { positions: number[]; indices: number[]; edges: number[] } {
+  const positions: number[] = [], indices: number[] = [], edges: number[] = [];
+  for (const b of body?.bodies ?? []) {
+    const base = positions.length / 3;
+    positions.push(...b.positions);
+    for (const i of b.indices) indices.push(i + base);
+    edges.push(...b.edges);
+  }
+  return { positions, indices, edges };
+}
