@@ -211,7 +211,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
     onMouseDown: () => { clearTimeout(tipTimer.current); setTip(null); },
   });
   // A pulldown is lit while one of its tools is on, and marked by its arrow.
-  const on = (tl: ToolDef) => tool === tl.id || !!tl.items?.some((x) => x.id === tool);
+  const on = (tl: ToolDef) => tool === tl.id || !!tl.lit?.() || !!tl.items?.some((x) => x.id === tool);
   // A pulldown shows the tool of its list that is on, else the one picked from it last (its click still opens the list).
   const shownOf = (tl: ToolDef): ToolDef => (tl.items?.length ? shownPulldownTool(tl, tool, pulldownLast) : tl);
   const mark = (tl: ToolDef, size: number) => (tl.items?.length && !tl.split ? <ChevronDown className="pulldown-mark" size={size} strokeWidth={2} aria-hidden /> : null);

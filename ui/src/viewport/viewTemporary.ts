@@ -33,6 +33,13 @@ export function tempArgs(t: ViewTemp): Record<string, unknown> {
   return out;
 }
 
+/** A view's temporary state with what an edit scope hides added to its hidden (scopeHidden.ts); the same state when it hides nothing. */
+export function withScopeHidden(t: ViewTemp | undefined, ids: readonly string[]): ViewTemp | undefined {
+  if (!ids.length) return t;
+  const base = t ?? NONE;
+  return { ...base, hidden: [...new Set([...base.hidden, ...ids])] };
+}
+
 /** The plan, section or elevation in front (a level's default plan as `plan:<storey>`); null in 3D, on a sheet, elsewhere. */
 export function front2dView(): string | null {
   const ui = useUi.getState();

@@ -19,7 +19,8 @@ Corpul e o piesă parametrică cu *Lățime* și *Adâncime*, de la parter pân�
 Modul de editare funcționează ca în Blender: editezi modelul abstract, iar modelul se schimbă doar când ieși.
 
 - Planul se estompează, iar peste el se desenează amprenta anvelopei pe etajul ales, cu etajul de dedesubt ca fantomă punctată.
-- În panglică apare o filă proprie, **Anvelopă**, cât timp e deschis modul de editare. Are pașii, *Revino la „Ca dedesubt”*, *Construiește*, *Aplică* și *Renunță*.
+- În panglică apare o filă proprie, **Anvelopă**, cât timp e deschis modul de editare. Are pașii, *Revino la „Ca dedesubt”*, *Model construit*, *Construiește*, *Aplică* și *Renunță*.
+- **Ce a construit anvelopa e ascuns** în plan, secțiuni și 3D cât editezi, ca să se vadă doar schema (corp, celule, cuțite, încăperi), peste restul modelului estompat ca până acum. Nu se șterge și nu se salvează nimic, iar la ieșirea din modul de editare totul revine. **Model construit → Estompează construitul** îl arată estompat în spatele schemei; **Ascunde construitul** îl ascunde din nou. Alegerea se ține pe durata sesiunii.
 - Panoul din dreapta arată pașii (Corp, Cuțite, Încăperi, Roluri, Ajustare, Stil, Construire, Acoperiș), filele etajelor, aria amprentei și parametrii piesei.
 - *Revino la „Ca dedesubt”* din panglică e activ doar pe un etaj cu modificări proprii și se actualizează imediat după fiecare modificare.
 
@@ -41,7 +42,7 @@ Modul de editare funcționează ca în Blender: editezi modelul abstract, iar mo
 
 ## Corpul în 3D
 
-Deschide vederea 3D cât timp e deschis modul de editare: corpul e desenat pe etaje, translucid, conturat la nivelul fiecărui etaj, unde e tăiat, cuțitele ca planuri verticale, iar etajul pe care îl editezi mai luminos. Ce a construit anvelopa e estompat, ca în plan.
+Deschide vederea 3D cât timp e deschis modul de editare: corpul e desenat pe etaje, translucid, conturat la nivelul fiecărui etaj, unde e tăiat, cuțitele ca planuri verticale, iar etajul pe care îl editezi mai luminos. Ce a construit anvelopa e ascuns, ca în plan (sau estompat, cu *Model construit → Estompează construitul*).
 
 Tot în pasul *Corp* vezi și **corpul însuși, înainte de a fi tăiat**: piesa așa cum e construită, gri-albastru, translucidă, cu muchiile ei, iar înăuntru felia fiecărui etaj, în roșu, la tăietura planului, unde e citită amprenta. Un acoperiș înclinat al corpului (în două ape sau în patru ape) e desenat întreg, deasupra tăieturilor. Urmează orice schimbare: o valoare din panou, schița piesei editată în editorul de piese, înălțimea unui etaj care mută vârful, sau editările unui script cât timp e arătat.
 

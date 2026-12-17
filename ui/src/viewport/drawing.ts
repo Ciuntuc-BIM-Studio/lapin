@@ -1,8 +1,9 @@
 /** A view's 2D drawing from the engine (`view.drawing`): pens in the view's coordinates (metres), widths and dashes in paper mm. */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { query, useSession } from '../engine/session';
-import { tempArgs, useViewTemporary } from './viewTemporary';
+import { tempArgs, useViewTemporary, withScopeHidden } from './viewTemporary';
+import { useScopeHidden } from '../platform/scopeHidden';
 
 export interface PenDto {
   layer: string;
@@ -132,7 +133,10 @@ export const drawnFrom = new WeakMap<DrawingDto, ReadonlyMap<string, unknown>>()
 /** The drawing of a view, fetched again (debounced) after every edit, with the view's temporary hide, isolate and Reveal hidden (viewTemporary.ts). */
 export function useDrawing(viewId: string | null, enabled = true): DrawingDto | null {
   const nodes = useSession((s) => s.nodes);
-  const temp = useViewTemporary((s) => (viewId ? s.byView[viewId] : undefined));
+  const own = useViewTemporary((s) => (viewId ? s.byView[viewId] : undefined));
+  // What an edit scope hides (the shell's built model) is added to the hide, apart from the user's own.
+  const scopeHidden = useScopeHidden((s) => s.ids);
+  const temp = useMemo(() => withScopeHidden(own, scopeHidden), [own, scopeHidden]);
   const [drawing, setDrawing] = useState<{ id: string; d: DrawingDto } | null>(null);
   useEffect(() => {
     if (!viewId || !enabled) { setDrawing(null); return; }

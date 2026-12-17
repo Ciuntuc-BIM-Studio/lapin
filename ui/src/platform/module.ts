@@ -141,6 +141,8 @@ export interface ToolDef {
    * or the one picked or on last), and a small arrow beside it opens the list. Without it a pulldown's button opens the list.
    */
   split?: boolean;
+  /** A button that stays lit while it is true (a choice among buttons: the shell's Built model); asked again with `refreshRibbon`. */
+  lit?: () => boolean;
   /** A button that works only for some selections (Create similar): false greys it out; asked as the selection changes. */
   enabled?: () => boolean;
   /** The mode the tool is in now (a chain tool's Line or Arc): its gesture follows it, so a change starts the gesture over. */

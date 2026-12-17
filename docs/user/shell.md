@@ -19,7 +19,8 @@ The body is a parametric part with a *Width* and a *Depth*, from the ground floo
 Edit mode works like Blender's: you edit the abstract model, and the model changes only when you leave.
 
 - The plan fades, and the shell's footprint on the chosen storey is drawn over it, with the storey below as a dashed ghost.
-- A tab of its own, **Shell**, appears in the ribbon for as long as edit mode is open. It holds the steps, *Reset to below*, *Build*, *Apply* and *Cancel*.
+- A tab of its own, **Shell**, appears in the ribbon for as long as edit mode is open. It holds the steps, *Reset to below*, *Built model*, *Build*, *Apply* and *Cancel*.
+- **What the shell built is hidden** in plan, sections and 3D while you edit, so only the schema (body, cells, knives, rooms) shows, over the rest of the model faded as before. Nothing is deleted or saved, and it comes back when you leave edit mode. **Built model → Fade built** shows it faded behind the schema instead; **Hide built** hides it again. The choice is kept for the session.
 - The panel on the right shows the steps (Body, Knives, Rooms, Roles, Adjust, Style, Build, Roof), the storey tabs, the footprint's area and the part's parameters.
 - *Reset to below* in the ribbon is live only on a storey with edits of its own, and follows each edit at once.
 
@@ -41,7 +42,7 @@ Edit mode works like Blender's: you edit the abstract model, and the model chang
 
 ## The body in 3D
 
-Open the 3D view while edit mode is on: the body is drawn by storeys, translucent, outlined at each storey's level where it is cut, the knives as vertical planes, and the storey you are editing brighter. What the shell has built is faded, as in plan.
+Open the 3D view while edit mode is on: the body is drawn by storeys, translucent, outlined at each storey's level where it is cut, the knives as vertical planes, and the storey you are editing brighter. What the shell has built is hidden, as in plan (or faded, with *Built model → Fade built*).
 
 In the *Body* step you also see the **body itself before it is cut**: the part as it is built, in grey-blue, translucent with its edges, and inside it each storey's slice in red at its plan cut, where the footprint is read. A sloped top (a gable or a hipped body) is drawn whole, above the cuts. It follows every change: a value in the panel, the part's sketch edited in the Parts editor, a storey's height that moves the top, or a script's edits while it is shown.
 
