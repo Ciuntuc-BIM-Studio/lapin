@@ -13395,6 +13395,29 @@ export const ES: Record<string, string> = {
   "Drag free drops: {0}": "Arrastrar libre quita: {0}",
   "Make driven (D)": "Hacer conducida (D)",
   "Make driving (D)": "Hacer conductora (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Preajuste",
+  "Node": "Nodo",
+  "support|Supports": "Apoyos",
+  "support|Fixed": "Empotrado",
+  "support|Pinned": "Articulado",
+  "Roller (Z)": "Rodillo (Z)",
+  "Held": "Fijado",
+  "Free": "Libre",
+  "Spring": "Muelle",
+  "Overrides": "Sustituye",
+  "DOF": "GDL",
+  "Stiffness": "Rigidez",
+  "Node support": "Apoyo de nodo",
+  "Remove support": "Quitar apoyo",
+  "Show the placed and derived supports on the views": "Mostrar los apoyos colocados y derivados en las vistas",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Separado: ningún nodo de análisis está a 1 cm de su anclaje; el análisis se niega a ejecutarse. Muévelo a un nodo o elimínalo.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base de pilar sigue su conexión: Empotrado o Articulado aquí solo cambia sus muelles; coloca un apoyo de nodo para fijar una base articulada.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un apoyo colocado es dueño de los seis grados de libertad del nodo en ejes globales; los muelles del terreno derivados (Winkler, pilotes) permanecen debajo. Orientativo: los da el ingeniero.",
+  "Pick an analysis node to place the support on.": "Elige un nodo de análisis para colocar el apoyo.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un apoyo que tiraría se levanta del nodo, libre allí: cada combinación se resuelve de nuevo sin él",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Un preajuste escribe los seis muelles: Empotrado borra las sustituciones, Articulado libera los giros, Rodillo Z deja fijada solo UZ",
+
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14101,4 +14124,6 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Planos de referencia quitados: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Tamaño del texto de la interfaz: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} de ${m[2]} fijados`],
 ];

@@ -17,6 +17,8 @@ public sealed class ANode(int index, Vec3 at)
     public AnalyticalSupport? Support { get; set; }
     /// <summary>The footing (a pad or strip) it stands in, kept when a connection's support replaces it as <see cref="Support"/>: the footing still carries the node's reaction.</summary>
     public AnalyticalSupport? Footing { get; set; }
+    /// <summary>The support placed on this node (overrides the physical support's six degrees of freedom; ground springs stay).</summary>
+    public PlacedSupport? Placed { get; set; }
 }
 
 /// <summary>
@@ -86,6 +88,8 @@ public sealed class AnalyticalModel
     public List<AnalyticalLink> Links { get; } = [];
     /// <summary>The roofs framed in bars, with their planes (an analysis lays their area loads on their members plane by plane).</summary>
     public List<AnalyticalRoof> Roofs { get; } = [];
+    /// <summary>The explicit node supports in the model, resolved against the analysed nodes (Node null: detached).</summary>
+    public List<PlacedSupport> PlacedSupports { get; } = [];
 
     sealed class Bar(AnalyticalFrame src)
     {
@@ -1017,6 +1021,7 @@ public sealed class AnalyticalModel
         }
 
         ApplySupports(supports, options);
+        ApplyPlacedSupports(m);
         AssignStoreys(m);
         NameNodes();
         FindFree();
@@ -1124,6 +1129,35 @@ public sealed class AnalyticalModel
         n.Restraints = [.. spec.Dofs];
         n.RestraintKind = spec.Kind;
         n.RestraintSource = spec.Source;
+    }
+
+    /// <summary>
+    /// The placed node supports: resolved to a node within <see cref="Tolerance"/> of the anchor (preferring one of the host
+    /// element when it still has one there). A placed support owns the node's six degrees of freedom; the physical support
+    /// stays on the node for its ground springs, named as overridden. One that finds no node stays in <see cref="PlacedSupports"/>
+    /// detached, and the analysis refuses to run rather than drop it.
+    /// </summary>
+    void ApplyPlacedSupports(IModelView m)
+    {
+        bool Touches(ANode n, string host) => Frames.Any(f => (f.I == n || f.J == n) && f.Source.SourceId == host)
+            || Shells.Any(s => s.Nodes.Contains(n) && s.Source.SourceId == host);
+        var placed = PlacedSupport.All(m).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
+        foreach (var p in placed)
+        {
+            var near = Nodes.Where(n => (n.At - p.At).Length <= Tolerance + 1e-9).ToList();
+            var node = near.Count == 0 ? null
+                : p.HostId is { } host ? near.Where(n => Touches(n, host)).OrderBy(n => (n.At - p.At).Length).FirstOrDefault() ?? near.OrderBy(n => (n.At - p.At).Length).First()
+                : near.OrderBy(n => (n.At - p.At).Length).First();
+            p.Node = node;
+            p.Overrides = node?.Support?.Name;
+            if (node == null) continue;
+            node.Restraints = p.Spec.Restraints;
+            node.RestraintKind = p.Spec.Kind;
+            node.RestraintSource = $"placed support „{p.Name}”";
+            node.Placed = p;
+            FreeBases.Remove(node);
+        }
+        PlacedSupports.AddRange(placed);
     }
 
     /// <summary>

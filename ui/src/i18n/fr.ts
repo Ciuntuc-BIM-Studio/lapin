@@ -13357,6 +13357,29 @@ export const FR: Record<string, string> = {
   "Drag free drops: {0}": "Glisser librement retire : {0}",
   "Make driven (D)": "Rendre pilotée (D)",
   "Make driving (D)": "Rendre pilotante (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Préréglage",
+  "Node": "Nœud",
+  "support|Supports": "Appuis",
+  "support|Fixed": "Encastré",
+  "support|Pinned": "Articulé",
+  "Roller (Z)": "Rouleau (Z)",
+  "Held": "Bloqué",
+  "Free": "Libre",
+  "Spring": "Ressort",
+  "Overrides": "Remplace",
+  "DOF": "DDL",
+  "Stiffness": "Raideur",
+  "Node support": "Appui de nœud",
+  "Remove support": "Supprimer l'appui",
+  "Show the placed and derived supports on the views": "Afficher les appuis placés et dérivés dans les vues",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Détaché : aucun nœud d'analyse n'est à 1 cm de son ancre ; l'analyse refuse de s'exécuter. Déplacez-le sur un nœud ou supprimez-le.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base d'un poteau suit son assemblage : Encastré ou Articulé ici ne change que ses ressorts ; placez un appui de nœud pour fixer une base articulée.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un appui placé possède les six degrés de liberté du nœud dans les axes globaux ; les ressorts de sol dérivés (Winkler, pieux) restent dessous. Indicatif : à donner par l'ingénieur.",
+  "Pick an analysis node to place the support on.": "Choisissez un nœud d'analyse pour y placer l'appui.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un appui qui tirerait se lève du nœud, libre là : chaque combinaison est résolue de nouveau sans lui",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Un préréglage écrit les six ressorts : Encastré efface les remplacements, Articulé libère les rotations, Rouleau Z ne bloque que UZ",
+
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -14063,4 +14086,6 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Plans de référence supprimés : ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Taille du texte de l’interface : ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} sur ${m[2]} bloqués`],
 ];

@@ -19672,6 +19672,29 @@ export const HE: Record<string, string> = {
   "Drag free drops: {0}": "גרירה חופשית מסירה: {0}",
   "Make driven (D)": "הפוך למונעת (D)",
   "Make driving (D)": "הפוך למניעה (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "הגדרה מראש",
+  "Node": "צומת",
+  "support|Supports": "תמיכות",
+  "support|Fixed": "קבוע",
+  "support|Pinned": "מפרק",
+  "Roller (Z)": "גלגלת (Z)",
+  "Held": "נעול",
+  "Free": "חופשי",
+  "Spring": "קפיץ",
+  "Overrides": "מחליף",
+  "DOF": "דרגות חופש",
+  "Stiffness": "קשיחות",
+  "Node support": "תמיכת צומת",
+  "Remove support": "הסר תמיכה",
+  "Show the placed and derived supports on the views": "הצג תמיכות מונחות ונגזרות בתצוגות",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "מנותק: אף צומת ניתוח אינו במרחק 1 ס״מ מהעוגן שלו; הניתוח אינו פועל. העבר אותה לצומת או מחק אותה.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "בסיס עמוד הולך לפי החיבור שלו: קבוע או מפרק כאן משנה רק את הקפצים; הנח תמיכת צומת כדי לקבע בסיס מפרק.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "תמיכה מונחת מחזיקה בשש דרגות החופש של הצומת בצירים הגלובליים; קפצי הקרקע הנגזרים (Winkler, כלונסאות) נשארים מתחתיה. אינדיקטיבי: הערכים של המהנדס.",
+  "Pick an analysis node to place the support on.": "בחר צומת ניתוח להנחת התמיכה.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "תמיכה שהייתה נמשכת מתרוממת מהצומת, חופשית שם: כל קומבינציה נפתרת מחדש בלעדיה",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "הגדרה מראש כותבת את ששת הקפצים: קבוע מנקה את ההחלפות, מפרק משחרר את הסיבובים, גלגלת Z נעילה רק UZ",
+
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20373,4 +20396,6 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `מישורי ייחוס שהוסרו: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `גודל טקסט הממשק: ${m[1]}%`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} מתוך ${m[2]} נעולים`],
 ];

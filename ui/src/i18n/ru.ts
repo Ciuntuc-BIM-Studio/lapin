@@ -19550,6 +19550,29 @@ export const RU: Record<string, string> = {
   "Drag free drops: {0}": "Свободное перетаскивание снимает: {0}",
   "Make driven (D)": "Сделать управляемым (D)",
   "Make driving (D)": "Сделать управляющим (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Предустановка",
+  "Node": "Узел",
+  "support|Supports": "Опоры",
+  "support|Fixed": "Жёсткая",
+  "support|Pinned": "Шарнирная",
+  "Roller (Z)": "Каток (Z)",
+  "Held": "Зафиксировано",
+  "Free": "Свободно",
+  "Spring": "Пружина",
+  "Overrides": "Заменяет",
+  "DOF": "СС",
+  "Stiffness": "Жёсткость",
+  "Node support": "Узловая опора",
+  "Remove support": "Удалить опору",
+  "Show the placed and derived supports on the views": "Показывать размещённые и производные опоры в видах",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Отсоединена: ни один узел расчёта не находится в пределах 1 см от её привязки; расчёт не запускается. Перенесите её на узел или удалите.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "База колонны следует своему примыканию: Жёсткая или Шарнирная здесь меняет только её пружины; разместите узловую опору, чтобы зафиксировать шарнирную базу.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Размещённая опора владеет шестью степенями свободы узла в глобальных осях; производные грунтовые пружины (Винклер, сваи) остаются под ней. Ориентировочно: задаёт инженер.",
+  "Pick an analysis node to place the support on.": "Выберите узел расчёта для размещения опоры.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Опора, которая бы растягивалась, отрывается от узла и свободна там: каждое сочетание решается заново без неё",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Предустановка записывает шесть пружин: Жёсткая очищает замены, Шарнирная освобождает повороты, Каток Z удерживает только UZ",
+
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -20258,4 +20281,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Удалено опорных плоскостей: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Размер текста интерфейса: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} из ${m[2]} зафиксировано`],
 ];

@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DOF_NAMES, DOF_UNITS, heldCount, kindOf, nearestSupportNode, ownSupport, parseStiffness, presetOfKind, presetSprings, presetStates, withDofState,
+  type SupportNodeDto,
+} from './nodeSupports';
+import { fixityPreset, fixitySprings } from './stability';
+
+/**
+ * Node support objects (the research task's recommendation): a preset fills the six degrees of freedom in global axes, the
+ * six rows edit them (Held, Free, Spring with k), the pick resolves to the nearest analysis node, and the existing physical
+ * support editor writes the same presets to its springs.
+ */
+describe('node support presets fill the six degrees of freedom', () => {
+  it('Fixed holds all six, Pinned holds UX, UY, UZ, Roller Z holds only UZ, Custom starts free', () => {
+    expect(presetStates('fixed')).toEqual(['held', 'held', 'held', 'held', 'held', 'held']);
+    expect(presetStates('pinned')).toEqual(['held', 'held', 'held', 'free', 'free', 'free']);
+    expect(presetStates('roller')).toEqual(['free', 'free', 'held', 'free', 'free', 'free']);
+    expect(presetStates('custom')).toEqual(['free', 'free', 'free', 'free', 'free', 'free']);
+    expect(DOF_NAMES).toEqual(['UX', 'UY', 'UZ', 'RX', 'RY', 'RZ']);
+    expect(DOF_UNITS).toEqual(['kN/m', 'kN/m', 'kN/m', 'kN·m/rad', 'kN·m/rad', 'kN·m/rad']);
+    expect(heldCount(presetStates('pinned'))).toBe(3);
+    expect(presetSprings()).toEqual([null, null, null, null, null, null]);
+  });
+
+  it('recognizes the preset the six states make and treats any spring or other pattern as Custom', () => {
+    expect(kindOf(presetStates('fixed'), presetSprings())).toBe('fixed');
+    expect(kindOf(presetStates('pinned'), presetSprings())).toBe('pinned');
+    expect(kindOf(presetStates('roller'), presetSprings())).toBe('roller');
+    expect(kindOf(presetStates('custom'), presetSprings())).toBe('custom');
+    expect(kindOf(['held', 'held', 'held', 'held', 'spring', 'held'], [null, null, null, null, 2500, null])).toBe('custom');
+    expect(presetOfKind('roller')).toBe('roller');
+    expect(presetOfKind('custom')).toBe('custom');
+  });
+
+  it('edits one row: Spring starts with a stiffness, Free or Held clears it, and only spring rows keep k', () => {
+    const start = { dofs: presetStates('fixed'), springs: presetSprings() };
+    const springRow = withDofState(start.dofs, start.springs, 4, 'spring');
+    expect(springRow.dofs).toEqual(['held', 'held', 'held', 'held', 'spring', 'held']);
+    expect(springRow.springs).toEqual([null, null, null, null, 1000, null]);
+    const freeRow = withDofState(springRow.dofs, springRow.springs, 4, 'free');
+    expect(freeRow.springs[4]).toBeNull();
+    expect(parseStiffness('2500')).toBe(2500);
+    expect(parseStiffness('')).toBeNull();
+    expect(parseStiffness('0')).toBeUndefined();
+    expect(parseStiffness('-3')).toBeUndefined();
+  });
+
+  it('reads the placed support state from its entity attrs', () => {
+    const own = ownSupport({ dofs: ['held', 'held', 'held', 'free', 'free', 'free'], springs: [null, null, null, null, null, null], compressionOnly: true });
+    expect(own.dofs).toEqual(['held', 'held', 'held', 'free', 'free', 'free']);
+    expect(own.compressionOnly).toBe(true);
+    expect(kindOf(own.dofs, own.springs)).toBe('pinned');
+  });
+});
+
+describe('picking an analysis node', () => {
+  const nodes: SupportNodeDto[] = [
+    { node: 'N1', at: [0, 0, 0], storeyId: 's', placed: null },
+    { node: 'N2', at: [6, 0, 0], storeyId: 's', placed: null },
+    { node: 'N3', at: [0, 0, 3], storeyId: 's', placed: null },
+  ];
+  it('takes the nearest node in a plan, in 3D, and projected on a section or elevation frame', () => {
+    expect(nearestSupportNode(nodes, { points: [{ x: 5.7, y: 0.1 }] })?.node).toBe('N2');
+    expect(nearestSupportNode(nodes, { points: [{ x: 0.05, y: 0.05 }] })?.node).toBe('N1'); // lowest when plan points coincide
+    expect(nearestSupportNode(nodes, { points: [{ x: 0.1, y: 0.1 }], heights: [3] })?.node).toBe('N3');
+    expect(nearestSupportNode(nodes, {
+      points: [{ x: 6.05, y: 0.05 }],
+      frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1] },
+    })?.node).toBe('N2');
+    expect(nearestSupportNode(nodes, { points: [{ x: 2, y: 2 }] })).toBeNull();
+  });
+});
+
+describe('the existing physical support editor shares the presets', () => {
+  it('fixed clears the overrides, pinned zeros RX RY RZ, roller Z zeros all but UZ', () => {
+    expect(fixitySprings('fixed')).toBeNull();
+    expect(fixitySprings('pinned')).toEqual([null, null, null, 0, 0, 0]);
+    expect(fixitySprings('roller')).toEqual([0, 0, null, 0, 0, 0]);
+    expect(fixityPreset([null, null, null, null, null, null])).toBe('fixed');
+    expect(fixityPreset([null, null, null, 0, 0, 0])).toBe('pinned');
+    expect(fixityPreset([0, 0, null, 0, 0, 0])).toBe('roller');
+    expect(fixityPreset([null, null, 50000, null, null, null])).toBe('custom');
+  });
+});

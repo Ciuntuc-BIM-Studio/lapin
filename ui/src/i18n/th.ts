@@ -19572,6 +19572,29 @@ export const TH: Record<string, string> = {
   "Drag free drops: {0}": "ลากอิสระจะตัดออก: {0}",
   "Make driven (D)": "ทำให้เป็นตัวตาม (D)",
   "Make driving (D)": "ทำให้เป็นตัวขับ (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "ค่าที่ตั้งไว้",
+  "Node": "โหนด",
+  "support|Supports": "ที่รองรับ",
+  "support|Fixed": "ยึดแน่น",
+  "support|Pinned": "บานพับ",
+  "Roller (Z)": "ลูกกลิ้ง (Z)",
+  "Held": "ยึดไว้",
+  "Free": "อิสระ",
+  "Spring": "สปริง",
+  "Overrides": "แทนที่",
+  "DOF": "DOF",
+  "Stiffness": "ความแข็ง",
+  "Node support": "ที่รองรับโหนด",
+  "Remove support": "ลบที่รองรับ",
+  "Show the placed and derived supports on the views": "แสดงที่รองรับที่วางและที่ได้มาในมุมมอง",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "หลุด: ไม่มีโหนดวิเคราะห์อยู่ภายใน 1 ซม. จากจุดยึด; การวิเคราะห์จะไม่รัน ย้ายไปยังโหนดหรือลบออก.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ฐานเสาเป็นไปตามการเชื่อมต่อ: ยึดแน่นหรือบานพับที่นี่เปลี่ยนเพียงสปริง; วางที่รองรับโหนดเพื่อยึดฐานบานพับ.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ที่รองรับที่วางไว้เป็นเจ้าขององศาอิสระทั้งหกของโหนดในแกนโลก; สปริงพื้นดินที่ได้มา (Winkler, เสาเข็ม) ยังคงอยู่ใต้มัน ใช้เป็นแนวทาง: ค่าของวิศวกร.",
+  "Pick an analysis node to place the support on.": "เลือกโหนดวิเคราะห์เพื่อวางที่รองรับ.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "ที่รองรับที่จะดึงจะยกออกจากโหนด อิสระตรงนั้น: แต่ละชุดค่าผสมถูกแก้ใหม่โดยไม่มีมัน",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ค่าที่ตั้งไว้เขียนสปริงทั้งหก: ยึดแน่นล้างการแทนที่ บานพับปล่อยการหมุน ลูกกลิ้ง Z ยึดเพียง UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -20275,4 +20298,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `ลบระนาบอ้างอิงแล้ว: ${m[1]}`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `ขนาดข้อความของอินเทอร์เฟซ: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} จาก ${m[2]} ยึดไว้`],
 ];

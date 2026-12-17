@@ -101,6 +101,8 @@ export interface ToolInput {
   heights?: number[];
   /** Screen rotation of the active 2D view (degrees, counter-clockwise): text tools align to the screen X-axis (forum #110). */
   rotation?: number;
+  /** In a section or an elevation, the view's frame: (x, y) is origin + right·x + up·y in the model (metres). */
+  frame?: { origin: number[]; right: number[]; up: number[]; dir?: number[] };
   /** True when a centre-start-end arc gesture completed as a full circle (e.g. double-click on start point: forum topic 293). */
   fullCircle?: boolean;
 }

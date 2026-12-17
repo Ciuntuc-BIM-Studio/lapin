@@ -104,7 +104,10 @@ public sealed partial class StructuralProblem
                         winkler++;
                     }
                 }
-                if (st.Springs is { } sp)
+                // A placed support owns the six degrees of freedom: the physical support's own springs give way to it;
+                // its Winkler bed and pile springs above stay.
+                var placedHere = anode.TryGetValue(n, out var an) ? an.Placed : null;
+                if (st.Springs is { } sp && placedHere == null)
                     for (var d = 0; d < 6; d++)
                     {
                         if (sp[d] is not { } v) continue;
@@ -143,10 +146,36 @@ public sealed partial class StructuralProblem
                 slabNodes++;
             }
         }
+        // The placed node supports: they own the node's six degrees of freedom, last, over the derived support (its ground
+        // springs stay as links above); their own springs and compression-only join the node.
+        var placedLifting = 0;
+        foreach (var an in Model.Nodes)
+        {
+            if (an.Placed is not { } ps || !NodeIndex.TryGetValue(an, out var n)) continue;
+            var held = p.Held[n] is { } h ? (bool[])h.Clone() : new bool[6];
+            var k = new double[36];
+            for (var d = 0; d < 6; d++)
+            {
+                switch (ps.Spec.States[d])
+                {
+                    case "held": held[d] = true; break;
+                    case "spring":
+                        held[d] = false;
+                        if (ps.Spec.Springs[d] is { } v && v > 0) k[d * 6 + d] = v;
+                        break;
+                    default: held[d] = false; break;
+                }
+            }
+            p.Held[n] = held;
+            if (k.Any(x => x != 0)) p.Links.Add(Link.Spring(n, k, $"placed:{ps.Id}:{p.NodeIds[n]}"));
+            if (ps.Spec.CompressionOnly) { p.Uplift.Add(n); placedLifting++; lifting++; }
+        }
         foreach (var (_, info) in Surfaces.Where(x => x.Value.Kind == "slab"))
             if (Of(info.SourceId) is { Winkler: null }) Notes.Add($"„{info.Name}”: a slab takes Winkler's ks only; its other support values do nothing.");
         if (nodesOf.Count == 0 && slabs == 0)
         {
+            if (placedLifting > 0) Notes.Add($"{placedLifting} placed support node{(placedLifting == 1 ? "" : "s")} in compression only: each combination solved again where one would pull, lifted (free).");
+
             var unseen = Model.Shells.Where(s => s.Source.Kind == "slab" && !Surfaces.Any(x => x.Value.SourceId == s.Source.SourceId) && Of(s.Source.SourceId) is { Winkler: not null }).Select(s => s.Source.Name).Distinct().ToList();
             if (unseen.Count > 0) Notes.Add($"Winkler's bed under {string.Join(", ", unseen.Take(6))}: the slab is not analysed as a shell (the analysis options), so the bed does nothing.");
             return;

@@ -19905,6 +19905,29 @@ export const JA: Record<string, string> = {
   "Drag free drops: {0}": "自由ドラッグで外す：{0}",
   "Make driven (D)": "従属にする (D)",
   "Make driving (D)": "駆動にする (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "プリセット",
+  "Node": "節点",
+  "support|Supports": "支点",
+  "support|Fixed": "固定",
+  "support|Pinned": "ピン",
+  "Roller (Z)": "ローラー (Z)",
+  "Held": "拘束",
+  "Free": "自由",
+  "Spring": "ばね",
+  "Overrides": "置き換え",
+  "DOF": "自由度",
+  "Stiffness": "剛性",
+  "Node support": "節点支点",
+  "Remove support": "支点を削除",
+  "Show the placed and derived supports on the views": "配置した支点と派生支点をビューに表示",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "切断: アンカーから 1 cm 以内に解析節点がありません。解析は実行されません。節点上へ移動するか削除してください。",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚は接合に従います。ここで固定またはピンを選んでもばねだけが変わります。ピン柱脚を固定するには節点支点を配置してください。",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "配置した支点はグローバル軸で節点の 6 自由度を持ちます。派生した地盤ばね（Winkler、杭）はその下に残ります。目安: 値は技術者が与えます。",
+  "Pick an analysis node to place the support on.": "支点を配置する解析節点を選択してください。",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "引張になる支点は節点から浮き上がり、そこで自由になります。各組み合わせはそれを除いて再解析されます",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "プリセットは 6 つのばねを書き込みます。固定は置き換えを消去し、ピンは回転を解放し、ローラー Z は UZ のみ拘束します",
+
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20606,4 +20629,6 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `インターフェースの文字サイズ: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[2]} のうち ${m[1]} 拘束`],
 ];

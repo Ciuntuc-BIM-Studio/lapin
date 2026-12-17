@@ -10583,6 +10583,14 @@ export const scenes = [
       await propsTab(t, 'data');
       t.expect(await t.page.locator('[data-testid=support-section]').count() === 1, 'a footing has its Analysis support in its properties');
       await tallShot(t, 'analysis-support', '[data-testid=support-section]', { height: 1500, pad: 8 });
+      // A node support placed on the footing's node: its preset, its six freedoms and what it overrides.
+      const placed = await t.cmd('analysis.placeSupport', { at: [0, 0, 0], preset: 'pinned' });
+      await t.wait(500);
+      await select(t, placed.id);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      t.expect(await t.page.locator('[data-testid=node-support-section]').count() === 1, 'a placed node support has its properties');
+      await tallShot(t, 'analysis-node-support', '[data-testid=node-support-section]', { height: 1200, pad: 8 });
       // A bar's direction.
       await select(t, beams[0]);
       await t.wait(600);

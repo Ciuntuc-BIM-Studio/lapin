@@ -215,7 +215,7 @@ Cel mai mic αcr e evidențiat. Alegeți o combinație și un mod, apoi **Arată
 
 > Valorile sunt orientative: αcr e al barelor singure (plăcile nu au rigiditate geometrică), betonul e la rigiditatea nefisurată, iar judecata rămâne a inginerului.
 
-## Reazeme elastice și bare care lucrează într-un singur sens
+## Reazeme elastice, reazeme pe noduri și bare care lucrează într-un singur sens
 
 Selectați o fundație, o placă pe sol, baza unui stâlp de oțel sau un piloț: proprietățile lor au o secțiune **Reazem de analiză**.
 
@@ -228,6 +228,8 @@ Forțele din arcuri sunt reacțiuni. O placă ia doar ks, baza unui stâlp doar 
 **Piloți.** O fundație purtată de piloți reazemă pe arcurile axiale ale piloților ei. Arcul fiecărui piloț vine din ce spune tipul lui (sau piloțul însuși) la **Teren** (Tipuri structurale → Piloți): **rigiditatea terenului k** din studiul geotehnic, luată în serie cu corpul lui, 1/k = 1/(E·A/L) + 1/k teren; Q/s al unei **încercări statice de probă** așa cum e, scurtarea corpului fiind deja în tasare (SR EN 1997-1 7.6.4, NP 123 cap. 7); sau, când nu se dă nimic, k = E·A/L, numai corpul lui, cu terenul luat rigid (limita cea mai rigidă). Notele rulării spun câți piloți au luat fiecare variantă: rigiditatea terenului din studiu, o încercare de probă sau doar E·A/L, și cifrele fiecărui piloț. Un grup sub un radier rigid dă kz = Σk și Σk·d² la rotire în jurul centrului grupului (Poulos & Davis 1980, Bowles §18); ux, uy și rotirea în jurul lui z rămân blocate. Un singur piloț sau un singur rând nu dă rigiditate la rotirea de-a curmezișul lui, așa că acele rotiri rămân blocate, iar notele rulării o spun. Arcurile date pe fundație le înlocuiesc pe ale piloților. Un piloț sub nicio fundație e un reazem în sine, cu capul articulat sau încastrat cum spune **Capul în fundație** al tipului, pe arcul lui axial; selectați-l ca să-i dați arcuri proprii.
 
 ![Reazemul de analiză al unei fundații](shots/analysis-support.webp)
+
+![Un reazem plasat pe nod](shots/analysis-node-support.webp)
 
 Secțiunea **Calcul** a unei bare are **Lucrează în**: **Ambele sensuri**, **Numai întindere** (o contravântuire dintr-un X, un tirant) sau **Numai compresiune** (o șprais). O bară cu un singur sens care ar lucra invers e scoasă din combinația respectivă, iar tabelul Stabilitate numește **barele destinse** și **reazemele dezlipite** pe fiecare. Cazurile rămân liniare, cu toate barele și toate reazemele; la fel analiza modală. Fiecare schimbare e un pas de anulare.
 

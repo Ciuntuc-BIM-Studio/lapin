@@ -13353,6 +13353,29 @@ export const DE: Record<string, string> = {
   "Drag free drops: {0}": "Frei ziehen entfernt: {0}",
   "Make driven (D)": "Getrieben machen (D)",
   "Make driving (D)": "Treibend machen (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Voreinstellung",
+  "Node": "Knoten",
+  "support|Supports": "Lager",
+  "support|Fixed": "Fest",
+  "support|Pinned": "Gelenkig",
+  "Roller (Z)": "Rolle (Z)",
+  "Held": "Gehalten",
+  "Free": "Frei",
+  "Spring": "Feder",
+  "Overrides": "Überschreibt",
+  "DOF": "FG",
+  "Stiffness": "Steifigkeit",
+  "Node support": "Knotenlager",
+  "Remove support": "Lager entfernen",
+  "Show the placed and derived supports on the views": "Platzierte und abgeleitete Lager in den Ansichten zeigen",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Gelöst: Kein Analyseknoten liegt innerhalb von 1 cm am Anker; die Analyse läuft nicht. Auf einen Knoten verschieben oder löschen.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Ein Stützenfuß folgt seinem Anschluss: Fest oder Gelenkig ändert hier nur seine Federn; ein Knotenlager setzen, um einen gelenkigen Fuß festzuhalten.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ein platziertes Lager besitzt die sechs Freiheitsgrade des Knotens in globalen Achsen; abgeleitete Bodenfedern (Winkler, Pfähle) bleiben darunter. Richtwert: Angaben des Ingenieurs.",
+  "Pick an analysis node to place the support on.": "Einen Analyseknoten wählen, auf dem das Lager sitzt.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Ein Lager, das ziehen würde, hebt vom Knoten ab, dort frei: jede Kombination wird ohne es neu gelöst",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Eine Voreinstellung schreibt die sechs Federn: Fest löscht die Überschreibungen, Gelenkig gibt die Drehungen frei, Rolle Z hält nur UZ",
+
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14059,4 +14082,6 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referenzebenen entfernt: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Textgröße der Oberfläche: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} von ${m[2]} gehalten`],
 ];

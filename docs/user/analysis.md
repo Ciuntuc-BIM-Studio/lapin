@@ -217,7 +217,7 @@ The lowest αcr is highlighted. Pick a combination and a mode, then **Show buckl
 
 > The values are indicative: αcr is of the bars alone (the shells have no geometric stiffness), concrete is at its uncracked stiffness, and the judgement stays the engineer's.
 
-## Supports on springs, and members that work one way
+## Supports on springs, node supports, and members that work one way
 
 Select a footing, a slab on the ground, a steel column base or a pile: its properties have an **Analysis support** section.
 
@@ -230,6 +230,10 @@ The forces in the springs are reactions. A slab takes ks only; a column base tak
 **Piles.** A footing carried by piles rests on its piles' axial springs. Each pile's spring comes from what its type (or the pile itself) says under **Soil** (Structure types → Piles): the geotechnical study's **soil stiffness k** taken in series with its body, 1/k = 1/(E·A/L) + 1/k soil; a **static load test**'s Q/s as it is, the body's shortening already in the settlement (SR EN 1997-1 7.6.4, NP 123 ch. 7); or, when nothing is given, k = E·A/L, its body alone with the soil taken as rigid (the stiffest bound). The run's notes say how many piles took each: the study's soil stiffness, a load test, or E·A/L alone, and each pile's figures. A group under a rigid cap gives kz = Σk and Σk·d² against turning about the group's centroid (Poulos & Davis 1980, Bowles §18); ux, uy and the turn about z stay held. One pile or a single row gives no stiffness against turning across it, so those turns stay held, and the run's notes say so. Springs given on the footing replace its piles'. A pile under no footing is a support of its own, its head pinned or fixed as its type's **Head in the footing** says, on its axial spring; select it to give it springs of its own.
 
 ![A footing's Analysis support](shots/analysis-support.webp)
+
+**Node supports.** The **Support** tool in the Analysis ribbon places a support object on an analysis node: pick a node in the plan, section, elevation or 3D view. The tool's preset is **Fixed** (all six degrees of freedom held), **Pinned** (UX, UY, UZ held; RX, RY, RZ free), **Roller (Z)** (only UZ held) or **Custom** (starts free). A placed support owns the node's six degrees of freedom in global axes and **overrides** the restraints Lapin derives there from a footing, column base, pile, slab or wall; derived ground springs (Winkler, piles) stay under it. The properties of a placed support edit each freedom as **Held**, **Free** or **Spring** with its stiffness, turn **Compression only (lifts)** on, show the node it resolved to and what it overrides, and remove it. Supports are drawn solid when placed and dashed when derived, toggled by **Supports** in the analysis card, and are selected by clicking their symbol. Changing a preset or a freedom is one undo step. If a placed support ends up more than 1 cm from every analysis node (its host was deleted or moved), the analysis refuses to run and names it; move it onto a node or delete it. The IFC structural export writes the placed restraints in `IFCBOUNDARYNODECONDITION`, and the JG export writes them in the node's `restraints`. A **Fixity preset** in a physical support's **Analysis support** section writes the same Fixed, Pinned or Roller values to its springs.
+
+![A placed node support](shots/analysis-node-support.webp)
 
 A bar's **Analysis** section has **Acts in**: **Both ways**, **Tension only** (a brace of a cross, a tie) or **Compression only** (a strut). A one-way bar that would work the other way is taken out of that combination, and the Stability table names the **slack members** and the **lifted supports** of each. The cases stay linear, with every member in and every support seated; so does the modal analysis. Each change is one undo step.
 

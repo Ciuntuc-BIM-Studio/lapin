@@ -1,0 +1,282 @@
+using System.Text.Json.Nodes;
+using Lapin.Ifc;
+using Lapin.Model;
+using Lapin.Platform;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>
+/// Explicit supports placed on analysis nodes: a pinned beam end on an unmodelled wall makes it a simple span; fixed and pinned
+/// differ; Roller Z holds only UZ; a placed support overrides a footing and says so; a detached support refuses the run; undo
+/// restores the state; and the JG and IFC structural exports follow the placed restraints.
+/// </summary>
+public class NodeSupportTests
+{
+    const string Concrete = AnalysisRunTests.Concrete;
+
+    static (Fixture F, string Ground, string Beam, string BeamType) SingleBeam(double length = 6.0)
+    {
+        var f = LoadCaseTests.F();
+        f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+        var beamType = (string)f.Run("structure.createBeamType", new JsonObject
+        {
+            ["name"] = "B20x40",
+            ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.2, ["depth"] = 0.4 },
+            ["material"] = Concrete,
+        })!["id"]!;
+        var beam = (string)f.Run("structure.addBeam", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 0, ["x2"] = length, ["y2"] = 0, ["typeId"] = beamType,
+        })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        return (f, f.Storey, beam, beamType);
+    }
+
+    static JsonObject Supports(Fixture f) => f.Session.Query("analysis.supports", [])!.AsObject();
+    static JsonObject Run(Fixture f) => f.Session.Query("analysis.run", [])!.AsObject();
+    static JsonObject Results(Fixture f, JsonObject a) => f.Session.Query("analysis.results", a)!.AsObject();
+
+    static JsonObject NodeOf(Fixture f, double x, double y, double? z = null)
+    {
+        var nodes = Supports(f)["nodes"]!.AsArray().Select(n => n!.AsObject()).ToList();
+        return nodes.Where(n => Math.Abs((double)n["at"]![0]! - x) < 1e-4 && Math.Abs((double)n["at"]![1]! - y) < 1e-4)
+            .OrderBy(n => z is { } zz ? Math.Abs((double)n["at"]![2]! - zz) : 0).ThenBy(n => (double)n["at"]![2]!)
+            .First();
+    }
+
+    static string Place(Fixture f, string node, string preset = "pinned", JsonObject? more = null)
+    {
+        var a = more ?? [];
+        a["node"] = node;
+        a["preset"] = preset;
+        return (string)f.Run("analysis.placeSupport", a)!["id"]!;
+    }
+
+    static void PointLoad(Fixture f, string storey, double x, double y, double z, double value)
+    {
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = storey, ["at"] = new JsonArray(x, y), ["z"] = z, ["value"] = value, ["direction"] = "down" });
+    }
+
+    static double[] V(JsonArray a) => a.Select(x => (double)x!).ToArray();
+
+    [Fact]
+    public void A_pinned_beam_end_on_an_unmodelled_wall_acts_as_a_simply_supported_beam()
+    {
+        var (f, ground, beam, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        var z = (double)a["at"]![2]!;
+        Place(f, (string)a["node"]!);
+        Place(f, (string)b["node"]!);
+        PointLoad(f, ground, 3, 0, z, 10);
+        var run = Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var res = Results(f, new JsonObject { ["case"] = "Q-A" });
+        var frame = res["frames"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["sourceId"] == beam);
+        var stations = frame["stations"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal(0, (double)stations[0]["Mz"]!, 6);
+        Assert.Equal(0, (double)stations[^1]["Mz"]!, 6);
+        Assert.Equal(15, (double)stations[stations.Count / 2]["Mz"]!, 4); // P·L/4 = 10 × 6 / 4
+        var reactions = res["reactions"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.Equal(2, reactions.Count);
+        Assert.All(reactions, r => Assert.Equal(5, (double)r["f"]![2]!, 5));
+        Assert.All(reactions, r => Assert.Equal(0, (double)r["f"]![0]!, 6));
+        Assert.All(reactions, r => Assert.Equal(0, (double)r["f"]![1]!, 6));
+    }
+
+    [Fact]
+    public void Fixed_and_pinned_differ_at_a_column_foot_and_a_placed_support_overrides_the_footing()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        var foot = NodeOf(f, 0, 0, 0);
+        var footId = (string)foot["node"]!;
+        var before = Supports(f);
+        var derivedFoot = before["derived"]!.AsArray().Select(d => d!.AsObject()).Single(d => (string?)d["node"] == footId && (string?)d["kind"] == "fixed");
+        var derivedName = (string?)derivedFoot["name"];
+
+        var baseline = Run(f);
+        Assert.True((bool)baseline["ok"]!, baseline.ToJsonString());
+        var fixedRes = Results(f, new JsonObject { ["case"] = "Q-A" });
+        var fixedFrame = fixedRes["frames"]!.AsArray().Select(x => x!.AsObject()).First(x => (string?)x["sourceId"] == t.Columns[0]);
+        var fixedMoment = Math.Abs((double)fixedFrame["stations"]![0]!["Mz"]!);
+
+        Place(f, footId, "pinned");
+        var after = Supports(f);
+        var placed = after["supports"]!.AsArray().Single(s => (string?)s!["node"] == footId)!;
+        Assert.Equal("pinned", (string?)placed["kind"]);
+        Assert.Equal(3, (int)placed["held"]!);
+        Assert.Equal(derivedName, (string?)placed["overrides"]);
+        Assert.DoesNotContain(after["derived"]!.AsArray(), d => (string?)d!["node"] == footId);
+
+        var run = Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var res = Results(f, new JsonObject { ["case"] = "Q-A" });
+        var frame = res["frames"]!.AsArray().Select(x => x!.AsObject()).First(x => (string?)x["sourceId"] == t.Columns[0]);
+        var pinnedMoment = Math.Abs((double)frame["stations"]![0]!["Mz"]!);
+        Assert.True(fixedMoment > 1e-3, $"fixed moment {fixedMoment}");
+        Assert.Equal(0, pinnedMoment, 5);
+        var r0 = res["reactions"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["node"] == footId);
+        Assert.Equal(0, (double)r0["f"]![3]!, 4);
+        Assert.Equal(0, (double)r0["f"]![4]!, 4);
+        Assert.Equal(0, (double)r0["f"]![5]!, 4);
+    }
+
+    [Fact]
+    public void Roller_Z_holds_only_UZ_and_custom_six_degrees_of_freedom_edit_and_export()
+    {
+        var (f, ground, _, beamType) = SingleBeam();
+        // A second beam meets the first at midspan; pinned ends hold the beam out of plane, the middle node carries the roller.
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = ground, ["x1"] = 3, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = beamType });
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        var mid = NodeOf(f, 3, 0);
+        var z = (double)a["at"]![2]!;
+        Place(f, (string)a["node"]!, "pinned");
+        Place(f, (string)b["node"]!, "pinned");
+        var roller = Place(f, (string)mid["node"]!, "roller");
+        var sup = Supports(f)["supports"]!.AsArray().Single(s => (string?)s!["id"] == roller)!;
+        Assert.Equal("roller", (string?)sup["kind"]);
+        Assert.Equal(["free", "free", "held", "free", "free", "free"], sup["dofs"]!.AsArray().Select(x => (string)x!).ToArray());
+        PointLoad(f, ground, 1.5, 0, z, 10);
+        var run = Run(f);
+        Assert.True((bool)run["ok"]!, run.ToJsonString());
+        var res = Results(f, new JsonObject { ["case"] = "Q-A" });
+        // The roller node is free along x and to turn; held only in Z.
+        var rollerAt = res["nodes"]!.AsArray().Select(x => x!.AsObject()).Single(n => Math.Abs((double)n["at"]![0]! - 3) < 1e-4 && Math.Abs((double)n["at"]![2]! - z) < 1e-4);
+        var u = V(rollerAt["d"]!.AsArray());
+        Assert.Equal(0, u[2], 6);
+        Assert.True(Math.Abs(u[3]) + Math.Abs(u[4]) + Math.Abs(u[5]) > 1e-9);
+        var rollerId = (string)rollerAt["id"]!;
+        var reaction = res["reactions"]!.AsArray().Select(x => x!.AsObject()).Single(n => (string?)n["node"] == rollerId);
+        var fv = V(reaction["f"]!.AsArray());
+        Assert.True(fv[2] > 1, $"roller reaction {fv[2]}");
+        Assert.Equal(0, fv[0], 6);
+        Assert.Equal(0, fv[1], 6);
+        Assert.Equal(0, fv[3], 6);
+        Assert.Equal(0, fv[4], 6);
+        Assert.Equal(0, fv[5], 6);
+
+        // Choosing Custom frees all six, then editing rows makes a vertical spring at the middle node.
+        f.Run("analysis.setNodeSupport", new JsonObject { ["id"] = roller, ["preset"] = "custom" });
+        var freedCustom = Supports(f)["supports"]!.AsArray().Single(s => (string?)s!["id"] == roller)!;
+        Assert.Equal("custom", (string?)freedCustom["kind"]);
+        Assert.Equal(["free", "free", "free", "free", "free", "free"], freedCustom["dofs"]!.AsArray().Select(x => (string)x!).ToArray());
+        f.Run("analysis.setNodeSupport", new JsonObject
+        {
+            ["id"] = roller,
+            ["dofs"] = new JsonArray("free", "free", "spring", "free", "free", "free"),
+            ["springs"] = new JsonArray(null, null, 2000, null, null, null),
+        });
+        var custom = Supports(f)["supports"]!.AsArray().Single(s => (string?)s!["id"] == roller)!;
+        Assert.Equal("custom", (string?)custom["kind"]);
+        Assert.Equal(2000, (double)custom["springs"]![2]!);
+        var run2 = Run(f);
+        Assert.True((bool)run2["ok"]!, run2.ToJsonString());
+        var res2 = Results(f, new JsonObject { ["case"] = "Q-A" });
+        var rz = res2["nodes"]!.AsArray().Select(x => x!.AsObject()).Single(n => (string?)n["id"] == rollerId);
+        Assert.NotEqual(0, (double)rz["d"]![2]!);
+    }
+
+
+    [Fact]
+    public void A_support_placed_at_an_anchor_resolves_the_node_under_it_and_its_host()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        var foot = NodeOf(f, 0, 0, 0);
+        var id = (string)f.Run("analysis.placeSupport", new JsonObject { ["at"] = foot["at"]!.DeepClone(), ["preset"] = "pinned" })!["id"]!;
+        var placed = Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["id"] == id);
+        Assert.Equal((string?)foot["node"], (string?)placed["node"]);
+        Assert.False((bool)placed["detached"]!);
+        Assert.Equal("pinned", (string?)placed["kind"]);
+        Assert.False(string.IsNullOrEmpty((string?)placed["hostId"]));
+        Assert.False(string.IsNullOrEmpty((string?)placed["overrides"]));
+    }
+
+    [Fact]
+    public void A_detached_support_refuses_the_run_and_undo_restores_the_prior_state()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        var foot = NodeOf(f, 0, 0, 0);
+        var footId = (string)foot["node"]!;
+        var before = Run(f);
+        Assert.True((bool)before["ok"]!, before.ToJsonString());
+        var id = Place(f, footId, "fixed");
+        Assert.Single(Supports(f)["supports"]!.AsArray());
+        var runWith = Run(f);
+        Assert.True((bool)runWith["ok"]!, runWith.ToJsonString());
+
+        f.Session.Undo();
+        Assert.Empty(Supports(f)["supports"]!.AsArray());
+        var restored = Run(f);
+        Assert.True((bool)restored["ok"]!);
+        Assert.Equal(before["cases"]!.ToJsonString(), restored["cases"]!.ToJsonString());
+        f.Session.Redo();
+        Assert.Single(Supports(f)["supports"]!.AsArray());
+
+        // Deleting every bar and the column that meet at the node leaves the support with no node within 1 cm: the run is refused, naming it.
+        var s = Supports(f)["supports"]!.AsArray().Single()!;
+        Assert.Equal(id, (string?)s["id"]);
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(t.Columns[0], t.Beams[0], t.Beams[3]) });
+        var freed = Run(f);
+        Assert.False((bool)freed["ok"]!);
+        var detached = freed["detachedSupports"]!.AsArray();
+        Assert.Single(detached);
+        Assert.Equal((string?)s["name"], (string?)detached[0]!["name"]);
+        Assert.Contains("detached", freed["notes"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Null(freed["mechanism"]);
+    }
+
+    [Fact]
+    public void JG_and_IFC_exports_follow_the_placed_support()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var node = (string)a["node"]!;
+        Place(f, node, "pinned");
+        var report = f.Session.Query("jg.export", new JsonObject { ["units"] = "contract" })!.AsObject();
+        var doc = JsonNode.Parse(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String((string)report["data"]!)))!.AsObject();
+        var at = V(a["at"]!.AsArray());
+        var exported = doc["nodes"]!.AsArray().Select(n => n!.AsObject()).Single(n => V(n["coordinates"]!.AsArray()).Zip(at, (x, y) => Math.Abs(x - y * 100)).All(d => d < 1e-3));
+        Assert.Equal([true, true, true, false, false, false], exported["restraints"]!.AsArray().Select(x => (bool)x!).ToArray());
+        Assert.Equal("pinned", (string?)exported["lapin"]!["support"]);
+        Assert.Contains("placed support", (string?)exported["lapin"]!["source"]);
+
+        using var ms = new MemoryStream();
+        IfcExport.Write(f.Session, ms, "supports.ifc", new IfcExportOptions("IFC4", Structural: true));
+        var step = StepFile.Read(ms.ToArray());
+        var conditions = step.OfType("IFCBOUNDARYNODECONDITION").ToList();
+        Assert.Contains(conditions, c => (string?)c[0] == "pinned"
+            && c[1] is StepTyped { Value: var b1 } && b1 is StepEnum { Value: "T" }
+            && c[2] is StepTyped { Value: var b2 } && b2 is StepEnum { Value: "T" }
+            && c[3] is StepTyped { Value: var b3 } && b3 is StepEnum { Value: "T" }
+            && c[4] is StepTyped { Value: var b4 } && b4 is StepEnum { Value: "F" }
+            && c[5] is StepTyped { Value: var b5 } && b5 is StepEnum { Value: "F" }
+            && c[6] is StepTyped { Value: var b6 } && b6 is StepEnum { Value: "F" });
+    }
+
+    [Fact]
+    public void A_placed_fixed_support_on_a_footing_keeps_the_same_results_as_the_derived_support()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        f.Run("analysis.addAreaLoad", new JsonObject { ["storeyId"] = t.First, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["value"] = 5 });
+        var foot = NodeOf(f, 0, 0, 0);
+        var baseline = Run(f);
+        Assert.True((bool)baseline["ok"]!, baseline.ToJsonString());
+        var before = Results(f, new JsonObject { ["case"] = "Q-A" });
+        Place(f, (string)foot["node"]!, "fixed");
+        var after = Run(f);
+        Assert.True((bool)after["ok"]!, after.ToJsonString());
+        var now = Results(f, new JsonObject { ["case"] = "Q-A" });
+        Assert.Equal(before["reactions"]!.ToJsonString(), now["reactions"]!.ToJsonString());
+        Assert.Equal(before["frames"]!.ToJsonString(), now["frames"]!.ToJsonString());
+    }
+}

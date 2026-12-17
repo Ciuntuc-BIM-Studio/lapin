@@ -13395,6 +13395,29 @@ export const PL: Record<string, string> = {
   "Drag free drops: {0}": "Swobodne przeciąganie usuwa: {0}",
   "Make driven (D)": "Ustaw jako sterowany (D)",
   "Make driving (D)": "Ustaw jako sterujący (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Ustawienie",
+  "Node": "Węzeł",
+  "support|Supports": "Podpory",
+  "support|Fixed": "Utwierdzony",
+  "support|Pinned": "Przegubowy",
+  "Roller (Z)": "Rolka (Z)",
+  "Held": "Zablokowany",
+  "Free": "Swobodny",
+  "Spring": "Sprężyna",
+  "Overrides": "Zastępuje",
+  "DOF": "SS",
+  "Stiffness": "Sztywność",
+  "Node support": "Podpora węzłowa",
+  "Remove support": "Usuń podporę",
+  "Show the placed and derived supports on the views": "Pokaż podpory umieszczone i pochodne w widokach",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Odłączona: żaden węzeł analizy nie leży w odległości 1 cm od jej kotwy; analiza odmawia uruchomienia. Przenieś ją na węzeł albo usuń.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Podstawa słupa wynika z jego połączenia: Utwierdzony lub Przegubowy zmienia tu tylko sprężyny; umieść podporę węzłową, by utwierdzić przegubową podstawę.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Umieszczona podpora przejmuje sześć stopni swobody węzła w osiach globalnych; pochodne sprężyny gruntu (Winkler, pale) pozostają pod nią. Poglądowo: wartości podaje inżynier.",
+  "Pick an analysis node to place the support on.": "Wybierz węzeł analizy, na którym umieścić podporę.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Podpora, która by ciągnęła, podnosi się z węzła, swobodna tam: każde zestawienie jest liczone ponownie bez niej",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Ustawienie zapisuje sześć sprężyn: Utwierdzony czyści zastąpienia, Przegubowy uwalnia obroty, Rolka Z trzyma tylko UZ",
+
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -14106,4 +14129,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Usunięte płaszczyzny odniesienia: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Rozmiar tekstu interfejsu: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} z ${m[2]} utrzymanych`],
 ];

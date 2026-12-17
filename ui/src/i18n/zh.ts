@@ -13388,6 +13388,29 @@ export const ZH: Record<string, string> = {
   "Drag free drops: {0}": "自由拖动会去掉：{0}",
   "Make driven (D)": "设为从动 (D)",
   "Make driving (D)": "设为驱动 (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "预设",
+  "Node": "节点",
+  "support|Supports": "支座",
+  "support|Fixed": "固定",
+  "support|Pinned": "铰接",
+  "Roller (Z)": "滚动 (Z)",
+  "Held": "约束",
+  "Free": "自由",
+  "Spring": "弹簧",
+  "Overrides": "替代",
+  "DOF": "自由度",
+  "Stiffness": "刚度",
+  "Node support": "节点支座",
+  "Remove support": "删除支座",
+  "Show the placed and derived supports on the views": "在视图中显示已放置和派生的支座",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "已脱离：锚点 1 cm 内没有分析节点；分析无法运行。请将其移到节点上或删除。",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚随其连接方式：此处的固定或铰接只改变其弹簧；要固定铰接柱脚请放置节点支座。",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "已放置的支座拥有节点在全局坐标下的六个自由度；派生的地基弹簧（Winkler、桩）保留在其下方。仅供参考：由工程师确定。",
+  "Pick an analysis node to place the support on.": "选择一个分析节点来放置支座。",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "会受拉的支座将从节点抬起并在此自由：每个组合都会在不含它的情况下重新求解",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "预设会写入六个弹簧：固定清除替代，铰接释放转动，滚动 Z 仅约束 UZ",
+
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -14091,4 +14114,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}。`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `界面文字大小：${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} / ${m[2]} 已约束`],
 ];

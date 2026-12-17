@@ -260,7 +260,7 @@ export function DrawingView() {
     // Drawn on an inset view: it goes on the source view, in its own coordinates, and shows here through the inset.
     const inset = insetUnder(points);
     if (inset && !PLACES_INSETS.has(tool.id)) await completeTool(tool, { points: points.map(inset.map), entity, typed }, inset.source);
-    else await completeTool(tool, { points, entity, typed });
+    else await completeTool(tool, { points, entity, typed, ...(drawing?.frame ? { frame: drawing.frame } : {}) });
     if (piece) trail.current = trailPush(trail.current, { ...piece, prev: null, seq: editSequence() });
     if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) setPts([points[points.length - 1]]);
     else setPts([]);

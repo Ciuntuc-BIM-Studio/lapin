@@ -19550,6 +19550,29 @@ export const UK: Record<string, string> = {
   "Drag free drops: {0}": "Вільне перетягування знімає: {0}",
   "Make driven (D)": "Зробити керованим (D)",
   "Make driving (D)": "Зробити керувальним (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Передустановка",
+  "Node": "Вузол",
+  "support|Supports": "Опори",
+  "support|Fixed": "Жорстка",
+  "support|Pinned": "Шарнірна",
+  "Roller (Z)": "Котик (Z)",
+  "Held": "Зафіксовано",
+  "Free": "Вільно",
+  "Spring": "Пружина",
+  "Overrides": "Замінює",
+  "DOF": "СС",
+  "Stiffness": "Жорсткість",
+  "Node support": "Вузлова опора",
+  "Remove support": "Видалити опору",
+  "Show the placed and derived supports on the views": "Показувати розміщені та похідні опори у видах",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Від'єднана: жоден вузол розрахунку не лежить у межах 1 см від її прив'язки; розрахунок не запускається. Перенесіть її на вузол або видаліть.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "База колони слідує своєму примиканню: Жорстка або Шарнірна тут змінює лише її пружини; розмістіть вузлову опору, щоб зафіксувати шарнірну базу.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Розміщена опора володіє шістьма ступенями свободи вузла в глобальних осях; похідні ґрунтові пружини (Вінклер, палі) залишаються під нею. Орієнтовно: задає інженер.",
+  "Pick an analysis node to place the support on.": "Виберіть вузол розрахунку для розміщення опори.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Опора, яка б розтягувалася, відривається від вузла й вільна там: кожне сполучення розв'язується знову без неї",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Передустановка записує шість пружин: Жорстка очищає заміни, Шарнірна звільняє повороти, Котик Z утримує лише UZ",
+
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -20260,4 +20283,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Вилучено опорних площин: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Розмір тексту інтерфейсу: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} з ${m[2]} зафіксовано`],
 ];

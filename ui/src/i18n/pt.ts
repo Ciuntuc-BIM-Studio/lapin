@@ -13393,6 +13393,29 @@ export const PT: Record<string, string> = {
   "Drag free drops: {0}": "Arrastar livre remove: {0}",
   "Make driven (D)": "Tornar conduzida (D)",
   "Make driving (D)": "Tornar condutora (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Predefinição",
+  "Node": "Nó",
+  "support|Supports": "Apoios",
+  "support|Fixed": "Engastado",
+  "support|Pinned": "Articulado",
+  "Roller (Z)": "Rolo (Z)",
+  "Held": "Preso",
+  "Free": "Livre",
+  "Spring": "Mola",
+  "Overrides": "Substitui",
+  "DOF": "GL",
+  "Stiffness": "Rigidez",
+  "Node support": "Apoio de nó",
+  "Remove support": "Remover apoio",
+  "Show the placed and derived supports on the views": "Mostrar os apoios colocados e derivados nas vistas",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Separado: nenhum nó de análise está a 1 cm da sua âncora; a análise recusa executar. Mova-o para um nó ou exclua-o.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "A base do pilar segue a sua ligação: Engastado ou Articulado aqui só altera as suas molas; coloque um apoio de nó para fixar uma base articulada.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Um apoio colocado é dono dos seis graus de liberdade do nó nos eixos globais; as molas do terreno derivadas (Winkler, estacas) ficam por baixo. Indicativo: valores do engenheiro.",
+  "Pick an analysis node to place the support on.": "Escolha um nó de análise para colocar o apoio.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Um apoio que puxaria levanta do nó, livre ali: cada combinação é resolvida de novo sem ele",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Uma predefinição escreve as seis molas: Engastado limpa as substituições, Articulado libera as rotações, Rolo Z mantém só UZ",
+
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -14098,4 +14121,6 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Planos de referência removidos: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Tamanho do texto da interface: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} de ${m[2]} presos`],
 ];

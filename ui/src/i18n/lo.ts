@@ -13449,6 +13449,29 @@ export const LO: Record<string, string> = {
   "Drag free drops: {0}": "ການລາກອິດສະຫຼະຕັດອອກ: {0}",
   "Make driven (D)": "ເຮັດໃຫ້ເປັນຕົວຕາມ (D)",
   "Make driving (D)": "ເຮັດໃຫ້ເປັນຕົວຂັບ (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "ຄ່າກຳນົດ",
+  "Node": "ຈຸດຕໍ່",
+  "support|Supports": "ທີ່ຮັບ",
+  "support|Fixed": "ຍຶດແນ່ນ",
+  "support|Pinned": "ບານພັບ",
+  "Roller (Z)": "ລູກກິ້ງ (Z)",
+  "Held": "ຍຶດໄວ້",
+  "Free": "ອິດ",
+  "Spring": "ສະປຣິງ",
+  "Overrides": "ທົດແທນ",
+  "DOF": "DOF",
+  "Stiffness": "ຄວາມແຂງ",
+  "Node support": "ທີ່ຮັບຈຸດຕໍ່",
+  "Remove support": "ລຶບທີ່ຮັບ",
+  "Show the placed and derived supports on the views": "ສະແດງທີ່ຮັບທີ່ວາງ ແລະ ທີ່ມາຈາກແບບໃນແຕ່ລະມຸມມອງ",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "ຫຼຸດອອກ: ບໍ່ມີຈຸດຕໍ່ການວິເຄາະຢູ່ໃນ 1 cm ຈາກຈຸດຍຶດ; ການວິເຄາະຈະບໍ່ດຳເນີນ. ຍ້າຍໄປໃສ່ຈຸດຕໍ່ ຫຼື ລຶບມັນ.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ຖານເສົາປະຕິບັດຕາມການເຊື່ອມຂອງມັນ: ຍຶດແນ່ນ ຫຼື ບານພັບ ຢູ່ນີ້ປ່ຽນພຽງສະປຣິງ; ວາງທີ່ຮັບຈຸດຕໍ່ເພື່ອຍຶດຖານບານພັບ.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ທີ່ຮັບທີ່ວາງໄວ້ເປັນເຈົ້າຂອງຫົກອົງສາອິດສະຫຼະຂອງຈຸດຕໍ່ໃນແກນຮ່ວມ; ສະປຣິງດິນທີ່ມາຈາກແບບ (Winkler, ເສົາເຂັມ) ຍັງຢູ່ຂ້າງລຸ່ມ. ບົ່ງບອກ: ວິສະວະກອນເປັນຜູ້ໃຫ້.",
+  "Pick an analysis node to place the support on.": "ເລືອກຈຸດຕໍ່ການວິເຄາະເພື່ອວາງທີ່ຮັບ.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "ທີ່ຮັບທີ່ຈະດຶງຈະຍົກຂຶ້ນຈາກຈຸດຕໍ່, ອິດຢູ່ນັ້ນ: ແຕ່ລະການປະສົມຖືກແກ້ໃໝ່ໂດຍບໍ່ມີມັນ",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ຄ່າກຳນົດຂຽນສະປຣິງຫົກອັນ: ຍຶດແນ່ນລຶບການທົດແທນ, ບານພັບປົດການໝູນ, ລູກກິ້ງ Z ຍຶດພຽງ UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -14153,4 +14176,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `ລະນາບອ້າງອີງທີ່ລຶບແລ້ວ: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `ຂະໜາດຕົວອັກສອນຂອງສ່ວນຕິດຕໍ່: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} ໃນ ${m[2]} ຖືກຍຶດ`],
 ];

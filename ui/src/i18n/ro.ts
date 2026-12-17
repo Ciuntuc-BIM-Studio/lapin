@@ -13349,6 +13349,29 @@ export const RO: Record<string, string> = {
   "Drag free drops: {0}": "Tragerea liberă renunță la: {0}",
   "Make driven (D)": "Fă condusă (D)",
   "Make driving (D)": "Fă conducătoare (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Presetare",
+  "Node": "Nod",
+  "support|Supports": "Reazeme",
+  "support|Fixed": "Încastrat",
+  "support|Pinned": "Articulat",
+  "Roller (Z)": "Rolă (Z)",
+  "Held": "Ținut",
+  "Free": "Liber",
+  "Spring": "Arc",
+  "Overrides": "Suprascrie",
+  "DOF": "GL",
+  "Stiffness": "Rigiditate",
+  "Node support": "Reazem de nod",
+  "Remove support": "Elimină reazemul",
+  "Show the placed and derived supports on the views": "Arată reazemele plasate și derivate în vederi",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Desprins: niciun nod de analiză nu se află la 1 cm de ancora lui; analiza refuză să ruleze. Mută-l pe un nod sau șterge-l.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Baza stâlpului urmează legătura lui: Încastrat sau Articulat aici schimbă doar arcurile; plasează un reazem de nod ca să fixezi o bază articulată.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un reazem plasat deține cele șase grade de libertate ale nodului în axele globale; arcurile de la teren derivate (Winkler, piloți) rămân sub el. Indicativ: ale inginerului de dat.",
+  "Pick an analysis node to place the support on.": "Alege un nod de analiză pe care să plasezi reazemul.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un reazem care ar trage se ridică de pe nod, liber acolo: fiecare combinație se rezolvă din nou fără el",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "O presetare scrie cele șase arcuri: Încastrat șterge suprascrierile, Articulat eliberează turele, Rolă Z lasă ținut doar UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -14053,4 +14076,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Planuri de referință șterse: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Mărimea textului interfeței: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} din ${m[2]} ținute`],
 ];
