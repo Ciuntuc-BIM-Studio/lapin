@@ -9,6 +9,8 @@ Asked by the user on 16.12.2026 (in Romanian), after the space layout's six stag
 
 This note analyses the idea against what is built. It proposes decisions 3668–3676; stages 1 and 2 are built (their status after §2.8). The user's answers of 16.12.2026 are in §4 and are folded into the decisions below; the interface name is **Anvelopă** (English: Shell).
 
+**Next: the knife engine** (17.12.2026, proposed, decisions 3825–3837): fine control of the knives off the axes, with temporary dimensions and Lock, references to other knives and to body faces, constraints solved by Studio's sketch solver, and oblique and polyline knives, in `docs/plan-shell-engine.md`.
+
 ## 0. In short
 
 - **The idea fits what exists.** It is the space layout seen from the other side. Today the layout **derives** the shell, as the silhouette of the rooms (decision 3584). Here the shell **comes first** and the rooms fill it. The two are the same data read in two directions, so both stay.
