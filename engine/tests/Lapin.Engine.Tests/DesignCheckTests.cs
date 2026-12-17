@@ -533,14 +533,83 @@ public class DesignCheckTests
     [Fact]
     public void Strain_compatibility_gives_a_columns_moment_of_resistance()
     {
-        // 300 × 300, As = 8 cm² (4 cm² at each face, d2 = 50 mm), C25/30: with x = 150 mm the bars strain ±3.5‰·100/150 = ±2.33‰ > εyd = 2.17‰,
-        // both yield; N = 0.8·0.15·0.3·16 667 = 600 kN; M = 600(0.15 − 0.06) + 8·10⁻⁴·434 783·0.10 = 54 + 34.78 = 88.78 kN·m.
-        Assert.Equal(88.783, ConcreteDesign.MomentResistance(600, 0.3, 0.3, 0.05, 8e-4, C25)!.Value, 2);
+        // 300 × 300, As = 8 cm² (4 cm² at each face, d2 = 50 mm), C25/30 (fcd = 16 667 kN/m², fyd = 434 783 kN/m²), the parabola-rectangle
+        // diagram of 3.1.7(1): over the compressed depth x, εcu2 = 3.5 ‰ at the face, the diagram is flat at fcd over its first 3x/7 and
+        // parabolic over the other 4x/7, so its force is (3/7 + 4/7 · 2/3) x b fcd = 17/21 x b fcd with its centroid at
+        // (9/98 + 8/21 · 9/14)/(17/21) x = 0.41597 x from the face. With x = 0.14988 m the top bar is at 3.5‰·(x − 0.05)/x = 2.33 ‰
+        // > εyd = 2.17 ‰ and yields, as the bottom one does in tension; the top bar's concrete, at fcd (over 2 ‰), is taken out of
+        // it: N = 17/21 · 0.14988 · 0.3 · 16 667 + 4·10⁻⁴ · (434 783 − 16 667 − 434 783) = 606.67 − 6.67 = 600 kN;
+        // M = 606.67 (0.15 − 0.41597 · 0.14988) + 4·10⁻⁴ · (418 116 + 434 783) · 0.10 = 53.18 + 34.12 = 87.29 kN·m.
+        Assert.Equal(87.293, ConcreteDesign.MomentResistance(600, 0.3, 0.3, 0.05, 8e-4, C25)!.Value, 2);
         // Beyond the axial resistance either way: none.
         Assert.Null(ConcreteDesign.MomentResistance(2000, 0.3, 0.3, 0.05, 8e-4, C25));
         Assert.Null(ConcreteDesign.MomentResistance(-400, 0.3, 0.3, 0.05, 8e-4, C25));
         // 5.39's exponent: 1.0 at NEd/NRd = 0.1, 1.5 at 0.7, 2.0 at 1.0.
         Assert.Equal(1.25, ConcreteDesign.BiaxialA(0.4), 9);
+    }
+
+    /// <summary>The JRC's column B2 section (EUR 26566, 3.2.2.4): C30/37, the bars' axis 28 + 8 + 20/2 = 46 mm from the face.</summary>
+    static readonly ConcreteValues C30Jrc = new(30e6) { Cover = 0.028, Bar = 0.020, Stirrup = 0.008 };
+
+    [Theory]
+    [InlineData(1500, 479.55)]
+    [InlineData(2500, 502.40)]
+    [InlineData(3500, 416.48)]
+    [InlineData(4384, 303.43)]
+    [InlineData(5500, 103.63)]
+    public void Clause_3_1_7_1_a_columns_moment_of_resistance_at_high_axial_load_follows_the_parabola_rectangle(double nEd, double expected)
+    {
+        // The rectangular block of 3.1.7(3) is a bending device: used on a column at high NEd it read 485.4, 515.2, 436.3, 331.7 and 128.9 kN·m
+        // here, 1.2, 2.5, 4.8, 9.3 and 24 % over. The values below are 3.1.7(1)'s diagram integrated numerically, in 10⁵ strips over the
+        // compressed depth with the strain compatible at each, the bars' concrete taken out, outside Lapin: a 500 mm square C30/37 section,
+        // 8 H20 (2513 mm², half at each face, 46 mm from it), B500, γc = 1.5, γs = 1.15. The neutral axis x is 0.38 h, 0.60 h, 0.77 h and 0.95 h
+        // at the first four loads, inside the section (the block was over there too), and 1.49 h at 5500 kN, where the strain pivots on 2 ‰ at 3h/7.
+        const double asBars = 8 * Math.PI * 0.010 * 0.010;
+        var mr = ConcreteDesign.MomentResistance(nEd, 0.5, 0.5, C30Jrc.Edge, asBars, C30Jrc);
+        Assert.NotNull(mr);
+        Assert.InRange(mr!.Value, expected - 0.05, expected + 0.05);
+    }
+
+    [Fact]
+    public void Clause_6_1_the_axial_limit_of_a_section_is_the_concrete_less_the_bars_at_2_permille_plus_the_bars()
+    {
+        // x → ∞ is the whole section at εc2 = 2 ‰: (0.25 − 0.0025133) · 20 000 + 0.0025133 · min(434 783, 0.002 · 200·10⁶) = 4949.73 + 1005.31
+        // = 5955.0 kN of the JRC column's section and bars. A little under it the resistance is small and positive (28.4 kN·m at 5900 kN, from
+        // the same numerical integration as the loads above, x = 3.8 h), past it there is none.
+        const double asBars = 8 * Math.PI * 0.010 * 0.010;
+        var near = ConcreteDesign.MomentResistance(5900, 0.5, 0.5, C30Jrc.Edge, asBars, C30Jrc);
+        Assert.NotNull(near);
+        Assert.Equal(28.4, near!.Value, 1);
+        Assert.Null(ConcreteDesign.MomentResistance(5955.1, 0.5, 0.5, C30Jrc.Edge, asBars, C30Jrc));
+    }
+
+    [Fact]
+    public void Table_3_1_the_diagrams_strains_and_exponent_by_fck()
+    {
+        // Up to C50/60 εc2 = 2.0 ‰, εcu2 = 3.5 ‰, n = 2.0; above, 3.1.7's (3.14)–(3.16) with fck = 70: εc2 = 2.0 + 0.085 · 20^0.53 = 2.4159 ‰,
+        // εcu2 = 2.6 + 35 · 0.2⁴ = 2.656 ‰, n = 1.4 + 23.4 · 0.2⁴ = 1.43744; C90/105 and its 2.6 ‰, 2.6 ‰ and 1.4 are the table's last.
+        Assert.Equal((0.002, 0.0035, 2.0), (C25.EpsC2, C25.EpsCu2, C25.ExpN));
+        var c70 = new ConcreteValues(70e6);
+        Assert.Equal(0.0024159, c70.EpsC2, 7);
+        Assert.Equal(0.002656, c70.EpsCu2, 9);
+        Assert.Equal(1.43744, c70.ExpN, 9);
+        var c90 = new ConcreteValues(90e6);
+        Assert.Equal(0.0026005, c90.EpsC2, 7);
+        Assert.Equal(0.0026, c90.EpsCu2, 9);
+        Assert.Equal(1.4, c90.ExpN, 9);
+    }
+
+    [Theory]
+    [InlineData(1500, 536.35)]
+    [InlineData(5500, 772.15)]
+    public void Clause_3_1_7_1_a_high_strength_columns_moment_of_resistance_takes_the_diagram_of_its_class(double nEd, double expected)
+    {
+        // The same 500 mm square section and 8 H20 in C70/85 (fcd = 46 667 kN/m², εc2 = 2.416 ‰, εcu2 = 2.656 ‰, n = 1.437), integrated numerically
+        // outside Lapin as the C30/37 values above are: x is 0.23 h at 1500 kN, and 0.71 h at 5500 kN.
+        var c70 = new ConcreteValues(70e6) { Cover = 0.028, Bar = 0.020, Stirrup = 0.008 };
+        var mr = ConcreteDesign.MomentResistance(nEd, 0.5, 0.5, c70.Edge, 8 * Math.PI * 0.010 * 0.010, c70);
+        Assert.NotNull(mr);
+        Assert.InRange(mr!.Value, expected - 0.05, expected + 0.05);
     }
 
     [Fact]
