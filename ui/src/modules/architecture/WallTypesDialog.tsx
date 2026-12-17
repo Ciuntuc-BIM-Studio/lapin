@@ -60,9 +60,12 @@ import { addLayer, removeLayer, setCore } from '../../shell/layerStackOps';
 import { MaterialPick } from './MaterialPick';
 import { WALL_TABS, wallSummaries } from './typeFrameTabs';
 
+/** The declared R column (decision 717's follow-up): a layer's own thermal resistance over d/λ. */
+const DECLARED_R_TIP = "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ";
+
 /** A layer as the editor holds it: lengths in metres; from and to null for the whole height. */
 /** `graphics`: the layer's own graphics in this type (decision 758: its pens by scale), null for its material's. */
-interface Row extends LayerFlags { material: string; thickness: number; core: boolean; from: number | null; to: number | null; parts: Part[]; priority: number | null; note: string; graphics: LayerGraphics | null; bridge: BridgeRow | null }
+interface Row extends LayerFlags { material: string; thickness: number; core: boolean; from: number | null; to: number | null; parts: Part[]; priority: number | null; note: string; graphics: LayerGraphics | null; bridge: BridgeRow | null; thermalResistance: number | null }
 
 /** A piece of a layer in its height, from the layer's bottom up (decision 264); above the last, the layer's own material. */
 interface Part { material: string; height: number }
@@ -93,7 +96,7 @@ const fromRow = (r: ZoneRow) => ({
 });
 
 // A new type's core goes down onto the floor's structure (topic #30); a type saved before keeps what it says.
-const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, bridge: null, ...newWallFlags(core) });
+const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, bridge: null, thermalResistance: null, ...newWallFlags(core) });
 /** What the Into floors column says (topic #30). */
 const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked under it, as where walls join: down from the wall\'s base to the first floor layer ranked as high or higher (the brick onto the concrete, through the finish and the screed), up to the underside of the first such layer of the floor over it';
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
@@ -164,7 +167,8 @@ export function WallTypesDialog() {
     setLintels((t.props.lintels as unknown as Rule | undefined) ?? DEFAULT_RULE);
     setName(t.name);
     setRows(typeLayers(model, t.id).map((l) => ({ material: materialName(model, l.material), thickness: l.thickness, core: l.core === true, from: l.from || null, to: l.to || null,
-      parts: (l.parts ?? []).map((p) => ({ material: materialName(model, p.material), height: p.height })), priority: typeof l.priority === 'number' ? l.priority : null, note: l.note ?? '', graphics: graphicsOf(l.graphics), bridge: bridgeRow(l.bridge, (id) => materialName(model, id)), ...flagsOf(l) })));
+      parts: (l.parts ?? []).map((p) => ({ material: materialName(model, p.material), height: p.height })), priority: typeof l.priority === 'number' ? l.priority : null, note: l.note ?? '', graphics: graphicsOf(l.graphics), bridge: bridgeRow(l.bridge, (id) => materialName(model, id)),
+      thermalResistance: typeof l.thermalResistance === 'number' ? l.thermalResistance : null, ...flagsOf(l) })));
     const stored = Array.isArray(t.props.zones) ? (t.props.zones as unknown as ZoneJson[]) : [];
     setZones(stored.map((z) => toRow(z, (id) => materialName(model, id))));
   }, [editing]);
@@ -188,6 +192,7 @@ export function WallTypesDialog() {
     ...(!r.core && r.parts.length > 0 ? { parts: r.parts.map((p) => ({ material: p.material.trim(), height: p.height })) } : {}),
     ...(r.priority != null ? { priority: r.priority } : {}),
     ...(r.note.trim() ? { note: r.note.trim() } : {}),
+    ...(r.thermalResistance != null ? { thermalResistance: r.thermalResistance } : {}),
     ...flagsJson(r, true),
     ...(layerGraphicsJson(r.graphics) ? { graphics: layerGraphicsJson(r.graphics) } : {}),
     // The studs through it (forum topic 412): width and spacing, or the fraction as the fallback.
@@ -418,7 +423,7 @@ export function WallTypesDialog() {
             <WallLayersLegend layers={rows} />
             <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />
             <table className="layer-edit">
-              <thead><tr><th>Material</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th /></tr></thead>
+              <thead><tr><th>Material</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th /></tr></thead>
               <tbody>
                 {rows.map((r, i) => [
                   <tr key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={hover === i ? 'lit' : undefined}>
@@ -435,6 +440,8 @@ export function WallTypesDialog() {
                       <label title="Up: through the lower layers of the floor over the wall ranked under this one, to the underside of the first ranked as high or higher"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label>
                     </td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
+                    <td><NumberField className="layer-r" testId="layer-thermal-resistance" value={r.thermalResistance} placeholder="d/λ" blank min={0.001} max={50} title={DECLARED_R_TIP}
+                      onCommit={(n) => set(i, { thermalResistance: n })} /></td>
                     <td className="row-tools">
                       <button type="button" className="icon mini" title="Up" onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                       <button type="button" className="icon mini" title="Down" onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
@@ -450,7 +457,7 @@ export function WallTypesDialog() {
                   </tr>,
                   pensOpen.has(i) && (
                     <tr key={`${i}-pens`} className="layer-parts">
-                      <td colSpan={10}>
+                      <td colSpan={11}>
                         <span className="eyebrow" title={LAYER_PENS_TIP}>{t('Pens by scale')} · {r.material || '—'}</span>
                         <LayerPens id={`${editing ?? 'new'}:${i}`} graphics={r.graphics} onChange={(graphics) => set(i, { graphics })} />
                       </td>
@@ -458,12 +465,12 @@ export function WallTypesDialog() {
                   ),
                   (r.bridge || (framing && r.core)) && (
                     <tr key={`${i}-bridge`} className="layer-parts">
-                      <td colSpan={10}><LayerBridgeRow value={r.bridge} framing={r.core ? framing : null} onChange={(bridge) => set(i, { bridge })} /></td>
+                      <td colSpan={11}><LayerBridgeRow value={r.bridge} framing={r.core ? framing : null} onChange={(bridge) => set(i, { bridge })} /></td>
                     </tr>
                   ),
                   !r.core && r.parts.length > 0 && (
                     <tr key={`${i}-parts`} className="layer-parts">
-                      <td colSpan={10} data-i18n-ctx="finish">
+                      <td colSpan={11} data-i18n-ctx="finish">
                         <span className="muted small">Up its height, from {r.from ? formatLength(r.from) : 'the bottom'}:</span>
                         {r.parts.map((p, k) => (
                           <span key={k} className="layer-part" data-testid="layer-part">
@@ -478,7 +485,7 @@ export function WallTypesDialog() {
                     </tr>
                   ),
                 ])}
-                <tr className="total"><td>Total</td><td className="num">{formatLength(total)}</td><td colSpan={7} /></tr>
+                <tr className="total"><td>Total</td><td className="num">{formatLength(total)}</td><td colSpan={8} /></tr>
               </tbody>
             </table>
             <WallTypeSweeps rows={sweeps} onChange={setSweeps} />
