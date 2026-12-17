@@ -75,7 +75,9 @@ const chromePath = process.env.CHROME ?? (process.platform === 'darwin' ? '/Appl
 const profile = mkdtempSync(join(tmpdir(), 'lapin-check-web-'));
 const port = 9300 + Math.floor(Math.random() * 500);
 // --enable-automation sets navigator.webdriver, so the first start's Interface style dialog (issue #112) is not asked, as in the guide's runs.
-const chrome = spawn(chromePath, ['--headless=new', '--enable-automation', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: 'ignore' });
+// Software WebGL (SwiftShader) so the 3D view and its point cloud draw on a CI runner without a GPU: headless Chrome
+// otherwise reports GL_VENDOR = Disabled and the check's point-cloud step fails. The perf scripts use the same flags.
+const chrome = spawn(chromePath, ['--headless=new', '--enable-automation', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: 'ignore' });
 let failed = false;
 const fail = (m) => { console.error(`check-web: ${m}`); failed = true; };
 try {
