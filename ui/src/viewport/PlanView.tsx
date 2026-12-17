@@ -1109,7 +1109,7 @@ export function PlanView() {
       const hit = pick(toWorld(e.clientX - rect.left, e.clientY - rect.top));
       const sel = useUi.getState().selected;
       if (hit && sel.includes(hit.id)) carry = sel;
-      else if (hit && dragMovesNow(modsOf(e))) { pre = pickTarget(hit.id) ?? hit.id; carry = [pre]; }
+      else if (hit && !tool && dragMovesNow(modsOf(e))) { pre = pickTarget(hit.id) ?? hit.id; carry = [pre]; }
     }
     const base = carry ? snapAt(e.clientX, e.clientY).point : undefined;
     // A drag tool (a contour dragged): the press is its first point, whatever follows.

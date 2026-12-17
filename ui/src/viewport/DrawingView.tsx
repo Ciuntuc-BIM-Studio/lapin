@@ -556,7 +556,7 @@ export function DrawingView() {
             const hit = pickAny(raw);
             const sel = useUi.getState().selected;
             if (hit && (sel.includes(hit) || sel.includes(pickTarget(hit) ?? hit) || markSelected(hit, sel))) { carry = sel; base = aimed.point; }
-            else if (hit && dragMovesNow(modsOf(e))) { pre = pickTarget(hit) ?? hit; carry = [pre]; base = aimed.point; }
+            else if (hit && !tool && dragMovesNow(modsOf(e))) { pre = pickTarget(hit) ?? hit; carry = [pre]; base = aimed.point; }
           }
           drag.current = { x: e.clientX, y: e.clientY, view: v, moved: false, carry, pre, copy: e.altKey || e.ctrlKey || e.metaKey, base, pan: e.button === 0 || pansIn2d(currentNavStyle(), e.button, modsOf(e)) };
           (e.target as Element).setPointerCapture?.(e.pointerId);
