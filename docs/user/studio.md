@@ -142,6 +142,8 @@ The shape is a sketch on a reference plane lying on the face. The plane is named
 
 The **Sketch** group of the **Studio** tab draws lines and shapes right in the 3D view, in two ways that store the same thing: a sketch on the face's reference plane, as above.
 
+The buttons are the commands of the Draft tab: **Line**, **Rectangle**, **Circle**, **Offset** and **Polyline** start the same LINE, RECTANGLE, CIRCLE, OFFSET and PLINE you type, in the view in front of you (and on a work plane in 3D), and answer Rhino's names too ([Commands and the command line's words](commands.md)). Only in the 3D view with no work plane do they draw the direct, SketchUp way below.
+
 **Straight on the face, as in SketchUp.** With no sketch open, **Line** (KL), **Rectangle** (KR) and **Circle** (KC) draw on a level face under the cursor (a floor's or a box's top), which lights up as you pass over it; in empty space, or over a wall's or a column's side, you draw on the active storey's level, so a layout on the floor never turns up the side of a column by itself. To draw on a side or on a sloping roof, hover over it and press <kbd>↓</kbd> or <kbd>Shift</kbd> before the first click: that face's plane is locked and lit, whatever its slope. <kbd>↑</kbd> locks the level instead; the same key again lets go. The first click fixes the plane.
 
 - The cursor infers what it is on, and says so beside it: **Endpoint**, **Midpoint**, **On edge**, **Intersection**, **On face**. From the last point it follows the model's axes that lie on the face, drawn in their colours (red x, green y, blue z), and runs **Parallel to edge** or **Perpendicular to edge** in magenta.

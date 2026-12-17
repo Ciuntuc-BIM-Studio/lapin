@@ -19056,6 +19056,39 @@ export const scenes = [
     },
   },
   {
+    // The typed vocabulary (decision 3800, docs/plan-unified-modelling.md U1): Rhino's words start the same command as AutoCAD's,
+    // and HELP <word> lists a command's words, where it runs and what it asks. The Commands page's table is the same data.
+    id: 'commands',
+    touches: ['studio', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.fit();
+      const running = () => t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().command);
+      await t.page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      // Rhino's Polyline starts PLINE, the command Draft's button and L's neighbour PL start.
+      await t.page.keyboard.type('Polyline');
+      await t.page.keyboard.press('Enter');
+      await t.wait(300);
+      t.expect(await running() === 'PLINE', `Rhino's Polyline starts the polyline command (${await running()})`);
+      await t.keys('Escape', 'Escape');
+      await t.wait(200);
+      // HELP, then Sweep1: the command's words, where it runs, and its prompts, in the prompt history.
+      await t.page.keyboard.type('HELP');
+      await t.page.keyboard.press('Enter');
+      await t.wait(300);
+      await t.page.keyboard.type('Sweep1');
+      await t.page.keyboard.press('Enter');
+      await t.wait(300);
+      await t.page.keyboard.press('F2');
+      await t.page.waitForSelector('[data-testid=prompt-history]', { timeout: 5_000 });
+      const said = await t.page.locator('[data-testid=prompt-history] pre').innerText();
+      t.expect(/SWEEP1/.test(said) && /Runs in/.test(said) && /path/i.test(said), `HELP lists the sweep's words, where it runs and its prompts (it says: ${said.replace(/\s+/g, ' ').slice(-200)})`);
+      await t.shot('commands-help', { of: '[data-testid=prompt-history]', pad: 8 });
+      await t.page.keyboard.press('F2');
+    },
+  },
+  {
     id: 'help',
     async run(t) {
       await t.fresh();

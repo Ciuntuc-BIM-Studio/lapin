@@ -10,6 +10,8 @@ Scrie oriunde în fereastră literele unei unelte, apoi apasă <kbd>Enter</kbd>.
 
 **Istoricul comenzilor (F2).** <kbd>F2</kbd> deschide o fereastră cu tot istoricul liniei de comandă, ca în AutoCAD și BricsCAD: fiecare comandă pornită, fiecare cerere cu ce ai tastat sau faptul că ai dat clic, și ce a răspuns comanda. Selectează rânduri cu mouse-ul și copiază-le, sau copiază tot cu butonul de sus; <kbd>F2</kbd> din nou, <kbd>Esc</kbd> sau × o închide. Tasta se poate schimba în scurtături (**Command line: Prompt history**). Linia de sub vedere arată în continuare ultimele două rânduri.
 
+**Un singur vocabular.** Fiecare comandă de desenare răspunde și numelui din Rhino (`Polyline`, `InterpCrv`, `Sweep1`, `BooleanUnion`…), alături de cel din AutoCAD, iar butoanele de desenare din fila Studio pornesc aceleași comenzi ca ale acestei file. **HELP** (sau `?line`) le arată cu cererile lor: vezi [Comenzi și cuvintele liniei de comandă](commands.md).
+
 ![Istoricul comenzilor (F2): comenzile, cererile lor și ce s-a tastat sau unde s-a dat clic](shots/prompt-history.webp)
 
 Coordonatele tastate sunt în unitatea proiectului, ca lungimile de lângă cursor: într-un proiect în milimetri, `@4000,4000` după primul colț al unui dreptunghi îl face de 4 m pe 4 m, iar `4000<90` înseamnă 4 m drept în sus.

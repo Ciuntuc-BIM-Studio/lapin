@@ -1,0 +1,567 @@
+{
+ "format": 1,
+ "words": [
+  {
+   "command": "LINE",
+   "label": "Line",
+   "autocad": [
+    "LINE",
+    "L"
+   ],
+   "rhino": [
+    "Line",
+    "Lines"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify first point",
+    "Specify next point or [Undo/Close]"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "PLINE",
+   "label": "Polyline",
+   "autocad": [
+    "PLINE",
+    "PL"
+   ],
+   "rhino": [
+    "Polyline"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify start point",
+    "Specify next point or [Arc/Close/Undo]"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "RECTANGLE",
+   "label": "Rectangle",
+   "autocad": [
+    "RECTANGLE",
+    "REC",
+    "RECT"
+   ],
+   "rhino": [
+    "Rectangle"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify first corner",
+    "Specify other corner or [Rotated]"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "CIRCLE",
+   "label": "Circle",
+   "autocad": [
+    "CIRCLE",
+    "C"
+   ],
+   "rhino": [
+    "Circle"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify centre",
+    "Specify radius"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "ARC",
+   "label": "Arc",
+   "autocad": [
+    "ARC",
+    "A"
+   ],
+   "rhino": [
+    "Arc"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify start point",
+    "Specify second point",
+    "Specify end point"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "ELLIPSE",
+   "label": "Ellipse",
+   "autocad": [
+    "ELLIPSE",
+    "ELL"
+   ],
+   "rhino": [
+    "Ellipse"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify axis end",
+    "Specify other end of the axis",
+    "Specify the other axis"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "SPLINE",
+   "label": "Spline",
+   "autocad": [
+    "SPLINE",
+    "SPL"
+   ],
+   "rhino": [
+    "Curve",
+    "InterpCrv"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify next point",
+    "Enter to finish"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "POLYGON",
+   "label": "Polygon",
+   "autocad": [
+    "POLYGON",
+    "POL"
+   ],
+   "rhino": [
+    "Polygon"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify the centre",
+    "Specify the corner"
+   ],
+   "engine": [
+    "drafting.draw"
+   ]
+  },
+  {
+   "command": "OFFSET",
+   "label": "Offset",
+   "autocad": [
+    "OFFSET",
+    "O",
+    "OF"
+   ],
+   "rhino": [
+    "Offset"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Specify the distance",
+    "Select a shape",
+    "Specify the side"
+   ],
+   "engine": [
+    "drafting.offset"
+   ]
+  },
+  {
+   "command": "TRIM",
+   "label": "Trim",
+   "autocad": [
+    "TRIM",
+    "TR"
+   ],
+   "rhino": [
+    "Trim"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Select the cutting edges",
+    "Select the part to trim"
+   ],
+   "engine": [
+    "drafting.trimExtend"
+   ]
+  },
+  {
+   "command": "EXTEND",
+   "label": "Extend",
+   "autocad": [
+    "EXTEND",
+    "EX"
+   ],
+   "rhino": [
+    "Extend"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Select the boundary",
+    "Select the part to extend"
+   ],
+   "engine": [
+    "drafting.trimExtend"
+   ]
+  },
+  {
+   "command": "FILLET",
+   "label": "Fillet",
+   "autocad": [
+    "FILLET",
+    "F"
+   ],
+   "rhino": [
+    "Fillet"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Select the first line",
+    "Select the second line"
+   ],
+   "engine": [
+    "drafting.fillet"
+   ]
+  },
+  {
+   "command": "CHAMFER",
+   "label": "Chamfer",
+   "autocad": [
+    "CHAMFER",
+    "CHA"
+   ],
+   "rhino": [
+    "Chamfer"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Select the first line",
+    "Select the second line"
+   ],
+   "engine": [
+    "drafting.chamfer"
+   ]
+  },
+  {
+   "command": "JOIN",
+   "label": "Join",
+   "autocad": [
+    "JOIN",
+    "J"
+   ],
+   "rhino": [
+    "Join"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Select the shapes to join"
+   ],
+   "engine": [
+    "drafting.join"
+   ]
+  },
+  {
+   "command": "EXPLODE",
+   "label": "Explode",
+   "autocad": [
+    "EXPLODE",
+    "X"
+   ],
+   "rhino": [
+    "Explode"
+   ],
+   "where": "every view, the 3D view, a part's board",
+   "prompts": [
+    "Select the shapes to explode"
+   ],
+   "engine": [
+    "drafting.explode"
+   ]
+  },
+  {
+   "command": "MOVE",
+   "label": "Move",
+   "autocad": [
+    "MOVE",
+    "M",
+    "MV"
+   ],
+   "rhino": [
+    "Move"
+   ],
+   "where": "2D views and 3D",
+   "prompts": [
+    "Select the shapes",
+    "Specify the base point",
+    "Specify the second point"
+   ],
+   "engine": [
+    "drafting.transform"
+   ]
+  },
+  {
+   "command": "COPY",
+   "label": "Copy",
+   "autocad": [
+    "COPY",
+    "CO",
+    "CP"
+   ],
+   "rhino": [
+    "Copy"
+   ],
+   "where": "2D views and 3D",
+   "prompts": [
+    "Select the shapes",
+    "Specify the base point",
+    "Specify the next point"
+   ],
+   "engine": [
+    "drafting.transform"
+   ]
+  },
+  {
+   "command": "ROTATE",
+   "label": "Rotate",
+   "autocad": [
+    "ROTATE",
+    "RO"
+   ],
+   "rhino": [
+    "Rotate"
+   ],
+   "where": "2D views and 3D",
+   "prompts": [
+    "Select the shapes",
+    "Specify the base point",
+    "Specify the angle"
+   ],
+   "engine": [
+    "drafting.transform"
+   ]
+  },
+  {
+   "command": "MIRROR",
+   "label": "Mirror",
+   "autocad": [
+    "MIRROR",
+    "MI",
+    "MM"
+   ],
+   "rhino": [
+    "Mirror"
+   ],
+   "where": "2D views and 3D",
+   "prompts": [
+    "Select the shapes",
+    "Specify the first point of the mirror line",
+    "Specify the second point"
+   ],
+   "engine": [
+    "drafting.transform"
+   ]
+  },
+  {
+   "command": "SCALE",
+   "label": "Scale",
+   "autocad": [
+    "SCALE",
+    "SC"
+   ],
+   "rhino": [
+    "Scale"
+   ],
+   "where": "2D views and 3D",
+   "prompts": [
+    "Select the shapes",
+    "Specify the base point",
+    "Specify the scale factor"
+   ],
+   "engine": [
+    "drafting.transform"
+   ]
+  },
+  {
+   "command": "ARRAY",
+   "label": "Array",
+   "autocad": [
+    "ARRAY"
+   ],
+   "rhino": [
+    "Array",
+    "ArrayPolar"
+   ],
+   "where": "2D drafts and 3D solids",
+   "prompts": [
+    "The Array dialog opens on the selection (rectangular, polar or along a path)"
+   ],
+   "engine": [
+    "element.array"
+   ]
+  },
+  {
+   "command": "EXTRUDE",
+   "label": "Extrude",
+   "autocad": [
+    "EXTRUDE",
+    "EXT",
+    "EXTRUSION"
+   ],
+   "rhino": [
+    "ExtrudeCrv"
+   ],
+   "where": "the 3D view, a part's board",
+   "prompts": [
+    "Pick the closed profile",
+    "Specify the height"
+   ],
+   "engine": [
+    "studio.extrude"
+   ]
+  },
+  {
+   "command": "REVOLVE",
+   "label": "Revolve",
+   "autocad": [
+    "REVOLVE",
+    "REV"
+   ],
+   "rhino": [
+    "Revolve"
+   ],
+   "where": "the 3D view, a part's board",
+   "prompts": [
+    "Pick the closed profile",
+    "Pick the axis line",
+    "Specify the angle"
+   ],
+   "engine": [
+    "studio.revolve"
+   ]
+  },
+  {
+   "command": "SWEEP",
+   "label": "Sweep",
+   "autocad": [
+    "SWEEP",
+    "SW"
+   ],
+   "rhino": [
+    "Sweep1",
+    "Sweep2"
+   ],
+   "where": "the 3D view, a part's board",
+   "prompts": [
+    "Pick the profile",
+    "Pick the path"
+   ],
+   "engine": [
+    "studio.sweep"
+   ]
+  },
+  {
+   "command": "LOFT",
+   "label": "Loft",
+   "autocad": [
+    "LOFT",
+    "LO"
+   ],
+   "rhino": [
+    "Loft"
+   ],
+   "where": "the 3D view, a part's board",
+   "prompts": [
+    "Select the profiles in order",
+    "Enter, or Smooth"
+   ],
+   "engine": [
+    "studio.loft"
+   ]
+  },
+  {
+   "command": "PUSHPULL",
+   "label": "Push/Pull",
+   "autocad": [],
+   "rhino": [
+    "PushPull"
+   ],
+   "where": "the 3D view, a part's edit mode",
+   "prompts": [
+    "Pick a face or a region",
+    "Specify the distance"
+   ],
+   "engine": [
+    "studio.pushPull"
+   ],
+   "tool": "studio.pushPull"
+  },
+  {
+   "command": "UNION",
+   "label": "Union",
+   "autocad": [
+    "UNION",
+    "UNI",
+    "ADDSHAPES"
+   ],
+   "rhino": [
+    "BooleanUnion"
+   ],
+   "where": "2D regions on a view; 3D solids",
+   "prompts": [
+    "Select the shapes (2D) or the target, then the solids to join (3D)"
+   ],
+   "engine": [
+    "studio.boolean"
+   ]
+  },
+  {
+   "command": "SUBTRACT",
+   "label": "Subtract",
+   "autocad": [
+    "SUBTRACT",
+    "SUB"
+   ],
+   "rhino": [
+    "BooleanDifference"
+   ],
+   "where": "2D regions on a view; 3D solids",
+   "prompts": [
+    "Select the shapes (2D) or the target, then the solids to cut (3D)"
+   ],
+   "engine": [
+    "studio.boolean"
+   ]
+  },
+  {
+   "command": "INTERSECT",
+   "label": "Intersect",
+   "autocad": [
+    "INTERSECT",
+    "IN"
+   ],
+   "rhino": [
+    "BooleanIntersection"
+   ],
+   "where": "2D regions on a view; 3D solids",
+   "prompts": [
+    "Select the shapes (2D) or the target, then the solids to intersect (3D)"
+   ],
+   "engine": [
+    "studio.boolean"
+   ]
+  }
+ ]
+}

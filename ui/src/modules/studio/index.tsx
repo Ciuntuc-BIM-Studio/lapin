@@ -59,6 +59,7 @@ import { DOME_CLASS, domeTool, pickDomeCells, placeDome } from './domes/domeTool
 import './boards';
 import { COMMAND, DEFAULT_JUSTIFY, JUSTIFY, frontViewId, makesNative, nativeArgs, convertArgs, shapeFits, solidArgs, threePoints, viewOf, type ThickChoice, type ThickOp } from './thick';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
+import { solidBoolean } from '../../viewport/cad/vocabulary';
 import { useCamera, type Vec3 } from '../../viewport/camera';
 import { XYZ, beginAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { beginFaceSketch, frameOf, roundOnFace, snapPoints, type FaceShape } from '../../viewport/faceSketch';
@@ -337,6 +338,13 @@ const boolean = (op: 'subtract' | 'union' | 'intersect'): ToolDef['run'] => () =
   });
 };
 
+// UNION, SUBTRACT, INTERSECT and Rhino's Boolean words take the selection's Studio solids to the live boolean (drafted shapes keep theirs).
+solidBoolean.run = (op) => {
+  if (!selectedSolids().length) return false;
+  boolean(op)?.();
+  return true;
+};
+
 const cmd = (id: string, label: string, icon: ToolDef['icon'], command: string): ToolDef => ({ id: `studio.${id}`, label, icon, run: () => void startCommand(command) });
 
 const SOLID_CLASSES = ['IfcBuildingElementProxy', 'IfcMember', 'IfcPlate', 'IfcCovering', 'IfcRailing', 'IfcStair', 'IfcRamp', 'IfcChimney', 'IfcFurnishingElement'];
@@ -487,8 +495,10 @@ const onFace = (shape: FaceShape, label: string, icon: ToolDef['icon'], shortcut
  */
 const sketchTool = (direct: DirectTool, command: string, label: string, icon: ToolDef['icon'], shortcut: string): ToolDef => ({
   id: `studio.sketch.${direct}`, label, icon, shortcut,
+  // One command whatever the button (decision 3800): the same word Draft's button and the command line start, in the view in front
+  // (in 3D on a work plane too). Only in 3D with no work plane does the direct tool draw, SketchUp's way, until Direct input (U3).
   run: () => {
-    if (useWorkPlane.getState().plane) { void startCommand(command); return; }
+    if (useWorkPlane.getState().plane || useUi.getState().view !== '3d') { void startCommand(command); return; }
     useUi.setState({ view: '3d', tool: null });
     cancelCommand(true);
     startDirect(direct);
@@ -520,7 +530,7 @@ const sketchupKeys: ToolDef = {
 /** A command line edit on the sketch's work plane in 3D (or the storey's level when none is active): TRIM, EXTEND, FILLET. */
 const sketchCad = (id: string, command: string, label: string, icon: ToolDef['icon']): ToolDef => ({
   id: `studio.sketch.${id}`, label, icon,
-  run: () => { useUi.setState({ view: '3d', tool: null }); void startCommand(command); },
+  run: () => { void startCommand(command); },
 });
 
 /** Sketch on face: the face's plane (the same one the direct tools store on) made the active work plane, lit. */
@@ -897,9 +907,9 @@ const studio: LapinModule = {
         tools: [sketchTool('line', 'LINE', 'Line', Slash, 'KL'), sketchTool('rect', 'RECTANGLE', 'Rectangle', RectangleHorizontal, 'KR'), sketchTool('circle', 'CIRCLE', 'Circle', Circle, 'KC'),
           // Two arcs, each one thing whatever the work plane (decision 377): SketchUp's by its chord and bulge, CAD's ARC through three points.
           pulldownTool('studio.more.arcs', 'Arcs', Rainbow, [directTool('arc', '2-point arc', Rainbow, 'KA'),
-            { id: 'studio.sketch.arc3', label: '3-point arc', icon: Redo2, run: () => { useUi.setState({ view: '3d', tool: null }); void startCommand('ARC'); } }]),
+            { id: 'studio.sketch.arc3', label: '3-point arc', icon: Redo2, run: () => { void startCommand('ARC'); } }]),
           sketchTool('offset', 'OFFSET', 'Offset', CopyPlus, 'KO')],
-        small: [sketchOnFace, sketchOnPlane, finishSketchTool, lookAtPlaneTool,
+        small: [sketchCad('pline', 'PLINE', 'Polyline', Waypoints), sketchOnFace, sketchOnPlane, finishSketchTool, lookAtPlaneTool,
           pulldownTool('studio.more.sketchEdits', 'Sketch edits', Scissors, [sketchCad('trim', 'TRIM', 'Trim', Scissors), sketchCad('extend', 'EXTEND', 'Extend', ArrowRightToLine), sketchCad('fillet', 'FILLET', 'Fillet', CornerUpRight),
             directTool('tape', 'Tape measure', Ruler, 'KM'), eraseGuides, followMe, path3d, sketchupKeys]),
           pulldownTool('studio.more.workPlanes', 'Work planes', SquareStack, [cmd('refPlane', 'Plane from view', SquareStack, 'REFPLANE'), planeOnFace, planeBy3]),

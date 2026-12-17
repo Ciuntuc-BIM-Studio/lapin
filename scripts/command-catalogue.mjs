@@ -249,6 +249,17 @@ function loopNames(src, at, v) {
  * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}], returns?}], queries: [...]},
  * each list sorted by name, a command's arguments in the order its handler reads them.
  */
+/**
+ * The typed vocabulary (decision 3800): each command word with its AutoCAD and Rhino names, where it runs, its prompts and the
+ * engine commands it ends in, from ui/src/viewport/cad/vocabulary.json (what the command line, HELP and the guide's Commands
+ * page read). Written as `words` beside the commands; the engine ignores it until it serves it.
+ */
+export function vocabularyWords() {
+  const file = join(repoRoot, 'ui/src/viewport/cad/vocabulary.json');
+  if (!existsSync(file)) return [];
+  return JSON.parse(readFileSync(file, 'utf8')).words.map(({ command, label, autocad, rhino, where, prompts, engine, tool }) => ({ command, label, autocad, rhino, where, prompts, engine, ...(tool ? { tool } : {}) }));
+}
+
 export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
   const files = sources(root);
   indexNamedLists(files);
@@ -297,7 +308,8 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
 /** The catalogue as the file holds it: one entry a line, so a change shows as the lines it changes. */
 export function catalogueText(c) {
   const list = (xs) => xs.map((x) => `    ${JSON.stringify(x)}`).join(',\n');
-  return `{\n  "format": ${c.format},\n  "commands": [\n${list(c.commands)}\n  ],\n  "queries": [\n${list(c.queries)}\n  ]\n}\n`;
+  const words = c.words?.length ? `,\n  "words": [\n${list(c.words)}\n  ]` : '';
+  return `{\n  "format": ${c.format},\n  "commands": [\n${list(c.commands)}\n  ],\n  "queries": [\n${list(c.queries)}\n  ]${words}\n}\n`;
 }
 
 /** The catalogue as written: from the repo's file when it is there, else made from the source; null when neither is. */
@@ -317,7 +329,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const c = JSON.parse(text);
   console.log(`command catalogue: ${c.commands.length} commands, ${c.queries.length} queries → ${out}`);
 } else if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const text = catalogueText(catalogueFromSource());
+  const text = catalogueText({ ...catalogueFromSource(), words: vocabularyWords() });
   const now = existsSync(catalogueFile) ? readFileSync(catalogueFile, 'utf8') : null;
   if (process.argv.includes('--print')) process.stdout.write(text);
   else if (process.argv.includes('--check')) {

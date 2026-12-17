@@ -210,6 +210,8 @@ const hotbarCommands = (): CommandDef[] => Array.from({ length: 9 }, (_, i) => (
 /** The command-line command a tool starts, when it is one (the Modify and Draft tools). */
 const SAME: Record<string, string> = {
   'modify.move': 'MOVE', 'modify.stretch': 'STRETCH', 'cad.stretch': 'STRETCH', 'modify.copy': 'COPY', 'modify.rotate': 'ROTATE', 'modify.mirror': 'MIRROR', 'modify.delete': 'ERASE', 'modify.match': 'MATCHPROP', 'modify.align': 'ALIGN', 'modify.arrange': 'ARRANGE',
+  // Studio's sketch buttons start the same commands as Draft's (decision 3800): one row in the command line's list, with the KL, KR… keys.
+  'studio.sketch.line': 'LINE', 'studio.sketch.pline': 'PLINE', 'studio.sketch.rect': 'RECTANGLE', 'studio.sketch.circle': 'CIRCLE', 'studio.sketch.arc3': 'ARC', 'studio.sketch.offset': 'OFFSET', 'studio.sketch.trim': 'TRIM', 'studio.sketch.extend': 'EXTEND', 'studio.sketch.fillet': 'FILLET',
   'cad.line': 'LINE', 'cad.pline': 'PLINE', 'cad.spline': 'SPLINE', 'cad.rect': 'RECTANGLE', 'cad.circle': 'CIRCLE', 'cad.arc': 'ARC', 'cad.polygon': 'POLYGON', 'cad.move': 'MOVE', 'cad.copy': 'COPY',
   'cad.rotate': 'ROTATE', 'cad.mirror': 'MIRROR', 'cad.scale': 'SCALE', 'cad.array': 'ARRAY', 'modify.array': 'ARRAY', 'cad.erase': 'ERASE', 'cad.offset': 'OFFSET', 'cad.trim': 'TRIM', 'cad.extend': 'EXTEND',
   'cad.fillet': 'FILLET', 'cad.chamfer': 'CHAMFER', 'cad.connect': 'CONNECT', 'cad.layerVis': 'LAYERVIS', 'cad.freehand': 'FREEHAND', 'cad.wipeout': 'WIPEOUT', 'cad.explode': 'EXPLODE', 'cad.divide': 'DIVIDE', 'cad.measureAlong': 'MEASUREALONG', 'cad.hatch': 'HATCH', 'cad.tag': 'TAG', 'drafting.dimension': 'DIMENSION', 'architecture.join': 'JOINWALLS', 'architecture.stair': 'STAIR', 'architecture.ramp': 'RAMP',

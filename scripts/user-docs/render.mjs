@@ -96,6 +96,33 @@ function shortcutsTable(rows, W) {
   return `<table class="shortcuts"><thead><tr><th>${W.command}</th><th>${W.keys}</th></tr></thead><tbody>${body}</tbody></table>`;
 }
 
+/**
+ * <!-- commands -->: the typed vocabulary (ui/src/viewport/cad/vocabulary.json, the table the command line, HELP and the command
+ * catalogue read too), one row a command: AutoCAD's words, Rhino's words, where it runs. Its headings and places in two languages;
+ * the others read the English page (and so its English table).
+ */
+const COMMAND_HEADS = {
+  en: { rhino: 'Rhino words', autocad: 'AutoCAD words', where: 'Where it runs' },
+  ro: { rhino: 'Cuvinte Rhino', autocad: 'Cuvinte AutoCAD', where: 'Unde merge' },
+};
+const COMMAND_PLACES_RO = {
+  "every view, the 3D view, a part's board": 'orice vedere, vederea 3D, planșa unei piese',
+  '2D views and 3D': 'vederile 2D și 3D',
+  '2D drafts and 3D solids': 'desene 2D și solide 3D',
+  "the 3D view, a part's board": 'vederea 3D, planșa unei piese',
+  "the 3D view, a part's edit mode": 'vederea 3D, modul de editare al unei piese',
+  '2D regions on a view; 3D solids': 'regiuni 2D într-o vedere; solide 3D',
+};
+function commandsTable(root, W, lang) {
+  const file = join(root, 'ui/src/viewport/cad/vocabulary.json');
+  const words = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).words : [];
+  const H = COMMAND_HEADS[lang] ?? COMMAND_HEADS.en;
+  const place = (w) => (lang === 'ro' ? COMMAND_PLACES_RO[w] ?? w : w);
+  const code = (xs) => (xs.length ? xs.map((x) => `<kbd>${esc(x)}</kbd>`).join(' ') : '—');
+  const body = words.map((e) => `<tr><td>${esc(e.label)}</td><td>${code(e.autocad)}</td><td>${code(e.rhino)}</td><td>${esc(place(e.where))}</td></tr>`).join('');
+  return `<table class="shortcuts"><thead><tr><th>${W.command}</th><th>${H.autocad}</th><th>${H.rhino}</th><th>${H.where}</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
 /** The video tutorials, as docs/user/videos/videos.json lists them. */
 function videosOf(root) {
   const file = join(root, 'docs/user/videos/videos.json');
@@ -208,6 +235,7 @@ export function render(root, out, lang = 'en', docs = join(root, 'docs/user')) {
       if (!existsSync(file)) { if (!page.english) missing.push(`${page.file}: shortcuts.json`); }
       else article = article.replace('<!-- shortcuts -->', shortcutsTable(JSON.parse(readFileSync(file, 'utf8')), Ws));
     }
+    if (article.includes('<!-- commands -->')) article = article.replace('<!-- commands -->', commandsTable(root, Ws, lang));
     if (page.english) article = `<aside class="note untranslated" lang="${lang}"><p>${esc(W.english)}</p></aside>\n${article}`;
     const videoText = page.body.includes('<!-- videos -->') ? videos.map((v) => `${inLang(v.title, said)} ${inLang(v.summary, said)}`).join(' ') : '';
     const plain = (page.body.replace(/<!--[\s\S]*?-->/g, ' ') + ' ' + videoText).replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/[#*_`>|[\]()-]/g, ' ').replace(/\s+/g, ' ');

@@ -11,6 +11,7 @@ import { useUi } from '../../app/store';
 import { cadLog, registerCommand, withSelection, type Step } from '../../viewport/cad/session';
 import { isDrafted } from '../../viewport/drawOrder';
 import { tp } from '../../viewport/cad/prompts';
+import { solidBoolean } from '../../viewport/cad/vocabulary';
 import { t } from '../../i18n';
 import type { NodeDto } from '../../engine/protocol';
 
@@ -66,6 +67,8 @@ function subtractSteps(): Step {
 }
 
 const start = (op: ShapeOp) => () => {
+  // Studio's solids selected: the live boolean of 3D answers (Rhino's BooleanUnion fits the selection, decision 3803).
+  if (op !== 'merge' && solidBoolean.run?.(op)) return null;
   if (op === 'subtract' && useUi.getState().selected.length < 2) { useUi.setState({ selected: [], selection: null }); return subtractSteps(); }
   return withSelection(async (ids) => { await runShapeOp(op, ids); return null; });
 };

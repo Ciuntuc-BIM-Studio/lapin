@@ -10,6 +10,8 @@ Type a tool's letters anywhere in the window, then press <kbd>Enter</kbd>. For e
 
 **Prompt history (F2).** <kbd>F2</kbd> opens a window with the command line's whole history, as AutoCAD's and BricsCAD's: each command started, each prompt with what you typed or that you clicked, and what the command answered. Select lines with the mouse and copy them, or copy it all with the button at its top; <kbd>F2</kbd> again, <kbd>Esc</kbd> or its × closes it. The key can be changed in the shortcuts (**Command line: Prompt history**). The line under the view still shows the last two lines.
 
+**One vocabulary.** Every drawing command also answers Rhino's name (`Polyline`, `InterpCrv`, `Sweep1`, `BooleanUnion`…), beside AutoCAD's, and the Studio tab's drawing buttons start the same commands as this tab's. **HELP** (or `?line`) lists them with their prompts: see [Commands and the command line's words](commands.md).
+
 ![The prompt history (F2): the commands, their prompts and what was typed or clicked](shots/prompt-history.webp)
 
 Typed coordinates are in the project's unit, as the lengths beside the cursor are: in a project in millimetres, `@4000,4000` after the first corner of a rectangle makes it 4 m by 4 m, and `4000<90` is 4 m straight up.
