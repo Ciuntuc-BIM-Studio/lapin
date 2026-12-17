@@ -4,7 +4,8 @@
  * its body, and the body in 3D (its faces by storey band, the face under a ray, a face dragged along its normal).
  */
 
-import { knifeAt, outward, pushTo, type ShellKnife, type ShellRead, type ShellRolePiece, type ShellSegment, type ShellStorey, type XY } from './read';
+import { ShapeUtils, Vector2 } from 'three';
+import { knifeAt, outward, pushTo, type ShellKnife, type ShellRead, type ShellCell, type ShellRolePiece, type ShellSegment, type ShellStorey, type XY } from './read';
 
 // ─── Roles (the segment brush) ─────────────────────────────────────────
 
@@ -215,4 +216,39 @@ export function faceDrag(face: BodyFace, hit: V3, origin: V3, dir: V3, axes: She
 /** The knives drawn as vertical planes on their storeys' bands: [a, b, z0, z1] (user knives and the grid's alike). */
 export function knifePlanes(read: ShellRead): { id: string; a: XY; b: XY; z0: number; z1: number; storey: number }[] {
   return read.storeys.flatMap((s, i) => (s.knives ?? []).map((k) => ({ id: k.id, a: k.a, b: k.b, z0: s.elevation, z1: s.elevation + s.height, storey: i })));
+}
+
+// ─── How the body is cut, in 3D (decision 3776) ─────────────────────────
+
+/** Whether a point is inside a ring (even–odd). */
+function inside(p: XY, ring: readonly XY[]): boolean {
+  let at = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i]!, [xj, yj] = ring[j]!;
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) at = !at;
+  }
+  return at;
+}
+
+/**
+ * Rings (outlines and their holes, as the engine gives a footprint) as flat triangles at a height: [x, y, z, …], each outline
+ * with the holes inside it. What the 3D view fills the slice at a storey's plan cut and a cell's floor with.
+ */
+export function ringTriangles(rings: readonly { points: readonly XY[]; hole: boolean }[], z: number): number[] {
+  const out: number[] = [];
+  const holes = rings.filter((r) => r.hole && r.points.length >= 3);
+  for (const r of rings) {
+    if (r.hole || r.points.length < 3) continue;
+    const contour = r.points.map(([x, y]) => new Vector2(x, y));
+    const mine = holes.filter((h) => inside(h.points[0]!, r.points)).map((h) => h.points.map(([x, y]) => new Vector2(x, y)));
+    const all = [...contour, ...mine.flat()];
+    for (const tri of ShapeUtils.triangulateShape(contour, mine)) for (const i of tri) out.push(all[i]!.x, all[i]!.y, z);
+  }
+  return out;
+}
+
+/** A cell's floor as rings: its own outline and holes (a cut storey), else its rectangles. */
+export function cellRings(c: ShellCell): { points: XY[]; hole: boolean }[] {
+  if (c.rings?.length) return c.rings.map((points, i) => ({ points, hole: i > 0 }));
+  return c.rects.map(([x1, y1, x2, y2]) => ({ points: [[x1, y1], [x2, y1], [x2, y2], [x1, y2]] as XY[], hole: false }));
 }

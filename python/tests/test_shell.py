@@ -40,6 +40,10 @@ class _Fake:
         self.asked.append(("execute", name, args))
         return {"id": "s2"} if name == "architecture.createShell" else {"built": True}
 
+    def call(self, method, params=None, timeout=None):
+        self.asked.append(("call", method, params))
+        return {"shown": True}
+
 
 class ShellTests(unittest.TestCase):
     def test_a_shell_is_found_by_name_and_reads_its_footprints_per_storey(self):
@@ -101,6 +105,21 @@ class ShellTests(unittest.TestCase):
         with self.assertRaises(KeyError):
             styles.get("Nope")
         self.assertIs(lapinbim.style, lapinbim.styles)
+
+    def test_show_tells_the_window_at_once_with_the_storey_by_its_id(self):
+        fake = _Fake()
+        shells = Shells(lambda: fake)
+        body = shells.get("Body")
+        self.assertIs(body.show("knives", storey="E"), body)
+        self.assertEqual(fake.asked[-1], ("call", "script.show", {"what": "shell", "id": "s1", "step": "knives", "storey": "e"}))
+        body.show()
+        self.assertEqual(fake.asked[-1], ("call", "script.show", {"what": "shell", "id": "s1"}))
+        shells.show("Body", "rooms")
+        self.assertEqual(fake.asked[-1], ("call", "script.show", {"what": "shell", "id": "s1", "step": "rooms"}))
+        with self.assertRaises(ValueError):
+            body.show("build")
+        with self.assertRaises(KeyError):
+            body.show(storey="E9")
 
     def test_the_module_has_lapin_shell(self):
         self.assertIsInstance(lapinbim.shell, Shells)
@@ -242,6 +261,27 @@ class LiveShellTests(unittest.TestCase):
         r = lapinbim.layout.build(layout)
         self.assertTrue(r.get("built") or r.get("upToDate"))
         self.assertIn("kitchen", [p["id"] for p in lapinbim.shell.get("Body").programme])
+
+
+    def test_show_reaches_the_window_at_once(self):
+        # A window of this computer (another connection) is told; the script's own call is answered without waiting for it.
+        import threading
+        body = lapinbim.shell.create("Body", rectangle=(0, 0, 12, 9))
+        name = body.storeys[0]["name"]
+        window = lapinbim.Lapin(self.engine.port)
+        self.addCleanup(window.close)
+        got = threading.Event()
+        shown: list = []
+
+        def on_output(data):
+            if isinstance(data, dict) and data.get("type") == "show":
+                shown.append(data)
+                got.set()
+
+        window.on("script.output", on_output)
+        body.show("knives", storey=name)
+        self.assertTrue(got.wait(10))
+        self.assertEqual(shown[0], {"type": "show", "what": "shell", "id": body.id, "step": "knives", "storey": body.storeys[0]["storeyId"]})
 
 
 if __name__ == "__main__":

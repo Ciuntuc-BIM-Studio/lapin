@@ -8545,6 +8545,38 @@ export const scenes = [
         t.expect(await panel.locator('[data-cell-id=body] .nb-layout-check.bad').count() === 0, 'its need is met');
         await panel.locator('[data-cell-id=body]').evaluate((e) => e.scrollIntoView({ block: 'start' }));
         await t.shot('shell-notebook', { of: '[data-cell-id=body]', pad: 4, maxHeight: 820 });
+
+        // A script's Shell.show() (decision 3776), sent as lapinbim sends it (script.show): the window opens the shell on the step
+        // asked and follows it as the script edits it; Esc leaves it, applying nothing.
+        const shell = (await t.nodes()).find((n) => n.type === 'LapinShell');
+        const sh = () => page.evaluate(async () => {
+          const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+          return { follow: s.follow, step: s.step, knives: (s.read?.storeys[0]?.knives ?? []).length };
+        });
+        const onePane = (view) => page.evaluate(async (view) => {
+          const ui = (await import('/src/app/store.ts')).useUi;
+          const pane = ui.getState().panes.find((x) => x.view === view) ?? { ...ui.getState().panes[0], view };
+          ui.setState({ panes: [pane], pane: 0, view, keyPlan: false });
+        }, view);
+        await onePane('plan');
+        await t.call('script.show', { what: 'shell', id: shell.id, step: 'knives' });
+        await t.until(async () => (await sh()).follow && (await sh()).step === 'knives' && await page.locator('[data-testid=shell-following]').count() > 0, 'the window shows the shell, following it');
+        const before = (await sh()).knives;
+        await t.cmd('architecture.editShell', { id: shell.id, op: { op: 'knife', dir: 'y', at: 2.2, every: true } });
+        await t.until(async () => (await sh()).knives === before + 1, 'the knife the script made, drawn by itself');
+        await t.fit();
+        await t.shot('shell-show', { of: '[data-testid=plan]', pad: 0 });
+        // The Body step in 3D: each storey's slice at its plan cut, the knives on the floors.
+        await t.call('script.show', { what: 'shell', id: shell.id, step: 'body' });
+        await onePane('3d');
+        await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+        await t.until(async () => (await page.locator('[data-shell-step=body]').count()) > 0, 'the body drawn in 3D');
+        await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 4.5, z: 3 }, azimuth: -Math.PI * 0.3, pitch: -0.45, distance: 34 }, false));
+        await t.wait(1200);
+        await t.shot('shell-show-3d', { pad: 0 });
+        await page.keyboard.press('Escape');
+        await t.until(async () => !(await sh()).follow, 'Esc leaves it');
+        t.expect(!(await t.nodes()).some((n) => n.type === 'IfcWall'), 'nothing was applied or built on leaving');
       } finally {
         await t.call('script.delete', { name: 'shell_cell.py' }).catch(() => undefined);
       }

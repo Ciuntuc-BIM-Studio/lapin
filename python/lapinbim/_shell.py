@@ -20,6 +20,9 @@ Knives (stage 3) cut a storey's footprint into cells; each keeps its reference, 
     body.cells("P")                                   # [{id: "B.1", area, rects, space}, ...]: the grid's axes cut every storey
     print(body.layout_text())                         # the space layout's text the shell builds from (layout_from_shell)
 
+``body.show("knives", storey="E1")`` shows the shell in the window as its edit mode does (the panel's steps, the plan and the
+3D view) and keeps following it: each edit the script makes is drawn as the cells run, and the script never waits for it.
+
 The engine works the footprints out on every ask (``architecture.readShell``); a storey's height changed in the project and the
 shell follows, nothing is copied.
 """
@@ -27,6 +30,10 @@ shell follows, nothing is copied.
 from __future__ import annotations
 
 from typing import Any, Callable
+
+
+SHOW_STEPS = ("body", "knives", "rooms", "roles", "style", "roof")
+"""The steps :meth:`Shell.show` shows (the edit mode's stack; Adjust and Build are actions)."""
 
 
 class Shell:
@@ -333,6 +340,26 @@ class Shell:
             self._read = None
         return r
 
+    # ─── Shown in the window (decision 3776) ─────────────────────────────
+
+    def show(self, step: str | None = None, storey: str | None = None) -> "Shell":
+        """The shell shown in the window as its edit mode shows it: the panel's steps, the abstract model over the plan and the
+        body in 3D (each storey's slice at its plan cut, the knives, the cells), on ``step`` (one of :data:`SHOW_STEPS`: ``body``,
+        ``knives``, ``rooms``, ``roles``, ``style``, ``roof``; None keeps the window's) and ``storey`` (its name or id; the plan
+        goes there). The window then follows the shell: every edit the script makes (``push``, ``knife``, ``assign``…) is drawn
+        again by itself, so a notebook shows how the house is made cell by cell. It never waits: the window is told and the
+        script goes on. Esc or Done leaves it, applying nothing. A draft of the user's own not applied yet is never replaced
+        (the window keeps it and says so). Only this computer's windows show it (not a shared session's guests)."""
+        if step is not None and step not in SHOW_STEPS:
+            raise ValueError(f"A shell shows no step {step!r}: {', '.join(SHOW_STEPS)}.")
+        args: dict[str, Any] = {"what": "shell", "id": self.id}
+        if step is not None:
+            args["step"] = step
+        if storey is not None:
+            args["storey"] = self.storey(storey)["storeyId"]
+        self._client().call("script.show", args)
+        return self
+
     def __repr__(self) -> str:
         return f"<Shell {self.name!r}: {len(self.storeys)} storeys>"
 
@@ -360,6 +387,10 @@ class Shells:
             if s.get("name") == name or s.get("id") == name:
                 return Shell(s["id"], self._client)
         raise KeyError(f"The project has no shell {name!r}.")
+
+    def show(self, shell: "Shell | str", step: str | None = None, storey: str | None = None) -> Shell:
+        """A shell (or its name or id) shown in the window, followed as the script edits it: :meth:`Shell.show`."""
+        return (shell if isinstance(shell, Shell) else self.get(shell)).show(step, storey)
 
     def create(self, name: str | None = None, footprint: list | None = None, rectangle: tuple | None = None) -> Shell:
         """A new shell: a footprint drawn (rings of (x, y)), a rectangle (x1, y1, x2, y2), else the grid's extent. One undo step."""

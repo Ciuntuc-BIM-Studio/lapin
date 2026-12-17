@@ -179,6 +179,12 @@ need kitchen ~ living
 
 In code, `style("Brick house", roof={"pitch": 30})` gives a project style with a local change, and `lapin.styles.save(name, rules)` writes one.
 
+**Watch the script build it.** In a Python notebook, `body.show("knives")` (or `lapin.shell.show("Shell 1", "body", storey="Ground floor")`) opens the shell in the window as edit mode shows it, on that step and storey, and keeps following it: each edit the next cells make (a side pushed, a knife, rooms given cells) is drawn by itself in plan, in 3D and in the panel, while the script goes on. In 3D the **Body** step shows each storey's slice of the body at its plan cut, where its footprint is read, and every step shows the knives on each floor, so you see the cells. The panel says *Following the script*. <kbd>Esc</kbd> or **Done** leaves it and applies nothing. If you change the shell yourself while it follows, your changes are kept and it stops following until you apply or cancel them.
+
+![The shell followed while a script cuts it: the knife the script made drawn by itself](shots/shell-show.webp)
+
+![The Body step in 3D: each storey's slice of the body at its plan cut, the knives on each floor](shots/shell-show-3d.webp)
+
 ## Apply, build, cancel
 
 - **Apply**, **Done**, <kbd>Tab</kbd> or <kbd>Esc</kbd> leave edit mode and apply what you changed in **one undo step**. The shell builds walls on its footprints and its knives (on an axis a structural wall, elsewhere a partition), a floor on each storey and a room per cell, through the same build as the [space layout](space-layout.md). Built again, every element keeps its ID. When nothing changed since the last build, nothing is rebuilt.

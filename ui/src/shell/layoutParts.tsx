@@ -11,6 +11,7 @@ import { chooseLayoutStyle, LAYOUT_PARTS, LAYOUT_STYLES, layoutPartOn, showLayou
 import { PartBoundary } from './PartBoundary';
 import { InfoBar } from './InfoBar';
 import { ClassicMenusPart } from './ClassicMenuBar';
+import { BUILT_PART_IDS, builtLayoutParts } from './layoutBuilt';
 import { setMenusInsteadOfRibbon, useClassicMenus } from '../app/classicMenus';
 
 /** Each built part's component (A2 adds the Info bar; A3–A5 add theirs here). */
@@ -22,13 +23,13 @@ const ProjectMapPart = () => null;
 /** The tool column (A3) likewise: the Workspace draws it beside the quick tools' rail, shown at any time from View → Panels (`toolColumnState.ts`). */
 const ToolColumnPart = () => null;
 
-/** The Classic menus (A5): a bar over the ribbon, or in the ribbon's row when the user chose menus instead of it (ClassicMenuBar.tsx). Looked up when drawn: that file reads this one too. */
+/** The Classic menus (A5): a bar over the ribbon, or in the ribbon's row when the user chose menus instead of it (ClassicMenuBar.tsx).  */
 const ClassicMenusSlot = () => <ClassicMenusPart />;
 
-export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = { infoBar: InfoBar, toolColumn: ToolColumnPart, projectMap: ProjectMapPart, classicMenus: ClassicMenusSlot };
+const BUILT_COMPONENTS: Record<(typeof BUILT_PART_IDS)[number], ComponentType> = { infoBar: InfoBar, toolColumn: ToolColumnPart, projectMap: ProjectMapPart, classicMenus: ClassicMenusSlot };
+export const LAYOUT_COMPONENTS: Partial<Record<LayoutPartId, ComponentType>> = BUILT_COMPONENTS;
 
-/** The parts built so far: those the Interface dialog offers. */
-export const builtLayoutParts = (): LayoutPartDef[] => LAYOUT_PARTS.filter((p) => !!LAYOUT_COMPONENTS[p.id]);
+export { builtLayoutParts };
 
 /** The built parts on at a mount, in the list's order: none while the layout is off. */
 export const partsAt = (s: LayoutStyleState, at: LayoutMount): LayoutPartDef[] =>

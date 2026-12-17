@@ -20,6 +20,8 @@ import { t } from '../../../i18n';
 import { ask } from '../../../shell/AskBox';
 import { asks, followAnswers, followFields, followMessage, type ShellAsked, type ShellMove } from './follow';
 import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
+import { followAction, readShow, showAction, storeyIndex, type ShowRequest } from './show';
+import { notify } from '../../../app/store';
 import { refreshRibbon } from '../../../platform/ribbonTick';
 import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridge';
 import { ROLE_STYLE } from '../spaceLayout/read';
@@ -57,11 +59,16 @@ interface ShellState {
   splits: Record<string, number[]>;
   /** The part of the selected side picked (from, to along it), or null for the whole side. */
   part: [number, number] | null;
+  /**
+   * Shown by a script (`Shell.show()`, decision 3776): edit mode follows the shell's stored spec, read again as the project
+   * changes, while the draft has no edits of the user's own; left without applying when it has none.
+   */
+  follow: boolean;
 }
 
 export const useShell = create<ShellState>(() => ({
   shellId: null, spec: null, kept: '', read: null, storey: 0, selected: null, message: null, above: false,
-  step: 'body', knife: null, every: false, proposal: null, space: null, brush: 'glazed', splits: {}, part: null,
+  step: 'body', knife: null, every: false, proposal: null, space: null, brush: 'glazed', splits: {}, part: null, follow: false,
 }));
 
 // The ribbon's greyed tools (Reset to below) follow the draft, not only the selection (decision 3751).
@@ -120,8 +127,12 @@ export async function shellOp(op: Record<string, unknown>): Promise<boolean> {
   }
 }
 
-/** Edit mode on a shell: the project's first (made from the grid's extent, else 12 × 9 m, when there is none). */
-export async function editShell(id?: string | null): Promise<boolean> {
+/**
+ * Edit mode on a shell: the project's first (made from the grid's extent, else 12 × 9 m, when there is none). `follow` (a
+ * script's show, decision 3776): following the stored spec, on the storey asked, the walls moved by hand not taken in (they
+ * would change the draft).
+ */
+export async function editShell(id?: string | null, follow?: { storey: string | null }): Promise<boolean> {
   let shellId = id ?? useShell.getState().shellId;
   if (!shellId || !useSession.getState().nodes.has(shellId)) shellId = projectShells()[0]?.id ?? null;
   if (!shellId) {
@@ -132,17 +143,95 @@ export async function editShell(id?: string | null): Promise<boolean> {
   const read = await query<ShellRead>('architecture.readShell', { id: shellId });
   if (!read) return false;
   const viewStorey = useUi.getState().storeyId;
-  const at = read.storeys.findIndex((s) => s.storeyId === viewStorey);
-  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at >= 0 ? at : 0, selected: null, message: null, knife: null, proposal: null, splits: {}, part: null });
+  const at = storeyIndex(read.storeys, follow?.storey ?? null, viewStorey, 0);
+  useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at, selected: null, message: null, knife: null, proposal: null, splits: {}, part: null, follow: !!follow });
   enterScope({
     id: 'shell:' + shellId, kind: SCOPE, label: read.name,
     includes: () => false,
     properties: ShellPanel,
     tab: SHELL_TAB,
-    onDone: () => applyShell(),
+    // Following a script with nothing of the user's own: left as it is (the script applies its own edits).
+    onDone: () => { const s = useShell.getState(); return s.follow && !changed(s.spec, s.kept) ? undefined : applyShell(); },
   });
-  await takeMovesIn(shellId);
+  if (follow) showStoreyInPlan(read.storeys[at]?.storeyId ?? null);
+  else await takeMovesIn(shellId);
   return true;
+}
+
+/** The plan view moved to the storey a script shows (so the plan's own storey does not take the shell back to another). */
+function showStoreyInPlan(storeyId: string | null): void {
+  const ui = useUi.getState();
+  if (storeyId && ui.view === 'plan' && !ui.planViewId && ui.storeyId !== storeyId) useUi.setState({ storeyId });
+}
+
+// ─── Shown by a script (decision 3776) ────────────────────────────────
+
+/**
+ * A script's `Shell.show(step, storey)`: the shell's edit mode, following its stored spec, on that step and storey. Another
+ * shell's draft with edits of the user's own is kept (nothing opens), and so is any other edit mode; the user is told.
+ */
+export async function showShell(req: ShowRequest): Promise<void> {
+  if (!useSession.getState().nodes.has(req.id)) return;
+  const st = useShell.getState();
+  const action = showAction(useScope.getState().scope?.kind ?? null, { shellId: st.shellId, dirty: changed(st.spec, st.kept) }, req.id);
+  if (action === 'busy') { notify(t('A script shows a shell: leave the edit mode you are in to see it.')); return; }
+  if (action === 'keep') { notify(t('A script shows another shell: your changes to this one are not applied yet, so it stays open.')); return; }
+  if (action === 'switch') await cancelShell();
+  if (action !== 'same') {
+    if (!(await editShell(req.id, { storey: req.storey }))) return;
+  } else {
+    const read = st.read;
+    const at = read ? storeyIndex(read.storeys, req.storey, read.storeys[st.storey]?.storeyId ?? null, st.storey) : st.storey;
+    const dirty = changed(st.spec, st.kept);
+    useShell.setState({ follow: true, storey: at, step: req.step ?? st.step, selected: null, knife: null, part: null,
+      message: dirty ? t('Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.') : null });
+    if (req.storey && read) showStoreyInPlan(read.storeys[at]?.storeyId ?? null);
+    if (!dirty) await reloadFollowed();
+    return;
+  }
+  if (req.step) setStep(req.step);
+}
+
+/** The followed shell read again from the project (its stored spec), keeping the storey shown; never over the user's own edits. */
+async function reloadFollowed(): Promise<void> {
+  const { shellId } = useShell.getState();
+  if (!shellId) return;
+  const read = await query<ShellRead>('architecture.readShell', { id: shellId }).catch(() => null);
+  const st = useShell.getState();
+  if (!read || st.shellId !== shellId || !st.follow || changed(st.spec, st.kept)) return;
+  const at = storeyIndex(read.storeys, null, st.read?.storeys[st.storey]?.storeyId ?? null, st.storey);
+  useShell.setState({ spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at, proposal: null, ...(at !== st.storey ? { selected: null, knife: null, part: null } : {}) });
+}
+
+let followTimer: ReturnType<typeof setTimeout> | undefined;
+let toldKept = false;
+let showListening = false;
+
+/** Listens for scripts' shows and follows the project while one is shown (once, with the module). */
+function listenShow(): void {
+  if (showListening) return;
+  showListening = true;
+  engine.onEvent('script.output', (d) => { const r = readShow(d); if (r) void showShell(r); });
+  // The project changed while following: read again (the script's editShell, a storey, an axis), a few changes at once.
+  useSession.subscribe((s, was) => {
+    if (s.nodes === was.nodes) return;
+    const st = useShell.getState();
+    if (!st.follow || !st.shellId || !shellEditOn()) return;
+    const what = followAction(st.follow, changed(st.spec, st.kept), s.nodes.has(st.shellId));
+    if (what === 'leave') { void cancelShell(); return; }
+    if (what === 'keep') {
+      if (!toldKept && s.nodes.get(st.shellId) !== was.nodes.get(st.shellId)) {
+        toldKept = true;
+        useShell.setState({ message: t('Your changes are not applied yet, so they are kept: apply or cancel them and the shell follows the script again.') });
+      }
+      return;
+    }
+    toldKept = false;
+    clearTimeout(followTimer);
+    followTimer = setTimeout(() => void reloadFollowed(), 120);
+  });
+  // Edit mode left: no longer following.
+  useScope.subscribe((s) => { if (s.scope?.kind !== SCOPE && useShell.getState().follow) useShell.setState({ follow: false }); });
 }
 
 /** The draft applied (one undo step) and built from the footprints; nothing rebuilt when it is what was built. */
@@ -189,7 +278,7 @@ async function takeMovesIn(shellId: string): Promise<void> {
 
 /** Edit mode left without applying the draft. */
 export async function cancelShell(): Promise<void> {
-  useShell.setState({ spec: null, message: null, selected: null });
+  useShell.setState({ spec: null, message: null, selected: null, follow: false });
   await exitScope(false);
 }
 
@@ -269,6 +358,7 @@ let registered = false;
 export function registerShellKeys(): void {
   if (registered) return;
   registered = true;
+  listenShow();
   tabHandlers.add(() => {
     const target = document.activeElement as HTMLElement | null;
     if (target?.closest?.('input, select, textarea, [contenteditable=true]')) return false;
@@ -304,6 +394,7 @@ export function ShellPanel() {
   return (
     <div className="pad shell-panel" data-testid="shell-panel">
       <b data-no-i18n>{node?.name ?? read.name}</b>{dirty && <span className="muted small"> · {t('changed, applied on leaving')}</span>}
+      {st.follow && !dirty && <p className="small muted shell-following" data-testid="shell-following">{t('Following the script: each change it makes is drawn here. Esc leaves; nothing is applied.')}</p>}
       <div className="shell-stack" data-testid="shell-stack">
         {STACK.map((s) => (
           <div key={s.id} className={`shell-step${s.live ? ' live' : ''}${s.id === st.step ? ' on' : ''}`} data-step={s.id} title={s.live ? undefined : t('Not built yet')}

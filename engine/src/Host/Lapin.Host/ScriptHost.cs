@@ -31,7 +31,8 @@ namespace Lapin.Host;
 /// <para>
 /// Stage 4: a script's tools (<c>script.run {tool, source}</c>: what the run calls, <see cref="ToolOf"/>; the kernel says
 /// back the tools a script registers, <c>lapin.ui.tool</c>), its questions to the user (<c>script.ask</c>, answered by a
-/// window with <c>script.answer</c>: <see cref="Ask"/>), trust taken back (<c>script.untrust</c>), and Mine listed with
+/// window with <c>script.answer</c>: <see cref="Ask"/>), what it shows without waiting (<c>script.show</c>, a shell followed
+/// as it is edited: <see cref="Show"/>, decision 3776), trust taken back (<c>script.untrust</c>), and Mine listed with
 /// each script's first lines and hash (its plug-in header).
 /// </para>
 /// Nothing of this runs where the edition has no <c>scripting</c> module.
@@ -256,6 +257,7 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
                 return new JsonObject { ["trusted"] = false };
             }
             case "script.answer": return Answer(p);
+            case "script.show": return Show(p);
             default: throw new CommandException($"Unknown call „{method}”.");
         }
     }
@@ -696,6 +698,32 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
         if (((string?)p["ok"])?.Trim() is { Length: > 0 } ok) e["ok"] = ok[..Math.Min(ok.Length, 40)];
         _ = output(e);
         return q.Answer.Task;
+    }
+
+    /// <summary>What <c>script.show</c> shows in the window: a shell (<c>Shell.show()</c>, decision 3776).</summary>
+    public static readonly HashSet<string> ShowKinds = ["shell"];
+
+    /// <summary>The shell's steps a script may show (its stack's views; Adjust and Build are actions).</summary>
+    public static readonly HashSet<string> ShellSteps = ["body", "knives", "rooms", "roles", "style", "roof"];
+
+    /// <summary>
+    /// <c>script.show {what: "shell", id, step?, storey?}</c> (<c>Shell.show()</c>, decision 3776): sent to this computer's windows as
+    /// a <c>script.output</c> event <c>{type: "show", …}</c>, answered at once (the script goes on; nothing waits for the user). The
+    /// window opens the shell's edit mode on that step and storey and follows the shell's stored spec while the script edits it.
+    /// </summary>
+    JsonObject Show(JsonObject p)
+    {
+        if ((string?)p["what"] is not { } what || !ShowKinds.Contains(what)) throw new CommandException("The window shows a shell (what: \"shell\").");
+        var id = p["id"] is JsonValue iv && iv.TryGetValue<string>(out var i) && i.Trim() is { Length: > 0 and <= 200 } ti ? ti : throw new CommandException("Which shell?");
+        var e = new JsonObject { ["type"] = "show", ["what"] = what, ["id"] = id };
+        if (p["step"] is JsonValue sv && sv.TryGetValue<string>(out var step))
+        {
+            if (!ShellSteps.Contains(step)) throw new CommandException($"A shell shows no step „{step}”: {string.Join(", ", ShellSteps)}.");
+            e["step"] = step;
+        }
+        if (p["storey"] is JsonValue st && st.TryGetValue<string>(out var storey) && storey.Trim() is { Length: > 0 and <= 200 } ts) e["storey"] = ts;
+        _ = output(e);
+        return new JsonObject { ["shown"] = true };
     }
 
     /// <summary><c>script.answer {ask, values? | cancel}</c>: the first window's answer ends the question; the others close theirs.</summary>
