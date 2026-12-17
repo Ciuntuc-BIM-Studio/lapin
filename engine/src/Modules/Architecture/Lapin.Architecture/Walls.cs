@@ -489,23 +489,28 @@ public static partial class Walls
         if (cutters.Count > 0 && booleans == null) problems.Add("Openings need the boolean library (manifold), missing here: the wall is drawn uncut.");
         // Lintels over the openings, through the core; the ring beam coming down over an opening close under it; at a corner, the longer of two that meet runs through.
         var shift = Vec2.Dot(start - Start(wall), dir);
-        var lintelBoxes = new List<(Lintel Lintel, int Piece, Solid Box)>();
+        var lintelBoxes = new List<(Lintel Lintel, int Piece, Solid Box, Solid Cutter)>();
         var lintelsIn = LintelJoins.Resolve(wall, LintelPieces(wall, m, services, through), m, services, out var intoCore);
         foreach (var r in lintelsIn)
         {
             if (r.Piece.Box() is not { } box) continue;
+            // What the core gives way to: where the lintel's side is a face of the wall (a wall of one layer is all core), the
+            // lintel a little wider across it, so the two faces are not one: cut on a shared face, the core kept a sliver there
+            // that showed through the window once the roof opened the hole at its top. A lintel inside the wall is cut as it is.
+            var (padIn, padOut) = (Math.Abs(r.Piece.Y0 - yMin) < 1e-9 ? LintelCutPad : 0, Math.Abs(r.Piece.Y1 - yMax) < 1e-9 ? LintelCutPad : 0);
+            var cutter = padIn + padOut == 0 ? box : (r.Piece with { Y0 = r.Piece.Y0 - padIn, Y1 = r.Piece.Y1 + padOut }).Box() ?? box;
             if (r.CutBy.Count > 0 && booleans != null)
             {
-                try { box = booleans.Difference(box, r.CutBy, box.Tag) ?? box; }
+                try { box = booleans.Difference(box, r.CutBy, box.Tag) ?? box; cutter = booleans.Difference(cutter, r.CutBy, cutter.Tag) ?? cutter; }
                 catch (InvalidOperationException ex) { problems.Add($"A lintel could not be cut at its corner ({ex.Message})."); }
             }
-            if (Measure.Volume(box) > 1e-9) lintelBoxes.Add((r.Piece.Lintel, r.Piece.Piece, box));
+            if (Measure.Volume(box) > 1e-9) lintelBoxes.Add((r.Piece.Lintel, r.Piece.Piece, box, cutter));
         }
         GeometryPart Cut(GeometryPart part, double z0, double z1, bool isCore = false, IReadOnlyList<(Solid Body, double Z0, double Z1)>? gapBodies = null)
         {
             if (booleans == null) return part;
             var reach = cutters.Where(c => c.o.Sill < z1 - 1e-9 && c.o.Sill + c.o.Height > z0 + 1e-9).Select(c => c.Box!)
-                .Concat(isCore ? lintelBoxes.Where(b => b.Lintel.Z0 < z1 - 1e-9 && b.Lintel.Z1 > z0 + 1e-9).Select(b => b.Box) : [])
+                .Concat(isCore ? lintelBoxes.Where(b => b.Lintel.Z0 < z1 - 1e-9 && b.Lintel.Z1 > z0 + 1e-9).Select(b => b.Cutter) : [])
                 .Concat(isCore ? intoCore.Where(b => b.Z0 - z < z1 - 1e-9 && b.Z1 - z > z0 + 1e-9).Select(b => b.Box) : [])
                 .Concat((gapBodies ?? []).Where(g => g.Z0 < z1 - 1e-9 && g.Z1 > z0 + 1e-9).Select(g => g.Body))
                 .ToList();
@@ -713,7 +718,7 @@ public static partial class Walls
         if (booleans != null)
         {
             var ring = zones.FirstOrDefault(zb => zb.Zone.Role == "ringBeam");
-            foreach (var (l, i, box) in lintelBoxes)
+            foreach (var (l, i, box, _) in lintelBoxes)
             {
                 var material = l.Kind == "downstand" ? ring?.Zone.Material : l.Rule?.Material is { } name ? Materials.Find(m, name)?.Id : Materials.Find(m, "Reinforced concrete")?.Id;
                 var color = material != null ? Materials.ColorOf(m, material) : "#a8a8a8";
@@ -1714,6 +1719,9 @@ public static partial class Walls
     /// the wall's own axis, v above its base), across the whole thickness. The
     /// profile runs on in line past the wall's ends, where joins reach.
     /// </summary>
+    /// <summary>How much wider across the wall a lintel is where it cuts the core than as drawn: no face of the two shared.</summary>
+    const double LintelCutPad = 1e-3;
+
     static Solid? AboveRoof(List<(double U, double V)> profile, double shift, Vec2 start, Vec2 dir, Vec2 left, double z, double yMin, double yMax, double built, double reach = 2)
     {
         var sky = built + 1;

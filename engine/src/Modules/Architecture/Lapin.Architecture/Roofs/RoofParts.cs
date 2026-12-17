@@ -746,7 +746,10 @@ public static partial class RoofParts
         // Only where the water goes: an eave line that is its slope's lowest edge (a shed roof's high edge is drawn as an eave too, but takes no gutter).
         RoofPlane? PlaneOf(RoofLine l) => s.Planes.FirstOrDefault(p => p.Points.Any(q => (q - l.A).Length < 1e-6) && p.Points.Any(q => (q - l.B).Length < 1e-6));
         bool Low(RoofLine l) => PlaneOf(l) is not { } plane || Math.Max(l.A.Z, l.B.Z) <= plane.Points.Min(q => q.Z) + 1e-6;
-        var items = s.Lines.Where(l => l.Kind == LineKind.Eave && Low(l)).Select(l =>
+        // A half-hip's short eave takes none: it is no eave edge of the outline, so a gutter there had no wall to hang its
+        // downpipes from, and they ran down the gable through its windows.
+        bool HalfHip(RoofLine l) => PlaneOf(l) is { } p && p.Edge >= 0 && p.Edge < s.Rules.Count && s.Rules[p.Edge] is { Kind: EdgeKind.Gable, Hip: not null };
+        var items = s.Lines.Where(l => l.Kind == LineKind.Eave && Low(l) && !HalfHip(l)).Select(l =>
         {
             var d = (l.B - l.A).Xy.Normalized();
             var outward = d.Perp;

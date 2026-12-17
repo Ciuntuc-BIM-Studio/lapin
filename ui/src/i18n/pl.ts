@@ -5398,6 +5398,7 @@ export const PL: Record<string, string> = {
   "Roof window": "Okno dachowe", "Dormer": "Lukarna", "dormer": "lukarna", "Shaped by hand": "Kształtowane ręcznie",
   "Hip": "Kopertowy", "Gable": "Dwuspadowy", "Shed": "Jednospadowy", "Mansard": "Mansardowy",
   "Barrel": "Kolebkowy", "Flat": "Płaski", "hip": "kopertowy", "gable": "dwuspadowy",
+  "halfhip": "naczółkowy", "Half-hip": "Naczółkowy", "Half-hip: hip pitch": "Naczółek: spadek", "Half-hip: hip height": "Naczółek: wysokość",
   "shed": "jednospadowy", "mansard": "mansardowy", "barrel": "kolebkowy", "flat": "płaski",
   "Hand": "Strona zawiasów", "Side": "Strona", "Hinges on the other side": "Zawiasy po drugiej stronie", "Opens to the other side of the wall": "Otwiera się na drugą stronę ściany",
   "Reassign": "Przypisz ponownie", "Underlay": "Podkład", "Underlay: another level's plan beneath this one, faded, to snap to": "Podkład: rzut innego poziomu pod tym, wyszarzony, do przyciągania", "Architectural": "Architektoniczny",

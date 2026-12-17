@@ -5455,6 +5455,7 @@ export const LO: Record<string, string> = {
   'Lengths are shown and typed in this unit everywhere; the engine keeps metres': 'ຄວາມຍາວຈະສະແດງ ແລະ ປ້ອນເປັນຫົວໜ່ວຍນີ້ທຸກບ່ອນ; ເຄື່ອງຈັກເກັບເປັນແມັດ', 'Roof window': 'ປ່ອງຢ້ຽມຫຼັງຄາ',
   'Dormer': 'ປ່ອງຫຼັງຄາ', 'dormer': 'ປ່ອງຫຼັງຄາ', 'Shaped by hand': 'ຂຶ້ນຮູບດ້ວຍມື', 'Hip': 'ຫຼັງຄາປັ້ນຫຍາ', 'Gable': 'ຫຼັງຄາຈົ່ວ', 'Shed': 'ຫຼັງຄາເພີງ', 'Mansard': 'ມັງສາດ',
   'Barrel': 'ຫຼັງຄາໂຄ້ງ', 'Flat': 'ຫຼັງຄາແປ', 'hip': 'ປັ້ນຫຍາ', 'gable': 'ຈົ່ວ', 'shed': 'ເພີງ', 'mansard': 'ມັງສາດ', 'barrel': 'ໂຄ້ງ', 'flat': 'ແປ', 'Hand': 'ດ້ານເປີດ',
+  "halfhip": "ຫຼັງຄາຈົ່ວປາຍຕັດ", "Half-hip": "ຫຼັງຄາຈົ່ວປາຍຕັດ", "Half-hip: hip pitch": "ຫຼັງຄາຈົ່ວປາຍຕັດ: ຄວາມຄ້ອຍຂອງປາຍຕັດ", "Half-hip: hip height": "ຫຼັງຄາຈົ່ວປາຍຕັດ: ຄວາມສູງຂອງປາຍຕັດ",
   'Side': 'ດ້ານ', 'Hinges on the other side': 'ບານພັບຢູ່ອີກເບື້ອງ', 'Opens to the other side of the wall': 'ເປີດໄປອີກດ້ານຂອງຝາ', 'Reassign': 'ກຳນົດໃໝ່', 'Underlay': 'ຮູບພື້ນຫຼັງ',
   'Underlay: another level\'s plan beneath this one, faded, to snap to': 'ຮູບພື້ນຫຼັງ: ແຜນຜັງຂອງລະດັບອື່ນຢູ່ກ້ອງແຜນຜັງນີ້, ແບບຈາງ, ເພື່ອໃຊ້ສະແນັບ', 'Architectural': 'ສະຖາປັດຕະຍະກຳ',
   'Structural': 'ໂຄງສ້າງ', 'Custom': 'ກຳນົດເອງ', 'Existing': 'ທີ່ມີຢູ່ແລ້ວ', 'New construction': 'ກໍ່ສ້າງໃໝ່', 'Execution': 'ການປະຕິບັດງານ', 'existing': 'ທີ່ມີຢູ່ແລ້ວ',

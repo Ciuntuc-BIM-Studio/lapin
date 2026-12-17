@@ -5401,6 +5401,7 @@ export const FR: Record<string, string> = {
   "Roof window": "Fenêtre de toit", "Dormer": "Lucarne", "dormer": "lucarne", "Shaped by hand": "Formé à la main",
   "Hip": "À quatre pans", "Gable": "À deux pans", "Shed": "Monopente", "Mansard": "Mansardé",
   "Barrel": "En berceau", "Flat": "Plat", "hip": "à quatre pans", "gable": "à deux pans",
+  "halfhip": "à demi-croupe", "Half-hip": "À demi-croupe", "Half-hip: hip pitch": "Demi-croupe : pente", "Half-hip: hip height": "Demi-croupe : hauteur",
   "shed": "monopente", "mansard": "mansardé", "barrel": "en berceau", "flat": "plat",
   "Hand": "Main", "Side": "Côté", "Hinges on the other side": "Paumelles de l’autre côté", "Opens to the other side of the wall": "S’ouvre de l’autre côté du mur",
   "Reassign": "Réaffecter", "Underlay": "Calque de fond", "Underlay: another level's plan beneath this one, faded, to snap to": "Calque de fond : le plan d’un autre niveau sous celui-ci, estompé, pour s’y accrocher", "Architectural": "Architectural",

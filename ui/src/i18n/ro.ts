@@ -5395,6 +5395,7 @@ export const RO: Record<string, string> = {
   "Roof window": "Fereastră de acoperiș", "Dormer": "Lucarnă", "dormer": "lucarnă", "Shaped by hand": "Formă liberă",
   "Hip": "În patru ape", "Gable": "În două ape", "Shed": "Într-o apă", "Mansard": "Mansardă",
   "Barrel": "Boltit", "Flat": "Terasă", "hip": "în patru ape", "gable": "în două ape",
+  "halfhip": "cu fronton teșit", "Half-hip": "Cu fronton teșit", "Half-hip: hip pitch": "Fronton teșit: panta teșiturii", "Half-hip: hip height": "Fronton teșit: înălțimea teșiturii",
   "shed": "într-o apă", "mansard": "mansardă", "barrel": "boltit", "flat": "terasă",
   "Hand": "Balamale", "Side": "Parte", "Hinges on the other side": "Balamalele pe cealaltă parte", "Opens to the other side of the wall": "Se deschide spre cealaltă parte a peretelui",
   "Reassign": "Mut-o", "Underlay": "Fundal", "Underlay: another level's plan beneath this one, faded, to snap to": "Fundal: planul altui nivel sub acesta, estompat, pentru snap", "Architectural": "Arhitectural",

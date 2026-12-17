@@ -77,8 +77,9 @@ const purlinsShown = (v: (k: string) => unknown) => v('structure') !== 'none'
 
 /** Which fields each tab shows, and when (a mansard's upper pitch only on a mansard…). */
 const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]> = {
-  shape: [['shape'], ['pitch', (v) => v('shape') !== 'barrel'], ['overhang'], ['gableOverhang'], ['ridgeDirection', (v) => ['gable', 'shed', 'barrel'].includes(String(v('shape')))],
-    ['shedFlip', (v) => v('shape') === 'shed'], ['upperPitch', (v) => v('shape') === 'mansard'], ['mansardInset', (v) => v('shape') === 'mansard'], ['rise', (v) => v('shape') === 'barrel'], ['eaveOffset'], ['meetsRoofs']],
+  shape: [['shape'], ['pitch', (v) => v('shape') !== 'barrel'], ['overhang'], ['gableOverhang'], ['ridgeDirection', (v) => ['gable', 'halfhip', 'shed', 'barrel'].includes(String(v('shape')))],
+    ['shedFlip', (v) => v('shape') === 'shed'], ['upperPitch', (v) => v('shape') === 'mansard'], ['mansardInset', (v) => v('shape') === 'mansard'], ['rise', (v) => v('shape') === 'barrel'],
+    ['hipPitch', (v) => v('shape') === 'halfhip'], ['hipHeight', (v) => v('shape') === 'halfhip'], ['eaveOffset'], ['meetsRoofs']],
   covering: [['covering'], ['coveringMaterial'], ['gutterProfile'], ['gutterMaterial', (v) => v('gutterProfile') !== 'none'],
     ['gutterWidth', (v) => v('gutterProfile') !== 'none'], ['gutterOffset', (v) => v('gutterProfile') !== 'none'], ['gutterDrop', (v) => v('gutterProfile') !== 'none'],
     ['gutterFall', (v) => v('gutterProfile') !== 'none'], ['gutterEnds', (v) => v('gutterProfile') !== 'none'], ['downpipes', (v) => v('gutterProfile') !== 'none'], ['downpipeDiameter', (v) => v('gutterProfile') !== 'none' && v('downpipes') !== 'none'], ['snowGuards']],

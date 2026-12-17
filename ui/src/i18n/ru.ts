@@ -7922,6 +7922,7 @@ export const RU: Record<string, string> = {
   "Shed": "Односкатная",
   "Mansard": "Мансардная",
   "Barrel": "Сводчатая",
+  "halfhip": "полувальмовая", "Half-hip": "Полувальмовая", "Half-hip: hip pitch": "Полувальма: уклон", "Half-hip: hip height": "Полувальма: высота",
   "Flat": "Плоская",
   "hip": "вальмовая",
   "gable": "двускатная",

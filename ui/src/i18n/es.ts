@@ -5401,6 +5401,7 @@ export const ES: Record<string, string> = {
   "Roof window": "Ventana de cubierta", "Dormer": "Buhardilla", "dormer": "buhardilla", "Shaped by hand": "Con forma a mano",
   "Hip": "A cuatro aguas", "Gable": "A dos aguas", "Shed": "A un agua", "Mansard": "Mansarda",
   "Barrel": "Bóveda", "Flat": "Plana", "hip": "a cuatro aguas", "gable": "a dos aguas",
+  "halfhip": "a dos aguas con faldón", "Half-hip": "A dos aguas con faldón", "Half-hip: hip pitch": "Faldón: pendiente", "Half-hip: hip height": "Faldón: altura",
   "shed": "a un agua", "mansard": "mansarda", "barrel": "bóveda", "flat": "plana",
   "Hand": "Mano", "Side": "Lado", "Hinges on the other side": "Bisagras al otro lado", "Opens to the other side of the wall": "Abre hacia el otro lado del muro",
   "Reassign": "Reasignar", "Underlay": "Calco", "Underlay: another level's plan beneath this one, faded, to snap to": "Calco: la planta de otro nivel debajo de esta, atenuada, para referenciar", "Architectural": "Arquitectónico",

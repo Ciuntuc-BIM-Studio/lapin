@@ -6708,6 +6708,7 @@ export const EL: Record<string, string> = {
   'Shed': 'Μονόριχτη',
   'Mansard': 'Μάνσαρντ',
   'Barrel': 'Κυλινδρική',
+  "halfhip": "ημιτετράριχτη", "Half-hip": "Ημιτετράριχτη", "Half-hip: hip pitch": "Ημιτετράριχτη: κλίση της κόψης", "Half-hip: hip height": "Ημιτετράριχτη: ύψος της κόψης",
   'Flat': 'Επίπεδη',
   'hip': 'τετράριχτη',
   'gable': 'δίρριχτη',

@@ -8058,6 +8058,7 @@ export const JA: Record<string, string> = {
   "Shed": "片流れ",
   "Mansard": "マンサード",
   "Barrel": "かまぼこ",
+  "halfhip": "半切妻", "Half-hip": "半切妻屋根", "Half-hip: hip pitch": "半切妻：寄棟部の勾配", "Half-hip: hip height": "半切妻：寄棟部の高さ",
   "Flat": "陸屋根",
   "hip": "寄棟",
   "gable": "切妻",
