@@ -30,6 +30,9 @@ public static class JgExchange
         return new(Units.Of((string?)a["units"]), new AnalyticalOptions(Set(a["storeys"]), Set(a["kinds"]), all, footings));
     }
 
+    /// <summary>Whether a node carries a restraint the JG file itself writes: its restraints array has a held degree of freedom. Springs stay out of the file, so an internal Bear does not count here.</summary>
+    static bool JgBearing(ANode n) => n.Restraints is { } r && r.Any(x => x);
+
     public static void Register(IModuleRegistry r)
     {
         // What the dialog chooses from: the storeys, and how many members of each kind the project has.
@@ -44,7 +47,7 @@ public static class JgExchange
                 [AnalyticalKinds.Walls] = model.Shells.Where(s => s.Source.Kind == "wall").Select(s => s.Source.SourceId).Distinct().Count(),
                 [AnalyticalKinds.Slabs] = model.Shells.Where(s => s.Source.Kind == "slab" && s.Source.IfcClass != "IfcRoof").Select(s => s.Source.SourceId).Distinct().Count(),
                 [AnalyticalKinds.Roofs] = model.Shells.Where(s => s.Source.IfcClass == "IfcRoof").Select(s => s.Source.SourceId).Concat(model.Frames.Where(f => f.Source.Category == AnalyticalKinds.Roofs).Select(f => f.Source.SourceId)).Distinct().Count(),
-                [AnalyticalKinds.Supports] = model.Nodes.Count(n => model.Bears(n, q.Model)),
+                [AnalyticalKinds.Supports] = model.Nodes.Count(JgBearing),
             };
             return new JsonObject
             {
@@ -274,7 +277,7 @@ public static class JgExchange
         if (tips > 0) warnings.Add($"{tips} frame end(s) are free: cantilever tips (nothing is near them), {string.Join(", ", model.FreeEnds.Where(x => x.Cantilever).Select(x => $"„{x.Frame.Source.Name}”").Distinct().Take(6))}{(model.FreeEnds.Count(x => x.Cantilever) > 6 ? "…" : "")}.");
         foreach (var part in model.Floating)
             warnings.Add($"No support holds {(part.Count == 1 ? "" : $"{part.Count} elements joined together: ")}{string.Join(", ", part.Take(6).Select(x => $"„{x}”"))}{(part.Count > 6 ? "…" : "")}: they are not connected to the supported structure.");
-        if (model.Nodes.Count > 0 && !model.Nodes.Any(n => model.Bears(n, m))) warnings.Add("No node is restrained: add footings under the columns and walls, or steel column bases.");
+        if (model.Nodes.Count > 0 && !model.Nodes.Any(JgBearing)) warnings.Add("No node is restrained: add footings under the columns and walls, or steel column bases.");
 
         var leftOut = new JsonArray(model.LeftOut.Select(x => (JsonNode)new JsonObject { ["id"] = x.SourceId, ["name"] = x.Name, ["ifcClass"] = x.IfcClass, ["reason"] = x.Reason }).ToArray());
         var axes = AxesText;
@@ -321,14 +324,14 @@ public static class JgExchange
             ["counts"] = new JsonObject
             {
                 ["stories"] = stories.Count, ["grids"] = grids.Count, ["materials"] = materials.Count, ["sections"] = sections.Count,
-                ["nodes"] = nodes.Count, ["frames"] = frames.Count, ["shells"] = shells.Count, ["supports"] = model.Nodes.Count(n => model.Bears(n, m)),
+                ["nodes"] = nodes.Count, ["frames"] = frames.Count, ["shells"] = shells.Count, ["supports"] = model.Nodes.Count(JgBearing),
                 ["eccentric"] = model.Frames.Count(f => f.Eccentric), ["freeEnds"] = model.FreeEnds.Count(x => !x.Cantilever), ["cantilevers"] = model.FreeEnds.Count(x => x.Cantilever),
             },
             ["errors"] = new JsonArray(errors.Select(x => (JsonNode)x).ToArray()),
             ["warnings"] = new JsonArray(warnings.Select(x => (JsonNode)x).ToArray()),
             ["missing"] = missing,
             ["leftOut"] = leftOut,
-            ["ready"] = errors.Count == 0 && missing.Count == 0 && model.FreeBases.Count == 0 && model.Floating.Count == 0 && model.Nodes.Any(n => model.Bears(n, m)) && placedConflicts.Count == 0 && placedDetached.Count == 0,
+            ["ready"] = errors.Count == 0 && missing.Count == 0 && model.FreeBases.Count == 0 && model.Floating.Count == 0 && model.Nodes.Any(JgBearing) && placedConflicts.Count == 0 && placedDetached.Count == 0,
         };
         return (doc, report);
     }

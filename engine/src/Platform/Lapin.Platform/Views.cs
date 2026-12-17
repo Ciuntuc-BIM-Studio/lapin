@@ -1508,10 +1508,11 @@ public static class Views
         // Drawn outlines' arcs and elliptical edges (floors, ceilings, rooms, balconies, platforms) beside their chords, for DXF: on a plan.
         if (spec.Kind == "plan" && !paper && laid == null) OutlineCurves.Attach(m, pens, p => spec.Frame.Map(new Vec3(p.X, p.Y, 0)));
         double? depth = spec.Kind == "section" && spec.Below < ViewRanges.Unlimited ? spec.Below : null;
-        double? clip = spec.Kind is "section" or "elevation" && spec.Below < ViewRanges.Unlimited ? spec.Below : null;
+        // A section or elevation always sees forward from its cut; with no depth its far limit is open (PositiveInfinity here, null in the drawing).
+        double? clip = spec.Kind is "section" or "elevation" ? (spec.Below < ViewRanges.Unlimited ? spec.Below : double.PositiveInfinity) : null;
         // A developed section: where each piece lies in the model, and the stations (developed x) it covers.
         var frames = spec.Kind == "section" && Pieces(q, view) is { Count: > 1 } ps
-            ? ps.Select(p => (p.Spec.Frame, p.Station, p.Station + p.Spec.Span!.Value.Max, p.Spec.Below < ViewRanges.Unlimited ? p.Spec.Below : (double?)null)).ToList()
+            ? ps.Select(p => (p.Spec.Frame, p.Station, p.Station + p.Spec.Span!.Value.Max, p.Spec.Below < ViewRanges.Unlimited ? p.Spec.Below : (double?)double.PositiveInfinity)).ToList()
             : null;
         return new Rendered(pens, marks, bounds, scale, spec.Kind, null, spec.Kind == "plan" ? ViewRanges.Problems(Range(m, view)) : [], lineworkOrphans, paper ? null : spec.Frame, depth, frames)
         {
@@ -1522,6 +1523,9 @@ public static class Views
             Clip = clip,
         };
     }
+
+    /// <summary>The visible interval along a view's direction as the interface reads it: from its cut, to its far limit (null when open).</summary>
+    static JsonObject ClipJson(double clip) => new() { ["from"] = 0, ["to"] = double.IsPositiveInfinity(clip) ? (JsonNode?)null : JsonValue.Create(Math.Round(clip, 9)) };
 
     /// <summary>The view drawn, for the interface: its pens, annotations, bounds and problems.</summary>
     public static JsonObject Drawing(IQueryContext q, Entity view) => DrawingOf(q, view, Render(q, view));
@@ -1576,13 +1580,13 @@ public static class Views
             static JsonArray V(Vec3 v) => new(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9));
             o["frame"] = new JsonObject { ["origin"] = V(fr.Origin), ["right"] = V(fr.Right), ["up"] = V(fr.Up), ["dir"] = V(fr.Dir) };
             if (r.Depth is { } dp) o["depth"] = dp;
-            if (r.Clip is { } clip) o["clip"] = new JsonObject { ["from"] = 0, ["to"] = Math.Round(clip, 9) };
+            if (r.Clip is { } clip) o["clip"] = ClipJson(clip);
             // A developed section: each piece's frame and the stretch of x (its stations) it covers; a drawing point (x, y) lies on the piece whose stretch holds x, at x − x0.
             if (r.Frames is { Count: > 1 } frames)
                 o["frames"] = new JsonArray(frames.Select(f => (JsonNode)new JsonObject
                 {
                     ["origin"] = V(f.Frame.Origin), ["right"] = V(f.Frame.Right), ["up"] = V(f.Frame.Up), ["dir"] = V(f.Frame.Dir), ["x0"] = Math.Round(f.X0, 6), ["x1"] = Math.Round(f.X1, 6),
-                    ["clip"] = f.Clip is { } fc ? new JsonObject { ["from"] = 0, ["to"] = Math.Round(fc, 9) } : null,
+                    ["clip"] = f.Clip is { } fc ? ClipJson(fc) : null,
                 }).ToArray());
         }
         return o;

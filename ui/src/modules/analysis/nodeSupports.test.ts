@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DOF_NAMES, DOF_UNITS, drawingPointOf, freshSupports, heldCount, inFrameDepth, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, withDofState,
+  DOF_NAMES, DOF_UNITS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, withDofState,
   type SupportNodeDto,
 } from './nodeSupports';
 import { fixityPreset, fixitySprings } from './stability';
@@ -95,6 +95,9 @@ describe('picking an analysis node', () => {
     expect(inFrameDepth([3, 0, 2], frame)).toBe(true);
     expect(inFrameDepth([3, -2.5, 2], frame)).toBe(false);
     expect(inFrameDepth([3, 2.5, 2], frame)).toBe(false);
+    const open = { ...frame, clip: { from: 0, to: null } };
+    expect(inFrameDepth([3, -0.5, 2], open)).toBe(false);
+    expect(inFrameDepth([3, 50, 2], open)).toBe(true);
     expect(drawingPointOf({ frame }, [3, 0.5, 2])).toEqual({ x: 3, y: 2 });
     expect(drawingPointOf({ frame }, [3, -3, 2])).toBeNull();
     expect(drawingPointOf({ frame }, [3, 2.5, 2])).toBeNull();
@@ -112,6 +115,22 @@ describe('picking an analysis node', () => {
     expect(drawingPointOf(developed, [5, 1, 0.2])).not.toBeNull();
     expect(drawingPointOf(developed, [5.5, 1, 0.2])).toBeNull();
     expect(drawingPointOf(developed, [2, 2.5, 0.5])).toBeNull();
+
+    const path = {
+      frames: [
+        { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], x0: 0, x1: 5, clip: { from: 0, to: 1 } },
+        { origin: [5, 0, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [-1, 0, 0], x0: 5, x1: 10, clip: { from: 0, to: 1 } },
+      ],
+    };
+    expect(drawingPointsOf(path, [4.5, 0.5, 0.25])).toEqual([{ x: 4.5, y: 0.25 }, { x: 5.5, y: 0.25 }]);
+  });
+
+  it('rejects nodes outside the picked developed piece horizontal span before measuring distance', () => {
+    const frame = { origin: [5, -5, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [1, 0, 0], clip: { from: 0, to: 1 }, x0: 5, x1: 10 };
+    const outside = { node: 'A', at: [5.5, -0.125, 0.25], storeyId: 's', placed: null };
+    const inside = { node: 'B', at: [5.5, 0.5, 0.25], storeyId: 's', placed: null };
+    expect(nearestSupportNode([outside, inside], { points: [{ x: 5.125, y: 0.25 }], frame })?.node).toBe('B');
+    expect(nearestSupportNode([outside], { points: [{ x: 4.9, y: 0.25 }], frame })).toBeNull();
   });
 
   it('hides a cached support answer from the model revision before the current one', () => {

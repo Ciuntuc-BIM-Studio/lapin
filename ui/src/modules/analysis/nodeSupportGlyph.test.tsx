@@ -1,7 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { useUi } from '../../app/store';
+import { useSession } from '../../engine/session';
 import { SupportGlyph } from './SupportGlyphs';
 import { SupportOption } from './SupportOption';
+import { SupportNodesDrawing } from './SupportOverlays';
+import { presetStates, useSupportsCache, useSupportView } from './nodeSupports';
 
 /** The support symbols and the tool bar: a placed support draws solid with its kind, a derived one dashed, and both carry the click target. */
 describe('support glyphs', () => {
@@ -19,6 +23,49 @@ describe('support glyphs', () => {
     expect(derived).not.toContain('data-overlay-hit');
     expect(renderToStaticMarkup(<SupportGlyph kind="pinned" x={0} y={0} placed />)).toContain('data-support-kind="pinned"');
     expect(renderToStaticMarkup(<SupportGlyph kind="custom" x={0} y={0} placed />)).toContain('data-support-kind="custom"');
+  });
+
+  it('renders every developed-section occurrence of derived, placed and snap markers', () => {
+    const at = [4.5, 0.5, 0.25];
+    const nodes = new Map();
+    const dofs = presetStates('pinned');
+    const data = {
+      supports: [{ id: 'S1', name: 'S1', at, hostId: null, hostName: null, node: 'N', nodeAt: at, detached: false, overrides: null, kind: 'pinned', held: 3, dofs, springs: [null, null, null, null, null, null], compressionOnly: false }],
+      derived: [{ node: 'N', at, storeyId: 's', kind: 'pinned', source: null, name: 'PF 1800×1800', hostId: null }],
+      nodes: [{ node: 'N', at, storeyId: 's', placed: null }],
+    };
+    // zustand's SSR snapshot reads the initial state object; seed only the fields this render reads and restore them afterwards.
+    const session = useSession.getInitialState() as unknown as Record<string, unknown>;
+    const cache = useSupportsCache.getInitialState() as unknown as Record<string, unknown>;
+    const supportView = useSupportView.getInitialState() as unknown as Record<string, unknown>;
+    const ui = useUi.getInitialState() as unknown as Record<string, unknown>;
+    const saved = [session.nodes, cache.data, cache.at, supportView.show, ui.tool];
+    session.nodes = nodes; cache.data = data; cache.at = nodes; supportView.show = true; ui.tool = 'analysis.support';
+    try {
+      const html = renderToStaticMarkup(<SupportNodesDrawing
+        toScreen={(p) => ({ x: p.x * 10, y: p.y * 10 })}
+        toWorld={(x, y) => ({ x, y })}
+        scale={10}
+        view={{ id: 'section' }}
+        drawing={{
+          developed: true,
+          frames: [
+            { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], x0: 0, x1: 5, clip: { from: 0, to: 1 } },
+            { origin: [5, 0, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [-1, 0, 0], x0: 5, x1: 10, clip: { from: 0, to: 1 } },
+          ],
+        }}
+      />);
+      expect(html).toContain('data-supports="4"');
+      expect(html.match(/data-placed="false"/g)).toHaveLength(2);
+      expect(html.match(/data-placed="true"/g)).toHaveLength(2);
+      expect(html.match(/r="4"/g)).toHaveLength(2);
+      expect(html.match(/translate\(45\.0 2\.5\)/g)).toHaveLength(2);
+      expect(html.match(/translate\(55\.0 2\.5\)/g)).toHaveLength(2);
+      expect(html.match(/cx="45\.0" cy="2\.5"/g)).toHaveLength(1);
+      expect(html.match(/cx="55\.0" cy="2\.5"/g)).toHaveLength(1);
+    } finally {
+      [session.nodes, cache.data, cache.at, supportView.show, ui.tool] = saved;
+    }
   });
 
   it('the Support tool bar offers the four presets and the Supports visibility toggle', () => {

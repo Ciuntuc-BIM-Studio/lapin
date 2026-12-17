@@ -11,8 +11,11 @@ import type { DrawingDto } from './drawing';
 export interface ViewFrame {
   origin: [number, number, number]; right: [number, number, number]; up: [number, number, number];
   dir?: [number, number, number];
-  clip?: { from: number; to: number };
+  clip?: { from: number; to: number | null };
   depth?: number;
+  /** A developed section piece's station span in drawing x; other frames leave these unset. */
+  x0?: number;
+  x1?: number;
 }
 
 const v3 = (a: number[] | undefined): [number, number, number] => [a?.[0] ?? 0, a?.[1] ?? 0, a?.[2] ?? 0];
@@ -29,7 +32,7 @@ function frameWithContext(drawing: Pick<DrawingDto, 'kind' | 'frame' | 'frames' 
     const clip = (piece.clip === null ? undefined : piece.clip) ?? drawing.clip;
     return {
       origin: [o[0] - r[0] * piece.x0, o[1] - r[1] * piece.x0, o[2] - r[2] * piece.x0], right: r, up: v3(piece.up),
-      dir: v3(piece.dir), ...(clip ? { clip } : {}), ...(drawing.depth != null ? { depth: drawing.depth } : {}),
+      dir: v3(piece.dir), x0: piece.x0, x1: piece.x1, ...(clip ? { clip } : {}), ...(drawing.depth != null ? { depth: drawing.depth } : {}),
     };
   }
   const f = drawing.frame;
@@ -42,7 +45,7 @@ export function viewFrameAt(drawing: Pick<DrawingDto, 'kind' | 'frame' | 'frames
   return f ? { origin: f.origin, right: f.right, up: f.up } : null;
 }
 
-/** The frame at a drawing point for a tool: origin, right, up, the view dir and its finite clip along it (sections and elevations). */
+/** The frame at a drawing point for a tool: origin, right, up, the view dir, its visible clip (far limit may be open) and a developed piece's x span. */
 export function toolFrameAt(drawing: Pick<DrawingDto, 'kind' | 'frame' | 'frames' | 'clip' | 'depth'> | null | undefined, at?: Vec2 | null): ViewFrame | null {
   return frameWithContext(drawing, at);
 }

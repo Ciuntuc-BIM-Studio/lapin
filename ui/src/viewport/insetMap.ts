@@ -40,25 +40,34 @@ export function mapper(via: Pick<Via, 'at' | 'centre' | 'factor'>): { show: (p: 
   };
 }
 
-export interface InsetFrame { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: { from: number; to: number } | null }
-export interface InsetFramePiece extends InsetFrame { dir: number[]; x0: number; x1: number; clip?: { from: number; to: number } | null }
+export type InsetClip = { from: number; to: number | null };
+export interface InsetFrame { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: InsetClip | null }
+export interface InsetFramePiece extends InsetFrame { dir: number[]; x0: number; x1: number; clip?: InsetClip | null }
 
 /** An inset under the points, with its source and the host → source mapping, and the source view's own context (kind, storey, plane and depth bounds). */
 export interface InsetHit {
   inset: string; source: string; map: (p: Vec2) => Vec2;
   kind: string; storeyId: string | null; depth?: number;
-  frame?: InsetFrame; clip?: { from: number; to: number }; frames?: InsetFramePiece[];
+  frame?: InsetFrame; clip?: InsetClip; frames?: InsetFramePiece[];
+}
+
+/** A clip as the engine writes it: from a near cut to a far limit, or an open far end (null). */
+function clipOf(raw: unknown): InsetClip | undefined {
+  const c = raw as { from?: unknown; to?: unknown } | null | undefined;
+  if (!c || typeof c.from !== 'number' || (c.to !== null && typeof c.to !== 'number')) return undefined;
+  return { from: c.from, to: c.to as number | null };
 }
 
 function frameOf(raw: unknown): InsetFrame | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const f = raw as Partial<InsetFrame>;
   if (!Array.isArray(f.origin) || !Array.isArray(f.right) || !Array.isArray(f.up)) return undefined;
+  const clip = clipOf(f.clip);
   return {
     origin: f.origin, right: f.right, up: f.up,
     ...(Array.isArray(f.dir) ? { dir: f.dir } : {}),
     ...(typeof f.depth === 'number' ? { depth: f.depth } : {}),
-    ...(f.clip && typeof f.clip.from === 'number' && typeof f.clip.to === 'number' ? { clip: f.clip } : {}),
+    ...(clip ? { clip } : {}),
   };
 }
 
@@ -77,15 +86,14 @@ export function insetUnder(marks: MarkDto[] | undefined, points: Vec2[]): InsetH
   for (const m of marks ?? []) {
     const d = m.data as {
       source?: string; at?: number[]; centre?: number[]; factor?: number; bounds?: number[];
-      kind?: string; storeyId?: string | null; depth?: number; frame?: unknown; clip?: { from?: number; to?: number };
+      kind?: string; storeyId?: string | null; depth?: number; frame?: unknown; clip?: unknown;
       frames?: InsetFramePiece[];
     } | undefined;
     if (!d?.source || !d.bounds || !d.at || !d.centre || !d.factor) continue;
     const [x0, y0, x1, y1] = d.bounds;
     if (points.length > 0 && points.every((p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)) {
       const { back } = mapper({ at: d.at, centre: d.centre, factor: d.factor });
-      const clip = d.clip && typeof d.clip.from === 'number' && typeof d.clip.to === 'number'
-        ? { from: d.clip.from, to: d.clip.to } : undefined;
+      const clip = clipOf(d.clip);
       return {
         inset: m.id, source: d.source, map: back,
         kind: typeof d.kind === 'string' ? d.kind : 'plan',

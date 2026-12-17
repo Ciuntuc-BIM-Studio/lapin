@@ -5,7 +5,7 @@ import { useUi, select } from '../../app/store';
 import { useSession } from '../../engine/session';
 import type { DrawingOverlayProps, PlanOverlayProps } from '../../platform/module';
 import { useCamera } from '../../viewport/camera';
-import { drawingPointOf, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
+import { drawingPointsOf, useSupportView, useSupportsData, visibleOnStorey } from './nodeSupports';
 import { SupportGlyph } from './SupportGlyphs';
 
 const pick = (id: string | null | undefined) => { if (id && useSession.getState().nodes.has(id)) select(id); };
@@ -71,29 +71,22 @@ export function SupportNodesDrawing({ toScreen, drawing }: DrawingOverlayProps) 
   const data = useSupportsData(show || tool);
   const view = drawing;
   if (!data || (!show && !tool) || !view || (!view.frame && !view.frames?.length)) return null;
-  const pointOf = (at: number[]) => drawingPointOf(view, at);
-  const placedNodes = show ? data.supports.map((s) => pointOf(s.nodeAt ?? s.at)).filter((p) => p != null) : [];
-  const derivedNodes = show ? data.derived.map((d) => pointOf(d.at)).filter((p) => p != null) : [];
+  const placedNodes = show ? data.supports.flatMap((s) => drawingPointsOf(view, s.nodeAt ?? s.at)) : [];
+  const derivedNodes = show ? data.derived.flatMap((d) => drawingPointsOf(view, d.at)) : [];
   return (
     <g className="analysis-support-drawing" data-testid="supports-drawing" data-supports={placedNodes.length + derivedNodes.length}>
-      {show && data.derived.map((d) => {
-        const q = pointOf(d.at);
-        if (!q) return null;
+      {show && data.derived.flatMap((d) => drawingPointsOf(view, d.at).map((q, i) => {
         const p = toScreen(q);
-        return <SupportGlyph key={d.node} kind={d.kind} x={p.x} y={p.y} placed={false} label={d.name} onSelect={d.hostId ? () => pick(d.hostId) : undefined} />;
-      })}
-      {show && data.supports.map((s) => {
-        const q = pointOf(s.nodeAt ?? s.at);
-        if (!q) return null;
+        return <SupportGlyph key={`${d.node}-${i}`} kind={d.kind} x={p.x} y={p.y} placed={false} label={d.name} onSelect={d.hostId ? () => pick(d.hostId) : undefined} />;
+      }))}
+      {show && data.supports.flatMap((s) => drawingPointsOf(view, s.nodeAt ?? s.at).map((q, i) => {
         const p = toScreen(q);
-        return <SupportGlyph key={s.id} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} />;
-      })}
-      {tool && data.nodes.map((n) => {
-        const q = pointOf(n.at);
-        if (!q) return null;
+        return <SupportGlyph key={`${s.id}-${i}`} kind={s.kind} x={p.x} y={p.y} placed label={s.detached || s.conflict ? `${s.name} !` : s.name} onSelect={() => pick(s.id)} />;
+      }))}
+      {tool && data.nodes.flatMap((n) => drawingPointsOf(view, n.at).map((q, i) => {
         const p = toScreen(q);
-        return <circle key={`snap-${n.node}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={4} fill="var(--bg)" stroke="#0b7285" strokeWidth={1.5} />;
-      })}
+        return <circle key={`snap-${n.node}-${i}`} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={4} fill="var(--bg)" stroke="#0b7285" strokeWidth={1.5} />;
+      }))}
     </g>
   );
 }

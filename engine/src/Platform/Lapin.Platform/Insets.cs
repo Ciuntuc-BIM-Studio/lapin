@@ -77,7 +77,7 @@ public static class Insets
     static JsonObject CropJson((Vec2 Min, Vec2 Max) b) => new() { ["min"] = J(b.Min), ["max"] = J(b.Max) };
     static JsonArray V3(Vec3 v) => new(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9));
     static JsonObject FrameJson(ViewFrame f) => new() { ["origin"] = V3(f.Origin), ["right"] = V3(f.Right), ["up"] = V3(f.Up), ["dir"] = V3(f.Dir) };
-    static JsonObject ClipJson(double clip) => new() { ["from"] = 0, ["to"] = Math.Round(clip, 9) };
+    static JsonObject ClipJson(double clip) => new() { ["from"] = 0, ["to"] = double.IsPositiveInfinity(clip) ? (JsonNode?)null : JsonValue.Create(Math.Round(clip, 9)) };
 
     /// <summary>An inset's own crop, in its source's coordinates (null: none).</summary>
     public static (Vec2 Min, Vec2 Max)? CropOf(Entity inset)

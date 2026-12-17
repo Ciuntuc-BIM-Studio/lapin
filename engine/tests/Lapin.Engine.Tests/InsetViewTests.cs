@@ -65,6 +65,17 @@ public class InsetViewTests
         Assert.True(Height(Segs(Mark(Drawing(f, plan), inset))) > h0 + 2);
     }
 
+    [Fact]
+    public void An_insets_source_with_no_depth_keeps_its_near_cut_in_the_mark_context()
+    {
+        var (f, wall, section, plan) = Setup();
+        var inset = Id(f.Run("view.inset", new JsonObject { ["viewId"] = plan, ["source"] = section, ["at"] = J(20, 0) }));
+        var mark = Mark(Drawing(f, plan), inset);
+        Assert.Equal(0, (int)mark["data"]!["clip"]!["from"]!);
+        Assert.True(mark["data"]!["clip"]!.AsObject().ContainsKey("to"));
+        Assert.Null(mark["data"]!["clip"]!["to"]);
+    }
+
     static double Height(double[] s)
     {
         var ys = s.Where((_, i) => i % 2 == 1).ToArray();

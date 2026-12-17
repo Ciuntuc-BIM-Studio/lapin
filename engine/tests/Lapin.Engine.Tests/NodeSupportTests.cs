@@ -425,6 +425,24 @@ public class NodeSupportTests
     }
 
     [Fact]
+    public void JG_readiness_counts_only_restraints_its_file_writes_not_ground_springs()
+    {
+        var f = LoadCaseTests.F();
+        var slabType = (string)f.Run("architecture.createSlabType", new JsonObject
+        {
+            ["name"] = "Ground 20", ["layers"] = new JsonArray(new JsonObject { ["material"] = Concrete, ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = AnalysisRunTests.Rect(0, 0, 6, 4), ["typeId"] = slabType })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        f.Run("analysis.setSupport", new JsonObject { ["ids"] = new JsonArray(slab), ["winkler"] = 20000 });
+        // The slab rests on Winkler's bed internally, but the JG file has no spring stiffness and its node restraints stay null.
+        var report = f.Session.Query("jg.preview", [])!.AsObject();
+        Assert.Equal(0, (int)report["counts"]!["supports"]!);
+        Assert.False((bool)report["ready"]!);
+        Assert.Contains("No node is restrained", report["warnings"]!.ToJsonString());
+    }
+
+    [Fact]
     public void Export_diagnostics_name_conflicting_and_detached_placed_supports()
     {
         var (f, ground, _, _) = SingleBeam();

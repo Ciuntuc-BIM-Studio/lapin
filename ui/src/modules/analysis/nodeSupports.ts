@@ -135,8 +135,8 @@ export function pickCandidates(nodes: readonly SupportNodeDto[], input: Pick<Too
   return plan ? nodes.filter((n) => visibleOnStorey(n.storeyId, storeyId)) : nodes;
 }
 
-export interface FrameClip { from: number; to: number }
-export interface ViewFrameLike { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: FrameClip | null }
+export interface FrameClip { from: number; to: number | null }
+export interface ViewFrameLike { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: FrameClip | null; x0?: number; x1?: number }
 
 function along(at: readonly number[], origin: readonly number[], axis: readonly number[]): number {
   return (at[0]! - origin[0]!) * (axis[0] ?? 0)
@@ -145,7 +145,7 @@ function along(at: readonly number[], origin: readonly number[], axis: readonly 
 }
 
 function inClip(depth: number, clip: FrameClip | null | undefined, fallbackDepth?: number | null): boolean {
-  if (clip) return depth >= clip.from - 1e-6 && depth <= clip.to + 1e-6;
+  if (clip) return depth >= clip.from - 1e-6 && (clip.to == null || depth <= clip.to + 1e-6);
   if (fallbackDepth != null) return depth >= -1e-6 && depth <= fallbackDepth + 1e-6;
   return true;
 }
@@ -168,21 +168,27 @@ export interface DrawingFrameData {
  * frame's visible depth clip, or null when it lies beyond it or off a developed piece. A section's clip is its depth
  * behind the cut; an elevation's is its bounds along its view direction.
  */
-export function drawingPointOf(drawing: DrawingFrameData | null | undefined, at: readonly number[]): { x: number; y: number } | null {
-  if (!drawing) return null;
+export function drawingPointsOf(drawing: DrawingFrameData | null | undefined, at: readonly number[]): { x: number; y: number }[] {
+  if (!drawing) return [];
   if (drawing.frames?.length) {
+    const hits: { x: number; y: number }[] = [];
     for (const f of drawing.frames) {
       if (!inClip(along(at, f.origin, f.dir), f.clip === null ? undefined : f.clip ?? drawing.clip, drawing.depth)) continue;
       const x = f.x0 + along(at, f.origin, f.right);
       if (x < f.x0 - 1e-6 || x > f.x1 + 1e-6) continue;
-      return { x, y: along(at, f.origin, f.up) };
+      hits.push({ x, y: along(at, f.origin, f.up) });
     }
-    return null;
+    return hits;
   }
   const f = drawing.frame;
-  if (!f?.dir) return null;
-  if (!inClip(along(at, f.origin, f.dir), f.clip ?? drawing.clip, f.depth ?? drawing.depth)) return null;
-  return { x: along(at, f.origin, f.right), y: along(at, f.origin, f.up) };
+  if (!f?.dir) return [];
+  if (!inClip(along(at, f.origin, f.dir), f.clip ?? drawing.clip, f.depth ?? drawing.depth)) return [];
+  return [{ x: along(at, f.origin, f.right), y: along(at, f.origin, f.up) }];
+}
+
+/** The point shown on a drawing: the first matching developed piece when a node appears on several. */
+export function drawingPointOf(drawing: DrawingFrameData | null | undefined, at: readonly number[]): { x: number; y: number } | null {
+  return drawingPointsOf(drawing, at)[0] ?? null;
 }
 
 /** The nearest analysis node to a picked point (in a plan: plan distance; in a section or elevation: projected on its plane; in 3D: all three). */
@@ -198,6 +204,7 @@ export function nearestSupportNode(nodes: readonly SupportNodeDto[], input: Pick
       const o = input.frame.origin, r = input.frame.right, u = input.frame.up;
       const d3 = [at[0]! - o[0]!, at[1]! - o[1]!, at[2]! - o[2]!];
       const px = d3[0]! * r[0]! + d3[1]! * r[1]! + d3[2]! * r[2]!;
+      if ((input.frame.x0 != null && px < input.frame.x0 - 1e-6) || (input.frame.x1 != null && px > input.frame.x1 + 1e-6)) continue;
       const py = d3[0]! * u[0]! + d3[1]! * u[1]! + d3[2]! * u[2]!;
       d = Math.hypot(px - p.x, py - p.y);
     } else if (input.heights?.[0] != null) {
