@@ -13019,6 +13019,10 @@ export const LO: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "ເທິງຂອງປາຍຄານ (ການຄລິກທີສອງ), ວັດຈາກເທິງຂອງຊັ້ນຂອງມັນ ຄືກັບໄລຍະເລື່ອນເທິງ: ປ່ອຍຫວ່າງສຳລັບຄານນອນ. ສະເພາະຄານຊື່ເທົ່ານັ້ນ.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "ຄວາມຄ້ອຍຂອງຄານຈາກການຄລິກທຳອິດຫາການຄລິກທີສອງ, ເປັນ % ຫຼື ° (25% ຫຼື 14°): ເທິງຂອງປາຍຈະຄິດໄລ່ສຳລັບແຕ່ລະຄານ. ປ່ອຍຫວ່າງສຳລັບຄານນອນ.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "ຄວາມຄ້ອຍຂອງຄານຈາກຕົ້ນຫາປາຍ, ຄິດໄລ່ຈາກໄລຍະເລື່ອນເທິງທັງສອງ: ພິມເປັນ % ຫຼື ° ເພື່ອກຳນົດເທິງຂອງປາຍ",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "ເປືອກທີ່ສ້າງກຸ່ມນີ້ ໃນໂໝດແກ້ໄຂຂອງມັນ (ຄລິກສອງເທື່ອທີ່ກຸ່ມ ຫຼື ກົດ Tab ກໍໄດ້ຄືກັນ)",
+  "Its members picked one by one": "ເລືອກສະມາຊິກເທື່ອລະອັນ",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "ແຍກ „{name}” ບໍ? ອົງປະກອບຂອງມັນຈະກາຍເປັນອົງປະກອບ Lapin ທຳມະດາ ບໍ່ແມ່ນຂອງເປືອກອີກແລ້ວ: ເມື່ອສ້າງເປືອກອີກຄັ້ງຈະໄດ້ອົງປະກອບໃໝ່ ສະນັ້ນໃຫ້ຍ້າຍ ຫຼື ລຶບອັນເຫຼົ່ານີ້ກ່ອນ.",
 };
 
 /** Phrases with a number or a name in them. */

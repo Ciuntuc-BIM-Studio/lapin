@@ -19120,6 +19120,10 @@ export const RU: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Верх конца балки (второй щелчок), от верха её уровня, как смещение верха: пусто для горизонтальной балки. Только для прямой балки.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Уклон балки от первого щелчка ко второму, в % или ° (25% или 14°): верх конца вычисляется для каждой балки. Пусто для горизонтальной балки.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Уклон балки от начала к концу, вычисленный по двум смещениям верха: введите его в % или °, чтобы задать верх конца",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Оболочка, построившая эту группу, в режиме редактирования (двойной щелчок по группе или Tab делают то же)",
+  "Its members picked one by one": "Её элементы выбираются по одному",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Расчленить «{name}»? Её элементы станут обычными элементами Lapin и больше не будут принадлежать оболочке: при повторном построении оболочка создаст новые, поэтому сначала переместите или удалите эти.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

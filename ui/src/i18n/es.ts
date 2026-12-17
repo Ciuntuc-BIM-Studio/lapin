@@ -12965,6 +12965,10 @@ export const ES: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "La cara superior del extremo de la viga (el segundo clic), desde la parte superior de su nivel, como el desfase superior: en blanco para una viga horizontal. Solo una viga recta.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pendiente de la viga del primer clic al segundo, en % o ° (25% o 14°): la cara superior del extremo se calcula para cada viga. En blanco para una viga horizontal.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pendiente de la viga de su inicio a su extremo, calculada a partir de sus dos desfases superiores: escríbala en % o ° para fijar la cara superior del extremo",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "La envolvente que construyó este grupo, en su modo de edición (un doble clic en el grupo o Tab hacen lo mismo)",
+  "Its members picked one by one": "Sus miembros elegidos uno a uno",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "¿Descomponer «{name}»? Sus elementos pasan a ser elementos simples de Lapin, ya no de la envolvente: al construirla de nuevo se crean otros, así que mueva o elimine estos primero.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

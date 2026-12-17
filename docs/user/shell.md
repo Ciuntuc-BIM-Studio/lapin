@@ -197,7 +197,13 @@ In code, `style("Brick house", roof={"pitch": 30})` gives a project style with a
 
 ![Built: walls on the footprint and the knives, a room per cell](shots/shell-built.webp)
 
-To come back, select any element the shell built and press <kbd>Tab</kbd>, or use the tool again. Each element knows what it was built for: a wall its knife or side, a room its cells.
+**One group.** Everything the shell builds (walls, floors, rooms, doors, windows, stairs, roofs, a terrace's floor and railings) is one group, named after the shell, and stays the same group at every build. A click on any of it selects the group; **double-click** it (or select it and press <kbd>Tab</kbd>, or use the tool again) to come back to edit mode. To pick its elements one by one, right-click → **Edit group** (or the group's properties); each element knows what it was built for: a wall its knife or side, a room its cells.
+
+The group belongs to the shell: its elements cannot be put in another group, taken out of it one by one or made a component, nothing else goes into it, and it is not moved as one (the shell places it: move the body in edit mode). A copy of one of its elements is a plain element of yours.
+
+**Explode.** Right-click → **Explode** (or *Explode* in the group's properties) makes its elements plain Lapin elements with no tie to the shell, in one undo step, after asking. The shell stays in the project, unbuilt: building it again makes new elements in a new group, so move or delete the exploded ones first (they would stand where the new ones go). Deleting the shell leaves its elements plain the same way. The IFC export always writes the shell's elements as plain elements: no group and nothing of the shell.
+
+![The shell's group selected: Edit shell, Edit group and Explode in its properties](shots/shell-group.webp)
 
 **Changed by hand:** if you edit an element the shell built (rename a wall, change its type), the next build asks first, as a notebook's cells do:
 

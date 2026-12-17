@@ -12960,6 +12960,10 @@ export const DA: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Toppen af bjælkens ende (det andet klik), målt fra toppen af dens niveau som topforskydningen: tom for en vandret bjælke. Kun en lige bjælke.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Bjælkens hældning fra det første klik til det andet, i % eller ° (25% eller 14°): toppen ved enden beregnes for hver bjælke. Tom for en vandret bjælke.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Bjælkens hældning fra start til ende, beregnet ud fra dens to topforskydninger: skriv den i % eller ° for at sætte toppen ved enden",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Den skal, der byggede denne gruppe, i dens redigeringstilstand (dobbeltklik på gruppen eller Tab gør det samme)",
+  "Its members picked one by one": "Dens medlemmer valgt ét ad gangen",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Opløs „{name}”? Dens elementer bliver almindelige Lapin-elementer og hører ikke længere til skallen: bygges skallen igen, laves nye, så flyt eller slet disse først.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

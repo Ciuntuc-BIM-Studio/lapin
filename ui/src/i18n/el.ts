@@ -19085,6 +19085,10 @@ export const EL: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Η άνω πλευρά του τέλους της δοκού (το δεύτερο κλικ), από την κορυφή της στάθμης της όπως η μετατόπιση άνω: κενό για οριζόντια δοκό. Μόνο για ευθεία δοκό.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Η κλίση της δοκού από το πρώτο κλικ στο δεύτερο, σε % ή ° (25% ή 14°): η άνω πλευρά του τέλους υπολογίζεται για κάθε δοκό. Κενό για οριζόντια δοκό.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Η κλίση της δοκού από την αρχή στο τέλος, υπολογισμένη από τις δύο μετατοπίσεις άνω: πληκτρολογήστε τη σε % ή ° για να ορίσετε την άνω πλευρά του τέλους",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Το κέλυφος που έφτιαξε αυτή την ομάδα, στη λειτουργία επεξεργασίας του (διπλό κλικ στην ομάδα ή Tab κάνουν το ίδιο)",
+  "Its members picked one by one": "Τα μέλη της επιλεγμένα ένα-ένα",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Ανάλυση του «{name}»; Τα στοιχεία του γίνονται απλά στοιχεία του Lapin, όχι πια του κελύφους: αν χτιστεί ξανά, το κέλυφος φτιάχνει νέα, γι’ αυτό μετακινήστε ή διαγράψτε πρώτα αυτά.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

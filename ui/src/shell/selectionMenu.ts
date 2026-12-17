@@ -9,7 +9,7 @@ import { execute, useSession } from '../engine/session';
 import { copyable } from '../modules/core/CopyToStoreysDialog';
 import { drawableElement } from '../modules/core/shopDrawing';
 import { editSelectedGroup, groupSelection, removeFromGroup, ungroupSelection } from '../modules/core/groupTools';
-import { GROUP, groupOf, membersOf } from '../platform/groups';
+import { GROUP, groupKindOf, groupOf, membersOf } from '../platform/groups';
 import { allTools, similarFor, typeEditorOf } from '../platform/modules';
 import { openTypeDialog } from './typeToEdit';
 import { hasModule } from '../platform/brand';
@@ -36,7 +36,11 @@ export function groupItems(): MenuItem[] {
   // A lone group is grouped already; anything else (elements, several groups merged) can be.
   if (!(groups.length === 1 && selected.length === 1)) items.push({ label: 'Create group', onSelect: () => void groupSelection() });
   if (groups.length) {
-    items.push({ label: 'Ungroup', onSelect: () => void ungroupSelection() });
+    // A module's kind of group (a shell's, decision 3811): its own edit mode first, Ungroup under its own name.
+    const kind = groups.length === 1 ? groupKindOf(nodes.get(groups[0])) : undefined;
+    const node = groups.length === 1 ? nodes.get(groups[0]) : undefined;
+    if (kind && node) items.push({ label: kind.openLabel, onSelect: () => kind.open(node) });
+    items.push({ label: kind?.ungroupLabel ?? 'Ungroup', onSelect: () => void ungroupSelection() });
     if (groups.length === 1) items.push({ label: 'Edit group', onSelect: editSelectedGroup });
   }
   if (useScope.getState().scope && selected.some((id) => groupOf(id))) items.push({ label: 'Remove from group', onSelect: () => void removeFromGroup() });

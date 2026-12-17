@@ -19142,6 +19142,10 @@ export const TH: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "ด้านบนของปลายคาน (คลิกที่สอง) วัดจากด้านบนของชั้นเหมือนระยะเลื่อนด้านบน: เว้นว่างสำหรับคานแนวนอน. ใช้กับคานตรงเท่านั้น.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "ความลาดของคานจากคลิกแรกถึงคลิกที่สอง เป็น % หรือ ° (25% หรือ 14°): ด้านบนของปลายคำนวณให้แต่ละคาน. เว้นว่างสำหรับคานแนวนอน.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "ความลาดของคานจากต้นถึงปลาย คำนวณจากระยะเลื่อนด้านบนทั้งสอง: พิมพ์เป็น % หรือ ° เพื่อกำหนดด้านบนของปลาย",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "เปลือกที่สร้างกลุ่มนี้ ในโหมดแก้ไขของมัน (ดับเบิลคลิกที่กลุ่มหรือกด Tab ก็ได้ผลเหมือนกัน)",
+  "Its members picked one by one": "เลือกสมาชิกทีละรายการ",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "แยก „{name}” หรือไม่? องค์ประกอบจะกลายเป็นองค์ประกอบ Lapin ธรรมดา ไม่ใช่ของเปลือกอีกต่อไป: เมื่อสร้างเปลือกอีกครั้งจะได้องค์ประกอบใหม่ ดังนั้นให้ย้ายหรือลบองค์ประกอบเหล่านี้ก่อน.",
 };
 
 /** Phrases with a number or a name in them. */

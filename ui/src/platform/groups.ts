@@ -101,6 +101,28 @@ export function shownSelection(selected: readonly string[], nodes: ReadonlyMap<s
   return out;
 }
 
+/**
+ * A kind of group a module owns (a shell's: what it built, decision 3811): a double-click opens the module's own edit mode
+ * (`open`) instead of the group's, its properties offer that as `openLabel`, Ungroup asks `ungroupConfirm` first and is called
+ * `ungroupLabel`, and it takes no IFC class (`classless`).
+ */
+export interface GroupKind {
+  is: (node: NodeDto) => boolean;
+  open: (node: NodeDto) => void;
+  openLabel: string;
+  openTitle?: string;
+  ungroupLabel?: string;
+  ungroupConfirm?: string;
+  classless?: boolean;
+}
+const kinds: GroupKind[] = [];
+export function addGroupKind(k: GroupKind): void { if (!kinds.includes(k)) kinds.push(k); }
+
+/** The kind a group is of (a module's), when it is one. */
+export function groupKindOf(node: NodeDto | null | undefined): GroupKind | undefined {
+  return node?.type === GROUP ? kinds.find((k) => k.is(node)) : undefined;
+}
+
 /** The group opened for editing: its members picked one by one, the rest faded. */
 export function openGroup(groupId: string): void {
   const node = useSession.getState().nodes.get(groupId);
@@ -108,11 +130,15 @@ export function openGroup(groupId: string): void {
   enterScope({ id: groupId, label: node.name, kind: 'Group', includes: (n) => groupOf(n.id) === groupId });
 }
 
-/** A double-click on `id`: its group opened, when it is in one and nothing is open. */
+/** A double-click on `id`: its group opened (a module's kind in its own edit mode), when it is in one and nothing is open. */
 export function openGroupOf(id: string | null | undefined): boolean {
   if (!id || useScope.getState().scope) return false;
-  const g = groupOf(id);
+  const nodes = useSession.getState().nodes;
+  const g = nodes.get(id)?.type === GROUP ? id : groupOf(id);
   if (!g) return false;
-  openGroup(g);
+  const node = nodes.get(g);
+  const kind = groupKindOf(node);
+  if (kind && node) kind.open(node);
+  else openGroup(g);
   return true;
 }

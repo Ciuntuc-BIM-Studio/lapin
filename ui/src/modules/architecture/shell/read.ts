@@ -154,8 +154,9 @@ export const STACK = [
 ] as const;
 export type StackStep = typeof STACK[number]['id'];
 
-/** The shell a built element came from (its `spaceLayout.layout` is `shell:<id>`), or null. */
+/** The shell a built element came from (its `spaceLayout.layout` is `shell:<id>`), or whose group this is (decision 3811), or null. */
 export function shellOf(node: NodeDto | null | undefined): string | null {
+  if (node?.type === 'IfcGroup') return shellGroupShell(node);
   const layout = (node?.props.spaceLayout as { layout?: unknown } | undefined)?.layout;
   return typeof layout === 'string' && layout.startsWith('shell:') ? layout.slice(6) : null;
 }
@@ -370,3 +371,9 @@ export const FUNCTIONS = ['Living', 'Kitchen', 'Dining', 'Bedroom', 'Bath', 'WC'
 
 /** The Rooms step's brush that opens cells to the room below (a double height, stage 7). */
 export const VOID_BRUSH = '__void';
+
+/** The shell whose group this is (what it built is one group, marked with its id: decision 3811), or null. */
+export function shellGroupShell(node: NodeDto | null | undefined): string | null {
+  const id = node?.type === 'IfcGroup' ? node.props.shell : undefined;
+  return typeof id === 'string' && id ? id : null;
+}

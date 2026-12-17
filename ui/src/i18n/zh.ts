@@ -12958,6 +12958,10 @@ export const ZH: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "梁末端（第二次点击）的顶部，与顶部偏移一样从其楼层顶部量起：水平梁留空。仅限直梁。",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "梁从第一次点击到第二次点击的坡度，以 % 或 ° 表示（25% 或 14°）：每根梁的末端顶部由此算出。水平梁留空。",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "梁从起点到末端的坡度，由其两个顶部偏移算出：以 % 或 ° 输入以设置末端顶部",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "生成此组的外壳，进入其编辑模式（双击该组或按 Tab 效果相同）",
+  "Its members picked one by one": "逐个选择其成员",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "分解“{name}”？其图元将成为普通的 Lapin 图元，不再属于外壳：再次生成外壳会创建新的图元，因此请先移动或删除这些图元。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
