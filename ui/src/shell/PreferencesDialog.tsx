@@ -10,6 +10,7 @@
  */
 
 import { setKeymap, useKeymap } from '../app/shortcuts';
+import { SpaceNavPrefs } from './SpaceNavPrefs';
 import { useEffect, useState } from 'react';
 import { FolderPlus, Trash2, X } from 'lucide-react';
 import { useUi } from '../app/store';
@@ -385,6 +386,7 @@ export function PreferencesDialog() {
               </select></label>
               <label className="row small"><input type="checkbox" data-field="prefs-orbit-close" checked={p.orbitSlowerClose} onChange={(e) => setPrefs({ orbitSlowerClose: e.target.checked })} /> Slower close up</label>
               <p className="muted small">180° by default; Lapin turned 360° before. Slower close up: within 10 m of the point the view turns about, it turns more gently, down to a third of the speed, so a close view does not spin out of sight.</p>
+              <SpaceNavPrefs />
               <div className="pref-checks">
                 {DISPLAY.filter((d) => MOUSE_TOGGLES[d.key]).map((d) => (
                   <label key={d.key} className="row small" data-pref={MOUSE_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
