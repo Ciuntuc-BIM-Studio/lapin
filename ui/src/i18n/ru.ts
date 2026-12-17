@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  "built-in": "встроенный",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Стиль, поставляемый с Lapin. После сохранения он становится собственной копией проекта с тем же именем, которая имеет приоритет; меняйте её там или сохраните под другим именем.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Границы этажа не удаётся прочитать: см. проблемы оболочки.",
   // The shell's attic in the Rooms step (decision 3772).

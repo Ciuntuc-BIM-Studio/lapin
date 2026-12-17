@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  "built-in": "ມີໃນຕົວ",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "ຮູບແບບທີ່ Lapin ມາພ້ອມ. ເມື່ອບັນທຶກ ມັນຈະກາຍເປັນສຳເນົາຂອງໂຄງການທີ່ມີຊື່ດຽວກັນ ເຊິ່ງມີສິດກ່ອນ; ແກ້ໄຂຢູ່ທີ່ນັ້ນ ຫຼື ບັນທຶກພາຍໃຕ້ຊື່ອື່ນ.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "ບໍ່ສາມາດອ່ານຂອບເຂດຂອງຊັ້ນນີ້ໄດ້: ເບິ່ງບັນຫາຂອງເປືອກອາຄານ.",
   // The shell's attic in the Rooms step (decision 3772).

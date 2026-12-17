@@ -20,11 +20,15 @@ public static class LayoutStyles
     {
         r.Class(new(Class, "Layout style", [], "#8a6d3b", Kind: "resource", Template: false));
 
-        // The project's styles: [{id, name, rules}].
+        // The project's styles, then the built-in ones it has none of the same name of: [{id, name, rules, builtIn?}].
         r.Query("layoutStyles", (q, _) => new JsonObject
         {
-            ["styles"] = new JsonArray([.. q.Model.OfClass(Class).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
-                .Select(e => (JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["rules"] = e.Attrs["rules"]?.DeepClone() ?? new JsonObject() })]),
+            ["styles"] = new JsonArray([
+                .. q.Model.OfClass(Class).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
+                    .Select(e => (JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["rules"] = e.Attrs["rules"]?.DeepClone() ?? new JsonObject() }),
+                .. BuiltIn.Where(b => !q.Model.OfClass(Class).Any(e => string.Equals(e.Name, b.Name, StringComparison.OrdinalIgnoreCase)))
+                    .Select(b => (JsonNode)new JsonObject { ["id"] = b.Id, ["name"] = b.Name, ["rules"] = b.Rules(), ["builtIn"] = true }),
+            ]),
         });
 
         // A style saved ({id?, name, rules}): a new one without an id, else that one changed. One undo step. {id, name}.
@@ -33,7 +37,8 @@ public static class LayoutStyles
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : throw new CommandException("A style has a name.");
             var rules = a["rules"] as JsonObject ?? throw new CommandException("A style's rules are an object: {types, slab, openings, roof, …}.");
             if (rules.ContainsKey("style")) throw new CommandException("A style does not name another style.");
-            var existing = (string?)a["id"] is { Length: > 0 } id ? ctx.Model.Get(id) is { Class: Class } e ? e : throw new CommandException("There is no such style.") : null;
+            // A built-in style's id: a copy of it in the project (of the same name, it then wins over the built-in one).
+            var existing = (string?)a["id"] is { Length: > 0 } id && !BuiltIn.Any(b => b.Id == id) ? ctx.Model.Get(id) is { Class: Class } e ? e : throw new CommandException("There is no such style.") : null;
             if (ctx.Model.OfClass(Class).Any(x => x.Id != existing?.Id && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)))
                 throw new CommandException($"There is a style called „{name}” already.");
             var attrs = existing?.CloneAttrs() ?? [];
@@ -50,15 +55,27 @@ public static class LayoutStyles
 
         r.Command("deleteLayoutStyle", "Delete layout style", (ctx, a) =>
         {
+            if (BuiltIn.Any(b => b.Id == (string?)a["id"])) throw new CommandException("A built-in style cannot be deleted: save a copy under another name to change it.");
             if (ctx.Model.Get((string?)a["id"] ?? "") is not { Class: Class } e) throw new CommandException("There is no such style.");
             ctx.Remove(e.Id);
             return null;
         });
     }
 
-    /// <summary>A style by its name (or id), or null.</summary>
+    /// <summary>A project's style by its name (or id), or null.</summary>
     public static Entity? Find(IModelView m, string nameOrId) =>
         m.Get(nameOrId) is { Class: Class } byId ? byId : m.OfClass(Class).FirstOrDefault(e => string.Equals(e.Name, nameOrId, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>A style's rules by its name (or id): the project's, else a built-in one of that name (a copy); null when neither.</summary>
+    public static JsonObject? RulesOf(IModelView m, string nameOrId) =>
+        Find(m, nameOrId) is { } own ? (JsonObject)(own.Attrs["rules"]?.DeepClone() ?? new JsonObject())
+        : BuiltIn.FirstOrDefault(b => b.Id == nameOrId || string.Equals(b.Name, nameOrId, StringComparison.OrdinalIgnoreCase))?.Rules();
+
+    /// <summary>A style Lapin ships (decision 3811): its rules made in code, offered beside the project's; a project style of the same name wins.</summary>
+    public sealed record BuiltInStyle(string Id, string Name, Func<JsonObject> Rules);
+
+    /// <summary>The built-in styles: <c>Modern</c> (<see cref="ModernStyle"/>).</summary>
+    public static readonly IReadOnlyList<BuiltInStyle> BuiltIn = [new("builtin:modern", ModernStyle.Name, ModernStyle.Rules)];
 
     /// <summary>
     /// A build's rules with the styles they name worked in: <c>style</c> (the rules over the style's), then each space's
@@ -69,14 +86,14 @@ public static class LayoutStyles
         var o = (JsonObject)rules.DeepClone();
         if ((string?)o["style"] is { Length: > 0 } name)
         {
-            var style = Find(m, name) ?? throw new CommandException($"The project has no layout style „{name}”.");
+            var style = RulesOf(m, name) ?? throw new CommandException($"The project has no layout style „{name}”.");
             o.Remove("style");
-            o = Merge((JsonObject)(style.Attrs["rules"]?.DeepClone() ?? new JsonObject()), o);
+            o = Merge(style, o);
         }
         foreach (var sp in layout.Programme.Where(p => p.Style is { Length: > 0 }))
         {
-            var style = Find(m, sp.Style!) ?? throw new CommandException($"„{sp.Id}” has the style „{sp.Style}”, which the project does not have.");
-            var openings = style.Attrs["rules"]?["openings"];
+            var style = RulesOf(m, sp.Style!) ?? throw new CommandException($"„{sp.Id}” has the style „{sp.Style}”, which the project does not have.");
+            var openings = style["openings"];
             var mine = openings is JsonArray ? openings
                 : openings is JsonObject byKey ? byKey[sp.Id] ?? (sp.Function is { } f ? byKey[f] ?? byKey[f.ToLowerInvariant()] : null)
                 : null;

@@ -8222,6 +8222,60 @@ export const scenes = [
     },
   },
   {
+    // The built-in Modern layout style (decision 3811): a P+E house from the shell over a 4.20/3.60/4.20 × 4.50/4.50 grid, the
+    // upper storey set back 1.50 m from the south (a terrace), a double height over the living room; built in the Modern style:
+    // a flat roof behind a parapet, the living room's sliding panoramic windows, the double height's glass, glass railings.
+    id: 'shell-modern',
+    touches: ['architecture', 'drafting', 'studio'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      await t.cmd('drafting.makeGrid', { x: [4.2, 3.6, 4.2], y: [4.5, 4.5] });
+      const { id } = await t.cmd('architecture.createShell', { name: 'House' });
+      const read = () => page.evaluate(async (i) => (await import('/src/engine/session.ts')).query('architecture.readShell', { id: i }), id);
+      const op = (o) => t.cmd('architecture.editShell', { id, op: o });
+      let r = await read();
+      t.expect(r?.storeys?.length >= 2, `the shell is read on the project's storeys (${r?.storeys?.length})`);
+      const [P, E] = r.storeys;
+      const south = E.segments.filter((s) => s.facing === 'S').sort((a, b) => b.length - a.length)[0];
+      await op({ op: 'push', storeyId: E.storeyId, segment: south.id, by: -1.5 });
+      r = await read();
+      const cell = (k, x, y) => r.storeys[k].cells.find((c) => (c.rects ?? []).some(([x1, y1, x2, y2]) => x >= x1 - 1e-6 && x <= x2 + 1e-6 && y >= y1 - 1e-6 && y <= y2 + 1e-6)).id;
+      for (const [rid, fn, kind] of [['living', 'Living'], ['kitchen', 'Kitchen'], ['office', 'Office'], ['hall', 'Circulation'], ['bed1', 'Bedroom'],
+        ['bed2', 'Bedroom'], ['bed3', 'Bedroom'], ['bath', 'Bath'], ['stair', null, 'stair']]) await op({ op: 'room', id: rid, kind: kind ?? 'room', ...(fn ? { function: fn } : {}) });
+      const give = (k, space, ...pts) => op({ op: 'assign', storeyId: r.storeys[k].storeyId, cells: pts.map(([x, y]) => cell(k, x, y)), space });
+      await give(0, 'living', [2.1, 2.2], [6, 2.2]);
+      await give(0, 'kitchen', [9.9, 2.2]);
+      await give(0, 'office', [2.1, 6.7]);
+      await give(0, 'stair', [6, 6.7]);
+      await give(0, 'hall', [9.9, 6.7]);
+      await op({ op: 'void', storeyId: E.storeyId, cells: [cell(1, 2.1, 3)], on: true });
+      await give(1, 'bed2', [6, 3]);
+      await give(1, 'bed3', [9.9, 3]);
+      await give(1, 'bed1', [2.1, 6.7]);
+      await give(1, 'stair', [6, 6.7]);
+      await give(1, 'bath', [9.9, 6.7]);
+      await op({ op: 'edge', storeyId: P.storeyId, a: 'kitchen', b: 'living', role: 'open' });
+      for (const k of [0, 1]) await op({ op: 'edge', storeyId: r.storeys[k].storeyId, a: 'hall', b: 'stair', role: 'open' });
+      // The style Lapin ships, listed beside the project's own.
+      const styles = await page.evaluate(async () => (await import('/src/modules/architecture/shell/StylesDialog.tsx')).layoutStyles());
+      t.expect(styles.some((s) => s.name === 'Modern' && s.builtIn), 'Modern is offered as a built-in style');
+      await op({ op: 'style', style: 'Modern' });
+      await t.cmd('architecture.applyShell', { id });
+      const nodes = await t.nodes();
+      t.expect(nodes.some((n) => n.type === 'IfcRoof' && n.props?.shape === 'flat'), 'a flat roof');
+      t.expect(nodes.filter((n) => n.type === 'IfcCurtainWall').length >= 1, 'the double height glazed');
+      t.expect(nodes.some((n) => n.type === 'LapinRailing' && n.props?.style === 'glass'), 'glass railings');
+      await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ view: '3d', keyPlan: false }));
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/modules/core/sun.ts')).setSun({ date: '2026-06-21', hour: 15.5 }));
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 6, y: 4.5, z: 3 }, azimuth: 0.75, pitch: -0.2, distance: 25 }, false));
+      await t.wait(2500);
+      await t.shot('shell-modern', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // The shell's later gestures (docs/plan-shell-volume.md, decisions 3749–3752): Reset to below greyed as the draft changes, a
     // side split and pushed in part (a step), a diagonal knife dragged by its end and its body, the segment brush, the body in 3D
     // with a façade face pulled on its storey's band, and Edit body in the Parts editor and back.

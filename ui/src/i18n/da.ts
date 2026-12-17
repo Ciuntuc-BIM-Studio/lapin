@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  "built-in": "indbygget",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "En stil, Lapin leverer. Gemt bliver den projektets egen kopi med samme navn, som går forud for den; ret den dér, eller gem den under et andet navn.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Dette etages afgrænsninger kan ikke læses: se skallens problemer.",
   // The shell's attic in the Rooms step (decision 3772).

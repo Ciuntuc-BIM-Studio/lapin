@@ -106,6 +106,27 @@ class ShellTests(unittest.TestCase):
             styles.get("Nope")
         self.assertIs(lapinbim.style, lapinbim.styles)
 
+    def test_a_built_in_style_is_read_and_saved_as_the_project_s_copy(self):
+        # Decision 3811: Modern is listed beside the project's styles; saving it makes the project's own copy, never deletes it.
+        from lapinbim._styles import Styles
+
+        class F:
+            asked: list = []
+
+            def query(self, name, args=None):
+                return {"styles": [{"id": "builtin:modern", "name": "Modern", "rules": {"roof": {"kind": "flat", "parapet": 0.6}}, "builtIn": True}]}
+
+            def execute(self, name, args=None):
+                F.asked.append((name, args))
+                return {"id": "st9"}
+
+        styles = Styles(lambda: F())
+        self.assertEqual(styles("Modern", roof={"parapet": 0.9}), {"roof": {"kind": "flat", "parapet": 0.9}})
+        styles.save("Modern", {"slab": 0.25})
+        self.assertEqual(F.asked[-1], ("architecture.saveLayoutStyle", {"name": "Modern", "rules": {"slab": 0.25}}))
+        with self.assertRaises(KeyError):
+            styles.delete("Modern")
+
     def test_show_tells_the_window_at_once_with_the_storey_by_its_id(self):
         fake = _Fake()
         shells = Shells(lambda: fake)

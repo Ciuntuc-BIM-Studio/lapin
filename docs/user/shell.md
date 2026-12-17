@@ -160,6 +160,21 @@ The rules are written as in a notebook's build (see [Python scripts](python.md))
 
 The shell's own rules win over its style, key by key. Change a style and every shell that uses it is out of date: applying it builds again. A room can carry a style of its own on its programme line (`living = room Living 25 style=glazed-south`): it takes that style's doors and windows.
 
+### The Modern style
+
+Lapin ships one style of its own, **Modern**, listed under the project's styles (marked *built-in*). Pick it for the shell and the same rooms build as a contemporary house:
+
+- a **flat roof behind a parapet**: the top storey's outer walls rise 0.60 m past the roof;
+- walls of 380 mm thermal blocks in a **light render**;
+- the living room glazed **floor to ceiling** with sliding panoramic windows on its south side (else the first of west, east, north it has), the kitchen a wide window over the worktop, the bedrooms and offices **tall narrow windows** with a fixed pane below as their guard, the baths a strip window high up;
+- a double height's outer walls in **glass**, a wall over the glass carrying the parapet;
+- the terraces the upper storey leaves are built, with **glass railings**, and so are the railings round a double height;
+- an entrance door 1.20 × 2.40 with an oak leaf under a flat **canopy**; dark anthracite frames.
+
+![A house built from the shell in the Modern style: a flat roof behind a parapet, the living room glazed toward the garden, a glazed double height, glass railings on the terrace](shots/shell-modern.webp)
+
+Its rules are shown in *Edit styles…*: to change them, save it there (it becomes the project's own copy, of the same name, which wins over the built-in one) or save it under another name. In a notebook, `casa.style("Modern")`, or a variant: `lapin.styles.save("Modern, mine", lapin.styles("Modern", roof={"parapet": 0.9}))`. The sizes and shares are indicative.
+
 ## In a notebook
 
 A notebook's **layout cell** can be drawn from the shell. Its first line names it, and the cell holds only what it adds: rooms, which cells they take, needs and roles. The knives stay the shell's.

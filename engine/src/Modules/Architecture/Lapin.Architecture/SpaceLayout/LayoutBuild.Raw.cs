@@ -83,10 +83,7 @@ public static partial class LayoutBuild
                             Count("dividers");
                             break;
                         case SegmentRoles.Railing:
-                            Make(key, Railings.Class, () => Cmd("architecture.addRailing", new JsonObject
-                            {
-                                ["storeyId"] = storey.Id, ["points"] = new JsonArray(new JsonArray(p1.X, p1.Y), new JsonArray(p2.X, p2.Y)),
-                            }));
+                            Make(key, Railings.Class, () => Railing(storey.Id, p1, p2));
                             Make(key + "|line", RoomDividers.Class, () => Cmd("architecture.addRoomDivider", Divider(storey.Id, p1, p2)));
                             Count("railings");
                             break;

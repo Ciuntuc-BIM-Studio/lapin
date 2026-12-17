@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  "built-in": "内置",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Lapin 自带的样式。保存后成为项目中同名的副本，并优先于它；在那里修改，或以其他名称保存。",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "无法读取此楼层的边界:请查看外壳的问题。",
   // The shell's attic in the Rooms step (decision 3772).

@@ -121,6 +121,9 @@ public static partial class LayoutBuild
             return id;
         }
 
+        /// <summary>The shell walls' type this build makes them of.</summary>
+        string _shellType = "";
+
         /// <summary>The keys this build makes: an old id of one of them is kept for it, never given to another element.</summary>
         readonly HashSet<string> Wanted = new(StringComparer.Ordinal);
 
@@ -155,6 +158,7 @@ public static partial class LayoutBuild
                 foreach (var list in new[] { "walls", "rooms" })
                     foreach (var item in st?[list] as JsonArray ?? []) if ((string?)item?["key"] is { } rk) Wanted.Add(rk);
             var types = Types();
+            _shellType = types[SegmentRoles.Shell];
             var slabType = SlabType();
             _floorType = slabType;
             var storeys = Storeys();
@@ -173,6 +177,30 @@ public static partial class LayoutBuild
                     var (p1, p2) = (V(run.A), V(run.B));
                     switch (run.Role)
                     {
+                        case SegmentRoles.Shell when GlazedVoidStretches(s, run) is { } stretches:
+                            foreach (var (part, glazed) in stretches)
+                            {
+                                var (q1, q2) = (V(part.A), V(part.B));
+                                Wanted.Add(part.Key);
+                                if (glazed)
+                                {
+                                    built.Add((part, Make(part.Key, "IfcCurtainWall", () => Cmd("architecture.addCurtainWall", new JsonObject
+                                    {
+                                        ["storeyId"] = storey.Id, ["x1"] = q1.X, ["y1"] = q1.Y, ["x2"] = q2.X, ["y2"] = q2.Y, ["height"] = height,
+                                    }))));
+                                    Count("curtainWalls");
+                                    continue;
+                                }
+                                var piece = Make(part.Key, IfcClass.Wall, () => Cmd("architecture.addWall", new JsonObject
+                                {
+                                    ["storeyId"] = storey.Id, ["typeId"] = types[run.Role], ["x1"] = q1.X, ["y1"] = q1.Y, ["x2"] = q2.X, ["y2"] = q2.Y, ["height"] = height,
+                                    [StructuralUsage.Key] = true,
+                                }));
+                                built.Add((part, piece));
+                                Reattach(part.Key, piece);
+                                Count("walls");
+                            }
+                            break;
                         case SegmentRoles.Shell or SegmentRoles.Structural or SegmentRoles.Partition:
                         {
                             var args = new JsonObject
@@ -198,10 +226,7 @@ public static partial class LayoutBuild
                             Count("dividers");
                             break;
                         case SegmentRoles.Railing:
-                            Make(run.Key, Railings.Class, () => Cmd("architecture.addRailing", new JsonObject
-                            {
-                                ["storeyId"] = storey.Id, ["points"] = new JsonArray(new JsonArray(p1.X, p1.Y), new JsonArray(p2.X, p2.Y)),
-                            }));
+                            Make(run.Key, Railings.Class, () => Railing(storey.Id, p1, p2));
                             Make(run.Key + "|line", RoomDividers.Class, () => Cmd("architecture.addRoomDivider", Divider(storey.Id, p1, p2)));
                             Count("railings");
                             break;
@@ -317,6 +342,56 @@ public static partial class LayoutBuild
         }
 
         static Vec2 V(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
+
+        /// <summary>
+        /// A shell run in front of a double height (a shell's void, <c>rules.voids</c>, or a space of the function Void) split where it is, when the rules
+        /// glaze them (<c>doubleHeights: {facade: "glazed"}</c>, decision 3811): its stretches along it, those of the void as curtain
+        /// walls (role glazed), the rest walls; the first wall keeps the run's key, the others and the glass keyed after it. Null:
+        /// built whole, as before.
+        /// </summary>
+        List<(Run Part, bool Glazed)>? GlazedVoidStretches(StoreyPlan s, Run run)
+        {
+            if ((string?)(rules["doubleHeights"] as JsonObject)?["facade"] != "glazed") return null;
+            var loops = (rules["voids"]?[s.Name] as JsonArray ?? []).OfType<JsonArray>().Select(l => l.Select(Args.PointOf).ToList()).ToList();
+            var voids = s.Spaces.Where(sp => string.Equals(sp.Space.Function, "Void", StringComparison.OrdinalIgnoreCase) || loops.Any(l => Polygon2.Contains(l, V(sp.Seed))))
+                .Select(sp => sp.Index).ToHashSet();
+            bool Void(int i) => voids.Contains(i);
+            if (!run.Pieces.Any(p => Void(p.Low) || Void(p.High))) return null;
+            // Along the run from A: each piece's span, glazed or not, merged while alike.
+            var forward = run.Vertical ? run.B.Y > run.A.Y : run.B.X > run.A.X;
+            var spans = run.Pieces.Select(p => (From: p.From, To: p.To, Glazed: Void(p.Low) || Void(p.High)))
+                .OrderBy(x => forward ? x.From : -x.To).ToList();
+            var merged = new List<(long From, long To, bool Glazed)>();
+            foreach (var x in spans)
+                if (merged.Count > 0 && merged[^1].Glazed == x.Glazed) merged[^1] = (Math.Min(merged[^1].From, x.From), Math.Max(merged[^1].To, x.To), x.Glazed);
+                else merged.Add(x);
+            Pt P(long t) => run.Vertical ? new Pt(run.C, t) : new Pt(t, run.C);
+            var o = new List<(Run, bool)>();
+            var (nw, ng) = (0, 0);
+            foreach (var m in merged)
+            {
+                var (a, b) = forward ? (P(m.From), P(m.To)) : (P(m.To), P(m.From));
+                var key = m.Glazed ? $"{run.Key}|glazed#{ng++}" : nw++ == 0 ? run.Key : $"{run.Key}#{nw}";
+                var pieces = run.Pieces.Where(p => p.From >= m.From && p.To <= m.To).ToList();
+                o.Add((run with { From = m.From, To = m.To, A = a, B = b, Pieces = pieces, Key = key, Role = m.Glazed ? SegmentRoles.Glazed : run.Role }, m.Glazed));
+            }
+            return o;
+        }
+
+        /// <summary>
+        /// A railing on a railing run (round a double height, between two spaces): in the rules' look (<c>rules.railing</c>: its style,
+        /// height and sizes, decision 3811), else as the tool makes one.
+        /// </summary>
+        JsonObject? Railing(string storeyId, Vec2 p1, Vec2 p2)
+        {
+            var look = rules["railing"] as JsonObject;
+            var args = new JsonObject { ["storeyId"] = storeyId, ["points"] = new JsonArray(new JsonArray(p1.X, p1.Y), new JsonArray(p2.X, p2.Y)) };
+            if ((string?)look?["style"] is { } style) args["style"] = style;
+            if (Json.Number(look?["height"]) is { } h) args["height"] = h;
+            var made = Cmd("architecture.addRailing", args);
+            if (look != null && (string?)made?["id"] is { } id) OutdoorSpaces.Dress(ctx, id, look);
+            return made;
+        }
 
         /// <summary>A room under a sloped top (a shell's attic, decision 3755): the top it is measured under, so its net area counts as the rule says.</summary>
         void MarkClearHeights(string label, string roomId)

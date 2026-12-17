@@ -17,6 +17,8 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  "built-in": "מובנה",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "סגנון ש-Lapin מספק. בשמירה הוא הופך לעותק של הפרויקט באותו שם, שגובר עליו; שנו אותו שם, או שמרו אותו בשם אחר.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "לא ניתן לקרוא את גבולות הקומה הזו: ראה את בעיות הקליפה.",
   // The shell's attic in the Rooms step (decision 3772).
