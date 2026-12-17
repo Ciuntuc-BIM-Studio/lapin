@@ -67,8 +67,7 @@ public sealed class LoadsReport
     public static string PositionSubCaseId(string caseId, int position) => $"{caseId}:position-{position}";
 
     /// <summary>The case id a sub-case id stands for (itself when it is a plain case).</summary>
-    public static string ParentCaseId(string id) =>
-        id.Contains(":position-", StringComparison.Ordinal) ? id[..id.LastIndexOf(":position-", StringComparison.Ordinal)] : id;
+    public static string ParentCaseId(string id) => StructuralSubCases.ParentCaseId(id);
 
     static string N(double v) => Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
 

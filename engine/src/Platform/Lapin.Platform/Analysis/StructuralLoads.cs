@@ -37,6 +37,14 @@ public sealed record StructuralCombinationData(string Key, string Kind, string N
 /// <summary>What the analysis module gives the IFC export: the cases, the actions each holds (the user's and the derived), the combinations.</summary>
 public sealed record StructuralLoadsData(IReadOnlyList<StructuralLoadCaseData> Cases, IReadOnlyList<StructuralActionData> Actions, IReadOnlyList<StructuralCombinationData> Combinations);
 
+/// <summary>The sub-case ids a moving point load's case splits into (caseId:position-N) and the case each stands for.</summary>
+public static class StructuralSubCases
+{
+    /// <summary>The case id a sub-case id stands for (itself when it is a plain case).</summary>
+    public static string ParentCaseId(string id) =>
+        id.Contains(":position-", StringComparison.Ordinal) ? id[..id.LastIndexOf(":position-", StringComparison.Ordinal)] : id;
+}
+
 /// <summary>
 /// The project's loads as the IFC structural analysis view writes them (docs/plan-fem.md §8.7), offered by the analysis module
 /// as a service; without it, the export writes the analytical model alone.

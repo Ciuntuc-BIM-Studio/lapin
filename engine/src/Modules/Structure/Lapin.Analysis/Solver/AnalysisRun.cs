@@ -101,7 +101,7 @@ public sealed partial class AnalysisRun
             notes.Add("Area loads on a framed roof: each rafter (or truss top chord; purlins where there are none) takes the load over its tributary width, half way to its neighbours (an edge one to the roof's edge); snow per horizontal projection (q·w·cos α along a sloping bar), other loads per true area.");
         if (sol is { Ok: true })
             foreach (var r in sol.Cases.Where(r => r.Balance > Balanced))
-                notes.Add($"„{rep.Cases.First(x => x.Id == r.Id).Code}”: the reactions do not balance the loads (off by {r.Balance:0.###e+0} of them).");
+                notes.Add($"„{rep.Cases.First(x => x.Id == LoadsReport.ParentCaseId(r.Id)).Code}”: the reactions do not balance the loads (off by {r.Balance:0.###e+0} of them).");
         // S5 (§14.1): each static combination on its own when the analysis is nonlinear.
         var nonlinear = sol is { Ok: true } && CallsForNonlinear(sp) ? SolveNonlinear(sp, sol, combos, notes, q.Cancellation) : [];
         notes.AddRange(comboNotes);

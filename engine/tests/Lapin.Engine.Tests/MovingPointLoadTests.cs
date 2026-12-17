@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Analysis;
+using Lapin.Analysis.Seismic;
 using Lapin.Architecture;
 using Lapin.Model;
 using Lapin.Platform;
@@ -116,5 +117,93 @@ public class MovingPointLoadTests
         Assert.Equal(Max(pos[1], "Mz"), Max(env, "Mz"), 4);
         Assert.True(Math.Abs(Min(pos[0], "Vy")) > Math.Abs(Min(pos[1], "Vy")) && Math.Abs(Max(pos[2], "Vy")) > Math.Abs(Max(pos[1], "Vy")));
         Assert.True(Max(pos[1], "Mz") > Max(pos[0], "Mz") && Max(pos[1], "Mz") > Max(pos[2], "Mz"));
+    }
+
+    [Fact]
+    public void A_second_moving_point_load_in_a_case_is_refused()
+    {
+        var f = F();
+        f.Run("analysis.defaultCases", []);
+        var qa = LoadCaseTests.IdOf(f, "Q-A");
+        f.Run("analysis.addPointLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["at"] = new JsonArray(1, 1), ["value"] = 5, ["caseId"] = qa,
+            ["moving"] = true, ["positions"] = new JsonArray(new JsonArray(1, 1), new JsonArray(2, 2)),
+        });
+        // One moving point load per case: its listed positions are that one action's alternatives.
+        Assert.Throws<CommandException>(() => f.Run("analysis.addPointLoad", new JsonObject
+        {
+            ["storeyId"] = f.Storey, ["at"] = new JsonArray(3, 3), ["value"] = 5, ["caseId"] = qa,
+            ["moving"] = true, ["positions"] = new JsonArray(new JsonArray(1, 1), new JsonArray(2, 2)),
+        }));
+        // A non-moving point load in the same case is still allowed.
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(3, 3), ["value"] = 5, ["caseId"] = qa });
+    }
+
+    [Fact]
+    public void A_line_or_area_load_with_a_moving_mark_is_not_treated_as_moving()
+    {
+        // Read treats Moving only for point actions: a line or area entity that carries the mark (as a script or update could
+        // leave it) stays one plain case instead of being placed as a point load at the first position.
+        var e = new Entity("a1", UserLoads.AreaClass, "Area", new JsonObject
+        {
+            ["caseId"] = "Q-A", ["value"] = 1, ["moving"] = true, ["positions"] = new JsonArray(new JsonArray(1, 1)),
+            ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(1, 0), new JsonArray(1, 1), new JsonArray(0, 1)),
+        });
+        var l = UserLoads.Read(e);
+        Assert.NotNull(l);
+        Assert.False(l!.Moving);
+        Assert.Empty(l.Positions);
+    }
+
+    [Fact]
+    public void A_moving_point_load_does_not_crash_the_design_check()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        f.Run("material.setData", new JsonObject
+        {
+            ["id"] = f.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete).Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 0 }),
+        });
+        f.Run("analysis.setReleases", new JsonObject { ["ids"] = new JsonArray(t.Beams[0]), ["i"] = "pinned", ["j"] = "pinned" });
+        var qa = LoadCaseTests.IdOf(f, "Q-A");
+        f.Run("analysis.addPointLoad", new JsonObject
+        {
+            ["storeyId"] = t.Ground, ["at"] = new JsonArray(3, 0), ["z"] = 2.75, ["value"] = 15, ["caseId"] = qa,
+            ["moving"] = true,
+            ["positions"] = new JsonArray(new JsonArray(0.35, 0), new JsonArray(3, 0), new JsonArray(5.65, 0)),
+        });
+        // The design checks resolve the moving sub-case ids to their parent case instead of crashing.
+        var check = f.Session.Query("analysis.check", new JsonObject { ["id"] = t.Beams[0] })!.AsObject();
+        Assert.NotEmpty(check["members"]!.AsArray());
+    }
+
+    [Fact]
+    public void A_moving_point_load_counts_its_mass_once_in_the_seismic_combination()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        // No self weight: the seismic mass is the moving point load's ψ2 part alone.
+        f.Run("material.setData", new JsonObject
+        {
+            ["id"] = f.Model.OfClass(IfcClass.Material).First(m => m.Name == AnalysisRunTests.Concrete).Id,
+            ["params"] = new JsonArray(new JsonObject { ["pset"] = "Pset_MaterialCommon", ["name"] = "MassDensity", ["value"] = 0 }),
+        });
+        f.Run("analysis.setReleases", new JsonObject { ["ids"] = new JsonArray(t.Beams[0]), ["i"] = "pinned", ["j"] = "pinned" });
+        var qa = LoadCaseTests.IdOf(f, "Q-A");
+        const double value = 15;
+        f.Run("analysis.addPointLoad", new JsonObject
+        {
+            ["storeyId"] = t.Ground, ["at"] = new JsonArray(3, 0), ["z"] = 2.75, ["value"] = value, ["caseId"] = qa,
+            ["moving"] = true,
+            ["positions"] = new JsonArray(new JsonArray(0.35, 0), new JsonArray(3, 0), new JsonArray(5.65, 0)),
+        });
+        f.Run("analysis.setSeismic", new JsonObject { ["ag"] = 0.30, ["tc"] = 0.7, ["q"] = 3 });
+        var modal = f.Session.Query("analysis.modal", [])!.AsObject();
+        // ψ2 of the live load is 0.3: its mass counts once, not once per listed position.
+        Assert.Equal(0.3 * value / Spectrum.G, (double)modal["totalMass"]![0]! + (double)modal["supportMass"]!, 4);
     }
 }

@@ -274,7 +274,7 @@ public static partial class IfcExport
                     var g = f.Add("IFCSTRUCTURALLOADGROUP", cgid, Null, S(cmb.Name), S(cmb.Key), Null, E("LOAD_COMBINATION"), E("NOTDEFINED"), E("NOTDEFINED"), Null, S(cmb.Kind));
                     groups.Add(g);
                     foreach (var (caseId, factor) in cmb.Factors)
-                        if (caseRef.TryGetValue(caseId, out var cr))
+                        if (caseRef.TryGetValue(StructuralSubCases.ParentCaseId(caseId), out var cr))
                             f.Add("IFCRELASSIGNSTOGROUPBYFACTOR", Gid(cgid, $"factor:{caseId}"), Null, Null, Null, L(new[] { cr }), Null, g, R(factor));
                 }
             }

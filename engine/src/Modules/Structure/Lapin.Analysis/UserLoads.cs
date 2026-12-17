@@ -67,7 +67,7 @@ public static class UserLoads
             Line => Args.TryPoint(e.Attrs["a"]) is { } a && Args.TryPoint(e.Attrs["b"]) is { } b ? [a, b] : [],
             _ => Args.TryPoint(e.Attrs["at"]) is { } p ? [p] : [],
         };
-        var moving = e.Bool("moving");
+        var moving = kind == Point && e.Bool("moving");
         return new UserLoad(e, kind, e.Str("caseId"), pts, e.Num("z"), e.Num("value"), e.Str("direction") is { } d && Directions.Contains(d) ? d : "down")
         {
             Moving = moving,
@@ -144,6 +144,10 @@ public static class UserLoads
                   ?? throw new CommandException($"There is no load case „{named}”.")
                 : LoadCases.DefaultForLoads(ctx);
         attrs["caseId"] = caseId;
+        // One moving point load per case: its listed positions are that one action's alternatives.
+        if (cls == PointClass && attrs["moving"] is JsonValue { } mv2 && mv2.TryGetValue<bool>(out var isMoving) && isMoving &&
+            All(ctx.Model).Any(l => l.CaseId == caseId && l.Moving))
+            throw new CommandException("A load case holds one moving point load at most: its listed positions are that one action's alternatives.");
         var e = new Entity(ctx.NewId(), cls, name, attrs);
         ctx.Add(e);
         Spatial.Contain(ctx, storey.Id, e.Id);
@@ -153,14 +157,20 @@ public static class UserLoads
     public static double CheckValue(double v) =>
         double.IsFinite(v) && v > 0 && v < 1e6 ? v : throw new CommandException("A load's value is a number above zero.");
 
-    /// <summary>What element.update has changed checked: a value above zero, a case of the project, a height that is a number, a moving point load's positions.</summary>
+    /// <summary>What element.update has changed checked: a value above zero, a case of the project, a height that is a number, a moving point load's positions and one moving point load per case.</summary>
     public static void Check(IModelView m, Entity e)
     {
         CheckValue(e.Num("value"));
         if (LoadCases.Find(m, e.Str("caseId")) == null) throw new CommandException("A load is in a load case of the project.");
         if (!double.IsFinite(e.Num("z"))) throw new CommandException("A load's height above its storey is a number of metres.");
-        if (e.Class == PointClass && e.Bool("moving") && Args.StoredPoints(e.Attrs["positions"]).Count < 1)
-            throw new CommandException("A moving point load needs its positions: the points it is tried at.");
+        if (e.Class == PointClass && e.Bool("moving"))
+        {
+            if (Args.StoredPoints(e.Attrs["positions"]).Count < 1)
+                throw new CommandException("A moving point load needs its positions: the points it is tried at.");
+            var caseId = e.Str("caseId");
+            if (caseId != null && All(m).Any(l => l.Entity.Id != e.Id && l.CaseId == caseId && l.Moving))
+                throw new CommandException("A load case holds one moving point load at most: its listed positions are that one action's alternatives.");
+        }
     }
 
     /// <summary>A load's storey level (m).</summary>
