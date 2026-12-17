@@ -201,6 +201,46 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
     }
 
     [Fact]
+    public void The_es_profile_is_listed_chosen_by_name_and_read_by_the_shear_and_crack_checks()
+    {
+        // Spain's national parameters (GitHub issue 120), taken by name as any profile: the Guía de aplicación del Código Estructural
+        // limits cot θ to 2 (6.2.2, page 71) where EN 1992-1-1 recommends 2.5, and Table 7.1.1.a (page 104) gives XS1 a crack width
+        // of 0.2 mm where the recommended profile has 0.3 mm. The same simply supported beam is read under both.
+        var b = SimplySupportedBeam();
+        var f = b.F;
+        JsonObject Check(string key) => Q(f, "check", new JsonObject { ["id"] = b.Beam })["members"]!.AsArray()[0]!["checks"]!.AsArray()
+            .Select(c => c!.AsObject()).Single(c => (string?)c["key"] == key);
+        double Num(JsonObject c, string name) => (double)c["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        f.Run("analysis.setDesign", new JsonObject { ["exposureClass"] = "XS1" });
+        var options = Q(f, "designOptions");
+        Assert.Contains("es", options["concreteNdp"]!.AsArray().Select(x => (string?)x));
+        Assert.Equal("recommended", (string?)options["concreteNdp"]!.AsArray()[0]);
+        var recommendedLinks = Num(Check("concrete.shear"), "Asw/s");
+        Assert.Equal(2.5, Num(Check("concrete.shear"), "cot θ"), 9);
+        Assert.Equal(0.3, Num(Check("concrete.crack"), "wmax"), 12);
+        Assert.StartsWith("SR EN 1992-1-1 6.2.2", (string?)Check("concrete.shear")["clause"]);
+
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = "es" });
+        Assert.Equal("es", (string?)Q(f, "designOptions")["project"]!["concreteNdp"]);
+        Assert.Equal(2.0, Num(Check("concrete.shear"), "cot θ"), 9);
+        Assert.Equal(0.2, Num(Check("concrete.crack"), "wmax"), 12);
+        // A steeper strut asks more links: Asw/s = VEd/(0.9 d fywd cot θ) at cot θ 2 is 2.5/2 = 1.25 times the one at 2.5.
+        Assert.Equal(1.25, Num(Check("concrete.shear"), "Asw/s") / recommendedLinks, 2);
+        Assert.StartsWith("CodE A19 6.2.2", (string?)Check("concrete.shear")["clause"]);
+        Assert.Contains(Q(f, "checks")["notes"]!.AsArray(), n => ((string)n!).Contains("„Código Estructural, Anejo 19 (Spain)” NDP profile"));
+        // The profile's own γc, γs and αcc are the defaults the settings show: 1.5, 1.15 and 1.0 (Guía pages 14 and 29).
+        var defaults = Q(f, "designOptions")["defaults"]!;
+        Assert.Equal("es", (string?)defaults["concreteNdp"]);
+        Assert.Equal(1.5, (double)defaults["gammaC"]!, 12);
+        Assert.Equal(1.15, (double)defaults["gammaS"]!, 12);
+        Assert.Equal(1.0, (double)defaults["alphaCc"]!, 12);
+        // Removing the name takes the recommended values back.
+        f.Run("analysis.setDesign", new JsonObject { ["concreteNdp"] = null });
+        Assert.Equal(2.5, Num(Check("concrete.shear"), "cot θ"), 9);
+        Assert.Equal(0.3, Num(Check("concrete.crack"), "wmax"), 12);
+    }
+
+    [Fact]
     public void A_slab_with_a_negative_effective_depth_is_not_verified_when_any_direction_is_demanded()
     {
         // A 55 mm floor has dx = 55 − (30 + 8 + 8) = 9 mm and dy = 55 − (30 + 8 + 16) = −7 mm; with moments in both
@@ -941,9 +981,9 @@ public class DesignRunTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Equal(3.447, Val(laid, "u1"), 3);
         Assert.Contains("d = 0.147 m from the top bars laid on the slab in both directions", (string?)laid["note"]);
 
-        // A profile a project's rule pack gives reaches the check: 6.4.5(3)'s coefficient 0.5 (as Spain's national annex has it)
-        // gives vRd,max = 0.5·0.54·16 667 = 4500 kN/m² against the recommended 3600, and every concrete clause takes the norm it
-        // names instead of the recommended profile's.
+        // A profile a project's rule pack gives reaches the check: 6.4.5(3)'s coefficient 0.5 (the pack's own choice; the
+        // recommended one and the es profile's is 0.4) gives vRd,max = 0.5·0.54·16 667 = 4500 kN/m² against the recommended 3600,
+        // and every concrete clause takes the norm it names instead of the recommended profile's.
         var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Spain", ["activate"] = true })!["id"]!;
         f.Run("rules.update", new JsonObject
         {

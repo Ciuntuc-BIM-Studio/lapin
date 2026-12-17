@@ -112,6 +112,9 @@ public sealed record ConcreteNdp(
     /// <summary>The recommended values: EN 1992-1-1's, which the checks have always had.</summary>
     public static readonly ConcreteNdp RecommendedProfile = Register(new ConcreteNdp(RecommendedName, "EN 1992-1-1, recommended values"));
 
+    /// <summary>The national annexes' profiles the code ships (<see cref="ConcreteNdpAnnexes"/>), registered after the recommended one.</summary>
+    public static readonly IReadOnlyList<ConcreteNdp> Annexes = ConcreteNdpAnnexes.Create().Select(Register).ToList();
+
     /// <summary>The profiles the code registers, the recommended one first (a project's pack adds its own: <see cref="NamesFor"/>).</summary>
     public static string[] Names => Profiles.Keys.OrderBy(n => n == RecommendedName ? 0 : 1).ThenBy(n => n, StringComparer.Ordinal).ToArray();
 

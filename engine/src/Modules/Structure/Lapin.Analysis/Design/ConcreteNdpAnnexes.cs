@@ -1,0 +1,61 @@
+namespace Lapin.Analysis.Design;
+
+/// <summary>
+/// The national annexes' values of <see cref="ConcreteNdp"/> that Lapin ships (docs/plan-fem.md §12.3), each a profile a project
+/// names in <c>analysisDesign</c> (<c>concreteNdp</c>). A value the annex does not change is written out all the same, so a
+/// profile reads whole in one place; a value the annex is silent on keeps the EN 1992-1-1 recommended one and says so.
+/// </summary>
+public static class ConcreteNdpAnnexes
+{
+    /// <summary>The name a project stores for <see cref="Spain"/>.</summary>
+    public const string SpainName = "es";
+
+    /// <summary>
+    /// The annexes' profiles, built afresh on each call. <see cref="ConcreteNdp"/> registers them while its own statics are being
+    /// set up, so they are not held in static state here: a first touch of this class would otherwise start a cycle between the two.
+    /// </summary>
+    public static IReadOnlyList<ConcreteNdp> Create() => [Spain()];
+
+    /// <summary>
+    /// Spain: the Código Estructural's Anejo 19 (its adaptation of EN 1992-1-1), read from the <i>Guía de aplicación del Código
+    /// Estructural a la edificación — Hormigón Armado</i> (Ministerio de Vivienda y Agenda Urbana, March 2025, revised October 2025).
+    /// The page numbers are the guide's printed ones.
+    /// </summary>
+    public static ConcreteNdp Spain() => new(
+        SpainName, "Código Estructural, Anejo 19 (Spain)", "CodE A19",
+        // 6.2.2 (pages 73-74): CRd,c = 0.18/γc, vmin = 0.035 k^1.5 √fck (the guide's eqs 6.8 and 6.10), and 6.3.4's punching
+        // strut vRd,max = 0.4 ν fcd (page 93): all the recommended values.
+        Crdc: 0.18, Vmin: 0.035, VRdMaxFactor: 0.4,
+        // 6.2.2 (page 71) allows 0.5 ≤ cot θ ≤ 2. The checks read the strut's capacity at CotThetaMin, and VRd,max is the same at
+        // cot θ and 1/cot θ, so a bound under 1 would understate it (page 72: struts steeper than 45° "no tiene sentido considerarlas"): 1 and 2 are
+        // the guide's range as the design can take it.
+        CotThetaMin: 1.0, CotThetaMax: 2.0,
+        // ν = 0.6 (1 − fck/250) (page 73, eq. 6.4).
+        Nu1Factor: 0.6, Nu1Fck: 250,
+        // ρw,min = 0.08 √fck/fyk (page 138, eq. 9.6). As,min is the guide's own rule of thumb (0.002 b h, §9.1) in the Código
+        // Estructural, which is no NDP of this record: the recommended 9.2.1.1 coefficients stay.
+        RhoWMin: 0.08, AsMinRatio: 0.26, AsMinFloor: 0.0013,
+        // x/d = 1.25 (ωnet) at Mr/Me = 1 of eq. 5.3 is 0.4487 (pages 57-58): 5.5(4)'s 0.45.
+        XuMax: 0.45,
+        // Table 7.2.2.a (page 114), the L/d of a slab at ρ = 0.5 % over the basic 20: simply supported 20, end span 26, interior
+        // span 30, cantilever 8, a slab on columns 24.
+        KSimple: 1.0, KEnd: 1.3, KInterior: 1.5, KCantilever: 0.4, KFlat: 1.2,
+        // 2.4.2.4 (page 14): γc 1.5 and γs 1.15 in persistent and transient situations; 3.1.6 (page 29): αcc 1.0 in conventional
+        // buildings (the 0.85 of eq. 3.2 is the designer's choice, which a project's own αcc gives).
+        GammaC: 1.5, GammaS: 1.15, AlphaCc: 1.0,
+        // 6.3.7 (page 97): the outermost perimeter of links lies 1.5 d inside uout.
+        PunchK: 1.5,
+        // Table 7.1.1.a (page 104): wmax of the exposure classes, reinforced members under the quasi-permanent combination. X0 and
+        // XC1 0.4 mm, XC2 to XC4 0.3 mm; XS1, XS2, XD1 to XD3 and XA1 0.2 mm; XS3 and XA2 0.1 mm. The table's rows stop at XA2, so
+        // XA3 takes 0.1 mm, the strictest it gives: a class more aggressive than XA2 cannot be looser.
+        WmaxX0: 0.4, WmaxXc1: 0.4, WmaxXc2: 0.3, WmaxXc3: 0.3, WmaxXc4: 0.3,
+        WmaxXd1: 0.2, WmaxXd2: 0.2, WmaxXd3: 0.2, WmaxXs1: 0.2, WmaxXs2: 0.2, WmaxXs3: 0.1,
+        WmaxXa1: 0.2, WmaxXa2: 0.1, WmaxXa3: 0.1,
+        // 7.3.4 (page 110): k3 = 3.4, and k1 k2 k4 = 0.8 × 0.5 × 0.425 = 0.17 for ribbed bars in bending; kt = 0.4 for long-term loads.
+        K1: 0.8, K2: 0.5, K3: 3.4, K4: 0.425, Kt: 0.4,
+        // 7.2.1 (page 112): the quasi-permanent total sag under L/250; 7.2.3 (page 116): β = 0.5 for sustained loads. The creep
+        // coefficient is not an NDP (the guide gives it by the member's age and size): the indicative 2.0 stays.
+        // Left at the recommended values because the guide prints none: 6.2.2's σcp coefficient, 3.1.6(2)'s αct, 6.2.4's flange
+        // shear k and cot θf, the internal tie's force and the lever arm's cap.
+        DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0);
+}
