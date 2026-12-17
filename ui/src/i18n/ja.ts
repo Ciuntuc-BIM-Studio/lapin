@@ -19510,6 +19510,26 @@ export const JA: Record<string, string> = {
   "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "このグループを作成したシェルを編集モードで開きます（グループのダブルクリックまたは Tab でも同じ）",
   "Its members picked one by one": "メンバーを1つずつ選択",
   "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "「{name}」を分解しますか？要素は通常の Lapin 要素になり、シェルのものではなくなります。シェルを再度作成すると新しい要素が作られるため、先にこれらを移動または削除してください。",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "作業平面:",
+  "Named": "名前付き",
+  "The face under the first point, else the level; Shift: the previous plane": "最初の点の下の面、なければレベル。Shift：前の平面",
+  "Esc with no command goes back to auto": "コマンドなしで Esc を押すと自動に戻ります",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "モデルの面をクリック：解除するまでその面の平面が作業平面になります（作成済みなら再利用）",
+  "Open the plane in a 2D view, to draw on it there": "平面を 2D ビューで開いて、そこで描く",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "平面を解除：自動の作業平面に戻る（自動の平面は Esc）",
+  "Let the plane go": "平面を解除",
+  "Purge unused planes": "未使用の平面を削除",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "何も描かれず、ホストされず、ロックされておらず、どのシートにも表示されていない参照平面。削除するものにチェックを入れてください。元に戻す 1 回で戻ります。",
+  "Looking for unused planes…": "未使用の平面を探しています…",
+  "Every reference plane is in use: nothing to purge.": "すべての参照平面が使用中です：削除するものはありません。",
+  "on a face": "面上",
+  "Remove ticked": "チェックしたものを削除",
+  "Work plane (CPLANE)": "作業平面 (CPLANE)",
+  "Work plane": "作業平面",
+  "Tick the planes to remove.": "削除する平面にチェックを入れてください。",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "この平面は使用中です：何かが描かれている、ホストされている、またはロックされています。",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "これらの平面は使用中です：何かが描かれている、ホストされている、またはロックされています。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20203,4 +20223,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `${m[1]}列目（${m[2]}）は厚さ${m[3]} mm、間柱の奥行きは${m[4]} mmです。`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `${m[1]}列目：層${m[2]}には枠組みを置けません（存在しない、コア、またはボード張り）。`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `タイプに追加の間柱列用の層${m[1]}がありません。`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。使用中のため残したもの：${m[2]}。`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。`],
 ];

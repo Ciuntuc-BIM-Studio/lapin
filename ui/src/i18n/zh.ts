@@ -12993,6 +12993,26 @@ export const ZH: Record<string, string> = {
   "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "生成此组的外壳，进入其编辑模式（双击该组或按 Tab 效果相同）",
   "Its members picked one by one": "逐个选择其成员",
   "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "分解“{name}”？其图元将成为普通的 Lapin 图元，不再属于外壳：再次生成外壳会创建新的图元，因此请先移动或删除这些图元。",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "工作平面：",
+  "Named": "已命名",
+  "The face under the first point, else the level; Shift: the previous plane": "第一个点下方的面，否则为标高；Shift：上一个平面",
+  "Esc with no command goes back to auto": "无命令时按 Esc 回到自动",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "单击模型的一个面：在您释放之前，它的平面就是工作平面（如已创建过则重新使用）",
+  "Open the plane in a 2D view, to draw on it there": "在 2D 视图中打开该平面，以便在那里绘制",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "释放平面：回到自动工作平面（自动平面按 Esc）",
+  "Let the plane go": "释放平面",
+  "Purge unused planes": "清除未使用的平面",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "没有任何内容绘制、附着或锁定在其上、且没有图纸显示的参照平面。勾选要删除的平面：撤销一次即可恢复。",
+  "Looking for unused planes…": "正在查找未使用的平面…",
+  "Every reference plane is in use: nothing to purge.": "所有参照平面都在使用中：无需清除。",
+  "on a face": "在面上",
+  "Remove ticked": "删除已勾选",
+  "Work plane (CPLANE)": "工作平面 (CPLANE)",
+  "Work plane": "工作平面",
+  "Tick the planes to remove.": "请勾选要删除的平面。",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "该平面正在使用：有内容绘制、附着或锁定在其上。",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "这些平面正在使用：有内容绘制、附着或锁定在其上。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -13688,4 +13708,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `第 ${m[1]} 排（${m[2]}）厚 ${m[3]} mm，其立柱深 ${m[4]} mm。`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `第 ${m[1]} 排：第 ${m[2]} 层无法容纳框架（不存在、为核心层或以板材铺设）。`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `该类型没有用于附加立柱排的第 ${m[1]} 层。`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}；因正在使用而保留：${m[2]}。`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}。`],
 ];

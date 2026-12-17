@@ -46,6 +46,22 @@ public class CommandCatalogueTests
     }
 
     [Fact]
+    public void Session_catalogue_carries_the_typed_vocabulary_words()
+    {
+        // Decision 3807: the command words (vocabulary.json, written into catalogue.json by command-catalogue.mjs) are served too.
+        var f = new Fixture(new ArchitectureModule());
+        var d = new EngineDispatcher(f.Session, PackageFiles.Create());
+        var r = Reply(d, "session.catalogue", [], Caller.Local);
+        var words = r["result"]!["words"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        Assert.True(words.Count >= 29, $"{words.Count} words");
+        var line = words.Single(w => (string?)w["command"] == "LINE");
+        Assert.Contains("L", line["autocad"]!.AsArray().Select(x => (string?)x));
+        Assert.Contains("Line", line["rhino"]!.AsArray().Select(x => (string?)x));
+        var cplane = words.Single(w => (string?)w["command"] == "CPLANE");
+        Assert.Contains("CPlane", cplane["rhino"]!.AsArray().Select(x => (string?)x));
+    }
+
+    [Fact]
     public void Session_catalogue_lists_the_products_commands_with_their_arguments_label_and_module()
     {
         var f = new Fixture(new ArchitectureModule());

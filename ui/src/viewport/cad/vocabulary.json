@@ -413,6 +413,28 @@
    ]
   },
   {
+   "command": "CPLANE",
+   "label": "Work plane",
+   "autocad": [
+    "CPLANE",
+    "WP"
+   ],
+   "rhino": [
+    "CPlane"
+   ],
+   "where": "the 3D view (every view: the plane made is opened)",
+   "prompts": [
+    "Work plane [Face/3Point/View/Elevation/Offset/World/Named/Previous/Auto] <Auto>",
+    "Face: click a face in the 3D view",
+    "3Point: the origin, a point on the x axis, a point on the plane",
+    "World: [Top/Front/Right]"
+   ],
+   "engine": [
+    "view.create",
+    "view.planeAt"
+   ]
+  },
+  {
    "command": "EXTRUDE",
    "label": "Extrude",
    "autocad": [

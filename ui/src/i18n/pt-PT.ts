@@ -13043,6 +13043,26 @@ export const PT_PT: Record<string, string> = {
   "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "A envolvente que construiu este grupo, no seu modo de edição (um clique duplo no grupo ou Tab fazem o mesmo)",
   "Its members picked one by one": "Os seus membros escolhidos um a um",
   "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Explodir “{name}”? Os seus elementos passam a ser elementos simples do Lapin, já não da envolvente: construída de novo, ela cria outros, por isso mova ou elimine estes primeiro.",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Plano de trabalho:",
+  "Named": "Com nome",
+  "The face under the first point, else the level; Shift: the previous plane": "A face sob o primeiro ponto, senão o nível; Shift: o plano anterior",
+  "Esc with no command goes back to auto": "Esc sem comando volta ao automático",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Clique numa face do modelo: o seu plano é o plano de trabalho até o largar (reutilizado se já tiver sido criado)",
+  "Open the plane in a 2D view, to draw on it there": "Abrir o plano numa vista 2D, para desenhar nele aí",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Largar o plano: volta ao plano de trabalho automático (Esc para o plano automático)",
+  "Let the plane go": "Largar o plano",
+  "Purge unused planes": "Limpar planos não utilizados",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Planos de referência em que nada está desenhado, alojado ou bloqueado, e que nenhuma folha mostra. Assinale os que quer remover: um anular trá-los de volta.",
+  "Looking for unused planes…": "A procurar planos não utilizados…",
+  "Every reference plane is in use: nothing to purge.": "Todos os planos de referência estão em uso: nada a limpar.",
+  "on a face": "numa face",
+  "Remove ticked": "Remover assinalados",
+  "Work plane (CPLANE)": "Plano de trabalho (CPLANE)",
+  "Work plane": "Plano de trabalho",
+  "Tick the planes to remove.": "Assinale os planos a remover.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Esse plano está em uso: algo está desenhado, alojado ou bloqueado nele.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Esses planos estão em uso: algo está desenhado, alojado ou bloqueado neles.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13733,4 +13753,7 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `A fiada ${m[1]} (${m[2]}) tem ${m[3]} mm de espessura e os seus prumos ${m[4]} mm de profundidade.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Fiada ${m[1]}: a camada ${m[2]} não pode receber a estrutura (inexistente, é o núcleo ou assente em placas).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `O tipo não tem a camada ${m[1]} para uma fiada adicional de prumos.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Planos de referência removidos: ${m[1]}; mantidos por estarem em uso: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Planos de referência removidos: ${m[1]}.`],
 ];

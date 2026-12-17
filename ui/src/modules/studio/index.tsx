@@ -164,7 +164,7 @@ const planeOnFace: ToolDef = {
   gesture: { kind: 'face', types: ['*'] },
   complete: async ({ entity, face }) => {
     if (!face?.normal || face.point.length < 3) { notify('Pick a face in the 3D view.'); return; }
-    openPlane(await execute('view.create', { kind: 'plane', point: face.point, normal: face.normal, ...(entity ? { elementId: entity.id } : {}) }));
+    openPlane(await execute('view.create', { kind: 'plane', reuse: true, point: face.point, normal: face.normal, ...(entity ? { elementId: entity.id } : {}) }));
   },
 };
 
@@ -181,7 +181,7 @@ const planeBy3: ToolDef = {
     const pts = threePicked;
     threePicked = [];
     if (problem) { notify(problem); return; }
-    openPlane(await execute('view.create', { kind: 'plane', points: pts }));
+    openPlane(await execute('view.create', { kind: 'plane', reuse: true, points: pts }));
   },
 };
 
@@ -912,7 +912,8 @@ const studio: LapinModule = {
         small: [sketchCad('pline', 'PLINE', 'Polyline', Waypoints), sketchOnFace, sketchOnPlane, finishSketchTool, lookAtPlaneTool,
           pulldownTool('studio.more.sketchEdits', 'Sketch edits', Scissors, [sketchCad('trim', 'TRIM', 'Trim', Scissors), sketchCad('extend', 'EXTEND', 'Extend', ArrowRightToLine), sketchCad('fillet', 'FILLET', 'Fillet', CornerUpRight),
             directTool('tape', 'Tape measure', Ruler, 'KM'), eraseGuides, followMe, path3d, sketchupKeys]),
-          pulldownTool('studio.more.workPlanes', 'Work planes', SquareStack, [cmd('refPlane', 'Plane from view', SquareStack, 'REFPLANE'), planeOnFace, planeBy3]),
+          pulldownTool('studio.more.workPlanes', 'Work planes', SquareStack, [cmd('cplane', 'Work plane (CPLANE)', SquareStack, 'CPLANE'), cmd('refPlane', 'Plane from view', SquareStack, 'REFPLANE'), planeOnFace, planeBy3,
+            { id: 'studio.purgePlanes', label: 'Purge unused planes', icon: Eraser, run: () => useUi.setState({ dialog: 'purgePlanes' }) }]),
           pulldownTool('studio.more.onFace', 'On face', Hexagon, [onFace('rect', 'Rectangle on face', RectangleHorizontal, 'FRE'), onFace('circle', 'Circle on face', Circle, 'FCI'), onFace('polygon', 'Polygon on face', Hexagon, 'FPL')])],
       },
       {

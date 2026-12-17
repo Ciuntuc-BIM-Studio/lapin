@@ -38,9 +38,26 @@ export interface WorkPlaneState {
   outline?: Vec3[];
   /** The drafts on the plane before the sketch began: Finish sketch pushes or pulls what came after. */
   before: string[];
+  /**
+   * Chosen by a command's first point (the auto work plane, decision 3801): the face under it. It stays until Esc with no command
+   * and has no Finish sketch; a plane made active by the user (Sketch on face, CPLANE, Pick a face) is named, not auto.
+   */
+  auto?: boolean;
+  /** Made active by CPLANE or Pick a face (decision 3801): the work plane's chip shows it, not a sketch's bar. */
+  cplane?: boolean;
 }
 
-export const useWorkPlane = create<{ plane: WorkPlaneState | null }>(() => ({ plane: null }));
+/** Whether a sketch's work plane is open (Studio's Sketch on face or on plane): not the auto plane, not one CPLANE set. */
+export const sketchPlaneOpen = (): boolean => { const p = useWorkPlane.getState().plane; return !!p && !p.auto && !p.cplane; };
+
+/** The plane drawn on now, and the one before it (CPLANE Previous; Shift at an auto plane's first click). */
+export const useWorkPlane = create<{ plane: WorkPlaneState | null; previous: { planeId: string; name: string } | null }>(() => ({ plane: null, previous: null }));
+
+/** The plane in use kept as the previous one, when another replaces it or it is let go. */
+const keepPrevious = () => {
+  const was = useWorkPlane.getState().plane;
+  return was ? { previous: { planeId: was.planeId, name: was.name } } : {};
+};
 
 /** The drafted shapes lying on a view. */
 export const draftsOn = (viewId: string, nodes: ReadonlyMap<string, NodeDto>): NodeDto[] =>
@@ -48,9 +65,9 @@ export const draftsOn = (viewId: string, nodes: ReadonlyMap<string, NodeDto>): N
 
 export function setWorkPlane(p: Omit<WorkPlaneState, 'before'>): void {
   const before = draftsOn(p.planeId, useSession.getState().nodes).map((n) => n.id);
-  useWorkPlane.setState({ plane: { ...p, before } });
+  useWorkPlane.setState({ ...(useWorkPlane.getState().plane?.planeId !== p.planeId ? keepPrevious() : {}), plane: { ...p, before } });
 }
-export const clearWorkPlane = () => useWorkPlane.setState({ plane: null });
+export const clearWorkPlane = () => useWorkPlane.setState({ ...keepPrevious(), plane: null });
 
 /** A closed shape's outline (a circle in chords), or null for an open one. */
 export function closedOutline(s: Shape | null, n = 48): Vec2[] | null {

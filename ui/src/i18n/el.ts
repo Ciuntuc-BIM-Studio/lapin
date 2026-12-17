@@ -19120,6 +19120,26 @@ export const EL: Record<string, string> = {
   "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Το κέλυφος που έφτιαξε αυτή την ομάδα, στη λειτουργία επεξεργασίας του (διπλό κλικ στην ομάδα ή Tab κάνουν το ίδιο)",
   "Its members picked one by one": "Τα μέλη της επιλεγμένα ένα-ένα",
   "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Ανάλυση του «{name}»; Τα στοιχεία του γίνονται απλά στοιχεία του Lapin, όχι πια του κελύφους: αν χτιστεί ξανά, το κέλυφος φτιάχνει νέα, γι’ αυτό μετακινήστε ή διαγράψτε πρώτα αυτά.",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Επίπεδο εργασίας:",
+  "Named": "Με όνομα",
+  "The face under the first point, else the level; Shift: the previous plane": "Η όψη κάτω από το πρώτο σημείο, αλλιώς η στάθμη· Shift: το προηγούμενο επίπεδο",
+  "Esc with no command goes back to auto": "Το Esc χωρίς εντολή επιστρέφει στο αυτόματο",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Κάντε κλικ σε μια όψη του μοντέλου: το επίπεδό της είναι το επίπεδο εργασίας μέχρι να το αφήσετε (βρίσκεται ξανά αν είχε ήδη δημιουργηθεί)",
+  "Open the plane in a 2D view, to draw on it there": "Άνοιγμα του επιπέδου σε προβολή 2D, για σχεδίαση πάνω του εκεί",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Αφήστε το επίπεδο: πίσω στο αυτόματο επίπεδο εργασίας (Esc για το αυτόματο επίπεδο)",
+  "Let the plane go": "Αφήστε το επίπεδο",
+  "Purge unused planes": "Εκκαθάριση αχρησιμοποίητων επιπέδων",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Επίπεδα αναφοράς στα οποία τίποτα δεν είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο και που κανένα φύλλο δεν δείχνει. Επιλέξτε όσα θα αφαιρεθούν: μία αναίρεση τα επαναφέρει.",
+  "Looking for unused planes…": "Αναζήτηση αχρησιμοποίητων επιπέδων…",
+  "Every reference plane is in use: nothing to purge.": "Όλα τα επίπεδα αναφοράς χρησιμοποιούνται: τίποτα για εκκαθάριση.",
+  "on a face": "σε όψη",
+  "Remove ticked": "Αφαίρεση επιλεγμένων",
+  "Work plane (CPLANE)": "Επίπεδο εργασίας (CPLANE)",
+  "Work plane": "Επίπεδο εργασίας",
+  "Tick the planes to remove.": "Επιλέξτε τα επίπεδα προς αφαίρεση.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Αυτό το επίπεδο χρησιμοποιείται: κάτι είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο σε αυτό.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Αυτά τα επίπεδα χρησιμοποιούνται: κάτι είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο σε αυτά.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -19783,4 +19803,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `Η σειρά ${m[1]} (${m[2]}) έχει πάχος ${m[3]} mm και οι ορθοστάτες της βάθος ${m[4]} mm.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Σειρά ${m[1]}: η στρώση ${m[2]} δεν μπορεί να φέρει τον σκελετό (λείπει, είναι ο πυρήνας ή είναι από πλάκες).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `Ο τύπος δεν έχει στρώση ${m[1]} για επιπλέον σειρά ορθοστατών.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}· κρατήθηκαν επειδή χρησιμοποιούνται: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}.`],
 ];

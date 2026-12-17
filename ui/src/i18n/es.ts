@@ -13000,6 +13000,26 @@ export const ES: Record<string, string> = {
   "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "La envolvente que construyó este grupo, en su modo de edición (un doble clic en el grupo o Tab hacen lo mismo)",
   "Its members picked one by one": "Sus miembros elegidos uno a uno",
   "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "¿Descomponer «{name}»? Sus elementos pasan a ser elementos simples de Lapin, ya no de la envolvente: al construirla de nuevo se crean otros, así que mueva o elimine estos primero.",
+  // The work plane: the auto plane in 3D, CPLANE, Purge unused planes (decision 3801).
+  "Work plane:": "Plano de trabajo:",
+  "Named": "Con nombre",
+  "The face under the first point, else the level; Shift: the previous plane": "La cara bajo el primer punto, si no el nivel; Mayús: el plano anterior",
+  "Esc with no command goes back to auto": "Esc sin comando vuelve a automático",
+  "Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)": "Haga clic en una cara del modelo: su plano es el plano de trabajo hasta que lo suelte (se reutiliza si ya se creó)",
+  "Open the plane in a 2D view, to draw on it there": "Abrir el plano en una vista 2D, para dibujar en él allí",
+  "Let the plane go: back to the auto work plane (Esc for the auto plane)": "Soltar el plano: volver al plano de trabajo automático (Esc para el plano automático)",
+  "Let the plane go": "Soltar el plano",
+  "Purge unused planes": "Purgar planos sin usar",
+  "Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.": "Planos de referencia en los que no hay nada dibujado, alojado ni bloqueado, y que ninguna hoja muestra. Marque los que quiera quitar: un paso de deshacer los devuelve.",
+  "Looking for unused planes…": "Buscando planos sin usar…",
+  "Every reference plane is in use: nothing to purge.": "Todos los planos de referencia están en uso: nada que purgar.",
+  "on a face": "en una cara",
+  "Remove ticked": "Quitar los marcados",
+  "Work plane (CPLANE)": "Plano de trabajo (CPLANE)",
+  "Work plane": "Plano de trabajo",
+  "Tick the planes to remove.": "Marque los planos que quiere quitar.",
+  "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ese plano está en uso: hay algo dibujado, alojado o bloqueado en él.",
+  "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Esos planos están en uso: hay algo dibujado, alojado o bloqueado en ellos.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13698,4 +13718,7 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^Row (\d+) \((.+)\) is (\d+) mm thick and its studs (\d+) mm deep\.$/, (m) => `La fila ${m[1]} (${m[2]}) tiene ${m[3]} mm de espesor y sus montantes ${m[4]} mm de canto.`],
   [/^Row (\d+): layer (\d+) is not a layer the frame can stand in \(missing, the core, or laid as boards\)\.$/, (m) => `Fila ${m[1]}: la capa ${m[2]} no puede llevar la estructura (falta, es el núcleo o va en placas).`],
   [/^The type has no layer (\d+) for a further row of studs\.$/, (m) => `El tipo no tiene capa ${m[1]} para una fila de montantes adicional.`],
+  // Purge unused planes (decision 3801).
+  [/^Reference planes removed: (\d+); kept in use: (\d+)\.$/, (m) => `Planos de referencia quitados: ${m[1]}; conservados por estar en uso: ${m[2]}.`],
+  [/^Reference planes removed: (\d+)\.$/, (m) => `Planos de referencia quitados: ${m[1]}.`],
 ];

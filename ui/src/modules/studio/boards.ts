@@ -42,7 +42,8 @@ function partBoard(viewId: string, nodes: ReadonlyMap<string, NodeDto>): Board |
  */
 function faceBoard(viewId: string, nodes: ReadonlyMap<string, NodeDto>): Board | null {
   const plane = useWorkPlane.getState().plane;
-  if (!plane || plane.planeId !== viewId || !nodes.has(viewId)) return null;
+  // The auto work plane and one CPLANE set are the work plane's chip's (decision 3801), not a sketch board.
+  if (!plane || plane.auto || plane.cplane || plane.planeId !== viewId || !nodes.has(viewId)) return null;
   return {
     kind: 'face', viewId, title: plane.name, tools: SKETCH_TOOLS, constraints: false,
     finish: () => finishSketch(frameOfView(viewId, useSession.getState().nodes), plane.pick ? null : activeStorey()?.id ?? null, () => cancelCommand(true)),
