@@ -95,4 +95,27 @@ public sealed class OutlinedWallOpeningTests : IDisposable
         var along = o.Num("along");
         Assert.True(Math.Abs(along - 2) < 1e-6 || Math.Abs(along - 6) < 1e-6, $"{along}");
     }
+
+    [Fact]
+    public void Drafted_on_an_elevation_without_a_sketch_plane_it_is_read_where_it_shows()
+    {
+        // Forum topic 528: Convert to… on an elevation whose plane was never fixed said "The view has no plane to read the shape on".
+        var f = F();
+        var wall = f.Wall(0, 0, 8, 0, height: 3);
+        var south = (string)f.Run("view.create", new JsonObject { ["kind"] = "elevation", ["direction"] = "south" })!["id"]!;
+        var shape = (string)f.Run("drafting.draw", new JsonObject
+        {
+            ["viewId"] = south,
+            ["shape"] = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(new JsonArray(-1, 1), new JsonArray(1, 1), new JsonArray(1, 2.5), new JsonArray(-1, 2.5)), ["closed"] = true },
+        })!["ids"]![0]!;
+        f.Run("drafting.convert", new JsonObject { ["viewId"] = south, ["ids"] = new JsonArray(shape), ["converter"] = "wallOpening", ["options"] = new JsonObject() });
+        var o = f.Model.OfClass(IfcClass.OpeningElement).Single(x => x.Str("shape") == "outline");
+        Assert.Equal(2, o.Num("width"), 6);
+        Assert.Equal(1, o.Num("sill"), 6);
+        Assert.Equal(1.5, o.Num("height"), 6);
+        // Where the plane would be fixed now: the shape's middle at the drawing's x = 0.
+        Assert.Null(f.Model.Get(south)!.NumOrNull("originX"));
+        var fixedAt = (double)f.Run("view.fixPlane", new JsonObject { ["id"] = south })!["originX"]!;
+        Assert.Equal(fixedAt, o.Num("along"), 6);
+    }
 }

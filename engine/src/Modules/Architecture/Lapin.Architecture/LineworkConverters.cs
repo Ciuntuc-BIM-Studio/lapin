@@ -107,7 +107,8 @@ public static class LineworkConverters
     (q, view, s, o) =>
     {
         var (corners, rises) = s.Outline();
-        if (Views.PlaneOf(q.Model, q.Services, view, s.Middle.X) is not { } plane) throw new CommandException("The view has no plane to read the shape on.");
+        // An elevation whose sketch plane was never fixed reads the shape where it shows now (forum topic 528).
+        if ((Views.PlaneOf(q.Model, q.Services, view, s.Middle.X) ?? Views.ElevationPlaneNow(q, view)) is not { } plane) throw new CommandException("The view has no plane to read the shape on.");
         var world = corners.Select(plane.World).ToList();
         var mid = new Vec3(world.Average(p => p.X), world.Average(p => p.Y), world.Average(p => p.Z));
         var right = new Vec2(plane.Right.X, plane.Right.Y);

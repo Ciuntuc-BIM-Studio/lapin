@@ -300,24 +300,50 @@ public static class Views
     {
         if (view.Str("kind") != "elevation") throw new CommandException("Only an elevation takes a sketch plane: a plan, a section and a reference plane have theirs.");
         var attrs = view.CloneAttrs();
+        var (ox, dp) = ElevationPlaceNow(ctx.Query, view, depth);
+        attrs["originX"] = ox;
+        attrs["planeDepth"] = dp;
+        var after = view.With(attrs: attrs);
+        ctx.Replace(after);
+        return after;
+    }
+
+    /// <summary>
+    /// Where an elevation's plane is, or would be once fixed (<see cref="FixElevationPlane"/>): its x origin where the model's
+    /// bounds put it now, its depth at the front of the model, unless the view has them already or <paramref name="depth"/> is given.
+    /// </summary>
+    static (double OriginX, double Depth) ElevationPlaceNow(IQueryContext q, Entity view, double? depth = null)
+    {
         var d = LookOf(view);
         var dir = new Vec3(d.X, d.Y, 0);
         var right = new Vec3(d.Y, -d.X, 0);
-        if (view.NumOrNull("originX") == null || (depth == null && view.NumOrNull("planeDepth") == null))
+        var originX = view.NumOrNull("originX");
+        if (originX == null || (depth == null && view.NumOrNull("planeDepth") == null))
         {
-            var (parts, _, _, _) = Gather(ctx.Query, view);
+            var (parts, _, _, _) = Gather(q, view);
             var bounds = Bounds(parts);
-            if (view.NumOrNull("originX") == null)
-                attrs["originX"] = bounds is { } b ? Math.Round(Vec3.Dot(ViewSpec.Elevation(d, b).Frame.Origin, right), 9) : 0;
+            originX ??= bounds is { } b ? Math.Round(Vec3.Dot(ViewSpec.Elevation(d, b).Frame.Origin, right), 9) : 0;
             // The front of the model as the elevation sees it: the nearest corner of its bounds along the look.
             depth ??= view.NumOrNull("planeDepth") ?? (bounds is { } bb
                 ? new[] { bb.Min.X, bb.Max.X }.SelectMany(x => new[] { bb.Min.Y, bb.Max.Y }.Select(y => Vec3.Dot(new Vec3(x, y, 0), dir))).Min()
                 : 0);
         }
-        attrs["planeDepth"] = Math.Round(depth ?? view.Num("planeDepth"), 9);
-        var after = view.With(attrs: attrs);
-        ctx.Replace(after);
-        return after;
+        return (originX.Value, Math.Round(depth ?? view.Num("planeDepth"), 9));
+    }
+
+    /// <summary>
+    /// The plane an elevation is drawn on now: its own once fixed, else the one <see cref="FixElevationPlane"/> would give it,
+    /// without storing it (what is drafted on it is read where it shows).
+    /// </summary>
+    public static WorkPlane? ElevationPlaneNow(IQueryContext q, Entity view)
+    {
+        if (view.Str("kind") != "elevation") return null;
+        if (ElevationPlane(view) is { } fixedPlane) return fixedPlane;
+        var (ox, dp) = ElevationPlaceNow(q, view);
+        var attrs = view.CloneAttrs();
+        attrs["originX"] = ox;
+        attrs["planeDepth"] = dp;
+        return ElevationPlane(view.With(attrs: attrs));
     }
 
     /// <summary>A reference plane's fields from <c>view.create</c>'s arguments: three <c>points</c>, a <c>point</c> and its <c>normal</c> (a face picked), or a view's plane (<c>fromView</c>) and an <c>offset</c>.</summary>
