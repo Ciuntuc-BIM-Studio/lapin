@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyFaces, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
+import { bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
 import type { ShellKnife, ShellRead, ShellRolePiece, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
@@ -137,5 +137,23 @@ describe('a face split in 3D (decision 3774)', () => {
     expect(facePart(face, 'P', twice, { x: 6, y: 0 })).toEqual([4.2, 8]);
     expect(facePart(face, 'P', {}, { x: 6, y: 0 })).toBeNull();
     expect(pushOp(storey(), face.seg, 1.5, false, facePart(face, 'P', twice, { x: 6, y: 0 }))).toEqual({ op: 'push', storeyId: 'P', segment: 'l0s0', by: 1.5, above: false, from: 4.2, to: 8 });
+  });
+});
+
+describe('the source solid, before it is cut (decision 3785)', () => {
+  it('is asked for only in edit mode, when the read names another body', () => {
+    expect(needsSource(true, 'a1', null)).toBe(true);
+    expect(needsSource(true, 'a1', 'a1')).toBe(false);
+    expect(needsSource(true, 'b2', 'a1')).toBe(true);
+    expect(needsSource(false, 'b2', 'a1')).toBe(false);
+    expect(needsSource(true, null, 'a1')).toBe(false);
+  });
+  it('merges its bodies into one indexed mesh, the second body indexed after the first', () => {
+    const tri = (z: number) => ({ positions: [0, 0, z, 1, 0, z, 0, 1, z], indices: [0, 1, 2], edges: [0, 0, z, 1, 0, z], volume: 0 });
+    const m = sourceMesh({ ok: true, key: 'k', volume: 0, bodies: [tri(0), tri(3)] });
+    expect(m.positions).toHaveLength(18);
+    expect(m.indices).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(m.edges).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 3, 1, 0, 3]);
+    expect(sourceMesh(null)).toEqual({ positions: [], indices: [], edges: [] });
   });
 });

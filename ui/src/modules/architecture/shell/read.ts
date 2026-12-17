@@ -134,6 +134,8 @@ export interface ShellRead {
   layout: string | null;
   builtCount: number;
   upToDate: boolean;
+  /** The source solid's key (decision 3785): its mesh (`architecture.shellBody`) is asked for only when this changes; null when it builds nothing. */
+  bodyKey?: string | null;
 }
 
 /** The class a shell is kept in (the engine's `ShellModel.Class`). */

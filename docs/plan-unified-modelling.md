@@ -1,0 +1,398 @@
+# One modelling layer: Draft, Studio and the Parts editor as one set of commands
+
+Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = powerful modeling tools":
+
+- **darlie** (post 1): "Right now, having Draft, in-place 3D drawing, and part drawing—three different drawing methods—all in
+  the same project feels a bit confusing. … You could take inspiration from Rhino 3D's approach, where a command line is used to
+  draw both 2D and 3D. In the early stages of development, having around 20 to 30 commands is already enough to handle general
+  2D and 3D modeling. As development continues, it's also very easy to expand by adding new commands one by one—which actually
+  fits in really well with the current command system. Workplanes could also follow Rhino 3D's approach, supporting either an
+  auto workplane or adding a new workplane. From there, we could build parts using drawing role, dimension, EQ, and lock
+  constraints. Once you finish working in-place, you could simply select all and save it as a part—making the whole workflow
+  completely consistent."
+- **Ionuț** (post 2): has Rhino installed, will "check this issue and compact everything"; Lapin has a Grasshopper-like engine
+  (visual graphs).
+- **benlungu** (post 3): Revit's work planes are easy to make, and moving a plane updates what is on it; referencing existing
+  3D geometry (a sweep along picked edges of another object) is practical; but strict constraints and hosting are rigid while
+  iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
+  constraints, with elements dissociated on the fly.
+
+The user asked for a plan only. **Status: proposed, nothing built.**
+
+## 1. The capability
+
+One drawing layer, whatever is being made:
+
+- **One vocabulary of commands**, typed on the command line with AutoCAD and Rhino names and aliases or started from the ribbon,
+  the same in a plan, a section, an elevation, on a reference plane, in the 3D view and inside the Parts editor: Line, Polyline,
+  Arc, Circle, Rectangle, Offset, Trim, Extend, Fillet, Join, Move, Copy, Rotate, Mirror; then Extrude, Revolve, Sweep, Loft,
+  Push/pull and the booleans on what those lines enclose.
+- **One work plane**, either automatic (the face or the view under the cursor) or named (a reference plane), shown in one chip.
+- **Hosted or free**: what is drawn on a plane moves with it, and can be let go of it (dissociated) and put back (re-hosted) at
+  any time, as benlungu asks.
+- **Constraints where the sketch can keep them**: dimensions, EQ, locks and roles, the same tools in every place that supports
+  them.
+- **Select and save as part**: work done in place (solids, their sketches, native elements) becomes a part in one command, and a
+  part placed in the model can be edited in place (it already can) or exploded back into plain work.
+
+Draft, Studio and the Parts editor stay; they become three places where the same layer is used (2D documentation, free solids
+in the model, a part's definition), not three ways of drawing.
+
+## 2. What exists, and what is reused
+
+All checked in the code on 17.12.2026. Much of the unification is already done underneath: the sketch canvas (decision 643,
+docs/plan-sketch-canvas.md) put Draft, the Studio sketch and the part sketch on one CAD session; the duplication left is mostly
+at the surface (ribbon homes, shortcuts, planes, and what a command does in each place).
+
+| Existing | Where | What it does now | Used as |
+|---|---|---|---|
+| The command table | `ui/src/viewport/cad/session.ts:1564` (`COMMANDS`), `:1616` (`registerCommand`), `:1777` (`submit`) | ~35 built-in commands with AutoCAD names and aliases (`LINE L`, `PLINE PL`, `OFFSET O`, `FILLET F`, `TRIM TR`…); modules add theirs: Studio's `EXTRUDE EXT`, `SWEEP SW`, `REVOLVE REV` (`modules/studio/index.tsx:324-326`), `LOFT LO` (`:307`), `REFPLANE` (`:158`), the constraint words (`constraintTools.ts:202-204`), Drafting's dimension words (`modules/drafting/index.tsx:333-518`), `ALIGN AL` (`viewport/cad/align.tsx:179`, decision 708), `UCS` (`cad/ucs.ts:44`), zoom words (`viewport/zoom.ts:365-371`) | **The vocabulary.** It grows Rhino's names (§3.1), and becomes data the catalogue, Python and MCP can read (§3.8). |
+| Words for tools | `session.ts:1600` (`TOOL_WORDS`), `:1604-1611` (fallback, label fallback, the user's aliases, decision 473) | A typed word may start a ribbon tool, a two-letter shortcut, a translated label or the user's own alias | Kept in this order; the vocabulary sits before them. |
+| Typed input | `session.ts:1777-1828`; docs/spec-drafting-cad.md "Command line" | Points `x,y`, `@dx,dy`, `@d<a`, a bare distance, keywords, AutoCAD snap codes (`MID`, `END`), lengths with units | Unchanged; in 3D it already reads in the work plane's x, y. |
+| Draft in 3D | `ui/src/viewport/Draft3D.tsx` (decision 312) | Every command runs in the 3D view on a work plane: the active level, or the selected reference plane; **Pick a face** (`Draft3D.tsx:188-198`, button `:287`) makes a **new** reference plane (`view.create {kind: plane}`) on every face clicked | Becomes the one 3D host; Pick a face folds into the auto work plane (§3.2). |
+| Studio's sketch group | `modules/studio/index.tsx:895-906`, `sketchTool` `:488-496`; docs/plan-studio-sketch.md (decisions 374–377) | **Line, Rectangle, Circle, Offset (KL, KR, KC, KO)**: with a work plane active they start `LINE`, `RECTANGLE`…; without, the **direct (SketchUp) tools** of `Sketch3D.tsx`/`sketch/direct.ts`, with their own inference (`sketch/inference.ts`), typed value (`vcb.ts`) and push/pull. Two arcs (KA 2-point direct, ARC 3-point). Sketch on face (KF, `:528`), Sketch on plane (`:545`), Finish sketch (KE, `:565`), Look at plane (KP, `:575`); Work planes pulldown: Plane from view, Plane on face (`:162`), Plane by 3 points (`:173`) | The direct way becomes an input style of the same commands (§3.1); the plane tools gather under one work-plane command (§3.2). |
+| Face planes | `engine/src/Modules/Studio/Lapin.Studio/StudioModule.OnFace.cs:20`, `:137` | `studio.onFace` finds or makes **one** plane per element face, marked `onFace: <element id>`; the plane does not follow the element when it moves | The auto plane's store; gains hosting (§3.3). |
+| Reference planes | `engine/src/Platform/Lapin.Platform/RefPlanes.cs:33` (origin + bearing, tilt, spin), `Views.cs:2119` (`view.movePlane`) | A view of kind `plane`; drafts on it are in its own x, y, so **moving the plane moves what is drawn on it** (hosted by construction), and solids sketched on it follow | The named work plane; dissociation is new (§3.3). |
+| Planes of views | `Views.cs:382` (`Views.PlaneOf`), `:338` (`ElevationPlaneNow`, decision 3777), `:299` and `:2111` (`FixElevationPlane`, `view.fixPlane`); `Lapin.Studio/Sketches.cs:23` | A plan's level, a section's line, a reference plane's; an elevation's only once fixed (Studio fixes it at the first solid; Convert to… now reads it without fixing) | One rule for the auto plane in every view (§3.2). |
+| The UI's frame | `ui/src/viewport/workPlane.ts:31` (`frameOfView`), `:44` (`workPlaneView`); `useWorkPlane` in `viewport/sketch/sketch3d.ts` | The active plane's frame for 3D drawing | Kept: the chip reads it. |
+| The sketch canvas | `viewport/sketch/board.ts`, `modules/studio/SketchBar.tsx`, `viewport/sketch/sketchMode.tsx`; docs/plan-sketch-canvas.md (decisions 643, 646, 647, 1217, 1561) | Every board (outline sketch, part sketch, wall profile, profiles, symbols, title blocks, window outline) is a view drawn on with the CAD session; one bar, one Enter/Esc rule, one undo rule | **The shared base.** Nothing in it changes. |
+| Constraints | `Lapin.Geometry/Constraints` (solver, C1), `Lapin.Studio/SketchConstraints*.cs` (C0, a `LapinSketch` per view), `ui/src/viewport/cad/constraints.ts`, `recorded.ts`; docs/plan-studio-parametric.md §4 | FreeCAD's set on **any view's drafts**, driving or driven dimensions, formulas in a part; recorded while drawing only on sketch boards. The ribbon's Constraints group is on the Studio tab only | One set, shown wherever a sketch takes it (§3.5). |
+| EQ, locks | `drafting.setDimensionEq` (decision 3715, not a kept constraint), `element.lockTo` (`CoreModule.cs:475`, axis or reference plane), `Pins`, the `fix` constraint | Three ideas of "held": EQ on a dimension string, an element locked to an axis or plane, a sketch point fixed | Named together in §3.5; the host system of docs/plan-hosting.md stays the home of element hosting. |
+| Drawing roles | `session.ts:1558` (`ROLES`: draft/construction, profile, hole, path, rail, axis, endProfile, boundary, riser) | What a drafted shape is for; Studio's operations find their parts by it | darlie's "drawing role": one Role picker on the bar (§3.5). |
+| 3D solids | docs/spec-studio.md, docs/plan-studio-editor.md (196–202), docs/plan-direct-3d-modelling.md (3220–3223) | Extrude, Sweep, Revolve, Loft from sketches on any view; push/pull; steps (`features`); live booleans; Follow Me along model edges (decision 376); Ctrl + Push/Pull and DME make a new solid | The 3D commands of the layer (§3.4). |
+| The Parts editor | docs/plan-parts-editor.md (decision 1068), docs/plan-studio-parametric.md §9–10 (520, 632, 633), docs/plan-part-shapes.md (1104) | A part's definition: `sketches` on xy/xz/yz planes with an offset in the part's frame, `bodies[]` (extrude, revolve, sweep, loft; new/join/cut), `features`, `sizes`, `members` (native elements); edited **in place** on a placed part, the model dimmed; its own Sketch, Extrude… tools in Inventor's order | The third place of the layer; its body commands are the same words (§3.4). |
+| Parts from drawing | `Lapin.Studio/Parts.cs:587` (`FromSketch`), `:1022` (`studio.partFromSketch`; Draft tab → Part, `modules/studio/index.tsx:887`); Add to part (`studio.addPartMembers`); `studio.fromElement` (a built body) | Closed drafted outlines → a part with an extruded body; elements → a part's members; any body → a dumb solid | The pieces of "select and save as part" (§3.6). |
+| Convert to… | `Lapin.Drafting/Cad/LineworkConvert.cs:163-193` (`drafting.converters`, `convertPreview`, `convert`), each module's `LineworkConverters.cs`; docs/plan-user-extensibility.md §7.4 | Drafted lines → walls, floors, beams, openings… on plans (and elevations for openings, 3777) | Unchanged; it is the layer's way from lines to native elements, beside Extrude's way to free solids. |
+| 3D placing and moving | docs/plan-3d-modelling.md (383–385, the gizmo of 16.12.2026) | `snap3d.ts` (endpoints, midpoints, edges, axes, faces, level), every gesture hosted in 3D, Move/Copy in 3D | The snaps of the auto plane (§3.2). The gizmo's "detaching a sketch from its work plane" (its *Not yet*) is §3.3. |
+| Visual graphs | docs/plan-visual-graphs.md (decision 527) | Nodes are the catalogue's engine commands | Gain the work-plane and part commands (§3.8). |
+| Command catalogue | `scripts/command-catalogue.mjs` → `engine/src/Platform/Lapin.Protocol/catalogue.json` (1753 entries; 151 `studio.*`, 109 `drafting.*`) | Engine commands and queries with their arguments, shared by Python, MCP and graphs | Gains the typed vocabulary (§3.8). |
+
+## 3. Where the three methods duplicate each other, and where users get lost
+
+Measured on the ribbon and in the code on 17.12.2026.
+
+1. **Three Line buttons, three behaviours in 3D.** Draft → Line (`L`) in the 3D view draws on the active level, or on a plane
+   made by Draft3D's *Pick a face*; Studio → Sketch → Line (`KL`) draws on the face under the cursor (the direct tool), unless a
+   work plane is active, when it is `LINE`; in the Parts editor the Sketch tool opens the part's board and draws with `LINE`
+   there. The same word does three things depending on hidden state (is a work plane active?).
+2. **Two inference systems in 3D.** The CAD aim (object snaps, ortho, polar, tracking) and SketchUp's inference (axes in the
+   plane, parallel, perpendicular, arrow locks) both run; which comes first depends on the tool started (docs/plan-studio-sketch.md
+   "The shared core"). Two typed-value grammars too: the command line's `@dx,dy` and the direct tools' `1200,600`.
+3. **Five ways to make a work plane, two of them duplicating planes.** Draft3D's *Pick a face* (`view.create` every click: a new
+   plane each time, never found again), Studio's *Plane on face*, *Sketch on face* (KF: `studio.onFace`, one plane per face,
+   found again), *Plane by 3 points*, *Plane from view* (`REFPLANE`); plus the Parts editor's sketch planes (xy, xz, yz with an
+   offset), the plan's UCS (`UCS`) and an elevation's fixed plane (`view.fixPlane`, set only by Studio's first solid). Nothing
+   names "the plane I am drawing on" in one place: a chip *Sketching on …* in Studio, *Drafting on Ground floor* in Draft3D, the
+   part's bar in the Parts editor.
+4. **Two ribbon homes for the same constraints and dimensions.** Driving dimensions and geometric constraints are on Studio's
+   Constraints group; Draft's dimensions (`DIMALIGNED`, `DIMLINEAR`) measure only; EQ is a Draft dimension string's (3715), not a
+   constraint; Lock is a constraint (`fix`) in a sketch and `element.lockTo` for an element. They read as four unrelated tools.
+5. **Two solid models.** A Studio solid keeps its sketch on a view of the model and its steps (`features`); a part body keeps its
+   sketch inside the part's definition, in the part's frame. The commands that make them differ (`studio.extrude` vs
+   `studio.addPartBody`) and so do their ribbon buttons (Studio → Solids vs the Parts editor's tools), though the user sees "make
+   a solid from this closed shape" both times.
+6. **Saving as a part is three commands, none of them "this".** *Part from sketch* (Draft tab) takes closed outlines only, *Add to
+   part* takes native elements into an existing part, `studio.fromElement` makes a dumb body. Studio solids with their sketches
+   and steps cannot become a part's bodies; darlie's "select all and save it as a part" has no command.
+7. **Hosting is implicit and one-way.** What is drawn on a reference plane always follows it (good, benlungu's Revit case), but
+   cannot be let go; a face plane (`onFace`) does not follow its element, so a sketch on a wall's face stays behind when the wall
+   moves; an element locked with `element.lockTo` is the only thing that can be unlocked.
+8. **Shortcuts.** `L`/`LINE` (command line), `KL` (Studio's Line), `L` again in the SketchUp key set (a setting), the Parts
+   editor's own keys. Decision 473 already lets two-letter shortcuts be switched off so letters go to the command line.
+
+## 4. Decisions
+
+### 4.1 One vocabulary of commands (decision 3800)
+
+- **The command table is the vocabulary.** Every drawing and modelling act a user can name is one command word with its aliases
+  in `COMMANDS` (built-in and `registerCommand`), and every ribbon button that draws starts that command. A ribbon button and its
+  typed word are the same thing, in every view.
+- **Rhino's names join AutoCAD's** as aliases, never replacing a word users have:
+
+  | Command | AutoCAD words (kept) | Rhino words (added) | Where it runs |
+  |---|---|---|---|
+  | Line | LINE, L | Line, Lines | every view, 3D, part board |
+  | Polyline | PLINE, PL | Polyline | same |
+  | Rectangle | RECTANGLE, REC | Rectangle | same |
+  | Circle | CIRCLE, C | Circle | same |
+  | Arc | ARC, A | Arc | same (Rhino's Arc options as keywords: Center, Start, Tangent) |
+  | Ellipse, Spline, Polygon | ELLIPSE, SPLINE, POLYGON | Ellipse, Curve (interpolated: `InterpCrv`), Polygon | same |
+  | Offset, Trim, Extend, Fillet, Chamfer | as today | Offset, Trim, Extend, Fillet, Chamfer | same |
+  | Join, Explode | JOIN J, EXPLODE X (`modules/drafting/index.tsx:740`, `:752`) | Join, Explode | same |
+  | Move, Copy, Rotate, Mirror, Scale | as today | Move, Copy, Rotate, Mirror, Scale | 2D and 3D (Rotate3D, Scale1D later) |
+  | Array, Polar array | ARRAY (`modules/core/arrayTool.ts:324`), Studio's Arrays | Array, ArrayPolar | 2D drafts and 3D solids |
+  | Work plane | UCS (plans) | CPlane | every view (§4.2) |
+  | Extrude | EXTRUDE, EXT | ExtrudeCrv | 3D, part board (§4.4) |
+  | Revolve | REVOLVE, REV | Revolve | same |
+  | Sweep | SWEEP, SW | Sweep1, Sweep2 | same |
+  | Loft | LOFT, LO | Loft | same |
+  | Push/pull | the tool `studio.pushPull` (PU), no word yet | PushPull (SketchUp's; Rhino has none) | 3D, part edit mode |
+  | Booleans | UNION, SUBTRACT, INTERSECT (drafting's regions, `modules/drafting/shapeBooleans.ts:73`) | BooleanUnion, BooleanDifference, BooleanIntersection | 2D regions on a view; 3D solids |
+  | Constraints | CDIM… (today) | (none) | where §4.5 allows |
+  | Save as part | — | (Rhino's Block: `Block`) | the model (§4.6) |
+
+  About 30 commands, darlie's "20 to 30", every one already built except Work plane (one command over existing tools), Save as
+  part and Dissociate. A Rhino word that clashes with an existing alias keeps the existing meaning (`A` stays Arc).
+- **One behaviour per word.** In 3D, `LINE` behaves the same whether started from Draft, from Studio, by `L` or by `KL`: it draws
+  on the auto work plane (§4.2) unless a named one is active. The direct (SketchUp) tools become an **input style** of the same
+  commands, not other tools: with **Direct input** on (Studio → Sketch, kept per computer, default on in 3D, off in 2D views) the
+  command takes SketchUp's inference and typed value as well as the command line's, and a closed shape drawn in 3D ends in the
+  push/pull arrow. Off, the command is the CAD command alone. Both styles run the same steps and store the same drafts.
+- **Extend, never break.** The tool ids `studio.sketch.line`, `.rect`, `.circle`, `.arc`, `.offset` and their shortcuts KL, KR,
+  KC, KA, KO stay (shortcuts, quick slots and saved interfaces name them); they start the same command. The 2-point arc (KA) stays
+  as an option of ARC (`2P`, Rhino's *Arc → Start → End → Direction*). The SketchUp one-letter set stays a setting.
+- **The command line shows the vocabulary.** Typing shows the command's other words and where it runs (the suggester,
+  `viewport/cad/suggest.ts`); `?` or `HELP <word>` lists a command's prompts and keywords; a **Commands** reference page in the
+  guide is generated from the table (§6).
+
+### 4.2 One work plane, automatic or named (decision 3801)
+
+- **The active work plane** is one thing, shown in one chip over every view that draws in 3D (the 3D view, a part's edit mode):
+  *Work plane: <name> · Auto | Named · [Look at] [Open in 2D] [×]*. In a 2D view the view's own plane is the work plane, as now.
+- **Auto** (Rhino's auto CPlane, SketchUp's face): with no named plane active, a command's **first point** in 3D chooses the
+  plane: the flat face under the cursor (found by `studio.faceAt`, lit as the cursor passes), else the active storey's level. The
+  face's plane is the one `studio.onFace` keeps for that face (found again, never duplicated). The rest of that command, and of
+  the commands chained after it until Esc with no command, stay on it. Shift held at the first click keeps the previous plane.
+- **Named**: a reference plane made active (Sketch on plane, a double-click on it, or `CPLANE Named`). It stays active until ×.
+- **`CPLANE`** (Rhino's, alias `WP`, `UCS` in a plan keeps its meaning): one command for every way a plane is made today, its
+  options as keywords: `Face` (Plane on face), `3Point` (Plane by 3 points), `View` (Plane from view), `Elevation` (the plane an
+  elevation is drawn on: `Views.ElevationPlaneNow`, fixed on the first solid as now), `Offset` (a distance from the active one),
+  `World` (`Top`, `Front`, `Right`: the level, a plane through the origin facing −y, facing +x), `Named` (a list), `Previous`,
+  `Auto`. Every option makes or picks a reference plane (`view.create {kind: plane}`), so a plane made is a plane listed.
+- **Draft3D's Pick a face** goes through `studio.onFace` (one plane per face) instead of `view.create` each click. Planes it made
+  before stay (no upgrade); Manage → **Purge unused planes** offers to remove reference planes nothing is drawn on, hosted on or
+  locked to (a list, the user ticks).
+- **In the Parts editor** the planes are the part's (origin planes and offsets, in the part's frame) and the auto plane picks
+  among them and the faces of the part's bodies (a new sketch on a body face is placed by `studio.updatePartSketch {offset}`).
+- One reading of a view's plane: `Views.PlaneOf` with `ElevationPlaneNow` for elevations everywhere the layer asks (decision 3777
+  did it for Convert to…), so drawing on an elevation never says "no plane".
+
+### 4.3 Hosted or free (decision 3802)
+
+- **A sketch is hosted by its plane.** Drafts are stored in their plane's x, y (unchanged), so moving or turning a named plane
+  (`view.movePlane`, Properties, the gizmo) moves its drafts and the Studio solids sketched on them, in one undo step, as today.
+- **A plane may be hosted by a face.** A reference plane gains an optional `host: {id, face}` (the element and its named face,
+  `core.faceAt`'s role, or a flat face found again geometrically as Studio's steps find theirs, docs/plan-studio-editor.md §5).
+  Face planes made by the auto plane are hosted by their face. When the host element moves, turns or changes so its face moves,
+  the plane follows (its origin and angles derived again after the command, in the same undo step), and its sketches and solids
+  with it. A face that can no longer be found leaves the plane where it was, with a Problem. Absent `host` is today's free plane.
+- **Dissociate** (`DISSOCIATE`, Properties → Hosted on: <plane> → **Let go**): the selected drafts, solids or planes stop
+  following. Drafts and solids move to a free plane of their own at the same place in the world (a reference plane, unlisted,
+  `free: true`, made once per set let go together), so moving the old plane leaves them; a plane let go loses its `host`. The
+  world geometry does not move. Rhino's "move freely".
+- **Re-host** (`REHOST`, **Host on…**): pick a plane (or a face: its plane); drafts and solids lying on it within 1 mm and 0.1°
+  are moved onto it (their x, y taken again in its frame). Off the plane: refused, naming the distance, or with `Project`, projected
+  onto it (a sketch's points along the plane's normal; a solid moved along it).
+- **Elements** keep docs/plan-hosting.md's host system and `element.lockTo`: Lock is their re-host, Unlock their dissociate; the
+  Properties row reads the same (*Hosted on*, *Let go*, *Host on…*), so benlungu's hybrid works for drafts, solids and elements
+  alike. A wall drawn on a sloped plane is not part of this plan.
+- Every command one undo step; GlobalIds kept (drafts, solids and planes are updated in place).
+
+### 4.4 3D commands from the same lines (decision 3803)
+
+- **Extrude, Revolve, Sweep, Loft, Push/pull, the booleans** take what the 2D commands drew, in every place, with the same
+  prompts: a closed shape or a region (`studio.regionAt`, decision 3221) or lines meeting end to end (`Sketches.Closed`), then a
+  depth typed or dragged; Revolve an axis line; Sweep a path; Loft profiles in order.
+- **The place decides what is made**, never the user's choice of tool: in the model the result is a Studio solid (`studio.extrude`
+  …); inside the Parts editor it is a body of the part (`studio.addPartBody` with the same `op`, `mode` from a `New | Join | Cut`
+  keyword, default New; the sketch drawn on the part's board). One word, one prompt, two stores, chosen by the edit scope.
+- **Sweep along picked edges** (benlungu): SWEEP's path may be a chain of edges of any element, picked in 3D (as Follow Me does,
+  decision 376), and the sweep keeps a reference to them (`pathRef: [{id, a, b}]`, the edges found again geometrically after each
+  build), so the sweep follows the object it runs along; `Copy` at the prompt (or Dissociate later) takes the path as a 3D
+  polyline of its own instead. A reference lost keeps the last path, with a Problem.
+- **Booleans** keep their two worlds: on a 2D view, `UNION`/`SUBTRACT`/`INTERSECT` of drafted regions (decision 1194); in 3D the
+  live booleans of Studio (`studio.union` …). The Rhino words (`BooleanUnion` …) start the one that fits the selection.
+- **Native elements from lines** stay Convert to… (`drafting.convert`): the layer's lines become walls, floors, beams by their
+  module's rules. Extrude never makes an IfcWall's native wall; its class word (`WALL`) keeps making a Studio solid exported as
+  IfcWall, as today, and **BIM it** (decision 1193) stays the way to native.
+
+### 4.5 Constraints, EQ, locks and roles where the sketch supports them (decision 3804)
+
+- **One set of tools.** The constraint and dimension tools (Studio's Constraints group, `CDIM` …) appear on the shared sketch bar
+  and on the Draft tab too, so a constraint is added the same way on a plan's drafts, a face sketch, an outline's board and a part's
+  sketch. What each place keeps:
+
+  | Where | Constraints | Driving dimensions | Formulas | EQ | Lock |
+  |---|---|---|---|---|---|
+  | A plan's, section's, elevation's drafts; a reference plane's | kept (`LapinSketch` per view, C0) | yes | numbers only (no parameters) | a constraint (`equal` on a string's segments) | `fix` |
+  | A face sketch in 3D | kept (its plane's `LapinSketch`) | yes | numbers only | as above | `fix` |
+  | A part's sketch | kept in the definition | yes | the part's parameters (`Expr`) | as above | `fix` |
+  | Outline, stair, wall profile boards | working aids while drawing, dropped at Finish (as now) | yes | no | yes | yes |
+  | Symbol, title block, profile, window boards | working aids, dropped at Finish | yes | no | no | no |
+  | Elements | — (docs/plan-hosting.md, docs/plan-dimension-chains.md) | temporary dimensions | — | EQ on a dimension string (3715, later kept by H2) | `element.lockTo`, pins |
+
+- **A drafted dimension may drive.** A Draft dimension (`DIMALIGNED`, `DIMLINEAR`) whose ends lie on a sketch's shapes gets
+  **Make driving** (right-click): it becomes a `distance` constraint with that value, its place kept; **Make driven** turns it back
+  into a measuring dimension. A dimension on an element stays the element's (temporary dimensions, plan-hosting).
+- **EQ** on a sketch's dimension string is an `equal` constraint on its segments (kept, solved), beside today's EQ on elements
+  (3715, a one-off move until docs/plan-hosting.md H2 keeps it).
+- **Roles** (`ROLES`) are chosen on the shared bar for what is drawn next and in Properties for what is selected (as today), named
+  in the user's words: Construction, Profile, Hole, Path, Rail, Axis, End profile, Boundary, Riser. Construction lines are never
+  printed and never closed into a profile.
+- **Recorded while drawing** (coincident, horizontal… from the inference) only where constraints are kept, and only with
+  **Record constraints** on (a switch on the bar, default on in a part's sketch and on boards, off in plain Draft so a CAD
+  drawing does not fill with constraints). Strict constraints never block a move of a whole sketch: Move, Rotate and Mirror carry
+  the constraints (as `SketchConstraints.Place` already does); a drag that would break one is solved, and when it cannot be,
+  **Drag free** (Alt held) drops the constraints in the way and says which (benlungu's "not rigid while iterating").
+
+### 4.6 Select and save as part, and back (decision 3805)
+
+- **`SAVEPART`** (Rhino's `Block`; Studio → Parts → **Save as part**; the right-click menu with a selection): the selection made in
+  place becomes a part, its definition built from:
+  - each Studio solid → a body: its operation (`extrude`, `revolve`, `sweep`, `loft`) and options, its sketch copied into a part
+    sketch in the part's frame with its constraints (dimension values kept as numbers; a dimension named `W = 1200` makes the
+    parameter, as the Parts editor does), its steps (`features`) as part features, its live booleans as `mode: join | cut`
+    (`of` the target's body); a primitive → a body of its sketch (a box an extruded rectangle, a cylinder an extruded circle, a
+    sphere a revolved half circle…); a solid of operation `body` (a mesh), SubD (decision 1104 brings SubD into parts) kept as such;
+  - closed drafts with the role Profile or Hole → bodies and holes as *Part from sketch* does now (`Parts.FromSketch`);
+  - native elements → members (decision 633, `studio.addPartMembers`);
+  - the part's origin: a point picked (default: the selection's lowest corner at its storey's level); its axes the active work
+    plane's (or the world's).
+- Asks only for a name and the IFC class (the first solid's), then **replaces the selection by one placed part** (`Keep the
+  originals` to leave them). One undo step. Refused, naming the element, when something cannot be a part (an element on another
+  storey, a door without its wall).
+- **GlobalIds**: the placed part takes the first solid's GlobalId when one solid is converted (it is the same object to the user);
+  members keep theirs (633); the other solids are gone, as shapes merged by Add (1194) are.
+- **Back**: *Edit part* in place already exists (the Parts editor on a placed part, the model dimmed: docs/plan-parts-editor.md);
+  **`EXPLODEPART`** (Explode on a placed part) gives plain Studio solids, their sketches on reference planes where the part puts
+  them, and its members as plain elements (`studio.removePartMembers`), the part type left in the project. One undo step.
+- *Part from sketch* and *Add to part* stay (scripts and habits); on the ribbon they move under Save as part's pulldown.
+
+### 4.7 Draft, Studio and the Parts editor become places of one layer (decision 3806)
+
+- **Draft** (tab): 2D drawing and annotation on views and sheets: the drawing commands, dimensions, texts, hatches, Convert to….
+  Its Draw group is the vocabulary's 2D half. Unchanged except the Constraints group (§4.5) and Save as part.
+- **Studio** (tab): the same Draw group (the same buttons, the same ids as Draft's: Line, Polyline, Rectangle, Circle, Arc,
+  Offset, Trim, Extend, Fillet) plus **Work plane** (CPLANE and its options as a pulldown, Look at plane, Purge unused planes),
+  **Solids**, **Modify**, **Boolean**, **Parts** (Save as part, Parts editor, Place part, Parts…). The Sketch group's eight buttons
+  become the Draw group and the Work plane group; the direct/CAD split disappears from the ribbon (Direct input is a switch).
+- **The Parts editor** keeps its bar (name, size, Show model, Save to library, Finish) and its browser and parameters; its tool row
+  is the same Draw, Work plane, Solids and Modify groups, so drawing a part feels like drawing in the model, and what it makes is
+  stored in the part (§4.4).
+- **One mode chip** says where the user is: *Model · Work plane: Ground floor (auto)*, *Part: Chair 450 · Work plane: xz + 120*,
+  *Sketch: Floor 3 outline*. Enter, Esc and undo follow the canvas's rules (docs/plan-sketch-canvas.md §2.2–2.3), unchanged.
+- **Interface strings** (the new words, keywords, the chip, Dissociate, Host on…, Save as part, Purge unused planes, Record
+  constraints, Direct input, Drag free) go into every language of `ui/src/i18n` (21 files today).
+
+### 4.8 What the catalogue, Python, MCP and graphs gain (decision 3807)
+
+- **The vocabulary as data.** `scripts/command-catalogue.mjs` also writes the typed commands (`words`: the command, its aliases,
+  where it runs, its prompts and keywords, the engine commands it ends in) into `catalogue.json`, served as `session.catalogue`;
+  `node scripts/command-catalogue.mjs --check` covers it. The guide's Commands page and the suggester read the same table.
+- **New engine commands**, each one undo step, each checked against `EngineDispatcher.AllowedRemote` (all allowed to a guest
+  editor, as drawing is): `view.hostPlane {id, host: {id, face} | null}`, `studio.dissociate {ids}`, `studio.rehost {ids, planeId,
+  project?}`, `studio.partFromSelection {ids, name, ifcClass?, origin?, axes?, keep?}`, `studio.explodePart {id}`,
+  `view.purgePlanes {ids}`; queries `view.planeAt {point, normal?}` (the auto plane a point would take) and `view.unusedPlanes`;
+  `studio.sweep` gains `pathRef`.
+- **Python** (`lapinbim`): `Plane.at(face)`, `plane.host(face)`, `drafts.dissociate()`, `Part.from_selection(…)`,
+  `part.explode()`, and the typed words as `lapin.cmd("LINE", "0,0", "@3,0", "")` for users who think in commands; the recorder
+  records the engine calls as now.
+- **MCP**: the vocabulary listed as one resource, so a model can say "draw a 3 × 2 rectangle on the face of that wall and extrude
+  it 200" in the same words a user types (docs/plan-mcp-small-models.md's command graph gains the words).
+- **Visual graphs**: nodes for Work plane (face, three points, offset), Save as part and Explode come from the catalogue as every
+  command node does.
+
+### 4.9 IFC, large models, upgrades and stages (decision 3808)
+
+- **IFC.** Nothing new is exported. Drafts stay `IfcAnnotation`; Studio solids and parts are written as today (bodies, the part's
+  type with an `IfcRepresentationMap` and its placed parts as `IfcMappedItem`, the recipe in `Lapin_Intent`, never a `Pset_`
+  name). A plane's host and a sweep's `pathRef` are Lapin's design intent and ride in `Lapin_Intent` of the solid they shape; the
+  reference planes themselves are not IFC objects (as now). An import reproduces the file: nothing of this is added to imported
+  elements.
+- **Large models.** No new element kind. A hosted plane follows its host through a reverse index (planes by host id, built once
+  per command), never a scan of every plane per element; the auto plane's face under the cursor uses the 3D view's existing
+  pick (one ray, throttled to the frame) and asks `studio.faceAt` only when the face changes. `pnpm perf:guard` before U2 and U4.
+- **Upgrades.** None needed: new attributes are optional (absent `host` is a free plane, absent `pathRef` a copied path), tool ids
+  stay, saved interfaces keep working. The duplicated planes of Pick a face are cleaned by the user (Purge), never automatically.
+- **Curves.** Arcs, circles and bulges stay exact in drafts, sketches and part sketches; chords only where drawn or built, by
+  `Lapin.Geometry/Chords` (the one rule).
+- **User-configurable.** The vocabulary's aliases are the user's too (decision 473's own aliases, now listed beside Lapin's in the
+  Commands page, exportable with the shortcuts); a user's word for a command never removes Lapin's.
+
+## 5. Interface, step by step
+
+**Drawing in 3D (U1–U3).** Studio → Line (or `L`, `LINE`, `Line`, `KL`): the chip says *Work plane: auto*. The cursor passes over a
+wall's face: the face lights, the chip says *Wall 12, right face*. First click: the plane is that face's (made or found). The
+cursor shows the CAD snap and, with Direct input on, the inference (red/green axes in the plane); `3` Enter draws 3 m along the
+cursor; `C` closes. The closed loop gets the push/pull arrow; `0.2` Enter makes a 200 mm solid. Esc with no command: the plane goes
+back to auto.
+
+**A named plane (U2, U4).** `CPLANE` → `Face` on a wall → the plane is named *Wall 12 right face* and hosted by it. Drawing
+on it, then moving the wall 1 m: the sketch and its solid move with it. Selecting the solid, Properties → Hosted on: *Wall 12 right
+face* → **Let go**: the next move of the wall leaves it. **Host on…** a slab's top: refused (3.2 m off), or `Project`.
+
+**Saving as a part (U7).** Select two solids and a drafted hole, `SAVEPART`, name *Bracket*, origin picked at a corner: one placed
+part stands where they were. Tab: the Parts editor, the same Draw and Solids buttons; Finish. `EXPLODEPART` gives the solids back.
+
+## 6. User guide and scenes
+
+- New page **Commands and work planes** (`docs/user/commands.md`, `docs/user/ro/commands.md`): the vocabulary table generated from
+  the catalogue, typed input, the auto and named work planes, hosted and free, Direct input. Scene `commands-work-plane`: a line on
+  a wall's face by the auto plane, a named plane moved and its sketch following, Let go.
+- Updated: `drafting.md` (Rhino words, Constraints group on Draft, Make driving), `studio.md` (the Draw and Work plane groups,
+  Direct input, Sweep along edges), `studio-parts.md` (Save as part, Explode part, the same tools in the editor),
+  `sketch-constraints.md` (where each place keeps constraints, Record constraints, Drag free), each in Romanian too. Scenes
+  `studio`, `studio-part`, `sketch-constraints` retaken; new `save-as-part`.
+- A scene that drives a button removed from the ribbon fails (the guide's rule), so each stage updates its scenes in the same
+  commit.
+
+## 7. Tests
+
+- UI (vitest): `vocabulary.test.ts` (every word, Rhino and AutoCAD, starts its command; a clash keeps the older meaning; the old
+  tool ids start the same command), `autoPlane.test.ts` (the first point's face chooses the plane; Shift keeps the last; the level
+  in empty space; Esc returns to auto), `direct.test.ts` extended (Direct input on and off give the same drafts for the same clicks).
+- Engine (xUnit): `PlaneHostTests` (a plane on a wall's face follows a move, a turn and a thickness change; a face lost keeps the
+  plane with a Problem; one undo step), `DissociateTests` (let go, the plane moved, the drafts stay; re-host within 1 mm; refused
+  3.2 m off; projected), `SweepPathRefTests` (a sweep along a slab's edges follows the slab's outline change), `PartFromSelectionTests`
+  (an extrusion with a fillet step and a subtracted cylinder becomes a part of two bodies, join and cut, with the same volume
+  within 1 mm³; a wall and its window become members; the GlobalId kept; explode gives the same volumes back; undo),
+  `PurgePlanesTests` (a plane with drafts, a host or a lock is never listed).
+
+## 8. Stages
+
+Smallest useful first; each on its own branch, merged when its tests (and `pnpm perf:guard` where marked) pass.
+
+- **U1. One vocabulary.** Rhino words as aliases; the Studio Sketch buttons and their shortcuts start the same commands as
+  Draft's in every view; the suggester shows a command's other words; `HELP <word>`; the Commands guide page from the table; the
+  vocabulary in the catalogue. Interface only. Answers darlie's command line.
+- **U2. The auto work plane and CPLANE.** The first point's face chooses the plane for every drawing command in 3D; Draft3D's
+  Pick a face through `studio.onFace` (no new planes per click); `CPLANE` with its options; one chip; `view.planeAt`; Purge
+  unused planes; `ElevationPlaneNow` everywhere. `perf:guard`. Answers darlie's work planes.
+- **U3. Direct input as a style.** SketchUp's inference and typed value as a switch over the same commands; the push/pull arrow
+  after a closed shape in 3D; the Studio ribbon's Draw and Work plane groups. The direct tools' code becomes the style's.
+- **U4. Hosted and free.** Planes hosted by faces, following their element; Dissociate, Re-host, Project; the Properties row for
+  drafts, solids, planes and (through `element.lockTo`) elements. `perf:guard`. Answers benlungu.
+- **U5. 3D commands everywhere.** Extrude, Revolve, Sweep, Loft with the same prompts in the model and the Parts editor (bodies
+  with New/Join/Cut there); Sweep along picked edges with `pathRef` or a copy.
+- **U6. Constraints where supported.** The Constraints group on Draft and on the shared bar; Make driving / driven; EQ as an
+  `equal` constraint in sketches; Record constraints; Drag free.
+- **U7. Save as part and Explode part.** `studio.partFromSelection`, `studio.explodePart`, the dialog, the guide page and scene.
+  Answers darlie's "select all and save it as a part".
+- **U8 (later).** A rollback bar in the Parts editor shared with Studio solids' steps; Rotate3D and Scale1D; Rhino's `Project`
+  and `Pull` of curves onto faces; history-driven graphs (a graph node per command run, as Rhino's history).
+
+Models (CLAUDE.md): every engine stage (U2's queries, U4, U5, U7) on Opus; the interface, the guide, scenes and translations on
+Sonnet; inventories (which tools start which command, which scenes press the Sketch buttons) on Haiku.
+
+## 9. Answer to the forum (after U1, again after U2 and U4)
+
+After U1: the command words the three places share, with Rhino's names. After U2: the auto work plane and CPLANE. After U4: the
+hosted/free choice, for benlungu. Drafted for Ionuț's approval, in English.
+
+## 10. Open questions for Ionuț
+
+1. **Rhino's words**: added as aliases beside AutoCAD's (proposed), or a switchable "Rhino set" of words as the SketchUp keys are?
+2. **Direct input** in 3D: on by default (proposed: SketchUp users arrive in 3D), or off so 3D behaves as plans do?
+3. **The auto plane**: the face under the first point (proposed), or under the cursor at each point (SketchUp's, which can climb
+   faces mid-line)?
+4. **Face planes hosted by default** (proposed: a sketch on a wall's face moves with the wall), or free unless the user hosts them?
+5. **Dissociate**: drafts and solids move to an unlisted free plane (proposed), or to a listed plane the user can name?
+6. **Purge unused planes**: the user's choice only (proposed), or also offered once when a project with many of Pick a face's
+   planes opens?
+7. **Save as part's origin and axes**: a picked point and the active work plane (proposed), or always the world's axes at the
+   selection's lowest corner?
+8. **One Draw group on both tabs** (proposed), or should Studio keep only 3D buttons and send drawing to the Draft tab?
+9. **Record constraints in plain Draft**: off by default (proposed), or on as in sketches?
+10. **Sweep along picked edges**: live by default (proposed, Revit's), or a copy by default (Rhino's), the other a keyword?
+11. **Visual graphs**: should a command typed on the command line be recordable as a graph node (Rhino's history), or stay in
+    Python's recorder only?

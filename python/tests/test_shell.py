@@ -46,6 +46,11 @@ class _Fake:
 
 
 class ShellTests(unittest.TestCase):
+    def test_the_source_solid_is_asked_for_by_its_own_query(self):
+        fake = _Fake()
+        Shell("s1", lambda: fake).body()
+        self.assertEqual(fake.asked[-1], ("query", "architecture.shellBody", {"id": "s1"}))
+
     def test_a_shell_is_found_by_name_and_reads_its_footprints_per_storey(self):
         fake = _Fake()
         shells = Shells(lambda: fake)
