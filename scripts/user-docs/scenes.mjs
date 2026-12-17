@@ -8815,9 +8815,9 @@ export const scenes = [
       await t.tool('mep.detour');
       for (const [x, y] of [at(0.3), at(0.65), [at(0.65)[0] + side[0], at(0.65)[1] + side[1]]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(300); }
       await t.keys('Escape');
-      // The run's hosts are rebuilt with it (their provision openings), so the new route comes in a moment later.
+      // The run's hosts are rebuilt with it (their provision openings), so the new route comes in a moment later (up to 20 s: the first scene of a worker runs cold).
       let after = (await t.nodes()).find((n) => n.id === r.runId);
-      for (let i = 0; i < 50 && after.props.points.length === pts.length; i++) { await t.wait(100); after = (await t.nodes()).find((n) => n.id === r.runId); }
+      for (let i = 0; i < 200 && after.props.points.length === pts.length; i++) { await t.wait(100); after = (await t.nodes()).find((n) => n.id === r.runId); }
       t.expect(after.props.points.length === pts.length + 4, `the detour adds four corners (${pts.length} → ${after.props.points.length})`);
       await select(t, r.runId);
       await t.wait(500);
