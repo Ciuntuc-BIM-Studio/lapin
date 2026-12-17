@@ -245,6 +245,26 @@ public static class ConcreteDesign
     public static double ControlPerimeter1(double b, double h, double d) => 2 * (b + h) + 4 * Math.PI * d;
 
     /// <summary>
+    /// The loaded perimeter u0 and the basic control perimeter u1 of an edge column (6.4.2(4) and Figure 6.15, 6.4.5(3)):
+    /// the control perimeter at 2d is cut by the slab's edge, so only its part inside the slab counts — three sides of the loaded
+    /// area's face (c2 along the edge, c1 up each side) and the two quarter arcs of radius 2d, u1 = c2 + 2 c1 + 2πd; and u0 is the
+    /// face perimeter there, c2 + 2 × 1.5d at most, since beyond 1.5d from the face the stress has spread, so
+    /// u0 = min(c2 + 2 c1, c2 + 3d) (6.4.5(3)); c1 is the column's side perpendicular to the free edge and c2 the side along it.
+    /// </summary>
+    /// <param name="loaded1">The column's own side across the edge when it stands back from it; c1 when flush. u0 takes the loaded
+    /// area's own sides, the control perimeter the setback ones.</param>
+    /// <param name="loaded2">The column's own side along the edge when it stands back from it; c2 when flush.</param>
+    public static (double U0, double U1) EdgePerimeters(double c1, double c2, double d, double? loaded1 = null, double? loaded2 = null) =>
+        (Math.Min((loaded2 ?? c2) + 2 * (loaded1 ?? c1), (loaded2 ?? c2) + 3 * d), c2 + 2 * c1 + 2 * Math.PI * d);
+
+    /// <summary>
+    /// The same for a corner column (6.4.2(4) and Figure 6.15): two sides of the loaded area's face, c1 and c2, and one quarter arc
+    /// of radius 2d, u1 = c1 + c2 + πd; and u0 = min(c1 + c2, 3d) (6.4.5(3)), the two faces 1.5d each at most.
+    /// </summary>
+    public static (double U0, double U1) CornerPerimeters(double c1, double c2, double d, double? loaded1 = null, double? loaded2 = null) =>
+        (Math.Min((loaded1 ?? c1) + (loaded2 ?? c2), 3 * d), c1 + c2 + Math.PI * d);
+
+    /// <summary>
     /// k of 6.4.3's general expression for β, by the column's sides c1/c2, c1 being the side parallel to the eccentricity
     /// (Table 6.1): 0.45, 0.60, 0.70 and 0.80 at 0.5, 1, 2 and 3, linear between and held below 0.5 and above 3.
     /// </summary>
@@ -295,8 +315,36 @@ public static class ConcreteDesign
     /// </summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
         double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        => PunchingAt(u0, u0 + 4 * Math.PI * d, d, vEd, beta, asx, asy, c, sigmaCp);
+
+    /// <summary>
+    /// Punching shear at an edge column whose loaded area is the rectangle c1 × c2, c1 its side perpendicular to the slab's free
+    /// edge and c2 the one along it (6.4.2(4), Figure 6.15): its basic control perimeter and the rest as
+    /// <see cref="PunchingAt(double, double, double, double, double, double, double, ConcreteValues, double)"/>.
+    /// </summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingEdge(
+        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var u1 = u0 + 4 * Math.PI * d;
+        var (u0, u1) = EdgePerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>The same at a corner column (6.4.2(4), Figure 6.15), its two free sides c1 and c2.</summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingCorner(
+        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
+    {
+        var (u0, u1) = CornerPerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>
+    /// The same at a column of any position whose loaded perimeter is <paramref name="u0"/> and whose <em>basic</em> control
+    /// perimeter is <paramref name="u1"/>: u0 + 4πd at an interior column, the edge or corner control perimeter of 6.4.2(4)
+    /// (Figure 6.15) at an edge or a corner one. Both stresses take the same β and d.
+    /// </summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingAt(
+        double u0, double u1, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+    {
         var fck = c.FckMpa;
         var k = Math.Min(2, 1 + Math.Sqrt(0.2 / d));
         var rhoL = Math.Min(0.02, Math.Sqrt(asx / d * (asy / d)));
@@ -341,8 +389,8 @@ public static class ConcreteDesign
         double FywdEf, double Uout, double First, double Last, double Sr, int Perimeters, double Asw, double AswMin,
         double StInner, double StOuter, double VRdcs)
     {
-        /// <summary>The outermost perimeter's own length (m), u0 + 2πx at <see cref="Last"/>: where the links stop.</summary>
-        public double ULast(double u0) => u0 + 2 * Math.PI * Last;
+        /// <summary>The outermost perimeter's own length (m): where the links stop, u(last) in the column's own shape.</summary>
+        public double ULast { get; init; }
     }
 
     /// <summary>
@@ -357,16 +405,50 @@ public static class ConcreteDesign
 
     /// <summary>The same for a loaded area of any convex plan whose perimeter is <paramref name="u0"/> (a circle's πD).</summary>
     public static PunchingLinks? PunchingReinforcement(double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        => PunchingReinforcementAt(u0, u0 + 4 * Math.PI * d, x => u0 + 2 * Math.PI * x, d, vEd, beta, asx, asy, c, sigmaCp);
+
+    /// <summary>
+    /// The same at an edge column, c1 × c2 with c1 its side perpendicular to the slab's free edge (6.4.2(4), Figure 6.15): its
+    /// basic control perimeter and the rest as <see cref="PunchingReinforcementAt"/>.
+    /// </summary>
+    public static PunchingLinks? PunchingReinforcementEdge(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var r = Punching(u0, d, vEd, beta, asx, asy, c, sigmaCp);
+        var (u0, u1) = EdgePerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingReinforcementAt(u0, u1, x => c2 + 2 * c1 + Math.PI * x, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>The same at a corner column (6.4.2(4), Figure 6.15), its two free sides c1 and c2.</summary>
+    public static PunchingLinks? PunchingReinforcementCorner(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
+    {
+        var (u0, u1) = CornerPerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingReinforcementAt(u0, u1, x => c1 + c2 + Math.PI * x / 2, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>
+    /// The punching shear reinforcement 6.4.5 asks for at a column whose loaded perimeter is <paramref name="u0"/>, whose control
+    /// perimeter is <paramref name="u1"/> and whose perimeter at a distance x from the loaded area's face is
+    /// <paramref name="perimeterAt"/>: at an interior column u1 + 2πx, at an edge column the shape cut by the free edge, whose two
+    /// quarter arcs are the only part that grows (πx, 6.4.2(4) Figure 6.15), and at a corner one its one quarter arc (πx/2). uout is a
+    /// perimeter, so the distance at which the shape reaches it is that function's inverse (6.4.5(4)).
+    /// </summary>
+    public static PunchingLinks? PunchingReinforcementAt(double u0, double u1, Func<double, double> perimeterAt, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+    {
+        var r = PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
         // A slab in so much tension that σcp takes vRd,c to nought has no uout (eq. 6.54 divides by it): no layout is designed and
         // the check fails on vEd over vRd,c.
         if (!(r.VEd1 > r.VRdc) || r.VEd0 > r.VRdMax || r.VRdc <= 1e-9) return null;
         // fywd,ef's 250 + 0.25 d takes d in mm; the 250 and the 0.25 are the norm's own (6.4.5(1)), not a profile's.
         var fywdEf = Math.Min(250 + 0.25 * d * 1000, c.Fyd / 1000);
         var uout = beta * vEd / (r.VRdc * d);
-        // uout is a length, so the perimeter it describes stands (uout − u0)/2π from the column's face (6.4.2(1)'s own u = u0 + 2πx).
-        var last = Math.Max(d / 2, (uout - r.U0) / (2 * Math.PI) - c.Ndp.PunchK * d);
+        // uout is a length: the rings stand at the distance where the column's own shape reaches it (6.4.2(1)'s u = u0 + 2πx at an
+        // interior column), found by halving the interval — the shape only grows as it moves out.
+        double lo = 0, hi = Math.Max(1, uout);
+        for (var i = 0; i < 200 && hi - lo > 1e-12; i++)
+        {
+            var mid = (lo + hi) / 2;
+            if (perimeterAt(mid) < uout) lo = mid; else hi = mid;
+        }
+        var last = Math.Max(d / 2, (lo + hi) / 2 - c.Ndp.PunchK * d);
         var first = d / 2;
         var srMax = 0.75 * d;
         // A zone thinner than one spacing (a slab only just over vRd,c at u1) still takes the two perimeters 9.4.3(1) asks for,
@@ -381,7 +463,7 @@ public static class ConcreteDesign
         // Eq. 9.11's (1.5 sin α + cos α) is 1.5 for vertical legs.
         var aswMin = c.Ndp.RhoWMin * Math.Sqrt(c.FckMpa) / c.FykMpa * sr * stInner / 1.5;
         var vRdcs = 0.75 * r.VRdc + 1.5 * asw * fywdEf * 1000 / (sr * r.U1);
-        return new PunchingLinks(fywdEf, uout, first, last, sr, n, asw, aswMin, stInner, 2 * d, vRdcs);
+        return new PunchingLinks(fywdEf, uout, first, last, sr, n, asw, aswMin, stInner, 2 * d, vRdcs) { ULast = perimeterAt(last) };
     }
 
     /// <summary>

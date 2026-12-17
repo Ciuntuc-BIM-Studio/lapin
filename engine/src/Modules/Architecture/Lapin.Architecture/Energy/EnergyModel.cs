@@ -7,7 +7,7 @@ using Lapin.Platform;
 namespace Lapin.Architecture.Energy;
 
 /// <summary>A layer's material as the energy model writes it: its thickness (m), λ (W/mK), ρ (kg/m³), c (J/kgK), R (m²K/W), and where each came from.</summary>
-/// <remarks><see cref="Source"/>: material (the material's own λ), indicative (Lapin's by its name), air (an unventilated cavity, R only), none (no λ: missing).
+/// <remarks><see cref="Source"/>: declared (the R declared for the layer in its build-up, λ = d/R; PR #247), material (the material's own λ), indicative (Lapin's by its name), air (an unventilated cavity, R only), none (no λ: missing).
 /// <see cref="MassIndicative"/>: ρ and c are Lapin's indicative ones by name; both null: none known (written without mass).</remarks>
 public sealed record EnergyMaterial(string Id, string Name, string? MaterialId, double Thickness, double? Lambda, double? Density, double? SpecificHeat, double? R,
     string Source, string? As, bool MassIndicative)
@@ -420,16 +420,27 @@ public sealed class EnergyModel
 
         // ── constructions
 
-        sealed record LayerIn(string Name, string? MaterialId, double Thickness);
+        /// <summary>A layer as a construction takes it: its name, material, thickness (m) and the R declared for it in its build-up (m²K/W; null: d/λ; PR #247).</summary>
+        sealed record LayerIn(string Name, string? MaterialId, double Thickness, double? Declared = null);
+
+        /// <summary>The layers of an element's own layer set (through its usage), by index, as the bands of <c>Section</c> name them; empty without one.</summary>
+        IReadOnlyList<MaterialLayer> SetLayers(Entity e) =>
+            LayerSets.UsageOf(m, e.Id) is { } u && Layers.ReadUsage(u) is { } usage && m.Get(usage.ForLayerSet) is { } set ? Layers.Read(set) : [];
+
+        /// <summary>The R declared for the layer at <paramref name="index"/> (PR #247, issue #124), as Thermal takes it over d/λ; null without one.</summary>
+        static double? DeclaredAt(IReadOnlyList<MaterialLayer> layers, int index) =>
+            index >= 0 && index < layers.Count && layers[index].ThermalResistance is { } r && r > 0 ? r : null;
 
         string WallConstruction(Entity wall, Vec2 at, Vec2 n, string caseId)
         {
-            var bands = Lapin.Architecture.Walls.Section(m, wall).Where(b => b.To - b.From > 1e-9).OrderBy(b => b.From).ToList();
+            // A layer of no thickness with a declared R (a membrane) counts, as in Thermal.
+            var own = SetLayers(wall);
+            var bands = Lapin.Architecture.Walls.Section(m, wall).Where(b => b.To - b.From > 1e-9 || DeclaredAt(own, b.Index) != null).OrderBy(b => b.From).ToList();
             var c = PathCurve.Of(wall);
             // The outward normal along the wall's left (+y): the far side is its last band, so outside to inside runs from it back.
             var t = Math.Clamp(c.Project(at), 0, c.Length);
             if (Vec2.Dot(n, c.TangentAt(t).Perp) > 0) bands.Reverse();
-            var layers = bands.Select(b => new LayerIn(b.Name, b.Material, b.To - b.From)).ToList();
+            var layers = bands.Select(b => new LayerIn(b.Name, b.Material, b.To - b.From, DeclaredAt(own, b.Index))).ToList();
             return Construction(wall, layers, caseId, "wall", NameOf(wall));
         }
 
@@ -443,7 +454,7 @@ public sealed class EnergyModel
                 return MissingConstruction;
             }
             var flow = Thermal.Cases.First(x => x.Id == caseId).Flow;
-            var key = $"{caseId}|{string.Join(";", layers.Select(l => $"{l.MaterialId ?? l.Name}:{Math.Round(l.Thickness, 5):R}"))}";
+            var key = $"{caseId}|{string.Join(";", layers.Select(l => $"{l.MaterialId ?? l.Name}:{Math.Round(l.Thickness, 5):R}:{l.Declared:R}"))}";
             if (constructions.TryGetValue(key, out var have)) return have.Id;
             var (rsi, rse, own) = Thermal.Resistances(m, caseId);
             var ids = new List<string>();
@@ -452,7 +463,7 @@ public sealed class EnergyModel
             var indicative = !own;
             foreach (var l in layers)
             {
-                if (l.Thickness <= 1e-9) continue;
+                if (l.Thickness <= 1e-9 && l.Declared == null) continue;
                 var mat = Material(element, l, flow, name);
                 ids.Add(mat.Id);
                 if (mat.R is { } r) sum += r; else missing = true;
@@ -469,22 +480,24 @@ public sealed class EnergyModel
         {
             var mat = l.MaterialId != null ? m.Get(l.MaterialId) : null;
             var name = mat?.Name is { Length: > 0 } mn ? mn : l.Name;
-            var key = $"{l.MaterialId ?? l.Name}|{Math.Round(l.Thickness, 5):R}|{flow}";
+            var key = $"{l.MaterialId ?? l.Name}|{Math.Round(l.Thickness, 5):R}|{flow}|{l.Declared:R}";
             if (materials.TryGetValue(key, out var have)) return have;
             double? lambda = null, r = null;
             string source;
             string? what = null;
-            if (Thermal.OwnLambda(mat) is { } own) (lambda, source) = (own, "material");
+            // A declared R (PR #247) wins over d/λ, as in Thermal: written with the conductivity it implies (d/R), so a writer
+            // that takes thickness and conductivity gets the same R; a layer of no thickness is R alone.
+            if (l.Declared is { } declared) (r, source, lambda) = (declared, "declared", l.Thickness > 1e-9 ? l.Thickness / declared : null);
+            else if (Thermal.OwnLambda(mat) is { } own) (lambda, source) = (own, "material");
             else if (Thermal.IsAir(mat?.Name) || Thermal.IsAir(l.Name)) (r, source, what) = (Thermal.AirResistance(l.Thickness, flow), "air", "unventilated air layer");
             else if (Thermal.UsesIndicative(m) && (Thermal.IndicativeLambda(mat?.Name) ?? Thermal.IndicativeLambda(l.Name)) is { } ind) (lambda, source, what) = (ind.Lambda, "indicative", ind.As);
             else source = "none";
-            if (lambda is { } lv) r = l.Thickness / lv;
+            if (source != "declared" && lambda is { } lv) r = l.Thickness / lv;
             double? rho = null, cp = null;
             var massIndicative = false;
             if (source != "air")
             {
-                (rho, cp) = (OwnNumber(mat, "Pset_MaterialCommon.MassDensity", "MassDensity", "Density", "ρ", "rho"),
-                    OwnNumber(mat, "Pset_MaterialThermal.SpecificHeatCapacity", "SpecificHeatCapacity", "Specific heat", "c"));
+                (rho, cp) = (OwnNumber(mat, "Pset_MaterialCommon.MassDensity", "MassDensity", "Density", "ρ", "rho"), OwnNumber(mat, Thermal.SpecificHeatKeys));
                 if ((rho == null || cp == null) && IndicativeMass(what ?? (Thermal.IndicativeLambda(mat?.Name) ?? Thermal.IndicativeLambda(l.Name))?.As) is { } im && Thermal.UsesIndicative(m))
                 {
                     massIndicative = true;
@@ -587,7 +600,9 @@ public sealed class EnergyModel
             else
             {
                 // Outside to inside: from the floor's underside up to the room.
-                var layers = Slabs.Section(m, slab).Where(l => l.To - l.From > 1e-9).OrderBy(l => l.From).Select(l => new LayerIn(l.Name, l.Material, l.To - l.From)).ToList();
+                var own = SetLayers(slab);
+                var layers = Slabs.Section(m, slab).Where(l => l.To - l.From > 1e-9 || DeclaredAt(own, l.Index) != null).OrderBy(l => l.From)
+                    .Select(l => new LayerIn(l.Name, l.Material, l.To - l.From, DeclaredAt(own, l.Index))).ToList();
                 con = Construction(slab, layers, caseId, "floor", NameOf(slab));
             }
             if (holes > 0) Tell("note", rooms[model.Spaces.IndexOf(s)].Id, s.Name, "A floor or roof with an island in it: written whole, the island not taken out.");
@@ -643,7 +658,8 @@ public sealed class EnergyModel
                 var contour = Slabs.Contour(slab);
                 if (contour.Count < 3 || !Polygon2.Contains(contour, p)) continue;
                 (best, bestBottom) = (slab, bottom);
-                layers = [.. section.Where(l => l.To - l.From > 1e-9).OrderByDescending(l => l.To).Select(l => new LayerIn(l.Name, l.Material, l.To - l.From))];
+                var own = SetLayers(slab);
+                layers = [.. section.Where(l => l.To - l.From > 1e-9 || DeclaredAt(own, l.Index) != null).OrderByDescending(l => l.To).Select(l => new LayerIn(l.Name, l.Material, l.To - l.From, DeclaredAt(own, l.Index)))];
             }
             foreach (var roof in m.OfClass(IfcClass.Roof))
             {

@@ -165,7 +165,7 @@ public static class FinishLayers
         {
             var name = $"{type.Name} + {finish.Material}";
             finished = m.OfClass(IfcClass.WallType).FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase)
-                && string.Join("|", LayerSets.LayersOf(m, t.Id).Select(l => Key(new LayerSpec(m.Get(l.Material)?.Name ?? "", l.Thickness, l.Core)))) == signature)
+                && string.Join("|", LayerSets.LayersOf(m, t.Id).Select(l => Key(new LayerSpec(m.Get(l.Material)?.Name ?? "", l.Thickness, l.Core, ThermalResistance: l.ThermalResistance)))) == signature)
                 ?? WallTypes.Create(edit, name, layers, lintels: type.Attrs["lintels"]?.DeepClone() ?? ForeignElements.NoLintel.ToJson());
             ctx.TypeIds[key] = finished.Id;
             ctx.CreatedTypes.Add(finished.Id);
@@ -181,5 +181,6 @@ public static class FinishLayers
         }
     }
 
-    static string Key(LayerSpec l) => $"{l.Material}:{l.Thickness}:{l.Core}";
+    /// <summary>A layer as reuse compares it: material, thickness, core and its declared R (PR #247: a type whose layers lack it is another type).</summary>
+    static string Key(LayerSpec l) => $"{l.Material}:{l.Thickness}:{l.Core}:{l.ThermalResistance?.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}";
 }

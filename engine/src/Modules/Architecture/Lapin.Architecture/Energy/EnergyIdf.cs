@@ -88,7 +88,7 @@ public static class EnergyIdf
         {
             var name = names.Take(m.Thickness > 0 ? $"{m.Name} {Math.Round(m.Thickness * 1000, 1).ToString(CultureInfo.InvariantCulture)}mm" : m.Name);
             matName[m.Id] = name;
-            if (m.Source != "material" || m.MassIndicative) o.Append($"! {Clean(m.Name)}: {(m.Source switch { "indicative" => $"λ indicative (as {m.As})", "air" => "unventilated air layer, R indicative (EN ISO 6946 Table 8)", "none" => "no λ known", _ => "own λ" })}{(m.MassIndicative ? ", ρ and c indicative" : "")}.\n");
+            if (m.Source != "material" || m.MassIndicative) o.Append($"! {Clean(m.Name)}: {(m.Source switch { "declared" => "R declared for the layer, conductivity = thickness ÷ R", "indicative" => $"λ indicative (as {m.As})", "air" => "unventilated air layer, R indicative (EN ISO 6946 Table 8)", "none" => "no λ known", _ => "own λ" })}{(m.MassIndicative ? ", ρ and c indicative" : "")}.\n");
             if (m.Air) Obj("Material:AirGap", (name, "Name"), (N(m.R ?? 0.18), "Thermal Resistance {m2-K/W}"));
             else if (m.Thickness <= 0 || m.NoMass)
                 Obj("Material:NoMass", (name, "Name"), ("MediumRough", "Roughness"), (m.R is { } r ? N(Math.Max(r, 0.001)) : "", "Thermal Resistance {m2-K/W}"), ("0.9", "Thermal Absorptance"), ("0.7", "Solar Absorptance"), ("0.7", "Visible Absorptance"));

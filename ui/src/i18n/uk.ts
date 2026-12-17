@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Заявлений термічний опір R цього шару (m²K/W) для виробу, що продається з таким значенням при своїй товщині (плита, мембрана): у значенні U він має перевагу над d/λ; порожньо: d/λ",
+  "Declared R": "Заявлений R",
+  "declared R": "заявлений R",
+  "Specific heat capacity (J/(kg·K))": "Питома теплоємність (J/(kg·K))",
+  "Water vapour resistance factor": "Коефіцієнт опору дифузії водяної пари",
+  "Equivalent air layer thickness sd = μ·d (m)": "Еквівалентна товщина шару повітря sd = μ·d (m)",
+  "Specific heat capacity c": "Питома теплоємність c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Межі цього поверху не вдається прочитати: див. проблеми оболонки.",
   // The shell's attic in the Rooms step (decision 3772).
@@ -15022,6 +15030,9 @@ export const UK: Record<string, string> = {
   "No cut through the wall's mesh: not checked.": "Немає перерізу крізь сітку стіни: не перевірено.",
   "Set of factors": "Набір коефіцієнтів",
   "CR 0-2012 (Romania)": "CR 0-2012 (Румунія)",
+  "CTE DB SE (Spain)": "CTE DB SE (Іспанія)",
+  "Earth pressure": "Тиск ґрунту",
+  "Water pressure": "Тиск води",
   "EN 1990 Annex A1, recommended": "EN 1990, додаток A1, рекомендований",
   "Partial factor of an unfavourable permanent action": "Частковий коефіцієнт несприятливого постійного впливу",
   "Partial factor of a favourable permanent action": "Частковий коефіцієнт сприятливого постійного впливу",
@@ -15047,6 +15058,7 @@ export const UK: Record<string, string> = {
   "Seismic (with AEd)": "Сейсмічна (з AEd)",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "Коефіцієнт для кожного випадку, який вона бере; порожнє поле виключає випадок. Граничні та особливі комбінації потрапляють до граничної обвідної та перевірок, комбінації придатності до експлуатації — до своїх обвідних (характеристична також до перевірок прогинів); сейсмічна — це її коефіцієнти ± AEd, коли задано сейсмічні параметри.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "Орієнтовно: CR 0-2012 (γG 1.35, γQ 1.5 за його таблицею 7.2, ψ за його таблицею 7.1: сніг 0.7, 0.5, 0.4; вітер 0.7, 0.2, 0).",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "Орієнтовно: CTE DB SE (Іспанія), його таблиці 4.1 та 4.2: γG 1.35 при несприятливому та 0.80 при сприятливому впливі, γQ 1.5, ψ за його таблицею (сніг для ділянок до 1000 m; вітер 0.6, 0.5, 0); тиск ґрунту 1.35 та 0.70 і тиск води 1.20 та 0.90 для постійних випадків цих видів.",
   "Edition of the rules": "Редакція норм",
   "The edition the values were read from: rules change, so a pack names the one it follows": "Редакція, з якої взято значення: норми змінюються, тому пакет вказує ту, якої дотримується",
   "Sources, one a line": "Джерела, по одному в рядку",
@@ -19649,7 +19661,10 @@ export const UK_PATTERNS: Language['patterns'] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Орієнтовно: EN 1990, додаток A1, рекомендовані значення, з власними коефіцієнтами проєкту: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Орієнтовно: CR 0-2012, з власними коефіцієнтами проєкту: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Орієнтовно: CTE DB SE (Spain), з власними коефіцієнтами проєкту: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `Використані норми не мають набору коефіцієнтів „${m[1]}”: комбінації беруть ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” — це ${m[2] === 'earth' ? 'тиск ґрунту' : 'тиск води'}: γ ${m[3]} при несприятливому та ${m[4]} при сприятливому впливі (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” — це ${m[2] === 'earth' ? 'тиск ґрунту' : 'тиск води'}, і ${m[3]} не дає для нього власних коефіцієнтів: береться γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `Орієнтовно: ${m[1]}, значення норм: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; перевірте їх за чинною редакцією самостійно.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `Клас безпеки ${m[1]}: γd ${m[2]} на несприятливі впливи комбінацій граничного стану несучої здатності (сприятливі постійні зберігають γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `У наборі немає класу безпеки „${m[1]}”: γd 1.`],

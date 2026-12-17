@@ -12,6 +12,14 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "この層の公称熱抵抗 R（m²K/W）。その厚さでの値が表示された製品（ボード、メンブレン）用：U 値では d/λ より優先されます。空欄：d/λ",
+  "Declared R": "公称 R",
+  "declared R": "公称 R",
+  "Specific heat capacity (J/(kg·K))": "比熱容量（J/(kg·K)）",
+  "Water vapour resistance factor": "水蒸気拡散抵抗係数",
+  "Equivalent air layer thickness sd = μ·d (m)": "等価空気層厚さ sd = μ·d（m）",
+  "Specific heat capacity c": "比熱容量 c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "このフロアの境界を読み取れません:シェルの問題を参照してください。",
   // The shell's attic in the Rooms step (decision 3772).
@@ -15216,6 +15224,9 @@ export const JA: Record<string, string> = {
   "No cut through the wall's mesh: not checked.": "壁のメッシュを貫く切断がありません：未検討。",
   "Set of factors": "係数セット",
   "CR 0-2012 (Romania)": "CR 0-2012（ルーマニア）",
+  "CTE DB SE (Spain)": "CTE DB SE（スペイン）",
+  "Earth pressure": "土圧",
+  "Water pressure": "水圧",
   "EN 1990 Annex A1, recommended": "EN 1990 附属書A1、推奨値",
   "Partial factor of an unfavourable permanent action": "不利な永続作用の部分係数",
   "Partial factor of a favourable permanent action": "有利な永続作用の部分係数",
@@ -15241,6 +15252,7 @@ export const JA: Record<string, string> = {
   "Seismic (with AEd)": "耐震（AEdあり）",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "各ケースに掛ける係数。空欄のケースは除外されます。終局と偶発の組み合わせは終局包絡と検討に、使用限界の組み合わせはそれぞれの包絡に入ります（特性組み合わせはたわみの検討にも）。耐震の組み合わせは、耐震パラメータが指定されるとその係数 ± AEdになります。",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "目安：CR 0-2012（γG 1.35、γQ 1.5は表7.2、ψは表7.1：積雪 0.7、0.5、0.4、風 0.7、0.2、0）。",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "目安：CTE DB SE（スペイン）。その表 4.1 と 4.2：γG 不利な側 1.35、有利な側 0.80、γQ 1.5、ψ はその表による（積雪は標高1000 mまでの敷地、風 0.6、0.5、0）、土圧 1.35 と 0.70、水圧 1.20 と 0.90（これらの種類の永続ケース）。",
   "Edition of the rules": "規定の版",
   "The edition the values were read from: rules change, so a pack names the one it follows": "値の読み取り元の版：規定は改定されるため、パックは準拠する版を明示する",
   "Sources, one a line": "出典（1行に1件）",
@@ -19993,7 +20005,10 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `参考値：EN 1990 Annex A1 の推奨値、プロジェクト固有の係数付き：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}。`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `参考値：CR 0-2012、プロジェクト固有の係数付き：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}。`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `参考値：CTE DB SE (Spain)、プロジェクト固有の係数付き：γG,sup ${m[1]}、γG,inf ${m[2]}、γQ ${m[3]}。`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `使用中のルールには係数セット「${m[1]}」がありません。組合せは ${m[2]} を使用します。`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `「${m[1]}」は${m[2] === 'earth' ? '土圧' : '水圧'}です：不利な側 γ ${m[3]}、有利な側 ${m[4]}（${m[5]}）。`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `「${m[1]}」は${m[2] === 'earth' ? '土圧' : '水圧'}ですが、${m[3]} には専用の係数がなく、γG を使います。`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `参考値：${m[1]}、ルールの値：γG,sup ${m[2]}、γG,inf ${m[3]}、γQ ${m[4]}。有効な版との照合はご自身で行ってください。`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `安全クラス ${m[1]}：終局限界状態の組合せの不利な作用に γd ${m[2]} を適用（有利な永続作用は γG,inf のまま）。`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `セットに安全クラス「${m[1]}」がありません。γd は 1 とします。`],

@@ -142,6 +142,7 @@ public static class GbXml
 
     static string Describe(EnergyMaterial m) => m.Source switch
     {
+        "declared" => $"R declared for the layer in its build-up; the conductivity is thickness ÷ R{(m.MassIndicative ? "; ρ and c indicative (Lapin, by the material's name): check them" : "")}.",
         "indicative" => $"λ indicative (Lapin, as {m.As}){(m.MassIndicative ? "; ρ and c indicative" : "")}: check it.",
         "air" => "Unventilated air layer: R after EN ISO 6946 Table 8 (indicative).",
         "none" => "No thermal conductivity known: give the material its own.",

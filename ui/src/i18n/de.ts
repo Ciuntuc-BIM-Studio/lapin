@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Ein deklarierter Wärmedurchlasswiderstand R dieser Schicht (m²K/W), für ein Produkt, das mit einem solchen Wert bei seiner Dicke verkauft wird (eine Platte, eine Bahn): Er hat im U-Wert Vorrang vor d/λ; leer: d/λ",
+  "Declared R": "Deklariertes R",
+  "declared R": "deklariertes R",
+  "Specific heat capacity (J/(kg·K))": "Spezifische Wärmekapazität (J/(kg·K))",
+  "Water vapour resistance factor": "Wasserdampf-Diffusionswiderstandszahl",
+  "Equivalent air layer thickness sd = μ·d (m)": "Wasserdampfdiffusionsäquivalente Luftschichtdicke sd = μ·d (m)",
+  "Specific heat capacity c": "Spezifische Wärmekapazität c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Die Grenzen dieses Geschosses lassen sich nicht lesen: siehe die Probleme der Hülle.",
   // The shell's attic in the Rooms step (decision 3772).
@@ -8868,6 +8876,9 @@ export const DE: Record<string, string> = {
   // Configurable combinations: the factor set, user combinations, switching off (docs/plan-fem.md §13)
   "Set of factors": "Beiwerte-Satz",
   "CR 0-2012 (Romania)": "CR 0-2012 (Rumänien)",
+  "CTE DB SE (Spain)": "CTE DB SE (Spanien)",
+  "Earth pressure": "Erddruck",
+  "Water pressure": "Wasserdruck",
   "EN 1990 Annex A1, recommended": "EN 1990 Anhang A1, empfohlen",
   "Partial factor of an unfavourable permanent action": "Teilsicherheitsbeiwert einer ungünstigen ständigen Einwirkung",
   "Partial factor of a favourable permanent action": "Teilsicherheitsbeiwert einer günstigen ständigen Einwirkung",
@@ -8893,6 +8904,7 @@ export const DE: Record<string, string> = {
   "Seismic (with AEd)": "Seismisch (mit AEd)",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "Ein Faktor für jeden Lastfall, den sie nimmt; ein leeres Feld lässt den Lastfall weg. Kombinationen der Tragfähigkeit und außergewöhnliche gehen in die Hüllkurve der Tragfähigkeit und in die Nachweise, die der Gebrauchstauglichkeit in ihre Hüllkurven (die charakteristische auch in die Durchbiegungsnachweise); eine seismische ist ihre Faktoren ± AEd, sobald die seismischen Parameter gegeben sind.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "Richtwerte: CR 0-2012 (γG 1.35, γQ 1.5 nach seiner Tabelle 7.2, ψ nach seiner Tabelle 7.1: Schnee 0.7, 0.5, 0.4; Wind 0.7, 0.2, 0).",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "Richtwerte: CTE DB SE (Spanien), seine Tabellen 4.1 und 4.2: γG 1.35 ungünstig und 0.80 günstig, γQ 1.5, ψ nach seiner Tabelle (Schnee für Standorte bis 1000 m; Wind 0.6, 0.5, 0); Erddruck 1.35 und 0.70 und Wasserdruck 1.20 und 0.90 für die ständigen Fälle dieser Art.",
   "Edition of the rules": "Ausgabe der Normen",
   "The edition the values were read from: rules change, so a pack names the one it follows": "Die Ausgabe, aus der die Werte gelesen wurden: Normen ändern sich, deshalb nennt ein Paket die, der es folgt",
   "Sources, one a line": "Quellen, eine pro Zeile",
@@ -13445,7 +13457,10 @@ export const DE_PATTERNS: Language['patterns'] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Richtwerte: EN 1990 Anhang A1, empfohlene Werte, mit den eigenen Beiwerten des Projekts: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Richtwerte: CR 0-2012, mit den eigenen Beiwerten des Projekts: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Richtwerte: CTE DB SE (Spain), mit den eigenen Beiwerten des Projekts: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `Die verwendeten Regeln haben keinen Beiwerte-Satz „${m[1]}”: die Kombinationen nehmen ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” ist ${m[2] === 'earth' ? 'Erddruck' : 'Wasserdruck'}: γ ${m[3]} ungünstig und ${m[4]} günstig (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” ist ${m[2] === 'earth' ? 'Erddruck' : 'Wasserdruck'}, und ${m[3]} gibt dafür keine eigenen Beiwerte an: es nimmt γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `Richtwert: ${m[1]}, Werte der Regeln: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; anhand der gültigen Ausgabe selbst zu prüfen.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `Sicherheitsklasse ${m[1]}: γd ${m[2]} auf die ungünstigen Einwirkungen der Tragfähigkeitskombinationen (die günstigen ständigen behalten γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `Der Satz hat keine Sicherheitsklasse „${m[1]}”: γd 1.`],

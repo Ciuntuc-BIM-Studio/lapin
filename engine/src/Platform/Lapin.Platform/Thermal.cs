@@ -17,14 +17,23 @@ public sealed record ThermalBridgeInput(string? MaterialId, string Name, double?
     public double? Share => Width is { } w && Spacing is { } s && s > 0 ? w / s : Fraction;
 }
 
-/// <summary>One layer as the thermal calculation reads it: its name, its material (an IfcMaterial's id, null when it has none), its thickness (m), the studs bridging it, whether it is the core.</summary>
-public sealed record ThermalLayerInput(string Name, string? MaterialId, double Thickness, ThermalBridgeInput? Bridge = null, bool Core = false);
+/// <summary>One layer as the thermal calculation reads it: its name, its material (an IfcMaterial's id, null when it has none), its thickness (m), the studs bridging it, whether it is the core,
+/// the R declared for it in its build-up (m²K/W; null: d/λ).</summary>
+public sealed record ThermalLayerInput(string Name, string? MaterialId, double Thickness, ThermalBridgeInput? Bridge = null, bool Core = false, double? Declared = null);
 
 /// <summary>A bridged layer's studs worked out: their material, width, spacing and share (the fraction, derived or typed), their λ and its source, their R across the layer, where they come from, whether they are metal (flagged, not computed).</summary>
 public sealed record ThermalBridge(string? Material, string? MaterialId, double? Width, double? Spacing, double? Fraction, bool FractionTyped, double? Lambda, string Source, string? As, double? R, string From, bool Metal);
 
-/// <summary>One layer worked out: its λ (W/mK) and where it came from (material, indicative, air, none, skipped), what Lapin took it for, its R (m²K/W); the studs bridging it.</summary>
-public sealed record ThermalLayer(int Index, string Name, string? Material, string? MaterialId, double Thickness, double? Lambda, string Source, string? As, double? R, ThermalBridge? Bridge = null);
+/// <summary>
+/// One layer worked out: its λ (W/mK) and where its R came from (declared, material, indicative, air, none, skipped), what Lapin took it for, its R (m²K/W);
+/// the studs bridging it; and its material's own density ρ (kg/m³), specific heat capacity c (J/(kg·K)) and water vapour resistance factor μ (one value,
+/// or IFC's upper and lower when they differ), read on every ask, never indicative. sd = μ·d (m), one per μ.
+/// </summary>
+public sealed record ThermalLayer(int Index, string Name, string? Material, string? MaterialId, double Thickness, double? Lambda, string Source, string? As, double? R, ThermalBridge? Bridge = null,
+    double? Density = null, double? SpecificHeat = null, IReadOnlyList<double>? Mu = null)
+{
+    public IReadOnlyList<double> Sd => Mu is { } mu ? [.. mu.Select(x => x * Thickness)] : [];
+}
 
 /// <summary>A surface resistances case (EN ISO 6946 Table 7): its id, label, heat flow and Lapin's indicative Rsi and Rse (m²K/W).</summary>
 public sealed record ThermalCase(string Id, string Label, string Flow, double Rsi, double Rse);
@@ -58,6 +67,8 @@ public sealed record ThermalResult(string Id, string Kind, string Case, string? 
                 ["fraction"] = b.Fraction is { } bf ? Math.Round(bf, 6) : null, ["fractionTyped"] = b.FractionTyped,
                 ["lambda"] = b.Lambda, ["source"] = b.Source, ["as"] = b.As, ["r"] = b.R is { } br ? Math.Round(br, 4) : null, ["from"] = b.From, ["metal"] = b.Metal,
             } : null,
+            ["density"] = l.Density, ["specificHeat"] = l.SpecificHeat,
+            ["mu"] = new JsonArray([.. (l.Mu ?? []).Select(x => (JsonNode)x)]), ["sd"] = new JsonArray([.. l.Sd.Select(x => (JsonNode)Math.Round(x, 4))]),
         })]),
         ["rLayers"] = Math.Round(RLayers, 4), ["rTotal"] = Math.Round(RTotal, 4), ["u"] = U is { } u ? Math.Round(u, 4) : null, ["complete"] = Complete,
         ["missing"] = new JsonArray([.. Missing.Select(x => (JsonNode)x)]), ["typed"] = Typed, ["effective"] = Effective is { } ef ? Math.Round(ef, 4) : null,
@@ -69,7 +80,7 @@ public sealed record ThermalResult(string Id, string Kind, string Case, string? 
 
 /// <summary>
 /// The thermal resistance and U-value of a layered wall, floor or roof (issue #67, decision 717), after EN ISO 6946: each layer's
-/// R = d/λ, R total = Rsi + Σ R + Rse, U = 1/R. Worked out on every ask from the layers the element has now (its own layer set
+/// R = d/λ (or the R declared for the layer in its build-up, which wins), R total = Rsi + Σ R + Rse, U = 1/R. Worked out on every ask from the layers the element has now (its own layer set
 /// when it has one, else its type's; a type from its own), never stored. λ is the material's own (Pset_MaterialThermal.ThermalConductivity,
 /// or a parameter Thermal conductivity / λ), else — when the project allows it — Lapin's indicative λ by the material's name
 /// (<see cref="IndicativeLambda"/>); an unventilated air layer takes its R from Table 8. A layer without λ is listed as missing and
@@ -167,6 +178,35 @@ public static class Thermal
         return null;
     }
 
+    /// <summary>The names a material's specific heat capacity is read under, the first found wins: the energy export reads the same (PR #247).</summary>
+    public static readonly string[] SpecificHeatKeys = ["Pset_MaterialThermal.SpecificHeatCapacity", "SpecificHeatCapacity", "Specific heat", "c"];
+
+    /// <summary>The material's own specific heat capacity c (J/(kg·K)): Pset_MaterialThermal.SpecificHeatCapacity, else a parameter named so (<see cref="SpecificHeatKeys"/>); null without one.</summary>
+    public static double? OwnSpecificHeat(Entity? material) => Own(material, SpecificHeatKeys);
+
+    /// <summary>
+    /// The material's own water vapour resistance factor μ: Pset_MaterialHygroscopic's UpperVaporResistanceFactor and LowerVaporResistanceFactor,
+    /// one value when there is one or they are equal, both (upper first) when they differ; else a parameter named μ; empty without one.
+    /// </summary>
+    public static IReadOnlyList<double> OwnMu(Entity? material)
+    {
+        if (material == null) return [];
+        var upper = Own(material, "Pset_MaterialHygroscopic.UpperVaporResistanceFactor");
+        var lower = Own(material, "Pset_MaterialHygroscopic.LowerVaporResistanceFactor");
+        if (upper is { } u && lower is { } l) return Math.Abs(u - l) < 1e-9 ? [u] : [u, l];
+        if ((upper ?? lower ?? Own(material, "μ", "µ", "mu")) is { } one) return [one];
+        return [];
+    }
+
+    static double? Own(Entity? material, params string[] keys)
+    {
+        if (material == null) return null;
+        var f = MaterialFields.Of(material);
+        foreach (var key in keys)
+            if (f.Param(key) is { } p && Number(p.Value) is { } v && v > 0 && double.IsFinite(v)) return v;
+        return null;
+    }
+
     static double? Number(JsonNode? v)
     {
         if (v is not JsonValue jv || !jv.TryGetValue<string>(out var s)) return Json.Number(v);
@@ -190,7 +230,7 @@ public static class Thermal
     {
         var core = Layers.CoreIndex(layers);
         return layers.Select((l, i) => new ThermalLayerInput(l.Name is { Length: > 0 } n ? n : m.Get(l.Material)?.Name ?? $"Layer {i + 1}", l.Material, l.Thickness,
-            l.Bridge is { } b ? new ThermalBridgeInput(b.Material, m.Get(b.Material)?.Name ?? "Studs", b.Width, b.Spacing, b.Fraction) : null, i == core)).ToList();
+            l.Bridge is { } b ? new ThermalBridgeInput(b.Material, m.Get(b.Material)?.Name ?? "Studs", b.Width, b.Spacing, b.Fraction) : null, i == core, l.ThermalResistance)).ToList();
     }
 
     static readonly ConcurrentDictionary<string, Func<IModelView, Entity, IReadOnlyList<ThermalLayerInput>, IReadOnlyList<ThermalLayerInput>?>> Framings = new(StringComparer.Ordinal);
@@ -290,9 +330,13 @@ public static class Thermal
             var l = found.Layers[i];
             var mat = l.MaterialId != null ? m.Get(l.MaterialId) : null;
             var name = mat?.Name;
-            if (l.Thickness <= 1e-9) { layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, null, "skipped", null, 0)); continue; }
+            var (rho, c, mu) = (MaterialMeasure.DensityOf(mat), OwnSpecificHeat(mat), OwnMu(mat));
             ThermalLayer layer;
-            if (OwnLambda(mat) is { } lambda)
+            // A declared R (the product's at this thickness) wins over d/λ, a membrane of no thickness too.
+            if (l.Declared is { } declared && declared > 0)
+                layer = new(i, l.Name, name, l.MaterialId, l.Thickness, null, "declared", null, declared);
+            else if (l.Thickness <= 1e-9) { layers.Add(new(i, l.Name, name, l.MaterialId, l.Thickness, null, "skipped", null, 0, null, rho, c, mu)); continue; }
+            else if (OwnLambda(mat) is { } lambda)
                 layer = new(i, l.Name, name, l.MaterialId, l.Thickness, lambda, "material", null, l.Thickness / lambda);
             else if (IsAir(name) || IsAir(l.Name))
             {
@@ -330,7 +374,7 @@ public static class Thermal
                 layer = layer with { Bridge = new ThermalBridge(smat?.Name ?? b.Name, b.MaterialId, b.Width, b.Spacing, share, b.Width == null || b.Spacing == null,
                     slam, source, sAs, slam is { } sl && !metal ? l.Thickness / sl : null, b.From, metal) };
             }
-            layers.Add(layer);
+            layers.Add(layer with { Density = rho, SpecificHeat = c, Mu = mu });
         }
         var total = rsi + sum + rse;
         double? upper = null, lower = null, error = null;

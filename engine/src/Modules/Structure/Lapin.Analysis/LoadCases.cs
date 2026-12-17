@@ -158,7 +158,8 @@ public static class LoadCases
 
     /// <summary>
     /// A case's attributes from a command's arguments over what it had (<paramref name="was"/>; null: a new case), checked:
-    /// the code unique, the action's type and source IFC's, the category a variable case's, one case with the self weight,
+    /// the code unique, the action's type and source IFC's, the category a variable case's (a category of use, snow or wind) or a
+    /// permanent case's (earth or water pressure), one case with the self weight,
     /// a derived kind in one case (the rooms' in one a category), ψ between 0 and 1.
     /// </summary>
     public static (string Name, JsonObject Attrs) Write(JsonObject a, IModelView m, Entity? was)
@@ -177,9 +178,11 @@ public static class LoadCases
             if ((string?)a["category"] is { Length: > 0 } c) attrs["category"] = c; else attrs.Remove("category");
         }
         var category = (string?)attrs["category"];
-        if (category != null && !Categories.IsCaseCategory(category))
-            throw new CommandException($"„{category}” is not a category: one of {string.Join(", ", Categories.All.Select(x => x.Key))}, snow or wind.");
-        if (category != null && actionType != Variable) throw new CommandException("Only a variable case has a category.");
+        var pressure = category != null && Categories.PermanentKinds.Contains(category);
+        if (category != null && !pressure && !Categories.IsCaseCategory(category))
+            throw new CommandException($"„{category}” is not a category: one of {string.Join(", ", Categories.All.Select(x => x.Key))}, snow or wind for a variable case, earth or water for a permanent one.");
+        if (category != null && (pressure ? actionType != Permanent : actionType != Variable))
+            throw new CommandException(pressure ? "Only a permanent case is earth or water pressure." : "Only a variable case has a category of use, snow or wind.");
 
         if (a.ContainsKey("actionSource"))
         {

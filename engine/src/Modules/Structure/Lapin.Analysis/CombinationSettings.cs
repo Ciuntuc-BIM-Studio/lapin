@@ -7,21 +7,24 @@ namespace Lapin.Analysis;
 
 /// <summary>
 /// The project's combination factors (docs/plan-fem.md §13.1), on the IfcProject (<c>analysisCombinations</c>): the named set
-/// (<c>en</c>, EN 1990 Annex A1 recommended; <c>cr0</c>, CR 0-2012; or one of the rule pack's, docs/plan-national-packs.md N1,
-/// read from the pack in use), its safety class (γd), each factor the project's own on top of it (γG,sup, γG,inf,
-/// γQ, ψ by category), the expression of the fundamental combination (6.10, or 6.10a and 6.10b with ξ), and the generated
+/// (<c>en</c>, EN 1990 Annex A1 recommended; <c>cr0</c>, CR 0-2012; <c>asce7</c>; <c>es</c>, Spain's CTE DB SE; or one of the
+/// rule pack's, docs/plan-national-packs.md N1, read from the pack in use), its safety class (γd), each factor the project's own
+/// on top of it (γG,sup, γG,inf, γQ, ψ by category), the expression of the fundamental combination (6.10, or 6.10a and 6.10b with ξ), and the generated
 /// combinations switched off (their keys). A project without it (every project made before §13) has the set <c>en</c>:
 /// exactly the combinations it had; a new project is given <c>cr0</c> (<see cref="NewProject"/>). Indicative, the user's.
 /// </summary>
 public sealed record CombinationSettings
 {
     public const string Key = "analysisCombinations";
-    public const string En = "en", Cr0 = "cr0", Asce7 = "asce7";
+    public const string En = "en", Cr0 = "cr0", Asce7 = "asce7", Es = "es";
     /// <summary>Lapin's own sets' names (a rule pack may add others: <see cref="LoadRuleSection"/>).</summary>
-    public static readonly string[] SetNames = [En, Cr0, Asce7];
+    public static readonly string[] SetNames = [En, Cr0, Asce7, Es];
     public const string Expression610 = "6.10", Expression610ab = "6.10ab";
     public static readonly string[] Expressions = [Expression610, Expression610ab];
     public const double DefaultXi = 0.85;
+
+    /// <summary>The partial factors of a kind of permanent action (<see cref="Categories.PermanentKinds"/>): where it is unfavourable and where it is favourable.</summary>
+    public sealed record KindFactors(double Unfavourable, double Favourable);
 
     /// <summary>
     /// A named set of factors (docs/plan-national-packs.md, N1): its partial factors, ψ by category (of use, snow, wind; a
@@ -40,6 +43,12 @@ public sealed record CombinationSettings
         /// a factor per action group (<see cref="Groups"/>), as IS 456 Table 18 or a WSD/USD method writes them. None: the expression.
         /// </summary>
         public IReadOnlyList<ListedCombination> Listed { get; init; } = [];
+        /// <summary>
+        /// The permanent actions that have partial factors of their own (Spain's earth pressure and water pressure), by kind: a
+        /// permanent case whose category is a kind listed here takes them instead of γG,sup and γG,inf. None: every permanent case
+        /// takes γG, as in EN 1990 Annex A1.
+        /// </summary>
+        public IReadOnlyDictionary<string, KindFactors> PermanentKinds { get; init; } = new Dictionary<string, KindFactors>();
 
         /// <summary>ψ of a category (null for a case without one).</summary>
         public Psi? Table(string? category) => category != null && PsiTable.TryGetValue(category, out var p) ? p : null;
@@ -50,7 +59,8 @@ public sealed record CombinationSettings
             && PsiTable.Count == o.PsiTable.Count && PsiTable.All(x => o.PsiTable.TryGetValue(x.Key, out var p) && p == x.Value)
             && SnowZones.SequenceEqual(o.SnowZones)
             && SafetyClasses.Count == o.SafetyClasses.Count && SafetyClasses.All(x => o.SafetyClasses.TryGetValue(x.Key, out var g) && g == x.Value)
-            && Listed.Count == o.Listed.Count && Listed.Zip(o.Listed).All(x => x.First.Same(x.Second));
+            && Listed.Count == o.Listed.Count && Listed.Zip(o.Listed).All(x => x.First.Same(x.Second))
+            && PermanentKinds.Count == o.PermanentKinds.Count && PermanentKinds.All(x => o.PermanentKinds.TryGetValue(x.Key, out var k) && k == x.Value);
     }
 
     /// <summary>
@@ -94,8 +104,31 @@ public sealed record CombinationSettings
     /// </summary>
     public static readonly FactorSet Asce7Set = new(Asce7, "ASCE/SEI 7-22 §2.3.1 (LRFD)", 1.2, 0.9, 1.6, TableFrom(Categories.TableOf));
 
+    /// <summary>
+    /// Spain's Código Técnico de la Edificación, Documento Básico SE (Seguridad Estructural, December 2019). Table 4.1 (SE-10): γG 1.35
+    /// unfavourable and 0.80 favourable for the self weight and the weight of the ground, γQ 1.5; earth pressure 1.35 and 0.70, water
+    /// pressure 1.20 and 0.90 (<see cref="FactorSet.PermanentKinds"/>). Table 4.2 (SE-11), ψ: A and B 0.7/0.5/0.3 (Lapin's A, A-stairs,
+    /// A-balcony and B); C and D 0.7/0.7/0.6 (C1 to C5, D1, D2); its E, traffic and parking of vehicles under 30 kN, 0.7/0.7/0.6
+    /// (Lapin's F); its G, roofs for maintenance only, 0/0/0 (Lapin's H); snow up to 1000 m 0.5/0.2/0 at every s0,k (the set has no
+    /// snow zones, so a site above 1000 m, 0.7/0.5/0.2, takes the project's own ψ); wind 0.6/0.5/0. Storage (E1) and vehicles of
+    /// 30 to 160 kN (G) have no row in the table and keep EN's; its temperature and ground actions are not categories. The Código Estructural's application guide to
+    /// concrete buildings reprints both tables (1.6.4.a, 1.6.3.a) with two misprints in ψ (B's ψ1 and snow's ψ2 above 1000 m): the DB SE wins.
+    /// </summary>
+    public static readonly FactorSet EsSet = new(Es, "CTE DB SE (Spain)", 1.35, 0.80, 1.5, TableFrom(c => c switch
+    {
+        "A" or "A-stairs" or "A-balcony" or "B" => new Psi(0.7, 0.5, 0.3),
+        "C1" or "C2" or "C3" or "C4" or "C5" or "D1" or "D2" or "F" => new Psi(0.7, 0.7, 0.6),
+        "H" => new Psi(0, 0, 0),
+        Categories.Snow => new Psi(0.5, 0.2, 0),
+        Categories.Wind => new Psi(0.6, 0.5, 0),
+        _ => Categories.TableOf(c),
+    }))
+    {
+        PermanentKinds = new Dictionary<string, KindFactors> { [Categories.Earth] = new(1.35, 0.70), [Categories.Water] = new(1.20, 0.90) },
+    };
+
     /// <summary>Lapin's set of a name (en for any other).</summary>
-    public static FactorSet SetOf(string? name) => name == Cr0 ? Cr0Set : name == Asce7 ? Asce7Set : EnSet;
+    public static FactorSet SetOf(string? name) => name == Cr0 ? Cr0Set : name == Asce7 ? Asce7Set : name == Es ? EsSet : EnSet;
 
     public string Set { get; init; } = En;
     public double? OwnGammaGSup { get; init; }
@@ -122,6 +155,13 @@ public sealed record CombinationSettings
     public double GammaGSup => OwnGammaGSup ?? Factors.GammaGSup;
     public double GammaGInf => OwnGammaGInf ?? Factors.GammaGInf;
     public double GammaQ => OwnGammaQ ?? Factors.GammaQ;
+
+    /// <summary>The kind's factors of a permanent case (earth or water pressure) when the set in use gives that kind its own.</summary>
+    public KindFactors? KindOf(LoadCase c) => c.Permanent && c.Category is { } k && Factors.PermanentKinds.TryGetValue(k, out var f) ? f : null;
+    /// <summary>γ of a permanent case where it is unfavourable: its kind's when the set gives one, else γG,sup (the project's own over the set's).</summary>
+    public double GammaUnfavourable(LoadCase c) => KindOf(c)?.Unfavourable ?? GammaGSup;
+    /// <summary>γ of a permanent case where it is favourable: its kind's when the set gives one, else γG,inf (the project's own over the set's).</summary>
+    public double GammaFavourable(LoadCase c) => KindOf(c)?.Favourable ?? GammaGInf;
     public string Expression => OwnExpression ?? Factors.Expression;
     public double Xi => OwnXi ?? Factors.Xi;
     public bool Split => Expression == Expression610ab;

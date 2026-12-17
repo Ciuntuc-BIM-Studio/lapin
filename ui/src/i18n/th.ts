@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "ค่าความต้านทานความร้อน R ที่ระบุไว้ของชั้นนี้ (m²K/W) สำหรับผลิตภัณฑ์ที่จำหน่ายพร้อมค่านี้ตามความหนา (แผ่น, เมมเบรน): ใช้แทน d/λ ในค่า U; ว่าง: d/λ",
+  "Declared R": "R ที่ระบุ",
+  "declared R": "R ที่ระบุ",
+  "Specific heat capacity (J/(kg·K))": "ความจุความร้อนจำเพาะ (J/(kg·K))",
+  "Water vapour resistance factor": "สัมประสิทธิ์ความต้านทานการแพร่ของไอน้ำ",
+  "Equivalent air layer thickness sd = μ·d (m)": "ความหนาชั้นอากาศเทียบเท่า sd = μ·d (m)",
+  "Specific heat capacity c": "ความจุความร้อนจำเพาะ c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "อ่านขอบเขตของชั้นนี้ไม่ได้: ดูปัญหาของเปลือกอาคาร.",
   // The shell's attic in the Rooms step (decision 3772).
@@ -15044,6 +15052,9 @@ export const TH: Record<string, string> = {
   "No cut through the wall's mesh: not checked.": "ไม่มีรอยตัดผ่านเมชของผนัง: ไม่ได้ตรวจสอบ.",
   "Set of factors": "ชุดตัวประกอบ",
   "CR 0-2012 (Romania)": "CR 0-2012 (โรมาเนีย)",
+  "CTE DB SE (Spain)": "CTE DB SE (สเปน)",
+  "Earth pressure": "แรงดันดิน",
+  "Water pressure": "แรงดันน้ำ",
   "EN 1990 Annex A1, recommended": "EN 1990 ภาคผนวก A1 ค่าแนะนำ",
   "Partial factor of an unfavourable permanent action": "ตัวประกอบความปลอดภัยย่อยของแรงกระทำถาวรที่ไม่เป็นผลดี",
   "Partial factor of a favourable permanent action": "ตัวประกอบความปลอดภัยย่อยของแรงกระทำถาวรที่เป็นผลดี",
@@ -15069,6 +15080,7 @@ export const TH: Record<string, string> = {
   "Seismic (with AEd)": "แผ่นดินไหว (พร้อม AEd)",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "ตัวประกอบของแต่ละกรณีที่นำมารวม; ช่องที่ว่างคือไม่รวมกรณีนั้น การรวมแบบประลัยและแบบอุบัติเหตุไปที่เอนเวโลปประลัยและการตรวจสอบ แบบสภาวะใช้งานไปที่เอนเวโลปของมัน (แบบลักษณะเฉพาะไปที่การตรวจสอบการแอ่นตัวด้วย) ส่วนแบบแผ่นดินไหวคือตัวประกอบของมัน ± AEd เมื่อระบุพารามิเตอร์แผ่นดินไหวแล้ว.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "ค่าบ่งชี้: CR 0-2012 (γG 1.35, γQ 1.5 ตามตารางที่ 7.2, ψ ตามตารางที่ 7.1: หิมะ 0.7, 0.5, 0.4; ลม 0.7, 0.2, 0).",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "ค่าบ่งชี้: CTE DB SE (สเปน) ตาราง 4.1 และ 4.2 ของเอกสารนั้น: γG 1.35 เมื่อไม่เป็นผลดี และ 0.80 เมื่อเป็นผลดี, γQ 1.5, ψ ตามตารางของเอกสารนั้น (หิมะสำหรับที่ตั้งสูงไม่เกิน 1000 m; ลม 0.6, 0.5, 0); แรงดันดิน 1.35 และ 0.70 และแรงดันน้ำ 1.20 และ 0.90 สำหรับกรณีถาวรของประเภทเหล่านั้น.",
   "Edition of the rules": "ฉบับของกฎ",
   "The edition the values were read from: rules change, so a pack names the one it follows": "ฉบับที่อ่านค่ามา: กฎเปลี่ยนแปลงได้ ชุดกฎจึงระบุฉบับที่ใช้ตาม",
   "Sources, one a line": "แหล่งที่มา บรรทัดละหนึ่งรายการ",
@@ -19662,7 +19674,10 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `ค่าบ่งชี้: EN 1990 Annex A1, ค่าที่แนะนำ, พร้อมตัวคูณของโครงการเอง: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `ค่าบ่งชี้: CR 0-2012, พร้อมตัวคูณของโครงการเอง: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `ค่าบ่งชี้: CTE DB SE (Spain), พร้อมตัวคูณของโครงการเอง: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `กฎที่ใช้อยู่ไม่มีชุดตัวประกอบ „${m[1]}”: การรวมน้ำหนักบรรทุกใช้ ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” คือ${m[2] === 'earth' ? 'แรงดันดิน' : 'แรงดันน้ำ'}: γ ${m[3]} เมื่อไม่เป็นผลดี และ ${m[4]} เมื่อเป็นผลดี (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” คือ${m[2] === 'earth' ? 'แรงดันดิน' : 'แรงดันน้ำ'} และ ${m[3]} ไม่ได้ให้ตัวประกอบของตนเอง: ใช้ γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `ค่าบ่งชี้: ${m[1]}, ค่าของกฎ: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; คุณต้องตรวจสอบกับฉบับที่มีผลบังคับใช้เอง.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `ชั้นความปลอดภัย ${m[1]}: γd ${m[2]} กับแรงกระทำที่ไม่เอื้อของการรวมน้ำหนักบรรทุกแบบสุดขีด (แรงกระทำถาวรที่เอื้อคง γG,inf ไว้).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `ชุดไม่มีชั้นความปลอดภัย „${m[1]}”: γd 1.`],

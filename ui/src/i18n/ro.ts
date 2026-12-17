@@ -1,6 +1,14 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Rezistența termică R declarată a acestui strat (m²K/W), pentru un produs vândut cu una la grosimea lui (o placă, o membrană): are prioritate față de d/λ în valoarea U; gol: d/λ",
+  "Declared R": "R declarat",
+  "declared R": "R declarat",
+  "Specific heat capacity (J/(kg·K))": "Capacitate termică masică (J/(kg·K))",
+  "Water vapour resistance factor": "Factorul rezistenței la difuzia vaporilor de apă",
+  "Equivalent air layer thickness sd = μ·d (m)": "Grosimea stratului de aer echivalent sd = μ·d (m)",
+  "Specific heat capacity c": "Capacitate termică masică c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Limitele acestui etaj nu pot fi citite: vezi problemele anvelopei.",
   // The shell's attic in the Rooms step (decision 3772).
@@ -8864,6 +8872,9 @@ export const RO: Record<string, string> = {
   // Configurable combinations: the factor set, user combinations, switching off (docs/plan-fem.md §13)
   "Set of factors": "Set de coeficienți",
   "CR 0-2012 (Romania)": "CR 0-2012 (România)",
+  "CTE DB SE (Spain)": "CTE DB SE (Spania)",
+  "Earth pressure": "Împingerea pământului",
+  "Water pressure": "Presiunea apei",
   "EN 1990 Annex A1, recommended": "EN 1990 Anexa A1, valori recomandate",
   "Partial factor of an unfavourable permanent action": "Coeficientul parțial al unei acțiuni permanente nefavorabile",
   "Partial factor of a favourable permanent action": "Coeficientul parțial al unei acțiuni permanente favorabile",
@@ -8889,6 +8900,7 @@ export const RO: Record<string, string> = {
   "Seismic (with AEd)": "Seismică (cu AEd)",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "Un coeficient pentru fiecare caz pe care îl ia; un câmp gol lasă cazul deoparte. Combinațiile ultime și accidentale merg în înfășurătoarea SLU și în verificări, cele de serviciu în înfășurătoarele lor (cea caracteristică și în verificările de săgeată); una seismică înseamnă coeficienții ei ± AEd, după ce sunt dați parametrii seismici.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "Orientativ: CR 0-2012 (γG 1.35, γQ 1.5 după Tabelul 7.2, ψ după Tabelul 7.1: zăpada 0.7, 0.5, 0.4; vântul 0.7, 0.2, 0).",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "Orientativ: CTE DB SE (Spania), tabelele ei 4.1 și 4.2: γG 1.35 nefavorabil și 0.80 favorabil, γQ 1.5, ψ după tabelul lui (zăpada pentru amplasamente până la 1000 m; vântul 0.6, 0.5, 0); împingerea pământului 1.35 și 0.70 și presiunea apei 1.20 și 0.90 pentru cazurile permanente de aceste feluri.",
   "Edition of the rules": "Ediția normelor",
   "The edition the values were read from: rules change, so a pack names the one it follows": "Ediția din care s-au citit valorile: normele se schimbă, așa că un pachet o numește pe cea pe care o urmează",
   "Sources, one a line": "Surse, câte una pe rând",
@@ -13439,7 +13451,10 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Orientativ: EN 1990 Anexa A1, valori recomandate, cu coeficienții proprii ai proiectului: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Orientativ: CR 0-2012, cu coeficienții proprii ai proiectului: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Orientativ: CTE DB SE (Spain), cu coeficienții proprii ai proiectului: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `Normele folosite nu au setul de coeficienți „${m[1]}”: combinațiile iau ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” este ${m[2] === 'earth' ? 'împingerea pământului' : 'presiunea apei'}: γ ${m[3]} nefavorabil și ${m[4]} favorabil (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” este ${m[2] === 'earth' ? 'împingerea pământului' : 'presiunea apei'}, iar ${m[3]} nu îi dă coeficienți proprii: ia γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `Orientativ: ${m[1]}, valorile normelor: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; de verificat de tine cu ediția în vigoare.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `Clasa de siguranță ${m[1]}: γd ${m[2]} la acțiunile nefavorabile ale combinațiilor ultime (cele permanente favorabile păstrează γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `Setul nu are clasa de siguranță „${m[1]}”: γd 1.`],

@@ -1,6 +1,14 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Ett deklarerat värmemotstånd R för detta skikt (m²K/W), för en produkt som säljs med ett sådant vid sin tjocklek (en skiva, ett membran): det går före d/λ i U-värdet; tomt: d/λ",
+  "Declared R": "Deklarerat R",
+  "declared R": "deklarerat R",
+  "Specific heat capacity (J/(kg·K))": "Specifik värmekapacitet (J/(kg·K))",
+  "Water vapour resistance factor": "Ångdiffusionsmotståndsfaktor",
+  "Equivalent air layer thickness sd = μ·d (m)": "Ekvivalent luftskiktstjocklek sd = μ·d (m)",
+  "Specific heat capacity c": "Specifik värmekapacitet c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Det här planets gränser kan inte läsas: se skalets problem.",
   // The shell's attic in the Rooms step (decision 3772).
@@ -15044,6 +15052,9 @@ export const SV: Record<string, string> = {
   "No cut through the wall's mesh: not checked.": "Inget snitt genom väggens nät: inte kontrollerad.",
   "Set of factors": "Uppsättning faktorer",
   "CR 0-2012 (Romania)": "CR 0-2012 (Rumänien)",
+  "CTE DB SE (Spain)": "CTE DB SE (Spanien)",
+  "Earth pressure": "Jordtryck",
+  "Water pressure": "Vattentryck",
   "EN 1990 Annex A1, recommended": "EN 1990 bilaga A1, rekommenderad",
   "Partial factor of an unfavourable permanent action": "Partialkoefficient för en ogynnsam permanent last",
   "Partial factor of a favourable permanent action": "Partialkoefficient för en gynnsam permanent last",
@@ -15069,6 +15080,7 @@ export const SV: Record<string, string> = {
   "Seismic (with AEd)": "Seismisk (med AEd)",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "En faktor på varje fall den tar; ett tomt fält utelämnar fallet. Brott- och olyckskombinationer går till brottgränsens envelope och kontrollerna, bruksgränskombinationer till sina envelopes (den karakteristiska också till nedböjningskontrollerna), en seismisk är sina faktorer ± AEd när de seismiska parametrarna är angivna.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "Vägledande: CR 0-2012 (γG 1,35, γQ 1,5 enligt dess tabell 7.2, ψ enligt dess tabell 7.1: snö 0,7, 0,5, 0,4; vind 0,7, 0,2, 0).",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "Vägledande: CTE DB SE (Spanien), dess tabeller 4.1 och 4.2: γG 1.35 ogynnsamt och 0.80 gynnsamt, γQ 1.5, ψ enligt dess tabell (snö för platser upp till 1000 m; vind 0.6, 0.5, 0); jordtryck 1.35 och 0.70 och vattentryck 1.20 och 0.90 för de permanenta fallen av dessa slag.",
   "Edition of the rules": "Utgåva av reglerna",
   "The edition the values were read from: rules change, so a pack names the one it follows": "Utgåvan värdena är hämtade ur: regler ändras, så ett paket anger den det följer",
   "Sources, one a line": "Källor, en per rad",
@@ -19662,7 +19674,10 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Vägledande: EN 1990 bilaga A1, rekommenderade värden, med projektets egna faktorer: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Vägledande: CR 0-2012, med projektets egna faktorer: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Vägledande: CTE DB SE (Spain), med projektets egna faktorer: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `Reglerna som används har ingen faktoruppsättning „${m[1]}”: kombinationerna använder ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” är ${m[2] === 'earth' ? 'jordtryck' : 'vattentryck'}: γ ${m[3]} ogynnsamt och ${m[4]} gynnsamt (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” är ${m[2] === 'earth' ? 'jordtryck' : 'vattentryck'} och ${m[3]} ger det inga egna faktorer: det tar γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `Vägledande: ${m[1]}, reglernas värden: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; din uppgift att kontrollera mot gällande utgåva.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `Säkerhetsklass ${m[1]}: γd ${m[2]} på de ogynnsamma lasterna i brottgränskombinationerna (de gynnsamma permanenta behåller γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `Uppsättningen har ingen säkerhetsklass „${m[1]}”: γd 1.`],

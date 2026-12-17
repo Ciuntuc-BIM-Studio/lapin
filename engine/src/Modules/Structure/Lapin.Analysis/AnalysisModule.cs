@@ -35,7 +35,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             new("code", "Code", "text"),
             new("actionType", "Action", "choice", Choices: LoadCases.ActionTypes),
             new("actionSource", "Source", "choice", Choices: LoadCases.ActionSources),
-            new("category", "Category", "choice", Choices: [.. Categories.All.Select(c => c.Key), Categories.Snow, Categories.Wind]),
+            new("category", "Category", "choice", Choices: [.. Categories.All.Select(c => c.Key), Categories.Snow, Categories.Wind, .. Categories.PermanentKinds]),
             new("selfWeight", "Self weight", "bool"),
             new("windDirection", "Wind towards", "choice", Choices: Climate.Directions),
             new("roofCpe", "Roof coefficients", "choice", Choices: Climate.RoofSets),

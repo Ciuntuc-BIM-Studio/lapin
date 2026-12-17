@@ -1,6 +1,14 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Per-layer thermal data and a declared layer R (PR #247, issue #124).
+  "A declared thermal resistance R of this layer (m²K/W), for a product sold with one at its thickness (a board, a membrane): it wins over d/λ in the U-value; empty: d/λ": "Δηλωμένη θερμική αντίσταση R αυτής της στρώσης (m²K/W), για προϊόν που πωλείται με τέτοια τιμή στο πάχος του (πλάκα, μεμβράνη): υπερισχύει του d/λ στον συντελεστή U· κενό: d/λ",
+  "Declared R": "Δηλωμένη R",
+  "declared R": "δηλωμένη R",
+  "Specific heat capacity (J/(kg·K))": "Ειδική θερμοχωρητικότητα (J/(kg·K))",
+  "Water vapour resistance factor": "Συντελεστής αντίστασης στη διάχυση υδρατμών",
+  "Equivalent air layer thickness sd = μ·d (m)": "Ισοδύναμο πάχος στρώματος αέρα sd = μ·d (m)",
+  "Specific heat capacity c": "Ειδική θερμοχωρητικότητα c",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Τα όρια αυτού του ορόφου δεν μπορούν να διαβαστούν: δείτε τα προβλήματα του κελύφους.",
   // The shell's attic in the Rooms step (decision 3772).
@@ -14988,6 +14996,9 @@ export const EL: Record<string, string> = {
   'No cut through the wall\'s mesh: not checked.': 'Καμία τομή μέσω του πλέγματος του τοίχου: δεν ελέγχεται.',
   'Set of factors': 'Σύνολο συντελεστών',
   'CR 0-2012 (Romania)': 'CR 0-2012 (Ρουμανία)',
+  'CTE DB SE (Spain)': 'CTE DB SE (Ισπανία)',
+  'Earth pressure': 'Ώθηση γαιών',
+  'Water pressure': 'Πίεση νερού',
   'EN 1990 Annex A1, recommended': 'EN 1990 Παράρτημα A1, προτεινόμενες τιμές',
   'Partial factor of an unfavourable permanent action': 'Επιμέρους συντελεστής μιας δυσμενούς μόνιμης δράσης',
   'Partial factor of a favourable permanent action': 'Επιμέρους συντελεστής μιας ευμενούς μόνιμης δράσης',
@@ -15013,6 +15024,7 @@ export const EL: Record<string, string> = {
   'Seismic (with AEd)': 'Σεισμικός (με AEd)',
   'A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.': 'Ένας συντελεστής σε κάθε φορτιστική κατάσταση που παίρνει· ένα κενό πεδίο αφήνει την κατάσταση έξω. Οι συνδυασμοί αστοχίας και τυχηματικοί πηγαίνουν στην περιβάλλουσα αστοχίας και στους ελέγχους, οι λειτουργικότητας στις δικές τους περιβάλλουσες (ο χαρακτηριστικός και στους ελέγχους βέλους), ο σεισμικός είναι οι συντελεστές του ± AEd μόλις δοθούν οι σεισμικές παράμετροι.',
   'Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).': 'Ενδεικτικά: CR 0-2012 (γG 1.35, γQ 1.5 κατά τον Πίνακα 7.2, ψ κατά τον Πίνακα 7.1: χιόνι 0.7, 0.5, 0.4· άνεμος 0.7, 0.2, 0).',
+  'Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.': 'Ενδεικτικά: CTE DB SE (Ισπανία), οι Πίνακές του 4.1 και 4.2: γG 1.35 δυσμενές και 0.80 ευμενές, γQ 1.5, ψ κατά τον πίνακά του (χιόνι για θέσεις έως 1000 m· άνεμος 0.6, 0.5, 0)· ώθηση γαιών 1.35 και 0.70 και πίεση νερού 1.20 και 0.90 για τις μόνιμες περιπτώσεις αυτών των ειδών.',
   'Edition of the rules': 'Έκδοση των κανόνων',
   'The edition the values were read from: rules change, so a pack names the one it follows': 'Η έκδοση από την οποία διαβάστηκαν οι τιμές: οι κανόνες αλλάζουν, γι\' αυτό ένα πακέτο ονομάζει αυτή που ακολουθεί',
   'Sources, one a line': 'Πηγές, μία ανά γραμμή',
@@ -19583,7 +19595,10 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^No wall or bracing along (X|Y|X and Y): the frame looks unbraced \(sway\) that way\. The buckling lengths assume a braced frame; give the columns' own \(k > 1, analysis\.setDesign ky \/ kz or lcrY \/ lcrZ\)\.$/, (m) => `Κανένας τοίχος ή δικτύωση κατά ${m[1].replace(' and ', ' και ')}: ο φορέας φαίνεται αδιάγωνιος (μετακινούμενος) προς τα εκεί. Τα μήκη λυγισμού υποθέτουν δικτυωτό φορέα· δώσε αυτά των υποστυλωμάτων (k > 1, analysis.setDesign ky / kz ή lcrY / lcrZ).`],
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Ενδεικτικά: EN 1990 Παράρτημα A1, συνιστώμενες τιμές, με τους δικούς του συντελεστές του έργου: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Ενδεικτικά: CR 0-2012, με τους δικούς του συντελεστές του έργου: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Ενδεικτικά: CTE DB SE (Spain), με τους δικούς του συντελεστές του έργου: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `Οι κανόνες που ισχύουν δεν έχουν σύνολο συντελεστών „${m[1]}”: οι συνδυασμοί παίρνουν ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” είναι ${m[2] === 'earth' ? 'ώθηση γαιών' : 'πίεση νερού'}: γ ${m[3]} όταν είναι δυσμενής και ${m[4]} όταν είναι ευμενής (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” είναι ${m[2] === 'earth' ? 'ώθηση γαιών' : 'πίεση νερού'} και το ${m[3]} δεν της δίνει δικούς της συντελεστές: παίρνει γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `Ενδεικτικά: ${m[1]}, οι τιμές των κανόνων: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}· να τις ελέγξετε με την ισχύουσα έκδοση.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `Κατηγορία ασφάλειας ${m[1]}: γd ${m[2]} στις δυσμενείς δράσεις των συνδυασμών αστοχίας (οι ευνοϊκές μόνιμες κρατούν γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `Το σύνολο δεν έχει κατηγορία ασφάλειας „${m[1]}”: γd 1.`],
