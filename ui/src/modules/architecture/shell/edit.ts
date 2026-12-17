@@ -57,6 +57,42 @@ const same = (x: ShellRolePiece, p: ShellRolePiece) => (x.low === p.low && x.hig
 /** The pieces a Shift-click would paint: every piece between the two spaces. */
 export const wholeBoundary = (storey: ShellStorey, piece: ShellRolePiece): ShellRolePiece[] => (storey.roles ?? []).filter((x) => same(x, piece));
 
+// ─── The boundary menu (decision 3846) ────────────────────────────────
+
+/**
+ * What a click on a boundary between two rooms offers in the Rooms step: *Wall* (the role from code: shell on the outline,
+ * structural on an axis, partition elsewhere), *Open* (no wall, a separation line), *Glass* (a curtain wall), *Railing*. The wall's
+ * kind set by hand (shell, structural, partition) is under Advanced, as `WALL_KINDS`.
+ */
+export const ROLE_MENU = [
+  { id: 'wall', label: 'Wall', brush: 'default' },
+  { id: 'open', label: 'Open (no wall)', brush: 'open' },
+  { id: 'glass', label: 'Glass', brush: 'glazed' },
+  { id: 'railing', label: 'Railing', brush: 'railing' },
+] as const satisfies readonly { id: string; label: string; brush: ShellBrush }[];
+export type RoleMenuItem = typeof ROLE_MENU[number]['id'];
+export const WALL_KINDS = ['shell', 'structural', 'partition'] as const satisfies readonly ShellRole[];
+export type WallKind = typeof WALL_KINDS[number];
+
+/** A piece's choice in the menu: its item, the wall's kind when it is a wall, and whether it is the piece's own (not from code). */
+export function roleMenuCurrent(piece: ShellRolePiece): { item: RoleMenuItem; kind: WallKind | null; own: boolean } {
+  const kind = (WALL_KINDS as readonly string[]).includes(piece.role) ? piece.role as WallKind : null;
+  const item = ROLE_MENU.find((m) => m.brush === piece.role)?.id ?? 'wall';
+  return { item: kind ? 'wall' : item, kind, own: piece.override };
+}
+
+/**
+ * The op a menu choice makes (today's `edge` op, through `roleOp`): on the piece, or with Shift on the whole boundary between its
+ * two rooms. Null when nothing changes (Wall on a wall from code, the same choice again); an error when the line has no room.
+ */
+export function roleMenuOp(storey: ShellStorey, piece: ShellRolePiece, choice: RoleMenuItem | WallKind, whole: boolean): { op: Record<string, unknown> } | { error: string } | null {
+  const brush: ShellBrush = (WALL_KINDS as readonly string[]).includes(choice) ? choice as WallKind : ROLE_MENU.find((m) => m.id === choice)!.brush;
+  if (!whole && brush === 'default' && !piece.override) return null;
+  const r = roleOp(storey, piece, brush, whole);
+  if ('error' in r && (r.error === 'The line has that role already.' || r.error === 'The line has its role from code already.')) return null;
+  return r;
+}
+
 // ─── Part of a side ───────────────────────────────────────────────────
 
 /** A side's coordinate along itself: x for a side facing N or S, y for one facing E or W. */

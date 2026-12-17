@@ -1,4 +1,4 @@
-# The shell made simple: rooms first, three steps, a live house (proposed; stages 5 and 6 built)
+# The shell made simple: rooms first, three steps, a live house (proposed; stages A and B built)
 
 Asked by the user on 17.12.2026 (in Romanian), after reading the shell's guide (`docs/user/shell.md`: about 4,800 words, eight steps in edit mode, some twenty concepts): *the workflow is too complicated.* The analysis proposed eight simplifications; the user approved all eight as a direction and the build order **5 and 6 first, then 2 + 3, then 1, then 4 and 7** (8 is the frame round all of them). This note turns that direction into decisions **3840–3851** (`docs/decisions-pending.md`), grounded in the code on main (950f95652c):
 
@@ -15,14 +15,14 @@ Asked by the user on 17.12.2026 (in Romanian), after reading the shell's guide (
 |---|---|---|---|
 | 5 | No more "moved by hand" (3841, 3842) | What the shell built is its group and is changed only through the shell: a move, a type, a rename or a delete on one of its elements is refused with one line that says *double-click the house to edit the shell, or Explode it*. The Replace / Keep mine, Move the axis / Keep the wall and Round / Exact questions are gone. | **A (built)** |
 | 6 | A live house instead of Build / Apply (3843, 3844) | In edit mode the house is rebuilt behind the schema about 350 ms after each gesture (faded or hidden as *Built model* says). The *Edit mode* group keeps **Done** (one undo step for the whole session) and **Cancel** (the model as before, its GlobalIds too). Ctrl+Z steps back the draft. | **A (built)** |
-| 2 | Three steps (3845) | **Shape** (body, storeys, setbacks, cantilevers), **Rooms** (split, name, double height), **Look** (style and roof). Needs, checks and Adjust become a panel always shown: live ✓ / ✗ and one **Improve** button. | B |
-| 3 | Roles from context (3846) | No Roles step: a click on the boundary between two rooms opens a small menu *Wall · Open · Glass · Railing*; shell, structural and partition are worked out. | B |
+| 2 | Three steps (3845) | **Shape** (body, storeys, setbacks, cantilevers), **Rooms** (split, name, double height), **Look** (style and roof). Needs, checks and Adjust become a panel always shown: live ✓ / ✗ and one **Improve** button. | **B (built)** |
+| 3 | Roles from context (3846) | No Roles step: a click on the boundary between two rooms opens a small menu *Wall · Open · Glass · Railing*; shell, structural and partition are worked out. | **B (built)** |
 | 1 | Rooms first (3847) | A line drawn across a room splits it; a click on an area names it (a room and its function). Knives and cells stay inside; ids such as `2.A` leave the interface. | C |
 | 4 | Precision by temporary dimensions (3848) | Select a wall line or a façade: its distances to the nearest axis, façade or wall are shown; type a value and it moves; the padlock keeps the distance. The knife engine's S1 + S2 become this item; its S3–S7 wait for a concrete need. | D |
 | 7 | Styles as cards (3849) | Modern, Traditional, Brick as cards with a picture and three fields (wall thickness, roof kind, frame colour); the JSON under **Advanced**. | D |
 | 8 | One system (3850) | The shell is the only interface for "a house from a body"; the space layout's text stays the format under it, for notebooks and Python. | frame |
 
-Stages: **A** = 5 + 6 (this branch), **B** = 2 + 3, **C** = 1, **D** = 4 + 7 (3851).
+Stages: **A** = 5 + 6 (built), **B** = 2 + 3 (built, §5b), **C** = 1, **D** = 4 + 7 (3851).
 
 ## 1. What exists, and why it reads as complicated
 
@@ -168,6 +168,14 @@ Each stage comes with its tests first, the guide pages (EN, RO) **shorter, not l
 ## 5. Measured (stage A, 17.12.2026)
 
 The notebook's house (`anvelopa-casa.py`: two storeys, 74 elements built, eleven rooms, the stair, the Modern style), one knife moved and one `architecture.applyShell {conflict: "auto"}` inside the open step, Debug engine on an M1 Max: **170–205 ms** per preview build (four builds); a small house of 29 elements: about 40 ms. With the 350 ms debounce, the house follows a gesture in about half a second, and the plan and 3D views stay responsive meanwhile (the build runs on the engine; the window only receives the diff). A Cancel after four previews gave back the same 74 GlobalIds. A full build per gesture is therefore enough for a house; §6 is for larger shells.
+
+## 5b. Stage B as built (17.12.2026)
+
+- **Three steps** in `STACK` (`read.ts`): `shape`, `rooms`, `look`; `stepOf()` maps every old name (`body → shape`; `knives → rooms` with Cut; `rooms`, `roles → rooms` with Assign; `style`, `roof`, `build → look`; `adjust →` Improve). `Shell.show()` and the host keep their old names (`ScriptHost.ShellSteps`, Python's `SHOW_STEPS` unchanged); the window also takes `shape` and `look`. The ribbon's *Shell* tab: Shape, Rooms, Look; Storey; Built model; Edit mode.
+- **Rooms, until stage C:** two tools at the top of the panel, **Cut** (today's knives, their panel as it was) and **Assign** (the palette, double height, the boundary menu). Stage C (item 1) merges them into *a line splits, a click names*.
+- **The checks panel** (`ShellChecks` in `tool.tsx`, helpers in `checks.ts`): ✓ / ✗ count, **Improve** (Adjust's proposal with Accept / Discard, as before), the needs as sentences (`needSentence`) paired with their checks (`needRows`), the other checks, the storey's unassigned area and its attic bands (moved from the Rooms panel), *Add a need…* (two rooms and a relation: next to, open to, apart from, has a door to, above, faces), and the needs' text under **Advanced**.
+- **The boundary menu** (`RoleMenu`, helpers `ROLE_MENU`, `roleMenuCurrent`, `roleMenuOp` in `edit.ts`): in Rooms → Assign, a click on a boundary in plan opens *Wall · Open (no wall) · Glass · Railing* at the pointer; Shift: the whole boundary between the two rooms; *Wall* shows the kind worked out (*as default*) and sets `default`; *Wall kind* (shell, structural, partition) under its Advanced. With Cut, only the boundaries given a role by hand are drawn. The menu is in plan only: in 3D the boundaries are not picked (not cheap: the 3D view draws the knives as planes, not the boundary pieces).
+- **Unchanged:** the engine, the stored spec (`edges`, `needs`), the build's output, the Python API, the live preview, Done / Cancel and the draft's Ctrl+Z. No engine change.
 
 ## 6. Later: an incremental preview
 

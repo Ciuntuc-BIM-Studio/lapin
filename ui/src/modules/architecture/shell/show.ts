@@ -9,8 +9,11 @@
 
 import type { StackStep } from './read';
 
-/** The steps a script may show: the stack's steps that are a view (Adjust and Build are actions). */
-export const SHOW_STEPS = ['body', 'knives', 'rooms', 'roles', 'style', 'roof'] as const satisfies readonly StackStep[];
+/**
+ * The steps a script may show: the old names Python and the host know (`body`, `knives`, `rooms`, `roles`, `style`, `roof`), mapped
+ * onto the three steps by `stepOf` (decision 3845), and the three's own names (Adjust and Build are actions).
+ */
+export const SHOW_STEPS = ['body', 'knives', 'rooms', 'roles', 'style', 'roof', 'shape', 'look'] as const satisfies readonly (StackStep | string)[];
 export type ShowStep = typeof SHOW_STEPS[number];
 
 /** What the window is asked (the host's `script.output` event `{type: "show", what: "shell", id, step?, storey?}`). */

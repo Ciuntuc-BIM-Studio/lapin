@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAFT_HISTORY, recordDraft, redoDraft, undoDraft, type DraftHistory, bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
+import { DRAFT_HISTORY, recordDraft, redoDraft, undoDraft, type DraftHistory, bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, ROLE_MENU, roleMenuCurrent, roleMenuOp, WALL_KINDS, sideParts, splitAt, wholeBoundary } from './edit';
 import type { ShellKnife, ShellRead, ShellRolePiece, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
@@ -39,6 +39,39 @@ describe('the segment brush in the shell (decision 3749)', () => {
     expect('error' in roleOp(s, p, 'default', false)).toBe(true);
     expect('error' in roleOp(s, p, 'partition', false)).toBe(true);
     expect('error' in roleOp(s, piece([0, 0], [1, 0], 'outside', 'outside', 'none'), 'open', true)).toBe(true);
+  });
+});
+
+describe('wall roles from context: the boundary menu (decision 3846)', () => {
+  it('offers Wall, Open, Glass and Railing; Wall is the role from code; shell, structural and partition under Advanced', () => {
+    expect(ROLE_MENU.map((m) => [m.id, m.brush])).toEqual([['wall', 'default'], ['open', 'open'], ['glass', 'glazed'], ['railing', 'railing']]);
+    expect(ROLE_MENU.map((m) => m.label)).toEqual(['Wall', 'Open (no wall)', 'Glass', 'Railing']);
+    expect([...WALL_KINDS]).toEqual(['shell', 'structural', 'partition']);
+  });
+  it('marks the piece\'s current choice: a wall worked out, or its own role', () => {
+    expect(roleMenuCurrent(ROLES[0]!)).toEqual({ item: 'wall', kind: 'partition', own: false });
+    expect(roleMenuCurrent(ROLES[2]!)).toEqual({ item: 'glass', kind: null, own: true });
+    expect(roleMenuCurrent(ROLES[3]!)).toEqual({ item: 'wall', kind: 'shell', own: false });
+    expect(roleMenuCurrent(piece([0, 0], [1, 0], 'a', 'b', 'structural', true))).toEqual({ item: 'wall', kind: 'structural', own: true });
+    expect(roleMenuCurrent(piece([0, 0], [1, 0], 'a', 'b', 'railing', true))).toEqual({ item: 'railing', kind: null, own: true });
+  });
+  it('makes today\'s role op: a piece, or with Shift the whole boundary between the two rooms', () => {
+    const s = storey();
+    expect(roleMenuOp(s, ROLES[0]!, 'glass', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 0, to: 4.5, role: 'glazed' } });
+    expect(roleMenuOp(s, ROLES[0]!, 'open', true)).toEqual({ op: { op: 'edge', storeyId: 'P', a: 'u1_a', b: 'u1_b', role: 'open' } });
+    expect(roleMenuOp(s, ROLES[0]!, 'railing', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 0, to: 4.5, role: 'railing' } });
+    // Wall on a piece with a role of its own: back to the role from code.
+    expect(roleMenuOp(s, ROLES[2]!, 'wall', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 9, to: 12, role: null } });
+    // Wall on the whole boundary: every piece between the two rooms back to the role from code.
+    expect(roleMenuOp(s, ROLES[1]!, 'wall', true)).toEqual({ op: { op: 'edge', storeyId: 'P', a: 'u1_c', b: 'u1_d', role: null } });
+    // Wall on a wall worked out already: nothing to do (no error to show).
+    expect(roleMenuOp(s, ROLES[0]!, 'wall', false)).toBeNull();
+    // The same choice again: nothing to do either.
+    expect(roleMenuOp(s, ROLES[2]!, 'glass', false)).toBeNull();
+    // Advanced: an explicit wall kind.
+    expect(roleMenuOp(s, ROLES[0]!, 'structural', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 0, to: 4.5, role: 'structural' } });
+    // A line with no room on either side: said.
+    expect(roleMenuOp(s, piece([0, 0], [1, 0], 'outside', 'outside', 'none'), 'open', true)).toEqual({ error: 'That line has no space on either side.' });
   });
 });
 

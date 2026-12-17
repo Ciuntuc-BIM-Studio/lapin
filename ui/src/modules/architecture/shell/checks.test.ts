@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { checksCount, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks } from './checks';
+import type { ShellCheck, ShellRoom } from './read';
+
+const room = (id: string, name: string, fn: string | null = null): ShellRoom => ({ id, kind: 'room', function: fn, name, target: null, area: 0, storeys: {} });
+const ROOMS = [room('living', 'Living room', 'Living'), room('kitchen', 'Kitchen', 'Kitchen'), room('bed1', 'Bedroom 1', 'Bedroom')];
+const check = (need: string, kind: string, ok: boolean, level = 'need', why = ''): ShellCheck => ({ need, kind, ok, why, level, spaces: [], storeys: [] });
+
+describe('the checks panel (decision 3845)', () => {
+  it('says a need as a sentence, the rooms by their names', () => {
+    expect(needSentence('kitchen ~ living', ROOMS)).toBe('Kitchen next to Living room');
+    expect(needSentence('kitchen ~ living: open', ROOMS)).toBe('Kitchen open to Living room');
+    expect(needSentence('kitchen !~ bed1', ROOMS)).toBe('Kitchen apart from Bedroom 1');
+    expect(needSentence('bed1 door hall', ROOMS)).toBe('Bedroom 1 has a door to hall');
+    expect(needSentence('bed1 over living', ROOMS)).toBe('Bedroom 1 above Living room');
+    expect(needSentence('living facade S,SE', ROOMS)).toBe('Living room faces S, SE');
+    expect(needSentence('kitchen width 1.8', ROOMS)).toBe('Kitchen at least 1.80 m wide');
+    expect(needSentence('living area 20..30', ROOMS)).toBe('Living room 20–30 m²');
+    // A function names every room of it; outside stays a word.
+    expect(needSentence('bedroom ~ outside', ROOMS)).toBe('Bedroom next to outside');
+    // A line it cannot read stays as it is written.
+    expect(needSentence('something odd', ROOMS)).toBe('something odd');
+  });
+
+  it('pairs each need line with its check, by its text, else in order', () => {
+    const checks = [check('kitchen ~ living', 'adjacent', true), check('bed1 facade S', 'facade', false, 'need', 'faces N'), check('living 48 m²', 'target', false, 'target')];
+    const rows = needRows(['kitchen~living', 'bed1 facade S'], checks);
+    expect(rows.map((r) => [r.line, r.check?.ok])).toEqual([['kitchen~living', true], ['bed1 facade S', false]]);
+    // A line the engine did not check (it could not read it): no check.
+    expect(needRows(['nonsense'], [])[0]!.check).toBeNull();
+    // The other checks: targets, stair, the indicative minimums only when missed.
+    const more = [...checks, check('stair', 'stair', true, 'stair'), check('bed1 width', 'width', true, 'indicative'), check('bath width', 'width', false, 'indicative')];
+    expect(otherChecks(more).map((c) => c.need)).toEqual(['living 48 m²', 'stair', 'bath width']);
+    expect(checksCount(more)).toEqual({ ok: 2, bad: 3 });
+  });
+
+  it('writes a need line from the Add a need form, as the space layout reads it', () => {
+    expect(NEED_RELATIONS.map((r) => r.id)).toEqual(['next', 'open', 'apart', 'door', 'over', 'facade']);
+    expect(needLine('kitchen', 'next', 'living')).toBe('kitchen ~ living');
+    expect(needLine('kitchen', 'open', 'living')).toBe('kitchen ~ living: open');
+    expect(needLine('kitchen', 'apart', 'bed1')).toBe('kitchen !~ bed1');
+    expect(needLine('bed1', 'door', 'hall')).toBe('bed1 door hall');
+    expect(needLine('bed1', 'over', 'living')).toBe('bed1 over living');
+    expect(needLine('living', 'facade', 'S')).toBe('living facade S');
+    expect(needLine('', 'next', 'living')).toBeNull();
+    expect(needLine('living', 'next', 'living')).toBeNull();
+  });
+});
