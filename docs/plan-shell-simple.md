@@ -167,7 +167,7 @@ Each stage comes with its tests first, the guide pages (EN, RO) **shorter, not l
 
 ## 5. Measured (stage A, 17.12.2026)
 
-The preview build of the notebook's house (two storeys, 74 elements built, eleven rooms, the stair, the Modern style), one `architecture.applyShell` inside the open step, Release engine on an M1 Max: see the figures recorded in `docs/history.md` for this stage. A gesture's preview therefore lands well inside half a second after the debounce, and the plan and 3D views stay responsive while it builds (the build runs on the engine; the interface only receives the diff).
+The notebook's house (`anvelopa-casa.py`: two storeys, 74 elements built, eleven rooms, the stair, the Modern style), one knife moved and one `architecture.applyShell {conflict: "auto"}` inside the open step, Debug engine on an M1 Max: **170–205 ms** per preview build (four builds); a small house of 29 elements: about 40 ms. With the 350 ms debounce, the house follows a gesture in about half a second, and the plan and 3D views stay responsive meanwhile (the build runs on the engine; the window only receives the diff). A Cancel after four previews gave back the same 74 GlobalIds. A full build per gesture is therefore enough for a house; §6 is for larger shells.
 
 ## 6. Later: an incremental preview
 
