@@ -43,6 +43,10 @@ Modul de editare funcționează ca în Blender: editezi modelul abstract, iar mo
 
 Deschide vederea 3D cât timp e deschis modul de editare: corpul e desenat pe etaje, translucid, conturat la nivelul fiecărui etaj, unde e tăiat, cuțitele ca planuri verticale, iar etajul pe care îl editezi mai luminos. Ce a construit anvelopa e estompat, ca în plan.
 
+Tot în pasul *Corp* vezi și **corpul însuși, înainte de a fi tăiat**: piesa așa cum e construită, gri-albastru, translucidă, cu muchiile ei, iar înăuntru felia fiecărui etaj, în roșu, la tăietura planului, unde e citită amprenta. Un acoperiș înclinat al corpului (în două ape sau în patru ape) e desenat întreg, deasupra tăieturilor. Urmează orice schimbare: o valoare din panou, schița piesei editată în editorul de piese, înălțimea unui etaj care mută vârful, sau editările unui script cât timp e arătat.
+
+![Pasul Corp în 3D: un corp cu acoperiș în două ape, întreg, cu feliile etajelor înăuntru, la tăieturile planurilor](shots/shell-source-3d.webp)
+
 În pasul *Corp*, tragi de o față a fațadei: se mută pe normala ei, doar în banda etajului ei, cu prinderile din plan (axe, altfel 10 cm), iar etajul de deasupra rămâne cum era. Ține <kbd>Shift</kbd> când dai drumul ca s-o muți pe acest etaj și pe toate cele de deasupra. Un clic pe o față alege etajul și latura ei în panou.
 
 <kbd>Alt</kbd>+clic pe o față o împarte unde ai dat clic, ca în plan (pe o axă din apropiere, altfel pe modulul de 10 cm): o linie verticală subțire arată împărțirea. Tragi de o parte și se mută doar partea aceea, făcând un decroș în fațadă; împărțirile sunt cele din plan, așa că poți împărți într-o vedere și trage în cealaltă.

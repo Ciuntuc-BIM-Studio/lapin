@@ -43,6 +43,10 @@ Edit mode works like Blender's: you edit the abstract model, and the model chang
 
 Open the 3D view while edit mode is on: the body is drawn by storeys, translucent, outlined at each storey's level where it is cut, the knives as vertical planes, and the storey you are editing brighter. What the shell has built is faded, as in plan.
 
+In the *Body* step you also see the **body itself before it is cut**: the part as it is built, in grey-blue, translucent with its edges, and inside it each storey's slice in red at its plan cut, where the footprint is read. A sloped top (a gable or a hipped body) is drawn whole, above the cuts. It follows every change: a value in the panel, the part's sketch edited in the Parts editor, a storey's height that moves the top, or a script's edits while it is shown.
+
+![The Body step in 3D: a gable body whole, the storeys' slices inside it at their plan cuts](shots/shell-source-3d.webp)
+
 In the *Body* step, drag a façade face: it moves along its normal on that storey's band only, snapped as in plan (axes, else 10 cm), and the storey above keeps what it had. Hold <kbd>Shift</kbd> when you let go to move it on this storey and every one above. A click on a face picks its storey and side in the panel.
 
 <kbd>Alt</kbd>-click a face to split it where you clicked, as in plan (on an axis nearby, else on the 10 cm module): a thin vertical line shows the split. Drag one part and only that part moves, making a step in the façade; the splits are the plan's, so you can split in one view and drag in the other.

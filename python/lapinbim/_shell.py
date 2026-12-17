@@ -340,6 +340,13 @@ class Shell:
             self._read = None
         return r
 
+    def body(self) -> dict:
+        """The source solid before it is cut (decision 3785): the part's bodies as the engine builds them, ``{ok, key, volume,
+        bodies: [{positions, indices, edges, volume}]}`` in metres in the project's frame (``positions`` flat x, y, z triangles'
+        corners, ``indices`` three per triangle, ``edges`` its folds as x1, y1, z1, x2, y2, z2). ``volume`` is m³; ``ok`` is false
+        with a ``message`` when the source builds nothing. ``key`` changes only when the solid does (``read()["bodyKey"]``)."""
+        return self._client().query("architecture.shellBody", {"id": self.id}) or {}
+
     # ─── Shown in the window (decision 3776) ─────────────────────────────
 
     def show(self, step: str | None = None, storey: str | None = None) -> "Shell":
