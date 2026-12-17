@@ -382,4 +382,20 @@ public class Ec2RibbedSlabTests
         // A hogging-only rib has no sagging combination: the row still names the one that hogs most.
         Assert.Equal("c1", Combination(RibChecks(s, 0, new[] { M(0), M(10) }, new[] { M(0), M(30) })));
     }
+
+    [Fact]
+    public void Clause_9_2_1_1_the_rib_bars_row_reads_As_max_at_the_node_where_the_bars_of_both_faces_meet_not_from_two_nodes_maxima()
+    {
+        // A 500 mm apart, 100 mm wide rib under a 50 mm flange, 200 mm deep: Ac = 0.1·0.2 + 0.4·0.05 = 0.04 m², As,max = 0.04 Ac = 1600 mm².
+        // Node 0 sags 42 kN·m a rib (bars 713.51 mm² below, the 20.54 mm² minimum above: 734.05 mm² in all); node 1 hogs 44 kN·m a rib on
+        // the web alone (901.07 mm² above, 688.55 mm² of compression bars below: 1589.62 mm²). Each node holds less than As,max, so the row
+        // passes at 1589.62/1600 = 0.9935. Adding the two faces' largest bars, which no node holds at once (713.51 + 901.07 = 1614.58 mm²),
+        // would fail it at 1.0091. The bars shown stay each face's largest.
+        var s = new RibSection(0.5, 0.1, 0.05, 0.2);
+        ShellForces M(double mx) => new(0, 0, 0, mx, 0, 0, 0, 0);
+        var row = RibChecks(s, 0, new[] { M(-84), M(88) }).Single(c => c.Key == "concrete.ribBars");
+        Assert.Equal(0.9935, row.Utilisation, 4);
+        Assert.Equal(713.51, row.Values.Single(v => v.Name == "As bottom").Value * 100, 2);
+        Assert.Equal(901.07, row.Values.Single(v => v.Name == "As top").Value * 100, 2);
+    }
 }

@@ -222,12 +222,14 @@ public static class RibbedSlab
         var governingSet = governing.Set >= 0 ? sets[Math.Min(governing.Set, sets.Count - 1)] : default;
         var maxB = bottom.Length > 0 ? bottom.Max() : asMin;
         var maxT = top.Length > 0 ? top.Max() : asMin;
-        checks.Add(new Check("concrete.ribBars", "Rib reinforcement", $"{norm} 6.1, 9.2.1.1", (maxB + maxT) / asMax,
+        // As,max (9.2.1.1(3)) limits the bars of a section: the two faces' bars at one node, not the largest of each face from two nodes.
+        var together = n > 0 ? Enumerable.Range(0, n).Max(j => bottom[j] + top[j]) : 2 * asMin;
+        checks.Add(new Check("concrete.ribBars", "Rib reinforcement", $"{norm} 6.1, 9.2.1.1", together / asMax,
             [new("MEd sag", worstSag.M, "kN·m/rib"), new("MEd hog", worstHog.M, "kN·m/rib"), new("K", worstSag.K, ""), new("K'", c.KPrime, ""),
              new("As bottom", maxB * 1e4, "cm²/rib"), new("As top", maxT * 1e4, "cm²/rib"), new("As,min", asMin * 1e4, "cm²/rib"), new("As,max", asMax * 1e4, "cm²/rib"),
              new("s", s.Spacing, "m"), new("bw", s.Width, "m"), new("hf", s.Flange, "m"), new("d", d, "m")],
             "The slab's moments a metre about the ribs' axis times the rib spacing; sagging as a T-section on the spacing (the stress block in the flange is a rectangle), hogging on the web alone. "
-            + "The slab stays a solid shell for its weight and stiffness. Utilisation: the bars needed over As,max = 0.04 Ac of the rib's strip; the combination named is the one whose face needs the most tension bars.")
+            + "The slab stays a solid shell for its weight and stiffness. Utilisation: the bars of both faces at the node that needs the most, over As,max = 0.04 Ac of the rib's strip; the combination named is the one whose face needs the most tension bars.")
         { Combination = governing.Set >= 0 ? governingSet.Key : null, CombinationName = governing.Set >= 0 ? governingSet.Name : null, X = 0 });
 
         if (worstV.Set >= 0)
