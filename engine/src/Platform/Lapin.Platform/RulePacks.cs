@@ -16,6 +16,11 @@ public interface IRuleSection
     JsonObject Default { get; }
     /// <summary>A section as a pack gives it, checked and completed; refused with why when it cannot be read.</summary>
     JsonObject Check(JsonNode? section);
+    /// <summary>
+    /// A section as one pack is written with it: its own words checked, which a section may do more strictly than <see cref="Check"/>,
+    /// the check of the packs of a stack merged (one pack's values then sit beside another's, so a pair that is fine apart may not agree).
+    /// </summary>
+    JsonObject CheckGiven(JsonNode? section) => Check(section);
 }
 
 /// <summary>What a module finds against the project's rules: an element (or a type), how bad, what.</summary>
@@ -187,7 +192,7 @@ public static class RulePacks
     /// <summary>A section as given, once its check takes it (refused with why otherwise): what it does not say is left to the packs under it.</summary>
     static JsonNode Given(IRuleSection section, JsonNode v)
     {
-        section.Check(v);
+        section.CheckGiven(v);
         return v.DeepClone();
     }
 

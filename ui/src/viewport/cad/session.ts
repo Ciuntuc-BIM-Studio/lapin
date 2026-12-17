@@ -38,6 +38,7 @@ import type { Aimed } from './aim';
 import type { Outcome } from './commandPreview';
 import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, sketchViews, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
 import { viewHasConstraints } from './sketchStore';
+import { TOOL_ALIASES, entryOfWord, helpLines, helpOverview } from './vocabulary';
 import type { ViewFrame } from '../viewFrame';
 
 /** What a 2D view lends the command line: its view, and what lies under a point. */
@@ -1594,10 +1595,12 @@ export const COMMANDS: CommandDef[] = [
   { names: ['TEXT', 'T', 'DT', 'MTEXT'], label: 'Text', start: text },
   { names: ['LAYER', 'LA'], label: 'Layer', start: layer },
   { names: ['MARQUEE'], label: 'Marquee', start: marquee },
+  // HELP: Space ends a typed word, so the word is asked for after it (HELP ↵ SWEEP1 ↵); `HELP SWEEP1` pasted or `?SWEEP1` also work.
+  { names: ['HELP', '?'], label: 'Help', start: helpStart },
 ];
 
 /** Words the command line also takes for a tool of the ribbon (MEASURE, DIST: the Measure tool, as CAD users type it). */
-export const TOOL_WORDS: Record<string, string> = { MEASURE: 'measure', MEA: 'measure', DIST: 'measure', DISTANCE: 'measure' };
+export const TOOL_WORDS: Record<string, string> = { MEASURE: 'measure', MEA: 'measure', DIST: 'measure', DISTANCE: 'measure', ...TOOL_ALIASES };
 
 /** What a word no command knows may still be (a keyboard shortcut's letters, ZF ↵): true when it ran something. */
 let fallback: (text: string) => boolean = () => false;
@@ -1610,7 +1613,29 @@ export const setLabelFallback = (f: typeof labelFallback) => { labelFallback = f
 let aliasHook: (text: string) => { cad: string } | { done: true } | null = () => null;
 export const setAliasHook = (f: typeof aliasHook) => { aliasHook = f; };
 
-export const findCommand = (name: string) => COMMANDS.find((c) => c.names.includes(name.trim().toUpperCase()));
+/**
+ * A command by one of its names; failing that, by a Rhino word of the vocabulary (decision 3800: Rhino's names are aliases beside
+ * today's, never replacing one: a word a command already owns went first).
+ */
+export const findCommand = (name: string) => {
+  const w = name.trim().toUpperCase();
+  const own = COMMANDS.find((c) => c.names.includes(w));
+  if (own) return own;
+  const e = entryOfWord(w);
+  return e && !e.tool ? COMMANDS.find((c) => c.names.includes(e.command)) : undefined;
+};
+
+/** HELP: which command's words, where it runs and what it asks (Enter alone: the list of every command). */
+function helpStart(): Step {
+  return { prompt: 'Command word (Enter: every command)', want: 'text', text: (w) => { helpOf(w.trim()); return null; }, enter: () => { helpOf(''); return null; } };
+}
+
+/** HELP and HELP <word> (or ?): the words of a command, where it runs and what it asks; with no word, every command's words. */
+function helpOf(word: string): void {
+  if (!word) { for (const l of ['Commands and their words (HELP <word> says more):', ...helpOverview()]) log(l); return; }
+  const lines = helpLines(word, findCommand(word)?.names);
+  for (const l of lines ?? [`„${word}” is not a command. HELP lists them.`]) log(l);
+}
 
 /** A module's own command for the command line (Studio's EXTRUDE…). */
 export function registerCommand(c: CommandDef): void {
@@ -1782,6 +1807,9 @@ export const submit = serial(async (raw: string): Promise<void> => {
     if (!text) { if (s.last) await runCommand(s.last); return; }
     const alias = aliasHook(text);
     if (alias) { if ('cad' in alias) await runCommand(alias.cad); return; }
+    // Pasted whole, or ?word: the word is taken at once.
+    const help = /^(?:HELP\s+|\?\s*)(\S.*)$/i.exec(text);
+    if (help) { helpOf(help[1].trim()); return; }
     if (!(await runCommand(text)) && !fallback(text) && !labelFallback(text)) log(`Unknown command „${text}”.`);
     return;
   }

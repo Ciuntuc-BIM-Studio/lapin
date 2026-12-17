@@ -17,7 +17,7 @@ Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = pow
   iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
   constraints, with elements dissociated on the fly.
 
-The user asked for a plan only. **Status: proposed, nothing built.**
+The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2–U8 not built.**
 
 ## 1. The capability
 
@@ -379,7 +379,9 @@ Sonnet; inventories (which tools start which command, which scenes press the Ske
 After U1: the command words the three places share, with Rhino's names. After U2: the auto work plane and CPLANE. After U4: the
 hosted/free choice, for benlungu. Drafted for Ionuț's approval, in English.
 
-## 10. Open questions for Ionuț
+## 10. Questions for Ionuț: answered 17.12.2026
+
+Ionuț approved **every proposed answer** (the first option of each, marked "proposed") on 17.12.2026 and asked to start U1. Each question below keeps its text; the answer is the proposed one.
 
 1. **Rhino's words**: added as aliases beside AutoCAD's (proposed), or a switchable "Rhino set" of words as the SketchUp keys are?
 2. **Direct input** in 3D: on by default (proposed: SketchUp users arrive in 3D), or off so 3D behaves as plans do?
@@ -396,3 +398,14 @@ hosted/free choice, for benlungu. Drafted for Ionuț's approval, in English.
 10. **Sweep along picked edges**: live by default (proposed, Revit's), or a copy by default (Rhino's), the other a keyword?
 11. **Visual graphs**: should a command typed on the command line be recordable as a graph node (Rhino's history), or stay in
     Python's recorder only?
+
+**The answers, as taken:** (1) Rhino's words are aliases beside AutoCAD's, not a switchable set. (2) Direct input in 3D is on by default. (3) The auto plane is the face under the command's first point. (4) Face planes are hosted by default. (5) Dissociate moves drafts and solids to an unlisted free plane. (6) Purge unused planes is the user's choice only. (7) Save as part takes a picked origin and the active work plane's axes. (8) One Draw group on both tabs. (9) Record constraints is off by default in plain Draft. (10) Sweep along picked edges is live by default, a copy by keyword. (11) A command typed on the command line is not recordable as a graph node (Python's recorder only) until asked.
+
+## 11. U1 as built (17.12.2026, decision 3813)
+
+- The table is `ui/src/viewport/cad/vocabulary.json` (29 commands), read by `vocabulary.ts`; `findCommand` resolves a Rhino word after a command's own names; the suggestions list the Rhino words; `HELP`, `HELP <word>`, `? <word>`.
+- Studio's Sketch buttons start the same commands as Draft's in the view in front; in 3D with no work plane the four direct tools still draw SketchUp's way until U3 makes Direct input a switch. A Polyline button was added.
+- The boolean words take Studio's solids when they are selected, else drafted shapes.
+- `scripts/command-catalogue.mjs` writes the table as `words` into `catalogue.json`; **serving it in `session.catalogue` is a one-line engine change (`CommandCatalogue.cs`), left for the next engine stage.**
+- Guide: `docs/user/commands.md` (and `ro/`), table generated from the same JSON; scene `commands`.
+- CPlane, Block (Save as part) and Dissociate are not words yet: their commands come with U2, U7 and U4.

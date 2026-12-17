@@ -370,7 +370,7 @@ public class DesignCheckTests
         Assert.Equal(0.328, links.StOuter, 6);
         Assert.Equal(1217, links.VRdcs, 0);
         // The outermost ring is where the links stop: u0 + 2π·0.629 = 2.0 + 3.950 = 5.950 m of perimeter.
-        Assert.Equal(5.950, links.ULast(2.0), 3);
+        Assert.Equal(5.950, links.ULast, 3);
         // Nothing to design where vRd,c already carries the column (VEd 300 kN is 518 kN/m² at u1), and nothing helps where the
         // slab crushes at u0 (VEd 1100 kN is 3857 kN/m² against vRd,max's 3600).
         Assert.Null(ConcreteDesign.PunchingReinforcement(0.5, 0.5, 0.164, 300, 1.15, asPerMetre, asPerMetre, C25));
@@ -383,6 +383,81 @@ public class DesignCheckTests
         Assert.Equal(7, tight.Perimeters);
         Assert.Equal(0.1048, tight.Sr, 4);
         Assert.True(tight.Asw < links.Asw);
+    }
+
+    [Fact]
+    public void Clause_6_4_2s_edge_column_control_perimeter()
+    {
+        // The Concrete Centre, "Worked Examples to Eurocode 2" (CCIP-041, 2009), 3.4.11 "Punching shear, edge column", pages 85-86: a
+        // 400 × 400 column at the edge of a 250 mm slab of C30/30, the edge parallel to c2 = 400 mm and c1 = 400 mm across it, the
+        // ULS shear VEd 609.5 kN, β = 1.4 (Figure 6.21N, the recommended value at an edge column).
+        // u0 = min(c2 + 2c1, c2 + 3d) = min(1200, 1150) = 1150 mm and vEd there = 1.4 · 609.5/(1.15 · 0.25) = 2.97 MPa (page 85).
+        // u1 = c2 + 2c1 + 2πd = 400 + 800 + 2π · 250 = 2771 mm (6.4.2(4), Figure 6.15; page 86) and vEd there = 1.4 · 609.5/(2.771 · 0.25) = 1.23 MPa.
+        // ρl from their bars: 3818 mm² over 1900 mm and 1997 mm² over 1150 mm, each at 250 mm deep, so ρy = 0.8038 % and ρz = 0.6946 %,
+        // √(ρy ρz) = 0.7473 %, k = 1 + √(200/250) = 1.894 and vRd,c = 0.12 · 1.894 · (100 · 0.007473 · 30)^(1/3) = 0.64 MPa (page 86) ≥ vmin.
+        var c30 = new ConcreteValues(30e6);
+        var asx = 0.008038 * 0.25;
+        var asy = 0.006946 * 0.25;
+        var r = ConcreteDesign.PunchingEdge(0.4, 0.4, 0.25, 609.5, 1.4, asx, asy, c30);
+        Assert.Equal(1.150, r.U0, 3);
+        Assert.Equal(2.7708, r.U1, 3);
+        Assert.Equal(2967.8, r.VEd0, 0);
+        Assert.Equal(1231.9, r.VEd1, 0);
+        Assert.Equal(1.894427, r.K, 5);
+        Assert.Equal(0.0074722, r.RhoL, 6);
+        Assert.Equal(640.8, r.VRdc, 0);
+        Assert.Equal(499.9, r.Vmin, 0);
+        Assert.True(r.VEd1 > r.VRdc);
+        // The perimeters the clause gives, on their own: the edge column's u1 is the part of an interior column's 2(c1 + c2) + 4πd the slab holds.
+        var (edgeU0, edgeU1) = ConcreteDesign.EdgePerimeters(0.4, 0.4, 0.25);
+        Assert.Equal(1.150, edgeU0, 6);
+        Assert.Equal(2.770796, edgeU1, 6);
+        Assert.Equal(4.741593, ConcreteDesign.ControlPerimeter1(0.4, 0.4, 0.25), 6);
+        // 6.4.5's links: 9.4.3's rings are those of the cut shape, u(x) = c2 + 2c1 + πx, so the outermost ring stands where they reach
+        // uout = 1.4 · 609.5/(0.6408 · 0.25) = 5.326 m, x = (5.326 − 1.2)/π = 1.313 m, 1.5 d = 0.375 m inside it: 0.938 m out from the face
+        // (the worked example's 940 mm). fywd,ef = 250 + 0.25 · 250 = 312.5 MPa. Asw = (1.2319 − 0.75 · 0.6408) · 0.1627 · 2.7708/
+        // (1.5 · 312.5) = 7.22 · 10⁻⁴ m² = 722 mm² a perimeter, at the 0.1626 m the six rings are spread over (the example's 175 mm
+        // spacing takes 777 mm²).
+        var links = ConcreteDesign.PunchingReinforcementEdge(0.4, 0.4, 0.25, 609.5, 1.4, asx, asy, c30)!;
+        Assert.Equal(312.5, links.FywdEf, 6);
+        Assert.Equal(5.325, links.Uout, 3);
+        Assert.Equal(0.125, links.First, 6);
+        Assert.Equal(0.938, links.Last, 3);
+        Assert.Equal(0.1626, links.Sr, 4);
+        Assert.Equal(6, links.Perimeters);
+        Assert.Equal(722, links.Asw * 1e6, 0);
+        Assert.Equal(35.6, links.AswMin * 1e6, 0);
+        Assert.Equal(4.147, links.ULast, 3);
+        // A column whose u1 is under vRd,c needs no links, and the same column with the interior perimeter would read a lower stress:
+        // cutting the perimeter to the part in the slab is what makes vEd there 1.23 MPa and not 0.72.
+        Assert.Null(ConcreteDesign.PunchingReinforcementEdge(0.4, 0.4, 0.25, 200, 1.4, asx, asy, c30));
+        Assert.True(r.VEd1 > ConcreteDesign.Punching(0.4, 0.4, 0.25, 609.5, 1.4, asx, asy, c30).VEd1);
+    }
+
+    [Fact]
+    public void Clause_6_4_2s_corner_column_control_perimeter()
+    {
+        // 6.4.2(4) and Figure 6.15 at a corner column: two of the loaded area's faces and one quarter arc of radius 2d, and
+        // 6.4.5(3)'s face perimeter u0 = min(c1 + c2, 3d) there. A 400 × 400 column at d = 250 mm, VEd 400 kN, β = 1.5 (Figure
+        // 6.21N, the recommended value at a corner column): u0 = min(800, 750) = 750 mm and u1 = 800 + π · 250 = 1585 mm.
+        // vEd at u0 = 1.5 · 400/(0.75 · 0.25) = 3.2 MPa, under vRd,max 3.6; at u1 = 1.5 · 400/(1.585 · 0.25) = 1.514 MPa.
+        var c30 = new ConcreteValues(30e6);
+        var (asx, asy) = (0.008038 * 0.25, 0.006946 * 0.25);
+        var (cornerU0, cornerU1) = ConcreteDesign.CornerPerimeters(0.4, 0.4, 0.25);
+        Assert.Equal(0.750, cornerU0, 6);
+        Assert.Equal(1.585398, cornerU1, 6);
+        var r = ConcreteDesign.PunchingCorner(0.4, 0.4, 0.25, 400, 1.5, asx, asy, c30);
+        Assert.Equal(0.750, r.U0, 3);
+        Assert.Equal(1.5854, r.U1, 3);
+        Assert.Equal(3200.0, r.VEd0, 0);
+        Assert.Equal(1513.5, r.VEd1, 0);
+        // At VEd 609.5 kN the same corner column crushes at u0 (vEd 4.876 MPa over vRd,max 3.6), where no reinforcement helps: no links.
+        Assert.Null(ConcreteDesign.PunchingReinforcementCorner(0.4, 0.4, 0.25, 609.5, 1.5, asx, asy, c30));
+        // The rings take the same quarter shape, u(x) = c1 + c2 + πx/2: uout 3.744 m is (3.744 − 0.8) · 2/π = 1.874 m out, less kd.
+        var links = ConcreteDesign.PunchingReinforcementCorner(0.4, 0.4, 0.25, 400, 1.5, asx, asy, c30)!;
+        Assert.Equal(3.744, links.Uout, 3);
+        Assert.Equal(1.499, links.Last, 3);
+        Assert.Equal(0.8 + Math.PI * links.Last / 2, links.ULast, 6);
     }
 
     [Fact]

@@ -142,6 +142,8 @@ Forma e o schiță pe un plan de referință care stă pe față. Planul poartă
 
 Grupul **Schiță** din fila **Studio** desenează linii și forme direct în vederea 3D, în două feluri care păstrează același lucru: o schiță pe planul de referință al feței, ca mai sus.
 
+Butoanele sunt comenzile filei Desen: **Linie**, **Dreptunghi**, **Cerc**, **Paralelă** și **Polilinie** pornesc aceleași LINE, RECTANGLE, CIRCLE, OFFSET și PLINE pe care le scrii, în vederea din fața ta (și pe un plan de lucru în 3D), și răspund și numelor din Rhino ([Comenzi și cuvintele liniei de comandă](commands.md)). Doar în vederea 3D fără plan de lucru desenează direct, felul SketchUp de mai jos.
+
 **Direct pe față, ca în SketchUp.** Fără nicio schiță deschisă, **Linie** (KL), **Dreptunghi** (KR) și **Cerc** (KC) desenează pe o față orizontală de sub cursor (fața de sus a unei plăci sau a unei cutii), care se luminează când treci peste ea; în spațiul gol, sau peste latura unui perete ori a unui stâlp, desenezi la cota etajului activ, așa că un desen pe pardoseală nu urcă singur pe latura unui stâlp. Ca să desenezi pe o latură sau pe un acoperiș înclinat, treci peste ea și apasă <kbd>↓</kbd> sau <kbd>Shift</kbd> înainte de primul clic: planul acelei fețe se blochează și se luminează, oricare i-ar fi panta. <kbd>↑</kbd> blochează în schimb cota etajului; aceeași tastă îl eliberează. Primul clic fixează planul.
 
 - Cursorul deduce pe ce se află și spune asta lângă el: **Capăt**, **Mijloc**, **Pe muchie**, **Intersecție**, **Pe față**. De la ultimul punct urmărește axele modelului care stau pe față, desenate în culorile lor (roșu x, verde y, albastru z), și merge **Paralel cu muchia** sau **Perpendicular pe muchie** în magenta.

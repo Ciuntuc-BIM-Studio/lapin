@@ -81,6 +81,7 @@ public sealed class NdpRuleSection : IRuleSection
         new("flangeShearK", 0.0, 1.0, "k of 6.2.4(6), the web–flange junction's k fctd"),
         new("cotThetaFCompression", 1.0, 2.5, "the largest cot θf of a compression flange (6.2.4(4))"),
         new("cotThetaFTension", 1.0, 2.0, "the largest cot θf of a tension flange (6.2.4(4))"),
+        new("footingBarMin", 4, 40, "the least bar diameter in a footing, mm (9.8.2.1(1))"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -218,6 +219,7 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "flangeShearK") is { } fk) p = p with { FlangeShearK = fk };
         if (D(values, "cotThetaFCompression") is { } tfc) p = p with { CotThetaFCompression = tfc };
         if (D(values, "cotThetaFTension") is { } tft) p = p with { CotThetaFTension = tft };
+        if (D(values, "footingBarMin") is { } fbm) p = p with { FootingBarMin = fbm };
         return p;
     }
 

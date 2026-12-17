@@ -30,6 +30,7 @@ public static class DesignSettings
         new("cb", 1, 3, false, true, "AISC 360-22's lateral-torsional buckling modification factor Cb (F1; none: by F1-1 from the moment diagram)"),
         new("serviceClass", 1, 3, true, true, "the timber's service class (1, 2 or 3)"),
         new("cover", 0.005, 0.1, true, false, "the concrete cover to the stirrups (m)"),
+        new("footingCover", 0.02, 0.15, true, false, "the nominal cover of a footing's bottom bars (m)"),
         new("bar", 0.006, 0.05, true, false, "the main bars' diameter (m)"),
         new("stirrup", 0.004, 0.02, true, false, "the stirrups' diameter (m)"),
         new("fyk", 200e6, 700e6, true, false, "the reinforcement's characteristic yield strength (Pa)"),
@@ -211,7 +212,7 @@ public static class DesignSettings
             ["project"] = project?.DeepClone(), ["indicative"] = true,
             ["defaults"] = new JsonObject
             {
-                ["serviceClass"] = 1, ["cover"] = 0.030, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
+                ["serviceClass"] = 1, ["cover"] = 0.030, ["footingCover"] = new ConcreteValues(25e6).FootingCover, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,
                 ["gammaMSeismic"] = MasonryDesign.GammaMSeismic, ["gammaC"] = ndp.GammaC, ["gammaS"] = ndp.GammaS, ["alphaCc"] = ndp.AlphaCc, [ConcreteNdp.Key] = ndp.Name,
                 ["gammaM0"] = steel.GammaM0, ["gammaM1"] = steel.GammaM1, ["gammaM2"] = steel.GammaM2, [SteelNdp.Key] = steel.Name,
                 ["timberInst"] = timber.InstLimit, ["timberFin"] = timber.FinLimit, [TimberNdp.Key] = timber.Name,

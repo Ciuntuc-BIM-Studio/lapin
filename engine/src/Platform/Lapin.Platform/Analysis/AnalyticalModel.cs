@@ -15,6 +15,8 @@ public sealed class ANode(int index, Vec3 at)
     public string? RestraintKind { get; set; }
     /// <summary>The support that holds it (a footing's footprint or line, a connection's base), for what an analysis reads of it (its springs, docs/plan-fem.md §14.2).</summary>
     public AnalyticalSupport? Support { get; set; }
+    /// <summary>The footing (a pad or strip) it stands in, kept when a connection's support replaces it as <see cref="Support"/>: the footing still carries the node's reaction.</summary>
+    public AnalyticalSupport? Footing { get; set; }
 }
 
 /// <summary>
@@ -70,6 +72,8 @@ public sealed class AnalyticalModel
     public List<Entity> Storeys { get; } = [];
     /// <summary>The nodes at a column's or wall's foot that nothing holds and nothing else meets: they need a support.</summary>
     public List<ANode> FreeBases { get; } = [];
+    /// <summary>The footings and piles (the supports no connection gives) the model kept, whether or not a node stands in them: a pad away from every column holds nothing and is still a footing.</summary>
+    public List<AnalyticalSupport> GroundSupports { get; } = [];
     /// <summary>Bar ends that meet nothing else.</summary>
     public List<FreeEnd> FreeEnds { get; } = [];
     /// <summary>The members in parts of the model that no support holds (each part's elements' names).</summary>
@@ -1084,6 +1088,7 @@ public sealed class AnalyticalModel
         }
         var feet = owners.Keys.ToHashSet();
         var pinned = options.Footings == "pinned";
+        GroundSupports.AddRange(supports.Where(s => s.ForFrame == null));
         foreach (var sup in supports.Where(s => s.ForFrame == null))
         {
             bool Over(Vec2 p) => sup.Region is { Count: >= 3 } region ? DistToPolygon(p, region) <= 0.05
@@ -1095,7 +1100,7 @@ public sealed class AnalyticalModel
             foreach (var g in hits.GroupBy(n => (Math.Round(n.At.X / 0.05), Math.Round(n.At.Y / 0.05))))
             {
                 var low = g.Min(n => n.At.Z);
-                foreach (var n in g.Where(n => n.At.Z <= low + Tolerance && n.Restraints == null)) Hold(n, spec, sup);
+                foreach (var n in g.Where(n => n.At.Z <= low + Tolerance && n.Restraints == null)) { Hold(n, spec, sup); n.Footing = sup; }
             }
         }
         // A connection's support on its member's end overrides the footing's (a tie's side element is no piece of it).

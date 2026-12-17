@@ -52,9 +52,16 @@ public sealed class StructureAnalytical : IAnalyticalElements
         }
         // The piles (decision 1027): each its axial stiffness, gathered under the footing it carries; one under none holds the model itself.
         var piles = new Dictionary<string, List<PileSpring>>();
+        // The caps a pile stands under whose axial spring cannot be worked out: left out as a pile, yet the cap is on piles all the same, never the ground's.
+        var unsprung = new HashSet<string>();
         foreach (var p in m.OfClass(IfcClass.Pile))
         {
-            if (PileSpringOf(m, p) is not { } spring) { into.LeftOut.Add(new(p.Id, p.Name, p.Class, "no material stiffness (E) for its axial spring")); continue; }
+            if (PileSpringOf(m, p) is not { } spring)
+            {
+                into.LeftOut.Add(new(p.Id, p.Name, p.Class, "no material stiffness (E) for its axial spring"));
+                if (Piles.Level(p, m).Cap is { } bare) unsprung.Add(bare.Id);
+                continue;
+            }
             var level = Piles.Level(p, m);
             if (level.Cap is { } cap) { (piles.TryGetValue(cap.Id, out var l) ? l : piles[cap.Id] = []).Add(spring); continue; }
             var connection = Piles.ConnectionOf(Place.TypeOf(m, p.Id));
@@ -72,10 +79,56 @@ public sealed class StructureAnalytical : IAnalyticalElements
             var mine = piles.GetValueOrDefault(f.Id);
             if (pad)
                 into.Supports.Add(new AnalyticalSupport(f.Id, f.Name, spec, Region: [box.Min.Xy, new Vec2(box.Max.X, box.Min.Y), box.Max.Xy, new Vec2(box.Min.X, box.Max.Y)],
-                    Bottom: box.Min.Z, Top: box.Max.Z) { Piles = mine });
+                    Bottom: box.Min.Z, Top: box.Max.Z) { Piles = mine, PilesWithoutSpring = unsprung.Contains(f.Id), Footing = PadBase(f, m, out var padWhy), FootingLeftOut = padWhy });
             else if (StripFootings.Frame(f, m) is { } frame)
-                into.Supports.Add(new AnalyticalSupport(f.Id, f.Name, spec, LineA: frame.Start, LineB: frame.End, Width: frame.YMax - frame.YMin, Bottom: box.Min.Z, Top: box.Max.Z) { Piles = mine });
+                into.Supports.Add(new AnalyticalSupport(f.Id, f.Name, spec, LineA: frame.Start, LineB: frame.End, Width: frame.YMax - frame.YMin, Bottom: box.Min.Z, Top: box.Max.Z)
+                    { Piles = mine, PilesWithoutSpring = unsprung.Contains(f.Id), Footing = StripBase(f, m, frame.End - frame.Start, out var stripWhy), FootingLeftOut = stripWhy });
         }
+    }
+
+    /// <summary>
+    /// A pad's base for the footing checks (EN 1992-1-1 9.8.2): its lowest step, which spreads the load (the upper steps' depth is
+    /// not counted, on the safe side), and the column it stands under, measured along the pad's own axes (none: 0, the load taken at the
+    /// pad's centre). A pad without a step reads as none, with <paramref name="why"/> saying so.
+    /// </summary>
+    static AnalyticalFooting? PadBase(Entity pad, IModelView m, out string? why)
+    {
+        why = null;
+        if (Place.TypeOf(m, pad.Id) is not { } type || PadFootings.Steps(type).FirstOrDefault() is not { } step || !(step.Length > 0 && step.Width > 0 && step.Height > 0))
+        {
+            why = "no base of a step";
+            return null;
+        }
+        var angle = pad.Num("rotation") * Math.PI / 180;
+        var (cos, sin) = (Math.Cos(angle), Math.Sin(angle));
+        var (a, b) = (0.0, 0.0);
+        if (PadFootings.ColumnAt(m, Place.Point(pad)) is { } column)
+        {
+            var outline = PadFootings.ColumnFootprint(m, column);
+            var along = outline.Select(p => p.X * cos + p.Y * sin).ToList();
+            var across = outline.Select(p => -p.X * sin + p.Y * cos).ToList();
+            (a, b) = (along.Max() - along.Min(), across.Max() - across.Min());
+        }
+        var volume = PadFootings.Steps(type).Sum(x => x.Length * x.Width * x.Height);
+        return new AnalyticalFooting("pad", step.Length, step.Width, step.Height, a, b, angle, type.Str("concrete"), volume);
+    }
+
+    /// <summary>A strip's base for the footing checks: one metre of its run, its footing's width and height and the thickness of the stem's core on it (the stem's weight counts, its layers other than the core do not); none for a profile footing or a curved one, with <paramref name="why"/> saying so.</summary>
+    static AnalyticalFooting? StripBase(Entity strip, IModelView m, Vec2 axis, out string? why)
+    {
+        why = null;
+        if (StripFootings.Base(strip, m) is not { } b || !(b.Width > 0 && b.Height > 0))
+        {
+            why = "a profile footing: its base is not a rectangle";
+            return null;
+        }
+        // The support keeps the chord's endpoints, so the loads per metre and the moment across it would be read along the chord, not the arc.
+        if (PathCurve.Of(strip).IsArc)
+        {
+            why = "a curved strip footing";
+            return null;
+        }
+        return new AnalyticalFooting("strip", 1.0, b.Width, b.Height, 1.0, b.Core, Math.Atan2(axis.Y, axis.X), Place.TypeOf(m, strip.Id)?.Str("concrete"), b.Width * b.Height + b.Core * b.Stem);
     }
 
     /// <summary>
