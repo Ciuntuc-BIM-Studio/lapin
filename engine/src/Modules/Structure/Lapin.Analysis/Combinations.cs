@@ -194,14 +194,11 @@ public static class Combinations
                 Add("slsq", "sls-quasi", null, others, _ => 1, 0, c => c.Psi.Psi2);
         }
         o.RemoveAll(c => c.Factors.Count == 0);
-        if (multi.Count > 0)
-        {
-            var parts = new List<string>();
-            if (multi.Any(c => c.Exclusive == LoadCases.Snow)) parts.Add("the arrangements of the snow");
-            if (multi.Any(c => c.Exclusive == LoadCases.Wind)) parts.Add("the directions of the wind");
-            if (multi.Any(c => c.Exclusive is { } x && x.StartsWith("moving:", StringComparison.Ordinal))) parts.Add("a moving point load's positions");
-            notes.Add($"The alternatives of one action — {string.Join(", ", parts)} — are tried one per combination ({o.Count} combinations).");
-        }
+        // The snow and wind notes stay as they were (the golden files read them); a moving point load's positions add their own.
+        if (multi.Any(c => c.Exclusive == LoadCases.Snow || c.Exclusive == LoadCases.Wind))
+            notes.Add($"The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them ({o.Count} combinations).");
+        if (used.Any(c => report.MovingPointLoads(c).Count > 0))
+            notes.Add($"A moving point load's positions are alternatives: each combination takes one of them ({o.Count} combinations).");
 
         var own = settings.OwnGammaGSup != null || settings.OwnGammaGInf != null || settings.OwnGammaQ != null || settings.OwnPsi.Count > 0;
         // A permanent case that is earth or water pressure: the set's own γ for it, or a word that the set gives it none and γG applies.
