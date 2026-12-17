@@ -22,6 +22,9 @@ public sealed record Psi(double Psi0, double Psi1, double Psi2)
 public static class Categories
 {
     public const string None = "none", Snow = "snow", Wind = "wind";
+    /// <summary>The kinds of permanent action a case may be (its <c>category</c>) when a set gives them partial factors of their own: Spain's earth pressure and water pressure.</summary>
+    public const string Earth = "earth", Water = "water";
+    public static readonly string[] PermanentKinds = [Earth, Water];
     public const string ProjectKey = "imposedLoads";
     public const string RoomKey = "loadCategory";
     public const string Indicative = "indicative: EN 1991-1-1 Tables 6.2 and 6.10, recommended values; set the national annex's with analysis.setImposedLoad";

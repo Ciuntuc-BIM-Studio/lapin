@@ -8871,6 +8871,9 @@ export const IT: Record<string, string> = {
   // Configurable combinations: the factor set, user combinations, switching off (docs/plan-fem.md §13)
   "Set of factors": "Insieme di coefficienti",
   "CR 0-2012 (Romania)": "CR 0-2012 (Romania)",
+  "CTE DB SE (Spain)": "CTE DB SE (Spagna)",
+  "Earth pressure": "Spinta del terreno",
+  "Water pressure": "Pressione dell'acqua",
   "EN 1990 Annex A1, recommended": "EN 1990 Allegato A1, raccomandato",
   "Partial factor of an unfavourable permanent action": "Coefficiente parziale di un'azione permanente sfavorevole",
   "Partial factor of a favourable permanent action": "Coefficiente parziale di un'azione permanente favorevole",
@@ -8896,6 +8899,7 @@ export const IT: Record<string, string> = {
   "Seismic (with AEd)": "Sismica (con AEd)",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "Un coefficiente per ogni caso che prende; un campo vuoto esclude il caso. Le combinazioni allo stato limite ultimo e accidentali vanno nell'inviluppo SLU e nelle verifiche, quelle di esercizio nei loro inviluppi (la caratteristica anche nelle verifiche di deformabilità); una combinazione sismica sono i suoi coefficienti ± AEd una volta dati i parametri sismici.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "Indicativo: CR 0-2012 (γG 1.35, γQ 1.5 secondo la sua Tabella 7.2, ψ secondo la sua Tabella 7.1: neve 0.7, 0.5, 0.4; vento 0.7, 0.2, 0).",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "Indicativo: CTE DB SE (Spagna), le sue Tabelle 4.1 e 4.2: γG 1.35 sfavorevole e 0.80 favorevole, γQ 1.5, ψ secondo la sua tabella (neve per siti fino a 1000 m; vento 0.6, 0.5, 0); spinta del terreno 1.35 e 0.70 e pressione dell'acqua 1.20 e 0.90 per i casi permanenti di quei tipi.",
   "Edition of the rules": "Edizione delle norme",
   "The edition the values were read from: rules change, so a pack names the one it follows": "L'edizione da cui sono stati letti i valori: le norme cambiano, quindi un pacchetto indica quella che segue",
   "Sources, one a line": "Fonti, una per riga",
@@ -13427,7 +13431,10 @@ export const IT_PATTERNS: Language['patterns'] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Indicativo: EN 1990 Allegato A1, valori raccomandati, con i coefficienti propri del progetto: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Indicativo: CR 0-2012, con i coefficienti propri del progetto: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Indicativo: CTE DB SE (Spain), con i coefficienti propri del progetto: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `Le norme in uso non hanno l'insieme di coefficienti „${m[1]}”: le combinazioni prendono ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” è ${m[2] === 'earth' ? 'la spinta del terreno' : 'la pressione dell\'acqua'}: γ ${m[3]} sfavorevole e ${m[4]} favorevole (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” è ${m[2] === 'earth' ? 'la spinta del terreno' : 'la pressione dell\'acqua'} e ${m[3]} non le dà coefficienti propri: prende γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `Indicativo: ${m[1]}, valori delle norme: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; da verificare da te sull'edizione in vigore.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `Classe di sicurezza ${m[1]}: γd ${m[2]} sulle azioni sfavorevoli delle combinazioni ultime (le permanenti favorevoli mantengono γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `L'insieme non ha la classe di sicurezza „${m[1]}”: γd 1.`],

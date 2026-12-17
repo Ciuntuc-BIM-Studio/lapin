@@ -8905,6 +8905,9 @@ export const DA: Record<string, string> = {
   // Configurable combinations: the factor set, user combinations, switching off (docs/plan-fem.md §13)
   "Set of factors": "Sæt af faktorer",
   "CR 0-2012 (Romania)": "CR 0-2012 (Rumænien)",
+  "CTE DB SE (Spain)": "CTE DB SE (Spanien)",
+  "Earth pressure": "Jordtryk",
+  "Water pressure": "Vandtryk",
   "EN 1990 Annex A1, recommended": "EN 1990 annex A1, anbefalet",
   "Partial factor of an unfavourable permanent action": "Partialkoefficient for en ugunstig permanent last",
   "Partial factor of a favourable permanent action": "Partialkoefficient for en gunstig permanent last",
@@ -8930,6 +8933,7 @@ export const DA: Record<string, string> = {
   "Seismic (with AEd)": "Seismisk (med AEd)",
   "A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.": "En faktor for hvert lasttilfælde, den tager; et tomt felt udelader lasttilfældet. Brud- og ulykkeskombinationer går til brudgrænsens envelope og kontrollerne, anvendelseskombinationer til deres envelopes (den karakteristiske også til nedbøjningskontrollerne); en seismisk er dens faktorer ± AEd, når de seismiske parametre er givet.",
   "Indicative: CR 0-2012 (γG 1.35, γQ 1.5 by its Table 7.2, ψ by its Table 7.1: snow 0.7, 0.5, 0.4; wind 0.7, 0.2, 0).": "Vejledende: CR 0-2012 (γG 1.35, γQ 1.5 efter dens tabel 7.2, ψ efter dens tabel 7.1: sne 0.7, 0.5, 0.4; vind 0.7, 0.2, 0).",
+  "Indicative: CTE DB SE (Spain), its Tables 4.1 and 4.2: γG 1.35 unfavourable and 0.80 favourable, γQ 1.5, ψ by its table (snow for sites up to 1000 m; wind 0.6, 0.5, 0); earth pressure 1.35 and 0.70 and water pressure 1.20 and 0.90 for the permanent cases of those kinds.": "Vejledende: CTE DB SE (Spanien), dens tabel 4.1 og 4.2: γG 1.35 ugunstig og 0.80 gunstig, γQ 1.5, ψ efter dens tabel (sne for grunde op til 1000 m; vind 0.6, 0.5, 0); jordtryk 1.35 og 0.70 og vandtryk 1.20 og 0.90 for de permanente tilfælde af den slags.",
   "Edition of the rules": "Udgave af reglerne",
   "The edition the values were read from: rules change, so a pack names the one it follows": "Den udgave værdierne er læst fra: regler ændres, så en pakke navngiver den, den følger",
   "Sources, one a line": "Kilder, én pr. linje",
@@ -13462,7 +13466,10 @@ export const DA_PATTERNS: Language['patterns'] = [
   // Configurable combinations: the engine's notes with names and numbers
   [/^Indicative: EN 1990 Annex A1, recommended values, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Vejledende: EN 1990 annex A1, anbefalede værdier, med projektets egne faktorer: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^Indicative: CR 0-2012, with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Vejledende: CR 0-2012, med projektets egne faktorer: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
+  [/^Indicative: CTE DB SE \(Spain\), with the project's own factors: γG,sup (\S+), γG,inf (\S+), γQ (\S+)\.$/, (m) => `Vejledende: CTE DB SE (Spain), med projektets egne faktorer: γG,sup ${m[1]}, γG,inf ${m[2]}, γQ ${m[3]}.`],
   [/^The rules in use have no set of factors „(.+)”: the combinations take (.+)\.$/, (m) => `De anvendte regler har intet sæt af faktorer „${m[1]}”: kombinationerne bruger ${m[2]}.`],
+  [/^„(.+)” is (earth|water) pressure: γ (\S+) unfavourable and (\S+) favourable \((.+)\)\.$/, (m) => `„${m[1]}” er ${m[2] === 'earth' ? 'jordtryk' : 'vandtryk'}: γ ${m[3]} ugunstig og ${m[4]} gunstig (${m[5]}).`],
+  [/^„(.+)” is (earth|water) pressure and (.+) gives it no factors of its own: it takes γG\.$/, (m) => `„${m[1]}” er ${m[2] === 'earth' ? 'jordtryk' : 'vandtryk'}, og ${m[3]} giver den ingen egne faktorer: den tager γG.`],
   [/^Indicative: (.+), the rules' values: γG,sup (\S+), γG,inf (\S+), γQ (\S+); yours to check against the edition in force\.$/, (m) => `Vejledende: ${m[1]}, reglernes værdier: γG,sup ${m[2]}, γG,inf ${m[3]}, γQ ${m[4]}; du skal selv kontrollere dem mod den gældende udgave.`],
   [/^Safety class (.+): γd (\S+) on the unfavourable actions of the ultimate combinations \(the favourable permanent ones keep γG,inf\)\.$/, (m) => `Sikkerhedsklasse ${m[1]}: γd ${m[2]} på de ugunstige laster i brudgrænsetilstandens kombinationer (de gunstige permanente beholder γG,inf).`],
   [/^The set has no safety class „(.+)”: γd 1\.$/, (m) => `Sættet har ingen sikkerhedsklasse „${m[1]}”: γd 1.`],
