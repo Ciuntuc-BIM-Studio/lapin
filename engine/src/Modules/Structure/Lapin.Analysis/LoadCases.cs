@@ -12,7 +12,9 @@ public sealed record LoadCase(string Id, string Code, string Name, string Action
     /// <summary>A wind case's set of the roofs' pressure coefficients: min (suction) or max (pressure).</summary>
     public string? RoofCpe { get; init; }
     /// <summary>The cases whose loads are alternatives of one action (the arrangements of the snow, the directions of the wind): a combination takes one of them.</summary>
-    public string? Exclusive => Takes(LoadCases.Snow) ? LoadCases.Snow : Takes(LoadCases.Wind) ? LoadCases.Wind : null;
+    public string? Exclusive => ExclusiveOverride ?? (Takes(LoadCases.Snow) ? LoadCases.Snow : Takes(LoadCases.Wind) ? LoadCases.Wind : null);
+    /// <summary>A moving point load's sub-case: the case's id before ":position-", so its positions are one action's alternatives.</summary>
+    public string? ExclusiveOverride { get; init; }
     public bool Permanent => ActionType == LoadCases.Permanent;
     public bool Variable => ActionType == LoadCases.Variable;
     public bool Wind => ActionSource == "WIND_W" || Category == Categories.Wind;

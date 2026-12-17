@@ -85,7 +85,7 @@ public sealed partial class AnalysisRun
         if (sol?.Refused is { } refused) notes.Add(refused);
         foreach (var c in sp.Cases)
         {
-            var code = rep.Cases.First(x => x.Id == c.Loads.Id).Code;
+            var code = rep.Cases.First(x => x.Id == (c.ParentId ?? c.Loads.Id)).Code;
             if (c.Unmapped > 1e-6)
                 notes.Add($"„{code}”: {R(c.Unmapped, 3)} kN of {c.UnmappedLoads} load{(c.UnmappedLoads == 1 ? "" : "s")} find nothing under them (no bar, slab or wall within reach) and are left out: {string.Join(", ", c.UnmappedSources.Take(6).Select(id => q.Model.Get(id)?.Name ?? id))}{(c.UnmappedSources.Count > 6 ? "…" : "")}.");
             if (c.RoofsExpected > 1e-9 && Math.Abs(c.RoofsPlaced - c.RoofsExpected) > 0.01 * c.RoofsExpected)
@@ -135,8 +135,10 @@ public sealed partial class AnalysisRun
         var cases = new JsonArray();
         foreach (var c in Report.Cases)
         {
-            var mc = Problem.Cases.FirstOrDefault(x => x.Loads.Id == c.Id);
-            var r = Solution?.Cases.FirstOrDefault(x => x.Id == c.Id);
+            var subs = Problem.Cases.Where(x => (x.ParentId ?? x.Loads.Id) == c.Id).ToList();
+            var mc = subs.FirstOrDefault();
+            var r = subs.Select(x => Solution?.Cases.FirstOrDefault(y => y.Id == x.Loads.Id)).OfType<CaseResult>().FirstOrDefault();
+            var toGround = subs.Select(x => x.ToGround).Aggregate(Vec3.Zero, (a, b) => a + b);
             cases.Add((JsonNode)new JsonObject
             {
                 ["id"] = c.Id, ["code"] = c.Code,
@@ -144,8 +146,8 @@ public sealed partial class AnalysisRun
                 ["sumReactions"] = r != null ? V3(r.SumReactions) : null,
                 ["balance"] = r != null ? r.Balance : null,
                 ["balanced"] = r != null ? r.Balance <= Balanced : null,
-                ["unmapped"] = R(mc?.Unmapped ?? 0),
-                ["toGround"] = mc is { ToGround.Length: > 1e-9 } ? V3(mc.ToGround) : null,
+                ["unmapped"] = R(subs.Sum(x => x.Unmapped)),
+                ["toGround"] = toGround.Length > 1e-9 ? V3(toGround) : null,
             });
         }
         o["cases"] = cases;

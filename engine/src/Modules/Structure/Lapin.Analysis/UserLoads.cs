@@ -9,6 +9,10 @@ namespace Lapin.Analysis;
 /// <summary>A user's load as read from its entity: its kind (area, line, point), case, plan points, height above its storey's level, value and direction.</summary>
 public sealed record UserLoad(Entity Entity, string Kind, string? CaseId, IReadOnlyList<Vec2> Points, double Z, double Value, string Direction)
 {
+    /// <summary>A point load marked moving: tried at each of <see cref="Positions"/> instead of its own place.</summary>
+    public bool Moving { get; init; }
+    /// <summary>The listed plan positions a moving point load is tried at (empty when it is not moving).</summary>
+    public IReadOnlyList<Vec2> Positions { get; init; } = [];
     /// <summary>The force's unit vector.</summary>
     public Vec3 Dir => UserLoads.Vector(Direction);
     /// <summary>The kind as IFC's structural actions name it: planar, curve, point.</summary>
@@ -63,7 +67,12 @@ public static class UserLoads
             Line => Args.TryPoint(e.Attrs["a"]) is { } a && Args.TryPoint(e.Attrs["b"]) is { } b ? [a, b] : [],
             _ => Args.TryPoint(e.Attrs["at"]) is { } p ? [p] : [],
         };
-        return new UserLoad(e, kind, e.Str("caseId"), pts, e.Num("z"), e.Num("value"), e.Str("direction") is { } d && Directions.Contains(d) ? d : "down");
+        var moving = e.Bool("moving");
+        return new UserLoad(e, kind, e.Str("caseId"), pts, e.Num("z"), e.Num("value"), e.Str("direction") is { } d && Directions.Contains(d) ? d : "down")
+        {
+            Moving = moving,
+            Positions = moving ? Args.StoredPoints(e.Attrs["positions"]) : [],
+        };
     }
 
     public static IEnumerable<UserLoad> All(IModelView m) => Classes.SelectMany(m.OfClass).Select(Read).OfType<UserLoad>();
@@ -99,7 +108,18 @@ public static class UserLoads
             return Add(ctx, a, LineClass, "Line load", ("a", J(p)), ("b", J(q)));
         });
         r.Command("addPointLoad", "Point load", (ctx, a) =>
-            Add(ctx, a, PointClass, "Point load", ("at", J(Args.Point(a["at"], "load's point")))));
+        {
+            var place = new List<(string Key, JsonNode Value)> { ("at", J(Args.Point(a["at"], "load's point"))) };
+            // A point load marked moving is tried at each of its listed positions instead of its own place.
+            if (a["moving"] is JsonValue mv && mv.TryGetValue<bool>(out var moving) && moving)
+            {
+                var positions = Args.StoredPoints(a["positions"]);
+                if (positions.Count < 1) throw new CommandException("A moving point load needs its positions: the points it is tried at.");
+                place.Add(("moving", true));
+                place.Add(("positions", new JsonArray(positions.Select(p => (JsonNode)J(p)).ToArray())));
+            }
+            return Add(ctx, a, PointClass, "Point load", place.ToArray());
+        });
     }
 
     /// <summary>A load of <paramref name="cls"/> at <paramref name="place"/> (its points), its value, height, direction and case from the command's arguments, on its storey.</summary>
@@ -133,12 +153,14 @@ public static class UserLoads
     public static double CheckValue(double v) =>
         double.IsFinite(v) && v > 0 && v < 1e6 ? v : throw new CommandException("A load's value is a number above zero.");
 
-    /// <summary>What element.update has changed checked: a value above zero, a case of the project, a height that is a number.</summary>
+    /// <summary>What element.update has changed checked: a value above zero, a case of the project, a height that is a number, a moving point load's positions.</summary>
     public static void Check(IModelView m, Entity e)
     {
         CheckValue(e.Num("value"));
         if (LoadCases.Find(m, e.Str("caseId")) == null) throw new CommandException("A load is in a load case of the project.");
         if (!double.IsFinite(e.Num("z"))) throw new CommandException("A load's height above its storey is a number of metres.");
+        if (e.Class == PointClass && e.Bool("moving") && Args.StoredPoints(e.Attrs["positions"]).Count < 1)
+            throw new CommandException("A moving point load needs its positions: the points it is tried at.");
     }
 
     /// <summary>A load's storey level (m).</summary>
@@ -214,6 +236,8 @@ public static class UserLoads
                 if (Args.TryPoint(attrs[key]) is { } p) attrs[key] = J(t.Point(p));
             if (attrs["points"] is JsonArray)
                 attrs["points"] = new JsonArray(Args.StoredPoints(attrs["points"]).Select(p => (JsonNode)J(t.Point(p))).ToArray());
+            if (attrs["positions"] is JsonArray)
+                attrs["positions"] = new JsonArray(Args.StoredPoints(attrs["positions"]).Select(p => (JsonNode)J(t.Point(p))).ToArray());
             ctx.Replace(e.With(attrs: attrs));
         }
     }

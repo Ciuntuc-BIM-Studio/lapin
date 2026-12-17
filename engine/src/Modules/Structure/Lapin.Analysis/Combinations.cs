@@ -94,11 +94,20 @@ public static class Combinations
             else used.Add(c);
         }
         var g = used.Where(c => c.Permanent).ToList();
-        var q = used.Where(c => c.Variable).ToList();
+        var variable = used.Where(c => c.Variable).ToList();
         foreach (var c in used.Where(c => !c.Permanent && !c.Variable))
             notes.Add($"„{c.Code}” is an accidental action: the accidental combination is not made yet.");
-        foreach (var c in q.Where(c => c.OwnPsi == null && Categories.TableOf(c.Category) == null))
+        foreach (var c in variable.Where(c => c.OwnPsi == null && Categories.TableOf(c.Category) == null))
             notes.Add($"„{c.Code}” has no category: its ψ are category A's (0.7, 0.5, 0.3).");
+        // A variable case with a moving point load: one sub-case per listed position, the positions one action's alternatives.
+        var q = new List<LoadCase>();
+        foreach (var c in variable)
+        {
+            var moving = report.MovingPointLoads(c);
+            if (moving.Count == 0) { q.Add(c); continue; }
+            for (var i = 0; i < moving[0].Positions.Count; i++)
+                q.Add(c with { Id = LoadsReport.PositionSubCaseId(c.Id, i), ExclusiveOverride = "moving:" + c.Id });
+        }
 
         // The variable actions: each case its own, but the derived snow's arrangements (undrifted, drifted) are one action and
         // the derived wind's directions another: a combination takes one case of each (EN 1990 6.4.3.2, one leading action
@@ -186,7 +195,13 @@ public static class Combinations
         }
         o.RemoveAll(c => c.Factors.Count == 0);
         if (multi.Count > 0)
-            notes.Add($"The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them ({o.Count} combinations).");
+        {
+            var parts = new List<string>();
+            if (multi.Any(c => c.Exclusive == LoadCases.Snow)) parts.Add("the arrangements of the snow");
+            if (multi.Any(c => c.Exclusive == LoadCases.Wind)) parts.Add("the directions of the wind");
+            if (multi.Any(c => c.Exclusive is { } x && x.StartsWith("moving:", StringComparison.Ordinal))) parts.Add("a moving point load's positions");
+            notes.Add($"The alternatives of one action — {string.Join(", ", parts)} — are tried one per combination ({o.Count} combinations).");
+        }
 
         var own = settings.OwnGammaGSup != null || settings.OwnGammaGInf != null || settings.OwnGammaQ != null || settings.OwnPsi.Count > 0;
         // A permanent case that is earth or water pressure: the set's own γ for it, or a word that the set gives it none and γG applies.

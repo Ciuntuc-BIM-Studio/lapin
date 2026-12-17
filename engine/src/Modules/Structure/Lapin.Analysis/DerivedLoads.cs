@@ -59,6 +59,17 @@ public sealed class LoadsReport
     /// <summary>Whether a case holds anything: the self weight of a member, a derived load or a user's.</summary>
     public bool Empty(LoadCase c) => !UserLoads.Any(l => l.CaseId == c.Id) && !Derived.Any(d => d.CaseId == c.Id);
 
+    /// <summary>The moving point loads of a case, each with its listed positions.</summary>
+    public IReadOnlyList<UserLoad> MovingPointLoads(LoadCase c) =>
+        UserLoads.Where(l => l.CaseId == c.Id && l.Kind == Lapin.Analysis.UserLoads.Point && l.Moving && l.Positions.Count > 0).ToList();
+
+    /// <summary>A sub-case id for a moving point load's position: the case's id before ":position-".</summary>
+    public static string PositionSubCaseId(string caseId, int position) => $"{caseId}:position-{position}";
+
+    /// <summary>The case id a sub-case id stands for (itself when it is a plain case).</summary>
+    public static string ParentCaseId(string id) =>
+        id.Contains(":position-", StringComparison.Ordinal) ? id[..id.LastIndexOf(":position-", StringComparison.Ordinal)] : id;
+
     static string N(double v) => Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
 
     public static LoadsReport Compute(IQueryContext q, AnalyticalOptions? options = null)

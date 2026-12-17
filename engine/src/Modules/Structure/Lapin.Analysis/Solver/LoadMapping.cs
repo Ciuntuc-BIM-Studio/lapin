@@ -13,6 +13,8 @@ public sealed record RefusedBar(AFrame Frame, string Reason);
 public sealed class MappedCase(CaseLoads loads)
 {
     public CaseLoads Loads { get; } = loads;
+    /// <summary>The case's own id when this is one of its moving point load's positions (a sub-case); null for a plain case.</summary>
+    public string? ParentId { get; init; }
     public double Unmapped { get; set; }
     public int UnmappedLoads { get; set; }
     public HashSet<string> UnmappedSources { get; } = [];
@@ -285,53 +287,69 @@ public sealed partial class StructuralProblem
         var selfCase = rep.SelfWeightCase;
         foreach (var c in rep.Cases)
         {
-            var mc = new MappedCase(new CaseLoads(c.Id)) { Snow = c.ActionSource == "SNOW_S" || c.Category == Categories.Snow };
-            Cases.Add(mc);
-            if (c.Id == selfCase?.Id)
+            var own = actions.Where(a => a.CaseId == c.Id).ToList();
+            // A moving point load is a variable (live) action: only a variable case's positions split it into sub-cases.
+            var moving = c.Variable ? own.Where(a => a.Moving).ToList() : [];
+            // A case with a moving point load: one sub-case per listed position (the load tried there); otherwise one plain case.
+            IReadOnlyList<Vec3> positions = moving.Count > 0 ? moving[0].Positions : Array.Empty<Vec3>();
+            var subCases = positions.Count > 0
+                ? positions.Select((p, i) => (Id: LoadsReport.PositionSubCaseId(c.Id, i), Pos: p)).ToList()
+                : [(Id: c.Id, Pos: Vec3.Zero)];
+            foreach (var (subId, pos) in subCases)
             {
-                var down = new Vec3(0, 0, -1);
-                var rods = new Dictionary<string, double>();
-                foreach (var (k, q) in selfWeight)
+                var mc = new MappedCase(new CaseLoads(subId))
                 {
-                    var e = Frames[k];
-                    var length = (e.J.At + e.OffJ - (e.I.At + e.OffI)).Length;
-                    // A rod or tie: its weight at its own ends, half each, so it does not bend under it.
-                    if (Axial.Contains(e.Source.SourceId)) { rods[e.Source.SourceId] = rods.GetValueOrDefault(e.Source.SourceId) + q * length; continue; }
-                    mc.Loads.Span.Add((k, SpanLoad.Uniform(0, length, down * q)));
-                }
-                foreach (var (id, w) in rods)
+                    Snow = c.ActionSource == "SNOW_S" || c.Category == Categories.Snow,
+                    ParentId = positions.Count > 0 ? c.Id : null,
+                };
+                Cases.Add(mc);
+                if (c.Id == selfCase?.Id)
                 {
-                    var pieces = Frames.Where(f => f.Source.SourceId == id).OrderBy(f => f.Piece).ToList();
-                    mc.Loads.AddNodal(NodeIndex[pieces[0].I], down * (w / 2));
-                    mc.Loads.AddNodal(NodeIndex[pieces[^1].J], down * (w / 2));
-                }
-                // The slabs' cores as area loads on their own pieces (a shell's on its elements, per their true area); the walls'
-                // own weight goes straight to what holds them, a shell wall's on its elements.
-                foreach (var piece in _pieces)
-                    if (densities.Of(piece.Shell.Source.MaterialId) is { } rho)
+                    var down = new Vec3(0, 0, -1);
+                    var rods = new Dictionary<string, double>();
+                    foreach (var (k, q) in selfWeight)
                     {
-                        var q = piece.Shell.Source.Thickness * rho * Units.G / 1000;
-                        if (piece.Faces is { } faces) { foreach (var face in faces) mc.Loads.Surface.Add((face.Shell, down * q)); continue; }
-                        // The piece's area measured on its plane, its load per plan area.
-                        var slope = Math.Abs(piece.Normal.Z) > 1e-9 ? 1 / Math.Abs(piece.Normal.Z) : 1;
-                        AreaOnPiece(mc, piece, [piece.Plan], down * (q * slope), piece.Shell.Source.SourceId);
+                        var e = Frames[k];
+                        var length = (e.J.At + e.OffJ - (e.I.At + e.OffI)).Length;
+                        // A rod or tie: its weight at its own ends, half each, so it does not bend under it.
+                        if (Axial.Contains(e.Source.SourceId)) { rods[e.Source.SourceId] = rods.GetValueOrDefault(e.Source.SourceId) + q * length; continue; }
+                        mc.Loads.Span.Add((k, SpanLoad.Uniform(0, length, down * q)));
                     }
-                foreach (var w in Model.Shells.Where(s => s.Source.Kind == "wall"))
-                    if (densities.Of(w.Source.MaterialId) is { } rho)
+                    foreach (var (id, w) in rods)
                     {
-                        var q = w.Source.Thickness * rho * Units.G / 1000;
-                        if (_faces.TryGetValue(w, out var faces)) { foreach (var face in faces) mc.Loads.Surface.Add((face.Shell, down * q)); continue; }
-                        mc.WallsOwn += VecMath.NewellNormal(w.Nodes.Select(n => n.At).ToList()).Length * q;
+                        var pieces = Frames.Where(f => f.Source.SourceId == id).OrderBy(f => f.Piece).ToList();
+                        mc.Loads.AddNodal(NodeIndex[pieces[0].I], down * (w / 2));
+                        mc.Loads.AddNodal(NodeIndex[pieces[^1].J], down * (w / 2));
                     }
-            }
-            foreach (var a in actions.Where(a => a.CaseId == c.Id))
-            {
-                var source = a.Derived ? a.SourceId ?? a.Id : a.Id;
-                switch (a.Kind)
+                    // The slabs' cores as area loads on their own pieces (a shell's on its elements, per their true area); the walls'
+                    // own weight goes straight to what holds them, a shell wall's on its elements.
+                    foreach (var piece in _pieces)
+                        if (densities.Of(piece.Shell.Source.MaterialId) is { } rho)
+                        {
+                            var q = piece.Shell.Source.Thickness * rho * Units.G / 1000;
+                            if (piece.Faces is { } faces) { foreach (var face in faces) mc.Loads.Surface.Add((face.Shell, down * q)); continue; }
+                            // The piece's area measured on its plane, its load per plan area.
+                            var slope = Math.Abs(piece.Normal.Z) > 1e-9 ? 1 / Math.Abs(piece.Normal.Z) : 1;
+                            AreaOnPiece(mc, piece, [piece.Plan], down * (q * slope), piece.Shell.Source.SourceId);
+                        }
+                    foreach (var w in Model.Shells.Where(s => s.Source.Kind == "wall"))
+                        if (densities.Of(w.Source.MaterialId) is { } rho)
+                        {
+                            var q = w.Source.Thickness * rho * Units.G / 1000;
+                            if (_faces.TryGetValue(w, out var faces)) { foreach (var face in faces) mc.Loads.Surface.Add((face.Shell, down * q)); continue; }
+                            mc.WallsOwn += VecMath.NewellNormal(w.Nodes.Select(n => n.At).ToList()).Length * q;
+                        }
+                }
+                foreach (var a in own)
                 {
-                    case "planar" when a.Points.Count >= 3: Planar(mc, a, source); break;
-                    case "curve" when a.Points.Count >= 2: Curve(mc, a, source); break;
-                    case "point": PointLoad(mc, a, source); break;
+                    var source = a.Derived ? a.SourceId ?? a.Id : a.Id;
+                    if (a.Moving) { PointLoad(mc, a with { Points = [pos] }, source); continue; }
+                    switch (a.Kind)
+                    {
+                        case "planar" when a.Points.Count >= 3: Planar(mc, a, source); break;
+                        case "curve" when a.Points.Count >= 2: Curve(mc, a, source); break;
+                        case "point": PointLoad(mc, a, source); break;
+                    }
                 }
             }
         }

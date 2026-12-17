@@ -541,7 +541,11 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         foreach (var l in rep.UserLoads.Where(l => l.CaseId != null && known.Contains(l.CaseId)))
         {
             var z = UserLoads.Level(m, l.Entity) + l.Z;
-            o.Add(new StructuralActionData(l.Entity.Id, l.Entity.Name, l.CaseId!, l.ActionKind, l.Points.Select(p => p.At(z)).ToList(), l.Dir, l.Value, null, false));
+            o.Add(new StructuralActionData(l.Entity.Id, l.Entity.Name, l.CaseId!, l.ActionKind, l.Points.Select(p => p.At(z)).ToList(), l.Dir, l.Value, null, false)
+            {
+                Moving = l.Moving,
+                Positions = l.Moving ? l.Positions.Select(p => p.At(z)).ToList() : [],
+            });
         }
         foreach (var d in rep.Derived.Where(d => d.CaseId != null && d.Shape != "none"))
         {
