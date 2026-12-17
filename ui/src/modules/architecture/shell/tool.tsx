@@ -211,7 +211,8 @@ let showListening = false;
 function listenShow(): void {
   if (showListening) return;
   showListening = true;
-  engine.onEvent('script.output', (d) => { const r = readShow(d); if (r) void showShell(r); });
+  // A module's tests may mock the session without the engine's events: nothing to follow then.
+  try { engine.onEvent('script.output', (d) => { const r = readShow(d); if (r) void showShell(r); }); } catch { /* no events */ }
   // The project changed while following: read again (the script's editShell, a storey, an axis), a few changes at once.
   useSession.subscribe((s, was) => {
     if (s.nodes === was.nodes) return;
