@@ -172,6 +172,44 @@ public sealed class ScriptToolTests : IDisposable
         Assert.Empty(hub.Scripts.Asking);
     }
 
+    // ------------------------------------------------------------------ Shell.show() through the host (decision 3776)
+
+    static bool IsShow(JsonNode n) => (string?)n["event"] == "script.output" && (string?)n["data"]?["type"] == "show";
+
+    [Fact]
+    public async Task A_shell_shown_goes_to_the_windows_and_the_script_goes_on_at_once()
+    {
+        var f = Project();
+        var hub = new EngineHub(f.Session, PackageFiles.Create());
+        var script = new Recorder();
+        var window = new Recorder();
+        var guest = new Recorder { Caller = new Caller("guest-1", "editor") };
+        foreach (var c in new[] { script, window, guest }) hub.Add(c);
+
+        // Answered at once (nothing waits for the user), the windows told what to show.
+        var reply = await hub.Handle(Call(1, "script.show", new JsonObject { ["what"] = "shell", ["id"] = "s1", ["step"] = "knives", ["storey"] = "e1" }), script);
+        Assert.Null(Error(reply));
+        Assert.True(JsonNode.Parse(BinaryFrame.HeaderText(reply!))!["result"]!["shown"]!.GetValue<bool>());
+        var shown = (await window.Wait(IsShow))["data"]!;
+        Assert.Equal("shell", (string?)shown["what"]);
+        Assert.Equal("s1", (string?)shown["id"]);
+        Assert.Equal("knives", (string?)shown["step"]);
+        Assert.Equal("e1", (string?)shown["storey"]);
+        // Without a step or storey: the window keeps its own.
+        await hub.Handle(Call(2, "script.show", new JsonObject { ["what"] = "shell", ["id"] = "s2" }), script);
+        var plain = (await window.Wait(n => IsShow(n) && (string?)n["data"]!["id"] == "s2"))["data"]!;
+        Assert.Null(plain["step"]);
+        Assert.Null(plain["storey"]);
+
+        // Checked: a kind the window does not show, no id, a step that is an action; never a guest's, nor shown to a guest.
+        Assert.NotNull(Error(await hub.Handle(Call(3, "script.show", new JsonObject { ["what"] = "layout", ["id"] = "s1" }), script)));
+        Assert.NotNull(Error(await hub.Handle(Call(4, "script.show", new JsonObject { ["what"] = "shell" }), script)));
+        Assert.NotNull(Error(await hub.Handle(Call(5, "script.show", new JsonObject { ["what"] = "shell", ["id"] = "s1", ["step"] = "build" }), script)));
+        Assert.Equal("Only the host can do that.", Error(await hub.Handle(Call(6, "script.show", new JsonObject { ["what"] = "shell", ["id"] = "s1" }), guest)));
+        await guest.Flushed();
+        Assert.DoesNotContain(guest.All(), IsShow);
+    }
+
     [Fact]
     public async Task A_guest_cannot_ask_nor_answer_and_a_question_is_checked()
     {

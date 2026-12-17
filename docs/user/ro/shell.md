@@ -177,6 +177,12 @@ need kitchen ~ living
 
 În cod, `style("Brick house", roof={"pitch": 30})` dă un stil al proiectului cu o schimbare locală, iar `lapin.styles.save(name, rules)` scrie unul.
 
+**Vezi cum o construiește scriptul.** Într-un notebook Python, `body.show("knives")` (sau `lapin.shell.show("Shell 1", "body", storey="Ground floor")`) deschide anvelopa în fereastră așa cum o arată modul de editare, la pasul și etajul cerute, și o urmărește în continuare: fiecare modificare făcută de celulele următoare (o latură împinsă, un cuțit, celule date încăperilor) se desenează singură în plan, în 3D și în panou, iar scriptul merge mai departe. În 3D, pasul **Corp** arată felia corpului fiecărui etaj la cota de secționare a planului, acolo unde i se citește amprenta, iar fiecare pas arată cuțitele pe fiecare planșeu, ca să vezi celulele. Panoul spune *Urmărește scriptul*. <kbd>Esc</kbd> sau **Gata** iese și nu aplică nimic. Dacă modifici tu anvelopa cât timp e urmărită, modificările tale se păstrează și urmărirea se oprește până le aplici sau renunți la ele.
+
+![Anvelopa urmărită cât timp un script o taie: cuțitul făcut de script, desenat singur](shots/shell-show.webp)
+
+![Pasul Corp în 3D: felia corpului fiecărui etaj la cota de secționare a planului, cuțitele pe fiecare planșeu](shots/shell-show-3d.webp)
+
 ## Aplici, construiești, renunți
 
 - **Aplică**, **Gata**, <kbd>Tab</kbd> sau <kbd>Esc</kbd> ies din modul de editare și aplică ce ai schimbat într-un **singur pas de anulare**. Anvelopa construiește pereți pe amprente și pe cuțite (pe o axă un perete structural, în alt loc un perete despărțitor), un planșeu pe fiecare etaj și o încăpere pe celulă, prin aceeași construire ca [compartimentarea](space-layout.md). La reconstruire, fiecare element își păstrează ID-ul. Dacă nu s-a schimbat nimic de la ultima construire, nu se reconstruiește nimic.

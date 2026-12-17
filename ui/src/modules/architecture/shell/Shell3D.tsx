@@ -4,8 +4,11 @@
  * knives as vertical planes on their storeys, the storey being edited brighter. The built elements are the scope's faded ghosts
  * (ScopeBar), as in plan. In the Body step a façade face is pushed or pulled by dragging it: limited to its storey's band, through
  * the plan's own push (Shift: this storey and above); Alt-click splits a face where it is clicked, as in plan, and a part dragged
- * pushes only that part (decision 3774). Nothing is drawn outside edit mode, and the few meshes it adds are rebuilt
- * only when the draft changes, so the view of a large model is not slowed.
+ * pushes only that part (decision 3774). How the body is cut (decision 3776): in the Body step each storey's slice of the body
+ * at its plan cut (where the footprint is read) is filled and outlined; in every step the knives are drawn on each storey's floor
+ * and top, so the cells read as in plan, and in the Rooms step the cells are filled with their rooms' colours. A script's
+ * `Shell.show()` opens this view and redraws it as the script edits the shell. Nothing is drawn outside edit mode, and the few
+ * meshes it adds are rebuilt only when the draft changes, so the view of a large model is not slowed.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -14,11 +17,11 @@ import type { Overlay3DProps } from '../../../platform/module';
 import { useScope } from '../../../platform/scope';
 import { useUi } from '../../../app/store';
 import { insideView, rayAt, type ViewRefs } from '../../../viewport/scene3d';
-import { bodyFaces, faceAtRay, faceDrag, facePart, knifePlanes, partEnds, pushOp, splitFace, type BodyFace } from './edit';
-import { outward, type ShellRead } from './read';
+import { bodyFaces, cellRings, faceAtRay, faceDrag, facePart, knifePlanes, partEnds, pushOp, ringTriangles, splitFace, type BodyFace } from './edit';
+import { outward, roomColour, type ShellRead, type StackStep } from './read';
 import { shellOp, useShell } from './tool';
 
-const BODY = 0xb98a5c, CURRENT = 0xe07b2a, KNIFE = 0x7a3e9d, PREVIEW = 0x2f7de1;
+const BODY = 0xb98a5c, CURRENT = 0xe07b2a, KNIFE = 0x7a3e9d, PREVIEW = 0x2f7de1, CUT = 0xd0342c;
 
 /** A face (or a part of it, from–to along its side) moved `by` along its outward normal: its two triangles. */
 function quad(f: BodyFace, by = 0, part: [number, number] | null = null): number[] {
@@ -29,15 +32,16 @@ function quad(f: BodyFace, by = 0, part: [number, number] | null = null): number
 }
 
 /** The body as objects of the scene: two translucent meshes (the other storeys, the current one), the cut outlines, the knives. */
-export function bodyGroup(read: ShellRead, current: number, preview: { face: BodyFace; by: number; part?: [number, number] | null } | null, splits: Record<string, number[]> = {}): THREE.Group {
+export function bodyGroup(read: ShellRead, current: number, preview: { face: BodyFace; by: number; part?: [number, number] | null } | null, splits: Record<string, number[]> = {}, step: StackStep = 'body'): THREE.Group {
   const group = new THREE.Group();
   group.name = 'shell-body';
   const mats: THREE.Material[] = [];
-  const mesh = (pos: number[], color: number, opacity: number) => {
+  const mesh = (pos: number[], color: number, opacity: number, colors?: number[]) => {
     if (pos.length === 0) return;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
+    if (colors) g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const m = new THREE.MeshBasicMaterial({ color: colors ? 0xffffff : color, vertexColors: !!colors, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide });
     mats.push(m);
     const o = new THREE.Mesh(g, m);
     o.raycast = () => undefined;
@@ -49,7 +53,23 @@ export function bodyGroup(read: ShellRead, current: number, preview: { face: Bod
   mesh(faces.filter((f) => f.storey === current).flatMap((f) => quad(f)), CURRENT, 0.3);
   mesh(knifePlanes(read).flatMap((k) => [k.a[0], k.a[1], k.z0, k.b[0], k.b[1], k.z0, k.b[0], k.b[1], k.z1, k.a[0], k.a[1], k.z0, k.b[0], k.b[1], k.z1, k.a[0], k.a[1], k.z1]), KNIFE, 0.18);
   if (preview) mesh(quad(preview.face, preview.by, preview.part ?? null), PREVIEW, 0.45);
-  // The outlines at the storeys' levels: each footprint at its floor and at its top, where the body is cut.
+  // The Body step: each storey's slice of the body at its plan cut, where its footprint is read (before the storey's own edits).
+  if (step === 'body') mesh(read.storeys.flatMap((s) => ringTriangles(s.base, s.cut)), CUT, 0.22);
+  // The Rooms step: each cell on its storey's floor in its room's colour (cells given no room are left out).
+  if (step === 'rooms') {
+    const pos: number[] = [], col: number[] = [];
+    const kinds = new Map((read.programme ?? []).map((p) => [p.id, p.kind]));
+    const c3 = new THREE.Color();
+    for (const s of read.storeys) for (const c of s.cells ?? []) {
+      if (!c.space || c.void) continue;
+      const tri = ringTriangles(cellRings(c), s.elevation + 0.02);
+      c3.setStyle(roomColour(c.space, kinds.get(c.space) ?? 'room'));
+      pos.push(...tri);
+      for (let i = 0; i < tri.length; i += 3) col.push(c3.r, c3.g, c3.b);
+    }
+    mesh(pos, 0xffffff, 0.55, col);
+  }
+  // The outlines at the storeys' levels: each footprint at its floor and at its top (its storey's band).
   const lines: number[] = [];
   read.storeys.forEach((s) => {
     for (const seg of s.segments) {
@@ -61,14 +81,25 @@ export function bodyGroup(read: ShellRead, current: number, preview: { face: Bod
       }
     }
   });
-  const lg = new THREE.BufferGeometry();
-  lg.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-  const lm = new THREE.LineBasicMaterial({ color: BODY, transparent: true, opacity: 0.9 });
-  mats.push(lm);
-  const ls = new THREE.LineSegments(lg, lm);
-  ls.raycast = () => undefined;
-  ls.renderOrder = 5;
-  group.add(ls);
+  const segments = (pos: number[], color: number, opacity: number) => {
+    if (pos.length === 0) return;
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const lm = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+    mats.push(lm);
+    const ls = new THREE.LineSegments(lg, lm);
+    ls.raycast = () => undefined;
+    ls.renderOrder = 5;
+    group.add(ls);
+  };
+  segments(lines, BODY, 0.9);
+  // The knives on each storey's floor and top: with the footprint's outlines, the cells' edges as the plan draws them.
+  segments(knifePlanes(read).flatMap((k) => [k.z0, k.z1].flatMap((z) => [k.a[0], k.a[1], z, k.b[0], k.b[1], z])), KNIFE, 0.8);
+  // The Body step: the slice's outline at each storey's plan cut.
+  if (step === 'body') segments(read.storeys.flatMap((s) => s.base.flatMap((r) => r.points.flatMap((p, i) => {
+    const q = r.points[(i + 1) % r.points.length]!;
+    return [p[0], p[1], s.cut, q[0], q[1], s.cut];
+  }))), CUT, 0.95);
   group.userData.dispose = () => {
     group.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.LineSegments) o.geometry.dispose(); });
     for (const m of mats) m.dispose();
@@ -95,19 +126,19 @@ export function Shell3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
   useEffect(() => {
     const s = scene?.current;
     if (!on || !ready || !s || !read) return;
-    const group = bodyGroup(read, current, preview, splits);
+    const group = bodyGroup(read, current, preview, splits, step);
     s.add(group);
     const host = canvas.current;
     // For the guide's scenes: how many faces the body shows.
-    if (host) host.dataset.shellBody = String(bodyFaces(read).length);
+    if (host) { host.dataset.shellBody = String(bodyFaces(read).length); host.dataset.shellStep = step; }
     invalidate?.current?.();
     return () => {
       s.remove(group);
-      if (host) delete host.dataset.shellBody;
+      if (host) { delete host.dataset.shellBody; delete host.dataset.shellStep; }
       (group.userData.dispose as () => void)();
       invalidate?.current?.();
     };
-  }, [on, ready, scene, canvas, invalidate, read, current, preview, splits]);
+  }, [on, ready, scene, canvas, invalidate, read, current, preview, splits, step]);
 
   // The Body step: a façade face pressed is dragged along its normal, on its storey's band.
   const refs = useRef<ViewRefs>({ camera, canvas, scene: scene ?? { current: null } });
