@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  "built-in": "įtaisytasis",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Stilius, kurį pateikia Lapin. Išsaugotas jis tampa projekto kopija tuo pačiu pavadinimu, kuri turi pirmenybę; keiskite ją ten arba išsaugokite kitu pavadinimu.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Šio aukšto ribų nepavyksta nuskaityti: žr. kevalo problemas.",
   // The shell's attic in the Rooms step (decision 3772).

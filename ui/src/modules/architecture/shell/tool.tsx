@@ -730,7 +730,7 @@ function StylePanel() {
       <label className="row small"><span className="grow">{t('Style')}</span>
         <select className="input small" value={current} onChange={(e) => void shellOp({ op: 'style', style: e.target.value || null })} data-testid="shell-style-select">
           <option value="">{t('None (Lapin\'s defaults)')}</option>
-          {styles.map((x) => <option key={x.id} value={x.name} data-no-i18n>{x.name}</option>)}
+          {styles.map((x) => <option key={x.id} value={x.name} data-no-i18n>{x.builtIn ? `${x.name} (${t('built-in')})` : x.name}</option>)}
         </select>
       </label>
       <button type="button" className="btn small" onClick={() => setOpen(true)} data-testid="shell-styles-edit"><Palette size={12} />{t('Edit styles…')}</button>

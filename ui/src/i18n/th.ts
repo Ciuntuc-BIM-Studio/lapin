@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  "built-in": "ในตัว",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "สไตล์ที่มาพร้อมกับ Lapin เมื่อบันทึกจะกลายเป็นสำเนาของโครงการที่ใช้ชื่อเดียวกัน ซึ่งมีลำดับก่อน แก้ไขที่นั่น หรือบันทึกด้วยชื่ออื่น.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "อ่านขอบเขตของชั้นนี้ไม่ได้: ดูปัญหาของเปลือกอาคาร.",
   // The shell's attic in the Rooms step (decision 3772).

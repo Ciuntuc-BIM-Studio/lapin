@@ -12,6 +12,8 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  "built-in": "組み込み",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Lapin に付属するスタイルです。保存すると同じ名前のプロジェクト独自のコピーになり、そちらが優先されます。そこで変更するか、別の名前で保存してください。",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "このフロアの境界を読み取れません:シェルの問題を参照してください。",
   // The shell's attic in the Rooms step (decision 3772).

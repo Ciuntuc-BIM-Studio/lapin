@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  "built-in": "predefinit",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Un stil pe care îl aduce Lapin. Salvat, devine copia proiectului cu același nume, care are întâietate; schimb-o acolo sau salvează-l sub alt nume.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Limitele acestui etaj nu pot fi citite: vezi problemele anvelopei.",
   // The shell's attic in the Rooms step (decision 3772).

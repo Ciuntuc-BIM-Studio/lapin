@@ -305,6 +305,9 @@ public static class Shells
         var sb = new StringBuilder(text.Text).Append('\n').Append(rules.ToJsonString()).Append('\n').Append(text.Inputs.ToJsonString());
         // A style changed in the project changes what is built: the styles' rules count too.
         foreach (var st in m.OfClass(LayoutStyles.Class).OrderBy(e => e.Id, StringComparer.Ordinal)) sb.Append('\n').Append(st.Name).Append(st.Attrs["rules"]?.ToJsonString());
+        // A built-in one it names too (a release that changes it builds again); a shell with none hashes as before.
+        if ((string?)rules["style"] is { Length: > 0 } named && LayoutStyles.Find(m, named) == null && LayoutStyles.RulesOf(m, named) is { } builtIn)
+            sb.Append('\n').Append(named).Append(builtIn.ToJsonString());
         foreach (var s in read.Storeys) sb.Append('\n').Append(s.Storey.Id).Append(' ').Append(s.Storey.Num("elevation").ToString("R", CultureInfo.InvariantCulture)).Append(' ').Append(s.Storey.Num("height", 3).ToString("R", CultureInfo.InvariantCulture));
         return Convert.ToHexString(Md5.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
     }

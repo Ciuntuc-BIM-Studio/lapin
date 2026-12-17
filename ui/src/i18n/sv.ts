@@ -1,6 +1,8 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  "built-in": "inbyggd",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "En stil som följer med Lapin. Sparad blir den projektets egen kopia med samma namn, som går före den; ändra den där eller spara den under ett annat namn.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Det här planets gränser kan inte läsas: se skalets problem.",
   // The shell's attic in the Rooms step (decision 3772).

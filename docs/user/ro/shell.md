@@ -162,6 +162,21 @@ Regulile se scriu ca la construirea dintr-un notebook (vezi [Scripturi Python](p
 
 Regulile proprii ale anvelopei au prioritate față de stilul ei, cheie cu cheie. Dacă schimbi un stil, fiecare anvelopă care îl folosește devine depășită: aplicarea o construiește din nou. O încăpere poate avea un stil al ei pe linia ei din program (`living = room Living 25 style=glazed-south`): ia ușile și ferestrele acelui stil.
 
+### Stilul Modern
+
+Lapin aduce un stil al lui, **Modern**, în lista stilurilor proiectului (marcat *predefinit*). Îl alegi pentru anvelopă și aceleași încăperi se construiesc ca o casă contemporană:
+
+- **acoperiș terasă cu atic**: pereții exteriori ai ultimului etaj urcă 0,60 m peste acoperiș;
+- pereți din blocuri ceramice de 380 mm cu **tencuială deschisă la culoare**;
+- livingul vitrat **de la pardoseală la tavan**, cu ferestre glisante panoramice pe latura de sud (altfel pe prima dintre vest, est, nord pe care o are), bucătăria cu o fereastră lată deasupra blatului, dormitoarele și birourile cu **ferestre înalte și înguste** cu un ochi fix jos, ca parapet, băile cu o fereastră îngustă sus;
+- pereții exteriori ai unui spațiu pe două niveluri din **sticlă**, cu un perete deasupra sticlei care duce aticul;
+- terasele lăsate de etaj se construiesc, cu **balustrade de sticlă**, la fel balustradele din jurul spațiului pe două niveluri;
+- ușa de intrare de 1,20 × 2,40 cu foaie de stejar, sub o **copertină** plată; tâmplărie antracit.
+
+![O casă construită din anvelopă în stilul Modern: acoperiș terasă cu atic, livingul vitrat spre grădină, spațiul pe două niveluri vitrat, balustrade de sticlă pe terasă](shots/shell-modern.webp)
+
+Regulile lui se văd în *Editează stilurile…*: ca să le schimbi, îl salvezi acolo (devine copia proiectului, cu același nume, care are întâietate față de cel predefinit) sau îl salvezi sub alt nume. Într-un notebook, `casa.style("Modern")` sau o variantă: `lapin.styles.save("Modern, al meu", lapin.styles("Modern", roof={"parapet": 0.9}))`. Dimensiunile și proporțiile sunt orientative.
+
 ## Într-un notebook
 
 O **celulă de compartimentare** din notebook poate fi desenată dintr-o anvelopă. Prima ei linie o numește, iar celula conține doar ce adaugă: încăperile, celulele pe care le iau, cerințele și rolurile. Cuțitele rămân ale anvelopei.

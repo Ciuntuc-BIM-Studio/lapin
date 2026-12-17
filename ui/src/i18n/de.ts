@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  "built-in": "integriert",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Ein Stil, den Lapin mitliefert. Gespeichert wird er zur eigenen Kopie des Projekts mit demselben Namen, die Vorrang hat; ändern Sie sie dort oder speichern Sie ihn unter einem anderen Namen.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Die Grenzen dieses Geschosses lassen sich nicht lesen: siehe die Probleme der Hülle.",
   // The shell's attic in the Rooms step (decision 3772).

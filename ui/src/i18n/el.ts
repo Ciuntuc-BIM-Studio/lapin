@@ -1,6 +1,8 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  "built-in": "ενσωματωμένο",
+  "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Ένα στυλ που παρέχει το Lapin. Όταν αποθηκευτεί, γίνεται δικό του αντίγραφο του έργου με το ίδιο όνομα, που υπερισχύει· αλλάξτε το εκεί ή αποθηκεύστε το με άλλο όνομα.",
   // The shell's roles brush on cut storeys (decision 3773).
   "This storey's boundaries cannot be read: see the shell's problems.": "Τα όρια αυτού του ορόφου δεν μπορούν να διαβαστούν: δείτε τα προβλήματα του κελύφους.",
   // The shell's attic in the Rooms step (decision 3772).
