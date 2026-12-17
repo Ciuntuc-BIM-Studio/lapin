@@ -310,7 +310,11 @@ Order: S1 → S2 → S3 → S4 → S5 → S6 → S7. S2 and S3 may run in parall
 - **Conflicts from outside** (an axis moved elsewhere) holding a build could surprise users. The check says it at once, with its quick fixes, and the rest of the shell still builds.
 - **Off-module positions** from constraints may produce 4.37 m rooms where an office expects 10 cm steps. This is shown and listed. The open question below decides the default.
 
-## 5. Open questions for the user
+## 5. The user's answers (17.12.2026)
+
+All four proposals were taken, as asked below: each storey's own face; derived positions exact, off-module ones listed; a conflict from outside holds that storey's build; a free end builds its wall without splitting the cell. The plan is approved; S1 starts.
+
+The questions as they were asked:
 
 1. **A knife on several storeys referenced to a body face that steps back** (a setback on E): should it follow **each storey's own face** (proposed: "0.90 from the north face" holds on every storey, and the walls are not stacked where the face steps), or stay **one straight plane** taken from the lowest storey (walls stacked; the upper storey's distance differs)?
 2. **The 10 cm module for derived positions:** keep them **exact** and list them as information (proposed), or **round** them to the module after the solve, which may then break the constraint by up to 5 cm?
