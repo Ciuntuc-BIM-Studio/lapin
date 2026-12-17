@@ -19242,6 +19242,10 @@ export const HE: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "החלק העליון של קצה הקורה (הלחיצה השנייה), מהחלק העליון של המפלס שלה כמו ההיסט העליון: ריק לקורה אופקית. לקורה ישרה בלבד.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "שיפוע הקורה מהלחיצה הראשונה לשנייה, ב-% או ב-° (25% או 14°): החלק העליון של הקצה מחושב לכל קורה. ריק לקורה אופקית.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "שיפוע הקורה מתחילתה לקצה, מחושב משני ההיסטים העליונים שלה: הקלד אותו ב-% או ב-° כדי לקבוע את החלק העליון של הקצה",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "המעטפת שבנתה את הקבוצה הזו, במצב העריכה שלה (לחיצה כפולה על הקבוצה או Tab עושים אותו דבר)",
+  "Its members picked one by one": "חבריה נבחרים אחד אחד",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "לפרק את „{name}”? הרכיבים שלה יהפכו לרכיבי Lapin רגילים, שאינם שייכים עוד למעטפת: בבנייה מחדש המעטפת תיצור חדשים, לכן הזיזו או מחקו את אלה קודם.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

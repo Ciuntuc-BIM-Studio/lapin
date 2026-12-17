@@ -12923,6 +12923,10 @@ export const DE: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Die Oberkante am Ende des Trägers (zweiter Klick), von der Oberkante seiner Ebene gemessen wie der Versatz oben: leer für einen waagerechten Träger. Nur bei einem geraden Träger.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Die Neigung des Trägers vom ersten Klick zum zweiten, in % oder ° (25% oder 14°): die Oberkante am Ende wird für jeden Träger berechnet. Leer für einen waagerechten Träger.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Die Neigung des Trägers vom Anfang zum Ende, aus seinen beiden Versätzen oben berechnet: in % oder ° eingeben, um die Oberkante am Ende festzulegen",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Die Hülle, die diese Gruppe erzeugt hat, in ihrem Bearbeitungsmodus (Doppelklick auf die Gruppe oder Tab tun dasselbe)",
+  "Its members picked one by one": "Ihre Mitglieder einzeln gewählt",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "„{name}” auflösen? Ihre Elemente werden einfache Lapin-Elemente und gehören nicht mehr zur Hülle: Wird die Hülle erneut erzeugt, entstehen neue, also verschieben oder löschen Sie diese zuerst.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

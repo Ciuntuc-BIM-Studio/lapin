@@ -31,6 +31,10 @@ A Vectorworks-like design-layer control built on the existing groups, optional: 
 - **Not done**: nested groups (a group still belongs to one group at most, and groups do not nest: the report's Trees ▸ Bushes needs a change to `Groups.Make`, `Expand` and the edit scope), a link's own per-view V/G/I in the manager (Visibility / Graphics has it for IFC links).
 - Tests: `GroupDisplayTests` (4), `groupRows.test.ts`.
 
+## A shell's group (decision 3811)
+
+What a shell builds (docs/plan-shell-volume.md) is one group, `shell: <shellId>` on it, kept by the shell at every build (`Shell/ShellGroups.cs`). Its membership is the shell's (an `IDrivenElements`): its elements are not grouped otherwise, taken out or made a component, nothing else goes in, and it is not moved as one; Ungroup on it is **Explode** (the elements made plain, no `spaceLayout` left, the shell unbuilt). The IFC export leaves it out (an `IIfcExportFilter`): its members go as plain elements. In the interface a module registers such a kind of group with `addGroupKind` (`platform/groups.ts`): a double-click on it opens the module's edit mode (the shell's) instead of the group's scope, which **Edit group** still opens; it takes no IFC class.
+
 ## Imports
 
 `project.importIfc` takes `group` (true unless said otherwise; never for a link): what the file places anew comes in as one group named after the file (`Groups.Around`, inside the import's one undo step). The journal records `group` with the import, and a journal line written before groups (without it) is done again without one, so recovery rebuilds what was there. Fragments (`FragImport`) and mesh files (`MeshImport`) are grouped the same way. The IFC import dialog has **As one group** (on by default; hidden for a link). References read from IFC stay where the file put them (`element.transform` refuses them, as before): an imported group is cleared up and deleted, not moved.

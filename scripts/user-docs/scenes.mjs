@@ -8219,6 +8219,31 @@ export const scenes = [
       await t.wait(1500);
       await t.fit();
       await t.shot('shell-built', { of: '[data-testid=plan]', pad: 0 });
+      // What it built is one group (decision 3811): a click selects the group, its properties offer Edit shell, Edit group, Explode.
+      const scopeOf = () => page.evaluate(async () => (await import('/src/platform/scope.ts')).useScope.getState().scope?.id ?? null);
+      await t.until(async () => !(await scopeOf()), 'edit mode left');
+      const shellGroup = (await t.nodes()).find((n) => n.type === 'IfcGroup' && typeof n.props?.shell === 'string');
+      t.expect(shellGroup, 'what the shell built is one group');
+      const [rx, ry] = await t.planPoint(3, 2.2);
+      await page.mouse.click(rx, ry);
+      await t.until(async () => (await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selection)) === shellGroup.id, 'a click on a room selects the shell\'s group');
+      await propsAdvanced(t);
+      await t.until(async () => await page.locator('aside.props [data-action=group-kind-open]').count() > 0, 'its properties offer Edit shell');
+      await t.shot('shell-group', { of: 'aside.props', pad: 0, maxHeight: 520 });
+      // A double-click opens the shell's edit mode, not the group's.
+      await page.mouse.dblclick(rx, ry);
+      await t.until(async () => String(await scopeOf()).startsWith('shell:'), 'a double-click on the group opens the shell\'s edit mode');
+      await t.keys('Escape');
+      await t.until(async () => !(await scopeOf()), 'Esc leaves it');
+      // Explode, asked first: the elements are plain, the shell stays.
+      await page.mouse.click(rx, ry);
+      await propsAdvanced(t);
+      await t.until(async () => await page.locator('aside.props [data-action=group-ungroup]').count() > 0, 'the group selected again');
+      await page.locator('aside.props [data-action=group-ungroup]').click();
+      await t.until(async () => await page.locator('.ask-box').count() > 0, 'Explode asks first');
+      await page.locator('.ask-box .btn.primary').click();
+      await t.until(async () => !(await t.nodes()).some((n) => n.type === 'IfcGroup' || n.props?.spaceLayout?.layout?.startsWith?.('shell:')), 'exploded: no group, nothing tied to the shell');
+      t.expect((await t.nodes()).some((n) => n.type === 'LapinShell'), 'the shell stays in the project');
     },
   },
   {

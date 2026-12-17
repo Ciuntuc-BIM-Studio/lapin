@@ -19142,6 +19142,10 @@ export const SV: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Överkanten vid balkens ände (det andra klicket), räknat från överkanten av dess nivå som toppförskjutningen: tomt för en vågrät balk. Endast en rak balk.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Balkens lutning från det första klicket till det andra, i % eller ° (25% eller 14°): överkanten vid änden räknas ut för varje balk. Tomt för en vågrät balk.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Balkens lutning från början till änden, uträknad ur dess två toppförskjutningar: skriv den i % eller ° för att ange överkanten vid änden",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Skalet som byggde den här gruppen, i dess redigeringsläge (dubbelklick på gruppen eller Tab gör samma sak)",
+  "Its members picked one by one": "Dess medlemmar valda en i taget",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Lös upp ”{name}”? Dess element blir vanliga Lapin-element och tillhör inte längre skalet: byggs skalet igen görs nya, så flytta eller ta bort dessa först.",
 };
 
 /** Phrases with a number or a name in them. */

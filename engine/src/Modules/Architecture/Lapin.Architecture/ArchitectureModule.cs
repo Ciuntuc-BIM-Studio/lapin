@@ -912,6 +912,11 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         SpaceLayout.SpaceLayouts.Register(r);
         // The shell (Anvelopă, docs/plan-shell-volume.md, decisions 3668–3676): a building's body by storeys, kept in the project only.
         Shell.Shells.Register(r);
+        // What a shell builds is one group (decision 3811): Ungroup explodes it, the IFC export leaves the shell out.
+        var shellGroups = new Shell.ShellGroups.Drive();
+        r.Service<IDrivenElements>(shellGroups);
+        r.Service<IIfcExportFilter>(shellGroups);
+        r.Service<IProjectUpgrade>(new Shell.ShellGroups.GroupUpgrade());
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });

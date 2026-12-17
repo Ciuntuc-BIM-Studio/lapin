@@ -19120,6 +19120,10 @@ export const UK: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Верх кінця балки (друге клацання), від верху її рівня, як зміщення верху: порожньо для горизонтальної балки. Лише для прямої балки.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Ухил балки від першого клацання до другого, у % або ° (25% або 14°): верх кінця обчислюється для кожної балки. Порожньо для горизонтальної балки.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Ухил балки від початку до кінця, обчислений за двома зміщеннями верху: введіть його у % або °, щоб задати верх кінця",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Оболонка, що побудувала цю групу, у режимі редагування (подвійне клацання по групі або Tab роблять те саме)",
+  "Its members picked one by one": "Її елементи вибираються по одному",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Розчленувати «{name}»? Її елементи стануть звичайними елементами Lapin і більше не належатимуть оболонці: при повторній побудові оболонка створить нові, тож спершу перемістіть або видаліть ці.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

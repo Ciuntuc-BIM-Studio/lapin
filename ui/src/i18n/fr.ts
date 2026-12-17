@@ -12927,6 +12927,10 @@ export const FR: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Le dessus de la fin de la poutre (le second clic), depuis le haut de son niveau comme le décalage du dessus : vide pour une poutre horizontale. Poutre droite uniquement.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pente de la poutre du premier clic au second, en % ou en ° (25% ou 14°) : le dessus de la fin est calculé pour chaque poutre. Vide pour une poutre horizontale.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pente de la poutre de son début à sa fin, calculée à partir de ses deux décalages du dessus : saisissez-la en % ou en ° pour fixer le dessus de la fin",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "L’enveloppe qui a construit ce groupe, dans son mode d’édition (un double-clic sur le groupe ou Tab font de même)",
+  "Its members picked one by one": "Ses membres choisis un par un",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Éclater « {name} » ? Ses éléments deviennent de simples éléments Lapin, qui ne sont plus à l’enveloppe : reconstruite, l’enveloppe en fait de nouveaux, alors déplacez ou supprimez d’abord ceux-ci.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

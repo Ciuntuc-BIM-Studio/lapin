@@ -15,6 +15,7 @@ import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../../../engine/session';
 import type { PlanOverlayProps, RibbonTabDef, ToolDef } from '../../../platform/module';
 import { enterScope, exitScope, tabHandlers, useScope } from '../../../platform/scope';
+import { addGroupKind } from '../../../platform/groups';
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { ask } from '../../../shell/AskBox';
@@ -27,7 +28,7 @@ import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridg
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, roleOp, SHELL_ROLES, sideParts, splitAt, type DiagonalGrip, type ShellBrush } from './edit';
-import { bandsLine, cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
+import { bandsLine, cellsAlong, changed, FUNCTIONS, VOID_BRUSH, inheritance, knifeDimension, paintOp, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 
 const SCOPE = 'Shell';
 export const SHELL_TAB_ID = 'shell-edit';
@@ -360,6 +361,16 @@ export function registerShellKeys(): void {
   if (registered) return;
   registered = true;
   listenShow();
+  // What a shell built is one group (decision 3811): a double-click on it opens the shell's edit mode; Explode makes its elements plain.
+  addGroupKind({
+    is: (node) => shellGroupShell(node) != null,
+    open: (node) => { const id = shellGroupShell(node); if (id && useSession.getState().nodes.has(id)) void editShell(id); },
+    openLabel: 'Edit shell',
+    openTitle: 'The shell this group was built by, in its edit mode (double-click the group or Tab do the same)',
+    ungroupLabel: 'Explode',
+    ungroupConfirm: 'Explode „{name}”? Its elements become plain Lapin elements, no longer the shell\'s: building the shell again makes new ones, so move or delete these first.',
+    classless: true,
+  });
   tabHandlers.add(() => {
     const target = document.activeElement as HTMLElement | null;
     if (target?.closest?.('input, select, textarea, [contenteditable=true]')) return false;

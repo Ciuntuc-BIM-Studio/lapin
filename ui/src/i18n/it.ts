@@ -12926,6 +12926,10 @@ export const IT: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "La quota superiore della fine della trave (il secondo clic), dalla sommità del suo livello come lo scostamento superiore: vuoto per una trave orizzontale. Solo una trave dritta.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "La pendenza della trave dal primo clic al secondo, in % o ° (25% o 14°): la quota superiore della fine è calcolata per ogni trave. Vuoto per una trave orizzontale.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "La pendenza della trave dall'inizio alla fine, calcolata dai suoi due scostamenti superiori: scrivila in % o ° per fissare la quota superiore della fine",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "L’involucro che ha costruito questo gruppo, nella sua modalità di modifica (un doppio clic sul gruppo o Tab fanno lo stesso)",
+  "Its members picked one by one": "I suoi membri scelti uno per uno",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Esplodere «{name}»? I suoi elementi diventano semplici elementi Lapin, non più dell’involucro: ricostruito, l’involucro ne crea di nuovi, quindi sposta o elimina prima questi.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

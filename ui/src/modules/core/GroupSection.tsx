@@ -11,13 +11,14 @@ import { fileName, openOptimize } from '../../engine/ifcOptimize';
 import type { NodeDto } from '../../engine/protocol';
 import { execute, query, useSession } from '../../engine/session';
 import { useUi } from '../../app/store';
-import { membersOf, openGroup } from '../../platform/groups';
-import { addToDetailSet } from './groupTools';
+import { groupKindOf, membersOf, openGroup } from '../../platform/groups';
+import { addToDetailSet, ungroup } from './groupTools';
 import { openGroupManager } from './groupRows';
 
 export function GroupSection({ node }: { node: NodeDto }) {
   const relations = useSession((s) => s.relations);
   const members = membersOf(node.id, relations);
+  const kind = groupKindOf(node);
   const nodes = useSession((s) => s.nodes);
   const component = typeof node.props.component === 'string' ? node.props.component : null;
   const instances = component ? [...nodes.values()].filter((n) => n.type === node.type && n.props.component === component).map((n) => n.id) : [];
@@ -31,13 +32,12 @@ export function GroupSection({ node }: { node: NodeDto }) {
         {detailSets.length > 0 && <><dt>Detail sets</dt><dd className="ro" data-testid="group-detail-sets"><span data-no-i18n>{detailSets.join(', ')}</span></dd></>}
       </dl>
       {instances.length > 0 && <p className="muted small pad">An instance: what you change inside it changes in all of them. Move and turn it on its own.</p>}
-      <GroupClass node={node} />
+      {!kind?.classless && <GroupClass node={node} />}
       <div className="pad row-wrap">
-        <button type="button" className="btn" title="Double-click a member to do the same" onClick={() => openGroup(node.id)}><PencilRuler size={14} />Edit group</button>
-        <button type="button" className="btn" onClick={() => void execute('group.ungroup', { ids: [node.id] }).then((r) => {
-          const ids = (r as { ids?: string[] } | null)?.ids ?? [];
-          useUi.setState({ selected: ids, selection: ids[ids.length - 1] ?? null });
-        })}><Ungroup size={14} />Ungroup</button>
+        {/* A module's kind of group (a shell's) opens in its own edit mode on a double-click; Edit group still picks its members one by one. */}
+        {kind && <button type="button" className="btn" data-action="group-kind-open" title={kind.openTitle} onClick={() => kind.open(node)}><PencilRuler size={14} />{kind.openLabel}</button>}
+        <button type="button" className="btn" data-action="group-edit" title={kind ? 'Its members picked one by one' : 'Double-click a member to do the same'} onClick={() => openGroup(node.id)}><PencilRuler size={14} />Edit group</button>
+        <button type="button" className="btn" data-action="group-ungroup" onClick={() => void ungroup([node.id])}><Ungroup size={14} />{kind?.ungroupLabel ?? 'Ungroup'}</button>
         <button type="button" className="btn" onClick={() => useUi.setState({ selected: members, selection: members[members.length - 1] ?? null })}><MousePointer2 size={14} />Select members</button>
         <button type="button" className="btn" data-action="group-manager" title="Every group, visible, grey or invisible, in the project and in this view" onClick={() => openGroupManager()}><Group size={14} />Group Manager</button>
         {instances.length > 0 && <button type="button" className="btn" data-action="component-instances" onClick={() => useUi.setState({ selected: instances, selection: node.id })}><Copy size={14} />Select instances</button>}

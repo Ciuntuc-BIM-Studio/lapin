@@ -82,6 +82,11 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(fake.asked[-1][2]["op"]["loops"], [[[0, 0], [10, 0], [10, 8], [0, 8]]])
         self.assertEqual(body.build(), {"built": True})
         self.assertEqual(fake.asked[-1][1], "architecture.applyShell")
+        # Unbuilt (no group read): nothing to explode, nothing asked.
+        n = len(fake.asked)
+        self.assertIsNone(body.group)
+        self.assertEqual(body.explode(), [])
+        self.assertEqual(fake.asked[n:], [("query", "architecture.readShell", {"id": "s1"})])
         made = Shells(lambda: fake).create("Other", rectangle=(0, 0, 10, 8))
         self.assertEqual(made.id, "s2")
         self.assertEqual(fake.asked[-1][2], {"name": "Other", "rectangle": [0, 0, 10, 8]})
@@ -229,9 +234,16 @@ class LiveShellTests(unittest.TestCase):
         self.assertEqual(len(body.walls(names[0])), 4)
         # Built again after a parameter changed: the same elements, the same ids.
         body.set(W=13)
-        body.build()
+        group = body.build()["group"]
         self.assertEqual(self.made(), first)
         self.assertAlmostEqual(body.area(names[0]), 117.0, places=6)
+        # What it built is one group, the same at every build (decision 3811); exploded, its elements are plain ones.
+        self.assertEqual(r["group"], group)
+        self.assertEqual(body.group, group)
+        ids = body.explode()
+        self.assertTrue(set(ids) <= first)
+        self.assertEqual(self.made(), set())
+        self.assertIsNone(body.group)
 
     def test_knives_cut_the_storeys_into_cells_and_the_shell_writes_its_layout(self):
         # Stage 3: a knife at a notebook value on every storey, one free knife on the ground floor only.

@@ -2,7 +2,8 @@
 
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
-import { GROUP, groupOf, openGroup } from '../../platform/groups';
+import { GROUP, groupKindOf, groupOf, openGroup } from '../../platform/groups';
+import { confirmAction } from '../../shell/prompts';
 import { exitScope, useScope } from '../../platform/scope';
 
 const selected = () => useUi.getState().selected;
@@ -20,6 +21,20 @@ export async function ungroupSelection(): Promise<void> {
   const nodes = useSession.getState().nodes;
   const groups = selected().filter((id) => nodes.get(id)?.type === GROUP);
   if (!groups.length) { notify('Select a group to ungroup it.'); return; }
+  await ungroup(groups);
+}
+
+/**
+ * Groups let go, their members selected; a module's kind of group asks first what letting it go does (a shell's: its elements
+ * become plain ones, decision 3811).
+ */
+export async function ungroup(groups: string[]): Promise<void> {
+  const nodes = useSession.getState().nodes;
+  for (const id of groups) {
+    const node = nodes.get(id);
+    const kind = groupKindOf(node);
+    if (kind?.ungroupConfirm && !(await confirmAction(kind.ungroupConfirm, { name: node?.name ?? '' }))) return;
+  }
   const r = await execute('group.ungroup', { ids: groups }) as { ids?: string[] } | null;
   if (r) selectOnly(r.ids ?? []);
 }

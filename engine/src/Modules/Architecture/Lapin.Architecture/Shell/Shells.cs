@@ -218,10 +218,11 @@ public static class Shells
             return new JsonObject { ["partId"] = partId, ["made"] = true };
         });
 
-        // {id}: a shell taken away; what it built stays (as a space layout's does). Undo brings it back.
+        // {id}: a shell taken away; what it built stays, plain elements out of its group (as Explode leaves them, decision 3811). Undo brings it back.
         r.Command("deleteShell", "Delete shell", (ctx, a) =>
         {
             var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
+            ShellGroups.Explode(ctx, shell.Id);
             ctx.Remove(shell.Id);
             return null;
         });
@@ -433,8 +434,9 @@ public static class Shells
         var text = ShellLayout.Text(read);
         var rules = Rules(read, text);
         var hash = Hash(text, rules, ctx.Model, read);
+        // Up to date, nothing is built again; its group still settled (named as the shell, an older build's made: decision 3811).
         if (!force && (string?)shell.Attrs["built"]?["hash"] == hash && BuiltBy(ctx.Model, shell.Id).Count > 0)
-            return new JsonObject { ["built"] = false, ["upToDate"] = true };
+            return new JsonObject { ["built"] = false, ["upToDate"] = true, ["group"] = ShellGroups.Settle(ctx, shell) };
         // Kept: those kept before and still there, and those the answer keeps now.
         var kept = (shell.Attrs["built"]?["kept"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().Concat(keep ?? []).Where(id => ctx.Model.Get(id) != null).Distinct().ToList();
         var buildRules = (JsonObject)rules.DeepClone();
@@ -458,9 +460,11 @@ public static class Shells
             if (byStorey.Count > 0) ((JsonObject)attrs["built"]!)[ClearHeights.Key] = byStorey;
         }
         ctx.Replace(now.With(attrs: attrs));
+        // What it built is one group, the same at every build (decision 3811).
+        var group = ShellGroups.Settle(ctx, ctx.Model.Get(shell.Id)!);
         return new JsonObject
         {
-            ["built"] = true, ["upToDate"] = true, ["counts"] = r["counts"]?.DeepClone(), ["keptIds"] = r["keptIds"]?.DeepClone(),
+            ["built"] = true, ["upToDate"] = true, ["group"] = group, ["counts"] = r["counts"]?.DeepClone(), ["keptIds"] = r["keptIds"]?.DeepClone(),
             ["replaced"] = r["replaced"]?.DeepClone(), ["warnings"] = r["warnings"]?.DeepClone(), ["text"] = text.Text,
             // The stairs made (fitted or not) and the terraces proposed or built, as the layout's build says them.
             ["stairs"] = r["stairs"]?.DeepClone(), ["terraces"] = r["terraces"]?.DeepClone(),
@@ -540,6 +544,8 @@ public static class Shells
         return new JsonObject
         {
             ["id"] = read.Id, ["name"] = read.Name, ["ok"] = read.Problems.Count == 0 && read.Storeys.Count > 0,
+            // The group holding what it built (decision 3811), when it is built.
+            ["group"] = read.Id != null ? ShellGroups.GroupOf(m, read.Id)?.Id : null,
             ["problems"] = new JsonArray([.. read.Problems.Select(p => (JsonNode)p)]),
             ["spec"] = read.Spec.DeepClone(),
             ["params"] = read.Params.DeepClone(),

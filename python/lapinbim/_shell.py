@@ -141,7 +141,8 @@ class Shell:
         and answers ``{"conflict": [{id, class, name}], "axes": [{wall, axis, by, …}], "follows": [...], "offModule": bool}``.
         A wall on the footprint's side moved by hand pushes the side (the part its walls ran along). A free knife's wall moved
         off the 10 cm module: ``exact=True`` keeps the knife exactly there (to the millimetre, marked exact), ``exact=False``
-        rounds it to the module; unsaid, it is rounded (and ``"ask"`` asks, ``offModule``)."""
+        rounds it to the module; unsaid, it is rounded (and ``"ask"`` asks, ``offModule``). What it built is one group, named as
+        the shell and the same at every build: the answer's ``group`` is its id (decision 3811)."""
         args: dict[str, Any] = {"id": self.id, "conflict": on_conflict}
         if axes:
             args["axes"] = dict(axes)
@@ -152,6 +153,22 @@ class Shell:
         r = self._client().execute("architecture.applyShell", args) or {}
         self._read = None
         return r
+
+    @property
+    def group(self) -> str | None:
+        """The id of the group holding what the shell built (one group, the same at every build), or ``None`` while unbuilt."""
+        return self._r().get("group")
+
+    def explode(self) -> list[str]:
+        """What the shell built made plain Lapin elements (its group ungrouped): no reference to the shell is left on them, so a
+        later :meth:`build` neither finds nor replaces them; the shell stays, unbuilt, and building it again makes new elements.
+        One undo step. The ids of the elements that were in the group."""
+        gid = self.group
+        if not gid:
+            return []
+        r = self._client().execute("group.ungroup", {"ids": [gid]}) or {}
+        self._read = None
+        return list(r.get("ids") or [])
 
     def edited(self) -> list[dict]:
         """What the last build made that was changed by hand since: ``[{id, class, name}]``."""

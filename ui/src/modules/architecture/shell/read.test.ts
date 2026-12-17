@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../../engine/protocol';
-import { bandsLine, cellAt, cellsAlong, insideRings, VOID_BRUSH, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
+import { bandsLine, cellAt, cellsAlong, insideRings, VOID_BRUSH, changed, paintOp, roomColour, inheritance, knifeAt, knifeDimension, knifeDrop, knifeFromStroke, outward, pushTo, segmentAt, shellGroupShell, shellOf, snapLine, STACK, type ShellKnife, type ShellRead, type ShellSegment, type ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
   ({ id, a, b, length: Math.hypot(b[0] - a[0], b[1] - a[1]), facing, hole: false, axis: null });
@@ -42,6 +42,12 @@ describe('the shell edit mode\'s helpers (decision 3676)', () => {
     expect(shellOf(node({ spaceLayout: { layout: 'shell:abc', key: 'k' } }))).toBe('abc');
     expect(shellOf(node({ spaceLayout: { layout: 'House', key: 'k' } }))).toBeNull();
     expect(shellOf(undefined)).toBeNull();
+    // Its group (decision 3811): the shell it holds the build of, so Tab on the group opens it.
+    const group = (props: Record<string, unknown>) => ({ id: 'g', type: 'IfcGroup', name: 'House', props } as unknown as NodeDto);
+    expect(shellOf(group({ shell: 'abc' }))).toBe('abc');
+    expect(shellGroupShell(group({ shell: 'abc' }))).toBe('abc');
+    expect(shellOf(group({}))).toBeNull();
+    expect(shellGroupShell(node({ shell: 'abc' }))).toBeNull();
     const spec = { source: { def: {} } };
     expect(changed(spec, JSON.stringify(spec))).toBe(false);
     expect(changed({ ...spec, storeys: { e: { edits: [] } } }, JSON.stringify(spec))).toBe(true);

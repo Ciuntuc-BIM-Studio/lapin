@@ -12919,6 +12919,10 @@ export const RO: Record<string, string> = {
   "The top of the beam's end (the second click), from the top of its level as the Top offset is: blank for a level beam. A straight beam only.": "Partea de sus a capătului grinzii (al doilea clic), de la partea de sus a nivelului ei, ca decalajul de sus: gol pentru o grindă orizontală. Doar pentru o grindă dreaptă.",
   "The beam's slope from its first click to its second, in % or ° (25% or 14°): the end's top is worked out for each beam. Blank for a level beam.": "Panta grinzii de la primul clic la al doilea, în % sau ° (25% sau 14°): partea de sus a capătului se calculează pentru fiecare grindă. Gol pentru o grindă orizontală.",
   "The beam's slope from its start to its end, worked out from its two top offsets: type it in % or ° to set the end's top": "Panta grinzii de la început la capăt, calculată din cele două decalaje de sus: scrie-o în % sau ° ca să stabilești partea de sus a capătului",
+  // A shell's group (decision 3811).
+  "The shell this group was built by, in its edit mode (double-click the group or Tab do the same)": "Anvelopa care a construit acest grup, în modul ei de editare (dublu-clic pe grup sau Tab fac același lucru)",
+  "Its members picked one by one": "Membrii lui aleși pe rând",
+  "Explode „{name}”? Its elements become plain Lapin elements, no longer the shell's: building the shell again makes new ones, so move or delete these first.": "Explodezi „{name}”? Elementele lui devin elemente Lapin simple, nu mai sunt ale anvelopei: construită din nou, anvelopa face altele noi, așa că mută-le sau șterge-le pe acestea întâi.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -195,7 +195,13 @@ need kitchen ~ living
 
 ![Construită: pereți pe amprentă și pe cuțite, o încăpere pe celulă](shots/shell-built.webp)
 
-Ca să revii, selectezi orice element construit de anvelopă și apeși <kbd>Tab</kbd>, sau folosești din nou unealta. Fiecare element știe pentru ce a fost construit: un perete, cuțitul sau latura lui; o încăpere, celulele ei.
+**Un singur grup.** Tot ce construiește anvelopa (pereți, planșee, încăperi, uși, ferestre, scări, acoperișuri, pardoseala și balustrada unei terase) e un singur grup, cu numele anvelopei, și rămâne același grup la fiecare construire. Un clic pe oricare dintre ele selectează grupul; **dublu-clic** pe el (sau îl selectezi și apeși <kbd>Tab</kbd>, sau folosești din nou unealta) te readuce în modul de editare. Ca să alegi elementele una câte una, clic dreapta → **Editează grupul** (sau din proprietățile grupului); fiecare element știe pentru ce a fost construit: un perete, cuțitul sau latura lui; o încăpere, celulele ei.
+
+Grupul e al anvelopei: elementele lui nu pot fi puse în alt grup, scoase din el pe rând sau făcute componentă, nimic altceva nu intră în el și nu se mută ca întreg (îl așază anvelopa: muți corpul în modul de editare). O copie a unui element al lui e un element simplu, al tău.
+
+**Explodează.** Clic dreapta → **Explodează** (sau *Explodează* în proprietățile grupului) face din elementele lui elemente Lapin simple, fără nicio legătură cu anvelopa, într-un singur pas de anulare, după ce te întreabă. Anvelopa rămâne în proiect, neconstruită: construită din nou, face elemente noi într-un grup nou, așa că mută sau șterge întâi elementele explodate (ar sta acolo unde vin cele noi). Ștergerea anvelopei lasă elementele ei simple la fel. Exportul IFC scrie întotdeauna elementele anvelopei ca elemente simple: fără grup și fără nimic din anvelopă.
+
+![Grupul anvelopei selectat: Editează anvelopa, Editează grupul și Explodează în proprietățile lui](shots/shell-group.webp)
 
 **Modificate manual:** dacă editezi un element construit de anvelopă (redenumești un perete, îi schimbi tipul), următoarea construire întreabă mai întâi, ca la celulele unui notebook:
 
