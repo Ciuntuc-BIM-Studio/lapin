@@ -27,6 +27,19 @@ public static class ShellGroups
     [ThreadStatic] static HashSet<string>? builtSet;
     static HashSet<string> builtNow => builtSet ??= [];
 
+    /// <summary>What the shells' builds made in the command that just ran, kept from <see cref="Drive.After"/> for <see cref="Guard"/>.</summary>
+    [ThreadStatic] static HashSet<string>? lastBuilt;
+
+    /// <summary>
+    /// Whether the shell's last build was made under the guard (decision 3841): every build from stage A on marks it
+    /// (<c>built.guard</c>). An older project's shells are not guarded until they are built again, so they open as they were.
+    /// </summary>
+    public static bool Guarded(Entity? shell) => shell?.Attrs["built"] is JsonObject b && b["guard"] is JsonValue g && g.TryGetValue<bool>(out var on) && on;
+
+    /// <summary>What a command aimed at an element the shell built is told (decision 3841).</summary>
+    public static string Refused(string element, string shell) =>
+        $"„{element}” is built by the shell „{shell}”: change it in the shell (double-click the house), or Explode its group to edit its elements as plain ones.";
+
     public static bool IsShellGroup(Entity e) => e.Class == Groups.Class && e.Str(Key) is { Length: > 0 };
 
     /// <summary>The shell's group, if it has one.</summary>
@@ -142,6 +155,8 @@ public static class ShellGroups
 
         public void After(ICommandContext ctx, IEdit edit, string command)
         {
+            // What the builds made in this command, for the guard that runs next with the command's arguments (Guard).
+            lastBuilt = builtSet is { Count: > 0 } made ? [.. made] : null;
             var added = edit.EntityChanges.Where(c => c.Before == null && c.After != null).Select(c => c.After!).ToList();
             if (added.Count == 0) { builtSet?.Clear(); return; }
             // What a shell's build did not make in this command and yet carries a shell's key is a copy of a built element (a copy,
@@ -159,6 +174,52 @@ public static class ShellGroups
         public bool SkipsGroup(IModelView model, Entity group) => IsShellGroup(group);
 
         public bool IsPrivate(Entity element, string key) => RefKeys.Contains(key) && ShellOf(element) != null;
+    }
+
+    /// <summary>
+    /// The built house is the shell's (docs/plan-shell-simple.md §2.2, decision 3841): after every command, in its undo step, a
+    /// change or a delete of an element a guarded shell built is refused when the command was aimed at it (its id is among the
+    /// command's arguments) and the shell's own build did not make it. What follows from another edit (a neighbour's join, a room
+    /// recomputed, an axis moved) is not aimed at it and goes through: the shell's next build makes it again. A copy is added, not
+    /// changed, and stays plain (<see cref="Drive.After"/>); Explode takes the shell's key off and is not a change of the shell's.
+    /// </summary>
+    public sealed class Guard : ICommandFollowUp
+    {
+        public JsonNode? After(ICommandContext ctx, IEdit edit, string command, JsonObject args, JsonNode? result)
+        {
+            var made = lastBuilt;
+            lastBuilt = null;
+            HashSet<string>? named = null;
+            foreach (var c in edit.EntityChanges)
+            {
+                if (c.Before is not { } before || ShellOf(before) is not { } shellId) continue;
+                if (c.After != null && (ShellOf(c.After) == null || ScriptOutputs.Hash(before) == ScriptOutputs.Hash(c.After))) continue;
+                if (made?.Contains(c.Id) == true) continue;
+                var shell = edit.Model.Get(shellId) ?? (ctx.Model.Get(shellId));
+                if (!Guarded(shell)) continue;
+                named ??= Named(args);
+                if (!named.Contains(c.Id)) continue;
+                throw new CommandException(Refused(before.Name, shell!.Name));
+            }
+            return result;
+        }
+
+        /// <summary>Every string the arguments hold (ids among them), however deep.</summary>
+        static HashSet<string> Named(JsonNode? n)
+        {
+            var set = new HashSet<string>(StringComparer.Ordinal);
+            void Walk(JsonNode? x)
+            {
+                switch (x)
+                {
+                    case JsonObject o: foreach (var (_, v) in o) Walk(v); break;
+                    case JsonArray a: foreach (var v in a) Walk(v); break;
+                    case JsonValue v when v.TryGetValue<string>(out var str): set.Add(str); break;
+                }
+            }
+            Walk(n);
+            return set;
+        }
     }
 
     /// <summary>

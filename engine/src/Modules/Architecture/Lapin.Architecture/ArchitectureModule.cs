@@ -917,6 +917,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IDrivenElements>(shellGroups);
         r.Service<IIfcExportFilter>(shellGroups);
         r.Service<IProjectUpgrade>(new Shell.ShellGroups.GroupUpgrade());
+        // The built house is the shell's (decision 3841): a command aimed at one of its elements is refused.
+        r.Service<ICommandFollowUp>(new Shell.ShellGroups.Guard());
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });
