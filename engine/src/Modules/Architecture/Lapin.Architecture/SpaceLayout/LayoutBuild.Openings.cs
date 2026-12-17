@@ -230,7 +230,7 @@ public static partial class LayoutBuild
                 {
                     Width = 0.6, Height = 0.6, SillHeight = 1.5, Columns = [1], Rows = [1], Panels = [new(0, 0, "tilt-turn-left")],
                 },
-                // The built-in styles' own (decision 3811).
+                // The built-in styles' own (decision 3812).
                 _ => ModernStyle.JoineryType(name),
             };
             if (spec == null || spec.IsDoor != (kind == "door")) return null;
@@ -412,7 +412,7 @@ public static partial class LayoutBuild
             foreach (var node in items)
             {
                 if (node is not JsonObject item) continue;
-                // The function's defaults among the items (decision 3811): {defaults: true} all of them, {defaults: "doors"} its doors
+                // The function's defaults among the items (decision 3812): {defaults: true} all of them, {defaults: "doors"} its doors
                 // (the hall's entrance and the need lines' doors with them), so a list can change the windows and keep the doors.
                 if (item["defaults"] is JsonValue dv)
                 {
@@ -427,7 +427,7 @@ public static partial class LayoutBuild
                 if (kind == "window" && item["glazing"] is JsonNode g && !(g is JsonValue gv && gv.TryGetValue<bool>(out var gb) && !gb))
                 {
                     var share = Json.Number(g) is { } x && x > 0 && x < 1 ? x : Json.Number(rules["glazing"]) ?? DefaultGlazing;
-                    // A list of façades (decision 3811): those façades' sides filled in the list's order, the longest first on each.
+                    // A list of façades (decision 3812): those façades' sides filled in the list's order, the longest first on each.
                     if (item["facade"] is JsonArray fl)
                     {
                         var rank = fl.Select(x => ((string?)x)?.ToUpperInvariant()).ToList();
@@ -601,7 +601,7 @@ public static partial class LayoutBuild
 
         /// <summary>
         /// Windows of a type on shell sides until their area reaches <paramref name="needed"/> (at least one): the longest side filled
-        /// first (or those <paramref name="rank"/> puts first, decision 3811), or one on each side in turn (<paramref name="roundRobin"/>, a living room's façades); 0.40 m clear of a side's ends
+        /// first (or those <paramref name="rank"/> puts first, decision 3812), or one on each side in turn (<paramref name="roundRobin"/>, a living room's façades); 0.40 m clear of a side's ends
         /// and 0.60 m between windows, spread evenly on each side.
         /// </summary>
         static List<Entry> Windows(List<Side> pieces, Entity type, double needed, string key, bool roundRobin, double? sill, Func<Side, int>? rank = null)

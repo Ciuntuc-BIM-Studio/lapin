@@ -97,7 +97,7 @@ public static partial class LayoutBuild
             if (!OutdoorSpaces.SlabKinds.Contains((string?)attrs[OutdoorSpaces.SlabKey] ?? "")) throw new CommandException($"An outdoor space's floor is {string.Join(", ", OutdoorSpaces.SlabKinds)}.");
             if (!OutdoorSpaces.EdgeKinds.Contains((string?)attrs[OutdoorSpaces.EdgeKey] ?? "")) throw new CommandException($"An outdoor space's open sides take a {string.Join(", ", OutdoorSpaces.EdgeKinds)}.");
             attrs[OutdoorSpaces.DefaultsKey] = defaults;
-            // The rules' railing look (decision 3811), for its railings now and when its settings change.
+            // The rules' railing look (decision 3812), for its railings now and when its settings change.
             if (rules["railing"] is JsonObject look) attrs[OutdoorSpaces.RailingKey] = look.DeepClone(); else attrs.Remove(OutdoorSpaces.RailingKey);
             attrs[OutdoorSpaces.PlanKey] = new JsonObject
             {

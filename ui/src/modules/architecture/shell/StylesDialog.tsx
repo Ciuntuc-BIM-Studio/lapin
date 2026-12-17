@@ -10,7 +10,7 @@ import { Dialog } from '../../../shell/Dialog';
 import { execute, query, useSession } from '../../../engine/session';
 import { t } from '../../../i18n';
 
-/** A style; `builtIn`: one Lapin ships (Modern, decision 3811), saved as a project's copy of the same name that then wins over it. */
+/** A style; `builtIn`: one Lapin ships (Modern, decision 3812), saved as a project's copy of the same name that then wins over it. */
 export interface LayoutStyle { id: string; name: string; rules: Record<string, unknown>; builtIn?: boolean }
 
 /** A style's rules as typed: a JSON object, or why it is not one. */

@@ -12,7 +12,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// the walls under it follow it as they do any roof of their storey (their <c>roofTop</c>, auto: a gable wall rises to it). Built
 /// again, it keeps its GlobalId. <c>rules.roof</c>: <c>"hipped"</c>, or <c>{kind: hipped | gable | shed | flat, pitch (°), overhang
 /// (m), gableOverhang, type (a roof type by name or id), style (a roof style's id), parapet (m)}</c>; none without it. A flat roof's
-/// <c>parapet</c> (decision 3811): the top storey's shell walls go up past the roof's top by that much, an attic round it.
+/// <c>parapet</c> (decision 3812): the top storey's shell walls go up past the roof's top by that much, an attic round it.
 /// </summary>
 public static partial class LayoutBuild
 {

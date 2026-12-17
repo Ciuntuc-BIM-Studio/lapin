@@ -9,7 +9,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// The built-in <c>Modern</c> layout style (docs/plan-shell-volume.md §2.5, decision 3811) and the rule options it needs, each an
+/// The built-in <c>Modern</c> layout style (docs/plan-shell-volume.md §2.5, decision 3812) and the rule options it needs, each an
 /// extension with the build's output unchanged without it: a flat roof's parapet, the railings' look, glazed double heights, the
 /// function's default doors among stated items, a list of façades for glazing, the style's own door and window types.
 /// </summary>

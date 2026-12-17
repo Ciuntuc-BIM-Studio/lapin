@@ -107,7 +107,7 @@ class ShellTests(unittest.TestCase):
         self.assertIs(lapinbim.style, lapinbim.styles)
 
     def test_a_built_in_style_is_read_and_saved_as_the_project_s_copy(self):
-        # Decision 3811: Modern is listed beside the project's styles; saving it makes the project's own copy, never deletes it.
+        # Decision 3812: Modern is listed beside the project's styles; saving it makes the project's own copy, never deletes it.
         from lapinbim._styles import Styles
 
         class F:

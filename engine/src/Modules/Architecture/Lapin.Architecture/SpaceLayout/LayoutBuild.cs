@@ -345,7 +345,7 @@ public static partial class LayoutBuild
 
         /// <summary>
         /// A shell run in front of a double height (a shell's void, <c>rules.voids</c>, or a space of the function Void) split where it is, when the rules
-        /// glaze them (<c>doubleHeights: {facade: "glazed"}</c>, decision 3811): its stretches along it, those of the void as curtain
+        /// glaze them (<c>doubleHeights: {facade: "glazed"}</c>, decision 3812): its stretches along it, those of the void as curtain
         /// walls (role glazed), the rest walls; the first wall keeps the run's key, the others and the glass keyed after it. Null:
         /// built whole, as before.
         /// </summary>
@@ -380,7 +380,7 @@ public static partial class LayoutBuild
 
         /// <summary>
         /// A railing on a railing run (round a double height, between two spaces): in the rules' look (<c>rules.railing</c>: its style,
-        /// height and sizes, decision 3811), else as the tool makes one.
+        /// height and sizes, decision 3812), else as the tool makes one.
         /// </summary>
         JsonObject? Railing(string storeyId, Vec2 p1, Vec2 p2)
         {

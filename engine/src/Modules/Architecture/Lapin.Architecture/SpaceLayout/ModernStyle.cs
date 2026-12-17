@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Lapin.Architecture.SpaceLayout;
 
 /// <summary>
-/// The built-in <c>Modern</c> layout style (docs/plan-shell-volume.md §2.5, decision 3811): a contemporary house from the same
+/// The built-in <c>Modern</c> layout style (docs/plan-shell-volume.md §2.5, decision 3812): a contemporary house from the same
 /// layout. A flat roof behind a parapet (<c>roof.parapet</c>), walls of 380 thermal blocks in a light render, the double heights'
 /// façades glass (<c>doubleHeights.facade</c>), a living room glazed floor to ceiling toward the garden (sliding panoramic windows on its south side, else the first façade it has), a kitchen's
 /// wide window over the worktop, tall narrow windows in the bedrooms and offices with a fixed pane below as their guard, a

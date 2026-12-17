@@ -26,7 +26,7 @@ public static class OutdoorSpaces
     public const string KindKey = "outdoor", CoveredKey = "outdoorCovered", SlabKey = "outdoorSlab", FallKey = "outdoorFall",
         EdgeKey = "outdoorEdge", EdgeHeightKey = "outdoorEdgeHeight", PlanKey = "outdoorPlan", DefaultsKey = "outdoorDefaults",
         OfKey = "outdoorOf", PartKey = "outdoorPart",
-        /// <summary>The railings' look on its open sides (a layout's <c>rules.railing</c>, decision 3811): {style, profile, barSize, postSize, postSpacing, balusterSpacing}; none: a bar railing.</summary>
+        /// <summary>The railings' look on its open sides (a layout's <c>rules.railing</c>, decision 3812): {style, profile, barSize, postSize, postSpacing, balusterSpacing}; none: a bar railing.</summary>
         RailingKey = "outdoorRailing";
 
     /// <summary>The railing's settings a look may give (<see cref="Stairs.Railings"/>' fields).</summary>

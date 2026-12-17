@@ -5,7 +5,7 @@ the project (edited in the shell's Style dialog) and in code. ::
     rules = style("Brick house", roof={"pitch": 30})   # the project's style with a local override, objects merged
     build(house, rules)                                 # or name it: build(house, {"style": "Brick house"})
 
-Lapin's built-in styles are listed too (``builtIn: True``), ``Modern`` (decision 3811: a flat roof behind a parapet, rendered walls,
+Lapin's built-in styles are listed too (``builtIn: True``), ``Modern`` (decision 3812: a flat roof behind a parapet, rendered walls,
 large windows, glass railings): ``shell.style("Modern")``, or ``style("Modern", roof={"parapet": 0.9})``; saved under its name, the
 project's copy wins over it.
 

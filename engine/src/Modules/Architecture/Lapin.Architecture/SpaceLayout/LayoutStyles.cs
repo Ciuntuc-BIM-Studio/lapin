@@ -71,7 +71,7 @@ public static class LayoutStyles
         Find(m, nameOrId) is { } own ? (JsonObject)(own.Attrs["rules"]?.DeepClone() ?? new JsonObject())
         : BuiltIn.FirstOrDefault(b => b.Id == nameOrId || string.Equals(b.Name, nameOrId, StringComparison.OrdinalIgnoreCase))?.Rules();
 
-    /// <summary>A style Lapin ships (decision 3811): its rules made in code, offered beside the project's; a project style of the same name wins.</summary>
+    /// <summary>A style Lapin ships (decision 3812): its rules made in code, offered beside the project's; a project style of the same name wins.</summary>
     public sealed record BuiltInStyle(string Id, string Name, Func<JsonObject> Rules);
 
     /// <summary>The built-in styles: <c>Modern</c> (<see cref="ModernStyle"/>).</summary>

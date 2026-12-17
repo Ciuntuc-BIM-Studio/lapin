@@ -8222,7 +8222,7 @@ export const scenes = [
     },
   },
   {
-    // The built-in Modern layout style (decision 3811): a P+E house from the shell over a 4.20/3.60/4.20 × 4.50/4.50 grid, the
+    // The built-in Modern layout style (decision 3812): a P+E house from the shell over a 4.20/3.60/4.20 × 4.50/4.50 grid, the
     // upper storey set back 1.50 m from the south (a terrace), a double height over the living room; built in the Modern style:
     // a flat roof behind a parapet, the living room's sliding panoramic windows, the double height's glass, glass railings.
     id: 'shell-modern',
