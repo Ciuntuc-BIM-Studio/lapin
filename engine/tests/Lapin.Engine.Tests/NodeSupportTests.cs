@@ -372,4 +372,91 @@ public class NodeSupportTests
         Assert.Equal(2, run["conflictingSupports"]!.AsArray().Count);
         Assert.Contains("conflict", run["notes"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public void An_all_free_support_does_not_bear_or_suppress_free_end_and_floating_diagnostics()
+    {
+        var (f, ground, _, beamType) = SingleBeam();
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = ground, ["x1"] = 0, ["y1"] = 5, ["x2"] = 6, ["y2"] = 5, ["typeId"] = beamType });
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 0, 5);
+        Place(f, (string)a["node"]!, "pinned");
+        var free = Place(f, (string)b["node"]!, "custom");
+        var report = f.Session.Query("jg.preview", [])!.AsObject();
+        Assert.False((bool)report["ready"]!);
+        Assert.Contains("not connected", report["warnings"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(3, (int)report["counts"]!["cantilevers"]!);
+        Assert.Equal(1, (int)report["counts"]!["supports"]!);
+
+        // Restoring an effective degree of freedom makes the support bear again: the second beam joins the supported part.
+        f.Run("analysis.setNodeSupport", new JsonObject { ["id"] = free, ["preset"] = "pinned" });
+        var held = f.Session.Query("jg.preview", [])!.AsObject();
+        Assert.DoesNotContain("not connected", held["warnings"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(2, (int)held["counts"]!["supports"]!);
+    }
+
+    [Fact]
+    public void Compression_only_is_owned_by_the_placed_support_not_the_overridden_physical_support()
+    {
+        var t = AnalysisRunTests.Frame6x4();
+        var f = t.F;
+        AnalysisRunTests.NoShells(f);
+        var footings = f.Model.OfClass(IfcClass.Footing).Select(e => e.Id).ToArray();
+        f.Run("analysis.setSupport", new JsonObject { ["ids"] = new JsonArray(footings.Select(x => (JsonNode)x).ToArray()), ["compressionOnly"] = true });
+        var baseLift = (int)Run(f)["supports"]!["compressionOnly"]!;
+        Assert.True(baseLift >= 4, $"lifting {baseLift}");
+
+        var foot = NodeOf(f, 0, 0, 0);
+        var placed = Place(f, (string)foot["node"]!, "fixed");
+        var placedRun = Run(f);
+        Assert.True((bool)placedRun["ok"]!, placedRun.ToJsonString());
+        Assert.Equal(baseLift - 1, (int)placedRun["supports"]!["compressionOnly"]!);
+
+        // The reverse: the physical footings no longer lift, and the placed support alone sets compression only.
+        f.Run("analysis.setSupport", new JsonObject { ["ids"] = new JsonArray(footings.Select(x => (JsonNode)x).ToArray()), ["compressionOnly"] = false });
+        f.Run("analysis.setNodeSupport", new JsonObject { ["id"] = placed, ["compressionOnly"] = true });
+        var placedOnly = Run(f);
+        Assert.True((bool)placedOnly["ok"]!, placedOnly.ToJsonString());
+        Assert.Contains("compression only", placedOnly["notes"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        f.Run("analysis.setNodeSupport", new JsonObject { ["id"] = placed, ["compressionOnly"] = false });
+        var none = Run(f);
+        Assert.True((bool)none["ok"]!, none.ToJsonString());
+        Assert.DoesNotContain("compression only", none["notes"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Export_diagnostics_name_conflicting_and_detached_placed_supports()
+    {
+        var (f, ground, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        Place(f, (string)a["node"]!, "pinned");
+        var second = Place(f, (string)b["node"]!, "pinned");
+        PointLoad(f, ground, 3, 0, (double)a["at"]![2]!, 10);
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(second), ["op"] = "move", ["by"] = new JsonArray(-6, 0) });
+
+        var report = f.Session.Query("jg.preview", [])!.AsObject();
+        Assert.False((bool)report["ready"]!);
+        Assert.Contains("in conflict", report["warnings"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        var exported = f.Session.Query("jg.export", new JsonObject { ["units"] = "contract" })!.AsObject();
+        Assert.False((bool)exported["report"]!["ready"]!);
+        Assert.Contains("in conflict", exported["report"]!["warnings"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+
+        using (var ms = new MemoryStream())
+        {
+            var ifc = IfcExport.Write(f.Session, ms, "conflicts.ifc", new IfcExportOptions("IFC4", Structural: true));
+            Assert.Contains(ifc.Notes, n => n.Contains("in conflict", StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Detaching one support is reported by both handoffs too: move it off the beam, beyond the node tolerance.
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(second), ["op"] = "move", ["by"] = new JsonArray(0, 1) });
+        var detachedReport = f.Session.Query("jg.preview", [])!.AsObject();
+        Assert.False((bool)detachedReport["ready"]!);
+        Assert.Contains("detached", detachedReport["warnings"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+        using (var ms = new MemoryStream())
+        {
+            var ifc = IfcExport.Write(f.Session, ms, "detached.ifc", new IfcExportOptions("IFC4", Structural: true));
+            Assert.Contains(ifc.Notes, n => n.Contains("detached", StringComparison.OrdinalIgnoreCase));
+        }
+    }
 }

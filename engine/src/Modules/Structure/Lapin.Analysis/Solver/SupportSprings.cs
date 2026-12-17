@@ -117,7 +117,7 @@ public sealed partial class StructuralProblem
                     }
                 p.Held[n] = held;
                 if (k.Any(x => x != 0)) p.Links.Add(Link.Spring(n, k, $"support:{sup.SourceId}:{p.NodeIds[n]}"));
-                if (st.CompressionOnly) { p.Uplift.Add(n); lifting++; }
+                if (st.CompressionOnly && placedHere == null) { p.Uplift.Add(n); lifting++; }
             }
         }
 
@@ -142,12 +142,13 @@ public sealed partial class StructuralProblem
                 held[0] = held[1] = true;
                 p.Held[n] = held;
                 p.Links.Add(Link.Spring(n, [0, 0, ks * a, 0, 0, 0], $"slab:{info.SourceId}:{p.NodeIds[n]}"));
-                if (st.CompressionOnly) { p.Uplift.Add(n); lifting++; }
+                var placedHere = anode.TryGetValue(n, out var an) ? an.Placed : null;
+                if (st.CompressionOnly && placedHere == null) { p.Uplift.Add(n); lifting++; }
                 slabNodes++;
             }
         }
         // The placed node supports: they own the node's six degrees of freedom, last, over the derived support (its ground
-        // springs stay as links above); their own springs and compression-only join the node.
+        // springs stay as links above); their own springs and compression-only own the node's lift setting.
         var placedLifting = 0;
         foreach (var an in Model.Nodes)
         {

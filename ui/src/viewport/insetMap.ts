@@ -11,6 +11,7 @@
 
 import type { Grip, MarkDto, Vec2 } from '../platform/module';
 import type { Shape } from './cad/shapes';
+import { toolFrameAt, type ViewFrame } from './viewFrame';
 
 /** The tools that place an inset: clicked over one, they stay on the host (the others draw on the inset's source). */
 export const PLACES_INSETS: ReadonlySet<string> = new Set(['view.inset', 'rebar.inset']);
@@ -39,15 +40,61 @@ export function mapper(via: Pick<Via, 'at' | 'centre' | 'factor'>): { show: (p: 
   };
 }
 
-/** The inset all the points fall in (the host's marks), with its source and the host → source mapping; null when none. */
-export function insetUnder(marks: MarkDto[] | undefined, points: Vec2[]): { inset: string; source: string; map: (p: Vec2) => Vec2 } | null {
+export interface InsetFrame { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: { from: number; to: number } | null }
+export interface InsetFramePiece extends InsetFrame { dir: number[]; x0: number; x1: number; clip?: { from: number; to: number } | null }
+
+/** An inset under the points, with its source and the host → source mapping, and the source view's own context (kind, storey, plane and depth bounds). */
+export interface InsetHit {
+  inset: string; source: string; map: (p: Vec2) => Vec2;
+  kind: string; storeyId: string | null; depth?: number;
+  frame?: InsetFrame; clip?: { from: number; to: number }; frames?: InsetFramePiece[];
+}
+
+function frameOf(raw: unknown): InsetFrame | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const f = raw as Partial<InsetFrame>;
+  if (!Array.isArray(f.origin) || !Array.isArray(f.right) || !Array.isArray(f.up)) return undefined;
+  return {
+    origin: f.origin, right: f.right, up: f.up,
+    ...(Array.isArray(f.dir) ? { dir: f.dir } : {}),
+    ...(typeof f.depth === 'number' ? { depth: f.depth } : {}),
+    ...(f.clip && typeof f.clip.from === 'number' && typeof f.clip.to === 'number' ? { clip: f.clip } : {}),
+  };
+}
+
+/** The frame at a point of an inset's source view (a section's or elevation's, or a developed section's piece), or null for a plan source or an unmapped view. */
+export function insetFrameOf(hit: InsetHit, at: Vec2 | null): ViewFrame | null {
+  if (hit.kind === 'plan') return null;
+  const f = hit.frame;
+  const frame = f?.dir
+    ? { origin: f.origin, right: f.right, up: f.up, dir: f.dir, ...(f.clip ? { clip: f.clip } : {}) }
+    : undefined;
+  if (!frame && !hit.frames?.length) return null;
+  return toolFrameAt({ kind: hit.kind, frame, frames: hit.frames, clip: hit.clip, depth: hit.depth ?? f?.depth }, at);
+}
+
+export function insetUnder(marks: MarkDto[] | undefined, points: Vec2[]): InsetHit | null {
   for (const m of marks ?? []) {
-    const d = m.data as { source?: string; at?: number[]; centre?: number[]; factor?: number; bounds?: number[] } | undefined;
+    const d = m.data as {
+      source?: string; at?: number[]; centre?: number[]; factor?: number; bounds?: number[];
+      kind?: string; storeyId?: string | null; depth?: number; frame?: unknown; clip?: { from?: number; to?: number };
+      frames?: InsetFramePiece[];
+    } | undefined;
     if (!d?.source || !d.bounds || !d.at || !d.centre || !d.factor) continue;
     const [x0, y0, x1, y1] = d.bounds;
     if (points.length > 0 && points.every((p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)) {
       const { back } = mapper({ at: d.at, centre: d.centre, factor: d.factor });
-      return { inset: m.id, source: d.source, map: back };
+      const clip = d.clip && typeof d.clip.from === 'number' && typeof d.clip.to === 'number'
+        ? { from: d.clip.from, to: d.clip.to } : undefined;
+      return {
+        inset: m.id, source: d.source, map: back,
+        kind: typeof d.kind === 'string' ? d.kind : 'plan',
+        storeyId: typeof d.storeyId === 'string' ? d.storeyId : null,
+        ...(typeof d.depth === 'number' ? { depth: d.depth } : {}),
+        ...(frameOf(d.frame) ? { frame: frameOf(d.frame) } : {}),
+        ...(clip ? { clip } : {}),
+        ...(Array.isArray(d.frames) && d.frames.length ? { frames: d.frames } : {}),
+      };
     }
   }
   return null;

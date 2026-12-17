@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DOF_NAMES, DOF_UNITS, freshSupports, heldCount, inFrameDepth, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, withDofState,
+  DOF_NAMES, DOF_UNITS, drawingPointOf, freshSupports, heldCount, inFrameDepth, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, withDofState,
   type SupportNodeDto,
 } from './nodeSupports';
 import { fixityPreset, fixitySprings } from './stability';
@@ -88,6 +88,30 @@ describe('picking an analysis node', () => {
     expect(inFrameDepth(outside.at, { ...frame, depth: undefined })).toBe(true);
     expect(nearestSupportNode([outside, inside], { points: [{ x: 0, y: 0.2 }], frame })?.node).toBe('In');
     expect(nearestSupportNode([outside], { points: [{ x: 0, y: 0.2 }], frame })).toBeNull();
+  });
+
+  it('uses a finite clip from either side of an elevation and the piece frame of a developed section', () => {
+    const frame = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], clip: { from: -2, to: 2 } };
+    expect(inFrameDepth([3, 0, 2], frame)).toBe(true);
+    expect(inFrameDepth([3, -2.5, 2], frame)).toBe(false);
+    expect(inFrameDepth([3, 2.5, 2], frame)).toBe(false);
+    expect(drawingPointOf({ frame }, [3, 0.5, 2])).toEqual({ x: 3, y: 2 });
+    expect(drawingPointOf({ frame }, [3, -3, 2])).toBeNull();
+    expect(drawingPointOf({ frame }, [3, 2.5, 2])).toBeNull();
+    expect(drawingPointOf({ frame: { ...frame, clip: undefined, depth: 1 } }, [3, 0.5, 2])).toEqual({ x: 3, y: 2 });
+    expect(drawingPointOf({ frame: { ...frame, clip: undefined, depth: 1 } }, [3, 2, 2])).toBeNull();
+
+    const developed = {
+      frames: [
+        { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], x0: 0, x1: 4, clip: { from: 0, to: 2 } },
+        { origin: [4, 0, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [1, 0, 0], x0: 4, x1: 8, clip: { from: 0, to: 1 } },
+      ],
+    };
+    expect(drawingPointOf(developed, [2, 1.5, 0.5])).toEqual({ x: 2, y: 0.5 });
+    expect(drawingPointOf(developed, [5, 1, 0.2])).toEqual({ x: 5, y: 0.2 });
+    expect(drawingPointOf(developed, [5, 1, 0.2])).not.toBeNull();
+    expect(drawingPointOf(developed, [5.5, 1, 0.2])).toBeNull();
+    expect(drawingPointOf(developed, [2, 2.5, 0.5])).toBeNull();
   });
 
   it('hides a cached support answer from the model revision before the current one', () => {

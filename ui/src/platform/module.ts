@@ -101,8 +101,8 @@ export interface ToolInput {
   heights?: number[];
   /** Screen rotation of the active 2D view (degrees, counter-clockwise): text tools align to the screen X-axis (forum #110). */
   rotation?: number;
-  /** In a section or an elevation, the view's frame: (x, y) is origin + right·x + up·y in the model (metres); a section's depth is its visible margin behind the cut. */
-  frame?: { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number };
+  /** In a section or an elevation, the view's frame: (x, y) is origin + right·x + up·y in the model (metres); clip is its finite visible interval along dir from origin (a section's depth, or an elevation's bounds; absent: unlimited). */
+  frame?: { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: { from: number; to: number } };
   /** True when a centre-start-end arc gesture completed as a full circle (e.g. double-click on start point: forum topic 293). */
   fullCircle?: boolean;
 }
@@ -653,7 +653,12 @@ export interface DrawingOverlayProps {
   /** Pixels per metre. */
   scale: number;
   view: { id: string | null };
-  drawing: { kind?: string; frame?: { origin: number[]; right: number[]; up: number[]; dir: number[] }; depth?: number; developed: boolean; marks?: MarkDto[] } | null;
+  drawing: {
+    kind?: string; frame?: { origin: number[]; right: number[]; up: number[]; dir: number[] }; depth?: number;
+    clip?: { from: number; to: number };
+    frames?: { origin: number[]; right: number[]; up: number[]; dir: number[]; x0: number; x1: number; clip?: { from: number; to: number } | null }[];
+    developed: boolean; marks?: MarkDto[];
+  } | null;
 }
 
 export interface LapinModule {

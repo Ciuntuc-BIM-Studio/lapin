@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Lapin.Geometry;
 using Lapin.Model;
 
@@ -1024,7 +1025,7 @@ public sealed class AnalyticalModel
         ApplyPlacedSupports(m);
         AssignStoreys(m);
         NameNodes();
-        FindFree();
+        FindFree(m);
     }
 
     readonly Dictionary<AFrame, Bar> _barOf = [];
@@ -1165,17 +1166,50 @@ public sealed class AnalyticalModel
             node.RestraintKind = p.Spec.Kind;
             node.RestraintSource = $"placed support „{p.Name}”";
             node.Placed = p;
-            FreeBases.Remove(node);
+            if (p.Spec.Restraints.Any(x => x) || p.Spec.Springs.Any(x => x is > 0)) FreeBases.Remove(node);
         }
         foreach (var (p, node) in resolved.Where(x => x.Node == null)) { p.Node = null; p.Overrides = null; }
         PlacedSupports.AddRange(placed);
     }
 
     /// <summary>
+    /// Whether a node is effectively held: a held degree of freedom, or a positive spring (the placed support's own, a
+    /// physical support's springs, or ground springs kept under a placed support). A Custom support with six free degrees of
+    /// freedom restrains nothing, so releases, cantilevers and unsupported parts ignore it.
+    /// </summary>
+    public bool Bears(ANode n, IModelView m)
+    {
+        if (n.Restraints is { } r && r.Any(x => x)) return true;
+        if (n.Placed is { } p && p.Spec.Springs.Any(x => x is > 0)) return true;
+        if (n.Support is { } sup)
+        {
+            if (sup.Piles is { Count: > 0 } piles && piles.Any(x => x.Kz > 0)) return true;
+            if (SupportStiffness(m.Get(sup.SourceId)) is { } st)
+            {
+                if (st.Winkler is > 0) return true;
+                // The physical support's own springs give way to the placed support's six degrees of freedom.
+                if (n.Placed == null && st.Springs) return true;
+            }
+        }
+        // A slab on the ground keeps its Winkler bed under a placed support.
+        foreach (var s in Shells)
+            if (s.Source.Kind == "slab" && s.Nodes.Contains(n) && SupportStiffness(m.Get(s.Source.SourceId)) is { Winkler: > 0 }) return true;
+        return false;
+    }
+
+    static (double? Winkler, bool Springs)? SupportStiffness(Entity? e)
+    {
+        if (e?.Attrs["analysisSupport"] is not JsonObject o) return null;
+        var winkler = Json.Number(o["winkler"]) is { } k && double.IsFinite(k) && k > 0 ? k : (double?)null;
+        var springs = o["springs"] is JsonArray a && a.Take(6).Any(x => Json.Number(x) is { } v && double.IsFinite(v) && v > 0);
+        return winkler == null && !springs ? null : (winkler, springs);
+    }
+
+    /// <summary>
     /// The bar ends nothing else meets, each a cantilever's tip unless a member it is not joined to passes within reach (then
     /// an end Lapin could not connect); and the parts of the model no support holds.
     /// </summary>
-    void FindFree()
+    void FindFree(IModelView m)
     {
         var uses = new Dictionary<ANode, int>();
         foreach (var f in Frames) { uses[f.I] = uses.GetValueOrDefault(f.I) + 1; uses[f.J] = uses.GetValueOrDefault(f.J) + 1; }
@@ -1185,7 +1219,7 @@ public sealed class AnalyticalModel
         foreach (var f in Frames.Where(f => f.Piece > 0))
             foreach (var (n, off) in new[] { (f.I, f.OffI), (f.J, f.OffJ) })
             {
-                if (uses[n] != 1 || n.Restraints != null || FreeBases.Contains(n)) continue;
+                if (uses[n] != 1 || Bears(n, m) || FreeBases.Contains(n)) continue;
                 var bar = _barOf[f];
                 // The nodes of the bar's pieces and of the crossings it is tied to: a member it bears on is joined to it.
                 var mine = piecesOf[bar].SelectMany(x => new[] { x.I, x.J })
@@ -1197,7 +1231,7 @@ public sealed class AnalyticalModel
                 FreeEnds.Add(new FreeEnd(f, n, near == null, near));
             }
         // Parts no support holds: the members and shells joined by their nodes.
-        if (!Nodes.Any(n => n.Restraints != null)) return;
+        if (!Nodes.Any(n => Bears(n, m))) return;
         var parent = Nodes.ToDictionary(n => n, n => n);
         ANode Find(ANode x)
         {
@@ -1207,7 +1241,7 @@ public sealed class AnalyticalModel
         void Union(ANode a, ANode b) { var (ra, rb) = (Find(a), Find(b)); if (ra != rb) parent[ra] = rb; }
         foreach (var f in Frames) Union(f.I, f.J);
         foreach (var s in Shells) for (var i = 1; i < s.Nodes.Count; i++) Union(s.Nodes[0], s.Nodes[i]);
-        var held = Nodes.Where(n => n.Restraints != null).Select(Find).ToHashSet();
+        var held = Nodes.Where(n => Bears(n, m)).Select(Find).ToHashSet();
         var parts = Frames.Select(f => (Root: Find(f.I), Name: f.Source.Name)).Concat(Shells.Select(s => (Root: Find(s.Nodes[0]), Name: s.Source.Name)))
             .Where(x => !held.Contains(x.Root)).GroupBy(x => x.Root);
         foreach (var g in parts) Floating.Add(g.Select(x => x.Name).Distinct().ToList());

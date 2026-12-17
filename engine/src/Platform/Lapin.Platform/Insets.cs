@@ -75,6 +75,9 @@ public static class Insets
 
     static JsonArray J(Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));
     static JsonObject CropJson((Vec2 Min, Vec2 Max) b) => new() { ["min"] = J(b.Min), ["max"] = J(b.Max) };
+    static JsonArray V3(Vec3 v) => new(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9));
+    static JsonObject FrameJson(ViewFrame f) => new() { ["origin"] = V3(f.Origin), ["right"] = V3(f.Right), ["up"] = V3(f.Up), ["dir"] = V3(f.Dir) };
+    static JsonObject ClipJson(double clip) => new() { ["from"] = 0, ["to"] = Math.Round(clip, 9) };
 
     /// <summary>An inset's own crop, in its source's coordinates (null: none).</summary>
     public static (Vec2 Min, Vec2 Max)? CropOf(Entity inset)
@@ -217,6 +220,19 @@ public static class Insets
                 ["bounds"] = new JsonArray(Math.Round(lo.X, 5), Math.Round(lo.Y, 5), Math.Round(hi.X, 5), Math.Round(hi.Y, 5)),
             };
             if (cropBox is { } kept) mk.Data["crop"] = CropJson(kept);
+            // The source view's context, so a tool drawing through the inset maps its click into the source's own frame and storey.
+            mk.Data["kind"] = source.Str("kind") ?? "plan";
+            mk.Data["storeyId"] = source.Str("storeyId");
+            if (r.Frame is { } sfr) mk.Data["frame"] = FrameJson(sfr);
+            if (r.Depth is { } sdepth) mk.Data["depth"] = sdepth;
+            if (r.Clip is { } sclip) mk.Data["clip"] = ClipJson(sclip);
+            if (r.Frames is { Count: > 1 } sframes)
+                mk.Data["frames"] = new JsonArray(sframes.Select(sf => (JsonNode)new JsonObject
+                {
+                    ["origin"] = V3(sf.Frame.Origin), ["right"] = V3(sf.Frame.Right), ["up"] = V3(sf.Frame.Up), ["dir"] = V3(sf.Frame.Dir),
+                    ["x0"] = Math.Round(sf.X0, 6), ["x1"] = Math.Round(sf.X1, 6),
+                    ["clip"] = sf.Clip is { } fc ? ClipJson(fc) : null,
+                }).ToArray());
             yield return mk;
             // The source's annotations, each its own owner's, mapped the same way: a bar drawn on the cross-section, a line drafted on a detail, is picked and edited here.
             foreach (var sm in marks)

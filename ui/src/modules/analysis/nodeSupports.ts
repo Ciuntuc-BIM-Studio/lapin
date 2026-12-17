@@ -135,13 +135,54 @@ export function pickCandidates(nodes: readonly SupportNodeDto[], input: Pick<Too
   return plan ? nodes.filter((n) => visibleOnStorey(n.storeyId, storeyId)) : nodes;
 }
 
-/** Whether a point lies in a section's visible depth behind its cut plane (none: unlimited). */
-export function inFrameDepth(at: readonly number[], frame: { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number }): boolean {
-  if (frame.depth == null || !frame.dir) return true;
-  const dz = (at[0]! - frame.origin[0]!) * (frame.dir[0] ?? 0)
-    + (at[1]! - frame.origin[1]!) * (frame.dir[1] ?? 0)
-    + (at[2]! - frame.origin[2]!) * (frame.dir[2] ?? 0);
-  return dz >= -1e-6 && dz <= frame.depth + 1e-6;
+export interface FrameClip { from: number; to: number }
+export interface ViewFrameLike { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: FrameClip | null }
+
+function along(at: readonly number[], origin: readonly number[], axis: readonly number[]): number {
+  return (at[0]! - origin[0]!) * (axis[0] ?? 0)
+    + (at[1]! - origin[1]!) * (axis[1] ?? 0)
+    + (at[2]! - origin[2]!) * (axis[2] ?? 0);
+}
+
+function inClip(depth: number, clip: FrameClip | null | undefined, fallbackDepth?: number | null): boolean {
+  if (clip) return depth >= clip.from - 1e-6 && depth <= clip.to + 1e-6;
+  if (fallbackDepth != null) return depth >= -1e-6 && depth <= fallbackDepth + 1e-6;
+  return true;
+}
+
+/** Whether a point lies in a section's or elevation's visible interval along the frame's dir (none: unlimited). */
+export function inFrameDepth(at: readonly number[], frame: ViewFrameLike): boolean {
+  if (!frame.dir || (frame.clip == null && frame.depth == null)) return true;
+  return inClip(along(at, frame.origin, frame.dir), frame.clip, frame.depth);
+}
+
+export interface DrawingFrameLike extends ViewFrameLike {
+  origin: number[]; right: number[]; up: number[]; dir: number[]; x0: number; x1: number; clip?: FrameClip | null;
+}
+export interface DrawingFrameData {
+  frame?: ViewFrameLike; clip?: FrameClip; depth?: number; frames?: DrawingFrameLike[];
+}
+
+/**
+ * A model point shown on a drawing (section, elevation or developed section): its view coordinates when it falls in the
+ * frame's visible depth clip, or null when it lies beyond it or off a developed piece. A section's clip is its depth
+ * behind the cut; an elevation's is its bounds along its view direction.
+ */
+export function drawingPointOf(drawing: DrawingFrameData | null | undefined, at: readonly number[]): { x: number; y: number } | null {
+  if (!drawing) return null;
+  if (drawing.frames?.length) {
+    for (const f of drawing.frames) {
+      if (!inClip(along(at, f.origin, f.dir), f.clip === null ? undefined : f.clip ?? drawing.clip, drawing.depth)) continue;
+      const x = f.x0 + along(at, f.origin, f.right);
+      if (x < f.x0 - 1e-6 || x > f.x1 + 1e-6) continue;
+      return { x, y: along(at, f.origin, f.up) };
+    }
+    return null;
+  }
+  const f = drawing.frame;
+  if (!f?.dir) return null;
+  if (!inClip(along(at, f.origin, f.dir), f.clip ?? drawing.clip, f.depth ?? drawing.depth)) return null;
+  return { x: along(at, f.origin, f.right), y: along(at, f.origin, f.up) };
 }
 
 /** The nearest analysis node to a picked point (in a plan: plan distance; in a section or elevation: projected on its plane; in 3D: all three). */

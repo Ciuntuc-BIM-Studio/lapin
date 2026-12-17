@@ -1045,10 +1045,12 @@ public static class Views
 
     /// <summary>
     /// A view rendered: its pens (view coordinates, m; widths paper mm), annotations, bounds and scale, or why it cannot be drawn;
-    /// where it looks from (its frame, so the drawing can be laid back into the model) and, for a section, how deep it sees (null: unlimited).
+    /// where it looks from (its frame, so the drawing can be laid back into the model), and, for a section, how deep it sees (null: unlimited).
     /// </summary>
-    public sealed record Rendered(List<Pen> Pens, List<ViewMark> Marks, (Vec2 Min, Vec2 Max)? Bounds, double Scale, string Kind, string? Problem, List<string> RangeProblems, List<string>? LineworkOrphans = null, ViewFrame? Frame = null, double? Depth = null, List<(ViewFrame Frame, double X0, double X1)>? Frames = null)
+    public sealed record Rendered(List<Pen> Pens, List<ViewMark> Marks, (Vec2 Min, Vec2 Max)? Bounds, double Scale, string Kind, string? Problem, List<string> RangeProblems, List<string>? LineworkOrphans = null, ViewFrame? Frame = null, double? Depth = null, List<(ViewFrame Frame, double X0, double X1, double? Clip)>? Frames = null)
     {
+        /// <summary>The finite far clip along <see cref="Frame"/>'s Dir from its origin (metres), for a section or an elevation; null: unlimited.</summary>
+        public double? Clip { get; init; }
         /// <summary>A section across an element: the window it sees (its span and rise), whose middle is the element's section; null for any other view.</summary>
         public (Vec2 Min, Vec2 Max)? Window { get; init; }
         /// <summary>The drawing as generated, its line edits made: each cut area with its element and part key (a type's preview lights a layer up by it).</summary>
@@ -1506,14 +1508,18 @@ public static class Views
         // Drawn outlines' arcs and elliptical edges (floors, ceilings, rooms, balconies, platforms) beside their chords, for DXF: on a plan.
         if (spec.Kind == "plan" && !paper && laid == null) OutlineCurves.Attach(m, pens, p => spec.Frame.Map(new Vec3(p.X, p.Y, 0)));
         double? depth = spec.Kind == "section" && spec.Below < ViewRanges.Unlimited ? spec.Below : null;
+        double? clip = spec.Kind is "section" or "elevation" && spec.Below < ViewRanges.Unlimited ? spec.Below : null;
         // A developed section: where each piece lies in the model, and the stations (developed x) it covers.
-        var frames = spec.Kind == "section" && Pieces(q, view) is { Count: > 1 } ps ? ps.Select(p => (p.Spec.Frame, p.Station, p.Station + p.Spec.Span!.Value.Max)).ToList() : null;
+        var frames = spec.Kind == "section" && Pieces(q, view) is { Count: > 1 } ps
+            ? ps.Select(p => (p.Spec.Frame, p.Station, p.Station + p.Spec.Span!.Value.Max, p.Spec.Below < ViewRanges.Unlimited ? p.Spec.Below : (double?)null)).ToList()
+            : null;
         return new Rendered(pens, marks, bounds, scale, spec.Kind, null, spec.Kind == "plan" ? ViewRanges.Problems(Range(m, view)) : [], lineworkOrphans, paper ? null : spec.Frame, depth, frames)
         {
             Window = spec.Span is { } sp && spec.Rise is { } rs ? (new Vec2(sp.Min, rs.Min), new Vec2(sp.Max, rs.Max)) : null,
             Generated = drawing,
             Seen = seenSurfaces,
             Fit = !paper && crop == null && spec.Kind is "section" or "elevation" ? FitOf(drawing.Bounds, marks) : null,
+            Clip = clip,
         };
     }
 
@@ -1570,11 +1576,13 @@ public static class Views
             static JsonArray V(Vec3 v) => new(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9));
             o["frame"] = new JsonObject { ["origin"] = V(fr.Origin), ["right"] = V(fr.Right), ["up"] = V(fr.Up), ["dir"] = V(fr.Dir) };
             if (r.Depth is { } dp) o["depth"] = dp;
+            if (r.Clip is { } clip) o["clip"] = new JsonObject { ["from"] = 0, ["to"] = Math.Round(clip, 9) };
             // A developed section: each piece's frame and the stretch of x (its stations) it covers; a drawing point (x, y) lies on the piece whose stretch holds x, at x − x0.
             if (r.Frames is { Count: > 1 } frames)
                 o["frames"] = new JsonArray(frames.Select(f => (JsonNode)new JsonObject
                 {
                     ["origin"] = V(f.Frame.Origin), ["right"] = V(f.Frame.Right), ["up"] = V(f.Frame.Up), ["dir"] = V(f.Frame.Dir), ["x0"] = Math.Round(f.X0, 6), ["x1"] = Math.Round(f.X1, 6),
+                    ["clip"] = f.Clip is { } fc ? new JsonObject { ["from"] = 0, ["to"] = Math.Round(fc, 9) } : null,
                 }).ToArray());
         }
         return o;

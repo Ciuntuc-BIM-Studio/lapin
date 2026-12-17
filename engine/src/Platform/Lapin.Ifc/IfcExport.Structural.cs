@@ -290,6 +290,12 @@ public static partial class IfcExport
             if (releases.Count > 0) Notes.Add($"Structural analysis view: {releases.Count} bars with released ends (their connections' AppliedCondition).");
             if (am.LeftOut.Count > 0) Notes.Add($"Structural analysis view: {am.LeftOut.Count} elements left out of the analytical model (as the JG Structures export says why).");
             if (axial.Count > 0) Notes.Add($"Structural analysis view: {axial.Count} rods and ties as pin-joined members (PIN_JOINED_MEMBER), pinned at their ends.");
+            var conflicted = am.PlacedSupports.Where(p => p.Conflict).ToList();
+            if (conflicted.Count > 0)
+                Notes.Add($"Structural analysis view: {conflicted.Count} placed support{(conflicted.Count == 1 ? " is" : "s are")} in conflict ({string.Join(", ", conflicted.Take(6).Select(p => $"„{p.Name}”"))}{(conflicted.Count > 6 ? "…" : "")}): two or more resolve to the same analysis node and none is applied; the export keeps the restraints underneath.");
+            var detached = am.PlacedSupports.Where(p => p.Detached).ToList();
+            if (detached.Count > 0)
+                Notes.Add($"Structural analysis view: {detached.Count} placed support{(detached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", detached.Take(6).Select(p => $"„{p.Name}”"))}{(detached.Count > 6 ? "…" : "")}): no analysis node lies within 1 cm of the anchor in this export, so {(detached.Count == 1 ? "it is" : "they are")} not applied.");
         }
 
         /// <summary>An action's face: its own vertices and edges, on its plane, its holes as inner bounds.</summary>

@@ -44,7 +44,7 @@ public static class JgExchange
                 [AnalyticalKinds.Walls] = model.Shells.Where(s => s.Source.Kind == "wall").Select(s => s.Source.SourceId).Distinct().Count(),
                 [AnalyticalKinds.Slabs] = model.Shells.Where(s => s.Source.Kind == "slab" && s.Source.IfcClass != "IfcRoof").Select(s => s.Source.SourceId).Distinct().Count(),
                 [AnalyticalKinds.Roofs] = model.Shells.Where(s => s.Source.IfcClass == "IfcRoof").Select(s => s.Source.SourceId).Concat(model.Frames.Where(f => f.Source.Category == AnalyticalKinds.Roofs).Select(f => f.Source.SourceId)).Distinct().Count(),
-                [AnalyticalKinds.Supports] = model.Nodes.Count(n => n.Restraints != null),
+                [AnalyticalKinds.Supports] = model.Nodes.Count(n => model.Bears(n, q.Model)),
             };
             return new JsonObject
             {
@@ -75,6 +75,12 @@ public static class JgExchange
         var model = AnalyticalModel.Build(m, q.Services, o.Analytical);
         var file = q.Title is { } t ? $"{t}.lapin" : null;
         var warnings = new List<string>(model.Notes);
+        var placedConflicts = model.PlacedSupports.Where(p => p.Conflict).ToList();
+        if (placedConflicts.Count > 0)
+            warnings.Add($"{placedConflicts.Count} placed support{(placedConflicts.Count == 1 ? " is" : "s are")} in conflict ({string.Join(", ", placedConflicts.Take(6).Select(p => $"„{p.Name}”"))}{(placedConflicts.Count > 6 ? "…" : "")}): two or more resolve to the same analysis node; the export keeps the restraints underneath and applies none of them.");
+        var placedDetached = model.PlacedSupports.Where(p => p.Detached).ToList();
+        if (placedDetached.Count > 0)
+            warnings.Add($"{placedDetached.Count} placed support{(placedDetached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", placedDetached.Take(6).Select(p => $"„{p.Name}”"))}{(placedDetached.Count > 6 ? "…" : "")}): no analysis node lies within 1 cm of where {(placedDetached.Count == 1 ? "it was" : "they were")} placed in this export, so {(placedDetached.Count == 1 ? "it is" : "they are")} not applied.");
         var project = m.OfClass(IfcClass.Project).FirstOrDefault();
 
         // ---------------------------------------------------------------- stories, grids
@@ -268,7 +274,7 @@ public static class JgExchange
         if (tips > 0) warnings.Add($"{tips} frame end(s) are free: cantilever tips (nothing is near them), {string.Join(", ", model.FreeEnds.Where(x => x.Cantilever).Select(x => $"„{x.Frame.Source.Name}”").Distinct().Take(6))}{(model.FreeEnds.Count(x => x.Cantilever) > 6 ? "…" : "")}.");
         foreach (var part in model.Floating)
             warnings.Add($"No support holds {(part.Count == 1 ? "" : $"{part.Count} elements joined together: ")}{string.Join(", ", part.Take(6).Select(x => $"„{x}”"))}{(part.Count > 6 ? "…" : "")}: they are not connected to the supported structure.");
-        if (model.Nodes.Count > 0 && !model.Nodes.Any(n => n.Restraints != null)) warnings.Add("No node is restrained: add footings under the columns and walls, or steel column bases.");
+        if (model.Nodes.Count > 0 && !model.Nodes.Any(n => model.Bears(n, m))) warnings.Add("No node is restrained: add footings under the columns and walls, or steel column bases.");
 
         var leftOut = new JsonArray(model.LeftOut.Select(x => (JsonNode)new JsonObject { ["id"] = x.SourceId, ["name"] = x.Name, ["ifcClass"] = x.IfcClass, ["reason"] = x.Reason }).ToArray());
         var axes = AxesText;
@@ -315,14 +321,14 @@ public static class JgExchange
             ["counts"] = new JsonObject
             {
                 ["stories"] = stories.Count, ["grids"] = grids.Count, ["materials"] = materials.Count, ["sections"] = sections.Count,
-                ["nodes"] = nodes.Count, ["frames"] = frames.Count, ["shells"] = shells.Count, ["supports"] = model.Nodes.Count(n => n.Restraints != null),
+                ["nodes"] = nodes.Count, ["frames"] = frames.Count, ["shells"] = shells.Count, ["supports"] = model.Nodes.Count(n => model.Bears(n, m)),
                 ["eccentric"] = model.Frames.Count(f => f.Eccentric), ["freeEnds"] = model.FreeEnds.Count(x => !x.Cantilever), ["cantilevers"] = model.FreeEnds.Count(x => x.Cantilever),
             },
             ["errors"] = new JsonArray(errors.Select(x => (JsonNode)x).ToArray()),
             ["warnings"] = new JsonArray(warnings.Select(x => (JsonNode)x).ToArray()),
             ["missing"] = missing,
             ["leftOut"] = leftOut,
-            ["ready"] = errors.Count == 0 && missing.Count == 0 && model.FreeBases.Count == 0 && model.Floating.Count == 0 && model.Nodes.Any(n => n.Restraints != null),
+            ["ready"] = errors.Count == 0 && missing.Count == 0 && model.FreeBases.Count == 0 && model.Floating.Count == 0 && model.Nodes.Any(n => model.Bears(n, m)) && placedConflicts.Count == 0 && placedDetached.Count == 0,
         };
         return (doc, report);
     }
