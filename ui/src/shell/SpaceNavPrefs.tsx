@@ -10,6 +10,7 @@ import {
   AXIS_NAMES, connectSpaceNav, DEFAULT_BUTTONS, disconnectSpaceNav, pressed, setSpaceNavSettings, SPEEDS, useSpaceNav,
 } from '../viewport/spaceNav';
 import { SPACE_ACTIONS } from '../viewport/spaceNavButtons';
+import { t } from '../i18n';
 
 function LiveAxes() {
   const axes = useSpaceNav((s) => s.axes);
@@ -36,11 +37,11 @@ function ActionOptions() {
   return (
     <>
       <option value="">(nothing)</option>
-      <optgroup label="3D mouse: view">
+      <optgroup label={t('3D mouse: view')}>
         {SPACE_ACTIONS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
       </optgroup>
       {groups.map(([cat, list]) => (
-        <optgroup key={cat} label={cat}>
+        <optgroup key={cat} label={t(cat)}>
           {list.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </optgroup>
       ))}
@@ -87,7 +88,7 @@ function ButtonMap() {
         <label key={b} className="row small" data-field={`prefs-space-button-${b + 1}`}
           style={found === b || held.includes(b) ? { fontWeight: 600 } : undefined}>
           <span style={{ minWidth: '5.5em' }}>Button <span data-no-i18n>{b + 1}</span></span>
-          <select value={settings.buttons[b] ?? ''} aria-label={`Button ${b + 1}`} onChange={(e) => set(b, e.target.value)}>
+          <select value={settings.buttons[b] ?? ''} onChange={(e) => set(b, e.target.value)}>
             <ActionOptions />
           </select>
         </label>
