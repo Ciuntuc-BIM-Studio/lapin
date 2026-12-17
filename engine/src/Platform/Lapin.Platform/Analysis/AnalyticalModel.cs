@@ -1022,7 +1022,7 @@ public sealed class AnalyticalModel
         }
 
         ApplySupports(supports, options);
-        ApplyPlacedSupports(m);
+        ApplyPlacedSupports(m, options);
         AssignStoreys(m);
         NameNodes();
         FindFree(m);
@@ -1133,25 +1133,37 @@ public sealed class AnalyticalModel
     }
 
     /// <summary>
-    /// The placed node supports: resolved to a node within <see cref="Tolerance"/> of the anchor (preferring one of the host
-    /// element when it still has one there). A placed support owns the node's six degrees of freedom; the physical support
-    /// stays on the node for its ground springs, named as overridden. Two supports resolving to one node are both left
-    /// unapplied and marked <see cref="PlacedSupport.Conflict"/>; one that finds no node stays detached. In both cases the
-    /// analysis refuses to run rather than drop or overwrite a support.
+    /// The placed node supports: resolved to a retained node within <see cref="Tolerance"/> of the anchor. A support whose host
+    /// is still in scope resolves only to a node of that host, so an export that leaves the host out cannot move its restraint
+    /// onto another node within 1 cm; a host, storey or kind outside the options marks it <see cref="PlacedSupport.OutOfScope"/>.
+    /// A placed support owns the node's six degrees of freedom; the physical support stays on the node for its ground springs,
+    /// named as overridden. Two in-scope supports resolving to one node are both left unapplied and marked
+    /// <see cref="PlacedSupport.Conflict"/>; one in scope that finds no node stays detached. In both cases the analysis refuses
+    /// to run rather than drop or overwrite a support.
     /// </summary>
-    void ApplyPlacedSupports(IModelView m)
+    void ApplyPlacedSupports(IModelView m, AnalyticalOptions options)
     {
         bool Touches(ANode n, string host) => Frames.Any(f => (f.I == n || f.J == n) && f.Source.SourceId == host)
             || Shells.Any(s => s.Nodes.Contains(n) && s.Source.SourceId == host);
-        var placed = PlacedSupport.All(m).OrderBy(x => x.Id, StringComparer.Ordinal).ToList();
+        bool HostOutside(string host) => !options.Keeps(host)
+            || (m.Get(host) is { } hostEntity && !options.On(Spatial.StoreyOf(m, hostEntity.Id)?.Id))
+            || LeftOut.Any(l => l.SourceId == host && (l.Reason == "left out of the export" || l.Reason.EndsWith(" not chosen")));
+        var placed = options.Takes(AnalyticalKinds.Supports)
+            ? PlacedSupport.All(m).Where(p => options.Keeps(p.Id)).OrderBy(x => x.Id, StringComparer.Ordinal).ToList()
+            : [];
+        var used = new HashSet<ANode>();
+        foreach (var f in Frames) { used.Add(f.I); used.Add(f.J); }
+        foreach (var s in Shells) used.UnionWith(s.Nodes);
         var resolved = placed.Select(p =>
         {
-            var near = Nodes.Where(n => (n.At - p.At).Length <= Tolerance + 1e-9).ToList();
-            var node = near.Count == 0 ? null
-                : p.HostId is { } host ? near.Where(n => Touches(n, host)).OrderBy(n => (n.At - p.At).Length).FirstOrDefault() ?? near.OrderBy(n => (n.At - p.At).Length).First()
-                : near.OrderBy(n => (n.At - p.At).Length).First();
-            return (Support: p, Node: node);
+            if (p.HostId is { } h && HostOutside(h)) return (Support: p, Node: (ANode?)null, OutOfScope: true);
+            var near = Nodes.Where(n => used.Contains(n) && (n.At - p.At).Length <= Tolerance + 1e-9).ToList();
+            var node = p.HostId is { } host
+                ? near.Where(n => Touches(n, host)).OrderBy(n => (n.At - p.At).Length).FirstOrDefault()
+                : near.OrderBy(n => (n.At - p.At).Length).FirstOrDefault();
+            return (Support: p, Node: node, OutOfScope: false);
         }).ToList();
+        foreach (var item in resolved) item.Support.OutOfScope = item.OutOfScope;
         foreach (var group in resolved.Where(x => x.Node != null).GroupBy(x => x.Node!))
         {
             if (group.Count() > 1)
@@ -1168,7 +1180,7 @@ public sealed class AnalyticalModel
             node.Placed = p;
             if (p.Spec.Restraints.Any(x => x) || p.Spec.Springs.Any(x => x is > 0)) FreeBases.Remove(node);
         }
-        foreach (var (p, node) in resolved.Where(x => x.Node == null)) { p.Node = null; p.Overrides = null; }
+        foreach (var item in resolved.Where(x => x.OutOfScope || x.Node == null)) { item.Support.Node = null; item.Support.Overrides = null; }
         PlacedSupports.AddRange(placed);
     }
 

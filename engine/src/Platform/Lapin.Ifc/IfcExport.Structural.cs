@@ -279,7 +279,19 @@ public static partial class IfcExport
                 }
             }
 
-            var analysis = f.Add("IFCSTRUCTURALANALYSISMODEL", Gid(project.Id, "structural-analysis-model"), Null, S("Structural analysis model"), Null, Null,
+            var conflicted = am.PlacedSupports.Where(p => p.Conflict).ToList();
+            var detached = am.PlacedSupports.Where(p => p.Detached).ToList();
+            var outOfScope = am.PlacedSupports.Where(p => p.OutOfScope).ToList();
+            var supportIssues = new List<string>();
+            void SupportIssue(string message) { supportIssues.Add(message); Notes.Add($"Structural analysis view: {message}"); }
+            if (conflicted.Count > 0)
+                SupportIssue($"{conflicted.Count} placed support{(conflicted.Count == 1 ? " is" : "s are")} in conflict ({string.Join(", ", conflicted.Take(6).Select(p => $"„{p.Name}”"))}{(conflicted.Count > 6 ? "…" : "")}): two or more resolve to the same analysis node and none is applied; the export keeps the restraints underneath.");
+            if (detached.Count > 0)
+                SupportIssue($"{detached.Count} placed support{(detached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", detached.Take(6).Select(p => $"„{p.Name}”"))}{(detached.Count > 6 ? "…" : "")}): could not be resolved to a retained analysis node within 1 cm in this export, so {(detached.Count == 1 ? "it is" : "they are")} not applied.");
+            if (outOfScope.Count > 0)
+                SupportIssue($"{outOfScope.Count} placed support{(outOfScope.Count == 1 ? " is" : "s are")} outside this export's scope ({string.Join(", ", outOfScope.Take(6).Select(p => $"„{p.Name}”"))}{(outOfScope.Count > 6 ? "…" : "")}): left out with {(outOfScope.Count == 1 ? "its" : "their")} host, storey or kind.");
+            var analysisDescription = supportIssues.Count > 0 ? S("WARNING: " + string.Join(" ", supportIssues)) : Null;
+            var analysis = f.Add("IFCSTRUCTURALANALYSISMODEL", Gid(project.Id, "structural-analysis-model"), Null, S("Structural analysis model"), analysisDescription, Null,
                 E("LOADING_3D"), Null, groups.Count > 0 ? L(groups) : Null, Null, shared);
             if (items.Count > 0) f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "structural-items"), Null, Null, Null, L(items), Null, analysis);
             f.Add("IFCRELSERVICESBUILDINGS", Gid(project.Id, "structural-services"), Null, Null, Null, analysis, L(new[] { buildingRef }));
@@ -290,12 +302,6 @@ public static partial class IfcExport
             if (releases.Count > 0) Notes.Add($"Structural analysis view: {releases.Count} bars with released ends (their connections' AppliedCondition).");
             if (am.LeftOut.Count > 0) Notes.Add($"Structural analysis view: {am.LeftOut.Count} elements left out of the analytical model (as the JG Structures export says why).");
             if (axial.Count > 0) Notes.Add($"Structural analysis view: {axial.Count} rods and ties as pin-joined members (PIN_JOINED_MEMBER), pinned at their ends.");
-            var conflicted = am.PlacedSupports.Where(p => p.Conflict).ToList();
-            if (conflicted.Count > 0)
-                Notes.Add($"Structural analysis view: {conflicted.Count} placed support{(conflicted.Count == 1 ? " is" : "s are")} in conflict ({string.Join(", ", conflicted.Take(6).Select(p => $"„{p.Name}”"))}{(conflicted.Count > 6 ? "…" : "")}): two or more resolve to the same analysis node and none is applied; the export keeps the restraints underneath.");
-            var detached = am.PlacedSupports.Where(p => p.Detached).ToList();
-            if (detached.Count > 0)
-                Notes.Add($"Structural analysis view: {detached.Count} placed support{(detached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", detached.Take(6).Select(p => $"„{p.Name}”"))}{(detached.Count > 6 ? "…" : "")}): no analysis node lies within 1 cm of the anchor in this export, so {(detached.Count == 1 ? "it is" : "they are")} not applied.");
         }
 
         /// <summary>An action's face: its own vertices and edges, on its plane, its holes as inner bounds.</summary>

@@ -65,9 +65,11 @@ public sealed class PlacedSupport
     public required Vec3 At { get; init; }
     public string? HostId { get; init; }
     public required PlacedSupportSpec Spec { get; init; }
-    /// <summary>The analytical node it resolved to on the last build (null: detached: no node within 1 cm of its anchor).</summary>
+    /// <summary>The analytical node it resolved to on the last build (null: detached, or out of scope; see <see cref="OutOfScope"/> and <see cref="Detached"/>).</summary>
     public ANode? Node { get; set; }
-    public bool Detached => Node == null;
+    /// <summary>True when the build left the support out because its host, storey or kind is outside the options it asked for, not because it was lost.</summary>
+    public bool OutOfScope { get; set; }
+    public bool Detached => Node == null && !OutOfScope;
     /// <summary>True when another placed support resolved to the same node: neither is applied and the analysis refuses to run.</summary>
     public bool Conflict { get; set; }
     /// <summary>The physical support whose node it overrides (a footing, a base, a pile, a slab or a wall), when one held the node; null otherwise.</summary>

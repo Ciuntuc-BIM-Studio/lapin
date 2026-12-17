@@ -1,7 +1,12 @@
+using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using Lapin.Host;
 using Lapin.Ifc;
 using Lapin.Model;
 using Lapin.Platform;
+using Lapin.Platform.Analysis;
+using Lapin.Protocol;
 
 namespace Lapin.Engine.Tests;
 
@@ -425,6 +430,127 @@ public class NodeSupportTests
     }
 
     [Fact]
+    public void JG_readiness_requires_a_held_restraint_in_every_connected_component()
+    {
+        var (f, ground, _, beamType) = SingleBeam();
+        // A second, disconnected beam at y = 5 carries only a spring support: internally it bears, but JG writes no spring
+        // stiffness, so its component has no held restraint in the file.
+        f.Run("structure.addBeam", new JsonObject { ["storeyId"] = ground, ["x1"] = 0, ["y1"] = 5, ["x2"] = 6, ["y2"] = 5, ["typeId"] = beamType });
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        Place(f, (string)a["node"]!, "pinned");
+        Place(f, (string)b["node"]!, "pinned");
+        var c = NodeOf(f, 0, 5);
+        f.Run("analysis.placeSupport", new JsonObject
+        {
+            ["node"] = (string)c["node"]!,
+            ["dofs"] = new JsonArray("free", "free", "spring", "free", "free", "free"),
+            ["springs"] = new JsonArray(null, null, 1000.0, null, null, null),
+        });
+        var report = f.Session.Query("jg.preview", new JsonObject { ["units"] = "si" })!.AsObject();
+        Assert.False((bool)report["ready"]!);
+        Assert.Contains("no held restraint", report["warnings"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void JG_reports_placed_supports_outside_the_export_scope_apart_from_detached_ones()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        Place(f, (string)a["node"]!, "pinned");
+        var report = f.Session.Query("jg.preview", new JsonObject { ["kinds"] = new JsonArray("columns", "supports") })!.AsObject();
+        var placed = report["placedSupports"]!.AsObject();
+        Assert.Equal(1, (int)placed["outOfScope"]!);
+        Assert.Equal(0, (int)placed["detached"]!);
+        var warnings = report["warnings"]!.AsArray().Select(w => (string)w!).ToList();
+        Assert.Contains(warnings, w => w.Contains("outside this export's scope", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(warnings, w => w.Contains("detached", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void JG_export_without_the_supports_kind_leaves_placed_restraints_out()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        Place(f, (string)a["node"]!, "pinned");
+        Place(f, (string)b["node"]!, "pinned");
+        var exported = f.Session.Query("jg.export", new JsonObject { ["units"] = "si", ["kinds"] = new JsonArray("beams") })!.AsObject();
+        var doc = JsonNode.Parse(Encoding.UTF8.GetString(Convert.FromBase64String((string)exported["data"]!)))!.AsObject();
+        Assert.All(doc["nodes"]!.AsArray(), n => Assert.Null(n!["restraints"]));
+        Assert.Equal(0, (int)exported["report"]!["counts"]!["supports"]!);
+    }
+
+    [Fact]
+    public void A_support_anchored_between_two_close_nodes_stays_with_its_host_when_an_export_leaves_that_host_out()
+    {
+        var f = LoadCaseTests.F();
+        f.Run("analysis.setOptions", new JsonObject { ["shells"] = "none" });
+        var columnType = (string)f.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C30x30",
+            ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.3, ["depth"] = 0.3 },
+            ["material"] = Concrete,
+        })!["id"]!;
+        var first = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0, ["typeId"] = columnType })!["id"]!;
+        var second = (string)f.Run("structure.addColumn", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 0, ["y"] = 0.015, ["typeId"] = columnType })!["id"]!;
+        f.Run("analysis.defaultCases", []);
+        var placedId = (string)f.Run("analysis.placeSupport", new JsonObject { ["at"] = new JsonArray(0, 0.0075, 0), ["preset"] = "fixed" })!["id"]!;
+        var placed = Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single(s => (string?)s["id"] == placedId);
+        var hostId = (string)placed["hostId"]!;
+        Assert.Contains(hostId, new[] { first, second });
+
+        // The host left out of the export must not move the restraint onto the other column's node within 1 cm.
+        var scoped = AnalyticalModel.Build(f.Model, f.Session.Reader.Services, new AnalyticalOptions(Exclude: new HashSet<string> { hostId }));
+        var p = scoped.PlacedSupports.Single();
+        Assert.True(p.OutOfScope);
+        Assert.False(p.Detached);
+        Assert.All(scoped.Nodes, n => Assert.Null(n.Placed));
+
+        using var ms = new MemoryStream();
+        var ifc = IfcExport.Write(f.Session, ms, "scoped.ifc", new IfcExportOptions("IFC4", Structural: true, Exclude: new HashSet<string> { hostId }));
+        var text = Encoding.UTF8.GetString(ms.ToArray());
+        Assert.DoesNotContain("IFCBOUNDARYNODECONDITION", text);
+        Assert.Contains("WARNING:", text);
+        Assert.Contains("outside this export", text);
+        Assert.Contains(ifc.Notes, n => n.Contains("outside this export's scope", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Shortening_a_beam_to_merge_its_ends_leaves_its_placed_support_detached()
+    {
+        var (f, _, beam, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        Place(f, (string)a["node"]!, "pinned");
+        f.Run("structure.updatePath", new JsonObject { ["id"] = beam, ["x2"] = 0.005, ["y2"] = 0 });
+        var placed = Supports(f)["supports"]!.AsArray().Select(s => s!.AsObject()).Single();
+        Assert.True((bool)placed["detached"]!);
+        var run = Run(f);
+        Assert.False((bool)run["ok"]!);
+        Assert.Contains("detached", run["notes"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Browser_IFC_export_reply_carries_placed_support_notes_and_the_structural_file_warning()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var id = Place(f, (string)a["node"]!, "pinned");
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(id), ["op"] = "move", ["by"] = new JsonArray(0, 1) });
+        var d = new EngineDispatcher(f.Session, PackageFiles.Create());
+        var frame = d.Handle("""{"id":1,"method":"project.exportIfc","params":{"binary":true,"structural":true}}""").Reply;
+        var (header, buffers) = BinaryFrame.Decode(frame);
+        var result = header.RootElement.GetProperty("result");
+        var notes = result.GetProperty("notes").EnumerateArray().Select(x => x.GetString()).OfType<string>().ToList();
+        Assert.Contains(notes, n => n.Contains("detached", StringComparison.OrdinalIgnoreCase));
+        var bytes = BinaryFrame.Bytes(result.GetProperty("data"), buffers);
+        var text = Encoding.UTF8.GetString(bytes);
+        var model = text.Split('\n').First(l => l.Contains("IFCSTRUCTURALANALYSISMODEL", StringComparison.Ordinal));
+        Assert.Contains("WARNING:", model);
+        Assert.Contains("detached", model, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void JG_readiness_counts_only_restraints_its_file_writes_not_ground_springs()
     {
         var f = LoadCaseTests.F();
@@ -464,17 +590,25 @@ public class NodeSupportTests
         {
             var ifc = IfcExport.Write(f.Session, ms, "conflicts.ifc", new IfcExportOptions("IFC4", Structural: true));
             Assert.Contains(ifc.Notes, n => n.Contains("in conflict", StringComparison.OrdinalIgnoreCase));
+            var model = Encoding.UTF8.GetString(ms.ToArray()).Split('\n').First(l => l.Contains("IFCSTRUCTURALANALYSISMODEL", StringComparison.Ordinal));
+            Assert.Contains("WARNING:", model);
+            Assert.Contains("in conflict", model, StringComparison.OrdinalIgnoreCase);
         }
 
         // Detaching one support is reported by both handoffs too: move it off the beam, beyond the node tolerance.
         f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(second), ["op"] = "move", ["by"] = new JsonArray(0, 1) });
         var detachedReport = f.Session.Query("jg.preview", [])!.AsObject();
         Assert.False((bool)detachedReport["ready"]!);
+        Assert.Equal(1, (int)detachedReport["placedSupports"]!["detached"]!);
+        Assert.Equal(0, (int)detachedReport["placedSupports"]!["outOfScope"]!);
         Assert.Contains("detached", detachedReport["warnings"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);
         using (var ms = new MemoryStream())
         {
             var ifc = IfcExport.Write(f.Session, ms, "detached.ifc", new IfcExportOptions("IFC4", Structural: true));
             Assert.Contains(ifc.Notes, n => n.Contains("detached", StringComparison.OrdinalIgnoreCase));
+            var model = Encoding.UTF8.GetString(ms.ToArray()).Split('\n').First(l => l.Contains("IFCSTRUCTURALANALYSISMODEL", StringComparison.Ordinal));
+            Assert.Contains("WARNING:", model);
+            Assert.Contains("detached", model, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

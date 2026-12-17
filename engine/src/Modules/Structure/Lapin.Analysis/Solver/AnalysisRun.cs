@@ -62,7 +62,7 @@ public sealed partial class AnalysisRun
         var notes = new List<string>(sp.Notes);
         var detached = sp.Model.PlacedSupports.Where(p => p.Detached).ToList();
         if (detached.Count > 0)
-            notes.Add($"{detached.Count} placed support{(detached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", detached.Take(6).Select(p => $"„{p.Name}”"))}{(detached.Count > 6 ? "…" : "")}): no analysis node lies within 1 cm of where {(detached.Count == 1 ? "it was" : "they were")} placed. Move {(detached.Count == 1 ? "it" : "them")} onto a node or delete {(detached.Count == 1 ? "it" : "them")}; the analysis does not run.");
+            notes.Add($"{detached.Count} placed support{(detached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", detached.Take(6).Select(p => $"„{p.Name}”"))}{(detached.Count > 6 ? "…" : "")}): could not be resolved to an analysis node within 1 cm of where {(detached.Count == 1 ? "it was" : "they were")} placed. Move {(detached.Count == 1 ? "it" : "them")} onto a node or delete {(detached.Count == 1 ? "it" : "them")}; the analysis does not run.");
         var conflicts = sp.Model.PlacedSupports.Where(p => p.Conflict).ToList();
         if (conflicts.Count > 0)
             notes.Add($"{conflicts.Count} placed supports conflict ({string.Join(", ", conflicts.Take(6).Select(p => $"„{p.Name}”"))}{(conflicts.Count > 6 ? "…" : "")}): two or more resolve to the same analysis node. Delete or move all but one at each node; the analysis does not run.");

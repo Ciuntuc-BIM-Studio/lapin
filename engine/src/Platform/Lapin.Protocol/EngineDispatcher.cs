@@ -1428,8 +1428,10 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 var options = IfcExportOptions.From(session, p);
                 if ((string?)p["path"] is { Length: > 0 } ifcPath) return (IfcExport.Write(session, RefuseOverRead(HostFiles.Check(ifcPath)), options).ToJson(), null);
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
-                var (ifc, _) = IfcExport.Bytes(session, "project.ifc", options);
-                return (Deliver(ifc, "project.ifc"), null);
+                var (ifc, result) = IfcExport.Bytes(session, "project.ifc", options);
+                var delivered = Deliver(ifc, "project.ifc");
+                foreach (var (k, v) in result.ToJson()) delivered[k] = v?.DeepClone();
+                return (delivered, null);
             }
             case "project.exportSelection":
             {
