@@ -272,6 +272,10 @@ public static class ConcreteDesign
         if (n >= nMax || n <= nMin) return null;
         double lo = 1e-6, hi = 1e3;
         if (At(lo).N > n) return Math.Max(0, At(lo).M);
+        // N reaches nMax only as x → ∞, with nMax − N falling as 1/x, so a load just under the axial limit has its neutral axis
+        // far beyond the section (2 km for 7999.93 kN against a limit of 8000 kN: C25, 0.5 × 0.5 m, 1 % steel); the 1e9 m
+        // cap keeps top − εc2 above double precision's rounding.
+        while (At(hi).N < n && hi < 1e9) hi *= 10;
         for (var i = 0; i < 200; i++)
         {
             var mid = Math.Sqrt(lo * hi);

@@ -583,6 +583,20 @@ public class DesignCheckTests
         Assert.Null(ConcreteDesign.MomentResistance(5955.1, 0.5, 0.5, C30Jrc.Edge, asBars, C30Jrc));
     }
 
+    [Theory]
+    [InlineData(7999.93, 0.08155)]
+    [InlineData(7999.999, 0.00117)]
+    public void Clause_6_1_a_load_just_under_the_axial_limit_has_its_neutral_axis_far_beyond_the_section(double nEd, double expected)
+    {
+        // Bisecting x only in 1 µm … 1 km returned the moment at 1 km, 0.1665 kN·m for 7999.93 kN, though N has not reached the load there.
+        // A 500 mm square C25/30 section with 1 % steel (As = 100 cm², d2 = 46 mm) has the limit
+        // 0.24 · 16 667 + 0.01 · min(434 783, 0.002 · 200·10⁶) = 4000 + 4000 = 8000 kN. The moments are the same numerical integration as
+        // the loads above gives, with the neutral axis x at 2041 m and 142 860 m.
+        var mr = ConcreteDesign.MomentResistance(nEd, 0.5, 0.5, 0.046, 0.01, C25);
+        Assert.NotNull(mr);
+        Assert.InRange(mr!.Value, expected - 0.0002, expected + 0.0002);
+    }
+
     [Fact]
     public void Table_3_1_the_diagrams_strains_and_exponent_by_fck()
     {
