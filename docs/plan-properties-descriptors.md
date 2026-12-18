@@ -2,7 +2,7 @@
 
 Forum topic 571, a community proposal by Leon (Leo9idas), approved by the user on 18.12.2026 for its steps 1 and 2. The
 proposal's files are kept in `.local/forum-571/` (README, `properties.json`, `wall.json`, `door.json`, `roof.json`,
-`wall.user.json`, the demo's screenshot). Decision PLACEHOLDER-PROPS.
+`wall.user.json`, the demo's screenshot). Decision 3881.
 
 ## The proposal's rules
 
