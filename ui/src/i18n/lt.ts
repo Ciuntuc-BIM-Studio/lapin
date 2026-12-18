@@ -19277,6 +19277,8 @@ export const LT: Record<string, string> = {
   "no end": "be galo",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Kaip baigiasi pastabos išnašos linija; pačios pastabos pasirinkimas jos savybėse turi pirmenybę",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Kaip išnašos linija baigiasi taške, kurį rodo; tuščia: kaip nurodo jos teksto stilius (Valdymas → Braižymo standartai → Tekstas)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Šešėliuotas", "Shaded with edges": "Šešėliuotas su briaunomis", "Wireframe": "Karkasas", "The 3D view is back to shaded.": "3D vaizdas grįžo į šešėliuotą.", "The 3D view is back to wireframe.": "3D vaizdas grįžo į karkasą.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Rodymas: vaizdo stilius, rentgenas, rūkas, rodymo kokybė, dangus ir kraštovaizdis, saulė",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

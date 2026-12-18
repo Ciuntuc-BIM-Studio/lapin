@@ -13132,6 +13132,8 @@ export const PL: Record<string, string> = {
   "no end": "bez zakończenia",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Jak kończy się odnośnik notatki; własny wybór notatki w jej właściwościach ma pierwszeństwo",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Jak odnośnik kończy się w punkcie, który wskazuje; puste: jak mówi jego styl tekstu (Zarządzaj → Standardy rysunkowe → Tekst)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Cieniowany", "Shaded with edges": "Cieniowany z krawędziami", "Wireframe": "Szkielet", "The 3D view is back to shaded.": "Widok 3D wrócił do cieniowanego.", "The 3D view is back to wireframe.": "Widok 3D wrócił do szkieletu.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Wyświetlanie: styl wizualny, rentgen, mgła, jakość wyświetlania, niebo i krajobraz, słońce",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

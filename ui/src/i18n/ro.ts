@@ -13086,6 +13086,8 @@ export const RO: Record<string, string> = {
   "no end": "fără capăt",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Cum se termină indicatorul unei note cu indicator; alegerea proprie a unei note, din proprietățile ei, are întâietate",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cum se termină indicatorul în punctul arătat; gol: cum spune stilul de text (Gestionare → Standarde de desen → Text)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Umbrit", "Shaded with edges": "Umbrit cu muchii", "Wireframe": "Schelet", "The 3D view is back to shaded.": "Vederea 3D e înapoi la umbrit.", "The 3D view is back to wireframe.": "Vederea 3D e înapoi la schelet.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Afișare: stil vizual, raze X, ceață, calitatea afișării, cer și peisaj, soarele",
 };
 
 /** Phrases with a number or a name in them. */

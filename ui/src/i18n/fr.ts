@@ -13094,6 +13094,8 @@ export const FR: Record<string, string> = {
   "no end": "sans extrémité",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Comment se termine la ligne de repère d'une note ; le choix propre d'une note, dans ses propriétés, l'emporte",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Comment la ligne de repère se termine au point qu'elle montre ; vide : comme le dit son style de texte (Gérer → Normes de dessin → Texte)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Ombré", "Shaded with edges": "Ombré avec arêtes", "Wireframe": "Fil de fer", "The 3D view is back to shaded.": "La vue 3D revient à l'ombré.", "The 3D view is back to wireframe.": "La vue 3D revient au fil de fer.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Affichage : style visuel, rayons X, brouillard, qualité d'affichage, ciel et paysage, le soleil",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

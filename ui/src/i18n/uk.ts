@@ -19287,6 +19287,8 @@ export const UK: Record<string, string> = {
   "no end": "без кінця",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Як закінчується виноска примітки; власний вибір примітки в її властивостях має перевагу",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Як виноска закінчується в точці, на яку вказує; порожньо: як задає її текстовий стиль (Керування → Стандарти оформлення → Текст)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Тонований", "Shaded with edges": "Тонований з ребрами", "Wireframe": "Каркас", "The 3D view is back to shaded.": "3D-вигляд знову тонований.", "The 3D view is back to wireframe.": "3D-вигляд знову каркасний.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Відображення: візуальний стиль, рентген, туман, якість відображення, небо і краєвид, сонце",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

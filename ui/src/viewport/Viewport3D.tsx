@@ -17,7 +17,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { Aperture, Focus, Lightbulb, Maximize, X } from 'lucide-react';
+import { Aperture, Lightbulb, X } from 'lucide-react';
 import { openContextOrQuad } from '../shell/quad';
 import { selectionItems, temporaryItems } from '../shell/selectionMenu';
 import { viewSheetItems } from '../shell/browserFind';
@@ -70,6 +70,8 @@ import { giActive, giBudget } from './roomLight';
 import { RoomLight } from './roomLight3d';
 import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
+import { ViewZoom } from './ViewZoom';
+import { DisplayMenu3D } from './DisplayMenu3D';
 import { ndcRect, startZoomArea, stopZoomArea, useZoomArea, zoomToArea, ZOOM_AREA_CLICK } from './zoomArea';
 import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose, type Vec3 } from './camera';
 import { applyTwoPoint, clearTwoPoint } from './twoPoint';
@@ -3485,19 +3487,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
           <Lightbulb size={12} /><span>{`${lightBudget.drawn} / ${lightBudget.total} lights, ${lightBudget.shadowed} with shadows`}</span>
         </div>
       )}
-      {!walkStart && !renderMode.on && (
-        <button type="button" className="render-button fit-button" data-testid="fit-3d-button" aria-label="Fit the model (ZE: everything)" onClick={() => useCamera.getState().api?.fit(true)}
-          title="Fit the model (ZE: everything)">
-          <Maximize size={14} />
-        </button>
-      )}
-      {!walkStart && !renderMode.on && selected.length > 0 && (
-        <button type="button" className="render-button fit-button fit-selection" data-testid="fit-selection-3d-button" aria-label="Zoom to the selection (ZS, Shift+Z)"
-          onClick={() => { const api = useCamera.getState().api; const box = api?.boxOf?.(useUi.getState().selected); if (box) api?.fitBox?.(box); }}
-          title="Zoom to the selection (ZS, Shift+Z)">
-          <Focus size={14} />
-        </button>
-      )}
+      {!walkStart && !renderMode.on && <ViewZoom />}
+      {!walkStart && !renderMode.on && <DisplayMenu3D />}
       {renderProfile !== 'drawing' && renderProfile !== 'diagram' && !walkStart && !renderMode.on && (
         <button type="button" className="render-button" data-testid="render-button" onClick={() => setRendering(true)}
           title="Render this view as a photograph: light traced as it bounces, refining while the camera rests">

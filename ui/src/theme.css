@@ -4775,3 +4775,14 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .menu.undo-history button.on { background: var(--wash); }
 .menu.undo-history button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .undo-history-foot { padding: 6px 14px 2px; border-top: 1px solid var(--rule); margin-top: 4px; }
+/* The on-view controls, one layout in every view (forum topic 551, docs/plan-viewport-pattern.md): the state card top left, the Display
+   control beside it, the orientation top right, Zoom and Fit bottom right. In a plan or a section these are the view's own toolbar. */
+.view3d-bar { position: absolute; top: 8px; left: 10px; z-index: 5; display: flex; align-items: center; gap: 8px; }
+.view-area:has(.hud-card) .view3d-bar { left: 220px; }
+.view3d-bar .chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; box-sizing: border-box; background: var(--hud); backdrop-filter: blur(4px); cursor: pointer; }
+.view3d-bar .chip:hover { border-color: var(--accent); color: var(--accent); }
+.view-zoom { position: absolute; right: 12px; bottom: 12px; z-index: 6; display: flex; align-items: center; gap: 4px; }
+.view-zoom-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--line, var(--rule)); border-radius: 12px; background: var(--hud); color: var(--ink); font: inherit; font-size: 12px; font-weight: 600; backdrop-filter: blur(4px); cursor: pointer; }
+.view-zoom-btn:hover { border-color: var(--accent); color: var(--accent); }
+/* What sat at the bottom right is lifted above the Zoom control; the 3D view's Render button and lights' readout already stood there. */
+.view-area:has(.view-zoom) .sel-card:not(.task-drag, .analysis-card, .sim-card) { bottom: 52px; }

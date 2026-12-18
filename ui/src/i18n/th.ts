@@ -19309,6 +19309,8 @@ export const TH: Record<string, string> = {
   "no end": "ไม่มีปลาย",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "เส้นชี้ของโน้ตจบอย่างไร; การเลือกของโน้ตเองในคุณสมบัติของมันมาก่อน",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "เส้นชี้จบอย่างไรที่จุดที่มันชี้; ว่าง: ตามที่สไตล์ข้อความของมันกำหนด (จัดการ → มาตรฐานการเขียนแบบ → ข้อความ)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "แรเงา", "Shaded with edges": "แรเงาพร้อมขอบ", "Wireframe": "โครงลวด", "The 3D view is back to shaded.": "มุมมอง 3D กลับเป็นแบบแรเงาแล้ว.", "The 3D view is back to wireframe.": "มุมมอง 3D กลับเป็นแบบโครงลวดแล้ว.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "การแสดงผล: รูปแบบภาพ, เอกซเรย์, หมอก, คุณภาพการแสดงผล, ท้องฟ้าและทิวทัศน์, ดวงอาทิตย์",
 };
 
 /** Phrases with a number or a name in them. */

@@ -19642,6 +19642,8 @@ export const JA: Record<string, string> = {
   "no end": "端なし",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "引出線付き注記の引出線の端の形。注記のプロパティでの個別の選択が優先されます",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引出線が指す点での端の形。空欄: 文字スタイルの設定どおり (管理 → 作図標準 → 文字)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "シェーディング", "Shaded with edges": "エッジ付きシェーディング", "Wireframe": "ワイヤーフレーム", "The 3D view is back to shaded.": "3D ビューをシェーディングに戻しました。", "The 3D view is back to wireframe.": "3D ビューをワイヤーフレームに戻しました。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "表示: ビジュアルスタイル、X 線、霧、表示品質、空と風景、太陽",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

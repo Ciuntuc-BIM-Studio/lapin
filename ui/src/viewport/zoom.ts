@@ -62,7 +62,7 @@ export function useZoomHost(active: boolean, host: ZoomHost): void {
   useEffect(() => {
     if (!active) return;
     const proxy: ZoomHost = {
-      fitAll: () => ref.current.fitAll(), fitSelection: () => ref.current.fitSelection(), zoomWindow: (a, b) => ref.current.zoomWindow(a, b), zoomArea: ref.current.zoomArea ? () => ref.current.zoomArea?.() : undefined,
+      fitAll: () => ref.current.fitAll(), fitModel: ref.current.fitModel ? () => ref.current.fitModel?.() : undefined, fitSelection: () => ref.current.fitSelection(), zoomWindow: (a, b) => ref.current.zoomWindow(a, b), zoomArea: ref.current.zoomArea ? () => ref.current.zoomArea?.() : undefined,
       visible: ref.current.visible ? () => ref.current.visible?.() ?? null : undefined, setView: ref.current.setView ? (v) => ref.current.setView?.(v) : undefined,
       actual: () => ref.current.actual(), zoomBy: (f) => ref.current.zoomBy(f), previous: () => ref.current.previous(),
     };

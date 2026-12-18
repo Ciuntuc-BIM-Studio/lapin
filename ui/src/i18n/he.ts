@@ -19409,6 +19409,8 @@ export const HE: Record<string, string> = {
   "no end": "ללא קצה",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "איך מסתיים קו ההפניה של הערה עם קו הפניה; הבחירה של ההערה עצמה במאפייניה קודמת",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "איך קו ההפניה מסתיים בנקודה שהוא מראה; ריק: כפי שסגנון הטקסט שלו אומר (ניהול ← תקני שרטוט ← טקסט)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "מוצלל", "Shaded with edges": "מוצלל עם קצוות", "Wireframe": "שלד תיל", "The 3D view is back to shaded.": "תצוגת התלת־ממד חזרה למוצלל.", "The 3D view is back to wireframe.": "תצוגת התלת־ממד חזרה לשלד תיל.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "תצוגה: סגנון חזותי, צילום רנטגן, ערפל, איכות תצוגה, שמיים ונוף, השמש",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

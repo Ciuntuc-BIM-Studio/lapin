@@ -13093,6 +13093,8 @@ export const IT: Record<string, string> = {
   "no end": "nessuna estremità",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Come termina la linea di richiamo di una nota; la scelta propria di una nota, nelle sue proprietà, prevale",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Come termina la linea di richiamo nel punto che indica; vuoto: come dice il suo stile di testo (Gestisci → Standard di disegno → Testo)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Ombreggiato", "Shaded with edges": "Ombreggiato con spigoli", "Wireframe": "Wireframe", "The 3D view is back to shaded.": "La vista 3D è tornata a ombreggiato.", "The 3D view is back to wireframe.": "La vista 3D è tornata a wireframe.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visualizzazione: stile visivo, raggi X, nebbia, qualità di visualizzazione, cielo e paesaggio, il sole",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

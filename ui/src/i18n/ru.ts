@@ -19287,6 +19287,8 @@ export const RU: Record<string, string> = {
   "no end": "без конца",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Как заканчивается выноска примечания; собственный выбор примечания в его свойствах имеет приоритет",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Как выноска заканчивается в точке, на которую указывает; пусто: как задаёт его текстовый стиль (Управление → Стандарты оформления → Текст)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Тонированный", "Shaded with edges": "Тонированный с рёбрами", "Wireframe": "Каркас", "The 3D view is back to shaded.": "3D-вид снова тонированный.", "The 3D view is back to wireframe.": "3D-вид снова каркасный.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Отображение: визуальный стиль, рентген, туман, качество отображения, небо и ландшафт, солнце",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

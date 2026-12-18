@@ -13090,6 +13090,8 @@ export const DE: Record<string, string> = {
   "no end": "kein Ende",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Wie die Hinweislinie einer Hinweisnotiz endet; die eigene Wahl einer Notiz in ihren Eigenschaften geht vor",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Wie die Hinweislinie an dem Punkt endet, auf den sie zeigt; leer: wie ihr Textstil sagt (Verwalten → Zeichnungsstandards → Text)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Schattiert", "Shaded with edges": "Schattiert mit Kanten", "Wireframe": "Drahtmodell", "The 3D view is back to shaded.": "Die 3D-Ansicht ist wieder schattiert.", "The 3D view is back to wireframe.": "Die 3D-Ansicht ist wieder ein Drahtmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Darstellung: visueller Stil, Röntgen, Nebel, Darstellungsqualität, Himmel und Landschaft, die Sonne",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

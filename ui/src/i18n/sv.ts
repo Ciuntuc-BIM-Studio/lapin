@@ -19309,6 +19309,8 @@ export const SV: Record<string, string> = {
   "no end": "ingen ände",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Hur en hänvisningsnots hänvisningslinje slutar; en nots eget val i dess egenskaper går före",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hur hänvisningslinjen slutar vid punkten den visar; tom: som dess textstil säger (Hantera → Ritningsstandarder → Text)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Skuggad", "Shaded with edges": "Skuggad med kanter", "Wireframe": "Trådmodell", "The 3D view is back to shaded.": "3D-vyn är tillbaka till skuggad.", "The 3D view is back to wireframe.": "3D-vyn är tillbaka till trådmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuell stil, röntgen, dimma, visningskvalitet, himmel och landskap, solen",
 };
 
 /** Phrases with a number or a name in them. */

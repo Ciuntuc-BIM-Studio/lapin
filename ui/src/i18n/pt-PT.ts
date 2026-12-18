@@ -13175,6 +13175,8 @@ export const PT_PT: Record<string, string> = {
   "no end": "sem extremidade",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "Como termina a linha de chamada de uma nota; a escolha própria de uma nota, nas suas propriedades, prevalece",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Como a linha de chamada termina no ponto que indica; vazio: como diz o seu estilo de texto (Gerir → Padrões de desenho → Texto)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "Sombreado", "Shaded with edges": "Sombreado com arestas", "Wireframe": "Estrutura de arame", "The 3D view is back to shaded.": "A vista 3D voltou a sombreado.", "The 3D view is back to wireframe.": "A vista 3D voltou a estrutura de arame.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Apresentação: estilo visual, raios X, nevoeiro, qualidade de apresentação, céu e paisagem, o sol",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

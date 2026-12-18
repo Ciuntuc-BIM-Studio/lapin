@@ -13125,6 +13125,8 @@ export const ZH: Record<string, string> = {
   "no end": "无端点",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "引线注释的引线如何结束；注释在其属性中的自身选择优先",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引线在所指点处如何结束；留空：按其文字样式（管理 → 绘图标准 → 文字）",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "着色", "Shaded with edges": "带边着色", "Wireframe": "线框", "The 3D view is back to shaded.": "3D 视图已恢复为着色。", "The 3D view is back to wireframe.": "3D 视图已恢复为线框。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "显示：视觉样式、X 光、雾、显示质量、天空和景观、太阳",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

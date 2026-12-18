@@ -16,7 +16,7 @@ import { executeRewriters, useSession } from '../../engine/session';
 import { notify } from '../../app/store';
 import { useRenderProfile } from '../../viewport/render3d';
 import { toggleRendering } from '../../viewport/renderMode';
-import { nextVisualStyle, XRAY_NOTICE } from '../../app/visualStyle';
+import { nextVisualStyle, xraySwitched, xrayNotice, XRAY_NOTICE } from '../../app/visualStyle';
 import { ribbonTabs, similarFor } from '../../platform/modules';
 import { openPulldown, pulldownTool, splitTool } from '../../shell/pulldown';
 import { PlaceCatalogDialog, openPlaceCatalog } from '../../shell/PlaceCatalog';
@@ -495,7 +495,7 @@ const core: LapinModule = {
         { id: 'view.window', label: 'New window', icon: AppWindow, run: () => { const s = useUi.getState(); if (isDesktop()) void openViewWindow(s.panes[s.pane]); else notify('A view in a window of its own needs the desktop app.'); } },
         // Shaded → edges → X-ray → wireframe (report #142); X-ray is also a button of its own.
         { id: 'view.style', label: 'Visual style', icon: Eye, run: () => { const next = nextVisualStyle(useUi.getState().visualStyle); useUi.setState({ visualStyle: next }); if (next === 'xray') notify(XRAY_NOTICE); } },
-        { id: 'view.xray', label: 'X-ray', icon: ScanEye, run: () => { const on = useUi.getState().visualStyle !== 'xray'; useUi.setState({ visualStyle: on ? 'xray' : 'edges' }); notify(on ? XRAY_NOTICE : 'The 3D view is back to shaded with edges.'); } },
+        { id: 'view.xray', label: 'X-ray', icon: ScanEye, run: () => { const next = xraySwitched(useUi.getState().visualStyle); useUi.setState({ visualStyle: next }); notify(xrayNotice(next)); } },
         { id: 'view.fog', label: 'Fog', icon: CloudFog, run: () => useUi.setState((s) => ({ fog: !s.fog })) },
         // For the eyes only (decision 247): the plan's background grid (F7) and every line one pixel (TL); sheets and PDFs keep their pens.
         { id: 'view.grid', label: 'Grid', icon: Grid3x3, run: toggleGrid },

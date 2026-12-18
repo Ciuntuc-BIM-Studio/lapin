@@ -13186,6 +13186,8 @@ export const LO: Record<string, string> = {
   "no end": "ບໍ່ມີປາຍ",
   "How a leader note's leader ends; a note's own choice in its properties goes before": "ເສັ້ນຊີ້ຂອງບັນທຶກສິ້ນສຸດແນວໃດ; ການເລືອກຂອງບັນທຶກເອງໃນຄຸນສົມບັດຂອງມັນມາກ່ອນ",
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "ເສັ້ນຊີ້ສິ້ນສຸດແນວໃດຢູ່ຈຸດທີ່ມັນຊີ້; ຫວ່າງ: ຕາມທີ່ຮູບແບບຂໍ້ຄວາມຂອງມັນບອກ (ຈັດການ → ມາດຕະຖານການແຕ້ມ → ຂໍ້ຄວາມ)",
+  // On-view controls, one layout in every view (forum topic 551).
+  "Shaded": "ມີເງົາ", "Shaded with edges": "ມີເງົາພ້ອມຂອບ", "Wireframe": "ໂຄງຮ່າງເສັ້ນ", "The 3D view is back to shaded.": "ມຸມມອງ 3D ກັບເປັນແບບມີເງົາ.", "The 3D view is back to wireframe.": "ມຸມມອງ 3D ກັບເປັນແບບໂຄງຮ່າງເສັ້ນ.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "ການສະແດງ: ຮູບແບບພາບ, ເອັກສເຣ, ໝອກ, ຄຸນນະພາບການສະແດງ, ທ້ອງຟ້າ ແລະ ພູມສັນຖານ, ແສງຕາເວັນ",
 };
 
 /** Phrases with a number or a name in them. */
