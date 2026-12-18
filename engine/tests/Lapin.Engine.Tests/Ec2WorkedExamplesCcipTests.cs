@@ -145,13 +145,17 @@ public class Ec2WorkedExamplesCcipTests
         // The book's own: 20 × 0.7 × 1.1 × 2.48/√1.26 = 34.0, over λ, so not slender there.
         Assert.Equal(34.0, 20 * 0.7 * 1.1 * 2.48 / Math.Sqrt(1.26), 1);
         Assert.Contains("Slender", column.Note);
-        // The moment: Lapin's is 195.4 kN·m = the 95.7 span moment + 78.3 (NEd × the l0/400 imperfection) + 21.5 (M2), where
-        // the book's is 178.7 = 95.7 + 80.0 (its e0) with no M2 at all. The bars it finds are 4500 mm² (1.8 % Ac) on its two
-        // faces, against the 7500 mm² the book's chart reads for 12 H32 laid round the section, a layout this model does not
-        // measure. (Lapin's n is 1.08 on αcc 1.0 where the book's is 1.26 on 0.85, which moves λlim by only 8 %.)
-        Assert.Equal(195.43, V(column, "My,Ed (strong)"), 2);
-        Assert.Equal(21.48, V(column, "M2 (strong)"), 2);
-        Assert.Equal(4500.0, need.Total * 1e6, 1);
+        // The moment: Lapin's is 201.0 kN·m = the 95.7 span moment + 78.3 (NEd × the l0/400 imperfection) + 27.0 (M2), where
+        // the book's is 178.7 = 95.7 + 80.0 (its e0) with no M2 at all. M2 comes from the bars it ends on, 5500 mm² (2.2 % Ac) on its
+        // two faces: ω = 0.287, Kr = (1.287 − 1.08)/(1.287 − 0.4) = 0.233, M2 = 9000 × 0.233 × 2.174·10⁻³/(0.45 × 0.454) × 3.478²/10 = 27.0
+        // kN·m. They are the least bars, in steps of 0.1 % Ac, for which 5.39's sum is under 1: the resistance by 3.1.7(1)'s parabola-
+        // rectangle diagram (the neutral axis is at 1.23 h at NEd 9000 kN) is 293.7 kN·m with them against 201.0 and 180.0 asked
+        // (0.97), and 255.3 kN·m with 5000 mm² (1.10). The book's chart reads 7500 mm² for 12 H32 laid round the section, a layout this
+        // model does not measure. (Lapin's n is 1.08 on αcc 1.0 where the book's is 1.26 on 0.85, which moves λlim by only 8 %.)
+        Assert.Equal(200.99, V(column, "My,Ed (strong)"), 2);
+        Assert.Equal(27.03, V(column, "M2 (strong)"), 2);
+        Assert.Equal(293.66, V(column, "MRd,y"), 1);
+        Assert.Equal(5500.0, need.Total * 1e6, 1);
     }
 
     [Fact]
