@@ -234,6 +234,7 @@
     {"name":"architecture.setWallType","module":"architecture","label":"Change type","args":[{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setWallTypeTop","module":"architecture","label":"Wall type's top","args":[{"name":"id","type":"str"},{"name":"top","type":"str"},{"name":"topOffset","type":"float"},{"name":"height","type":"float"}]},
     {"name":"architecture.shadeAtNoon","module":"architecture","label":"Full shade at noon","args":[{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"architecture.shellAddStorey","module":"architecture","label":"Add storey above","args":[{"name":"id","type":"str"},{"name":"spec","type":"dict"},{"name":"height","type":"float"},{"name":"carry","type":"bool"}]},
     {"name":"architecture.shellSourceToPart","module":"architecture","label":"Shell body to a part","args":[{"name":"id","type":"str"},{"name":"spec","type":"dict"},{"name":"name","type":"str"}]},
     {"name":"architecture.showOriginalSolids","module":"architecture","label":"Show the original solids","args":[{"name":"id","type":"str"}]},
     {"name":"architecture.skirtingTypeFromLibrary","module":"architecture","label":"Skirting type from the library","args":[{"name":"name","type":"str"}]},

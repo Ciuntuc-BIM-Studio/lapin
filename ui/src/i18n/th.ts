@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "เพิ่มชั้นด้านบน",
+  "Remove top storey": "ลบชั้นบนสุด",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "ชั้นใหม่บนชั้นสูงสุด เป็นสำเนาของชั้นนั้น: รูปร่าง เส้น ห้อง และผนัง พร้อมบันไดที่ขึ้นต่อ (ยกเลิก จะลบออก)",
+  "Take away the storey added above in this edit session, with its copy": "ลบชั้นที่เพิ่มด้านบนในการแก้ไขครั้งนี้ พร้อมสำเนาของมัน",
+  "A script is editing the model: add the storey when it ends.": "สคริปต์กำลังแก้ไขแบบจำลอง: เพิ่มชั้นเมื่อสคริปต์ทำงานเสร็จ.",
+  "Storey added above": "เพิ่มชั้นด้านบนแล้ว",
+  "Storey removed": "ลบชั้นแล้ว",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "เชื่อมที่ทางแยก",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "เมื่อพบทางอื่นที่เชื่อมเช่นกัน เส้นขอบจะถูกวาดเป็นหนึ่งเดียวในแปลน แบบมุมโค้ง และเส้นของมันจะหยุดที่ทางแยก (ตัว 3D ยังซ้อนทับกันอยู่) ปิด: วาดแยกเดี่ยวเหมือนเดิม.",

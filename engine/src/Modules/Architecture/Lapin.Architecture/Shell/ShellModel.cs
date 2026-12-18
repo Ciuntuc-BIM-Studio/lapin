@@ -677,6 +677,8 @@ public static class ShellModel
                 if (knives.Count == 0) o.Remove("knives");
                 return Check(o, m);
             }
+            case "dropStorey":
+                return ShellAddStorey.Drop(o, (string?)op["storeyId"] ?? throw new CommandException("Which storey? storeyId."));
             case "lock":
             case "unlock":
             case "setDim":

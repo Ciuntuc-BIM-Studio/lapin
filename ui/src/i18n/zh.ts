@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "在上方添加楼层",
+  "Remove top storey": "删除顶层",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "在最高层之上新建一层，作为它的副本：轮廓、线、房间和墙，楼梯继续向上（取消即删除）",
+  "Take away the storey added above in this edit session, with its copy": "删除本次编辑中在上方添加的楼层及其副本",
+  "A script is editing the model: add the storey when it ends.": "脚本正在编辑模型：待其结束后再添加楼层。",
+  "Storey added above": "已在上方添加楼层",
+  "Storey removed": "楼层已删除",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "在交叉处连接",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "与同样连接的其他道路相遇处，轮廓在平面中绘制为一个整体并倒圆角，其线条在交叉处止住（三维实体仍会重叠）。关闭：如以前一样单独绘制。",

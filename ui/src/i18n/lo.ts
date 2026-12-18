@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "ເພີ່ມຊັ້ນຂ້າງເທິງ",
+  "Remove top storey": "ລຶບຊັ້ນເທິງສຸດ",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "ຊັ້ນໃໝ່ເທິງຊັ້ນສູງສຸດ ເປັນສຳເນົາຂອງມັນ: ຮູບຮ່າງ ເສັ້ນ ຫ້ອງ ແລະ ຝາ ພ້ອມຂັ້ນໄດທີ່ຂຶ້ນຕໍ່ (ຍົກເລີກ ຈະລຶບມັນອອກ)",
+  "Take away the storey added above in this edit session, with its copy": "ລຶບຊັ້ນທີ່ເພີ່ມຂ້າງເທິງໃນການແກ້ໄຂຄັ້ງນີ້ ພ້ອມສຳເນົາຂອງມັນ",
+  "A script is editing the model: add the storey when it ends.": "ສະຄຣິບກຳລັງແກ້ໄຂແບບຈຳລອງ: ເພີ່ມຊັ້ນເມື່ອມັນແລ້ວ.",
+  "Storey added above": "ເພີ່ມຊັ້ນຂ້າງເທິງແລ້ວ",
+  "Storey removed": "ລຶບຊັ້ນແລ້ວ",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "ເຊື່ອມຢູ່ທາງແຍກ",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "ບ່ອນທີ່ມັນພົບກັບທາງອື່ນທີ່ເຊື່ອມເຊັ່ນກັນ, ເສັ້ນຂອບຖືກແຕ້ມເປັນອັນດຽວໃນແຜນຜັງ, ມົນມຸມ, ແລະ ເສັ້ນຂອງມັນຢຸດຢູ່ທາງແຍກ (ຮູບຊົງ 3D ຍັງຊ້ອນກັນ). ປິດ: ແຕ້ມດ່ຽວ, ຄືເກົ່າ.",

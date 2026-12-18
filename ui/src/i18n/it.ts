@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Aggiungi piano sopra",
+  "Remove top storey": "Rimuovi il piano più alto",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Un nuovo piano sopra il più alto, una sua copia: contorno, linee, locali e muri, con la scala che sale oltre (Annulla lo rimuove)",
+  "Take away the storey added above in this edit session, with its copy": "Rimuovi il piano aggiunto sopra in questa sessione di modifica, con la sua copia",
+  "A script is editing the model: add the storey when it ends.": "Uno script sta modificando il modello: aggiungi il piano quando ha finito.",
+  "Storey added above": "Piano aggiunto sopra",
+  "Storey removed": "Piano rimosso",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Unisci agli incroci",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Dove incontra altri percorsi che si uniscono anch’essi, i contorni si disegnano come uno solo in pianta, raccordati, e le sue linee si fermano all’incrocio (i corpi 3D si sovrappongono ancora). Disattivato: disegnato da solo, come prima.",

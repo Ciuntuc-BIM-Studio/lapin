@@ -12,6 +12,14 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "上に階を追加",
+  "Remove top storey": "最上階を削除",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "最上階の上に新しい階を作り、そのコピーにします：輪郭、線、部屋、壁、階段はさらに上へ（キャンセルで削除）",
+  "Take away the storey added above in this edit session, with its copy": "この編集で上に追加した階をそのコピーごと削除",
+  "A script is editing the model: add the storey when it ends.": "スクリプトがモデルを編集中です：終わってから階を追加してください。",
+  "Storey added above": "上に階を追加しました",
+  "Storey removed": "階を削除しました",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "交差部で結合",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "結合する他の通路と出会う所では、平面で輪郭が一つに描かれ、隅切りされ、その線は交差部で止まります（3Dの本体はまだ重なります）。オフ：従来どおり単独で描かれます。",

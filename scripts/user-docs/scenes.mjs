@@ -8406,6 +8406,61 @@ export const scenes = [
     },
   },
   {
+    // Add storey above (decision 3885): a shell on the ground floor only, cut by two lines into a hall across it with rooms on both
+    // sides and a stair open to the hall; in Shape, Add storey above makes a storey on top, a copy of it: its lines, its rooms as
+    // rooms of their own, the stair going on up; Done builds both storeys, the stair arriving on the upper hall.
+    id: 'shell-add-storey',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const storey = s.read?.storeys[s.storey];
+        return { storeys: s.read?.storeys.length ?? 0, at: s.storey, building: s.building, added: s.added.length, step: s.step,
+          ids: (s.read?.storeys ?? []).map((x) => x.storeyId), cells: (storey?.cells ?? []).map((c) => ({ id: c.id, space: c.space, rects: c.rects })) };
+      });
+      // The ground floor alone: the new project's storey above it taken away.
+      const upper = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey' && Number(n.props?.elevation ?? 0) > 0.5).map((n) => n.id);
+      if (upper.length) await t.cmd('element.delete', { ids: upper });
+      await t.cmd('drafting.makeGrid', { x: [4, 4, 4], y: [9] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).storeys === 1, 'edit mode opens the new shell on the ground floor only');
+      await t.fit();
+      // The hall's two lines and the rooms, as the Rooms step makes them (lines drawn, areas named).
+      const g = (await st()).ids[0];
+      const ops = (list) => page.evaluate(async (l) => (await import('/src/modules/architecture/shell/tool.tsx')).shellOps(l), list);
+      await ops([{ op: 'knife', id: 'k1', dir: 'y', at: 3.7, storeyId: g }, { op: 'knife', id: 'k2', dir: 'y', ref: 'k1', offset: 1.5, lock: true, storeyId: g }]);
+      const cell = async (x, y) => (await st()).cells.find((c) => c.rects.some((r) => r[0] < x && x < r[2] && r[1] < y && y < r[3])).id;
+      const rooms = [['hall', 'Circulation', 'Hall', 18, [[2, 4.5], [6, 4.5], [10, 4.5]]], ['living', 'Living', 'Living room', 30, [[2, 1], [6, 1]]], ['kitchen', 'Kitchen', 'Kitchen', 14, [[10, 1]]],
+        ['bed1', 'Bedroom', 'Bedroom', 14, [[2, 7]]], ['bath', 'Bathroom', 'Bath', 14, [[6, 7]]]];
+      for (const [id, fn, name, target, at] of rooms) {
+        const cells = [];
+        for (const [x, y] of at) cells.push(await cell(x, y));
+        await ops([{ op: 'room', id, function: fn, name, target }, { op: 'assign', storeyId: g, space: id, cells }]);
+      }
+      await ops([{ op: 'room', id: 'stair', kind: 'stair', name: 'Stair' }, { op: 'assign', storeyId: g, space: 'stair', cells: [await cell(10, 7)] },
+        { op: 'edge', storeyId: g, a: 'stair', b: 'hall', role: 'open' }]);
+      await page.locator('[data-testid=shell-stack] [data-step=shape]').click();
+      await t.until(async () => await page.locator('[data-testid=shell-add-storey]').count() === 1, 'Shape offers Add storey above');
+      t.expect(await page.locator('button[data-tip-tool="architecture.shell.addStorey"]').count() === 1, 'the Shell tab\'s Storey group has it too');
+      await page.locator('[data-testid=shell-add-storey]').click();
+      await t.until(async () => { const s = await st(); return s.storeys === 2 && s.at === 1 && s.added === 1; }, 'a storey on top, shown at once');
+      const up = await st();
+      t.expect(up.cells.some((c) => c.space === 'hall_2') && up.cells.some((c) => c.space === 'stair'), 'the copy has its own hall and the same stair');
+      t.expect(await page.locator('[data-testid=shell-remove-storey]').count() === 1, 'the storey made in this session can be taken away');
+      await t.until(async () => (await st()).building === 'idle' && (await t.nodes()).some((n) => n.type === 'IfcStair'), 'the house follows: the stair between the two storeys');
+      // The new storey in Rooms: its copied rooms named as below, the stair the same.
+      await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
+      await t.until(async () => (await st()).step === 'rooms', 'Rooms on the new storey');
+      await t.wait(400);
+      await t.shot('shell-add-storey', { pad: 0 });
+      await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
+      await t.until(async () => (await page.evaluate(async () => (await import('/src/platform/scope.ts')).useScope.getState().scope?.kind)) !== 'Shell', 'Done leaves edit mode');
+      t.expect((await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey').length >= 2, 'the storey kept');
+    },
+  },
+  {
     // The built-in Modern layout style (decision 3812): a P+E house from the shell over a 4.20/3.60/4.20 × 4.50/4.50 grid, the
     // upper storey set back 1.50 m from the south (a terrace), a double height over the living room; built in the Modern style:
     // a flat roof behind a parapet, the living room's sliding panoramic windows, the double height's glass, glass railings.

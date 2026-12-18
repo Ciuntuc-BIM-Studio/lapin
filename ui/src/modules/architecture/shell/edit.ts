@@ -340,3 +340,27 @@ export function redoDraft<S>(h: DraftHistory<S>, now: S): { history: DraftHistor
   if (!h.forward.length) return null;
   return { spec: h.forward[h.forward.length - 1]!, history: { back: [...h.back, now].slice(-DRAFT_HISTORY), forward: h.forward.slice(0, -1) } };
 }
+
+// ─── Add storey above (decision 3885) ──────────────────────────────────
+
+/** A storey edit mode made in this session (*Add storey above*): what remaking it after a restart needs. */
+export interface AddedStorey { id: string; name: string; elevation: number; height: number }
+
+/** The top storey can be removed when this session made it (and none it made above it is left). */
+export function removableTop(read: ShellRead | null, added: AddedStorey[]): AddedStorey | null {
+  const top = read?.storeys.at(-1);
+  const last = added.at(-1);
+  return top && last && top.storeyId === last.id ? last : null;
+}
+
+/** Ids renamed through a spec (the storeys made again after a restart take new ids): every string equal to one is replaced. */
+export function remapIds<T>(spec: T, map: Record<string, string>): T {
+  if (Object.keys(map).length === 0) return spec;
+  const walk = (v: unknown): unknown => {
+    if (typeof v === 'string') return map[v] ?? v;
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [map[k] ?? k, walk(x)]));
+    return v;
+  };
+  return walk(spec) as T;
+}

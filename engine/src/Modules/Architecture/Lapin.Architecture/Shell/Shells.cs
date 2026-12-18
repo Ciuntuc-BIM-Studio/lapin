@@ -231,6 +231,48 @@ public static class Shells
             return new JsonObject { ["partId"] = partId, ["made"] = true };
         });
 
+        // Add storey above (decision 3885, ShellAddStorey): a storey made on top of the shell's highest (at its top, as high as it,
+        // named as storey.create names one; a project storey already at that level is taken instead) and that storey's plan copied
+        // up ({id, spec?, height?, carry?: true}). With spec (edit mode's draft) the shell is not written: the draft comes back,
+        // applied on Done with the rest (the storey is made inside the preview's held step, so Cancel takes it back). Without, the
+        // shell is written (scripts). {storeyId, name, made, from, spec, read}.
+        r.Command("shellAddStorey", "Add storey above", (ctx, a) =>
+        {
+            var shell = Find(ctx.Model, (string?)a["id"], required: true)!;
+            var draft = a["spec"] is JsonObject s ? ShellModel.Check(s, ctx.Model) : null;
+            var spec = draft ?? ShellModel.SpecOf(shell);
+            var read = ShellModel.Read(ctx.Model, ctx.Services, shell, spec);
+            var top = read.Storeys.LastOrDefault()?.Storey ?? throw new CommandException("The shell reaches no storey: it has none to copy.");
+            var height = Json.Number(a["height"]) is { } h ? h : top.Num("height", 3);
+            var level = top.Num("elevation") + top.Num("height", 3);
+            var there = Spatial.Storeys(ctx.Model).FirstOrDefault(x => x.Id != top.Id && Math.Abs(x.Num("elevation") - level) < 0.01);
+            string storeyId;
+            if (there != null) storeyId = there.Id;
+            else
+            {
+                var create = (ctx.Services as ModuleCatalog)?.Command("storey.create") ?? throw new CommandException("Storeys cannot be made in this product.");
+                storeyId = (string?)create.Handler(ctx, new JsonObject { ["elevation"] = Math.Round(level, 6), ["height"] = height })?["id"] ?? throw new CommandException("The storey was not made.");
+            }
+            // A body whose height the shell's own values set (not the project's top): raised to reach the new storey.
+            if (!ShellModel.Read(ctx.Model, ctx.Services, shell, spec).Storeys.Any(x => x.Storey.Id == storeyId)
+                && spec["source"]?["values"]?[ShellModel.TopParam] is JsonValue)
+            {
+                var z = Json.Number(spec["source"]!["z"]) ?? 0;
+                var st = ctx.Model.Get(storeyId)!;
+                spec = ShellModel.Apply(spec, new JsonObject { ["op"] = "values", ["values"] = new JsonObject { [ShellModel.TopParam] = Math.Round(st.Num("elevation") + st.Num("height", 3) - z, 6) } }, read, ctx.Model);
+            }
+            var carry = !(a["carry"] is JsonValue cv && cv.TryGetValue<bool>(out var cb) && !cb);
+            var next = carry ? ShellAddStorey.Carry(spec, ctx.Model, ctx.Services, top.Id, storeyId) : spec;
+            var after = ShellModel.Read(ctx.Model, ctx.Services, shell, next);
+            if (after.Storeys.All(x => x.Storey.Id != storeyId)) throw new CommandException("The shell's body does not reach the new storey: make it taller (Edit body…).");
+            if (draft == null) Write(ctx, shell, next, null);
+            return new JsonObject
+            {
+                ["storeyId"] = storeyId, ["name"] = ctx.Model.Get(storeyId)!.Name, ["made"] = there == null, ["from"] = top.Id,
+                ["spec"] = next.DeepClone(), ["read"] = ToJson(after, ctx.Model),
+            };
+        });
+
         // {id}: a shell taken away; what it built stays, plain elements out of its group (as Explode leaves them, decision 3811). Undo brings it back.
         r.Command("deleteShell", "Delete shell", (ctx, a) =>
         {

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Tilføj etage ovenpå",
+  "Remove top storey": "Fjern øverste etage",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "En ny etage oven på den øverste, en kopi af den: omrids, linjer, rum og vægge, med trappen der fortsætter op (Annuller fjerner den)",
+  "Take away the storey added above in this edit session, with its copy": "Fjern etagen tilføjet ovenpå i denne redigering, med dens kopi",
+  "A script is editing the model: add the storey when it ends.": "Et script redigerer modellen: tilføj etagen, når det er færdigt.",
+  "Storey added above": "Etage tilføjet ovenpå",
+  "Storey removed": "Etage fjernet",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Sammenføj ved kryds",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Hvor den møder andre stier, der også sammenføjes, tegnes konturerne som én i plan, afrundede, og dens linjer stopper ved krydset (3D-legemerne overlapper stadig). Fra: tegnet for sig selv som før.",

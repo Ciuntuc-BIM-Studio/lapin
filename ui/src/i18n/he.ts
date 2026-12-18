@@ -17,6 +17,14 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "הוסף קומה מעל",
+  "Remove top storey": "הסר את הקומה העליונה",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "קומה חדשה מעל הגבוהה ביותר, העתק שלה: המתאר, הקווים, החדרים והקירות, עם המדרגות שממשיכות למעלה (ביטול מסיר אותה)",
+  "Take away the storey added above in this edit session, with its copy": "הסר את הקומה שנוספה מעל במפגש עריכה זה, יחד עם ההעתק שלה",
+  "A script is editing the model: add the storey when it ends.": "סקריפט עורך את המודל: הוסף את הקומה כשיסיים.",
+  "Storey added above": "נוספה קומה מעל",
+  "Storey removed": "הקומה הוסרה",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "חיבור בצמתים",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "במקום שבו הוא פוגש שבילים אחרים שגם הם מתחברים, קווי המתאר משורטטים כאחד בתוכנית, מעוגלים, וקוויו נעצרים בצומת (הגופים התלת־ממדיים עדיין חופפים). כבוי: משורטט לבדו, כמו קודם.",

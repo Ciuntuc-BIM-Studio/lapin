@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAFT_HISTORY, recordDraft, redoDraft, undoDraft, type DraftHistory, bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, ROLE_MENU, roleMenuCurrent, roleMenuOp, WALL_KINDS, sideParts, splitAt, wholeBoundary } from './edit';
+import { DRAFT_HISTORY, recordDraft, redoDraft, undoDraft, type DraftHistory, bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, ROLE_MENU, roleMenuCurrent, roleMenuOp, WALL_KINDS, sideParts, splitAt, wholeBoundary, removableTop, remapIds } from './edit';
 import type { ShellKnife, ShellRead, ShellRolePiece, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
@@ -211,5 +211,24 @@ describe('the draft\'s own history in edit mode (decision 3844)', () => {
     for (let i = 0; i < 150; i++) h = recordDraft(h, i);
     expect(h.back.length).toBe(DRAFT_HISTORY);
     expect(h.back[0]).toBe(50);
+  });
+});
+
+describe('add storey above (decision 3885)', () => {
+  const storey = (storeyId: string) => ({ storeyId }) as unknown as ShellStorey;
+  const read = (...ids: string[]) => ({ storeys: ids.map(storey) }) as unknown as ShellRead;
+  const made = (id: string) => ({ id, name: id, elevation: 3, height: 3 });
+
+  it('lets the top storey go only when this session made it', () => {
+    expect(removableTop(read('g', 'l1'), [made('l1')])?.id).toBe('l1');
+    expect(removableTop(read('g', 'l1'), [])).toBeNull();
+    expect(removableTop(read('g', 'l1', 'l2'), [made('l1')])).toBeNull();
+    expect(removableTop(null, [made('l1')])).toBeNull();
+  });
+
+  it('renames storey ids through a spec, as keys and as values', () => {
+    const spec = { knives: [{ id: 'k3', storeys: ['old'] }], assign: { old: { 'A.1': 'hall_2' } }, edges: [{ storeyId: 'old', a: 'x' }] };
+    expect(remapIds(spec, { old: 'new' })).toEqual({ knives: [{ id: 'k3', storeys: ['new'] }], assign: { new: { 'A.1': 'hall_2' } }, edges: [{ storeyId: 'new', a: 'x' }] });
+    expect(remapIds(spec, {})).toBe(spec);
   });
 });

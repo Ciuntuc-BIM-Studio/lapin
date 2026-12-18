@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Добавить этаж сверху",
+  "Remove top storey": "Удалить верхний этаж",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Новый этаж над самым верхним, его копия: контур, линии, помещения и стены, лестница идёт выше (Отмена удаляет его)",
+  "Take away the storey added above in this edit session, with its copy": "Удалить этаж, добавленный сверху в этом сеансе редактирования, вместе с его копией",
+  "A script is editing the model: add the storey when it ends.": "Скрипт редактирует модель: добавьте этаж, когда он закончит.",
+  "Storey added above": "Этаж добавлен сверху",
+  "Storey removed": "Этаж удалён",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Соединять на перекрёстках",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Там, где она встречает другие дорожки, которые тоже соединяются, контуры рисуются на плане как один, со скруглениями, а её линии обрываются у перекрёстка (3D-тела пока перекрываются). Выкл.: рисуется отдельно, как раньше.",

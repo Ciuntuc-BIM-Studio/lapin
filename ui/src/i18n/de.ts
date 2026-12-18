@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Geschoss darüber hinzufügen",
+  "Remove top storey": "Oberstes Geschoss entfernen",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Ein neues Geschoss über dem obersten, eine Kopie davon: Umriss, Linien, Räume und Wände, die Treppe führt weiter hinauf (Abbrechen entfernt es)",
+  "Take away the storey added above in this edit session, with its copy": "Das in dieser Bearbeitung darüber hinzugefügte Geschoss mit seiner Kopie entfernen",
+  "A script is editing the model: add the storey when it ends.": "Ein Skript bearbeitet das Modell: Geschoss hinzufügen, wenn es fertig ist.",
+  "Storey added above": "Geschoss darüber hinzugefügt",
+  "Storey removed": "Geschoss entfernt",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "An Kreuzungen verbinden",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Wo er auf andere Wege trifft, die sich ebenfalls verbinden, werden die Umrisse im Grundriss als einer gezeichnet, ausgerundet, und seine Linien enden an der Kreuzung (die 3D-Körper überlappen sich noch). Aus: für sich gezeichnet, wie bisher.",
