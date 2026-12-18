@@ -232,8 +232,9 @@ public static class Shells
         });
 
         // Add storey above (decision 3885, ShellAddStorey): a storey made on top of the shell's highest (at its top, as high as it,
-        // named as storey.create names one; a project storey already at that level is taken instead) and that storey's plan copied
-        // up ({id, spec?, height?, carry?: true}). With spec (edit mode's draft) the shell is not written: the draft comes back,
+        // named `name`, else after the storey below's convention (StoreyNames: First floor over Ground floor, Etaj 2 over Etaj 1),
+        // else as storey.create names one; a project storey already at that level is taken instead) and that storey's plan copied
+        // up ({id, spec?, height?, name?, carry?: true}). With spec (edit mode's draft) the shell is not written: the draft comes back,
         // applied on Done with the rest (the storey is made inside the preview's held step, so Cancel takes it back). Without, the
         // shell is written (scripts). {storeyId, name, made, from, spec, read}.
         r.Command("shellAddStorey", "Add storey above", (ctx, a) =>
@@ -251,7 +252,11 @@ public static class Shells
             else
             {
                 var create = (ctx.Services as ModuleCatalog)?.Command("storey.create") ?? throw new CommandException("Storeys cannot be made in this product.");
-                storeyId = (string?)create.Handler(ctx, new JsonObject { ["elevation"] = Math.Round(level, 6), ["height"] = height })?["id"] ?? throw new CommandException("The storey was not made.");
+                // Named as given, else after the storey below's name (Ground floor → First floor, Etaj 1 → Etaj 2), else Level N.
+                var name = ((string?)a["name"])?.Trim() is { Length: > 0 } given ? given : StoreyNames.Above(top.Name, Spatial.Storeys(ctx.Model).Select(x => x.Name));
+                var args = new JsonObject { ["elevation"] = Math.Round(level, 6), ["height"] = height };
+                if (name != null) args["name"] = name;
+                storeyId = (string?)create.Handler(ctx, args)?["id"] ?? throw new CommandException("The storey was not made.");
             }
             // A body whose height the shell's own values set (not the project's top): raised to reach the new storey.
             if (!ShellModel.Read(ctx.Model, ctx.Services, shell, spec).Storeys.Any(x => x.Storey.Id == storeyId)

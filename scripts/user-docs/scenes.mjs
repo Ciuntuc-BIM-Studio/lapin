@@ -8424,7 +8424,7 @@ export const scenes = [
         const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
         const storey = s.read?.storeys[s.storey];
         return { storeys: s.read?.storeys.length ?? 0, at: s.storey, building: s.building, added: s.added.length, step: s.step,
-          ids: (s.read?.storeys ?? []).map((x) => x.storeyId), cells: (storey?.cells ?? []).map((c) => ({ id: c.id, space: c.space, rects: c.rects })) };
+          ids: (s.read?.storeys ?? []).map((x) => x.storeyId), names: (s.read?.storeys ?? []).map((x) => x.name), cells: (storey?.cells ?? []).map((c) => ({ id: c.id, space: c.space, rects: c.rects })) };
       });
       // The ground floor alone: the new project's storey above it taken away.
       const upper = (await t.nodes()).filter((n) => n.type === 'IfcBuildingStorey' && Number(n.props?.elevation ?? 0) > 0.5).map((n) => n.id);
@@ -8454,12 +8454,16 @@ export const scenes = [
       await t.until(async () => { const s = await st(); return s.storeys === 2 && s.at === 1 && s.added === 1; }, 'a storey on top, shown at once');
       const up = await st();
       t.expect(up.cells.some((c) => c.space === 'hall_2') && up.cells.some((c) => c.space === 'stair'), 'the copy has its own hall and the same stair');
+      t.expect(up.names[1] === 'First floor', `the new storey named after the ground floor: First floor (${up.names[1]})`);
       t.expect(await page.locator('[data-testid=shell-remove-storey]').count() === 1, 'the storey made in this session can be taken away');
       await t.until(async () => (await st()).building === 'idle' && (await t.nodes()).some((n) => n.type === 'IfcStair'), 'the house follows: the stair between the two storeys');
       // The new storey in Rooms: its copied rooms named as below, the stair the same.
       await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
       await t.until(async () => (await st()).step === 'rooms', 'Rooms on the new storey');
       await t.wait(400);
+      // Its rooms listed once: the copies only, not the ground floor's at 0.0 m².
+      const listed = await page.locator('[data-testid=shell-palette] .shell-room').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-room')));
+      t.expect(listed.length === 6 && listed.includes('hall_2') && !listed.includes('hall') && listed.includes('stair'), `the Rooms panel lists the new storey's rooms only (${listed.join(', ')})`);
       await t.shot('shell-add-storey', { pad: 0 });
       await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       await t.until(async () => (await page.evaluate(async () => (await import('/src/platform/scope.ts')).useScope.getState().scope?.kind)) !== 'Shell', 'Done leaves edit mode');

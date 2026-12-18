@@ -31,7 +31,7 @@ import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { remapIds, removableTop, type AddedStorey, diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, ROLE_MENU, roleMenuCurrent, roleMenuOp, sideParts, splitAt, undoDraft, WALL_KINDS, type DiagonalGrip, type DraftHistory, type RoleMenuItem, type WallKind } from './edit';
 import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
-import { areaOf, areaOfCells, fitLabel, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, spanAt, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
+import { areaOf, areaOfCells, fitLabel, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, roomsOnStorey, spanAt, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
 import { ShellDims } from './ShellDims';
 import { StyleCards } from './StyleCards';
 import { checksCount, COMPASS, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks, shownCheck, type NeedRelation } from './checks';
@@ -734,8 +734,9 @@ function RoomsPanel() {
   const st = useShell();
   const read = st.read!;
   const storey = read.storeys[st.storey]!;
-  const programme = read.programme ?? [];
-  const line = (storey.knives ?? []).find((x) => x.id === st.knife && !x.auto) ?? null;
+  // Only this storey's rooms and those not painted yet (a copied storey's `hall_2` beside `hall`, decision 3885).
+  const programme = roomsOnStorey(read.programme ?? [], storey.storeyId);
+  const line =(storey.knives ?? []).find((x) => x.id === st.knife && !x.auto) ?? null;
   const [advanced, setAdvanced] = useState(st.cells);
   useEffect(() => { if (st.cells) setAdvanced(true); }, [st.cells]);
   return (
@@ -848,7 +849,7 @@ function NamePicker() {
   };
   const cells = (storey.cells ?? []).filter((c) => area.cells.includes(c.id));
   const voided = cells.length > 0 && cells.every((c) => c.void);
-  const others = programme.filter((p) => p.id !== area.space);
+  const others = roomsOnStorey(programme, storey.storeyId, { stairs: true }).filter((p) => p.id !== area.space);
   const style = { left: Math.min(picker.x + 6, window.innerWidth - 280), top: Math.min(picker.y + 6, window.innerHeight - 360), zIndex: 1000 };
   return createPortal(
     <div ref={ref} className="context-menu shell-name-box" onPointerDown={(e) => e.stopPropagation()} style={style} data-testid="shell-name-box">

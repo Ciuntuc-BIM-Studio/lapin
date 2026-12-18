@@ -85,7 +85,8 @@ public class ShellAddStoreyTests
         Assert.Equal(up, storeys[1].Id);
         Assert.Equal(3.0, storeys[1].Num("elevation"), 6);
         Assert.Equal(3.0, storeys[1].Num("height"), 6);
-        Assert.Equal("Level 1", (string)add["name"]!); // as the project browser's New level above names it
+        Assert.Equal("First floor", (string)add["name"]!); // after the storey below's name (StoreyNames)
+        Assert.Equal("First floor", storeys[1].Name);
         // The draft, not the shell, has the copy.
         Assert.Null(f.Model.Get(id)!.Attrs["knives"]!.AsArray().FirstOrDefault(k => (string?)k!["id"] == "k3"));
         var next = add["spec"]!.AsObject();
@@ -189,6 +190,11 @@ public class ShellAddStoreyTests
         var st = StoreyOf(plain["read"]!.AsObject(), (string)plain["storeyId"]!);
         Assert.Equal(3, st["cells"]!.AsArray().Count);
         Assert.All(st["cells"]!.AsArray(), c => Assert.Null((string?)c!["space"]));
+        // A name given (Python's add_storey(name=…)) is the storey's; a storey below named by no convention: storey.create's Level N.
+        var named = h.Run("architecture.shellAddStorey", new JsonObject { ["id"] = id2, ["carry"] = false, ["name"] = "Mansardă" })!.AsObject();
+        Assert.Equal("Mansardă", (string)named["name"]!);
+        var last = h.Run("architecture.shellAddStorey", new JsonObject { ["id"] = id2, ["carry"] = false })!.AsObject();
+        Assert.Equal("Level 3", (string)last["name"]!);
         // A body whose height the shell's values set, under a project storey already at its top: that storey taken, the body raised.
         var (k, id3, _) = Project();
         Op(k, id3, new JsonObject { ["op"] = "values", ["values"] = new JsonObject { ["Top"] = 3 } });

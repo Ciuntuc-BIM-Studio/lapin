@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaOf, areaOfCells, giveOps, joinOps, labelLines, layoutLabel, nameOps, nextRoomId, fitLabel, roomLabels, roomsGesture, spanAt, targetMet, unnamedAreas, useOf, useOfRoom } from './rooms';
+import { areaOf, areaOfCells, giveOps, joinOps, labelLines, layoutLabel, nameOps, nextRoomId, fitLabel, roomLabels, roomsOnStorey, roomsGesture, spanAt, targetMet, unnamedAreas, useOf, useOfRoom } from './rooms';
 import type { ShellCell, ShellKnife, ShellRoom, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number]): ShellSegment =>
@@ -152,5 +152,30 @@ describe('polish: labels fit their area, a join ends near a line', () => {
     expect(roomsGesture(st, [{ x: 5.9, y: 2 }, { x: 9, y: 2 }], AXES, REACH, MIN)?.kind).toBe('split');
     // Starting outside the footprint: a line.
     expect(roomsGesture(st, [{ x: -2, y: 2 }, { x: 9, y: 2 }], AXES, REACH, MIN)?.kind).toBe('split');
+  });
+});
+
+describe('the rooms listed on a storey (Add storey above, decision 3885)', () => {
+  // Two storeys after Add storey above: each room on its own storey, the stair on both, a bedroom just added with no area yet.
+  const ROOMS: ShellRoom[] = [
+    { id: 'hall', kind: 'room', function: 'Hall', name: 'Hall', target: null, area: 18, storeys: { P: 18 } },
+    { id: 'stair', kind: 'stair', function: null, name: 'Stair', target: null, area: 10, storeys: { P: 5, E1: 5 } },
+    { id: 'hall_2', kind: 'room', function: 'Hall', name: 'Hall', target: null, area: 18, storeys: { E1: 18 } },
+    { id: 'bedroom', kind: 'room', function: 'Bedroom', name: 'Bedroom', target: 12, area: 0, storeys: {} },
+    { id: 'bath', kind: 'room', function: 'Bath', name: 'Bath', target: null, area: 0, storeys: { P: 0 } },
+  ];
+  it('lists the rooms with cells on the storey, and those with no cells anywhere, each name once', () => {
+    expect(roomsOnStorey(ROOMS, 'P').map((p) => p.id)).toEqual(['hall', 'stair', 'bedroom', 'bath']);
+    expect(roomsOnStorey(ROOMS, 'E1').map((p) => p.id)).toEqual(['stair', 'hall_2', 'bedroom', 'bath']);
+  });
+  it('keeps the stairs too when asked (the name box: a stair goes on up)', () => {
+    const only = ROOMS.filter((p) => p.id !== 'stair').concat({ ...ROOMS[1]!, storeys: { P: 5 } });
+    expect(roomsOnStorey(only, 'E1').map((p) => p.id)).toEqual(['hall_2', 'bedroom', 'bath']);
+    expect(roomsOnStorey(only, 'E1', { stairs: true }).map((p) => p.id)).toEqual(['hall_2', 'bedroom', 'bath', 'stair']);
+  });
+  it('leaves the programme as it is', () => {
+    const copy = structuredClone(ROOMS);
+    roomsOnStorey(ROOMS, 'E1');
+    expect(ROOMS).toEqual(copy);
   });
 });

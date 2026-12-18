@@ -217,6 +217,8 @@ class ShellTests(unittest.TestCase):
         self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": True}))
         body.add_storey(height=2.8, carry=False)
         self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": False, "height": 2.8}))
+        body.add_storey(name="Mansarda")
+        self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": True, "name": "Mansarda"}))
 
     def test_rooms_go_to_the_engine(self):
         # Stage 4: the programme, cells given to it, needs, an edge's role, the conflict answer.
