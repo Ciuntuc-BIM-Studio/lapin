@@ -19237,6 +19237,13 @@ export const LT: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Šios plokštumos naudojamos: ant jų kažkas nubraižyta, priglausta ar prie jų užfiksuota.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Vilkite šį galą · Shift ir vilkti: visi su juo sulygiuoti ašių galai",
+  "Leader end": "Išnašos linijos galas",
+  "filled arrow": "užpildyta rodyklė",
+  "open arrow": "atvira rodyklė",
+  "tick": "brūkšnelis",
+  "no end": "be galo",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Kaip baigiasi pastabos išnašos linija; pačios pastabos pasirinkimas jos savybėse turi pirmenybę",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Kaip išnašos linija baigiasi taške, kurį rodo; tuščia: kaip nurodo jos teksto stilius (Valdymas → Braižymo standartai → Tekstas)",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

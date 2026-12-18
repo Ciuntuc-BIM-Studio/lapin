@@ -13085,6 +13085,13 @@ export const ZH: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "这些平面正在使用：有内容绘制、附着或锁定在其上。",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "拖动此端 · Shift 拖动：与其对齐的所有轴网端点",
+  "Leader end": "引线端点",
+  "filled arrow": "实心箭头",
+  "open arrow": "空心箭头",
+  "tick": "斜线",
+  "no end": "无端点",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "引线注释的引线如何结束；注释在其属性中的自身选择优先",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引线在所指点处如何结束；留空：按其文字样式（管理 → 绘图标准 → 文字）",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

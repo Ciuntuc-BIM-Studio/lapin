@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEXT_ANCHORS, TEXT_FORMATS, alignAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions } from './textProps';
+import { LEADER_ENDS, LEADER_END_LABELS, TEXT_ANCHORS, TEXT_FORMATS, alignAttr, hasLeader, leaderEndAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions } from './textProps';
 
 const styles = [{ id: 'standard', name: 'Standard', height: 2.5 }, { id: 'text-1a2b3c4d', name: 'Title', height: 5 }];
 
@@ -37,5 +37,25 @@ describe("a drafted text's box and formatting (GitHub issue 95)", () => {
     expect(formatToggle({}, 'bold')).toEqual({ bold: true });
     expect(formatToggle({ underline: true }, 'underline')).toEqual({ underline: null });
     expect(TEXT_FORMATS.map((f) => f.key)).toEqual(['bold', 'italic', 'underline', 'overline', 'strike']);
+  });
+});
+
+describe("a leader note's end (forum topic 560)", () => {
+  it('offers the engine\'s five ends, the filled arrow first, each with a label', () => {
+    expect([...LEADER_ENDS]).toEqual(['arrow', 'open', 'dot', 'tick', 'none']);
+    for (const e of LEADER_ENDS) expect(LEADER_END_LABELS[e]).toBeTruthy();
+  });
+
+  it('keeps a note\'s own end, and empty (as its style) as none', () => {
+    expect(leaderEndAttr('dot')).toBe('dot');
+    expect(leaderEndAttr('none')).toBe('none');
+    expect(leaderEndAttr('')).toBeNull();
+    expect(leaderEndAttr('star')).toBeNull();
+  });
+
+  it('shows the choice on a text with a leader only', () => {
+    expect(hasLeader({ leader: [[1, 1]] })).toBe(true);
+    expect(hasLeader({ leader: [] })).toBe(false);
+    expect(hasLeader({})).toBe(false);
   });
 });

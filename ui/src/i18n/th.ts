@@ -19269,6 +19269,13 @@ export const TH: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "ระนาบเหล่านี้กำลังใช้งาน: มีบางอย่างวาด ฝัง หรือล็อกอยู่.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "ลากปลายนี้ · Shift-ลาก: ปลายแนวแกนทั้งหมดที่อยู่ในแนวเดียวกัน",
+  "Leader end": "ปลายเส้นชี้",
+  "filled arrow": "ลูกศรทึบ",
+  "open arrow": "ลูกศรเปิด",
+  "tick": "ขีดเฉียง",
+  "no end": "ไม่มีปลาย",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "เส้นชี้ของโน้ตจบอย่างไร; การเลือกของโน้ตเองในคุณสมบัติของมันมาก่อน",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "เส้นชี้จบอย่างไรที่จุดที่มันชี้; ว่าง: ตามที่สไตล์ข้อความของมันกำหนด (จัดการ → มาตรฐานการเขียนแบบ → ข้อความ)",
 };
 
 /** Phrases with a number or a name in them. */

@@ -33,6 +33,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
              // properties panel sent them and the engine refused them, "Annotation has no field „width”").
              new("width", "Width", "length", Min: 0, ShowIf: Texts.OnTexts), new("align", "Alignment", "choice", Choices: Texts.Alignments, ShowIf: Texts.OnTexts),
              new("leader", "Leader", Texts.LeaderKind, ShowIf: Texts.OnTexts),
+             // How its leader ends (forum topic 560, decision PLACEHOLDER-LEADEREND) over its text style's; null: the style's.
+             new("leaderEnd", "Leader end", "choice", Choices: Standards.LeaderEnds, ShowIf: Texts.OnTexts),
              // Its point on its box (nine anchors), its own formatting, and its box's frame, background and margin (GitHub issue 95).
              new("anchor", "Anchor", "choice", Choices: Texts.Anchors, ShowIf: Texts.OnTexts),
              new("bold", "Bold", "bool", ShowIf: Texts.OnTexts), new("italic", "Italic", "bool", ShowIf: Texts.OnTexts),
@@ -812,6 +814,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             if ((string?)a["align"] is { } al) attrs["align"] = Texts.Alignments.Contains(al) ? al : throw new CommandException($"An alignment is one of {string.Join(", ", Texts.Alignments)}.");
             // A leader note (decision 620): the arrow's point, then any bends, to the text.
             if (a["leader"] is JsonArray la && la.Count > 0) attrs["leader"] = new JsonArray([.. la.Select(x => (JsonNode)J(P(x)))]);
+            // Its own leader end over its text style's (forum topic 560, decision PLACEHOLDER-LEADEREND).
+            if ((string?)a["leaderEnd"] is { } le) attrs["leaderEnd"] = Standards.LeaderEnds.Contains(le) ? le : throw new CommandException($"A leader ends in one of {string.Join(", ", Standards.LeaderEnds)}.");
             var t = new Entity(ctx.NewId(), IfcClass.Annotation, Texts.NameOf(body), attrs, "TEXT");
             ctx.Add(t);
             return new JsonObject { ["id"] = t.Id };

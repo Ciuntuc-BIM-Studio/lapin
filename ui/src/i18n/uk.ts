@@ -19247,6 +19247,13 @@ export const UK: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Ці площини використовуються: на них щось накреслено, розміщено або до них закріплено.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Перетягніть цей кінець · Shift-перетягування: усі кінці осей на одній лінії з ним",
+  "Leader end": "Кінець виноски",
+  "filled arrow": "заповнена стрілка",
+  "open arrow": "відкрита стрілка",
+  "tick": "засічка",
+  "no end": "без кінця",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Як закінчується виноска примітки; власний вибір примітки в її властивостях має перевагу",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Як виноска закінчується в точці, на яку вказує; порожньо: як задає її текстовий стиль (Керування → Стандарти оформлення → Текст)",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -19247,6 +19247,13 @@ export const RU: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Эти плоскости используются: на них что-то начерчено, размещено или к ним закреплено.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Перетащите этот конец · Shift-перетаскивание: все концы осей на одной линии с ним",
+  "Leader end": "Конец выноски",
+  "filled arrow": "залитая стрелка",
+  "open arrow": "открытая стрелка",
+  "tick": "засечка",
+  "no end": "без конца",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Как заканчивается выноска примечания; собственный выбор примечания в его свойствах имеет приоритет",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Как выноска заканчивается в точке, на которую указывает; пусто: как задаёт его текстовый стиль (Управление → Стандарты оформления → Текст)",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

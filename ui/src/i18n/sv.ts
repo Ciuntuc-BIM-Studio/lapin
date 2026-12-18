@@ -19269,6 +19269,13 @@ export const SV: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "De planen används: något är ritat på dem, värdat på dem eller låst till dem.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Dra denna ände · Skift-dra: alla axeländar i linje med den",
+  "Leader end": "Hänvisningslinjens ände",
+  "filled arrow": "fylld pil",
+  "open arrow": "öppen pil",
+  "tick": "snedstreck",
+  "no end": "ingen ände",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Hur en hänvisningsnots hänvisningslinje slutar; en nots eget val i dess egenskaper går före",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hur hänvisningslinjen slutar vid punkten den visar; tom: som dess textstil säger (Hantera → Ritningsstandarder → Text)",
 };
 
 /** Phrases with a number or a name in them. */

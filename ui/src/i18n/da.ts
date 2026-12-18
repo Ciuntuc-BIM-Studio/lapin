@@ -13087,6 +13087,13 @@ export const DA: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "De planer er i brug: noget er tegnet på dem, hostet på dem eller låst til dem.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Træk denne ende · Shift-træk: alle akseender på linje med den",
+  "Leader end": "Henvisningsende",
+  "filled arrow": "udfyldt pil",
+  "open arrow": "åben pil",
+  "tick": "streg",
+  "no end": "ingen ende",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Hvordan en henvisningsnotes henvisningslinje ender; en notes eget valg i dens egenskaber går forud",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hvordan henvisningslinjen ender ved det punkt, den viser; tom: som dens tekststil siger (Administrer → Tegningsstandarder → Tekst)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

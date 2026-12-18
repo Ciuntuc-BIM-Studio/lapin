@@ -13046,6 +13046,13 @@ export const RO: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Planurile sunt folosite: ceva e desenat pe ele, găzduit pe ele sau blocat de ele.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Trage acest capăt · Shift și trage: toate capetele axelor aliniate cu el",
+  "Leader end": "Capăt de indicator",
+  "filled arrow": "săgeată plină",
+  "open arrow": "săgeată deschisă",
+  "tick": "liniuță",
+  "no end": "fără capăt",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Cum se termină indicatorul unei note cu indicator; alegerea proprie a unei note, din proprietățile ei, are întâietate",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cum se termină indicatorul în punctul arătat; gol: cum spune stilul de text (Gestionare → Standarde de desen → Text)",
 };
 
 /** Phrases with a number or a name in them. */

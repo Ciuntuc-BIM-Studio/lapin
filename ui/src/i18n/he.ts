@@ -19369,6 +19369,13 @@ export const HE: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "המישורים האלה בשימוש: משהו משורטט עליהם, מתארח בהם או נעול אליהם.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "גררו קצה זה · Shift-גרירה: כל קצוות הצירים המיושרים איתו",
+  "Leader end": "קצה קו הפניה",
+  "filled arrow": "חץ מלא",
+  "open arrow": "חץ פתוח",
+  "tick": "קו אלכסוני",
+  "no end": "ללא קצה",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "איך מסתיים קו ההפניה של הערה עם קו הפניה; הבחירה של ההערה עצמה במאפייניה קודמת",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "איך קו ההפניה מסתיים בנקודה שהוא מראה; ריק: כפי שסגנון הטקסט שלו אומר (ניהול ← תקני שרטוט ← טקסט)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -19602,6 +19602,13 @@ export const JA: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "これらの平面は使用中です：何かが描かれている、ホストされている、またはロックされています。",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "この端をドラッグ · Shift+ドラッグ: 揃っている通り芯の端をすべて",
+  "Leader end": "引出線の端",
+  "filled arrow": "塗りつぶし矢印",
+  "open arrow": "開いた矢印",
+  "tick": "斜線",
+  "no end": "端なし",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "引出線付き注記の引出線の端の形。注記のプロパティでの個別の選択が優先されます",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引出線が指す点での端の形。空欄: 文字スタイルの設定どおり (管理 → 作図標準 → 文字)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

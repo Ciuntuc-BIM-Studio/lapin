@@ -13092,6 +13092,13 @@ export const ES: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Esos planos están en uso: hay algo dibujado, alojado o bloqueado en ellos.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Arrastre este extremo · Mayús-arrastrar: todos los extremos de ejes alineados con él",
+  "Leader end": "Extremo de directriz",
+  "filled arrow": "flecha rellena",
+  "open arrow": "flecha abierta",
+  "tick": "trazo",
+  "no end": "sin extremo",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Cómo termina la directriz de una nota con directriz; la elección propia de una nota, en sus propiedades, prevalece",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cómo termina la directriz en el punto que señala; vacío: como dice su estilo de texto (Gestionar → Normas de dibujo → Texto)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

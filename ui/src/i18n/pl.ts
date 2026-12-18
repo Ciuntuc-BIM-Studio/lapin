@@ -13092,6 +13092,13 @@ export const PL: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Te płaszczyzny są używane: coś jest na nich narysowane, osadzone lub do nich zablokowane.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Przeciągnij ten koniec · Shift-przeciągnij: wszystkie końce osi wyrównane z nim",
+  "Leader end": "Zakończenie odnośnika",
+  "filled arrow": "strzałka wypełniona",
+  "open arrow": "strzałka otwarta",
+  "tick": "kreska",
+  "no end": "bez zakończenia",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Jak kończy się odnośnik notatki; własny wybór notatki w jej właściwościach ma pierwszeństwo",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Jak odnośnik kończy się w punkcie, który wskazuje; puste: jak mówi jego styl tekstu (Zarządzaj → Standardy rysunkowe → Tekst)",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

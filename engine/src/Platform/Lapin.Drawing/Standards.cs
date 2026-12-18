@@ -7,8 +7,12 @@ using Lapin.Geometry;
 
 namespace Lapin.Drawing;
 
-/// <summary>A text style: paper height (mm), font, bold, italic, a colour (none: the layer's).</summary>
-public sealed record TextStyle(string Id, string Name, double Height, string Font, bool Bold, bool Italic, string? Color = null);
+/// <summary>
+/// A text style: paper height (mm), font, bold, italic, a colour (none: the layer's), and how its leader notes' leaders end
+/// (<see cref="LeaderEnd"/>, forum topic 560, decision PLACEHOLDER-LEADEREND): one of <see cref="Standards.LeaderEnds"/>, a
+/// filled arrow ("arrow", as every note was drawn before; also when none is said), an open arrow, a dot, a tick or nothing.
+/// </summary>
+public sealed record TextStyle(string Id, string Name, double Height, string Font, bool Bold, bool Italic, string? Color = null, string? LeaderEnd = null);
 
 /// <summary>A dimension style: its text style, arrow and size, extension-line gap and overshoot, where the value sits and its gap, precision and unit (paper mm).
 /// <para>
@@ -392,6 +396,13 @@ public static class Standards
     public static string FontOf(JsonNode? v, string fallback) =>
         v is JsonValue j && j.TryGetValue<string>(out var s) && s.Trim() is { Length: > 0 and <= MaxFontName } t && !t.Any(char.IsControl) ? t : fallback;
     public static readonly string[] Arrows = ["tick", "arrow", "dot", "none"];
+    /// <summary>
+    /// How a leader note's leader ends (forum topic 560, decision PLACEHOLDER-LEADEREND): a filled arrow (the default, as before),
+    /// an open arrow, a dot, a tick, or nothing; drawn as a dimension draws its terminators (<c>DimArrow</c>).
+    /// </summary>
+    public static readonly string[] LeaderEnds = ["arrow", "open", "dot", "tick", "none"];
+    /// <summary>A leader end as kept: one of <see cref="LeaderEnds"/>, else none (the filled arrow).</summary>
+    public static string? LeaderEndOf(JsonNode? v) => v is JsonValue j && j.TryGetValue<string>(out var s) && LeaderEnds.Contains(s) ? s : null;
     public static readonly string[] Placements = ["above", "centered", "below"];
     /// <summary>How a dimension writes an opening's height under its line (decision 338): not at all, 150, h=150, h=150 with p=90 under it, 150/90.</summary>
     public static readonly string[] OpeningHeights = ["off", "number", "h", "hp", "slash", "line", "custom"];
@@ -451,7 +462,7 @@ public static class Standards
     public static readonly string[] LineTypes = ["continuous", "dashed", "dotted", "dashdot", "dashdotdot"];
 
     /// <summary>The fields an annotation may override, by kind (an axis overrides its line colour as lineColor).</summary>
-    public static readonly string[] TextOverrides = ["height", "font", "bold", "italic", "color"];
+    public static readonly string[] TextOverrides = ["height", "font", "bold", "italic", "color", "leaderEnd"];
     // The extension lines' and the dimension line's pens of issue #66, and the ticks' (audit 22.11.2026), may be overridden too.
     public static readonly string[] DimOverrides = ["arrow", "arrowSize", "placement", "textGap", "precision", "unit", "color", "openingHeight", "zeros", "autoText", "textLeader", "extSuppress", "extFixed",
         "extWeight", "extColor", "extLineType", "dimLineWeight", "dimLineColor", "dimLineType", "tickWeight", "openingText", "arrowFit"];
@@ -467,7 +478,7 @@ public static class Standards
     static TextStyle ReadText(JsonObject v)
     {
         var d = DefaultText;
-        return new(Str(v["id"], d.Id), Str(v["name"], d.Name), Positive(v["height"], d.Height), FontOf(v["font"], d.Font), True(v["bold"]), True(v["italic"]), Color(v["color"]));
+        return new(Str(v["id"], d.Id), Str(v["name"], d.Name), Positive(v["height"], d.Height), FontOf(v["font"], d.Font), True(v["bold"]), True(v["italic"]), Color(v["color"]), LeaderEndOf(v["leaderEnd"]));
     }
 
     static DimStyle ReadDim(JsonObject v) => ReadDim(v, LineTypes);

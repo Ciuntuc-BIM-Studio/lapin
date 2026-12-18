@@ -19212,6 +19212,13 @@ export const EL: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Αυτά τα επίπεδα χρησιμοποιούνται: κάτι είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο σε αυτά.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Σύρετε αυτό το άκρο · Shift-σύρσιμο: όλα τα άκρα αξόνων ευθυγραμμισμένα με αυτό",
+  "Leader end": "Άκρο οδηγού",
+  "filled arrow": "γεμάτο βέλος",
+  "open arrow": "ανοιχτό βέλος",
+  "tick": "πλάγια γραμμή",
+  "no end": "χωρίς άκρο",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Πώς τελειώνει ο οδηγός μιας σημείωσης με οδηγό· η δική της επιλογή μιας σημείωσης στις ιδιότητές της προηγείται",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Πώς τελειώνει ο οδηγός στο σημείο που δείχνει· κενό: όπως λέει το στυλ κειμένου του (Διαχείριση → Πρότυπα σχεδίασης → Κείμενο)",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

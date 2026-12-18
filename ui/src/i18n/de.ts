@@ -13050,6 +13050,13 @@ export const DE: Record<string, string> = {
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Diese Ebenen werden verwendet: etwas ist darauf gezeichnet, gehostet oder daran fixiert.",
   // Grid axis ends moved together (forum topic 421 §5a).
   "Drag this end · Shift-drag: every axis end lined up with it": "Dieses Ende ziehen · Umschalt-Ziehen: alle damit fluchtenden Achsenenden",
+  "Leader end": "Hinweislinienende",
+  "filled arrow": "gefüllter Pfeil",
+  "open arrow": "offener Pfeil",
+  "tick": "Schrägstrich",
+  "no end": "kein Ende",
+  "How a leader note's leader ends; a note's own choice in its properties goes before": "Wie die Hinweislinie einer Hinweisnotiz endet; die eigene Wahl einer Notiz in ihren Eigenschaften geht vor",
+  "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Wie die Hinweislinie an dem Punkt endet, auf den sie zeigt; leer: wie ihr Textstil sagt (Verwalten → Zeichnungsstandards → Text)",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

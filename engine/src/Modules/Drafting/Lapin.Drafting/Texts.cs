@@ -318,7 +318,7 @@ public static class Texts
                 var rmk = new ViewMark(t.Id) { Masks = t.Str("background") is { Length: > 0 } };
                 var rcolor = style.Color ?? "#000000";
                 var rl = RichMarks(c.Mm, x => PaperViews.Fill(c, x), t, rmk, style, rich, rcolor);
-                Finish(t, rmk, rl, at, angle, rcolor, t.Str("background") is { Length: > 0 } rbg ? rbg : null, t.Bool("frame"), c.Mm);
+                Finish(t, rmk, rl, at, angle, rcolor, t.Str("background") is { Length: > 0 } rbg ? rbg : null, t.Bool("frame"), c.Mm, style.LeaderEnd);
                 yield return rmk;
                 continue;
             }
@@ -353,13 +353,13 @@ public static class Texts
                 }
                 mk.Text(line, color);
             }
-            Finish(t, mk, l, at, angle, color, background, framed, c.Mm);
+            Finish(t, mk, l, at, angle, color, background, framed, c.Mm, style.LeaderEnd);
             yield return mk;
         }
     }
 
     /// <summary>A text's box (what a click hits, its frame, its background), its snap, its leader and what it tells the interface.</summary>
-    static void Finish(Entity t, ViewMark mk, Layout l, Vec2 at, double angle, string color, string? background, bool framed, double mmPerPaper)
+    static void Finish(Entity t, ViewMark mk, Layout l, Vec2 at, double angle, string color, string? background, bool framed, double mmPerPaper, string? leaderEnd)
     {
         var (h, u, n, w, margin, left) = (l.H, l.U, l.N, l.W, l.Margin, l.Left);
         // Its box: the lines (their hanging letters too) and its margin; what a click hits, its frame, its background.
@@ -392,12 +392,38 @@ public static class Texts
             {
                 var d = dir * (1 / dir.Length);
                 var side = new Vec2(-d.Y, d.X);
-                var (len, half) = (2.5 * mmPerPaper, 0.8 * mmPerPaper);
-                mk.Fills.Add(([new[] { tip, tip + d * len + side * half, tip + d * len - side * half }], color));
+                LeaderEnd(mk, leaderEnd, tip, d, side, mmPerPaper, color);
             }
             mk.Snaps.Add(tip);
         }
         mk.Data = new JsonObject { ["textBox"] = BoxData(l, angle, color) };
+    }
+
+    /// <summary>A leader end's size on the paper (mm): the filled arrow's length, as it always was; the others take it too.</summary>
+    public const double LeaderEndSize = 2.5;
+
+    /// <summary>
+    /// A note's leader end at <paramref name="tip"/> (forum topic 560, decision PLACEHOLDER-LEADEREND), <paramref name="d"/> the
+    /// leader's direction from it, <paramref name="side"/> across: its text style's or its own (<c>leaderEnd</c>). A filled
+    /// arrow (none said: as every note was drawn before), else a dimension's terminator (<see cref="DimArrow"/>): an open
+    /// arrow, a filled dot, a tick (its pen a dimension tick's), or nothing.
+    /// </summary>
+    static void LeaderEnd(ViewMark mk, string? kind, Vec2 tip, Vec2 d, Vec2 side, double mmPerPaper, string color)
+    {
+        var s = LeaderEndSize * mmPerPaper;
+        switch (kind)
+        {
+            case "open": DimArrow.Draw(mk, "arrow", s, tip, d, side, 0.18, DimStyle.DefaultTickWeight, color, "LEADER"); break;
+            case "dot": DimArrow.Draw(mk, "dot", s, tip, d, side, 0.18, DimStyle.DefaultTickWeight, color, "LEADER", fillDot: true); break;
+            case "tick": DimArrow.Draw(mk, "tick", s, tip, d, side, 0.18, DimStyle.DefaultTickWeight, color, "LEADER"); break;
+            case "none": break;
+            default:
+            {
+                var half = 0.8 * mmPerPaper;
+                mk.Fills.Add(([new[] { tip, tip + d * s + side * half, tip + d * s - side * half }], color));
+                break;
+            }
+        }
     }
 
     /// <summary>The style a text is written in, from the project's standards (a command's, with no view drawn).</summary>
