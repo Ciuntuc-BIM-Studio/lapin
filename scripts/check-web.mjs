@@ -436,6 +436,8 @@ try {
   fail(e instanceof Error ? e.message : String(e));
 } finally {
   chrome.kill();
+  // A CHROME wrapper that left Chrome running in the background would otherwise keep the stderr pipe, and Node, open after a pass.
+  chrome.stderr.destroy();
   server.close();
   await sleep(300);
   rmSync(profile, { recursive: true, force: true });
