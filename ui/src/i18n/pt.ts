@@ -12088,7 +12088,7 @@ export const PT: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "O projeto não tem notação própria: o pacote deixa de ter alguma.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Este pacote não dá notação: o projeto escreve a do Lapin, ou a sua.",
   "Take the project's notation": "Usar a notação do projeto",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Os símbolos, prefixos e cabeçalhos de um país ou de um escritório, trazidos pelo pacote: uma predefinição e textos próprios sobre ela. Vazio, um texto é o da predefinição ou o do Lapin. As configurações de Notação do projeto ficam acima do pacote.",
   "Pack's text": "Texto do pacote",
   "Tokens": "Tokens",

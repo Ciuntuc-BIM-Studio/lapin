@@ -18478,7 +18478,7 @@ export const JA: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "プロジェクトには独自の表記がありません：パックにも表記は保持されなくなりました。",
   "This pack gives no notation: the project writes Lapin's, or its own.": "このパックは表記を提供しません：プロジェクトは Lapin の表記、または独自の表記を使用します。",
   "Take the project's notation": "プロジェクトの表記を取り込む",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "国や事務所の記号、接頭辞、見出しをパックが持ちます：プリセットと、その上の独自のテキスト。空のテキストはプリセットまたは Lapin のものになります。プロジェクトの表記設定はパックより優先されます。",
   "Pack's text": "パックのテキスト",
   "Tokens": "トークン",

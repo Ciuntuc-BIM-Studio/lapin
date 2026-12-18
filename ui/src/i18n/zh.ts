@@ -12083,7 +12083,7 @@ export const ZH: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "项目没有自己的标注法：规则包现在也没有。",
   "This pack gives no notation: the project writes Lapin's, or its own.": "此规则包不提供标注法：项目使用 Lapin 的或自己的。",
   "Take the project's notation": "采用项目的标注法",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "国家或事务所的符号、前缀和标题，由规则包携带：一个预设，以及覆盖其上的自有文本。文本为空时取预设或 Lapin 的。项目自己的标注法设置优先于规则包。",
   "Pack's text": "规则包的文本",
   "Tokens": "标记",

@@ -18287,7 +18287,7 @@ export const HE: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "לפרויקט אין סימון משלו: החבילה אינה מחזיקה סימון כעת.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "חבילה זו אינה נותנת סימון: הפרויקט כותב לפי Lapin או לפי סימון משלו.",
   "Take the project's notation": "קח את סימון הפרויקט",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "הסמלים, הקידומות והכותרות של מדינה או של משרד, שהחבילה נושאת: ערכה מוגדרת וטקסטים משלה מעליה. טקסט ריק הוא של הערכה או של Lapin. הגדרות הסימון של הפרויקט גוברות על החבילה.",
   "Pack's text": "הטקסט של החבילה",
   "Tokens": "אסימונים",

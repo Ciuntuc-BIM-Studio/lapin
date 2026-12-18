@@ -18267,7 +18267,7 @@ export const TH: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "โครงการไม่มีสัญกรณ์ของตัวเอง: ตอนนี้ชุดกฎก็ไม่มีเช่นกัน.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "ชุดกฎนี้ไม่ให้สัญกรณ์: โครงการจะเขียนตามของ Lapin หรือของตัวเอง.",
   "Take the project's notation": "ใช้สัญกรณ์ของโครงการ",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "สัญลักษณ์ คำนำหน้า และหัวข้อของประเทศหรือสำนักงาน ที่ชุดกฎนำมา: ค่าตั้งล่วงหน้าหนึ่งชุด และข้อความของตัวเองทับบนนั้น ถ้าว่าง ข้อความจะเป็นของค่าตั้งล่วงหน้าหรือของ Lapin การตั้งค่าสัญกรณ์ของโครงการอยู่เหนือชุดกฎ.",
   "Pack's text": "ข้อความของชุดกฎ",
   "Tokens": "โทเค็น",

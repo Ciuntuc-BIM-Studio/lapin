@@ -18235,7 +18235,7 @@ export const LT: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Projektas neturi savo žymėjimo: paketas dabar irgi neturi.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Šis paketas nesuteikia žymėjimo: projektas rašo Lapin arba savo.",
   "Take the project's notation": "Perimti projekto žymėjimą",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Šalies ar biuro simboliai, priešdėliai ir antraštės, kuriuos neša paketas: rinkinys ir savi tekstai virš jo. Tuščias tekstas yra rinkinio arba Lapin. Projekto žymėjimo nustatymai yra viršesni už paketą.",
   "Pack's text": "Paketo tekstas",
   "Tokens": "Žetonai",

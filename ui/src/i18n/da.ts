@@ -12085,7 +12085,7 @@ export const DA: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Projektet har ingen egen notation: pakken har nu ingen.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Denne pakke giver ingen notation: projektet skriver Lapins eller sin egen.",
   "Take the project's notation": "Overtag projektets notation",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Et lands eller en tegnestues symboler, præfikser og overskrifter, båret af pakken: en forudindstilling og egne tekster oven på den. Tom er en tekst forudindstillingens eller Lapins. Projektets egne Notation-indstillinger går over pakken.",
   "Pack's text": "Pakkens tekst",
   "Tokens": "Tokens",

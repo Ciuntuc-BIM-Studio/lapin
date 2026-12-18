@@ -4755,7 +4755,7 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .shell-panel .shell-room-add > select, .shell-panel .shell-need-add > select { flex: 1 1 90px; }
 .shell-panel .shell-room-add > input { flex: 0 0 60px; }
 
-/* Right-to-left interface (Hebrew; decision PLACEHOLDER-RTL): the chrome mirrors from the document's dir (the grid and the flex rows
+/* Right-to-left interface (Hebrew; decision 3862): the chrome mirrors from the document's dir (the grid and the flex rows
    swap sides by themselves); the views, numbers and code-like inputs stay left-to-right, and so do the drawings. */
 :root[dir="rtl"] .panes,
 :root[dir="rtl"] .viewport,

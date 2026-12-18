@@ -18245,7 +18245,7 @@ export const RU: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "У проекта нет собственных обозначений: у набора их теперь тоже нет.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Этот набор не задаёт обозначений: проект пишет обозначения Lapin или свои.",
   "Take the project's notation": "Взять обозначения проекта",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Символы, префиксы и заголовки страны или бюро, которые несёт набор: набор настроек и собственные тексты поверх него. Пустой текст берётся из набора настроек или у Lapin. Настройки обозначений проекта стоят выше набора.",
   "Pack's text": "Текст набора",
   "Tokens": "Токены",

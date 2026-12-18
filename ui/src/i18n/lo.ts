@@ -12144,7 +12144,7 @@ export const LO: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "ໂຄງການບໍ່ມີການຂຽນສັນຍາລັກຂອງຕົນເອງ: ຕອນນີ້ຊຸດກົດກໍບໍ່ມີເຊັ່ນກັນ.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "ຊຸດກົດນີ້ບໍ່ໃຫ້ການຂຽນສັນຍາລັກ: ໂຄງການຂຽນຕາມຂອງ Lapin ຫຼື ຂອງຕົນເອງ.",
   "Take the project's notation": "ໃຊ້ການຂຽນສັນຍາລັກຂອງໂຄງການ",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "ສັນຍາລັກ, ຄຳນຳໜ້າ ແລະ ຫົວຂໍ້ຂອງປະເທດ ຫຼື ຫ້ອງການ, ທີ່ຊຸດກົດນຳມາ: ຄ່າຕັ້ງໄວ້ລ່ວງໜ້າໜຶ່ງຊຸດ ແລະ ຂໍ້ຄວາມຂອງຕົນເອງທັບເທິງ. ຖ້າວ່າງ, ຂໍ້ຄວາມແມ່ນຂອງຄ່າຕັ້ງໄວ້ລ່ວງໜ້າ ຫຼື ຂອງ Lapin. ການຕັ້ງຄ່າການຂຽນສັນຍາລັກຂອງໂຄງການຢູ່ເໜືອຊຸດກົດ.",
   "Pack's text": "ຂໍ້ຄວາມຂອງຊຸດກົດ",
   "Tokens": "ໂທເຄັນ",

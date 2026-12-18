@@ -18267,7 +18267,7 @@ export const SV: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Projektet har inga egna beteckningar: paketet har nu inga heller.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Det här paketet ger inga beteckningar: projektet skriver Lapins eller sina egna.",
   "Take the project's notation": "Ta projektets beteckningar",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Ett lands eller ett kontors symboler, prefix och rubriker, burna av paketet: en förinställning och egna texter ovanpå den. Tom är en text förinställningens eller Lapins. Projektets egna beteckningsinställningar går över paketet.",
   "Pack's text": "Paketets text",
   "Tokens": "Token",

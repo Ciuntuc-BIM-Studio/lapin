@@ -18245,7 +18245,7 @@ export const UK: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Проєкт не має власних позначень: набір їх тепер теж не має.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Цей набір не дає позначень: проєкт пише позначення Lapin або свої.",
   "Take the project's notation": "Взяти позначення проєкту",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Символи, префікси й заголовки країни чи бюро, які несе набір: набір налаштувань і власні тексти поверх нього. Порожній текст береться з набору налаштувань або від Lapin. Налаштування позначень проєкту стоять вище за набір.",
   "Pack's text": "Текст набору",
   "Tokens": "Токени",

@@ -18210,7 +18210,7 @@ export const EL: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Το έργο δεν έχει δικό του συμβολισμό: το πακέτο πλέον δεν έχει κανέναν.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Αυτό το πακέτο δεν δίνει συμβολισμό: το έργο γράφει αυτόν του Lapin ή τον δικό του.",
   "Take the project's notation": "Λήψη του συμβολισμού του έργου",
-  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision 3863).
   "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Τα σύμβολα, τα προθέματα και οι επικεφαλίδες μιας χώρας ή ενός γραφείου, που φέρει το πακέτο: ένα προκαθορισμένο σύνολο και δικά του κείμενα από πάνω. Κενό, ένα κείμενο είναι του συνόλου ή του Lapin. Οι ρυθμίσεις Συμβολισμού του έργου υπερισχύουν του πακέτου.",
   "Pack's text": "Κείμενο του πακέτου",
   "Tokens": "Διακριτικά",
