@@ -87,6 +87,19 @@ Scriptul aplicației este o copie a acestuia, făcută când se construiește ap
 
 Lista completă, cu detaliile fiecăreia, este în `docs/mcp.md` din sursă.
 
+## O casă dintr-un desen (skill pentru Claude Code)
+
+Sursa Lapin are un **skill pentru Claude Code**, *plan-to-shell*, care face dintr-un desen al planului unei case (PNG sau JPG, PDF, o poză a unei schițe) un model în Lapin-ul deschis, prin [Anvelopă](shell.md). Claude citește planul și scara lui (o cotă scrisă, niciodată una ghicită), îți arată ce a înțeles într-un tabel (axele, etajele, fiecare încăpere cu aria ei, holul, scara, limitele deschise și cele vitrate) și **așteaptă să confirmi sau să corectezi**. Apoi scrie un notebook și îl rulează: vezi anvelopa în fereastră pas cu pas (corpul, liniile, încăperile, pereții dintre ele, etajul, stilul), casa se construiește ca un singur grup, iar Claude o compară cu desenul încăpere cu încăpere, spune diferențele și propune corecturi, pe care le aplică doar după ce alegi.
+
+Ca să-l folosești din orice folder:
+
+1. Copiază folderul `.claude/skills/plan-to-shell` din sursa Lapin ([pe GitHub](https://github.com/Ciuntuc-BIM-Studio/lapin/tree/main/.claude/skills/plan-to-shell)) în `~/.claude/skills/` (pe Windows `%USERPROFILE%\.claude\skills\`), ca să ai `~/.claude/skills/plan-to-shell/SKILL.md`.
+2. Ai nevoie de Python 3.11 sau mai nou (`python3 --version`). Skill-ul folosește pachetul `lapinbim` din aplicația instalată; pe macOS îl găsește singur, în rest Claude îți cere folderul: folderul `python` de lângă calea scriptului pe care o arată **? → Conectează un agent AI**.
+3. Deschide Lapin cu un proiect nou (**Fișier → Nou**) și, dacă vrei, conectează-l ca mai sus, ca Claude să poată citi modelul și prin MCP.
+4. În Claude Code, dă-i desenul și cere: *„fă casa din planul ăsta în Lapin”*, *„modelează casa din schiță”*. Skill-ul pornește singur la cuvinte ca plan, desen, schiță, anvelopă; îl poți chema și pe nume, `/plan-to-shell`.
+
+Notebook-ul pe care îl scrie e salvat în scripturile tale (panoul Script → **Ale mele**): schimbă un număr în prima lui celulă și dă **Rulează tot**, iar casa se reface cu aceleași ID-uri. Dublu-click pe casă o deschide în modul de editare al anvelopei; **Explode** o desface în elemente simple. Skill-ul cere un Lapin destul de nou ca să aibă **Adaugă etaj deasupra** în anvelopă; cu unul mai vechi îți spune.
+
 ## Mai multe Lapin deschise
 
 Cu un singur Lapin deschis, scriptul îl găsește singur. Cu mai multe, răspunsul agentului le listează; ca să alegi unul, setează o variabilă de mediu pentru script: `LAPIN_PROJECT` (o parte din numele sau calea proiectului) sau `LAPIN_PORT`. În Claude Code:

@@ -87,6 +87,19 @@ The app's script is a copy of this one, made when the app is built, so the two a
 
 The full list, with the details of each, is in `docs/mcp.md` of the source.
 
+## A house from a drawing (Claude Code skill)
+
+Lapin's source has a **Claude Code skill**, *plan-to-shell*, that turns a drawing of a house plan (a PNG or JPG, a PDF, a photo of a sketch) into a model in the Lapin you have open, through the [Shell](shell.md). Claude reads the plan and its scale (a written dimension, never a guessed one), shows you what it understood in a table (axes, storeys, each room with its area, the hall, the stair, the open and glazed boundaries) and **waits for you to confirm or correct it**. Then it writes a notebook and runs it: you watch the shell in the window step by step (the body, the lines, the rooms, the walls between them, the upper floor, the style), the house is built as one group, and Claude compares it with the drawing room by room, lists the differences and proposes fixes, which it applies only when you choose them.
+
+To use it from any folder:
+
+1. Copy the folder `.claude/skills/plan-to-shell` of Lapin's source ([on GitHub](https://github.com/Ciuntuc-BIM-Studio/lapin/tree/main/.claude/skills/plan-to-shell)) into `~/.claude/skills/` (on Windows `%USERPROFILE%\.claude\skills\`), so that you have `~/.claude/skills/plan-to-shell/SKILL.md`.
+2. Have Python 3.11 or newer on the computer (`python3 --version`). The skill uses the `lapinbim` package that comes inside the installed app; on macOS it finds it by itself, elsewhere Claude asks for the folder: the `python` folder beside the script path that **? → Connect an AI agent** shows.
+3. Open Lapin with a new project (**File → New**), and, optionally, connect it as above so Claude can also read the model through MCP.
+4. In Claude Code, give it the drawing and ask: *"model this house in Lapin from this plan"*, *"fă casa din planul ăsta"*. The skill starts by itself on words such as plan, drawing, sketch, shell; you can also call it by name, `/plan-to-shell`.
+
+The notebook it writes is saved in your scripts (Script panel → **Mine**): change a number in its first cell and **Run all**, and the house follows with the same IDs. Double-click the house to change it in the shell's edit mode; **Explode** makes plain elements of it. The skill needs a Lapin recent enough to have **Add storey above** in the shell; with an older one it says so.
+
 ## Several Lapins open
 
 With one Lapin open the script finds it by itself. With several, the agent's reply lists them; to pick one, set an environment variable for the script: `LAPIN_PROJECT` (a part of the project's name or path) or `LAPIN_PORT`. In Claude Code:

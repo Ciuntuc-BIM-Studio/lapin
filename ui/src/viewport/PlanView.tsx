@@ -152,6 +152,8 @@ export function PlanView() {
   // Shared with sections and set by F6 as well (viewport/datum.ts, forum topic 226).
   const refPt = useDatum((d) => d.pt);
   const refMode = useDatum((d) => d.mode);
+  // A command asking for a point: From's base is marked for it as for a tool (forum topic 538).
+  const cadAsks = useCad((s) => s.step?.want === 'point');
   const setRefPt = (p: Vec2 | null) => setDatum(p, 'polar');
   const [pickRef, setPickRef] = useState(false);
   // A shaped outline's edges as drawn (forum topic 97): edge i's rise, from pts[i] to pts[i + 1].
@@ -1903,7 +1905,7 @@ export function PlanView() {
           );
         })()}
         {refArming && refServed && hover && <text className="plan-ref-hint" x={toScreen(hover.point).x + 14} y={toScreen(hover.point).y - 14} data-testid="ref-arming">{refArming === 'parallel' ? '∥ ?' : '⊥ ?'}</text>}
-        {refPt && pts.length > 0 && <DatumMark at={toScreen(refPt)} />}
+        {refPt && (pts.length > 0 || cadAsks) && <DatumMark at={toScreen(refPt)} />}
         <Crosshair at={marker ?? (hover ? toScreen(hover.point) : null)} width={size.w} height={size.h} />
         {marker && hover && !hover.mode && (hover.kind === 'point' && !hover.guides.length
           ? <rect x={marker.x - 5} y={marker.y - 5} width={10} height={10} className="plan-snap point" />
