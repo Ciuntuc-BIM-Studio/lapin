@@ -5,8 +5,9 @@ import type { Grip, Vec2 } from '../../platform/module';
 import { anticlockwise, arcsOf, fromPairs } from '../../viewport/contour';
 import { middle } from '../../viewport/arc';
 
-export type EdgeKind = 'eave' | 'gable';
-export type Edge = { kind?: EdgeKind; pitch?: number; overhang?: number; gutter?: boolean } | null;
+/** An edge's kind; a half-hip is a gable whose top is hipped (decision 3911). */
+export type EdgeKind = 'eave' | 'gable' | 'halfhip';
+export type Edge = { kind?: EdgeKind; pitch?: number; overhang?: number; gutter?: boolean; hipPitch?: number; hipHeight?: number } | null;
 
 /**
  * The edges with side `i` changed by `patch` (null: back to the roof's own):
@@ -90,7 +91,7 @@ function acrossEdge(outline: readonly Vec2[], i: number): number {
 
 /**
  * Each edge's automatic kind for the roof's shape, matching the engine's `Roof.Kinds`:
- * hip/mansard -> all eaves; shed -> one low eave, gables elsewhere; gable -> short convex ends.
+ * hip/mansard -> all eaves; shed -> one low eave, gables elsewhere; gable -> short convex ends; half-hip -> a gable's ends, half-hipped.
  */
 export function resolveRoofEdgeKinds(
   shape: string,
@@ -109,7 +110,9 @@ export function resolveRoofEdgeKinds(
     for (let i = 0; i < n; i++) if (i !== low) kinds[i] = 'gable';
     return kinds;
   }
-  if (shape === 'gable' || shape === 'barrel') {
+  if (shape === 'gable' || shape === 'barrel' || shape === 'halfhip') {
+    // A half-hip roof's ends are where a gable roof's are, each half-hipped.
+    const end: EdgeKind = shape === 'halfhip' ? 'halfhip' : 'gable';
     const ccw = anticlockwise(outline);
     const convex = (v: number) => {
       const a = outline[(v + n - 1) % n], b = outline[v], c = outline[(v + 1) % n];
@@ -119,24 +122,27 @@ export function resolveRoofEdgeKinds(
       for (let i = 0; i < n; i++) {
         const d = { x: outline[(i + 1) % n].x - outline[i].x, y: outline[(i + 1) % n].y - outline[i].y };
         const alongY = Math.abs(d.y) > Math.abs(d.x);
-        if (alongY === (ridgeDirection === 'x')) kinds[i] = 'gable';
+        if (alongY === (ridgeDirection === 'x')) kinds[i] = end;
       }
       return kinds;
     }
     for (let i = 0; i < n; i++) {
       if (convex(i) && convex((i + 1) % n) && len(i) <= len((i + n - 1) % n) + 1e-9 && len(i) <= len((i + 1) % n) + 1e-9) {
-        kinds[i] = 'gable';
+        kinds[i] = end;
       }
     }
-    if (kinds.every((k): boolean => k === 'gable')) for (let i = 1; i < n; i += 2) kinds[i] = 'eave';
+    if (kinds.every((k): boolean => k === end)) for (let i = 1; i < n; i += 2) kinds[i] = 'eave';
   }
   return kinds;
 }
 
-/** Next edge kind override when clicking an edge indicator: toggles between eave and gable, returning undefined when back to auto. */
+/**
+ * Next edge kind override when clicking an edge indicator: an end (gable or half-hip) becomes an eave, an eave the roof's own
+ * end kind (a gable where the roof has none), returning undefined when back to auto.
+ */
 export function nextRoofEdgeKind(autoKind: EdgeKind, overrideKind?: EdgeKind): EdgeKind | undefined {
   const current = overrideKind ?? autoKind;
-  const target: EdgeKind = current === 'eave' ? 'gable' : 'eave';
+  const target: EdgeKind = current === 'eave' ? (autoKind === 'eave' ? 'gable' : autoKind) : 'eave';
   return target === autoKind ? undefined : target;
 }
 
@@ -177,11 +183,12 @@ export function roofSlopeGrips(node: NodeDto): Grip[] {
       // On a curved edge, at the arc's middle (where its tangent runs as its chord), not inside the roof at the chord's.
       at: arcs?.[i] ? middle({ a, b, rise: arcs[i] }) : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
       dir: { x: -uy * inwardSign + 0, y: ux * inwardSign + 0 },
-      label: resolvedKind === 'eave' ? pitchText : 'G',
-      slope: { kind: resolvedKind, override: overrideKind !== undefined },
+      label: resolvedKind === 'eave' ? pitchText : resolvedKind === 'halfhip' ? 'HH' : 'G',
+      // A half-hip's end is drawn as a gable's (its wall stands up to the hip's foot).
+      slope: { kind: resolvedKind === 'eave' ? 'eave' : 'gable', override: overrideKind !== undefined },
       title: resolvedKind === 'eave'
         ? `Edge ${i + 1} · Eave (${pitchText}${overrideKind ? ', override' : ', auto'}) · Click to set ${nextLabel}`
-        : `Edge ${i + 1} · Gable (${overrideKind ? 'override' : 'auto'}) · Click to set ${nextLabel}`,
+        : `Edge ${i + 1} · ${resolvedKind === 'halfhip' ? 'Half-hip' : 'Gable'} (${overrideKind ? 'override' : 'auto'}) · Click to set ${nextLabel}`,
       click: () => ({
         command: 'architecture.updateRoof',
         args: { id: node.id, edges: mergeEdge(edges, pts.length, i, { kind: nextKind }) },

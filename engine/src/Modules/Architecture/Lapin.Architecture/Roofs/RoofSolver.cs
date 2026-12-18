@@ -261,11 +261,7 @@ public static class RoofSolver
         var gables = new List<(int, Vec3[])>();
         for (int i = 0; i < n; i++)
         {
-            if (kinds[i] == EdgeKind.Gable)
-            {
-                if (plain.Gables.FirstOrDefault(x => x.Edge == i).Points is { } g) gables.Add((i, g));
-                continue;
-            }
+            if (kinds[i] == EdgeKind.Gable) continue;
             if (faces[i].Count < 3) continue;
             var a = pts[i];
             var nIn = In(i);
@@ -279,7 +275,29 @@ public static class RoofSolver
             if (foot[i] is { } h && plain.Gables.FirstOrDefault(x => x.Edge == i).Points is { } wall && ClipHalf(wall, q => h - q.Z) is { Count: >= 3 } low)
                 gables.Add((i, [.. low]));
         }
-        return new RoofShape(planes, gables, Lines(planes), pts, rs);
+        // A gable kept as it is: the plain gable's wall, under the roof as solved here (a flat hip at the other end may pass
+        // under the plain ridge). Cut by each plane over its wall line: the roof along a gable's line is the lowest of them.
+        for (int i = 0; i < n; i++)
+        {
+            if (kinds[i] != EdgeKind.Gable || plain.Gables.FirstOrDefault(x => x.Edge == i).Points is not { } g) continue;
+            var (a, b) = (pts[i], pts[(i + 1) % n]);
+            var wall = g.ToList();
+            foreach (var p in planes)
+            {
+                var plan = p.Points.Select(q => q.Xy).ToList();
+                if (!Enumerable.Range(1, 99).Any(k => Polygon2.Contains(plan, a + (b - a) * (k / 100.0)))) continue;
+                var z = PlaneZ(p.Points);
+                wall = ClipHalf(wall, q => z(q.Xy) - q.Z);
+                if (wall.Count < 3) break;
+            }
+            if (wall.Count >= 3) gables.Add((i, [.. wall]));
+        }
+        gables.Sort((x, y) => x.Item1.CompareTo(y.Item1));
+        // The rules as built: a half-hip that reached the plate is a full hip, an eave (its wall plate, its gutter); a raised one
+        // stays a gable with its hip (its gable wall, no gutter on its short eave); one of no height is the plain gable.
+        var built = rs.Select((r, i) => r.Kind == EdgeKind.Gable && kinds[i] == EdgeKind.Eave && foot[i] == null
+            ? r with { Kind = EdgeKind.Eave, Pitch = pitch[i], Hip = null } : r).ToList();
+        return new RoofShape(planes, gables, Lines(planes), pts, built);
     }
 
     /// <summary>Why a barrel vault cannot be built over the outline (shown to the user), or null.</summary>

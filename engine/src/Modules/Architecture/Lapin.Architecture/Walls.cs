@@ -490,6 +490,8 @@ public static partial class Walls
         // Lintels over the openings, through the core; the ring beam coming down over an opening close under it; at a corner, the longer of two that meet runs through.
         var shift = Vec2.Dot(start - Start(wall), dir);
         var lintelBoxes = new List<(Lintel Lintel, int Piece, Solid Box, Solid Cutter)>();
+        // The wall's two faces: the first layer's outer edge and the last's inner one.
+        var (outerFace, innerFace) = (bands.MinBy(b => b.From), bands.MaxBy(b => b.To));
         var lintelsIn = LintelJoins.Resolve(wall, LintelPieces(wall, m, services, through), m, services, out var intoCore);
         foreach (var r in lintelsIn)
         {
@@ -497,7 +499,10 @@ public static partial class Walls
             // What the core gives way to: where the lintel's side is a face of the wall (a wall of one layer is all core), the
             // lintel a little wider across it, so the two faces are not one: cut on a shared face, the core kept a sliver there
             // that showed through the window once the roof opened the hole at its top. A lintel inside the wall is cut as it is.
-            var (padIn, padOut) = (Math.Abs(r.Piece.Y0 - yMin) < 1e-9 ? LintelCutPad : 0, Math.Abs(r.Piece.Y1 - yMax) < 1e-9 ? LintelCutPad : 0);
+            // A side follows a face when it is the face's line, its place and its slope both (a wall whose thickness varies has
+            // sides that only share a face's place at its drawn start).
+            static bool On(double y, double k, double faceY, double faceK, double shift) => Math.Abs(y - (faceY + faceK * shift)) < 1e-9 && Math.Abs(k - faceK) < 1e-12;
+            var (padIn, padOut) = (On(r.Piece.Y0, r.Piece.K0, outerFace.From, outerFace.KFrom, shift) ? LintelCutPad : 0, On(r.Piece.Y1, r.Piece.K1, innerFace.To, innerFace.KTo, shift) ? LintelCutPad : 0);
             var cutter = padIn + padOut == 0 ? box : (r.Piece with { Y0 = r.Piece.Y0 - padIn, Y1 = r.Piece.Y1 + padOut }).Box() ?? box;
             if (r.CutBy.Count > 0 && booleans != null)
             {

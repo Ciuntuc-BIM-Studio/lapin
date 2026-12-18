@@ -237,6 +237,22 @@ describe('roofTemplateLibrary', () => {
     expect(back.attrs.layers).toEqual(layers);
   });
 
+  it('keeps a half-hip roof\'s hips and a half-hipped edge (decision 3911)', () => {
+    const contour: [number, number][] = [[0, 0], [10, 0], [10, 7], [0, 7]];
+    const saved = saveRoofTemplate('Half-hip', {
+      shape: 'halfhip', pitch: 43, hipPitch: 50, hipHeight: 1.8,
+      contour, edges: [null, { kind: 'halfhip', hipPitch: 60, hipHeight: 1.2 }, null, { kind: 'gable' }],
+    }, { contour });
+    expect(saved.status).toBe('kept');
+    if (saved.status !== 'kept') return;
+    expect(saved.template.attrs.hipPitch).toBe(50);
+    expect(saved.template.attrs.hipHeight).toBe(1.8);
+    expect(saved.template.outline?.edges).toEqual([null, { kind: 'halfhip', hipPitch: 60, hipHeight: 1.2 }, null, { kind: 'gable' }]);
+    const on = applyRoofTemplateArgs('r', saved.template, [[0, 0], [12, 0], [12, 8], [0, 8]]);
+    expect(on.attrs.hipPitch).toBe(50);
+    expect(on.attrs.hipHeight).toBe(1.8);
+  });
+
   it('keeps where the wall plates go and their top (decision 1099), and a template saved without them sets their defaults', () => {
     const saved = saveRoofTemplate('Bevelled plates', { shape: 'gable', pitch: 38, plateOffset: 0.03, plateExtend: 0.25, plateToVerge: true, plateTop: 'bevelled' });
     expect(saved.status).toBe('kept');

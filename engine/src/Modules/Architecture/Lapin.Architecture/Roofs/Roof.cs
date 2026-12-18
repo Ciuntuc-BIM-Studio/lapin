@@ -282,7 +282,10 @@ public static class Roof
 
     /// <summary>Why the roof's rules do not build (the solver's reason), or null.</summary>
     public static string? Problem(Resolved r) =>
-        r.Flat ? null : r.Barrel ? RoofSolver.BarrelProblem(r.Outline, r.Rules, r.Rise) : RoofSolver.Problem(r.Outline, r.Rules);
+        r.Flat ? null
+        // A barrel's ends are plain gables (its solve has no hips): a half-hipped edge is refused, not dropped.
+        : r.Barrel && r.Rules.Any(x => x.Hip != null) ? "A barrel roof's ends are gables; a half-hip needs a pitched roof."
+        : r.Barrel ? RoofSolver.BarrelProblem(r.Outline, r.Rules, r.Rise) : RoofSolver.Problem(r.Outline, r.Rules);
 
     /// <summary>The solved roof in the world: planes, gables and lines lifted to the wall plate. Null with a problem when the rules do not build.</summary>
     public static (RoofShape? Shape, string? Problem) Solve(Resolved r)

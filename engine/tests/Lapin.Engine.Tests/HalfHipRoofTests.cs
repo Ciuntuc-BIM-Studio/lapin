@@ -160,4 +160,68 @@ public class HalfHipRoofTests
         Assert.Equal(2, shape.Gables.Count);
         Assert.Equal(2, shape.Lines.Count(l => l.Kind == LineKind.Hip));
     }
+
+    [Fact]
+    public void A_gable_kept_at_the_other_end_stays_under_a_flat_hip()
+    {
+        // Only the east end half-hipped, its hip 5° from 1.75 m: at the west wall that plane is 1.75 + 10.67 · tan 5° high,
+        // under the plain ridge (3.75), so the west gable wall stops there.
+        List<EdgeRule> rules = [new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0.3, Hip: new HalfHip(5, 2.0)), new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0.3)];
+        var s = RoofSolver.Solve(House, rules);
+        var west = Assert.Single(s.Gables, g => g.Points.All(q => Math.Abs(q.X) < 1e-6));
+        var top = 1.75 + 10.67 * Math.Tan(5 * Math.PI / 180);
+        Assert.Equal(top, west.Points.Max(q => q.Z), 6);
+        // Every corner of it under the roof there (looked up 1 cm inside the wall, where a slope may stand up to 1 cm lower).
+        Assert.All(west.Points, q => Assert.True(q.Z <= s.HeightAt(new Vec2(0.01, Math.Clamp(q.Y, 0.01, 7.49)))!.Value + 0.011));
+    }
+
+    [Fact]
+    public void A_full_hip_is_built_as_an_eave_with_its_wall_plate_and_gutter()
+    {
+        var full = RoofSolver.Solve(House, Rules(new HalfHip(45, 10)));
+        Assert.All(full.Rules, r => Assert.Equal(EdgeKind.Eave, r.Kind));
+        Assert.All(full.Rules, r => Assert.Null(r.Hip));
+        // A raised half-hip stays a gable with its hip.
+        var raised = RoofSolver.Solve(House, Rules(new HalfHip(45, 2.0)));
+        Assert.Equal(EdgeKind.Gable, raised.Rules[1].Kind);
+        Assert.NotNull(raised.Rules[1].Hip);
+
+        var f = new Fixture(new ArchitectureModule());
+        var roof = (string)f.Run("architecture.addRoof", new JsonObject
+        {
+            ["storeyId"] = f.Storey,
+            ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(10.67, 0), new JsonArray(10.67, 7.5), new JsonArray(0, 7.5)),
+        })!["id"]!;
+        f.Run("architecture.updateRoof", new JsonObject
+        {
+            ["id"] = roof,
+            ["attrs"] = new JsonObject { ["shape"] = "halfhip", ["ridgeDirection"] = "x", ["pitch"] = 45, ["hipPitch"] = 45, ["hipHeight"] = 10.0 },
+        });
+        var r = Roof.Resolve(f.Session.Model.Get(roof)!, f.Session.Model)!;
+        var (shape, problem) = Roof.Solve(r);
+        Assert.Null(problem);
+        // Gutters all round, each on its outline edge; a wall plate under each of the four eaves.
+        var gutters = RoofParts.Gutters(r, shape!);
+        Assert.Equal(4, gutters.Count);
+        Assert.All(gutters, x => Assert.True(x.Edge >= 0));
+        Assert.Equal(4, RoofParts.Framing(r, shape!).Count(x => x.Role == "plate"));
+    }
+
+    [Fact]
+    public void A_barrel_roof_refuses_a_half_hipped_end()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var roof = (string)f.Run("architecture.addRoof", new JsonObject
+        {
+            ["storeyId"] = f.Storey,
+            ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(10.67, 0), new JsonArray(10.67, 7.5), new JsonArray(0, 7.5)),
+        })!["id"]!;
+        f.Run("architecture.updateRoof", new JsonObject { ["id"] = roof, ["attrs"] = new JsonObject { ["shape"] = "barrel", ["ridgeDirection"] = "x" } });
+        var e = Assert.ThrowsAny<Exception>(() => f.Run("architecture.updateRoof", new JsonObject
+        {
+            ["id"] = roof,
+            ["edges"] = new JsonArray(null, new JsonObject { ["kind"] = "halfhip" }, null, null),
+        }));
+        Assert.Contains("half-hip", e.Message);
+    }
 }
