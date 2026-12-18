@@ -13144,6 +13144,16 @@ export const DE: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Jede Referenzebene wird verwendet: nichts zu bereinigen.",
   "on a face": "auf einer Fläche",
   "Remove ticked": "Angehakte entfernen",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Gehostet auf",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Dem es folgt: eine verschobene Ebene nimmt mit, was auf ihr gezeichnet ist; eine Ebene auf der Fläche eines Elements folgt dem Element",
+  "Free (a plane of its own)": "Frei (eine eigene Ebene)",
+  "Its face is not found: the plane stays where it was.": "Seine Fläche wird nicht gefunden: die Ebene bleibt, wo sie war.",
+  "hosting|Let go": "Lösen",
+  "It stays where it is and stops following (DISSOCIATE)": "Es bleibt, wo es ist, und folgt nicht mehr (DISSOCIATE)",
+  "Host on…": "Hosten auf…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Auf einer in der 3D-Ansicht angeklickten Fläche oder auf einer Ebene nach ihrem Namen hosten (REHOST)",
+  "Host on": "Hosten auf",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Direkteingabe",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direkteingabe: die Inferenz und die getippten Werte von SketchUp bei Linie, Rechteck, Kreis und Versatz. Aus: nur die Fänge und Werte der Befehlszeile. Für diesen Rechner gespeichert.",

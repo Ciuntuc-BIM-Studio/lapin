@@ -19341,6 +19341,16 @@ export const RU: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Все опорные плоскости используются: удалять нечего.",
   "on a face": "на грани",
   "Remove ticked": "Удалить отмеченные",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Привязан к",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "За чем следует: перемещённая плоскость несёт то, что на ней начерчено; плоскость на грани элемента следует за элементом",
+  "Free (a plane of its own)": "Свободно (своя плоскость)",
+  "Its face is not found: the plane stays where it was.": "Его грань не найдена: плоскость остаётся на месте.",
+  "hosting|Let go": "Отпустить",
+  "It stays where it is and stops following (DISSOCIATE)": "Остаётся на месте и перестаёт следовать (DISSOCIATE)",
+  "Host on…": "Привязать к…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Привязать к грани, выбранной в 3D-виде, или к плоскости по имени (REHOST)",
+  "Host on": "Привязать к",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Прямой ввод",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямой ввод: привязки-подсказки и вводимые значения SketchUp для линии, прямоугольника, окружности и смещения. Выключен: только привязки и значения командной строки. Сохраняется для этого компьютера.",

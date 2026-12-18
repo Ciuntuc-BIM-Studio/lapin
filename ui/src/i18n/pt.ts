@@ -13184,6 +13184,16 @@ export const PT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Todos os planos de referência estão em uso: nada a limpar.",
   "on a face": "numa face",
   "Remove ticked": "Remover marcados",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Hospedado em",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "O que segue: um plano movido leva o que está desenhado nele; um plano na face de um elemento segue o elemento",
+  "Free (a plane of its own)": "Livre (um plano próprio)",
+  "Its face is not found: the plane stays where it was.": "A face dele não é encontrada: o plano fica onde estava.",
+  "hosting|Let go": "Soltar",
+  "It stays where it is and stops following (DISSOCIATE)": "Fica onde está e deixa de seguir (DISSOCIATE)",
+  "Host on…": "Hospedar em…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Hospede-o numa face clicada na vista 3D ou num plano pelo nome (REHOST)",
+  "Host on": "Hospedar em",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Entrada direta",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Entrada direta: a inferência e os valores digitados do SketchUp em Linha, Retângulo, Círculo e Deslocamento. Desativada: só as capturas e os valores da linha de comando. Guardada para este computador.",

@@ -13186,6 +13186,16 @@ export const PL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Każda płaszczyzna odniesienia jest używana: nic do usunięcia.",
   "on a face": "na powierzchni",
   "Remove ticked": "Usuń zaznaczone",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Osadzony na",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Co śledzi: przesunięta płaszczyzna zabiera to, co na niej narysowano; płaszczyzna na ścianie elementu podąża za elementem",
+  "Free (a plane of its own)": "Wolny (własna płaszczyzna)",
+  "Its face is not found: the plane stays where it was.": "Jego ściana nie została znaleziona: płaszczyzna zostaje tam, gdzie była.",
+  "hosting|Let go": "Odłącz",
+  "It stays where it is and stops following (DISSOCIATE)": "Zostaje tam, gdzie jest, i przestaje podążać (DISSOCIATE)",
+  "Host on…": "Osadź na…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Osadź na ścianie klikniętej w widoku 3D lub na płaszczyźnie wskazanej nazwą (REHOST)",
+  "Host on": "Osadź na",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Wprowadzanie bezpośrednie",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Wprowadzanie bezpośrednie: wnioskowanie i wpisywane wartości z SketchUp przy Linii, Prostokącie, Okręgu i Odsunięciu. Wyłączone: tylko przyciąganie i wartości wiersza poleceń. Zapamiętane dla tego komputera.",

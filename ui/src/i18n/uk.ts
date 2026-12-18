@@ -19341,6 +19341,16 @@ export const UK: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Усі опорні площини використовуються: нічого вилучати.",
   "on a face": "на грані",
   "Remove ticked": "Вилучити позначені",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Прив'язано до",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "За чим стежить: переміщена площина несе те, що на ній накреслено; площина на грані елемента стежить за елементом",
+  "Free (a plane of its own)": "Вільно (власна площина)",
+  "Its face is not found: the plane stays where it was.": "Його грань не знайдено: площина лишається на місці.",
+  "hosting|Let go": "Відпустити",
+  "It stays where it is and stops following (DISSOCIATE)": "Лишається на місці й перестає стежити (DISSOCIATE)",
+  "Host on…": "Прив'язати до…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Прив'язати до грані, вибраної у 3D-виді, або до площини за назвою (REHOST)",
+  "Host on": "Прив'язати до",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Прямий ввід",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямий ввід: підказки-прив'язки та введені значення SketchUp для лінії, прямокутника, кола й зсуву. Вимкнено: лише прив'язки та значення командного рядка. Зберігається для цього комп'ютера.",

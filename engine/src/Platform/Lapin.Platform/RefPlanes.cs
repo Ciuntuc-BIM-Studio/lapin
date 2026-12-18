@@ -109,17 +109,27 @@ public static class RefPlanes
     /// §4.2, decision 3801): picking the same face again finds it, so no plane is made twice. Its x axis may differ: the plane is
     /// the same, what is drawn on it stays where it is.
     /// </summary>
-    public static Entity? Find(IModelView m, Vec3 at, Vec3 normal, double tolerance = 1e-5)
+    /// <remarks>
+    /// Hosted planes (decision 3802): with <paramref name="element"/> given (a face of it picked), a plane hosted by another element
+    /// is never the one found (two walls in line share their faces' plane, yet each face's plane follows its own wall), and one
+    /// hosted by that element comes before a free one. A plane Dissociate made (<see cref="PlaneHosts.FreeKey"/>) is never found.
+    /// </remarks>
+    public static Entity? Find(IModelView m, Vec3 at, Vec3 normal, double tolerance = 1e-5, string? element = null)
     {
         if (normal.Length < 1e-12) return null;
         var n = normal.Normalized();
+        Entity? free = null;
         foreach (var v in m.OfClass(Views.Class))
         {
-            if (v.Str("kind") != Kind) continue;
+            if (v.Str("kind") != Kind || v.Bool(PlaneHosts.FreeKey)) continue;
             var pl = Of(v);
-            if (Vec3.Dot(pl.Normal, n) > 1 - 1e-7 && Math.Abs(Vec3.Dot(at - pl.Origin, pl.Normal)) < tolerance) return v;
+            if (!(Vec3.Dot(pl.Normal, n) > 1 - 1e-7 && Math.Abs(Vec3.Dot(at - pl.Origin, pl.Normal)) < tolerance)) continue;
+            var host = PlaneHosts.HostOf(v);
+            if (element == null) return v;
+            if (host == element) return v;
+            if (host == null) free ??= v;
         }
-        return null;
+        return free;
     }
 
     /// <summary>
@@ -128,9 +138,14 @@ public static class RefPlanes
     /// </summary>
     public static Entity OnFacePlane(ICommandContext ctx, Entity? element, Vec3 at, Vec3 normal, string? name = null, double tolerance = 1e-5)
     {
-        if (Find(ctx.Model, at, normal, tolerance) is { } found) return found;
+        if (Find(ctx.Model, at, normal, tolerance, element?.Id) is { } found) return found;
         var attrs = new JsonObject { ["kind"] = Kind, ["scale"] = 50 };
-        if (element != null) attrs[OnFaceKey] = element.Id;
+        if (element != null)
+        {
+            attrs[OnFaceKey] = element.Id;
+            // Hosted by the face it is made on (decision 3802): it follows the element.
+            if (PlaneHosts.HostFor(ctx.Model, ctx.Services, element, at, normal) is { } host) attrs[PlaneHosts.HostKey] = host;
+        }
         foreach (var (k, val) in OnFace(at, normal)) attrs[k] = val?.DeepClone();
         var view = new Entity(ctx.NewId(), Views.Class, name ?? (element != null ? $"{element.Name}, {SideOf(normal)}" : NextName(ctx.Model)), attrs);
         ctx.Add(view);
@@ -179,7 +194,8 @@ public static class RefPlanes
             foreach (var id in r.Related) if (ids.Contains(id)) used.Add(id);
             if (r.Attrs != null) Walk(r.Attrs, r.Id);
         }
-        return planes.Where(v => !used.Contains(v.Id)).ToList();
+        // A plane hosted on a face is the face's work plane (decision 3802): kept until let go.
+        return planes.Where(v => !used.Contains(v.Id) && v.Attrs[PlaneHosts.HostKey] == null).ToList();
     }
 
     /// <summary>The plane's drawing: a section on it (a hair towards the viewer, so a face lying on the plane is seen, not cut), looking against its normal.</summary>

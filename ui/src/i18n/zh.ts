@@ -13179,6 +13179,16 @@ export const ZH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "所有参照平面都在使用中：无需清除。",
   "on a face": "在面上",
   "Remove ticked": "删除已勾选",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "宿主于",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "跟随对象：移动平面会带动其上绘制的内容；位于构件表面的平面会跟随该构件",
+  "Free (a plane of its own)": "自由（自有平面）",
+  "Its face is not found: the plane stays where it was.": "找不到其表面：平面留在原处。",
+  "hosting|Let go": "释放",
+  "It stays where it is and stops following (DISSOCIATE)": "保持原位并停止跟随（DISSOCIATE）",
+  "Host on…": "宿主到…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "将其宿主到在 3D 视图中点击的表面，或按名称指定的平面（REHOST）",
+  "Host on": "宿主到",
   // Direct input (decision 3800, stage U3).
   "Direct input": "直接输入",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "直接输入：在直线、矩形、圆和偏移上使用 SketchUp 的推断和键入值。关闭时：只用命令行的捕捉和数值。保存在这台电脑上。",

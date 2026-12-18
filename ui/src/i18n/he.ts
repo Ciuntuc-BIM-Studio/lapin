@@ -19463,6 +19463,16 @@ export const HE: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "כל מישורי הייחוס בשימוש: אין מה לנקות.",
   "on a face": "על פאה",
   "Remove ticked": "הסרת המסומנים",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "מתארח על",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "מה הוא עוקב: מישור שהוזז נושא את מה שמשורטט עליו; מישור על פאה של רכיב עוקב אחרי הרכיב",
+  "Free (a plane of its own)": "חופשי (מישור משלו)",
+  "Its face is not found: the plane stays where it was.": "הפאה שלו לא נמצאה: המישור נשאר במקומו.",
+  "hosting|Let go": "שחרר",
+  "It stays where it is and stops following (DISSOCIATE)": "נשאר במקומו ומפסיק לעקוב (DISSOCIATE)",
+  "Host on…": "הצב על…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "הצב אותו על פאה שנלחצה בתצוגת התלת־ממד או על מישור לפי שמו (REHOST)",
+  "Host on": "הצב על",
   // Direct input (decision 3800, stage U3).
   "Direct input": "הזנה ישירה",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "הזנה ישירה: ההסקה והערכים המוקלדים של SketchUp בקו, מלבן, עיגול והיסט. כבויה: רק הצמדות וערכים של שורת הפקודה. נשמרת עבור מחשב זה.",

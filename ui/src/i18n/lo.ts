@@ -13240,6 +13240,16 @@ export const LO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ລະນາບອ້າງອີງທັງໝົດກຳລັງໃຊ້ຢູ່: ບໍ່ມີຫຍັງໃຫ້ລຶບ.",
   "on a face": "ຢູ່ເທິງໜ້າ",
   "Remove ticked": "ລຶບອັນທີ່ເລືອກ",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ຕິດຢູ່ກັບ",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "ສິ່ງທີ່ມັນຕິດຕາມ: ພື້ນລະນາບທີ່ຍ້າຍຈະພາສິ່ງທີ່ແຕ້ມຢູ່ເທິງມັນໄປນຳ; ພື້ນລະນາບເທິງໜ້າຂອງອົງປະກອບຈະຕິດຕາມອົງປະກອບ",
+  "Free (a plane of its own)": "ອິດສະຫຼະ (ພື້ນລະນາບຂອງມັນເອງ)",
+  "Its face is not found: the plane stays where it was.": "ບໍ່ພົບໜ້າຂອງມັນ: ພື້ນລະນາບຢູ່ບ່ອນເດີມ.",
+  "hosting|Let go": "ປ່ອຍ",
+  "It stays where it is and stops following (DISSOCIATE)": "ມັນຢູ່ບ່ອນເດີມ ແລະ ເຊົາຕິດຕາມ (DISSOCIATE)",
+  "Host on…": "ຕິດໃສ່…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "ຕິດມັນໃສ່ໜ້າທີ່ຄລິກໃນມຸມມອງ 3D ຫຼື ໃສ່ພື້ນລະນາບຕາມຊື່ (REHOST)",
+  "Host on": "ຕິດໃສ່",
   // Direct input (decision 3800, stage U3).
   "Direct input": "ການປ້ອນໂດຍກົງ",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ການປ້ອນໂດຍກົງ: ການອະນຸມານ ແລະ ຄ່າທີ່ພິມຂອງ SketchUp ກັບເສັ້ນ, ສີ່ຫຼ່ຽມ, ວົງມົນ ແລະ ການຍ້າຍຂະໜານ. ປິດ: ໃຊ້ສະເພາະການຈັບ ແລະ ຄ່າຂອງແຖວຄຳສັ່ງ. ຈື່ໄວ້ສຳລັບຄອມພິວເຕີເຄື່ອງນີ້.",

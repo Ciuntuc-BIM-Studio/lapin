@@ -13148,6 +13148,16 @@ export const FR: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Chaque plan de référence est utilisé : rien à purger.",
   "on a face": "sur une face",
   "Remove ticked": "Supprimer les cochés",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Hébergé sur",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Ce qu'il suit : un plan déplacé emporte ce qui est dessiné dessus ; un plan sur la face d'un élément suit l'élément",
+  "Free (a plane of its own)": "Libre (un plan à lui)",
+  "Its face is not found: the plane stays where it was.": "Sa face est introuvable : le plan reste où il était.",
+  "hosting|Let go": "Libérer",
+  "It stays where it is and stops following (DISSOCIATE)": "Il reste où il est et ne suit plus (DISSOCIATE)",
+  "Host on…": "Héberger sur…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "L'héberger sur une face cliquée dans la vue 3D, ou sur un plan par son nom (REHOST)",
+  "Host on": "Héberger sur",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Saisie directe",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Saisie directe : l'inférence et les valeurs saisies de SketchUp sur Ligne, Rectangle, Cercle et Décalage. Désactivée : seulement les accrochages et valeurs de la ligne de commande. Conservée pour cet ordinateur.",

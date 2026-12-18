@@ -380,7 +380,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
                         ...ofClass(model, 'IfcGrid').flatMap((g) => ((g.props.axes as { tag: string }[] | undefined) ?? []).map((ax) => ({
                           key: `axis:${g.id}:${ax.tag}`, label: `Axis ${ax.tag}`, target: { kind: 'axis', gridId: g.id, tag: ax.tag },
                         }))),
-                        ...ofClass(model, 'LapinView').filter((v) => v.props.kind === 'plane').map((v) => ({
+                        ...ofClass(model, 'LapinView').filter((v) => v.props.kind === 'plane' && v.props.free !== true).map((v) => ({
                           key: `plane:${v.id}`, label: `Ref plane · ${v.name}`, target: { kind: 'plane', id: v.id },
                         })),
                       ];

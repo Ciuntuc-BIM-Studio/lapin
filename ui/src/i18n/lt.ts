@@ -19331,6 +19331,16 @@ export const LT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Visos atskaitos plokštumos naudojamos: nėra ką išvalyti.",
   "on a face": "ant paviršiaus",
   "Remove ticked": "Šalinti pažymėtas",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Pritvirtinta prie",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Ką seka: perkelta plokštuma neša tai, kas ant jos nubraižyta; plokštuma ant elemento sienos seka elementą",
+  "Free (a plane of its own)": "Laisva (sava plokštuma)",
+  "Its face is not found: the plane stays where it was.": "Jo siena nerasta: plokštuma lieka, kur buvo.",
+  "hosting|Let go": "Atleisti",
+  "It stays where it is and stops following (DISSOCIATE)": "Lieka, kur yra, ir nebeseka (DISSOCIATE)",
+  "Host on…": "Pritvirtinti prie…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Pritvirtinti prie sienos, spustelėtos 3D vaizde, arba prie plokštumos pagal pavadinimą (REHOST)",
+  "Host on": "Pritvirtinti prie",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Tiesioginis įvedimas",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Tiesioginis įvedimas: „SketchUp“ išvados ir įvedamos reikšmės naudojant liniją, stačiakampį, apskritimą ir poslinkį. Išjungta: tik komandų eilutės patrauka ir reikšmės. Išsaugoma šiam kompiuteriui.",

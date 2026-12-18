@@ -13181,6 +13181,16 @@ export const DA: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Alle referenceplaner er i brug: intet at rydde.",
   "on a face": "på en flade",
   "Remove ticked": "Fjern afkrydsede",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Værtsbundet til",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Det, den følger: et flyttet plan tager det med, der er tegnet på det; et plan på et elements flade følger elementet",
+  "Free (a plane of its own)": "Fri (sit eget plan)",
+  "Its face is not found: the plane stays where it was.": "Dens flade findes ikke: planet bliver, hvor det var.",
+  "hosting|Let go": "Slip",
+  "It stays where it is and stops following (DISSOCIATE)": "Den bliver, hvor den er, og holder op med at følge (DISSOCIATE)",
+  "Host on…": "Bind til…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Bind den til en flade klikket i 3D-visningen eller til et plan ved dets navn (REHOST)",
+  "Host on": "Bind til",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Direkte input",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direkte input: SketchUps inferens og indtastede værdier på Linje, Rektangel, Cirkel og Forskyd. Fra: kun kommandolinjens fangster og værdier. Gemmes for denne computer.",

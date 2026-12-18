@@ -19696,6 +19696,16 @@ export const JA: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "すべての参照平面が使用中です：削除するものはありません。",
   "on a face": "面上",
   "Remove ticked": "チェックしたものを削除",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ホスト先",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "追従するもの：移動した平面は上に描かれたものを運び、要素の面上の平面はその要素に追従します",
+  "Free (a plane of its own)": "フリー（専用の平面）",
+  "Its face is not found: the plane stays where it was.": "面が見つかりません：平面は元の位置に残ります。",
+  "hosting|Let go": "解放",
+  "It stays where it is and stops following (DISSOCIATE)": "その場に残り、追従をやめます（DISSOCIATE）",
+  "Host on…": "ホスト先を指定…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "3D ビューでクリックした面、または名前で指定した平面にホストします（REHOST）",
+  "Host on": "ホスト先を指定",
   // Direct input (decision 3800, stage U3).
   "Direct input": "ダイレクト入力",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ダイレクト入力：線、長方形、円、オフセットで SketchUp の推定と入力値を使います。オフのときはコマンドラインのスナップと値だけです。このコンピューターに保存されます。",

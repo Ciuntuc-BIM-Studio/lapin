@@ -13140,6 +13140,16 @@ export const RO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Toate planurile de referință sunt folosite: nimic de curățat.",
   "on a face": "pe o față",
   "Remove ticked": "Șterge bifatele",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Găzduit pe",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Ce urmează: un plan mutat ia cu el ce e desenat pe el; un plan pe fața unui element urmează elementul",
+  "Free (a plane of its own)": "Liber (un plan al lui)",
+  "Its face is not found: the plane stays where it was.": "Fața lui nu mai e găsită: planul rămâne unde era.",
+  "hosting|Let go": "Eliberează",
+  "It stays where it is and stops following (DISSOCIATE)": "Rămâne unde e și nu mai urmează (DISSOCIATE)",
+  "Host on…": "Găzduiește pe…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Găzduiește-l pe o față aleasă în vederea 3D sau pe un plan după nume (REHOST)",
+  "Host on": "Găzduiește pe",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Introducere directă",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Introducere directă: inferența și valorile tastate ale lui SketchUp pe Linie, Dreptunghi, Cerc și Decalare. Oprită: doar capturile și valorile liniei de comandă. Păstrată pentru acest calculator.",

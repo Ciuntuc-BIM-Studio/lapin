@@ -19363,6 +19363,16 @@ export const TH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ระนาบอ้างอิงทั้งหมดกำลังใช้งาน: ไม่มีอะไรให้ล้าง.",
   "on a face": "บนผิว",
   "Remove ticked": "ลบที่เลือก",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ยึดอยู่กับ",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "สิ่งที่มันติดตาม: ระนาบที่ถูกย้ายจะพาสิ่งที่วาดบนมันไปด้วย; ระนาบบนผิวของชิ้นส่วนจะติดตามชิ้นส่วนนั้น",
+  "Free (a plane of its own)": "อิสระ (ระนาบของมันเอง)",
+  "Its face is not found: the plane stays where it was.": "ไม่พบผิวของมัน: ระนาบยังอยู่ที่เดิม.",
+  "hosting|Let go": "ปล่อย",
+  "It stays where it is and stops following (DISSOCIATE)": "มันอยู่ที่เดิมและเลิกติดตาม (DISSOCIATE)",
+  "Host on…": "ยึดกับ…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "ยึดกับผิวที่คลิกในมุมมอง 3D หรือกับระนาบตามชื่อ (REHOST)",
+  "Host on": "ยึดกับ",
   // Direct input (decision 3800, stage U3).
   "Direct input": "การป้อนโดยตรง",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "การป้อนโดยตรง: การอนุมานและค่าที่พิมพ์แบบ SketchUp กับเส้น สี่เหลี่ยมผืนผ้า วงกลม และออฟเซ็ต ปิด: ใช้เฉพาะการจับและค่าของบรรทัดคำสั่ง จดจำไว้สำหรับคอมพิวเตอร์เครื่องนี้.",

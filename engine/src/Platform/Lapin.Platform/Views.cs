@@ -2148,12 +2148,16 @@ public static class Views
                     if (a["reuse"] is JsonValue rv && rv.TryGetValue<bool>(out var reuse) && reuse)
                     {
                         var wp = RefPlanes.Of(new Entity("", Class, "", placed));
-                        if (RefPlanes.Find(ctx.Model, wp.Origin, wp.Normal, RefPlanes.SameTolerance) is { } same)
+                        if (RefPlanes.Find(ctx.Model, wp.Origin, wp.Normal, RefPlanes.SameTolerance, a["point"] != null ? (string?)a["elementId"] : null) is { } same)
                             return new JsonObject { ["id"] = same.Id, ["name"] = same.Name, ["reused"] = true };
                         if (a["point"] != null && (string?)a["elementId"] is { } onId && ctx.Model.Get(onId) is { } onEl)
                         {
                             attrs[RefPlanes.OnFaceKey] = onEl.Id;
                             name = (string?)a["name"] ?? $"{onEl.Name}, {RefPlanes.SideOf(wp.Normal)}";
+                            // Hosted by the face (decision 3802, §10 answer 4): it follows the element; host: false keeps it free.
+                            if (!(a["host"] is JsonValue hv && hv.TryGetValue<bool>(out var hb) && !hb)
+                                && PlaneHosts.HostFor(ctx.Model, ctx.Services, onEl, wp.Origin, wp.Normal) is { } host)
+                                attrs[PlaneHosts.HostKey] = host;
                         }
                     }
                     break;
@@ -2180,6 +2184,8 @@ public static class Views
         });
 
         WorkPlanes.Register(r);
+        // Hosted or free (decision 3802): planes on a face follow their element; view.hostPlane lets them go and hosts them again.
+        PlaneHosts.Register(r);
 
         Insets.Register(r);
         Callouts.Register(r);
@@ -2234,6 +2240,8 @@ public static class Views
             Vec3? about = a["about"] is JsonArray ? V(a["about"]) : null;
             var attrs = v.CloneAttrs();
             foreach (var (k, val) in RefPlanes.Moved(v, by, Json.Number(a["turn"]) ?? 0, about)) attrs[k] = val?.DeepClone();
+            // A flat face's host kept while the plane stays parallel to it (decision 3802); a named face's keeps the plane where it is put.
+            PlaneHosts.Moved(attrs, RefPlanes.Of(v), RefPlanes.Of(v.With(attrs: attrs)));
             ctx.Replace(v.With(attrs: attrs));
             return null;
         });

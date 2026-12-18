@@ -19363,6 +19363,16 @@ export const SV: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Alla referensplan används: inget att rensa.",
   "on a face": "på en yta",
   "Remove ticked": "Ta bort ikryssade",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Värd",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Det den följer: ett flyttat plan tar med det som är ritat på det; ett plan på ett elements yta följer elementet",
+  "Free (a plane of its own)": "Fri (ett eget plan)",
+  "Its face is not found: the plane stays where it was.": "Dess yta hittas inte: planet stannar där det var.",
+  "hosting|Let go": "Släpp",
+  "It stays where it is and stops following (DISSOCIATE)": "Den stannar där den är och slutar följa (DISSOCIATE)",
+  "Host on…": "Fäst på…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Fäst den på en yta klickad i 3D-vyn eller på ett plan efter namn (REHOST)",
+  "Host on": "Fäst på",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Direktinmatning",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direktinmatning: SketchUps inferens och inskrivna värden på Linje, Rektangel, Cirkel och Förskjutning. Av: bara kommandoradens fästpunkter och värden. Sparas för den här datorn.",

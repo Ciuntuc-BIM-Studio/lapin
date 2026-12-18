@@ -19306,6 +19306,16 @@ export const EL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Όλα τα επίπεδα αναφοράς χρησιμοποιούνται: τίποτα για εκκαθάριση.",
   "on a face": "σε όψη",
   "Remove ticked": "Αφαίρεση επιλεγμένων",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Φιλοξενείται σε",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Τι ακολουθεί: ένα επίπεδο που μετακινείται παίρνει μαζί ό,τι είναι σχεδιασμένο πάνω του· ένα επίπεδο στην όψη ενός στοιχείου ακολουθεί το στοιχείο",
+  "Free (a plane of its own)": "Ελεύθερο (δικό του επίπεδο)",
+  "Its face is not found: the plane stays where it was.": "Η όψη του δεν βρίσκεται: το επίπεδο μένει εκεί που ήταν.",
+  "hosting|Let go": "Αποδέσμευση",
+  "It stays where it is and stops following (DISSOCIATE)": "Μένει εκεί που είναι και παύει να ακολουθεί (DISSOCIATE)",
+  "Host on…": "Φιλοξενία σε…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Φιλοξενήστε το σε μια όψη που πατήσατε στην προβολή 3D ή σε ένα επίπεδο με το όνομά του (REHOST)",
+  "Host on": "Φιλοξενία σε",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Άμεση εισαγωγή",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Άμεση εισαγωγή: η συναγωγή και οι τιμές που πληκτρολογούνται του SketchUp σε Γραμμή, Ορθογώνιο, Κύκλο και Μετατόπιση. Ανενεργή: μόνο οι αναγραμμίσεις και οι τιμές της γραμμής εντολών. Αποθηκεύεται για αυτόν τον υπολογιστή.",
