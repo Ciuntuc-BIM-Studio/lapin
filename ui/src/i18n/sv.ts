@@ -19397,6 +19397,23 @@ export const SV: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hur hänvisningslinjen slutar vid punkten den visar; tom: som dess textstil säger (Hantera → Ritningsstandarder → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skuggad", "Shaded with edges": "Skuggad med kanter", "Wireframe": "Trådmodell", "The 3D view is back to shaded.": "3D-vyn är tillbaka till skuggad.", "The 3D view is back to wireframe.": "3D-vyn är tillbaka till trådmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuell stil, röntgen, dimma, visningskvalitet, himmel och landskap, solen",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "IFC-klassen som dess element skrivs som (deras typ som …Type); elementet behåller sin roll i Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "IFC-klassen det skrivs som; det behåller sin roll, sina portar och sitt GlobalId i Lapin",
+  "· from its type": "· från dess typ",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "Klassens fördefinierade IFC-typ (USERDEFINED: namngiven av dess objekttyp)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Vad det är när den fördefinierade typen inte säger det (IFC:s ObjectType)",
+  "Back to its own class": "Tillbaka till egen klass",
+  "What it is (its object type)": "Vad det är (dess objekttyp)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Standardegenskaper som den nya klassen inte har togs bort (Ångra tar tillbaka dem).",
+  "Rename the parameter": "Byt namn på parametern",
+  "The parameter's new name": "Parameterns nya namn",
+  "The property set's new name (empty: Lapin_Parameters)": "Egenskapsuppsättningens nya namn (tomt: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Byt namn på egenskapsuppsättningen, eller flytta dess parametrar till en annan uppsättning",
+  "Set (Lapin_Parameters)": "Uppsättning (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Egenskapsuppsättningen den hamnar i: en av dess uppsättningar eller en ny egen (aldrig ”Pset_…”, IFC:s prefix)",
+  "Rename parameter": "Byt namn på parameter",
+  "Rename property set": "Byt namn på egenskapsuppsättning",
 };
 
 /** Phrases with a number or a name in them. */
@@ -19432,6 +19449,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Dess typ ”${m[1]}” anger klassen: ändra den på typen`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Skrivs igen som det är i sig (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} hittades.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} hittades, 22 eller nyare krävs.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

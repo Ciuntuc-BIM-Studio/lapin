@@ -19497,6 +19497,23 @@ export const HE: Record<string, string> = {
   "Shaded": "מוצלל", "Shaded with edges": "מוצלל עם קצוות", "Wireframe": "שלד תיל", "The 3D view is back to shaded.": "תצוגת התלת־ממד חזרה למוצלל.", "The 3D view is back to wireframe.": "תצוגת התלת־ממד חזרה לשלד תיל.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "תצוגה: סגנון חזותי, צילום רנטגן, ערפל, איכות תצוגה, שמיים ונוף, השמש",
   // The earth band a terrain's cut is drawn with in sections (decision 3882).
   "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "מחלקת ה-IFC שבה נכתבים הרכיבים שלו (הסוג שלהם כ-…Type); הרכיב שומר על תפקידו ב-Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "מחלקת ה-IFC שבה הוא נכתב; הוא שומר על תפקידו, היציאות וה-GlobalId שלו ב-Lapin",
+  "· from its type": "· מהסוג שלו",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "הסוג המוגדר מראש של המחלקה ב-IFC (USERDEFINED: נקרא לפי סוג האובייקט)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "מה הוא כשהסוג המוגדר מראש אינו אומר זאת (ObjectType של IFC)",
+  "Back to its own class": "חזרה למחלקה שלו",
+  "What it is (its object type)": "מה הוא (סוג האובייקט שלו)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "מאפיינים תקניים שאין למחלקה החדשה הוסרו (ביטול מחזיר אותם).",
+  "Rename the parameter": "שינוי שם הפרמטר",
+  "The parameter's new name": "השם החדש של הפרמטר",
+  "The property set's new name (empty: Lapin_Parameters)": "השם החדש של קבוצת המאפיינים (ריק: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "שינוי שם קבוצת המאפיינים, או העברת הפרמטרים שלה לקבוצה אחרת",
+  "Set (Lapin_Parameters)": "קבוצה (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "קבוצת המאפיינים שאליה הוא נכנס: אחת מהקבוצות שלו או קבוצה חדשה משלך (לעולם לא „Pset_…”, הקידומת של IFC)",
+  "Rename parameter": "שינוי שם פרמטר",
+  "Rename property set": "שינוי שם קבוצת מאפיינים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19530,6 +19547,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "מעל 0.3 אסור: חזק את המבנה.",
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `הסוג „${m[1]}” שלו קובע את המחלקה: שנו אותה בסוג`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `נכתב שוב כפי שהוא עצמו (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `נמצא Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `נמצא Node ${m[1]}, נדרשת גרסה 22 ומעלה.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

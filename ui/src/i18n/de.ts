@@ -13178,6 +13178,23 @@ export const DE: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Wie die Hinweislinie an dem Punkt endet, auf den sie zeigt; leer: wie ihr Textstil sagt (Verwalten → Zeichnungsstandards → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Schattiert", "Shaded with edges": "Schattiert mit Kanten", "Wireframe": "Drahtmodell", "The 3D view is back to shaded.": "Die 3D-Ansicht ist wieder schattiert.", "The 3D view is back to wireframe.": "Die 3D-Ansicht ist wieder ein Drahtmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Darstellung: visueller Stil, Röntgen, Nebel, Darstellungsqualität, Himmel und Landschaft, die Sonne",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Die IFC-Klasse, als die seine Elemente geschrieben werden (ihr Typ als …Type); das Element behält seine Rolle in Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Die IFC-Klasse, als die es geschrieben wird; es behält seine Rolle, Anschlüsse und GlobalId in Lapin",
+  "· from its type": "· von seinem Typ",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "Der vordefinierte IFC-Typ der Klasse (USERDEFINED: benannt durch seinen Objekttyp)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Was es ist, wenn sein vordefinierter Typ es nicht sagt (IFCs ObjectType)",
+  "Back to its own class": "Zurück zur eigenen Klasse",
+  "What it is (its object type)": "Was es ist (sein Objekttyp)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Standardeigenschaften, die die neue Klasse nicht kennt, wurden entfernt (Rückgängig holt sie zurück).",
+  "Rename the parameter": "Parameter umbenennen",
+  "The parameter's new name": "Der neue Name des Parameters",
+  "The property set's new name (empty: Lapin_Parameters)": "Der neue Name des Eigenschaftssatzes (leer: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Eigenschaftssatz umbenennen oder seine Parameter in einen anderen Satz verschieben",
+  "Set (Lapin_Parameters)": "Satz (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Der Eigenschaftssatz, in den er kommt: einer seiner Sätze oder ein neuer eigener (nie „Pset_…“, das Präfix von IFC)",
+  "Rename parameter": "Parameter umbenennen",
+  "Rename property set": "Eigenschaftssatz umbenennen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13215,6 +13232,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "über 0.3, nicht zulässig: das Tragwerk versteifen.",
 };
 export const DE_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Sein Typ „${m[1]}“ bestimmt seine Klasse: am Typ ändern`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Wieder so geschrieben, wie es selbst ist (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} gefunden.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} gefunden, 22 oder neuer erforderlich.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

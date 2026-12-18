@@ -13263,6 +13263,23 @@ export const PT_PT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Como a linha de chamada termina no ponto que indica; vazio: como diz o seu estilo de texto (Gerir → Padrões de desenho → Texto)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Sombreado", "Shaded with edges": "Sombreado com arestas", "Wireframe": "Estrutura de arame", "The 3D view is back to shaded.": "A vista 3D voltou a sombreado.", "The 3D view is back to wireframe.": "A vista 3D voltou a estrutura de arame.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Apresentação: estilo visual, raios X, nevoeiro, qualidade de apresentação, céu e paisagem, o sol",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "A classe IFC com que os seus elementos são escritos (o tipo deles como …Type); o elemento mantém a sua função no Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "A classe IFC com que é escrito; mantém a sua função, portas e GlobalId no Lapin",
+  "· from its type": "· do seu tipo",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "O tipo predefinido IFC da classe (USERDEFINED: designado pelo tipo de objeto)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "O que é quando o tipo predefinido não o diz (ObjectType do IFC)",
+  "Back to its own class": "Voltar à própria classe",
+  "What it is (its object type)": "O que é (o seu tipo de objeto)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "As propriedades normalizadas que a nova classe não tem foram removidas (Anular repõe-nas).",
+  "Rename the parameter": "Mudar o nome do parâmetro",
+  "The parameter's new name": "O novo nome do parâmetro",
+  "The property set's new name (empty: Lapin_Parameters)": "O novo nome do conjunto de propriedades (vazio: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Mudar o nome do conjunto de propriedades, ou mover os seus parâmetros para outro conjunto",
+  "Set (Lapin_Parameters)": "Conjunto (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "O conjunto de propriedades em que entra: um dos seus conjuntos ou um novo seu (nunca «Pset_…», o prefixo do IFC)",
+  "Rename parameter": "Mudar o nome do parâmetro",
+  "Rename property set": "Mudar o nome do conjunto de propriedades",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13299,6 +13316,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "acima de 0.3, não admitido: rigidifica a estrutura.",
 };
 export const PT_PT_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `O tipo «${m[1]}» define a classe: altere-a no tipo`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Escrito de novo tal como é por si (${m[1]})`],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Esticado: ${m[1]} movidos, ${m[2]} remodelados, ${m[3]} deixados como estavam (não é possível esticá-los)`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Esticado: ${m[1]} movidos, ${m[2]} remodelados`],

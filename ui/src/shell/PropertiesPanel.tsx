@@ -33,6 +33,7 @@ import { HatchOriginSection } from '../modules/core/HatchOriginSection';
 import { ElementGraphicsSection } from '../modules/core/ElementGraphicsSection';
 import { hasHatchOrigin } from '../modules/core/hatchOrigin';
 import { ParamsSection } from './ParamsSection';
+import { IfcClassGroup, IfcClassSection } from './IfcClassSection';
 import { AxisFields } from './AxisFields';
 import { paramKey, sameKind, type Param } from './params';
 import { filterSets, importedSets } from './ifcProperties';
@@ -428,6 +429,8 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
                   <div className="pad"><TypeMarkField typeId={type.id} /></div>
                   {TypeFields && <TypeFields type={type} node={node} />}
                   <ClassificationSection node={type} ids={() => [type.id]} />
+                  {/* The type's IFC class (forum topic 451, Mike's point 1): its elements are written as it. */}
+                  <IfcClassSection node={type} />
                   <ParamsSection node={type} ids={() => [type.id]} shadowed={new Set(((Array.isArray(node.props.params) ? node.props.params : []) as unknown as Param[]).map(paramKey))} />
                 </Group>
               )}
@@ -454,6 +457,8 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             <div data-props-tab="data" id={`props-pane-data-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-data-${node.id}`} className={tab === 'data' ? 'props-pane' : 'props-pane props-pane-hidden'}>
               {layout && <DescriptorGroups tab="data" node={node} layout={layout} sections={sections} fields={dimFields} />}
               {dataSections.filter(unplaced).map(renderSection)}
+              {/* Its IFC class, predefined type and object type, where its module lets them be chosen (forum topic 451, Mike's point 1). */}
+              {node.editable && <IfcClassGroup node={node} />}
               {node.editable && <Group id="params" label="Parameters"><ParamsSection node={node} /></Group>}
               {/* The codes of the classification systems the project holds (docs/plan-user-extensibility.md §7.3). */}
               {node.editable && node.type !== 'IfcProject' && <Group id="classification" label="Classification"><ClassificationSection node={node} /></Group>}
