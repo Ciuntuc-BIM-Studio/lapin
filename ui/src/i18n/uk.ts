@@ -19294,9 +19294,9 @@ export const UK: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Як виноска закінчується в точці, на яку вказує; порожньо: як задає її текстовий стиль (Керування → Стандарти оформлення → Текст)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Тонований", "Shaded with edges": "Тонований з ребрами", "Wireframe": "Каркас", "The 3D view is back to shaded.": "3D-вигляд знову тонований.", "The 3D view is back to wireframe.": "3D-вигляд знову каркасний.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Відображення: візуальний стиль, рентген, туман, якість відображення, небо і краєвид, сонце",
-  "Whole case": "Весь випадок",
-  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Зона групи випадку, в якій лежить навантаження; весь випадок: без зонного навантаження",
-  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Зони випадку з зонним навантаженням, через кому, напр. L, C, R",
+  "Whole case": "Все завантаження",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Зона групи завантаження, в якій лежить навантаження; все завантаження: без зонного навантаження",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Зони завантаження з зонним навантаженням, через кому, напр. L, C, R",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

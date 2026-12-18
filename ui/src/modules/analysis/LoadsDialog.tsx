@@ -53,6 +53,21 @@ export function LoadsDialog() {
   );
 }
 
+/** A case's zone group: committed on blur, and a rejected edit (a stranded load) reverts to the stored group. */
+function ZoneCell({ c }: { c: LoadCaseDto }) {
+  const [text, setText] = useState(c.zoneGroup.join(', '));
+  const stored = c.zoneGroup.join(',');
+  useEffect(() => { setText(c.zoneGroup.join(', ')); }, [c.id, stored]);
+  const commit = async () => {
+    const next = text.split(/[,\s]+/).map((z) => z.trim()).filter(Boolean);
+    if (next.join(',') !== stored) {
+      await execute('analysis.updateCase', { id: c.id, zoneGroup: next });
+      if (useSession.getState().error) setText(c.zoneGroup.join(', '));
+    }
+  };
+  return <input style={{ width: 96 }} value={text} aria-label="Zones" placeholder="L, C, R" onChange={(e) => setText(e.target.value)} onBlur={commit} />;
+}
+
 function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {
   const [name, setName] = useState('');
   const [type, setType] = useState<string>('VARIABLE_Q');
@@ -72,11 +87,7 @@ function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {
               <td><select value={c.actionSource} onChange={(e) => update(c.id, { actionSource: e.target.value })}>{ACTION_SOURCES.map((t) => <option key={t} value={t}>{ACTION_SOURCE_LABEL[t]}</option>)}</select></td>
               <td><select value={c.category ?? ''} onChange={(e) => update(c.id, { category: e.target.value || null })}>{caseCategoryKeys(c.actionType, usageKeys).map((k) => <option key={k} value={k}>{k === 'snow' ? 'Snow' : k === 'wind' ? 'Wind' : PERMANENT_KIND_LABEL[k] ?? (k || '(none)')}</option>)}</select></td>
               <td><PsiFields c={c} onChange={(psi) => update(c.id, { psi })} /></td>
-              <td><input key={c.id + c.zoneGroup.join(',')} style={{ width: 96 }} defaultValue={c.zoneGroup.join(', ')} aria-label="Zones" placeholder="L, C, R"
-                onBlur={(e) => {
-                  const next = e.target.value.split(/[,\s]+/).map((z) => z.trim()).filter(Boolean);
-                  if (next.join(',') !== c.zoneGroup.join(',')) update(c.id, { zoneGroup: next });
-                }} /></td>
+              <td><ZoneCell c={c} /></td>
               <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => void execute('analysis.removeCase', { id: c.id })}><Trash2 size={12} /></button></td>
             </tr>
           ))}

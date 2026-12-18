@@ -63,11 +63,11 @@ const point: ToolDef = {
   complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId, c.zone)); },
 };
 
-/** Create similar on a load: its tool with its value and case (the value as the bar shows it). */
+/** Create similar on a load: its tool with its value, case and zone (the value as the bar shows it). */
 const likeLoad = (kind: 'area' | 'line' | 'point', tool: ToolDef) => (n: NodeDto) => {
   const p = useLoadPrefs.getState();
   const value = typeof n.props.value === 'number' ? String(Math.abs(n.props.value)) : p.values[kind];
-  useLoadPrefs.setState({ values: { ...p.values, [kind]: value }, caseId: typeof n.props.caseId === 'string' ? n.props.caseId : p.caseId });
+  useLoadPrefs.setState({ values: { ...p.values, [kind]: value }, caseId: typeof n.props.caseId === 'string' ? n.props.caseId : p.caseId, zone: typeof n.props.zone === 'string' ? n.props.zone : null });
   activate(tool);
 };
 

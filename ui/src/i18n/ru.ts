@@ -19294,9 +19294,9 @@ export const RU: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Как выноска заканчивается в точке, на которую указывает; пусто: как задаёт его текстовый стиль (Управление → Стандарты оформления → Текст)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Тонированный", "Shaded with edges": "Тонированный с рёбрами", "Wireframe": "Каркас", "The 3D view is back to shaded.": "3D-вид снова тонированный.", "The 3D view is back to wireframe.": "3D-вид снова каркасный.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Отображение: визуальный стиль, рентген, туман, качество отображения, небо и ландшафт, солнце",
-  "Whole case": "Весь случай",
-  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Зона группы случая, в которой лежит нагрузка; весь случай: без зонной нагрузки",
-  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Зоны случая с зонной нагрузкой, через запятую, напр. L, C, R",
+  "Whole case": "Всё загружение",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Зона группы загружения, в которой лежит нагрузка; всё загружение: без зонной нагрузки",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Зоны загружения с зонной нагрузкой, через запятую, напр. L, C, R",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
