@@ -132,7 +132,7 @@ function world(): Step {
 
 /** The project's reference planes, in the browser's order. */
 export const referencePlanes = (nodes: ReadonlyMap<string, NodeDto> = useSession.getState().nodes): NodeDto[] =>
-  [...nodes.values()].filter((n) => n.type === 'LapinView' && n.props.kind === 'plane');
+  [...nodes.values()].filter((n) => n.type === 'LapinView' && n.props.kind === 'plane' && n.props.free !== true);
 
 /** Named: one of the project's reference planes, by its name or its number in the list. */
 function named(): Step | null {

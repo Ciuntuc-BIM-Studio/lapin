@@ -13189,6 +13189,16 @@ export const ES: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Todos los planos de referencia están en uso: nada que purgar.",
   "on a face": "en una cara",
   "Remove ticked": "Quitar los marcados",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Alojado en",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Lo que sigue: un plano movido lleva lo dibujado en él; un plano en la cara de un elemento sigue al elemento",
+  "Free (a plane of its own)": "Libre (un plano propio)",
+  "Its face is not found: the plane stays where it was.": "Su cara no se encuentra: el plano se queda donde estaba.",
+  "hosting|Let go": "Soltar",
+  "It stays where it is and stops following (DISSOCIATE)": "Se queda donde está y deja de seguir (DISSOCIATE)",
+  "Host on…": "Alojar en…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Alójalo en una cara pulsada en la vista 3D o en un plano por su nombre (REHOST)",
+  "Host on": "Alojar en",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Entrada directa",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Entrada directa: la inferencia y los valores escritos de SketchUp en Línea, Rectángulo, Círculo y Desfase. Desactivada: solo las referencias y valores de la línea de comandos. Se guarda para este equipo.",
@@ -13210,6 +13220,23 @@ export const ES: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cómo termina la directriz en el punto que señala; vacío: como dice su estilo de texto (Gestionar → Normas de dibujo → Texto)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Sombreado", "Shaded with edges": "Sombreado con aristas", "Wireframe": "Alambre", "The 3D view is back to shaded.": "La vista 3D vuelve a sombreado.", "The 3D view is back to wireframe.": "La vista 3D vuelve a alambre.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visualización: estilo visual, rayos X, niebla, calidad de visualización, cielo y paisaje, el sol",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "La clase IFC con la que se escriben sus elementos (su tipo como …Type); el elemento conserva su función en Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "La clase IFC con la que se escribe; conserva su función, sus puertos y su GlobalId en Lapin",
+  "· from its type": "· de su tipo",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "El tipo predefinido IFC de la clase (USERDEFINED: nombrado por su tipo de objeto)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Lo que es cuando su tipo predefinido no lo dice (ObjectType de IFC)",
+  "Back to its own class": "Volver a su propia clase",
+  "What it is (its object type)": "Lo que es (su tipo de objeto)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Se quitaron las propiedades estándar que la nueva clase no admite (Deshacer las recupera).",
+  "Rename the parameter": "Cambiar el nombre del parámetro",
+  "The parameter's new name": "El nuevo nombre del parámetro",
+  "The property set's new name (empty: Lapin_Parameters)": "El nuevo nombre del conjunto de propiedades (vacío: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Cambiar el nombre del conjunto de propiedades, o mover sus parámetros a otro conjunto",
+  "Set (Lapin_Parameters)": "Conjunto (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "El conjunto de propiedades al que va: uno de sus conjuntos o uno nuevo propio (nunca «Pset_…», el prefijo de IFC)",
+  "Rename parameter": "Cambiar nombre de parámetro",
+  "Rename property set": "Cambiar nombre de conjunto de propiedades",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13247,6 +13274,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "por encima de 0.3, no se admite: rigidiza la estructura.",
 };
 export const ES_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Su tipo «${m[1]}» dice su clase: cámbiela en el tipo`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Escrito de nuevo como es por sí mismo (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} encontrado.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} encontrado, se necesita 22 o posterior.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

@@ -13184,6 +13184,16 @@ export const DA: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Alle referenceplaner er i brug: intet at rydde.",
   "on a face": "på en flade",
   "Remove ticked": "Fjern afkrydsede",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Værtsbundet til",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Det, den følger: et flyttet plan tager det med, der er tegnet på det; et plan på et elements flade følger elementet",
+  "Free (a plane of its own)": "Fri (sit eget plan)",
+  "Its face is not found: the plane stays where it was.": "Dens flade findes ikke: planet bliver, hvor det var.",
+  "hosting|Let go": "Slip",
+  "It stays where it is and stops following (DISSOCIATE)": "Den bliver, hvor den er, og holder op med at følge (DISSOCIATE)",
+  "Host on…": "Bind til…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Bind den til en flade klikket i 3D-visningen eller til et plan ved dets navn (REHOST)",
+  "Host on": "Bind til",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Direkte input",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direkte input: SketchUps inferens og indtastede værdier på Linje, Rektangel, Cirkel og Forskyd. Fra: kun kommandolinjens fangster og værdier. Gemmes for denne computer.",
@@ -13205,6 +13215,23 @@ export const DA: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hvordan henvisningslinjen ender ved det punkt, den viser; tom: som dens tekststil siger (Administrer → Tegningsstandarder → Tekst)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skygget", "Shaded with edges": "Skygget med kanter", "Wireframe": "Trådmodel", "The 3D view is back to shaded.": "3D-visningen er tilbage til skygget.", "The 3D view is back to wireframe.": "3D-visningen er tilbage til trådmodel.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuel stil, røntgen, tåge, visningskvalitet, himmel og landskab, solen",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "IFC-klassen, som dens elementer skrives som (deres type som …Type); elementet beholder sin rolle i Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "IFC-klassen, det skrives som; det beholder sin rolle, sine porte og sit GlobalId i Lapin",
+  "· from its type": "· fra dens type",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "Klassens foruddefinerede IFC-type (USERDEFINED: navngivet ved dens objekttype)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Hvad det er, når den foruddefinerede type ikke siger det (IFC's ObjectType)",
+  "Back to its own class": "Tilbage til egen klasse",
+  "What it is (its object type)": "Hvad det er (dets objekttype)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Standardegenskaber, som den nye klasse ikke har, blev fjernet (Fortryd bringer dem tilbage).",
+  "Rename the parameter": "Omdøb parameteren",
+  "The parameter's new name": "Parameterens nye navn",
+  "The property set's new name (empty: Lapin_Parameters)": "Egenskabssættets nye navn (tomt: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Omdøb egenskabssættet, eller flyt dets parametre til et andet sæt",
+  "Set (Lapin_Parameters)": "Sæt (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Egenskabssættet, den kommer i: et af dets sæt eller et nyt af dine egne (aldrig „Pset_…“, IFC's præfiks)",
+  "Rename parameter": "Omdøb parameter",
+  "Rename property set": "Omdøb egenskabssæt",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13242,6 +13269,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
 };
 export const DA_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Dets type „${m[1]}“ bestemmer klassen: skift den på typen`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Skrevet igen, som det selv er (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} fundet.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} fundet, 22 eller nyere kræves.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

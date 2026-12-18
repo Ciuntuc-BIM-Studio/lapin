@@ -13143,6 +13143,16 @@ export const RO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Toate planurile de referință sunt folosite: nimic de curățat.",
   "on a face": "pe o față",
   "Remove ticked": "Șterge bifatele",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Găzduit pe",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Ce urmează: un plan mutat ia cu el ce e desenat pe el; un plan pe fața unui element urmează elementul",
+  "Free (a plane of its own)": "Liber (un plan al lui)",
+  "Its face is not found: the plane stays where it was.": "Fața lui nu mai e găsită: planul rămâne unde era.",
+  "hosting|Let go": "Eliberează",
+  "It stays where it is and stops following (DISSOCIATE)": "Rămâne unde e și nu mai urmează (DISSOCIATE)",
+  "Host on…": "Găzduiește pe…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Găzduiește-l pe o față aleasă în vederea 3D sau pe un plan după nume (REHOST)",
+  "Host on": "Găzduiește pe",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Introducere directă",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Introducere directă: inferența și valorile tastate ale lui SketchUp pe Linie, Dreptunghi, Cerc și Decalare. Oprită: doar capturile și valorile liniei de comandă. Păstrată pentru acest calculator.",
@@ -13164,6 +13174,23 @@ export const RO: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cum se termină indicatorul în punctul arătat; gol: cum spune stilul de text (Gestionare → Standarde de desen → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Umbrit", "Shaded with edges": "Umbrit cu muchii", "Wireframe": "Schelet", "The 3D view is back to shaded.": "Vederea 3D e înapoi la umbrit.", "The 3D view is back to wireframe.": "Vederea 3D e înapoi la schelet.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Afișare: stil vizual, raze X, ceață, calitatea afișării, cer și peisaj, soarele",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Clasa IFC în care sunt scrise elementele lui (tipul lor ca …Type); elementul își păstrează rolul în Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Clasa IFC în care e scris; își păstrează rolul, porturile și GlobalId-ul în Lapin",
+  "· from its type": "· de la tipul lui",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "Tipul predefinit IFC al clasei (USERDEFINED: numit prin tipul de obiect)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Ce este atunci când tipul predefinit nu o spune (ObjectType din IFC)",
+  "Back to its own class": "Înapoi la clasa proprie",
+  "What it is (its object type)": "Ce este (tipul de obiect)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Proprietățile standard pe care noua clasă nu le are au fost șterse (Anulează le aduce înapoi).",
+  "Rename the parameter": "Redenumește parametrul",
+  "The parameter's new name": "Noul nume al parametrului",
+  "The property set's new name (empty: Lapin_Parameters)": "Noul nume al setului de proprietăți (gol: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Redenumește setul de proprietăți sau mută-i parametrii în alt set",
+  "Set (Lapin_Parameters)": "Set (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Setul de proprietăți în care intră: unul dintre seturile lui sau unul nou, al tău (niciodată „Pset_…”, prefixul IFC)",
+  "Rename parameter": "Redenumire parametru",
+  "Rename property set": "Redenumire set de proprietăți",
 };
 
 /** Phrases with a number or a name in them. */
@@ -13199,6 +13226,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Tipul lui „${m[1]}” îi dă clasa: schimb-o pe tip`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Scris din nou cum e el însuși (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} găsit.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} găsit, e nevoie de 22 sau mai nou.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

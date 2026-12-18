@@ -19344,6 +19344,16 @@ export const RU: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Все опорные плоскости используются: удалять нечего.",
   "on a face": "на грани",
   "Remove ticked": "Удалить отмеченные",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Привязан к",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "За чем следует: перемещённая плоскость несёт то, что на ней начерчено; плоскость на грани элемента следует за элементом",
+  "Free (a plane of its own)": "Свободно (своя плоскость)",
+  "Its face is not found: the plane stays where it was.": "Его грань не найдена: плоскость остаётся на месте.",
+  "hosting|Let go": "Отпустить",
+  "It stays where it is and stops following (DISSOCIATE)": "Остаётся на месте и перестаёт следовать (DISSOCIATE)",
+  "Host on…": "Привязать к…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Привязать к грани, выбранной в 3D-виде, или к плоскости по имени (REHOST)",
+  "Host on": "Привязать к",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Прямой ввод",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямой ввод: привязки-подсказки и вводимые значения SketchUp для линии, прямоугольника, окружности и смещения. Выключен: только привязки и значения командной строки. Сохраняется для этого компьютера.",
@@ -19365,6 +19375,23 @@ export const RU: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Как выноска заканчивается в точке, на которую указывает; пусто: как задаёт его текстовый стиль (Управление → Стандарты оформления → Текст)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Тонированный", "Shaded with edges": "Тонированный с рёбрами", "Wireframe": "Каркас", "The 3D view is back to shaded.": "3D-вид снова тонированный.", "The 3D view is back to wireframe.": "3D-вид снова каркасный.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Отображение: визуальный стиль, рентген, туман, качество отображения, небо и ландшафт, солнце",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Класс IFC, в котором записываются его элементы (их тип — как …Type); элемент сохраняет свою роль в Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Класс IFC, в котором он записывается; он сохраняет роль, порты и GlobalId в Lapin",
+  "· from its type": "· от его типа",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "Предопределённый тип IFC класса (USERDEFINED: назван по типу объекта)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Что это, когда предопределённый тип этого не говорит (ObjectType в IFC)",
+  "Back to its own class": "Вернуть собственный класс",
+  "What it is (its object type)": "Что это (тип объекта)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Стандартные свойства, которых нет у нового класса, удалены (Отменить вернёт их).",
+  "Rename the parameter": "Переименовать параметр",
+  "The parameter's new name": "Новое имя параметра",
+  "The property set's new name (empty: Lapin_Parameters)": "Новое имя набора свойств (пусто: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Переименовать набор свойств или перенести его параметры в другой набор",
+  "Set (Lapin_Parameters)": "Набор (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Набор свойств, в который он попадает: один из его наборов или новый собственный (никогда «Pset_…», это префикс IFC)",
+  "Rename parameter": "Переименование параметра",
+  "Rename property set": "Переименование набора свойств",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -19407,6 +19434,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Его тип «${m[1]}» задаёт класс: измените его в типе`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Снова записан таким, какой он есть сам (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Найден Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Найден Node ${m[1]}, нужна версия 22 или новее.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

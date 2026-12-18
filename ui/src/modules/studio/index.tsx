@@ -31,6 +31,9 @@ import { editSketch } from './sketch';
 import { FeatureCard, featureFieldKeys, takeUpTo } from './FeatureCard';
 import { OperationsCard, hasTools } from './OperationsCard';
 import { RefPlaneSection } from './RefPlaneSection';
+import { HostedSection, showsHosting } from './HostedSection';
+// DISSOCIATE and REHOST, the words of hosted or free (decision 3802).
+import '../../viewport/hosting';
 import { editPart, finishPart, isEditable, partPanels, registerEditMode } from './editMode';
 import { EditPartSection, PartPlane3D, PartTreePanel } from './PartTree';
 import { PartFlex3D, PartParamsPanel, PublishedParamsSection } from './PartParams';
@@ -991,6 +994,8 @@ const studio: LapinModule = {
     { id: 'studioDome', label: 'Dome', classes: [DOME_CLASS], component: DomeSection },
     { id: 'studioFeature', label: 'Studio', classes: SOLID_CLASSES, component: FeatureCard, fieldKeys: featureFieldKeys },
     { id: 'studioRefPlane', label: 'Reference plane', classes: ['LapinView'], component: RefPlaneSection },
+    // Hosted or free (decision 3802): what it follows, Let go, Host on…; a drafted shape, a solid, a plane, a linked element.
+    { id: 'studioHosted', label: 'Hosted on', classes: ['*'], shows: showsHosting, component: HostedSection },
     // Any element some solid cuts, unites or intersects: those solids listed, selectable even when never drawn.
     { id: 'studioOperations', label: 'Boolean', classes: ['*'], shows: hasTools, component: OperationsCard },
   ],

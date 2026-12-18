@@ -91,6 +91,12 @@ export function lookOf(material: NodeDto | undefined): Look {
   };
 }
 
+/**
+ * Whether a material's faces draw their edges in the 3D (GitHub issue #238): not when it is wholly transparent (an air gap
+ * between two leaves of brick), whose faces are not seen, so neither are their outlines.
+ */
+export const edgesShown = (material: NodeDto | undefined): boolean => lookOf(material).transparency < 1;
+
 /** Box-projected coordinates turned by a rotation (degrees), as the engine's exports turn them (MeshScene.BoxUv). */
 export function rotateUv(u: number, v: number, degrees: number): [number, number] {
   if (!degrees) return [u, v];

@@ -802,6 +802,9 @@ public sealed partial class Session
         return sets;
     }
 
+    /// <summary>How level a cap's face is to be drawn as a plan's cut: its normal's vertical share (as the caps' hatch lays it).</summary>
+    const double LevelCap = 0.9;
+
     /// <summary>
     /// The caps a section seen in 3D closes the cut elements with
     /// (<see cref="SectionCaps"/>): for every built part the planes cut, the
@@ -809,8 +812,8 @@ public sealed partial class Session
     /// their outlines less the seams where one material goes on from one
     /// element into another (the 2D sections' rule). <paramref name="lift"/>
     /// moves them into the kept side, so the renderer's own clipping keeps them.
-    /// <paramref name="drawing"/>: as a sheet draws the cut, each cap with its material's section
-    /// fill and hatch, the hatch at 1:<paramref name="scale"/>.
+    /// <paramref name="drawing"/>: as a sheet draws the cut, each cap with its material's fill and hatch (a
+    /// level cap its Cut (plan) graphics, an upright one its Cut (section)), the hatch at 1:<paramref name="scale"/>.
     /// </summary>
     /// <param name="fine">The bodies as a 3D view at LOD 400 draws them (decision 415), so the caps close them.</param>
     /// <param name="maquette">The plants as a 3D view in the vegetation's maquette style draws them (decision 818).</param>
@@ -856,37 +859,57 @@ public sealed partial class Session
                 seamKeys.Add(Views.SeamKeyOf(_store, g.Parts[i].Material, cls, keys));
             }
         }
-        var (caps, faces) = SectionCaps.MakeWithFaces(solids, planes, seamKeys, lift);
         var byNode = new Dictionary<string, List<CapPart>>();
-        var patterns = drawing ? DraftingResources.Patterns(_store) : null;
+        List<CapPart> PartsOf(string id)
+        {
+            if (!byNode.TryGetValue(id, out var list)) { byNode[id] = list = []; result.Add(new CapItem(id, list)); }
+            return list;
+        }
+        if (!drawing)
+        {
+            var caps = SectionCaps.Make(solids, planes, seamKeys, lift);
+            for (var k = 0; k < caps.Length; k++)
+            {
+                var m = caps[k];
+                if (m.Indices.Length == 0) continue;
+                var (id, part, gp) = owners[k];
+                PartsOf(id).Add(new CapPart(part, gp.Color, gp.Material, m.Positions, m.Normals, m.Indices, m.Edges));
+            }
+            return result;
+        }
+        // Drawn as a sheet draws the cut: a level cap as a plan's (its material's Cut (plan) graphics), an upright one as a
+        // section's (GitHub issue #244: the box's level face took the section's hatch); a part cut by both, each face its own.
+        var grouped = SectionCaps.MakeGrouped(solids, planes, n => Math.Abs(n.Z) >= LevelCap ? 1 : 0, seamKeys, lift);
+        var cuts = new List<(int Owner, int Group, TriMesh Mesh, List<CapFace> Faces)>();
+        for (var k = 0; k < grouped.Length; k++)
+            foreach (var (g, mesh, fs) in grouped[k])
+                if (mesh.Indices.Length > 0) cuts.Add((k, g, mesh, fs));
+        var patterns = DraftingResources.Patterns(_store);
         var standard = MaterialStandards.Of(_store);
         // The types' layers' own graphics (decision 758), when any gives them: each element's layers read once.
-        var layerLooks = drawing && LayerGraphics.Any(_store) ? new Dictionary<string, IReadOnlyList<LayerBand>?>() : null;
-        var looks = new ResolvedMaterial?[caps.Length];
-        for (var k = 0; k < caps.Length && drawing; k++)
+        var layerLooks = LayerGraphics.Any(_store) ? new Dictionary<string, IReadOnlyList<LayerBand>?>() : null;
+        var looks = new ResolvedMaterial?[cuts.Count];
+        for (var c = 0; c < cuts.Count; c++)
         {
-            if (caps[k].Indices.Length == 0) continue;
-            var (id, _, gp) = owners[k];
+            var (id, _, gp) = owners[cuts[c].Owner];
+            var kind = cuts[c].Group == 1 ? "plan" : "section";
             // At the drawing's scale, its step by scale (decision 680).
-            var look = MaterialGraphics.Resolve(gp.Material == null ? null : _store.Get(gp.Material), "section", gp.Material != null && _store.Get(gp.Material) == null && !GlobalId.IsValid(gp.Material) ? gp.Material : null, scale: scale, standard: standard);
+            var look = MaterialGraphics.Resolve(gp.Material == null ? null : _store.Get(gp.Material), kind, gp.Material != null && _store.Get(gp.Material) == null && !GlobalId.IsValid(gp.Material) ? gp.Material : null, scale: scale, standard: standard);
             if (layerLooks != null && gp.Material != null)
             {
                 if (!layerLooks.TryGetValue(id, out var own)) layerLooks[id] = own = LayerSets.DrawnBandsOf(_store, id);
                 look = LayerGraphics.Over(look, LayerGraphics.Of(own, gp.Key, gp.Material), scale)!;
             }
-            looks[k] = look;
+            looks[c] = look;
         }
         // The batts of caps on one plane laid together, so one material's batt turns the corners its caps share (as the drawings').
-        var batts = drawing ? CapBatts(faces, looks, owners.Select(x => x.Id).ToList(), seamKeys, patterns!, scale) : null;
-        for (var k = 0; k < caps.Length; k++)
+        var batts = CapBatts([.. cuts.Select(c => c.Faces)], looks, [.. cuts.Select(c => owners[c.Owner].Id)], [.. cuts.Select(c => seamKeys[c.Owner])], patterns, scale);
+        for (var c = 0; c < cuts.Count; c++)
         {
-            var m = caps[k];
-            if (m.Indices.Length == 0) continue;
-            var (id, part, gp) = owners[k];
-            if (!byNode.TryGetValue(id, out var list)) { byNode[id] = list = []; result.Add(new CapItem(id, list)); }
-            if (!drawing) { list.Add(new CapPart(part, gp.Color, gp.Material, m.Positions, m.Normals, m.Indices, m.Edges)); continue; }
-            var (fill, hatch) = CapHatch(faces[k], looks[k]!, patterns!, scale, batts!, k);
-            list.Add(new CapPart(part, gp.Color, gp.Material, m.Positions, m.Normals, m.Indices, m.Edges, fill, hatch));
+            var (id, part, gp) = owners[cuts[c].Owner];
+            var m = cuts[c].Mesh;
+            var (fill, hatch) = CapHatch(cuts[c].Faces, looks[c]!, patterns, scale, batts, c);
+            PartsOf(id).Add(new CapPart(part, gp.Color, gp.Material, m.Positions, m.Normals, m.Indices, m.Edges, fill, hatch));
         }
         return result;
     }

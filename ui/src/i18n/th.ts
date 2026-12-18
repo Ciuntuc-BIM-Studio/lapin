@@ -19366,6 +19366,16 @@ export const TH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ระนาบอ้างอิงทั้งหมดกำลังใช้งาน: ไม่มีอะไรให้ล้าง.",
   "on a face": "บนผิว",
   "Remove ticked": "ลบที่เลือก",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ยึดอยู่กับ",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "สิ่งที่มันติดตาม: ระนาบที่ถูกย้ายจะพาสิ่งที่วาดบนมันไปด้วย; ระนาบบนผิวของชิ้นส่วนจะติดตามชิ้นส่วนนั้น",
+  "Free (a plane of its own)": "อิสระ (ระนาบของมันเอง)",
+  "Its face is not found: the plane stays where it was.": "ไม่พบผิวของมัน: ระนาบยังอยู่ที่เดิม.",
+  "hosting|Let go": "ปล่อย",
+  "It stays where it is and stops following (DISSOCIATE)": "มันอยู่ที่เดิมและเลิกติดตาม (DISSOCIATE)",
+  "Host on…": "ยึดกับ…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "ยึดกับผิวที่คลิกในมุมมอง 3D หรือกับระนาบตามชื่อ (REHOST)",
+  "Host on": "ยึดกับ",
   // Direct input (decision 3800, stage U3).
   "Direct input": "การป้อนโดยตรง",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "การป้อนโดยตรง: การอนุมานและค่าที่พิมพ์แบบ SketchUp กับเส้น สี่เหลี่ยมผืนผ้า วงกลม และออฟเซ็ต ปิด: ใช้เฉพาะการจับและค่าของบรรทัดคำสั่ง จดจำไว้สำหรับคอมพิวเตอร์เครื่องนี้.",
@@ -19387,6 +19397,23 @@ export const TH: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "เส้นชี้จบอย่างไรที่จุดที่มันชี้; ว่าง: ตามที่สไตล์ข้อความของมันกำหนด (จัดการ → มาตรฐานการเขียนแบบ → ข้อความ)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "แรเงา", "Shaded with edges": "แรเงาพร้อมขอบ", "Wireframe": "โครงลวด", "The 3D view is back to shaded.": "มุมมอง 3D กลับเป็นแบบแรเงาแล้ว.", "The 3D view is back to wireframe.": "มุมมอง 3D กลับเป็นแบบโครงลวดแล้ว.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "การแสดงผล: รูปแบบภาพ, เอกซเรย์, หมอก, คุณภาพการแสดงผล, ท้องฟ้าและทิวทัศน์, ดวงอาทิตย์",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "คลาส IFC ที่องค์ประกอบของมันถูกเขียนเป็น (ชนิดของพวกมันเป็น …Type) องค์ประกอบยังคงบทบาทของมันใน Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "คลาส IFC ที่มันถูกเขียนเป็น ยังคงบทบาท พอร์ต และ GlobalId ใน Lapin",
+  "· from its type": "· จากชนิดของมัน",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "ชนิดที่กำหนดไว้ล่วงหน้าของ IFC สำหรับคลาส (USERDEFINED: ตั้งชื่อด้วยชนิดวัตถุ)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "มันคืออะไร เมื่อชนิดที่กำหนดไว้ล่วงหน้าไม่ได้บอก (ObjectType ของ IFC)",
+  "Back to its own class": "กลับไปใช้คลาสของมันเอง",
+  "What it is (its object type)": "มันคืออะไร (ชนิดวัตถุของมัน)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "ลบคุณสมบัติมาตรฐานที่คลาสใหม่ไม่รองรับแล้ว (เลิกทำ จะนำกลับมา).",
+  "Rename the parameter": "เปลี่ยนชื่อพารามิเตอร์",
+  "The parameter's new name": "ชื่อใหม่ของพารามิเตอร์",
+  "The property set's new name (empty: Lapin_Parameters)": "ชื่อใหม่ของชุดคุณสมบัติ (ว่าง: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "เปลี่ยนชื่อชุดคุณสมบัติ หรือย้ายพารามิเตอร์ของมันไปยังชุดอื่น",
+  "Set (Lapin_Parameters)": "ชุด (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "ชุดคุณสมบัติที่มันอยู่: หนึ่งในชุดของมัน หรือชุดใหม่ของคุณเอง (ห้ามขึ้นต้นด้วย „Pset_…” ซึ่งเป็นคำนำหน้าของ IFC)",
+  "Rename parameter": "เปลี่ยนชื่อพารามิเตอร์",
+  "Rename property set": "เปลี่ยนชื่อชุดคุณสมบัติ",
 };
 
 /** Phrases with a number or a name in them. */
@@ -19422,6 +19449,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `ชนิด „${m[1]}” ของมันกำหนดคลาส: เปลี่ยนที่ชนิด`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `เขียนใหม่ตามที่มันเป็นเอง (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `พบ Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `พบ Node ${m[1]} ต้องใช้เวอร์ชัน 22 หรือใหม่กว่า.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

@@ -27,7 +27,7 @@ Ce lași nesetat vine de la standardul materialului, apoi din nume, ca până ac
 - **Alte modele de izolație** se pot alege din lista hașurilor (niciunul nu e dat de numele unui material; vata minerală rămâne BATT, EPS, XPS și PIR RIGID): FOAMBOARD (o grilă de cercuri), REFLECTIVE (rânduri de zigzaguri), BLANKET (o rețea deasă de romburi), FIBERGLASS (rânduri de solzi), BLOWNIN (un fagure), RIGIDFOAM (pătrate rotunjite cu mici romburi la colțuri), ACOUSTIC (rânduri întrepătrunse de ovale ascuțite), RIGIDFIBER (benzi de linii încrucișate la unghiuri mici) și COTTONFIBER (o rețea de lentile lungi). Scara le dă mărimea, ca oricărei hașuri. Cercurile din FOAMBOARD și pătratele și romburile din RIGIDFOAM se desenează întregi sau deloc unde se termină stratul, niciodată tăiate pe jumătate.
 - **Culoare**: automată e culoarea categoriei.
 - **Grosime, mm**: lățimea liniilor hașurii pe hârtie, din seria ISO (0,13; 0,18; 0,25; 0,35; 0,5; 0,7; 1,0) sau orice valoare de la 0,05 la 5. Are prioritate față de **Peniță**.
-- **Tip de linie**: întrerupt, punctat sau unul al tău.
+- **Tip de linie**: continuă, întrerupt, punctat sau unul al tău; **implicit** scoate din nou tipul de linie propriu al materialului.
 - **Opacitate** și **Halftone**: hașura într-o nuanță mai deschisă, ca fundal.
 
 ![Fiecare strat, pornit de pe fața exterioară](shots/material-graphics-layer-face.webp)

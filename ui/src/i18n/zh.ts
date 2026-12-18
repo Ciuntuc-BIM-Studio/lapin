@@ -13182,6 +13182,16 @@ export const ZH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "所有参照平面都在使用中：无需清除。",
   "on a face": "在面上",
   "Remove ticked": "删除已勾选",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "宿主于",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "跟随对象：移动平面会带动其上绘制的内容；位于构件表面的平面会跟随该构件",
+  "Free (a plane of its own)": "自由（自有平面）",
+  "Its face is not found: the plane stays where it was.": "找不到其表面：平面留在原处。",
+  "hosting|Let go": "释放",
+  "It stays where it is and stops following (DISSOCIATE)": "保持原位并停止跟随（DISSOCIATE）",
+  "Host on…": "宿主到…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "将其宿主到在 3D 视图中点击的表面，或按名称指定的平面（REHOST）",
+  "Host on": "宿主到",
   // Direct input (decision 3800, stage U3).
   "Direct input": "直接输入",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "直接输入：在直线、矩形、圆和偏移上使用 SketchUp 的推断和键入值。关闭时：只用命令行的捕捉和数值。保存在这台电脑上。",
@@ -13203,6 +13213,23 @@ export const ZH: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引线在所指点处如何结束；留空：按其文字样式（管理 → 绘图标准 → 文字）",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "着色", "Shaded with edges": "带边着色", "Wireframe": "线框", "The 3D view is back to shaded.": "3D 视图已恢复为着色。", "The 3D view is back to wireframe.": "3D 视图已恢复为线框。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "显示：视觉样式、X 光、雾、显示质量、天空和景观、太阳",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "其元素写出时所用的 IFC 类（其类型为 …Type）；元素在 Lapin 中保留其角色",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "写出时所用的 IFC 类；在 Lapin 中保留其角色、端口和 GlobalId",
+  "· from its type": "· 来自其类型",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "该类的 IFC 预定义类型（USERDEFINED：以其对象类型命名）",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "预定义类型未说明时它是什么（IFC 的 ObjectType）",
+  "Back to its own class": "恢复其自身的类",
+  "What it is (its object type)": "它是什么（其对象类型）",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "已移除新类不包含的标准属性（撤销可恢复）。",
+  "Rename the parameter": "重命名参数",
+  "The parameter's new name": "参数的新名称",
+  "The property set's new name (empty: Lapin_Parameters)": "属性集的新名称（留空：Lapin_Parameters）",
+  "Rename the property set, or move its parameters into another set": "重命名属性集，或将其参数移到另一个属性集",
+  "Set (Lapin_Parameters)": "属性集（Lapin_Parameters）",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "其所属的属性集：现有属性集之一，或您自己的新属性集（不得以“Pset_…”开头，那是 IFC 的前缀）",
+  "Rename parameter": "重命名参数",
+  "Rename property set": "重命名属性集",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -13237,6 +13264,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `其类型“${m[1]}”决定其类：请在类型上更改`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `重新按其自身写出（${m[1]}）`],
   [/^Node (.+) found\.$/, (m) => `已找到 Node ${m[1]}。`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `已找到 Node ${m[1]}，需要 22 或更新版本。`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
