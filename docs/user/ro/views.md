@@ -503,6 +503,18 @@ Fiecare schimbare e un singur pas de anulare: desenarea unei chemări face chema
 
 ![Un plan cu o chemare de detaliu pe colțul unui perete și detaliul la 1:20 lângă el](shots/callout.webp)
 
+## Vederi de desen
+
+Unele desene nu țin de niciun nivel: o secțiune tip prin perete, nasul unei trepte, șorțul unui atic, o notă standard. O **vedere de desen** e un spațiu de desen al ei pentru ele, separat de orice nivel și de model, ca vederile de desen (drafting views) din Revit: ce desenezi în ea e tot ce arată. Faci una cu **+** de lângă **Vederi de desen** în browserul proiectului (sub fiecare set) sau cu **Vedere → Vedere de desen**: se numește *Drafting view 1*, *Drafting view 2*… (o redenumești ca pe orice vedere, F2 sau clic dreapta → **Redenumește**), e desenată la 1:20 până alegi altă scară și se deschide imediat.
+
+- **Desenezi în ea.** Toate uneltele Desen și Adnotare merg acolo ca într-un plan: linii, polilinii, arce, hașuri și umpluturi, texte, cote, simboluri și tabele. **Fișier → Importă** aduce în ea un DXF, un PDF sau o imagine, ca să desenezi peste ele sau să le păstrezi cum sunt.
+- **Scara ei.** Alegătorul de scară din capul vederii o stabilește, ca la orice vedere; textele, cotele și tipurile de linie o urmează, la fel și planșa pe care e pusă.
+- **Pe o planșă.** O tragi din browserul proiectului pe o planșă sau clic dreapta → **Pune pe planșă…**: primește un cadru, un titlu și un număr ca orice vedere (vezi [Planșe](sheets.md)). Motorul o desenează, așa că planșa, PDF-ul și DXF-ul ei o tipăresc cum o arată vederea.
+- **O chemare trimite la ea.** Lista **Trimite la** a unei chemări de detaliu oferă vederile de desen: capătul chemării scrie atunci numărul și planșa vederii de desen (vezi [Chemări de detaliu](#chemari-de-detaliu)).
+- **O copiezi sau o ștergi.** Clic dreapta → **Duplică cu adnotări** o copiază cu tot ce e desenat în ea; **Duplică vederea (setările ei)** face una goală cu setările ei. Când o ștergi, pleacă și ce ai desenat în ea, într-un singur pas de anulare; o vedere de desen pusă pe o planșă se scoate întâi de pe planșă, ca orice vedere.
+
+Crearea uneia e un singur pas de anulare. Vederile de desen sunt separate de **Referințe** (desene arătate sub sau peste planuri): acelea rămân în grupul lor din browserul proiectului.
+
 ## Ce arată o vedere
 
 Tabul **Vedere** setează ce arată vederea din față și cum arată.

@@ -34,6 +34,11 @@ export const SV: Record<string, string> = {
   "Undo steps kept": "Ångrasteg som sparas",
   "All (no limit)": "Alla (ingen gräns)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Alla som standard: varje ändring sedan projektet öppnades kan ångras. En gräns tar bort de äldsta stegen utöver den och frigör minnet de använder; ändringarna stannar i modellen. Pilen bredvid Ångra och Gör om listar stegen med namn: ett klick på ett tar det och alla steg ovanför det i listan på en gång. En delad session sparar alla steg.",
+  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  "Drafting views": "Ritvyer",
+  "Drafting view": "Ritvy",
+  "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "En ny ritvy: ett eget ritutrymme, skilt från alla våningsplan, för detaljer ritade för hand",
+  "A new drafting view: draw a detail in it with the Draft and Annotate tools, then place it on a sheet.": "En ny ritvy: rita en detalj i den med verktygen Rita och Annotera och placera den sedan på ett ark.",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Fortsätt dragning",
   "Next point [Arc/Undo], Enter to finish": "Nästa punkt [Båge/Ångra], Enter för att avsluta",

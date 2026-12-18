@@ -10,8 +10,12 @@
 import type { NodeDto } from '../engine/protocol';
 import { productInfo } from '../platform/brand';
 
-/** `site`: a site plan or a location plan, listed under the browser's Site rather than in the sets. */
-export type ItemKind = 'plan' | 'section' | 'elevation' | 'plane' | '3d' | 'sheet' | 'schedule' | 'profile' | 'site';
+/**
+ * `site`: a site plan or a location plan, listed under the browser's Site rather than in the sets. `drafting`: a drafting view
+ * (forum topic 548, decision PLACEHOLDER-DRAFTVIEW), a drawing space apart from every level; a reference, though drafting too,
+ * is listed under References and is not an item.
+ */
+export type ItemKind = 'plan' | 'section' | 'elevation' | 'plane' | 'drafting' | '3d' | 'sheet' | 'schedule' | 'profile' | 'site';
 
 export interface SetFilter {
   disciplines?: string[];
@@ -44,7 +48,7 @@ export interface SetGroup { set: BrowserSet | null; items: BrowserItem[] }
 /** The product's disciplines (products/<id>.json), else architecture, structure and MEP; the first is a view's when it names none. */
 export const DISCIPLINES: string[] = productInfo.disciplines?.length ? productInfo.disciplines : ['Architecture', 'Structure', 'MEP'];
 export const DEFAULT_DISCIPLINE = DISCIPLINES[0];
-export const KINDS: ItemKind[] = ['plan', 'section', 'elevation', 'plane', '3d', 'sheet', 'schedule', 'profile'];
+export const KINDS: ItemKind[] = ['plan', 'section', 'elevation', 'plane', 'drafting', '3d', 'sheet', 'schedule', 'profile'];
 export const DEFAULT_SETS: BrowserSet[] = DISCIPLINES.map((d) => ({ id: d.toLowerCase(), name: d, filter: { disciplines: [d] } }));
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -92,10 +96,14 @@ export function paramsOf(node: NodeDto | null | undefined): Record<string, unkno
 const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
 const number = (v: unknown): number | null => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : null);
 
+/** Whether a view is a drafting view of the user's own (decision PLACEHOLDER-DRAFTVIEW): drafting, not a reference. */
+export const isDraftingView = (n: NodeDto | null | undefined): boolean => !!n && n.type === 'LapinView' && n.props.kind === 'drafting' && n.props.reference !== true;
+
 /** A view, sheet or schedule entity as an item; null for any other entity. */
 export function itemOf(node: NodeDto): BrowserItem | null {
   const kind: ItemKind | null = node.type === 'LapinView' ? (node.props.kind === 'plan' && typeof node.props.site === 'string' ? 'site'
-    : ['plan', 'section', 'elevation', 'plane', '3d'].includes(String(node.props.kind)) ? (node.props.kind as ItemKind) : null)
+    : ['plan', 'section', 'elevation', 'plane', '3d'].includes(String(node.props.kind)) ? (node.props.kind as ItemKind)
+    : isDraftingView(node) ? 'drafting' : null)
     : node.type === 'LapinSheet' ? 'sheet' : node.type === 'LapinSchedule' ? 'schedule' : node.type === 'LapinProfileView' ? 'profile' : null;
   if (!kind) return null;
   return {
@@ -154,4 +162,4 @@ export function pickRows(picked: readonly string[], order: readonly string[], id
 }
 
 /** What the browser lets one drag onto a sheet: drawings and schedules (a 3D view and a sheet are not placed). */
-export const SHEETABLE = new Set<BrowserItem['kind']>(['plan', 'site', 'section', 'elevation', 'plane', 'schedule', 'profile']);
+export const SHEETABLE = new Set<BrowserItem['kind']>(['plan', 'site', 'section', 'elevation', 'plane', 'drafting', 'schedule', 'profile']);

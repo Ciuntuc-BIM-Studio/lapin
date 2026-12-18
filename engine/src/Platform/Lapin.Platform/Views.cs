@@ -450,6 +450,32 @@ public static class Views
         return (copy, annotations);
     }
 
+    /// <summary>A new drafting view's scale when none is asked for (a detail's).</summary>
+    public const double DraftingScale = 20;
+
+    /// <summary>Whether a view is a drafting view of the user's own (decision PLACEHOLDER-DRAFTVIEW): drafting, not a reference.</summary>
+    public static bool IsDraftingView(Entity v) => v.Class == Class && v.Str("kind") == "drafting" && !ViewReferences.Is(v);
+
+    /// <summary>What was drawn or imported into a drafting view (a reference too) goes with it, in the same step (decision PLACEHOLDER-DRAFTVIEW).</summary>
+    sealed class DraftingDeletion : IDeletion
+    {
+        public bool Delete(ICommandContext ctx, string id)
+        {
+            if (ctx.Model.Get(id) is not { Class: Class } v || v.Str("kind") != "drafting") return false;
+            var owned = ctx.Model.OfClass(IfcClass.Annotation).Concat(ctx.Model.OfClass(PaperViews.ViewImageClass))
+                .Where(e => e.Str("viewId") == id).Select(e => e.Id).ToList();
+            foreach (var e in owned) if (ctx.Model.Get(e) != null) ctx.Remove(e);
+            return false;
+        }
+    }
+
+    /// <summary>The first free "Drafting view N".</summary>
+    static string NextDraftingName(IModelView m)
+    {
+        var taken = m.OfClass(Class).Where(IsDraftingView).Select(v => v.Name).ToHashSet();
+        for (var i = 1; ; i++) if (!taken.Contains($"Drafting view {i}")) return $"Drafting view {i}";
+    }
+
     public static string CopyName(IModelView m, string name, string cls)
     {
         var taken = m.OfClass(cls).Select(e => e.Name).ToHashSet();
@@ -2104,7 +2130,14 @@ public static class Views
                     }
                     break;
                 }
-                default: throw new CommandException("A view is a plan, a section, an elevation, a reference plane or a 3D view.");
+                case "drafting":
+                    // A drafting view (forum topic 548, Revit's Drafting View; decision PLACEHOLDER-DRAFTVIEW): a drawing space of its own,
+                    // apart from every level, for details drawn by hand; 1:20 unless asked otherwise. Never a reference (those are made by
+                    // reference.create), so a flag passed is not taken.
+                    attrs["scale"] = Json.Number(a["scale"]) is { } ds && ds > 0 ? ds : DraftingScale;
+                    name = ((string?)a["name"])?.Trim() is { Length: > 0 } dn ? dn : NextDraftingName(ctx.Model);
+                    break;
+                default: throw new CommandException("A view is a plan, a section, an elevation, a reference plane, a drafting view or a 3D view.");
             }
             // Its own partial structure display (decision 500: a level's default plan given one from its corner becomes its plan view with it, one step).
             if (a["layers"] != null) attrs["styleOverrides"] = new JsonObject { ["layers"] = ViewStyles.LayersOf(a["layers"]) };
@@ -2131,6 +2164,8 @@ public static class Views
         ViewHiding.Register(r);
         // References kept apart from the views, shown under or over the plans that choose them (forum topic 270).
         ViewReferences.Register(r);
+        // A drafting view (and a reference) deleted takes what was drawn or imported into it: it is drawn nowhere else.
+        r.Service<IDeletion>(new DraftingDeletion());
         QuickSelect.Register(r);
         SectionMarkers.Register(r);
         ElevationMarkers.Register(r);

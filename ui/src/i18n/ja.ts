@@ -45,6 +45,11 @@ export const JA: Record<string, string> = {
   "Undo steps kept": "保持する元に戻すステップ数",
   "All (no limit)": "すべて（制限なし）",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "既定ではすべて：プロジェクトを開いてからのすべての変更を元に戻せます。上限を設けると、それを超える最も古いステップが破棄され、使用していたメモリが解放されます。変更はモデルに残ります。元に戻す・やり直しの横の矢印はステップを名前で一覧表示します。1つをクリックすると、そのステップと一覧でその上にあるすべてのステップを一度に処理します。共有セッションではすべてのステップが保持されます。",
+  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  "Drafting views": "製図ビュー",
+  "Drafting view": "製図ビュー",
+  "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "新しい製図ビュー: どのレベルからも独立した専用の作図領域で、手描きの詳細図用",
+  "A new drafting view: draw a detail in it with the Draft and Annotate tools, then place it on a sheet.": "新しい製図ビュー: 作図・注釈ツールで詳細を描き、シートに配置してください。",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "経路を延長",
   "Next point [Arc/Undo], Enter to finish": "次の点 [円弧/元に戻す]、Enter で終了",

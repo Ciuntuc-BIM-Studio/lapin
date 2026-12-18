@@ -507,6 +507,18 @@ Each change is one undo step: drawing a callout makes it and its detail view in 
 
 ![A plan with a detail callout on a wall's corner, and the detail at 1:20 beside it](shots/callout.webp)
 
+## Drafting views
+
+Some drawings belong to no level: a typical wall section, a stair's nosing, a parapet's flashing, a standard note. A **drafting view** is a drawing space of its own for them, apart from every level and from the model, as Revit's drafting views: what you draw in it is all it shows. Make one with **+** beside **Drafting views** in the project browser (under each set), or **View → Drafting view**: it is named *Drafting view 1*, *Drafting view 2*… (rename it as any view, F2 or right-click → **Rename**), drawn at 1:20 until you choose another scale, and opens at once.
+
+- **Draw in it.** Every Draft and Annotate tool works there as in a plan: lines, polylines, arcs, hatches and fills, texts, dimensions, symbols and tables. **File → Import** brings a DXF, a PDF or a picture into it, to trace over or to keep as it is.
+- **Its scale.** The scale picker at the top of the view sets it, as for any view; texts, dimensions and line types follow it, and so does the sheet it is on.
+- **On a sheet.** Drag it from the project browser onto a sheet, or right-click it → **Place on sheet…**: it takes a viewport, a title and a number like any view (see [Sheets](sheets.md)). The engine draws it, so the sheet, its PDF and its DXF print it as the view shows it.
+- **Point a callout at it.** A detail callout's **Refer to** list offers the drafting views: the callout's head then writes the drafting view's number and sheet (see [Detail callouts](#detail-callouts)).
+- **Copy or delete it.** Right-click → **Duplicate with detailing** copies it with everything drawn in it; **Duplicate the view (its settings)** makes an empty one with its settings. Deleting it takes what was drawn in it along, in one undo step; a drafting view on a sheet is taken off the sheet first, as any view.
+
+Making one is one undo step. Drafting views are kept apart from **References** (drawings shown under or over plans): those stay in their own group of the project browser.
+
 ## What a view shows
 
 The **View** tab sets what the view in front shows and how it looks.

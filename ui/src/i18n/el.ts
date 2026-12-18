@@ -34,6 +34,11 @@ export const EL: Record<string, string> = {
   "Undo steps kept": "Βήματα αναίρεσης που διατηρούνται",
   "All (no limit)": "Όλα (χωρίς όριο)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Όλα από προεπιλογή: κάθε αλλαγή από το άνοιγμα του έργου μπορεί να αναιρεθεί. Ένα όριο απορρίπτει τα παλαιότερα βήματα πέρα από αυτό και ελευθερώνει τη μνήμη που καταλαμβάνουν· οι αλλαγές μένουν στο μοντέλο. Το βέλος δίπλα στην Αναίρεση και την Επανάληψη απαριθμεί τα βήματα με το όνομά τους: ένα κλικ σε ένα παίρνει αυτό και όλα τα βήματα πάνω από αυτό στη λίστα μαζί. Μια κοινόχρηστη συνεδρία διατηρεί όλα τα βήματα.",
+  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  "Drafting views": "Όψεις σχεδίασης",
+  "Drafting view": "Όψη σχεδίασης",
+  "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "Μια νέα όψη σχεδίασης: ένας δικός της χώρος σχεδίασης, χωριστά από κάθε στάθμη, για λεπτομέρειες σχεδιασμένες με το χέρι",
+  "A new drafting view: draw a detail in it with the Draft and Annotate tools, then place it on a sheet.": "Μια νέα όψη σχεδίασης: σχεδιάστε μια λεπτομέρεια σε αυτήν με τα εργαλεία Σχεδίαση και Σχολιασμός και μετά τοποθετήστε την σε ένα φύλλο.",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Συνέχιση διαδρομής",
   "Next point [Arc/Undo], Enter to finish": "Επόμενο σημείο [Τόξο/Αναίρεση], Enter για τέλος",

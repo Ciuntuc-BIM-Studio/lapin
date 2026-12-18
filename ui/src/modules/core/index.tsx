@@ -86,6 +86,7 @@ import { THERMAL_CLASSES } from './thermal';
 import { cropGrips } from './ViewCrop';
 import { InsetSection, insetGrips, insetTool } from './insets';
 import { CalloutSection, calloutCircleTool, calloutGrips, calloutPolygonTool, calloutTool } from './callouts';
+import { NEW_DRAFTING_VIEW_HINT, newDraftingView } from '../../shell/draftingViews';
 import { Storeys3DLooks } from './Storeys3D';
 import { setStoreys3d, showAllStoreys3d } from '../../viewport/storeys3dActions';
 import { ViewSettingsDialog, ViewSettingsSection, ViewStylesDialog } from './ViewSettings';
@@ -464,6 +465,8 @@ const core: LapinModule = {
         insetTool,
         // A detail of an area of the view, at a larger scale (forum topic 107): a view of its own, marked here with its number and sheet.
         splitTool('view.calloutTools', [calloutTool, calloutCircleTool, calloutPolygonTool]),
+        // A drawing space of its own, apart from every level, for details drawn by hand (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+        { id: 'view.drafting', label: 'Drafting view', icon: PencilRuler, tooltip: NEW_DRAFTING_VIEW_HINT, run: () => void newDraftingView(frontDiscipline()) },
       ] },
       { label: 'Cut', tools: [
         splitTool('view.sectionBoxTools', [{ id: 'view.sectionBox', label: 'Section box', icon: BoxSelect, shortcut: 'BX', run: toggleSectionBox },

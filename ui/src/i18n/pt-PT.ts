@@ -36,6 +36,11 @@ export const PT_PT: Record<string, string> = {
   "Undo steps kept": "Passos de anulação mantidos",
   "All (no limit)": "Todos (sem limite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Todos por predefinição: qualquer alteração desde que o projeto foi aberto pode ser anulada. Um limite descarta os passos mais antigos para além dele e liberta a memória que ocupam; as alterações ficam no modelo. A seta ao lado de Anular e Refazer lista os passos pelo nome: um clique num leva esse passo e todos os que estão acima dele na lista de uma vez. Uma sessão partilhada mantém todos os passos.",
+  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  "Drafting views": "Vistas de desenho",
+  "Drafting view": "Vista de desenho",
+  "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "Uma nova vista de desenho: um espaço de desenho próprio, separado de todos os pisos, para pormenores desenhados à mão",
+  "A new drafting view: draw a detail in it with the Draft and Annotate tools, then place it on a sheet.": "Uma nova vista de desenho: desenhe nela um pormenor com as ferramentas Desenho e Anotação e depois coloque-a numa folha.",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Continuar traçado",
   "Next point [Arc/Undo], Enter to finish": "Ponto seguinte [Arco/Anular], Enter para terminar",
