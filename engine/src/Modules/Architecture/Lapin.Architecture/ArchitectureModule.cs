@@ -1804,8 +1804,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // neighbours' (their joined ends move with it); a drawn wall's go with its start.
             var places = Openings.PlacesOnRecognised(ctx.Model, Joins.Of(ctx.Model, wall.Id).Select(j => Joins.Other(j, wall.Id)).Prepend(wall.Id));
             var kept = places.Where(p => p.Wall == wall.Id).ToDictionary(p => p.Opening, p => p.At);
+            // A drawn wall's keep their distance from an end that stays (GitHub #256): its start alone moved, from its end;
+            // checked once they all moved (Openings.KeepFromEnds), so two close ones do not seem to meet on the way.
+            var drawn = Openings.DrawnEnds(ctx.Model, Joins.Of(ctx.Model, wall.Id).Select(j => Joins.Other(j, wall.Id)).Prepend(wall.Id));
+            var fromEnd = drawn.Any(d => d.Wall == wall.Id) && Openings.StartAloneMoved(after, start: Walls.Start(wall), end: Walls.End(wall));
             foreach (var o in Openings.PlacedOn(ctx.Model, wall.Id))
             {
+                if (fromEnd) continue;
                 var along = kept.TryGetValue(o.Opening.Id, out var at) ? Openings.AlongKept(after, at) ?? o.Along : o.Along;
                 Openings.CheckFits(ctx.Model, after, along, o.Sill, o.Width, o.Height, o.Opening.Id);
             }
@@ -1840,6 +1845,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // Now above or below a wall it is joined to (its height or base changed; or joined so by an older build): that join goes.
             else Joins.DropStacked(ctx, Paths(ctx), wall.Id);
             Openings.KeepPlaces(ctx, places);
+            Openings.KeepFromEnds(ctx, drawn);
             return null;
         });
 

@@ -61,6 +61,16 @@ describe('an outline taken from a source (audit S4)', () => {
     expect(c.pts).toHaveLength(4);
     expect(c.arcs).toHaveLength(4);
   });
+  it('keeps a closed polyline\'s arc sides as arcs (in-app report #349)', () => {
+    // A 4 × 2 rectangle anticlockwise, its right side (4,0)→(4,2) a half circle out to x 5 (bulge 1: anticlockwise, bulging right).
+    const o = outlineOfDraft({ type: 'polyline', pts: [[0, 0], [4, 0], [4, 2], [0, 2]], closed: true, bulges: [0, 1, 0, 0] })!;
+    expect(o.pts).toHaveLength(4);
+    // The engine's rise: 1 m off the 2 m chord, to the right of the way it runs (negative: left is positive).
+    expect(o.arcs).toEqual([0, -1, 0, 0]);
+    // A click in the half circle is inside the outline; straight sides keep no arcs.
+    expect(inLoop(loopOf(o), { x: 4.8, y: 1 })).toBe(true);
+    expect(outlineOfDraft({ type: 'polyline', pts: [[0, 0], [2, 0], [2, 1]], closed: true, bulges: [0, 0, 0] })!.arcs).toBeUndefined();
+  });
   it('knows a point inside a loop', () => {
     const sq = [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 2 }, { x: 0, y: 2 }];
     expect(inLoop(sq, { x: 1, y: 1 })).toBe(true);

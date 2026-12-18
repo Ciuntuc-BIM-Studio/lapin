@@ -7880,6 +7880,7 @@ export const ES: Record<string, string> = {
   "Select similar in the whole project": "Seleccionar similares en todo el proyecto",
   "Select all with the same…": "Seleccionar todo con el mismo…",
   "Same type": "Mismo tipo",
+  "Same kind": "Mismo tipo de elemento",
   "Same width": "Mismo ancho",
   "Same core material": "Mismo material del núcleo",
   "Same material": "Mismo material",
@@ -10955,6 +10956,8 @@ export const ES: Record<string, string> = {
   "Custom shape": "Forma personalizada",
   "Louvre": "Celosía",
   "Custom configuration (bay, bow, window wall)": "Configuración personalizada (mirador, ventana en arco, muro ventana)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Terreno dibujado en secciones (0: todo)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Superficies exactas",
   "Studio solids as advanced B-rep on their exact surfaces": "Sólidos de Studio como B-rep avanzado sobre sus superficies exactas",
@@ -13242,8 +13245,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "los efectos sísmicos × 1/(1 − θ) ahí (o segundo orden).",
   'a second-order analysis is needed there.': "ahí hace falta un análisis de segundo orden.",
   'above 0.3, not allowed: stiffen the structure.': "por encima de 0.3, no se admite: rigidiza la estructura.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Terreno dibujado en secciones (0: todo)",
 };
 export const ES_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} encontrado.`],

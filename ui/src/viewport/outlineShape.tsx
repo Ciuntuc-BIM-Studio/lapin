@@ -210,9 +210,21 @@ export interface PickedOutline { pts: Vec2[]; arcs?: number[]; ellipses?: (Ellip
 
 /** A closed drafted shape as an outline: a closed polyline's corners; a circle as four quarter arcs. */
 export function outlineOfDraft(shape: unknown): PickedOutline | null {
-  const s = shape as { type?: string; pts?: unknown; closed?: boolean; c?: [number, number]; r?: number } | null;
+  const s = shape as { type?: string; pts?: unknown; closed?: boolean; bulges?: unknown; c?: [number, number]; r?: number } | null;
   if (!s) return null;
-  if (s.type === 'polyline' && s.closed) { const pts = fromPairs(s.pts); return pts.length >= 3 ? { pts } : null; }
+  if (s.type === 'polyline' && s.closed) {
+    const pts = fromPairs(s.pts);
+    if (pts.length < 3) return null;
+    // Its arc sides kept as arcs (in-app report #349: a floor from a polyline with arcs took their chords): a CAD bulge
+    // (tan ¼ of the turn, positive anticlockwise) is the engine's rise (left positive) as −bulge · chord / 2.
+    const b = Array.isArray(s.bulges) ? s.bulges : [];
+    const arcs = arcsOf(pts.map((p, i) => {
+      const k = typeof b[i] === 'number' && Number.isFinite(b[i]) ? (b[i] as number) : 0;
+      const q = pts[(i + 1) % pts.length];
+      return Math.abs(k) < 1e-12 ? 0 : -k * Math.hypot(q.x - p.x, q.y - p.y) / 2;
+    }), pts.length);
+    return arcs ? { pts, arcs } : { pts };
+  }
   if (s.type === 'circle' && Array.isArray(s.c) && typeof s.r === 'number') return circleOutline({ x: s.c[0], y: s.c[1] }, { x: s.c[0] + s.r, y: s.c[1] });
   // A whole ellipse (audit S4), its four quarter edges along it.
   const e = shape as { type?: string; c?: [number, number]; m?: [number, number]; ratio?: number; start?: number; end?: number };

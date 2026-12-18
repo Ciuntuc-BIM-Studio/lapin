@@ -12250,6 +12250,7 @@ export const EL: Record<string, string> = {
   'Select similar in the whole project': 'Επιλογή παρόμοιων σε ολόκληρο το έργο',
   'Select all with the same…': 'Επιλογή όλων με το ίδιο…',
   'Same type': 'Ίδιος τύπος',
+  'Same kind': 'Ίδιο είδος',
   'Same width': 'Ίδιο πλάτος',
   'Same core material': 'Ίδιο υλικό πυρήνα',
   'Same material': 'Ίδιο υλικό',
@@ -17047,6 +17048,8 @@ export const EL: Record<string, string> = {
   "Custom shape": "Προσαρμοσμένο σχήμα",
   "Louvre": "Περσίδες",
   "Custom configuration (bay, bow, window wall)": "Προσαρμοσμένη διαμόρφωση (εξώστης, κυρτό, τοίχος-παράθυρο)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Έδαφος σχεδιασμένο στις τομές (0: όλο)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   // The File menu in submenus, the quick-access group and the view settings (forum topic 257, second batch).
   "Open recent": "Πρόσφατα",
@@ -19357,8 +19360,6 @@ const S5D_TAILS_EL: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "οι σεισμικές επιρροές × 1/(1 − θ) εκεί (ή δεύτερη τάξη).",
   'a second-order analysis is needed there.': "εκεί απαιτείται ανάλυση δεύτερης τάξης.",
   'above 0.3, not allowed: stiffen the structure.': "πάνω από 0.3, δεν επιτρέπεται: ενίσχυσε τον φορέα.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Έδαφος σχεδιασμένο στις τομές (0: όλο)",
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
