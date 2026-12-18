@@ -224,4 +224,44 @@ public class HalfHipRoofTests
         }));
         Assert.Contains("half-hip", e.Message);
     }
+
+    /// <summary>The gable wall's top at an end: the highest corner of the gable on the wall line x.</summary>
+    static double GableTop(RoofShape s, double x) => s.Gables.Single(g => g.Points.All(q => Math.Abs(q.X - x) < 1e-6)).Points.Max(q => q.Z);
+
+    [Fact]
+    public void A_raised_half_hip_stays_under_a_flatter_hip_at_the_other_end()
+    {
+        // East: a 1° hip from 1.75 m, at the west wall 1.75 + 10.67 · tan 1° high; west: its foot at 2.5 m, above that.
+        List<EdgeRule> rules = [new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0.3, Hip: new HalfHip(1, 2)), new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0.3, Hip: new HalfHip(45, 1.25))];
+        var s = RoofSolver.Solve(House, rules);
+        Assert.Equal(1.75 + 10.67 * Math.Tan(Math.PI / 180), GableTop(s, 0), 6);
+    }
+
+    [Fact]
+    public void A_gable_without_a_rake_is_cut_under_the_hip_at_the_other_end_either_way_round()
+    {
+        // The slopes end on the gable's wall line (no rake): the planes over it are found on their edges too.
+        var top = 1.75 + 10.67 * Math.Tan(5 * Math.PI / 180);
+        List<EdgeRule> west = [new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0), new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0.3, Hip: new HalfHip(5, 2))];
+        Assert.Equal(top, GableTop(RoofSolver.Solve(House, west), 10.67), 6);
+        List<EdgeRule> east = [new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0.3, Hip: new HalfHip(5, 2)), new(EdgeKind.Eave, 45, 0.5), new(EdgeKind.Gable, 45, 0)];
+        Assert.Equal(top, GableTop(RoofSolver.Solve(House, east), 0), 6);
+    }
+
+    [Fact]
+    public void A_mansard_whose_half_hips_reach_the_plate_has_eaves_all_round()
+    {
+        var s = RoofSolver.Solve(House, Rules(new HalfHip(45, 10)), new Mansard(30, 1.5));
+        Assert.All(s.Rules, r => Assert.Equal(EdgeKind.Eave, r.Kind));
+        Assert.All(s.Rules, r => Assert.Null(r.Hip));
+    }
+
+    [Fact]
+    public void A_roof_type_leaves_a_roofs_hips_alone()
+    {
+        // The hips are the roof's shape, as its pitch is: a type's build-up neither carries nor replaces them.
+        Assert.DoesNotContain(Roof.HipPitchKey, RoofTypes.Fields);
+        Assert.DoesNotContain(Roof.HipHeightKey, RoofTypes.Fields);
+        Assert.Contains(Roof.HipPitchKey, ProjectRoofStyles.Fields);
+    }
 }

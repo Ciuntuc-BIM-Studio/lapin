@@ -180,7 +180,8 @@ public static class RoofSolver
             .ToList();
         var gables = lower.Gables.Select(g => (g.Edge, ClipHalf(g.Points, q => hb - q.Z).ToArray()))
             .Concat(upper.Gables.Select(g => (g.Edge, g.Points.Select(Up).ToArray()))).ToList();
-        return new RoofShape(planes, gables, Lines(planes), pts, rs);
+        // The rules as the lower tier built them (a half-hip that reached the plate an eave: its wall plate, its gutter).
+        return new RoofShape(planes, gables, Lines(planes), pts, lower.Rules);
     }
 
     /// <summary>The roof over the outline with its per-edge rules. Throws <see cref="ArgumentException"/> with <see cref="Problem"/>'s message.</summary>
@@ -271,24 +272,38 @@ public static class RoofSolver
                 if (j != i && rs[j].Kind == EdgeKind.Gable && kinds[j] == EdgeKind.Eave && face.Count >= 3)
                     face = ClipHalf(face, p => Vec2.Dot(p.Xy - pts[j], In(j)) + rs[j].Overhang);
             if (face.Count >= 3) planes.Add(new RoofPlane(i, face, pitch[i]));
-            // The half-hip's gable wall: the plain gable's, up to the foot.
-            if (foot[i] is { } h && plain.Gables.FirstOrDefault(x => x.Edge == i).Points is { } wall && ClipHalf(wall, q => h - q.Z) is { Count: >= 3 } low)
-                gables.Add((i, [.. low]));
         }
-        // A gable kept as it is: the plain gable's wall, under the roof as solved here (a flat hip at the other end may pass
-        // under the plain ridge). Cut by each plane over its wall line: the roof along a gable's line is the lowest of them.
+        // The gable walls: a gable kept as it is, the plain gable's; a half-hip's, the plain gable's up to the foot. Each under the
+        // roof as solved here (a flat hip at the other end may pass under the plain ridge, or under a raised half-hip's foot): cut
+        // by each plane over its wall line, its edges included (a gable without a rake has the slopes end on it), the roof along a
+        // gable's line being the lowest of them.
+        static bool Over(List<Vec2> plan, Vec2 q)
+        {
+            if (Polygon2.Contains(plan, q)) return true;
+            for (var k = 0; k < plan.Count; k++)
+            {
+                var (u, v) = (plan[k], plan[(k + 1) % plan.Count]);
+                var d = v - u;
+                var t = Math.Clamp(Vec2.Dot(q - u, d) / Math.Max(Vec2.Dot(d, d), 1e-18), 0, 1);
+                if ((u + d * t - q).Length < 1e-7) return true;
+            }
+            return false;
+        }
         for (int i = 0; i < n; i++)
         {
-            if (kinds[i] != EdgeKind.Gable || plain.Gables.FirstOrDefault(x => x.Edge == i).Points is not { } g) continue;
+            if (plain.Gables.FirstOrDefault(x => x.Edge == i).Points is not { } g) continue;
+            List<Vec3> wall;
+            if (kinds[i] == EdgeKind.Gable) wall = g.ToList();
+            else if (foot[i] is { } h) wall = ClipHalf(g.ToList(), q => h - q.Z);
+            else continue;
             var (a, b) = (pts[i], pts[(i + 1) % n]);
-            var wall = g.ToList();
             foreach (var p in planes)
             {
+                if (wall.Count < 3) break;
                 var plan = p.Points.Select(q => q.Xy).ToList();
-                if (!Enumerable.Range(1, 99).Any(k => Polygon2.Contains(plan, a + (b - a) * (k / 100.0)))) continue;
+                if (!Enumerable.Range(1, 99).Any(k => Over(plan, a + (b - a) * (k / 100.0)))) continue;
                 var z = PlaneZ(p.Points);
                 wall = ClipHalf(wall, q => z(q.Xy) - q.Z);
-                if (wall.Count < 3) break;
             }
             if (wall.Count >= 3) gables.Add((i, [.. wall]));
         }
