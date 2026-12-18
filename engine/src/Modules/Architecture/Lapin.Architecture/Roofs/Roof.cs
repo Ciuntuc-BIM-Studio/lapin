@@ -14,7 +14,7 @@ public sealed record RoofLayer(string Material, double Thickness, string? Role =
 /// <summary>
 /// A roof (adapted from BubbleBIM Pro's): an IfcRoof is its outline (the wall
 /// line, storey-local, counter-clockwise) at the top of its storey, and its
-/// rules. A shape (hip, gable, shed, mansard, barrel, flat) gives each edge its kind;
+/// rules. A shape (hip, gable, half-hip, shed, mansard, barrel, flat) gives each edge its kind;
 /// the roof's pitch and overhang apply to every eave; <c>edges</c> (one entry
 /// per edge, optional) overrides an edge's kind, pitch or overhang. A style
 /// from the catalogue fills them all in. Everything else (planes, ridges,
@@ -166,17 +166,29 @@ public static class Roof
         var rake = roof.NumOrNull("gableOverhang") ?? 0.3;
         var kinds = Kinds(shape, outline, roof.Str("ridgeDirection") ?? "auto", (int)(roof.NumOrNull("lowEdge") ?? -1), roof.Bool("shedFlip"));
         var overrides = roof.Attrs["edges"] as JsonArray;
+        // A half-hip roof's gables are half-hipped: the hip at its own pitch (the roof's when not said), its height from foot to ridge.
+        var halfHip = shape == HalfHipShape;
+        var hipPitch = roof.NumOrNull(HipPitchKey) ?? pitch;
+        var hipHeight = roof.NumOrNull(HipHeightKey);
         return Enumerable.Range(0, n).Select(i =>
         {
             var o = overrides is { } arr && i < arr.Count ? arr[i] as JsonObject : null;
-            var kind = (string?)o?["kind"] switch { "gable" => EdgeKind.Gable, "eave" => EdgeKind.Eave, _ => kinds[i] };
+            var named = (string?)o?["kind"];
+            var kind = named switch { "gable" or HalfHipShape => EdgeKind.Gable, "eave" => EdgeKind.Eave, _ => kinds[i] };
             var p = Json.Number(o?["pitch"]) ?? pitch;
             var oh = Json.Number(o?["overhang"]) ?? (kind == EdgeKind.Gable ? rake : overhang);
             // An eave square by its own say or the roof's; a gable only by its own (decision 1402: a free leaning plate's high end, square to its slope).
             var square = kind == EdgeKind.Eave ? ((string?)o?["eaveCut"] ?? roof.Str(EaveCutKey)) == "square" : (string?)o?["eaveCut"] == "square";
-            return new EdgeRule(kind, p, oh, square);
+            // An edge is half-hipped when it says so, or is a gable of a half-hip roof it does not say is a plain gable.
+            var hip = kind == EdgeKind.Gable && (named == HalfHipShape || (halfHip && named != "gable"))
+                ? new HalfHip(Json.Number(o?[HipPitchKey]) ?? hipPitch, Json.Number(o?[HipHeightKey]) ?? hipHeight)
+                : null;
+            return new EdgeRule(kind, p, oh, square, hip);
         }).ToList();
     }
+
+    /// <summary>The half-hip shape (Krüppelwalm), also an edge's kind in <c>edges</c>; its hips' pitch and height (foot to ridge).</summary>
+    public const string HalfHipShape = "halfhip", HipPitchKey = "hipPitch", HipHeightKey = "hipHeight";
 
     /// <summary>
     /// The kind of every edge for a shape. Hip: all eaves. Shed: one eave (the
@@ -200,6 +212,7 @@ public static class Roof
                 for (var i = 0; i < n; i++) if (i != low) kinds[i] = EdgeKind.Gable;
                 break;
             case "gable":
+            case HalfHipShape:
             case "barrel":
                 var ccw = Polygon2.SignedArea(outline) > 0;
                 bool Convex(int v)
@@ -269,7 +282,12 @@ public static class Roof
 
     /// <summary>Why the roof's rules do not build (the solver's reason), or null.</summary>
     public static string? Problem(Resolved r) =>
-        r.Flat ? null : r.Barrel ? RoofSolver.BarrelProblem(r.Outline, r.Rules, r.Rise) : RoofSolver.Problem(r.Outline, r.Rules);
+        r.Flat ? null
+        // A barrel's ends are plain gables (its solve has no hips): a half-hipped edge is refused, not dropped.
+        : r.Barrel && r.Rules.Any(x => x.Hip != null) ? "A barrel roof's ends are gables; a half-hip needs a pitched roof."
+        // A mansard's break is inset from the rules as given: a half-hip is refused there too.
+        : r.Mansard != null && r.Rules.Any(x => x.Hip != null) ? RoofSolver.MansardHalfHip
+        : r.Barrel ? RoofSolver.BarrelProblem(r.Outline, r.Rules, r.Rise) : RoofSolver.Problem(r.Outline, r.Rules);
 
     /// <summary>The solved roof in the world: planes, gables and lines lifted to the wall plate. Null with a problem when the rules do not build.</summary>
     public static (RoofShape? Shape, string? Problem) Solve(Resolved r)

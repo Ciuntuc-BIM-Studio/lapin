@@ -5401,6 +5401,7 @@ export const DE: Record<string, string> = {
   "Roof window": "Dachfenster", "Dormer": "Gaube", "dormer": "Gaube", "Shaped by hand": "Von Hand geformt",
   "Hip": "Walmdach", "Gable": "Satteldach", "Shed": "Pultdach", "Mansard": "Mansarddach",
   "Barrel": "Tonnendach", "Flat": "Flachdach", "hip": "Walmdach", "gable": "Satteldach",
+  "halfhip": "Krüppelwalmdach", "Half-hip": "Krüppelwalmdach", "Half-hip: hip pitch": "Krüppelwalm: Neigung des Walms", "Half-hip: hip height": "Krüppelwalm: Höhe des Walms",
   "shed": "Pultdach", "mansard": "Mansarddach", "barrel": "Tonnendach", "flat": "Flachdach",
   "Hand": "Anschlag", "Side": "Seite", "Hinges on the other side": "Bänder auf der anderen Seite", "Opens to the other side of the wall": "Öffnet zur anderen Wandseite",
   "Reassign": "Neu zuweisen", "Underlay": "Unterlage", "Underlay: another level's plan beneath this one, faded, to snap to": "Unterlage: der Grundriss einer anderen Ebene unter diesem, abgeblendet, zum Fangen", "Architectural": "Architektur",

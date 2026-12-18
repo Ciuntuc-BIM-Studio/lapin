@@ -4948,6 +4948,7 @@ export const PT_PT: Record<string, string> = {
   "Roof window": "Janela de telhado", "Dormer": "Água-furtada", "dormer": "água-furtada", "Shaped by hand": "Modelado à mão",
   "Hip": "Quatro águas", "Gable": "Duas águas", "Shed": "Uma água", "Mansard": "Mansarda",
   "Barrel": "Abobadado", "Flat": "Plano", "hip": "quatro águas", "gable": "duas águas",
+  "halfhip": "duas águas com meia tacaniça", "Half-hip": "Duas águas com meia tacaniça", "Half-hip: hip pitch": "Meia tacaniça: inclinação", "Half-hip: hip height": "Meia tacaniça: altura",
   "shed": "uma água", "mansard": "mansarda", "barrel": "abobadado", "flat": "plano",
   "Hand": "Mão", "Side": "Lado", "Hinges on the other side": "Dobradiças do outro lado", "Opens to the other side of the wall": "Abre para o outro lado da parede",
   "Reassign": "Reatribuir", "Underlay": "Subjacente", "Underlay: another level's plan beneath this one, faded, to snap to": "Subjacente: a planta de outro nível sob esta, esmaecida, para usar o snap", "Architectural": "Arquitectónico",

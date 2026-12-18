@@ -11,7 +11,14 @@ public enum EdgeKind { Eave, Gable }
 /// metres; an eave <see cref="Square"/> is cut square to its slope rather than plumb (the edge's or the roof's <c>eaveCut</c>:
 /// <c>square</c>; Archicad's Perpendicular edge, decision 882 A4).
 /// </summary>
-public sealed record EdgeRule(EdgeKind Kind, double Pitch, double Overhang, bool Square = false);
+public sealed record EdgeRule(EdgeKind Kind, double Pitch, double Overhang, bool Square = false, HalfHip? Hip = null);
+
+/// <summary>
+/// A half-hip (German Krüppelwalm, IFC's HIPPED_GABLE_ROOF) on a gable edge: the gable wall rises to the hip's foot, and above
+/// it a small hip plane at <see cref="Pitch"/> runs up to the ridge, <see cref="Height"/> high from its foot (over the wall
+/// line) to the ridge; a third of the gable's height when not said. Its eave sticks out by the gable's rake.
+/// </summary>
+public sealed record HalfHip(double Pitch, double? Height = null);
 
 /// <summary>A roof plane: rises from outline edge <see cref="Edge"/>; its surface counter-clockwise seen from above, z from the wall plate.</summary>
 public sealed record RoofPlane(int Edge, IReadOnlyList<Vec3> Points, double Pitch);
@@ -113,6 +120,11 @@ public static class RoofSolver
         {
             if (r.Kind == EdgeKind.Eave && !(r.Pitch >= 1 && r.Pitch <= 85)) return "An eave's pitch is between 1° and 85°.";
             if (!(r.Overhang >= 0) || r.Overhang > 5) return "An overhang is between 0 and 5 m.";
+            if (r.Kind == EdgeKind.Gable && r.Hip is { } h)
+            {
+                if (!(h.Pitch >= 1 && h.Pitch <= 85)) return "A half-hip's pitch is between 1° and 85°.";
+                if (h.Height is { } hh && !(hh >= 0 && hh <= 30)) return "A half-hip's height is between 0 and 30 m.";
+            }
         }
         return null;
     }
@@ -143,9 +155,14 @@ public static class RoofSolver
     /// a roof at the upper pitch — two solves of the same rules, meeting exactly
     /// on the break lines. A gable edge stays a gable in both tiers (a gambrel).
     /// </summary>
+    /// <summary>Why a mansard takes no half-hip.</summary>
+    public const string MansardHalfHip = "A mansard roof's ends are gables or hips in both tiers; a half-hip needs a plain pitched roof.";
+
     public static RoofShape Solve(IReadOnlyList<Vec2> outline, IReadOnlyList<EdgeRule> rules, Mansard? mansard)
     {
         if (mansard == null) return Solve(outline, rules);
+        // The break is inset from the rules as given, so a half-hip the lower tier turned into a hip would leave the tiers overlapping.
+        if (rules.Any(r => r.Hip != null)) throw new ArgumentException(MansardHalfHip);
         var lower = Solve(outline, rules);
         var (pts, rs) = Orient(outline, rules);
         var hb = mansard.BreakHeight;
@@ -176,6 +193,7 @@ public static class RoofSolver
     {
         var (pts, rs) = Orient(outline, rules);
         if (Problem(pts, rs) is { } problem) throw new ArgumentException(problem);
+        if (rs.Any(r => r.Kind == EdgeKind.Gable && r.Hip != null)) return SolveHalfHips(pts, rs);
         int n = pts.Count;
         var tan = rs.Select(r => r.Kind == EdgeKind.Eave ? Math.Tan(r.Pitch * Math.PI / 180) : double.PositiveInfinity).ToArray();
         // The deepest eave: every eave edge is pushed out to the line where its plane is that low.
@@ -207,6 +225,98 @@ public static class RoofSolver
             if (clipped.Count >= 3) planes.Add(new RoofPlane(i, clipped, rs[i].Pitch));
         }
         return new RoofShape(planes, gables, Lines(planes), pts, rs);
+    }
+
+    /// <summary>
+    /// A roof with half-hips (<see cref="HalfHip"/>), from the oriented outline and rules. The plain gable roof first gives each
+    /// gable's height; a half-hip edge is then an eave whose plane rises from its wall line at the hip's foot (h over the plate):
+    /// in the skeleton its edge is pushed out to where that plane is at the plate, so the hip meets the side slopes on true
+    /// plane intersections and the ridge where it ends. The hip is cut back to its eave line (the rake out), the side slopes to
+    /// the rake's vertical line, and the gable wall is the plain gable's cut level at the foot. A foot at or above the ridge
+    /// leaves a plain gable; at or below the plate, a full hip.
+    /// </summary>
+    static RoofShape SolveHalfHips(List<Vec2> pts, List<EdgeRule> rs)
+    {
+        int n = pts.Count;
+        var plain = Solve(pts, rs.Select(r => r with { Hip = null }).ToList());
+        var foot = new double?[n];
+        var kinds = rs.Select(r => r.Kind).ToArray();
+        var pitch = rs.Select(r => r.Pitch).ToArray();
+        for (var i = 0; i < n; i++)
+        {
+            if (rs[i].Kind != EdgeKind.Gable || rs[i].Hip is not { } hip) continue;
+            var g = plain.Gables.FirstOrDefault(x => x.Edge == i).Points;
+            if (g == null) continue;
+            var top = g.Max(q => q.Z);
+            var h = top - (hip.Height ?? top / 3);
+            if (h >= top - 1e-6) continue;
+            (kinds[i], pitch[i]) = (EdgeKind.Eave, hip.Pitch);
+            if (h > 1e-6) foot[i] = h;
+        }
+        var tan = Enumerable.Range(0, n).Select(i => kinds[i] == EdgeKind.Eave ? Math.Tan(pitch[i] * Math.PI / 180) : double.PositiveInfinity).ToArray();
+        double Lift(int i) => foot[i] ?? 0;
+        // As in Solve: the deepest eave line (a hip's eave hangs at its foot less the rake's fall) sets the skeleton's plate.
+        var drop = Math.Max(0, Enumerable.Range(0, n).Where(i => kinds[i] == EdgeKind.Eave).Select(i => rs[i].Overhang * tan[i] - Lift(i)).DefaultIfEmpty(0).Max());
+        var push = Enumerable.Range(0, n).Select(i => kinds[i] == EdgeKind.Eave ? (drop + Lift(i)) / tan[i] : rs[i].Overhang).ToArray();
+        var work = OffsetEdges(pts, push);
+        var faces = WeightedSkeleton.Faces(work, Enumerable.Range(0, n).Select(i => kinds[i] == EdgeKind.Eave ? 1 / tan[i] : 0).ToArray());
+
+        Vec2 In(int i) => (pts[(i + 1) % n] - pts[i]).Normalized().Perp;
+        var planes = new List<RoofPlane>();
+        var gables = new List<(int, Vec3[])>();
+        for (int i = 0; i < n; i++)
+        {
+            if (kinds[i] == EdgeKind.Gable) continue;
+            if (faces[i].Count < 3) continue;
+            var a = pts[i];
+            var nIn = In(i);
+            var face = ClipHalf(faces[i].Select(p => p with { Z = p.Z - drop }).ToList(), p => Vec2.Dot(p.Xy - a, nIn) + rs[i].Overhang);
+            // A side slope beside a half-hip: cut at that gable's rake, where the plain gable's verge is.
+            foreach (var j in new[] { (i + n - 1) % n, (i + 1) % n })
+                if (j != i && rs[j].Kind == EdgeKind.Gable && kinds[j] == EdgeKind.Eave && face.Count >= 3)
+                    face = ClipHalf(face, p => Vec2.Dot(p.Xy - pts[j], In(j)) + rs[j].Overhang);
+            if (face.Count >= 3) planes.Add(new RoofPlane(i, face, pitch[i]));
+        }
+        // The gable walls: a gable kept as it is, the plain gable's; a half-hip's, the plain gable's up to the foot. Each under the
+        // roof as solved here (a flat hip at the other end may pass under the plain ridge, or under a raised half-hip's foot): cut
+        // by each plane over its wall line, its edges included (a gable without a rake has the slopes end on it), the roof along a
+        // gable's line being the lowest of them.
+        static bool Over(List<Vec2> plan, Vec2 q)
+        {
+            if (Polygon2.Contains(plan, q)) return true;
+            for (var k = 0; k < plan.Count; k++)
+            {
+                var (u, v) = (plan[k], plan[(k + 1) % plan.Count]);
+                var d = v - u;
+                var t = Math.Clamp(Vec2.Dot(q - u, d) / Math.Max(Vec2.Dot(d, d), 1e-18), 0, 1);
+                if ((u + d * t - q).Length < 1e-7) return true;
+            }
+            return false;
+        }
+        for (int i = 0; i < n; i++)
+        {
+            if (plain.Gables.FirstOrDefault(x => x.Edge == i).Points is not { } g) continue;
+            List<Vec3> wall;
+            if (kinds[i] == EdgeKind.Gable) wall = g.ToList();
+            else if (foot[i] is { } h) wall = ClipHalf(g.ToList(), q => h - q.Z);
+            else continue;
+            var (a, b) = (pts[i], pts[(i + 1) % n]);
+            foreach (var p in planes)
+            {
+                if (wall.Count < 3) break;
+                var plan = p.Points.Select(q => q.Xy).ToList();
+                if (!Enumerable.Range(1, 99).Any(k => Over(plan, a + (b - a) * (k / 100.0)))) continue;
+                var z = PlaneZ(p.Points);
+                wall = ClipHalf(wall, q => z(q.Xy) - q.Z);
+            }
+            if (wall.Count >= 3) gables.Add((i, [.. wall]));
+        }
+        gables.Sort((x, y) => x.Item1.CompareTo(y.Item1));
+        // The rules as built: a half-hip that reached the plate is a full hip, an eave (its wall plate, its gutter); a raised one
+        // stays a gable with its hip (its gable wall, no gutter on its short eave); one of no height is the plain gable.
+        var built = rs.Select((r, i) => r.Kind == EdgeKind.Gable && kinds[i] == EdgeKind.Eave && foot[i] == null
+            ? r with { Kind = EdgeKind.Eave, Pitch = pitch[i], Hip = null } : r).ToList();
+        return new RoofShape(planes, gables, Lines(planes), pts, built);
     }
 
     /// <summary>Why a barrel vault cannot be built over the outline (shown to the user), or null.</summary>

@@ -5399,6 +5399,7 @@ export const ZH: Record<string, string> = {
   "Roof window": "天窗", "Dormer": "老虎窗", "dormer": "老虎窗", "Shaped by hand": "手动造型",
   "Hip": "四坡", "Gable": "双坡", "Shed": "单坡", "Mansard": "复折屋顶",
   "Barrel": "筒形", "Flat": "平屋顶", "hip": "四坡", "gable": "双坡",
+  "halfhip": "半四坡", "Half-hip": "半四坡屋顶", "Half-hip: hip pitch": "半四坡：坡角", "Half-hip: hip height": "半四坡：高度",
   "shed": "单坡", "mansard": "复折屋顶", "barrel": "筒形", "flat": "平屋顶",
   "Hand": "开向", "Side": "侧", "Hinges on the other side": "铰链在另一侧", "Opens to the other side of the wall": "向墙的另一侧开启",
   "Reassign": "重新指定", "Underlay": "底图", "Underlay: another level's plan beneath this one, faded, to snap to": "底图：位于本图下方的另一标高的平面图，淡化显示，可用于捕捉", "Architectural": "建筑",

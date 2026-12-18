@@ -7922,6 +7922,7 @@ export const UK: Record<string, string> = {
   "Shed": "Односхилий",
   "Mansard": "Мансардний",
   "Barrel": "Склепінчастий",
+  "halfhip": "напіввальмовий", "Half-hip": "Напіввальмовий", "Half-hip: hip pitch": "Напіввальма: ухил", "Half-hip: hip height": "Напіввальма: висота",
   "Flat": "Плаский",
   "hip": "вальмовий",
   "gable": "двосхилий",

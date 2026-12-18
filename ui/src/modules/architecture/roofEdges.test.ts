@@ -57,6 +57,11 @@ describe('resolveRoofEdgeKinds', () => {
     expect(resolveRoofEdgeKinds('gable', square)).toEqual(['gable', 'eave', 'gable', 'eave']);
   });
 
+  it('half-hips a gable roof\'s ends on a half-hip roof (decision 3911)', () => {
+    expect(resolveRoofEdgeKinds('halfhip', rect)).toEqual(['eave', 'halfhip', 'eave', 'halfhip']);
+    expect(resolveRoofEdgeKinds('halfhip', rect, 'y')).toEqual(['halfhip', 'eave', 'halfhip', 'eave']);
+  });
+
   it('marks one low edge as eave and others as gable on a shed roof, flipping across when shedFlip is true', () => {
     expect(resolveRoofEdgeKinds('shed', rect)).toEqual(['eave', 'gable', 'gable', 'gable']);
     expect(resolveRoofEdgeKinds('shed', rect, 'auto', -1, true)).toEqual(['gable', 'gable', 'eave', 'gable']);
@@ -70,6 +75,13 @@ describe('nextRoofEdgeKind', () => {
     expect(nextRoofEdgeKind('gable', undefined)).toBe('eave');
     expect(nextRoofEdgeKind('gable', 'eave')).toBeUndefined();
     expect(nextRoofEdgeKind('eave', 'eave')).toBe('gable');
+  });
+
+  it('turns a half-hip end into an eave and back, never into a plain gable', () => {
+    expect(nextRoofEdgeKind('halfhip', undefined)).toBe('eave');
+    expect(nextRoofEdgeKind('halfhip', 'eave')).toBeUndefined();
+    // An eave half-hipped by hand: back to its own (auto) eave.
+    expect(nextRoofEdgeKind('eave', 'halfhip')).toBeUndefined();
   });
 });
 
@@ -97,6 +109,13 @@ describe('roofSlopeGrips', () => {
     // Edge 1 is right (8,0)->(8,4): midpoint (8,2), inward normal (-1, 0).
     expect(grips[1].at).toEqual({ x: 8, y: 2 });
     expect(grips[1].dir).toEqual({ x: -1, y: 0 });
+  });
+
+  it('marks a half-hip roof\'s ends HH, drawn as gables, and a click there sets an eave', () => {
+    const grips = roofSlopeGrips(makeRoof({ shape: 'halfhip', pitch: 45, contour }));
+    expect(grips.map((g) => g.label)).toEqual(['45°', 'HH', '45°', 'HH']);
+    expect(grips[1].slope).toEqual({ kind: 'gable', override: false });
+    expect(grips[1].click?.()).toEqual({ command: 'architecture.updateRoof', args: { id: 'roof-1', edges: [null, { kind: 'eave' }, null, null] } });
   });
 
   it('applies per-edge overrides and toggles edge kind via architecture.updateRoof', () => {

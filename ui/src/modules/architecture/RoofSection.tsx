@@ -99,8 +99,8 @@ export function RoofSection({ node }: { node: NodeDto }) {
               <tr key={i}>
                 <td className="num" title={lengthText(len)}>{i + 1}</td>
                 <td>
-                  <select value={e?.kind ?? ''} disabled={!node.editable} data-i18n-ctx="edge" onChange={(ev) => setEdge(i, { kind: (ev.target.value || undefined) as 'eave' | 'gable' | undefined })}>
-                    <option value="">auto</option><option value="eave">eave</option><option value="gable">gable</option>
+                  <select value={e?.kind ?? ''} disabled={!node.editable} data-i18n-ctx="edge" onChange={(ev) => setEdge(i, { kind: (ev.target.value || undefined) as 'eave' | 'gable' | 'halfhip' | undefined })}>
+                    <option value="">auto</option><option value="eave">eave</option><option value="gable">gable</option><option value="halfhip">halfhip</option>
                   </select>
                 </td>
                 <td><NumberField value={e?.pitch} blank readOnly={!node.editable} placeholder={String(node.props.pitch ?? '')} onCommit={(v) => setEdge(i, { pitch: v ?? undefined })} /></td>
