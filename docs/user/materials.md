@@ -134,6 +134,8 @@ The picture shows in the 3D view and is saved inside the project file. It also g
 
 Pictures larger than 2048 pixels are reduced to that size when you import them. The trash button removes the picture from the material.
 
+**On sheets and drawings.** Drawings, sheets and their PDF fill faces with flat colours, not with pictures. A material with a picture (its own or a texture set's) and no colour of its own is filled with the picture's **average colour**: a brick photo prints brick red, not grey, in a 3D view set to its materials' colours on a sheet, and in a cut whose fill is the material's colour. Lapin works out that colour when the picture comes in, and for the pictures already in a project the first time it opens in this version (one step in the undo list, *Image colours*). A colour you set in **Appearance** always comes first, so give the material one when the average is not the colour you want on paper.
+
 ### Wood decors and the grain
 
 A board's grain (see [Grain, part type and the part list](studio-parts.md#grain-part-type-and-the-part-list)) decides which way a wood picture lies on it. Lapin's rule is simple: **in a material's own image, the grain runs from left to right**, along the picture's width. If your picture has its grain running up and down, say so instead of turning the picture: set **Grain in the image** (beside **Rotation**, shown once the material has its own image) to **Vertical (top to bottom)**.

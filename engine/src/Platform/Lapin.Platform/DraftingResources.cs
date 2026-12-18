@@ -420,7 +420,7 @@ public static class DraftingResources
         }
         // At the sample's scale, the material's step for it (decision 680).
         var look = MaterialGraphics.Resolve(mat, kind, paperSurfaces: MaterialHatchUpgrade.PaperSurfaces(q.Model), scale: scale, standard: MaterialStandards.Of(q.Model),
-            alignDefault: MaterialHatchUpgrade.AlignDefault(q.Model));
+            alignDefault: MaterialHatchUpgrade.AlignDefault(q.Model), textureColour: Materials.FillTextureColour(q.Model, mat));
         var book = Book(q.Model);
         var project = Spatial.Project(q.Model);
         var options = new Lapin.Drawing.Views.Pens.Options(scale, Patterns: Patterns(q.Model), Table: LineStyles.ReadTable(project?.Attrs["penTable"]), LineTypes: book.LineTypes,
@@ -591,7 +591,7 @@ public static class DraftingResources
         });
 
         // A material's maps in one step (docs/plan-render.md, S1): {id | ids, set?, size?: [w, h] m, maps: {color?, normal?, bump?,
-        // roughness?, ao?: {name, mime, data}}, and any look field (roughness, metalness, normalStrength, aoStrength…)}. The maps
+        // roughness?, ao?: {name, mime, data, average?}}, and any look field (roughness, metalness, normalStrength, aoStrength…)}. The maps
         // given become the project's images (one with the same bytes already there is shared), the five map attributes are replaced
         // all together (a map not given is taken off), the set named or taken off. maps {} with no set: the material's maps all go.
         r.Command("material.textures", "Change material textures", (ctx, a) =>
@@ -610,11 +610,21 @@ public static class DraftingResources
                 var mime = (string?)file["mime"];
                 var data = Images.Checked(mime, (string?)file["data"]);
                 var image = Images.Same(ctx.Model, mime!, data);
+                // Its average colour (GitHub issue #236), when the interface worked it out: a shared image without one takes it.
+                var average = Images.CheckedAverage(file["average"]);
                 if (image == null)
                 {
                     var name = ((string?)file["name"])?.Trim() is { Length: > 0 } n ? n : map;
-                    image = new Entity(ctx.NewId(), Images.Class, name, new JsonObject { ["mime"] = mime, ["data"] = data });
+                    var attrs = new JsonObject { ["mime"] = mime, ["data"] = data };
+                    if (average != null) attrs[Images.AverageKey] = average;
+                    image = new Entity(ctx.NewId(), Images.Class, name, attrs);
                     ctx.Add(image);
+                }
+                else if (average != null && Images.AverageOf(image) == null)
+                {
+                    var attrs = image.CloneAttrs();
+                    attrs[Images.AverageKey] = average;
+                    ctx.Replace(image.With(attrs: attrs));
                 }
                 args[key] = image.Id;
             }
@@ -696,7 +706,7 @@ public static class DraftingResources
             o["look"] = MaterialLook.Of(mat).ToJson(mat);
             foreach (var kind in MaterialGraphics.Kinds)
             {
-                var k = MaterialGraphics.Resolve(mat, kind, paperSurfaces: paper, standard: standard, alignDefault: align).ToJson();
+                var k = MaterialGraphics.Resolve(mat, kind, paperSurfaces: paper, standard: standard, alignDefault: align, textureColour: Materials.FillTextureColour(q.Model, mat)).ToJson();
                 // Its steps by scale (decision 680), as saved on the kind (a plan's own; a plan takes the section's too).
                 if (mat.Attrs[kind]?["byScale"] is JsonArray steps) k["byScale"] = steps.DeepClone();
                 o[kind] = k;

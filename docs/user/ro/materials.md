@@ -134,6 +134,8 @@ Imaginea se vede în vederea 3D și e salvată în fișierul proiectului. Merge 
 
 Imaginile mai mari de 2048 de pixeli se micșorează la această mărime când le imporți. Butonul cu coș de gunoi scoate imaginea de pe material.
 
+**Pe planșe și în desene.** Desenele, planșele și PDF-ul lor umplu fețele cu culori plate, nu cu imagini. Un material cu o imagine (a ta sau a unui set de texturi) și fără o culoare a lui se umple cu **culoarea medie** a imaginii: o fotografie de cărămidă iese roșu-cărămiziu, nu gri, într-o vedere 3D pusă pe culorile materialelor pe o planșă, și într-o secțiune a cărei umplutură e culoarea materialului. Lapin calculează culoarea când imaginea intră în proiect, iar pentru imaginile aflate deja într-un proiect prima dată când îl deschizi în această versiune (un pas în lista de anulare, *Image colours*). O culoare pe care o pui în **Aspect** are mereu întâietate, așa că dă-i materialului una când media nu e culoarea pe care o vrei pe hârtie.
+
 ### Decoruri lemnoase și fibra
 
 Fibra unei plăci (vezi [Fibra lemnului, tipul piesei și lista de piese](studio-parts.md#fibra-lemnului-tipul-piesei-si-lista-de-piese)) hotărăște cum se așază pe ea o imagine de lemn. Regula lui Lapin e simplă: **în imaginea proprie a unui material, fibra merge de la stânga la dreapta**, pe lățimea imaginii. Dacă în imaginea ta fibra merge de sus în jos, spune asta în loc să rotești imaginea: pune **Fibra în imagine** (lângă **Rotire**, apare când materialul are o imagine proprie) pe **Verticală (de sus în jos)**.
