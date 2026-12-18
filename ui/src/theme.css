@@ -620,6 +620,10 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .layer-edit input:not([type="radio"]) { width: 100%; padding: 4px 6px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--raised); }
 .layer-edit td.num input { text-align: right; width: 80px; }
 .layer-edit .row-tools { display: flex; gap: 2px; }
+/* One tool per column (forum topic 571): an empty cell where a tool does not apply, so every row lines up. */
+.layer-edit td.row-tool { width: 22px; padding-inline: 1px; text-align: center; }
+.layer-edit :is(td, th).layer-no { width: 18px; text-align: end; }
+.layer-edit td.layer-hatch { width: 26px; }
 .layer-edit tr.total td { font-weight: 600; }
 
 /* Unsaved work on the start screen. */

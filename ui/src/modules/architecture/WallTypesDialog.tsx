@@ -55,7 +55,7 @@ import { BRIDGE_TIP, LayerBridgeRow } from './LayerBridge';
 import { bridgeJson, bridgeRow, frameStuds, newBridge, type BridgeRow } from './studBridge';
 import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from '../../shell/DialogFrame';
 import { useDialogFrames, useFrameState, withTab } from '../../shell/dialogFrameState';
-import { FrameLayerStack } from '../../shell/FrameLayerStack';
+import { FrameLayerStack, type LayerToolColumn } from '../../shell/FrameLayerStack';
 import { addLayer, removeLayer, setCore } from '../../shell/layerStackOps';
 import { MaterialPick } from './MaterialPick';
 import { DECLARED_R_TIP, LayerDeclaredR } from './LayerDeclaredR';
@@ -97,6 +97,9 @@ const fromRow = (r: ZoneRow) => ({
 // A new type's core goes down onto the floor's structure (topic #30); a type saved before keeps what it says.
 const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, bridge: null, thermalResistance: null, ...newWallFlags(core) });
 /** What the Into floors column says (topic #30). */
+/** The layers table's columns (forum topic 571): #, material, hatch, thickness, core, from, up to, priority, category, into floors, note, R, and six tools each in its own. */
+export const WALL_LAYER_COLUMNS = 18;
+
 const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked under it, as where walls join: down from the wall\'s base to the first floor layer ranked as high or higher (the brick onto the concrete, through the finish and the screed), up to the underside of the first such layer of the floor over it';
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
 
@@ -261,8 +264,6 @@ export function WallTypesDialog() {
       <>
         <label className="field-line"><span className="eyebrow" title="How high the layer goes over the wall's base; empty: the whole height">Layer from</span><LengthField className="layer-height" testId="layer-from" metres={r.from} placeholder="0" readOnly={r.core} noUnit blank min={0} onCommit={(m) => set(i, { from: m })} /></label>
         <label className="field-line"><span className="eyebrow" title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</span><LengthField className="layer-height" testId="layer-to" metres={r.to} placeholder="wall top" readOnly={r.core} noUnit blank min={0} onCommit={(m) => set(i, { to: m })} /></label>
-        <label className="field-line"><span className="eyebrow" title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher">Priority</span>
-          <NumberField className="layer-priority" testId="layer-priority" value={r.priority} placeholder={String(layerRankHint(model, r.material, r.core))} blank min={0} max={100} integer onCommit={(n) => set(i, { priority: n })} /></label>
         <label className="field-line"><span className="eyebrow" title={CATEGORY_TIP}>Category</span><LayerCategory value={r.category} onChange={(category) => set(i, { category })} /></label>
         <div className="field-line"><span className="eyebrow" title={EXTEND_TIP}>Into floors</span><span className="layer-extend">
           <label title="Down: through the layers of the floor the wall stands on ranked under this one"><input type="checkbox" data-testid="layer-extend-down" checked={r.down} onChange={(e) => set(i, { down: e.target.checked })} />↓</label>
@@ -290,16 +291,15 @@ export function WallTypesDialog() {
         )}
       </>
     );
-    const layerTools = (r: Row, i: number, reveal: () => void) => (
-      <>
-        {!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
-          onClick={() => { set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] }); reveal(); }}><Layers size={11} /></button>}
-        <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
-          onClick={() => { if (!pensOpen.has(i)) reveal(); setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; }); }}><PenLine size={11} /></button>
-        {!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
-          onClick={() => { if (!r.bridge) reveal(); set(i, { bridge: r.bridge ? null : newBridge() }); }}><Columns3 size={11} /></button>}
-      </>
-    );
+    // Each tool in a column of its own (forum topic 571): a layer without one (the core has no pieces up its height) leaves its cell empty.
+    const layerTools: LayerToolColumn<Row>[] = [
+      { id: 'piece', title: "Another material up the layer's height (tiles to 2.10 m, the layer's own above)", cell: (r, i, reveal) => r.core ? null : <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
+          onClick={() => { set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] }); reveal(); }}><Layers size={11} /></button> },
+      { id: 'pens', title: LAYER_PENS_TIP, cell: (r, i, reveal) => <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
+          onClick={() => { if (!pensOpen.has(i)) reveal(); setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; }); }}><PenLine size={11} /></button> },
+      { id: 'studs', title: BRIDGE_TIP, cell: (r, i, reveal) => framing && r.core ? null : <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
+          onClick={() => { if (!r.bridge) reveal(); set(i, { bridge: r.bridge ? null : newBridge() }); }}><Columns3 size={11} /></button> },
+    ];
     const group = (tab: string, id: string, content: React.ReactNode, defaultOpen = false) => {
       const def = WALL_TABS.find((x) => x.id === tab)?.groups.find((g) => g.id === id);
       return <FrameGroup key={id} id={`wallTypes.${id}`} title={def?.title ?? id} summary={summaries[id]} defaultCollapsed={defaultOpen ? false : def?.collapsed}>{content}</FrameGroup>;
@@ -310,10 +310,13 @@ export function WallTypesDialog() {
           <p className="muted small" data-testid="wall-face-note">Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall&apos;s axis.</p>
           <WallLayersLegend layers={rows} />
           <FrameLayerStack id="wall" rows={rows} hover={hover} onHover={setHover} faces={['R face', 'L face']}
-            material={(r, i) => <><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /><MaterialPick value={r.material} onChange={(material) => set(i, { material })} /><MaterialHatchButton material={r.material} from={hatchFrom} /></>}
+            material={(r, i) => <><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /><MaterialPick value={r.material} onChange={(material) => set(i, { material })} /></>}
+            hatch={(r) => <MaterialHatchButton material={r.material} from={hatchFrom} />}
             thickness={(r, i) => <LayerThickness model={model} material={r.material} metres={r.thickness} onCommit={(m) => set(i, { thickness: m })} />}
+            priority={(r, i) => <NumberField className="layer-priority" testId="layer-priority" value={r.priority} placeholder={String(layerRankHint(model, r.material, r.core))} blank min={0} max={100} integer
+              title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest" onCommit={(n) => set(i, { priority: n })} />}
             onCore={(i) => setRows(setCore(rows, i))} onMove={move} onRemove={(i) => setRows(removeLayer(rows, i))} onAdd={() => setRows(addLayer(rows, layer('Plaster', 0.015)))} onReverse={() => void reverse()}
-            details={layerDetails} tools={layerTools} total={formatLength(total)} />
+            details={layerDetails} toolColumns={layerTools} total={formatLength(total)} />
         </>))}
         {group('layers', 'zones', (<>
           <div className="row"><span className="muted small">bottom to top · they divide the core</span><span className="grow" />
@@ -423,11 +426,13 @@ export function WallTypesDialog() {
             <WallLayersLegend layers={rows} />
             <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />
             <table className="layer-edit">
-              <thead><tr><th>Material</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th /></tr></thead>
+              <thead><tr><th className="layer-no">#</th><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th colSpan={6} /></tr></thead>
               <tbody>
                 {rows.map((r, i) => [
                   <tr key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={hover === i ? 'lit' : undefined}>
-                    <td><span className="layer-material"><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /><MaterialHatchButton material={r.material} from={hatchFrom} /></span></td>
+                    <td className="layer-no muted small">{i + 1}</td>
+                    <td><span className="layer-material"><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /></span></td>
+                    <td className="layer-hatch"><MaterialHatchButton material={r.material} from={hatchFrom} /></td>
                     <td className="num"><LayerThickness model={model} material={r.material} metres={r.thickness} onCommit={(m) => set(i, { thickness: m })} /></td>
                     <td><input type="radio" name="core" checked={r.core} onChange={() => set(i, { core: true })} /></td>
                     <td><LengthField className="layer-height" testId="layer-from" metres={r.from} placeholder="0" readOnly={r.core} noUnit blank min={0} onCommit={(m) => set(i, { from: m })} /></td>
@@ -441,22 +446,21 @@ export function WallTypesDialog() {
                     </td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
                     <td><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
-                    <td className="row-tools">
-                      <button type="button" className="icon mini" title="Up" onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
-                      <button type="button" className="icon mini" title="Down" onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                      {!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
-                        onClick={() => set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] })}><Layers size={12} /></button>}
-                      <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
-                        onClick={() => setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}><PenLine size={12} /></button>
-                      {/* Forum topic 412: studs through the layer, for its U-value. */}
-                      {!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
-                        onClick={() => set(i, { bridge: r.bridge ? null : newBridge() })}><Columns3 size={12} /></button>}
-                      <button type="button" className="icon mini" title="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
-                    </td>
+                    {/* Each tool in a column of its own (forum topic 571): one that does not apply to the layer leaves its cell empty, so the core's row lines up. */}
+                    <td className="row-tool"><button type="button" className="icon mini" title="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button></td>
+                    <td className="row-tool"><button type="button" className="icon mini" title="Down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button></td>
+                    <td className="row-tool">{!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
+                      onClick={() => set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] })}><Layers size={12} /></button>}</td>
+                    <td className="row-tool"><button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
+                      onClick={() => setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}><PenLine size={12} /></button></td>
+                    {/* Forum topic 412: studs through the layer, for its U-value. */}
+                    <td className="row-tool">{!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
+                      onClick={() => set(i, { bridge: r.bridge ? null : newBridge() })}><Columns3 size={12} /></button>}</td>
+                    <td className="row-tool"><button type="button" className="icon mini" title="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
                   </tr>,
                   pensOpen.has(i) && (
                     <tr key={`${i}-pens`} className="layer-parts">
-                      <td colSpan={11}>
+                      <td colSpan={WALL_LAYER_COLUMNS}>
                         <span className="eyebrow" title={LAYER_PENS_TIP}>{t('Pens by scale')} · {r.material || '—'}</span>
                         <LayerPens id={`${editing ?? 'new'}:${i}`} graphics={r.graphics} onChange={(graphics) => set(i, { graphics })} />
                       </td>
@@ -464,12 +468,12 @@ export function WallTypesDialog() {
                   ),
                   (r.bridge || (framing && r.core)) && (
                     <tr key={`${i}-bridge`} className="layer-parts">
-                      <td colSpan={11}><LayerBridgeRow value={r.bridge} framing={r.core ? framing : null} onChange={(bridge) => set(i, { bridge })} /></td>
+                      <td colSpan={WALL_LAYER_COLUMNS}><LayerBridgeRow value={r.bridge} framing={r.core ? framing : null} onChange={(bridge) => set(i, { bridge })} /></td>
                     </tr>
                   ),
                   !r.core && r.parts.length > 0 && (
                     <tr key={`${i}-parts`} className="layer-parts">
-                      <td colSpan={11} data-i18n-ctx="finish">
+                      <td colSpan={WALL_LAYER_COLUMNS} data-i18n-ctx="finish">
                         <span className="muted small">Up its height, from {r.from ? formatLength(r.from) : 'the bottom'}:</span>
                         {r.parts.map((p, k) => (
                           <span key={k} className="layer-part" data-testid="layer-part">
@@ -484,7 +488,7 @@ export function WallTypesDialog() {
                     </tr>
                   ),
                 ])}
-                <tr className="total"><td>Total</td><td className="num">{formatLength(total)}</td><td colSpan={8} /></tr>
+                <tr className="total"><td /><td>Total</td><td /><td className="num">{formatLength(total)}</td><td colSpan={WALL_LAYER_COLUMNS - 4} /></tr>
               </tbody>
             </table>
             <WallTypeSweeps rows={sweeps} onChange={setSweeps} />
