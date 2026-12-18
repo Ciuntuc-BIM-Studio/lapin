@@ -124,6 +124,8 @@ export const DA: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "Tegn en linje hen over et rum for at dele det. Klik på et område for at navngive det; træk fra et område til et andet for at samle dem til ét rum.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "Klik på en linje mellem to rum for at vælge dens væg (Shift: hele grænsen); klik på den igen og træk den for at flytte den.",
   "Delete line": "Slet linje",
+  "Join areas": "Sammenlæg områder",
+  "{name} width ≥ {w} m": "{name}, bredde ≥ {w} m",
   "Show cells and lines": "Vis celler og linjer",
   "Add a room to the programme": "Føj et rum til rumprogrammet",
   "unnamed": "uden navn",

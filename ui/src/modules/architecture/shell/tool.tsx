@@ -32,7 +32,7 @@ import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, ROLE_MENU, roleMenuCurrent, roleMenuOp, sideParts, splitAt, undoDraft, WALL_KINDS, type DiagonalGrip, type DraftHistory, type RoleMenuItem, type WallKind } from './edit';
 import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, knifeDimension, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
-import { areaOf, areaOfCells, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
+import { areaOf, areaOfCells, fitLabel, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, spanAt, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
 import { checksCount, COMPASS, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks, shownCheck, type NeedRelation } from './checks';
 
 const SCOPE = 'Shell';
@@ -866,8 +866,8 @@ function ShellChecks() {
               {r.check && !r.check.ok && <div className="muted" data-no-i18n>{r.check.why}</div>}
             </li>
           ))}
-          {otherChecks(checks).map(shownCheck).map((c, i) => (
-            <li key={`c${i}`} className={c.ok ? 'ok' : 'bad'} title={c.why} data-check={c.kind}>{c.ok ? '✓' : '✗'} {c.unnamed ? <>{t('Areas not named yet')} · <span data-no-i18n>{storeyOfLabel(c.storeys[0])}</span></> : <span data-no-i18n>{c.need}</span>}{!c.ok && <div className="muted" data-no-i18n>{c.why}</div>}</li>
+          {otherChecks(checks).map((x) => shownCheck(x, programme)).map((c, i) => (
+            <li key={`c${i}`} className={c.ok ? 'ok' : 'bad'} title={c.why} data-check={c.kind}>{c.ok ? '✓' : '✗'} {c.unnamed ? <>{t('Areas not named yet')} · <span data-no-i18n>{storeyOfLabel(c.storeys[0])}</span></> : <span data-no-i18n>{c.text}</span>}{!c.ok && <div className="muted" data-no-i18n>{c.why}</div>}</li>
           ))}
         </ul>
       )}
@@ -1328,11 +1328,20 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     return <text key={c.id} x={q.x} y={q.y} className="shell-cell-label" textAnchor="middle" data-cell={c.id} data-no-i18n>{c.void ? `⇣ ${c.id}` : `${c.id}${room ? ` · ${room.name}` : ''} · ${c.area.toFixed(1)} m²${h}`}</text>;
   }) : roomLabels(s, read, layoutLabel(st.storey)).map((l) => {
     const q = toScreen({ x: l.at[0], y: l.at[1] });
-    const [name, area] = labelLines(l, words);
+    const [name, areaLine] = labelLines(l, words);
+    // Fitted to the area it sits in (never drawn outside it): the area's free width and height at the label point, in px.
+    const host = (s.cells ?? []).find((c) => l.cells.includes(c.id) && c.seed[0] === l.at[0] && c.seed[1] === l.at[1]) ?? (s.cells ?? []).find((c) => l.cells.includes(c.id));
+    const span = host ? spanAt(host, { x: l.at[0], y: l.at[1] }) : { w: 1e3, h: 1e3 };
+    const cut = areaLine.indexOf(' / ');
+    const fit = fitLabel(name, cut < 0 ? areaLine : areaLine.slice(0, cut), cut < 0 ? '' : areaLine.slice(cut + 1), span.w / px, span.h / px);
+    if (!fit) return null;
+    const n = fit.lines.length;
     return (
-      <text key={l.key} x={q.x} y={q.y} className="shell-cell-label room" textAnchor="middle" data-room-label={l.space ?? ''} data-cells={l.cells.join(' ')} data-no-i18n>
-        <tspan x={q.x} dy="-0.2em" className="shell-room-name">{name}</tspan>
-        <tspan x={q.x} dy="1.2em" className={l.ok === false ? 'bad' : undefined}>{area}</tspan>
+      <text key={l.key} x={q.x} y={q.y} className="shell-cell-label room" textAnchor="middle" fontSize={fit.font} transform={fit.rotate ? `rotate(-90 ${q.x} ${q.y})` : undefined}
+        data-room-label={l.space ?? ''} data-cells={l.cells.join(' ')} data-fit={fit.rotate ? 'rotated' : n === 3 ? 'wrapped' : fit.lines[1] === areaLine ? 'full' : 'short'} data-no-i18n>
+        {fit.lines.map((ln, i) => (
+          <tspan key={i} x={q.x} dy={i === 0 ? `${0.4 - (n - 1) * 0.6}em` : '1.2em'} className={i === 0 ? 'shell-room-name' : l.ok === false ? 'bad' : undefined}>{ln}</tspan>
+        ))}
       </text>
     );
   });
@@ -1357,7 +1366,8 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     // A drag from one area into another: the areas it joins lit.
     kpreview = <g data-testid="shell-join-preview">{(s.cells ?? []).filter((c) => gesture.cells.includes(c.id)).flatMap((c) => c.rings
       ? [<path key={c.id} d={c.rings.map((r) => 'M' + ringPts(r, toScreen).replace(/ /g, ' L') + ' Z').join(' ')} fillRule="evenodd" className="shell-join" />]
-      : c.rects.map(([x1, y1, x2, y2], i) => { const a = toScreen({ x: x1, y: y2 }), b = toScreen({ x: x2, y: y1 }); return <rect key={`${c.id}-${i}`} x={Math.min(a.x, b.x)} y={Math.min(a.y, b.y)} width={Math.abs(b.x - a.x)} height={Math.abs(b.y - a.y)} className="shell-join" />; }))}</g>;
+      : c.rects.map(([x1, y1, x2, y2], i) => { const a = toScreen({ x: x1, y: y2 }), b = toScreen({ x: x2, y: y1 }); return <rect key={`${c.id}-${i}`} x={Math.min(a.x, b.x)} y={Math.min(a.y, b.y)} width={Math.abs(b.x - a.x)} height={Math.abs(b.y - a.y)} className="shell-join" />; }))}
+      {(() => { const q = toScreen(kdrag?.p ?? { x: 0, y: 0 }); return <text x={q.x + 8} y={q.y - 8} className="shell-preview-text" data-no-i18n>{`⊕ ${t('Join areas')}`}</text>; })()}</g>;
   } else if (kdrag?.kind === 'draw' && Math.hypot(kdrag.p.x - kdrag.p0.x, kdrag.p.y - kdrag.p0.y) > 6 * px) {
     const k = knifeFromStroke(kdrag.p0, kdrag.p, s, read.axes, 12 * px, 0);
     if (k?.dir === 'd' && k.a && k.b) {

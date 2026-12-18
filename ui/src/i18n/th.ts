@@ -122,6 +122,8 @@ export const TH: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "วาดเส้นตัดผ่านห้องเพื่อแบ่งห้อง คลิกพื้นที่เพื่อตั้งชื่อ ลากจากพื้นที่หนึ่งไปอีกพื้นที่เพื่อรวมเป็นห้องเดียว.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "คลิกเส้นระหว่างสองห้องเพื่อเลือกผนัง (Shift: ทั้งแนวเขต) คลิกอีกครั้งแล้วลากเพื่อย้ายเส้น.",
   "Delete line": "ลบเส้น",
+  "Join areas": "รวมพื้นที่",
+  "{name} width ≥ {w} m": "{name} ความกว้าง ≥ {w} ม.",
   "Show cells and lines": "แสดงเซลล์และเส้น",
   "Add a room to the programme": "เพิ่มห้องในโปรแกรม",
   "unnamed": "ไม่มีชื่อ",

@@ -124,6 +124,8 @@ export const ZH: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "画一条线穿过房间即可将其分割。点击区域为其命名；从一个区域拖到另一个区域，将它们合并为一个房间。",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "点击两个房间之间的线以选择其墙（Shift：整条边界）；再次点击并拖动即可移动它。",
   "Delete line": "删除线",
+  "Join areas": "合并区域",
+  "{name} width ≥ {w} m": "{name} 宽度 ≥ {w} m",
   "Show cells and lines": "显示单元和线",
   "Add a room to the programme": "向功能清单添加房间",
   "unnamed": "未命名",

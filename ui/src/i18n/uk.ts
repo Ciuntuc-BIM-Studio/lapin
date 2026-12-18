@@ -124,6 +124,8 @@ export const UK: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "Проведіть лінію через приміщення, щоб поділити його. Клацніть область, щоб назвати її; перетягніть з однієї області в іншу, щоб об'єднати їх в одне приміщення.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "Клацніть лінію між двома приміщеннями, щоб вибрати її стіну (Shift: уся межа); клацніть її ще раз і перетягніть, щоб перемістити.",
   "Delete line": "Видалити лінію",
+  "Join areas": "Об'єднати зони",
+  "{name} width ≥ {w} m": "{name}, ширина ≥ {w} м",
   "Show cells and lines": "Показати комірки й лінії",
   "Add a room to the programme": "Додати приміщення до програми",
   "unnamed": "без назви",

@@ -6,7 +6,7 @@
  * and target, never by a cell's id.
  */
 
-import { cellAt, cellsAlong, knifeAt, knifeFromStroke, segmentAt, type ShellCell, type ShellCheck, type ShellRead, type ShellRoom, type ShellStorey, type XY } from './read';
+import { cellAt, cellsAlong, insideRings, knifeAt, knifeFromStroke, segmentAt, type ShellCell, type ShellCheck, type ShellRead, type ShellRoom, type ShellStorey, type XY } from './read';
 
 type P = { x: number; y: number };
 type Op = Record<string, unknown>;
@@ -34,8 +34,16 @@ export function areaOfCells(storey: ShellStorey, ids: readonly string[]): ShellA
 /** What makes two cells one area: the room they are given, else the cell itself. */
 const areaKey = (c: ShellCell) => (c.space ? `room:${c.space}` : `cell:${c.id}`);
 
-/**
- * What a press-and-release on the storey does in Rooms (points in metres; `min` the length under which it is a click, `reach` how
+/** Whether a point is inside a cell by more than `margin` (m) from every edge: the cell holds the point and its eight neighbours at that distance. */
+export function insideBy(storey: ShellStorey, c: ShellCell, p: P, margin: number): boolean {
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    if (cellAt(storey, { x: p.x + margin * Math.cos(a), y: p.y + margin * Math.sin(a) })?.id !== c.id) return false;
+  }
+  return cellAt(storey, p)?.id === c.id;
+}
+
+/** What a press-and-release on the storey does in Rooms (points in metres; `min` the length under which it is a click, `reach` how
  * near a line an end counts as on it):
  * - `click`: on an area, its name box opens (`cell` the one clicked);
  * - `join`: from inside one area into another, both ends clear of every line: the areas crossed become one room;
@@ -47,7 +55,7 @@ export type RoomsGesture =
   | { kind: 'join'; cells: string[] }
   | { kind: 'split'; knife: NonNullable<ReturnType<typeof knifeFromStroke>> };
 
-export function roomsGesture(storey: ShellStorey, points: readonly P[], axes: ShellRead['axes'], reach: number, min: number): RoomsGesture | null {
+export function roomsGesture(storey: ShellStorey, points: readonly P[], axes: ShellRead['axes'], reach: number, min: number, margin = reach / 3): RoomsGesture | null {
   const p0 = points[0], p1 = points[points.length - 1];
   if (!p0 || !p1) return null;
   if (Math.hypot(p1.x - p0.x, p1.y - p0.y) < min) {
@@ -56,7 +64,9 @@ export function roomsGesture(storey: ShellStorey, points: readonly P[], axes: Sh
   }
   const c0 = cellAt(storey, p0), c1 = cellAt(storey, p1);
   const clear = (p: P) => !knifeAt(storey, p, reach) && !segmentAt(storey, p, reach);
-  if (c0 && c1 && !c0.void && !c1.void && areaKey(c0) !== areaKey(c1) && clear(p0) && clear(p1)) {
+  // A join starts clear of every line, in an area, and ends well inside another area: its end may be within `reach` of a line
+  // (the area it is in decides), but not within `margin` of the area's own edge.
+  if (c0 && c1 && !c0.void && !c1.void && areaKey(c0) !== areaKey(c1) && clear(p0) && insideBy(storey, c1, p1, margin)) {
     const crossed = cellsAlong(storey, [...points]).filter((id) => !(storey.cells ?? []).find((c) => c.id === id)?.void);
     return { kind: 'join', cells: crossed };
   }
@@ -189,4 +199,55 @@ export function labelLines(l: RoomLabel, words: { unnamed: string; doubleHeight:
 export function unnamedAreas(storey: ShellStorey): { count: number; area: number } {
   const free = (storey.cells ?? []).filter((c) => !c.space && !c.void);
   return { count: free.length, area: free.reduce((a, c) => a + c.area, 0) };
+}
+
+/** The free width and height (m) of a cell through a point: the run of its area, along x and along y, that holds the point. */
+export function spanAt(cell: Pick<ShellCell, 'rects' | 'rings'>, p: P): { w: number; h: number } {
+  const run = (alongX: boolean): number => {
+    const fixed = alongX ? p.y : p.x, at = alongX ? p.x : p.y;
+    let ivs: [number, number][] = [];
+    if (cell.rings) {
+      const xs: number[] = [];
+      for (const r of cell.rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [xi, yi] = r[i]!, [xj, yj] = r[j]!;
+        const [fi, fj, ai, aj] = alongX ? [yi, yj, xi, xj] : [xi, xj, yi, yj];
+        if ((fi > fixed) !== (fj > fixed)) xs.push(ai + (fixed - fi) * (aj - ai) / (fj - fi));
+      }
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) ivs.push([xs[i]!, xs[i + 1]!]);
+      if (!insideRings(cell.rings, p)) return 0;
+    } else {
+      for (const [x1, y1, x2, y2] of cell.rects) {
+        const [f0, f1, a0, a1] = alongX ? [y1, y2, x1, x2] : [x1, x2, y1, y2];
+        if (fixed >= f0 && fixed <= f1) ivs.push([a0, a1]);
+      }
+    }
+    ivs.sort((a, b) => a[0] - b[0]);
+    let lo = at, hi = at, grown = true;
+    while (grown) { grown = false; for (const [a, b] of ivs) if (a <= hi + 1e-9 && b >= lo - 1e-9 && (a < lo - 1e-9 || b > hi + 1e-9)) { lo = Math.min(lo, a); hi = Math.max(hi, b); grown = true; } }
+    return hi - lo;
+  };
+  return { w: run(true), h: run(false) };
+}
+
+/** A label as drawn: its lines, the font size (px), and whether it is turned to read along a tall area. */
+export interface FittedLabel { lines: string[]; font: number; rotate: boolean }
+
+/**
+ * A room's label made to fit its area (`w` × `h` px free at the label point), never drawn outside it. In order: the two lines at
+ * the full size, shrunk down to `minFont`; the area line wrapped onto two ("6.8 m²" / "/ 9 m² ✗"); the target left out; then the
+ * same turned a quarter (for a tall, narrow area); else null (no label rather than one spilling over its neighbours).
+ * Widths are estimated from the characters (no DOM measuring), so it is cheap enough to ask for every room at every redraw.
+ */
+export function fitLabel(name: string, area: string, target: string, w: number, h: number, base = 11, minFont = 8, pad = 3): FittedLabel | null {
+  const layouts = [target ? [name, `${area} ${target}`] : [name, area], ...(target ? [[name, area, target], [name, area]] : [])];
+  const width = (ls: string[], f: number) => Math.max(...ls.map((l, i) => l.length * f * (i === 0 ? 0.62 : 0.56)));
+  for (const rotate of [false, true]) {
+    const [aw, ah] = rotate ? [h, w] : [w, h];
+    if (rotate && h <= w) break;
+    for (const ls of layouts) for (let f = base; f >= minFont; f -= 0.5) {
+      if (width(ls, f) + 2 * pad <= aw && ls.length * f * 1.2 + 2 * pad <= ah) return { lines: ls, font: f, rotate };
+    }
+  }
+  return null;
 }

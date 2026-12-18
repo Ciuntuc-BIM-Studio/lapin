@@ -122,6 +122,8 @@ export const RO: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "Desenează o linie peste o încăpere ca s-o împarți. Un clic pe o zonă o denumește; trage dintr-o zonă în alta ca să le unești într-o singură încăpere.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "Un clic pe linia dintre două încăperi îi alege peretele (Shift: toată limita); încă un clic pe ea și trage-o ca s-o muți.",
   "Delete line": "Șterge linia",
+  "Join areas": "Unește zonele",
+  "{name} width ≥ {w} m": "{name}, lățime ≥ {w} m",
   "Show cells and lines": "Arată celulele și liniile",
   "Add a room to the programme": "Adaugă o încăpere în program",
   "unnamed": "fără nume",

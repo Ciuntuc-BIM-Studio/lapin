@@ -123,6 +123,8 @@ export const EL: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "Σχεδιάστε μια γραμμή κατά μήκος ενός χώρου για να τον χωρίσετε. Κάντε κλικ σε μια περιοχή για να την ονομάσετε· σύρετε από μια περιοχή σε άλλη για να τις ενώσετε σε έναν χώρο.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "Κάντε κλικ σε μια γραμμή ανάμεσα σε δύο χώρους για να επιλέξετε τον τοίχο της (Shift: όλο το όριο)· κάντε ξανά κλικ και σύρετέ τη για να τη μετακινήσετε.",
   "Delete line": "Διαγραφή γραμμής",
+  "Join areas": "Ένωση περιοχών",
+  "{name} width ≥ {w} m": "{name}, πλάτος ≥ {w} m",
   "Show cells and lines": "Εμφάνιση κελιών και γραμμών",
   "Add a room to the programme": "Προσθήκη χώρου στο κτιριολογικό πρόγραμμα",
   "unnamed": "χωρίς όνομα",

@@ -132,6 +132,8 @@ export const LT: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "Nubrėžkite liniją per patalpą, kad ją padalytumėte. Spustelėkite plotą, kad jį pavadintumėte; vilkite iš vieno ploto į kitą, kad sujungtumėte juos į vieną patalpą.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "Spustelėkite liniją tarp dviejų patalpų, kad pasirinktumėte jos sieną (Shift: visa riba); spustelėkite ją dar kartą ir vilkite, kad perkeltumėte.",
   "Delete line": "Ištrinti liniją",
+  "Join areas": "Sujungti plotus",
+  "{name} width ≥ {w} m": "{name}, plotis ≥ {w} m",
   "Show cells and lines": "Rodyti langelius ir linijas",
   "Add a room to the programme": "Pridėti patalpą į programą",
   "unnamed": "be pavadinimo",
