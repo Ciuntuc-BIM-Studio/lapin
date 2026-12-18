@@ -325,7 +325,7 @@ public class CostTests
         Assert.Equal("165.00", Form(f, "c9").Rows[^1].Cells[^1]);
     }
 
-    // ------------------------------------------------------------------ the materials form without prices (decision 3911, report #351)
+    // ------------------------------------------------------------------ the materials form without prices (decision 3912, report #351)
 
     /// <summary>The materials form's rows without a price, under their heading.</summary>
     static List<IReadOnlyList<string>> UnpricedRows(CostForm c7) => c7.Rows.Where(r => r.Style == "unpriced").Select(r => r.Cells).ToList();

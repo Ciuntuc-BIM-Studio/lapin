@@ -282,7 +282,7 @@ public static class CostForms
     public const string UnpricedHeading = "Fără preț: cantitățile materialelor din elemente, din straturile lor (nu intră în total)";
 
     /// <summary>
-    /// The materials without a price (decision 3911, in-app report #351: a model without prices had an empty C7): the elements'
+    /// The materials without a price (decision 3912, in-app report #351: a model without prices had an empty C7): the elements'
     /// materials as the quantity takeoff by material counts them (<see cref="QuantityTakeoff.MaterialShares"/>, the same
     /// quantities, each layer under its own material), a row per material (and thickness, for one measured by thickness) with
     /// its quantity in the unit it is measured by, its unit price and value „—”, under a heading that says they add nothing to

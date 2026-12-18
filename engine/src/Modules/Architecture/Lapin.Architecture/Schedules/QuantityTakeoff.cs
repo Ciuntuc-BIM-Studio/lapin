@@ -138,7 +138,7 @@ public sealed class QuantityTakeoff : IScheduleSource
 
     /// <summary>
     /// The quantities by material (the takeoff grouped by material, and the estimate's materials form, C7, for what has no
-    /// price, decision 3911): each part with its material (a layer, a zone, a finish, a lintel), as its material is measured;
+    /// price, decision 3912): each part with its material (a layer, a zone, a finish, a lintel), as its material is measured;
     /// else the element's own parts' material, a volume shared out by the parts' own volumes when there are several.
     /// </summary>
     public static IEnumerable<MaterialShare> MaterialShares(IQueryContext q, IReadOnlyList<string>? classes = null)

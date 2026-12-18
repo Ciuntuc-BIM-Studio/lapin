@@ -189,7 +189,7 @@ describe('time-related items', () => {
 
 describe('the forms\' rows', () => {
   const numeric = new Set([4, 5, 6]);
-  it('runs a heading over the empty cells after it and keeps a line\'s cells, priced or not (C7, decision 3911)', () => {
+  it('runs a heading over the empty cells after it and keeps a line\'s cells, priced or not (C7, decision 3912)', () => {
     expect(spans(['', '', 'Fără preț', '', '', '', ''], 'chapter', numeric).map((x) => x.span)).toEqual([1, 1, 5]);
     // An unpriced material has no code: its number stays in its own cell, not run over the code's.
     expect(spans(['1', '', 'Brick', 'm³', '7.500', '—', '—'], 'unpriced', numeric).map((x) => x.span)).toEqual([1, 1, 1, 1, 1, 1, 1]);
