@@ -724,11 +724,11 @@ A placed symbol is selected like any element. In **Properties → Symbol** you c
 
 Lapin draws the marks of the views itself: a section's head, an elevation's mark, a level's marker, a grid axis' bubble, a site plan's north arrow, a callout's head, a view's title on a sheet. You can have any of them drawn with a symbol of yours (or one of Lapin's own: a square grid bubble, a half-black level marker) and change them all at once.
 
-In **Manage → Drafting standards → Project**, the **Marker symbols** list has one picker for each: **Section head**, **Elevation mark**, **Level marker**, **Grid bubble**, **North arrow (site plans)**, **Callout head** and **View title (on sheets)**. Open a picker to see the symbols with their pictures, those of the mark's own kind first (the grid bubbles for the grid bubble), then the others. **Lapin's own (default)** keeps the drawing Lapin made until now; nothing changes until you choose.
+In **Manage → Drafting standards → Project**, the **Marker symbols** list has one picker for each: **Section head** (and **Section head at the start** and **Section head at the end**, a symbol for one end of every section over **Section head**), **Elevation mark**, **Level marker**, **Grid bubble**, **North arrow (site plans)**, **Callout head** and **View title (on sheets)**. Open a picker to see the symbols with their pictures, those of the mark's own kind first (the grid bubbles for the grid bubble), then the others. **Lapin's own (default)** keeps the drawing Lapin made until now; nothing changes until you choose.
 
 ![Drafting standards, Project: a symbol for each mark](shots/standards-marker-symbols.webp)
 
-A mark can have its own symbol. Select a section, an elevation, a level, a grid, a callout or a view and, in **Properties**, **Marker symbol** (a section also has **View title**) shows the project's choice; pick another symbol for this mark alone, or **Project's choice** to go back. Several marks of the same kind selected change together.
+A mark can have its own symbol. Select a section, an elevation, a level, a grid, a callout or a view and, in **Properties**, **Marker symbol** (a section also has **View title**) shows the project's choice; pick another symbol for this mark alone, or **Project's choice** to go back. Several marks of the same kind selected change together. A section's two ends can each have their own (**Start head**, **End head**), for a mark drawn at one end only as in [Where a section is marked](views.md#where-a-section-is-marked).
 
 ![The plan with the marks drawn by symbols](shots/marker-symbols-plan.webp)
 

@@ -1052,6 +1052,21 @@ public static class DraftingResources
                 else if (a["clearHeightLessThreshold"] is JsonValue cv && cv.TryGetValue<bool>(out var less)) { if (less) raw.Remove("clearHeightLessThreshold"); else raw["clearHeightLessThreshold"] = false; }
                 else throw new CommandException("A door's clear height takes its threshold off or not (true or false).");
             }
+            // How sections are marked in plans by default (forum topic 565): their heads (both, start, end, none), their cut line
+            // (whole, ends, none) and its ends' length (paper mm); null: both heads, the whole line, 10 mm, as before.
+            foreach (var (key, choices, what) in new[] { ("sectionHeads", Standards.SectionHeadChoices, "A section's heads are at both ends, the start, the end or none"), ("sectionLine", Standards.SectionLineChoices, "A section's cut line is drawn whole, as its ends or not at all") })
+            {
+                if (!a.ContainsKey(key)) continue;
+                if (a[key] is null) raw.Remove(key);
+                else raw[key] = Standards.OneOfOrNull(a[key], choices) ?? throw new CommandException($"{what} ({string.Join(", ", choices)}).");
+            }
+            if (a.ContainsKey("sectionLineEnds"))
+            {
+                if (a["sectionLineEnds"] is null) raw.Remove("sectionLineEnds");
+                else raw["sectionLineEnds"] = Standards.MarkValue(a["sectionLineEnds"], Standards.MinSectionLineEnds, Standards.MaxSectionLineEnds) ?? throw new CommandException($"A section's cut line ends are {Standards.MinSectionLineEnds}–{Standards.MaxSectionLineEnds} mm on paper.");
+            }
+            if ((string?)(raw["sectionHeads"] as JsonValue) == "none" && (string?)(raw["sectionLine"] as JsonValue) == "none")
+                throw new CommandException("With no head and no line a section is not marked at all: choose Marker shown in none on the sections instead.");
             // The section and elevation markers' symbol size and text height (paper mm, decision 455); null: the defaults.
             void Mark(string key, double min, double max, string what)
             {

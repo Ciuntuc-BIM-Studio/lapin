@@ -118,6 +118,10 @@ public static class SectionMarkers
             // Its mark moved in this view (forum topic 552, decision 3871): its line drawn longer or shorter at either
             // end, its head moved off the top end with a fine leader back; the section cuts the same.
             var moved = HeadsIn(c.View, v.Id);
+            // Its heads and its line in this view (forum topic 565): the view's own, else its head at the top (none when the
+            // section has none) and the whole dashed trace; the view's start is the bottom.
+            var drawn = SectionEnds.In(c.Book, c.View, v, plan: false);
+            var (headBottom, headTop) = (MarkDisplay.AtStart(drawn.Ends), MarkDisplay.AtEnd(drawn.Ends));
             var traces = new JsonArray();
             foreach (var piece in pieces)
             {
@@ -139,20 +143,34 @@ public static class SectionMarkers
                     var bottomBy = moved.Bottom < 0 ? Math.Max(moved.Bottom, least - run.Length) : moved.Bottom;
                     var topBy = moved.Top < 0 ? Math.Max(moved.Top, least - run.Length - bottomBy) : moved.Top;
                     (top, bottom) = (top + up * topBy, bottom - up * bottomBy);
-                    mk.Line(bottom, top, "SECTION", Pens.Default.Hatch, "#333333", LineStyles.DashOf("dashed"));
+                    switch (drawn.Line)
+                    {
+                        case "whole": mk.Line(bottom, top, "SECTION", Pens.Default.Hatch, "#333333", LineStyles.DashOf("dashed")); break;
+                        case "ends":
+                            foreach (var seg in SectionEnds.Segments([bottom, top], drawn.Length * c.Mm, headBottom, headTop)) mk.Polyline(seg, false, "SECTION", Pens.Default.Hatch, "#333333");
+                            break;
+                    }
                     var foot = top + moved.Head;
-                    if (moved.Head.Length > 1e-9) mk.Line(top, foot, "SECTION", Pens.Default.Hatch, "#333333");
                     var dir = new Vec2(Vec3.Dot(look3, view.Right), Vec3.Dot(look3, view.Up)).Normalized();
                     var tip = foot + dir * arrow;
                     traces.Add((JsonNode)new JsonObject
                     {
                         ["top"] = Pt(top), ["bottom"] = Pt(bottom), ["up"] = Pt(up), ["tip"] = Pt(tip),
                         ["topBy"] = Math.Round(moved.Top, 6), ["bottomBy"] = Math.Round(moved.Bottom, 6), ["head"] = Pt(moved.Head),
+                        ["topHead"] = headTop,
                     });
-                    mk.Line(foot, tip, "SECTION", Pens.Default.Seen, "#333333")
-                      .Line(tip, tip - dir * head + dir.Perp * (head * 0.5), "SECTION", Pens.Default.Seen, "#333333")
-                      .Line(tip, tip - dir * head - dir.Perp * (head * 0.5), "SECTION", Pens.Default.Seen, "#333333")
-                      .Text(new PenText(tip + dir * (0.35 * u), SymbolSlots.MarkerText(v), textHeight, Anchor: dir.X < -0.5 ? "end" : "start", Baseline: "middle", Font: text.Font), "#333333");
+                    void Head(Vec2 from, Vec2 at)
+                    {
+                        if ((at - from).Length > 1e-9) mk.Line(from, at, "SECTION", Pens.Default.Hatch, "#333333");
+                        var t = at + dir * arrow;
+                        mk.Line(at, t, "SECTION", Pens.Default.Seen, "#333333")
+                          .Line(t, t - dir * head + dir.Perp * (head * 0.5), "SECTION", Pens.Default.Seen, "#333333")
+                          .Line(t, t - dir * head - dir.Perp * (head * 0.5), "SECTION", Pens.Default.Seen, "#333333")
+                          .Text(new PenText(t + dir * (0.35 * u), SymbolSlots.MarkerText(v), textHeight, Anchor: dir.X < -0.5 ? "end" : "start", Baseline: "middle", Font: text.Font), "#333333");
+                    }
+                    // Its head at the top (moved off it in this view, a fine leader back), and at the bottom when the view asks.
+                    if (headTop) Head(top, foot);
+                    if (headBottom) Head(bottom, bottom);
                     mk.Snaps.AddRange([bottom, top]);
                 }
             }

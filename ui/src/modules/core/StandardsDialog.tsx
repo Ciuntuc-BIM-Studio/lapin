@@ -16,6 +16,7 @@ import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { PendingDialog } from './PendingDialog';
 import { MarkerSymbolsStandards, SymbolPicker, useSymbolList } from './symbols/SlotPicker';
+import { DEFAULT_SECTION_LINE_ENDS, SECTION_HEADS, SECTION_LINES } from './symbols/sectionEnds';
 import { LineTypesTab } from './lineTypes/LineTypesTab';
 import { SpotMarkPicker } from './symbols/SpotMarkPicker';
 import { POLISH_SPOT_MARKS } from './symbols/spotMark';
@@ -56,7 +57,7 @@ const FONT_HELP = "Font: sans, serif and mono are Lapin's own (all print in Lapi
 const FONT_MISSING = 'This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.';
 const FONT_KEEP = 'Keep this font in the project, so it opens with it on any computer and in the browser';
 const FONT_RESTRICTED = 'The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.';
-type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; slopeNotation?: string | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
+type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; slopeNotation?: string | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; sectionHeads?: string | null; sectionLine?: string | null; sectionLineEnds?: number | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
 type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group' | 'font'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
 type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list: keyof Book; cols: Col[]; fresh: Record<string, unknown> };
 
@@ -316,7 +317,7 @@ export function StandardsDialog() {
   };
 
   // A marker size typed in the Project tab: empty clears it (the default), a number within its range sets it.
-  const markOption = (input: HTMLInputElement, key: MarkKey, was: number | undefined, min: number, max: number) => {
+  const markOption = (input: HTMLInputElement, key: MarkKey | 'sectionLineEnds', was: number | undefined, min: number, max: number) => {
     const t = input.value.trim();
     if (t === '') { if (was != null) void execute('standards.options', { [key]: null }); return; }
     const n = parseDecimal(t, { min, max });
@@ -465,6 +466,18 @@ export function StandardsDialog() {
             onBlur={(e) => markOption(e.target, row.key, was, row.size ? 1 : 0.5, row.size ? 50 : 20)} /> mm</dd>,
         ];
       })}
+      {/* How sections are marked by default (forum topic 565): their heads, their cut line and its ends' length; a section's own and a view's go before. */}
+      <dt title="Where every section's heads are drawn unless the section says otherwise: at both ends (as always), at its start, at its end or none">Section heads</dt>
+      <dd><select data-field="sectionHeads" value={book.sectionHeads ?? 'both'} onChange={(e) => void execute('standards.options', { sectionHeads: e.target.value === 'both' ? null : e.target.value })}>
+        {SECTION_HEADS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select></dd>
+      <dt title="How every section's cut line is drawn unless the section says otherwise: whole (as always), as short heavy segments at its ends only (at the ends with a head), or not at all">Section cut line</dt>
+      <dd><select data-field="sectionLine" value={book.sectionLine ?? 'whole'} onChange={(e) => void execute('standards.options', { sectionLine: e.target.value === 'whole' ? null : e.target.value })}>
+        {SECTION_LINES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select></dd>
+      <dt title="How long a section's cut line ends are drawn when it is drawn as its ends only, in paper mm (GB/T 50001: 6 to 10 mm)">Section cut line ends</dt>
+      <dd><input className="num" data-field="sectionLineEnds" key={`sle${book.sectionLineEnds ?? ''}`} defaultValue={book.sectionLineEnds == null ? '' : String(book.sectionLineEnds)} placeholder={String(DEFAULT_SECTION_LINE_ENDS)}
+        onBlur={(e) => markOption(e.target, 'sectionLineEnds', book.sectionLineEnds ?? undefined, 1, 50)} /> mm</dd>
       <MarkerSymbolsStandards />
       <FrameLinesStandards book={book as unknown as Record<string, unknown>} />
     </dl>
