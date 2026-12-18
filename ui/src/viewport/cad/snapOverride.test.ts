@@ -67,10 +67,17 @@ describe('the codes and the menu', () => {
     expect(SNAP_CODES.TAN).toBe('tangent');
   });
 
+  it('keeps From (offset from a point) among the first rows, so a long scrolling menu on a small window still shows it (forum topic 538)', () => {
+    openSnapOverrideMenu(100, 100);
+    const labels = useContextMenu.getState().items.map((i) => i.label);
+    expect(labels.indexOf('From (offset from a point)')).toBeLessThan(6);
+    expect(labels.indexOf('From (offset from a point)')).toBeLessThan(labels.indexOf('Endpoint'));
+  });
+
   it('lists the same snaps and labels as SNAP_MODES, then None and Snap settings…', () => {
     openSnapOverrideMenu(100, 100);
     const items = useContextMenu.getState().items;
-    expect(items.map((i) => i.label)).toEqual([...SNAP_MODES.map((m) => SNAP_LABELS[m]), 'No snap (for this point)', 'Temporary track point', 'From (offset from a point)', 'Mid between 2 points', 'Point filter .X', 'Point filter .Y', 'Snap settings…']);
+    expect(items.map((i) => i.label)).toEqual(['Temporary track point', 'From (offset from a point)', 'Mid between 2 points', 'Point filter .X', 'Point filter .Y', 'No snap (for this point)', ...SNAP_MODES.map((m) => SNAP_LABELS[m]), 'Snap settings…']);
     expect(items.map((i) => i.label)).toContain('Wall axis');
     expect(items.map((i) => i.label)).toContain('Tangent');
     items.find((i) => i.label === 'Midpoint')!.onSelect();

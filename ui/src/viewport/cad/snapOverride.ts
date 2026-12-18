@@ -29,9 +29,11 @@ export function isOverrideGesture(e: { button: number; ctrlKey: boolean; metaKey
 export function openSnapOverrideMenu(x: number, y: number): void {
   const cur = useCad.getState().snapOverride;
   const items: MenuItem[] = [
-    ...SNAP_MODES.map((m) => ({ label: SNAP_LABELS[m], checked: cur === m, onSelect: () => armSnapOverride(m) })),
-    { label: overrideLabel('none'), checked: cur === 'none', onSelect: () => armSnapOverride('none') },
+    // The compound kinds (From, tracking, filters) come first: the menu is long and scrolls, and on a small or scaled window the
+    // entries at its end are out of sight (forum topic 538: "From" was there but below the fold).
     ...COMPOUND_KINDS.map((k) => ({ label: compoundLabel(k), checked: useCad.getState().snapCompound?.kind === k, onSelect: () => armCompound(k) })),
+    { label: overrideLabel('none'), checked: cur === 'none', onSelect: () => armSnapOverride('none') },
+    ...SNAP_MODES.map((m) => ({ label: SNAP_LABELS[m], checked: cur === m, onSelect: () => armSnapOverride(m) })),
     { label: 'Snap settings…', onSelect: () => openSnapMenu(x, y) },
   ];
   openContextMenu(x, Math.max(8, y - items.length * 14), items);
