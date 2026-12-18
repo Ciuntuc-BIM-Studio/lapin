@@ -110,6 +110,8 @@ public sealed class CoreModule : ILapinModule
         r.Service<IProjectUpgrade>(new DraftLayers.ListUpgrade());
         // A site plan's north arrow and scale bar as annotations of its own (decision 722, issue #111).
         r.Service<IProjectUpgrade>(new SitePlans.KeysUpgrade());
+        // A value in a standard set's property IFC 4 does not define (Pset_RoofCommon's areas, Pset_ChimneyCommon's AcousticRating) moves to Lapin_Parameters.
+        r.Service<IProjectUpgrade>(new PsetNotIfc4Upgrade());
         // References move, turn, mirror, copy and rise like any element (decision 448).
         var references = new ReferencePlacement();
         r.Service<IElementPlacement>(references);

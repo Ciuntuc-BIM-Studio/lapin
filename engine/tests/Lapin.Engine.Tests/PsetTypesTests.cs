@@ -144,8 +144,6 @@ public sealed class PsetTypesTests
         foreach (var set in StandardPsets.All)
             foreach (var (name, kind) in set.Properties)
             {
-                // Properties IFC 4 does not define in the set (IFC 2x3's roof areas, a chimney's acoustic rating) are written by their kind.
-                if ((set.Name, name) is ("Pset_RoofCommon", "ProjectedArea" or "TotalArea") or ("Pset_ChimneyCommon", "AcousticRating")) continue;
                 // No data type in IFC 4's own definition: an IfcReal, as before.
                 if (set.Name == "Pset_ElectricFlowStorageDeviceTypeCommon" && name is "RadiativeFraction" or "ModuleCapacity" or "ModulesInParallel" or "ModulesInSeries") continue;
                 var t = StandardPsetTypes.Of(set.Name, name);

@@ -812,7 +812,8 @@ public static class Roof
         {
             // Less what another roof takes away where they meet (decision 847).
             var flat = Math.Max(0, Math.Abs(Polygon2.SignedArea(EaveOutline(r))) - RoofJunctions.Cuts(r, null, m).Sum(c => c.ProjectedArea));
-            yield return new QuantitySet("Qto_RoofBaseQuantities", [new("GrossArea", flat, "AREA", "Covering")]);
+            // Its plan area too (IFC 4's ProjectedArea, which a sloped roof writes): a flat roof's is its gross area.
+            yield return new QuantitySet("Qto_RoofBaseQuantities", [new("GrossArea", flat, "AREA", "Covering"), new("ProjectedArea", flat, "AREA", "In plan")]);
             if (r.HasLayers) { foreach (var ls in LayerQuantities(r, m, flat, flat, geometry)) yield return ls; }
             else
             {

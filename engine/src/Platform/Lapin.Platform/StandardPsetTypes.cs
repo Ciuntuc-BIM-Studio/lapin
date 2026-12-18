@@ -8,8 +8,9 @@ namespace Lapin.Platform;
 /// property's own type (an IfcInteger, an IfcPowerMeasure, an IfcPropertyEnumeratedValue for Status), Lapin's own sets and the
 /// user's as before. Where IFC 4's PSD-XML gives no type (Pset_StairCommon's and Pset_RampCommon's ThermalTransmittance and
 /// LoadBearing), the type every other Pset_…Common gives that property; the flow storage device's RadiativeFraction, ModuleCapacity,
-/// ModulesInParallel and ModulesInSeries have none in IFC 4 and stay IfcReal. A property Lapin holds that IFC 4 does not define
-/// (Pset_RoofCommon's ProjectedArea and TotalArea, IFC 2x3's; Pset_ChimneyCommon's AcousticRating) has no entry: written by its kind.
+/// ModulesInParallel and ModulesInSeries have none in IFC 4 and stay IfcReal. The properties IFC 4 does not define that Lapin held
+/// (Pset_RoofCommon's ProjectedArea and TotalArea, IFC 2x3's; Pset_ChimneyCommon's AcousticRating) were removed from
+/// <see cref="StandardPsets.All"/> on 18.12.2026; a project's values in them move to Lapin_Parameters (<see cref="PsetNotIfc4Upgrade"/>).
 /// </summary>
 public static class StandardPsetTypes
 {
