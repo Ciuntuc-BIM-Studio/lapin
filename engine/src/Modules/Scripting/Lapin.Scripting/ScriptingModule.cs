@@ -143,14 +143,14 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
 
         // {source, cell}: what a notebook cell's last run made, as it is now (Select what this cell made): {ids, gone, edited, changed, sha256, at, mode}.
         r.Query("cellOutputs", (q, a) => ScriptOutputs.Describe(q.Model, Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource), Text((string?)a["cell"], "cell", ScriptOutputs.MaxCell),
-            cls => q.Describe(cls)?.Kind is { } kind && kind is not ("type" or "resource")));
+            cls => q.Describe(cls)?.Kind is { } kind && kind is not ("type" or "resource"), q.Services));
 
         // {id}: the notebook and cell whose last run made the element ({source, cell, script}), null when none (its Properties say so).
-        r.Query("madeBy", (q, a) => ScriptOutputs.MadeBy(q.Model, (string?)a["id"] ?? ""));
+        r.Query("madeBy", (q, a) => ScriptOutputs.MadeBy(q.Model, (string?)a["id"] ?? "", q.Services));
 
         // {source, cells: [id]}: what the cells' last runs made that was changed since by another step (the question before a run that replaces it).
         r.Query("cellConflicts", (q, a) => ScriptOutputs.Edited(q.Model, Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource),
-            (a["cells"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>()));
+            (a["cells"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>(), q.Services));
 
         // {source, cell}: Delete what this cell made, one undo step (Undo brings it back); the values it changed on other elements stay, and so
         // do the types and resources it made.
@@ -161,7 +161,8 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
             if (ScriptOutputs.Find(ctx.Model, source, cell) is not { } record) return new JsonObject { ["deleted"] = 0 };
             var r = ScriptOutputs.Read(record);
             // Its elements, with what hangs on them; the types and materials it made stay (a wall drawn since may use them).
-            var ids = r.Created.Where(m => ctx.Model.Get(m.Id) != null && ctx.Describe(m.Class)?.Kind is { } kind && kind is not ("type" or "resource"))
+            // What a module owns (a shell's house, recorded before decision 3895) stays: its owner deletes it.
+            var ids = r.Created.Where(m => ctx.Model.Get(m.Id) is { } e && !ScriptOutputs.Owned(ctx.Services, ctx.Model, e) && ctx.Describe(m.Class)?.Kind is { } kind && kind is not ("type" or "resource"))
                 .Select(m => (JsonNode)m.Id).ToArray();
             if (ids.Length > 0)
             {

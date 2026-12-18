@@ -64,6 +64,7 @@ The last line of a cell, when it is a value, is shown under the cell, as in Jupy
 A cell run a second time does not add a second copy: in its one undo step it first takes away what its last run made, puts back the values it had changed on other elements, runs, and gives what it makes now the **same ids** as before (the first new wall takes the first old wall's id, and so on), so tags, dimensions, sheets and schedules that pointed at the old elements keep working. **Undo** brings the previous result back whole. **Run all** does the same for every cell, still as one undo step.
 
 - A cell meant to add each time (one more column per run) is marked `# %% append`: its runs add up.
+- A cell that builds a house through a [shell](shell.md) keeps its house when run again: the shell and what it built are the shell's, not the cell's, so they are not taken away; the cell that gets the shell by its name (`lapin.shell.get`, else `create`) finds it, and `build()` updates the house in place with the same ids.
 - If you changed by hand an element the cell made (moved, renamed, edited), the run asks first: **Replace them** (the cell's new result), **Keep mine** (your element stays and is yours from then on), or **Stop the run**.
 - A value the cell changed on one of your elements that someone changed again since is kept as it is, and the terminal says so.
 - On a code cell, **Select what this cell made** selects its elements in the views, and **Delete what this cell made** deletes them (one undo step).

@@ -927,6 +927,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IProjectUpgrade>(new Shell.ShellGroups.GroupUpgrade());
         // The built house is the shell's (decision 3841): a command aimed at one of its elements is refused.
         r.Service<ICommandFollowUp>(new Shell.ShellGroups.Guard());
+        // A notebook run again leaves the shell and its house to the shell's build (decision 3895): not a cell's outputs.
+        r.Service<IScriptOutputOwner>(new Shell.ShellGroups.Outputs());
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });
