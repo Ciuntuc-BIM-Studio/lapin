@@ -714,6 +714,9 @@ table.layer-edit:not(.zones):not(.material-params) > tbody > tr:not(.layer-parts
 .angle-lock .temp-dim-lock { opacity: 0.85; }
 .angle-lock.locked .temp-dim-lock { opacity: 1; fill: var(--accent-wash); }
 .angle-lock:hover .temp-dim-lock { opacity: 1; }
+/* The shell's padlocks (decision 3848): shut and filled when they keep a distance. */
+.temp-dim-lock.locked { opacity: 1; fill: var(--accent-wash); stroke-width: 1.5; }
+.shell-dims [data-parent="true"] .temp-dim-line { stroke: var(--accent); }
 .temp-dim-input { width: 100%; box-sizing: border-box; font: 600 12px var(--font); text-align: center; padding: 2px 4px; border: 1.5px solid var(--accent); border-radius: 4px; background: var(--panel); color: var(--ink); }
 .qset + .qset { margin-top: 10px; }
 .qset-head { font-weight: 600; margin-bottom: 4px; }

@@ -8283,6 +8283,89 @@ export const scenes = [
     },
   },
   {
+    // Precision by temporary dimensions (docs/plan-shell-simple.md item 4, decision 3848): in Rooms a line selected shows its
+    // distances to the nearest axis, line or façade on each side; a value typed moves it exactly; the padlock makes the distance
+    // its reference, so it follows that line when it moves; in Shape a façade selected shows its own, and typed it is pushed.
+    id: 'shell-dims',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const storey = s.read?.storeys[s.storey];
+        return { knife: s.knife, storeys: s.read?.storeys.length ?? 0, spec: s.spec,
+          knives: (storey?.knives ?? []).map((k) => ({ id: k.id, kind: k.kind, at: k.at, parent: k.parent ?? null, locked: !!k.locked })) };
+      });
+      const stroke = async (from, to) => {
+        const [a, b] = [await t.planPoint(...from), await t.planPoint(...to)];
+        await page.mouse.move(a[0], a[1]);
+        await page.mouse.down();
+        for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12);
+        await page.mouse.up();
+        await t.wait(500);
+      };
+      const select = async (x, y, id) => {
+        const [a] = [await t.planPoint(x, y)];
+        await page.mouse.click(a[0], a[1]);
+        await t.until(async () => (await st()).knife === id, `the line ${id} selected`);
+        await page.keyboard.press('Escape'); // the boundary menu closed; the line stays selected
+        await t.until(async () => await page.locator('[data-testid=shell-role-menu]').count() === 0, 'the menu closed');
+      };
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [4.5, 4.5] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).storeys >= 2, 'edit mode opens the new shell');
+      await t.fit();
+      await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
+      // Two lines north–south: the hall's at 2.40, the bath's at 3.90 (free, on the module).
+      await stroke([2.43, -0.8], [2.43, 9.8]);
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k1'), 'the hall\'s line');
+      await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ knife: null }));
+      await stroke([3.93, -0.8], [3.93, 9.8]);
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k2' && Math.abs(k.at - 3.9) < 1e-6), 'the bath\'s line');
+      await select(3.9, 2, 'k2');
+      // Its temporary dimensions: to the hall's line on one side, to the axis on the other; chosen for the user, nearest first.
+      const dim = (to) => page.locator(`[data-testid=shell-dims] [data-to="${to}"]`);
+      await t.until(async () => await dim('k1').count() === 1, 'a dimension to the hall\'s line');
+      t.expect(await page.locator('[data-testid=shell-dims] [data-ref=axis]').count() === 1, 'and one to the axis');
+      // Typed: 1.37 from the hall's line, exactly (not on the module).
+      await dim('k1').locator('[data-value-hit]').click();
+      await page.locator('[data-field=temp-dim]').fill('1370'); // the project's unit: mm
+      await page.keyboard.press('Enter');
+      await t.until(async () => Math.abs((await st()).knives.find((k) => k.id === 'k2')?.at - 3.77) < 1e-6, 'the line moved to 3.77, exactly');
+      // The padlock: 1.37 from the hall's line, kept for good.
+      await dim('k1').locator('[data-lock]').click();
+      await t.until(async () => (await st()).knives.find((k) => k.id === 'k2')?.parent === 'k1', 'the dimension made its reference');
+      await t.until(async () => await dim('k1').getAttribute('data-locked') === 'true', 'its padlock shut');
+      await t.shot('shell-dims', { of: '[data-testid=plan]', pad: 0 });
+      // The hall's line moved: the bath's follows it, 1.37 away.
+      await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ knife: null }));
+      await select(2.4, 7, 'k1');
+      await stroke([2.4, 7], [2.83, 7]);
+      await t.until(async () => Math.abs((await st()).knives.find((k) => k.id === 'k1')?.at - 2.8) < 1e-6, 'the hall\'s line dragged on the module');
+      await t.until(async () => Math.abs((await st()).knives.find((k) => k.id === 'k2')?.at - 4.17) < 1e-6, 'the bath\'s line followed it');
+      // A loop is refused, naming it: the hall's line made to follow the bath's.
+      await dim('k2').locator('[data-lock]').click().catch(() => undefined);
+      await t.until(async () => /k1 → k2 → k1/.test(await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState().message ?? '')) || (await st()).knives.find((k) => k.id === 'k1')?.parent !== 'k2', 'a loop is refused');
+      t.expect((await st()).knives.find((k) => k.id === 'k1')?.parent !== 'k2', 'the hall\'s line does not follow the bath\'s');
+      // Shape: a façade selected shows its distances; typed, it is pushed.
+      await page.locator('[data-testid=shell-stack] [data-step=shape]').click();
+      const { east, middle } = await page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        return { east: s.read?.storeys[s.storey]?.segments.find((x) => x.facing === 'E')?.id, middle: `ax.${s.read?.axes.x.find((a) => Math.abs(a.at - 6) < 1e-6)?.name}` };
+      });
+      await page.evaluate(async (id) => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ selected: id }), east);
+      await t.until(async () => await page.locator(`[data-testid=shell-dims] [data-to="${middle}"]`).count() === 1, 'the east façade measured to the middle axis');
+      await page.locator(`[data-testid=shell-dims] [data-to="${middle}"] [data-value-hit]`).click();
+      await page.locator('[data-field=temp-dim]').fill('7000');
+      await page.keyboard.press('Enter');
+      await t.until(async () => {
+        const r = await page.evaluate(async () => { const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState(); return s.read?.storeys[s.storey]?.area ?? 0; });
+        return Math.abs(r - 117) < 1e-6;
+      }, 'the façade pushed out to 7.00 from the axis');
+    },
+  },
+  {
     // The built-in Modern layout style (decision 3812): a P+E house from the shell over a 4.20/3.60/4.20 × 4.50/4.50 grid, the
     // upper storey set back 1.50 m from the south (a terrace), a double height over the living room; built in the Modern style:
     // a flat roof behind a parapet, the living room's sliding panoramic windows, the double height's glass, glass railings.

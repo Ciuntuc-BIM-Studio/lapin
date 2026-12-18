@@ -31,8 +31,9 @@ import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridg
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, ROLE_MENU, roleMenuCurrent, roleMenuOp, sideParts, splitAt, undoDraft, WALL_KINDS, type DiagonalGrip, type DraftHistory, type RoleMenuItem, type WallKind } from './edit';
-import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, knifeDimension, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
+import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 import { areaOf, areaOfCells, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
+import { ShellDims } from './ShellDims';
 import { checksCount, COMPASS, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks, shownCheck, type NeedRelation } from './checks';
 
 const SCOPE = 'Shell';
@@ -1337,20 +1338,10 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     );
   });
   const sel = (s.knives ?? []).find((k) => k.id === st.knife);
-  let dim: React.ReactNode = null;
-  if (sel && roomsStep) {
-    const d = knifeDimension(sel, read.axes);
-    if (d) {
-      // Drawn just outside the footprint, at the knife's start.
-      const off = 0.8;
-      const [a, b]: [[number, number], [number, number]] = sel.dir === 'x' ? [[d.from, by0 - off], [d.to, by0 - off]] : [[bx0 - off, d.from], [bx0 - off, d.to]];
-      const mid = toScreen({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 });
-      dim = <g data-testid="shell-knife-dim" className={`shell-dim${d.bound ? ' bound' : ''}`}>
-        <line {...line(a, b)} className="shell-dim-line" />
-        <text x={mid.x} y={mid.y - 4} textAnchor="middle" className="shell-dim-text" data-no-i18n>{d.text}</text>
-      </g>;
-    }
-  }
+  // The line selected (Rooms) or the façade (Shape): its temporary dimensions with their padlocks (decision 3848, ShellDims.tsx).
+  const dimSide = st.step === 'shape' && !drag ? s.segments.find((x) => x.id === st.selected) ?? null : null;
+  const dim = !kdrag && ((sel && roomsStep) || dimSide)
+    ? <ShellDims storey={s} read={read} knife={roomsStep ? sel : null} side={dimSide} op={shellOp} toScreen={toScreen} scale={scale} /> : null;
   let kpreview: React.ReactNode = null;
   const gesture = kdrag?.kind === 'draw' && kdrag.pts && Math.hypot(kdrag.p.x - kdrag.p0.x, kdrag.p.y - kdrag.p0.y) > 6 * px ? roomsGesture(s, kdrag.pts, read.axes, reach, min) : null;
   if (gesture?.kind === 'join') {

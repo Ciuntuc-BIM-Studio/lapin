@@ -33,6 +33,8 @@ Modul de editare funcționează ca în Blender: editezi modelul abstract (schema
 
 **Ca dedesubt:** un etaj fără modificări proprii le preia pe cele ale etajului de dedesubt (o iconiță de legătură pe fila lui). *Revino la „Ca dedesubt”* îi redă unui etaj legătura. Unde un etaj e retras, acoperișul rămas dedesubt apare cu verde, ca **terasă**; unde iese peste etajul de dedesubt, cu roșu, ca **consolă**.
 
+**Distanțe exacte:** o latură selectată își arată **cotele temporare** până la cea mai apropiată axă sau linie de fiecare parte. Dai clic pe o valoare și scrii distanța: latura se mută exact acolo.
+
 **Parametri:** scrii o nouă *Lățime* sau *Adâncime*; modificările tale urmează. **Editează corpul…** deschide corpul în **editorul de piese** din Studio (schița, constrângerile, pașii și parametrii lui). Un corp ținut în anvelopă devine întâi o piesă a proiectului (*Shell 1 body*), într-un singur pas de anulare; *Termină piesa* te aduce înapoi în anvelopă, citită din nou din piesă.
 
 ![Corpul anvelopei în editorul de piese: schița complet constrânsă, parametrii ei](shots/shell-body-part.webp)
@@ -54,7 +56,10 @@ Etajul se vede ca **încăperi**: zone colorate cu numele lor, aria lor pe etaju
 - **Împarți o încăpere:** desenezi o linie peste ea. Lângă o axă linia ia axa; în alt loc e liberă, pe modulul de 10 cm. Un capăt care se oprește pe altă linie face un **T**, așa că o linie trasă de la un perete la altul împarte doar încăperea aceea. Un gest la mai mult de 15° față de ambele axe trasează o linie **oblică**; o fațadă înclinată dă zone poligonale, care merg ca celelalte.
 - **Denumești o zonă:** dai clic pe ea. Se deschide acolo o casetă mică: **funcțiunea** (sau *Scară*, *Spațiu exterior*), un **nume** și o **arie țintă**; *Denumește* face încăperea. Pe o zonă cu nume, aceeași casetă îi schimbă încăperea, *Fără nume* o eliberează, iar lista de sub ea dă zona altei încăperi. Pe un etaj superior, *Dublă înălțime (gol)* deschide zona spre încăperea de dedesubt (un gol în planșeu, cu balustradă în jur).
 - **Unești zone:** tragi dintr-o zonă în alta: devin o singură încăpere, fără perete între ele (două zone fac un L). Două zone fără nume unite deschid caseta pentru amândouă.
-- **Muți o linie:** dai clic pe ea ca s-o selectezi (i se vede distanța până la axă), apoi o tragi: pe o axă păstrează axa și își schimbă distanța; liberă, se mută pe modulul de 10 cm. <kbd>Alt</kbd> cât tragi o desprinde; lăsată pe o axă, se leagă de ea. *Șterge linia* (în panou sau în meniul limitei) o scoate.
+- **Muți o linie:** dai clic pe ea ca s-o selectezi, apoi o tragi: se prinde de axe, altfel de 10 cm (pe o axă păstrează axa și își schimbă distanța). <kbd>Alt</kbd> cât tragi o desprinde; lăsată pe o axă, se leagă de ea. *Șterge linia* (în panou sau în meniul limitei) o scoate.
+- **Distanțe exacte:** o linie selectată își arată **cotele temporare**, ca în Revit: până la cea mai apropiată axă, linie sau fațadă de fiecare parte, alese pentru tine. Dai clic pe o valoare și o scrii: linia se mută exact acolo, fără rotunjire. **Lacătul** de pe o cotă păstrează distanța aceea definitiv: linia urmează de acum axa, linia sau fațada aceea (*1.50 de linia holului*, *0.90 de fața de nord*), așa că dacă o muți pe aceea, se mută și linia. O linie ținută de o fațadă urmează fațada fiecărui etaj, și acolo unde un etaj de sus e retras. Un clic pe un lacăt închis eliberează linia acolo unde stă. O buclă (două linii care se urmează una pe alta) e refuzată și numită. Dacă ștergi o linie pe care o urmează altele, ele rămân pe loc, măsurate de la ce urma ea.
+
+![Linia băii scrisă la 1.37 de linia holului, cu lacătul închis: de acum urmează linia holului](shots/shell-dims.webp)
 
 ![O linie trasă de la o linie până la fațadă: se oprește acolo, un T](shots/shell-split.webp)
 
@@ -76,7 +81,7 @@ Etajul se vede ca **încăperi**: zone colorate cu numele lor, aria lor pe etaju
 
 Un **spațiu exterior** (o terasă, o logie) rămâne în afara conturului încălzit; pereții anvelopei îl ocolesc. Panoul arată programul: fiecare încăpere cu culoarea ei și aria ei pe etajul acesta față de aria țintă.
 
-**Avansat.** Dedesubt, liniile sunt **cuțite** (tăieturi verticale prin corp), iar zonele sunt făcute din **celule**. *Arată celulele și liniile* scrie pe fiecare celulă ID-ul ei (`2.A`: ce mărginește colțul de sud-vest, cum îl numesc liniile `assign` din notebook) și listează cuțitele cu referințele lor: o axă (`B`), o axă și o distanță (`B + 1.20`, urmează axa), o valoare din notebook (`B + hall_w`, Run all îl mută) sau liber (`5.40`). Referința, distanța sau poziția, etajele și capetele unui cuțit selectat se pot scrie acolo. Tot acolo sunt *Axele grilei taie fiecare etaj* (axele taie singure fiecare etaj), *Cuțite noi pe fiecare etaj* și *Adaugă o încăpere în program* (o încăpere încă fără arie).
+**Avansat.** Dedesubt, liniile sunt **cuțite** (tăieturi verticale prin corp), iar zonele sunt făcute din **celule**. *Arată celulele și liniile* scrie pe fiecare celulă ID-ul ei (`2.A`: ce mărginește colțul de sud-vest, cum îl numesc liniile `assign` din notebook) și listează cuțitele cu referințele lor: o axă (`B`), o axă și o distanță (`B + 1.20`, urmează axa), o valoare din notebook (`B + hall_w`, Run all îl mută) sau liber (`5.40`). Referința, distanța sau poziția, etajele și capetele unui cuțit selectat se pot scrie acolo; un cuțit ținut de un lacăt se citește `k1 + 1.50` sau `N face − 0.90`. O poziție dată de un lacăt rămâne exactă, chiar în afara modulului de 10 cm, iar verificările o listează ca informație. Tot acolo sunt *Axele grilei taie fiecare etaj* (axele taie singure fiecare etaj), *Cuțite noi pe fiecare etaj* și *Adaugă o încăpere în program* (o încăpere încă fără arie).
 
 ![O linie la o distanță față de axa 2: cota până la axa ei se vede sub plan](shots/shell-knife-offset.webp)
 
@@ -137,6 +142,8 @@ need kitchen ~ living
 ![Celula de compartimentare a unui notebook, desenată dintr-o anvelopă, cu încăperile date prin linii assign](shots/shell-notebook.webp)
 
 În cod, `style("Brick house", roof={"pitch": 30})` dă un stil al proiectului cu o schimbare locală, iar `lapin.styles.save(name, rules)` scrie unul.
+
+Referințele și cotele liniilor sunt și în Python: `body.knife("x", ref="k1", offset=1.5)` (1.50 de altă linie), `body.knife("y", ref="face:N", offset=-0.9)` (0.90 înăuntrul fețelor de nord ale fiecărui etaj), `body.dims("k2", "Parter")` (cotele temporare ca date), `body.set_dim("k2", to="k1", value=1.37)`, `body.lock("k2", to="k1")` și `body.unlock("k2")`.
 
 **Vezi cum o construiește scriptul.** Într-un notebook Python, `body.show("knives")` (sau `lapin.shell.show("Shell 1", "body", storey="Ground floor")`) deschide anvelopa în fereastră așa cum o arată modul de editare, la pasul și etajul cerute, și o urmărește în continuare: fiecare modificare făcută de celulele următoare se desenează singură în plan, în 3D și în panou. Numele vechi ale pașilor deschid pașii noi: `body` deschide Formă, `knives` Încăperi cu celulele și liniile la vedere, `rooms` și `roles` Încăperi, `style` și `roof` Aspect. Panoul spune *Urmărește scriptul*; <kbd>Esc</kbd> sau **Gata** iese și nu aplică nimic. Dacă modifici tu anvelopa cât timp e urmărită, modificările tale se păstrează și urmărirea se oprește până apeși Gata sau Renunță.
 
