@@ -19331,6 +19331,11 @@ export const TH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ระนาบอ้างอิงทั้งหมดกำลังใช้งาน: ไม่มีอะไรให้ล้าง.",
   "on a face": "บนผิว",
   "Remove ticked": "ลบที่เลือก",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "การป้อนโดยตรง",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "การป้อนโดยตรง: การอนุมานและค่าที่พิมพ์แบบ SketchUp กับเส้น สี่เหลี่ยมผืนผ้า วงกลม และออฟเซ็ต ปิด: ใช้เฉพาะการจับและค่าของบรรทัดคำสั่ง จดจำไว้สำหรับคอมพิวเตอร์เครื่องนี้.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "การป้อนโดยตรงเปิดอยู่: เส้น สี่เหลี่ยมผืนผ้า วงกลม และออฟเซ็ตใช้การอนุมานและค่าที่พิมพ์แบบ SketchUp (1200,600 · r300 · 1200<30) นอกเหนือจากของบรรทัดคำสั่ง.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "การป้อนโดยตรงปิดอยู่: เส้น สี่เหลี่ยมผืนผ้า วงกลม และออฟเซ็ตใช้เฉพาะการจับและค่าที่พิมพ์ของบรรทัดคำสั่ง (@กว้าง,สูง).",
   "Work plane (CPLANE)": "ระนาบทำงาน (CPLANE)",
   "Work plane": "ระนาบทำงาน",
   "Tick the planes to remove.": "เลือกระนาบที่จะลบ.",

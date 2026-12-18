@@ -19309,6 +19309,11 @@ export const UK: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Усі опорні площини використовуються: нічого вилучати.",
   "on a face": "на грані",
   "Remove ticked": "Вилучити позначені",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Прямий ввід",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямий ввід: підказки-прив'язки та введені значення SketchUp для лінії, прямокутника, кола й зсуву. Вимкнено: лише прив'язки та значення командного рядка. Зберігається для цього комп'ютера.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Прямий ввід увімкнено: лінія, прямокутник, коло й зсув приймають підказки та введені значення SketchUp (1200,600 · r300 · 1200<30) разом зі значеннями командного рядка.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Прямий ввід вимкнено: лінія, прямокутник, коло й зсув приймають лише прив'язки та введені значення командного рядка (@ширина,висота).",
   "Work plane (CPLANE)": "Робоча площина (CPLANE)",
   "Work plane": "Робоча площина",
   "Tick the planes to remove.": "Позначте площини для вилучення.",

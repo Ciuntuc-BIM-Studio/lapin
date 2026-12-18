@@ -19309,6 +19309,11 @@ export const RU: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Все опорные плоскости используются: удалять нечего.",
   "on a face": "на грани",
   "Remove ticked": "Удалить отмеченные",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Прямой ввод",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямой ввод: привязки-подсказки и вводимые значения SketchUp для линии, прямоугольника, окружности и смещения. Выключен: только привязки и значения командной строки. Сохраняется для этого компьютера.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Прямой ввод включён: линия, прямоугольник, окружность и смещение принимают подсказки и вводимые значения SketchUp (1200,600 · r300 · 1200<30) наряду со значениями командной строки.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Прямой ввод выключен: линия, прямоугольник, окружность и смещение принимают только привязки и вводимые значения командной строки (@ширина,высота).",
   "Work plane (CPLANE)": "Рабочая плоскость (CPLANE)",
   "Work plane": "Рабочая плоскость",
   "Tick the planes to remove.": "Отметьте плоскости для удаления.",

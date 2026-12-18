@@ -13147,6 +13147,11 @@ export const ZH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "所有参照平面都在使用中：无需清除。",
   "on a face": "在面上",
   "Remove ticked": "删除已勾选",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "直接输入",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "直接输入：在直线、矩形、圆和偏移上使用 SketchUp 的推断和键入值。关闭时：只用命令行的捕捉和数值。保存在这台电脑上。",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "直接输入已开启：直线、矩形、圆和偏移除了命令行的数值外，还使用 SketchUp 的推断和键入值（1200,600 · r300 · 1200<30）。",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "直接输入已关闭：直线、矩形、圆和偏移只使用命令行的捕捉和键入值（@宽,高）。",
   "Work plane (CPLANE)": "工作平面 (CPLANE)",
   "Work plane": "工作平面",
   "Tick the planes to remove.": "请勾选要删除的平面。",

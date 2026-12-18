@@ -19299,6 +19299,11 @@ export const LT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Visos atskaitos plokštumos naudojamos: nėra ką išvalyti.",
   "on a face": "ant paviršiaus",
   "Remove ticked": "Šalinti pažymėtas",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Tiesioginis įvedimas",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Tiesioginis įvedimas: „SketchUp“ išvados ir įvedamos reikšmės naudojant liniją, stačiakampį, apskritimą ir poslinkį. Išjungta: tik komandų eilutės patrauka ir reikšmės. Išsaugoma šiam kompiuteriui.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Tiesioginis įvedimas įjungtas: linija, stačiakampis, apskritimas ir poslinkis priima „SketchUp“ išvadas ir įvedamas reikšmes (1200,600 · r300 · 1200<30) kartu su komandų eilutės.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Tiesioginis įvedimas išjungtas: linija, stačiakampis, apskritimas ir poslinkis priima tik komandų eilutės patrauką ir įvedamas reikšmes (@plotis,aukštis).",
   "Work plane (CPLANE)": "Darbo plokštuma (CPLANE)",
   "Work plane": "Darbo plokštuma",
   "Tick the planes to remove.": "Pažymėkite šalintinas plokštumas.",

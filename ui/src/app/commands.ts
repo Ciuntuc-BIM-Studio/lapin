@@ -30,6 +30,7 @@ import { previousSelection } from '../shell/selectionHistory';
 import { selectAll } from '../shell/selectAll';
 import { selectSimilarHere } from '../shell/selectionMenu';
 import { runFileAction } from '../shell/fileActions';
+import { installDirectInput } from '../viewport/sketch/directInput';
 import { COMMANDS, TOOL_WORDS, findCommand, setAliasHook, setCommandFallback, startCommand, useCad } from '../viewport/cad/session';
 import { zoomHost } from '../viewport/zoom';
 import { takeHotRemove } from '../viewport/grips';
@@ -305,6 +306,7 @@ export function useBindings(): Record<string, Binding[]> {
 }
 
 // A word typed on the command line and ended with Enter that no command-line command knows: a sequence's command (ZF ↵).
+installDirectInput();
 setCommandFallback((text) => {
   const word = text.trim().toUpperCase();
   const id = current().map.sequences[word] ?? TOOL_WORDS[word];

@@ -19331,6 +19331,11 @@ export const SV: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Alla referensplan används: inget att rensa.",
   "on a face": "på en yta",
   "Remove ticked": "Ta bort ikryssade",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Direktinmatning",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direktinmatning: SketchUps inferens och inskrivna värden på Linje, Rektangel, Cirkel och Förskjutning. Av: bara kommandoradens fästpunkter och värden. Sparas för den här datorn.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Direktinmatning är på: Linje, Rektangel, Cirkel och Förskjutning använder SketchUps inferens och inskrivna värden (1200,600 · r300 · 1200<30) utöver kommandoradens.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Direktinmatning är av: Linje, Rektangel, Cirkel och Förskjutning använder bara kommandoradens fästpunkter och inskrivna värden (@bredd,höjd).",
   "Work plane (CPLANE)": "Arbetsplan (CPLANE)",
   "Work plane": "Arbetsplan",
   "Tick the planes to remove.": "Kryssa i planen som ska tas bort.",

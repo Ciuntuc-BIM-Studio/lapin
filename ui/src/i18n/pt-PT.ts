@@ -13197,6 +13197,11 @@ export const PT_PT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Todos os planos de referência estão em uso: nada a limpar.",
   "on a face": "numa face",
   "Remove ticked": "Remover assinalados",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Entrada direta",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Entrada direta: a inferência e os valores escritos do SketchUp em Linha, Retângulo, Círculo e Deslocamento. Desativada: só as capturas e os valores da linha de comandos. Guardada para este computador.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "A entrada direta está ativada: Linha, Retângulo, Círculo e Deslocamento usam a inferência e os valores escritos do SketchUp (1200,600 · r300 · 1200<30), além dos da linha de comandos.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "A entrada direta está desativada: Linha, Retângulo, Círculo e Deslocamento usam só as capturas e os valores escritos da linha de comandos (@largura,altura).",
   "Work plane (CPLANE)": "Plano de trabalho (CPLANE)",
   "Work plane": "Plano de trabalho",
   "Tick the planes to remove.": "Assinale os planos a remover.",

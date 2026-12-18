@@ -13116,6 +13116,11 @@ export const FR: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Chaque plan de référence est utilisé : rien à purger.",
   "on a face": "sur une face",
   "Remove ticked": "Supprimer les cochés",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Saisie directe",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Saisie directe : l'inférence et les valeurs saisies de SketchUp sur Ligne, Rectangle, Cercle et Décalage. Désactivée : seulement les accrochages et valeurs de la ligne de commande. Conservée pour cet ordinateur.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "La saisie directe est activée : Ligne, Rectangle, Cercle et Décalage prennent l'inférence et les valeurs saisies de SketchUp (1200,600 · r300 · 1200<30) en plus de celles de la ligne de commande.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "La saisie directe est désactivée : Ligne, Rectangle, Cercle et Décalage prennent seulement les accrochages et valeurs saisies de la ligne de commande (@largeur,hauteur).",
   "Work plane (CPLANE)": "Plan de travail (CPLANE)",
   "Work plane": "Plan de travail",
   "Tick the planes to remove.": "Cochez les plans à supprimer.",

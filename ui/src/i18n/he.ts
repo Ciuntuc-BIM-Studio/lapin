@@ -19431,6 +19431,11 @@ export const HE: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "כל מישורי הייחוס בשימוש: אין מה לנקות.",
   "on a face": "על פאה",
   "Remove ticked": "הסרת המסומנים",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "הזנה ישירה",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "הזנה ישירה: ההסקה והערכים המוקלדים של SketchUp בקו, מלבן, עיגול והיסט. כבויה: רק הצמדות וערכים של שורת הפקודה. נשמרת עבור מחשב זה.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "ההזנה הישירה פועלת: קו, מלבן, עיגול והיסט מקבלים את ההסקה והערכים המוקלדים של SketchUp‏ (1200,600 · r300 · 1200<30) בנוסף לאלה של שורת הפקודה.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "ההזנה הישירה כבויה: קו, מלבן, עיגול והיסט מקבלים רק את ההצמדות והערכים המוקלדים של שורת הפקודה (@רוחב,גובה).",
   "Work plane (CPLANE)": "מישור עבודה (CPLANE)",
   "Work plane": "מישור עבודה",
   "Tick the planes to remove.": "סמנו את המישורים להסרה.",

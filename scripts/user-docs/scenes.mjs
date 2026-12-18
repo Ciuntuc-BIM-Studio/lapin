@@ -19236,6 +19236,13 @@ export const scenes = [
       await open3d(t);
       await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: Math.PI / 2, pitch: -0.22, distance: 17, target: { x: 6, y: 0, z: 1.3 } }, false));
       await t.wait(1200);
+      // Direct input (decision 3800, U3): on in the 3D view by default, so LINE would be SketchUp's way; Studio → Sketch → Direct input
+      // switches it off here, and LINE below is the CAD command on the auto plane. It is switched on again at the end.
+      const directOn = () => page.evaluate(async () => (await import('/src/app/display.ts')).useDisplay.getState().directInput3d);
+      t.expect(await directOn() === true, 'Direct input is on in the 3D view by default');
+      await t.tool('studio.directInput');
+      await t.wait(300);
+      t.expect(await directOn() === false, 'Studio → Sketch → Direct input switches it off');
       const planes = async () => (await t.nodes()).filter((n) => n.type === 'LapinView' && n.props.kind === 'plane');
       const box = await page.locator('[data-testid=view3d]').boundingBox();
       const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
@@ -19297,6 +19304,34 @@ export const scenes = [
       await t.wait(800);
       const left = await planes();
       t.expect(left.length === 1 && left[0].id === onWall[0]?.id, `Purge removed Front and kept the plane drawn on (${left.map((p) => p.name).join(', ')})`);
+
+      // Direct input on again: the same word, RECTANGLE, is SketchUp's way (no CAD command runs); its typed value is a size, 1200,600, and the
+      // closed shape ends in the push/pull arrow at once.
+      await t.tool('studio.directInput');
+      await t.wait(300);
+      t.expect(await directOn() === true, 'Direct input is switched on again');
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.keyboard.type('RECTANGLE');
+      await page.keyboard.press('Enter');
+      await t.wait(500);
+      const mode = await page.evaluate(async () => ({ direct: (await import('/src/viewport/sketch/direct.ts')).useDirect.getState().tool, cad: (await import('/src/viewport/cad/session.ts')).useCad.getState().command }));
+      t.expect(mode.direct === 'rect' && mode.cad === null, `RECTANGLE with Direct input on is the direct tool (${JSON.stringify(mode)})`);
+      t.expect(await page.locator('[data-sketch3d=chip] [data-directinput=switch][aria-pressed=true]').count() === 1, 'the tool\'s chip shows the switch, pressed');
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const [gx, gy] = at(0.3, 0.86);
+      await page.mouse.move(gx, gy, { steps: 8 });
+      await t.wait(700);
+      await page.mouse.click(gx, gy);
+      await t.wait(400);
+      await page.mouse.move(gx + 80, gy - 30, { steps: 6 });
+      await page.keyboard.type(`${await length(3)},${await length(2)}`);
+      await t.wait(400);
+      await t.shot('commands-direct-input', { of: '[data-testid=view3d]', pad: 0 });
+      await page.keyboard.press('Enter');
+      await t.wait(900);
+      t.expect(await page.locator('.axis-drag-value input').count() === 1, 'the rectangle typed as its size is closed, and the push/pull arrow stands on it');
+      await t.keys('Escape');
+      await t.wait(300);
     },
   },
   {

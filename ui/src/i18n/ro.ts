@@ -13108,6 +13108,11 @@ export const RO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Toate planurile de referință sunt folosite: nimic de curățat.",
   "on a face": "pe o față",
   "Remove ticked": "Șterge bifatele",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Introducere directă",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Introducere directă: inferența și valorile tastate ale lui SketchUp pe Linie, Dreptunghi, Cerc și Decalare. Oprită: doar capturile și valorile liniei de comandă. Păstrată pentru acest calculator.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Introducerea directă e pornită: Linie, Dreptunghi, Cerc și Decalare primesc inferența și valorile tastate ale lui SketchUp (1200,600 · r300 · 1200<30), pe lângă cele ale liniei de comandă.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Introducerea directă e oprită: Linie, Dreptunghi, Cerc și Decalare primesc doar capturile și valorile tastate ale liniei de comandă (@lățime,înălțime).",
   "Work plane (CPLANE)": "Plan de lucru (CPLANE)",
   "Work plane": "Plan de lucru",
   "Tick the planes to remove.": "Bifează planurile de șters.",

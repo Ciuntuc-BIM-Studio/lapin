@@ -13154,6 +13154,11 @@ export const PL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Każda płaszczyzna odniesienia jest używana: nic do usunięcia.",
   "on a face": "na powierzchni",
   "Remove ticked": "Usuń zaznaczone",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Wprowadzanie bezpośrednie",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Wprowadzanie bezpośrednie: wnioskowanie i wpisywane wartości z SketchUp przy Linii, Prostokącie, Okręgu i Odsunięciu. Wyłączone: tylko przyciąganie i wartości wiersza poleceń. Zapamiętane dla tego komputera.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Wprowadzanie bezpośrednie jest włączone: Linia, Prostokąt, Okrąg i Odsunięcie przyjmują wnioskowanie i wpisywane wartości z SketchUp (1200,600 · r300 · 1200<30) obok tych z wiersza poleceń.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Wprowadzanie bezpośrednie jest wyłączone: Linia, Prostokąt, Okrąg i Odsunięcie przyjmują tylko przyciąganie i wpisywane wartości wiersza poleceń (@szerokość,wysokość).",
   "Work plane (CPLANE)": "Płaszczyzna robocza (CPLANE)",
   "Work plane": "Płaszczyzna robocza",
   "Tick the planes to remove.": "Zaznacz płaszczyzny do usunięcia.",

@@ -19274,6 +19274,11 @@ export const EL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Όλα τα επίπεδα αναφοράς χρησιμοποιούνται: τίποτα για εκκαθάριση.",
   "on a face": "σε όψη",
   "Remove ticked": "Αφαίρεση επιλεγμένων",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Άμεση εισαγωγή",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Άμεση εισαγωγή: η συναγωγή και οι τιμές που πληκτρολογούνται του SketchUp σε Γραμμή, Ορθογώνιο, Κύκλο και Μετατόπιση. Ανενεργή: μόνο οι αναγραμμίσεις και οι τιμές της γραμμής εντολών. Αποθηκεύεται για αυτόν τον υπολογιστή.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Η άμεση εισαγωγή είναι ενεργή: η Γραμμή, το Ορθογώνιο, ο Κύκλος και η Μετατόπιση δέχονται τη συναγωγή και τις τιμές του SketchUp (1200,600 · r300 · 1200<30) εκτός από εκείνες της γραμμής εντολών.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Η άμεση εισαγωγή είναι ανενεργή: η Γραμμή, το Ορθογώνιο, ο Κύκλος και η Μετατόπιση δέχονται μόνο τις αναγραμμίσεις και τις τιμές της γραμμής εντολών (@πλάτος,ύψος).",
   "Work plane (CPLANE)": "Επίπεδο εργασίας (CPLANE)",
   "Work plane": "Επίπεδο εργασίας",
   "Tick the planes to remove.": "Επιλέξτε τα επίπεδα προς αφαίρεση.",

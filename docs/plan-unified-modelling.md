@@ -17,7 +17,7 @@ Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = pow
   iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
   constraints, with elements dissociated on the fly.
 
-The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3–U8 not built.**
+The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4–U8 not built.**
 
 ## 1. The capability
 
@@ -421,4 +421,15 @@ Ionuț approved **every proposed answer** (the first option of each, marked "pro
 - Studio's **Plane on face** and **Plane by 3 points** pass `reuse`; Studio → Work planes gains **Work plane (CPLANE)** and **Purge unused planes**, also in Manage → Settings (a dialog with a tick per plane, the plane drawn on now and the view in front left unticked).
 - `session.catalogue` serves the vocabulary (`words`) from the embedded `catalogue.json` (decision 3823; the engine change U1 left).
 - No upgrade: nothing stored changes shape (an `onFace` field was already Studio's). The planes Pick a face duplicated before stay until the user purges them.
+
+## 13. U3 as built (18.12.2026, decision 3880)
+
+Interface only; no engine change.
+
+- **The switch.** `Display.directInput3d` (default on) and `directInput2d` (default off), kept per computer (`app/display.ts`, §10 answer 2). **Studio → Draw → Direct input** (`studio.directInput`, lit as the view in front has it) and a button on the 3D work-plane chip and on the direct tools' chip (`sketch/DirectInputSwitch.tsx`, `data-directinput="switch"`); turning it off lets a direct tool in hand go.
+- **One word, one behaviour.** `sketch/directInput.ts` decides on the word: with the switch on in the 3D view, LINE, RECTANGLE, CIRCLE and OFFSET (typed as any alias or Rhino word, from either tab, by the Studio buttons, by KL/KR/KC/KO or SketchUp's one-letter keys, repeated by Enter) start the direct tool of that word (`setRouteHook` in `cad/session.ts`, called by `runCommand`); off, or in a 2D view, they are the CAD command. Studio's four buttons (`studio.sketch.line|rect|circle|offset`, shortcuts unchanged) now only start the command of their word. The direct tools' code (`sketch/direct.ts`, `inference.ts`, `vcb.ts`, `Sketch3D.tsx`) is unchanged: it is the style. One snapping system runs at a time: the inference with the switch on, the CAD aim with it off.
+- **A named plane.** With a plane named as the work plane (CPLANE, Pick a face, a reference plane selected) and the switch on, the direct tool draws on it (`DirectState.fixed`, `DirectPlane.viewId`: shapes drafted on the plane's view, a closed one given the push/pull arrow through `studio.extrude`), the face under the cursor not looked for and ↓/↑/Shift's plane lock off. Offset takes a face, so on a named plane OFFSET is the CAD command. While a sketch board is open (Sketch on face, a part's, an outline's sketch) the four words stay the CAD commands, whatever the switch says: they record its constraints.
+- **Two typed grammars, one rule.** The command line's grammar is unchanged: `x,y` a point, `@dx,dy` relative, `d<a` absolute polar, `#` absolute. With the switch on (`setTypedHook` in `submit`), the value box's grammar is read first where it differs, and only at a step with a base: `1200,600` after a rectangle's first corner is its width and height toward the cursor (the direct tool's `typed`), `1200<30` after a line's last point is the next point at that length and angle from it, `r300` a circle's radius. A text starting `@` or `#` is always the command line's; a plain length and the keywords are the same in both. The 3D direct tool reads only its own grammar (as before).
+- **The ribbon.** Studio's Sketch group became **Draw** (Line, Rectangle, Circle, Arcs, Offset; Direct input, Polyline, Sketch edits) and **Work plane** (Sketch on face, Sketch on plane, Finish sketch, Look at plane, Work planes, On face), every tool keeping its id and letters.
+- Strings in all 19 languages; guide: `commands.md` (Direct input, the two grammars as a table, a picture), `studio.md` (and `ro/`); scene `commands` switches it off for the auto-plane CAD part and on again for a typed rectangle ending in the arrow.
 

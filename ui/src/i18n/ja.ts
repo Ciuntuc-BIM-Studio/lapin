@@ -19664,6 +19664,11 @@ export const JA: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "すべての参照平面が使用中です：削除するものはありません。",
   "on a face": "面上",
   "Remove ticked": "チェックしたものを削除",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "ダイレクト入力",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ダイレクト入力：線、長方形、円、オフセットで SketchUp の推定と入力値を使います。オフのときはコマンドラインのスナップと値だけです。このコンピューターに保存されます。",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "ダイレクト入力はオンです：線、長方形、円、オフセットは、コマンドラインの値に加えて SketchUp の推定と入力値（1200,600 · r300 · 1200<30）を受け付けます。",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "ダイレクト入力はオフです：線、長方形、円、オフセットは、コマンドラインのスナップと入力値（@幅,高さ）だけを受け付けます。",
   "Work plane (CPLANE)": "作業平面 (CPLANE)",
   "Work plane": "作業平面",
   "Tick the planes to remove.": "削除する平面にチェックを入れてください。",

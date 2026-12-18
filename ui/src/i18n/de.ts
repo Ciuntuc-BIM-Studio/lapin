@@ -13112,6 +13112,11 @@ export const DE: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Jede Referenzebene wird verwendet: nichts zu bereinigen.",
   "on a face": "auf einer Fläche",
   "Remove ticked": "Angehakte entfernen",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Direkteingabe",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direkteingabe: die Inferenz und die getippten Werte von SketchUp bei Linie, Rechteck, Kreis und Versatz. Aus: nur die Fänge und Werte der Befehlszeile. Für diesen Rechner gespeichert.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Direkteingabe ist an: Linie, Rechteck, Kreis und Versatz nutzen die Inferenz und die getippten Werte von SketchUp (1200,600 · r300 · 1200<30) zusätzlich zu denen der Befehlszeile.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Direkteingabe ist aus: Linie, Rechteck, Kreis und Versatz nutzen nur die Fänge und getippten Werte der Befehlszeile (@Breite,Höhe).",
   "Work plane (CPLANE)": "Arbeitsebene (CPLANE)",
   "Work plane": "Arbeitsebene",
   "Tick the planes to remove.": "Haken Sie die zu entfernenden Ebenen an.",
