@@ -23,7 +23,7 @@ import { openViewWindow } from './app/windows';
 import { beginTabDrag, DROP_LABELS, tabToWindow, useTabDrag } from './app/tabDrag';
 import { openContextMenu, type MenuItem } from './shell/ContextMenu';
 import { QuadPanel } from './shell/QuadPanel';
-import { t as tr, useLang } from './i18n';
+import { isRtl, t as tr, useLang } from './i18n';
 import { brand } from './platform/brand';
 import { installTruncationTitles } from './shell/truncTitles';
 import { resolveTheme, setPrefs, usePrefs } from './app/prefs';
@@ -442,7 +442,7 @@ function SideSep({ side }: { side: Side }) {
     const st = usePanels.getState();
     const first = panelsOn(st, side).find((p) => (p === 'browser' ? st.browserOpen : st.propsOpen)) ?? 'browser';
     const width = first === 'browser' ? st.browserWidth : st.propsWidth;
-    const move = (ev: PointerEvent) => setPanelWidth(first, width + (side === 'left' ? ev.clientX - start : start - ev.clientX) / (usePrefs.getState().uiTextSize / 100));
+    const move = (ev: PointerEvent) => setPanelWidth(first, width + ((side === 'left') !== isRtl(useLang.getState().lang) ? ev.clientX - start : start - ev.clientX) / (usePrefs.getState().uiTextSize / 100));
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);

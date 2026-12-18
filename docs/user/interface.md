@@ -694,3 +694,5 @@ At the right of the status bar, two buttons show what the view in front uses and
 - **Graphic overrides: None** names the view's graphics: the shared set it takes, *Own* when the view overrides things itself, or *None*. Its list has two groups: **View style** (by the discipline, or one of the project's styles) and **Graphics set** (the view's own, or a set shared by several views). **Visibility / Graphics…** and **View styles…** open the full dialogs; the view's filters are edited there. Each choice is one undo step.
 
 In a narrow window the buttons shorten to their icon and value, then to their icon; the tooltip says the rest. **View → Interface… → Status bar** shows or hides each one (both shown to begin with); it is kept for you and does not depend on the presets. Design options will join them when they exist.
+
+In Hebrew the interface is mirrored: the project browser and the properties panel swap sides and text, menus and dialogs read from right to left, while the views, drawings, numbers and the command line stay left to right; choosing another language restores the usual layout at once.
