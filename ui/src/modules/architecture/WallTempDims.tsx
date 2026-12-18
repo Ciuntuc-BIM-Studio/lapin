@@ -33,6 +33,7 @@ import { newWallSection } from './newWallSection';
 import { acrossMove, commitEnd, commitLength, hostOf, wallDims, type Host } from './wallDims';
 import { useRefs } from './TempDimensions';
 import { junctionRow, withoutTwinLength, type JunctionRow } from './wallJunctionDims';
+import { hostEndDims, hostEndMove, hostEndPoint, type HostEndDim } from './tWallDims';
 
 export function WallDims({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   const tool = useUi((s) => s.tool);
@@ -60,14 +61,17 @@ export function WallDims({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const c = arcOf(wall.props);
     const info = lines.find((w) => w.id === wall.id);
     if (!c || !info) return null;
-    if (drag && drag.owners.includes(wall.id)) return null;
+    // Its end dragged: its dimensions follow the end, read only, those the drag leaves alone faded (forum topic 509, post 4);
+    // dragged otherwise (bent into an arc), none.
+    const dragged = drag && drag.owners.includes(wall.id) ? draggedEnd(info, drag) : null;
+    if (drag && drag.owners.includes(wall.id) && (!dragged || isArc(c))) return null;
     // A curved wall: its lengths along its faces and its radius (forum topic 399).
     if (isArc(c)) {
       const h: ArcHost = { id: wall.id, axis: c, ref: referenceArc(wall.props)?.left ?? info.reference ?? 0, faces: info.faces, core: info.core, coreCentre: info.coreCentre, joins: info.joins ?? { start: [], end: [], path: [] } };
       return <ArcWallDims host={h} lines={lines} picks={picks} pick={pick} mode={mode} toScreen={toScreen} scale={scale} view={view} />;
     }
-    host = hostOf(info, referenceArc(wall.props)?.left ?? 0);
-    live = true;
+    host = hostOf(dragged ? { ...info, ...dragged } : info, referenceArc(wall.props)?.left ?? 0);
+    live = !dragged;
   } else if (drawing) {
     // Measured from the line being clicked (the wall's reference as it will be drawn), its faces and core `left` off it as Space left them.
     const { bands, left } = newWallSection();
@@ -86,11 +90,18 @@ export function WallDims({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   const update = (to: { a: { x: number; y: number }; b: { x: number; y: number } } | null) =>
     to && wall ? execute('architecture.updateWall', { id: wall.id, x1: to.a.x, y1: to.a.y, x2: to.b.x, y2: to.b.y, arc: 0, detachJoinedEnds: true }) : Promise.resolve(null);
   const move = (by: [number, number] | null) => by && wall ? execute('element.transform', { ids: [wall.id], op: 'move', by }) : Promise.resolve(null);
-  const row = wall && refs?.wallId === wall.id ? junctionRow(refs, mode) : null;
-  const extra = row && wall ? junctionItems(row, wall.id, refs!, toScreen, scale, view.id ?? `plan:${view.storeyId}`) : undefined;
+  const viewId = view.id ?? `plan:${view.storeyId}`;
+  // The junction row stands where the engine measured the walls: not while an end is dragged.
+  const row = wall && live && refs?.wallId === wall.id ? junctionRow(refs, mode) : null;
+  // A T-wall's distance along its host to the host's free end (forum topic 509, post 4).
+  const ends = wall ? hostEndDims(host, lines, picks, mode) : [];
+  const extra = [
+    ...(row && wall ? junctionItems(row, wall.id, refs!, toScreen, scale, viewId) : []),
+    ...(wall ? ends.map((d) => hostEndItem(d, wall.id, live, pick, mode, toScreen, scale, viewId)) : []),
+  ];
   return (
     <TempDimSet testId="wall-dims" className="wall-dims" live={live} drawing={!!drawing && !wall} pick={pick} toScreen={toScreen} toWorld={toWorld} scale={scale} view={view}
-      extra={extra} lengthOut={row ? (row.side === 'left' ? 1 : -1) : undefined}
+      extra={extra.length ? extra : undefined} lengthOut={row ? (row.side === 'left' ? 1 : -1) : undefined}
       sets={[{
         host, dims, among: { lines, axes },
         commit: (d, v) => d.kind === 'across' ? move(acrossMove(host, d, v)) : update(d.kind === 'length' ? commitLength(host, d, v) : commitEnd(host, d, v)),
@@ -100,6 +111,39 @@ export function WallDims({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
         ownTitle: t('Click: measure from the wall\'s reference line, its near face or its far face'),
       }]} />
   );
+}
+
+/** Where the dragged end of a straight wall is now: its start or its end moved to the drag's point; null when it is not an end of it. */
+function draggedEnd(info: DimLineInfo, drag: { key: string; at: { x: number; y: number }; from?: { x: number; y: number } }): Pick<DimLineInfo, 'a' | 'b'> | null {
+  const near = (p: { x: number; y: number }) => !!drag.from && Math.hypot(p.x - drag.from.x, p.y - drag.from.y) < 1e-4;
+  if (drag.key !== 'start' && drag.key !== 'end') return null;
+  if (near(info.a)) return { a: drag.at, b: info.b };
+  if (near(info.b)) return { a: info.a, b: drag.at };
+  return null;
+}
+
+/**
+ * A T-wall's dimension along its host to the host's free end (forum topic 509, post 4; tWallDims.ts): on the wall's side of
+ * the host, off its face. Its dot on the wall cycles where it measures from; a value typed moves the wall along the host as
+ * dragging it does (element.transform: its end stays on the host, the joins stay), one undo step; the padlock makes a
+ * permanent dimension of the view held on the host and the wall.
+ */
+function hostEndItem(d: HostEndDim, wallId: string, live: boolean, pick: (key: string, p: DimPick) => void, mode: DimRef,
+  toScreen: PlanOverlayProps['toScreen'], scale: number, viewId: string): Shown {
+  return {
+    key: d.key, row: 0, a: d.a, b: d.b, steps: 1, value: d.value,
+    pt: (s, out) => toScreen(hostEndPoint(d, s, out / scale)),
+    data: { ref: 'host end', what: d.hostEnd, own: d.ownWhat, target: d.host.id },
+    cycleOwn: live && d.ownOptions.length > 1 ? () => pick(d.key, { own: d.own + 1 }) : undefined,
+    ownTitle: t('Click: measure from the wall\'s near face, far face, core faces or axis'),
+    onMenu: live ? (p) => dimRefMenu(p.x, p.y, refOfPlace(d.ownWhat), mode) : undefined,
+    valueTitle: t('Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match'),
+    commit: (v) => { const by = hostEndMove(d, v); return by ? execute('element.transform', { ids: [wallId], op: 'move', by }) : Promise.resolve(null); },
+    permanent: live && hasModule('drafting') ? () => {
+      const [a, b, at] = [hostEndPoint(d, d.a, 0), hostEndPoint(d, d.b, 0), hostEndPoint(d, (d.a + d.b) / 2, ROW_PX[0] / scale)];
+      void execute('drafting.addDimension', { viewId, a: [a.x, a.y], b: [b.x, b.y], at: [at.x, at.y], holds: [d.host.id, wallId] });
+    } : undefined,
+  };
 }
 
 /**

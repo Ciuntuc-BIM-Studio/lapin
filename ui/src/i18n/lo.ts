@@ -13035,6 +13035,8 @@ export const LO: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "ບຸກຄົນທີ່ໄດ້ຮັບມອບໝາຍຂໍ້ສັງເກດ ແລະ ປະເພດ, ສະຖານະ, ຄວາມສຳຄັນ, ປ້າຍ ແລະ ໄລຍະທີ່ສະເໜີ; ພວກມັນໄປພ້ອມໄຟລ໌ BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "ລະຫວ່າງຝາທີ່ມາພົບກັບຝານີ້, ຕາມໜ້າຂອງມັນ",
+  "Click: measure from the wall's near face, far face, core faces or axis": "ຄລິກ: ວັດຈາກໜ້າໃກ້ຂອງຝາ, ໜ້າໄກ, ໜ້າແກນ ຫຼື ແກນ",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "ຄລິກເພື່ອພິມໄລຍະຫາປາຍອິດສະຫຼະຂອງຝາທີ່ຝານີ້ຕັ້ງຢູ່: ຝາຈະເລື່ອນໄປຕາມມັນໃຫ້ກົງກັນ",
   "Flight from the lower storey in upper plans": "ຊ່ວງຂັ້ນໄດຈາກຊັ້ນລຸ່ມໃນແຜນຜັງຊັ້ນເທິງ",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "ໃນແຜນຜັງຂອງຊັ້ນເທິງ: ສ່ວນຂອງຂັ້ນໄດທີ່ຢູ່ລຸ່ມການຕັດຂອງຊັ້ນຂອງມັນເອງ, ກ່ອນເສັ້ນຕັດ",
   "Sets this choice on every stair type of the project (one undo step)": "ຕັ້ງຕົວເລືອກນີ້ໃຫ້ທຸກປະເພດຂັ້ນໄດຂອງໂຄງການ (ຍົກເລີກໄດ້ໃນຂັ້ນດຽວ)",

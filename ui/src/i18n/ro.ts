@@ -12935,6 +12935,8 @@ export const RO: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Persoanele cărora li se atribuie observațiile și tipurile, stările, prioritățile, etichetele și etapele oferite; ele circulă în fișierele BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Între pereții care îl întâlnesc, de-a lungul feței",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Clic: măsoară de la fața apropiată a peretelui, fața îndepărtată, fețele miezului sau axă",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Clic pentru a scrie distanța până la capătul liber al peretelui pe care stă acesta: peretele alunecă de-a lungul lui până la ea",
   "Flight from the lower storey in upper plans": "Rampa de la nivelul inferior în planurile de sus",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Într-un plan al nivelului de deasupra: partea scării de sub secționarea propriului nivel, înainte de linia de întrerupere",
   "Sets this choice on every stair type of the project (one undo step)": "Pune această alegere pe toate tipurile de scară din proiect (un singur pas de anulare)",

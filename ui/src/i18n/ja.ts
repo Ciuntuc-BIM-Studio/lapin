@@ -19491,6 +19491,8 @@ export const JA: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "指摘の担当者と、提示する種類、状態、優先度、ラベル、段階。BCF ファイルと一緒に渡ります",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "この壁に接する壁の間、その面に沿って",
+  "Click: measure from the wall's near face, far face, core faces or axis": "クリック: 壁の手前の面、奥の面、コアの面、または軸から測る",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "クリックして、この壁が接する壁の自由端までの距離を入力: 壁はその壁に沿ってスライドして合わせます",
   "Flight from the lower storey in upper plans": "上階平面図での下階からの階段",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "上の階の平面図で：階段のうち、自身の階の切断面より下、破断線より手前の部分",
   "Sets this choice on every stair type of the project (one undo step)": "この選択をプロジェクトのすべての階段タイプに適用します（1 回で元に戻せます）",

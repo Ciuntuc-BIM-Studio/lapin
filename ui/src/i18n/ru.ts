@@ -19136,6 +19136,8 @@ export const RU: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Люди, которым назначаются замечания, и предлагаемые типы, статусы, приоритеты, метки и стадии; они передаются в файлах BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Между стенами, примыкающими к этой, вдоль её грани",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Щелчок: измерять от ближней грани стены, дальней грани, граней ядра или оси",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Щёлкните, чтобы ввести расстояние до свободного конца стены, на которую опирается эта: стена сдвигается вдоль неё до этого значения",
   "Flight from the lower storey in upper plans": "Марш с нижнего этажа на верхних планах",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "На плане этажа выше: часть лестницы ниже секущей плоскости её собственного этажа, до линии обрыва",
   "Sets this choice on every stair type of the project (one undo step)": "Применяет этот выбор ко всем типам лестниц проекта (один шаг отмены)",

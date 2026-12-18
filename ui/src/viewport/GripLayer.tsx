@@ -215,7 +215,7 @@ export function useGripEditor(o: GripEditorOptions) {
   // In 2D, the drag told to what follows it (a door's temporary dimensions, decision 511).
   useEffect(() => {
     if (o.zOf) return;
-    setGripDrag(drag?.moved ? { owners: drag.members.map((m) => m.owner).filter((x): x is string => !!x), key: drag.members[0]?.key ?? '', at: drag.at } : null);
+    setGripDrag(drag?.moved ? { owners: drag.members.map((m) => m.owner).filter((x): x is string => !!x), key: drag.members[0]?.key ?? '', at: drag.at, from: drag.group.at } : null);
   }, [drag, o.zOf]);
   useEffect(() => () => setGripDrag(null), []);
   // Delete over a grip of a thing of its own removes that thing (decision 280).

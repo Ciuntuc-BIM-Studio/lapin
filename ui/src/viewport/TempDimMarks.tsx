@@ -12,6 +12,7 @@ import { formatLength, parseLength } from '../engine/unitsStore';
 import { t } from '../i18n';
 import { usePrefs } from '../app/prefs';
 import { readableScreenDeg } from './orientation';
+import { useGripDrag } from './gripDrag';
 
 /** How far out from the wall's face (or the opening's head or side) the dimension lines run, px: the nearest wall's first, a neighbouring opening's further out. */
 export const ROW_PX = [22, 42];
@@ -49,6 +50,22 @@ export interface Shown {
   dragRef?: { over: (p: Vec2) => { a: Vec2; b: Vec2 } | null; drop: (p: Vec2) => void };
 }
 
+/** Values closer than this (m, or the unit of an angle) are unchanged. */
+const SAME = 1e-6;
+
+/**
+ * While something is being dragged (forum topic 509, post 4), the dimensions whose value the drag has not changed: they fade,
+ * so the ones it changes stand out. `before` holds each dimension's value from before the drag; one new since is not still.
+ */
+export function stillKeys(before: ReadonlyMap<string, number>, items: readonly { key: string; value: number }[]): Set<string> {
+  const out = new Set<string>();
+  for (const d of items) {
+    const v = before.get(d.key);
+    if (v != null && Math.abs(v - d.value) < SAME) out.add(d.key);
+  }
+  return out;
+}
+
 /** How far (px) a dot moves under the pointer before a press is a drag, not a click. */
 const DRAG_PX = 4;
 
@@ -66,6 +83,11 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
   // A reference dot being dragged: where it is and the line it would measure to.
   const [dragging, setDragging] = useState<{ key: string; at: Vec2; line: { a: Vec2; b: Vec2 } | null } | null>(null);
   const dragged = useRef(false);
+  // The values before a grip drag began, so that those it leaves alone fade while it lasts (forum topic 509, post 4).
+  const moving = useGripDrag((s) => !!s.now);
+  const before = useRef<Map<string, number>>(new Map());
+  if (!moving) before.current = new Map(items.map((d) => [d.key, d.value]));
+  const still = moving ? stillKeys(before.current, items) : null;
   const startDrag = (d: Shown, e: ReactPointerEvent<SVGGElement>) => {
     if (!d.dragRef || e.button !== 0) return;
     const el = e.currentTarget, x0 = e.clientX, y0 = e.clientY;
@@ -129,7 +151,7 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
         const lock = { x: mid.x + Math.cos(rad) * (half + 9), y: mid.y + Math.sin(rad) * (half + 9) };
         const editingThis = editing?.key === d.key;
         return (
-          <g key={d.key} className={`temp-dim row${d.row}`} data-dim={d.key} {...Object.fromEntries(Object.entries(d.data).map(([k, v]) => [`data-${k}`, v]))} data-value={d.value.toFixed(4)}>
+          <g key={d.key} className={`temp-dim row${d.row}${still?.has(d.key) ? ' still' : ''}`} data-dim={d.key} data-still={still ? String(still.has(d.key)) : undefined} {...Object.fromEntries(Object.entries(d.data).map(([k, v]) => [`data-${k}`, v]))} data-value={d.value.toFixed(4)}>
             <path className="temp-dim-line" d={`${witness(d.a)}${witness(d.b)}M${pts.map((p) => `${p.x} ${p.y}`).join('L')}${tick(d.a, A)}${tick(d.b, B)}`} />
             {live && (d.cycleRef || d.dragRef) && (
               <g {...hit} data-end="ref" onClick={click(d.cycleRef)} onPointerDown={d.dragRef ? (e) => startDrag(d, e) : undefined} onContextMenu={d.onMenu ? (e) => { e.preventDefault(); d.onMenu!({ x: e.clientX, y: e.clientY }); } : undefined}>

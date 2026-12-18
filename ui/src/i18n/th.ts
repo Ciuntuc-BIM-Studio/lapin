@@ -19158,6 +19158,8 @@ export const TH: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "บุคคลที่ได้รับมอบหมายข้อสังเกต และประเภท สถานะ ลำดับความสำคัญ ป้ายกำกับ และระยะที่มีให้ ทั้งหมดเดินทางไปกับไฟล์ BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "ระหว่างผนังที่มาบรรจบกับผนังนี้ ตามผิวของมัน",
+  "Click: measure from the wall's near face, far face, core faces or axis": "คลิก: วัดจากผิวด้านใกล้ของผนัง ผิวด้านไกล ผิวแกน หรือแกน",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "คลิกเพื่อพิมพ์ระยะถึงปลายอิสระของผนังที่ผนังนี้ตั้งอยู่: ผนังจะเลื่อนไปตามผนังนั้นให้ตรงกัน",
   "Flight from the lower storey in upper plans": "ช่วงบันไดจากชั้นล่างในแปลนชั้นบน",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "ในแปลนของชั้นที่อยู่เหนือ: ส่วนของบันไดที่อยู่ใต้ระนาบตัดของชั้นของมันเอง ก่อนเส้นตัด",
   "Sets this choice on every stair type of the project (one undo step)": "ตั้งตัวเลือกนี้ให้บันไดทุกประเภทในโครงการ (ย้อนกลับได้ในขั้นเดียว)",

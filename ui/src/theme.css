@@ -699,6 +699,8 @@ table.layer-edit:not(.zones):not(.material-params) > tbody > tr:not(.layer-parts
 /* A door's or window's temporary dimensions (decision 511): thin accent lines, the value clicked to type, its ends to cycle. */
 .temp-dim-line { fill: none; stroke: var(--accent); stroke-width: 1; }
 .temp-dim.row1 .temp-dim-line { stroke-dasharray: 4 2; }
+/* While something is dragged, the dimensions it does not change fade so the changing ones stand out (forum topic 509). */
+.temp-dim.still { opacity: 0.3; }
 .temp-dim-text { fill: var(--accent); font: 600 11px var(--font); font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--bg, #fff); stroke-width: 3px; }
 .temp-dim-hit { fill: transparent; stroke: none; }
 [data-value-hit]:hover .temp-dim-text { text-decoration: underline; }

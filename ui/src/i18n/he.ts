@@ -19258,6 +19258,8 @@ export const HE: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "האנשים שהערות מוקצות להם והסוגים, המצבים, העדיפויות, התוויות והשלבים המוצעים; הם עוברים בקובצי ה-BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "בין הקירות הפוגשים קיר זה, לאורך פניו",
+  "Click: measure from the wall's near face, far face, core faces or axis": "לחיצה: למדוד מהפן הקרוב של הקיר, הפן הרחוק, פני הליבה או הציר",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "לחצו כדי להקליד את המרחק עד הקצה החופשי של הקיר שעליו עומד קיר זה: הקיר מחליק לאורכו כדי להתאים",
   "Flight from the lower storey in upper plans": "מהלך מהקומה התחתונה בתוכניות העליונות",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "בתוכנית של הקומה שמעל: חלק המדרגות שמתחת לחתך של הקומה שלהן, לפני קו השבירה",
   "Sets this choice on every stair type of the project (one undo step)": "מחיל בחירה זו על כל סוגי המדרגות בפרויקט (צעד ביטול אחד)",

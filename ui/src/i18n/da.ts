@@ -12976,6 +12976,8 @@ export const DA: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "De personer, bemærkninger tildeles, og de typer, statusser, prioriteter, etiketter og faser, der tilbydes; de følger med i BCF-filerne",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Mellem væggene, der møder denne, langs dens flade",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Klik: mål fra væggens nære flade, fjerne flade, kernens flader eller aksen",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Klik for at skrive afstanden til den frie ende af væggen, denne står på: væggen glider langs den, så den passer",
   "Flight from the lower storey in upper plans": "Løb fra etagen under i planer ovenover",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "I en plan af etagen ovenover: den del af trappen, der ligger under snittet i dens egen etage, før brudlinjen",
   "Sets this choice on every stair type of the project (one undo step)": "Sætter dette valg på alle projektets trappetyper (ét fortryd-trin)",

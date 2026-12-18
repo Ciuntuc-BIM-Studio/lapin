@@ -12942,6 +12942,8 @@ export const IT: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Le persone a cui sono assegnate le osservazioni e i tipi, stati, priorità, etichette e fasi offerti; viaggiano nei file BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Tra i muri che incontrano questo, lungo la sua faccia",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Clic: misura dalla faccia vicina del muro, dalla faccia lontana, dalle facce del nucleo o dall'asse",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Clic per digitare la distanza dall'estremità libera del muro su cui poggia questo: il muro scorre lungo di esso per adeguarsi",
   "Flight from the lower storey in upper plans": "Rampa dal piano inferiore nelle piante superiori",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "In una pianta del piano superiore: la parte della scala sotto il taglio del proprio piano, prima della linea di interruzione",
   "Sets this choice on every stair type of the project (one undo step)": "Applica questa scelta a tutti i tipi di scala del progetto (un solo passo di annullamento)",

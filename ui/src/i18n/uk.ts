@@ -19136,6 +19136,8 @@ export const UK: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Особи, яким призначаються зауваження, і запропоновані типи, статуси, пріоритети, мітки та стадії; вони передаються у файлах BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Між стінами, що примикають до цієї, уздовж її грані",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Клацання: вимірювати від ближньої грані стіни, дальньої грані, граней ядра або осі",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Клацніть, щоб ввести відстань до вільного кінця стіни, на яку спирається ця: стіна зсувається вздовж неї до цього значення",
   "Flight from the lower storey in upper plans": "Марш з нижнього поверху на верхніх планах",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "На плані поверху вище: частина сходів нижче січної площини їхнього власного поверху, до лінії обриву",
   "Sets this choice on every stair type of the project (one undo step)": "Застосовує цей вибір до всіх типів сходів проєкту (один крок скасування)",

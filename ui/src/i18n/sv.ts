@@ -19158,6 +19158,8 @@ export const SV: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Personerna som anmärkningar tilldelas och de typer, statusar, prioriteter, etiketter och skeden som erbjuds; de följer med i BCF-filerna",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Mellan väggarna som möter denna, längs dess yta",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Klicka: mät från väggens närmaste yta, bortre yta, kärnans ytor eller axeln",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Klicka för att skriva avståndet till den fria änden av väggen som denna står på: väggen glider längs den för att stämma",
   "Flight from the lower storey in upper plans": "Lopp från våningen under i planer ovanför",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "I en plan av våningen ovanför: den del av trappan som ligger under snittet i dess egen våning, före brytlinjen",
   "Sets this choice on every stair type of the project (one undo step)": "Sätter detta val på alla trapptyper i projektet (ett ångra-steg)",

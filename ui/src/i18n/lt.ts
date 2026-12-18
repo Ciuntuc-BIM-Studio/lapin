@@ -19126,6 +19126,8 @@ export const LT: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Asmenys, kuriems priskiriamos pastabos, ir siūlomi tipai, būsenos, prioritetai, žymos bei etapai; jie keliauja BCF failuose",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Tarp sienų, kurios susikerta su šia, palei jos paviršių",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Spustelėkite: matuoti nuo artimojo sienos paviršiaus, tolimojo paviršiaus, šerdies paviršių arba ašies",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Spustelėkite, kad įvestumėte atstumą iki laisvojo sienos, ant kurios stovi ši, galo: siena slenka išilgai jos, kad atitiktų",
   "Flight from the lower storey in upper plans": "Maršas iš žemesnio aukšto viršutinių aukštų planuose",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Aukščiau esančio aukšto plane: laiptų dalis po jų pačių aukšto pjūvio plokštuma, prieš nutraukimo liniją",
   "Sets this choice on every stair type of the project (one undo step)": "Nustato šį pasirinkimą visiems projekto laiptų tipams (vienas atšaukimo žingsnis)",

@@ -19101,6 +19101,8 @@ export const EL: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "Τα άτομα στα οποία ανατίθενται οι παρατηρήσεις και οι τύποι, καταστάσεις, προτεραιότητες, ετικέτες και στάδια που προσφέρονται· ταξιδεύουν στα αρχεία BCF",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "Ανάμεσα στους τοίχους που συναντούν αυτόν, κατά μήκος της όψης του",
+  "Click: measure from the wall's near face, far face, core faces or axis": "Κλικ: μέτρηση από την κοντινή όψη του τοίχου, την απομακρυσμένη όψη, τις όψεις του πυρήνα ή τον άξονα",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "Κλικ για να πληκτρολογήσετε την απόσταση έως το ελεύθερο άκρο του τοίχου στον οποίο στηρίζεται αυτός: ο τοίχος ολισθαίνει κατά μήκος του ώστε να ταιριάζει",
   "Flight from the lower storey in upper plans": "Σκέλος από τον κάτω όροφο στις κατόψεις των πάνω ορόφων",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "Σε κάτοψη του ορόφου από πάνω: το τμήμα της σκάλας κάτω από την τομή του δικού της ορόφου, πριν από τη γραμμή διακοπής",
   "Sets this choice on every stair type of the project (one undo step)": "Ορίζει αυτή την επιλογή σε όλους τους τύπους σκάλας του έργου (ένα βήμα αναίρεσης)",

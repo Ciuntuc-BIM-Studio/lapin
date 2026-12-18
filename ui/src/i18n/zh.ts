@@ -12974,6 +12974,8 @@ export const ZH: Record<string, string> = {
   "The people remarks are assigned to and the types, statuses, priorities, labels and stages offered; they travel in the BCF files": "批注所指派的人员以及提供的类型、状态、优先级、标签和阶段；它们随 BCF 文件一起传递",
   // Forum topics 509 and 501, in-app report #321 (temporary junction row, the flight from the lower storey, EQ).
   "Between the walls meeting this one, along its face": "在与此墙相交的墙之间，沿其表面",
+  "Click: measure from the wall's near face, far face, core faces or axis": "单击：从墙的近面、远面、核心面或轴线测量",
+  "Click to type the distance to the free end of the wall this one stands on: the wall slides along it to match": "单击以输入到此墙所依附墙的自由端的距离：墙沿其滑动以匹配",
   "Flight from the lower storey in upper plans": "上层平面中来自下层楼层的梯段",
   "In a plan of the storey above: the part of the stair under its own storey's cut, before the break line": "在上一楼层的平面中：楼梯位于其所在楼层剖切面以下、折断线之前的部分",
   "Sets this choice on every stair type of the project (one undo step)": "将此选项应用于项目的所有楼梯类型（一步撤销）",
