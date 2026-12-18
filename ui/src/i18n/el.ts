@@ -19172,6 +19172,8 @@ export const EL: Record<string, string> = {
   "Tick the planes to remove.": "Επιλέξτε τα επίπεδα προς αφαίρεση.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Αυτό το επίπεδο χρησιμοποιείται: κάτι είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο σε αυτό.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Αυτά τα επίπεδα χρησιμοποιούνται: κάτι είναι σχεδιασμένο, φιλοξενούμενο ή κλειδωμένο σε αυτά.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Σύρετε αυτό το άκρο · Shift-σύρσιμο: όλα τα άκρα αξόνων ευθυγραμμισμένα με αυτό",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

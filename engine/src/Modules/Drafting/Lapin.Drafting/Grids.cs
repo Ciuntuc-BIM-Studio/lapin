@@ -171,6 +171,41 @@ public static class Grids
         return result;
     }
 
+    /// <summary>
+    /// One axis's end dragged, and with it every end lined up with it (forum topic 421 §5a, Revit's aligned ends without a
+    /// stored lock): the axes of its family (parallel, a 180° turn included; those in <paramref name="only"/> when given, the
+    /// dragged one always) whose start or end lies on the line square to the axis through the dragged end (within 1 mm) move
+    /// that end by <paramref name="by"/> metres along the dragged axis's direction (start to end), so they stay lined up. An
+    /// axis whose end lies elsewhere stays as it is. Refused when an end would reach or pass its axis's other end.
+    /// </summary>
+    public static List<Axis> MoveEnds(IReadOnlyList<Axis> axes, string tag, string end, double by, IReadOnlySet<string>? only, out List<string> moved)
+    {
+        var result = axes.ToList();
+        moved = [];
+        var i = result.FindIndex(x => x.Tag == tag);
+        if (i < 0) throw new CommandException("The grid has no such axis.");
+        if (end is not ("start" or "end")) throw new CommandException("An axis end is its start or its end.");
+        var x0 = axes[i];
+        var d = x0.Dir;
+        var at = end == "start" ? x0.A : x0.B;
+        var shift = d * by;
+        if (Math.Abs(by) < 1e-9) return result;
+        for (var j = 0; j < axes.Count; j++)
+        {
+            var x = axes[j];
+            if (j != i && (only != null && !only.Contains(x.Tag) || Math.Abs(Vec2.Cross(x.Dir, d)) >= 0.02)) continue;
+            bool On(Vec2 p) => Math.Abs(Vec2.Dot(p - at, d)) < 1e-3;
+            // The dragged axis moves the end it was dragged by; another the end of its own on that line.
+            var start = j == i ? end == "start" : On(x.A) ? true : On(x.B) ? false : (bool?)null;
+            if (start is not { } s) continue;
+            var y = s ? x with { A = x.A + shift } : x with { B = x.B + shift };
+            if (Vec2.Dot(y.B - y.A, x.B - x.A) <= 1e-6) throw new CommandException($"Axis {x.Tag}'s end would pass its other end.");
+            result[j] = y;
+            moved.Add(x.Tag);
+        }
+        return result;
+    }
+
     /// <summary>Across an axis, the way its family counts: towards +x, or towards +y for an axis along x (whichever way it was drawn).</summary>
     public static Vec2 Across(Vec2 dir)
     {

@@ -19207,6 +19207,8 @@ export const RU: Record<string, string> = {
   "Tick the planes to remove.": "Отметьте плоскости для удаления.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Эта плоскость используется: на ней что-то начерчено, размещено или к ней закреплено.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Эти плоскости используются: на них что-то начерчено, размещено или к ним закреплено.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Перетащите этот конец · Shift-перетаскивание: все концы осей на одной линии с ним",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

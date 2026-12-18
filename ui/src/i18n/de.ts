@@ -13010,6 +13010,8 @@ export const DE: Record<string, string> = {
   "Tick the planes to remove.": "Haken Sie die zu entfernenden Ebenen an.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Diese Ebene wird verwendet: etwas ist darauf gezeichnet, gehostet oder daran fixiert.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Diese Ebenen werden verwendet: etwas ist darauf gezeichnet, gehostet oder daran fixiert.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Dieses Ende ziehen · Umschalt-Ziehen: alle damit fluchtenden Achsenenden",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

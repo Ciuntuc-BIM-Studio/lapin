@@ -19329,6 +19329,8 @@ export const HE: Record<string, string> = {
   "Tick the planes to remove.": "סמנו את המישורים להסרה.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "המישור הזה בשימוש: משהו משורטט עליו, מתארח בו או נעול אליו.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "המישורים האלה בשימוש: משהו משורטט עליהם, מתארח בהם או נעול אליהם.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "גררו קצה זה · Shift-גרירה: כל קצוות הצירים המיושרים איתו",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

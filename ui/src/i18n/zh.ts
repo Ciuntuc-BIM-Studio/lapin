@@ -13045,6 +13045,8 @@ export const ZH: Record<string, string> = {
   "Tick the planes to remove.": "请勾选要删除的平面。",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "该平面正在使用：有内容绘制、附着或锁定在其上。",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "这些平面正在使用：有内容绘制、附着或锁定在其上。",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "拖动此端 · Shift 拖动：与其对齐的所有轴网端点",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

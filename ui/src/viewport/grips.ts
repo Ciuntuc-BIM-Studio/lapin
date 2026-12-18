@@ -7,7 +7,7 @@
  */
 
 import type { NodeDto } from '../engine/protocol';
-import type { Grip, GripStep, Vec2 } from '../platform/module';
+import type { Grip, GripMods, GripStep, Vec2 } from '../platform/module';
 import { create } from 'zustand';
 import { execute } from '../engine/session';
 
@@ -90,7 +90,7 @@ export function takeHotRemove(): boolean {
 }
 
 /** A drag let go: each mover goes to the point (its step, else its own move). */
-export async function dropGrips(members: Grip[], to: Vec2, mods?: { alt?: boolean; ctrl?: boolean }): Promise<unknown> {
+export async function dropGrips(members: Grip[], to: Vec2, mods?: GripMods): Promise<unknown> {
   const withSteps = members.filter((g) => g.step);
   for (const g of members) if (!g.step && g.move) await g.move(to);
   return runSteps(withSteps.map((g) => g.step!(to, mods)));

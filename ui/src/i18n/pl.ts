@@ -13052,6 +13052,8 @@ export const PL: Record<string, string> = {
   "Tick the planes to remove.": "Zaznacz płaszczyzny do usunięcia.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ta płaszczyzna jest używana: coś jest na niej narysowane, osadzone lub do niej zablokowane.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Te płaszczyzny są używane: coś jest na nich narysowane, osadzone lub do nich zablokowane.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Przeciągnij ten koniec · Shift-przeciągnij: wszystkie końce osi wyrównane z nim",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

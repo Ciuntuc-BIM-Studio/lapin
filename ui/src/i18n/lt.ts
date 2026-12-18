@@ -19197,6 +19197,8 @@ export const LT: Record<string, string> = {
   "Tick the planes to remove.": "Pažymėkite šalintinas plokštumas.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ši plokštuma naudojama: ant jos kažkas nubraižyta, priglausta ar prie jos užfiksuota.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Šios plokštumos naudojamos: ant jų kažkas nubraižyta, priglausta ar prie jų užfiksuota.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Vilkite šį galą · Shift ir vilkti: visi su juo sulygiuoti ašių galai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -19229,6 +19229,8 @@ export const TH: Record<string, string> = {
   "Tick the planes to remove.": "เลือกระนาบที่จะลบ.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "ระนาบนี้กำลังใช้งาน: มีบางอย่างวาด ฝัง หรือล็อกอยู่.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "ระนาบเหล่านี้กำลังใช้งาน: มีบางอย่างวาด ฝัง หรือล็อกอยู่.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "ลากปลายนี้ · Shift-ลาก: ปลายแนวแกนทั้งหมดที่อยู่ในแนวเดียวกัน",
 };
 
 /** Phrases with a number or a name in them. */

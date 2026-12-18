@@ -13006,6 +13006,8 @@ export const RO: Record<string, string> = {
   "Tick the planes to remove.": "Bifează planurile de șters.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Planul e folosit: ceva e desenat pe el, găzduit pe el sau blocat de el.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Planurile sunt folosite: ceva e desenat pe ele, găzduit pe ele sau blocat de ele.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Trage acest capăt · Shift și trage: toate capetele axelor aliniate cu el",
 };
 
 /** Phrases with a number or a name in them. */

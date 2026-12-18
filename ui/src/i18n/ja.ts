@@ -19562,6 +19562,8 @@ export const JA: Record<string, string> = {
   "Tick the planes to remove.": "削除する平面にチェックを入れてください。",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "この平面は使用中です：何かが描かれている、ホストされている、またはロックされています。",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "これらの平面は使用中です：何かが描かれている、ホストされている、またはロックされています。",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "この端をドラッグ · Shift+ドラッグ: 揃っている通り芯の端をすべて",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

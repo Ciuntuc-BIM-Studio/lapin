@@ -19207,6 +19207,8 @@ export const UK: Record<string, string> = {
   "Tick the planes to remove.": "Позначте площини для вилучення.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Ця площина використовується: на ній щось накреслено, розміщено або до неї закріплено.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Ці площини використовуються: на них щось накреслено, розміщено або до них закріплено.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Перетягніть цей кінець · Shift-перетягування: усі кінці осей на одній лінії з ним",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

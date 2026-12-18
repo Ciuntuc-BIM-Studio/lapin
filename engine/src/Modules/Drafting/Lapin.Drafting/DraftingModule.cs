@@ -225,6 +225,24 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             return new JsonObject { ["aligned"] = n };
         });
 
+        // One axis end dragged with every end lined up with it (forum topic 421 §5a): the family's ends on the same line move
+        // together, by (metres along the axis, start to end) or to a point (its foot on the axis); tags: only those axes
+        // (a selection), the dragged one always. One undo step.
+        r.Command("moveAxisEnds", "Move grid axis ends", (ctx, a) =>
+        {
+            var grid = Spatial.Require(ctx.Model, (string?)a["gridId"], IfcClass.Grid);
+            var axes = Grids.Axes(grid);
+            var tag = (string?)a["tag"] ?? throw new CommandException("Which axis?");
+            var end = (string?)a["end"] ?? "end";
+            var x = axes.Find(y => y.Tag == tag) ?? throw new CommandException("The grid has no such axis.");
+            var by = Json.Number(a["by"]) ?? (a["to"] is JsonArray ? Vec2.Dot(Args.PointOf(a["to"]) - (end == "start" ? x.A : x.B), x.Dir)
+                : throw new CommandException("Give by (metres along the axis) or to (a point)."));
+            var only = a["tags"] is JsonArray tags ? tags.Select(t => (string?)t).OfType<string>().ToHashSet() : null;
+            var result = Grids.MoveEnds(axes, tag, end, by, only, out var moved);
+            if (moved.Count > 0) Write(ctx, grid, result);
+            return new JsonObject { ["moved"] = new JsonArray(moved.Select(t => (JsonNode)t).ToArray()) };
+        });
+
         r.Command("removeAxis", "Remove grid axis", (ctx, a) =>
         {
             var grid = Spatial.Require(ctx.Model, (string?)a["gridId"], IfcClass.Grid);

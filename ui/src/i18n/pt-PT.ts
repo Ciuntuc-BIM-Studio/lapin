@@ -13095,6 +13095,8 @@ export const PT_PT: Record<string, string> = {
   "Tick the planes to remove.": "Assinale os planos a remover.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Esse plano está em uso: algo está desenhado, alojado ou bloqueado nele.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "Esses planos estão em uso: algo está desenhado, alojado ou bloqueado neles.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Arraste esta extremidade · Shift-arrastar: todas as extremidades de eixos alinhadas com ela",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

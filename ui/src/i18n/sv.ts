@@ -19229,6 +19229,8 @@ export const SV: Record<string, string> = {
   "Tick the planes to remove.": "Kryssa i planen som ska tas bort.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Det planet används: något är ritat på det, värdat på det eller låst till det.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "De planen används: något är ritat på dem, värdat på dem eller låst till dem.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Dra denna ände · Skift-dra: alla axeländar i linje med den",
 };
 
 /** Phrases with a number or a name in them. */

@@ -13106,6 +13106,8 @@ export const LO: Record<string, string> = {
   "Tick the planes to remove.": "ເລືອກລະນາບທີ່ຈະລຶບ.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "ລະນາບນີ້ກຳລັງໃຊ້ຢູ່: ມີບາງຢ່າງແຕ້ມ, ຝັງ ຫຼື ລັອກໃສ່ມັນ.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "ລະນາບເຫຼົ່ານີ້ກຳລັງໃຊ້ຢູ່: ມີບາງຢ່າງແຕ້ມ, ຝັງ ຫຼື ລັອກໃສ່ພວກມັນ.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "ລາກປາຍນີ້ · Shift-ລາກ: ປາຍແກນທັງໝົດທີ່ຢູ່ແນວດຽວກັນກັບມັນ",
 };
 
 /** Phrases with a number or a name in them. */

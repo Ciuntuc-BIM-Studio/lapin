@@ -13047,6 +13047,8 @@ export const DA: Record<string, string> = {
   "Tick the planes to remove.": "Afkryds de planer, der skal fjernes.",
   "That plane is in use: something is drawn on it, hosted on it or locked to it.": "Det plan er i brug: noget er tegnet på det, hostet på det eller låst til det.",
   "Those planes are in use: something is drawn on them, hosted on them or locked to them.": "De planer er i brug: noget er tegnet på dem, hostet på dem eller låst til dem.",
+  // Grid axis ends moved together (forum topic 421 §5a).
+  "Drag this end · Shift-drag: every axis end lined up with it": "Træk denne ende · Shift-træk: alle akseender på linje med den",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
