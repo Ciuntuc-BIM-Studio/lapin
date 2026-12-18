@@ -202,7 +202,7 @@ export const LO: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "ຍົກເລີກລິ້ງ: ລິ້ງຫາຍໄປ; ໄຟລ໌ຄົງເດີມ",
   "Links…": "ລິ້ງ…",
   "Group visibility": "ການເບິ່ງເຫັນກຸ່ມ",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "ລັອກມຸມມອງລະຫວ່າງແປນ",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "ເມື່ອປ່ຽນຈາກແປນໜຶ່ງໄປອີກແປນໜຶ່ງ (ຊັ້ນອື່ນ ຫຼື ແປນອື່ນຂອງຊັ້ນດຽວກັນ) ຈຸດເດີມຂອງອາຄານຈະຢູ່ກາງໜ້າຈໍດ້ວຍການຊູມເທົ່າເດີມ. ຮູບຕັດ, ຮູບດ້ານ, ມຸມມອງແຕ້ມແບບ, ແຜ່ນງານ ແລະ 3D ຍັງຮັກສາກ້ອງຂອງຕົນເອງ. ແຖບຂອງແປນຈະສະແດງ ລັອກແລ້ວ; ກົດມັນເພື່ອໃຫ້ແປນນັ້ນຮັກສາມຸມມອງຂອງຕົນເອງ (ແປນລາຍລະອຽດ). ປິດເປັນຄ່າເລີ່ມຕົ້ນ: ແຕ່ລະແປນກັບມາຕາມທີ່ປະໄວ້.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "ການລັອກມຸມມອງລະຫວ່າງແປນເປີດຢູ່: ແປນນີ້ຮັກສາການຊູມ ແລະ ຕຳແໜ່ງຂອງຕົນເອງ (ແປນລາຍລະອຽດ)",

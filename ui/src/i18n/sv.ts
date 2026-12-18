@@ -200,7 +200,7 @@ export const SV: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "Ta bort länk: länken försvinner; filen förblir som den är",
   "Links…": "Länkar…",
   "Group visibility": "Gruppens synlighet",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "Lås vyn mellan planer",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "När du byter från en plan till en annan (en annan våning eller en annan plan på samma våning) ligger samma punkt av byggnaden kvar i mitten av skärmen med samma zoom. Sektioner, fasader, ritvyer, blad och 3D behåller sin egen kamera. Planens fält visar då Låst; ett klick på det gör att planen behåller sin egen vy (en detaljplan). Av som standard: varje plan kommer tillbaka som den lämnades.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "Låsning av vyn mellan planer är på: den här planen behåller sin egen zoom och position (en detaljplan)",

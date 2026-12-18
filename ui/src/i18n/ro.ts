@@ -200,7 +200,7 @@ export const RO: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "Dezleagă: legătura dispare; fișierul rămâne cum e",
   "Links…": "Legături…",
   "Group visibility": "Vizibilitatea grupului",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "Blochează vederea între planuri",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "La trecerea de la un plan la altul (alt etaj sau alt plan al aceluiași etaj), același punct al clădirii rămâne în centrul ecranului, cu același zoom. Secțiunile, fațadele, vederile de desen, planșele și 3D își păstrează camera. Bara planului arată atunci Blocat; un clic pe el face ca planul să-și păstreze vederea proprie (un plan de detaliu). Dezactivat implicit: fiecare plan revine cum a fost lăsat.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "Blocarea vederii între planuri este activă: acest plan își păstrează zoom-ul și poziția proprii (un plan de detaliu)",

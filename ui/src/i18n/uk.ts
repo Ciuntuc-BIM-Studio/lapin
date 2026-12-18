@@ -202,7 +202,7 @@ export const UK: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "Від'єднати: зв'язок зникає, файл лишається як є",
   "Links…": "Зв'язки…",
   "Group visibility": "Видимість групи",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "Блокувати вигляд між планами",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "Під час переходу від одного плану до іншого (інший поверх або інший план того самого поверху) та сама точка будівлі лишається в центрі екрана з тим самим масштабом. Розрізи, фасади, креслярські види, аркуші та 3D зберігають свою камеру. Панель плану тоді показує «Заблоковано»; клацання на ній залишає цьому плану власний вигляд (план деталі). За замовчуванням вимкнено: кожен план повертається таким, яким його залишили.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "Блокування вигляду між планами ввімкнено: цей план зберігає власний масштаб і положення (план деталі)",

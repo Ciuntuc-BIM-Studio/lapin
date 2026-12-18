@@ -210,7 +210,7 @@ export const LT: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "Atsieti: saitas dingsta, failas lieka koks buvo",
   "Links…": "Saitai…",
   "Group visibility": "Grupės matomumas",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "Užrakinti vaizdą tarp planų",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "Pereinant iš vieno plano į kitą (kitas aukštas arba kitas to paties aukšto planas) tas pats pastato taškas lieka ekrano centre su tuo pačiu mastelio keitimu. Pjūviai, fasadai, braižymo vaizdai, lapai ir 3D išlaiko savo kamerą. Plano juostoje tada rodoma Užrakinta; spustelėjus ją, tas planas išlaiko savo vaizdą (detalės planas). Pagal numatytuosius nustatymus išjungta: kiekvienas planas grįžta toks, koks buvo paliktas.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "Vaizdo užrakinimas tarp planų įjungtas: šis planas išlaiko savo mastelį ir padėtį (detalės planas)",

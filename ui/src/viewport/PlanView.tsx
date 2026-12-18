@@ -437,7 +437,7 @@ export function PlanView() {
     if (!measured) return;
     const r = recall<View>(key);
     viewKey.current = key;
-    // Lock view between plans: the last plan's centre and zoom, over a remembered view (decision PLACEHOLDER-LOCKVIEW).
+    // Lock view between plans: the last plan's centre and zoom, over a remembered view (decision 3869).
     const locked = lockedView(usePrefs.getState().lockPlanViews, key, usePrefs.getState().lockPlanOptOut);
     if (locked) { autoFit.current = null; setView(locked); return; }
     if (r) { autoFit.current = null; setView(r); return; }

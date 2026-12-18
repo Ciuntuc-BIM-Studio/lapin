@@ -202,7 +202,7 @@ export const FR: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "Délier : le lien disparaît ; le fichier reste tel quel",
   "Links…": "Liens…",
   "Group visibility": "Visibilité du groupe",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "Verrouiller la vue entre les plans",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "Quand on passe d'un plan à un autre (un autre niveau, ou un autre plan du même niveau), le même point du bâtiment reste au centre de l'écran, avec le même zoom. Les coupes, façades, vues de dessin, planches et la 3D gardent leur propre caméra. La barre du plan affiche alors Verrouillé ; un clic dessus fait garder à ce plan sa propre vue (un plan de détail). Désactivé par défaut : chaque plan revient comme on l'a laissé.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "Le verrouillage de la vue entre les plans est actif : ce plan garde son propre zoom et sa position (un plan de détail)",

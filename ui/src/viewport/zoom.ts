@@ -77,7 +77,7 @@ const kept = new Map<string, unknown>();
 export const recall = <T,>(key: string): T | undefined => kept.get(key) as T | undefined;
 export const remember = (key: string, v: unknown): void => { kept.set(key, v); };
 
-// ─── Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW) ──
+// ─── Lock view between plans (forum topic 561, decision 3869) ──
 
 /** The last plan view seen that takes part in the lock: where the next plan opens when the switch is on. */
 let lockSource: { key: string; view: { cx: number; cy: number; scale: number } } | null = null;

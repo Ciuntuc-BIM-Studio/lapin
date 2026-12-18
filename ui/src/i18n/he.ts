@@ -216,7 +216,7 @@ export const HE: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "בטל קישור: הקישור נעלם; הקובץ נשאר כפי שהוא",
   "Links…": "קישורים…",
   "Group visibility": "נראות הקבוצה",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "נעילת התצוגה בין תוכניות",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "במעבר מתוכנית אחת לאחרת (קומה אחרת או תוכנית אחרת של אותה קומה) אותה נקודה של הבניין נשארת במרכז המסך באותו זום. חתכים, חזיתות, תצוגות שרטוט, גיליונות ותלת־ממד שומרים על המצלמה שלהם. סרגל התוכנית מציג אז נעול; לחיצה עליו גורמת לתוכנית לשמור על תצוגה משלה (תוכנית פרט). כבוי כברירת מחדל: כל תוכנית חוזרת כפי שהושארה.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "נעילת התצוגה בין תוכניות פעילה: תוכנית זו שומרת על הזום והמיקום שלה (תוכנית פרט)",

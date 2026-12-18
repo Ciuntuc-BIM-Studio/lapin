@@ -76,7 +76,7 @@ export interface Prefs {
   clickAdds: boolean;
   /** Pressing on an element that is not selected and dragging moves it at once, with no click to select it first (reports #275 and #313, Vectorworks'); off by default. */
   dragMoves: boolean;
-  /** Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW): switching to another plan keeps the same point at the centre and the same zoom on screen; off by default. */
+  /** Lock view between plans (forum topic 561, decision 3869): switching to another plan keeps the same point at the centre and the same zoom on screen; off by default. */
   lockPlanViews: boolean;
   /** The plan views that keep their own camera under the lock (a detail plan), by view key. */
   lockPlanOptOut: string[];

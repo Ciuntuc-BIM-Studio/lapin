@@ -211,7 +211,7 @@ export const JA: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "リンク解除: リンクは消え、ファイルはそのまま残ります",
   "Links…": "リンク…",
   "Group visibility": "グループの表示",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "平面図間でビューを固定",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "ある平面図から別の平面図(別の階、または同じ階の別の平面図)に切り替えても、建物の同じ位置が画面の中央に残り、ズームも同じままになります。断面図、立面図、作図ビュー、シート、3D はそれぞれ自分のカメラを保ちます。平面図のバーには「固定中」と表示され、クリックするとその平面図は自分のビューを保ちます(詳細平面図)。既定ではオフ:各平面図は離れたときの状態で戻ります。",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "平面図間のビュー固定がオンです:この平面図は自分のズームと位置を保ちます(詳細平面図)",

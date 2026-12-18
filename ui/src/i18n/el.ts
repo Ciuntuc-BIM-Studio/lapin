@@ -201,7 +201,7 @@ export const EL: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "Αποσύνδεση: η σύνδεση φεύγει· το αρχείο μένει όπως είναι",
   "Links…": "Συνδέσεις…",
   "Group visibility": "Ορατότητα ομάδας",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "Κλείδωμα προβολής μεταξύ κατόψεων",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "Όταν περνάτε από μια κάτοψη σε άλλη (άλλο επίπεδο ή άλλη κάτοψη του ίδιου επιπέδου), το ίδιο σημείο του κτιρίου μένει στο κέντρο της οθόνης με το ίδιο ζουμ. Οι τομές, οι όψεις, οι προβολές σχεδίασης, τα φύλλα και το 3D κρατούν τη δική τους κάμερα. Η γραμμή της κάτοψης δείχνει τότε Κλειδωμένο· ένα κλικ σε αυτό κάνει την κάτοψη να κρατά τη δική της προβολή (κάτοψη λεπτομέρειας). Απενεργοποιημένο από προεπιλογή: κάθε κάτοψη επιστρέφει όπως αφέθηκε.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "Το κλείδωμα προβολής μεταξύ κατόψεων είναι ενεργό: αυτή η κάτοψη κρατά το δικό της ζουμ και θέση (κάτοψη λεπτομέρειας)",

@@ -202,7 +202,7 @@ export const DE: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "Verknüpfung lösen: die Verknüpfung geht, die Datei bleibt, wie sie ist",
   "Links…": "Verknüpfungen…",
   "Group visibility": "Gruppensichtbarkeit",
-  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  // Lock view between plans (forum topic 561, decision 3869).
   "Lock view between plans": "Ansicht zwischen Grundrissen sperren",
   "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "Beim Wechsel von einem Grundriss zum anderen (anderes Geschoss oder anderer Grundriss desselben Geschosses) bleiben derselbe Gebäudepunkt in der Bildschirmmitte und derselbe Zoom erhalten. Schnitte, Ansichten, Zeichnungsansichten, Pläne und 3D behalten ihre eigene Kamera. Die Leiste des Grundrisses zeigt dann Gesperrt; ein Klick darauf lässt diesen Grundriss seine eigene Ansicht behalten (ein Detailgrundriss). Standardmäßig aus: Jeder Grundriss kommt zurück, wie er verlassen wurde.",
   "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "Die Ansichtssperre zwischen Grundrissen ist an: Dieser Grundriss behält seinen eigenen Zoom und seine Position (ein Detailgrundriss)",
