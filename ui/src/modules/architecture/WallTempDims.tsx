@@ -32,7 +32,7 @@ import { chainMode } from '../core/chainTool';
 import { newWallSection } from './newWallSection';
 import { acrossMove, commitEnd, commitLength, hostOf, wallDims, type Host } from './wallDims';
 import { useRefs } from './TempDimensions';
-import { junctionRow, type JunctionRow } from './wallJunctionDims';
+import { junctionRow, withoutTwinLength, type JunctionRow } from './wallJunctionDims';
 
 export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
   const tool = useUi((s) => s.tool);
@@ -79,7 +79,7 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
   } else return null;
 
   // A selected wall's length along its faces too (forum topic 240).
-  const dims = wallDims(host, lines, axes, picks, { mode, length: live });
+  const dims = withoutTwinLength(wallDims(host, lines, axes, picks, { mode, length: live }));
   if (!dims.length) return null;
   // An end or a length typed moves the end as its grip does; across, the wall moves as dragging it does (element.transform): the
   // walls joined to it stretch with it and the joins stay (forum chat 05.12.2026, decision 1180).
@@ -104,7 +104,7 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
 
 /**
  * A straight wall's junction row (forum topic 509, wallJunctionDims.ts): along the face more walls meet, broken at the faces of
- * each wall meeting it, next to the face; its length stands one row out. Read only; the padlock on its first piece makes the
+ * each wall meeting it, next to the face; its length stands one row out. Read only; the padlock at the row's end makes the
  * whole row one permanent dimension string of the view, each break held on the wall it measured.
  */
 function junctionItems(row: JunctionRow, hostId: string, refs: OpeningRefs, toScreen: PlanOverlayProps['toScreen'], scale: number, viewId: string): Shown[] {
@@ -125,7 +125,8 @@ function junctionItems(row: JunctionRow, hostId: string, refs: OpeningRefs, toSc
     data: { ref: 'junction', what: row.breaks[i].what, own: row.breaks[i + 1].what, target: row.breaks[i + 1].wall ?? row.breaks[i].wall ?? hostId },
     valueTitle: t('Between the walls meeting this one, along its face'),
     commit: () => Promise.resolve(null),
-    permanent: i === 0 ? permanent : undefined,
+    // The padlock sits on the row's last piece, at its end, so it reads as locking the whole row.
+    permanent: i === row.segments.length - 1 ? permanent : undefined,
   }));
 }
 

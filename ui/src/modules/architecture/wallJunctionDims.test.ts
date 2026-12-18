@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OpeningRefs, RefWall } from './openingDims';
-import { junctionRow } from './wallJunctionDims';
+import { junctionRow, withoutTwinLength } from './wallJunctionDims';
 
 // A wall 8 m long along x, 0.3 thick, passing through two walls 0.2 thick (axes at x = 2 and x = 6, core 0.1 in the middle).
 const cross = (id: string, x: number): RefWall => {
@@ -46,5 +46,40 @@ describe('a wall\'s junction row (forum topic 509)', () => {
   it('keeps a corner wall at an end as the row\'s end and breaks at the walls between', () => {
     const r = junctionRow(refs([cross('W', 0.1), cross('A', 4)], { left: [0.2, 8], right: [0, 8] }), 'faces');
     expect(vals(r)).toEqual([3.7, 0.2, 3.9]);
+  });
+
+  // A wall 0.2 thick leaning 45 degrees: its axis at x = 4 on the left face, 4.3 on the right; faces 0.2/sin45 = 0.2828 apart.
+  const angled = (lean: number): RefWall => ({
+    id: 'D', name: 'D', sides: ['left', 'right'],
+    left: { faces: [4 - 0.1414, 4 + 0.1414], axis: 4 }, right: { faces: [4 + lean - 0.1414, 4 + lean + 0.1414], axis: 4 + lean },
+  });
+
+  it('breaks once at an angled wall, on the obtuse side, not for its width along the face (post 4)', () => {
+    const r = junctionRow(refs([angled(0.3)]), 'faces');
+    // Its axis is at 4 on the row's (left) face and 4.3 on the other: going away from the host it moves toward -x, the acute side, so the obtuse face is the higher one.
+    expect(r?.segments).toHaveLength(2);
+    expect(r?.breaks.filter((b) => b.wall)).toHaveLength(1);
+    expect(r?.breaks.find((b) => b.wall)?.s).toBeCloseTo(4 + 0.1414, 4);
+    const r2 = junctionRow(refs([angled(-0.3)]), 'faces');
+    expect(r2?.breaks.find((b) => b.wall)?.s).toBeCloseTo(4 - 0.1414, 4);
+  });
+
+  it('keeps both faces of a perpendicular wall beside an angled one', () => {
+    const r = junctionRow(refs([cross('A', 2), angled(0.3)]), 'faces');
+    expect(r?.breaks.filter((b) => b.wall).map((b) => b.wall)).toEqual(['A', 'A', 'D']);
+  });
+});
+
+describe('the overall length of a wall free at both ends', () => {
+  const len = (side: 1 | -1, value: number, a = 0, b = value) => ({ kind: 'length', side, a, b, value });
+  it('is shown once when both faces read the same', () => {
+    expect(withoutTwinLength([len(1, 8), len(-1, 8)])).toEqual([len(1, 8)]);
+  });
+  it('keeps both when the faces differ (a corner)', () => {
+    expect(withoutTwinLength([len(1, 7.8, 0.2, 8), len(-1, 8)])).toHaveLength(2);
+  });
+  it('leaves other dimensions alone', () => {
+    const e = { kind: 'end', a: 0, b: 1, value: 1 };
+    expect(withoutTwinLength([e, len(1, 8), len(-1, 8)])).toEqual([e, len(1, 8)]);
   });
 });
