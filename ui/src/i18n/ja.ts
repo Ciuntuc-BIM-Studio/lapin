@@ -19731,6 +19731,16 @@ export const JA: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "すべての参照平面が使用中です：削除するものはありません。",
   "on a face": "面上",
   "Remove ticked": "チェックしたものを削除",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ホスト先",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "追従するもの：移動した平面は上に描かれたものを運び、要素の面上の平面はその要素に追従します",
+  "Free (a plane of its own)": "フリー（専用の平面）",
+  "Its face is not found: the plane stays where it was.": "面が見つかりません：平面は元の位置に残ります。",
+  "hosting|Let go": "解放",
+  "It stays where it is and stops following (DISSOCIATE)": "その場に残り、追従をやめます（DISSOCIATE）",
+  "Host on…": "ホスト先を指定…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "3D ビューでクリックした面、または名前で指定した平面にホストします（REHOST）",
+  "Host on": "ホスト先を指定",
   // Direct input (decision 3800, stage U3).
   "Direct input": "ダイレクト入力",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ダイレクト入力：線、長方形、円、オフセットで SketchUp の推定と入力値を使います。オフのときはコマンドラインのスナップと値だけです。このコンピューターに保存されます。",
@@ -19752,6 +19762,23 @@ export const JA: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引出線が指す点での端の形。空欄: 文字スタイルの設定どおり (管理 → 作図標準 → 文字)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "シェーディング", "Shaded with edges": "エッジ付きシェーディング", "Wireframe": "ワイヤーフレーム", "The 3D view is back to shaded.": "3D ビューをシェーディングに戻しました。", "The 3D view is back to wireframe.": "3D ビューをワイヤーフレームに戻しました。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "表示: ビジュアルスタイル、X 線、霧、表示品質、空と風景、太陽",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "その要素が書き出される IFC クラス（そのタイプは …Type）。要素は Lapin での役割を保ちます",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "書き出される IFC クラス。Lapin での役割、ポート、GlobalId は保たれます",
+  "· from its type": "· タイプから",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "クラスの IFC 定義済みタイプ（USERDEFINED：オブジェクトタイプで名付ける）",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "定義済みタイプが示さないときの実体（IFC の ObjectType）",
+  "Back to its own class": "本来のクラスに戻す",
+  "What it is (its object type)": "実体（オブジェクトタイプ）",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "新しいクラスにない標準プロパティを削除しました（元に戻すで復元できます）。",
+  "Rename the parameter": "パラメーター名を変更",
+  "The parameter's new name": "パラメーターの新しい名前",
+  "The property set's new name (empty: Lapin_Parameters)": "プロパティセットの新しい名前（空欄：Lapin_Parameters）",
+  "Rename the property set, or move its parameters into another set": "プロパティセットの名前を変更、またはそのパラメーターを別のセットへ移動",
+  "Set (Lapin_Parameters)": "セット（Lapin_Parameters）",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "入るプロパティセット：既存のセットのいずれか、または独自の新しいセット（IFC の接頭辞「Pset_…」は不可）",
+  "Rename parameter": "パラメーター名の変更",
+  "Rename property set": "プロパティセット名の変更",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19785,6 +19812,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "0.3を超えると不可：構造の剛性を高めてください。",
 };
 export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `タイプ「${m[1]}」がクラスを決めます：タイプで変更してください`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `本来の姿で再び書き出し（${m[1]}）`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} が見つかりました。`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} が見つかりましたが、22 以降が必要です。`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

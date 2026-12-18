@@ -1161,7 +1161,7 @@ public static partial class IfcExport
             if (at == null) placeOf[e.Id] = (place, z0);
             Contain(spatial, entity);
             Elements++;
-            if (type != null) TypeOf(type, kind, entity, typeMirrored, typeTerms, retyped: e.Str("exportAs") is { Length: > 3 } ea && ea == kind.Class && ea != e.Class);
+            if (type != null) TypeOf(type, kind, entity, typeMirrored, typeTerms, retyped: e.Str("exportAs") is { Length: > 3 } ea && ea == kind.Class && ea != e.Class || IfcReclass.Resolved(m, e)?.Class != null);
             if (src?["material"] == null) MaterialsOf(e, entity, parts, grouped, type != null && types.TryGetValue(typeMirrored ? type.Id + MirrorKey : type.Id, out var written2) ? (type.Id + (typeMirrored ? MirrorKey : ""), written2.Ref) : null);
             if (grouped) Parts(e, kind, parts, place, fr, entity, partItems);
             if (fittings.Count > 0) Parts(e, kind, fittings, place, fr, entity);
@@ -1827,8 +1827,10 @@ public static partial class IfcExport
         {
             // A module's own class written as what it is now (a curtain system by its type's use and pitch), derived on every export.
             var own = OwnKind(e);
-            var cls = own?.Class ?? (e.Str("exportAs") is { Length: > 3 } x && x.StartsWith("Ifc", StringComparison.Ordinal) ? x : e.Class);
-            var objectType = own != null ? own.ObjectType : e.Str("objectType");
+            // The class, predefined type and object type the user chose for it or its type (an MEP box written as an outlet, IfcReclass).
+            var chosen = own == null ? IfcReclass.Resolved(m, e) : null;
+            var cls = own?.Class ?? chosen?.Class ?? (e.Str("exportAs") is { Length: > 3 } x && x.StartsWith("Ifc", StringComparison.Ordinal) ? x : e.Class);
+            var objectType = own != null ? own.ObjectType : chosen != null ? chosen.ObjectType : e.Str("objectType");
             if (cls == IfcClass.EarthworksCut && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", e.PredefinedType == "TRENCH" ? "Trench" : objectType ?? "Earthworks cut");
             // IFC 4.3's earthworks fill (a grading, T5); IFC4 has none: a proxy named by its object type.
             if (cls == "IfcEarthworksFill" && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", objectType ?? "Earthworks fill");
@@ -1842,7 +1844,7 @@ public static partial class IfcExport
             else if (cls == "IfcElementAssembly") allowed = AssemblyTypes4;
             else if (!Classes.TryGetValue(cls, out allowed)) return new(IfcClass.BuildingElementProxy, "USERDEFINED", cls);
             if (allowed == null) return new(cls, "", null);
-            var pre = own != null ? own.Predefined.ToUpperInvariant() : e.PredefinedType?.ToUpperInvariant();
+            var pre = own != null ? own.Predefined.ToUpperInvariant() : chosen?.Predefined ?? e.PredefinedType?.ToUpperInvariant();
             if (pre == null && cls == IfcClass.Roof)
                 pre = e.Str("shape") switch { "flat" => "FLAT_ROOF", "gable" => "GABLE_ROOF", "hip" => "HIP_ROOF", "mansard" => "MANSARD_ROOF", "shed" => "SHED_ROOF", "barrel" => "BARREL_ROOF", _ => null };
             if (pre == null && cls == IfcClass.GeographicElement) pre = "TERRAIN";
@@ -2013,12 +2015,15 @@ public static partial class IfcExport
                     sets.Add(f.Add("IFCPROPERTYSET", Gid(key, "fan-common"), Null, S("Pset_FanTypeCommon"), Null, L(fanProps)));
                 }
                 // A floor type says what its floors are itself (issue #187: a ground slab's type BASESLAB), whichever of its floors comes first.
-                var typePre = typeClass == IfcClass.SlabType && kind.Class == IfcClass.Slab && type.PredefinedType is { } tp && Classes[IfcClass.Slab]!.Contains(tp) ? tp : kind.Predefined;
+                var typePre = typeClass == IfcClass.SlabType && kind.Class == IfcClass.Slab && type.PredefinedType is { } tp && Classes[IfcClass.Slab]!.Contains(tp) ? tp
+                    // A type's own predefined type chosen (IfcReclass): its, whichever of its elements comes first.
+                    : IfcReclass.Own(type)?.Predefined is { } chosenPre && IfcReclass.Fits(kind.Class, chosenPre) ? chosenPre : kind.Predefined;
+                var typeObjectType = IfcReclass.Own(type)?.ObjectType ?? kind.ObjectType;
                 var pre = E(typePre.Length == 0 ? "NOTDEFINED" : typePre);
                 var name = mirrored ? $"{type.Name} (mirrored)" : type.Name;
                 // Its body as its representation map (a part's), the map its elements built with its values are mapped items of.
                 var typeMap = !mirrored && typeMaps.GetValueOrDefault(type.Id) is { } tm ? L(new[] { tm }) : Null;
-                string[] common = [gid, Null, S(name), Null, Null, L(sets), typeMap, S(type.Id), S(typePre == "USERDEFINED" ? kind.ObjectType : null)];
+                string[] common = [gid, Null, S(name), Null, Null, L(sets), typeMap, S(type.Id), S(typePre == "USERDEFINED" ? typeObjectType : null)];
                 var up = typeClass.ToUpperInvariant();
                 // A door's operation in the schema written (a garage door's differs, decision 530).
                 var said = terms?.In(o.Ifc43);

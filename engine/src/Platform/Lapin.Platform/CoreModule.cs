@@ -324,7 +324,8 @@ public sealed class CoreModule : ILapinModule
                 var e = ctx.Model.Get(id) ?? throw new CommandException("Which element?");
                 // A shared definition of that name gives its set and kind when the command gives none (docs/plan-user-extensibility.md §7.3).
                 var shared = a["pset"] == null && a["kind"] == null ? ParamDefs.Find(ctx.Model, name) : null;
-                var (pset, standardKind) = StandardPsets.Check(e.Class, (string?)a["pset"] ?? shared?.Pset, name);
+                // The class it is written as in IFC (an MEP box written as an outlet takes Pset_OutletTypeCommon, IfcReclass).
+                var (pset, standardKind) = StandardPsets.Check(IfcReclass.ClassFor(ctx.Services, ctx.Model, e), (string?)a["pset"] ?? shared?.Pset, name);
                 var list = e.Attrs["params"] is JsonArray old ? (JsonArray)old.DeepClone() : new JsonArray();
                 var existing = list.OfType<JsonObject>().FirstOrDefault(p => Params.Same(p, pset, name));
                 // A formula instead of a value (docs/plan-user-extensibility.md §5.3): worked out on every ask, never stored.
@@ -384,6 +385,86 @@ public sealed class CoreModule : ILapinModule
             }
             return null;
         });
+
+        // A parameter renamed in its set (forum topic 451, Mike's point 1): {ids, pset?, name, to}; a standard set's property only to
+        // another of that set's names (its kind then that one's). Its value, formula and choices stay.
+        r.Command("element.renameParam", "Rename parameter", (ctx, a) =>
+        {
+            var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : throw new CommandException("Which parameter?");
+            var to = ((string?)a["to"])?.Trim() is { Length: > 0 } t ? t : throw new CommandException("A parameter needs a name.");
+            var pset = (string?)a["pset"] is { Length: > 0 } ps && ps != StandardPsets.Own ? ps : null;
+            var ids = Driven.Rest(Args.Ids(a), Driven.Before(ctx, new DrivenEdit("element.renameParam", Args.Ids(a), a)));
+            if (ids.Count == 0) throw new CommandException("Which element?");
+            foreach (var id in ids)
+            {
+                var e = ctx.Model.Get(id) ?? throw new CommandException("Which element?");
+                if (e.Attrs["params"] is not JsonArray old || old.OfType<JsonObject>().FirstOrDefault(p => Params.Same(p, pset, name)) is not { } had) continue;
+                var (_, standardKind) = StandardPsets.Check(IfcReclass.ClassFor(ctx.Services, ctx.Model, e), pset, to);
+                if (!string.Equals(name, to, StringComparison.OrdinalIgnoreCase) && old.OfType<JsonObject>().Any(p => Params.Same(p, pset, to)))
+                    throw new CommandException($"{pset ?? StandardPsets.Own} already has „{to}”.");
+                var list = (JsonArray)old.DeepClone();
+                var entry = list.OfType<JsonObject>().First(p => Params.Same(p, pset, name));
+                entry["name"] = to;
+                if (standardKind != null && standardKind != (string?)entry["kind"])
+                {
+                    entry["kind"] = standardKind;
+                    entry.Remove("options");
+                    if (entry[ParamFormulas.Key] == null) entry["value"] = Params.Check(standardKind, ConvertedValue(entry["value"], standardKind), null);
+                }
+                var attrs = e.CloneAttrs();
+                attrs["params"] = list;
+                ctx.Replace(e.With(attrs: attrs));
+            }
+            return null;
+        });
+        // A property set renamed, or its parameters moved into another set (forum topic 451, Mike's point 1): {ids, pset, to}; „Lapin_Parameters”
+        // or empty for the user's own set. Into a standard set only when each of its parameters is one of that set's for the element's class.
+        r.Command("element.renamePset", "Rename property set", (ctx, a) =>
+        {
+            var pset = (string?)a["pset"] is { Length: > 0 } ps && ps != StandardPsets.Own ? ps : null;
+            var toGiven = ((string?)a["to"])?.Trim();
+            var ids = Driven.Rest(Args.Ids(a), Driven.Before(ctx, new DrivenEdit("element.renamePset", Args.Ids(a), a)));
+            if (ids.Count == 0) throw new CommandException("Which element?");
+            foreach (var id in ids)
+            {
+                var e = ctx.Model.Get(id) ?? throw new CommandException("Which element?");
+                if (e.Attrs["params"] is not JsonArray old) continue;
+                var cls = IfcReclass.ClassFor(ctx.Services, ctx.Model, e);
+                var list = (JsonArray)old.DeepClone();
+                var moving = list.OfType<JsonObject>().Where(p => string.Equals(Params.SetOf(p), pset, StringComparison.OrdinalIgnoreCase)).ToList();
+                if (moving.Count == 0) continue;
+                string? to = null;
+                foreach (var p in moving)
+                {
+                    var (set, standardKind) = StandardPsets.Check(cls, toGiven, (string)p["name"]!);
+                    to = set;
+                    if (list.OfType<JsonObject>().Any(x => !moving.Contains(x) && Params.Same(x, set, (string)p["name"]!)))
+                        throw new CommandException($"{set ?? StandardPsets.Own} already has „{(string)p["name"]!}”.");
+                    if (set == null) p.Remove("pset"); else p["pset"] = set;
+                    if (standardKind != null && standardKind != (string?)p["kind"])
+                    {
+                        p["kind"] = standardKind;
+                        p.Remove("options");
+                        if (p[ParamFormulas.Key] == null) p["value"] = Params.Check(standardKind, ConvertedValue(p["value"], standardKind), null);
+                    }
+                }
+                if (string.Equals(to, pset, StringComparison.Ordinal)) continue;
+                var attrs = e.CloneAttrs();
+                attrs["params"] = list;
+                ctx.Replace(e.With(attrs: attrs));
+            }
+            return null;
+        });
+        // A value carried into a standard property's kind: a number stays one (a length, a count), yes/no from "true"/"yes", text as text; else none.
+        static JsonNode? ConvertedValue(JsonNode? v, string kind)
+        {
+            if (v == null) return null;
+            if (kind == "text") return JsonValue.Create(v is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : v.ToJsonString());
+            if (kind == "bool") return v is JsonValue b && b.TryGetValue<bool>(out var x) ? JsonValue.Create(x) : JsonValue.Create(((string?)(v as JsonValue)?.ToString())?.Trim().ToLowerInvariant() is "true" or "yes" or "1");
+            return Json.Number(v) is { } d && double.IsFinite(d) && (kind is not ("length" or "area") || d >= 0) ? JsonValue.Create(d) : null;
+        }
+
+        IfcReclass.Register(r);
 
         // A closed outline with every edge offset (ArcOutline.Offset, Archicad's "Offset all edges"): {points, arcs?, ellipses?, distance (m, outward
         // positive)} → {points, arcs (none when straight), from (each new edge's old one)}, or {problem} when it cannot be; nothing changes

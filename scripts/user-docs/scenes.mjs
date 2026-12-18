@@ -18003,6 +18003,8 @@ export const scenes = [
       await t.page.locator('[data-action=finish-titleBlock]').click();
       await t.until(async () => (await t.page.locator('[data-sketch-bar=titleBlock]').count()) === 0, 'Finish sketch leaves the board', 8000);
       t.expect((await t.call('doc.query', { name: 'titleBlock.get', args: { id: tb.id } })).template.items.some((i) => i.text === '{system.file}'), 'the text written on the board is in the title block');
+      // The board's tab closed with it (GitHub issue #257: each Finish left a Drawing tab behind).
+      t.expect(!(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().viewTabs.map((x) => x.drawingViewId))).includes(tbBoard), 'Finish sketch closes the board\'s tab');
       await t.page.waitForSelector('[data-dialog=title-blocks]', { timeout: 10_000 });
       await t.page.locator('[data-dialog=title-blocks] .dialog-head button[title=Close]').click(); await t.wait(300);
 
@@ -19602,6 +19604,28 @@ export const scenes = [
       t.expect(await page.locator('.axis-drag-value input').count() === 1, 'the rectangle typed as its size is closed, and the push/pull arrow stands on it');
       await t.keys('Escape');
       await t.wait(300);
+
+      // Hosted or free (decision 3802, U4): the plane the first line took on the wall's face is hosted by the wall, so the wall
+      // moved carries it, and the line with it; Properties → Hosted on names it; Let go keeps the line where it is, on a plane of its own.
+      await t.keys('Escape', 'Escape');
+      const facePlane = (await t.nodes()).find((n) => n.id === onWall[0]?.id);
+      t.expect(!!facePlane?.props.host?.id, `the face's plane is hosted by its wall (${JSON.stringify(facePlane?.props.host ?? null)})`);
+      const yOf = async () => (await t.nodes()).find((n) => n.id === onWall[0]?.id)?.props.y;
+      const y0 = await yOf();
+      await t.call('doc.execute', { command: 'element.transform', args: { ids: [facePlane.props.host.id], op: 'move', by: [0, -0.6] } });
+      await t.wait(900);
+      const y1 = await yOf();
+      t.expect(Math.abs(y1 - (y0 - 0.6)) < 1e-6, `the wall moved 0.6 m, its face's plane went with it (${y0} → ${y1})`);
+      const line = drafts.at(-1);
+      await select(t, line.id);
+      await page.waitForSelector('aside.props [data-group="studioHosted"]', { timeout: 8000 });
+      t.expect(/south face/.test(await page.locator('aside.props [data-testid=hosted-on]').innerText()), 'Properties says the line is hosted on the face\'s plane');
+      await propsGroupShot(t, 'commands-hosted', 'studioHosted');
+      await page.locator('aside.props [data-hosting-action=let-go]').click();
+      await t.wait(900);
+      const freed = (await t.nodes()).find((n) => n.id === line.id);
+      const own = (await t.nodes()).find((n) => n.id === freed?.props.viewId);
+      t.expect(freed?.props.viewId !== onWall[0]?.id && own?.props.free === true, 'Let go put the line on a free plane of its own, where it was');
     },
   },
   {

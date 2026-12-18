@@ -19341,6 +19341,16 @@ export const EL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Όλα τα επίπεδα αναφοράς χρησιμοποιούνται: τίποτα για εκκαθάριση.",
   "on a face": "σε όψη",
   "Remove ticked": "Αφαίρεση επιλεγμένων",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Φιλοξενείται σε",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Τι ακολουθεί: ένα επίπεδο που μετακινείται παίρνει μαζί ό,τι είναι σχεδιασμένο πάνω του· ένα επίπεδο στην όψη ενός στοιχείου ακολουθεί το στοιχείο",
+  "Free (a plane of its own)": "Ελεύθερο (δικό του επίπεδο)",
+  "Its face is not found: the plane stays where it was.": "Η όψη του δεν βρίσκεται: το επίπεδο μένει εκεί που ήταν.",
+  "hosting|Let go": "Αποδέσμευση",
+  "It stays where it is and stops following (DISSOCIATE)": "Μένει εκεί που είναι και παύει να ακολουθεί (DISSOCIATE)",
+  "Host on…": "Φιλοξενία σε…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Φιλοξενήστε το σε μια όψη που πατήσατε στην προβολή 3D ή σε ένα επίπεδο με το όνομά του (REHOST)",
+  "Host on": "Φιλοξενία σε",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Άμεση εισαγωγή",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Άμεση εισαγωγή: η συναγωγή και οι τιμές που πληκτρολογούνται του SketchUp σε Γραμμή, Ορθογώνιο, Κύκλο και Μετατόπιση. Ανενεργή: μόνο οι αναγραμμίσεις και οι τιμές της γραμμής εντολών. Αποθηκεύεται για αυτόν τον υπολογιστή.",
@@ -19362,6 +19372,23 @@ export const EL: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Πώς τελειώνει ο οδηγός στο σημείο που δείχνει· κενό: όπως λέει το στυλ κειμένου του (Διαχείριση → Πρότυπα σχεδίασης → Κείμενο)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Σκιασμένο", "Shaded with edges": "Σκιασμένο με ακμές", "Wireframe": "Σκελετός", "The 3D view is back to shaded.": "Η τρισδιάστατη προβολή επέστρεψε σε σκιασμένο.", "The 3D view is back to wireframe.": "Η τρισδιάστατη προβολή επέστρεψε σε σκελετό.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Εμφάνιση: οπτικό στυλ, ακτίνες Χ, ομίχλη, ποιότητα εμφάνισης, ουρανός και τοπίο, ο ήλιος",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Η κλάση IFC με την οποία γράφονται τα στοιχεία του (ο τύπος τους ως …Type)· το στοιχείο κρατά τον ρόλο του στο Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Η κλάση IFC με την οποία γράφεται· κρατά τον ρόλο, τις θύρες και το GlobalId του στο Lapin",
+  "· from its type": "· από τον τύπο του",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "Ο προκαθορισμένος τύπος IFC της κλάσης (USERDEFINED: ονομάζεται από τον τύπο αντικειμένου)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Τι είναι όταν ο προκαθορισμένος τύπος δεν το λέει (ObjectType του IFC)",
+  "Back to its own class": "Επιστροφή στη δική του κλάση",
+  "What it is (its object type)": "Τι είναι (ο τύπος αντικειμένου του)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Αφαιρέθηκαν οι τυπικές ιδιότητες που η νέα κλάση δεν έχει (η Αναίρεση τις επαναφέρει).",
+  "Rename the parameter": "Μετονομασία της παραμέτρου",
+  "The parameter's new name": "Το νέο όνομα της παραμέτρου",
+  "The property set's new name (empty: Lapin_Parameters)": "Το νέο όνομα του συνόλου ιδιοτήτων (κενό: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Μετονομασία του συνόλου ιδιοτήτων ή μεταφορά των παραμέτρων του σε άλλο σύνολο",
+  "Set (Lapin_Parameters)": "Σύνολο (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Το σύνολο ιδιοτήτων όπου πηγαίνει: ένα από τα σύνολά του ή ένα νέο δικό σας (ποτέ «Pset_…», το πρόθεμα του IFC)",
+  "Rename parameter": "Μετονομασία παραμέτρου",
+  "Rename property set": "Μετονομασία συνόλου ιδιοτήτων",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -19395,6 +19422,9 @@ const S5D_TAILS_EL: Record<string, string> = {
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Ο τύπος του «${m[1]}» ορίζει την κλάση του: αλλάξτε την στον τύπο`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Γράφεται ξανά όπως είναι από μόνο του (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Βρέθηκε το Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Βρέθηκε το Node ${m[1]}, απαιτείται η έκδοση 22 ή νεότερη.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

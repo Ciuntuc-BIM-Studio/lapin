@@ -27,7 +27,7 @@
  */
 .paper-card,
 .joinery-preview svg, .stair-preview svg, .elevator-plan, .elevator-section, .type-preview, .furniture-preview,
-.tb-preview, .material-preview, .buildup-preview-svg, .corridor-plot, .wall-profile-svg, .profile-preview, .skirting-preview, .grid-preview {
+.tb-preview, .material-preview, .hatch-paper, .hatch-swatch, .buildup-preview-svg, .corridor-plot, .wall-profile-svg, .profile-preview, .skirting-preview, .grid-preview {
   --bg: #f6f3ec; --panel: #fdfbf7; --raised: #ffffff; --wash: #efeae0; --rule: #e2dccf; --rule-strong: #d6cebf;
   --ink: #1e2a3a; --ink-muted: #6b6357; --accent-wash: #f1e3d9; --paper: #fdfbf7; --line: #d8d2c6;
   background-color: var(--paper); color: var(--ink); color-scheme: light;

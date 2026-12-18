@@ -435,6 +435,43 @@
    ]
   },
   {
+   "command": "DISSOCIATE",
+   "label": "Let go",
+   "autocad": [
+    "DISSOCIATE"
+   ],
+   "rhino": [
+    "LetGo"
+   ],
+   "where": "every view and the 3D view: shapes and solids drawn on a reference plane, hosted planes, linked elements",
+   "prompts": [
+    "Select what to let go first: it stays where it is and stops following its plane (shapes and solids go onto a free plane of their own), a plane stops following its face, an element is unlinked"
+   ],
+   "engine": [
+    "studio.dissociate"
+   ]
+  },
+  {
+   "command": "REHOST",
+   "label": "Host on",
+   "autocad": [
+    "REHOST"
+   ],
+   "rhino": [
+    "HostOn"
+   ],
+   "where": "every view and the 3D view: shapes and solids onto a reference plane or a face, planes onto a face",
+   "prompts": [
+    "Select what to host first",
+    "Host on: click a face in the 3D view, or type a plane's name or number [Project]",
+    "Project: what lies off the plane is moved onto it along its normal (else it must lie on it within 1 mm and 0.1°)"
+   ],
+   "engine": [
+    "studio.rehost",
+    "view.hostPlane"
+   ]
+  },
+  {
    "command": "EXTRUDE",
    "label": "Extrude",
    "autocad": [

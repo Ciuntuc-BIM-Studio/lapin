@@ -19366,6 +19366,16 @@ export const LT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Visos atskaitos plokštumos naudojamos: nėra ką išvalyti.",
   "on a face": "ant paviršiaus",
   "Remove ticked": "Šalinti pažymėtas",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Pritvirtinta prie",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Ką seka: perkelta plokštuma neša tai, kas ant jos nubraižyta; plokštuma ant elemento sienos seka elementą",
+  "Free (a plane of its own)": "Laisva (sava plokštuma)",
+  "Its face is not found: the plane stays where it was.": "Jo siena nerasta: plokštuma lieka, kur buvo.",
+  "hosting|Let go": "Atleisti",
+  "It stays where it is and stops following (DISSOCIATE)": "Lieka, kur yra, ir nebeseka (DISSOCIATE)",
+  "Host on…": "Pritvirtinti prie…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Pritvirtinti prie sienos, spustelėtos 3D vaizde, arba prie plokštumos pagal pavadinimą (REHOST)",
+  "Host on": "Pritvirtinti prie",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Tiesioginis įvedimas",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Tiesioginis įvedimas: „SketchUp“ išvados ir įvedamos reikšmės naudojant liniją, stačiakampį, apskritimą ir poslinkį. Išjungta: tik komandų eilutės patrauka ir reikšmės. Išsaugoma šiam kompiuteriui.",
@@ -19387,6 +19397,23 @@ export const LT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Kaip išnašos linija baigiasi taške, kurį rodo; tuščia: kaip nurodo jos teksto stilius (Valdymas → Braižymo standartai → Tekstas)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Šešėliuotas", "Shaded with edges": "Šešėliuotas su briaunomis", "Wireframe": "Karkasas", "The 3D view is back to shaded.": "3D vaizdas grįžo į šešėliuotą.", "The 3D view is back to wireframe.": "3D vaizdas grįžo į karkasą.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Rodymas: vaizdo stilius, rentgenas, rūkas, rodymo kokybė, dangus ir kraštovaizdis, saulė",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "IFC klasė, kuria rašomi jo elementai (jų tipas kaip …Type); elementas išlaiko savo vaidmenį Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "IFC klasė, kuria jis rašomas; jis išlaiko vaidmenį, prievadus ir GlobalId Lapin",
+  "· from its type": "· iš jo tipo",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "Klasės iš anksto apibrėžtas IFC tipas (USERDEFINED: pavadintas objekto tipu)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "Kas tai yra, kai iš anksto apibrėžtas tipas to nepasako (IFC ObjectType)",
+  "Back to its own class": "Grąžinti savo klasę",
+  "What it is (its object type)": "Kas tai yra (objekto tipas)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "Standartinės savybės, kurių naujoji klasė neturi, pašalintos (Anuliuoti jas grąžina).",
+  "Rename the parameter": "Pervadinti parametrą",
+  "The parameter's new name": "Naujas parametro pavadinimas",
+  "The property set's new name (empty: Lapin_Parameters)": "Naujas savybių rinkinio pavadinimas (tuščia: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "Pervadinti savybių rinkinį arba perkelti jo parametrus į kitą rinkinį",
+  "Set (Lapin_Parameters)": "Rinkinys (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Savybių rinkinys, į kurį jis patenka: vienas iš jo rinkinių arba naujas jūsų (niekada „Pset_…“, IFC priešdėlis)",
+  "Rename parameter": "Parametro pervadinimas",
+  "Rename property set": "Savybių rinkinio pervadinimas",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -19414,6 +19441,9 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Jo tipas „${m[1]}“ nustato klasę: pakeiskite ją tipe`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `Vėl rašomas toks, koks yra pats (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `Rastas Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Rastas Node ${m[1]}, reikia 22 ar naujesnės versijos.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

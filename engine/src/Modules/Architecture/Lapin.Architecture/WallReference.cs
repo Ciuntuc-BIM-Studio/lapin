@@ -290,14 +290,26 @@ public static class WallReference
             try { return new Along(Offset(c, y).Length, c.Length, r.Kind, true); }
             catch (CommandException) { return null; }
         }
+        var (s, e) = JoinedEnds(m, paths, wall, bands, y);
+        return new Along((e - s).Length, c.Length, r.Kind, false);
+    }
+
+    /// <summary>
+    /// A straight wall's reference line <paramref name="y"/> left of its axis, between its ends as its joins leave them (at a mitred
+    /// corner where its face meets the neighbour's, at a butt or a T where its body stops, at a free end cut at an angle where the
+    /// cut crosses it): what <see cref="LengthAlong"/> measures and what a rise typed in Properties bends (GitHub #233).
+    /// </summary>
+    static (Vec2 Start, Vec2 End) JoinedEnds(IModelView m, IPathElements? paths, Entity wall, IReadOnlyList<Walls.Band> bands, double y)
+    {
         var joined = paths != null ? Joins.EndsOf(m, wall, paths, []) : new (Vec2 Point, EndCut Cut)?[2];
         var ends = Joins.WithOwnEnds(joined, wall, Walls.Frame(wall, m));
         var (s, e) = (ends[0]?.Point ?? Walls.Start(wall), ends[1]?.Point ?? Walls.End(wall));
         var (yMin, yMax) = bands.Count == 0 ? (0d, 0d) : (bands.Min(b => b.From), bands.Max(b => b.To));
         // A join's cut runs straight across the wall, from its right face (Right) to its left (Left): where it crosses the line.
         double At(EndCut cut) => yMax - yMin < 1e-12 ? cut.Right : cut.Right + (cut.Left - cut.Right) * (y - yMin) / (yMax - yMin);
-        var length = (e - s).Length + At(ends[0]?.Cut ?? EndCut.Square) + At(ends[1]?.Cut ?? EndCut.Square);
-        return new Along(length, c.Length, r.Kind, false);
+        var dir = (e - s).Length > 1e-12 ? (e - s).Normalized() : (Walls.End(wall) - Walls.Start(wall)).Normalized();
+        var left = dir.Perp;
+        return (s - dir * At(ends[0]?.Cut ?? EndCut.Square) + left * y, e + dir * At(ends[1]?.Cut ?? EndCut.Square) + left * y);
     }
 
     /// <summary>
@@ -356,8 +368,12 @@ public static class WallReference
             PathCurve next;
             if (Stored(wall) is { } r)
             {
-                var y = SafeLeft(Walls.Section(ctx.Model, wall), r);
-                var line = Offset(axis, y);
+                var bands = Walls.Section(ctx.Model, wall);
+                var y = SafeLeft(bands, r);
+                // A straight wall bends its reference line between its ends as its joins leave them, the Length Properties shows (GitHub
+                // #233 follow-up: joined at both ends, a 2 m line given a rise of 1 rose off its axis's ends, 2.11 m apart, radius 1.06);
+                // its axis, concentric, then runs between those ends' radii. A curved one keeps its reference arc's ends.
+                var line = axis.IsArc ? Offset(axis, y) : JoinedEnds(ctx.Model, paths, wall, bands, y) is var (js, je) ? new PathCurve(js, je, 0) : default;
                 next = Offset(new PathCurve(line.Start, line.End, PathCurve.CheckRise(rise, line.Chord)), -y);
             }
             else next = axis with { Rise = PathCurve.CheckRise(rise, axis.Chord) };

@@ -219,6 +219,15 @@ export function closeTab(key: string): void {
   rawSet({ viewTabs: rest.length ? rest : [fallback], panes, ...panes[s.pane], ...(activeShowed && fallback.view === 'plan' && fbStorey ? { storeyId: fbStorey } : {}) });
 }
 
+/**
+ * Back from a view opened for a while (a symbol's or a title block's board): the panes as `back` says, and the view's tab closed,
+ * since its view is gone (GitHub issue #257: each Finish or Cancel left a "Drawing" tab behind).
+ */
+export function leaveView(viewId: string, back: Partial<UiState>): void {
+  useUi.setState({ ...back, selected: [], selection: null });
+  closeTab(viewId);
+}
+
 /** The tab that comes `delta` places after the active pane's (wrapping round); null with fewer than two tabs. Ctrl+Tab and Ctrl+Shift+Tab (forum topic 63). */
 export function neighbourTab(s: Pick<UiState, 'viewTabs' | 'panes' | 'pane' | 'storeyId'>, delta: number): ViewTab | null {
   const n = s.viewTabs.length;

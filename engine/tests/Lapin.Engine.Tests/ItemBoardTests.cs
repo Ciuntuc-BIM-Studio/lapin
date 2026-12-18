@@ -216,4 +216,92 @@ public sealed class ItemBoardTests
         Assert.Null(f.Model.Get(view));
         Assert.Throws<CommandException>(() => f.Run("drafting.editTitleBlock", new JsonObject { ["id"] = BuiltinTitleBlocks.All[0].Id }));
     }
+
+    static Entity BoardItem(Fixture f, string view, int item) => On(f, view).Single(e => (int?)e.Attrs[ItemBoards.ItemKey] == item);
+
+    /// <summary>
+    /// GitHub issue #257 (title block editor, 0.1.3507): a pen changed in the Properties panel was lost at Finish, a rectangle's
+    /// became its width (stroke 180 on a 180 mm box), and the panel showed the layer's 0.25 mm instead of the item's own pen.
+    /// </summary>
+    [Fact]
+    public void A_title_block_s_pens_and_layers_changed_on_its_board_are_kept_and_read_back_on_reopening()
+    {
+        var f = F();
+        var id = (string)f.Run("titleBlock.create", new JsonObject { ["name"] = "Office", ["template"] = Template() })!["id"]!;
+        var view = (string)f.Run("drafting.editTitleBlock", new JsonObject { ["id"] = id })!["viewId"]!;
+        // Each item's own pen is its drafted shape's: the frame's 0.5, the line's 0.25.
+        Assert.Equal(0.5, BoardItem(f, view, 0).NumOrNull("weight"));
+        Assert.Equal(0.25, BoardItem(f, view, 1).NumOrNull("weight"));
+        f.Run("drafting.setLayer", new JsonObject { ["name"] = "Red", ["color"] = "#ff0000", ["weight"] = 0.7, ["lineType"] = "dashed" });
+        f.Run("drafting.updateDraft", new JsonObject { ["id"] = BoardItem(f, view, 0).Id, ["weight"] = 2 });
+        f.Run("drafting.updateDraft", new JsonObject { ["id"] = BoardItem(f, view, 1).Id, ["layer"] = "Red", ["weight"] = null });
+        f.Run("drafting.finishTitleBlock", new JsonObject { ["viewId"] = view });
+        var items = f.Model.Get(id)!.Attrs["template"]!["items"]!.AsArray().Select(x => x!.AsObject()).ToList();
+        // The frame: its pen 2 mm, its box still 180 × 50 (not a 180 mm pen).
+        Assert.Equal(2, (double)items[0]["stroke"]!);
+        Assert.Equal(180, (double)items[0]["w"]!);
+        Assert.Equal(50, (double)items[0]["h"]!);
+        // The line on the red layer, by layer: its colour, pen and dashes.
+        Assert.Equal(0.7, (double)items[1]["w"]!);
+        Assert.Equal("#ff0000", (string?)items[1]["color"]);
+        Assert.Equal([3, 1.5], items[1]["dash"]!.AsArray().Select(x => (double)x!));
+        Assert.Equal("[0,25]", items[1]["a"]!.ToJsonString());
+        // The rest untouched.
+        Assert.Equal(Template()["items"]![2]!.ToJsonString(), items[2].ToJsonString());
+        // Opened again, the panel reads the pens kept.
+        view = (string)f.Run("drafting.editTitleBlock", new JsonObject { ["id"] = id })!["viewId"]!;
+        Assert.Equal(2, BoardItem(f, view, 0).NumOrNull("weight"));
+        Assert.Equal(0.7, BoardItem(f, view, 1).NumOrNull("weight"));
+        Assert.Equal("#ff0000", BoardItem(f, view, 1).Str("color"));
+        f.Run("drafting.cancelTitleBlock", new JsonObject { ["viewId"] = view });
+    }
+
+    /// <summary>
+    /// GitHub issue #257: a text's alignment, width and anchor set in the editor were lost at Finish, and a text the template centres
+    /// (align middle at [90, 35]) showed as left-aligned at its left edge. The board now shows the item's alignment at its point and its
+    /// wrap width as the text's width; what the editor sets (anchor, width, alignment) is written back as the template draws it.
+    /// </summary>
+    [Fact]
+    public void A_title_block_text_s_alignment_width_and_anchor_go_to_the_template_and_come_back()
+    {
+        var f = F();
+        var template = Template();
+        template["items"] = J(
+            new JsonObject { ["type"] = "text", ["at"] = J(90, 35), ["text"] = "{sheet.project}", ["h"] = 3.5, ["align"] = "middle" },
+            new JsonObject { ["type"] = "text", ["at"] = J(10, 10), ["text"] = "{sheet.name}", ["h"] = 4 });
+        var id = (string)f.Run("titleBlock.create", new JsonObject { ["name"] = "Office", ["template"] = template })!["id"]!;
+        var before = f.Model.Get(id)!.Attrs["template"]!.ToJsonString();
+        var view = (string)f.Run("drafting.editTitleBlock", new JsonObject { ["id"] = id })!["viewId"]!;
+        var centred = BoardItem(f, view, 0);
+        Assert.Equal("center", centred.Str("align"));
+        Assert.Null(centred.Str("anchor"));
+        Assert.Equal("[0.09,0.035]", centred.Attrs["at"]!.ToJsonString());
+        // Finished unchanged: byte for byte.
+        f.Run("drafting.finishTitleBlock", new JsonObject { ["viewId"] = view });
+        Assert.Equal(before, f.Model.Get(id)!.Attrs["template"]!.ToJsonString());
+
+        // The reporter's case: {sheet.name} 126 mm wide, anchored at its middle, centred, at 63 · 18.
+        view = (string)f.Run("drafting.editTitleBlock", new JsonObject { ["id"] = id })!["viewId"]!;
+        f.Run("element.update", new JsonObject
+        {
+            ["ids"] = J(BoardItem(f, view, 1).Id),
+            ["attrs"] = new JsonObject { ["width"] = 0.126, ["anchor"] = "middle-center", ["align"] = "center" },
+        });
+        // Its point to 63 · 18 (it stood at 10 · 10).
+        f.Run("drafting.transform", new JsonObject { ["ids"] = J(BoardItem(f, view, 1).Id), ["op"] = "move", ["by"] = J(0.053, 0.008) });
+        f.Run("drafting.finishTitleBlock", new JsonObject { ["viewId"] = view });
+        var text = f.Model.Get(id)!.Attrs["template"]!["items"]![1]!.AsObject();
+        Assert.Equal("middle", (string?)text["align"]);
+        Assert.Equal(126, (double)text["wrap"]!, 6);
+        // Centred on 63; its baseline under the box's middle by half its box (a line and its descent, 1.25 h) less the descent (0.25 h).
+        Assert.Equal(63, (double)text["at"]![0]!, 4);
+        Assert.Equal(18 - 0.375 * 4, (double)text["at"]![1]!, 4);
+        // Opened again: 126 mm wide and centred, where it was.
+        view = (string)f.Run("drafting.editTitleBlock", new JsonObject { ["id"] = id })!["viewId"]!;
+        var back = BoardItem(f, view, 1);
+        Assert.Equal(0.126, back.NumOrNull("width")!.Value, 9);
+        Assert.Equal("center", back.Str("align"));
+        Assert.Equal(0, Json.Number(back.Attrs["at"]![0])!.Value, 9);
+        f.Run("drafting.cancelTitleBlock", new JsonObject { ["viewId"] = view });
+    }
 }

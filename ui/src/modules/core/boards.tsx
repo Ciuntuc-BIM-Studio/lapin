@@ -9,7 +9,7 @@
 import { parseDecimal } from '../../shell/parseDecimal';
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, FlipHorizontal2, FlipVertical2, Folder, FolderPlus, Image as ImageIcon, Plus, RotateCw, Trash2 } from 'lucide-react';
-import { notify, useUi } from '../../app/store';
+import { leaveView, notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { importLogo } from '../../engine/files';
 import { hasModule } from '../../platform/brand';
@@ -39,7 +39,7 @@ function open(viewId: string, dialog: string) {
 function leave(viewId: string) {
   libraryOf.delete(viewId);
   const back = takeReturn(viewId) ?? { view: 'plan', drawingViewId: null };
-  useUi.setState({ ...back, selected: [], selection: null } as Partial<ReturnType<typeof useUi.getState>>);
+  leaveView(viewId, back as Partial<ReturnType<typeof useUi.getState>>);
 }
 
 /** A command whose refusal the user reads; the board stays when it refuses. */

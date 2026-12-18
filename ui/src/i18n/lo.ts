@@ -13275,6 +13275,16 @@ export const LO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ລະນາບອ້າງອີງທັງໝົດກຳລັງໃຊ້ຢູ່: ບໍ່ມີຫຍັງໃຫ້ລຶບ.",
   "on a face": "ຢູ່ເທິງໜ້າ",
   "Remove ticked": "ລຶບອັນທີ່ເລືອກ",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ຕິດຢູ່ກັບ",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "ສິ່ງທີ່ມັນຕິດຕາມ: ພື້ນລະນາບທີ່ຍ້າຍຈະພາສິ່ງທີ່ແຕ້ມຢູ່ເທິງມັນໄປນຳ; ພື້ນລະນາບເທິງໜ້າຂອງອົງປະກອບຈະຕິດຕາມອົງປະກອບ",
+  "Free (a plane of its own)": "ອິດສະຫຼະ (ພື້ນລະນາບຂອງມັນເອງ)",
+  "Its face is not found: the plane stays where it was.": "ບໍ່ພົບໜ້າຂອງມັນ: ພື້ນລະນາບຢູ່ບ່ອນເດີມ.",
+  "hosting|Let go": "ປ່ອຍ",
+  "It stays where it is and stops following (DISSOCIATE)": "ມັນຢູ່ບ່ອນເດີມ ແລະ ເຊົາຕິດຕາມ (DISSOCIATE)",
+  "Host on…": "ຕິດໃສ່…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "ຕິດມັນໃສ່ໜ້າທີ່ຄລິກໃນມຸມມອງ 3D ຫຼື ໃສ່ພື້ນລະນາບຕາມຊື່ (REHOST)",
+  "Host on": "ຕິດໃສ່",
   // Direct input (decision 3800, stage U3).
   "Direct input": "ການປ້ອນໂດຍກົງ",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ການປ້ອນໂດຍກົງ: ການອະນຸມານ ແລະ ຄ່າທີ່ພິມຂອງ SketchUp ກັບເສັ້ນ, ສີ່ຫຼ່ຽມ, ວົງມົນ ແລະ ການຍ້າຍຂະໜານ. ປິດ: ໃຊ້ສະເພາະການຈັບ ແລະ ຄ່າຂອງແຖວຄຳສັ່ງ. ຈື່ໄວ້ສຳລັບຄອມພິວເຕີເຄື່ອງນີ້.",
@@ -13296,6 +13306,23 @@ export const LO: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "ເສັ້ນຊີ້ສິ້ນສຸດແນວໃດຢູ່ຈຸດທີ່ມັນຊີ້; ຫວ່າງ: ຕາມທີ່ຮູບແບບຂໍ້ຄວາມຂອງມັນບອກ (ຈັດການ → ມາດຕະຖານການແຕ້ມ → ຂໍ້ຄວາມ)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "ມີເງົາ", "Shaded with edges": "ມີເງົາພ້ອມຂອບ", "Wireframe": "ໂຄງຮ່າງເສັ້ນ", "The 3D view is back to shaded.": "ມຸມມອງ 3D ກັບເປັນແບບມີເງົາ.", "The 3D view is back to wireframe.": "ມຸມມອງ 3D ກັບເປັນແບບໂຄງຮ່າງເສັ້ນ.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "ການສະແດງ: ຮູບແບບພາບ, ເອັກສເຣ, ໝອກ, ຄຸນນະພາບການສະແດງ, ທ້ອງຟ້າ ແລະ ພູມສັນຖານ, ແສງຕາເວັນ",
+  // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
+  "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "ຄລາສ IFC ທີ່ອົງປະກອບຂອງມັນຖືກຂຽນເປັນ (ປະເພດຂອງພວກມັນເປັນ …Type); ອົງປະກອບຍັງຄົງບົດບາດຂອງມັນໃນ Lapin",
+  "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "ຄລາສ IFC ທີ່ມັນຖືກຂຽນເປັນ; ມັນຍັງຄົງບົດບາດ, ພອດ ແລະ GlobalId ໃນ Lapin",
+  "· from its type": "· ຈາກປະເພດຂອງມັນ",
+  "IFC's predefined type of the class (USERDEFINED: named by its object type)": "ປະເພດທີ່ກຳນົດໄວ້ລ່ວງໜ້າຂອງ IFC ສຳລັບຄລາສ (USERDEFINED: ຕັ້ງຊື່ດ້ວຍປະເພດວັດຖຸ)",
+  "What it is when its predefined type does not say it (IFC's ObjectType)": "ມັນແມ່ນຫຍັງ ເມື່ອປະເພດທີ່ກຳນົດໄວ້ລ່ວງໜ້າບໍ່ໄດ້ບອກ (ObjectType ຂອງ IFC)",
+  "Back to its own class": "ກັບຄືນສູ່ຄລາສຂອງມັນເອງ",
+  "What it is (its object type)": "ມັນແມ່ນຫຍັງ (ປະເພດວັດຖຸຂອງມັນ)",
+  "Standard properties the new class does not take were removed (Undo brings them back).": "ຄຸນສົມບັດມາດຕະຖານທີ່ຄລາສໃໝ່ບໍ່ຮັບໄດ້ຖືກລຶບອອກ (ຍົກເລີກ ຈະນຳພວກມັນກັບຄືນ).",
+  "Rename the parameter": "ປ່ຽນຊື່ພາຣາມິເຕີ",
+  "The parameter's new name": "ຊື່ໃໝ່ຂອງພາຣາມິເຕີ",
+  "The property set's new name (empty: Lapin_Parameters)": "ຊື່ໃໝ່ຂອງຊຸດຄຸນສົມບັດ (ວ່າງ: Lapin_Parameters)",
+  "Rename the property set, or move its parameters into another set": "ປ່ຽນຊື່ຊຸດຄຸນສົມບັດ ຫຼື ຍ້າຍພາຣາມິເຕີຂອງມັນໄປຊຸດອື່ນ",
+  "Set (Lapin_Parameters)": "ຊຸດ (Lapin_Parameters)",
+  "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "ຊຸດຄຸນສົມບັດທີ່ມັນເຂົ້າໄປ: ໜຶ່ງໃນຊຸດຂອງມັນ ຫຼື ຊຸດໃໝ່ຂອງທ່ານເອງ (ບໍ່ແມ່ນ „Pset_…” ເຊິ່ງເປັນຄຳນຳໜ້າຂອງ IFC)",
+  "Rename parameter": "ປ່ຽນຊື່ພາຣາມິເຕີ",
+  "Rename property set": "ປ່ຽນຊື່ຊຸດຄຸນສົມບັດ",
 };
 
 /** Phrases with a number or a name in them. */
@@ -13331,6 +13358,9 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  // The IFC class of MEP elements (forum topic 451, Mike's point 1).
+  [/^Its type „(.+)” says its class: change it on the type$/, (m) => `ປະເພດ „${m[1]}” ຂອງມັນກຳນົດຄລາສ: ປ່ຽນມັນຢູ່ປະເພດ`],
+  [/^Written as it is by itself again \((.+)\)$/, (m) => `ຂຽນຄືນຕາມທີ່ມັນເປັນເອງ (${m[1]})`],
   [/^Node (.+) found\.$/, (m) => `ພົບ Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `ພົບ Node ${m[1]}, ຕ້ອງການເວີຊັນ 22 ຫຼືໃໝ່ກວ່າ.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
