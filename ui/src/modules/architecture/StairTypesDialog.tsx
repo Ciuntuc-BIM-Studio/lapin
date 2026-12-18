@@ -63,8 +63,11 @@ interface Spec {
   lowerFlight?: LowerFlight | null;
 }
 type LowerFlight = 'continuous' | 'dashed' | 'halftone';
-/** numbersAboveCut (report #219): false numbers only the steps under the plan's cut. */
-interface Symbols { numbers: boolean; label: boolean; up: boolean; aboveCut?: 'dashed' | 'hidden' | 'whole'; break?: 'zigzag' | 'double'; numbersAboveCut?: boolean }
+/**
+ * numbersAboveCut (report #219): false numbers only the steps under the plan's cut. upText, downText (forum topic 501): the type's
+ * own words by the arrow; empty, the project's drawing language's (UP and DN in English, SUBE and BAJA in Spanish).
+ */
+interface Symbols { numbers: boolean; label: boolean; up: boolean; aboveCut?: 'dashed' | 'hidden' | 'whole'; break?: 'zigzag' | 'double'; numbersAboveCut?: boolean; upText?: string | null; downText?: string | null }
 const SYMBOLS: Symbols = { numbers: false, label: false, up: true, aboveCut: 'dashed', break: 'zigzag', numbersAboveCut: true };
 interface Defaults { spec: Spec; ramp?: Spec; rampShapes?: string[]; rules: Record<string, Rules>; shapes: string[]; turns: string[]; sides: string[]; constructions?: string[]; railingStyles?: string[]; library?: { key: string; spec: Spec }[] }
 
@@ -257,6 +260,14 @@ export function StairTypesDialog() {
                     <input type="checkbox" data-field={`symbols-${k}`} checked={(spec.symbols ?? SYMBOLS)[k]}
                       onChange={(e) => set({ symbols: { ...SYMBOLS, ...spec.symbols, [k]: e.target.checked } })} />
                     {k === 'numbers' ? 'Number the steps' : k === 'label' ? 'Label: risers, riser and tread, width' : '"UP" at the foot of the arrow'}
+                  </label>
+                ))}
+                {/* Forum topic 501: the words by the arrow follow the drawing language unless the type gives its own (a local notation). */}
+                {(spec.symbols ?? SYMBOLS).up && (['upText', 'downText'] as const).map((k) => (
+                  <label key={k} className="field-line" title="Empty: the word of the project's drawing language (Manage → Drafting standards → Drawing language)">
+                    <span className="eyebrow">{k === 'upText' ? 'Word for up' : 'Word for down'}</span>
+                    <input type="text" data-field={`symbols-${k}`} placeholder="as the drawing language" value={spec.symbols?.[k] ?? ''}
+                      onChange={(e) => set({ symbols: { ...SYMBOLS, ...spec.symbols, [k]: e.target.value.trim() === '' ? null : e.target.value } })} />
                   </label>
                 ))}
                 {/* Report #143: a plan cuts the stair at its cut plane, with a break line; what lies over the cut is dashed, left out, or the stair drawn whole. */}

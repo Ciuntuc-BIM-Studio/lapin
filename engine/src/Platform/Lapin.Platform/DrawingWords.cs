@@ -2,7 +2,7 @@ namespace Lapin.Platform;
 
 /// <summary>
 /// The few words the engine writes on a drawing by itself (a legend's heading, line roles and types, a channel's IL and low
-/// points), in the languages of
+/// points, a stair arrow's UP and DN), in the languages of
 /// the interface (en, ro, es, de, fr, da, it, pl, pt, lo, zh). A drawing is printed, so its language is stored with what
 /// draws it (a legend's <c>lang</c>, set from the interface's language when it is placed; for plans, the drafting standards'
 /// <c>drawingLang</c>, <see cref="Lapin.Drawing.StyleBook.DrawingLang"/>), never taken from whoever looks at
@@ -31,6 +31,9 @@ public static class DrawingWords
         // A channel's invert level, and a low point with no outlet (site grading T6; follow-ups of 23.11.2026), as plans write them.
         ["IL"] = new() { ["ro"] = "CR", ["es"] = "CF", ["de"] = "SH", ["fr"] = "FE", ["da"] = "BK", ["it"] = "QS", ["pl"] = "RD", ["pt"] = "CF", ["lo"] = "ລະດັບກົ້ນ", ["zh"] = "管底" },
         ["Low point"] = new() { ["ro"] = "Punct jos", ["es"] = "Punto bajo", ["de"] = "Tiefpunkt", ["fr"] = "Point bas", ["da"] = "Lavpunkt", ["it"] = "Punto basso", ["pl"] = "Punkt najniższy", ["pt"] = "Ponto baixo", ["lo"] = "ຈຸດຕ່ຳ", ["zh"] = "低点" },
+        // A stair's arrow in plan (forum topic 501, post #5): "UP" at its foot, "DN" where an upper plan sees it go down.
+        ["UP"] = new() { ["ro"] = "URCĂ", ["es"] = "SUBE", ["de"] = "AUF", ["fr"] = "MONTÉE", ["da"] = "OP", ["it"] = "SALE", ["pl"] = "W GÓRĘ", ["pt"] = "SOBE", ["lo"] = "ຂຶ້ນ", ["zh"] = "上" },
+        ["DN"] = new() { ["ro"] = "COBOARĂ", ["es"] = "BAJA", ["de"] = "AB", ["fr"] = "DESCENTE", ["da"] = "NED", ["it"] = "SCENDE", ["pl"] = "W DÓŁ", ["pt"] = "DESCE", ["lo"] = "ລົງ", ["zh"] = "下" },
         ["(none in this view)"] = new() { ["ro"] = "(niciunul în această vedere)", ["es"] = "(ninguno en esta vista)", ["de"] = "(keine in dieser Ansicht)", ["fr"] = "(aucun dans cette vue)", ["da"] = "(ingen i denne visning)", ["it"] = "(nessuno in questa vista)", ["pl"] = "(brak w tym widoku)", ["pt"] = "(nenhum nesta vista)", ["lo"] = "(ບໍ່ມີໃນມຸມມອງນີ້)", ["zh"] = "（此视图中没有）" },
         ["(none on this sheet's views)"] = new() { ["ro"] = "(niciunul în vederile acestei planșe)", ["es"] = "(ninguno en las vistas de esta lámina)", ["de"] = "(keine in den Ansichten dieses Plans)", ["fr"] = "(aucun dans les vues de cette feuille)", ["da"] = "(ingen i dette arks visninger)", ["it"] = "(nessuno nelle viste di questa tavola)", ["pl"] = "(brak w widokach tego arkusza)", ["pt"] = "(nenhum nas vistas desta prancha)", ["lo"] = "(ບໍ່ມີໃນມຸມມອງຂອງແຜ່ນນີ້)", ["zh"] = "（本图纸的视图中没有）" },
     };
