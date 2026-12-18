@@ -11,8 +11,8 @@ namespace Lapin.Civil;
 /// in plan, where two or more paths with <see cref="Key"/> on meet (a cross, a T, an L; on the same storey), their outlines draw as
 /// one: each path draws only the part of its outline outside the others, so together they draw the union, and every re-entrant corner
 /// where one outline crosses another is filleted with the larger of the two paths' radii (<see cref="RadiusOf"/>; a square corner for
-/// <c>junction: "join"</c>). A path's own lines inside another (its axis, its carriageway's edges, its joints, its end) stop at the
-/// other's edge, so the junction reads as one surface. Derived on every ask from the paths themselves, never stored.
+/// <c>junction: "join"</c>). A path's own lines inside another (its carriageway's edges, its joints, its end) stop at the
+/// other's edge, so the junction reads as one surface; its axis stops only where the path ends inside the other (a path passing through keeps it whole). Derived on every ask from the paths themselves, never stored.
 /// <para>Only the plan: the bodies in 3D still overlap (J2, J3), and kerbs and sidewalks do not follow the fillets yet (J3).</para>
 /// <para>
 /// Fast on a large site: a path's neighbours are found through <see cref="NearReads"/> (the cells round its outline, so an edit
@@ -357,9 +357,11 @@ public static class PathJunctions
 
     /// <summary>
     /// The path's plan lines at its junctions: <paramref name="plan"/> as <see cref="Paths.Geometry"/> made it (its heavy outline first,
-    /// then its symbols), cut by the outlines of the paths it joins, with the fillets. The same list when it joins none.
+    /// then its symbols), cut by the outlines of the paths it joins, with the fillets. The same list when it joins none. Its centreline
+    /// (<paramref name="axis"/>) is cut only by a path it ends in: a path passing through a junction keeps its axis whole (the main
+    /// path of a T, both paths of a cross), as road drawings show it.
     /// </summary>
-    public static List<PlanItem> Plan(IModelView m, Entity e, List<PlanItem> plan)
+    public static List<PlanItem> Plan(IModelView m, Entity e, List<PlanItem> plan, PlanItem? axis = null)
     {
         var near = Neighbours(m, e);
         if (near.Count == 0) return plan;
@@ -371,6 +373,16 @@ public static class PathJunctions
         foreach (var item in plan)
         {
             var outline = item.Kind == "heavy" && item.Closed;
+            // The axis: only the paths one of its ends lies in (on the edge counts) cut it.
+            if (ReferenceEquals(item, axis) && item.Points.Count >= 2)
+            {
+                var ends = new[] { item.Points[0], item.Points[^1] };
+                var holding = Enumerable.Range(0, rings.Count).Where(r => ends.Any(x => Polygon2.Contains(rings[r], x) || Distance(rings[r], x) <= Tol)).ToList();
+                if (holding.Count == 0) { o.Add(item); continue; }
+                foreach (var p in Clip(item.Points, false, [.. holding.Select(r => rings[r])], [.. holding.Select(r => ids[r])], e.Id, false))
+                    o.Add(item with { Closed = false, Points = p.Points });
+                continue;
+            }
             // The outline counter-clockwise, as its outward side is told by.
             var pieces = Clip(outline ? mine : item.Points, item.Closed, rings, ids, e.Id, outline);
             if (pieces.Count == 1 && pieces[0].CutStart < 0 && pieces[0].CutEnd < 0) { o.Add(item); continue; }

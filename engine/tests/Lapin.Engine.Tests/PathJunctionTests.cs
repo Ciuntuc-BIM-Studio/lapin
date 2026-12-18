@@ -80,10 +80,13 @@ public class PathJunctionTests
         // The ends far from the junction are as they were.
         Assert.True(On(segs, new Vec2(-20, 1)));
         Assert.True(On(segs, new Vec2(1, 20)));
-        // The axes and edges inside the junction are gone: the junction draws as one surface.
+        // Both paths pass through: both axes run on through the junction, each drawn whole.
         var symbols = Segments(Symbols(f, a).Concat(Symbols(f, b)));
-        Assert.False(On(symbols, new Vec2(0, 0)));
-        Assert.False(On(symbols, new Vec2(1, 0)));
+        Assert.True(On(symbols, new Vec2(0, 0)));
+        Assert.True(On(symbols, new Vec2(1, 0)));
+        Assert.True(On(symbols, new Vec2(0, 1)));
+        Assert.Single(Symbols(f, a));
+        Assert.Single(Symbols(f, b));
         Assert.True(On(symbols, new Vec2(10, 0)));
         Assert.True(On(symbols, new Vec2(0, -10)));
     }
@@ -107,8 +110,13 @@ public class PathJunctionTests
         Assert.Equal(1, OnCircle(heavy, new Vec2(5, 5), 3));
         Assert.Equal(1, OnCircle(heavy, new Vec2(-5, 5), 3));
         Assert.Equal(0, OnCircle(heavy, new Vec2(5, -5), 3));
-        // The branch's axis stops at the main path's edge; the main axis runs on.
+        // The branch's axis stops at the main path's edge (it ends inside it); the main axis runs on through the junction, whole.
         Assert.False(On(Segments(Symbols(f, branch)), new Vec2(0, 1)));
+        Assert.False(On(Segments(Symbols(f, branch)), new Vec2(0, 1.9)));
+        Assert.True(On(Segments(Symbols(f, branch)), new Vec2(0, 2.1)));
+        Assert.True(On(Segments(Symbols(f, main)), new Vec2(0, 0)));
+        Assert.True(On(Segments(Symbols(f, main)), new Vec2(-1, 0)));
+        Assert.Single(Symbols(f, main));
         Assert.True(On(Segments(Symbols(f, branch)), new Vec2(0, 10)));
         Assert.True(On(Segments(Symbols(f, main)), new Vec2(10, 0)));
     }
