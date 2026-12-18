@@ -21,7 +21,7 @@ export const PT: Record<string, string> = {
   "Every axis in this view": "Todos os eixos nesta vista",
   "Level in this view": "Nível nesta vista",
   "Every level in this view": "Todos os níveis nesta vista",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "Histórico de desfazer…",
   "Redo history…": "Histórico de refazer…",
   "Undo history": "Histórico de desfazer",

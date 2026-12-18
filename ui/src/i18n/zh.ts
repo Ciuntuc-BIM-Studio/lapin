@@ -21,7 +21,7 @@ export const ZH: Record<string, string> = {
   "Every axis in this view": "此视图中的所有轴线",
   "Level in this view": "此视图中的标高",
   "Every level in this view": "此视图中的所有标高",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "撤销历史…",
   "Redo history…": "重做历史…",
   "Undo history": "撤销历史",

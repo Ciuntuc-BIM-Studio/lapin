@@ -123,7 +123,7 @@ export class Recording {
    * script outside a step can do: from a terminal).
    */
   add(call: RecordedCall, ctx: RecorderContext): string[] {
-    // Several steps at once (the Undo and Redo lists, decision PLACEHOLDER-UNDOHIST): heard as that many one by one.
+    // Several steps at once (the Undo and Redo lists, decision 3872): heard as that many one by one.
     const count = (call.method === 'doc.undo' || call.method === 'doc.redo') && typeof call.params.count === 'number' ? Math.floor(call.params.count) : 1;
     if (count > 1) return Array.from({ length: count }, () => this.add({ ...call, params: {} }, ctx)).flat();
     if (call.method === 'doc.undo') {

@@ -627,7 +627,7 @@ public sealed partial class Session
 
     /// <summary>
     /// <paramref name="count"/> of <paramref name="author"/>'s steps undone in one go (the Undo list, forum topic 555, decision
-    /// PLACEHOLDER-UNDOHIST), stopping where the history ends: each one as <see cref="Undo(string?)"/> does it, journalled one by
+    /// 3872), stopping where the history ends: each one as <see cref="Undo(string?)"/> does it, journalled one by
     /// one, with one diff for them all. In a shared history a step refused (someone changed it since) ends the run there: what was
     /// undone before it stays undone, and the refusal is said as a warning (thrown when it is the first).
     /// </summary>

@@ -19,7 +19,7 @@ export const RO: Record<string, string> = {
   "Every axis in this view": "Toate axele în această vedere",
   "Level in this view": "Nivelul în această vedere",
   "Every level in this view": "Toate nivelurile în această vedere",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "Istoricul anulărilor…",
   "Redo history…": "Istoricul refacerilor…",
   "Undo history": "Istoricul anulărilor",

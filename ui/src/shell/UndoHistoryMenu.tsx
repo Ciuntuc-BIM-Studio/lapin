@@ -1,5 +1,5 @@
 /**
- * The Undo and Redo lists (forum topic 555, decision PLACEHOLDER-UNDOHIST): the steps by name, most recent first, read from the
+ * The Undo and Redo lists (forum topic 555, decision 3872): the steps by name, most recent first, read from the
  * engine when the list opens; the pointer on a row marks it and every step above it, and a click undoes (or does again) them
  * all in one call. Opened by the arrow beside the quick-access Undo and Redo, or Edit → Undo history….
  */

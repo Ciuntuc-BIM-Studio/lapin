@@ -186,7 +186,7 @@ export interface Prefs {
    */
   autosaveMinutes: number;
   /**
-   * How many steps undo keeps (forum topic 555, decision PLACEHOLDER-UNDOHIST): past it the oldest are dropped from the engine's
+   * How many steps undo keeps (forum topic 555, decision 3872): past it the oldest are dropped from the engine's
    * history and their memory freed; 0, every step (the default, as before). Sent to this computer's engine, never a host's.
    */
   undoSteps: number;

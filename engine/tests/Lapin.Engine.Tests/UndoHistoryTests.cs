@@ -7,7 +7,7 @@ using Lapin.Protocol;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// The undo history (forum topic 555, decision PLACEHOLDER-UNDOHIST): the steps listed by name, most recent first; several
+/// The undo history (forum topic 555, decision 3872): the steps listed by name, most recent first; several
 /// undone or done again in one call; and how many steps undo keeps (none dropped by default, as before).
 /// </summary>
 public sealed class UndoHistoryTests

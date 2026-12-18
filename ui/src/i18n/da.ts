@@ -21,7 +21,7 @@ export const DA: Record<string, string> = {
   "Every axis in this view": "Alle akser i denne visning",
   "Level in this view": "Etage i denne visning",
   "Every level in this view": "Alle etager i denne visning",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "Fortrydelseshistorik…",
   "Redo history…": "Annuller fortryd-historik…",
   "Undo history": "Fortrydelseshistorik",

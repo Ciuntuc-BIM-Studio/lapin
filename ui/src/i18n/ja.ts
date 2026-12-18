@@ -30,7 +30,7 @@ export const JA: Record<string, string> = {
   "Every axis in this view": "このビューのすべての通り芯",
   "Level in this view": "このビューのレベル",
   "Every level in this view": "このビューのすべてのレベル",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "元に戻す履歴…",
   "Redo history…": "やり直し履歴…",
   "Undo history": "元に戻す履歴",

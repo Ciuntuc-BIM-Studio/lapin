@@ -19,7 +19,7 @@ export const SV: Record<string, string> = {
   "Every axis in this view": "Varje axel i den här vyn",
   "Level in this view": "Nivå i den här vyn",
   "Every level in this view": "Varje nivå i den här vyn",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "Ångrahistorik…",
   "Redo history…": "Gör om-historik…",
   "Undo history": "Ångrahistorik",

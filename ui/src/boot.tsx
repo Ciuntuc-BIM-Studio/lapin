@@ -44,7 +44,7 @@ if (!detached) setTimeout(() => void checkForUpdates(), 8000);
 if (!detached && !isGuest()) startReplies();
 // Autosave, when the preferences ask for it (decision 1304).
 if (!detached && !isGuest()) startAutosave();
-// How many steps undo keeps, from the preferences (decision PLACEHOLDER-UNDOHIST); this computer's engine only.
+// How many steps undo keeps, from the preferences (decision 3872); this computer's engine only.
 if (!detached && !isGuest()) startUndoLimit();
 void syncWindows();
 // The interface in the language chosen (English, Romanian, Spanish, German, French, Danish, Italian, Polish, Portuguese, Lao,

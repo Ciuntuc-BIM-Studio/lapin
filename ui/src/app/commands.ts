@@ -85,7 +85,7 @@ function appCommands(): CommandDef[] {
   return [
     { id: 'app.undo', label: 'Undo', category: general, defaults: ['Ctrl+Z'], run: () => { if (gestureFree()) { playSound('undo'); if (!useScope.getState().scope?.undo?.()) void undo(); } } },
     { id: 'app.redo', label: 'Redo', category: general, defaults: ['Ctrl+Y', 'Ctrl+Shift+Z'], run: () => { if (gestureFree()) { playSound('undo'); if (!useScope.getState().scope?.redo?.()) void redo(); } } },
-    // The steps by name, to undo or redo several at once (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+    // The steps by name, to undo or redo several at once (forum topic 555, decision 3872).
     { id: 'app.undoHistory', label: 'Undo history…', category: general, defaults: [], run: () => { if (useSession.getState().doc?.canUndo) openUndoMenu('undo'); } },
     { id: 'app.redoHistory', label: 'Redo history…', category: general, defaults: [], run: () => { if (useSession.getState().doc?.canRedo) openUndoMenu('redo'); } },
     { id: 'app.new', label: 'New project', category: general, defaults: ['Ctrl+N'], run: () => void runFileAction('file.new') },

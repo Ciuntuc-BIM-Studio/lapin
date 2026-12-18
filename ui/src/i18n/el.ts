@@ -19,7 +19,7 @@ export const EL: Record<string, string> = {
   "Every axis in this view": "Κάθε άξονας σε αυτή την όψη",
   "Level in this view": "Στάθμη σε αυτή την όψη",
   "Every level in this view": "Κάθε στάθμη σε αυτή την όψη",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "Ιστορικό αναίρεσης…",
   "Redo history…": "Ιστορικό επανάληψης…",
   "Undo history": "Ιστορικό αναίρεσης",

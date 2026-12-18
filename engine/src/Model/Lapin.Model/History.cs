@@ -400,11 +400,11 @@ public sealed class History(ModelStore store)
     /// <summary>The last transaction's sequence number; when every one kept was undone, the last one dropped by the <see cref="Limit"/> (0 when none).</summary>
     long Top => _undo.Count > 0 ? _undo[^1].Seq : _floor;
 
-    // ------------------------------------------------------------ the steps listed, and how many are kept (decision PLACEHOLDER-UNDOHIST)
+    // ------------------------------------------------------------ the steps listed, and how many are kept (decision 3872)
 
     /// <summary>
     /// The steps <paramref name="author"/>'s undo would take, one after the other, most recent first (forum topic 555, decision
-    /// PLACEHOLDER-UNDOHIST): the first is <see cref="UndoLabelOf"/>'s. In a shared history only their own, not yet undone.
+    /// 3872): the first is <see cref="UndoLabelOf"/>'s. In a shared history only their own, not yet undone.
     /// </summary>
     public IReadOnlyList<Transaction> UndoStepsOf(string author = Me)
     {
@@ -424,7 +424,7 @@ public sealed class History(ModelStore store)
     }
 
     /// <summary>
-    /// The most steps undo keeps (decision PLACEHOLDER-UNDOHIST, Preferences → General → Undo): past it the oldest are dropped
+    /// The most steps undo keeps (decision 3872, Preferences → General → Undo): past it the oldest are dropped
     /// from the history (their changes stay in the model, out of undo's reach). 0, the default: every step, as before. Only a
     /// history one author edits is trimmed: a shared one keeps its log whole (each undoes their own, checked against it).
     /// </summary>

@@ -21,7 +21,7 @@ export const LO: Record<string, string> = {
   "Every axis in this view": "ທຸກແກນໃນມຸມມອງນີ້",
   "Level in this view": "ລະດັບໃນມຸມມອງນີ້",
   "Every level in this view": "ທຸກລະດັບໃນມຸມມອງນີ້",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "ປະຫວັດການຍົກເລີກ…",
   "Redo history…": "ປະຫວັດການເຮັດຄືນ…",
   "Undo history": "ປະຫວັດການຍົກເລີກ",

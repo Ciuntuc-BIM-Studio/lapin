@@ -19,7 +19,7 @@ export const TH: Record<string, string> = {
   "Every axis in this view": "ทุกแกนในมุมมองนี้",
   "Level in this view": "ระดับในมุมมองนี้",
   "Every level in this view": "ทุกระดับในมุมมองนี้",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "ประวัติการเลิกทำ…",
   "Redo history…": "ประวัติการทำซ้ำ…",
   "Undo history": "ประวัติการเลิกทำ",

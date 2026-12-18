@@ -1,5 +1,5 @@
 /**
- * The Undo and Redo lists (forum topic 555, decision PLACEHOLDER-UNDOHIST): the arrow beside the quick-access Undo and Redo, and
+ * The Undo and Redo lists (forum topic 555, decision 3872): the arrow beside the quick-access Undo and Redo, and
  * Edit → Undo history…, list the steps by name, most recent first; a click undoes (or does again) every step down to the one
  * picked, in one call. Preferences → General → Undo sets how many steps the engine keeps (every one by default).
  */

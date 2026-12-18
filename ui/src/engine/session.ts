@@ -199,7 +199,7 @@ export async function query<T = unknown>(name: string, args: Record<string, unkn
 }
 
 /**
- * Undo or redo one step, or `count` of them in one go (the Undo and Redo lists, forum topic 555, decision PLACEHOLDER-UNDOHIST):
+ * Undo or redo one step, or `count` of them in one go (the Undo and Redo lists, forum topic 555, decision 3872):
  * a failure is said the way an edit's is (the session's `error`), never swallowed.
  */
 async function step(method: 'doc.undo' | 'doc.redo', count = 1): Promise<unknown> {

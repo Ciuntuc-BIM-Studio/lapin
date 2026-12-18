@@ -35,7 +35,7 @@ export const HE: Record<string, string> = {
   "Every axis in this view": "כל ציר במבט זה",
   "Level in this view": "מפלס במבט זה",
   "Every level in this view": "כל מפלס במבט זה",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "היסטוריית ביטול…",
   "Redo history…": "היסטוריית ביצוע מחדש…",
   "Undo history": "היסטוריית ביטול",

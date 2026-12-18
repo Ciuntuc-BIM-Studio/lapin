@@ -4768,7 +4768,7 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 :root[dir="rtl"] .cad-buffer,
 :root[dir="rtl"] [data-ltr] { direction: ltr; }
 
-/* The Undo and Redo lists (forum topic 555, decision PLACEHOLDER-UNDOHIST): the arrow beside the quick-access buttons, and the list. */
+/* The Undo and Redo lists (forum topic 555, decision 3872): the arrow beside the quick-access buttons, and the list. */
 .qa-btn.qa-arrow { width: 12px; margin-inline-start: -3px; }
 .topbar.ribbon-icons .qa-btn.qa-arrow, .topbar.ribbon-dropdown .qa-btn.qa-arrow { width: 12px; }
 .menu.undo-history { z-index: 60; min-width: 240px; max-width: 360px; max-height: min(60vh, 520px); }

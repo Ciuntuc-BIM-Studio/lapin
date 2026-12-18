@@ -29,7 +29,7 @@ export const LT: Record<string, string> = {
   "Every axis in this view": "Visos ašys šiame vaizde",
   "Level in this view": "Lygis šiame vaizde",
   "Every level in this view": "Visi lygiai šiame vaizde",
-  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST).
+  // The Undo and Redo lists, and the undo steps kept (forum topic 555, decision 3872).
   "Undo history…": "Atšaukimų istorija…",
   "Redo history…": "Pakartojimų istorija…",
   "Undo history": "Atšaukimų istorija",

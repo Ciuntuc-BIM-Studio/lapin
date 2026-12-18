@@ -4,7 +4,7 @@ import { readHistory, stepsText, undoLimitOf } from './undoHistory';
 import { DEFAULT_PREFS, readPrefs, UNDO_STEPS } from './prefs';
 import { MENUS } from '../shell/menus';
 
-/** The Undo and Redo lists and the undo steps kept (forum topic 555, decision PLACEHOLDER-UNDOHIST). */
+/** The Undo and Redo lists and the undo steps kept (forum topic 555, decision 3872). */
 describe('the undo history', () => {
   it('reads the engine\'s list, most recent first, anything missing empty', () => {
     const h = readHistory({ undo: [{ label: 'Rename', at: '2026-12-18T10:00:00Z' }, { label: 'Wall' }, { nope: 1 }], redo: [], undoCount: 120, redoCount: 0, limit: 0 });
