@@ -129,6 +129,50 @@ public sealed class QuantityTakeoff : IScheduleSource
     /// <summary>The note on a row whose layer is not one of its material's catalogue thicknesses.</summary>
     public const string NotCatalogue = "not a catalogue thickness";
 
+    /// <summary>
+    /// What an element gives a material, as the takeoff by material counts it: the element, the part measured (null: the
+    /// element whole), the material (null: none, or several the element's quantities cannot be shared out by), the thickness
+    /// (mm) of a material measured by thickness, the quantities and a note.
+    /// </summary>
+    public sealed record MaterialShare(Entity Element, string? Part, string? Material, double? Thickness, IReadOnlyList<Quantity> Quantities, string? Note);
+
+    /// <summary>
+    /// The quantities by material (the takeoff grouped by material, and the estimate's materials form, C7, for what has no
+    /// price, decision 3911): each part with its material (a layer, a zone, a finish, a lintel), as its material is measured;
+    /// else the element's own parts' material, a volume shared out by the parts' own volumes when there are several.
+    /// </summary>
+    public static IEnumerable<MaterialShare> MaterialShares(IQueryContext q, IReadOnlyList<string>? classes = null)
+    {
+        var m = q.Model;
+        IEnumerable<MaterialShare> AsMeasured(Entity e, string? part, string? material, IReadOnlyList<Quantity> qs, bool layered) =>
+            ByMeasure(material == null ? null : m.Get(material), qs, layered) is { } shares
+                ? shares.Select(x => new MaterialShare(e, part, material, x.Thickness, x.Quantities, x.Note))
+                : [new MaterialShare(e, part, material, null, qs, null)];
+        foreach (var (e, sets) in Measured(q, classes))
+        {
+            var main = sets.FirstOrDefault(s => s.Part == null);
+            var parts = sets.Where(s => s.Part != null && s.Material != null && HasMeasure(s.Quantities)).ToList();
+            if (parts.Count > 0) { foreach (var s in parts) foreach (var x in AsMeasured(e, s.Part, s.Material, s.Quantities, true)) yield return x; continue; }
+            if (main == null) continue;
+            var built = q.Geometry(e.Id)?.Parts ?? [];
+            var materials = built.Select(p => p.Material).Distinct().ToList();
+            if (materials.Count <= 1) { foreach (var x in AsMeasured(e, null, materials.FirstOrDefault(), main.Quantities, false)) yield return x; continue; }
+            // Several materials and no measured parts: the volume shared out by the parts' own volumes, the rest left to the element.
+            var volumes = built.Where(p => p.Instances == null).GroupBy(p => p.Material).ToDictionary(g => g.Key ?? "", g => g.Sum(p => Measure.Volume(p.Solid)));
+            var total = volumes.Values.Sum();
+            if (total <= 0) { yield return new MaterialShare(e, null, null, null, main.Quantities, null); continue; }
+            var only = main.Quantities.Where(x => x.Kind == "VOLUME" || x.Kind == "WEIGHT").ToList();
+            // Nothing to share out (a door measured by its opening): the element whole, under no one material.
+            if (!HasMeasure(only)) { yield return new MaterialShare(e, null, null, null, main.Quantities, null); continue; }
+            foreach (var (mat, v) in volumes)
+            {
+                var shared = only.Select(x => x with { Value = x.Value * v / total }).ToList();
+                if (mat.Length > 0 && MaterialMeasure.Of(m.Get(mat)) is { By: "mass" or "volume" }) { foreach (var x in AsMeasured(e, null, mat, shared, false)) yield return x; }
+                else yield return new MaterialShare(e, null, mat.Length == 0 ? null : mat, null, shared, null);
+            }
+        }
+    }
+
     sealed class Sum
     {
         public readonly HashSet<string> Elements = [];
@@ -181,38 +225,14 @@ public sealed class QuantityTakeoff : IScheduleSource
             if (note != null) row.Sum.Notes.Add(note);
         }
 
-        /// <summary>A part (or an element of one material) under its material, as the material is measured.</summary>
-        void AddMeasured(Entity e, string? material, IReadOnlyList<Quantity> qs, bool layered)
-        {
-            if (ByMeasure(material == null ? null : m.Get(material), qs, layered) is not { } shares) { Add(e, material, qs); return; }
-            foreach (var (thickness, quantities, note) in shares) Add(e, material, quantities, 1, thickness, note);
-        }
-
-        foreach (var (e, sets) in Measured(q, ClassesOf(schedule)))
-        {
-            var main = sets.FirstOrDefault(s => s.Part == null);
-            if (!byMaterial) { if (main != null) Add(e, null, main.Quantities); else foreach (var s in sets) Add(e, s.Material, s.Quantities); continue; }
-            // By material: each part with its material (a layer, a zone, a finish, a lintel); else the element's own parts' material.
-            var parts = sets.Where(s => s.Part != null && s.Material != null && HasMeasure(s.Quantities)).ToList();
-            if (parts.Count > 0) { foreach (var s in parts) AddMeasured(e, s.Material, s.Quantities, true); continue; }
-            if (main == null) continue;
-            var built = q.Geometry(e.Id)?.Parts ?? [];
-            var materials = built.Select(p => p.Material).Distinct().ToList();
-            if (materials.Count <= 1) { AddMeasured(e, materials.FirstOrDefault(), main.Quantities, false); continue; }
-            // Several materials and no measured parts: the volume shared out by the parts' own volumes, the rest left to the element.
-            var volumes = built.Where(p => p.Instances == null).GroupBy(p => p.Material).ToDictionary(g => g.Key ?? "", g => g.Sum(p => Measure.Volume(p.Solid)));
-            var total = volumes.Values.Sum();
-            if (total <= 0) { Add(e, null, main.Quantities); continue; }
-            var only = main.Quantities.Where(x => x.Kind == "VOLUME" || x.Kind == "WEIGHT").ToList();
-            // Nothing to share out (a door measured by its opening): the element whole, under no one material.
-            if (!HasMeasure(only)) { Add(e, null, main.Quantities); continue; }
-            foreach (var (mat, v) in volumes)
+        if (byMaterial)
+            foreach (var x in MaterialShares(q, ClassesOf(schedule))) Add(x.Element, x.Material, x.Quantities, 1, x.Thickness, x.Note);
+        else
+            foreach (var (e, sets) in Measured(q, ClassesOf(schedule)))
             {
-                var shared = only.Select(x => x with { Value = x.Value * v / total }).ToList();
-                if (mat.Length > 0 && MaterialMeasure.Of(m.Get(mat)) is { By: "mass" or "volume" }) AddMeasured(e, mat, shared, false);
-                else Add(e, mat.Length == 0 ? null : mat, shared);
+                var main = sets.FirstOrDefault(s => s.Part == null);
+                if (main != null) Add(e, null, main.Quantities); else foreach (var s in sets) Add(e, s.Material, s.Quantities);
             }
-        }
 
         var ordered = sums.Values.OrderBy(r => r.Order, Comparer<(int, string)[]>.Create((a, b) =>
         {

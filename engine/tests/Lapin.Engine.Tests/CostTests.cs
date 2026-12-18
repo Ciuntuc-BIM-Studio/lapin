@@ -325,6 +325,126 @@ public class CostTests
         Assert.Equal("165.00", Form(f, "c9").Rows[^1].Cells[^1]);
     }
 
+    // ------------------------------------------------------------------ the materials form without prices (decision 3911, report #351)
+
+    /// <summary>The materials form's rows without a price, under their heading.</summary>
+    static List<IReadOnlyList<string>> UnpricedRows(CostForm c7) => c7.Rows.Where(r => r.Style == "unpriced").Select(r => r.Cells).ToList();
+
+    [Fact]
+    public void Without_prices_the_materials_form_lists_the_layers_quantities_unpriced_and_its_total_stays_nil()
+    {
+        // The report's case: a plastered brick wall 10 × 3 m, an estimate and no price list. C7 used to be its total alone.
+        var f = F();
+        var type = f.Type("Brick 250 plastered", ("Lime plaster", 0.02, false), ("Brick", 0.25, true), ("Lime plaster", 0.02, false));
+        f.Wall(0, 0, 10, 0, type);
+        f.Run("cost.createEstimate", new JsonObject());
+        var c7 = Form(f, "c7");
+        // The heading that says they are not priced, then a row per material: brick 10 × 3 × 0.25 = 7.5 m³, the two plaster
+        // layers 2 × 10 × 3 × 0.02 = 1.2 m³ under one material, no price, no value.
+        Assert.Contains(c7.Rows, r => r.Style == "chapter" && r.Cells[2] == CostForms.UnpricedHeading);
+        Assert.Equal([["1", "", "Brick", "m³", "7.500", "—", "—"], ["2", "", "Lime plaster", "m³", "1.200", "—", "—"]], UnpricedRows(c7));
+        // The total is still the last row and adds nothing for them.
+        Assert.Equal(["", "", "TOTAL", "", "", "", "0.00"], c7.Rows[^1].Cells);
+        // The same quantities as the takeoff by material.
+        var takeoff = QuantityTakeoff_ByMaterial(f);
+        Assert.Equal(7.5, takeoff["Brick"], 3);
+        Assert.Equal(1.2, takeoff["Lime plaster"], 3);
+        // Equipment and transport list nothing of the kind.
+        Assert.DoesNotContain(Form(f, "c8").Rows, r => r.Style == "unpriced");
+        Assert.DoesNotContain(Form(f, "c9").Rows, r => r.Style == "unpriced");
+    }
+
+    static Dictionary<string, double> QuantityTakeoff_ByMaterial(Fixture f) =>
+        Lapin.Architecture.Schedules.QuantityTakeoff.MaterialShares(f.Session.Reader).Where(x => x.Material != null)
+            .GroupBy(x => f.Model.Get(x.Material!)!.Name!).ToDictionary(g => g.Key, g => g.Sum(x => x.Quantities.First(q => q.Name is "NetVolume" or "Volume").Value));
+
+    [Fact]
+    public void A_priced_estimates_materials_form_is_as_before_every_layer_priced_none_listed_twice()
+    {
+        // The brick by ZID01 (7.5 m³ × 380), the plaster by TEN01 (60 m² × 18): every layer has its material price.
+        var (f, _, _, _) = House();
+        var c7 = Form(f, "c7");
+        Assert.Equal([
+            ["1", "TEN01", "Tencuială de var", "mp", "60.000", "18.00", "1080.00"],
+            ["2", "ZID01", "Zidărie din cărămidă 25 cm", "mc", "7.500", "380.00", "2850.00"],
+            ["", "", "TOTAL", "", "", "", "3930.00"],
+        ], c7.Rows.Select(r => r.Cells));
+        Assert.DoesNotContain(c7.Rows, r => r.Style is "unpriced" or "chapter");
+    }
+
+    [Fact]
+    public void A_layer_no_line_gives_a_material_for_is_listed_unpriced_beside_the_priced_lines_which_stay_as_they_were()
+    {
+        // No rule on the plaster: the brick is priced by ZID01, the plaster has a quantity and no price.
+        var f = F();
+        Import(f, RoCsv);
+        var type = f.Type("Brick 250 plastered", ("Lime plaster", 0.02, false), ("Brick", 0.25, true), ("Lime plaster", 0.02, false));
+        f.Wall(0, 0, 10, 0, type);
+        f.Run("cost.setArticles", new JsonObject { ["type"] = type, ["articles"] = new JsonArray(new JsonObject { ["code"] = "ZID01", ["part"] = "core" }) });
+        f.Run("cost.createEstimate", new JsonObject());
+        var c7 = Form(f, "c7");
+        Assert.Equal(["1", "ZID01", "Zidărie din cărămidă 25 cm", "mc", "7.500", "380.00", "2850.00"], c7.Rows[0].Cells);
+        // The brick is the priced line's, not listed again; the plaster is.
+        Assert.Equal([["2", "", "Lime plaster", "m³", "1.200", "—", "—"]], UnpricedRows(c7));
+        Assert.Equal(["", "", "TOTAL", "", "", "", "2850.00"], c7.Rows[^1].Cells);
+        // The estimate's totals are the priced line's alone: 2850 material, 637.50 labour, 45 equipment, 105 transport.
+        var q = f.Session.Reader;
+        var r = Costing.Compute(q, Costing.EstimateOf(f.Model)!);
+        Assert.Equal((2850.0, 637.5, 45.0, 105.0), (r.Totals.Direct.M, r.Totals.Direct.L, r.Totals.Direct.E, r.Totals.Direct.T));
+        Assert.Equal("2850.00", RowOf(Form(f, "f3"), "Total cheltuieli directe")[9]);
+    }
+
+    [Fact]
+    public void A_line_with_labour_alone_leaves_its_layers_material_unpriced_and_a_line_on_the_whole_element_covers_every_layer()
+    {
+        var f = F();
+        Import(f, "Cod;Denumire;U.M.;Material;Manoperă\nMAN01;Zidire;mc;0;85\nPER01;Perete complet;mp;120;40\n");
+        var type = f.Type("Brick 250 plastered", ("Lime plaster", 0.02, false), ("Brick", 0.25, true), ("Lime plaster", 0.02, false));
+        f.Wall(0, 0, 10, 0, type);
+        f.Run("cost.setArticles", new JsonObject { ["type"] = type, ["articles"] = new JsonArray(new JsonObject { ["code"] = "MAN01", ["part"] = "core" }) });
+        f.Run("cost.createEstimate", new JsonObject());
+        // Labour only: nothing of the brick is bought by the line, so its 7.5 m³ is listed without a price; C7's total is nil.
+        var c7 = Form(f, "c7");
+        Assert.Equal(["Brick", "Lime plaster"], UnpricedRows(c7).Select(r => r[2]));
+        Assert.Equal("7.500", UnpricedRows(c7)[0][4]);
+        Assert.Equal("0.00", c7.Rows[^1].Cells[^1]);
+        // An article on the wall whole with a material price: every layer is its, none listed.
+        f.Run("cost.setArticles", new JsonObject { ["type"] = type, ["articles"] = new JsonArray(new JsonObject { ["code"] = "PER01" }) });
+        c7 = Form(f, "c7");
+        Assert.Empty(UnpricedRows(c7));
+        Assert.Equal(["1", "PER01", "Perete complet", "mp", "30.000", "120.00", "3600.00"], c7.Rows[0].Cells);
+    }
+
+    [Fact]
+    public void An_estimate_not_derived_from_the_model_lists_no_materials_of_it()
+    {
+        var f = F();
+        var type = f.Type("Brick", ("Brick", 0.25, true));
+        f.Wall(0, 0, 10, 0, type);
+        f.Run("cost.createEstimate", new JsonObject());
+        f.Run("cost.updateEstimate", new JsonObject { ["derive"] = false });
+        Assert.Empty(UnpricedRows(Form(f, "c7")));
+    }
+
+    [Fact]
+    public void The_unpriced_materials_go_to_the_workbook_and_the_pdf_with_the_form()
+    {
+        var f = F();
+        var type = f.Type("Brick", ("Brick", 0.25, true));
+        f.Wall(0, 0, 10, 0, type);
+        var est = (string)f.Run("cost.createEstimate", new JsonObject())!["id"]!;
+        var xlsx = Convert.FromBase64String((string)f.Session.Query("cost.xlsx", new JsonObject { ["id"] = est })!);
+        using (var zip = new System.IO.Compression.ZipArchive(new MemoryStream(xlsx)))
+        {
+            // The C7 sheet holds the heading and the brick's row.
+            var sheets = zip.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet", StringComparison.Ordinal)).Select(e => new StreamReader(e.Open()).ReadToEnd()).ToList();
+            Assert.Single(sheets, x => x.Contains("Fără preț") && x.Contains(">Brick<") && x.Contains(">—<"));
+        }
+        var pdf = Convert.FromBase64String((string)f.Session.Query("cost.pdf", new JsonObject { ["id"] = est, ["form"] = "c7" })!);
+        Assert.StartsWith("%PDF", Encoding.ASCII.GetString(pdf, 0, 4));
+        Assert.Contains(CostForms.PdfPages([Form(f, "c7")]).SelectMany(p => p.Pens).SelectMany(p => p.Texts), t => t.Text == "Brick");
+    }
+
     [Fact]
     public void An_article_given_by_its_resources_is_priced_by_them_and_the_materials_list_lists_them()
     {

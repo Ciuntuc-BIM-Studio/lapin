@@ -2284,6 +2284,8 @@ dl.fields label.check input { width: auto; margin: 0; }
 .estimate-table .row-line.holds td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .estimate-table .row-line.unpriced td { color: var(--error, #b42318); }
 .estimate-table .row-subtotal td { color: var(--ink-muted); }
+/* A material with a quantity and no price (C7, decision 3911): muted, it adds nothing to the total. */
+.estimate-table .row-unpriced td { color: var(--ink-muted); font-style: italic; }
 .estimate-table .row-total td { font-weight: 700; border-top: 1px solid var(--rule-strong); }
 .estimate-table .row-add td { border-bottom: none; padding-top: 6px; }
 .estimate-table .row-add .link { display: inline-flex; align-items: center; gap: 4px; }

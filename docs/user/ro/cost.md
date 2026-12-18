@@ -108,6 +108,7 @@ Lista de deasupra devizului arată devizul sau unul din formularele lui. Sunt gr
 - **Deviz pe obiect (F2)**: valoarea fiecărui capitol fără TVA, TVA-ul și valoarea cu TVA.
 - **Manoperă (C6)**: orele și valoarea pe meserii (din meseria și normele de timp ale listei de prețuri, sau din resursele de manoperă).
 - **Materiale (C7)**, **Utilaje (C8)** și **Transport (C9)**: resursele cu cantitățile, prețurile unitare și valorile lor. Un articol fără resurse se socotește o resursă în sine.
+- **Materiale (C7)** listează și materialele care nu au încă preț, citite din straturile și materialele elementelor (aceleași cantități ca Schedules → Quantity takeoff, *By material*): fiecare cu cantitatea și unitatea ei și o liniuță la preț și valoare, sub titlul *Fără preț*. Nu adaugă nimic la total. Un strat al cărui material e deja plătit de o linie cu preț (o resursă de material a listei de prețuri sau prețul de material al articolului; un articol pe tot elementul acoperă toate straturile lui) nu e listat din nou, deci nimic nu se numără de două ori. Ce există dinainte de lucrări sau se demolează e lăsat deoparte.
 
 Formularele urmează practica obișnuită după metodologia Ordinului 863/2008. Verifică-le cu ce cere beneficiarul sau programul de finanțare: spune-ne dacă ai nevoie de altă machetă.
 

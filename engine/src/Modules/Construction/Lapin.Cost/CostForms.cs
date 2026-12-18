@@ -1,13 +1,14 @@
 using System.Globalization;
 using Lapin.Drawing.Export;
 using Lapin.Drawing.Views;
+using Lapin.Architecture.Schedules;
 using Lapin.Geometry;
 using Lapin.Model;
 using Lapin.Platform;
 
 namespace Lapin.Cost;
 
-/// <summary>One row of a form: its cells, what it lists (an estimate line's key; null for a heading or a total) and how it is set (line, chapter, subtotal, total).</summary>
+/// <summary>One row of a form: its cells, what it lists (an estimate line's key; null for a heading or a total) and how it is set (line, chapter, subtotal, total; unpriced: a material with a quantity and no price, C7).</summary>
 public sealed record FormRow(IReadOnlyList<string> Cells, string? Key = null, string Style = "line");
 
 /// <summary>A table of the estimate as printed: its title, a line under it, its columns, its rows; which columns are numbers (right-aligned).</summary>
@@ -21,7 +22,8 @@ public sealed record CostForm(string Id, string Title, string Subtitle, IReadOnl
 /// The estimate's tables (docs/plan-4d5d.md, stage 6): the estimate itself, and the Romanian forms as practice under
 /// Ordinul MDLPA 863/2008 lays them out — F3, the bill of quantities by chapter with unit prices and values split into
 /// material, labour, equipment and transport and the totals under them; the object estimate (F2), each chapter's value
-/// without VAT, its VAT and its value with VAT; C6, the labour by trade with its hours; C7, the materials; C8, the
+/// without VAT, its VAT and its value with VAT; C6, the labour by trade with its hours; C7, the materials (and those with
+/// no price yet, by the takeoff by material, adding nothing to the total); C8, the
 /// equipment; C9, the transport. They are groupings of the same estimate, so they add up to its totals. The forms are
 /// headed in Romanian (they are Romania's), the estimate in English like the rest of the engine's tables.
 /// </summary>
@@ -265,6 +267,7 @@ public static class CostForms
         var i = 0;
         foreach (var g in groups.Values.OrderBy(x => x.Code, StringComparer.OrdinalIgnoreCase))
             rows.Add(new FormRow([$"{++i}", g.Code, g.Name, g.Unit, f.Qty(g.Qty), f.Money(g.Price), f.Money(Money.Round(g.Value))]));
+        if (kind == "material") rows.AddRange(UnpricedMaterials(q, r, f, ref i));
         rows.Add(new FormRow(["", "", "TOTAL", "", "", "", f.Money(Money.Round(groups.Values.Sum(g => Money.Round(g.Value))))], null, "total"));
         var (id, title, what) = kind switch
         {
@@ -273,6 +276,71 @@ public static class CostForms
             _ => ("c7", "Formularul C7: Lista consumurilor de materiale", "Denumirea materialului"),
         };
         return new(id, title, Subtitle(r, q, true), ["Nr. crt.", "Cod", what, "U.M.", "Cantitate", "Preț unitar", "Valoare"], rows, Numbers(7, 4));
+    }
+
+    /// <summary>The heading over the materials without a price in the materials form (C7).</summary>
+    public const string UnpricedHeading = "Fără preț: cantitățile materialelor din elemente, din straturile lor (nu intră în total)";
+
+    /// <summary>
+    /// The materials without a price (decision 3911, in-app report #351: a model without prices had an empty C7): the elements'
+    /// materials as the quantity takeoff by material counts them (<see cref="QuantityTakeoff.MaterialShares"/>, the same
+    /// quantities, each layer under its own material), a row per material (and thickness, for one measured by thickness) with
+    /// its quantity in the unit it is measured by, its unit price and value „—”, under a heading that says they add nothing to
+    /// the total. A part a line of the estimate already gives a material for (the price list's material resources, the line's
+    /// material price; a line on the element whole covers all its parts) is left out, so no material counts twice; what stands
+    /// before the works or is demolished is no material to buy; an estimate not derived from the model lists none. Derived on
+    /// every ask, like the estimate.
+    /// </summary>
+    static List<FormRow> UnpricedMaterials(IQueryContext q, EstimateResult r, Fmt f, ref int i)
+    {
+        if (!r.Settings.Derive) return [];
+        var m = q.Model;
+        var whole = new HashSet<string>();
+        var parts = new HashSet<(string, string)>();
+        foreach (var l in r.Lines)
+        {
+            if (l.VM == 0 && !l.Resources.Any(x => x.Kind == "material")) continue;
+            foreach (var s in l.Shares) if (s.Part == null) whole.Add(s.Element); else parts.Add((s.Element, s.Part));
+            // A line of the user's names its elements, not their parts: it covers them whole.
+            if (l.Manual != null) whole.UnionWith(l.Elements);
+        }
+        var kinds = Costing.PhaseKinds(m);
+        var groups = new Dictionary<string, (string Name, string Unit, double Qty)>(StringComparer.Ordinal);
+        foreach (var x in QuantityTakeoff.MaterialShares(q))
+        {
+            if (x.Material == null || whole.Contains(x.Element.Id) || x.Part != null && parts.Contains((x.Element.Id, x.Part))) continue;
+            if (!Costing.IsBuilt(q, x.Element) || Costing.WorkOn(x.Element, kinds) is not (false, false)) continue;
+            if (Amount(x.Quantities) is not { } a) continue;
+            var thick = x.Thickness is { } t ? MaterialFields.Mm(t) : null;
+            var key = $"{x.Material}\u001f{thick}\u001f{a.Unit}";
+            var name = (m.Get(x.Material)?.Name is { Length: > 0 } n ? n : x.Material) + (thick != null ? $" · {thick} mm" : "");
+            var g = groups.GetValueOrDefault(key, (name, a.Unit, 0));
+            groups[key] = (g.Name, g.Unit, g.Qty + a.Value);
+        }
+        if (groups.Count == 0) return [];
+        var rows = new List<FormRow> { new(["", "", UnpricedHeading, "", "", "", ""], null, "chapter") };
+        foreach (var g in groups.Values.OrderBy(x => x.Name, NaturalOrder.IgnoreCase).ThenBy(x => x.Unit, StringComparer.Ordinal))
+            rows.Add(new FormRow([$"{++i}", "", g.Name, g.Unit, f.Qty(g.Unit == "buc" ? Math.Ceiling(g.Qty - 1e-9) : g.Qty), "—", "—"], null, "unpriced"));
+        return rows;
+    }
+
+    /// <summary>
+    /// A material's quantity and unit as the materials form lists it: its pieces, else its volume, its weight, its area, its
+    /// length (the first it has). A material measured by area, mass or count gives only that (<see cref="QuantityTakeoff.ByMeasure"/>).
+    /// </summary>
+    static (double Value, string Unit)? Amount(IReadOnlyList<Quantity> qs)
+    {
+        double? P(string[] names)
+        {
+            foreach (var n in names) if (qs.FirstOrDefault(x => x.Name == n) is { } h && h.Value > 0 && double.IsFinite(h.Value)) return h.Value;
+            return null;
+        }
+        if (P([QuantityTakeoff.Pieces]) is { } p) return (p, "buc");
+        if ((P(QuantityNames.NetVolume) ?? P(QuantityNames.GrossVolume)) is { } v) return (v, "m³");
+        if (P(QuantityNames.Weight) is { } w) return (w, "kg");
+        if ((P(QuantityNames.NetArea) ?? P(QuantityNames.GrossArea)) is { } a) return (a, "m²");
+        if (P(QuantityNames.Length) is { } len) return (len, "m");
+        return null;
     }
 
     // ------------------------------------------------------------------ files
@@ -303,7 +371,7 @@ public static class CostForms
             for (var c = 0; c < cols; c++)
             {
                 var head = form.Columns[c].Split(' ').Max(w => Chars(w));
-                var body = form.Rows.Where(r => r.Style == "line").Select(r => c < r.Cells.Count ? Chars(r.Cells[c]) : 0).DefaultIfEmpty(0).Max();
+                var body = form.Rows.Where(r => r.Style is "line" or "unpriced").Select(r => c < r.Cells.Count ? Chars(r.Cells[c]) : 0).DefaultIfEmpty(0).Max();
                 widths[c] = Math.Max(head, Math.Min(body, form.Numeric.Contains(c) ? 40 : 120)) + 2.5;
             }
             var text = Enumerable.Range(0, cols).Where(c => !form.Numeric.Contains(c)).OrderByDescending(c => widths[c]).FirstOrDefault();
@@ -346,12 +414,12 @@ public static class CostForms
                         // A heading or a total's label runs on over the empty cells after it.
                         var room = widths[c];
                         if (!form.Numeric.Contains(c)) for (var n = c + 1; n < cols && n < row.Cells.Count && row.Cells[n].Length == 0 && !form.Numeric.Contains(n); n++) room += widths[n];
-                        if (row.Style != "line" && !form.Numeric.Contains(c)) for (var n = c + 1; n < cols && n < row.Cells.Count && row.Cells[n].Length == 0; n++) room += widths[n];
+                        if (row.Style is not ("line" or "unpriced") && !form.Numeric.Contains(c)) for (var n = c + 1; n < cols && n < row.Cells.Count && row.Cells[n].Length == 0; n++) room += widths[n];
                         var shown = Fit(cell, room - 2, Size);
                         T(form.Numeric.Contains(c) ? xs[c + 1] - 1 : xs[c] + 1, y + Line - 1.2, shown, Size, bold, form.Numeric.Contains(c) ? "end" : "start");
                     }
                     y += Line;
-                    (row.Style == "line" ? thin : rules).Segments.Add((new Vec2(M, y), new Vec2(W - M, y)));
+                    (row.Style is "line" or "unpriced" ? thin : rules).Segments.Add((new Vec2(M, y), new Vec2(W - M, y)));
                 }
                 pages.Add(new PaperPage(W, H, [shade, thin, rules, ink], $"{form.Title} {pi + 1}"));
             }
