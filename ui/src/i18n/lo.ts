@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "ເຊື່ອມຢູ່ທາງແຍກ",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "ບ່ອນທີ່ມັນພົບກັບທາງອື່ນທີ່ເຊື່ອມເຊັ່ນກັນ, ເສັ້ນຂອບຖືກແຕ້ມເປັນອັນດຽວໃນແຜນຜັງ, ມົນມຸມ, ແລະ ເສັ້ນຂອງມັນຢຸດຢູ່ທາງແຍກ (ຮູບຊົງ 3D ຍັງຊ້ອນກັນ). ປິດ: ແຕ້ມດ່ຽວ, ຄືເກົ່າ.",
+  "Junction corners": "ມຸມຂອງທາງແຍກ",
+  "filleted": "ມົນ",
+  "square (no fillet)": "ສາກ (ບໍ່ມົນ)",
+  "Fillet radius": "ລັດສະໝີມົນມຸມ",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "ບ່ອນທີ່ພົບກັນ ໃຊ້ລັດສະໝີທີ່ໃຫຍ່ກວ່າຂອງສອງທາງ; ວ່າງ: 3 m ສຳລັບຖະໜົນ, 1 m ສຳລັບທາງຍ່າງ",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "ລາກຕາມ: ເຄື່ອງໝາຍຍາວ ຫຼື ສັ້ນລົງຢູ່ເທິງ (ໜ້າຕັດຕັດຄືເກົ່າ); Ctrl/⌘-ຄລິກ: ຕາມທີ່ແຕ້ມ",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "ລາກຕາມ: ເຄື່ອງໝາຍຍາວ ຫຼື ສັ້ນລົງຢູ່ລຸ່ມ; Ctrl/⌘-ຄລິກ: ຕາມທີ່ແຕ້ມ",

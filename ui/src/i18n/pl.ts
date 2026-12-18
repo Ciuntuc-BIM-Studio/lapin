@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Łącz na skrzyżowaniach",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Tam, gdzie spotyka inne ścieżki, które też się łączą, obrysy rysują się w rzucie jako jeden, z łukami, a jej linie kończą się na skrzyżowaniu (bryły 3D nadal się nakładają). Wyłączone: rysowana osobno, jak dotąd.",
+  "Junction corners": "Narożniki skrzyżowania",
+  "filleted": "z łukiem",
+  "square (no fillet)": "ostre (bez łuku)",
+  "Fillet radius": "Promień łuku",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Tam, gdzie się spotykają, używany jest większy z promieni obu ścieżek; puste: 3 m dla drogi, 1 m dla ścieżki",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Przeciągnij wzdłuż: znacznik dłuższy lub krótszy u góry (przekrój tnie tak samo); Ctrl/⌘-klik: jak narysowano",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Przeciągnij wzdłuż: znacznik dłuższy lub krótszy u dołu; Ctrl/⌘-klik: jak narysowano",

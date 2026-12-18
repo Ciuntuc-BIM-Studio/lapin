@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Raccorder aux carrefours",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Là où il rencontre d’autres chemins qui se raccordent aussi, les contours se dessinent en un seul en plan, arrondis, et ses lignes s’arrêtent au carrefour (les corps 3D se chevauchent encore). Désactivé : dessiné seul, comme avant.",
+  "Junction corners": "Angles du carrefour",
+  "filleted": "arrondis",
+  "square (no fillet)": "vifs (sans arrondi)",
+  "Fillet radius": "Rayon d’arrondi",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Là où ils se rencontrent, le plus grand des rayons des deux chemins est utilisé ; vide : 3 m pour une route, 1 m pour un chemin",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Glisser le long : la marque plus longue ou plus courte en haut (la coupe coupe de même) ; Ctrl/⌘-clic : comme dessinée",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Glisser le long : la marque plus longue ou plus courte en bas ; Ctrl/⌘-clic : comme dessinée",

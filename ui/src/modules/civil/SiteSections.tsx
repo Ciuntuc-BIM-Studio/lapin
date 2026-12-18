@@ -136,8 +136,35 @@ export function PathSection({ node }: { node: NodeDto }) {
         <dt>Kerb height</dt><dd><Mm value={node.props.kerbHeight} fallback={0.1} min={20} onCommit={(v) => set({ kerbHeight: v })} /></dd>
         <dt>Kerb width</dt><dd><Mm value={node.props.kerbWidth} fallback={0.1} min={20} onCommit={(v) => set({ kerbWidth: v })} /></dd>
       </>}
+      <JunctionFields node={node} set={set} />
     </dl>
   );
+}
+
+/**
+ * How a path joins the paths it meets (docs/plan-modelling-workflow-421.md §7b, J1): the switch (on for a new path, off for one from an
+ * older project), square or filleted corners, and the fillet's radius (blank: 3 m for a road, 1 m for a path). Plan only for now.
+ */
+function JunctionFields({ node, set }: { node: NodeDto; set: (args: Record<string, unknown>) => void }) {
+  const on = node.props.autoJoin === true;
+  const square = node.props.junction === 'join';
+  const fallback = node.props.template === 'road' ? 3 : 1;
+  return <>
+    <dt>Join at junctions</dt>
+    <dd><input type="checkbox" checked={on} disabled={!node.editable} data-testid="path-auto-join"
+      title="Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before."
+      onChange={(e) => set({ autoJoin: e.target.checked })} /></dd>
+    {on && <>
+      <dt>Junction corners</dt>
+      <dd><select value={square ? 'join' : 'fillet'} disabled={!node.editable} data-testid="path-junction" onChange={(e) => set({ junction: e.target.value })}>
+        <option value="fillet">filleted</option><option value="join">square (no fillet)</option></select></dd>
+      {!square && <>
+        <dt>Fillet radius</dt>
+        <dd><LengthField metres={num(node.props.junctionRadius)} min={0} max={100} blank placeholder={formatLength(fallback)} testId="path-junction-radius"
+          title="The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path" onCommit={(m) => set({ junctionRadius: m })} /></dd>
+      </>}
+    </>}
+  </>;
 }
 
 export function RetainingWallSection({ node }: { node: NodeDto }) {

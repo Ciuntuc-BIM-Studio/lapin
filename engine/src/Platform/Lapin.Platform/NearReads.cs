@@ -57,6 +57,12 @@ public static class NearReads
         return tv.Inner.OfClass(ifcClass);
     }
 
+    /// <summary>
+    /// The store a build reads through, when it is one: what a module's index of a class, kept per revision of the store, is made from
+    /// (the joining paths, decision PLACEHOLDER-JUNCTION); null for a view over an edit (a command checking), which lists the class instead.
+    /// </summary>
+    public static ModelStore? Store(IModelView m) => (m is TrackingView tv ? tv.Inner : m) as ModelStore;
+
     /// <summary>The height of a level band (m): what a build looking at the elements across a level reads.</summary>
     public const double LevelSize = 1;
 

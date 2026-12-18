@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "เชื่อมที่ทางแยก",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "เมื่อพบทางอื่นที่เชื่อมเช่นกัน เส้นขอบจะถูกวาดเป็นหนึ่งเดียวในแปลน แบบมุมโค้ง และเส้นของมันจะหยุดที่ทางแยก (ตัว 3D ยังซ้อนทับกันอยู่) ปิด: วาดแยกเดี่ยวเหมือนเดิม.",
+  "Junction corners": "มุมของทางแยก",
+  "filleted": "มุมโค้ง",
+  "square (no fillet)": "มุมฉาก (ไม่โค้ง)",
+  "Fillet radius": "รัศมีมุมโค้ง",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "ตรงที่พบกันจะใช้รัศมีที่ใหญ่กว่าของสองทาง; ว่าง: 3 ม. สำหรับถนน 1 ม. สำหรับทางเดิน",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "ลากตามแนว: เครื่องหมายยาวหรือสั้นลงที่ด้านบน (รูปตัดตัดเหมือนเดิม); Ctrl/⌘-คลิก: ตามที่วาด",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "ลากตามแนว: เครื่องหมายยาวหรือสั้นลงที่ด้านล่าง; Ctrl/⌘-คลิก: ตามที่วาด",

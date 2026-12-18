@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "З’єднувати на перехрестях",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Там, де вона зустрічає інші доріжки, які теж з’єднуються, контури малюються на плані як один, із заокругленнями, а її лінії обриваються біля перехрестя (3D-тіла поки перекриваються). Вимк.: малюється окремо, як раніше.",
+  "Junction corners": "Кути перехрестя",
+  "filleted": "заокруглені",
+  "square (no fillet)": "прямі (без заокруглення)",
+  "Fillet radius": "Радіус заокруглення",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Там, де вони зустрічаються, береться більший із радіусів двох доріжок; порожньо: 3 м для дороги, 1 м для доріжки",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Тягніть уздовж: позначка довша чи коротша згори (розріз ріже так само); Ctrl/⌘-клацання: як намальовано",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Тягніть уздовж: позначка довша чи коротша знизу; Ctrl/⌘-клацання: як намальовано",

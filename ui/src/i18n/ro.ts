@@ -1,6 +1,14 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Unește la intersecții",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Unde întâlnește alte alei care se unesc și ele, contururile se desenează ca unul singur în plan, racordate, iar liniile ei se opresc la intersecție (corpurile 3D încă se suprapun). Dezactivat: desenată singură, ca înainte.",
+  "Junction corners": "Colțurile intersecției",
+  "filleted": "racordate",
+  "square (no fillet)": "drepte (fără racordare)",
+  "Fillet radius": "Raza de racordare",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Unde se întâlnesc, se folosește cea mai mare dintre razele celor două alei; gol: 3 m pentru un drum, 1 m pentru o alee",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Trage în lungul ei: marca mai lungă sau mai scurtă sus (secțiunea taie la fel); Ctrl/⌘-clic: ca la început",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Trage în lungul ei: marca mai lungă sau mai scurtă jos; Ctrl/⌘-clic: ca la început",

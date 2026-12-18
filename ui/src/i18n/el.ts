@@ -1,6 +1,14 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Ένωση στις διασταυρώσεις",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Όπου συναντά άλλα μονοπάτια που ενώνονται επίσης, τα περιγράμματα σχεδιάζονται ως ένα στην κάτοψη, με καμπύλωση, και οι γραμμές του σταματούν στη διασταύρωση (τα τρισδιάστατα σώματα ακόμη επικαλύπτονται). Ανενεργό: σχεδιάζεται μόνο του, όπως πριν.",
+  "Junction corners": "Γωνίες διασταύρωσης",
+  "filleted": "με καμπύλωση",
+  "square (no fillet)": "ορθές (χωρίς καμπύλωση)",
+  "Fillet radius": "Ακτίνα καμπύλωσης",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Όπου συναντώνται, χρησιμοποιείται η μεγαλύτερη από τις ακτίνες των δύο μονοπατιών· κενό: 3 m για δρόμο, 1 m για μονοπάτι",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Σύρετε κατά μήκος: το σημάδι μακρύτερο ή κοντύτερο στην κορυφή (η τομή κόβει το ίδιο); Ctrl/⌘-κλικ: όπως σχεδιάστηκε",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Σύρετε κατά μήκος: το σημάδι μακρύτερο ή κοντύτερο στη βάση; Ctrl/⌘-κλικ: όπως σχεδιάστηκε",

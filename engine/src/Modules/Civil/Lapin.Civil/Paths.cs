@@ -225,6 +225,8 @@ public static class Paths
             var (a, b) = Corridors.LineAcross(c, j, t.Left, -t.Right);
             plan.Add(new("symbol", false, [a, b]));
         }
+        // Where it meets other paths joining as it does, its lines stop at theirs and the corners are filleted (J1, derived on every ask).
+        plan = PathJunctions.Plan(m, e, plan);
         return new ElementGeometry(parts, plan, [c.Path[0], c.Path[^1]], c.Problem is { } why ? [why] : null);
     }
 

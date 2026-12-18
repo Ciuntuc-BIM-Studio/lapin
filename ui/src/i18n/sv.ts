@@ -1,6 +1,14 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Foga samman vid korsningar",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Där den möter andra gångar som också fogas samman ritas konturerna som en i plan, avrundade, och dess linjer slutar vid korsningen (3D-kropparna överlappar fortfarande). Av: ritad för sig, som förut.",
+  "Junction corners": "Hörn i korsningen",
+  "filleted": "avrundade",
+  "square (no fillet)": "raka (utan avrundning)",
+  "Fillet radius": "Avrundningsradie",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Där de möts används den större av de två gångarnas radier; tomt: 3 m för en väg, 1 m för en gång",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Dra längs: markeringen längre eller kortare upptill (snittet skär likadant); Ctrl/⌘-klick: som ritad",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Dra längs: markeringen längre eller kortare nedtill; Ctrl/⌘-klick: som ritad",

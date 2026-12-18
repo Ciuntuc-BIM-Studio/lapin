@@ -12,6 +12,14 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "交差部で結合",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "結合する他の通路と出会う所では、平面で輪郭が一つに描かれ、隅切りされ、その線は交差部で止まります（3Dの本体はまだ重なります）。オフ：従来どおり単独で描かれます。",
+  "Junction corners": "交差部の角",
+  "filleted": "隅切り",
+  "square (no fillet)": "直角（隅切りなし）",
+  "Fillet radius": "隅切り半径",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "出会う所では2本の通路の半径の大きい方を使います。空欄：道路は3 m、通路は1 m",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "沿ってドラッグ: 上端でマークを長く／短く（断面の切断は同じ）; Ctrl/⌘+クリック: 元の描画に戻す",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "沿ってドラッグ: 下端でマークを長く／短く; Ctrl/⌘+クリック: 元の描画に戻す",

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Соединять на перекрёстках",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Там, где она встречает другие дорожки, которые тоже соединяются, контуры рисуются на плане как один, со скруглениями, а её линии обрываются у перекрёстка (3D-тела пока перекрываются). Выкл.: рисуется отдельно, как раньше.",
+  "Junction corners": "Углы перекрёстка",
+  "filleted": "скруглённые",
+  "square (no fillet)": "прямые (без скругления)",
+  "Fillet radius": "Радиус скругления",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Там, где они встречаются, берётся больший из радиусов двух дорожек; пусто: 3 м для дороги, 1 м для дорожки",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Тяните вдоль: метка длиннее или короче сверху (разрез режет так же); Ctrl/⌘-щелчок: как нарисовано",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Тяните вдоль: метка длиннее или короче снизу; Ctrl/⌘-щелчок: как нарисовано",

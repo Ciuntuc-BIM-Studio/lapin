@@ -11,6 +11,14 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Sujungti sankryžose",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Ten, kur jis susitinka su kitais takais, kurie taip pat jungiasi, kontūrai plane braižomi kaip vienas, suapvalinti, o jo linijos baigiasi sankryžoje (3D kūnai vis dar persidengia). Išjungta: braižomas atskirai, kaip anksčiau.",
+  "Junction corners": "Sankryžos kampai",
+  "filleted": "suapvalinti",
+  "square (no fillet)": "statūs (be suapvalinimo)",
+  "Fillet radius": "Suapvalinimo spindulys",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Kur jie susitinka, naudojamas didesnis iš dviejų takų spindulių; tuščia: 3 m keliui, 1 m takui",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Tempkite išilgai: žymė ilgesnė ar trumpesnė viršuje (pjūvis pjauna taip pat); Ctrl/⌘-spustelėjimas: kaip nubraižyta",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Tempkite išilgai: žymė ilgesnė ar trumpesnė apačioje; Ctrl/⌘-spustelėjimas: kaip nubraižyta",

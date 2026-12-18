@@ -17,6 +17,14 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "חיבור בצמתים",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "במקום שבו הוא פוגש שבילים אחרים שגם הם מתחברים, קווי המתאר משורטטים כאחד בתוכנית, מעוגלים, וקוויו נעצרים בצומת (הגופים התלת־ממדיים עדיין חופפים). כבוי: משורטט לבדו, כמו קודם.",
+  "Junction corners": "פינות הצומת",
+  "filleted": "מעוגלות",
+  "square (no fillet)": "ישרות (ללא עיגול)",
+  "Fillet radius": "רדיוס עיגול",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "במקום המפגש משמש הגדול מבין רדיוסי שני השבילים; ריק: 3 מ׳ לכביש, 1 מ׳ לשביל",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "גרור לאורכו: הסימון ארוך או קצר יותר למעלה (החתך חותך אותו דבר); Ctrl/⌘-לחיצה: כפי שצויר",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "גרור לאורכו: הסימון ארוך או קצר יותר למטה; Ctrl/⌘-לחיצה: כפי שצויר",

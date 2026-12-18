@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  "Join at junctions": "Sammenføj ved kryds",
+  "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Hvor den møder andre stier, der også sammenføjes, tegnes konturerne som én i plan, afrundede, og dens linjer stopper ved krydset (3D-legemerne overlapper stadig). Fra: tegnet for sig selv som før.",
+  "Junction corners": "Hjørner i krydset",
+  "filleted": "afrundede",
+  "square (no fillet)": "rette (uden afrunding)",
+  "Fillet radius": "Afrundingsradius",
+  "The larger of the two paths' radii is used where they meet; blank: 3 m for a road, 1 m for a path": "Den største af de to stiers radier bruges, hvor de mødes; tom: 3 m for en vej, 1 m for en sti",
   // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Træk langs: mærket længere eller kortere foroven (snittet skærer det samme); Ctrl/⌘-klik: som tegnet",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Træk langs: mærket længere eller kortere forneden; Ctrl/⌘-klik: som tegnet",
