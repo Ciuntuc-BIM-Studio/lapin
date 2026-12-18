@@ -34,7 +34,7 @@ export const RO: Record<string, string> = {
   "Undo steps kept": "Pași de anulare păstrați",
   "All (no limit)": "Toți (fără limită)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Toți, implicit: orice schimbare de la deschiderea proiectului poate fi anulată. O limită renunță la pașii cei mai vechi de peste ea și eliberează memoria pe care o țin; schimbările rămân în model. Săgeata de lângă Anulează și Refă listează pașii după nume: un clic pe unul îl ia pe el și toți pașii de deasupra lui din listă deodată. O sesiune partajată păstrează toți pașii.",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "Vederi de desen",
   "Drafting view": "Vedere de desen",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "O vedere de desen nouă: un spațiu de desen al ei, separat de orice nivel, pentru detalii desenate de mână",

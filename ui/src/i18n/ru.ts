@@ -36,7 +36,7 @@ export const RU: Record<string, string> = {
   "Undo steps kept": "Сохраняемые шаги отмены",
   "All (no limit)": "Все (без ограничения)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "По умолчанию все: любое изменение с момента открытия проекта можно отменить. Ограничение отбрасывает самые старые шаги сверх него и освобождает занятую ими память; изменения остаются в модели. Стрелка рядом с «Отменить» и «Повторить» показывает шаги по названиям: щелчок по одному берёт его и все шаги над ним в списке сразу. Совместный сеанс сохраняет все шаги.",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "Чертёжные виды",
   "Drafting view": "Чертёжный вид",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "Новый чертёжный вид: собственное пространство для черчения, отдельно от всех уровней, для узлов, начерченных вручную",

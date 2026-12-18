@@ -36,7 +36,7 @@ export const FR: Record<string, string> = {
   "Undo steps kept": "Étapes d'annulation conservées",
   "All (no limit)": "Toutes (sans limite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Toutes par défaut : toute modification depuis l'ouverture du projet peut être annulée. Une limite abandonne les étapes les plus anciennes au-delà et libère la mémoire qu'elles occupent ; les modifications restent dans le modèle. La flèche à côté d'Annuler et Rétablir liste les étapes par nom : un clic sur l'une prend celle-ci et toutes les étapes au-dessus d'elle dans la liste en une fois. Une session partagée conserve toutes les étapes.",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "Vues de dessin",
   "Drafting view": "Vue de dessin",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "Une nouvelle vue de dessin : un espace de dessin à part, séparé de tout niveau, pour des détails dessinés à la main",

@@ -50,7 +50,7 @@ export const HE: Record<string, string> = {
   "Undo steps kept": "שלבי ביטול שנשמרים",
   "All (no limit)": "הכול (ללא הגבלה)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "הכול כברירת מחדל: כל שינוי מאז פתיחת הפרויקט ניתן לביטול. מגבלה משליכה את השלבים הישנים ביותר שמעבר לה ומשחררת את הזיכרון שהם תופסים; השינויים נשארים במודל. החץ שליד ביטול וביצוע מחדש מציג את השלבים לפי שמם: לחיצה על אחד לוקחת אותו ואת כל השלבים שמעליו ברשימה בבת אחת. הפעלה משותפת שומרת את כל השלבים.",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "תצוגות שרטוט",
   "Drafting view": "תצוגת שרטוט",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "תצוגת שרטוט חדשה: מרחב שרטוט משלה, נפרד מכל מפלס, לפרטים המשורטטים ביד",

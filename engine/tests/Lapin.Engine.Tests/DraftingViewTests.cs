@@ -10,7 +10,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Drafting views (forum topic 548 post #5, Revit's Drafting View; decision PLACEHOLDER-DRAFTVIEW): a drawing space of its own,
+/// Drafting views (forum topic 548 post #5, Revit's Drafting View; decision 3874): a drawing space of its own,
 /// apart from every level, for details drawn by hand; placed on a sheet like any view and printed by the engine. References stay
 /// drafting views flagged as such, apart from these.
 /// </summary>

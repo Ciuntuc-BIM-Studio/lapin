@@ -465,7 +465,7 @@ const core: LapinModule = {
         insetTool,
         // A detail of an area of the view, at a larger scale (forum topic 107): a view of its own, marked here with its number and sheet.
         splitTool('view.calloutTools', [calloutTool, calloutCircleTool, calloutPolygonTool]),
-        // A drawing space of its own, apart from every level, for details drawn by hand (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+        // A drawing space of its own, apart from every level, for details drawn by hand (forum topic 548, decision 3874).
         { id: 'view.drafting', label: 'Drafting view', icon: PencilRuler, tooltip: NEW_DRAFTING_VIEW_HINT, run: () => void newDraftingView(frontDiscipline()) },
       ] },
       { label: 'Cut', tools: [

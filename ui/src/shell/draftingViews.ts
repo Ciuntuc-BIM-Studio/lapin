@@ -1,5 +1,5 @@
 /**
- * Drafting views (forum topic 548 post #5, Revit's Drafting View; decision PLACEHOLDER-DRAFTVIEW): a drawing space of its own,
+ * Drafting views (forum topic 548 post #5, Revit's Drafting View; decision 3874): a drawing space of its own,
  * apart from every level, for details drawn by hand with the Draft and Annotate tools, placed on sheets like any view. Made from
  * the project browser's Drafting views (+) or View → Drafting view; opened in the drawing pane. References are drafting views too,
  * flagged as such: they stay under References and are not these.

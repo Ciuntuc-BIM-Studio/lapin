@@ -36,7 +36,7 @@ export const LO: Record<string, string> = {
   "Undo steps kept": "ຈຳນວນຂັ້ນຕອນຍົກເລີກທີ່ເກັບໄວ້",
   "All (no limit)": "ທັງໝົດ (ບໍ່ຈຳກັດ)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "ທັງໝົດເປັນຄ່າເລີ່ມຕົ້ນ: ທຸກການປ່ຽນແປງນັບແຕ່ເປີດໂຄງການສາມາດຍົກເລີກໄດ້. ຂີດຈຳກັດຈະຖິ້ມຂັ້ນຕອນທີ່ເກົ່າທີ່ສຸດທີ່ເກີນມັນ ແລະ ປົດປ່ອຍໜ່ວຍຄວາມຈຳທີ່ພວກມັນໃຊ້; ການປ່ຽນແປງຍັງຢູ່ໃນແບບຈຳລອງ. ລູກສອນຂ້າງ ຍົກເລີກ ແລະ ເຮັດຄືນ ສະແດງຂັ້ນຕອນຕາມຊື່: ຄລິກອັນໜຶ່ງຈະເອົາມັນ ແລະ ທຸກຂັ້ນຕອນທີ່ຢູ່ເທິງມັນໃນລາຍການພ້ອມກັນ. ເຊດຊັນທີ່ແບ່ງປັນເກັບທຸກຂັ້ນຕອນໄວ້.",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "ມຸມມອງແຕ້ມ",
   "Drafting view": "ມຸມມອງແຕ້ມ",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "ມຸມມອງແຕ້ມໃໝ່: ພື້ນທີ່ແຕ້ມຂອງມັນເອງ, ແຍກຈາກທຸກຊັ້ນ, ສຳລັບລາຍລະອຽດທີ່ແຕ້ມດ້ວຍມື",

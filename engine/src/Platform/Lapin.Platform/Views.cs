@@ -453,10 +453,10 @@ public static class Views
     /// <summary>A new drafting view's scale when none is asked for (a detail's).</summary>
     public const double DraftingScale = 20;
 
-    /// <summary>Whether a view is a drafting view of the user's own (decision PLACEHOLDER-DRAFTVIEW): drafting, not a reference.</summary>
+    /// <summary>Whether a view is a drafting view of the user's own (decision 3874): drafting, not a reference.</summary>
     public static bool IsDraftingView(Entity v) => v.Class == Class && v.Str("kind") == "drafting" && !ViewReferences.Is(v);
 
-    /// <summary>What was drawn or imported into a drafting view (a reference too) goes with it, in the same step (decision PLACEHOLDER-DRAFTVIEW).</summary>
+    /// <summary>What was drawn or imported into a drafting view (a reference too) goes with it, in the same step (decision 3874).</summary>
     sealed class DraftingDeletion : IDeletion
     {
         public bool Delete(ICommandContext ctx, string id)
@@ -2131,7 +2131,7 @@ public static class Views
                     break;
                 }
                 case "drafting":
-                    // A drafting view (forum topic 548, Revit's Drafting View; decision PLACEHOLDER-DRAFTVIEW): a drawing space of its own,
+                    // A drafting view (forum topic 548, Revit's Drafting View; decision 3874): a drawing space of its own,
                     // apart from every level, for details drawn by hand; 1:20 unless asked otherwise. Never a reference (those are made by
                     // reference.create), so a flag passed is not taken.
                     attrs["scale"] = Json.Number(a["scale"]) is { } ds && ds > 0 ? ds : DraftingScale;

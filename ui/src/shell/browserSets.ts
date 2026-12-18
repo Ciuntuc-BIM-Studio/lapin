@@ -12,7 +12,7 @@ import { productInfo } from '../platform/brand';
 
 /**
  * `site`: a site plan or a location plan, listed under the browser's Site rather than in the sets. `drafting`: a drafting view
- * (forum topic 548, decision PLACEHOLDER-DRAFTVIEW), a drawing space apart from every level; a reference, though drafting too,
+ * (forum topic 548, decision 3874), a drawing space apart from every level; a reference, though drafting too,
  * is listed under References and is not an item.
  */
 export type ItemKind = 'plan' | 'section' | 'elevation' | 'plane' | 'drafting' | '3d' | 'sheet' | 'schedule' | 'profile' | 'site';
@@ -96,7 +96,7 @@ export function paramsOf(node: NodeDto | null | undefined): Record<string, unkno
 const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
 const number = (v: unknown): number | null => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v)) ? Number(v) : null);
 
-/** Whether a view is a drafting view of the user's own (decision PLACEHOLDER-DRAFTVIEW): drafting, not a reference. */
+/** Whether a view is a drafting view of the user's own (decision 3874): drafting, not a reference. */
 export const isDraftingView = (n: NodeDto | null | undefined): boolean => !!n && n.type === 'LapinView' && n.props.kind === 'drafting' && n.props.reference !== true;
 
 /** A view, sheet or schedule entity as an item; null for any other entity. */

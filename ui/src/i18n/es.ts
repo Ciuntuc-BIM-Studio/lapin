@@ -36,7 +36,7 @@ export const ES: Record<string, string> = {
   "Undo steps kept": "Pasos de deshacer guardados",
   "All (no limit)": "Todos (sin límite)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "Todos por defecto: cualquier cambio desde que se abrió el proyecto se puede deshacer. Un límite descarta los pasos más antiguos que lo superan y libera la memoria que ocupan; los cambios se quedan en el modelo. La flecha junto a Deshacer y Rehacer lista los pasos por nombre: un clic en uno toma ese paso y todos los que están por encima en la lista a la vez. Una sesión compartida guarda todos los pasos.",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "Vistas de dibujo",
   "Drafting view": "Vista de dibujo",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "Una vista de dibujo nueva: un espacio de dibujo propio, aparte de todo nivel, para detalles dibujados a mano",

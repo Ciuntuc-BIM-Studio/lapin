@@ -34,7 +34,7 @@ export const TH: Record<string, string> = {
   "Undo steps kept": "จำนวนขั้นตอนเลิกทำที่เก็บไว้",
   "All (no limit)": "ทั้งหมด (ไม่จำกัด)",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "ทั้งหมดเป็นค่าเริ่มต้น: ทุกการเปลี่ยนแปลงตั้งแต่เปิดโครงการสามารถเลิกทำได้ ขีดจำกัดจะทิ้งขั้นตอนที่เก่าที่สุดที่เกินและคืนหน่วยความจำที่ใช้อยู่ การเปลี่ยนแปลงยังคงอยู่ในแบบจำลอง ลูกศรข้างเลิกทำและทำซ้ำแสดงขั้นตอนตามชื่อ: คลิกที่หนึ่งรายการจะทำขั้นตอนนั้นและทุกขั้นตอนที่อยู่เหนือในรายการพร้อมกัน เซสชันที่แชร์จะเก็บทุกขั้นตอน.",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "มุมมองเขียนแบบ",
   "Drafting view": "มุมมองเขียนแบบ",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "มุมมองเขียนแบบใหม่: พื้นที่เขียนแบบของตัวเอง แยกจากทุกชั้น สำหรับรายละเอียดที่เขียนด้วยมือ",

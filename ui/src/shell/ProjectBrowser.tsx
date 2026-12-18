@@ -370,7 +370,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                 : <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
             </Kind>
           )}
-          {/* Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW): drawings of their own, apart from every level; references are under References. */}
+          {/* Drafting views (forum topic 548, decision 3874): drawings of their own, apart from every level; references are under References. */}
           {segmentShowsKind(segment, 'drafting') && (set || of('drafting').length > 0) && <Kind id={`${id}:drafting`} icon={<PencilRuler size={13} />} label="Drafting views" list={of('drafting')}
             plus={set && <button type="button" className="icon mini" data-new-drafting-view title={NEW_DRAFTING_VIEW_HINT} onClick={() => void newDraftingView(discipline)}><Plus size={14} /></button>}>
             {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}

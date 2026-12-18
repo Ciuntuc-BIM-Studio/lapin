@@ -36,7 +36,7 @@ export const ZH: Record<string, string> = {
   "Undo steps kept": "保留的撤销步数",
   "All (no limit)": "全部（不限）",
   "All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.": "默认全部：自项目打开以来的每项更改都可撤销。设置上限后，超出的最早步骤会被丢弃并释放其占用的内存；更改仍保留在模型中。撤销和重做旁的箭头按名称列出步骤：单击其中一项，会一次完成该步骤及列表中其上方的所有步骤。共享会话保留所有步骤。",
-  // Drafting views (forum topic 548, decision PLACEHOLDER-DRAFTVIEW).
+  // Drafting views (forum topic 548, decision 3874).
   "Drafting views": "绘图视图",
   "Drafting view": "绘图视图",
   "A new drafting view: a drawing space of its own, apart from every level, for details drawn by hand": "新的绘图视图：独立的绘图空间，与所有楼层分开，用于手绘详图",

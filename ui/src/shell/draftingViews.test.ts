@@ -15,7 +15,7 @@ const reference = node('r1', 'LapinView', 'Survey', { kind: 'drafting', referenc
 const plan = node('p1', 'LapinView', 'Ground floor', { kind: 'plan', storeyId: 's' });
 const nodes = new Map([detail, reference, plan].map((n) => [n.id, n]));
 
-describe('drafting views in the project browser (forum topic 548, decision PLACEHOLDER-DRAFTVIEW)', () => {
+describe('drafting views in the project browser (forum topic 548, decision 3874)', () => {
   it('read a drafting view as an item of its own kind, and a reference as no item (it stays under References)', () => {
     expect(itemOf(detail)).toMatchObject({ kind: 'drafting', scale: 20, discipline: 'Architecture', storeyId: null });
     expect(itemOf(reference)).toBeNull();
