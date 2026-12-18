@@ -73,6 +73,17 @@ public static class IfcReclass
         return new(cls, pre, objectType);
     }
 
+    /// <summary>The class the user chose for an element, its own or its type's (<see cref="Resolved"/>); null: neither chose one.</summary>
+    public static string? ChosenClass(IModelView m, Entity e) => Resolved(m, e)?.Class;
+
+    /// <summary>
+    /// The IFC class an element is written as, one rule for every export (the IFC export's KindOf, the mesh exports, the layers by
+    /// IFC class): the class chosen for it or its type (<see cref="ChosenClass"/>), else the class it is classed as (<c>exportAs</c>,
+    /// a Studio solid's), else its own. A module's own kind (IIfcExportKind) is the IFC export's alone, before this.
+    /// </summary>
+    public static string WrittenClass(IModelView m, Entity e) =>
+        ChosenClass(m, e) ?? (e.Str("exportAs") is { Length: > 3 } x && x.StartsWith("Ifc", StringComparison.Ordinal) ? x : e.Class);
+
     /// <summary>The element class the entity is written as now, as the standard property sets apply to it (a type: its elements' class).</summary>
     public static string ClassFor(IServices services, IModelView m, Entity e)
     {

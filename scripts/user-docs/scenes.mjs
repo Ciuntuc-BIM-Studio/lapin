@@ -9127,6 +9127,22 @@ export const scenes = [
       await t.wait(800);
       t.expect(await t.page.locator('[data-mep-frame-devices] li').count() === 2, 'the box lists its two devices');
       await propsGroupShot(t, 'mep-frame-properties', 'mep');
+      // The IFC group (decision 3910): the box's type written as an outlet, its own predefined type, and a standard property of that class.
+      {
+        const typeId = (await t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('element.ifcClass', { id }), b1.id))?.type?.id;
+        t.expect(!!typeId, 'the box has a type that says its IFC class');
+        await t.cmd('element.setIfcClass', { ids: [typeId], class: 'IfcOutlet', predefinedType: 'POWEROUTLET' });
+        await t.cmd('element.setParam', { ids: [typeId], pset: 'Pset_OutletTypeCommon', name: 'NumberOfSockets', value: 2 });
+        await t.cmd('element.setIfcClass', { ids: [b1.id], predefinedType: 'DATAOUTLET' });
+        await select(t, typeId);
+        await t.wait(800);
+        await propsTab(t, 'data');
+        t.expect(await t.page.locator('aside.props [data-group=ifcClass]').count() === 1, 'Data / Info has the IFC group');
+        await propsGroupShot(t, 'mep-ifc-class', 'ifcClass', { maxHeight: 420 });
+        await propsGroupShot(t, 'mep-ifc-params', 'params', { maxHeight: 560 });
+        await propsTab(t, 'model');
+        await select(t, b1.id);
+      }
       await t.ui({ selection: null, selected: [] });
       await t.tool('mep.equipmentPlan');
       await t.wait(800);
