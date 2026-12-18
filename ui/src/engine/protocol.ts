@@ -91,7 +91,15 @@ export interface RenderItem {
   ghostReference?: boolean | null;
   /** Drawn as an instance of a shared mesh (docs/plan-instancing.md): its parts are the mesh's, placed by the matrix. */
   instance?: RenderInstance | null;
+  /** The edges the seams took away, with the neighbours that took them (GitHub #263): drawn again while those are hidden (joints3d.ts). */
+  joints?: RenderJoint[] | null;
 }
+
+/**
+ * Edges of a part (its index in the item's parts, a copy's in its mesh's) that the seams took away: its surface goes on there into
+ * the neighbours `by` (element ids). Six numbers a segment, in world coordinates. The 3D view draws them while every one of `by` is hidden.
+ */
+export interface RenderJoint { part: number; by: string[]; edges: Float32Array }
 
 /**
  * A shared mesh's placement: 12 numbers, the images of X, Y and Z and of the origin (p ↦ O + X·x + Y·y + Z·z). `element`: drawn

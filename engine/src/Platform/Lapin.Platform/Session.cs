@@ -1566,26 +1566,69 @@ public sealed partial class Session
         if (b.Geometry is not { } g || b.Bounds is not { } box || item.Parts is not { Count: > 0 } parts || parts.Count != g.Parts.Count) return item;
         if (!Seamed(_store.Get(id))) return item;
         var cls = _store.Get(id)?.Class ?? item.Type;
-        var near = new List<(Built Built, string Class)>();
-        foreach (var (nid, _) in grid.Near([box]))
-            if (nid != id && _built.TryGetValue(nid, out var nb) && nb.Geometry != null && Seamed(_store.Get(nid))) near.Add((nb, _store.Get(nid)?.Class ?? nb.Item?.Type ?? ""));
+        var near = SeamNeighbours(id, box, grid);
         if (near.Count == 0) return item;
         List<RenderPart>? trimmed = null;
+        List<RenderJoint>? joints = null;
         for (var i = 0; i < parts.Count; i++)
         {
-            var part = g.Parts[i];
-            if (part.Mesh != null || part.FaceCount > SeamedUpTo) continue;
-            var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
-            if (key == null || part.Bounds() is not { } pbox) continue;
-            var onward = new List<Seams.Plane>();
-            foreach (var (nb, ncls) in near)
-                foreach (var q in nb.Geometry!.Parts)
-                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(SeamPlanes(q.Solid));
-            if (onward.Count == 0) continue;
+            if (PartSeams(g.Parts[i], cls, near, keys) is not { } seams) continue;
+            var (kept, js) = seams;
             trimmed ??= [.. parts];
-            trimmed[i] = parts[i] with { Edges = Seams.Flat(Seams.Edges(part.Solid, onward)) };
+            trimmed[i] = parts[i] with { Edges = Seams.Flat(kept) };
+            AddJoints(i, js, near, ref joints);
         }
-        return trimmed == null ? item : item with { Parts = trimmed };
+        return trimmed == null ? item : item with { Parts = trimmed, Joints = joints };
+    }
+
+    /// <summary>The neighbours whose faces may take an element's edges away: those of the box grid near its box, built, seamed.</summary>
+    List<(string Id, Built Built, string Class)> SeamNeighbours(string id, (Vec3 Min, Vec3 Max) box, BoxGrid grid)
+    {
+        var near = new List<(string, Built, string)>();
+        foreach (var (nid, _) in grid.Near([box]))
+            if (nid != id && _built.TryGetValue(nid, out var nb) && nb.Geometry != null && Seamed(_store.Get(nid))) near.Add((nid, nb, _store.Get(nid)?.Class ?? nb.Item?.Type ?? ""));
+        return near;
+    }
+
+    /// <summary>
+    /// A part's edges as the seams leave them and the joints they take away, each joint's owners indices into <paramref name="near"/>;
+    /// null when no neighbour's part of its seam key touches it.
+    /// </summary>
+    (List<(Vec3 A, Vec3 B)> Kept, List<Seams.Joint> Joints)? PartSeams(GeometryPart part, string cls, List<(string Id, Built Built, string Class)> near, Dictionary<string, string?> keys)
+    {
+        if (part.Mesh != null || part.FaceCount > SeamedUpTo) return null;
+        var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
+        if (key == null || part.Bounds() is not { } pbox) return null;
+        var onward = new List<Seams.Plane>();
+        var owner = new List<int>();
+        for (var k = 0; k < near.Count; k++)
+        {
+            var (_, nb, ncls) = near[k];
+            foreach (var q in nb.Geometry!.Parts)
+                if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox))
+                {
+                    var planes = SeamPlanes(q.Solid);
+                    onward.AddRange(planes);
+                    for (var j = 0; j < planes.Count; j++) owner.Add(k);
+                }
+        }
+        if (onward.Count == 0) return null;
+        return Seams.EdgesAndJoints(part.Solid, onward, owner);
+    }
+
+    /// <summary>A part's joints as they travel: one <see cref="RenderJoint"/> per set of owners, its segments together.</summary>
+    static void AddJoints(int part, List<Seams.Joint> js, List<(string Id, Built Built, string Class)> near, ref List<RenderJoint>? into)
+    {
+        if (js.Count == 0) return;
+        var bySet = new Dictionary<string, (string[] By, List<(Vec3, Vec3)> Edges)>();
+        foreach (var j in js)
+        {
+            var setKey = string.Join(',', j.By);
+            if (!bySet.TryGetValue(setKey, out var e)) bySet[setKey] = e = (j.By.Select(k => near[k].Id).ToArray(), []);
+            e.Edges.Add((j.A, j.B));
+        }
+        into ??= [];
+        foreach (var (by, edges) in bySet.Values) into.Add(new RenderJoint(part, by, Seams.Flat(edges)));
     }
 
     /// <summary>A solid's faces ready for the seams, kept (or marked used, for the planes let go when the tuning says so).</summary>
@@ -1597,33 +1640,25 @@ public sealed partial class Session
     /// the parts a neighbour trims (<see cref="RenderInstance.Edges"/>, in its own frame), trimmed as any element's are
     /// (<see cref="Trimmed"/>), so a run of pieces or windows of one material, or a reveal going on into its wall's render, shows no
     /// joint where none showed (decision 2431: its faces stay the shared mesh's; before, such a copy was sent with parts of its own).
+    /// The joints taken away travel with the item, in world coordinates (<see cref="RenderItem.Joints"/>, GitHub #263).
     /// </summary>
     RenderItem SeamedCopy(string id, RenderItem item, ElementGeometry g, (Vec3 Min, Vec3 Max) box, Dictionary<string, string?> keys, BoxGrid grid)
     {
         var cls = _store.Get(id)?.Class ?? item.Type;
-        var near = new List<(Built Built, string Class)>();
-        foreach (var (nid, _) in grid.Near([box]))
-            if (nid != id && _built.TryGetValue(nid, out var nb) && nb.Geometry != null && Seamed(_store.Get(nid))) near.Add((nb, _store.Get(nid)?.Class ?? nb.Item?.Type ?? ""));
+        var near = SeamNeighbours(id, box, grid);
         if (near.Count == 0) return item;
         if (item.Instance is not { } inst || !_meshes.TryGetValue(inst.Mesh, out var shared) || shared.Mesh.Parts.Count != g.Parts.Count) return item;
         float[]?[]? edges = null;
+        List<RenderJoint>? joints = null;
         for (var i = 0; i < g.Parts.Count; i++)
         {
-            var part = g.Parts[i];
-            if (part.Mesh != null || part.FaceCount > SeamedUpTo) continue;
-            var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
-            if (key == null || part.Bounds() is not { } pbox) continue;
-            var onward = new List<Seams.Plane>();
-            foreach (var (nb, ncls) in near)
-                foreach (var q in nb.Geometry!.Parts)
-                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(SeamPlanes(q.Solid));
-            if (onward.Count == 0) continue;
-            var kept = Seams.Edges(part.Solid, onward);
-            if (kept.Count == Seams.Edges(part.Solid, []).Count) continue;
+            if (PartSeams(g.Parts[i], cls, near, keys) is not { } seams || seams.Joints.Count == 0) continue;
+            var (kept, js) = seams;
             // Its edges as the seams leave them, in the copy's own frame: the placement's inverse (a turn and a move) applied to each point.
             (edges ??= new float[]?[g.Parts.Count])[i] = Unplaced(Seams.Flat(kept), inst.Matrix);
+            AddJoints(i, js, near, ref joints);
         }
-        return edges == null ? item : item with { Instance = inst with { Edges = edges } };
+        return edges == null ? item : item with { Instance = inst with { Edges = edges }, Joints = joints };
     }
 
     /// <summary>World points (x y z …) taken into a copy's own frame: <paramref name="m"/> a turn and a move (12 numbers, decision 2406), so its inverse is its transpose.</summary>

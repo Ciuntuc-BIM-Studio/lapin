@@ -5,7 +5,7 @@
  */
 
 import { setMenuPick } from './menuPick';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { partLook, useLooks, type Look } from '../platform/looks';
 import { setSunlight, useSunlight } from '../platform/sunlight';
@@ -27,6 +27,7 @@ import { num, storeys as storeysOf } from '../engine/model';
 import { chipText, cutZ, settingOf } from './storeys3d';
 import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
+import { JointLayer, revealedJoints, withJoints, type JointSource } from './joints3d';
 import { setTool, useUi } from '../app/store';
 import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, type CycleSource } from './pickCycle';
 import { isPlatformItem, platformFace, PLATFORM_LINE_LIFT } from './platformPick';
@@ -816,9 +817,14 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
   /** The clipping planes: a section's shown in 3D, and the cut above the storeys shown; the renderer takes both. */
   const sectionClip = useRef<THREE.Plane[]>([]);
   const storeyClip = useRef<THREE.Plane[]>([]);
+  /** The joints the seams took away, drawn again where their neighbours are hidden (joints3d.ts, GitHub #263). */
+  const joints = useRef<JointLayer | null>(null);
+  const jointsDirty = useRef<() => void>(() => undefined);
   const applyClip = () => {
     const all = [...sectionClip.current, ...storeyClip.current];
     if (rendererRef.current) rendererRef.current.clippingPlanes = all;
+    // A neighbour the cut takes away wholly is hidden too.
+    jointsDirty.current();
     traceDirty.current();
     useClip3d.setState({ planes: all.map((p) => ({ normal: [p.normal.x, p.normal.y, p.normal.z], constant: p.constant })) });
   };
@@ -1422,6 +1428,9 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     const layer = new InstanceLayer(EDGES);
     s.add(layer.group);
     instances.current = layer;
+    const jointLayer = new JointLayer(EDGES);
+    s.add(jointLayer.lines);
+    joints.current = jointLayer;
     // The elements drawn merged (forum topic 391, decision 1206): a tower's tens of thousands of draws become a few hundred.
     // Merged on the page by default: measured on the tower, the merge's arithmetic is a tenth of its cost (the rest, gathering the
     // elements' state and making the batches, stays on the page), and sending the parts to a worker costs more than it saves.
@@ -3265,11 +3274,52 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     flatTextures(s, renderProfile === 'diagram');
     // The merged drawing follows: elements added or rebuilt merged a moment later, the others compared on the next frame.
     merged.current?.sync(live);
+    jointsDirty.current();
     boxDirty.current();
     traceDirty.current();
     invalidate.current();
     lastStyle.current = { deps, shown, selected, seen };
   }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion, cuttersShown]);
+  // The joints the seams took away (GitHub #263, decision 3916): drawn again where every neighbour that took one is hidden (a
+  // storey left out, a look, the cut taking it away wholly), so a wall over a hidden storey has its bottom edge, as the drawings.
+  // One small line set of their own, worked out when the elements, their looks or the cut change: the merged batches stay as they are.
+  const jointItems = useMemo(() => withJoints(render), [render]);
+  jointsDirty.current = () => {
+    const layer = joints.current;
+    if (!layer) return;
+    const t0 = performance.now();
+    const live = items.current;
+    const looksNow = useLooks.getState().looks;
+    const planes = rendererRef.current?.clippingPlanes ?? [];
+    const known = new Map<string, boolean>();
+    const hidden = (id: string): boolean => {
+      let h = known.get(id);
+      if (h === undefined) {
+        const e = live.get(id);
+        // Not drawn as an element: hidden by its look, or gone.
+        h = e ? !e.object.visible || clipped(e.item, planes) : !render.has(id) || !!looksNow[id]?.hidden;
+        known.set(id, h);
+      }
+      return h;
+    };
+    const sources: JointSource[] = [];
+    for (const whole of jointItems) {
+      if (!live.has(whole.nodeId) || hidden(whole.nodeId)) continue;
+      const parts = isCopy(whole) ? meshes.get(whole.instance!.mesh)?.parts : whole.parts;
+      const partLooks = looksNow[whole.nodeId]?.parts;
+      sources.push({
+        joints: whole.joints!,
+        shown: true,
+        partShown: (i) => {
+          const p = parts?.[i];
+          if (!p || (layers !== 'all' && p.hiddenBy?.includes(layers))) return false;
+          return !(p.key && partLooks && partLook(partLooks, p.key)?.hidden);
+        },
+      });
+    }
+    if (layer.set(revealedJoints(sources, hidden), visualStyle !== 'shaded')) invalidate.current();
+    layer.ms = performance.now() - t0;
+  };
   // The rooms' reflection probes again when the model or its looks change, not the selection (docs/plan-render.md, S3).
   useEffect(() => { probesDirty.current(); }, [render, meshes, layers, expansion, looks, visualStyle, capsShown, drafts3d, fineBodies.on, fineBodies.version]);
 
