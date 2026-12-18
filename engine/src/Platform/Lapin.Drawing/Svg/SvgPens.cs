@@ -5,7 +5,7 @@ using Lapin.Geometry;
 namespace Lapin.Drawing.Svg;
 
 /// <summary>
-/// Pictures that came as SVG drawn as vectors on a page (forum topic 562, decision PLACEHOLDER-SVG): each such picture's shapes
+/// Pictures that came as SVG drawn as vectors on a page (forum topic 562, decision 3875): each such picture's shapes
 /// laid on its corners as pens, after the pen that holds it, so the PDF prints them sharp at any size and the DXF has them as
 /// polylines and solid hatches. A picture whose SVG <see cref="SvgVectors"/> cannot draw keeps its raster picture.
 /// </summary>

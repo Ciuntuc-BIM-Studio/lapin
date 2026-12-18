@@ -8232,7 +8232,7 @@ export const ES: Record<string, string> = {
   "Above the block (when no item draws it)": "Encima del cajetín (cuando ningún elemento lo dibuja)",
   "Logo or image…": "Logotipo o imagen…",
   "Logo placed: drag it into position, then Finish sketch.": "Logotipo colocado: arrástralo a su sitio y pulsa Terminar boceto.",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "No se pudo leer el SVG.",
   "The SVG could not be drawn as a picture.": "No se pudo dibujar el SVG como imagen.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Haz clic en un campo para copiarlo y pégalo después en un texto (TEXT). Cada hoja lo rellena con su propio valor.",

@@ -8186,7 +8186,7 @@ export const RO: Record<string, string> = {
   "Above the block (when no item draws it)": "Deasupra casetei (când niciun element nu o desenează)",
   "Logo or image…": "Logo sau imagine…",
   "Logo placed: drag it into position, then Finish sketch.": "Logo plasat: trage-l la locul lui, apoi Termină schița.",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "SVG-ul nu a putut fi citit.",
   "The SVG could not be drawn as a picture.": "SVG-ul nu a putut fi desenat ca imagine.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Fă clic pe un câmp ca să îl copiezi, apoi lipește-l într-un text (TEXT). Fiecare coală îl completează cu valoarea ei.",

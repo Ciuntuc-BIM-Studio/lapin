@@ -32,7 +32,7 @@ public static partial class TitleBlocks
             if (bytes.Length == 0 || bytes.Length > Images.MaxBytes || Images.Sniff(bytes) is not { } sniffed || (mime.Length > 0 && sniffed != mime))
                 throw new CommandException("An image of the title block is not a PNG or a JPEG of at most 8 MB.");
             var attrs = new JsonObject { ["mime"] = sniffed, ["data"] = Convert.ToBase64String(bytes) };
-            // A vector logo's SVG (decision PLACEHOLDER-SVG) travels beside its picture, made safe again as it comes in.
+            // A vector logo's SVG (decision 3875) travels beside its picture, made safe again as it comes in.
             if ((string?)item["svg"] is { Length: > 0 } svg) attrs["svg"] = Images.CheckedSvg(svg);
             var image = new Entity(ctx.NewId(), Images.Class, (string?)item["name"] is { Length: > 0 } n ? n : "Logo", attrs);
             ctx.Add(image);

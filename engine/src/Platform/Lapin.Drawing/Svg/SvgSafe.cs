@@ -7,7 +7,7 @@ using System.Xml.Linq;
 namespace Lapin.Drawing.Svg;
 
 /// <summary>
-/// An SVG the user brings in (a vector logo, forum topic 562, decision PLACEHOLDER-SVG), made safe to keep, show and export:
+/// An SVG the user brings in (a vector logo, forum topic 562, decision 3875), made safe to keep, show and export:
 /// SVG is untrusted input, so only a list of drawing elements is kept (shapes, groups, defs, styles, gradients, clip paths,
 /// texts), a link only to the file itself (<c>#id</c>) or to a picture inside it (<c>data:image/png|jpeg;base64</c>); scripts,
 /// event attributes, animations, foreign objects and anything reaching outside the file go. No DTD is read and no entity

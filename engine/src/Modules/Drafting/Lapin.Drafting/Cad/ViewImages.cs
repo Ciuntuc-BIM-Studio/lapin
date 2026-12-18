@@ -124,7 +124,7 @@ public static class ViewImages
         r.Service<IElementPlacement>(new ImagePlacement());
 
         // A picture into a view: at a point, as wide as asked (its height by its pixels), half see-through. An SVG (forum topic
-        // 562, decision PLACEHOLDER-SVG) comes as its picture, a PNG the interface rasterised from it (`data`), and its text
+        // 562, decision 3875) comes as its picture, a PNG the interface rasterised from it (`data`), and its text
         // (`svg`), made safe and kept on the image: sheets show the picture, the PDF and the DXF draw the SVG as vectors.
         r.Command("placeImage", "Import image", (ctx, a) =>
         {
@@ -170,7 +170,7 @@ public static class ViewImages
             return new JsonObject { ["factor"] = k };
         });
 
-        // An SVG picked to import (forum topic 562, decision PLACEHOLDER-SVG): its text made safe and its own size (CSS pixels),
+        // An SVG picked to import (forum topic 562, decision 3875): its text made safe and its own size (CSS pixels),
         // for the interface to rasterise; by its bytes or, on the desktop, its path. Nothing else is read back: a file that is
         // not an SVG is refused.
         r.Query("svgSource", (q, a) =>

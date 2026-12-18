@@ -7777,7 +7777,7 @@ export const PT_PT: Record<string, string> = {
   "Above the block (when no item draws it)": "Acima do carimbo (quando nenhum item o desenha)",
   "Logo or image…": "Logotipo ou imagem…",
   "Logo placed: drag it into position, then Finish sketch.": "Logótipo colocado: arraste-o para o sítio e depois Terminar esboço.",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "Não foi possível ler o SVG.",
   "The SVG could not be drawn as a picture.": "Não foi possível desenhar o SVG como imagem.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Clique em um campo para copiá-lo e depois cole-o em um texto (TEXT). Cada folha o preenche com o seu próprio valor.",

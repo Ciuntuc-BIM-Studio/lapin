@@ -26,7 +26,7 @@ describe('importLogo', () => {
     expect(execute).toHaveBeenCalledWith('drafting.placeImage', expect.objectContaining({ name: 'logo.png', viewId: 'view1', width: 0.03, opacity: 1 }));
   });
 
-  it('places an SVG as its safe text and a picture made at 600 dpi for its width on paper (decision PLACEHOLDER-SVG)', async () => {
+  it('places an SVG as its safe text and a picture made at 600 dpi for its width on paper (decision 3875)', async () => {
     const { importLogo } = await import('./files');
     const { execute, query } = await import('./session');
     const { rasteriseSvg } = await import('./svgRaster');

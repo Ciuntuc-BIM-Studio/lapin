@@ -635,7 +635,7 @@ export async function importTrace(): Promise<void> {
 }
 
 /**
- * An SVG picked to place as a picture (forum topic 562, decision PLACEHOLDER-SVG): the engine reads it and makes it safe
+ * An SVG picked to place as a picture (forum topic 562, decision 3875): the engine reads it and makes it safe
  * (`drafting.svgSource`), the browser rasterises the safe text into a PNG at 600 dpi for `paperMm` millimetres of paper
  * (svgRaster.ts); both go to `drafting.placeImage`, the PNG as the picture, the SVG kept beside it for the PDF and DXF.
  */
@@ -650,7 +650,7 @@ export async function svgImageArgs(file: { name: string; path?: string; data?: s
 /**
  * The title block editor's "Logo or image…" (forum topic 562): a PNG, a JPEG or an SVG picked, then put on the board as an opaque
  * picture in the bottom-left corner, `width` metres wide (paper mm / 1000). Finish sketch keeps it as the template's image
- * item. The button used to open the trace dialog with no file picked, which draws nothing. An SVG (decision PLACEHOLDER-SVG)
+ * item. The button used to open the trace dialog with no file picked, which draws nothing. An SVG (decision 3875)
  * comes with its picture made at print resolution for that width, and prints as vectors.
  */
 export async function importLogo(viewId: string, width = 0.03): Promise<string | null> {

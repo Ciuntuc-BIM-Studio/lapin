@@ -12700,7 +12700,7 @@ export const EL: Record<string, string> = {
   'Above the block (when no item draws it)': 'Πάνω από το πλαίσιο τίτλου (όταν κανένα στοιχείο δεν το σχεδιάζει)',
   'Logo or image…': 'Λογότυπο ή εικόνα…',
   'Logo placed: drag it into position, then Finish sketch.': 'Το λογότυπο τοποθετήθηκε: σύρετέ το στη θέση του και μετά πατήστε Ολοκλήρωση σκίτσου.',
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "Δεν ήταν δυνατή η ανάγνωση του SVG.",
   "The SVG could not be drawn as a picture.": "Δεν ήταν δυνατή η σχεδίαση του SVG ως εικόνας.",
   'Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.': 'Κάντε κλικ σε ένα πεδίο για να το αντιγράψετε και μετά επικολλήστε το σε ένα κείμενο (TEXT). Κάθε φύλλο το συμπληρώνει με τη δική του τιμή.',

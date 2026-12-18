@@ -1,5 +1,5 @@
 /**
- * SVG pictures (a vector logo, forum topic 562, decision PLACEHOLDER-SVG). The engine makes the SVG safe (no script, no event
+ * SVG pictures (a vector logo, forum topic 562, decision 3875). The engine makes the SVG safe (no script, no event
  * attribute, nothing reaching outside the file: `drafting.svgSource`) and keeps it on the image; the interface rasterises the
  * safe text with the browser's own SVG renderer (an <img> drawn on a canvas: no library, and an SVG shown as an image never runs
  * scripts or loads anything) into a PNG at print resolution, which the screen and sheets show. The PDF and the DXF draw the SVG

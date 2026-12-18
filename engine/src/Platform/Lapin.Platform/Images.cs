@@ -72,7 +72,7 @@ public static class Images
     }
 
     /// <summary>
-    /// An SVG's text made safe to keep (forum topic 562, decision PLACEHOLDER-SVG; <see cref="Lapin.Drawing.Svg.SvgSafe"/>):
+    /// An SVG's text made safe to keep (forum topic 562, decision 3875; <see cref="Lapin.Drawing.Svg.SvgSafe"/>):
     /// an image holds it as <c>svg</c> beside its picture (<c>data</c>, a PNG the interface rasterised from it at print
     /// resolution), so the PDF and the DXF draw it as vectors and an exported title block carries it.
     /// </summary>

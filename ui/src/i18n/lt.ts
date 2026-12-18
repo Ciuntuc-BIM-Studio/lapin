@@ -14169,7 +14169,7 @@ export const LT: Record<string, string> = {
   "Above the block (when no item draws it)": "Virš spaudo (kai jo nebraižo joks elementas)",
   "Logo or image…": "Logotipas arba vaizdas…",
   "Logo placed: drag it into position, then Finish sketch.": "Logotipas padėtas: nuvilkite jį į vietą, tada spauskite Baigti eskizą.",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "Nepavyko perskaityti SVG.",
   "The SVG could not be drawn as a picture.": "Nepavyko nupiešti SVG kaip paveikslėlio.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Spustelėkite lauką, kad jį nukopijuotumėte, tada įklijuokite į tekstą (TEXT). Kiekvienas lapas jį užpildo savo reikšme.",

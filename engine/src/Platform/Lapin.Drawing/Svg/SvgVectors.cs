@@ -16,7 +16,7 @@ public sealed record SvgShape(IReadOnlyList<SvgSubpath> Subpaths, string? Fill, 
 public sealed record SvgDrawing(double W, double H, IReadOnlyList<SvgShape> Shapes);
 
 /// <summary>
-/// An SVG read as vectors for the PDF and the DXF (forum topic 562, decision PLACEHOLDER-SVG), after the SVG 1.1 specification,
+/// An SVG read as vectors for the PDF and the DXF (forum topic 562, decision 3875), after the SVG 1.1 specification,
 /// with no library: the shapes (path, rect, circle, ellipse, line, polyline, polygon), groups and their transforms, <c>use</c> of
 /// the file's own elements, flat fills and strokes with their opacities, from presentation attributes, <c>style</c> and simple
 /// style sheets (<c>tag</c>, <c>.class</c>, <c>#id</c>). What it cannot draw faithfully (text, gradients, patterns, pictures,

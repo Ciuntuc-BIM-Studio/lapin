@@ -8227,7 +8227,7 @@ export const DA: Record<string, string> = {
   "Above the block (when no item draws it)": "Over blokken (når intet element tegner den)",
   "Logo or image…": "Logo eller billede…",
   "Logo placed: drag it into position, then Finish sketch.": "Logo placeret: træk det på plads, og vælg derefter Afslut skitse.",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "SVG-filen kunne ikke læses.",
   "The SVG could not be drawn as a picture.": "SVG-filen kunne ikke tegnes som et billede.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Klik på et felt for at kopiere det, og indsæt det derefter i en tekst (TEXT). Hvert ark udfylder det med sin egen værdi.",

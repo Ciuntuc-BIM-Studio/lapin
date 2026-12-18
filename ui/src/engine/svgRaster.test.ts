@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SVG_MAX_PIXELS, SVG_MAX_PX, SVG_MIN_PX, isSvgName, sizedSvg, svgRasterSize } from './svgRaster';
 
-// SVG pictures (forum topic 562, decision PLACEHOLDER-SVG): rasterised by the browser at print resolution for their size on paper.
+// SVG pictures (forum topic 562, decision 3875): rasterised by the browser at print resolution for their size on paper.
 describe('svgRasterSize', () => {
   it('makes 600 dpi at the size on paper, in the SVG’s proportions', () => {
     // 40 mm wide: 945 px; a 2 : 1 logo, half as high.

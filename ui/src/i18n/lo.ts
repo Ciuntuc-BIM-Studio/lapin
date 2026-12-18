@@ -8286,7 +8286,7 @@ export const LO: Record<string, string> = {
   "Above the block (when no item draws it)": "ຢູ່ເໜືອບລັອກ (ເມື່ອບໍ່ມີລາຍການໃດແຕ້ມມັນ)",
   "Logo or image…": "ໂລໂກ້ ຫຼື ຮູບ…",
   "Logo placed: drag it into position, then Finish sketch.": "ວາງໂລໂກ້ແລ້ວ: ລາກໄປຕຳແໜ່ງ ແລ້ວກົດ ສໍາເລັດຮ່າງ.",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "ບໍ່ສາມາດອ່ານ SVG ໄດ້.",
   "The SVG could not be drawn as a picture.": "ບໍ່ສາມາດແຕ້ມ SVG ເປັນຮູບໄດ້.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "ຄລິກຊ່ອງຂໍ້ມູນເພື່ອສຳເນົາ ແລ້ວວາງໃສ່ຂໍ້ຄວາມ (TEXT). ແຕ່ລະແຜ່ນຕື່ມມັນດ້ວຍຄ່າຂອງຕົນເອງ.",

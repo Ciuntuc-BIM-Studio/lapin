@@ -70,7 +70,7 @@ export function ImportTraceDialog() {
         made = r.groupId;
         if (made) useUi.setState({ selected: [made], selection: made });
       } else {
-        // An SVG (decision PLACEHOLDER-SVG): its picture made at print resolution for its width on paper at the view's scale.
+        // An SVG (decision 3875): its picture made at print resolution for its width on paper at the view's scale.
         const w = num(width, 10);
         const scaleN = typeof view?.props.scale === 'number' && view.props.scale > 0 ? view.props.scale : 100;
         const args = isSvgName(file.name) ? await svgImageArgs(file, (w * 1000) / scaleN) : file;

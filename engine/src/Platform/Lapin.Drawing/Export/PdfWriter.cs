@@ -23,7 +23,7 @@ public static class PdfWriter
     /// <summary>
     /// The pages; <paramref name="image"/> gives a picture's file (PNG or JPEG) by its id, and a picture without one is left out;
     /// <paramref name="info"/>, the document's title and author in its Info and its bookmarks (a document's headings), none when null;
-    /// <paramref name="svg"/> gives a picture's SVG by its id (decision PLACEHOLDER-SVG): one it can draw is printed as vectors
+    /// <paramref name="svg"/> gives a picture's SVG by its id (decision 3875): one it can draw is printed as vectors
     /// instead of its raster (<see cref="Svg.SvgPens"/>).
     /// </summary>
     public static byte[] Write(IReadOnlyList<PaperPage> pages, Func<string, byte[]?>? image = null, PdfInfo? info = null, Func<string, string?>? svg = null)

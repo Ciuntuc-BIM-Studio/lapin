@@ -14155,7 +14155,7 @@ export const RU: Record<string, string> = {
   "Above the block (when no item draws it)": "Над основной надписью (если её не рисует ни один элемент)",
   "Logo or image…": "Логотип или изображение…",
   "Logo placed: drag it into position, then Finish sketch.": "Логотип размещён: перетащите его на место, затем нажмите «Завершить эскиз».",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "Не удалось прочитать SVG.",
   "The SVG could not be drawn as a picture.": "Не удалось нарисовать SVG как изображение.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Щёлкните поле, чтобы скопировать его, затем вставьте в текст (TEXT). Каждый лист заполняет его своим значением.",

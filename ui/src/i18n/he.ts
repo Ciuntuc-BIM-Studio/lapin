@@ -14229,7 +14229,7 @@ export const HE: Record<string, string> = {
   "Above the block (when no item draws it)": "מעל הטבלה (כשאף פריט אינו משרטט אותה)",
   "Logo or image…": "לוגו או תמונה…",
   "Logo placed: drag it into position, then Finish sketch.": "הלוגו הונח: גרור אותו למקומו ואז לחץ על סיום סקיצה.",
-  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  // SVG pictures (forum topic 562, decision 3875).
   "The SVG could not be read.": "לא ניתן היה לקרוא את קובץ ה-SVG.",
   "The SVG could not be drawn as a picture.": "לא ניתן היה לצייר את ה-SVG כתמונה.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "לחץ על שדה כדי להעתיק אותו, ואז הדבק אותו בטקסט (TEXT). כל גיליון ממלא אותו בערך שלו.",

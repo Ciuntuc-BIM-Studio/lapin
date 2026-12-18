@@ -13,7 +13,7 @@ using ViewImages = Lapin.Drafting.Cad.ViewImages;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// SVG images (a vector logo in a title block, forum topic 562, decision PLACEHOLDER-SVG): an SVG is recognised, made safe
+/// SVG images (a vector logo in a title block, forum topic 562, decision 3875): an SVG is recognised, made safe
 /// (no script, no event attribute, nothing reaching outside the file; capped), kept on its image beside the PNG the interface
 /// rasterised from it, saved with the project and carried by an exported title block; one without its picture is refused.
 /// </summary>
