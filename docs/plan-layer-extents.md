@@ -116,7 +116,26 @@ others** — and **Add a layer extent** (the first free place, 2 cm past). Each 
 - Edit layers is reachable only from Architecture → Edit layers: the reply points to it.
 
 
-## Proposed: a layer past a wall's faces (forum topic 508, Leo9idas, 14.12.2026; decision 3709)
+## A layer past a wall's faces (forum topic 508, Leo9idas, 14.12.2026; decision 3709; stage 1 built, decision PLACEHOLDER-LAYERPROJ)
+
+**Stage 1, built (18.12.2026).** `edge: "exterior" | "interior"`, positive only, never cutting, on the type or the wall, the
+outermost layer with a thickness on that side only; straight, plumb walls of one thickness (`WallFaceExtents.Unsupported`).
+`Walls.AddFacePieces` builds the piece: the strip between the face and the face moved by the offset, cut at each end — free:
+square where the layer ends; joined (L, node): on the line from the corner of the two faces to where the two outer lines meet,
+each face moved by its own projection at that height (`WallFaceExtents.Of` of the neighbour), so two projections mitre and one
+stops flush with a wall that does not project — and, for the walls meeting its run on that side (a T's stem; both at a crossing),
+less the slab between their outer lines (the stem's projections included; at a crossing only the relating wall's is stopped by
+the other's projections). Built in heights where a neighbour's projection starts or stops, in the layer's pieces in height, cut
+by the roof, the bodies under it and the top planes widened past the faces, and by the openings' voids made through the widened
+frame (`Openings.Cutter`); recesses leave it whole. The IFC void (`Openings.CutterIn`) reaches past the faces by
+`WallFaceExtents.Reach`. Joined to its layer (`LayerExtents.AddJoined`), and in plan merged into the layer's cut outline when they
+share the face edge (`WallFaceExtents.Merged`; a separate outline otherwise). The faces' readers keep the bands: rooms, hosted
+elements, dimensions, snaps, finishes and sweeps do not see the projection, which is what a cap should do. Tests:
+`LayerFaceExtentTests`. Left: negative offsets (a recessed finish), a layer outermost only by its height range (the design below),
+curved and leaning walls, face grips in Edit layers, walls touching the projection without a join, and the decision on IFC parts
+(`IfcBuildingElementPart`) if a receiving tool needs the projection apart.
+
+### The design and the risks (16.12.2026, decision 3709)
 
 The ask: a wall type whose layer projects past the wall's faces (a coping over a thinner wall, a plinth, projecting
 cladding, a recessed finish), as AutoCAD Architecture's signed *edge offset* per component does, priority settling the

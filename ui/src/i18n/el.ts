@@ -12,6 +12,7 @@ export const EL: Record<string, string> = {
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "Επιστροφή στο πλησιέστερο",
   "Drag: measure to another element or grid axis": "Σύρετε: μέτρηση ως άλλο στοιχείο ή άξονα κανάβου",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "Πέρα από μια όψη: μόνο η εξωτερικότερη στρώση, σε ευθύ τοίχο· ενώνεται φαλτσογωνιά στις γωνίες, σταματά στους τοίχους που καταλήγουν σε αυτόν και τα ανοίγματα την κόβουν.",
   "built-in": "ενσωματωμένο",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Ένα στυλ που παρέχει το Lapin. Όταν αποθηκευτεί, γίνεται δικό του αντίγραφο του έργου με το ίδιο όνομα, που υπερισχύει· αλλάξτε το εκεί ή αποθηκεύστε το με άλλο όνομα.",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).

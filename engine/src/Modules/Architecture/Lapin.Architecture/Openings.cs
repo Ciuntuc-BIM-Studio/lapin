@@ -654,6 +654,8 @@ public static class Openings
     {
         var f = FrameOf(m, wall, p.Along);
         if (PathCurve.Of(wall) is { IsArc: true } c) return ArcCutter(c, f.Base, f.YMin, f.YMax, p);
+        // Through the layers past the faces too (decision PLACEHOLDER-LAYERPROJ), so IFC's void cuts them as the body is cut.
+        if (WallFaceExtents.Reach(wall, m) is var (lo, hi) && lo + hi > 1e-9) f = f with { YMin = f.YMin - lo, YMax = f.YMax + hi };
         // A leaning wall's hole leans with it (plan-wall-lean-taper, L1), as its body is cut.
         return WallLean.Leaned(m, wall, Cutter(f, p));
     }

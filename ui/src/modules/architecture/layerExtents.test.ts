@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeSteps, extentsOf, newExtent, setArgs } from './layerExtents';
+import { changeSteps, extentsOf, newExtent, outermostLayer, setArgs, toEdge } from './layerExtents';
 
 const layers = [{ material: 'm1', thickness: 0.015 }, { material: 'm2', thickness: 0 }, { material: 'm3', thickness: 0.25, core: true }];
 
@@ -28,5 +28,15 @@ describe('layer extents (forum topic 89)', () => {
     expect(newExtent(true, layers, [{ layer: 0, edge: 'bottom', offset: 0.02 }])).toEqual({ layer: 0, edge: 'top', offset: 0.02 });
     expect(newExtent(false, layers, [{ layer: 0, edge: 'outline', offset: 0.02 }])).toEqual({ layer: 2, edge: 'outline', offset: 0.02 });
     expect(newExtent(false, [layers[1]], [])).toBeNull();
+  });
+
+  it('moves an extent to a face on the outermost layer there, past it (forum topic 508)', () => {
+    const three = [...layers, { material: 'm1', thickness: 0.015 }];
+    expect(outermostLayer(three, 'exterior')).toBe(0);
+    expect(outermostLayer(three, 'interior')).toBe(3);
+    expect(outermostLayer([layers[1]], 'exterior')).toBeNull();
+    expect(toEdge({ layer: 2, edge: 'bottom', offset: -0.05, cuts: true }, 'interior', three)).toEqual({ layer: 3, edge: 'interior', offset: 0.02 });
+    expect(toEdge({ layer: 2, edge: 'top', offset: 0.04 }, 'exterior', three)).toEqual({ layer: 0, edge: 'exterior', offset: 0.04 });
+    expect(toEdge({ layer: 0, edge: 'exterior', offset: 0.04 }, 'top', three)).toEqual({ layer: 0, edge: 'top', offset: 0.04 });
   });
 });

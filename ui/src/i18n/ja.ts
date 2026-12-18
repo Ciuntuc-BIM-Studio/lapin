@@ -4418,6 +4418,7 @@ export const JA: Record<string, string> = {
   "Take the extent away": "範囲を削除",
   "Which edge of the outline, numbered from its first corner": "輪郭のどの端か（最初の角から数えた番号）",
   "Cuts others": "他を切断",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "面の外へ：最も外側の層のみ、直線の壁で。角では留め継ぎになり、この壁で終わる壁で止まり、開口部で切り取られます。",
   "Layer extent": "層の範囲",
   "Clear layer extents": "層の範囲をクリア",
   "Walls and floors": "壁と床",

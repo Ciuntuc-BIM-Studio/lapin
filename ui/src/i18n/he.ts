@@ -4311,6 +4311,7 @@ export const HE: Record<string, string> = {
   "Take the extent away": "הסר את ההיקף",
   "Which edge of the outline, numbered from its first corner": "איזה קצה של המתאר, ממוספר מהפינה הראשונה שלו",
   "Cuts others": "חותך אחרים",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "מעבר לפנים: רק השכבה החיצונית ביותר, בקיר ישר; היא מתחברת בחיבור אלכסוני בפינות, נעצרת בקירות המסתיימים בה, ופתחים חותכים אותה.",
   "Layer extent": "היקף שכבה",
   "Clear layer extents": "נקה היקפי שכבות",
   "Walls and floors": "קירות ורצפות",

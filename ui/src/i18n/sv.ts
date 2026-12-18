@@ -4316,6 +4316,7 @@ export const SV: Record<string, string> = {
   "Take the extent away": "Ta bort utsträckningen",
   "Which edge of the outline, numbered from its first corner": "Vilken kant av konturen, numrerad från dess första hörn",
   "Cuts others": "Skär andra",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "Förbi en sida: bara det yttersta skiktet, på en rak vägg; det geras i hörn, slutar vid väggar som ansluter mot den, och öppningar skär det.",
   "Layer extent": "Skiktutsträckning",
   "Clear layer extents": "Rensa skiktutsträckningar",
   "Walls and floors": "Väggar och bjälklag",

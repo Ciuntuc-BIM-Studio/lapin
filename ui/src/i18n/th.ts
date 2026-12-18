@@ -4316,6 +4316,7 @@ export const TH: Record<string, string> = {
   "Take the extent away": "เอาขอบเขตออก",
   "Which edge of the outline, numbered from its first corner": "ขอบใดของเส้นขอบ นับจากมุมแรก",
   "Cuts others": "ตัดองค์ประกอบอื่น",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "เลยผิวผนัง: เฉพาะชั้นนอกสุด บนผนังตรง; ต่อมุมแบบเฉียงที่มุม หยุดที่ผนังที่มาชนกับมัน และช่องเปิดจะตัดผ่าน.",
   "Layer extent": "ขอบเขตของชั้นวัสดุ",
   "Clear layer extents": "ล้างขอบเขตของชั้นวัสดุ",
   "Walls and floors": "ผนังและพื้น",

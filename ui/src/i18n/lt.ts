@@ -4322,6 +4322,7 @@ export const LT: Record<string, string> = {
   "Take the extent away": "Pašalinti pratęsimą",
   "Which edge of the outline, numbered from its first corner": "Kuri kontūro kraštinė, numeruojant nuo pirmojo kampo",
   "Cuts others": "Kerta kitus",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "Už paviršiaus: tik išoriausias sluoksnis, ant tiesios sienos; kampuose jungiamas įstrižai, sustoja prie į ją atsiremiančių sienų, o angos jį perkerta.",
   "Layer extent": "Sluoksnio pratęsimas",
   "Clear layer extents": "Išvalyti sluoksnių pratęsimus",
   "Walls and floors": "Sienos ir perdangos",

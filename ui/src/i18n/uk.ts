@@ -4301,6 +4301,7 @@ export const UK: Record<string, string> = {
   "Take the extent away": "Прибрати виступ",
   "Which edge of the outline, numbered from its first corner": "Який край контуру, нумерація від його першого кута",
   "Cuts others": "Розрізає інші",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "За гранню: лише крайній шар, на прямій стіні; на кутах з'єднується на вус, зупиняється біля стін, що примикають до неї, і отвори його прорізають.",
   "Layer extent": "Виступ шару",
   "Clear layer extents": "Очистити виступи шарів",
   "Walls and floors": "Стіни та перекриття",

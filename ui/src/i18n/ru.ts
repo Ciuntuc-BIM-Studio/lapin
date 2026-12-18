@@ -4301,6 +4301,7 @@ export const RU: Record<string, string> = {
   "Take the extent away": "Убрать выступ",
   "Which edge of the outline, numbered from its first corner": "Какая кромка контура, нумерация от его первого угла",
   "Cuts others": "Режет другие",
+  "Past a face: the outermost layer only, on a straight wall; it mitres at corners, stops at walls ending on it, and openings cut it.": "За гранью: только крайний слой, на прямой стене; на углах соединяется на ус, останавливается у стен, примыкающих к ней, и проёмы его прорезают.",
   "Layer extent": "Выступ слоя",
   "Clear layer extents": "Очистить выступы слоёв",
   "Walls and floors": "Стены и перекрытия",
