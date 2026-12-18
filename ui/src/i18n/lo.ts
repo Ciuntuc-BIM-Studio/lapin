@@ -202,6 +202,11 @@ export const LO: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "ຍົກເລີກລິ້ງ: ລິ້ງຫາຍໄປ; ໄຟລ໌ຄົງເດີມ",
   "Links…": "ລິ້ງ…",
   "Group visibility": "ການເບິ່ງເຫັນກຸ່ມ",
+  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  "Lock view between plans": "ລັອກມຸມມອງລະຫວ່າງແປນ",
+  "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "ເມື່ອປ່ຽນຈາກແປນໜຶ່ງໄປອີກແປນໜຶ່ງ (ຊັ້ນອື່ນ ຫຼື ແປນອື່ນຂອງຊັ້ນດຽວກັນ) ຈຸດເດີມຂອງອາຄານຈະຢູ່ກາງໜ້າຈໍດ້ວຍການຊູມເທົ່າເດີມ. ຮູບຕັດ, ຮູບດ້ານ, ມຸມມອງແຕ້ມແບບ, ແຜ່ນງານ ແລະ 3D ຍັງຮັກສາກ້ອງຂອງຕົນເອງ. ແຖບຂອງແປນຈະສະແດງ ລັອກແລ້ວ; ກົດມັນເພື່ອໃຫ້ແປນນັ້ນຮັກສາມຸມມອງຂອງຕົນເອງ (ແປນລາຍລະອຽດ). ປິດເປັນຄ່າເລີ່ມຕົ້ນ: ແຕ່ລະແປນກັບມາຕາມທີ່ປະໄວ້.",
+  "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "ການລັອກມຸມມອງລະຫວ່າງແປນເປີດຢູ່: ແປນນີ້ຮັກສາການຊູມ ແລະ ຕຳແໜ່ງຂອງຕົນເອງ (ແປນລາຍລະອຽດ)",
+  "Own view": "ມຸມມອງຂອງຕົນເອງ",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "ລາກເພື່ອຍ້າຍອົງປະກອບໂດຍບໍ່ຕ້ອງເລືອກກ່ອນ",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "ໃນແປນ, ໜ້າຕັດ, ດ້ານໜ້າ ແລະ ມຸມມອງແຕ້ມ: ກົດໃສ່ອົງປະກອບ (ລວມທັງພື້ນທີ່ຖົມສີ, ລາຍແຮັດ ຫຼື ຂໍ້ຄວາມ) ແລ້ວລາກ, ມັນຈະຖືກເລືອກ ແລະ ຍ້າຍໃນການເຄື່ອນໄຫວດຽວ ຄືກັບໃນ Vectorworks. ການກົດໃສ່ບ່ອນຫວ່າງຍັງເລີ່ມປ່ອງເລືອກຢູ່, Shift ແລະ Alt ຮັກສາໜ້າທີ່ເດີມ, Ctrl ຫຼື Cmd ຕອນລາກແມ່ນການສຳເນົາ, ແລະ ຈັບຂອງອົງປະກອບທີ່ເລືອກເຮັດວຽກຄືເກົ່າ. ປິດຄືຄ່າເລີ່ມຕົ້ນ; ແບບ Revit ເຮັດແບບນີ້ສະເໝີ.",

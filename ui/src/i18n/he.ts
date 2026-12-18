@@ -216,6 +216,11 @@ export const HE: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "בטל קישור: הקישור נעלם; הקובץ נשאר כפי שהוא",
   "Links…": "קישורים…",
   "Group visibility": "נראות הקבוצה",
+  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  "Lock view between plans": "נעילת התצוגה בין תוכניות",
+  "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "במעבר מתוכנית אחת לאחרת (קומה אחרת או תוכנית אחרת של אותה קומה) אותה נקודה של הבניין נשארת במרכז המסך באותו זום. חתכים, חזיתות, תצוגות שרטוט, גיליונות ותלת־ממד שומרים על המצלמה שלהם. סרגל התוכנית מציג אז נעול; לחיצה עליו גורמת לתוכנית לשמור על תצוגה משלה (תוכנית פרט). כבוי כברירת מחדל: כל תוכנית חוזרת כפי שהושארה.",
+  "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "נעילת התצוגה בין תוכניות פעילה: תוכנית זו שומרת על הזום והמיקום שלה (תוכנית פרט)",
+  "Own view": "תצוגה עצמית",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "גרירה מזיזה רכיב בלי לבחור אותו קודם",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "בתוכניות, חתכים, חזיתות ותצוגות שרטוט: לחצו על רכיב (כולל אזור מלא, קווקוו או טקסט) וגררו, והוא נבחר ומוזז בתנועה אחת, כמו ב־Vectorworks. לחיצה על מקום ריק עדיין פותחת חלון בחירה, Shift ו־Alt שומרים על משמעותם, Ctrl או Cmd בזמן הגרירה מעתיקים, והידיות של רכיב שנבחר פועלות כמקודם. כבוי כברירת מחדל; הסגנון דמוי Revit עושה זאת תמיד.",

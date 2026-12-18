@@ -67,7 +67,7 @@ import { DrawingLayer } from './DrawingLayer';
 import { PlanOverlays } from './PlanOverlays';
 import { useShallow } from 'zustand/react/shallow';
 import { useDisplay } from '../app/display';
-import { gridSnapStep, gridStepAt, useGridScale, usePrefs } from '../app/prefs';
+import { gridSnapStep, gridStepAt, setPrefs, useGridScale, usePrefs } from '../app/prefs';
 import { exportFile, planFileName } from '../engine/files';
 import { planViewAttr } from './planMapping';
 import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth, viewTrueNorth } from '../app/location';
@@ -100,7 +100,7 @@ import { takeCompound } from './cad/snapCompound';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import type { Shape } from './cad/shapes';
-import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
+import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, lockedView, noteLockSource, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
@@ -271,7 +271,7 @@ export function PlanView() {
   // The view held is the key's only once it was recalled or framed for it: another plan's framing (a new plan view
   // opened from one zoomed in, 318 %) is never remembered as this one's (decision 399).
   const viewKey = useRef<string | null>(recall<View>(key) ? key : null);
-  useEffect(() => { if (viewKey.current === key) remember(key, view); }, [key, view]);
+  useEffect(() => { if (viewKey.current === key) { remember(key, view); noteLockSource(key, view, usePrefs.getState().lockPlanOptOut); } }, [key, view]);
   /** A zoom the user can come back from (ZP). */
   const go = useLeanCallback((v: View) => { setView((old) => { pushHistory(key, old); return v; }); }, [key]);
 
@@ -437,6 +437,9 @@ export function PlanView() {
     if (!measured) return;
     const r = recall<View>(key);
     viewKey.current = key;
+    // Lock view between plans: the last plan's centre and zoom, over a remembered view (decision PLACEHOLDER-LOCKVIEW).
+    const locked = lockedView(usePrefs.getState().lockPlanViews, key, usePrefs.getState().lockPlanOptOut);
+    if (locked) { autoFit.current = null; setView(locked); return; }
     if (r) { autoFit.current = null; setView(r); return; }
     const v = frameRef.current();
     autoFit.current = { key, view: v, drawn: !!drawingRef.current };
@@ -1645,6 +1648,13 @@ export function PlanView() {
   const workspace = useInterface((s) => s.workspace);
   const ghostTargets = obOpen ? missionTargets(workspace) : [];
   const precisionTools = usePrefs((p) => p.precisionTools);
+  const lockOn = usePrefs((p) => p.lockPlanViews);
+  const lockOptOut = usePrefs((p) => p.lockPlanOptOut.includes(key));
+  const setLockOptOut = (out: boolean) => {
+    const cur = usePrefs.getState().lockPlanOptOut.filter((k) => k !== key);
+    setPrefs({ lockPlanOptOut: out ? [...cur, key] : cur });
+    if (!out) noteLockSource(key, view, usePrefs.getState().lockPlanOptOut);
+  };
   const showArcCenters = usePrefs((p) => p.showArcCenters);
   const magnets = useMemo(() => {
     if (!precisionTools || !hover || !tool?.gesture || !storey) return [];
@@ -1682,6 +1692,7 @@ export function PlanView() {
         </select>}
         {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
           title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
+        {lockOn && <button type="button" className="chip" data-testid="plan-lock-optout" title="Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)" aria-pressed={lockOptOut} onClick={() => setLockOptOut(!lockOptOut)}>{lockOptOut ? 'Own view' : 'Locked'}</button>}
         {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
         {under && !traceOff && !siteView && <>
           <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}

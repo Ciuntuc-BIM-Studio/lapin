@@ -200,6 +200,11 @@ export const TH: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "ยกเลิกลิงก์: ลิงก์หายไป; ไฟล์คงเดิม",
   "Links…": "ลิงก์…",
   "Group visibility": "การมองเห็นกลุ่ม",
+  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  "Lock view between plans": "ล็อกมุมมองระหว่างแปลน",
+  "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "เมื่อสลับจากแปลนหนึ่งไปอีกแปลนหนึ่ง (ชั้นอื่น หรือแปลนอื่นของชั้นเดียวกัน) จุดเดิมของอาคารจะอยู่กลางหน้าจอด้วยการซูมเท่าเดิม ภาพตัด ภาพด้าน มุมมองการเขียนแบบ แผ่นงาน และ 3D ยังคงใช้กล้องของตัวเอง แถบของแปลนจะแสดง ล็อกแล้ว คลิกเพื่อให้แปลนนั้นคงมุมมองของตัวเอง (แปลนรายละเอียด) ปิดเป็นค่าเริ่มต้น: แต่ละแปลนกลับมาตามที่ทิ้งไว้.",
+  "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "การล็อกมุมมองระหว่างแปลนเปิดอยู่: แปลนนี้คงการซูมและตำแหน่งของตัวเอง (แปลนรายละเอียด)",
+  "Own view": "มุมมองของตัวเอง",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "ลากเพื่อย้ายองค์ประกอบโดยไม่ต้องเลือกก่อน",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "ในแปลน หน้าตัด รูปด้าน และมุมมองแบบร่าง: กดบนองค์ประกอบ (รวมถึงพื้นที่แรเงาทึบ ลายแฮตช์ หรือข้อความ) แล้วลาก องค์ประกอบจะถูกเลือกและย้ายในการเคลื่อนไหวเดียว เหมือนใน Vectorworks การกดบนพื้นที่ว่างยังคงเริ่มกรอบเลือก Shift และ Alt ยังคงหน้าที่เดิม Ctrl หรือ Cmd ขณะลากคือการคัดลอก และจุดจับขององค์ประกอบที่เลือกทำงานเหมือนเดิม ปิดไว้เป็นค่าเริ่มต้น สไตล์แบบ Revit ทำเช่นนี้เสมอ.",

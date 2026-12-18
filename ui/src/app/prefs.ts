@@ -76,6 +76,10 @@ export interface Prefs {
   clickAdds: boolean;
   /** Pressing on an element that is not selected and dragging moves it at once, with no click to select it first (reports #275 and #313, Vectorworks'); off by default. */
   dragMoves: boolean;
+  /** Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW): switching to another plan keeps the same point at the centre and the same zoom on screen; off by default. */
+  lockPlanViews: boolean;
+  /** The plan views that keep their own camera under the lock (a detail plan), by view key. */
+  lockPlanOptOut: string[];
   /**
    * How fast a drag orbits the 3D view (forum topic 405, decision 2190): the part of a full turn a drag across the pane's height
    * makes (1: a full turn, as three's orbit controls; 0.5 by default, a half turn, nearer SketchUp's).
@@ -226,7 +230,7 @@ export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
   profileStandardsHidden: [], profileFavourites: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
-  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
+  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, lockPlanViews: false, lockPlanOptOut: [], orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
@@ -307,6 +311,8 @@ export function readPrefs(stored: unknown): Prefs {
     navStyle: pick(o.navStyle, NAV_STYLE_IDS, d.navStyle),
     clickAdds: o.clickAdds === true,
     dragMoves: o.dragMoves === true,
+    lockPlanViews: o.lockPlanViews === true,
+    lockPlanOptOut: Array.isArray(o.lockPlanOptOut) ? o.lockPlanOptOut.filter((k): k is string => typeof k === 'string') : [],
     orbitSpeed: pick(o.orbitSpeed, ORBIT_SPEEDS, d.orbitSpeed),
     orbitSlowerClose: o.orbitSlowerClose !== false,
     constrainWhileDrawing: o.constrainWhileDrawing !== false,

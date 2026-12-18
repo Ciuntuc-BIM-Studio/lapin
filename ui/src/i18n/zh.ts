@@ -202,6 +202,11 @@ export const ZH: Record<string, string> = {
   "Unlink: the link goes; the file stays as it is": "取消链接：链接移除；文件保持原样",
   "Links…": "链接…",
   "Group visibility": "组可见性",
+  // Lock view between plans (forum topic 561, decision PLACEHOLDER-LOCKVIEW).
+  "Lock view between plans": "锁定平面之间的视图",
+  "Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.": "从一个平面切换到另一个平面(另一层,或同一层的另一个平面)时,建筑的同一点保持在屏幕中央,缩放也保持不变。剖面、立面、绘图视图、图纸和 3D 保留各自的相机。平面栏此时显示“已锁定”;点击它可让该平面保留自己的视图(详图平面)。默认关闭:每个平面按离开时的样子返回。",
+  "Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)": "平面之间的视图锁定已开启:此平面保留自己的缩放和位置(详图平面)",
+  "Own view": "自有视图",
   // Drag moves an element without selecting it first (reports #275, #313).
   "Drag moves an element without selecting it first": "拖动即可移动元素,无需先选择",
   "In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.": "在平面、剖面、立面和绘图视图中:按住元素(包括填充区域、填充图案或文字)并拖动,即可像 Vectorworks 那样一次操作完成选择和移动。在空白处按下仍然开始框选,Shift 和 Alt 保持原有作用,拖动时按 Ctrl 或 Cmd 为复制,已选元素的夹点照常工作。默认关闭;类 Revit 样式始终如此。",
