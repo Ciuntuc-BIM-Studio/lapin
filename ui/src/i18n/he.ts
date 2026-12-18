@@ -17,7 +17,7 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "גרור לאורכו: הסימון ארוך או קצר יותר למעלה (החתך חותך אותו דבר); Ctrl/⌘-לחיצה: כפי שצויר",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "גרור לאורכו: הסימון ארוך או קצר יותר למטה; Ctrl/⌘-לחיצה: כפי שצויר",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "גרור: הזז את הראש במבט זה (החתך חותך אותו דבר); Ctrl/⌘-לחיצה: חזרה לקצה שלו",

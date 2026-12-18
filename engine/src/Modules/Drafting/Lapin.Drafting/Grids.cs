@@ -400,7 +400,7 @@ public static class Grids
                 }
                 // Each axis is its own mark: a click selects that axis, Delete removes it.
                 var mk = new ViewMark(AxisId(grid.Id, axis.Tag));
-                // The view may draw it in part (forum topic 552, decision PLACEHOLDER-MARKS): its own ends and line, else the axis' as before.
+                // The view may draw it in part (forum topic 552, decision 3871): its own ends and line, else the axis' as before.
                 var part = MarkDisplay.Of(c.View, MarkDisplay.Grids, AxisId(grid.Id, axis.Tag));
                 var drawLine = part.Line ?? true;
                 if (drawLine) mk.Line(a, b, "GRID", Pens.Default.Hidden, color, dash);

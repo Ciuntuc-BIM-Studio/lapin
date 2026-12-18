@@ -1,7 +1,7 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Trage în lungul ei: marca mai lungă sau mai scurtă sus (secțiunea taie la fel); Ctrl/⌘-clic: ca la început",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Trage în lungul ei: marca mai lungă sau mai scurtă jos; Ctrl/⌘-clic: ca la început",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Trage: mută capul în această vedere (secțiunea taie la fel); Ctrl/⌘-clic: înapoi la capătul ei",

@@ -12,7 +12,7 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "沿ってドラッグ: 上端でマークを長く／短く（断面の切断は同じ）; Ctrl/⌘+クリック: 元の描画に戻す",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "沿ってドラッグ: 下端でマークを長く／短く; Ctrl/⌘+クリック: 元の描画に戻す",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "ドラッグ: このビューで記号頭部を移動（断面の切断は同じ）; Ctrl/⌘+クリック: 端に戻す",

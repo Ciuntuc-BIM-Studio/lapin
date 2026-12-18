@@ -4,7 +4,7 @@ using Lapin.Model;
 namespace Lapin.Platform;
 
 /// <summary>
-/// How a view draws its grid axes and level marks, in part (forum topic 552, decision PLACEHOLDER-MARKS): which ends carry
+/// How a view draws its grid axes and level marks, in part (forum topic 552, decision 3871): which ends carry
 /// the bubble or the level's marker (<c>start</c>, <c>end</c>, <c>both</c> or <c>none</c>) and whether the line is drawn,
 /// kept on the view (<c>markDisplay: {grids: {ends, line}, levels: {ends, line}, items: {"&lt;id&gt;": {ends, line}}}</c>):
 /// one axis (<c>grid#tag</c>) or one level (its storey's id) first, then every axis or level of the view, then what the

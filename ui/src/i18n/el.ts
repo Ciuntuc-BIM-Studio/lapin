@@ -1,7 +1,7 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Σύρετε κατά μήκος: το σημάδι μακρύτερο ή κοντύτερο στην κορυφή (η τομή κόβει το ίδιο); Ctrl/⌘-κλικ: όπως σχεδιάστηκε",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Σύρετε κατά μήκος: το σημάδι μακρύτερο ή κοντύτερο στη βάση; Ctrl/⌘-κλικ: όπως σχεδιάστηκε",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Σύρετε: μετακινήστε την κεφαλή σε αυτή την όψη (η τομή κόβει το ίδιο); Ctrl/⌘-κλικ: πίσω στο άκρο της",

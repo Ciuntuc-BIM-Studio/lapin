@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { markDisplayEntries } from './viewHideMenu';
 
-// Forum topic 552 (decision PLACEHOLDER-MARKS): grid axes and levels drawn in part per view.
+// Forum topic 552 (decision 3871): grid axes and levels drawn in part per view.
 describe('a grid axis or a level drawn in part in a view', () => {
   it('offers its ends, its line and the default, the current ones ticked', () => {
     const run = vi.fn();

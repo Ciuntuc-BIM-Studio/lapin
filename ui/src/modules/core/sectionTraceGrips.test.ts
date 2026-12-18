@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
 import { sectionGrips, sectionTraceGrips } from './sections';
 
-// Forum topic 552 (decision PLACEHOLDER-MARKS): a section's mark in another section or elevation moved in that view only.
+// Forum topic 552 (decision 3871): a section's mark in another section or elevation moved in that view only.
 const section = { id: 's', type: 'LapinView', name: 'A-A', parentId: null, props: { kind: 'section', start: [6, -2], end: [6, 10] } } as unknown as NodeDto;
 const mark = { id: 's', segments: [], data: { traces: [{ top: [8, 4], bottom: [8, -1], up: [0, 1], tip: [7.3, 4], topBy: 0.5, bottomBy: 0, head: [0, 0] }] } };
 

@@ -1,7 +1,7 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "ลากตามแนว: เครื่องหมายยาวหรือสั้นลงที่ด้านบน (รูปตัดตัดเหมือนเดิม); Ctrl/⌘-คลิก: ตามที่วาด",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "ลากตามแนว: เครื่องหมายยาวหรือสั้นลงที่ด้านล่าง; Ctrl/⌘-คลิก: ตามที่วาด",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "ลาก: ย้ายหัวในมุมมองนี้ (รูปตัดตัดเหมือนเดิม); Ctrl/⌘-คลิก: กลับไปที่ปลาย",

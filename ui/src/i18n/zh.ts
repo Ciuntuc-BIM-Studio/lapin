@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "沿线拖动：在顶端加长或缩短标记（剖面剖切不变）；Ctrl/⌘ 单击：恢复原样",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "沿线拖动：在底端加长或缩短标记；Ctrl/⌘ 单击：恢复原样",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "拖动：在此视图中移动标头（剖面剖切不变）；Ctrl/⌘ 单击：回到端点",

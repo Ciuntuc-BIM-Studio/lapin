@@ -7,7 +7,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Forum topic 552 (decision PLACEHOLDER-MARKS): in a section or an elevation, another section's mark moved clear of the
+/// Forum topic 552 (decision 3871): in a section or an elevation, another section's mark moved clear of the
 /// grids, per view (its line longer or shorter, its head off its end; the section cuts the same); grid axes and level marks
 /// drawn in part per view (a bubble or a marker at one end, both or none, the line or not). Nothing set: drawn as before.
 /// </summary>

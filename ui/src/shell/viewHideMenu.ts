@@ -5,7 +5,7 @@
  * after the selection's, so the menu's other providers stay as they are. A section's marker selected: shown only in this view,
  * hidden in every view, or back in every view, kept on the section (in-app report 244, decision 1571). A grid axis or a
  * level selected: drawn in part in this view, its bubble or marker at one end, both or none, its line or not, for it or for
- * every one of the view (forum topic 552, decision PLACEHOLDER-MARKS).
+ * every one of the view (forum topic 552, decision 3871).
  */
 
 import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, RotateCcw, ScanEye, SlidersHorizontal } from 'lucide-react';
@@ -91,7 +91,7 @@ export function markDisplayEntries(category: MarkCategory, look: MarkLook, run: 
 }
 
 /**
- * A grid axis or a level selected in a view: drawn in part there (forum topic 552, decision PLACEHOLDER-MARKS), for those
+ * A grid axis or a level selected in a view: drawn in part there (forum topic 552, decision 3871), for those
  * selected or every one of the view; levels only in sections and elevations. One undo step each.
  */
 export function markDisplayItems(viewId: string, selected: readonly string[]): MenuItem[] {

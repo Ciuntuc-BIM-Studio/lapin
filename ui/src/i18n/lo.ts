@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "ລາກຕາມ: ເຄື່ອງໝາຍຍາວ ຫຼື ສັ້ນລົງຢູ່ເທິງ (ໜ້າຕັດຕັດຄືເກົ່າ); Ctrl/⌘-ຄລິກ: ຕາມທີ່ແຕ້ມ",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "ລາກຕາມ: ເຄື່ອງໝາຍຍາວ ຫຼື ສັ້ນລົງຢູ່ລຸ່ມ; Ctrl/⌘-ຄລິກ: ຕາມທີ່ແຕ້ມ",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "ລາກ: ຍ້າຍຫົວໃນມຸມມອງນີ້ (ໜ້າຕັດຕັດຄືເກົ່າ); Ctrl/⌘-ຄລິກ: ກັບຄືນທີ່ປາຍຂອງມັນ",

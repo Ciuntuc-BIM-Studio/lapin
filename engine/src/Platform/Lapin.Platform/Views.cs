@@ -1667,7 +1667,7 @@ public static class Views
                 // A section across an element is a window: only the levels within it, and none on a horizontal cut.
                 if (AcrossSections.Is(c.View) && (Math.Abs(c.Frame.Dir.Z) > 0.5 || y < bounds.Min.Y - 1.0 * k || y > bounds.Max.Y + 1.0 * k)) continue;
                 var mk = new ViewMark(storey.Id);
-                // The view may draw it in part (forum topic 552, decision PLACEHOLDER-MARKS): its line or not, its marker on the
+                // The view may draw it in part (forum topic 552, decision 3871): its line or not, its marker on the
                 // right (as always), on the left, on both sides or on neither.
                 var part = MarkDisplay.Of(c.View, MarkDisplay.Levels, storey.Id);
                 if (part.Line ?? true) mk.Line(new Vec2(x0, y), new Vec2(x1, y), "LEVEL", Pens.Default.Hidden, "#555555", LineStyles.DashOf("center"));

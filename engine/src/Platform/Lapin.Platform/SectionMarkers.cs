@@ -115,7 +115,7 @@ public static class SectionMarkers
             // its whole marker from the side, wherever its own plane lies.
             if (spanned && pieces.Count == 1 && c.Kind == "elevation") spanned = false;
             var mk = new ViewMark(v.Id);
-            // Its mark moved in this view (forum topic 552, decision PLACEHOLDER-MARKS): its line drawn longer or shorter at either
+            // Its mark moved in this view (forum topic 552, decision 3871): its line drawn longer or shorter at either
             // end, its head moved off the top end with a fine leader back; the section cuts the same.
             var moved = HeadsIn(c.View, v.Id);
             var traces = new JsonArray();
@@ -162,7 +162,7 @@ public static class SectionMarkers
     }
 
     /// <summary>
-    /// How a section's mark is moved in a view that draws it (forum topic 552, decision PLACEHOLDER-MARKS), kept on that view
+    /// How a section's mark is moved in a view that draws it (forum topic 552, decision 3871), kept on that view
     /// (<c>markHeads: {"&lt;section id&gt;": {top, bottom, head: [dx, dy]}}</c>, drawing metres): its line longer (+) or shorter
     /// (−) at the top and the bottom, its head off the top end. Nothing kept: drawn as before.
     /// </summary>
@@ -223,7 +223,7 @@ public static class SectionMarkers
             return null;
         });
 
-        // Another section's mark moved in this section or elevation (forum topic 552, decision PLACEHOLDER-MARKS): {viewId,
+        // Another section's mark moved in this section or elevation (forum topic 552, decision 3871): {viewId,
         // sectionId, top?: m, bottom?: m (the line longer or shorter there), head?: [dx, dy] (the head off the top end)}, each
         // null for back as drawn. Only the mark moves, never the section's cut. One undo step.
         r.Command("view.moveTraceMark", "Move section mark in view", (ctx, a) =>

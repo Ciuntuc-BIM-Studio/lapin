@@ -187,13 +187,13 @@ export function sectionHeadGrips(node: NodeDto, view?: GripView): Grip[] {
 }
 
 /**
- * What a section's mark in another section or elevation tells of itself (forum topic 552, decision PLACEHOLDER-MARKS): each
+ * What a section's mark in another section or elevation tells of itself (forum topic 552, decision 3871): each
  * trace's ends as drawn now, its unit direction up, its arrow's tip, and how far it was moved in this view.
  */
 type SectionTrace = { top: number[]; bottom: number[]; up: number[]; tip: number[]; topBy: number; bottomBy: number; head: number[] };
 
 /**
- * A section's mark in a section or an elevation (forum topic 552, decision PLACEHOLDER-MARKS): its top and bottom ends dragged
+ * A section's mark in a section or an elevation (forum topic 552, decision 3871): its top and bottom ends dragged
  * along it draw it longer or shorter, its head dragged moves off the top end; only this view's mark moves, never the cut.
  * Ctrl/⌘-click puts each back.
  */

@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
-  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision 3871).
   "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Arrastar ao longo: a marca mais longa ou mais curta em cima (o corte corta igual); Ctrl/⌘-clique: como desenhada",
   "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Arrastar ao longo: a marca mais longa ou mais curta em baixo; Ctrl/⌘-clique: como desenhada",
   "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Arrastar: mover a cabeça nesta vista (o corte corta igual); Ctrl/⌘-clique: de volta à sua extremidade",
