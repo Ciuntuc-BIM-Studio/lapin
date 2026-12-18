@@ -8192,7 +8192,15 @@ export const scenes = [
         await t.wait(400);
       };
       await name(1, 2, 'Living', 'Living room', 48);
-      await drag([1.5, 2], [1.5, 7]); // joined: the two west areas one living room
+      { // The join is shown before it is made: both areas lit with the Join hint (a line drawn from the same place shows the line instead).
+        const [a, b] = [await t.planPoint(1.5, 2), await t.planPoint(1.5, 7)];
+        await page.mouse.move(a[0], a[1]);
+        await page.mouse.down();
+        for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12);
+        await t.until(async () => await page.locator('[data-testid=shell-join-preview]').count() > 0 && await page.locator('[data-testid=shell-knife-preview]').count() === 0, 'dragging into another area shows the join, not a line');
+        await t.shot('shell-join', { of: '[data-testid=plan]', pad: 0 });
+        await page.mouse.up();
+      } // joined: the two west areas one living room
       await t.until(async () => (await st()).cells.filter((c) => c.space === 'living').length === 2, 'the drag joins the two west areas into the living room');
       await name(6.75, 2, 'Kitchen', 'Kitchen', 12, 'shell-name-box');
       await name(6.75, 7, 'Circulation', 'Hall', 9);

@@ -124,6 +124,8 @@ export const LO: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "ແຕ້ມເສັ້ນຂ້າມຫ້ອງເພື່ອແບ່ງມັນ. ຄລິກພື້ນທີ່ເພື່ອຕັ້ງຊື່; ລາກຈາກພື້ນທີ່ໜຶ່ງໄປອີກພື້ນທີ່ໜຶ່ງເພື່ອລວມເປັນຫ້ອງດຽວ.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "ຄລິກເສັ້ນລະຫວ່າງສອງຫ້ອງເພື່ອເລືອກຝາຂອງມັນ (Shift: ທັງເຂດແດນ); ຄລິກອີກຄັ້ງແລ້ວລາກເພື່ອຍ້າຍມັນ.",
   "Delete line": "ລຶບເສັ້ນ",
+  "Join areas": "ລວມພື້ນທີ່",
+  "{name} width ≥ {w} m": "{name}, ຄວາມກວ້າງ ≥ {w} ມ",
   "Show cells and lines": "ສະແດງເຊວ ແລະ ເສັ້ນ",
   "Add a room to the programme": "ເພີ່ມຫ້ອງເຂົ້າໃນໂປຣແກຣມ",
   "unnamed": "ບໍ່ມີຊື່",

@@ -138,6 +138,8 @@ export const HE: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "שרטטו קו לרוחב חדר כדי לחלק אותו. לחצו על אזור כדי לתת לו שם; גררו מאזור אחד לאחר כדי לאחד אותם לחדר אחד.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "לחצו על קו בין שני חדרים כדי לבחור את הקיר שלו (Shift: כל הגבול); לחצו עליו שוב וגררו אותו כדי להזיז אותו.",
   "Delete line": "מחיקת קו",
+  "Join areas": "חיבור אזורים",
+  "{name} width ≥ {w} m": "{name}, רוחב ≥ {w} מ׳",
   "Show cells and lines": "הצגת תאים וקווים",
   "Add a room to the programme": "הוספת חדר לפרוגרמה",
   "unnamed": "ללא שם",

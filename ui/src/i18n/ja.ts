@@ -133,6 +133,8 @@ export const JA: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "部屋を横切る線を引くと部屋が分かれます。領域をクリックすると名前を付けられます。ある領域から別の領域へドラッグすると1つの部屋にまとまります。",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "2つの部屋の間の線をクリックすると壁を選べます（Shift：境界全体）。もう一度クリックしてドラッグすると移動します。",
   "Delete line": "線を削除",
+  "Join areas": "エリアを結合",
+  "{name} width ≥ {w} m": "{name}、幅 ≥ {w} m",
   "Show cells and lines": "セルと線を表示",
   "Add a room to the programme": "部屋をプログラムに追加",
   "unnamed": "名前なし",

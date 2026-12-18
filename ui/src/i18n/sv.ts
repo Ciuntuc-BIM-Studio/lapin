@@ -122,6 +122,8 @@ export const SV: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "Rita en linje tvärs över ett rum för att dela det. Klicka på en yta för att namnge den; dra från en yta till en annan för att slå ihop dem till ett rum.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "Klicka på en linje mellan två rum för att välja dess vägg (Skift: hela gränsen); klicka på den igen och dra den för att flytta den.",
   "Delete line": "Ta bort linje",
+  "Join areas": "Slå ihop ytor",
+  "{name} width ≥ {w} m": "{name}, bredd ≥ {w} m",
   "Show cells and lines": "Visa celler och linjer",
   "Add a room to the programme": "Lägg till ett rum i rumsprogrammet",
   "unnamed": "utan namn",

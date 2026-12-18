@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaOf, areaOfCells, giveOps, joinOps, labelLines, layoutLabel, nameOps, nextRoomId, roomLabels, roomsGesture, targetMet, unnamedAreas, useOf, useOfRoom } from './rooms';
+import { areaOf, areaOfCells, giveOps, joinOps, labelLines, layoutLabel, nameOps, nextRoomId, fitLabel, roomLabels, roomsGesture, spanAt, targetMet, unnamedAreas, useOf, useOfRoom } from './rooms';
 import type { ShellCell, ShellKnife, ShellRoom, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number]): ShellSegment =>
@@ -110,5 +110,47 @@ describe('rooms first (decision 3847): a line splits, a click names, a drag join
     expect(roomLabels(two, { programme: PROGRAMME, checks: [{ ...checks[0]!, storeys: ['L1'] }] }, 'L1')[0]!.ok).toBe(true);
     expect(targetMet([{ ...checks[0]!, ok: false }], 'living', 'Ground floor')).toBe(false);
     expect(unnamedAreas(two)).toEqual({ count: 1, area: 27 });
+  });
+});
+
+describe('polish: labels fit their area, a join ends near a line', () => {
+  it('fits a label: shrink, wrap the area line, drop the target, turn it, else leave it out', () => {
+    const area = '6.8 m²', target = '/ 9 m² ✗';
+    // Roomy: unchanged at the full size.
+    expect(fitLabel('Living room', '54.0 m²', '/ 48 m² ✓', 240, 120)).toEqual({ lines: ['Living room', '54.0 m² / 48 m² ✓'], font: 11, rotate: false });
+    // Narrower: the same two lines, smaller.
+    const small = fitLabel('Hall', area, target, 90, 60)!;
+    expect(small.lines).toEqual(['Hall', `${area} ${target}`]);
+    expect(small.font).toBeLessThan(11);
+    // Too narrow even at the smallest size: the area line wraps onto two.
+    const wrapped = fitLabel('Hall', area, target, 62, 70)!;
+    expect(wrapped.lines).toEqual(['Hall', area, target]);
+    // Wrapped does not fit either: the target goes.
+    const short = fitLabel('Hall', area, target, 62, 30)!;
+    expect(short.lines).toEqual(['Hall', area]);
+    // A tall narrow strip: the label turns to read along it.
+    const rot = fitLabel('Hall', area, target, 28, 160)!;
+    expect(rot.rotate).toBe(true);
+    // Nothing fits: no label, never one spilling out.
+    expect(fitLabel('Hall', area, target, 14, 14)).toBeNull();
+  });
+
+  it('measures the free span of an area through a point, over its rects or its rings', () => {
+    expect(spanAt({ rects: [[0, 0, 1.5, 9]] }, { x: 0.75, y: 4 })).toEqual({ w: 1.5, h: 9 });
+    expect(spanAt({ rects: [[0, 0, 4, 2], [4, 0, 6, 2]] }, { x: 1, y: 1 })).toEqual({ w: 6, h: 2 });
+    const ring: [number, number][] = [[0, 0], [4, 0], [4, 2], [2, 2], [2, 6], [0, 6]];
+    expect(spanAt({ rects: [], rings: [ring] }, { x: 1, y: 4 })).toEqual({ w: 2, h: 6 });
+  });
+
+  it('joins when the drag ends well inside another area even within reach of a line; else it draws a line', () => {
+    const st = storey([cell('1.A', [0, 0, 6, 9], 'living'), cell('2.A', [6, 0, 12, 4.5]), cell('2.k1', [6, 4.5, 12, 9])]);
+    // Ends 0.2 m inside the east area: 0.2 is within reach (0.3) of axis 2, yet beyond the margin 0.1: a join.
+    expect(roomsGesture(st, [{ x: 3, y: 2 }, { x: 6.2, y: 2 }], AXES, REACH, MIN)).toEqual({ kind: 'join', cells: ['1.A', '2.A'] });
+    // Within the margin of the edge: a line.
+    expect(roomsGesture(st, [{ x: 3, y: 2 }, { x: 6.05, y: 2 }], AXES, REACH, MIN)?.kind).toBe('split');
+    // Starting on a line: a line, whatever the end.
+    expect(roomsGesture(st, [{ x: 5.9, y: 2 }, { x: 9, y: 2 }], AXES, REACH, MIN)?.kind).toBe('split');
+    // Starting outside the footprint: a line.
+    expect(roomsGesture(st, [{ x: -2, y: 2 }, { x: 9, y: 2 }], AXES, REACH, MIN)?.kind).toBe('split');
   });
 });

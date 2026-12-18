@@ -124,6 +124,8 @@ export const ES: Record<string, string> = {
   "Draw a line across a room to split it. Click an area to name it; drag from one area into another to join them into one room.": "Dibuja una línea a través de un recinto para dividirlo. Haz clic en un área para nombrarla; arrastra de un área a otra para unirlas en un solo recinto.",
   "Click a line between two rooms to choose its wall (Shift: the whole boundary); click it again and drag it to move it.": "Haz clic en una línea entre dos recintos para elegir su muro (Mayús: todo el límite); haz clic de nuevo y arrástrala para moverla.",
   "Delete line": "Eliminar línea",
+  "Join areas": "Unir áreas",
+  "{name} width ≥ {w} m": "{name}, ancho ≥ {w} m",
   "Show cells and lines": "Mostrar celdas y líneas",
   "Add a room to the programme": "Añadir un recinto al programa",
   "unnamed": "sin nombre",
