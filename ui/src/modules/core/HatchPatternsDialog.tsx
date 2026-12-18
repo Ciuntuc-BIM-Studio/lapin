@@ -389,9 +389,10 @@ function PatternThumb({ name }: { name: string }) {
 }
 
 const PX = 4;
-function HatchSvg({ segs, px = PX }: { segs: number[]; px?: number }) {
+/** A pattern drawn on a square of paper: in the paper's own colours whatever the theme (GitHub issue #242: light lines on white in dark mode). */
+export function HatchSvg({ segs, px = PX }: { segs: number[]; px?: number }) {
   return (
-    <svg width={SIZE * px} height={SIZE * px} viewBox={`0 0 ${SIZE * px} ${SIZE * px}`}>
+    <svg className="hatch-paper" width={SIZE * px} height={SIZE * px} viewBox={`0 0 ${SIZE * px} ${SIZE * px}`}>
       <rect x={0.5} y={0.5} width={SIZE * px - 1} height={SIZE * px - 1} fill="var(--paper, #fff)" stroke="var(--ink-muted)" />
       <path d={Array.from({ length: Math.floor(segs.length / 4) }, (_, i) => {
         const [ax, ay, bx, by] = segs.slice(i * 4, i * 4 + 4).map((v) => v * px);

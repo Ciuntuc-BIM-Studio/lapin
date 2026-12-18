@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cycleTab, neighbourTab, closePane, closeTab, emptyPane, focusPane, openTab, setPane, splitPane, tabKey, useUi } from './store';
+import { cycleTab, neighbourTab, closePane, closeTab, emptyPane, focusPane, leaveView, openTab, setPane, splitPane, tabKey, useUi } from './store';
 
 describe('the panes', () => {
   beforeEach(() => { useUi.setState({ panes: [emptyPane('plan')], pane: 0, ...emptyPane('plan') }); });
@@ -87,6 +87,19 @@ describe('the view tabs', () => {
     // The last tab closed leaves a plan.
     expect(useUi.getState().viewTabs).toHaveLength(1);
     expect(useUi.getState().view).toBe('plan');
+  });
+
+  it('leaving a board goes back where it was opened from and closes its tab (GitHub issue #257)', () => {
+    useUi.setState({ screen: 'workspace', storeyId: 's1' });
+    useUi.setState({ view: 'sheet', sheetId: 'sh1' });
+    // The title block's board opened twice in a row, each time left by Finish or Cancel.
+    for (const board of ['board1', 'board2']) {
+      useUi.setState({ view: 'drawing', drawingViewId: board });
+      expect(useUi.getState().viewTabs.map(tabKey)).toContain(board);
+      leaveView(board, { view: 'sheet', sheetId: 'sh1', drawingViewId: null });
+    }
+    expect(useUi.getState().viewTabs.map(tabKey)).toEqual(['plan:s1', 'sh1']);
+    expect(useUi.getState()).toMatchObject({ view: 'sheet', sheetId: 'sh1', selected: [], selection: null });
   });
 
   it('cycles through the tabs, wrapping round (Ctrl+Tab)', () => {

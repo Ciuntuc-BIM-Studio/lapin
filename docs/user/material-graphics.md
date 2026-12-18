@@ -27,7 +27,7 @@ What you leave unset comes from the material's standard, then from its name, as 
 - **Other insulation** patterns can be chosen in the hatch list (none is given by a material's name; mineral wool stays BATT, EPS, XPS and PIR RIGID): FOAMBOARD (a grid of circles), REFLECTIVE (rows of zigzags), BLANKET (a close diamond lattice), FIBERGLASS (rows of scales), BLOWNIN (a honeycomb), RIGIDFOAM (rounded squares with small diamonds at their corners), ACOUSTIC (interlocking rows of pointed ovals), RIGIDFIBER (bands of lines crossing at shallow angles) and COTTONFIBER (a lattice of long lenses). Their scale sets their size, as any hatch's. FOAMBOARD's circles and RIGIDFOAM's squares and diamonds are drawn whole or not at all where a layer ends, never cut in half.
 - **Colour**: automatic is the category's colour.
 - **Weight, mm**: the hatch lines' width on paper, from the ISO series (0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0) or any value from 0.05 to 5. It wins over **Pen**.
-- **Line type**: dashed, dotted or one of your own.
+- **Line type**: continuous, dashed, dotted or one of your own; **default** takes the material's own line type off again.
 - **Opacity** and **Halftone**: the hatch as a lighter tone, as a background.
 
 ![Each layer, started on the exterior face](shots/material-graphics-layer-face.webp)

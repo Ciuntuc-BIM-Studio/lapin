@@ -17922,6 +17922,8 @@ export const scenes = [
       await t.page.locator('[data-action=finish-titleBlock]').click();
       await t.until(async () => (await t.page.locator('[data-sketch-bar=titleBlock]').count()) === 0, 'Finish sketch leaves the board', 8000);
       t.expect((await t.call('doc.query', { name: 'titleBlock.get', args: { id: tb.id } })).template.items.some((i) => i.text === '{system.file}'), 'the text written on the board is in the title block');
+      // The board's tab closed with it (GitHub issue #257: each Finish left a Drawing tab behind).
+      t.expect(!(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().viewTabs.map((x) => x.drawingViewId))).includes(tbBoard), 'Finish sketch closes the board\'s tab');
       await t.page.waitForSelector('[data-dialog=title-blocks]', { timeout: 10_000 });
       await t.page.locator('[data-dialog=title-blocks] .dialog-head button[title=Close]').click(); await t.wait(300);
 
