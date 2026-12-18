@@ -10,6 +10,14 @@ export const SV: Record<string, string> = {
   "Hide the picture": "Dölj bilden",
   "The type's layers, right face to left face. They are edited in the type.": "Typens skikt, från höger sida till vänster sida. De redigeras i typen.",
   "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U-värde, Rw, brandmotstånd, ångspärr: väggens egna före typens.",
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Lägg till våning ovanpå",
+  "Remove top storey": "Ta bort översta våningen",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "En ny våning ovanpå den översta, en kopia av den: kontur, linjer, rum och väggar, med trappan som fortsätter upp (Avbryt tar bort den)",
+  "Take away the storey added above in this edit session, with its copy": "Ta bort våningen som lades till ovanpå under den här redigeringen, med dess kopia",
+  "A script is editing the model: add the storey when it ends.": "Ett skript redigerar modellen: lägg till våningen när det är klart.",
+  "Storey added above": "Våning tillagd ovanpå",
+  "Storey removed": "Våning borttagen",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Foga samman vid korsningar",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Där den möter andra gångar som också fogas samman ritas konturerna som en i plan, avrundade, och dess linjer slutar vid korsningen (3D-kropparna överlappar fortfarande). Av: ritad för sig, som förut.",

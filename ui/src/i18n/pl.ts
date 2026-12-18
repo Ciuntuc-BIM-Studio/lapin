@@ -12,6 +12,14 @@ export const PL: Record<string, string> = {
   "Hide the picture": "Ukryj rysunek",
   "The type's layers, right face to left face. They are edited in the type.": "Warstwy typu, od prawej strony do lewej. Edytuje się je w typie.",
   "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Współczynnik U, Rw, odporność ogniowa, paroizolacja: własne ściany przed wartościami typu.",
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Dodaj kondygnację powyżej",
+  "Remove top storey": "Usuń najwyższą kondygnację",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Nowa kondygnacja na najwyższej, jej kopia: obrys, linie, pomieszczenia i ściany, ze schodami prowadzącymi wyżej (Anuluj ją usuwa)",
+  "Take away the storey added above in this edit session, with its copy": "Usuń kondygnację dodaną powyżej w tej sesji edycji, razem z jej kopią",
+  "A script is editing the model: add the storey when it ends.": "Skrypt edytuje model: dodaj kondygnację, gdy skończy.",
+  "Storey added above": "Dodano kondygnację powyżej",
+  "Storey removed": "Usunięto kondygnację",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Łącz na skrzyżowaniach",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Tam, gdzie spotyka inne ścieżki, które też się łączą, obrysy rysują się w rzucie jako jeden, z łukami, a jej linie kończą się na skrzyżowaniu (bryły 3D nadal się nakładają). Wyłączone: rysowana osobno, jak dotąd.",

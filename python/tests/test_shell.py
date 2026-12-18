@@ -210,6 +210,14 @@ class ShellTests(unittest.TestCase):
         body.dims("side:l0s0", "E")
         self.assertEqual(fake.asked[-1], ("query", "architecture.shellDims", {"id": "s1", "storeyId": "e", "side": "l0s0"}))
 
+    def test_add_storey_goes_to_the_engine_as_one_command(self):
+        fake = _Fake()
+        body = Shell("s1", lambda: fake)
+        body.add_storey()
+        self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": True}))
+        body.add_storey(height=2.8, carry=False)
+        self.assertEqual(fake.asked[-1], ("execute", "architecture.shellAddStorey", {"id": "s1", "carry": False, "height": 2.8}))
+
     def test_rooms_go_to_the_engine(self):
         # Stage 4: the programme, cells given to it, needs, an edge's role, the conflict answer.
         fake = _Fake()
@@ -322,6 +330,43 @@ class LiveShellTests(unittest.TestCase):
         r = lapinbim.layout.build(layout)
         self.assertTrue(r.get("built") or r.get("upToDate"))
         self.assertIn("kitchen", [p["id"] for p in lapinbim.shell.get("Body").programme])
+
+    def test_a_storey_added_above_copies_the_ground_floor_and_the_stair_goes_up(self):
+        # Decision 3885: a shell on the ground floor only, a hall with rooms on both sides and a stair open to it; a storey added
+        # above copies them, the stair goes from the ground floor to it, and the ground floor keeps its elements.
+        first = lapinbim.shell.create("Probe", rectangle=(0, 0, 12, 9))
+        extra = [s["storeyId"] for s in first.storeys[1:]]
+        if extra:
+            self.lapin.execute("element.delete", {"ids": extra})
+        body = lapinbim.shell.create("Body", rectangle=(0, 0, 12, 9))
+        g = body.storeys[0]["name"]
+        self.assertEqual(len(body.storeys), 1)
+        body.knife("y", at=3.7, storey=g)
+        body.knife("y", ref="k1", offset=1.5, storey=g)
+        body.knife("x", at=8, storey=g)
+        body.room("hall", "Circulation", 18).room("living", "Living", 40).room("bed", "Bedroom", 25)
+        body.room("stair", kind="stair")
+
+        def cell(storey, x, y):
+            return next(c["id"] for c in body.cells(storey) if any(r[0] < x < r[2] and r[1] < y < r[3] for r in c["rects"]))
+
+        body.assign(g, [cell(g, 4, 4.5), cell(g, 10, 4.5)], "hall").assign(g, [cell(g, 4, 1), cell(g, 10, 1)], "living")
+        body.assign(g, cell(g, 4, 7), "bed").assign(g, cell(g, 10, 7), "stair")
+        body.edge(g, "stair", "hall", "open")
+        self.assertTrue(body.build()["built"])
+        ground = self.made()
+        up = body.add_storey()
+        self.assertTrue(up["made"])
+        names = [s["name"] for s in body.storeys]
+        self.assertEqual(names, [g, up["name"]])
+        spaces = {c["space"] for c in body.cells(up["name"])}
+        self.assertEqual(spaces, {"hall_2", "living_2", "bed_2", "stair"})
+        r = body.build()
+        self.assertTrue(r["built"])
+        self.assertTrue(ground <= self.made())
+        stair = r["stairs"][0]
+        self.assertEqual(stair["space"], "stair")
+        self.assertEqual(stair["arrival"], "ahead")
 
     def test_a_knife_follows_its_reference_and_the_padlock_keeps_it(self):
         # Decision 3848: a knife 1.50 from the hall's line follows it; one 0.90 inside the north face follows each storey's own

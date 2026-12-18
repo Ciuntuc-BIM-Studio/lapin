@@ -12,6 +12,14 @@ export const UK: Record<string, string> = {
   "Hide the picture": "Сховати рисунок",
   "The type's layers, right face to left face. They are edited in the type.": "Шари типу, від правої грані до лівої. Їх редагують у типі.",
   "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Коефіцієнт U, Rw, вогнестійкість, пароізоляція: власні значення стіни понад значення типу.",
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Додати поверх зверху",
+  "Remove top storey": "Вилучити верхній поверх",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Новий поверх над найвищим, його копія: контур, лінії, приміщення і стіни, сходи ведуть вище (Скасувати вилучає його)",
+  "Take away the storey added above in this edit session, with its copy": "Вилучити поверх, доданий зверху в цьому сеансі редагування, разом з його копією",
+  "A script is editing the model: add the storey when it ends.": "Скрипт редагує модель: додайте поверх, коли він закінчить.",
+  "Storey added above": "Поверх додано зверху",
+  "Storey removed": "Поверх вилучено",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "З’єднувати на перехрестях",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Там, де вона зустрічає інші доріжки, які теж з’єднуються, контури малюються на плані як один, із заокругленнями, а її лінії обриваються біля перехрестя (3D-тіла поки перекриваються). Вимк.: малюється окремо, як раніше.",

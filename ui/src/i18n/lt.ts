@@ -20,6 +20,14 @@ export const LT: Record<string, string> = {
   "Hide the picture": "Slėpti paveikslą",
   "The type's layers, right face to left face. They are edited in the type.": "Tipo sluoksniai, nuo dešiniosios iki kairiosios pusės. Jie keičiami tipe.",
   "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U vertė, Rw, atsparumas ugniai, garų izoliacija: sienos savos vertės pirmiau tipo.",
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Pridėti aukštą viršuje",
+  "Remove top storey": "Pašalinti viršutinį aukštą",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Naujas aukštas ant aukščiausiojo, jo kopija: kontūras, linijos, patalpos ir sienos, laiptai kyla toliau (Atšaukti jį pašalina)",
+  "Take away the storey added above in this edit session, with its copy": "Pašalinti šiame redagavime viršuje pridėtą aukštą su jo kopija",
+  "A script is editing the model: add the storey when it ends.": "Scenarijus redaguoja modelį: pridėkite aukštą, kai jis baigs.",
+  "Storey added above": "Aukštas pridėtas viršuje",
+  "Storey removed": "Aukštas pašalintas",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Sujungti sankryžose",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Ten, kur jis susitinka su kitais takais, kurie taip pat jungiasi, kontūrai plane braižomi kaip vienas, suapvalinti, o jo linijos baigiasi sankryžoje (3D kūnai vis dar persidengia). Išjungta: braižomas atskirai, kaip anksčiau.",

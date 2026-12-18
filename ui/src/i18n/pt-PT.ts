@@ -12,6 +12,14 @@ export const PT_PT: Record<string, string> = {
   "Hide the picture": "Ocultar a imagem",
   "The type's layers, right face to left face. They are edited in the type.": "As camadas do tipo, da face direita à esquerda. São editadas no tipo.",
   "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Valor U, Rw, resistência ao fogo, controlo de vapor: os da parede antes dos do tipo.",
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Adicionar piso acima",
+  "Remove top storey": "Remover o piso de cima",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Um piso novo sobre o mais alto, uma cópia dele: contorno, linhas, divisões e paredes, com a escada a subir mais (Cancelar remove-o)",
+  "Take away the storey added above in this edit session, with its copy": "Remover o piso adicionado acima nesta sessão de edição, com a sua cópia",
+  "A script is editing the model: add the storey when it ends.": "Um script está a editar o modelo: adicione o piso quando terminar.",
+  "Storey added above": "Piso adicionado acima",
+  "Storey removed": "Piso removido",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Unir nos cruzamentos",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Onde encontra outros caminhos que também se unem, os contornos são desenhados como um só em planta, concordados, e as suas linhas param no cruzamento (os corpos 3D ainda se sobrepõem). Desligado: desenhado sozinho, como antes.",

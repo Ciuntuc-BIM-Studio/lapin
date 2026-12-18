@@ -10,6 +10,14 @@ export const EL: Record<string, string> = {
   "Hide the picture": "Απόκρυψη εικόνας",
   "The type's layers, right face to left face. They are edited in the type.": "Οι στρώσεις του τύπου, από τη δεξιά στην αριστερή όψη. Επεξεργάζονται στον τύπο.",
   "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Τιμή U, Rw, πυραντίσταση, φράγμα υδρατμών: του τοίχου πριν από του τύπου του.",
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Προσθήκη ορόφου από πάνω",
+  "Remove top storey": "Αφαίρεση του ανώτατου ορόφου",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Νέος όροφος πάνω από τον ανώτατο, αντίγραφό του: περίγραμμα, γραμμές, χώροι και τοίχοι, με τη σκάλα να συνεχίζει προς τα πάνω (η Ακύρωση τον αφαιρεί)",
+  "Take away the storey added above in this edit session, with its copy": "Αφαίρεση του ορόφου που προστέθηκε από πάνω σε αυτή την επεξεργασία, μαζί με το αντίγραφό του",
+  "A script is editing the model: add the storey when it ends.": "Ένα σενάριο επεξεργάζεται το μοντέλο: προσθέστε τον όροφο όταν τελειώσει.",
+  "Storey added above": "Προστέθηκε όροφος από πάνω",
+  "Storey removed": "Ο όροφος αφαιρέθηκε",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Ένωση στις διασταυρώσεις",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Όπου συναντά άλλα μονοπάτια που ενώνονται επίσης, τα περιγράμματα σχεδιάζονται ως ένα στην κάτοψη, με καμπύλωση, και οι γραμμές του σταματούν στη διασταύρωση (τα τρισδιάστατα σώματα ακόμη επικαλύπτονται). Ανενεργό: σχεδιάζεται μόνο του, όπως πριν.",

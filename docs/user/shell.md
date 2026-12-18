@@ -33,6 +33,10 @@ Edit mode works like Blender's: you edit the abstract model (the schema), and th
 
 **As below:** a storey with no changes of its own takes those of the storey below (a link icon on its tab). *Reset to below* gives a storey back its link. Where a storey is set back, the roof left below is shown in green as a **terrace**; where it goes beyond the storey below, in red as a **cantilever**.
 
+**Add storey above** (in the panel, and in the Shell tab's *Storey* group) makes a new storey on top of the shell's highest, as high as it, and copies that storey's plan onto it: its footprint as below (still linked: a side moved below with *And above* moves it too), its lines with their references (to an axis, an offset, a padlock), its rooms as rooms of their own on the same areas (the same function, name and target; their ids end in `_2`, `_3`…, the storey's place), the walls chosen between them, and the **stair**, which goes on up: the house is built with a stair from the storey below, arriving on the copied hall. Name the new rooms as you like; a line moved on one storey moves there only. Double heights and needs are not copied. The storey is named as *New level above* in the project browser names one (*Level 2* in a new project, its foundations counted). **Cancel** takes it away with the rest; **Done** keeps it in the same undo step. *Remove top storey* takes away the one added in this session.
+
+![Add storey above: the ground floor copied onto a new storey, its hall, rooms and the stair going on up](shots/shell-add-storey.webp)
+
 **Exact distances:** a selected side shows its **temporary dimensions** to the nearest axis or line on each side. Click a value and type the distance: the side moves there exactly.
 
 **Parameters:** type a new *Width* or *Depth*; your changes follow. **Edit body…** opens the body in Studio's **Parts editor** (its sketch, constraints, steps and parameters). A body kept inside the shell first becomes a part of the project (*Shell 1 body*), in one undo step; *Finish part* brings you back to the shell, read again from the part.

@@ -12,7 +12,7 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Box, Check, Eye, EyeOff, Link2, Palette, PencilRuler, Plus, RotateCcw, WandSparkles, LayoutGrid, X } from 'lucide-react';
+import { ArrowUpFromLine, Box, Check, Eye, EyeOff, Link2, Palette, PencilRuler, Plus, RotateCcw, Trash2, WandSparkles, LayoutGrid, X } from 'lucide-react';
 import { create } from 'zustand';
 import { engine, execute, query, useSession } from '../../../engine/session';
 import type { PlanOverlayProps, RibbonTabDef, ToolDef } from '../../../platform/module';
@@ -29,7 +29,7 @@ import { refreshRibbon } from '../../../platform/ribbonTick';
 import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridge';
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
-import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, ROLE_MENU, roleMenuCurrent, roleMenuOp, sideParts, splitAt, undoDraft, WALL_KINDS, type DiagonalGrip, type DraftHistory, type RoleMenuItem, type WallKind } from './edit';
+import { remapIds, removableTop, type AddedStorey, diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, ROLE_MENU, roleMenuCurrent, roleMenuOp, sideParts, splitAt, undoDraft, WALL_KINDS, type DiagonalGrip, type DraftHistory, type RoleMenuItem, type WallKind } from './edit';
 import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 import { areaOf, areaOfCells, fitLabel, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, spanAt, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
 import { ShellDims } from './ShellDims';
@@ -77,12 +77,14 @@ interface ShellState {
   history: DraftHistory<ShellSpec>;
   /** The live preview's state: building, waiting for a script's step to end, or a build refused. */
   building: PreviewStatus;
+  /** The storeys *Add storey above* made in this session (decision 3885), lowest first: Cancel takes them away, the top one may go. */
+  added: AddedStorey[];
 }
 
 export const useShell = create<ShellState>(() => ({
   shellId: null, spec: null, kept: '', read: null, storey: 0, selected: null, message: null, above: false,
   step: 'shape', cells: false, picker: null, roleMenu: null, knife: null, every: false, proposal: null, splits: {}, part: null, follow: false,
-  history: { back: [], forward: [] }, building: 'idle',
+  history: { back: [], forward: [] }, building: 'idle', added: [],
 }));
 
 // The ribbon's greyed tools (Reset to below) follow the draft, not only the selection (decision 3751).
@@ -192,7 +194,7 @@ export async function editShell(id?: string | null, follow?: { storey: string | 
   const viewStorey = useUi.getState().storeyId;
   const at = storeyIndex(read.storeys, follow?.storey ?? null, viewStorey, 0);
   useShell.setState({ shellId, spec: read.spec, kept: JSON.stringify(read.spec), read, storey: at, selected: null, message: null, knife: null, proposal: null, splits: {}, part: null, follow: !!follow,
-    history: { back: [], forward: [] }, building: 'idle' });
+    history: { back: [], forward: [] }, building: 'idle', added: [] });
   preview = makePreview(shellId);
   enterScope({
     id: 'shell:' + shellId, kind: SCOPE, label: read.name,
@@ -344,7 +346,63 @@ export async function doneShell(): Promise<void> {
   if (follow && !changed(spec, kept) && !p?.open) return;
   const had = p ? await p.done(spec) : false;
   if (!had) await execute('architecture.applyShell', { id: shellId, spec, conflict: 'auto' });
-  useShell.setState({ kept: JSON.stringify(spec), history: { back: [], forward: [] } });
+  useShell.setState({ kept: JSON.stringify(spec), history: { back: [], forward: [] }, added: [] });
+}
+
+/**
+ * *Add storey above* (decision 3885): a storey made on top of the shell's highest, as high as it, and that storey's plan copied up
+ * into the draft (its lines with their references, its rooms as rooms of their own, the stair going on up, its boundaries' roles;
+ * the footprint as below). Made inside the preview's held step: Cancel takes it away, Done keeps it with the house, one undo step.
+ */
+export async function addStoreyAbove(): Promise<boolean> {
+  const st = useShell.getState();
+  if (!st.shellId || !st.spec || !preview) return false;
+  if (!(await preview.hold())) { useShell.setState({ message: t('A script is editing the model: add the storey when it ends.') }); return false; }
+  const r = await execute('architecture.shellAddStorey', { id: st.shellId, spec: st.spec }) as { storeyId: string; name: string; made: boolean; spec: ShellSpec; read: ShellRead } | null;
+  if (!r) { useShell.setState({ message: useSession.getState().error ?? null }); return false; }
+  const at = Math.max(0, r.read.storeys.findIndex((x) => x.storeyId === r.storeyId));
+  const made = r.read.storeys[at];
+  useShell.setState({ spec: r.spec, read: r.read, storey: at, selected: null, knife: null, part: null, splits: {}, proposal: null, roleMenu: null, picker: null,
+    message: `${t('Storey added above')}: ${r.name}.`, history: recordDraft(st.history, st.spec),
+    added: r.made && made ? [...st.added, { id: r.storeyId, name: r.name, elevation: made.elevation, height: made.height }] : st.added });
+  showStoreyInPlan(r.storeyId);
+  livePreview(r.spec);
+  return true;
+}
+
+/**
+ * *Remove top storey* (decision 3885): the storey this session added last taken away with its copy. The copy leaves the draft
+ * first; the preview's step is taken back (the model as before edit mode) and the storeys added under it are made again, their
+ * new ids through the draft; then the house is built from the draft once more.
+ */
+export async function removeTopStorey(): Promise<boolean> {
+  const st = useShell.getState();
+  const top = removableTop(st.read, st.added);
+  if (!top || !st.shellId || !st.spec || !preview) return false;
+  try {
+    const r = await engine.call<{ spec: ShellSpec }>('doc.query', { name: 'architecture.shellOp', args: { id: st.shellId, spec: st.spec, op: { op: 'dropStorey', storeyId: top.id } } });
+    await preview.restart();
+    const keep = st.added.slice(0, -1);
+    const map: Record<string, string> = {};
+    const added: AddedStorey[] = [];
+    if (keep.length > 0 && !(await preview.hold())) { useShell.setState({ message: t('A script is editing the model: add the storey when it ends.') }); return false; }
+    for (const s of keep) {
+      const m = await execute('storey.create', { name: s.name, elevation: s.elevation, height: s.height }) as { id?: string } | null;
+      if (!m?.id) break;
+      map[s.id] = m.id;
+      added.push({ ...s, id: m.id });
+    }
+    const spec = remapIds(r.spec, map);
+    const history = { back: st.history.back.map((x) => remapIds(x, map)), forward: st.history.forward.map((x) => remapIds(x, map)) };
+    useShell.setState({ spec, added, history: recordDraft(history, remapIds(st.spec, map)), selected: null, knife: null, part: null, splits: {}, proposal: null, roleMenu: null, picker: null,
+      message: `${t('Storey removed')}: ${top.name}.` });
+    await readDraft();
+    livePreview(spec);
+    return true;
+  } catch (e) {
+    useShell.setState({ message: errorOf(e) });
+    return false;
+  }
 }
 
 /**
@@ -362,7 +420,7 @@ export async function cancelShell(): Promise<void> {
   const p = preview;
   preview = null;
   await p?.cancel();
-  useShell.setState({ spec: null, message: null, selected: null, follow: false, history: { back: [], forward: [] } });
+  useShell.setState({ spec: null, message: null, selected: null, follow: false, history: { back: [], forward: [] }, added: [] });
   await exitScope(false);
 }
 
@@ -430,9 +488,15 @@ export const SHELL_TAB: RibbonTabDef = {
     },
     {
       label: 'Storey',
-      tools: [{ id: 'architecture.shell.reset', label: 'Reset to below', icon: RotateCcw, tooltip: 'The storey takes the storey below\'s edits again',
-        run: () => { const s = useShell.getState(); const st = s.read?.storeys[s.storey]; if (st) void shellOp({ op: 'reset', storeyId: st.storeyId }); },
-        enabled: () => { const s = useShell.getState(); return !!s.read?.storeys[s.storey]?.own; } }],
+      tools: [
+        { id: 'architecture.shell.addStorey', label: 'Add storey above', icon: ArrowUpFromLine, tooltip: 'A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)',
+          run: () => void addStoreyAbove(), enabled: () => !!useShell.getState().read?.storeys.length },
+        { id: 'architecture.shell.removeStorey', label: 'Remove top storey', icon: Trash2, tooltip: 'Take away the storey added above in this edit session, with its copy',
+          run: () => void removeTopStorey(), enabled: () => { const s = useShell.getState(); return !!removableTop(s.read, s.added); } },
+        { id: 'architecture.shell.reset', label: 'Reset to below', icon: RotateCcw, tooltip: 'The storey takes the storey below\'s edits again',
+          run: () => { const s = useShell.getState(); const st = s.read?.storeys[s.storey]; if (st) void shellOp({ op: 'reset', storeyId: st.storeyId }); },
+          enabled: () => { const s = useShell.getState(); return !!s.read?.storeys[s.storey]?.own; } },
+      ],
     },
     {
       label: 'Built model',
@@ -527,6 +591,12 @@ export function ShellPanel() {
           {' · '}<span data-no-i18n>{storey.area.toFixed(2)} m²</span>
           {storey.own && <> <button type="button" className="btn small" data-testid="shell-reset" onClick={() => void shellOp({ op: 'reset', storeyId: storey.storeyId })}><RotateCcw size={11} />{t('Reset to below')}</button></>}
         </p>
+        <div className="row wrap" data-testid="shell-storey-tools">
+          <button type="button" className="btn small" data-testid="shell-add-storey" onClick={() => void addStoreyAbove()}
+            title={t('A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)')}><ArrowUpFromLine size={11} />{t('Add storey above')}</button>
+          {removableTop(read, st.added) && <button type="button" className="btn small" data-testid="shell-remove-storey" onClick={() => void removeTopStorey()}
+            title={t('Take away the storey added above in this edit session, with its copy')}><Trash2 size={11} />{t('Remove top storey')}</button>}
+        </div>
         {storey.terraces.length > 0 && <p className="small shell-terrace">{t('Terrace on the roof below')}: <span data-no-i18n>{storey.terraces.reduce((a, r) => a + r.area, 0).toFixed(2)} m²</span></p>}
         {storey.cantilevers.length > 0 && <p className="small shell-cantilever">{t('Cantilever (for the structure)')}: <span data-no-i18n>{storey.cantilevers.reduce((a, r) => a + r.area, 0).toFixed(2)} m²</span></p>}
         {[...read.problems, ...storey.problems].map((p, i) => <p key={i} className="small warn">{p}</p>)}

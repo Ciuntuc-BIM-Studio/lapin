@@ -7,6 +7,8 @@
  * - The step opens at the first build, not when edit mode opens, so a script's `Shell.show()` follow mode holds none.
  * - One build at a time: a gesture made while one builds is built after it, the newest draft only.
  * - A step that cannot open (a script is editing) leaves the preview waiting; Done then applies as one command, as before.
+ * - `hold()` opens the step before a build, for a command that must go into it (*Add storey above* makes a storey, decision
+ *   3885); `restart()` takes the step back and leaves it closed, so the next build starts again from the model as it was.
  *
  * Pure of the session: the engine calls come in as `PreviewDeps`, so it is tested with fakes.
  */
@@ -33,6 +35,10 @@ export interface Preview<S> {
   done: (spec: S | null) => Promise<boolean>;
   /** Cancel: the step taken back. */
   cancel: () => Promise<void>;
+  /** The step opened now, the builds under way ended first (a command of the edit mode's own goes into it). False when it cannot open. */
+  hold: () => Promise<boolean>;
+  /** The step taken back and closed, edit mode going on (a draft waiting dropped): the next build opens a new one from the model as before edit mode. */
+  restart: () => Promise<void>;
   /** Whether the step is open. */
   readonly open: boolean;
 }
@@ -100,6 +106,18 @@ export function createPreview<S>(deps: PreviewDeps<S>, delay = PREVIEW_DELAY): P
         say('idle');
       }
       return had;
+    },
+    async hold() {
+      await settle();
+      if (!open) open = await deps.begin().catch(() => false);
+      if (!open) say('blocked');
+      return open;
+    },
+    async restart() {
+      wanted = null;
+      await settle();
+      if (open) await deps.rollback();
+      open = false; built = null;
     },
     async cancel() {
       ending = true;

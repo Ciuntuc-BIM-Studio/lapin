@@ -12,6 +12,14 @@ export const FR: Record<string, string> = {
   "Hide the picture": "Masquer l'image",
   "The type's layers, right face to left face. They are edited in the type.": "Les couches du type, de la face droite à la face gauche. Elles se modifient dans le type.",
   "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Valeur U, Rw, résistance au feu, pare-vapeur : ceux du mur avant ceux de son type.",
+  // Add storey above in the shell (docs/plan-shell-simple.md §5e, decision 3885).
+  "Add storey above": "Ajouter un niveau au-dessus",
+  "Remove top storey": "Supprimer le niveau du haut",
+  "A new storey on top of the highest, a copy of it: its footprint, lines, rooms and walls, the stair going on up (Cancel takes it away)": "Un nouveau niveau sur le plus haut, sa copie : son contour, ses lignes, ses pièces et ses murs, l'escalier montant plus haut (Annuler le supprime)",
+  "Take away the storey added above in this edit session, with its copy": "Supprimer le niveau ajouté au-dessus dans cette session d'édition, avec sa copie",
+  "A script is editing the model: add the storey when it ends.": "Un script modifie le modèle : ajoutez le niveau quand il a fini.",
+  "Storey added above": "Niveau ajouté au-dessus",
+  "Storey removed": "Niveau supprimé",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Raccorder aux carrefours",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Là où il rencontre d’autres chemins qui se raccordent aussi, les contours se dessinent en un seul en plan, arrondis, et ses lignes s’arrêtent au carrefour (les corps 3D se chevauchent encore). Désactivé : dessiné seul, comme avant.",
