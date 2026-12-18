@@ -17,6 +17,15 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "בסיסי",
+  "Painted finishes": "גימורי צבע",
+  "Performance": "ביצועים",
+  "Differs from the default": "שונה מברירת המחדל",
+  "Show the picture": "הצג את האיור",
+  "Hide the picture": "הסתר את האיור",
+  "The type's layers, right face to left face. They are edited in the type.": "שכבות הטיפוס, מהפן הימני לפן השמאלי. עורכים אותן בטיפוס.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "ערך U,‏ Rw, עמידות אש, מחסום אדים: של הקיר עצמו לפני אלה של הטיפוס.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "חיבור בצמתים",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "במקום שבו הוא פוגש שבילים אחרים שגם הם מתחברים, קווי המתאר משורטטים כאחד בתוכנית, מעוגלים, וקוויו נעצרים בצומת (הגופים התלת־ממדיים עדיין חופפים). כבוי: משורטט לבדו, כמו קודם.",

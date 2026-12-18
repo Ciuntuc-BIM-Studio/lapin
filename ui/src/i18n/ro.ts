@@ -1,6 +1,15 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "De bază",
+  "Painted finishes": "Finisaje vopsite",
+  "Performance": "Performanță",
+  "Differs from the default": "Diferă de valoarea implicită",
+  "Show the picture": "Arată imaginea",
+  "Hide the picture": "Ascunde imaginea",
+  "The type's layers, right face to left face. They are edited in the type.": "Straturile tipului, de la fața dreaptă la fața stângă. Se modifică în tip.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Valoarea U, Rw, rezistența la foc, controlul vaporilor: ale peretelui peste cele ale tipului.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Unește la intersecții",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Unde întâlnește alte alei care se unesc și ele, contururile se desenează ca unul singur în plan, racordate, iar liniile ei se opresc la intersecție (corpurile 3D încă se suprapun). Dezactivat: desenată singură, ca înainte.",

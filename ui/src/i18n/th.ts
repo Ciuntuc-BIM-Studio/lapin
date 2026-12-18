@@ -1,6 +1,15 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "พื้นฐาน",
+  "Painted finishes": "ผิวทาสี",
+  "Performance": "สมรรถนะ",
+  "Differs from the default": "ต่างจากค่าเริ่มต้น",
+  "Show the picture": "แสดงภาพ",
+  "Hide the picture": "ซ่อนภาพ",
+  "The type's layers, right face to left face. They are edited in the type.": "ชั้นของชนิด จากด้านขวาไปด้านซ้าย แก้ไขได้ในชนิด.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "ค่า U, Rw, อัตราทนไฟ, การกันไอน้ำ: ค่าของผนังเองมาก่อนค่าของชนิด.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "เชื่อมที่ทางแยก",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "เมื่อพบทางอื่นที่เชื่อมเช่นกัน เส้นขอบจะถูกวาดเป็นหนึ่งเดียวในแปลน แบบมุมโค้ง และเส้นของมันจะหยุดที่ทางแยก (ตัว 3D ยังซ้อนทับกันอยู่) ปิด: วาดแยกเดี่ยวเหมือนเดิม.",

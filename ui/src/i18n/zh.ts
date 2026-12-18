@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "基本",
+  "Painted finishes": "涂装饰面",
+  "Performance": "性能",
+  "Differs from the default": "不同于默认值",
+  "Show the picture": "显示图示",
+  "Hide the picture": "隐藏图示",
+  "The type's layers, right face to left face. They are edited in the type.": "类型的各层，从右侧面到左侧面。在类型中编辑。",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U 值、Rw、耐火等级、隔汽：墙体自身的值优先于其类型的值。",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "在交叉处连接",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "与同样连接的其他道路相遇处，轮廓在平面中绘制为一个整体并倒圆角，其线条在交叉处止住（三维实体仍会重叠）。关闭：如以前一样单独绘制。",

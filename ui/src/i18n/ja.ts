@@ -12,6 +12,15 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "基本",
+  "Painted finishes": "塗装仕上げ",
+  "Performance": "性能",
+  "Differs from the default": "既定値と異なります",
+  "Show the picture": "図を表示",
+  "Hide the picture": "図を隠す",
+  "The type's layers, right face to left face. They are edited in the type.": "タイプのレイヤー（右面から左面へ）。タイプで編集します。",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U 値、Rw、耐火性能、防湿：壁自身の値がタイプの値より優先されます。",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "交差部で結合",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "結合する他の通路と出会う所では、平面で輪郭が一つに描かれ、隅切りされ、その線は交差部で止まります（3Dの本体はまだ重なります）。オフ：従来どおり単独で描かれます。",

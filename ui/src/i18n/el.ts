@@ -1,6 +1,15 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Βασικά",
+  "Painted finishes": "Βαμμένα φινιρίσματα",
+  "Performance": "Επιδόσεις",
+  "Differs from the default": "Διαφέρει από την προεπιλογή",
+  "Show the picture": "Εμφάνιση εικόνας",
+  "Hide the picture": "Απόκρυψη εικόνας",
+  "The type's layers, right face to left face. They are edited in the type.": "Οι στρώσεις του τύπου, από τη δεξιά στην αριστερή όψη. Επεξεργάζονται στον τύπο.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Τιμή U, Rw, πυραντίσταση, φράγμα υδρατμών: του τοίχου πριν από του τύπου του.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Ένωση στις διασταυρώσεις",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Όπου συναντά άλλα μονοπάτια που ενώνονται επίσης, τα περιγράμματα σχεδιάζονται ως ένα στην κάτοψη, με καμπύλωση, και οι γραμμές του σταματούν στη διασταύρωση (τα τρισδιάστατα σώματα ακόμη επικαλύπτονται). Ανενεργό: σχεδιάζεται μόνο του, όπως πριν.",

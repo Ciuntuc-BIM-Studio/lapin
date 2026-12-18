@@ -97,8 +97,8 @@ const fromRow = (r: ZoneRow) => ({
 // A new type's core goes down onto the floor's structure (topic #30); a type saved before keeps what it says.
 const layer = (material: string, thickness: number, core = false): Row => ({ material, thickness, core, from: null, to: null, parts: [], priority: null, note: '', graphics: null, bridge: null, thermalResistance: null, ...newWallFlags(core) });
 /** What the Into floors column says (topic #30). */
-/** The layers table's columns (forum topic 571): #, material, hatch, thickness, core, from, up to, priority, category, into floors, note, R, and six tools each in its own. */
-export const WALL_LAYER_COLUMNS = 18;
+/** The layers table's columns (forum topic 571; its number is drawn in the material's cell): material, hatch, thickness, core, from, up to, priority, category, into floors, note, R, and six tools each in its own. */
+export const WALL_LAYER_COLUMNS = 17;
 
 const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked under it, as where walls join: down from the wall\'s base to the first floor layer ranked as high or higher (the brick onto the concrete, through the finish and the screed), up to the underside of the first such layer of the floor over it';
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
@@ -426,11 +426,10 @@ export function WallTypesDialog() {
             <WallLayersLegend layers={rows} />
             <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />
             <table className="layer-edit">
-              <thead><tr><th className="layer-no">#</th><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th colSpan={6} /></tr></thead>
+              <thead><tr><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th colSpan={6} /></tr></thead>
               <tbody>
                 {rows.map((r, i) => [
                   <tr key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={hover === i ? 'lit' : undefined}>
-                    <td className="layer-no muted small">{i + 1}</td>
                     <td><span className="layer-material"><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /></span></td>
                     <td className="layer-hatch"><MaterialHatchButton material={r.material} from={hatchFrom} /></td>
                     <td className="num"><LayerThickness model={model} material={r.material} metres={r.thickness} onCommit={(m) => set(i, { thickness: m })} /></td>
@@ -488,7 +487,7 @@ export function WallTypesDialog() {
                     </tr>
                   ),
                 ])}
-                <tr className="total"><td /><td>Total</td><td /><td className="num">{formatLength(total)}</td><td colSpan={WALL_LAYER_COLUMNS - 4} /></tr>
+                <tr className="total"><td>Total</td><td /><td className="num">{formatLength(total)}</td><td colSpan={WALL_LAYER_COLUMNS - 3} /></tr>
               </tbody>
             </table>
             <WallTypeSweeps rows={sweeps} onChange={setSweeps} />

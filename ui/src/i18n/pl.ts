@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Podstawowe",
+  "Painted finishes": "Wykończenia malowane",
+  "Performance": "Parametry",
+  "Differs from the default": "Różni się od domyślnej",
+  "Show the picture": "Pokaż rysunek",
+  "Hide the picture": "Ukryj rysunek",
+  "The type's layers, right face to left face. They are edited in the type.": "Warstwy typu, od prawej strony do lewej. Edytuje się je w typie.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Współczynnik U, Rw, odporność ogniowa, paroizolacja: własne ściany przed wartościami typu.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Łącz na skrzyżowaniach",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Tam, gdzie spotyka inne ścieżki, które też się łączą, obrysy rysują się w rzucie jako jeden, z łukami, a jej linie kończą się na skrzyżowaniu (bryły 3D nadal się nakładają). Wyłączone: rysowana osobno, jak dotąd.",

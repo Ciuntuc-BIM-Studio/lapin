@@ -14,15 +14,15 @@ import { lengthText } from '../../engine/unitsStore';
 import { LengthField } from '../../shell/cells';
 import { sameKind } from '../../shell/params';
 
-const ABOVE = 'above';
-const UNCONNECTED = 'unconnected';
+export const ABOVE = 'above';
+export const UNCONNECTED = 'unconnected';
 
 export interface WallTopNow { top: string | null; topOffset: number; height: number; base: number; level: number; storey: string | null; problem: string | null }
 
-const TOP_TIP = 'Where the wall goes up to: the storey above its own (on the topmost storey, that storey\'s top), a storey of the project, or a height of its own. Its height follows the storeys when they move';
+export const WALL_TOP_TIP = 'Where the wall goes up to: the storey above its own (on the topmost storey, that storey\'s top), a storey of the project, or a height of its own. Its height follows the storeys when they move';
 
 /** The storeys a top may go to: every storey of the project, lowest first. */
-function StoreyOptions() {
+export function StoreyOptions() {
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
   return <>{storeys({ nodes, relations }).map((st) => <option key={st.id} value={st.id}>{st.name}</option>)}</>;
@@ -43,9 +43,9 @@ export function WallTopFields({ node }: { node: NodeDto }) {
   const goesTo = now?.storey ? nodes.get(now.storey)?.name : undefined;
   return (
     <dl className="fields">
-      <dt title={TOP_TIP}>Top</dt>
+      <dt title={WALL_TOP_TIP}>Top</dt>
       <dd>
-        <select data-testid="wall-top" value={top} disabled={!node.editable} title={TOP_TIP} onChange={(e) => set({ top: e.target.value === UNCONNECTED ? null : e.target.value })}>
+        <select data-testid="wall-top" value={top} disabled={!node.editable} title={WALL_TOP_TIP} onChange={(e) => set({ top: e.target.value === UNCONNECTED ? null : e.target.value })}>
           <option value={ABOVE}>Storey above</option>
           <StoreyOptions />
           <option value={UNCONNECTED}>Unconnected height</option>
@@ -78,7 +78,7 @@ export function WallTopOption() {
   const { top, offset, height } = useWallTopPrefs();
   return (
     <>
-      <select className={`cad-layer${top !== 'type' ? ' on' : ''}`} value={top} data-testid="wall-tool-top" title={TOP_TIP} onChange={(e) => useWallTopPrefs.setState({ top: e.target.value })}>
+      <select className={`cad-layer${top !== 'type' ? ' on' : ''}`} value={top} data-testid="wall-tool-top" title={WALL_TOP_TIP} onChange={(e) => useWallTopPrefs.setState({ top: e.target.value })}>
         <option value="type">Top: as the type</option>
         <option value={ABOVE}>Top: storey above</option>
         <StoreyOptions />

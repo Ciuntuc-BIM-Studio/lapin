@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Основне",
+  "Painted finishes": "Пофарбовані оздоблення",
+  "Performance": "Характеристики",
+  "Differs from the default": "Відрізняється від типового значення",
+  "Show the picture": "Показати рисунок",
+  "Hide the picture": "Сховати рисунок",
+  "The type's layers, right face to left face. They are edited in the type.": "Шари типу, від правої грані до лівої. Їх редагують у типі.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Коефіцієнт U, Rw, вогнестійкість, пароізоляція: власні значення стіни понад значення типу.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "З’єднувати на перехрестях",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Там, де вона зустрічає інші доріжки, які теж з’єднуються, контури малюються на плані як один, із заокругленнями, а її лінії обриваються біля перехрестя (3D-тіла поки перекриваються). Вимк.: малюється окремо, як раніше.",

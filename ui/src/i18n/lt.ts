@@ -11,6 +11,15 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Pagrindinės",
+  "Painted finishes": "Dažytos apdailos",
+  "Performance": "Savybės",
+  "Differs from the default": "Skiriasi nuo numatytosios",
+  "Show the picture": "Rodyti paveikslą",
+  "Hide the picture": "Slėpti paveikslą",
+  "The type's layers, right face to left face. They are edited in the type.": "Tipo sluoksniai, nuo dešiniosios iki kairiosios pusės. Jie keičiami tipe.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U vertė, Rw, atsparumas ugniai, garų izoliacija: sienos savos vertės pirmiau tipo.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Sujungti sankryžose",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Ten, kur jis susitinka su kitais takais, kurie taip pat jungiasi, kontūrai plane braižomi kaip vienas, suapvalinti, o jo linijos baigiasi sankryžoje (3D kūnai vis dar persidengia). Išjungta: braižomas atskirai, kaip anksčiau.",

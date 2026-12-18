@@ -12,6 +12,7 @@ import type { NodeDto } from '../engine/protocol';
 import type { Icon } from '../icons';
 import type { DrawMethods } from './drawMethods';
 import type { AssistantToolSet } from '../assistant/contract';
+import type { ClassLayout, PropertyDescriptor, PropertyRegistry } from '../shell/props/descriptors';
 
 export interface Vec2 { x: number; y: number }
 
@@ -543,6 +544,31 @@ export interface PropertySectionDef {
   fieldKeys?: (node: NodeDto) => string[] | null;
 }
 
+/** What a row of a panel built from descriptor files is given (forum topic 571): the element, the property and its descriptor. */
+export interface PropRowProps {
+  node: NodeDto;
+  name: string;
+  d: PropertyDescriptor;
+  /** The letter of the picture its sub-category shows, while the picture is open. */
+  letter?: string;
+}
+
+/**
+ * A class's Properties panel built from descriptor files (forum topic 571; docs/plan-properties-descriptors.md): where its
+ * properties go (`layout`, data) and the rows that draw them, by property name (a row draws nothing where the property does
+ * not apply). The panel places the modules' sections the layout names (`@id`) and puts the others where they were. A class
+ * without one keeps the panel it had.
+ */
+export interface PropertyLayoutDef {
+  classes: string[];
+  layout: ClassLayout;
+  rows: Record<string, ComponentType<PropRowProps>>;
+  /** The ids of the sections its rows stand in for (the wall's Wall section): not shown while the layout is. */
+  replaces?: string[];
+  /** The element's tools (Flip, Reverse…), which are not properties: a strip at the top of its Model tab. */
+  tools?: ComponentType<{ node: NodeDto }>;
+}
+
 /** One action of the File menu (shell/fileActions.ts), by its stable id ("file.save"): what a module may replace. */
 export interface FileAction {
   id: string;
@@ -652,6 +678,10 @@ export interface LapinModule {
    */
   assistant?: () => AssistantToolSet | null;
   propertySections?: PropertySectionDef[];
+  /** What its properties are (forum topic 571): added to the shell's registry, a name already there kept as it was. */
+  propertyRegistry?: PropertyRegistry;
+  /** Classes whose Properties panel it builds from a layout (forum topic 571). */
+  propertyLayouts?: PropertyLayoutDef[];
   /**
    * The properties panel of a part of an element selected on its own (`owner#tag`, as a grid's axis is: a stair's railing,
    * `stairId#railing:left`), by the owner's IFC class; null when it does not show that tag.
