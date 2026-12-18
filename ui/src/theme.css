@@ -4762,6 +4762,15 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .shell-role-menu .context-item.on { background: var(--accent-wash); color: var(--accent); }
 .shell-role-menu .shell-advanced { padding: 0 10px 4px; }
 .shell-role-menu .shell-advanced .context-item { width: 100%; }
+/* The Look step's style cards (decision 3849): a picture drawn from each style's rules, the chosen one outlined. */
+.shell-style-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 4px 0 8px; }
+.shell-style-card { display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 4px; border: 1.5px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); font: 500 11px var(--font); cursor: pointer; text-align: center; }
+.shell-style-card:hover { border-color: var(--ink-muted); }
+.shell-style-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
+.shell-style-picture { width: 100%; height: auto; border-radius: 3px; display: block; }
+.shell-style-fields { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 6px; }
+.shell-style-fields input.num { width: 72px; }
+.shell-style-fields input[type=color] { width: 44px; height: 22px; padding: 0 2px; }
 .shell-panel .shell-room-add > select, .shell-panel .shell-room-add > input { flex: 1 1 0; min-width: 0; width: auto; }
 .shell-panel .shell-room-add > button, .shell-panel .shell-checks-panel .row > button { flex: 0 0 auto; width: auto; }
 .shell-panel .shell-checks-panel .row > b { min-width: 0; }

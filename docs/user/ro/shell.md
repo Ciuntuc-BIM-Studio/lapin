@@ -108,7 +108,11 @@ Sub pași, mereu la vedere, **verificările** spun ✓ sau ✗ după fiecare mod
 
 ![Acoperișul propus de corp](shots/shell-roof.webp)
 
-**Stilul.** Un **stil** e un set de reguli de construire cu un nume, păstrat în proiect: tipurile de pereți pe roluri, planșeul, ușile și ferestrele după funcție, scara, spațiile exterioare, acoperișul. Alegi unul pentru anvelopă sau apeși *Editează stilurile…* ca să le faci și să le schimbi.
+**Stilul.** Stilurile sunt **carduri**, fiecare cu o imagine desenată din regulile lui: **Modern**, **Traditional** (blocuri ceramice tencuite, acoperiș în două ape, tâmplărie albă), **Brick** (cărămidă aparentă, acoperiș în patru ape, tâmplărie maro închis) și cele proprii ale proiectului; *Valorile implicite Lapin* construiește fără stil. Dai clic pe un card și casa se construiește în el. Sub cardul ales, trei câmpuri: **Grosimea pereților** (pereții exteriori; un perete cu straturi și le păstrează, miezul ia diferența), **Acoperiș** (plat cu aticul, în două ape, în patru ape, fără) și **Culoarea tâmplăriei** (ferestrele și ușile exterioare). Dacă schimbi unul, se salvează copia proprie a proiectului pentru acel stil, care are întâietate față de cea din Lapin. Valorile livrate cu Lapin sunt orientative.
+
+![Pasul Aspect: stilurile ca carduri, Traditional ales, cu cele trei câmpuri ale lui](shots/shell-style-cards.webp)
+
+**Avansat → Editează stilurile…** arată și schimbă regulile unui stil în întregime: tipurile de pereți pe roluri, planșeul, ușile și ferestrele după funcție, scara, spațiile exterioare, acoperișul.
 
 ![Dialogul Stiluri de compartimentare: numele unui stil și regulile lui](shots/shell-styles.webp)
 

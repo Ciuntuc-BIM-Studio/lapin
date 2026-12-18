@@ -57,7 +57,9 @@ public class ModernLayoutStyleTests
     {
         var f = new Fixture(new ArchitectureModule());
         JsonArray Styles() => f.Session.Query("architecture.layoutStyles", new JsonObject())!["styles"]!.AsArray();
-        var modern = Assert.Single(Styles());
+        // Traditional and Brick are offered beside it (decision 3849).
+        Assert.Equal(["Modern", "Traditional", "Brick"], Styles().Select(x => (string)x!["name"]!));
+        var modern = Styles().Single(x => (string?)x!["name"] == "Modern");
         Assert.Equal("Modern", (string)modern!["name"]!);
         Assert.True((bool)modern["builtIn"]!);
         Assert.Equal("flat", (string)modern["rules"]!["roof"]!["kind"]!);
@@ -67,7 +69,7 @@ public class ModernLayoutStyleTests
         {
             ["id"] = (string)modern["id"]!, ["name"] = "Modern", ["rules"] = new JsonObject { ["roof"] = new JsonObject { ["kind"] = "gable" } },
         })!["id"]!;
-        var mine = Assert.Single(Styles());
+        var mine = Styles().Single(x => (string?)x!["name"] == "Modern");
         Assert.Equal(copy, (string)mine!["id"]!);
         Assert.Null(mine["builtIn"]);
         Assert.Equal("gable", (string)LayoutStyles.Resolve(f.Model, new JsonObject { ["style"] = "modern" }, LayoutText.Parse(House))["roof"]!["kind"]!);

@@ -108,7 +108,11 @@ Under the steps, always shown, the **checks** say ✓ or ✗ after each change: 
 
 ![The roof the body proposes](shots/shell-roof.webp)
 
-**Style.** A **style** is a set of build rules with a name, kept in the project: wall types by role, the slab, doors and windows by function, the stair, outdoor spaces, the roof. Pick one for the shell, or press *Edit styles…* to make and change them.
+**Style.** The styles are **cards**, each with a picture drawn from its rules: **Modern**, **Traditional** (rendered clay blocks, a gable roof, white frames), **Brick** (facing brick, a hipped roof, dark brown frames), and the project's own; *Lapin's defaults* builds without one. Click a card and the house is built in it. Under the chosen card, three fields: **Wall thickness** (the outer walls; a wall with layers keeps them, its core takes the difference), **Roof** (flat with a parapet, gable, hipped, none) and **Frames' colour** (windows and outside doors). Changing one saves the project's own copy of the style, which wins over Lapin's. The values Lapin ships are indicative.
+
+![The Look step: the styles as cards, Traditional chosen with its three fields](shots/shell-style-cards.webp)
+
+**Advanced → Edit styles…** shows and changes a style's rules in full: wall types by role, the slab, doors and windows by function, the stair, outdoor spaces, the roof.
 
 ![The Layout styles dialog: a style's name and its rules](shots/shell-styles.webp)
 

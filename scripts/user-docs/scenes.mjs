@@ -8242,6 +8242,7 @@ export const scenes = [
       t.expect(/double-click/.test(refused), `a built wall renamed by hand is refused (${refused})`);
       // A style kept in the project (stage 5): made in the dialog, chosen for the shell, in the Look step.
       await page.locator('[data-testid=shell-stack] [data-step=look]').click();
+      await page.locator('[data-testid=shell-style-advanced] summary').click();
       await page.locator('[data-testid=shell-styles-edit]').click();
       // The dialog reads the styles as it opens and shows the first one: the name typed once it has.
       await t.until(async () => { const f = page.locator('[data-testid=layout-style-name]'); await f.fill('Brick house'); await t.wait(300); return (await f.inputValue()) === 'Brick house'; }, 'the new style named');
@@ -8249,7 +8250,7 @@ export const scenes = [
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinLayoutStyle' && n.name === 'Brick house'), 'the style is saved in the project');
       await t.shot('shell-styles', { of: '[data-testid=layout-styles]', pad: 4 });
       await page.locator('[data-dialog=layoutStyles] .dialog-head button[aria-label=Close]').click();
-      await page.locator('[data-testid=shell-style-select]').selectOption('Brick house');
+      await page.locator('[data-style-card="Brick house"]').click();
       await t.until(async () => (await st()).spec?.style === 'Brick house', 'the shell takes the style');
       await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       await t.wait(1500);
@@ -8363,6 +8364,37 @@ export const scenes = [
         const r = await page.evaluate(async () => { const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState(); return s.read?.storeys[s.storey]?.area ?? 0; });
         return Math.abs(r - 117) < 1e-6;
       }, 'the façade pushed out to 7.00 from the axis');
+    },
+  },
+  {
+    // The Look step's styles as cards (docs/plan-shell-simple.md item 7, decision 3849): Modern, Traditional and Brick with a
+    // picture drawn from their rules; one chosen, its three fields; a field changed saves the project's own copy of the style.
+    id: 'shell-style-cards',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        return { storeys: s.read?.storeys.length ?? 0, style: s.spec?.style ?? null };
+      });
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [4.5, 4.5] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).storeys >= 2, 'edit mode opens the new shell');
+      await t.fit();
+      await page.locator('[data-testid=shell-stack] [data-step=look]').click();
+      await t.until(async () => await page.locator('[data-style-card]').count() >= 4, 'the styles as cards: Lapin\'s defaults, Modern, Traditional, Brick');
+      t.expect(await page.locator('[data-style-card="Traditional"] svg[data-roof=gable]').count() === 1, 'Traditional pictured with its gable roof');
+      t.expect(await page.locator('[data-style-card="Modern"] svg[data-roof=flat]').count() === 1, 'Modern with its flat roof');
+      await page.locator('[data-style-card="Traditional"]').click();
+      await t.until(async () => (await st()).style === 'Traditional', 'the shell takes Traditional');
+      await t.until(async () => await page.locator('[data-testid=shell-style-fields]').count() === 1, 'its three fields');
+      t.expect(Math.abs(Number(await page.locator('[data-testid=shell-style-wall]').inputValue()) - 0.435) < 1e-6, 'its walls 0.435 m');
+      // The roof changed on the card: the project's own copy of Traditional is saved, and wins.
+      await page.locator('[data-testid=shell-style-roof]').selectOption('hipped');
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinLayoutStyle' && n.name === 'Traditional'), 'the project\'s copy of Traditional saved');
+      await t.until(async () => await page.locator('[data-style-card="Traditional"] svg[data-roof=hipped]').count() === 1, 'its picture follows: hipped');
+      await t.shot('shell-style-cards', { of: '[data-testid=shell-style]', pad: 6 });
     },
   },
   {
