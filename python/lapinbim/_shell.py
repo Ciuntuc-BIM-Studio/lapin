@@ -128,15 +128,18 @@ class Shell:
         """A storey back to "as below"."""
         return self._edit({"op": "reset", "storeyId": self.storey(storey)["storeyId"]})
 
-    def add_storey(self, height: float | None = None, carry: bool = True) -> dict:
-        """A storey made on top of the shell's highest (at its top; as high as it unless ``height`` is given; named as the
-        project browser's *New level above* names one; a project storey already at that level is taken) and, with ``carry``,
+    def add_storey(self, height: float | None = None, carry: bool = True, name: str | None = None) -> dict:
+        """A storey made on top of the shell's highest (at its top; as high as it unless ``height`` is given; named ``name``,
+        else after the storey below: "First floor" over "Ground floor", "Etaj 2" over "Etaj 1", else "Level N" as the project
+        browser's *New level above* names one; a project storey already at that level is taken) and, with ``carry``,
         that storey's plan copied up: its footprint as below, its lines with their references, its rooms as rooms of their own
         (ids with ``_n``, the new storey's place from the shell's lowest), the stair going on up, its boundaries' roles. One undo
         step (decision 3885). Returns ``{storeyId, name, made, from}``."""
         args: dict[str, Any] = {"id": self.id, "carry": carry}
         if height is not None:
             args["height"] = height
+        if name is not None:
+            args["name"] = name
         r = self._client().execute("architecture.shellAddStorey", args) or {}
         self._read = None
         return {k: r.get(k) for k in ("storeyId", "name", "made", "from")}

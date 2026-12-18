@@ -113,6 +113,16 @@ export function useOfRoom(r: Pick<ShellRoom, 'kind' | 'function'>): string {
   return r.function ?? 'Living';
 }
 
+/**
+ * The rooms of the programme listed on a storey in edit mode (the Rooms panel, the name box's list): those with cells on it, and
+ * those with cells nowhere (just added, still to be painted), so a copied storey (`hall_2` beside `hall`, decision 3885) does not
+ * list each name twice. `stairs`: a stair of another storey too (given cells here, it goes on up). The programme is not changed.
+ */
+export function roomsOnStorey(programme: readonly ShellRoom[], storeyId: string, o: { stairs?: boolean } = {}): ShellRoom[] {
+  const has = (p: ShellRoom, id?: string) => Object.entries(p.storeys ?? {}).some(([k, v]) => (id == null || k === id) && v > 0.005);
+  return programme.filter((p) => has(p, storeyId) || !has(p) || (o.stairs === true && p.kind === 'stair'));
+}
+
 /** A new programme entry's id, as the engine makes one (`ShellRooms.NextId`): the word in lower case, numbered when taken. */
 export function nextRoomId(programme: readonly { id: string }[], word: string): string {
   let stem = word.toLowerCase().replace(/[^a-z0-9_]/g, '');

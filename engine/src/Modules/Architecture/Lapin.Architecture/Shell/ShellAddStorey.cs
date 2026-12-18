@@ -7,7 +7,7 @@ namespace Lapin.Architecture.Shell;
 
 /// <summary>
 /// *Add storey above* (docs/plan-shell-simple.md §5e, decision 3885): a new storey on top of the shell's highest, a copy of it.
-/// The project gets an <c>IfcBuildingStorey</c> at that storey's top, as high as it (made by <c>storey.create</c>, named as the
+/// The project gets an <c>IfcBuildingStorey</c> at that storey's top, as high as it (made by <c>storey.create</c>, named after the storey below by <see cref="StoreyNames"/>, else as the
 /// project browser names one), and the shell's spec carries the storey's plan up:
 /// <list type="bullet">
 /// <item>the footprint: nothing is written, the new storey is "as below" (linked: its sides follow the storey under it);</item>
