@@ -301,6 +301,11 @@ public sealed record StyleBook(
     /// </summary>
     public int? FloorSlopeMarks { get; init; }
     /// <summary>
+    /// How roofs' pitches are written on drawings and in their tags (decision PLACEHOLDER-ROOFNOT): one of <see cref="Lapin.Drawing.SlopeNotation.Choices"/>
+    /// (percent, ratio 1:n, in12 n:12, deg-percent); null: degrees, as roof plans always wrote them.
+    /// </summary>
+    public string? SlopeNotation { get; init; }
+    /// <summary>
     /// The language the words the engine writes on drawings by itself are in (a channel's IL, a low point; <see cref="Lapin.Drawing.DrawingLanguage"/>);
     /// null: English, as drawings were written before.
     /// </summary>
@@ -598,6 +603,12 @@ public static class Standards
         ["IfcWall", "IfcSlab", "IfcRoof", "IfcCovering", "LapinRoomFinish"], "buildup", Unit: "mm", Header: "EXTERIOR", Footer: "INTERIOR",
         Order: "out-in", ZeroLayers: true, Leaders: "one", Bullet: "bullet", Width: BuildupWidth);
     /// <summary>
+    /// A roof's tag (decision PLACEHOLDER-ROOFNOT): its pitch in the project's slope notation, its area on the slope and its type or
+    /// build-up, a line each; its fields the architecture module's (RoofFields), the template the user's to edit. Declared before
+    /// the presets and the defaults that list it.
+    /// </summary>
+    public static readonly TagType DefaultRoofTag = new("roof", "Roof (pitch, area, build-up)", "{roofPitch}|A = {roofArea}|{roofBuildup}", ["IfcRoof"]);
+    /// <summary>
     /// How a door's or window's marker is laid (forum topic 205): "line", across the wall past both faces with its texts at the
     /// ends (as every marker was), or "bubble", a line out of the opening's middle to a bubble holding the mark, texts over and
     /// under the line, at its origin and at its interior end.
@@ -610,7 +621,8 @@ public static class Standards
 
     /// <summary>
     /// Ready-made door and window markers after national conventions (forum topic 205), a project adds from Drafting standards →
-    /// Tags (standards.addTagPreset) and changes as its own; never in a new project's list, so a project starts as before.
+    /// Tags (standards.addTagPreset) and changes as its own; never in a new project's list, so a project starts as before (the roof tag
+    /// alone is in both: a project that saved its tag types before it existed adds it here).
     /// <list type="bullet">
     /// <item>Polish door: a line from the frame's middle 60 cm out to a 30 cm bubble with the mark, the clear width over the line
     /// and the clear height under it, the fire rating (when the door has one) at the frame's middle;</item>
@@ -626,6 +638,8 @@ public static class Standards
         new("window-pl", "Window marker (Polish: bubble, wall opening, sill)", "{mark}", ["IfcWindow"], "opening", "{sillFinished}", "cm", TextOrientation: "across",
             Layout: "bubble", Above: "{openingWidth}", Below: "{openingHeight}", LineLength: BubbleLine, LineOffset: 0, LineInside: 0.1, BubbleSize: BubbleSize, InnerOffset: 0),
         new("door-cz", "Door marker (Czech: clear opening 800/1970)", "{mark}", ["IfcDoor"], "opening", "{clearWidth}/{clearHeight}", "mm"),
+        // A project whose tag types were saved before the roof tag existed adds it from here (decision PLACEHOLDER-ROOFNOT).
+        DefaultRoofTag,
     ];
 
     /// <summary>How a marker's texts lie to its line: across it (along the wall), or along it.</summary>
@@ -658,6 +672,8 @@ public static class Standards
         // A stair's tag (in-app report #218): by default what the plan's stair label always wrote, its fields the stair's own numbers
         // (the architecture module's StairFields); edited, the plan's label follows it.
         DefaultStairTag,
+        // A roof's tag (decision PLACEHOLDER-ROOFNOT): new roof tags take it; tags placed before keep what they wrote (their type is stored).
+        DefaultRoofTag,
     ];
 
     /// <summary>
@@ -728,6 +744,7 @@ public static class Standards
     {
         DateFormat = DrawingDates.Of(raw?["dateFormat"]),
         FloorSlopeMarks = FloorSlopeMarksOf(raw?["floorSlopeMarks"]),
+        SlopeNotation = Lapin.Drawing.SlopeNotation.Of((string?)(raw?["slopeNotation"] as JsonValue)),
         DrawingLang = DrawingLanguage.Known((string?)(raw?["drawingLang"] as JsonValue)),
         ClearHeightLessThreshold = ClearHeightLessThresholdOf(raw?["clearHeightLessThreshold"]),
         MaterialKeyFormat = raw?["materialKeyFormat"] is JsonValue kf && kf.TryGetValue<string>(out var kfs) && kfs.Trim() is { Length: > 0 and <= 24 } kft && kft.Contains("{n", StringComparison.Ordinal) ? kft : null,

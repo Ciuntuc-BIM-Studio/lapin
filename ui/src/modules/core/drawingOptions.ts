@@ -36,3 +36,18 @@ export const DRAWING_LANGUAGES = ['en', 'ro', 'es', 'de', 'fr', 'da', 'it', 'pl'
  */
 export const clearHeightLessThreshold = (stored?: boolean | null): boolean => stored !== false;
 export const clearHeightLessThresholdArg = (ticked: boolean): false | null => (ticked ? null : false);
+
+/**
+ * How roofs' pitches are written (decision PLACEHOLDER-ROOFNOT): the engine's notations (Lapin.Drawing.SlopeNotation), degrees by
+ * default as roof plans always wrote them. The roof plan's slope arrows and the roof tag's {roofPitch} follow it.
+ */
+export const SLOPE_NOTATIONS: { value: string; label: string }[] = [
+  { value: 'deg', label: 'Degrees (30°)' },
+  { value: 'percent', label: 'Percent (57.7 %)' },
+  { value: 'ratio', label: 'Ratio (1:1.73)' },
+  { value: 'in12', label: 'Rise in 12 (6.9:12)' },
+  { value: 'deg-percent', label: 'Degrees and percent (30° (57.7 %))' },
+];
+
+/** What standards.options is given for a slope notation: null for degrees (so the project keeps no value of its own). */
+export const slopeNotationArg = (value: string): string | null => (value === 'deg' ? null : value);
