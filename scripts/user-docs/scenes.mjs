@@ -8096,10 +8096,10 @@ export const scenes = [
     },
   },
   {
-    // The building shell (docs/plan-shell-volume.md, stages 3–7): a 12 × 9 body over a grid of axes, the new project's storeys; its edit mode
-    // with the contextual Shell tab; knives drawn with their references (an axis and an offset, a T stopping at another knife),
-    // dragged by their offset, detached with Alt and bound to an axis again; the cells they cut; Adjust's proposal; Apply builds
-    // the walls on the knives and a room per cell with the same ids when built again.
+    // The building shell (docs/plan-shell-volume.md, stages 3–7; docs/plan-shell-simple.md): a 12 × 9 body over a grid of axes, the new
+    // project's storeys; its edit mode with the contextual Shell tab; in Rooms (decision 3847) lines drawn with their references (an
+    // axis and an offset, a T stopping at another line), dragged by their offset, detached with Alt and bound to an axis again; areas
+    // named by a click and joined by a drag; Improve's proposal; the house built live with the same ids when built again.
     id: 'shell',
     touches: ['architecture', 'drafting'],
     async run(t) {
@@ -8126,27 +8126,46 @@ export const scenes = [
       await t.tool('architecture.shell');
       await t.until(async () => (await st()).storeys >= 2, 'edit mode opens the new shell over the grid, on the project\'s storeys');
       await t.fit();
-      // The grid's axes cut every storey by themselves: four cells. Rooms, Cut (decision 3845: the old Knives step).
+      // The grid's axes cut every storey by themselves: four areas. Rooms (decision 3847: Cut and Assign are one step).
       await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
-      await page.locator('[data-rooms-tool=cut]').click();
-      await t.until(async () => (await st()).cells.length === 4, 'the axes cut the ground floor into four cells');
-      // A knife drawn north–south near axis 2: it keeps the axis... drawn at 7.2 it is free; given an offset from 2 in the panel.
+      await t.until(async () => (await st()).cells.length === 4, 'the axes cut the ground floor into four areas');
+      t.expect(await page.locator('[data-rooms-tool]').count() === 0, 'no Cut and Assign tools: one Rooms step');
+      t.expect(!/\d\.[A-Z]/.test(await page.locator('[data-testid=shell-edit]').textContent()), 'the plan names no cell by its id');
+      // A line drawn north–south near axis 2 keeps the axis... drawn at 7.2 it is free; given an offset from 2 under Advanced.
       await drag([7.23, -0.8], [7.23, 9.8]);
-      await t.until(async () => (await st()).knives.some((k) => k.id === 'k1' && k.kind === 'free' && Math.abs(k.at - 7.2) < 1e-6), 'a stroke draws a free knife on the module');
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k1' && k.kind === 'free' && Math.abs(k.at - 7.2) < 1e-6), 'a stroke draws a free line on the module');
+      // Advanced → Show cells and lines: the knives' panel, the cells' ids.
+      await page.locator('[data-testid=shell-rooms-advanced] summary').click();
+      await page.locator('[data-testid=shell-show-cells]').check();
       await page.locator('[data-testid=shell-knife-axis]').selectOption((await st()).knives.find((k) => k.auto && Math.abs(k.at - 6) < 1e-6)?.axis ?? '2');
       await t.until(async () => (await st()).knives.some((k) => k.id === 'k1' && k.kind === 'offset'), 'bound to the axis with its offset');
       // Dragged east: it keeps its axis and changes its offset.
       await drag([7.2, 2], [7.82, 2]);
       await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.label.endsWith('1.80'), 'dragged, the offset follows (+ 1.80)');
       await t.shot('shell-knife-offset', { of: '[data-testid=plan]', pad: 0 });
-      // A T: from k1 east to the façade, at 3.0 (k1 not selected, a stroke from it draws a new knife).
+      // A T: from k1 east to the façade, at 3.0 (k1 not selected, a stroke from it draws a new line); pictured while it is drawn,
+      // the cells' ids hidden again.
+      await page.locator('[data-testid=shell-show-cells]').uncheck();
       await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ knife: null }));
-      await drag([7.8, 3.02], [12.6, 3.02]);
-      await t.until(async () => (await st()).knives.some((k) => k.id === 'k2' && k.kind === 'free'), 'a second knife, a T');
+      {
+        const [a, b] = [await t.planPoint(7.8, 3.02), await t.planPoint(12.6, 3.02)];
+        await page.mouse.move(a[0], a[1]);
+        await page.mouse.down();
+        for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12);
+        await t.until(async () => await page.locator('[data-testid=shell-knife-preview]').count() > 0, 'the line is drawn as the pointer goes');
+        await t.shot('shell-split', { of: '[data-testid=plan]', pad: 0 });
+        await page.mouse.up();
+        await t.wait(500);
+      }
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k2' && k.kind === 'free'), 'a second line, a T');
       const k2 = (await st()).knives.find((k) => k.id === 'k2');
       t.expect(Math.abs(k2.at - 3) < 1e-6, `the T is at 3.00 (${k2.at})`);
-      // Alt-dragged: detached from its axis; dropped on axis 2: bound again.
-      await page.locator('button[data-knife=k1]').click();
+      // A click on the line selects it (and opens its boundary menu, closed by Esc); Alt-dragged: detached from its axis; dropped
+      // on axis 2: bound again.
+      { const [a] = [await t.planPoint(7.8, 1)]; await page.mouse.click(a[0], a[1]); }
+      await t.until(async () => (await st()).knife === 'k1' && await page.locator('[data-testid=shell-role-menu]').count() > 0, 'a click on the line selects it, its menu open');
+      await page.keyboard.press('Escape');
+      await t.until(async () => await page.locator('[data-testid=shell-role-menu]').count() === 0 && (await page.evaluate(async () => (await import('/src/platform/scope.ts')).useScope.getState().scope?.kind)) === 'Shell', 'Esc closes the menu, not edit mode');
       await drag([7.8, 1], [8.53, 1], ['Alt']);
       await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.kind === 'free', 'Alt detaches the knife');
       await drag([8.5, 1], [6.05, 1]);
@@ -8154,30 +8173,34 @@ export const scenes = [
       await drag([6, 1], [7.5, 1]);
       await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.kind === 'offset', 'an offset again');
       const cells = (await st()).cells.length;
-      t.expect(cells >= 6, `the knives cut more cells (${cells})`);
+      t.expect(cells >= 6, `the lines cut more areas (${cells})`);
+      await page.locator('[data-testid=shell-show-cells]').check();
       await t.shot('shell-knives', { pad: 0 });
-      // Rooms, Assign: a programme, cells given to it by a click and by a stroke across two (one room, no wall between).
-      await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
-      await page.locator('[data-rooms-tool=assign]').click();
-      await t.until(async () => await page.locator('[data-testid=shell-rooms]').count() > 0, 'the Rooms step opens its palette');
-      const addRoom = async (kind, fn, area) => {
-        await page.locator('[data-testid=shell-room-kind]').selectOption(kind);
-        if (fn) await page.locator('[data-testid=shell-room-function]').selectOption(fn);
-        await page.locator('[data-testid=shell-room-target]').fill(String(area ?? ''));
-        await page.locator('[data-testid=shell-room-add]').click();
-        await t.wait(500);
+      await page.locator('[data-testid=shell-show-cells]').uncheck();
+      await page.locator('[data-testid=shell-rooms-advanced] summary').click();
+      // Rooms named by a click (the name box at the pointer), and joined by a drag from one area into another (one room, no wall between).
+      const name = async (x, y, use, label, area, shot) => {
+        const [a] = [await t.planPoint(x, y)];
+        await page.mouse.click(a[0], a[1]);
+        await t.until(async () => await page.locator('[data-testid=shell-name-box]').count() > 0, 'a click on an area opens its name box');
+        await page.locator('[data-testid=shell-name-use]').selectOption(use);
+        await page.locator('[data-testid=shell-name-name]').fill(label);
+        await page.locator('[data-testid=shell-name-target]').fill(String(area ?? ''));
+        if (shot) await t.shot(shot, { pad: 0 });
+        await page.locator('[data-testid=shell-name-ok]').click();
+        await t.until(async () => await page.locator('[data-testid=shell-name-box]').count() === 0, 'named');
+        await t.wait(400);
       };
-      await addRoom('room', 'Living', 48);
-      await drag([1, 1], [1, 7]); // the living room: the two west cells
-      await addRoom('room', 'Kitchen', 12);
-      await drag([6.7, 2], [6.75, 2]);
-      await addRoom('room', 'Circulation', 9);
-      await drag([6.7, 7], [6.75, 7]);
-      await addRoom('outdoor', null, null);
-      await drag([10, 1.5], [10.05, 1.5]);
+      await name(1, 2, 'Living', 'Living room', 48);
+      await drag([1.5, 2], [1.5, 7]); // joined: the two west areas one living room
+      await t.until(async () => (await st()).cells.filter((c) => c.space === 'living').length === 2, 'the drag joins the two west areas into the living room');
+      await name(6.75, 2, 'Kitchen', 'Kitchen', 12, 'shell-name-box');
+      await name(6.75, 7, 'Circulation', 'Hall', 9);
+      await name(10, 1.5, 'outdoor', 'Terrace', null);
       const rooms = await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState().read?.programme ?? []);
       t.expect(rooms.length === 4 && rooms.find((r) => r.function === 'Living')?.area > 40, `four rooms, the living room on two cells (${JSON.stringify(rooms.map((r) => [r.id, r.area]))})`);
-      t.expect(await page.locator('[data-testid=shell-unassigned]').count() > 0, 'the cells left are said unassigned');
+      t.expect(await page.locator('[data-testid=shell-unassigned]').count() > 0, 'the areas left are said not named yet');
+      t.expect(await page.locator('[data-room-label=living]').count() === 1 && /Living room/.test(await page.locator('[data-room-label=living]').textContent()), 'the living room is labelled once, by its name');
       // The checks panel, always shown (decision 3845): a need added from the form, said as a sentence; the needs' text under Advanced.
       const ids = Object.fromEntries(rooms.map((r) => [r.function, r.id]));
       await page.locator('[data-testid=shell-need-add]').click();
@@ -8187,7 +8210,7 @@ export const scenes = [
       await t.until(async () => ((await st()).spec?.needs ?? []).length === 1, 'the need added from the form');
       await page.locator('[data-testid=shell-needs-advanced] summary').click();
       await page.locator('[data-testid=shell-needs]').fill(`${ids.Kitchen} ~ ${ids.Living}\n${ids.Circulation} ~ ${ids.Living}`);
-      await page.locator('[data-testid=shell-room-target]').click();
+      await page.locator('[data-testid=shell-checks-count]').click();
       await t.until(async () => await page.locator('[data-testid=shell-checks] [data-check=adjacent]').count() >= 2, 'the needs are checked');
       await page.locator('[data-testid=shell-needs-advanced] summary').click();
       await t.shot('shell-rooms', { pad: 0 });
@@ -8200,10 +8223,11 @@ export const scenes = [
       const made = (list) => Object.fromEntries(list.filter((n) => n.props?.spaceLayout?.layout?.startsWith('shell:')).map((n) => [n.props.spaceLayout.key, n.id]));
       await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcSpace').length >= cells && (await st()).building === 'idle', 'the preview built a room per cell', 60_000);
       const first = made(await t.nodes());
-      // A knife moved: the house follows, its elements keeping their ids.
+      // A line selected and dragged: the house follows, its elements keeping their ids.
       await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
-      await page.locator('[data-rooms-tool=cut]').click();
-      await page.locator('button[data-knife=k1]').click();
+      { const [a] = [await t.planPoint(7.5, 1)]; await page.mouse.click(a[0], a[1]); }
+      await t.until(async () => (await st()).knife === 'k1', 'the line selected');
+      await page.keyboard.press('Escape');
       await drag([7.5, 1], [7.7, 1]);
       await t.until(async () => (await st()).knives.find((k) => k.id === 'k1')?.at > 7.6 && (await st()).building === 'idle', 'the knife moved and the house built again', 60_000);
       const again = made(await t.nodes());
@@ -8219,14 +8243,15 @@ export const scenes = [
       // A style kept in the project (stage 5): made in the dialog, chosen for the shell, in the Look step.
       await page.locator('[data-testid=shell-stack] [data-step=look]').click();
       await page.locator('[data-testid=shell-styles-edit]').click();
-      await page.locator('[data-testid=layout-style-name]').fill('Brick house');
+      // The dialog reads the styles as it opens and shows the first one: the name typed once it has.
+      await t.until(async () => { const f = page.locator('[data-testid=layout-style-name]'); await f.fill('Brick house'); await t.wait(300); return (await f.inputValue()) === 'Brick house'; }, 'the new style named');
       await page.locator('[data-testid=layout-style-save]').click();
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinLayoutStyle' && n.name === 'Brick house'), 'the style is saved in the project');
       await t.shot('shell-styles', { of: '[data-testid=layout-styles]', pad: 4 });
       await page.locator('[data-dialog=layoutStyles] .dialog-head button[aria-label=Close]').click();
       await page.locator('[data-testid=shell-style-select]').selectOption('Brick house');
       await t.until(async () => (await st()).spec?.style === 'Brick house', 'the shell takes the style');
-      await page.locator('[data-testid=shell-done]').click();
+      await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       await t.wait(1500);
       await t.fit();
       await t.shot('shell-built', { of: '[data-testid=plan]', pad: 0 });
@@ -8369,13 +8394,12 @@ export const scenes = [
       await drag([5, 0], [5, 1.52]);
       await t.until(async () => Math.abs((await st()).areas[0] - 102) < 1e-6, 'the part pushed in 1.50: 102 m²');
       await t.shot('shell-step', { of: '[data-testid=plan]', pad: 0 });
-      // A diagonal knife drawn, then its end dragged onto the axis knife at x 6 (a T) and its body moved.
+      // A diagonal line drawn inside an area, then its end dragged onto the axis at x 6 (a T) and its body moved.
       await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
-      await page.locator('[data-rooms-tool=cut]').click();
       await drag([1, 5.5], [4.9, 8.4]);
-      await t.until(async () => (await st()).knives.some((k) => k.dir === 'd'), 'a diagonal knife');
+      await t.until(async () => (await st()).knives.some((k) => k.dir === 'd'), 'a diagonal line');
       const d = (await st()).knives.find((k) => k.dir === 'd');
-      if ((await st()).knife !== d.id) await page.locator(`button[data-knife=${d.id}]`).click();
+      if ((await st()).knife !== d.id) await page.evaluate(async (id) => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ knife: id }), d.id);
       await drag(d.pb, [5.97, 8.0]);
       await t.until(async () => { const k = (await st()).knives.find((x) => x.id === d.id); return k && Math.abs(k.pb[0] - 6) < 1e-6; }, 'its end dropped on the axis at x 6');
       const k1 = (await st()).knives.find((x) => x.id === d.id);
@@ -8385,7 +8409,6 @@ export const scenes = [
       // Wall roles from context (decision 3846), on the first floor: a click on the axis at x 6 south of 4.5 opens the boundary
       // menu, Glass; with Shift, the whole boundary between the two rooms there Open.
       await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
-      await page.locator('[data-rooms-tool=assign]').click();
       await page.locator('[data-testid=shell-storeys] button').nth(1).click();
       await t.wait(300);
       const choose = async (x, y, choice, mods = []) => {
@@ -8433,7 +8456,7 @@ export const scenes = [
       await page.locator('[data-testid=part-bar-finish]').click();
       await t.until(async () => (await st()).scope === 'Shell' && /again/.test((await st()).message ?? ''), 'back in the shell, read again from its part', 30_000);
       t.expect(!!(await st()).spec?.source?.partId, 'the shell\'s source is a project part');
-      await page.locator('[data-testid=shell-done]').click();
+      await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       await t.wait(1500);
     },
   },
@@ -8483,7 +8506,7 @@ export const scenes = [
       await t.wait(1500);
       { const x2 = await st(); t.expect(Math.abs(x2.areas[0] - (before + 6)) < 1e-6, `only the middle part pulled out 1.50: 6 m² more (${before} → ${JSON.stringify(x2.areas)}, splits ${JSON.stringify(x2.splits)}, edits ${JSON.stringify(x2.spec?.storeys)})`); }
       await t.shot('shell-hand-3d', { pad: 0 });
-      await page.locator('[data-testid=shell-done]').click();
+      await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       await t.wait(1500);
     },
   },
@@ -8513,7 +8536,6 @@ export const scenes = [
       await t.until(async () => (await st()).cells.length === 1 && (await st()).cells[0].poly, 'a leaning façade: the footprint is one cut cell');
       await t.fit();
       await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
-      await page.locator('[data-rooms-tool=cut]').click();
       await drag([5, -0.8], [5, 9.8]);
       await drag([0.3, 4.6], [5.02, 8.6]);
       await t.until(async () => (await st()).knives.some((k) => k.dir === 'd') && (await st()).cells.length === 3, 'a knife across x and a diagonal: three cut cells');
@@ -8521,7 +8543,7 @@ export const scenes = [
       // Built live behind the schema (decision 3843), kept by Done.
       const shellWalls = async () => (await t.nodes()).filter((n) => n.type === 'IfcWall' && n.props?.spaceLayout?.layout?.startsWith('shell:'));
       await t.until(async () => (await shellWalls()).length >= 6, 'the preview built the leaning wall and the knives\' walls', 60_000);
-      await page.locator('[data-testid=shell-done]').click();
+      await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       await t.wait(1200);
       await t.fit();
       await t.shot('shell-cut-built', { of: '[data-testid=plan]', pad: 0 });
@@ -8551,23 +8573,23 @@ export const scenes = [
       await t.tool('architecture.shell');
       await page.locator('[data-testid=shell-storeys] button[data-storey="First floor"]').click();
       await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
-      await page.locator('[data-rooms-tool=assign]').click();
       await t.until(async () => (await st()).attic !== null && await page.locator('[data-testid=shell-attic]').count() > 0, 'the attic\'s areas by clear height, in the checks panel');
       await t.fit();
-      // The west half opened to the ground floor: a double height.
-      await page.locator('[data-testid=shell-void-brush]').click();
+      // The west half opened to the ground floor: a double height, from its name box.
       const west = (await st()).cells.find((c) => c.seed[0] < 6);
       const [a] = [await t.planPoint(west.seed[0], west.seed[1])];
       await page.mouse.click(a[0], a[1]);
+      await t.until(async () => await page.locator('[data-testid=shell-name-box]').count() > 0, 'a click on the area opens its name box');
+      await page.locator('[data-testid=shell-name-void]').click();
       await t.until(async () => (await st()).cells.some((c) => c.void), 'the west cell is a double height');
       // The east half a bedroom: its floor by clear height under it, the share each band counts editable (decision 3772).
-      await page.locator('[data-testid=shell-room-add]').click();
-      await t.wait(400);
       const east = (await st()).cells.find((c) => c.seed[0] > 6);
-      await page.evaluate(async ({ cell, storeyId }) => {
-        const m = await import('/src/modules/architecture/shell/tool.tsx');
-        await m.shellOp({ op: 'assign', storeyId, space: m.useShell.getState().space, cells: [cell] });
-      }, { cell: east.id, storeyId: first.id });
+      // Low in the area, clear of the plan's On screen card.
+      const [b] = [await t.planPoint(east.seed[0] - 1, 1.5)];
+      await page.mouse.click(b[0], b[1]);
+      await t.until(async () => await page.locator('[data-testid=shell-name-box]').count() > 0, 'a click on the east area opens its name box');
+      await page.locator('[data-testid=shell-name-use]').selectOption('Bedroom');
+      await page.locator('[data-testid=shell-name-ok]').click();
       await page.evaluate(() => document.querySelectorAll('*').forEach((el) => { if (el.scrollLeft) el.scrollLeft = 0; }));
       await t.until(async () => await page.locator('[data-testid^=shell-room-bands-]').count() > 0, 'the room\'s areas by clear height');
       t.expect(await page.locator('[data-testid=shell-attic-count-low]').count() > 0, 'the shares counted, editable');
@@ -8591,7 +8613,7 @@ export const scenes = [
       await t.shot('shell-roof', { of: '[data-testid=shell-roof]', pad: 8 });
       // Built live behind the schema (decision 3843).
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcRoof'), 'the preview built the roof', 90_000);
-      await page.locator('[data-testid=shell-done]').click();
+      await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       const nodes = await t.nodes();
       t.expect(nodes.some((n) => n.type === 'IfcRoof'), 'a roof');
       t.expect(nodes.some((n) => n.type === 'IfcOpeningElement'), 'the double height\'s void in the floor');
@@ -8640,7 +8662,7 @@ export const scenes = [
         const shell = (await t.nodes()).find((n) => n.type === 'LapinShell');
         const sh = () => page.evaluate(async () => {
           const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
-          return { follow: s.follow, step: s.step, tool: s.tool, knives: (s.read?.storeys[0]?.knives ?? []).length };
+          return { follow: s.follow, step: s.step, cells: s.cells, knives: (s.read?.storeys[0]?.knives ?? []).length };
         });
         const onePane = (view) => page.evaluate(async (view) => {
           const ui = (await import('/src/app/store.ts')).useUi;
@@ -8649,8 +8671,8 @@ export const scenes = [
         }, view);
         await onePane('plan');
         await t.call('script.show', { what: 'shell', id: shell.id, step: 'knives' });
-        // The old step names still work (decision 3845): knives opens Rooms with Cut.
-        await t.until(async () => (await sh()).follow && (await sh()).step === 'rooms' && (await sh()).tool === 'cut' && await page.locator('[data-testid=shell-following]').count() > 0, 'the window shows the shell, following it');
+        // The old step names still work (decisions 3845, 3847): knives opens Rooms with its cells and lines shown.
+        await t.until(async () => (await sh()).follow && (await sh()).step === 'rooms' && (await sh()).cells && await page.locator('[data-testid=shell-following]').count() > 0, 'the window shows the shell, following it');
         const before = (await sh()).knives;
         await t.cmd('architecture.editShell', { id: shell.id, op: { op: 'knife', dir: 'y', at: 2.2, every: true } });
         await t.until(async () => (await sh()).knives === before + 1, 'the knife the script made, drawn by itself');

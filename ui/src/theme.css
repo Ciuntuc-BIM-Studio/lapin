@@ -4650,6 +4650,15 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .shell-panel .shell-swatch.unassigned { border: 1px dashed #cc4125; }
 .shell-panel .shell-swatch.void { border: 1px solid #3c78d8; background: repeating-linear-gradient(45deg, #3c78d8 0 2px, transparent 2px 5px); }
 .shell-cell.void { fill: color-mix(in srgb, #3c78d8 12%, transparent); stroke: #3c78d8; stroke-dasharray: 5 3; opacity: 1; }
+.shell-cell-label.room { fill: #4a2e12; font-size: 11px; opacity: 1; }
+.shell-cell-label.room .shell-room-name { font-weight: 600; }
+.shell-cell-label.room .bad { fill: #a61c00; }
+.shell-join { fill: color-mix(in srgb, var(--accent) 25%, transparent); stroke: var(--accent); stroke-width: 1.5; pointer-events: none; }
+.shell-name-box { min-width: 240px; padding-bottom: 6px; }
+.shell-name-box .shell-name-form, .shell-name-box > .small, .shell-name-box > label { padding: 2px 10px; }
+.shell-name-box .shell-name-form .row { gap: 6px; margin: 2px 0; }
+.shell-name-box .shell-swatch { width: 12px; height: 12px; border-radius: 2px; flex: 0 0 auto; margin-right: 6px; }
+.shell-panel .shell-line { border-top: 1px solid var(--line, #ddd); margin-top: 6px; padding-top: 4px; gap: 6px; }
 .shell-panel .shell-checks { list-style: none; padding: 0; margin: 6px 0; }
 .shell-panel .shell-checks li.bad { color: #a61c00; }
 .shell-panel .shell-checks li.ok { color: #38761d; }

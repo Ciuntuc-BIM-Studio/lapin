@@ -1,12 +1,12 @@
 ---
 title: Shell
 order: 46.5
-summary: Model a building's body once, by storeys, from a parametric part, in three steps (Shape, Rooms, Look), cut it into rooms with knives that keep their references, choose the walls between rooms with a click, and see it built live into walls, floors and rooms with the same IDs every time.
+summary: Model a building's body once, by storeys, from a parametric part, in three steps (Shape, Rooms, Look); split it into rooms with lines that keep their references, name them with a click, choose the walls between them, and see it built live into walls, floors and rooms with the same IDs every time.
 ---
 
 The **shell** (*Anvelopă*) is the building's body before its rooms: one footprint per storey, cut from a parametric part at each storey's plan cut height. It is kept in the project only, never written to IFC; the walls, floors and rooms it builds are ordinary elements and are exported as usual.
 
-Edit mode has three steps: **Shape** (the body by storeys), **Rooms** (cut into cells, rooms, the walls between them) and **Look** (style and roof), with the checks always shown under them; the house is built live as you edit.
+Edit mode has three steps: **Shape** (the body by storeys), **Rooms** (split, name and join rooms, the walls between them) and **Look** (style and roof), with the checks always shown under them; the house is built live as you edit.
 
 ## Start a shell
 
@@ -19,9 +19,9 @@ The body is a parametric part with a *Width* and a *Depth*, from the ground floo
 Edit mode works like Blender's: you edit the abstract model (the schema), and the house follows it.
 
 - The plan fades, and the shell's footprint on the chosen storey is drawn over it, with the storey below as a dashed ghost. A tab of its own, **Shell**, appears in the ribbon: the three steps, *Reset to below*, *Built model*, **Done** and **Cancel**.
-- **Three steps:** **Shape** (the body by storeys), **Rooms** (cut the storeys, give the cells to rooms, choose the walls between them) and **Look** (the style and the roof). Under them, always shown, the **checks**.
+- **Three steps:** **Shape** (the body by storeys), **Rooms** (split the storeys into rooms, name them, choose the walls between them) and **Look** (the style and the roof). Under them, always shown, the **checks**.
 - **The house follows live.** A moment after each change, the house is built again from the schema, with the same IDs. **What the shell built is hidden** while you edit; **Built model → Fade built** shows it faded behind the schema, following each change.
-- **Done** (or <kbd>Tab</kbd>, <kbd>Esc</kbd>) leaves edit mode and keeps everything you changed as **one undo step**. **Cancel** puts the house back as it was, with the same IDs. Inside edit mode, <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> step back and forward through your changes.
+- **Done** (in the ribbon or on the bar over the plan, or <kbd>Tab</kbd>, <kbd>Esc</kbd>) leaves edit mode and keeps everything you changed as **one undo step**. **Cancel** puts the house back as it was, with the same IDs. Inside edit mode, <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> step back and forward through your changes.
 
 ## Shape
 
@@ -37,7 +37,7 @@ Edit mode works like Blender's: you edit the abstract model (the schema), and th
 
 ![The shell's body in the Parts editor: its sketch fully constrained, its parameters](shots/shell-body-part.webp)
 
-**In 3D** the body is drawn by storeys, translucent, the knives as vertical planes and the storey you edit brighter. In *Shape* you also see the **body itself before it is cut**, in grey-blue, with each storey's slice in red at its plan cut, where the footprint is read; a sloped top is drawn whole.
+**In 3D** the body is drawn by storeys, translucent, the rooms' lines as vertical planes and the storey you edit brighter. In *Shape* you also see the **body itself before it is cut**, in grey-blue, with each storey's slice in red at its plan cut, where the footprint is read; a sloped top is drawn whole.
 
 ![The Shape step in 3D: a gable body whole, the storeys' slices inside it at their plan cuts](shots/shell-source-3d.webp)
 
@@ -49,62 +49,53 @@ Drag a façade face in 3D: it moves along its normal on its storey's band only, 
 
 ## Rooms
 
-The Rooms step has two tools at the top of the panel: **Cut** (draw lines that cut the storey into cells) and **Assign** (give the cells to rooms, and choose the walls between them).
+The storey is shown as **rooms**: coloured areas with their name, their area on this storey and their target with ✓ or ✗. An area not given to a room yet is hatched in red and says *unnamed*.
 
-### Cut
+- **Split a room:** draw a line across it. Near an axis the line takes the axis; elsewhere it is free, on the 10 cm module. An end that stops on another line makes a **T**, so a line drawn from wall to wall splits that room alone. A stroke more than 15° off both axes draws a **diagonal** line; a leaning façade gives polygon areas, which work like the others.
+- **Name an area:** click it. A small box opens there: its **function** (or *Stair*, *Outdoor space*), a **name** and a **target area**; *Name it* makes the room. On a named area the same box changes its room, *Unname* frees it, and the list under it gives the area to another room. On an upper storey, *Double height (void)* opens the area to the room below (a void in the floor, a railing round it).
+- **Join areas:** drag from inside one area into another: they become one room, with no wall between (two areas make an L). Two unnamed areas joined open the name box for both.
+- **Move a line:** click it to select it (its distance to the axis is shown), then drag it: on an axis it keeps the axis and changes its offset; free, it moves on the 10 cm module. <kbd>Alt</kbd> while dragging detaches it; dropped on an axis it is bound there. *Delete line* (in the panel or the boundary menu) takes it away.
 
-A **knife** is a vertical cut through the body, drawn in plan as a line; the knives cut each storey into **cells**.
+![A line drawn from a line to the façade: it stops there, a T](shots/shell-split.webp)
 
-- **The grid's axes cut every storey by themselves.** A storey over a grid of two bays by two starts as four cells. Untick *The grid's axes cut every storey* to work without them.
-- **Draw a knife:** drag a line across the footprint. Near an axis it keeps the axis; elsewhere it is free, on the 10 cm module. An end that stops on another knife makes a **T**. A new knife cuts the storey you edit; tick *New knives on every storey* (or *Every storey* on a selected knife) for all of them.
-- **Its reference:** a knife remembers what it is measured from: an axis (`B`), an axis and an offset (`B + 1.20`, it follows the axis), a notebook value (`B + hall_w`, Run all moves it), or free (`5.40`).
+![The name box over an area: its function, name and target area, and the rooms it can be given to](shots/shell-name-box.webp)
 
-![A knife at an offset from axis 2: the dimension to its axis is shown under the plan](shots/shell-knife-offset.webp)
+![Rooms named and joined: the living room on two areas, each room with its area and target, an area not named yet hatched, the needs checked](shots/shell-rooms.webp)
 
-- **Select and move:** click a knife; its dimension to its axis is shown, and the panel shows its reference, offset, storeys and ends. Drag it: on an axis it keeps the axis and changes its offset; free, it moves on the 10 cm module. <kbd>Alt</kbd> while dragging detaches it; dropped on an axis it is bound there. In the panel you can also choose the axis, type the offset or position, or name a **notebook value**.
-- **Cells** are labelled with their ID and area; the ID names what bounds the south-west corner (`2.A`, `k1.k2`) and stays while knives move without crossing.
-
-![Knives cut the ground floor into seven cells: the axes, a knife at an offset from axis 2 and a T stopping at it](shots/shell-knives.webp)
-
-**Leaning façades and diagonal knives.** A footprint with a leaning side is cut into **polygon cells**. A stroke more than 15° off both axes draws a **diagonal knife** through its two ends; select it and drag an end (the round grips) or its body. Cut cells take rooms, needs and styles as the others do and are built the same way.
-
-![A leaning east façade, a knife across x and a diagonal knife stopping at it: three cut cells](shots/shell-cut.webp)
-
-![A diagonal knife's end dropped on the axis at x 6, then its body moved half a metre](shots/shell-diagonal.webp)
-
-![Built: the leaning wall, the diagonal partition and a room per cell](shots/shell-cut-built.webp)
-
-### Assign
-
-The panel holds the **programme** as a palette: each room with its colour, its area on this storey and its target.
-
-- **Add a room:** choose *Room* and its function, *Stair* or *Outdoor space*, type a target area if you have one, and press *Add*. The new room becomes the brush.
-- **Give it cells:** click a cell, or drag across several. Cells of one room make one room, with no wall between (two cells make an L). A click on a cell the room already has frees it; the *Eraser* frees what you paint. Unassigned cells are hatched in red.
-- **Outdoor space:** a terrace or a loggia stays out of the heated outline; the shell walls go round it.
-- **Double height:** on an upper storey, the *Double height (void)* brush opens cells to the room below (a void in the floor, a railing round it).
-
-![The Rooms step: the programme as a palette, the living room on two cells, the unassigned cells hatched, the needs checked](shots/shell-rooms.webp)
-
-**The walls between rooms.** Click a boundary between two rooms (or a room and the outside): a small menu offers **Wall**, **Open (no wall)**, **Glass** (a curtain wall) and **Railing**. Hold <kbd>Shift</kbd> when you click to give the choice to the whole boundary between the two rooms. *Wall* is the wall Lapin works out: a shell wall on the outline, structural on an axis, a partition elsewhere; to set the kind yourself, open *Wall kind* in the menu. A boundary with a choice of its own is drawn in its style with a dot in its middle; leaning boundaries work the same way.
+**The walls between rooms.** A click on the line between two rooms (or a room and the outside) opens a small menu: **Wall**, **Open (no wall)**, **Glass** (a curtain wall) and **Railing**. Hold <kbd>Shift</kbd> to give the choice to the whole boundary between the two rooms. *Wall* is the wall Lapin works out: a shell wall on the outline, structural on an axis, a partition elsewhere; *Wall kind* in the menu sets it yourself. A boundary with a choice of its own is drawn in its style with a dot in its middle.
 
 ![The boundary menu on the first floor: a piece glazed, and with Shift the whole boundary between two rooms](shots/shell-roles.webp)
 
-![On a storey cut by a diagonal knife, a piece of the knife glazed](shots/shell-roles-cut.webp)
+![On a storey split by a diagonal line, a piece of it glazed](shots/shell-roles-cut.webp)
+
+![A leaning east façade, a line across x and a diagonal line stopping at it: three areas](shots/shell-cut.webp)
+
+![A diagonal line's end dropped on the axis at x 6, then its body moved half a metre](shots/shell-diagonal.webp)
+
+![Built: the leaning wall, the diagonal partition and a room per area](shots/shell-cut-built.webp)
+
+An **outdoor space** (a terrace, a loggia) stays out of the heated outline; the shell walls go round it. The panel lists the programme: each room with its colour and its area on this storey against its target.
+
+**Advanced.** Underneath, the lines are **knives** (vertical cuts through the body) and the areas are made of **cells**. *Show cells and lines* labels each cell with its ID (`2.A`: what bounds its south-west corner, as notebooks' `assign` lines name it) and lists the knives with their references: an axis (`B`), an axis and an offset (`B + 1.20`, it follows the axis), a notebook value (`B + hall_w`, Run all moves it), or free (`5.40`). A selected knife's reference, offset or position, storeys and ends can be typed there. *The grid's axes cut every storey* (the axes cut each storey by themselves), *New knives on every storey* and *Add a room to the programme* (a room with no area yet) are there too.
+
+![A line at an offset from axis 2: the dimension to its axis is shown under the plan](shots/shell-knife-offset.webp)
+
+![Show cells and lines: the cells' IDs and the knives' list with their references](shots/shell-knives.webp)
 
 Once a room has cells, the build places its doors and windows by function, as the [space layout](space-layout.md) does. A stair in the programme is built as a stair.
 
 ## Checks and Improve
 
-Under the steps, always shown, the **checks** say ✓ or ✗ after each change: the needs, said as sentences (*Kitchen next to Living room*), each room's target area (net, within 10 %), the stair in one place on every storey, Lapin's indicative minimums when a room misses them, the unassigned area of the storey, and on an attic its areas by clear height.
+Under the steps, always shown, the **checks** say ✓ or ✗ after each change: the needs, said as sentences (*Kitchen next to Living room*), each room's target area (net, within 10 %), the stair in one place on every storey, Lapin's indicative minimums when a room misses them, the areas of the storey not named yet, and on an attic its areas by clear height.
 
 - **Add a need…** picks two rooms and how they relate: next to, open to, apart from, has a door to, above, or faces a compass point. The × beside a need removes it. Under **Advanced**, the needs are the [space layout's](space-layout.md#requirements) text lines (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, a width, an area).
-- **Improve** proposes better places for the free knives and those at an offset, toward the rooms' targets, widths and proportions (a knife on an axis, at a notebook value, and the footprint's sides stay). The knives that would move are listed and drawn dashed in green; *Accept* keeps them, *Discard* drops them.
+- **Improve** proposes better places for the lines drawn free and those at an offset, toward the rooms' targets, widths and proportions (a line on an axis, at a notebook value, and the footprint's sides stay). The lines that would move are listed and drawn dashed in green; *Accept* keeps them, *Discard* drops them.
 
 ## Attics, roofs and double heights
 
 **Attic.** When the body's top slopes over a storey, each cell's **clear height** is read from the body and the checks count the storey's area in three bands: at 2.20 m or more, between 1.80 and 2.20 m, under 1.80 m. These are Lapin's indicative values, not a norm: type your own limits beside them (the arrow puts Lapin's back). A room's **net area** leaves the low band out and counts the middle band in full (Lapin's indicative rule; the share of each band is yours to set, 0 to 1). Its stamp, schedules and IFC quantities (`NetFloorArea`, the bands in `Lapin_SpaceClearHeightQuantities`) read that number. In Python: `.attic_counts(low=0, reduced=0.5)`.
 
-![An attic under a gable body: the areas by clear height, and the west cell opened as a double height](shots/shell-attic.webp)
+![An attic under a gable body: the areas by clear height, and the west area opened as a double height](shots/shell-attic.webp)
 
 ## Look
 
@@ -147,7 +138,7 @@ need kitchen ~ living
 
 In code, `style("Brick house", roof={"pitch": 30})` gives a project style with a local change, and `lapin.styles.save(name, rules)` writes one.
 
-**Watch the script build it.** In a Python notebook, `body.show("knives")` (or `lapin.shell.show("Shell 1", "body", storey="Ground floor")`) opens the shell in the window as edit mode shows it, on that step and storey, and keeps following it: each edit the next cells make is drawn by itself in plan, in 3D and in the panel. The old step names open the new steps: `body` opens Shape, `knives` Rooms with Cut, `rooms` and `roles` Rooms with Assign, `style` and `roof` Look. The panel says *Following the script*; <kbd>Esc</kbd> or **Done** leaves it and applies nothing. If you change the shell yourself while it follows, your changes are kept and it stops following until you press Done or Cancel.
+**Watch the script build it.** In a Python notebook, `body.show("knives")` (or `lapin.shell.show("Shell 1", "body", storey="Ground floor")`) opens the shell in the window as edit mode shows it, on that step and storey, and keeps following it: each edit the next cells make is drawn by itself in plan, in 3D and in the panel. The old step names open the new steps: `body` opens Shape, `knives` Rooms with its cells and lines shown, `rooms` and `roles` Rooms, `style` and `roof` Look. The panel says *Following the script*; <kbd>Esc</kbd> or **Done** leaves it and applies nothing. If you change the shell yourself while it follows, your changes are kept and it stops following until you press Done or Cancel.
 
 ![The shell followed while a script cuts it: the knife the script made drawn by itself](shots/shell-show.webp)
 

@@ -62,9 +62,10 @@ describe('the shell edit mode\'s helpers (decision 3676)', () => {
   it('maps the eight old steps onto the three, so scripts and scenes naming them keep working', () => {
     expect(stepOf('body')).toEqual({ step: 'shape' });
     expect(stepOf('shape')).toEqual({ step: 'shape' });
-    expect(stepOf('knives')).toEqual({ step: 'rooms', tool: 'cut' });
-    expect(stepOf('rooms')).toEqual({ step: 'rooms', tool: 'assign' });
-    expect(stepOf('roles')).toEqual({ step: 'rooms', tool: 'assign' });
+    // Stage C (decision 3847): Cut and Assign are one Rooms; the knives' name opens it with the cells and lines shown.
+    expect(stepOf('knives')).toEqual({ step: 'rooms', cells: true });
+    expect(stepOf('rooms')).toEqual({ step: 'rooms' });
+    expect(stepOf('roles')).toEqual({ step: 'rooms' });
     for (const s of ['style', 'roof', 'build', 'look']) expect(stepOf(s)).toEqual({ step: 'look' });
     // Adjust is the checks panel's Improve: no step of its own.
     expect(stepOf('adjust')).toEqual({ step: null, improve: true });

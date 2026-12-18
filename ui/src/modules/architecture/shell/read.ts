@@ -143,8 +143,9 @@ export const SHELL_CLASS = 'LapinShell';
 
 /**
  * The edit mode's three steps (docs/plan-shell-simple.md §2.6, decision 3845): *Shape* (the body, storeys, setbacks, cantilevers,
- * its parameters), *Rooms* (cut, give cells to rooms, double heights, the boundaries' walls), *Look* (the style and the roof). The
- * needs, checks and Improve (Adjust) are a panel always shown under them. `was`: the old steps each takes in.
+ * its parameters), *Rooms* (split, name and join rooms, double heights, the boundaries' walls), *Look* (the style and the roof). The
+ * needs, checks and Improve (Adjust) are a panel always shown under them. `was`: the old steps each takes in. Rooms (decision
+ * 3847): a line drawn splits a room, a click on an area names it, a drag from one area into another joins them (rooms.ts).
  */
 export const STACK = [
   { id: 'shape', label: 'Shape', was: ['body'] },
@@ -153,19 +154,17 @@ export const STACK = [
 ] as const;
 export type StackStep = typeof STACK[number]['id'];
 
-/** The Rooms step's two tools: *Cut* (draw lines across the footprint) and *Assign* (give cells to rooms, click a boundary for its wall). */
-export type RoomsTool = 'cut' | 'assign';
-
 /**
  * Where a step's name opens edit mode, the eight old names mapped onto the three (so `Shell.show("knives")` and scenes naming
- * them keep working): `body` → Shape; `knives` → Rooms, Cut; `rooms`, `roles` → Rooms, Assign; `style`, `roof`, `build` → Look;
- * `adjust` → the checks panel's Improve. Null for a name it does not know.
+ * them keep working): `body` → Shape; `knives` → Rooms with *Show cells and lines* on (decision 3847: the knives' list and the
+ * cells' ids are there, under Advanced); `rooms`, `roles` → Rooms; `style`, `roof`, `build` → Look; `adjust` → the checks panel's
+ * Improve. Null for a name it does not know.
  */
-export function stepOf(name: string): { step: StackStep | null; tool?: RoomsTool; improve?: boolean } | null {
+export function stepOf(name: string): { step: StackStep | null; cells?: boolean; improve?: boolean } | null {
   switch (name) {
     case 'shape': case 'body': return { step: 'shape' };
-    case 'knives': return { step: 'rooms', tool: 'cut' };
-    case 'rooms': case 'roles': return { step: 'rooms', tool: 'assign' };
+    case 'knives': return { step: 'rooms', cells: true };
+    case 'rooms': case 'roles': return { step: 'rooms' };
     case 'look': case 'style': case 'roof': case 'build': return { step: 'look' };
     case 'adjust': return { step: null, improve: true };
     default: return null;
