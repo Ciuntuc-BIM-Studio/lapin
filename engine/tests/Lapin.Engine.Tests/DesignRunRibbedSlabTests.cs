@@ -3,6 +3,7 @@ using Lapin.Analysis;
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Solver;
 using Lapin.Architecture;
+using Lapin.Architecture.Roofs;
 using Lapin.Model;
 using Lapin.Platform;
 using Lapin.Platform.Analysis;
@@ -283,5 +284,33 @@ public class DesignRunRibbedSlabTests
         t.F.Run("analysis.setDesign", new JsonObject { ["ids"] = Ids(), ["ribSpacing"] = 0.5, ["ribBlocks"] = "yes" });
         Assert.Equal(0.5, (double)((JsonObject)t.F.Model.Get(t.Slab)!.Attrs[DesignSettings.Key]!)["ribSpacing"]!, 9);
         Assert.Throws<CommandException>(() => t.F.Run("analysis.setDesign", new JsonObject { ["ids"] = Ids(), ["ribBlocks"] = "maybe" }));
+    }
+
+    [Fact]
+    public void A_sloping_roof_decks_default_rib_span_is_its_length_on_the_surface_and_across_the_slope_the_plans()
+    {
+        // Review of the contribution: a roof's deck is a slab too, and a rib up its slope is longer than its plan, and L/d reads the rib's
+        // own length. A 10 × 6 m house under a 30° gable roof with no framing, its deck of C25/30: each plane is 10.6 m long along the ridge
+        // (x) and 3.3 m in plan up its slope (y, from the eave 0.3 m out to the ridge), and rises tan 30° = 0.57735 a metre of plan. Ribs
+        // along y are 3.3 / cos 30° = 3.8105 m long; ribs along x, across the slope, 10.6 m.
+        var f = LoadCaseTests.F();
+        (double, double)[] o = [(0, 0), (10, 0), (10, 6), (0, 6)];
+        var walls = Enumerable.Range(0, 4).Select(i => f.Wall(o[i].Item1, o[i].Item2, o[(i + 1) % 4].Item1, o[(i + 1) % 4].Item2)).ToList();
+        foreach (var w in walls) f.Run("element.setParam", new JsonObject { ["id"] = w, ["pset"] = "Pset_WallCommon", ["name"] = "LoadBearing", ["value"] = true });
+        var pts = new JsonArray(o.Select(p => (JsonNode)new JsonArray(p.Item1, p.Item2)).ToArray());
+        var roof = (string)f.Run("architecture.addRoof", new JsonObject { ["storeyId"] = f.Storey, ["points"] = pts, ["style"] = "ro_saxon" })!["id"]!;
+        f.Run("architecture.updateRoof", new JsonObject { ["id"] = roof, ["attrs"] = new JsonObject { ["structure"] = "none", ["pitch"] = 30, [RoofCoverings.DeckKey] = AnalysisRunTests.Concrete } });
+        f.Run("analysis.defaultCases", []);
+        var deck = AnalysisRun.Of(f.Session.Reader).Problem.Model.Shells.Where(x => x.Source.SourceId == roof).Select(x => x.Source).ToList();
+        Assert.All(deck, d => Assert.Equal(Math.Tan(Math.PI / 6), Math.Abs(d.Gradient.Y), 5));
+        Assert.All(deck, d => Assert.Equal(0, d.Gradient.X, 9));
+        double Span(double angle)
+        {
+            f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(roof), ["ribSpacing"] = 0.5, ["ribWidth"] = 0.1, ["ribFlange"] = 0.05, ["ribAngle"] = angle });
+            var surface = Q(f, "check", new JsonObject { ["id"] = roof })["surfaces"]!.AsArray().Single()!.AsObject();
+            return Val(Check(surface, "concrete.ribDeflection"), "L");
+        }
+        Assert.Equal(10.6, Span(0), 4);
+        Assert.Equal(3.8105, Span(90), 4);
     }
 }

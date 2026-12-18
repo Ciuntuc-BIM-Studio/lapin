@@ -1,4 +1,5 @@
 using Lapin.Analysis.Solver;
+using Lapin.Geometry;
 using static Lapin.Analysis.Design.Checks;
 
 namespace Lapin.Analysis.Design;
@@ -87,7 +88,10 @@ public static class RibbedSlab
         var arm = d - s.Flange / 2;
         var m1 = stress * (s.Spacing - s.Width) * s.Flange * arm;
         var web = ConcreteDesign.Bending(mRib - m1, s.Width, d, d2, c);
-        return new(m1 / (c.Fyd * arm) + web.As, web.As2, k, web.Z, false);
+        // A profile's cap on the lever arm holds for the outstands too: their arm d − hf/2 is past 0.95 d for a thin flange, and
+        // uncapped they would need less steel for the moment that the rectangle, capped, needs more for.
+        var outstandArm = c.Ndp.LeverArmMax is { } cap ? Math.Min(cap * d, arm) : arm;
+        return new(m1 / (c.Fyd * outstandArm) + web.As, web.As2, k, web.Z, false);
     }
 
     /// <summary>
@@ -95,6 +99,19 @@ public static class RibbedSlab
     /// = edge (cover, stirrup and half a bar), or d − d' is not above 0 and the doubly reinforced section has no bars to find.
     /// </summary>
     public static bool Designable(RibSection s, ConcreteValues c) => s.Depth - c.Edge > c.Edge;
+
+    /// <summary>
+    /// The span a rib is read at when its slab's owner gives none: the outline's extent along the ribs (plan, at <paramref name="angleDegrees"/>
+    /// from +x), over the slab's surface where the slab slopes: a deck whose mid-plane rises <paramref name="gradient"/>·(x, y) rises
+    /// gradient·(cos, sin) a metre of plan along the ribs, so each metre of plan is √(1 + that²) of surface (7.4.2's L/d is the rib's own length).
+    /// </summary>
+    public static double SpanAlong(IReadOnlyList<Vec2> outline, double angleDegrees, Vec2 gradient)
+    {
+        var (cos, sin) = (Math.Cos(angleDegrees * Math.PI / 180), Math.Sin(angleDegrees * Math.PI / 180));
+        var plan = outline.Max(q => q.X * cos + q.Y * sin) - outline.Min(q => q.X * cos + q.Y * sin);
+        var rise = gradient.X * cos + gradient.Y * sin;
+        return plan * Math.Sqrt(1 + rise * rise);
+    }
 
     /// <summary>Whether the ribs run along x or along y (to 0.01°), the two ways a slab reports its bars in.</summary>
     public static bool OnAxis(double angleDegrees) => Math.Abs(Math.IEEERemainder(angleDegrees, 90)) < 0.01;

@@ -1,5 +1,6 @@
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Solver;
+using Lapin.Geometry;
 
 namespace Lapin.Engine.Tests;
 
@@ -397,5 +398,42 @@ public class Ec2RibbedSlabTests
         Assert.Equal(0.9935, row.Utilisation, 4);
         Assert.Equal(713.51, row.Values.Single(v => v.Name == "As bottom").Value * 100, 2);
         Assert.Equal(901.07, row.Values.Single(v => v.Name == "As top").Value * 100, 2);
+    }
+
+    [Fact]
+    public void Clause_6_1_a_profile_that_caps_the_lever_arm_caps_the_flanges_outstands_too_so_the_bars_do_not_fall_across_the_flanges_resistance()
+    {
+        // A 500 mm apart, 200 mm wide rib under a 50 mm flange, 800 mm deep, C25/30, d = 754 mm: the flange alone resists
+        // η αcc fck/γc s hf (d − hf/2) = 16667 × 0.5 × 0.05 × 0.729 = 303.75 kN·m a rib, and its arm d − hf/2 = 729 mm is past a profile's
+        // 0.95 d = 716.3 mm. Below that moment the rectangle's bars are M/(fyd 0.95 d) = 303.75/(434783 × 0.7163) = 975.3 mm². Above it the
+        // outstands (m1 = 16667 × 0.3 × 0.05 × 0.729 = 182.25 kN·m) and the web (121.5 kN·m, its arm capped at 0.95 d as well) add up to the
+        // same 975.3 mm²: with the outstands at their uncapped arm they gave 965.1 mm², and more moment needed less steel.
+        var capped = new ConcreteValues(25e6) { Ndp = ConcreteNdp.RecommendedProfile with { LeverArmMax = 0.95 } };
+        var s = new RibSection(0.5, 0.2, 0.05, 0.8);
+        var (below, above) = (RibbedSlab.Sagging(303.7497, s, 0.754, 0.046, capped), RibbedSlab.Sagging(303.7503, s, 0.754, 0.046, capped));
+        Assert.True(below.InFlange);
+        Assert.False(above.InFlange);
+        Assert.InRange(below.As * 1e6, 975.2, 975.4);
+        Assert.InRange(above.As * 1e6, 975.2, 975.4);
+        // A profile with no cap keeps the book's equilibrium, the arm the block gives: the outstands at d − hf/2 = 729 mm (182.25 kN·m over
+        // 434783 × 0.729 = 575.0 mm²) and the web at its own 729.0 mm (121.5 kN·m: 383.3 mm²), 958.3 mm² in all.
+        Assert.InRange(RibbedSlab.Sagging(303.7503, s, 0.754, 0.046, C25).As * 1e6, 958.2, 958.4);
+    }
+
+    [Fact]
+    public void Clause_7_4_2_a_ribs_span_on_a_sloping_deck_is_its_length_on_the_surface_not_the_plans()
+    {
+        // A deck 4 m by 3 m in plan whose surface rises 0.5 m for each metre along x (gradient (0.5, 0)): a rib along x is 4 √(1 + 0.5²) =
+        // 4.472 m long, a rib along y, across the slope, 3 m. With gradient (0.3, 0.4) a rib along x rises 0.3 per metre of plan:
+        // 4 √1.09 = 4.176 m; one along y rises 0.4: 3 √1.16 = 3.231 m. A level slab keeps the plan's extent.
+        Vec2[] deck = [new(0, 0), new(4, 0), new(4, 3), new(0, 3)];
+        Assert.Equal(4.0, RibbedSlab.SpanAlong(deck, 0, new Vec2(0, 0)), 9);
+        Assert.Equal(3.0, RibbedSlab.SpanAlong(deck, 90, new Vec2(0, 0)), 9);
+        Assert.Equal(4.472136, RibbedSlab.SpanAlong(deck, 0, new Vec2(0.5, 0)), 6);
+        Assert.Equal(3.0, RibbedSlab.SpanAlong(deck, 90, new Vec2(0.5, 0)), 9);
+        Assert.Equal(4.176123, RibbedSlab.SpanAlong(deck, 0, new Vec2(0.3, 0.4)), 6);
+        Assert.Equal(3.231099, RibbedSlab.SpanAlong(deck, 90, new Vec2(0.3, 0.4)), 6);
+        // 180° is 0°: a rib has a line, not an arrow.
+        Assert.Equal(4.176123, RibbedSlab.SpanAlong(deck, 180, new Vec2(0.3, 0.4)), 6);
     }
 }

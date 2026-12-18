@@ -945,7 +945,7 @@ public sealed class DesignRun
     /// A slab's ribs for the one-way ribbed floor's checks (issue #120): the slab's own design values (<c>ribSpacing</c>, <c>ribWidth</c>,
     /// <c>ribFlange</c>, <c>ribAngle</c>, <c>ribSpan</c>, <c>ribTransverse</c>, <c>ribBlocks</c>) one at a time over what its floor type
     /// gives (a beam-and-block floor's joists), the ribs' way else the short way of the outline's box (as a joist floor lays them), and
-    /// their span else the slab's extent along them. Spacing, width and flange are needed together: a slab that names some and has no
+    /// their span else the slab's extent along them (over its surface where it slopes, a roof's deck). Spacing, width and flange are needed together: a slab that names some and has no
     /// type to give the rest is checked as a solid slab, and the note says so. Null with a note too when they do not make a section, when
     /// the slab is too shallow for its bars to have a lever arm, or when the ribs run along neither x nor y (a slab reports its bars along
     /// those two only, so the ribs' bars of an oblique floor would be filed in a layer they do not lie in).
@@ -969,9 +969,8 @@ public sealed class DesignRun
             ?? (outline is { Count: > 0 } o && o.Max(q => q.X) - o.Min(q => q.X) > o.Max(q => q.Y) - o.Min(q => q.Y) + 1e-9 ? 90 : 0);
         if (!RibbedSlab.OnAxis(angle))
             return (null, $"The slab's ribs run at {Checks.F(angle, "0.##")}° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.");
-        var (cos, sin) = (Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
         var span = DesignSettings.Num(own, "ribSpan")
-            ?? (outline is { Count: > 0 } ol ? ol.Max(q => q.X * cos + q.Y * sin) - ol.Min(q => q.X * cos + q.Y * sin) : 0);
+            ?? (outline is { Count: > 0 } ol ? RibbedSlab.SpanAlong(ol, angle, source!.Gradient) : 0);
         var system = (string?)own?["system"] is { } given && DesignSettings.Systems.Contains(given) ? given : "simple";
         var name = system switch { "cantilever" => "cantilever", "end" => "end span of a continuous slab", "interior" => "interior span", "flat" => "flat slab", _ => "simply supported" };
         return (new RibInput(section, angle, span, name, c.Ndp.KOf(system), DesignSettings.Num(own, "ribTransverse")), null);
