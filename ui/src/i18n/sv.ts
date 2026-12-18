@@ -13707,8 +13707,6 @@ export const SV: Record<string, string> = {
   "Select all with the same…": "Markera alla med samma…",
   "Same type": "Samma typ",
   "Same kind": "Samma slag",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Jord ritad i sektioner (0: all)",
   "Same width": "Samma bredd",
   "Same core material": "Samma kärnmaterial",
   "Same material": "Samma material",

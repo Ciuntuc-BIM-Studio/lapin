@@ -13696,8 +13696,6 @@ export const UK: Record<string, string> = {
   "Select all with the same…": "Вибрати всі з тим самим…",
   "Same type": "Той самий тип",
   "Same kind": "Той самий вид",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Ґрунт, що малюється в розрізах (0: увесь)",
   "Same width": "Та сама ширина",
   "Same core material": "Той самий матеріал осердя",
   "Same material": "Той самий матеріал",

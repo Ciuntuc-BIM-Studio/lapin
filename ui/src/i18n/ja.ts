@@ -13879,8 +13879,6 @@ export const JA: Record<string, string> = {
   "Select all with the same…": "同じ条件ですべて選択…",
   "Same type": "同じタイプ",
   "Same kind": "同じ種類",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "断面に描く土の深さ (0: すべて)",
   "Same width": "同じ幅",
   "Same core material": "同じ芯の材料",
   "Same material": "同じ材料",

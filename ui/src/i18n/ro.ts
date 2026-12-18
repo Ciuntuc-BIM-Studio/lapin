@@ -7877,8 +7877,6 @@ export const RO: Record<string, string> = {
   "Select all with the same…": "Selectează tot ce are același…",
   "Same type": "Același tip",
   "Same kind": "Același fel",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Pământ desenat în secțiuni (0: tot)",
   "Same width": "Aceeași lățime",
   "Same core material": "Același material al miezului",
   "Same material": "Același material",

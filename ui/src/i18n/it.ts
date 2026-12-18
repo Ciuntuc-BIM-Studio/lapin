@@ -7884,8 +7884,6 @@ export const IT: Record<string, string> = {
   "Select all with the same…": "Seleziona tutto con lo stesso…",
   "Same type": "Stesso tipo",
   "Same kind": "Stesso genere",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Terreno disegnato nelle sezioni (0: tutto)",
   "Same width": "Stessa larghezza",
   "Same core material": "Stesso materiale del nucleo",
   "Same material": "Stesso materiale",

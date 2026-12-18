@@ -7874,8 +7874,6 @@ export const ZH: Record<string, string> = {
   "Select all with the same…": "选择所有相同…",
   "Same type": "相同类型",
   "Same kind": "相同种类",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "剖面中绘制的土层深度（0：全部）",
   "Same width": "相同宽度",
   "Same core material": "相同核心材料",
   "Same material": "相同材料",

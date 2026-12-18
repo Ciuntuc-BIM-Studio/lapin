@@ -13710,8 +13710,6 @@ export const LT: Record<string, string> = {
   "Select all with the same…": "Pasirinkti visus su tuo pačiu…",
   "Same type": "Tas pats tipas",
   "Same kind": "Ta pati rūšis",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
   "Same width": "Tas pats plotis",
   "Same core material": "Ta pati šerdies medžiaga",
   "Same material": "Ta pati medžiaga",

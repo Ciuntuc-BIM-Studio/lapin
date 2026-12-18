@@ -7935,8 +7935,6 @@ export const LO: Record<string, string> = {
   "Select all with the same…": "ເລືອກທັງໝົດທີ່ຄືກັນ…",
   "Same type": "ປະເພດດຽວກັນ",
   "Same kind": "ຊະນິດດຽວກັນ",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "ດິນທີ່ແຕ້ມໃນຮູບຕັດ (0: ທັງໝົດ)",
   "Same width": "ຄວາມກວ້າງດຽວກັນ",
   "Same core material": "ວັດສະດຸແກນດຽວກັນ",
   "Same material": "ວັດສະດຸດຽວກັນ",

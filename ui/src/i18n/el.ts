@@ -12251,8 +12251,6 @@ export const EL: Record<string, string> = {
   'Select all with the same…': 'Επιλογή όλων με το ίδιο…',
   'Same type': 'Ίδιος τύπος',
   'Same kind': 'Ίδιο είδος',
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Έδαφος σχεδιασμένο στις τομές (0: όλο)",
   'Same width': 'Ίδιο πλάτος',
   'Same core material': 'Ίδιο υλικό πυρήνα',
   'Same material': 'Ίδιο υλικό',

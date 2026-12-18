@@ -13707,8 +13707,6 @@ export const TH: Record<string, string> = {
   "Select all with the same…": "เลือกทั้งหมดที่เหมือนกัน…",
   "Same type": "ชนิดเดียวกัน",
   "Same kind": "แบบเดียวกัน",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "ดินที่วาดในรูปตัด (0: ทั้งหมด)",
   "Same width": "ความกว้างเดียวกัน",
   "Same core material": "วัสดุแกนกลางเดียวกัน",
   "Same material": "วัสดุเดียวกัน",
