@@ -117,22 +117,13 @@ public static class StandardPsets
     ];
 
     /// <summary>
-    /// The IFC measure a material set's number is written as (IFC 4's types for these properties); a number not listed is an IfcReal.
+    /// The IFC measure a material set's number is written as (IFC 4's types for these properties, <see cref="StandardPsetTypes"/>);
+    /// a number not listed is an IfcReal.
     /// </summary>
-    public static readonly IReadOnlyDictionary<string, string> MaterialMeasures = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["MolecularWeight"] = "IFCMOLECULARWEIGHTMEASURE", ["Porosity"] = "IFCNORMALISEDRATIOMEASURE", ["MassDensity"] = "IFCMASSDENSITYMEASURE",
-        ["SpecificHeatCapacity"] = "IFCSPECIFICHEATCAPACITYMEASURE", ["BoilingPoint"] = "IFCTHERMODYNAMICTEMPERATUREMEASURE", ["FreezingPoint"] = "IFCTHERMODYNAMICTEMPERATUREMEASURE",
-        ["ThermalConductivity"] = "IFCTHERMALCONDUCTIVITYMEASURE",
-        ["UpperVaporResistanceFactor"] = "IFCPOSITIVERATIOMEASURE", ["LowerVaporResistanceFactor"] = "IFCPOSITIVERATIOMEASURE",
-        ["IsothermalMoistureCapacity"] = "IFCISOTHERMALMOISTURECAPACITYMEASURE", ["VaporPermeability"] = "IFCVAPORPERMEABILITYMEASURE", ["MoistureDiffusivity"] = "IFCMOISTUREDIFFUSIVITYMEASURE",
-        ["DynamicViscosity"] = "IFCDYNAMICVISCOSITYMEASURE", ["YoungModulus"] = "IFCMODULUSOFELASTICITYMEASURE", ["ShearModulus"] = "IFCMODULUSOFELASTICITYMEASURE",
-        ["PoissonRatio"] = "IFCPOSITIVERATIOMEASURE", ["ThermalExpansionCoefficient"] = "IFCTHERMALEXPANSIONCOEFFICIENTMEASURE",
-        ["CompressiveStrength"] = "IFCPRESSUREMEASURE", ["ProtectivePoreRatio"] = "IFCNORMALISEDRATIOMEASURE",
-        ["YieldStress"] = "IFCPRESSUREMEASURE", ["UltimateStress"] = "IFCPRESSUREMEASURE", ["UltimateStrain"] = "IFCPOSITIVERATIOMEASURE",
-        ["HardeningModule"] = "IFCMODULUSOFELASTICITYMEASURE", ["ProportionalStress"] = "IFCPRESSUREMEASURE", ["PlasticStrain"] = "IFCPOSITIVERATIOMEASURE",
-        ["MoistureContent"] = "IFCPOSITIVERATIOMEASURE",
-    };
+    public static readonly IReadOnlyDictionary<string, string> MaterialMeasures = StandardPsetTypes.All
+        .Where(x => x.Type.Measure != null && All.FirstOrDefault(s => s.Name == x.Key.Set) is { } set && set.Classes.Contains(IfcClass.Material)
+            && set.Properties.GetValueOrDefault(x.Key.Property) == N)
+        .ToDictionary(x => x.Key.Property, x => x.Type.Measure!, StringComparer.Ordinal);
 
     /// <summary>Lapin's own sets, which only Lapin writes.</summary>
     public static readonly string[] Reserved = ["Lapin_Intent", "Lapin_Phase"];
