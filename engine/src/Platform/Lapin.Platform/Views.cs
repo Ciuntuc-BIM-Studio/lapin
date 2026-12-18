@@ -1667,40 +1667,51 @@ public static class Views
                 // A section across an element is a window: only the levels within it, and none on a horizontal cut.
                 if (AcrossSections.Is(c.View) && (Math.Abs(c.Frame.Dir.Z) > 0.5 || y < bounds.Min.Y - 1.0 * k || y > bounds.Max.Y + 1.0 * k)) continue;
                 var mk = new ViewMark(storey.Id);
-                mk.Line(new Vec2(x0, y), new Vec2(x1, y), "LEVEL", Pens.Default.Hidden, "#555555", LineStyles.DashOf("center"));
+                // The view may draw it in part (forum topic 552, decision PLACEHOLDER-MARKS): its line or not, its marker on the
+                // right (as always), on the left, on both sides or on neither.
+                var part = MarkDisplay.Of(c.View, MarkDisplay.Levels, storey.Id);
+                if (part.Line ?? true) mk.Line(new Vec2(x0, y), new Vec2(x1, y), "LEVEL", Pens.Default.Hidden, "#555555", LineStyles.DashOf("center"));
+                var ends = part.Ends ?? "end";
                 // The marker standing on the line (its style and size the project's: an open triangle, one half black as the
-                // Romanian standard has it, a black one, or a tick), the level's name and elevation beside it.
+                // Romanian standard has it, a black one, or a tick), the level's name and elevation beside it (outward on the left).
                 var (style, size) = LevelMark(Spatial.Project(m));
                 var t = size * c.Mm;
                 var w = t / Math.Sqrt(3);
-                var (apex, left, right, mid) = (new Vec2(x1, y), new Vec2(x1 - w, y + t), new Vec2(x1 + w, y + t), new Vec2(x1, y + t));
                 const string ink = "#222222";
                 // A symbol of the user's for the marker (the storey's own, else the project's): standing on the line's end, with the level's name and elevation.
-                if (SymbolSlots.SymbolFor(m, "levelHead", storey) is { } levelSymbol)
+                var levelSymbol = SymbolSlots.SymbolFor(m, "levelHead", storey);
+                foreach (var (x, left) in new[] { (x0, true), (x1, false) })
                 {
-                    var levelName = storey.Name;
-                    var levelText = datum.Text(z, c.Book);
-                    SymbolSlots.Draw(c, mk, levelSymbol, apex, new Vec2(0, 1), false, size / DefaultLevelMarkSize, "LEVEL", ink, key => key switch
+                    if (left ? !MarkDisplay.AtStart(ends) : !MarkDisplay.AtEnd(ends)) continue;
+                    var (apex, lo, hi, mid) = (new Vec2(x, y), new Vec2(x - w, y + t), new Vec2(x + w, y + t), new Vec2(x, y + t));
+                    if (levelSymbol != null)
                     {
-                        "level.name" or "attr.name" => (true, levelName),
-                        "level.elevation" or "attr.level" => (true, levelText),
-                        "level.z" => (true, z.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)),
-                        "level.altitude" => (true, datum.AltitudeOf(z, c.Book)),
-                        "level.relative" => (true, datum.LevelOf(z, c.Book)),
-                        "level.tie" => (true, datum.Tie(c.Book)),
-                        _ => (false, null),
-                    });
-                    yield return mk;
-                    continue;
+                        var levelName = storey.Name;
+                        var levelText = datum.Text(z, c.Book);
+                        SymbolSlots.Draw(c, mk, levelSymbol, apex, new Vec2(0, 1), false, size / DefaultLevelMarkSize, "LEVEL", ink, key => key switch
+                        {
+                            "level.name" or "attr.name" => (true, levelName),
+                            "level.elevation" or "attr.level" => (true, levelText),
+                            "level.z" => (true, z.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)),
+                            "level.altitude" => (true, datum.AltitudeOf(z, c.Book)),
+                            "level.relative" => (true, datum.LevelOf(z, c.Book)),
+                            "level.tie" => (true, datum.Tie(c.Book)),
+                            _ => (false, null),
+                        });
+                        continue;
+                    }
+                    switch (style)
+                    {
+                        case "tick": mk.Line(apex, mid, "LEVEL", Pens.Default.Cut, ink); break;
+                        case "filled": mk.Fills.Add(([new[] { apex, lo, hi }], ink)); mk.Polyline([apex, lo, hi], true, "LEVEL", Pens.Default.Seen, ink); break;
+                        case "half": mk.Fills.Add(([new[] { apex, lo, mid }], ink)); mk.Polyline([apex, lo, hi], true, "LEVEL", Pens.Default.Seen, ink); mk.Line(apex, mid, "LEVEL", Pens.Default.Seen, ink); break;
+                        default: mk.Polyline([apex, lo, hi], true, "LEVEL", Pens.Default.Seen, ink); break;
+                    }
+                    var label = $"{storey.Name} {datum.Text(z, c.Book, plusAtZero: true)}";
+                    mk.Text(left
+                        ? new PenText(new Vec2(x - w - 1.0 * c.Mm, y + t * 0.2), label, text.Height, Anchor: "end", Font: text.Font)
+                        : new PenText(new Vec2(x + w + 1.0 * c.Mm, y + t * 0.2), label, text.Height, Anchor: "start", Font: text.Font), "#555555");
                 }
-                switch (style)
-                {
-                    case "tick": mk.Line(apex, mid, "LEVEL", Pens.Default.Cut, ink); break;
-                    case "filled": mk.Fills.Add(([new[] { apex, left, right }], ink)); mk.Polyline([apex, left, right], true, "LEVEL", Pens.Default.Seen, ink); break;
-                    case "half": mk.Fills.Add(([new[] { apex, left, mid }], ink)); mk.Polyline([apex, left, right], true, "LEVEL", Pens.Default.Seen, ink); mk.Line(apex, mid, "LEVEL", Pens.Default.Seen, ink); break;
-                    default: mk.Polyline([apex, left, right], true, "LEVEL", Pens.Default.Seen, ink); break;
-                }
-                mk.Text(new PenText(new Vec2(x1 + w + 1.0 * c.Mm, y + t * 0.2), $"{storey.Name} {datum.Text(z, c.Book, plusAtZero: true)}", text.Height, Anchor: "start", Font: text.Font), "#555555");
                 yield return mk;
             }
         }
@@ -2124,6 +2135,7 @@ public static class Views
         SectionMarkers.Register(r);
         ElevationMarkers.Register(r);
         SectionHeads.Register(r);
+        MarkDisplay.Register(r);
 
         // A section across an element moved along it or widened: {id, station?, marginA?, marginB?} (AcrossSections).
         r.Command("view.updateAcross", "Move section", (ctx, a) =>

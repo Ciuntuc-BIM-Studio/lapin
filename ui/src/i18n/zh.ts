@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "沿线拖动：在顶端加长或缩短标记（剖面剖切不变）；Ctrl/⌘ 单击：恢复原样",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "沿线拖动：在底端加长或缩短标记；Ctrl/⌘ 单击：恢复原样",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "拖动：在此视图中移动标头（剖面剖切不变）；Ctrl/⌘ 单击：回到端点",
+  "Bubble at the start": "起点显示轴号",
+  "Bubble at the end": "终点显示轴号",
+  "Bubbles at both ends": "两端显示轴号",
+  "No bubble": "不显示轴号",
+  "Marker on the left": "标记在左侧",
+  "Marker on the right": "标记在右侧",
+  "Markers on both sides": "两侧都有标记",
+  "No marker": "无标记",
+  "Line drawn": "绘制线",
+  "As drawn by default": "按默认绘制",
+  "Axis in this view": "此视图中的轴线",
+  "Every axis in this view": "此视图中的所有轴线",
+  "Level in this view": "此视图中的标高",
+  "Every level in this view": "此视图中的所有标高",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "延续路径",
   "Next point [Arc/Undo], Enter to finish": "下一点 [圆弧/撤销]，回车结束",

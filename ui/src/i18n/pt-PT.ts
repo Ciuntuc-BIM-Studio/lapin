@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Arrastar ao longo: a marca mais longa ou mais curta em cima (o corte corta igual); Ctrl/⌘-clique: como desenhada",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Arrastar ao longo: a marca mais longa ou mais curta em baixo; Ctrl/⌘-clique: como desenhada",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Arrastar: mover a cabeça nesta vista (o corte corta igual); Ctrl/⌘-clique: de volta à sua extremidade",
+  "Bubble at the start": "Bolha no início",
+  "Bubble at the end": "Bolha no fim",
+  "Bubbles at both ends": "Bolhas nas duas extremidades",
+  "No bubble": "Sem bolha",
+  "Marker on the left": "Marca à esquerda",
+  "Marker on the right": "Marca à direita",
+  "Markers on both sides": "Marcas dos dois lados",
+  "No marker": "Sem marca",
+  "Line drawn": "Linha desenhada",
+  "As drawn by default": "Como desenhado por omissão",
+  "Axis in this view": "Eixo nesta vista",
+  "Every axis in this view": "Todos os eixos nesta vista",
+  "Level in this view": "Nível nesta vista",
+  "Every level in this view": "Todos os níveis nesta vista",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Continuar traçado",
   "Next point [Arc/Undo], Enter to finish": "Ponto seguinte [Arco/Anular], Enter para terminar",

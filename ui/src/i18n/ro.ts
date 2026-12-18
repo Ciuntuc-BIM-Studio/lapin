@@ -1,6 +1,24 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Trage în lungul ei: marca mai lungă sau mai scurtă sus (secțiunea taie la fel); Ctrl/⌘-clic: ca la început",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Trage în lungul ei: marca mai lungă sau mai scurtă jos; Ctrl/⌘-clic: ca la început",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Trage: mută capul în această vedere (secțiunea taie la fel); Ctrl/⌘-clic: înapoi la capătul ei",
+  "Bubble at the start": "Bulina la început",
+  "Bubble at the end": "Bulina la sfârșit",
+  "Bubbles at both ends": "Buline la ambele capete",
+  "No bubble": "Fără bulină",
+  "Marker on the left": "Marcajul în stânga",
+  "Marker on the right": "Marcajul în dreapta",
+  "Markers on both sides": "Marcaje pe ambele părți",
+  "No marker": "Fără marcaj",
+  "Line drawn": "Linia desenată",
+  "As drawn by default": "Ca implicit",
+  "Axis in this view": "Axa în această vedere",
+  "Every axis in this view": "Toate axele în această vedere",
+  "Level in this view": "Nivelul în această vedere",
+  "Every level in this view": "Toate nivelurile în această vedere",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Continuă traseul",
   "Next point [Arc/Undo], Enter to finish": "Punctul următor [Arc/Anulează], Enter pentru a termina",

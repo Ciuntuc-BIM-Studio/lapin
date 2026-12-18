@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Entlang ziehen: Markierung oben länger oder kürzer (der Schnitt schneidet gleich); Strg/⌘-Klick: wie gezeichnet",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Entlang ziehen: Markierung unten länger oder kürzer; Strg/⌘-Klick: wie gezeichnet",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Ziehen: Kopf in dieser Ansicht verschieben (der Schnitt schneidet gleich); Strg/⌘-Klick: zurück an sein Ende",
+  "Bubble at the start": "Kreis am Anfang",
+  "Bubble at the end": "Kreis am Ende",
+  "Bubbles at both ends": "Kreise an beiden Enden",
+  "No bubble": "Kein Kreis",
+  "Marker on the left": "Marke links",
+  "Marker on the right": "Marke rechts",
+  "Markers on both sides": "Marken auf beiden Seiten",
+  "No marker": "Keine Marke",
+  "Line drawn": "Linie gezeichnet",
+  "As drawn by default": "Wie standardmäßig gezeichnet",
+  "Axis in this view": "Achse in dieser Ansicht",
+  "Every axis in this view": "Jede Achse in dieser Ansicht",
+  "Level in this view": "Ebene in dieser Ansicht",
+  "Every level in this view": "Jede Ebene in dieser Ansicht",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Pfad fortsetzen",
   "Next point [Arc/Undo], Enter to finish": "Nächster Punkt [Bogen/Rückgängig], Enter zum Beenden",

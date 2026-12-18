@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Træk langs: mærket længere eller kortere foroven (snittet skærer det samme); Ctrl/⌘-klik: som tegnet",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Træk langs: mærket længere eller kortere forneden; Ctrl/⌘-klik: som tegnet",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Træk: flyt hovedet i denne visning (snittet skærer det samme); Ctrl/⌘-klik: tilbage på sin ende",
+  "Bubble at the start": "Boble i starten",
+  "Bubble at the end": "Boble i enden",
+  "Bubbles at both ends": "Bobler i begge ender",
+  "No bubble": "Ingen boble",
+  "Marker on the left": "Markør til venstre",
+  "Marker on the right": "Markør til højre",
+  "Markers on both sides": "Markører på begge sider",
+  "No marker": "Ingen markør",
+  "Line drawn": "Linje tegnet",
+  "As drawn by default": "Som tegnet som standard",
+  "Axis in this view": "Akse i denne visning",
+  "Every axis in this view": "Alle akser i denne visning",
+  "Level in this view": "Etage i denne visning",
+  "Every level in this view": "Alle etager i denne visning",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Fortsæt forløb",
   "Next point [Arc/Undo], Enter to finish": "Næste punkt [Bue/Fortryd], Enter for at afslutte",

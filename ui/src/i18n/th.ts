@@ -1,6 +1,24 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "ลากตามแนว: เครื่องหมายยาวหรือสั้นลงที่ด้านบน (รูปตัดตัดเหมือนเดิม); Ctrl/⌘-คลิก: ตามที่วาด",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "ลากตามแนว: เครื่องหมายยาวหรือสั้นลงที่ด้านล่าง; Ctrl/⌘-คลิก: ตามที่วาด",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "ลาก: ย้ายหัวในมุมมองนี้ (รูปตัดตัดเหมือนเดิม); Ctrl/⌘-คลิก: กลับไปที่ปลาย",
+  "Bubble at the start": "วงกลมที่จุดเริ่ม",
+  "Bubble at the end": "วงกลมที่จุดปลาย",
+  "Bubbles at both ends": "วงกลมทั้งสองปลาย",
+  "No bubble": "ไม่มีวงกลม",
+  "Marker on the left": "เครื่องหมายทางซ้าย",
+  "Marker on the right": "เครื่องหมายทางขวา",
+  "Markers on both sides": "เครื่องหมายทั้งสองด้าน",
+  "No marker": "ไม่มีเครื่องหมาย",
+  "Line drawn": "วาดเส้น",
+  "As drawn by default": "ตามค่าเริ่มต้น",
+  "Axis in this view": "แกนในมุมมองนี้",
+  "Every axis in this view": "ทุกแกนในมุมมองนี้",
+  "Level in this view": "ระดับในมุมมองนี้",
+  "Every level in this view": "ทุกระดับในมุมมองนี้",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "ต่อเส้นทาง",
   "Next point [Arc/Undo], Enter to finish": "จุดถัดไป [โค้ง/เลิกทำ], Enter เพื่อจบ",

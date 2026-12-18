@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Тягніть уздовж: позначка довша чи коротша згори (розріз ріже так само); Ctrl/⌘-клацання: як намальовано",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Тягніть уздовж: позначка довша чи коротша знизу; Ctrl/⌘-клацання: як намальовано",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Тягніть: перемістити голівку в цьому виді (розріз ріже так само); Ctrl/⌘-клацання: назад на її кінець",
+  "Bubble at the start": "Кружок на початку",
+  "Bubble at the end": "Кружок у кінці",
+  "Bubbles at both ends": "Кружки на обох кінцях",
+  "No bubble": "Без кружка",
+  "Marker on the left": "Позначка ліворуч",
+  "Marker on the right": "Позначка праворуч",
+  "Markers on both sides": "Позначки з обох боків",
+  "No marker": "Без позначки",
+  "Line drawn": "Лінія видима",
+  "As drawn by default": "Як типово",
+  "Axis in this view": "Вісь у цьому виді",
+  "Every axis in this view": "Усі осі в цьому виді",
+  "Level in this view": "Рівень у цьому виді",
+  "Every level in this view": "Усі рівні в цьому виді",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Продовжити трасу",
   "Next point [Arc/Undo], Enter to finish": "Наступна точка [Дуга/Скасувати], Enter для завершення",

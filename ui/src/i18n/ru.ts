@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Тяните вдоль: метка длиннее или короче сверху (разрез режет так же); Ctrl/⌘-щелчок: как нарисовано",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Тяните вдоль: метка длиннее или короче снизу; Ctrl/⌘-щелчок: как нарисовано",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Тяните: переместить головку в этом виде (разрез режет так же); Ctrl/⌘-щелчок: обратно на её конец",
+  "Bubble at the start": "Кружок в начале",
+  "Bubble at the end": "Кружок в конце",
+  "Bubbles at both ends": "Кружки на обоих концах",
+  "No bubble": "Без кружка",
+  "Marker on the left": "Отметка слева",
+  "Marker on the right": "Отметка справа",
+  "Markers on both sides": "Отметки с обеих сторон",
+  "No marker": "Без отметки",
+  "Line drawn": "Линия видна",
+  "As drawn by default": "Как по умолчанию",
+  "Axis in this view": "Ось в этом виде",
+  "Every axis in this view": "Все оси в этом виде",
+  "Level in this view": "Уровень в этом виде",
+  "Every level in this view": "Все уровни в этом виде",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Продолжить трассу",
   "Next point [Arc/Undo], Enter to finish": "Следующая точка [Дуга/Отменить], Enter для завершения",

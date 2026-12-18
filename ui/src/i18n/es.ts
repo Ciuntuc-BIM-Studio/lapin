@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Arrastrar a lo largo: la marca más larga o más corta arriba (la sección corta igual); Ctrl/⌘-clic: como se dibujó",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Arrastrar a lo largo: la marca más larga o más corta abajo; Ctrl/⌘-clic: como se dibujó",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Arrastrar: mover la cabeza en esta vista (la sección corta igual); Ctrl/⌘-clic: de vuelta a su extremo",
+  "Bubble at the start": "Burbuja al inicio",
+  "Bubble at the end": "Burbuja al final",
+  "Bubbles at both ends": "Burbujas en ambos extremos",
+  "No bubble": "Sin burbuja",
+  "Marker on the left": "Marca a la izquierda",
+  "Marker on the right": "Marca a la derecha",
+  "Markers on both sides": "Marcas a ambos lados",
+  "No marker": "Sin marca",
+  "Line drawn": "Línea dibujada",
+  "As drawn by default": "Como se dibuja por defecto",
+  "Axis in this view": "Eje en esta vista",
+  "Every axis in this view": "Todos los ejes en esta vista",
+  "Level in this view": "Nivel en esta vista",
+  "Every level in this view": "Todos los niveles en esta vista",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Continuar trazado",
   "Next point [Arc/Undo], Enter to finish": "Punto siguiente [Arco/Deshacer], Intro para terminar",

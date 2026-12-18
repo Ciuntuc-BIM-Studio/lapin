@@ -12,6 +12,24 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "沿ってドラッグ: 上端でマークを長く／短く（断面の切断は同じ）; Ctrl/⌘+クリック: 元の描画に戻す",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "沿ってドラッグ: 下端でマークを長く／短く; Ctrl/⌘+クリック: 元の描画に戻す",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "ドラッグ: このビューで記号頭部を移動（断面の切断は同じ）; Ctrl/⌘+クリック: 端に戻す",
+  "Bubble at the start": "始点に符号",
+  "Bubble at the end": "終点に符号",
+  "Bubbles at both ends": "両端に符号",
+  "No bubble": "符号なし",
+  "Marker on the left": "左にマーカー",
+  "Marker on the right": "右にマーカー",
+  "Markers on both sides": "両側にマーカー",
+  "No marker": "マーカーなし",
+  "Line drawn": "線を描画",
+  "As drawn by default": "既定の表示",
+  "Axis in this view": "このビューの通り芯",
+  "Every axis in this view": "このビューのすべての通り芯",
+  "Level in this view": "このビューのレベル",
+  "Every level in this view": "このビューのすべてのレベル",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "経路を延長",
   "Next point [Arc/Undo], Enter to finish": "次の点 [円弧/元に戻す]、Enter で終了",

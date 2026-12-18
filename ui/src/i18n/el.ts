@@ -1,6 +1,24 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Σύρετε κατά μήκος: το σημάδι μακρύτερο ή κοντύτερο στην κορυφή (η τομή κόβει το ίδιο); Ctrl/⌘-κλικ: όπως σχεδιάστηκε",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Σύρετε κατά μήκος: το σημάδι μακρύτερο ή κοντύτερο στη βάση; Ctrl/⌘-κλικ: όπως σχεδιάστηκε",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Σύρετε: μετακινήστε την κεφαλή σε αυτή την όψη (η τομή κόβει το ίδιο); Ctrl/⌘-κλικ: πίσω στο άκρο της",
+  "Bubble at the start": "Φυσαλίδα στην αρχή",
+  "Bubble at the end": "Φυσαλίδα στο τέλος",
+  "Bubbles at both ends": "Φυσαλίδες και στα δύο άκρα",
+  "No bubble": "Χωρίς φυσαλίδα",
+  "Marker on the left": "Σύμβολο αριστερά",
+  "Marker on the right": "Σύμβολο δεξιά",
+  "Markers on both sides": "Σύμβολα και στις δύο πλευρές",
+  "No marker": "Χωρίς σύμβολο",
+  "Line drawn": "Γραμμή σχεδιασμένη",
+  "As drawn by default": "Όπως σχεδιάζεται εξ ορισμού",
+  "Axis in this view": "Άξονας σε αυτή την όψη",
+  "Every axis in this view": "Κάθε άξονας σε αυτή την όψη",
+  "Level in this view": "Στάθμη σε αυτή την όψη",
+  "Every level in this view": "Κάθε στάθμη σε αυτή την όψη",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Συνέχιση διαδρομής",
   "Next point [Arc/Undo], Enter to finish": "Επόμενο σημείο [Τόξο/Αναίρεση], Enter για τέλος",

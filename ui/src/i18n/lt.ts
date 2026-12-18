@@ -11,6 +11,24 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Tempkite išilgai: žymė ilgesnė ar trumpesnė viršuje (pjūvis pjauna taip pat); Ctrl/⌘-spustelėjimas: kaip nubraižyta",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Tempkite išilgai: žymė ilgesnė ar trumpesnė apačioje; Ctrl/⌘-spustelėjimas: kaip nubraižyta",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Tempkite: perkelkite galvutę šiame vaizde (pjūvis pjauna taip pat); Ctrl/⌘-spustelėjimas: atgal į galą",
+  "Bubble at the start": "Burbulas pradžioje",
+  "Bubble at the end": "Burbulas gale",
+  "Bubbles at both ends": "Burbulai abiejuose galuose",
+  "No bubble": "Be burbulo",
+  "Marker on the left": "Žymeklis kairėje",
+  "Marker on the right": "Žymeklis dešinėje",
+  "Markers on both sides": "Žymekliai abiejose pusėse",
+  "No marker": "Be žymeklio",
+  "Line drawn": "Linija nubraižyta",
+  "As drawn by default": "Kaip numatyta",
+  "Axis in this view": "Ašis šiame vaizde",
+  "Every axis in this view": "Visos ašys šiame vaizde",
+  "Level in this view": "Lygis šiame vaizde",
+  "Every level in this view": "Visi lygiai šiame vaizde",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Tęsti trasą",
   "Next point [Arc/Undo], Enter to finish": "Kitas taškas [Lankas/Atšaukti], Enter – baigti",

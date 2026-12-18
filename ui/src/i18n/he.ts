@@ -17,6 +17,24 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "גרור לאורכו: הסימון ארוך או קצר יותר למעלה (החתך חותך אותו דבר); Ctrl/⌘-לחיצה: כפי שצויר",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "גרור לאורכו: הסימון ארוך או קצר יותר למטה; Ctrl/⌘-לחיצה: כפי שצויר",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "גרור: הזז את הראש במבט זה (החתך חותך אותו דבר); Ctrl/⌘-לחיצה: חזרה לקצה שלו",
+  "Bubble at the start": "בועה בהתחלה",
+  "Bubble at the end": "בועה בסוף",
+  "Bubbles at both ends": "בועות בשני הקצוות",
+  "No bubble": "ללא בועה",
+  "Marker on the left": "סמן משמאל",
+  "Marker on the right": "סמן מימין",
+  "Markers on both sides": "סמנים בשני הצדדים",
+  "No marker": "ללא סמן",
+  "Line drawn": "קו מצויר",
+  "As drawn by default": "כפי שמצויר כברירת מחדל",
+  "Axis in this view": "ציר במבט זה",
+  "Every axis in this view": "כל ציר במבט זה",
+  "Level in this view": "מפלס במבט זה",
+  "Every level in this view": "כל מפלס במבט זה",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "המשך מסלול",
   "Next point [Arc/Undo], Enter to finish": "הנקודה הבאה [קשת/בטל], Enter לסיום",

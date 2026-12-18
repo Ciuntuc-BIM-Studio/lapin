@@ -400,9 +400,12 @@ public static class Grids
                 }
                 // Each axis is its own mark: a click selects that axis, Delete removes it.
                 var mk = new ViewMark(AxisId(grid.Id, axis.Tag));
-                mk.Line(a, b, "GRID", Pens.Default.Hidden, color, dash);
+                // The view may draw it in part (forum topic 552, decision PLACEHOLDER-MARKS): its own ends and line, else the axis' as before.
+                var part = MarkDisplay.Of(c.View, MarkDisplay.Grids, AxisId(grid.Id, axis.Tag));
+                var drawLine = part.Line ?? true;
+                if (drawLine) mk.Line(a, b, "GRID", Pens.Default.Hidden, color, dash);
                 var u = (b - a).Normalized();
-                var ends = c.Kind == "plan" ? axis.Ends ?? axisStyle.Ends : "end";
+                var ends = part.Ends ?? (c.Kind == "plan" ? axis.Ends ?? axisStyle.Ends : "end");
                 // A symbol of the user's for the bubbles (the grid's own, else the project's), its insertion point on the axis' end, +y outward.
                 var bubbleSymbol = SymbolSlots.SymbolFor(c.Model, "gridBubble", grid);
                 foreach (var (end, outward, on) in new[] { (a, -u, ends is "both" or "start"), (b, u, ends is "both" or "end") })
@@ -422,7 +425,7 @@ public static class Grids
                     mk.Polyline(outline, true, "GRID", Pens.Default.Seen, color);
                     mk.Text(new PenText(centre, axis.Tag, Math.Min(text.Height, axisStyle.Size * 0.55), Baseline: "middle", Bold: text.Bold, Font: text.Font, Italic: text.Italic), color);
                 }
-                mk.Snaps.AddRange([a, b]);
+                if (drawLine) mk.Snaps.AddRange([a, b]);
                 yield return mk;
             }
         }

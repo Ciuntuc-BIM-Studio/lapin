@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "ລາກຕາມ: ເຄື່ອງໝາຍຍາວ ຫຼື ສັ້ນລົງຢູ່ເທິງ (ໜ້າຕັດຕັດຄືເກົ່າ); Ctrl/⌘-ຄລິກ: ຕາມທີ່ແຕ້ມ",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "ລາກຕາມ: ເຄື່ອງໝາຍຍາວ ຫຼື ສັ້ນລົງຢູ່ລຸ່ມ; Ctrl/⌘-ຄລິກ: ຕາມທີ່ແຕ້ມ",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "ລາກ: ຍ້າຍຫົວໃນມຸມມອງນີ້ (ໜ້າຕັດຕັດຄືເກົ່າ); Ctrl/⌘-ຄລິກ: ກັບຄືນທີ່ປາຍຂອງມັນ",
+  "Bubble at the start": "ວົງມົນຢູ່ຈຸດເລີ່ມ",
+  "Bubble at the end": "ວົງມົນຢູ່ຈຸດສຸດທ້າຍ",
+  "Bubbles at both ends": "ວົງມົນທັງສອງປາຍ",
+  "No bubble": "ບໍ່ມີວົງມົນ",
+  "Marker on the left": "ເຄື່ອງໝາຍຢູ່ເບື້ອງຊ້າຍ",
+  "Marker on the right": "ເຄື່ອງໝາຍຢູ່ເບື້ອງຂວາ",
+  "Markers on both sides": "ເຄື່ອງໝາຍທັງສອງຂ້າງ",
+  "No marker": "ບໍ່ມີເຄື່ອງໝາຍ",
+  "Line drawn": "ແຕ້ມເສັ້ນ",
+  "As drawn by default": "ຕາມຄ່າເລີ່ມຕົ້ນ",
+  "Axis in this view": "ແກນໃນມຸມມອງນີ້",
+  "Every axis in this view": "ທຸກແກນໃນມຸມມອງນີ້",
+  "Level in this view": "ລະດັບໃນມຸມມອງນີ້",
+  "Every level in this view": "ທຸກລະດັບໃນມຸມມອງນີ້",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "ສືບຕໍ່ເສັ້ນທາງ",
   "Next point [Arc/Undo], Enter to finish": "ຈຸດຕໍ່ໄປ [ໂຄ້ງ/ຍົກເລີກ], Enter ເພື່ອສຳເລັດ",

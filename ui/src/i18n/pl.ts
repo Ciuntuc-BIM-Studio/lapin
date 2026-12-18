@@ -3,6 +3,24 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Przeciągnij wzdłuż: znacznik dłuższy lub krótszy u góry (przekrój tnie tak samo); Ctrl/⌘-klik: jak narysowano",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Przeciągnij wzdłuż: znacznik dłuższy lub krótszy u dołu; Ctrl/⌘-klik: jak narysowano",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Przeciągnij: przesuń głowicę w tym widoku (przekrój tnie tak samo); Ctrl/⌘-klik: z powrotem na koniec",
+  "Bubble at the start": "Bąbel na początku",
+  "Bubble at the end": "Bąbel na końcu",
+  "Bubbles at both ends": "Bąble na obu końcach",
+  "No bubble": "Bez bąbla",
+  "Marker on the left": "Znacznik po lewej",
+  "Marker on the right": "Znacznik po prawej",
+  "Markers on both sides": "Znaczniki po obu stronach",
+  "No marker": "Bez znacznika",
+  "Line drawn": "Linia rysowana",
+  "As drawn by default": "Jak domyślnie",
+  "Axis in this view": "Oś w tym widoku",
+  "Every axis in this view": "Każda oś w tym widoku",
+  "Level in this view": "Poziom w tym widoku",
+  "Every level in this view": "Każdy poziom w tym widoku",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Kontynuuj trasę",
   "Next point [Arc/Undo], Enter to finish": "Następny punkt [Łuk/Cofnij], Enter, aby zakończyć",

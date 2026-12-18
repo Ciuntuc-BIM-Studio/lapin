@@ -1,6 +1,24 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Grid axes, levels and other sections' marks drawn in part per view (forum topic 552, decision PLACEHOLDER-MARKS).
+  "Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn": "Dra längs: markeringen längre eller kortare upptill (snittet skär likadant); Ctrl/⌘-klick: som ritad",
+  "Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn": "Dra längs: markeringen längre eller kortare nedtill; Ctrl/⌘-klick: som ritad",
+  "Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end": "Dra: flytta huvudet i den här vyn (snittet skär likadant); Ctrl/⌘-klick: tillbaka på sin ände",
+  "Bubble at the start": "Bubbla i början",
+  "Bubble at the end": "Bubbla i slutet",
+  "Bubbles at both ends": "Bubblor i båda ändar",
+  "No bubble": "Ingen bubbla",
+  "Marker on the left": "Markör till vänster",
+  "Marker on the right": "Markör till höger",
+  "Markers on both sides": "Markörer på båda sidor",
+  "No marker": "Ingen markör",
+  "Line drawn": "Linje ritad",
+  "As drawn by default": "Som standard",
+  "Axis in this view": "Axel i den här vyn",
+  "Every axis in this view": "Varje axel i den här vyn",
+  "Level in this view": "Nivå i den här vyn",
+  "Every level in this view": "Varje nivå i den här vyn",
   // Continue path from an element's end (forum topic 421, item 7).
   "Continue path": "Fortsätt dragning",
   "Next point [Arc/Undo], Enter to finish": "Nästa punkt [Båge/Ångra], Enter för att avsluta",
