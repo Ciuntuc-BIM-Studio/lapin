@@ -59,36 +59,51 @@ public static class StandardPsets
         new("Pset_BuildingElementProxyCommon", [IfcClass.BuildingElementProxy], P(("Reference", T), ("Status", T), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
         new("Pset_SpaceCommon", [IfcClass.Space], P(("Reference", T), ("IsExternal", B), ("GrossPlannedArea", A), ("NetPlannedArea", A), ("PubliclyAccessible", B), ("HandicapAccessible", B))),
         // Distribution elements (forum topic 451, Mike's point 1): IFC 4's Pset_…TypeCommon sets of the classes an MEP node, run or carrier
-        // may be written as (IfcReclass), each on the element and on its type. Only properties IFC 4 defines; Status is IFC's element status
-        // (NEW, EXISTING, DEMOLISH, TEMPORARY, OTHER), held as text; a power in W, a pressure in Pa, as IFC holds them.
+        // may be written as (IfcReclass), each on the element and on its type. Checked against IFC4 ADD2 TC1 on 18.12.2026, set by set:
+        //   https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/ — schema/ifcelectricaldomain/pset/ (junction box, outlet,
+        //   switching device, distribution board, protective device, light fixture, lamp, the appliances, flow storage, cable segment and
+        //   fitting, cable carrier segment and fitting), schema/ifcbuildingcontrolsdomain/pset/ (sensor, alarm, unitary control element),
+        //   schema/ifchvacdomain/pset/ (pipe and duct segments and fittings): pset_<name>.htm and its PSD-XML, psd/Pset_<Name>.xml
+        //   (the same build is buildingSMART's github.com/buildingSMART/Standards-builds, IFC/RELEASE/IFC4/ADD2_TC1/HTML/psd/).
+        // Every single or enumerated value IFC 4 defines, nothing else; a table value (Pset_AlarmTypeCommon's Condition, the switching
+        // device's SetPoint, the unitary control element's Mode, the audio-visual appliance's MediaSource and AudioVolume, the lamp's
+        // Spectrum) and a bounded one (PressureRange, TemperatureRange, NominalSupplyVoltageOffset) are left out: a parameter holds one value.
+        // Status is IFC's element status (NEW, EXISTING, DEMOLISH, TEMPORARY, OTHER) and an enumeration's value its name, held as text;
+        // a power in W, a pressure in Pa, a voltage in V, a current in A, a temperature in K, as IFC holds them. The flow storage device's
+        // RadiativeFraction, ModuleCapacity, ModulesInParallel and ModulesInSeries have no data type in IFC 4's own definition: numbers here.
         new("Pset_JunctionBoxTypeCommon", ["IfcJunctionBox"], P(("Reference", T), ("Status", T), ("NumberOfGangs", N), ("ClearDepth", L), ("ShapeType", T), ("PlacingType", T),
             ("MountingType", T), ("IsExternal", B), ("IP_Code", T))),
         new("Pset_OutletTypeCommon", ["IfcOutlet"], P(("Reference", T), ("Status", T), ("IsPluggableOutlet", B), ("NumberOfSockets", N))),
         new("Pset_SwitchingDeviceTypeCommon", ["IfcSwitchingDevice"], P(("Reference", T), ("Status", T), ("NumberOfGangs", N), ("SwitchFunction", T), ("HasLock", B),
-            ("IsIlluminated", B), ("Legend", T), ("SetPoint", T))),
-        new("Pset_ElectricDistributionBoardTypeCommon", ["IfcElectricDistributionBoard"], P(("Reference", T), ("Status", T), ("IsMain", B), ("IsSkilledOperator", B))),
+            ("IsIlluminated", B), ("Legend", T))),
+        new("Pset_ElectricDistributionBoardTypeCommon", ["IfcElectricDistributionBoard"], P(("Reference", T), ("Status", T))),
         new("Pset_ProtectiveDeviceTypeCommon", ["IfcProtectiveDevice"], P(("Reference", T), ("Status", T))),
         new("Pset_LightFixtureTypeCommon", ["IfcLightFixture"], P(("Reference", T), ("Status", T), ("NumberOfSources", N), ("TotalWattage", N), ("LightFixtureMountingType", T),
-            ("LightFixturePlacingType", T), ("MaintenanceFactor", N))),
+            ("LightFixturePlacingType", T), ("MaintenanceFactor", N), ("MaximumPlenumSensibleLoad", N), ("MaximumSpaceSensibleLoad", N), ("SensibleLoadToRadiant", N))),
         new("Pset_LampTypeCommon", ["IfcLamp"], P(("Reference", T), ("Status", T), ("ContributedLuminousFlux", N), ("LightEmitterNominalPower", N), ("LampMaintenanceFactor", N),
-            ("ColorAppearance", T), ("ColorTemperature", N), ("ColorRenderingIndex", N))),
+            ("LampBallastType", T), ("LampCompensationType", T), ("ColorAppearance", T), ("ColorTemperature", N), ("ColorRenderingIndex", N))),
         new("Pset_ElectricApplianceTypeCommon", ["IfcElectricAppliance"], P(("Reference", T), ("Status", T))),
         new("Pset_CommunicationsApplianceTypeCommon", ["IfcCommunicationsAppliance"], P(("Reference", T), ("Status", T))),
-        new("Pset_AudioVisualApplianceTypeCommon", ["IfcAudioVisualAppliance"], P(("Reference", T), ("Status", T), ("MediaSource", T), ("AudioVolume", T))),
-        new("Pset_ElectricFlowStorageDeviceTypeCommon", ["IfcElectricFlowStorageDevice"], P(("Reference", T), ("Status", T))),
+        new("Pset_AudioVisualApplianceTypeCommon", ["IfcAudioVisualAppliance"], P(("Reference", T), ("Status", T))),
+        new("Pset_ElectricFlowStorageDeviceTypeCommon", ["IfcElectricFlowStorageDevice"], P(("Reference", T), ("Status", T), ("NominalSupplyVoltage", N), ("NominalFrequency", N),
+            ("ConnectedConductorFunction", T), ("ShortCircuit3PoleMaximumState", N), ("ShortCircuit3PolePowerFactorMaximumState", N), ("ShortCircuit2PoleMinimumState", N),
+            ("ShortCircuit2PolePowerFactorMinimumState", N), ("ShortCircuit1PoleMaximumState", N), ("ShortCircuit1PolePowerFactorMaximumState", N),
+            ("ShortCircuit1PoleMinimumState", N), ("ShortCircuit1PolePowerFactorMinimumState", N), ("EarthFault1PoleMaximumState", N),
+            ("EarthFault1PolePowerFactorMaximumState", N), ("EarthFault1PoleMinimumState", N), ("EarthFault1PolePowerFactorMinimumState", N),
+            ("RadiativeFraction", N), ("ModuleCapacity", N), ("ModulesInParallel", N), ("ModulesInSeries", N))),
         new("Pset_SensorTypeCommon", ["IfcSensor"], P(("Reference", T), ("Status", T))),
-        new("Pset_AlarmTypeCommon", ["IfcAlarm"], P(("Reference", T), ("Status", T), ("Condition", T))),
-        new("Pset_UnitaryControlElementTypeCommon", ["IfcUnitaryControlElement"], P(("Reference", T), ("Status", T), ("Mode", T))),
+        new("Pset_AlarmTypeCommon", ["IfcAlarm"], P(("Reference", T), ("Status", T))),
+        new("Pset_UnitaryControlElementTypeCommon", ["IfcUnitaryControlElement"], P(("Reference", T), ("Status", T))),
         new("Pset_CableSegmentTypeCommon", ["IfcCableSegment"], P(("Reference", T), ("Status", T))),
         new("Pset_CableFittingTypeCommon", ["IfcCableFitting"], P(("Reference", T), ("Status", T))),
-        new("Pset_CableCarrierSegmentTypeCommon", ["IfcCableCarrierSegment"], P(("Reference", T), ("Status", T), ("NominalWidth", L), ("NominalHeight", L))),
+        new("Pset_CableCarrierSegmentTypeCommon", ["IfcCableCarrierSegment"], P(("Reference", T), ("Status", T))),
         new("Pset_CableCarrierFittingTypeCommon", ["IfcCableCarrierFitting"], P(("Reference", T), ("Status", T))),
         new("Pset_PipeSegmentTypeCommon", ["IfcPipeSegment"], P(("Reference", T), ("Status", T), ("WorkingPressure", N), ("NominalDiameter", L), ("InnerDiameter", L),
             ("OuterDiameter", L))),
         new("Pset_PipeFittingTypeCommon", ["IfcPipeFitting"], P(("Reference", T), ("Status", T), ("PressureClass", N), ("FittingLossFactor", N))),
         new("Pset_DuctSegmentTypeCommon", ["IfcDuctSegment"], P(("Reference", T), ("Status", T), ("Shape", T), ("WorkingPressure", N), ("LongitudinalSeam", T),
             ("NominalDiameterOrWidth", L), ("NominalHeight", L), ("Reinforcement", T), ("ReinforcementSpacing", L))),
-        new("Pset_DuctFittingTypeCommon", ["IfcDuctFitting"], P(("Reference", T), ("Status", T))),
+        new("Pset_DuctFittingTypeCommon", ["IfcDuctFitting"], P(("Reference", T), ("Status", T), ("PressureClass", N))),
         // A material's own sets (IFC 4's Pset_Material…, docs/plan-buildup-tags.md): SI values, as IFC holds them (W/(m·K), kg/m³, Pa).
         new("Pset_MaterialCommon", [IfcClass.Material], P(("MolecularWeight", N), ("Porosity", N), ("MassDensity", N))),
         new("Pset_MaterialThermal", [IfcClass.Material], P(("SpecificHeatCapacity", N), ("BoilingPoint", N), ("FreezingPoint", N), ("ThermalConductivity", N))),

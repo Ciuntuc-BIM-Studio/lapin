@@ -13,6 +13,9 @@ namespace Lapin.Mep;
 sealed class MepIfcClasses : IIfcReclassable
 {
     /// <summary>The distribution elements a node may be written as, IFC4's that have predefined types (their types are not abstract).</summary>
+    /// <remarks>Each checked on 18.12.2026 in IFC4 ADD2 TC1's EXPRESS (https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/EXPRESS/IFC4.exp;
+    /// the entity pages under https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/): the class, its …Type and its
+    /// …TypeEnum exist, and neither the class nor its type is ABSTRACT. The same holds for <see cref="SegmentClasses"/>.</remarks>
     public static readonly string[] NodeClasses =
     [
         .. Nodes.Classes,

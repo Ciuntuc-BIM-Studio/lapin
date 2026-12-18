@@ -87,7 +87,11 @@ public static class IfcPredefinedTypes
         // Room separation lines (forum topic 80): IFC4's IfcVirtualElement has no PredefinedType.
         [RoomDividers.Class] = null,
         ["IfcSwitchingDevice"] = ["CONTACTOR", "DIMMERSWITCH", "EMERGENCYSTOP", "KEYPAD", "MOMENTARYSWITCH", "SELECTORSWITCH", "STARTER", "SWITCHDISCONNECTOR", "TOGGLESWITCH"],
-        // The electrical classes an MEP node may be written as (forum topic 451, Mike's point 1; IfcReclass): IFC4's enumerations.
+        // The electrical classes an MEP node may be written as (forum topic 451, Mike's point 1; IfcReclass): IFC4's enumerations, checked
+        // value by value against IFC4 ADD2 TC1 on 18.12.2026 (the …TypeEnum pages under
+        // https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcelectricaldomain/lexical/, e.g. ifcprotectivedevicetypeenum.htm,
+        // and schema/ifcbuildingcontrolsdomain/lexical/ for the actuator, controller and flow instrument; and their EXPRESS,
+        // https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/EXPRESS/IFC4.exp), as every MEP class in this table.
         ["IfcProtectiveDevice"] = ["CIRCUITBREAKER", "EARTHLEAKAGECIRCUITBREAKER", "EARTHINGSWITCH", "FUSEDISCONNECTOR", "RESIDUALCURRENTCIRCUITBREAKER", "RESIDUALCURRENTSWITCH", "VARISTOR"],
         ["IfcProtectiveDeviceTrippingUnit"] = ["ELECTRONIC", "ELECTROMAGNETIC", "RESIDUALCURRENT", "THERMAL"],
         ["IfcElectricAppliance"] = ["DISHWASHER", "ELECTRICCOOKER", "FREESTANDINGELECTRICHEATER", "FREESTANDINGFAN", "FREESTANDINGWATERHEATER", "FREESTANDINGWATERCOOLER", "FREEZER",

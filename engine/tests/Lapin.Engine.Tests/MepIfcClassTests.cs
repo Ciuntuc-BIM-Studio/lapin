@@ -98,8 +98,10 @@ public sealed class MepIfcClassTests
         Assert.Equal("IfcCableSegment", r.Class);
         Assert.True(Runs.IsRun(r));
         Assert.Equal(new IfcClassing("IfcCableCarrierSegment", "CONDUITSEGMENT", null), IfcReclass.Resolved(f.Model, r));
-        f.Run("element.setParam", new JsonObject { ["ids"] = Ids(run), ["pset"] = "Pset_CableCarrierSegmentTypeCommon", ["name"] = "NominalWidth", ["value"] = 0.025 });
-        Assert.Equal("length", (string?)Params(f.Model.Get(run)!).Single()["kind"]);
+        // IFC 4's carrier segment set has Reference and Status only (no NominalWidth: that is IFC 4.3's).
+        Assert.ThrowsAny<Exception>(() => f.Run("element.setParam", new JsonObject { ["ids"] = Ids(run), ["pset"] = "Pset_CableCarrierSegmentTypeCommon", ["name"] = "NominalWidth", ["value"] = 0.025 }));
+        f.Run("element.setParam", new JsonObject { ["ids"] = Ids(run), ["pset"] = "Pset_CableCarrierSegmentTypeCommon", ["name"] = "Reference", ["value"] = "C-25" });
+        Assert.Equal("text", (string?)Params(f.Model.Get(run)!).Single()["kind"]);
         // Back to its own class: the attribute goes, and the carrier's set with it.
         var back = f.Run("element.setIfcClass", new JsonObject { ["ids"] = Ids(run), ["class"] = "", ["predefinedType"] = "" });
         Assert.Equal(1, (int)back!["removed"]!);
@@ -153,7 +155,7 @@ public sealed class MepIfcClassTests
         var system = (string)E(f, box).Str("systemId")!;
         var board = (string)Run(f, "mep.placeNode", new JsonObject { ["systemId"] = system, ["role"] = "panel", ["x"] = 5, ["y"] = 0 })!["id"]!;
         Run(f, "element.setIfcClass", new JsonObject { ["ids"] = Ids(board), ["class"] = "IfcElectricDistributionBoard", ["predefinedType"] = "SWITCHBOARD" });
-        Run(f, "element.setParam", new JsonObject { ["ids"] = Ids(board), ["pset"] = "Pset_ElectricDistributionBoardTypeCommon", ["name"] = "IsMain", ["value"] = true });
+        Run(f, "element.setParam", new JsonObject { ["ids"] = Ids(board), ["pset"] = "Pset_ElectricDistributionBoardTypeCommon", ["name"] = "Reference", ["value"] = "DB-1" });
 
         using var ms = new MemoryStream();
         IfcExport.Write(f.Session, ms, "mep-classes.ifc", new IfcExportOptions());
@@ -194,5 +196,37 @@ public sealed class MepIfcClassTests
         var step2 = StepFile.Read(again.ToArray());
         Assert.Single(step2.OfType("IFCOUTLET"));
         Assert.Single(step2.OfType("IFCOUTLETTYPE"));
+    }
+
+    /// <summary>
+    /// The distribution sets as IFC4 ADD2 TC1 defines them (StandardPsets' comment has the pages): a few properties of each, with the
+    /// kind they are held as, and names IFC 4 does not give the set refused.
+    /// </summary>
+    [Theory]
+    [InlineData("Pset_JunctionBoxTypeCommon", "IfcJunctionBoxType", "NumberOfGangs:number ClearDepth:length IP_Code:text IsExternal:bool", "")]
+    [InlineData("Pset_OutletTypeCommon", "IfcOutlet", "IsPluggableOutlet:bool NumberOfSockets:number", "")]
+    [InlineData("Pset_SwitchingDeviceTypeCommon", "IfcSwitchingDevice", "SwitchFunction:text HasLock:bool Legend:text", "SetPoint")]
+    [InlineData("Pset_ElectricDistributionBoardTypeCommon", "IfcElectricDistributionBoard", "Reference:text Status:text", "IsMain IsSkilledOperator")]
+    [InlineData("Pset_LightFixtureTypeCommon", "IfcLightFixtureType", "TotalWattage:number MaximumPlenumSensibleLoad:number SensibleLoadToRadiant:number", "")]
+    [InlineData("Pset_LampTypeCommon", "IfcLamp", "LampBallastType:text LampCompensationType:text ColorTemperature:number", "Spectrum")]
+    [InlineData("Pset_ElectricFlowStorageDeviceTypeCommon", "IfcElectricFlowStorageDevice", "NominalSupplyVoltage:number ConnectedConductorFunction:text ModulesInSeries:number", "NominalSupplyVoltageOffset")]
+    [InlineData("Pset_AudioVisualApplianceTypeCommon", "IfcAudioVisualAppliance", "Reference:text", "MediaSource AudioVolume")]
+    [InlineData("Pset_AlarmTypeCommon", "IfcAlarm", "Status:text", "Condition")]
+    [InlineData("Pset_UnitaryControlElementTypeCommon", "IfcUnitaryControlElement", "Status:text", "Mode")]
+    [InlineData("Pset_CableCarrierSegmentTypeCommon", "IfcCableCarrierSegmentType", "Reference:text Status:text", "NominalWidth NominalHeight")]
+    [InlineData("Pset_PipeSegmentTypeCommon", "IfcPipeSegment", "WorkingPressure:number NominalDiameter:length OuterDiameter:length", "PressureRange")]
+    [InlineData("Pset_PipeFittingTypeCommon", "IfcPipeFitting", "PressureClass:number FittingLossFactor:number", "TemperatureRange")]
+    [InlineData("Pset_DuctSegmentTypeCommon", "IfcDuctSegment", "Shape:text NominalDiameterOrWidth:length ReinforcementSpacing:length", "")]
+    [InlineData("Pset_DuctFittingTypeCommon", "IfcDuctFitting", "PressureClass:number", "PressureRange")]
+    public void Distribution_sets_hold_IFC4s_properties_only(string set, string ifcClass, string held, string refused)
+    {
+        foreach (var pk in held.Split(' '))
+        {
+            var (name, kind) = (pk.Split(':')[0], pk.Split(':')[1]);
+            Assert.Equal((set, kind), StandardPsets.Check(ifcClass, set, name));
+        }
+        foreach (var name in refused.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            Assert.ThrowsAny<Exception>(() => StandardPsets.Check(ifcClass, set, name));
+        Assert.ThrowsAny<Exception>(() => StandardPsets.Check("IfcWall", set, "Reference"));
     }
 }
