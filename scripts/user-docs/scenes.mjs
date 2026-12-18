@@ -14353,6 +14353,55 @@ export const scenes = [
       t.expect((await texts()).filter((x) => x === 'A').length === 2, 'both heads write the Mark given');
       t.expect((await t.nodes()).find((n) => n.id === sec)?.name === 'Section 1', 'the section keeps its name');
       await t.shot('section-mark', { of: 'aside.props', pad: 0, maxHeight: 560 });
+      // Forum topic 565: the one-sided detail mark of GB/T 50001-2017 fig. 7.2.2, built from a native section. A detail index
+      // drawn as a symbol (a fine leader along the cut, a circle with the section's number over its sheet's), chosen for the
+      // section's end only; Heads at the end, the Cut line as its ends 8 mm long, in its properties; the head moved off its end.
+      await cell.fill('');
+      await cell.press('Enter');
+      const detail = (await t.cmd('view.create', { kind: 'section', name: 'Detail 1', start: [-2, 3], end: [10, 3] })).id;
+      const sheet = (await t.cmd('sheet.create', { name: 'Details', paper: 'A3' })).id;
+      await t.cmd('sheet.addViewport', { id: sheet, viewId: detail, x: 150, y: 120 });
+      const index = (await t.cmd('symbols.create', {
+        name: 'Detail index',
+        def: { scale: 'annotation', category: 'section', items: [
+          { type: 'line', a: [-8, 0], b: [10, 0], w: 0.18 },
+          { type: 'circle', c: [16, 0], r: 6, stroke: 0.25, fill: '#ffffff' },
+          { type: 'line', a: [10, 0], b: [22, 0], w: 0.18 },
+          { type: 'text', at: [16, 1.2], text: '{mark.number}', h: 3, align: 'middle', valign: 'bottom' },
+          { type: 'text', at: [16, -4.3], text: '{mark.sheet}', h: 2.2, align: 'middle', valign: 'bottom' },
+        ] },
+      })).id;
+      await t.cmd('symbols.setSlot', { slot: 'sectionHeadEnd', symbolId: index, ownerIds: [detail] });
+      await select(t, detail);
+      await t.wait(800);
+      const heads = t.page.locator('aside.props select[data-field=section-heads]');
+      t.expect(await heads.count() === 1, "a section's heads are in its properties");
+      await heads.selectOption('end');
+      await t.wait(600);
+      await t.page.locator('aside.props select[data-field=section-line]').selectOption('ends');
+      await t.wait(600);
+      const ends = t.page.locator('aside.props input[data-field=section-line-ends]');
+      await ends.fill('8');
+      await ends.press('Enter');
+      await t.wait(800);
+      const look = (await t.nodes()).find((n) => n.id === detail)?.props ?? {};
+      t.expect(look.markEnds === 'end' && look.markLine === 'ends' && look.markLineLength === 8, `the section's heads at its end, its cut line as its ends, 8 mm (${JSON.stringify([look.markEnds, look.markLine, look.markLineLength])})`);
+      // The head moved 1.5 mm (at 1:100) off its end, to the side it looks to: its grip's fine leader joins it back.
+      await t.cmd('view.moveHead', { id: detail, end: 'b', offset: [0, 0.15] });
+      await t.wait(600);
+      const drawn = (await t.call('doc.query', { name: 'view.drawing', args: { id: plan } }))?.marks?.find((m) => m.id === detail);
+      t.expect(drawn?.data?.heads?.length === 1 && drawn.data.heads[0].end === 'b', 'one head, at the end');
+      const words = await texts();
+      t.expect(words.includes('1') && words.includes('A-101'), `the index writes the section's number over its sheet's (${words.join(', ')})`);
+      await t.shot('section-ends-properties', { of: 'aside.props', pad: 0, maxHeight: 620 });
+      // Section 1 left out of this picture, the detail mark alone beside the house.
+      await t.cmd('view.sectionMarkShownIn', { sectionId: sec, shownIn: 'none' });
+      await t.ui({ selected: [], selection: null });
+      await t.fit();
+      await t.wait(600);
+      const [x0, y0] = await t.planPoint(-1, 6.6);
+      const [x1, y1] = await t.planPoint(13.6, -0.6);
+      await t.shot('section-one-sided', { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } });
     },
   },
   {

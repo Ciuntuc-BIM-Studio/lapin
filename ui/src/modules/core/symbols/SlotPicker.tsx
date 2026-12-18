@@ -16,6 +16,7 @@ import { listSymbols, type SymList } from './symbols';
 import { Thumb } from './Thumb';
 import { Cell } from '../../../shell/cells';
 import { automaticMark } from './viewMark';
+import { SectionEndsFields } from './sectionEnds';
 
 export interface SlotInfo { id: string; label: string; owner: string; category: string; project: string | null; own: string | null }
 /** A view's mark: its name, its number on its sheet (empty: on none) and that sheet's number, and its mark of its own (null: none). */
@@ -141,7 +142,8 @@ export function slotsFor(node: NodeDto): string[] {
   if (node.type === 'IfcAnnotation') return node.props.predefinedType === 'NORTHARROW' ? ['northArrow'] : [];
   if (node.type === 'LapinView') {
     const kind = node.props.kind;
-    if (kind === 'section') return ['sectionHead', 'viewTitle'];
+    // Each end of a section may have a head of its own (forum topic 565).
+    if (kind === 'section') return ['sectionHead', 'sectionHeadStart', 'sectionHeadEnd', 'viewTitle'];
     if (kind === 'elevation') return ['elevationHead', 'viewTitle'];
     // Only a site plan draws a north arrow (SitePlans.cs: a view with `site` set); other plans have no such slot.
     if (kind === 'plan') return node.props.site ? ['northArrow', 'viewTitle'] : ['viewTitle'];
@@ -149,6 +151,9 @@ export function slotsFor(node: NodeDto): string[] {
   }
   return [];
 }
+
+/** A section's end heads in Properties, where the panel's labels are short (forum topic 565); the full label is their title. */
+const SHORT_LABELS: Record<string, string> = { sectionHeadStart: 'Start head', sectionHeadEnd: 'End head' };
 
 /** Properties: the symbol this mark is drawn with, its own or the project's. */
 export function MarkerSymbolSection({ node }: { node: NodeDto }) {
@@ -170,7 +175,7 @@ export function MarkerSymbolSection({ node }: { node: NodeDto }) {
       )}
       {mine.map((s) => {
         return [
-          <dt key={`t${s.id}`} title={s.label}>{mine.length > 1 ? s.label : 'Marker symbol'}</dt>,
+          <dt key={`t${s.id}`} title={s.label}>{mine.length > 1 ? SHORT_LABELS[s.id] ?? s.label : 'Marker symbol'}</dt>,
           <dd key={`d${s.id}`} data-slot={s.id}>
             <SymbolPicker field={`mark-${s.id}`} value={s.own} list={list} category={s.category}
               noneLabel="Project's choice"
@@ -178,6 +183,8 @@ export function MarkerSymbolSection({ node }: { node: NodeDto }) {
           </dd>,
         ];
       })}
+      {/* Its heads at one end, both or none, its cut line whole, as its ends or none (forum topic 565). */}
+      {node.type === 'LapinView' && node.props.kind === 'section' && <SectionEndsFields node={node} ids={ids} />}
     </dl>
   );
 }

@@ -341,6 +341,17 @@ public sealed record StyleBook(
     public string? AreaUnit { get; init; }
     /// <summary>The unit volumes are shown in: <c>m3</c>, <c>ft3</c> or <c>yd3</c>; null: from <see cref="Units"/> (ft³ or m³).</summary>
     public string? VolumeUnit { get; init; }
+    /// <summary>
+    /// How a section is marked in plans by default (forum topic 565): its heads at <c>both</c> ends, the <c>start</c>, the <c>end</c>
+    /// or <c>none</c> (<see cref="SectionHeads"/>), its cut line drawn <c>whole</c>, as short <c>ends</c> only or <c>none</c>
+    /// (<see cref="SectionLine"/>), and how long those ends are on paper (<see cref="SectionLineEnds"/>, mm). A section's own
+    /// setting goes before, and a view's over both. Null: both heads, the whole line and 10 mm, as Lapin always drew them.
+    /// </summary>
+    public string? SectionHeads { get; init; }
+    /// <inheritdoc cref="SectionHeads"/>
+    public string? SectionLine { get; init; }
+    /// <inheritdoc cref="SectionHeads"/>
+    public double? SectionLineEnds { get; init; }
 
     /// <summary>Whether floors' slope marks are drawn at a view's scale (its denominator).</summary>
     public bool ShowsFloorSlopeMarks(double scale) => scale <= (FloorSlopeMarks ?? Standards.DefaultFloorSlopeMarks) + 1e-9;
@@ -359,6 +370,12 @@ public static class Standards
     public const double DefaultMarkSize = 10;
     /// <summary>What a marker's symbol size and text height may be (paper mm).</summary>
     public const double MinMarkSize = 1, MaxMarkSize = 50, MinMarkText = 0.5, MaxMarkText = 20;
+    /// <summary>A section's heads (forum topic 565): at both ends, the start, the end or none.</summary>
+    public static readonly string[] SectionHeadChoices = ["both", "start", "end", "none"];
+    /// <summary>A section's cut line (forum topic 565): drawn whole, as short segments at its ends only, or not at all.</summary>
+    public static readonly string[] SectionLineChoices = ["whole", "ends", "none"];
+    /// <summary>The short segments of a section's cut line drawn at its ends only (paper mm): GB/T 50001's 6–10 mm.</summary>
+    public const double DefaultSectionLineEnds = 10, MinSectionLineEnds = 1, MaxSectionLineEnds = 50;
 
     /// <summary>The scales a view's picker offers when the project names none of its own (decision 492).</summary>
     public static readonly double[] DefaultViewScales = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
@@ -763,6 +780,9 @@ public static class Standards
         SpotMarkStructure = SpotMarkOf(raw?["spotMarkStructure"]),
         AreaUnit = OneOfOrNull(raw?["areaUnit"], ProjectQuantities.AreaUnits),
         VolumeUnit = OneOfOrNull(raw?["volumeUnit"], ProjectQuantities.VolumeUnits),
+        SectionHeads = OneOfOrNull(raw?["sectionHeads"], SectionHeadChoices),
+        SectionLine = OneOfOrNull(raw?["sectionLine"], SectionLineChoices),
+        SectionLineEnds = MarkValue(raw?["sectionLineEnds"], MinSectionLineEnds, MaxSectionLineEnds),
     };
 
     /// <summary>A string that is one of <paramref name="choices"/>, else null.</summary>
