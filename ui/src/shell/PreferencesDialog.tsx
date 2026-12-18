@@ -40,6 +40,7 @@ import { refreshTemplates, useTemplates } from '../engine/templates';
 import { engineInBrowser } from '../engine/session';
 import { DEFAULT_RELAY } from '../engine/share';
 import { isDesktop } from '../engine/files';
+import { nativeMacAvailable } from './nativeMacMenuModel';
 import { pickFolder } from '../modules/core/cde/cde';
 import { TempDimSettings } from '../viewport/TempDimSettings';
 import { SnapMarkerSettings } from './SnapMarkerSettings';
@@ -231,7 +232,7 @@ export function PreferencesDialog() {
   const [query, setQuery] = useState('');
   const [aim, setAim] = useState<string | null>(null);
   const langNow = useLang((s) => s.lang);
-  const hits = searchPrefs(query, (t) => translate(t, langNow) ?? t);
+  const hits = searchPrefs(query, (t) => translate(t, langNow) ?? t).filter((entry) => entry.id !== 'native-mac-menus' || nativeMacAvailable());
   const goTo = (e: { id: string; page: Page }) => { setPage(e.page); setQuery(''); setAim(e.id); };
   // A search result chosen: its place comes into view and is lit for a moment.
   useEffect(() => {
@@ -358,6 +359,10 @@ export function PreferencesDialog() {
               <h4 data-pref="interface">Interface</h4>
               <p className="row small"><button type="button" className="btn" data-field="prefs-interface-style" onClick={() => useUi.setState({ dialog: 'interfaceStyle' })}>Interface style…</button>
                 <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'interface' })}>Interface…</button></p>
+              {nativeMacAvailable() && <>
+                <label data-pref="native-mac-menus" className="row small"><input type="checkbox" data-field="prefs-native-mac-menus" checked={p.nativeMacMenus} onChange={(e) => setPrefs({ nativeMacMenus: e.target.checked })} /> Use native macOS menus (experimental)</label>
+                <p className="muted small">Move File, Edit, Project and Tools to the macOS menu bar in the main workspace. Turn this off to restore the ribbon menus.</p>
+              </>}
               <label data-pref="open-props" className="row small"><input type="checkbox" data-field="prefs-open-props" checked={p.openPropsOnSelect} onChange={(e) => setPrefs({ openPropsOnSelect: e.target.checked })} /> Open Properties when something is selected or a tool starts</label>
               <p className="muted small">On by default. A folded Properties panel unfolds when you select an element or start a tool with settings, so you can change them before going on. Fold it again and it stays folded until the next selection.</p>
               <FlowExtras />

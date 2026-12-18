@@ -55,6 +55,7 @@ export const PREFS_INDEX: PrefsEntry[] = [
   { id: 'swatches', page: 'display', label: 'Colour swatches', keywords: 'palette recent colours' },
 
   { id: 'interface', page: 'interface', label: 'Interface', keywords: 'ribbon workspace preset panels rails quick tools my tools style' },
+  { id: 'native-mac-menus', page: 'interface', label: 'Use native macOS menus (experimental)', keywords: 'mac apple menu bar ribbon' },
   { id: 'open-props', page: 'interface', label: 'Open Properties when something is selected or a tool starts', keywords: 'properties panel unfold' },
   { id: 'flow', page: 'interface', label: 'Flow extras', keywords: 'viewcube toolbar health tips keycaps ghost preview x-ray scrub' },
   { id: 'sounds', page: 'interface', label: 'Tactile feedback sounds (snap, place, undo)', keywords: 'sound audio click' },

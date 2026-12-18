@@ -622,3 +622,15 @@ describe('a timber-frame header fitted to its core (report #150, decision 2122)'
     expect(translate(fit, 'ro')).toBe('Window 1: 2 straturi de 45 mm (90 mm) nu încap în miezul de 89 mm; s-au pus 1. Alege o secțiune de buiandrug mai îngustă sau mai puține straturi.');
   });
 });
+
+describe('native macOS menu preference (forum topic 573)', () => {
+  it('has all new phrases in every non-English language', () => {
+    for (const { id } of LANGUAGES.filter((l) => l.id !== 'en')) {
+      for (const phrase of [
+        'Use native macOS menus (experimental)',
+        'Move File, Edit, Project and Tools to the macOS menu bar in the main workspace. Turn this off to restore the ribbon menus.',
+        'Native menus could not be installed. The ribbon menus are still available.',
+      ]) expect(translate(phrase, id), `${id}: ${phrase}`).not.toBeNull();
+    }
+  });
+});

@@ -24,6 +24,12 @@ Taburile sunt grupate după lucrul pe care îl servesc. **Interior** cuprinde fi
 
 Arată, ascunde sau mută un tab la **Tabs**, în același dialog, și alegerea devine **Spațiul meu de lucru**, păstrat pe acest calculator pentru data viitoare; celelalte spații de lucru rămân și poți trece oricând la ele. **View** rămâne mereu, pentru că Interface… e în el.
 
+## Meniuri native macOS (experimental)
+
+În aplicația macOS instalată, deschide un proiect local și alege **File → Preferințe… → Interfață → Folosește meniurile native macOS (experimental)**. Spațiul de lucru principal folosește bara de meniuri a sistemului pentru **Fișier**, **Editare**, **Proiect** și **Unelte**; taburile și uneltele panglicii, accesul rapid, selectorul spațiului de lucru și Ajutor rămân disponibile. Sub **Editare → Model** sunt comenzile de editare ale Lapin, distincte de comenzile macOS pentru editarea textului.
+
+Opțiunea este implicit dezactivată. O poți dezactiva în același loc (accesibil și din **Preferințe…** în meniul aplicației) pentru a restabili meniurile din fereastră. Configurațiile cu meniuri clasice, modul de siguranță, ecranul de start, sesiunile partajate ca invitat și vederile detașate păstrează meniurile obișnuite. Windows, Linux și ediția web nu sunt afectate.
+
 ## Trei moduri
 
 **Vedere → Interfață…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) alege cât de multe stau în jurul vederii. Alege unul dintre cele trei moduri din capul dialogului; schimbarea se vede imediat. Lapin pornește în **Confortabil**; al patrulea mod, **Flow** ([mai jos](#flow-si-extrasele-lui)), e la o alegere distanță. Bara uneltelor rapide din marginea stângă și cea a uneltelor generale din dreapta se văd în fiecare mod; le poți plia sau ascunde singur.

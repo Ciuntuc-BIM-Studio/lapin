@@ -42,6 +42,7 @@ import { iconInGroup } from '../platform/discipline';
 import { groupLayout } from '../app/ribbonLayout';
 import { useMenusInsteadOfRibbon } from '../app/classicMenus';
 import { ClassicMenuBar } from './ClassicMenuBar';
+import { useNativeMacMenus } from './nativeMacMenus';
 
 export { wheelAcross } from './wheelAcross';
 import { wheelAcross } from './wheelAcross';
@@ -315,6 +316,7 @@ export function Ribbon() {
   const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
   // The Classic menus instead of the ribbon (the Info bar layout's choice, app/classicMenus.ts): no tabs, no bands, the menus in their place.
   const menus = useMenusInsteadOfRibbon();
+  const nativeMenus = useNativeMacMenus();
   const theme = useUi((s) => s.theme);
   const mode = useInterface((s) => s.parts.ribbon);
   // Forum topic 523: how the band looks when it opens, and the pin that keeps it open.
@@ -370,10 +372,12 @@ export function Ribbon() {
         <QuickAccess />
         {menus ? <ClassicMenuBar /> : <>
         {/* The menus File, Edit, Project and Tools stand in the tabs' row, before the tabs (the Help menu stays at its end with Ask Me). */}
-        <FileMenu />
-        <TopMenu menu="edit" />
-        <TopMenu menu="project" />
-        <TopMenu menu="tools" />
+        {!nativeMenus && <>
+          <FileMenu />
+          <TopMenu menu="edit" />
+          <TopMenu menu="project" />
+          <TopMenu menu="tools" />
+        </>}
         <WorkspaceSwitch />
         </>}
         {menus || side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && (dropped || pinned)} onPick={pickTab} />}

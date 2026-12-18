@@ -16,6 +16,13 @@ describe('preferences (decision 445)', () => {
     expect(readPrefs({ theme: 'neon', gridStep: -1, polarStep: 7, gridMajor: 0.5 })).toMatchObject({ theme: 'paper', gridStep: 1, polarStep: 45, gridMajor: 5 });
   });
 
+  it('keeps the experimental native macOS menu off unless explicitly chosen', () => {
+    expect(DEFAULT_PREFS.nativeMacMenus).toBe(false);
+    expect(readPrefs({}).nativeMacMenus).toBe(false);
+    expect(readPrefs({ nativeMacMenus: true }).nativeMacMenus).toBe(true);
+    expect(readPrefs({ nativeMacMenus: 'yes' }).nativeMacMenus).toBe(false);
+  });
+
   it('keeps the compact Properties panel off unless chosen (T5, decision 2660)', () => {
     expect(DEFAULT_PREFS.compactProps).toBe(false);
     expect(readPrefs({}).compactProps).toBe(false);

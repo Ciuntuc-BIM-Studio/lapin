@@ -215,6 +215,10 @@ export const projectTitle = (path: string | null | undefined) => path?.split(/[\
 
 const RECENT_KEY = 'lapin.recent';
 
+/** Notify the native menu (if mounted) when the same recent-projects list changes. */
+export const RECENT_PROJECTS_EVENT = 'lapin:recent-projects';
+const recentChanged = () => { if (typeof window !== 'undefined') window.dispatchEvent(new Event(RECENT_PROJECTS_EVENT)); };
+
 /** The projects opened or saved last on this computer (a convenience: kept by the browser). */
 export function recentProjects(): string[] {
   // The engine in the browser opens what the user picks: there are no paths to go back to.
@@ -226,16 +230,19 @@ export function recentProjects(): string[] {
 export function forgetRecent(path: string): void {
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(recentProjects().filter((p) => p !== path))); } catch { /* no storage: no list */ }
   forgetThumb(path);
+  recentChanged();
 }
 
 /** Empties the recent list and the pictures kept for it. */
 export function clearRecent(): void {
   try { localStorage.removeItem(RECENT_KEY); } catch { /* no storage: no list */ }
   forgetThumb();
+  recentChanged();
 }
 
 function remember(path: string): void {
   try { localStorage.setItem(RECENT_KEY, JSON.stringify([path, ...recentProjects().filter((p) => p !== path)].slice(0, 8))); } catch { /* no storage: no list */ }
+  recentChanged();
 }
 
 /** Into the project: the ground floor's plan in front, the 3D open in a tab beside it. */

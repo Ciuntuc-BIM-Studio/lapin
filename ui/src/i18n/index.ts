@@ -17,6 +17,7 @@
 
 import { create } from 'zustand';
 import { rebrand } from '../platform/brand';
+import { nativeMacMenuPhrases } from './nativeMacMenuPhrases';
 
 /** A language's phrases: the exact ones, and those with a number or a name in them. */
 export interface Language {
@@ -140,6 +141,9 @@ function stored(): Lang {
 }
 
 export const useLang = create<{ lang: Lang }>(() => ({ lang: stored() }));
+
+// The experimental feature's small phrase set stays separate from ongoing main dictionary reviews.
+for (const [lang, phrases] of nativeMacMenuPhrases) addPhrases(lang, phrases);
 
 /** The stored language, loaded: main.tsx draws the interface once it is here (English if it cannot be fetched). */
 export const languageReady: Promise<void> = loadLanguage(useLang.getState().lang).catch(() => { useLang.setState({ lang: 'en' }); });

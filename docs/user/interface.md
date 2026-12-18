@@ -24,6 +24,12 @@ The tabs are grouped by the work they serve. **Interior** holds the finishes and
 
 Show, hide or move a tab under **Tabs** in the same dialog and the choice becomes **My workspace**, kept on this computer for next time; the other workspaces are still there to switch to. **View** always stays, since Interface… is in it.
 
+## Native macOS menus (experimental)
+
+On the installed macOS app, open a local project and choose **File → Preferences… → Interface → Use native macOS menus (experimental)**. The main workspace uses the system's menu bar for **File**, **Edit**, **Project** and **Tools**; the ribbon's tabs and tools, quick access, workspace switch and Help remain available. Under **Edit → Model** are Lapin's editing commands, distinct from the macOS text-editing commands.
+
+The option is off by default. Turn it off in the same place (also reachable from the application menu's **Preferences…**) to restore the in-window menus. Classic menu layouts, safe mode, the start screen, shared guest sessions and detached views retain the usual menus. Windows, Linux and the web edition are unaffected.
+
 ## Three modes
 
 **View → Interface…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) chooses how much stands around the view. Pick one of the three modes at the top of the dialog; the change shows at once. Lapin starts in **Comfortable**; the fourth mode, **Flow** ([below](#flow-and-its-extras)), is one pick away. The quick tools' rail at the left edge and the general tools' rail at the right edge show in every mode; you can fold or hide them yourself.
