@@ -59,7 +59,7 @@ Nothing is stored until you change something: a project made by an older build w
 
 ## Seeing the level below
 
-To see another level while you draw, choose it in **Underlay** in the plan's bar. That level's plan is drawn beneath, faded and grey, as its plan view shows it: what is drafted on it and a DXF imported into it too. You can snap to it, but you cannot select it.
+To see another level while you draw, choose it in **Underlay** in the plan's bar. That level's plan is drawn beneath, faded and grey, as its plan view shows it: what is drafted on it and a DXF imported into it too. Only its elements come, not its annotations: its grids, level marks, dimensions, tags, texts, rooms' names and section marks stay on their own plan, so a grid shared by both levels is drawn once, by the plan you are in (a DXF imported on that level still comes whole, its texts too). You can snap to it, but you cannot select it.
 
 To check that walls and openings line up, tint the underlay: beside the **Underlay** list, the colour button paints it in one colour (the **×** beside it goes back to grey) and the slider sets how strong it is, from 5 to 100 %. Each change is one undo step. The look is the plan view's own, saved with the project, so it comes back on another computer and for the people you share the project with. A level's plan that has no view of its own yet becomes its plan view when you change the look, with the level chosen in **Underlay**. A look this computer remembered for a plan from an earlier version is still shown, and goes into the view the first time you change it.
 

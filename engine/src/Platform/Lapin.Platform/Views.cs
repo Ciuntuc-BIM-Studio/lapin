@@ -2524,7 +2524,15 @@ public static class Views
             var id = (string?)a["id"] ?? ((string?)a["storeyId"] is { } s ? "plan:" + s : "");
             var view = Find(q.Model, id) ?? throw new CommandException("There is no such view.");
             // With the interface's temporary hide and isolate, and Reveal hidden (ViewHiding): for the screen only, never kept.
-            return Drawing(q, ViewHiding.Temporary(q.Model, view, a));
+            view = ViewHiding.Temporary(q.Model, view, a);
+            // As another plan's reference level (`underlay: true`, forum topic 421 §5c): its model without its annotations.
+            if (a["underlay"] is JsonValue uv && uv.TryGetValue<bool>(out var asUnder) && asUnder)
+            {
+                var attrs = view.CloneAttrs();
+                attrs[VisibilityGraphics.UnderlayDrawingKey] = true;
+                view = view.With(attrs: attrs);
+            }
+            return Drawing(q, view);
         });
     }
 }

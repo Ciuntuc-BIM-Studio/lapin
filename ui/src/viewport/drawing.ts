@@ -131,7 +131,11 @@ export interface DrawingDto {
 export const drawnFrom = new WeakMap<DrawingDto, ReadonlyMap<string, unknown>>();
 
 /** The drawing of a view, fetched again (debounced) after every edit, with the view's temporary hide, isolate and Reveal hidden (viewTemporary.ts). */
-export function useDrawing(viewId: string | null, enabled = true): DrawingDto | null {
+/**
+ * With `underlay`, the drawing as another plan's reference level (forum topic 421, §5c): a plan's model only, none of its
+ * annotations (grids, levels, dimensions, tags, texts), so a grid shared by both storeys is drawn once.
+ */
+export function useDrawing(viewId: string | null, enabled = true, underlay = false): DrawingDto | null {
   const nodes = useSession((s) => s.nodes);
   const own = useViewTemporary((s) => (viewId ? s.byView[viewId] : undefined));
   // What an edit scope hides (the shell's built model) is added to the hide, apart from the user's own.
@@ -142,10 +146,10 @@ export function useDrawing(viewId: string | null, enabled = true): DrawingDto | 
     if (!viewId || !enabled) { setDrawing(null); return; }
     let live = true;
     const t = setTimeout(() => {
-      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}) }).then((d) => { if (live && d) { drawnFrom.set(d, nodes); setDrawing({ id: viewId, d }); } });
+      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}), ...(underlay ? { underlay: true } : {}) }).then((d) => { if (live && d) { drawnFrom.set(d, nodes); setDrawing({ id: viewId, d }); } });
     }, 120);
     return () => { live = false; clearTimeout(t); };
-  }, [viewId, nodes, enabled, temp]);
+  }, [viewId, nodes, enabled, temp, underlay]);
   // Another view's drawing is not this one's, even while this one is on its way.
   return drawing && drawing.id === viewId ? drawing.d : null;
 }

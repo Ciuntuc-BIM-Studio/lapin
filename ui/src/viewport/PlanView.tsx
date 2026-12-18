@@ -229,8 +229,9 @@ export function PlanView() {
   // Trace (forum topics 436, 270): the reference hidden or shown again for the session, one key or the bar's button; nothing kept.
   const traceKey = ownPlan ?? (storey ? `plan:${storey.id}` : 'plan:none');
   const traceOff = useTraceRef((t) => !!t.off[traceKey]);
-  // The reference is a level (its plan as shown) or, since stage 4, any other plan view or a reference.
-  const underDrawing = useDrawing(under && !traceOff ? (isViewReference(nodes, under) ? under : underlayViewIdOf(nodes, under)) : null);
+  // The reference is a level (its plan as shown) or, since stage 4, any other plan view or a reference. A plan's model only,
+  // none of its annotations (forum topic 421, §5c: no second grid); a reference (a drafting view) is drawn whole by the engine.
+  const underDrawing = useDrawing(under && !traceOff ? (isViewReference(nodes, under) ? under : underlayViewIdOf(nodes, under)) : null, true, true);
   // The references this plan shows (forum topic 270): their own drawings, under or over this one, with their opacity.
   const planNode = ownPlan ? nodes.get(ownPlan) : undefined;
   const refViewsKey = useMemo(() => { const o: string[] = []; for (const n of nodes.values()) if (isReferenceView(n)) o.push(n.id); return o.join('|'); }, [nodes]);

@@ -59,7 +59,7 @@ Nimic nu se salvează până nu schimbi ceva: un proiect făcut de o versiune ma
 
 ## Nivelul de dedesubt
 
-Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bara planului. Planul acelui nivel se desenează dedesubt, estompat și gri, așa cum îl arată vederea lui de plan: cu ce e desenat pe ea și cu un DXF importat în ea. Te poți prinde (snap) de el, dar nu-l poți selecta.
+Ca să vezi alt nivel în timp ce desenezi, alege-l în lista **Fundal** din bara planului. Planul acelui nivel se desenează dedesubt, estompat și gri, așa cum îl arată vederea lui de plan: cu ce e desenat pe ea și cu un DXF importat în ea. Vin doar elementele lui, nu și adnotările: axele, cotele de nivel, cotele, etichetele, textele, numele încăperilor și marcajele secțiunilor rămân pe planul lor, așa că o axă comună ambelor niveluri se desenează o singură dată, de planul în care ești (un DXF importat pe acel nivel vine tot întreg, cu textele lui). Te poți prinde (snap) de el, dar nu-l poți selecta.
 
 Ca să vezi dacă pereții și golurile se aliniază, colorează fundalul: lângă lista **Fundal**, butonul de culoare îl pictează într-o singură culoare (**×** de lângă el revine la gri), iar cursorul îi fixează intensitatea, de la 5 la 100 %. Fiecare schimbare e un pas de anulare. Aspectul ține de vederea planului și se salvează cu proiectul, deci revine pe alt calculator și la cei cu care împarți proiectul. Planul unui nivel care nu are încă o vedere proprie devine vederea lui de plan când îi schimbi aspectul, cu nivelul ales la **Fundal** cu tot. Un aspect pe care acest calculator l-a ținut minte pentru un plan dintr-o versiune mai veche se vede în continuare și intră în vedere prima dată când îl schimbi.
 
