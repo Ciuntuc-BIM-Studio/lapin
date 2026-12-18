@@ -9,3 +9,21 @@ describe('visual style', () => {
     expect(nextVisualStyle('wireframe')).toBe('shaded');
   });
 });
+
+import { styleName, xraySwitched } from './visualStyle';
+
+describe('X-ray over a style (forum topic 551)', () => {
+  it('goes back to the style it was switched on over', () => {
+    expect(xraySwitched('wireframe')).toBe('xray');
+    expect(xraySwitched('xray')).toBe('wireframe');
+    expect(xraySwitched('shaded')).toBe('xray');
+    expect(xraySwitched('xray')).toBe('shaded');
+  });
+  it('also when the style button cycled into it', () => {
+    expect(nextVisualStyle('edges')).toBe('xray');
+    expect(xraySwitched('xray')).toBe('edges');
+  });
+  it('names the styles', () => {
+    expect(styleName('edges')).toBe('shaded with edges');
+  });
+});

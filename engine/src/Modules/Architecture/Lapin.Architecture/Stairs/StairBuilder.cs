@@ -1176,7 +1176,7 @@ public static class StairBuilder
 /// in the stairs' line styles (seen under the cut, overhead over it), and what it writes on them, as the type asks
 /// (<see cref="StairPlanSymbols"/>; report #46, decision 190): each step's number in a circle beside the walking line, from
 /// the first riser up (the last one on what it climbs to; only those under the cut when the type says so, report #219), "UP" at
-/// the foot of the arrow, and a label by the foot with the risers, the riser and tread, and the width (a stair tag's default
+/// the foot of the arrow (in the drawing language, or the type's own word: forum topic 501), and a label by the foot with the risers, the riser and tread, and the width (a stair tag's default
 /// template writes the same, its fields the stair's own: <see cref="StairFields"/>, report #218). Drawn by the engine as marks, so the plan on screen, a sheet and its PDF are one.
 /// </summary>
 public static class StairMarks
@@ -1253,16 +1253,18 @@ public static class StairMarks
                 }
             }
             var foot = r.Foot;
+            // The arrow's words (forum topic 501, post #5): the type's own, else the project's drawing language's.
+            string Word(string? own, string english) => string.IsNullOrWhiteSpace(own) ? DrawingWords.Of(english, c.Book.DrawingLang) : own.Trim();
             if (symbols.Up)
             {
                 if (upper && r.Flights.Count > 0)
                 {
                     var topFl = r.Flights[^1];
                     var topAt = topFl.Start + topFl.Dir * (r.RunOf(topFl) + r.Tread * 0.8);
-                    mark.Text(new PenText(V(topAt), "DN", h, 0, "middle", "middle", true, style.Font), color);
+                    mark.Text(new PenText(V(topAt), Word(symbols.DownText, "DN"), h, 0, "middle", "middle", true, style.Font), color);
                 }
                 else if (!upper)
-                    mark.Text(new PenText(V(foot.At - foot.Dir * (r.Tread * 0.8)), "UP", h, 0, "middle", "middle", true, style.Font), color);
+                    mark.Text(new PenText(V(foot.At - foot.Dir * (r.Tread * 0.8)), Word(symbols.UpText, "UP"), h, 0, "middle", "middle", true, style.Font), color);
             }
             if (symbols.Label && !upper)
             {

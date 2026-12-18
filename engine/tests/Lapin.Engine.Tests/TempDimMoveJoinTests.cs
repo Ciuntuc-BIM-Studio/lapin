@@ -107,4 +107,24 @@ public sealed class TempDimMoveJoinTests
         Near(new Vec2(5, 4), Joins.End(f.Model.Get(b)!));
         Assert.NotNull(Joins.Between(f.Model, a, b));
     }
+
+    [Fact]
+    public void A_leaning_T_wall_moved_along_its_host_by_its_dimension_to_the_hosts_free_end_keeps_its_join()
+    {
+        // Forum topic 509, post 4: the stem's dimension to the host's free end, typed, moves the stem along the host.
+        var f = F();
+        var a = f.Wall(0, 0, 6, 0);
+        var b = f.Wall(2, 0, 4, 2);
+        Assert.Equal("T", Kind(f, a, b));
+        MoveAcross(f, b, 0.5, 0);
+        var (s0, s1) = Ends(f, b);
+        Near(new Vec2(2.5, 0), s0);
+        Near(new Vec2(4.5, 2), s1);
+        Near(new Vec2(0, 0), Ends(f, a).Item1);
+        Near(new Vec2(6, 0), Ends(f, a).Item2);
+        Assert.Equal("T", Kind(f, a, b));
+        f.Session.Undo();
+        Near(new Vec2(2, 0), Ends(f, b).Item1);
+        Assert.Equal("T", Kind(f, a, b));
+    }
 }

@@ -88,8 +88,11 @@ export interface AxisLine { id: string; name: string; a: Vec2; b: Vec2 }
 /** The element measured: its axis (or the line being drawn), its reference `ref` metres left of it, its faces, core faces and joins. */
 export interface Host { id?: string; a: Vec2; b: Vec2; ref: number; faces: [number, number]; core?: [number, number]; joins?: Joins; coreCentre?: number }
 
-/** The user's choices for one dimension: which of the other's places (`opt`), which of the host's own (`own`). */
-export interface DimPick { opt?: number; own?: number }
+/**
+ * The user's choices for one dimension: which of the other's places (`opt`), which of the host's own (`own`), and the element or
+ * grid axis its end was dragged onto (`target`, its id: forum topic 421, item 10), held while the host stays selected.
+ */
+export interface DimPick { opt?: number; own?: number; target?: string }
 
 /**
  * One dimension: `a` the other's place, `b` the host's own (across: metres left of the host's axis; along: metres along it
@@ -103,6 +106,8 @@ export interface LineDim {
   options: { what: string; at: number }[]; opt: number;
   ownOptions: { what: string; at: number }[]; own: number; ownWhat: string;
   a: number; b: number; value: number; station: number;
+  /** Its end measures to an element it was dragged onto (forum topic 421, item 10), not the nearest. */
+  pinned?: boolean;
 }
 
 const sub = (p: Vec2, q: Vec2): Vec2 => ({ x: p.x - q.x, y: p.y - q.y });
@@ -142,7 +147,7 @@ export const framePoint = (h: Host, t: number, s: number): Vec2 => {
 };
 
 /** The other's places, ordered from the one nearest `from` outwards: near face, far face, core faces, centre of core, axis. */
-function places(at: (y: number) => number, w: DimLineInfo | null, from: number): { what: string; at: number }[] {
+export function places(at: (y: number) => number, w: DimLineInfo | null, from: number): { what: string; at: number }[] {
   if (!w) return [{ what: 'axis', at: at(0) }];
   const byNear = (p: number[]) => [...p].sort((x, y) => Math.abs(x - from) - Math.abs(y - from));
   const [nf, ff] = byNear(w.faces.map(at));
@@ -172,7 +177,7 @@ function ownPlaces(h: Host, side: 1 | -1): { what: string; at: number }[] {
  * Which of the places the reference chooses: a core face where there is one (else the face), the near face, the centre of the
  * core (else the axis: a core centred on it), the axis.
  */
-function defaultIndex(opts: { what: string }[], mode: DimRef): number {
+export function defaultIndex(opts: { what: string }[], mode: DimRef): number {
   const find = (w: string) => opts.findIndex((o) => o.what === w);
   if (mode === 'reference') return 0; // the host's reference line; the other's near face
   if (mode === 'coreCentre') { const i = find('core centre'); if (i >= 0) return i; }
@@ -228,6 +233,8 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     [...(el.joins?.start ?? []), ...(el.joins?.end ?? [])].some((id) => atEnds.has(id))
     || [...atEnds].some((id) => { const j = byId.get(id)?.joins; return !!j && (j.start.includes(el.id) || j.end.includes(el.id)); }));
   const beyond: Record<'left' | 'right', Side | null> = { left: null, right: null };
+  // The line an end was dragged onto (forum topic 421, item 10): taken on its side wherever it runs, if still parallel there.
+  const pinned: Record<'left' | 'right', Side | null> = { left: null, right: null };
   for (const { line, el } of all) {
     const dw = unit(sub(line.b, line.a));
     if (Math.abs(cross(f.d, dw)) > PARALLEL) continue;
@@ -237,12 +244,16 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     const s0 = along(line.a), s1 = along(line.b);
     const lo = Math.max(0, Math.min(s0, s1)), hi = Math.min(f.length, Math.max(s0, s1));
     const apart = !(hi - lo > 1e-3);
-    if (apart && !turnsCorner(el)) continue;
     // Its left is the host's left or right: a place yw left of its axis is y ± yw left of the host's.
     const sgn = dot({ x: -dw.y, y: dw.x }, f.n) >= 0 ? 1 : -1;
     const at = (yw: number) => y + sgn * yw;
     if (el && Math.min(...el.faces.map(at)) < h.ref && Math.max(...el.faces.map(at)) > h.ref) continue; // across the host: not beside it
     const side = y > h.ref ? 'left' : 'right';
+    if (picks[`${prefix}x:${side}`]?.target === line.id) {
+      const station = Math.min(Math.max((s0 + s1) / 2, 0), f.length);
+      pinned[side] = apart ? { line, el, y, at, lo: station, hi: station } : { line, el, y, at, lo, hi };
+    }
+    if (apart && !turnsCorner(el)) continue;
     // Beyond a corner: it stands at the host's end nearer it.
     const station = Math.min(Math.max((s0 + s1) / 2, 0), f.length);
     const pool = apart ? beyond : sides;
@@ -251,7 +262,7 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     if (nearOf(cand) < (cur ? nearOf(cur) : Infinity) - 1e-9) pool[side] = cand;
   }
   for (const side of ['left', 'right'] as const) {
-    const s = sides[side] ?? beyond[side];
+    const s = pinned[side] ?? sides[side] ?? beyond[side];
     if (!s) continue;
     const key = `${prefix}x:${side}`;
     const options = places(s.at, s.el, h.ref);
@@ -262,6 +273,7 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     out.push({
       key, kind: 'across', target: { id: s.line.id, name: s.line.name, kind: s.el ? s.el.kind ?? 'wall' : 'axis' },
       options, opt, ownOptions, own, ownWhat: ownOptions[own].what, a, b, value: Math.abs(b - a), station: (s.lo + s.hi) / 2,
+      ...(s === pinned[side] ? { pinned: true } : {}),
     });
   }
 
@@ -273,6 +285,7 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     if (h.joins[end].length) continue;
     const sE = end === 'start' ? 0 : f.length, out1 = end === 'start' ? -1 : 1;
     let best: { w: DimLineInfo; at: (yw: number) => number; near: number } | null = null;
+    const target = picks[`${prefix}e:${end}`]?.target;
     for (const w of lines) {
       if (w.id === h.id || h.joins[end].includes(w.id) || isCurved(w)) continue;
       const dw = unit(sub(w.b, w.a)), c = cross(f.d, dw);
@@ -280,6 +293,8 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
       const nw = { x: -dw.y, y: dw.x };
       // Where the host's line meets the line yw left of w's axis, metres along the host.
       const at = (yw: number) => { const p0 = { x: w.a.x + nw.x * yw, y: w.a.y + nw.y * yw }; return cross(sub(p0, f.o), dw) / c; };
+      // The element its end was dragged onto (forum topic 421, item 10): measured to wherever it stands.
+      if (w.id === target) { best = { w, at, near: -Infinity }; break; }
       // The host's line must reach the element itself, not its line's extension.
       const sAxis = at(0), hit = { x: f.o.x + f.d.x * sAxis, y: f.o.y + f.d.y * sAxis };
       const u = dot(sub(hit, w.a), dw), len = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y), half = Math.max(...w.faces.map(Math.abs));
@@ -298,6 +313,7 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
       key, kind: 'end', target: { id: best.w.id, name: best.w.name, kind: best.w.kind ?? 'wall' }, options, opt,
       ownOptions: [{ what: 'end', at: sE }], own: 0, ownWhat: 'end',
       a: options[opt].at, b: sE, value: Math.abs(sE - options[opt].at), station: sE,
+      ...(best.w.id === target ? { pinned: true } : {}),
     });
   }
   return out;
@@ -424,4 +440,63 @@ export function commitLength(h: Host, d: LineDim, value: number): { a: Vec2; b: 
   if (Math.abs(s0) < 1e-9 && Math.abs(s1 - f.length) < 1e-9) return null;
   if (!(s1 - s0 > 1e-3)) return null;
   return { a: framePoint({ ...h, ref: 0 }, 0, s0), b: framePoint({ ...h, ref: 0 }, 0, s1) };
+}
+
+/**
+ * Where a dimension's end dragged to the model point `p` would measure to (forum topic 421, item 10, Revit's way): an across
+ * dimension, a line or grid axis parallel to the host on the same side, one of its places (faces, core faces, centre of core,
+ * axis) within `tol` metres of the pointer; an end, a line across the host's line whose body the pointer is over (within `tol`),
+ * its place nearest the pointer. Its id and place for {@link DimPick}, and `line` the place as a line in the model to highlight.
+ * Null when nothing is there. Pure.
+ */
+export function dropTarget(h: Host, d: LineDim, lines: DimLineInfo[], axes: AxisLine[], p: Vec2, tol: number): { target: string; opt: number; line: { a: Vec2; b: Vec2 } } | null {
+  if (d.kind === 'length') return null;
+  const f = frameOf(h);
+  if (!(f.length > 1e-3)) return null;
+  const along = (q: Vec2) => dot(sub(q, f.o), f.d), across = (q: Vec2) => dot(sub(q, f.o), f.n);
+  // The place at host coordinate `v` (across: left of the axis; end: along it) as a line along the other.
+  const placeLine = (w: { a: Vec2; b: Vec2 }, v: number) => {
+    const q = d.kind === 'across' ? framePoint(h, v, along(p)) : framePoint({ ...h, ref: 0 }, 0, v);
+    const dw = unit(sub(w.b, w.a)), foot = { x: w.a.x + dw.x * dot(sub(q, w.a), dw), y: w.a.y + dw.y * dot(sub(q, w.a), dw) };
+    const off = sub(q, foot);
+    return { a: { x: w.a.x + off.x, y: w.a.y + off.y }, b: { x: w.b.x + off.x, y: w.b.y + off.y } };
+  };
+  // Over the other's stretch (its length and its half width past each end, and `tol`).
+  const over = (w: { a: Vec2; b: Vec2 }, half: number) => {
+    const dw = unit(sub(w.b, w.a)), u = dot(sub(p, w.a), dw), len = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
+    return u >= -half - tol && u <= len + half + tol;
+  };
+  let best: { target: string; opt: number; line: { a: Vec2; b: Vec2 }; off: number } | null = null;
+  const all: { line: DimLineInfo | AxisLine; el: DimLineInfo | null }[] = [
+    ...lines.filter((w) => w.id !== h.id && !isCurved(w)).map((w) => ({ line: w, el: w })), ...(d.kind === 'across' ? axes.map((x) => ({ line: x, el: null })) : [])];
+  for (const { line, el } of all) {
+    const dw = unit(sub(line.b, line.a)), c = cross(f.d, dw);
+    const half = el ? Math.max(...el.faces.map(Math.abs)) : 0;
+    if (!over(line, half)) continue;
+    let at: (yw: number) => number, from: number, here: number;
+    if (d.kind === 'across') {
+      if (Math.abs(c) > PARALLEL) continue;
+      const y = across(line.a);
+      const side = d.key.endsWith('x:left') ? 1 : -1;
+      if (!(side * (y - h.ref) > 1e-3)) continue;
+      const sgn = dot({ x: -dw.y, y: dw.x }, f.n) >= 0 ? 1 : -1;
+      at = (yw: number) => y + sgn * yw;
+      if (el && Math.min(...el.faces.map(at)) < h.ref && Math.max(...el.faces.map(at)) > h.ref) continue;
+      from = h.ref; here = across(p);
+    } else {
+      if (!el || Math.abs(c) <= PARALLEL) continue;
+      // The pointer on its body: between its faces, give or take `tol`.
+      const nw = { x: -dw.y, y: dw.x }, yp = dot(sub(p, el.a), nw);
+      if (yp < Math.min(...el.faces) - tol || yp > Math.max(...el.faces) + tol) continue;
+      at = (yw: number) => { const p0 = { x: el.a.x + nw.x * yw, y: el.a.y + nw.y * yw }; return cross(sub(p0, f.o), dw) / c; };
+      from = d.b; here = along(p);
+    }
+    const opts = places(at, el, from);
+    let k = 0;
+    for (let i = 1; i < opts.length; i++) if (Math.abs(opts[i].at - here) < Math.abs(opts[k].at - here)) k = i;
+    const off = Math.abs(opts[k].at - here);
+    if (d.kind === 'across' && off > tol) continue;
+    if (!best || off < best.off) best = { target: line.id, opt: k, line: placeLine(line, opts[k].at), off };
+  }
+  return best ? { target: best.target, opt: best.opt, line: best.line } : null;
 }

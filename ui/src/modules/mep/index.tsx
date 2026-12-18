@@ -22,8 +22,9 @@ import { airRoomSchedule, ductSchedule, hasAir, ventilationSettings, Ventilation
 import { emitterSchedule, hasHeating, heatingSchedule, heatingSettings, HeatingDialog, heatLossSchedule, RoomHvacSection } from './heating';
 import { AirVent, ArrowDownToLine, Ban, Bath, CircleDot, Droplets, Fan, Flame, Gauge, GitFork, Lightbulb, Link2, Milestone, PencilLine, Route, SquarePen, Waves, MoveVertical, Plug, ScanSearch, ShowerHead, Spline, Thermometer, ToggleLeft, Toilet, Unlink, Utensils, Wind, Workflow, Wrench, Zap, Map as MapIcon } from 'lucide-react';
 import type { Icon } from '../../icons';
-import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, Vec2 } from '../../platform/module';
+import type { Grip, GripView, LapinModule, PlaceEntry, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
+import { registerContinuable, withContinue } from '../../viewport/cad/continuePath';
 import { notify, useUi } from '../../app/store';
 import { activeStorey, ensureStorey, execute, useSession } from '../../engine/session';
 import { bypass, onLeg, runNear, squareOff } from './route';
@@ -572,7 +573,9 @@ function carrierGrips(node: NodeDto): Grip[] {
   return grips;
 }
 
-const grips = (n: NodeDto): Grip[] => (isRun(n) ? runGrips(n) : isNode(n) ? nodeGrips(n) : []);
+// A run continues from its ends (forum topic 421, item 7): an end grip's right click → Continue path.
+registerContinuable((n) => (isRun(n) ? runPoints(n) : null));
+const grips = (n: NodeDto, view?: GripView): Grip[] => (isRun(n) ? withContinue(runGrips(n), n.id, runPoints(n), view) : isNode(n) ? nodeGrips(n) : []);
 const references = (n: NodeDto): RefLine[] => (isRun(n) ? [{ points: runPoints(n), closed: false, kind: 'axis' }] : []);
 const byClass = <T,>(f: (n: NodeDto) => T): Record<string, (n: NodeDto) => T> => Object.fromEntries(PICKABLE.map((c) => [c, f]));
 

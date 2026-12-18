@@ -157,6 +157,7 @@ public sealed class VisibilityGraphics
             ElementRows = view.Attrs[ElementGraphics.Key] as JsonObject is { Count: > 0 } rows ? rows : null,
             GroupRows = view.Attrs[GroupDisplay.ViewKey] as JsonObject,
             ViewId = view.Id,
+            AsUnderlay = view.Str("kind") is "plan" or null && view.Attrs[UnderlayDrawingKey] is JsonValue uv && uv.TryGetValue<bool>(out var ub) && ub,
             // An MEP plan's walls, doors and furniture grey under the services (its style's, the view's own choice over it).
             Discipline = style is { HalftonesOthers: true } && DisciplineCategories.TryGetValue(style.Discipline ?? "", out var own) ? own : null,
             // How its plants look (decision 818): its style's, its own over it; a 3D view's as a drawing's.
@@ -226,6 +227,20 @@ public sealed class VisibilityGraphics
     /// <summary>The graphics that rule an element: a link's own when the view displays it custom, else the view's.</summary>
     public JsonObject? RulesFor(Entity e) =>
         LinkRow(e.Str(Links.Key)) is { } row && (string?)row["display"] == "custom" ? row : Graphics;
+
+    /// <summary>
+    /// What a plan asked for as another plan's reference level carries for that drawing only (<c>view.drawing {underlay: true}</c>),
+    /// never kept on the view: <see cref="AsUnderlay"/>.
+    /// </summary>
+    public const string UnderlayDrawingKey = "drawnAsUnderlay";
+
+    /// <summary>
+    /// Whether the plan is drawn as another plan's reference level (forum topic 421, docs/plan-modelling-workflow-421.md §5c): its
+    /// model only, none of its annotations (<see cref="AnnotationCategories"/>: grids, levels, dimensions, tags, texts, rooms'
+    /// stamps, section marks), so the plan over it draws a grid shared by both storeys once. A DXF imported on that level is
+    /// drawn whole (decision 2291), its texts and dimensions too; a drafting view (a reference) is drawn whole.
+    /// </summary>
+    public bool AsUnderlay { get; private init; }
 
     /// <summary>The view's own group displays (<see cref="GroupDisplay.ViewKey"/>), over the project's; null: none.</summary>
     public JsonObject? GroupRows { get; private init; }
@@ -591,6 +606,8 @@ public sealed class VisibilityGraphics
         // (the link's own when custom), the link hidden here, or its element hidden in the view; not with its owner's category.
         if (mk.Data?["category"] is JsonValue cv && cv.TryGetValue<string>(out var own) && LineStyles.Categories.Contains(own))
             return True(RulesFor(e)?["categories"]?[own]?["hidden"]) || LinkRow(e.Str(Links.Key)) is { } lr && True(lr["hidden"]) || !SubjectFaded && OutsideSubject(e);
+        // Drawn as another plan's reference level: the model only (forum topic 421, §5c), a DXF imported on the level whole.
+        if (AsUnderlay && AnnotationOf(e, mk) != null && e.Str(DxfImportKey) == null) return true;
         // Annotation categories (stage B): a dimension, a grid, a section's mark, a room's stamp…
         if (AnnotationOf(e, mk) is { } ac && HidesAnnotation(ac)) return true;
         // Only its own annotations (decision 722): what comes from elsewhere left out.

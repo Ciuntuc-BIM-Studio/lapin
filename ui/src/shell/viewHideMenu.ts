@@ -3,10 +3,12 @@
  * (kept), Hide and Isolate for now (HH, HI), Reset temporary hide/isolate (HR), Reveal hidden and, with it, Unhide in view;
  * and Quick select… (the dialog choosing elements by class, type, storey, material or a property). Its own entries, put
  * after the selection's, so the menu's other providers stay as they are. A section's marker selected: shown only in this view,
- * hidden in every view, or back in every view, kept on the section (in-app report 244, decision 1571).
+ * hidden in every view, or back in every view, kept on the section (in-app report 244, decision 1571). A grid axis or a
+ * level selected: drawn in part in this view, its bubble or marker at one end, both or none, its line or not, for it or for
+ * every one of the view (forum topic 552, decision 3871).
  */
 
-import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, RotateCcw, ScanEye } from 'lucide-react';
+import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, RotateCcw, ScanEye, SlidersHorizontal } from 'lucide-react';
 import { createElement } from 'react';
 import { useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
@@ -30,6 +32,7 @@ export function viewHideItems(viewId: string | null): MenuItem[] {
       { label: 'Graphics in this view…', icon: icon(Paintbrush), onSelect: () => useUi.setState({ dialog: 'elementGraphics' }) },
     );
     items.push(...sectionMarkerItems(viewId, selected));
+    items.push(...markDisplayItems(viewId, selected));
   }
   if (t.hidden.length || t.isolated) items.push({ label: 'Reset temporary hide/isolate', icon: icon(RotateCcw), shortcut: 'HR', onSelect: () => resetTemporarily(viewId) });
   const kept = hiddenInView(viewId);
@@ -61,4 +64,50 @@ export function sectionMarkerItems(viewId: string, selected: readonly string[]):
     { label: 'Hide the marker in every view', icon: icon(EyeOff), onSelect: () => run({ shownIn: 'none' }) },
     ...(limited ? [{ label: 'Show the marker in every view', icon: icon(Eye), onSelect: () => run({ shownIn: 'all' }) }] : []),
   ];
+}
+
+type MarkCategory = 'grids' | 'levels';
+type MarkLook = { ends?: string; line?: boolean };
+
+/** The grid axes (grid#tag) and levels among the selection, by category. */
+export function selectedMarks(selected: readonly string[]): { grids: string[]; levels: string[] } {
+  const nodes = useSession.getState().nodes;
+  const grids = selected.filter((id) => id.includes('#') && nodes.get(id.slice(0, id.indexOf('#')))?.type === 'IfcGrid');
+  const levels = selected.filter((id) => nodes.get(id)?.type === 'IfcBuildingStorey');
+  return { grids, levels };
+}
+
+/** The entries of one submenu: the ends, the line, and back to the default, each one step (view.markDisplay). */
+export function markDisplayEntries(category: MarkCategory, look: MarkLook, run: (args: Record<string, unknown>) => void): MenuItem[] {
+  const ends: [string, string][] = category === 'grids'
+    ? [['start', 'Bubble at the start'], ['end', 'Bubble at the end'], ['both', 'Bubbles at both ends'], ['none', 'No bubble']]
+    : [['start', 'Marker on the left'], ['end', 'Marker on the right'], ['both', 'Markers on both sides'], ['none', 'No marker']];
+  const line = look.line !== false;
+  return [
+    ...ends.map(([id, label]) => ({ label, checked: look.ends === id, disabled: id === 'none' && !line, onSelect: () => run({ ends: id }) })),
+    { label: 'Line drawn', checked: line, disabled: line && look.ends === 'none', onSelect: () => run({ line: !line }) },
+    { label: 'As drawn by default', icon: icon(RotateCcw), disabled: look.ends == null && look.line == null, onSelect: () => run({ reset: true }) },
+  ];
+}
+
+/**
+ * A grid axis or a level selected in a view: drawn in part there (forum topic 552, decision 3871), for those
+ * selected or every one of the view; levels only in sections and elevations. One undo step each.
+ */
+export function markDisplayItems(viewId: string, selected: readonly string[]): MenuItem[] {
+  const { grids, levels } = selectedMarks(selected);
+  const view = useSession.getState().nodes.get(viewId);
+  const kind = (view?.props.kind as string | undefined) ?? 'plan';
+  const display = (view?.props.markDisplay ?? {}) as { grids?: MarkLook; levels?: MarkLook; items?: Record<string, MarkLook> };
+  const run = (args: Record<string, unknown>) => void execute('view.markDisplay', { viewId, ...args });
+  const items: MenuItem[] = [];
+  for (const [category, ids] of [['grids', grids], ['levels', kind === 'plan' ? [] : levels]] as [MarkCategory, string[]][]) {
+    if (!ids.length) continue;
+    const own = ids.length === 1 ? display.items?.[ids[0]] ?? {} : {};
+    items.push(
+      { label: category === 'grids' ? 'Axis in this view' : 'Level in this view', icon: icon(SlidersHorizontal), onSelect: () => {}, submenu: markDisplayEntries(category, own, (args) => run({ ids, ...args })) },
+      { label: category === 'grids' ? 'Every axis in this view' : 'Every level in this view', icon: icon(SlidersHorizontal), onSelect: () => {}, submenu: markDisplayEntries(category, display[category] ?? {}, (args) => run({ category, ...args })) },
+    );
+  }
+  return items;
 }

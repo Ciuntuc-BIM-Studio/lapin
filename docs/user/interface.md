@@ -51,6 +51,10 @@ The ribbon's large tools show their keyboard letters while you hold <kbd>Alt</kb
 
 In every mode the top bar keeps **Undo** and **Redo** at its right end: with their names in Comfortable, as two arrows in Compact and Focus (<kbd>Ctrl</kbd> <kbd>Z</kbd> and <kbd>Ctrl</kbd> <kbd>Y</kbd>; their tooltip says what they undo).
 
+**The undo history.** The small arrow beside **Undo** lists the steps you can undo by name, the most recent first (*Rename*, *Wall*, *Move*…); the arrow beside **Redo** lists the ones you can do again. Point at a step and it is marked with every step above it, and the bottom of the list says how many a click takes; click it and they are all undone (or done again) at once, as if you had pressed Undo that many times. The list shows the latest 50 steps and says how many older ones there are. **Edit → Undo history…** and **Redo history…** open the same lists. In a shared session each person lists and undoes only their own steps. While an edit mode with its own undo is open (a sketch, the shell's draft) the arrows are hidden: Undo there takes that mode's steps.
+
+How many steps are kept is set in **Preferences → General → Undo → Undo steps kept**: **All (no limit)** by default, as before, or 20 to 1000. Past the limit the oldest steps are dropped and the memory they hold is freed; the changes themselves stay in the model. A shared session keeps every step whatever the limit.
+
 Below the modes, each part can be set on its own: the ribbon, the quick tools (or none: the number keys still work), the general tools' rail, the command line, the HUD, the tool's prompt and fields, the key plan, the panels and the height of the property rows. Changing one part makes the choice **Custom**.
 
 When the ribbon is set to **Opens from its tab**, the pin beside the tabs (or **Pinned open** under **Ribbon when it opens** in the same dialog) keeps the band open under the tabs; unpinned, the band opens over the view from a tab and folds after a tool, on <kbd>Esc</kbd> or on a click outside. **Ribbon when it opens** also chooses whether it opens as **Icons only** or **Large with names**. These two are kept apart from the modes, so changing the mode does not undo them.
@@ -68,7 +72,8 @@ Lapin starts in **Comfortable**, the full interface, with the **Flow extras** be
 Flow is also the fourth mode of **View → Interface…**: picking it turns the extras on too, and choosing another mode afterwards leaves them as they are. Each extra can be switched on or off by itself in **File → Preferences… → General → Flow extras** (**Turn all on** and **Turn all off** are there too). Lapin keeps your choice.
 
 - **ViewCube in the 3D view**: a small cube at the top right of the 3D view; click a face for Top, Bottom, the four sides, **ISO**, and **PERSP**/**ORTHO** to switch the projection. It stands left of the key plan, or of its button, so both stay within reach.
-- **Selection toolbar over the view**: with something selected and no tool on, a row at the bottom right with Move, Copy, Rotate, Pick & create similar, Isolate, Hide and Delete. Its tooltips show your own keys (Keyboard shortcuts…). Delete does what the <kbd>Delete</kbd> key does.
+- **The same controls in every view** (forum topic 551): **Fit** and a **Zoom** menu at the bottom right of a plan, a section, an elevation and the 3D view; in 3D a **Display** menu at the top, beside the mode and level card. See *The 3D view* in Views.
+- **Selection toolbar over the view**: with something selected and no tool on, a row at the bottom right, above Zoom and Fit, with Move, Copy, Rotate, Pick & create similar, Isolate, Hide and Delete. Its tooltips show your own keys (Keyboard shortcuts…). Delete does what the <kbd>Delete</kbd> key does.
 - **Model health in the status line**: a pill that counts very short walls, walls lying on top of each other (each pair once, worked out by the engine: [Walls on top of each other](walls.md#drawing-walls)), columns at the same point and elements on no level; click it for the list, and the crosshair beside an entry selects it and zooms to it.
 - **A shortcut tip after the same ribbon tool is clicked three times**: once per tool, a notice with its keys.
 - **Walk and Plan + 3D buttons before the view tabs**: Walk starts walking in 3D (in the active level's first room, else where the 3D view looks); Plan + 3D splits the view into the plan and the 3D view, and a second click closes that split. A split you made yourself is left alone.
@@ -355,7 +360,7 @@ The theme is kept: Lapin starts again in the one you left it in. **File → Pref
 **File → Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>, also in **View → Interface**) holds your own settings, kept on this computer for every project and applied at once, in eight pages. A search box at the top finds every place a word appears (type *line* and see the grid's heavier line, the snap markers' line, the cursor, the outline being edited…); a click on a result opens its page and lights the setting. Two groups of fields are saved in the project, not on the computer, and say so with **Saved in the project**: the **Diagram colours** and **The project's points**. The settings of the open project are in [Project settings](#project-settings).
 
 
-- **Language and new projects**: the language, the project template and material standard File → New starts from, the profile standards a new project offers, and autosave.
+- **Language and new projects**: the language, the project template and material standard File → New starts from, the profile standards a new project offers, autosave and how many undo steps are kept.
 - **Appearance**: the theme (light, dark, Classic, High contrast, or as the system), the viewport, **Display quality…**, the **Diagram colours**, the selection colours, the outline being edited and the colour swatches (below).
 - **Interface**: **Interface style…**, **Interface…** (the workspaces, presets, rails and panel sides), whether Properties opens by itself, and the Flow extras.
 - **Keyboard and commands**: **Letter shortcuts (Revit-style)**, **Keyboard shortcuts…** and, besides, **A click outside an input box accepts it** (off by default): with a value typed in the box beside the cursor (a length, an angle, a width) or on the command line, a left click elsewhere takes the value as <kbd>Enter</kbd> does, and that click is used up, so it places no point of its own; <kbd>Esc</kbd> or a right click throws the typed value away instead. In a plan or a drawing the click on the view already takes a typed length, with the click giving the direction, whichever way this is set. Fields in the Properties panel take their value when you click away, always.
@@ -394,7 +399,7 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ![The Edit menu](shots/menu-edit.webp)
 
-- **Edit**: Undo and Redo (with the name of the step), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (where your edition has them), Check and Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the Script and Graphs panels (where your edition has them), Customize My tools, Quick tools, Extensions…, Interface… and Keyboard shortcuts….
 
@@ -694,3 +699,5 @@ At the right of the status bar, two buttons show what the view in front uses and
 - **Graphic overrides: None** names the view's graphics: the shared set it takes, *Own* when the view overrides things itself, or *None*. Its list has two groups: **View style** (by the discipline, or one of the project's styles) and **Graphics set** (the view's own, or a set shared by several views). **Visibility / Graphics…** and **View styles…** open the full dialogs; the view's filters are edited there. Each choice is one undo step.
 
 In a narrow window the buttons shorten to their icon and value, then to their icon; the tooltip says the rest. **View → Interface… → Status bar** shows or hides each one (both shown to begin with); it is kept for you and does not depend on the presets. Design options will join them when they exist.
+
+In Hebrew the interface is mirrored: the project browser and the properties panel swap sides and text, menus and dialogs read from right to left, while the views, drawings, numbers and the command line stay left to right; choosing another language restores the usual layout at once.

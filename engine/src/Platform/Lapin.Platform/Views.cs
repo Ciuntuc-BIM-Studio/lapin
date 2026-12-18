@@ -450,6 +450,32 @@ public static class Views
         return (copy, annotations);
     }
 
+    /// <summary>A new drafting view's scale when none is asked for (a detail's).</summary>
+    public const double DraftingScale = 20;
+
+    /// <summary>Whether a view is a drafting view of the user's own (decision 3874): drafting, not a reference.</summary>
+    public static bool IsDraftingView(Entity v) => v.Class == Class && v.Str("kind") == "drafting" && !ViewReferences.Is(v);
+
+    /// <summary>What was drawn or imported into a drafting view (a reference too) goes with it, in the same step (decision 3874).</summary>
+    sealed class DraftingDeletion : IDeletion
+    {
+        public bool Delete(ICommandContext ctx, string id)
+        {
+            if (ctx.Model.Get(id) is not { Class: Class } v || v.Str("kind") != "drafting") return false;
+            var owned = ctx.Model.OfClass(IfcClass.Annotation).Concat(ctx.Model.OfClass(PaperViews.ViewImageClass))
+                .Where(e => e.Str("viewId") == id).Select(e => e.Id).ToList();
+            foreach (var e in owned) if (ctx.Model.Get(e) != null) ctx.Remove(e);
+            return false;
+        }
+    }
+
+    /// <summary>The first free "Drafting view N".</summary>
+    static string NextDraftingName(IModelView m)
+    {
+        var taken = m.OfClass(Class).Where(IsDraftingView).Select(v => v.Name).ToHashSet();
+        for (var i = 1; ; i++) if (!taken.Contains($"Drafting view {i}")) return $"Drafting view {i}";
+    }
+
     public static string CopyName(IModelView m, string name, string cls)
     {
         var taken = m.OfClass(cls).Select(e => e.Name).ToHashSet();
@@ -1667,40 +1693,51 @@ public static class Views
                 // A section across an element is a window: only the levels within it, and none on a horizontal cut.
                 if (AcrossSections.Is(c.View) && (Math.Abs(c.Frame.Dir.Z) > 0.5 || y < bounds.Min.Y - 1.0 * k || y > bounds.Max.Y + 1.0 * k)) continue;
                 var mk = new ViewMark(storey.Id);
-                mk.Line(new Vec2(x0, y), new Vec2(x1, y), "LEVEL", Pens.Default.Hidden, "#555555", LineStyles.DashOf("center"));
+                // The view may draw it in part (forum topic 552, decision 3871): its line or not, its marker on the
+                // right (as always), on the left, on both sides or on neither.
+                var part = MarkDisplay.Of(c.View, MarkDisplay.Levels, storey.Id);
+                if (part.Line ?? true) mk.Line(new Vec2(x0, y), new Vec2(x1, y), "LEVEL", Pens.Default.Hidden, "#555555", LineStyles.DashOf("center"));
+                var ends = part.Ends ?? "end";
                 // The marker standing on the line (its style and size the project's: an open triangle, one half black as the
-                // Romanian standard has it, a black one, or a tick), the level's name and elevation beside it.
+                // Romanian standard has it, a black one, or a tick), the level's name and elevation beside it (outward on the left).
                 var (style, size) = LevelMark(Spatial.Project(m));
                 var t = size * c.Mm;
                 var w = t / Math.Sqrt(3);
-                var (apex, left, right, mid) = (new Vec2(x1, y), new Vec2(x1 - w, y + t), new Vec2(x1 + w, y + t), new Vec2(x1, y + t));
                 const string ink = "#222222";
                 // A symbol of the user's for the marker (the storey's own, else the project's): standing on the line's end, with the level's name and elevation.
-                if (SymbolSlots.SymbolFor(m, "levelHead", storey) is { } levelSymbol)
+                var levelSymbol = SymbolSlots.SymbolFor(m, "levelHead", storey);
+                foreach (var (x, left) in new[] { (x0, true), (x1, false) })
                 {
-                    var levelName = storey.Name;
-                    var levelText = datum.Text(z, c.Book);
-                    SymbolSlots.Draw(c, mk, levelSymbol, apex, new Vec2(0, 1), false, size / DefaultLevelMarkSize, "LEVEL", ink, key => key switch
+                    if (left ? !MarkDisplay.AtStart(ends) : !MarkDisplay.AtEnd(ends)) continue;
+                    var (apex, lo, hi, mid) = (new Vec2(x, y), new Vec2(x - w, y + t), new Vec2(x + w, y + t), new Vec2(x, y + t));
+                    if (levelSymbol != null)
                     {
-                        "level.name" or "attr.name" => (true, levelName),
-                        "level.elevation" or "attr.level" => (true, levelText),
-                        "level.z" => (true, z.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)),
-                        "level.altitude" => (true, datum.AltitudeOf(z, c.Book)),
-                        "level.relative" => (true, datum.LevelOf(z, c.Book)),
-                        "level.tie" => (true, datum.Tie(c.Book)),
-                        _ => (false, null),
-                    });
-                    yield return mk;
-                    continue;
+                        var levelName = storey.Name;
+                        var levelText = datum.Text(z, c.Book);
+                        SymbolSlots.Draw(c, mk, levelSymbol, apex, new Vec2(0, 1), false, size / DefaultLevelMarkSize, "LEVEL", ink, key => key switch
+                        {
+                            "level.name" or "attr.name" => (true, levelName),
+                            "level.elevation" or "attr.level" => (true, levelText),
+                            "level.z" => (true, z.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)),
+                            "level.altitude" => (true, datum.AltitudeOf(z, c.Book)),
+                            "level.relative" => (true, datum.LevelOf(z, c.Book)),
+                            "level.tie" => (true, datum.Tie(c.Book)),
+                            _ => (false, null),
+                        });
+                        continue;
+                    }
+                    switch (style)
+                    {
+                        case "tick": mk.Line(apex, mid, "LEVEL", Pens.Default.Cut, ink); break;
+                        case "filled": mk.Fills.Add(([new[] { apex, lo, hi }], ink)); mk.Polyline([apex, lo, hi], true, "LEVEL", Pens.Default.Seen, ink); break;
+                        case "half": mk.Fills.Add(([new[] { apex, lo, mid }], ink)); mk.Polyline([apex, lo, hi], true, "LEVEL", Pens.Default.Seen, ink); mk.Line(apex, mid, "LEVEL", Pens.Default.Seen, ink); break;
+                        default: mk.Polyline([apex, lo, hi], true, "LEVEL", Pens.Default.Seen, ink); break;
+                    }
+                    var label = $"{storey.Name} {datum.Text(z, c.Book, plusAtZero: true)}";
+                    mk.Text(left
+                        ? new PenText(new Vec2(x - w - 1.0 * c.Mm, y + t * 0.2), label, text.Height, Anchor: "end", Font: text.Font)
+                        : new PenText(new Vec2(x + w + 1.0 * c.Mm, y + t * 0.2), label, text.Height, Anchor: "start", Font: text.Font), "#555555");
                 }
-                switch (style)
-                {
-                    case "tick": mk.Line(apex, mid, "LEVEL", Pens.Default.Cut, ink); break;
-                    case "filled": mk.Fills.Add(([new[] { apex, left, right }], ink)); mk.Polyline([apex, left, right], true, "LEVEL", Pens.Default.Seen, ink); break;
-                    case "half": mk.Fills.Add(([new[] { apex, left, mid }], ink)); mk.Polyline([apex, left, right], true, "LEVEL", Pens.Default.Seen, ink); mk.Line(apex, mid, "LEVEL", Pens.Default.Seen, ink); break;
-                    default: mk.Polyline([apex, left, right], true, "LEVEL", Pens.Default.Seen, ink); break;
-                }
-                mk.Text(new PenText(new Vec2(x1 + w + 1.0 * c.Mm, y + t * 0.2), $"{storey.Name} {datum.Text(z, c.Book, plusAtZero: true)}", text.Height, Anchor: "start", Font: text.Font), "#555555");
                 yield return mk;
             }
         }
@@ -2093,7 +2130,14 @@ public static class Views
                     }
                     break;
                 }
-                default: throw new CommandException("A view is a plan, a section, an elevation, a reference plane or a 3D view.");
+                case "drafting":
+                    // A drafting view (forum topic 548, Revit's Drafting View; decision 3874): a drawing space of its own,
+                    // apart from every level, for details drawn by hand; 1:20 unless asked otherwise. Never a reference (those are made by
+                    // reference.create), so a flag passed is not taken.
+                    attrs["scale"] = Json.Number(a["scale"]) is { } ds && ds > 0 ? ds : DraftingScale;
+                    name = ((string?)a["name"])?.Trim() is { Length: > 0 } dn ? dn : NextDraftingName(ctx.Model);
+                    break;
+                default: throw new CommandException("A view is a plan, a section, an elevation, a reference plane, a drafting view or a 3D view.");
             }
             // Its own partial structure display (decision 500: a level's default plan given one from its corner becomes its plan view with it, one step).
             if (a["layers"] != null) attrs["styleOverrides"] = new JsonObject { ["layers"] = ViewStyles.LayersOf(a["layers"]) };
@@ -2120,10 +2164,13 @@ public static class Views
         ViewHiding.Register(r);
         // References kept apart from the views, shown under or over the plans that choose them (forum topic 270).
         ViewReferences.Register(r);
+        // A drafting view (and a reference) deleted takes what was drawn or imported into it: it is drawn nowhere else.
+        r.Service<IDeletion>(new DraftingDeletion());
         QuickSelect.Register(r);
         SectionMarkers.Register(r);
         ElevationMarkers.Register(r);
         SectionHeads.Register(r);
+        MarkDisplay.Register(r);
 
         // A section across an element moved along it or widened: {id, station?, marginA?, marginB?} (AcrossSections).
         r.Command("view.updateAcross", "Move section", (ctx, a) =>
@@ -2524,7 +2571,15 @@ public static class Views
             var id = (string?)a["id"] ?? ((string?)a["storeyId"] is { } s ? "plan:" + s : "");
             var view = Find(q.Model, id) ?? throw new CommandException("There is no such view.");
             // With the interface's temporary hide and isolate, and Reveal hidden (ViewHiding): for the screen only, never kept.
-            return Drawing(q, ViewHiding.Temporary(q.Model, view, a));
+            view = ViewHiding.Temporary(q.Model, view, a);
+            // As another plan's reference level (`underlay: true`, forum topic 421 §5c): its model without its annotations.
+            if (a["underlay"] is JsonValue uv && uv.TryGetValue<bool>(out var asUnder) && asUnder)
+            {
+                var attrs = view.CloneAttrs();
+                attrs[VisibilityGraphics.UnderlayDrawingKey] = true;
+                view = view.With(attrs: attrs);
+            }
+            return Drawing(q, view);
         });
     }
 }

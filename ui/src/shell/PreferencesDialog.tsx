@@ -17,7 +17,7 @@ import { NAV_STYLES, NAV_STYLE_IDS, type NavStyleId } from '../app/navStyle';
 import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
 import type { ReviewMode } from '../viewport/impactReview';
-import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
+import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, UNDO_STEPS, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
 import { setDisplay, useDisplay, type Display } from '../app/display';
 import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
 import { ELEVATION_SHOWS, setElevationShow, useElevationReadout, type ElevationShow } from '../viewport/elevationReadout';
@@ -303,6 +303,11 @@ export function PreferencesDialog() {
                 {AUTOSAVE_MINUTES.map((m) => <option key={m} value={m}>{m === 0 ? 'Off' : `every ${m} minutes`}</option>)}
               </select></label>
               <p className="muted small">Off by default. On: a project with unsaved changes is saved to its file that often, in the desktop app, once it has been saved to a file (File → Save as… the first time). Besides, Lapin keeps a recovery journal of every change: after a crash, the start screen shows Recover next to the project.</p>
+              <h4 data-pref="undo-steps">Undo</h4>
+              <label className="row small">Undo steps kept <select value={p.undoSteps} data-field="prefs-undo-steps" onChange={(e) => setPrefs({ undoSteps: Number(e.target.value) })}>
+                {UNDO_STEPS.map((n) => <option key={n} value={n}>{n === 0 ? 'All (no limit)' : `${n}`}</option>)}
+              </select></label>
+              <p className="muted small">All by default: every change since the project was opened can be undone. A limit drops the oldest steps past it and frees the memory they hold; the changes stay in the model. The arrow beside Undo and Redo lists the steps by name: a click on one takes it and every step above it in the list at once. A shared session keeps every step.</p>
               <h4 data-pref="level-review">Level changes</h4>
               <label className="row small">Review in 3D before a level moves <select value={p.reviewLevelMoves} data-field="prefs-level-review" onChange={(e) => setPrefs({ reviewLevelMoves: e.target.value as ReviewMode })}>
                 <option value="auto">When it removes, breaks or reshapes many elements</option>
@@ -372,6 +377,8 @@ export function PreferencesDialog() {
               <p className="muted small">Only in the AutoCAD-like style, as AutoCAD's PICKADD does: a click on an element adds it to the selection, Shift + click takes it out, a click on empty space clears the selection. Off by default: a click replaces the selection.</p>
               <label className="row small" data-pref="drag-moves"><input type="checkbox" data-field="prefs-drag-moves" checked={p.dragMoves || !!NAV_STYLES[p.navStyle].dragMoves} disabled={!!NAV_STYLES[p.navStyle].dragMoves} onChange={(e) => setPrefs({ dragMoves: e.target.checked })} /> Drag moves an element without selecting it first</label>
               <p className="muted small">In plans, sections, elevations and drafting views: press on an element (a filled area, a hatch or a text included) and drag, and it is selected and moved in one gesture, as in Vectorworks. A press on empty space still starts a selection window, Shift and Alt keep their meaning, Ctrl or Cmd while dragging copies, and the grips of a selected element work as before. Off by default; the Revit-like style does it always.</p>
+              <label className="row small" data-pref="lock-plan-views"><input type="checkbox" data-field="prefs-lock-plan-views" checked={p.lockPlanViews} onChange={(e) => setPrefs({ lockPlanViews: e.target.checked })} /> Lock view between plans</label>
+              <p className="muted small">Switching from one plan to another (another floor, or another plan of the same floor) keeps the same point of the building at the centre of the screen and the same zoom. Sections, elevations, drafting views, sheets and 3D keep their own camera. A plan's bar then shows Locked; click it to make that plan keep its own view (a detail plan). Off by default: each plan comes back as it was left.</p>
               <h4 data-pref="orbit-speed">Orbit speed</h4>
               <label className="row small">A drag across the 3D view's height turns it by <select value={p.orbitSpeed} data-field="prefs-orbit-speed" aria-label="Orbit speed" onChange={(e) => setPrefs({ orbitSpeed: Number(e.target.value) })}>
                 {ORBIT_SPEEDS.map((s) => <option key={s} value={s} data-no-i18n>{`${Math.round(s * 360)}°`}</option>)}

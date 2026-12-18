@@ -9,7 +9,9 @@ namespace Lapin.Rebar;
 /// indicative (the UK's H12-200 after BS 8666, the US's #13 @ 200 after ACI 318 with ASTM A615M's metric sizes, the spaced
 /// „Ø 10 c/c 200”), each a starting point the user checks and changes. A label's parts still say what it holds and in which
 /// order (<see cref="LabelStyle.Parts"/>): the diameter written straight after the count, the step straight after the
-/// diameter, the rest a space apart, so a template that wants a space starts with one.
+/// diameter, the rest a space apart, so a template that wants a space starts with one. The diameter's template also reads the
+/// bar's <c>steel</c>, so a formula can pick the symbol by grade (<c>{= if(steel == 'SR24', 'RB', 'DB')}{d}</c>, GitHub #170)
+/// where a rule pack's per-steel symbol (docs/plan-national-packs.md P2) is not wanted.
 /// </summary>
 public static class RebarNotation
 {
@@ -18,7 +20,7 @@ public static class RebarNotation
     public static readonly NotationDomain Domain = new(Id, "Reinforcement",
     [
         new("symbol", "Diameter symbol", "Ø", [], NotationKey.Symbol),
-        new("diameter", "Diameter", "{symbol}{d}", ["symbol", "d"]),
+        new("diameter", "Diameter", "{symbol}{d}", ["symbol", "d", "steel"]),
         new("count", "Count", "{count}", ["count"]),
         new("step", "Spacing", "/{step}", ["step"]),
         new("length", "Length", "L={length}", ["length"]),

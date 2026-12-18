@@ -29,7 +29,7 @@ export function viewIdOfTab(t: Pane & { storeyId?: string | null }, nodes: Reado
 }
 
 /** The browser's fold under a set for each kind of item (ProjectBrowser's `Kind` ids). */
-const KIND_FOLD: Record<BrowserItem['kind'], string> = { plan: 'plans', section: 'sections', elevation: 'elevations', plane: 'planes', '3d': '3d', sheet: 'sheets', schedule: 'schedules', profile: 'profiles', site: 'site' };
+const KIND_FOLD: Record<BrowserItem['kind'], string> = { plan: 'plans', section: 'sections', elevation: 'elevations', plane: 'planes', drafting: 'drafting', '3d': '3d', sheet: 'sheets', schedule: 'schedules', profile: 'profiles', site: 'site' };
 
 /**
  * The folds to open so the item `id` shows: the Site's, or the first set holding it and its kind there (a callout's

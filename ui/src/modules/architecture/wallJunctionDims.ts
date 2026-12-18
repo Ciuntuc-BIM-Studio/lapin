@@ -26,6 +26,18 @@ export interface JunctionRow {
   segments: { a: number; b: number; value: number }[];
 }
 
+/**
+ * An angled wall meeting the host (its axes on the host's two faces differ) breaks the row once, not twice: at the face on the
+ * obtuse side, where its room-side face meets the host, because the width it cuts along the host's face changes with the angle
+ * and nobody sets out from it (forum topic 509, post 4). A perpendicular wall's thickness is a real number and stays. `lean` is
+ * where its axis moves, along the host, going away from the host on the row's side.
+ */
+function angledPlaces(places: { s: number; what: string }[], lean: number): { s: number; what: string }[] {
+  if (places.length !== 2) return places;
+  const [lo, hi] = places[0].s <= places[1].s ? [places[0], places[1]] : [places[1], places[0]];
+  return [lean > 0 ? lo : hi];
+}
+
 /** Where a meeting wall breaks the row, as the reference says. */
 function placesOf(on: { faces: number[]; core?: number[]; axis: number }, mode: DimRef): { s: number; what: string }[] {
   if (mode === 'axis') return [{ s: on.axis, what: 'axis' }];
@@ -51,7 +63,10 @@ export function junctionRow(r: OpeningRefs | null, mode: DimRef): JunctionRow | 
   const breaks: JunctionRow['breaks'] = [{ s: lo, what: 'end' }, { s: hi, what: 'end' }];
   for (const w of r.walls) {
     if (!w.sides.includes(side)) continue;
-    for (const p of placesOf(w[side], mode)) {
+    const other = w[side === 'left' ? 'right' : 'left'];
+    const lean = Number.isFinite(other?.axis) ? w[side].axis - other.axis : 0;
+    const places = placesOf(w[side], mode);
+    for (const p of Math.abs(lean) > SAME ? angledPlaces(places, lean) : places) {
       if (!Number.isFinite(p.s) || p.s < lo - SAME || p.s > hi + SAME) continue;
       if (breaks.some((b) => Math.abs(b.s - p.s) < SAME)) continue;
       breaks.push({ ...p, wall: w.id });
@@ -61,4 +76,14 @@ export function junctionRow(r: OpeningRefs | null, mode: DimRef): JunctionRow | 
   if (!breaks.some((b) => b.s > lo + SAME && b.s < hi - SAME)) return null;
   const segments = breaks.slice(1).map((b, i) => ({ a: breaks[i].s, b: b.s, value: b.s - breaks[i].s }));
   return { side, y: r.faces[side], breaks, segments };
+}
+
+/**
+ * A wall free at both ends has the same overall length on both faces: one is enough (forum topic 509, post 4). The right's is
+ * dropped when it stands where, and reads what, the left's does.
+ */
+export function withoutTwinLength<T extends { kind: string; side?: number; a: number; b: number; value: number }>(dims: T[]): T[] {
+  const left = dims.filter((d) => d.kind === 'length' && (d.side ?? 1) > 0);
+  const same = (x: T, y: T) => Math.abs(x.a - y.a) < SAME && Math.abs(x.b - y.b) < SAME && Math.abs(x.value - y.value) < SAME;
+  return dims.filter((d) => !(d.kind === 'length' && (d.side ?? 1) < 0 && left.some((l) => same(l, d))));
 }

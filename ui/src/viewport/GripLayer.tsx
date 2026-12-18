@@ -143,6 +143,8 @@ export function useGripEditor(o: GripEditorOptions) {
   const offsetAsk = useRef(0);
   const alt = useRef(false);
   const ctrl = useRef(false);
+  /** Shift held when the drag began (an axis end: every end lined up with it moves, forum topic 421 §5a). */
+  const shift = useRef(false);
   /** The last pointer position of the drag, and what redoes its move (a modifier pressed or let go with the mouse still). */
   const lastMove = useRef<MoveLike | null>(null);
   const again = useRef<(() => void) | null>(null);
@@ -213,7 +215,7 @@ export function useGripEditor(o: GripEditorOptions) {
   // In 2D, the drag told to what follows it (a door's temporary dimensions, decision 511).
   useEffect(() => {
     if (o.zOf) return;
-    setGripDrag(drag?.moved ? { owners: drag.members.map((m) => m.owner).filter((x): x is string => !!x), key: drag.members[0]?.key ?? '', at: drag.at } : null);
+    setGripDrag(drag?.moved ? { owners: drag.members.map((m) => m.owner).filter((x): x is string => !!x), key: drag.members[0]?.key ?? '', at: drag.at, from: drag.group.at } : null);
   }, [drag, o.zOf]);
   useEffect(() => () => setGripDrag(null), []);
   // Delete over a grip of a thing of its own removes that thing (decision 280).
@@ -295,11 +297,12 @@ export function useGripEditor(o: GripEditorOptions) {
       return true;
     }
     (e.target as Element).setPointerCapture?.(e.pointerId);
+    shift.current = e.shiftKey && !e.ctrlKey && !e.metaKey;
     setDrag({ group: g, members: insert ? [first] : who, at: g.at, moved: false, copy, insert });
     // Its length and angle can be typed while dragging; Enter puts it there.
     // For radial/angular arc & circle grips with `center` (forum topic 293), measure radius and angle directly from the centre.
     const liveBase = first.center ?? g.at;
-    liveBegin('grip', liveBase, (p) => { void dropGrips(movers(g, pickOf(g), alt.current), p, { alt: alt.current, ctrl: ctrl.current }); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: !first.center });
+    liveBegin('grip', liveBase, (p) => { void dropGrips(movers(g, pickOf(g), alt.current), p, { alt: alt.current, ctrl: ctrl.current, shift: shift.current }); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: !first.center });
     // In 2D the move's trace: the ghost of what the grip moves left where it is (a move grip carries it along).
     if (!o.zOf) traceBegin('grip', g.at, ghostOf(who), who[0].kind === 'move');
     return true;
@@ -464,7 +467,7 @@ export function useGripEditor(o: GripEditorOptions) {
       // Ctrl/⌘ on a move grip: the elements stay, a copy goes where the grip was let go.
       const ids = [...new Set(drag.members.map((m) => m.owner).filter((x): x is string => !!x))];
       if (ids.length) void execute('element.transform', { ids, op: 'copy', by: [drag.at.x - drag.group.at.x, drag.at.y - drag.group.at.y], ...frameArg(drag.group.at) });
-    } else if (drag.moved) void dropGrips(drag.members, drag.at, { alt: alt.current, ctrl: ctrl.current });
+    } else if (drag.moved) void dropGrips(drag.members, drag.at, { alt: alt.current, ctrl: ctrl.current, shift: shift.current });
     // A click on a side or a corner, not a drag: its edge palette (forum topic 375).
     else if (!drag.copy && !drag.fromPalette) {
       const pal = paletteOfGrip(drag.members, grips);
@@ -512,6 +515,7 @@ export function useGripEditor(o: GripEditorOptions) {
       liveBegin('grip', base, (p) => { void finishOffset(a.grips, offsetDistance(base, a.grips[0].normal, p)); setDrag(null); liveEnd('grip'); }, { delta: true });
     } else if (a.grip) {
       // Move point: the grip's own drag.
+      shift.current = false;
       setDrag({ group, members: [target], at: base, moved: false, fromPalette: true });
       liveBegin('grip', base, (p) => { void dropGrips([target], p); setDrag(null); endPreview(); liveEnd('grip'); traceEnd('grip'); }, { delta: true });
       if (!o.zOf) traceBegin('grip', base, ghostOf([target]), false);

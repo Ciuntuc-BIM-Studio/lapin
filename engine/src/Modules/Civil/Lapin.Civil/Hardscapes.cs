@@ -202,8 +202,15 @@ public static class Hardscapes
         var problems = new List<string>();
         // The channels (T6) and the standalone kerbs running through it take their shape out of its layers: found where they lie, not stored.
         var cutters = Cutters(m, top.Points);
+        // Its own holes (forum topic 421, item 6): plumb through every layer, from above its top to below its build-up.
+        var holes = OutlineHoles.Built(e);
+        if (holes.Count > 0)
+        {
+            var depth = LayersOf(m, e).Sum(l => Math.Max(0, l.Thickness));
+            cutters.AddRange(holes.Select((h, k) => Prism.ExtrudeFootprint(h, top.Min - depth - 1, top.Max - top.Min + depth + 2, "hole:" + k)).OfType<Solid>());
+        }
         var booleans = cutters.Count > 0 ? services.Get<ISolidBooleans>() : null;
-        if (cutters.Count > 0 && booleans == null) problems.Add("A channel or a kerb through a hardscape needs the boolean library (manifold), missing here.");
+        if (cutters.Count > 0 && booleans == null) problems.Add("A channel, a kerb or a hole through a hardscape needs the boolean library (manifold), missing here.");
         foreach (var (i, l, s) in Bodies(m, e))
         {
             var body = s;
@@ -215,6 +222,7 @@ public static class Hardscapes
         if (top.Note != null) problems.Add(top.Note);
         if (parts.Count == 0) problems.Add("The hardscape has no type with layers: give it one.");
         var plan = new List<PlanItem> { new("heavy", true, top.Points) };
+        plan.AddRange(holes.Select(h => new PlanItem("heavy", true, h)));
         return new ElementGeometry(parts, plan, corners, problems.Count > 0 ? problems : null);
     }
 
@@ -226,13 +234,17 @@ public static class Hardscapes
     {
         if (g == null || Corners(e).Count < 3) yield break;
         var top = Top(e);
-        var area = Area(e);
+        // Net of its own holes (forum topic 421, item 6): their sides are plumb, so every layer loses the same area.
+        var gross = Area(e);
+        var area = gross - OutlineHoles.Area(e);
         var surface = 0.0;
         foreach (var (a, b, c) in top.Triangles)
         {
             var (p, q, r) = (top.Points[a].At(top.Z[a]), top.Points[b].At(top.Z[b]), top.Points[c].At(top.Z[c]));
             surface += Vec3.Cross(q - p, r - p).Length / 2;
         }
+        // The top over a hole is not paved: its surface less the holes' share, exact for a top in one plane.
+        if (gross > 1e-12) surface *= area / gross;
         var layers = LayersOf(m, e);
         var depth = layers.Sum(l => Math.Max(0, l.Thickness));
         // A channel or a kerb running through it: each layer's volume is its body's, as drawn, with what they take out of it
@@ -245,7 +257,7 @@ public static class Hardscapes
         [
             new("Area", area, "AREA", "Paved area"),
             new("SurfaceArea", surface, "AREA", "Top surface area"),
-            new("Perimeter", ArcOutline.PerimeterOf(e), "LENGTH", "Perimeter"),
+            new("Perimeter", ArcOutline.PerimeterOf(e) + OutlineHoles.Of(e).Sum(h => h.Perimeter), "LENGTH", "Perimeter"),
             new("Depth", depth, "LENGTH", "Build-up depth"),
             new("Volume", volume, "VOLUME", "Volume"),
             new("MinElevation", top.Min, "LENGTH", "Lowest top"),
@@ -398,6 +410,8 @@ public static class Hardscapes
                 attrs["contour"] = Terrains.ContourJson(c);
                 ArcOutline.Write(attrs, rises);
             }
+            // Its own holes (forum topic 421, item 6): given, or kept and checked against the outline as it now is.
+            if (a[OutlineHoles.Key] != null || a["points"] != null || a["arcs"] != null) OutlineHoles.Apply(attrs, a);
             TopSurface.Write(attrs, TopArg(a, TopSurface.Read(attrs, corners.Count), corners));
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : null;
             ctx.Replace(e.With(attrs: attrs, name: name));
@@ -510,6 +524,8 @@ public static class Hardscapes
         var ground = terrain != null ? Terrains.Base(terrain).ElevationAt(mid.X, mid.Y) : null;
         var attrs = new JsonObject { ["contour"] = Terrains.ContourJson(cs), ["exportAs"] = IfcClass.Pavement };
         ArcOutline.Write(attrs, rises);
+        // Its own holes (forum topic 421, item 6), checked inside the outline and apart.
+        if (a[OutlineHoles.Key] != null) OutlineHoles.Apply(attrs, a);
         var spec0 = new TopSurface.Spec(TopSurface.Level, Math.Round(ground ?? 0, 3), 0, 0, null, [.. cs.Select(_ => (double?)null)]);
         TopSurface.Write(attrs, TopArg(a, spec0, cs));
         var type = TypeArg(ctx, a);

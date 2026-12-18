@@ -33,6 +33,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
              // properties panel sent them and the engine refused them, "Annotation has no field „width”").
              new("width", "Width", "length", Min: 0, ShowIf: Texts.OnTexts), new("align", "Alignment", "choice", Choices: Texts.Alignments, ShowIf: Texts.OnTexts),
              new("leader", "Leader", Texts.LeaderKind, ShowIf: Texts.OnTexts),
+             // How its leader ends (forum topic 560, decision 3870) over its text style's; null: the style's.
+             new("leaderEnd", "Leader end", "choice", Choices: Standards.LeaderEnds, ShowIf: Texts.OnTexts),
              // Its point on its box (nine anchors), its own formatting, and its box's frame, background and margin (GitHub issue 95).
              new("anchor", "Anchor", "choice", Choices: Texts.Anchors, ShowIf: Texts.OnTexts),
              new("bold", "Bold", "bool", ShowIf: Texts.OnTexts), new("italic", "Italic", "bool", ShowIf: Texts.OnTexts),
@@ -223,6 +225,24 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var axes = Grids.Align(Grids.Axes(grid), only, out var n, to);
             if (n > 0) Write(ctx, grid, axes);
             return new JsonObject { ["aligned"] = n };
+        });
+
+        // One axis end dragged with every end lined up with it (forum topic 421 §5a): the family's ends on the same line move
+        // together, by (metres along the axis, start to end) or to a point (its foot on the axis); tags: only those axes
+        // (a selection), the dragged one always. One undo step.
+        r.Command("moveAxisEnds", "Move grid axis ends", (ctx, a) =>
+        {
+            var grid = Spatial.Require(ctx.Model, (string?)a["gridId"], IfcClass.Grid);
+            var axes = Grids.Axes(grid);
+            var tag = (string?)a["tag"] ?? throw new CommandException("Which axis?");
+            var end = (string?)a["end"] ?? "end";
+            var x = axes.Find(y => y.Tag == tag) ?? throw new CommandException("The grid has no such axis.");
+            var by = Json.Number(a["by"]) ?? (a["to"] is JsonArray ? Vec2.Dot(Args.PointOf(a["to"]) - (end == "start" ? x.A : x.B), x.Dir)
+                : throw new CommandException("Give by (metres along the axis) or to (a point)."));
+            var only = a["tags"] is JsonArray tags ? tags.Select(t => (string?)t).OfType<string>().ToHashSet() : null;
+            var result = Grids.MoveEnds(axes, tag, end, by, only, out var moved);
+            if (moved.Count > 0) Write(ctx, grid, result);
+            return new JsonObject { ["moved"] = new JsonArray(moved.Select(t => (JsonNode)t).ToArray()) };
         });
 
         r.Command("removeAxis", "Remove grid axis", (ctx, a) =>
@@ -794,6 +814,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             if ((string?)a["align"] is { } al) attrs["align"] = Texts.Alignments.Contains(al) ? al : throw new CommandException($"An alignment is one of {string.Join(", ", Texts.Alignments)}.");
             // A leader note (decision 620): the arrow's point, then any bends, to the text.
             if (a["leader"] is JsonArray la && la.Count > 0) attrs["leader"] = new JsonArray([.. la.Select(x => (JsonNode)J(P(x)))]);
+            // Its own leader end over its text style's (forum topic 560, decision 3870).
+            if ((string?)a["leaderEnd"] is { } le) attrs["leaderEnd"] = Standards.LeaderEnds.Contains(le) ? le : throw new CommandException($"A leader ends in one of {string.Join(", ", Standards.LeaderEnds)}.");
             var t = new Entity(ctx.NewId(), IfcClass.Annotation, Texts.NameOf(body), attrs, "TEXT");
             ctx.Add(t);
             return new JsonObject { ["id"] = t.Id };

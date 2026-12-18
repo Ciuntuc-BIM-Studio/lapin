@@ -147,7 +147,7 @@ function listEntries(groups: MenuItem[][], c: Ctx, skip: ReadonlySet<string> = n
       const file = m.id.startsWith('file.');
       items.push({
         id: m.id, label: m.label, source: file ? 'file' : 'command', keys: m.keys ?? undefined, run: m.run,
-        enabled: m.id === 'app.undo' ? () => !!useSession.getState().doc?.canUndo : m.id === 'app.redo' ? () => !!useSession.getState().doc?.canRedo : undefined,
+        enabled: m.id === 'app.undo' || m.id === 'app.undoHistory' ? () => !!useSession.getState().doc?.canUndo : m.id === 'app.redo' || m.id === 'app.redoHistory' ? () => !!useSession.getState().doc?.canRedo : undefined,
       });
     }
     if (items.length) { if (out.length) out.push({ sep: true }); out.push(...items); }

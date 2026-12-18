@@ -11,7 +11,8 @@ namespace Lapin.Architecture;
 /// (<c>layerExtents</c>, carried in Lapin_Intent): a layer (its index in the set), an edge, an offset (metres; positive past the
 /// edge, negative short of it) and whether the piece past the edge cuts the walls and floors it meets (<see cref="Extent.Cuts"/>;
 /// off, it overlaps them and both keep their volumes). A wall's edges are its start and end (along its axis, whatever ends
-/// there) and its bottom and top; a floor's are its outline, all round, or one edge of it (its contour's edge
+/// there) and its bottom and top, and past its faces <c>exterior</c> and <c>interior</c> (the outermost layer there only:
+/// <see cref="WallFaceExtents"/>, decision 3868); a floor's are its outline, all round, or one edge of it (its contour's edge
 /// <see cref="Extent.Index"/>, from corner i to the next), an edge's own over the outline's. What is short is taken off the
 /// layer where it is built; what is past is a piece of its own, added after the cut priorities (which would take it back), one
 /// body with the layer it goes on from.

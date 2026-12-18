@@ -189,6 +189,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             IReadOnlyList<string> notes = framed ? ["The rafter zone under the layers (timber and what fills it) is not counted."] : [];
             return ("roof", layers.Select(l => new ThermalLayerInput(l.DisplayName, l.Material.Length > 0 ? Materials.Find(m, l.Material)?.Id : null, l.Thickness)).ToList(), "element", notes);
         });
+        // A roof's pitch in the project's notation, its areas, covering and build-up for tags (decision 3867).
+        Roofs.RoofFields.Register();
         r.Service<Lapin.Platform.Coordination.IOpeningVoids>(new ArchitectureVoids());
         // The openings' boxes a dimension across one reads its height from (report #92, decision 338).
         r.Service<IWallOpenings>(new ArchitectureWallOpenings());
@@ -772,11 +774,17 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             {
                 var e = ctx.Model.Get(id) ?? throw new CommandException("The element is not in the project.");
                 LayerExtentCheck(ctx.Model, e, layer, edge, ref index);
+                // Past a face (decision 3868): past it only (a layer short of a face is not built yet), and it overlaps what it meets.
+                if (WallFaceExtents.IsFace(edge))
+                {
+                    if (offset < -1e-9) throw new CommandException("A layer reaches past a face (a positive offset); one stopping short of it is not built yet.");
+                    if (LayerExtents.CutsArg(a["cuts"]) == true) throw new CommandException("A layer past a face does not cut what it meets.");
+                }
                 var list = LayerExtents.Of(e);
                 var place = new LayerExtents.Extent(layer, edge, index, 0, false);
                 var fromType = LayerExtents.TypeOf(ctx.Model, e) is { } type ? LayerExtents.Of(type).FirstOrDefault(x => LayerExtents.SamePlace(x, place)) : null;
                 var was = list.FirstOrDefault(x => LayerExtents.SamePlace(x, place)) ?? fromType;
-                var cuts = LayerExtents.CutsArg(a["cuts"]) ?? was?.Cuts ?? false;
+                var cuts = !WallFaceExtents.IsFace(edge) && (LayerExtents.CutsArg(a["cuts"]) ?? was?.Cuts ?? false);
                 var order = a["cuts"] is JsonValue ov ? ov.TryGetValue<string>(out var os) && os == LayerExtents.ByOrder : was?.ByOrder ?? false;
                 var next = inherit ? [.. list.Where(x => !LayerExtents.SamePlace(x, place))]
                     : LayerExtents.With(list, new LayerExtents.Extent(layer, edge, index, offset, cuts, cuts && order), keepZero: fromType != null);
@@ -2374,8 +2382,16 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (layers.Count == 0) throw new CommandException("The type has no layers.");
             if (layer >= layers.Count) throw new CommandException($"The type has no layer {layer + 1}.");
             if (!(layers[layer].Thickness > 1e-9)) throw new CommandException("A layer of no thickness has no body to extend.");
+            if (e.Class == IfcClass.WallType && WallFaceExtents.IsFace(edge))
+            {
+                // Past a face (decision 3868): only the outermost layer with a thickness on that side.
+                if (WallFaceExtents.Outermost([.. layers.Select(l => l.Thickness)], edge) != layer)
+                    throw new CommandException(FaceLayerMessage(edge));
+                index = null;
+                return;
+            }
             if (e.Class == IfcClass.WallType ? !LayerExtents.WallEdges.Contains(edge) : edge != LayerExtents.Outline)
-                throw new CommandException(e.Class == IfcClass.WallType ? "A wall's layer extends at its start, end, bottom or top." : "A floor type's layer extends all round: one edge is a floor's own.");
+                throw new CommandException(e.Class == IfcClass.WallType ? WallEdgesMessage : "A floor type's layer extends all round: one edge is a floor's own.");
             index = null;
             return;
         }
@@ -2401,7 +2417,16 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         if (!(band.To - band.From > 1e-9)) throw new CommandException("A layer of no thickness has no body to extend.");
         if (e.Class == IfcClass.Wall)
         {
-            if (!LayerExtents.WallEdges.Contains(edge)) throw new CommandException("A wall's layer extends at its start, end, bottom or top.");
+            if (WallFaceExtents.IsFace(edge))
+            {
+                // Past a face (decision 3868): the outermost layer on that side, on a wall that can carry it.
+                if (WallFaceExtents.Placed(m, e, Walls.Section(m, e), new LayerExtents.Extent(layer, edge, null, 0, false)) == null)
+                    throw new CommandException(FaceLayerMessage(edge));
+                if (WallFaceExtents.Unsupported(m, e) is { } why) throw new CommandException($"A layer past the wall's face is built on straight, plumb walls of one thickness only, not on {why}.");
+                index = null;
+                return;
+            }
+            if (!LayerExtents.WallEdges.Contains(edge)) throw new CommandException(WallEdgesMessage);
             index = null;
             return;
         }
@@ -2474,6 +2499,12 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     }
 
     /// <summary>Refused when a layer's extents would leave nothing of it: a wall's layer shorter than nothing along or up, a floor's outline crossing itself.</summary>
+    const string WallEdgesMessage = "A wall's layer extends at its start, end, bottom or top, or past its exterior or interior face.";
+
+    static string FaceLayerMessage(string edge) => edge == WallFaceExtents.Exterior
+        ? "Only the outermost layer at the exterior face (the first with a thickness) reaches past it."
+        : "Only the outermost layer at the interior face (the last with a thickness) reaches past it.";
+
     static void LayerExtentFits(IModelView m, Entity e, IReadOnlyList<LayerExtents.Extent> own, int layer)
     {
         // A type's are checked where its elements are built (a problem on the element, which keeps its layer whole there).

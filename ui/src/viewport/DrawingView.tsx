@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
-import { FileText, Maximize, RotateCw } from 'lucide-react';
+import { FileText, RotateCw } from 'lucide-react';
 import { select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
@@ -76,6 +76,7 @@ import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, useLi
 import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
+import { ViewZoom } from './ViewZoom';
 import { elementViewTurn, turnableElementView, turnItems } from './elementViewTurn';
 import { isPaperView, openSheetOf, sheetOfPaper } from './paperView';
 import { insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
@@ -518,8 +519,8 @@ export function DrawingView() {
             title="Turn view: turn this shop drawing view on screen and on its sheet"
             onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
         )}
-        <button type="button" className="icon" title="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
       </div>
+      <ViewZoom paper />
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}
       <svg ref={ref} className={`plan-svg drawing-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="drawing"
         onWheel={(e) => {

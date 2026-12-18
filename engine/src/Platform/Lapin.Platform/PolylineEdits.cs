@@ -252,6 +252,66 @@ public static class PolylineEdits
         return new JsonObject { ["id"] = e.Id };
     }
 
+    /// <summary>
+    /// The line carried on from one of its ends through more points (forum topic 421, item 7): <c>end</c> ("start" | "end"),
+    /// <c>points</c> in the order drawn outwards from that end, <c>rises</c> (optional, one per new segment as drawn, left
+    /// positive; 0 straight). The element keeps its id; what hangs on it is rehosted as for an end carried on (a run's branches
+    /// keep their place along it, an end lets go of what it was on).
+    /// </summary>
+    public static JsonObject Continue(ICommandContext ctx, JsonObject a, Entity e, IPolylinePieces h)
+    {
+        Check(ctx, e, h);
+        var line = LineOf(h, e);
+        var atStart = (string?)a["end"] switch
+        {
+            "start" => true,
+            "end" or null => false,
+            _ => throw new CommandException("Which end? \"start\" or \"end\"."),
+        };
+        if (a["points"] is not JsonArray { Count: > 0 }) throw new CommandException("Continue to where? One point at least.");
+        var added = Args.Points(a);
+        var given = a["rises"] as JsonArray;
+        // The new segments as drawn, from the end outwards.
+        var from = atStart ? line.Points[0] : line.Points[^1];
+        var segs = new List<(Vec2 A, Vec2 B, double Rise)>();
+        var extra = 0.0;
+        for (var i = 0; i < added.Count; i++)
+        {
+            var (p, q) = (i == 0 ? from : added[i - 1], added[i]);
+            var chord = (q - p).Length;
+            if (chord < PathEdits.MinLength) throw new CommandException($"Point {i + 1} is too near the one before: a segment needs {PathEdits.MinLength * 1000:0} mm at least.");
+            var rise = given != null && i < given.Count ? PathCurve.CheckRise(Json.Number(given[i]) ?? 0, chord) : 0;
+            segs.Add((p, q, rise));
+            extra += new PathCurve(p, q, rise).Length;
+        }
+        var n = line.Points.Count;
+        List<Vec2> pts;
+        List<double> rises;
+        int?[] own;
+        PolySlice slice;
+        if (atStart)
+        {
+            // Run back so the line still goes from its (new) start: each new segment reversed, its rise with it.
+            pts = [.. added.AsEnumerable().Reverse(), .. line.Points];
+            rises = [.. segs.AsEnumerable().Reverse().Select(x => x.Rise == 0 ? 0 : -x.Rise), .. line.Rises];
+            own = [.. added.Select(_ => (int?)null), .. Enumerable.Range(0, n).Select(i => (int?)i)];
+            slice = new PolySlice(pts, [.. rises], own, -extra, line.Length);
+        }
+        else
+        {
+            pts = [.. line.Points, .. added];
+            rises = [.. line.Rises, .. segs.Select(x => x.Rise)];
+            own = [.. Enumerable.Range(0, n).Select(i => (int?)i), .. added.Select(_ => (int?)null)];
+            slice = new PolySlice(pts, [.. rises], own, 0, line.Length + extra);
+        }
+        var attrs = e.CloneAttrs();
+        h.Piece(ctx.Model, e, attrs, slice, false, false);
+        ctx.Replace(e.With(attrs: attrs));
+        h.Rehost(ctx, e, [new PathPiece(e.Id, slice.S0, slice.S1)], a);
+        PathEdits.Follow(ctx, e, [new PathPiece(e.Id, slice.S0, slice.S1)]);
+        return new JsonObject { ["id"] = e.Id };
+    }
+
     public static JsonObject Offset(ICommandContext ctx, JsonObject a, Entity e, IPolylinePieces h)
     {
         if (Pins.IsReference(e)) Pins.RefuseEdit(e);

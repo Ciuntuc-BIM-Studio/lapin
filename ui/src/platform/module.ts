@@ -278,6 +278,9 @@ export interface GripStep { command: string; args: Record<string, unknown> }
  * slab's vertices and edge middles, a circle's radius. Grips of several
  * selected elements at one point become one grip that moves them all.
  */
+/** The keys held with a grip's drag (`Grip.step`). */
+export interface GripMods { alt?: boolean; ctrl?: boolean; shift?: boolean }
+
 export interface Grip {
   /** Unique within its element. */
   key: string;
@@ -313,9 +316,10 @@ export interface Grip {
   view?: string;
   /**
    * What dragging it to a point does, as one engine command; `alt`: Alt was held at the drop (a wall's end then joins nothing,
-   * decision 1076); `ctrl`: Ctrl/⌘ was held (an arc's end keeps its radius, its middle its centre: issue #189, decision 1132).
+   * decision 1076); `ctrl`: Ctrl/⌘ was held (an arc's end keeps its radius, its middle its centre: issue #189, decision 1132);
+   * `shift`: Shift was held when the drag began (a grid axis's end: every end lined up with it moves, forum topic 421 §5a).
    */
-  step?: (to: Vec2, mods?: { alt?: boolean; ctrl?: boolean }) => GripStep | null;
+  step?: (to: Vec2, mods?: GripMods) => GripStep | null;
   /**
    * An end of an arc (issue #189, decision 1132): its circle. A drag moves the end alone, the arc redrawn through its other end
    * and its middle as they are (a three-point arc); Ctrl/⌘ held while dragging keeps the end on this circle (the radius kept,

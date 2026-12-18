@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostOf, lineDims, refOfPlace, type DimLineInfo, type DimRef } from './lineDims';
+import { commitAcross, commitEnd, dropTarget, hostOf, lineDims, refOfPlace, type DimLineInfo, type DimRef } from './lineDims';
 import { readPrefs, DEFAULT_PREFS } from '../app/prefs';
 
 const L = (id: string, a: [number, number], b: [number, number], faces: [number, number], core?: [number, number], kind = 'wall'): DimLineInfo =>
@@ -88,5 +88,56 @@ describe('a straight wall joined to a curved one (forum topic 398)', () => {
     const free = { ...L('F', [6.5, 1], [6.5, 3], [-0.1, 0.1]) };
     const ds = lineDims(hostOf(free), [free, curved], [], {}, { mode: 'faces', along: true });
     expect(ds.some((d) => d.target.id === 'C')).toBe(false);
+  });
+});
+
+describe('a temporary dimension\'s end dragged onto another element (forum topic 421, item 10)', () => {
+  // Beyond the north wall, two bays up, a far wall at y = 9 (200 thick); a grid axis at y = 7; east of the host, a cross wall
+  // at x = 5.5 and a farther one at x = 8.
+  const far = L('F', [0, 9], [6, 9], [-0.1, 0.1]);
+  const cross1 = L('E1', [5.5, 0], [5.5, 5], [-0.1, 0.1]);
+  const cross2 = L('E2', [8, 0], [8, 5], [-0.1, 0.1]);
+  const all = [...lines, far, cross1, cross2];
+  const axes = [{ id: 'g#7', name: '7', a: { x: -1, y: 7 }, b: { x: 10, y: 7 } }];
+  const dims = (picks = {}) => Object.fromEntries(lineDims(hostOf(host), all, axes, picks, { mode: 'faces' }).map((d) => [d.key, d]));
+
+  it('dragged from the nearest wall to one two bays away, it measures to that one; typed, the host moves from it', () => {
+    const before = dims();
+    expect(before['x:left'].target.id).toBe('N');
+    // Dropped on the far wall's near face (y = 8.9).
+    const drop = dropTarget(hostOf(host), before['x:left'], all, axes, { x: 3, y: 8.92 }, 0.1)!;
+    expect(drop.target).toBe('F');
+    const after = dims({ 'x:left': { target: drop.target, opt: drop.opt } })['x:left'];
+    expect(after.target.id).toBe('F');
+    expect(after.options[after.opt].what).toBe('near face');
+    expect(val(after)).toBe(6.8); // 8.9 − 2.1, from the host's near face
+    // The highlight runs along the far wall's face.
+    expect(Math.round(drop.line.a.y * 1e6) / 1e6).toBe(8.9);
+    // Typed 5: the host's near face 5 from the far wall's, so its axis at 3.8.
+    const moved = commitAcross(hostOf(host), after, 5)!;
+    expect(Math.round(moved.a.y * 1e6) / 1e6).toBe(3.8);
+    // Without the pick (the host deselected: picks are per element), the nearest again.
+    expect(dims()['x:left'].target.id).toBe('N');
+  });
+
+  it('a grid axis takes it too, and nothing there or on the other side gives no target', () => {
+    const d = dims()['x:left'];
+    const onAxis = dropTarget(hostOf(host), d, all, axes, { x: 3, y: 7.03 }, 0.1)!;
+    expect(onAxis.target).toBe('g#7');
+    expect(val(dims({ 'x:left': { target: 'g#7', opt: onAxis.opt } })['x:left'])).toBe(4.9);
+    expect(dropTarget(hostOf(host), d, all, axes, { x: 3, y: 6.5 }, 0.1)).toBeNull();
+    // The south wall is on the host's right: not for the left dimension.
+    expect(dropTarget(hostOf(host), d, all, axes, { x: 3, y: 0.1 }, 0.1)).toBeNull();
+  });
+
+  it('an end dragged past the wall it ran to measures to the next, and typed moves the end from it', () => {
+    const e = dims()['e:end'];
+    expect(e.target.id).toBe('E1');
+    const drop = dropTarget(hostOf(host), e, all, axes, { x: 7.95, y: 2.3 }, 0.1)!;
+    expect(drop.target).toBe('E2');
+    const after = dims({ 'e:end': { target: 'E2', opt: drop.opt } })['e:end'];
+    expect(after.options[after.opt].what).toBe('near face');
+    expect(val(after)).toBe(3.9); // 7.9 − 4
+    expect(Math.round(commitEnd(hostOf(host), after, 1)!.b.x * 1e6) / 1e6).toBe(6.9);
   });
 });

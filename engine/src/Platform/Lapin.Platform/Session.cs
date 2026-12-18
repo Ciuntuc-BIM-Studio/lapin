@@ -625,6 +625,42 @@ public sealed partial class Session
         return DiffAfterUndoing(t);
     }
 
+    /// <summary>
+    /// <paramref name="count"/> of <paramref name="author"/>'s steps undone in one go (the Undo list, forum topic 555, decision
+    /// 3872), stopping where the history ends: each one as <see cref="Undo(string?)"/> does it, journalled one by
+    /// one, with one diff for them all. In a shared history a step refused (someone changed it since) ends the run there: what was
+    /// undone before it stays undone, and the refusal is said as a warning (thrown when it is the first).
+    /// </summary>
+    public Diff Undo(string? author, int count) => count <= 1 ? Undo(author) : Steps(author ?? Author, count, undo: true);
+
+    /// <summary><paramref name="count"/> of <paramref name="author"/>'s undone steps done again in one go, as <see cref="Undo(string?, int)"/>.</summary>
+    public Diff Redo(string? author, int count) => count <= 1 ? Redo(author) : Steps(author ?? Author, count, undo: false);
+
+    Diff Steps(string author, int count, bool undo)
+    {
+        RefuseDuringStep(ownerToo: true);
+        var done = new List<Transaction>();
+        try
+        {
+            for (var i = 0; i < count; i++)
+            {
+                if ((undo ? _history.Undo(author) : _history.Redo(author)) is not { } t) break;
+                Interlocked.Increment(ref _changes);
+                Changed(t);
+                if (undo) { if (t.Reverts != null) Emit("tx", t); else Emit("undo", t, author); }
+                else if (t.Redoes != null) Emit("tx", t); else Emit("redo", t, author);
+                // Alone, an undo hands back the transaction it took off, whose changes ran the other way.
+                done.Add(undo && t.Reverts == null ? History.Backwards(t) : t);
+            }
+        }
+        catch (ModelException ex) when (done.Count > 0)
+        {
+            lock (_warnings) _warnings.Add(ex.Message);
+        }
+        if (done.Count == 0) return Empty();
+        return DiffAfterUndoing(History.Fold(done.Count == 1 ? done[0].Label : $"{(undo ? "Undo" : "Redo")} {done.Count} steps", done));
+    }
+
     /// <summary>The document's state as <paramref name="author"/> sees it: their own undo and redo.</summary>
     public DocState StateFor(string author) => State() with
     {

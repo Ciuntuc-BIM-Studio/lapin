@@ -3,6 +3,8 @@
  * is matched by the engine too), its alignment, its width. Each change is one `element.update`, one undo step.
  */
 
+import { LEADER_ENDS, type LeaderEnd } from '../core/leaderEnds';
+
 export interface StyleEntry { id: string; name: string; height?: number }
 
 /** The text's alignments, as the engine keeps them (`align`); left is the default and is kept as none. */
@@ -71,4 +73,17 @@ export const TEXT_FORMATS = [
 /** A format toggled: on when it was not, off (by the style) when it was. */
 export function formatToggle(props: Record<string, unknown>, key: string): Record<string, true | null> {
   return { [key]: props[key] === true ? null : true };
+}
+
+/** A leader note's ends (forum topic 560), kept beside the drafting standards in core. */
+export { LEADER_ENDS, LEADER_END_LABELS, type LeaderEnd } from '../core/leaderEnds';
+
+/** A note's own leader end as stored: one of the ends, or null (empty: as its text style says). */
+export function leaderEndAttr(v: string): LeaderEnd | null {
+  return (LEADER_ENDS as readonly string[]).includes(v) ? (v as LeaderEnd) : null;
+}
+
+/** Whether a text is a leader note (it has a leader to end). */
+export function hasLeader(props: Record<string, unknown>): boolean {
+  return Array.isArray(props.leader) && props.leader.length > 0;
 }

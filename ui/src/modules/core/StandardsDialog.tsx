@@ -30,13 +30,14 @@ import { LeaderEditor, type LeaderEntry } from './LeaderEditor';
 import { MarkerEditor, type MarkerEntry } from './MarkerEditor';
 import { BUILDUP_DEFAULTS, type BuildupEntry } from './buildupTag';
 import { EXT_SUPPRESS, EXT_SUPPRESS_LABELS } from './dimensionLines';
+import { LEADER_ENDS, LEADER_END_LABELS } from './leaderEnds';
 import { TagRulesEditor } from './TagRulesEditor';
 import type { TagRuleDto } from './tagRules';
 import { FieldPicker } from '../../shell/FieldPicker';
 import { parseDecimal } from '../../shell/parseDecimal';
 import { parseScaleText, scaleText, type Unit } from '../../engine/unitsStore';
 import { openingFormat } from './openingFormat';
-import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
+import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, SLOPE_NOTATIONS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg, slopeNotationArg } from './drawingOptions';
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
 import { LANGUAGES, t as tr } from '../../i18n';
 import { ProjectFontsPanel, type KeptFontRow, type LibraryFontRow } from './ProjectFontsPanel';
@@ -55,7 +56,7 @@ const FONT_HELP = "Font: sans, serif and mono are Lapin's own (all print in Lapi
 const FONT_MISSING = 'This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.';
 const FONT_KEEP = 'Keep this font in the project, so it opens with it on any computer and in the browser';
 const FONT_RESTRICTED = 'The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.';
-type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
+type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; slopeNotation?: string | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
 type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group' | 'font'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
 type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list: keyof Book; cols: Col[]; fresh: Record<string, unknown> };
 
@@ -95,7 +96,9 @@ const CLEARABLE = new Set(['extColor', 'dimLineColor', 'textColor']);
 const TABS: Tab[] = [
   { id: 'text', label: 'Text', list: 'textStyles', fresh: { name: 'Text', height: 2.5 }, cols: [
     { key: 'name', label: 'Name', kind: 'text' }, { key: 'height', label: 'Height mm', kind: 'mm' }, { key: 'font', label: 'Font', title: "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF", kind: 'font' },
-    { key: 'bold', label: 'B', kind: 'bool' }, { key: 'italic', label: 'I', kind: 'bool' }, { key: 'color', label: 'Colour', kind: 'color' }] },
+    { key: 'bold', label: 'B', kind: 'bool' }, { key: 'italic', label: 'I', kind: 'bool' }, { key: 'color', label: 'Colour', kind: 'color' },
+    // How its leader notes' leaders end (forum topic 560, decision 3870); a note's own choice goes before. None: the filled arrow.
+    { key: 'leaderEnd', label: 'Leader end', title: "How a leader note's leader ends; a note's own choice in its properties goes before", kind: 'choice', choices: [...LEADER_ENDS], labels: LEADER_END_LABELS }] },
   { id: 'dim', label: 'Dimensions', list: 'dimStyles', fresh: { name: 'Dimension' }, cols: [
     { key: 'name', label: 'Name', kind: 'text' }, { key: 'textStyle', label: 'Text', kind: 'style' }, { key: 'arrow', label: 'Arrow', kind: 'choice', choices: ['tick', 'arrow', 'dot', 'none'] },
     { key: 'arrowSize', label: 'Arrow mm', kind: 'mm' }, { key: 'extGap', label: 'Gap mm', kind: 'mm' }, { key: 'extOver', label: 'Over mm', kind: 'mm' },
@@ -270,7 +273,7 @@ export function StandardsDialog() {
         const isLine = c.key === 'lineType' || c.lineType === true;
         const unset = isLine && (tab.id === 'layer' || c.lineType === true);
         const names = isLine ? withCurrent(lineTypeNames(lineTypes, c.choices), String(v ?? '') || null).filter((x) => !(unset && x === 'continuous')) : c.choices!;
-        return <select value={String(v ?? (c.key === 'extSuppress' ? 'none' : ''))} onChange={(ev) => put(c.lineType && !ev.target.value ? null : ev.target.value)}>{unset && <option value="">continuous</option>}{names.map((x) => <option key={x} value={x}>{c.labels?.[x] ?? CHOICE_LABELS[x] ?? x}</option>)}</select>;
+        return <select value={String(v ?? (c.key === 'extSuppress' ? 'none' : c.key === 'leaderEnd' ? 'arrow' : ''))} onChange={(ev) => put(c.lineType && !ev.target.value ? null : ev.target.value)}>{unset && <option value="">continuous</option>}{names.map((x) => <option key={x} value={x}>{c.labels?.[x] ?? CHOICE_LABELS[x] ?? x}</option>)}</select>;
       }
       // Lapin's three, or an installed font typed or picked from the list (decision 1601); one missing here or kept out of a PDF by its licence is flagged.
       case 'font': {
@@ -402,6 +405,11 @@ export function StandardsDialog() {
       <dt title="Floors' fall arrows, spot levels and drains' levels are drawn in plans at this scale and larger; at smaller scales a floor shows its outline and drains only">Floor slope marks</dt>
       <dd><select data-field="floorSlopeMarks" value={String(book.floorSlopeMarks ?? DEFAULT_FLOOR_SLOPE_MARKS)} onChange={(e) => void execute('standards.options', { floorSlopeMarks: floorSlopeMarksArg(Number(e.target.value)) })}>
         {floorSlopeMarkChoices(book.floorSlopeMarks).map((c) => <option key={c.value} value={String(c.value)}>{c.label}</option>)}
+      </select></dd>
+      {/* How roofs' pitches are written (decision 3867): degrees by default, as roof plans always wrote them. */}
+      <dt title="How roofs' pitches are written: the roof plan's slope arrows and the roof tag's {roofPitch}; flat roofs' and gutters' falls stay in percent">Roof pitch notation</dt>
+      <dd><select data-field="slopeNotation" value={book.slopeNotation ?? 'deg'} onChange={(e) => void execute('standards.options', { slopeNotation: slopeNotationArg(e.target.value) })}>
+        {SLOPE_NOTATIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
       </select></dd>
       {/* The language of the words the engine writes on drawings by itself (a channel's IL, a low point, a joinery schedule's rows: forum topic 369); legends keep their own. */}
       <dt title="The language of the words drawings write by themselves (a channel's IL, a low point, the rows and values of door, window and lintel schedules); a legend keeps the language it was placed in">Project language (drawings)</dt>

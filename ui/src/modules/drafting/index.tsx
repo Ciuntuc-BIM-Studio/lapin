@@ -35,6 +35,7 @@ import { xy } from '../../platform/vec';
 import { GridDialog, GridSection } from './GridDialog';
 import { RenumberAxesDialog } from './RenumberAxesDialog';
 import './axisLabelEdit';
+import { withEndsTogether } from './axisEnds';
 import { TagByCategoryDialog } from './TagByCategoryDialog';
 import { DimensionRulesDialog } from './DimensionRulesDialog';
 import { drawableElement } from '../core/shopDrawing';
@@ -1113,13 +1114,15 @@ function textBoxGrips(node: NodeDto, view?: GripView): Grip[] {
 
 const annotationGrips = (node: NodeDto, view?: GripView): Grip[] => [...draftGrips(node), ...originGrips(node), ...leaderGrips(node), ...textBoxGrips(node, view), ...dimensionGrips(node, view), ...tagGrips(node, view), ...tableGrips(node, view), ...keyGrips(node, view)];
 
-/** A grid's axes: each axis's ends and middle (keys "<tag>:start"…), shown when that axis is selected (grid#tag). */
+/** A grid's axes: each axis's ends and middle (keys "<tag>:start"…), shown when that axis is selected (grid#tag); Shift-dragging an end moves every end lined up with it. */
 function gridGrips(node: NodeDto): Grip[] {
   const axes = (node.props.axes as { tag: string; a: number[]; b: number[] }[] | undefined) ?? [];
   return axes.flatMap((ax) => {
     const a = pt(ax.a), b = pt(ax.b);
     if (!a || !b) return [];
-    return axisGrips(a, b, (s, e) => ({ command: 'drafting.updateAxis', args: { gridId: node.id, tag: ax.tag, x1: s.x, y1: s.y, x2: e.x, y2: e.y } })).map((g) => ({ ...g, key: `${ax.tag}:${g.key}` }));
+    // Shift on an end: every axis end lined up with it moves too (forum topic 421 §5a).
+    const own = axisGrips(a, b, (s, e) => ({ command: 'drafting.updateAxis', args: { gridId: node.id, tag: ax.tag, x1: s.x, y1: s.y, x2: e.x, y2: e.y } }));
+    return withEndsTogether(own, node.id, ax.tag, () => useUi.getState().selected).map((g) => ({ ...g, key: `${ax.tag}:${g.key}` }));
   });
 }
 const gridRefs = (node: NodeDto): RefLine[] => ((node.props.axes as { tag: string; a: number[]; b: number[] }[] | undefined) ?? [])

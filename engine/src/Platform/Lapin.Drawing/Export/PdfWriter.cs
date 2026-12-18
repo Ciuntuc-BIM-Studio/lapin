@@ -22,10 +22,18 @@ public static class PdfWriter
 
     /// <summary>
     /// The pages; <paramref name="image"/> gives a picture's file (PNG or JPEG) by its id, and a picture without one is left out;
-    /// <paramref name="info"/>, the document's title and author in its Info and its bookmarks (a document's headings), none when null.
+    /// <paramref name="info"/>, the document's title and author in its Info and its bookmarks (a document's headings), none when null;
+    /// <paramref name="svg"/> gives a picture's SVG by its id (decision 3875): one it can draw is printed as vectors
+    /// instead of its raster (<see cref="Svg.SvgPens"/>).
     /// </summary>
-    public static byte[] Write(IReadOnlyList<PaperPage> pages, Func<string, byte[]?>? image = null, PdfInfo? info = null)
+    public static byte[] Write(IReadOnlyList<PaperPage> pages, Func<string, byte[]?>? image = null, PdfInfo? info = null, Func<string, string?>? svg = null)
     {
+        if (svg != null)
+        {
+            var drawn = new HashSet<string>();
+            pages = [.. pages.Select(p => { var (e, d) = Svg.SvgPens.Expand(p, svg); drawn.UnionWith(d); return e; })];
+            if (drawn.Count > 0 && image != null) { var raster = image; image = id => drawn.Contains(id) ? null : raster(id); }
+        }
         var pictures = new List<Raster>();
         var index = new Dictionary<string, int>();
         var alphas = new List<double>();

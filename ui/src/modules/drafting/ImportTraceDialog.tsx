@@ -1,5 +1,5 @@
 /**
- * A PDF or a picture into the view in front, to trace over (a tester's wish, #89, decision 371). A PDF: which page, the scale
+ * A PDF or a picture (PNG, JPEG, SVG) into the view in front, to trace over (a tester's wish, #89, decision 371). A PDF: which page, the scale
  * its drawing was made to (1:N), whether its lines come in as drafting and its pictures as images, where its corner lands;
  * the whole as one group named after the file. A picture: how wide it lies (its height by its pixels), where; it is scaled
  * true afterwards with Scale image (two points and the distance between them).
@@ -9,7 +9,8 @@ import { backdropClose } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
-import { traceFile } from '../../engine/files';
+import { svgImageArgs, traceFile } from '../../engine/files';
+import { isSvgName } from '../../engine/svgRaster';
 import { execute, query, useSession } from '../../engine/session';
 import { frontView } from '../../viewport/frontView';
 import { zoomHost } from '../../viewport/zoom';
@@ -69,7 +70,11 @@ export function ImportTraceDialog() {
         made = r.groupId;
         if (made) useUi.setState({ selected: [made], selection: made });
       } else {
-        const r = await execute('drafting.placeImage', { ...file, viewId, width: num(width, 10), at: where, opacity: num(opacity, 0.5) }) as { id?: string } | null;
+        // An SVG (decision 3875): its picture made at print resolution for its width on paper at the view's scale.
+        const w = num(width, 10);
+        const scaleN = typeof view?.props.scale === 'number' && view.props.scale > 0 ? view.props.scale : 100;
+        const args = isSvgName(file.name) ? await svgImageArgs(file, (w * 1000) / scaleN) : file;
+        const r = await execute('drafting.placeImage', { ...args, viewId, width: w, at: where, opacity: num(opacity, 0.5) }) as { id?: string } | null;
         if (!r?.id) return;
         made = r.id;
         useUi.setState({ selected: [made], selection: made });
@@ -81,7 +86,7 @@ export function ImportTraceDialog() {
         if (!zoomHost()?.fitSelection()) zoomHost()?.fitAll();
         if (made && scaleNow) startScaleImage(made);
       }, 300);
-    } finally { setBusy(false); }
+    } catch (e) { notify(e instanceof Error ? e.message : String(e)); } finally { setBusy(false); }
   };
   const size = pages?.[page - 1];
   return (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg } from './drawingOptions';
+import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, SLOPE_NOTATIONS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg, slopeNotationArg } from './drawingOptions';
 
 describe('drawing options in the drafting standards', () => {
   it('offers the usual scales for floors\' slope marks, 1:50 the default kept as none', () => {
@@ -47,5 +47,10 @@ describe('the follow-ups\' words', async () => {
   });
   it('translate the two drafting options in every language', () => {
     for (const { id } of LANGUAGES) if (id !== 'en') for (const w of ['Floor slope marks', 'Project language (drawings)', 'at 1:50 and larger', 'at every scale']) expect(translate(w, id), `${id} ${w}`).not.toBeNull();
+  });
+  it('offers the engine\'s roof pitch notations, degrees first and kept as none (decision 3867)', () => {
+    expect(SLOPE_NOTATIONS.map((c) => c.value)).toEqual(['deg', 'percent', 'ratio', 'in12', 'deg-percent']);
+    expect(slopeNotationArg('deg')).toBeNull();
+    expect(slopeNotationArg('ratio')).toBe('ratio');
   });
 });

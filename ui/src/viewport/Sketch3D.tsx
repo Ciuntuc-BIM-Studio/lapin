@@ -26,6 +26,7 @@ import { useCamera, type Vec3 } from './camera';
 import { useAxisDrag } from './axisDrag';
 import { frameOf } from './faceSketch';
 import { formatLength, parseLength } from './liveInput';
+import { unit } from '../engine/unitsStore';
 import { levelFrame, rayOnPlane, toPlane, toWorld, workPlaneView, type WorkFrame } from './workPlane';
 import { startCommand, useCad } from './cad/session';
 import { useDisplay } from '../app/display';
@@ -46,7 +47,8 @@ type Pt = { x: number; y: number };
 /** SketchUp's one-letter shortcuts (View → the Studio tab's SketchUp shortcuts): the tool each starts in the 3D view. */
 /** The tool a SketchUp key starts, unless a value waits for that key (a digit, 'r' to begin a radius, a unit's letter): decision 378. */
 export function sketchupKeyFor(key: string, valueText: string | null): string | undefined {
-  if (valueText != null && valueKey(valueText, key)) return undefined;
+  // In feet and inches a mixed number's space (5 3/8) is the value's, not Select's (forum topic 547).
+  if (valueText != null && valueKey(valueText, key, unit() === 'ft-in' || unit() === 'in')) return undefined;
   return SKETCHUP_KEYS[key === ' ' ? ' ' : key.toUpperCase()];
 }
 

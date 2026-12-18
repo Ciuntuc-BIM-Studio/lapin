@@ -128,3 +128,23 @@ describe('cropCorners', () => {
     expect(c[1].y).toBeCloseTo(-1);
   });
 });
+
+import { lockedView, noteLockSource, resetLockSource } from './zoom';
+describe('lock view between plans (forum topic 561)', () => {
+  const v = { cx: 12, cy: 7, scale: 80 };
+  it('opens the next plan where the last one was, only when the switch is on', () => {
+    resetLockSource();
+    expect(lockedView(true, 'plan:a', [])).toBeNull();
+    noteLockSource('plan:a', v, []);
+    expect(lockedView(true, 'plan:b', [])).toEqual(v);
+    expect(lockedView(false, 'plan:b', [])).toBeNull();
+    expect(lockedView(true, 'plan:a', [])).toBeNull();
+  });
+  it('lets an opted-out plan keep its own view and not hand its view on', () => {
+    resetLockSource();
+    noteLockSource('plan:a', v, []);
+    expect(lockedView(true, 'plan:d', ['plan:d'])).toBeNull();
+    noteLockSource('plan:d', { cx: 1, cy: 1, scale: 900 }, ['plan:d']);
+    expect(lockedView(true, 'plan:b', ['plan:d'])).toEqual(v);
+  });
+});

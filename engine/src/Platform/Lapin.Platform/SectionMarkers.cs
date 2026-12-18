@@ -115,6 +115,10 @@ public static class SectionMarkers
             // its whole marker from the side, wherever its own plane lies.
             if (spanned && pieces.Count == 1 && c.Kind == "elevation") spanned = false;
             var mk = new ViewMark(v.Id);
+            // Its mark moved in this view (forum topic 552, decision 3871): its line drawn longer or shorter at either
+            // end, its head moved off the top end with a fine leader back; the section cuts the same.
+            var moved = HeadsIn(c.View, v.Id);
+            var traces = new JsonArray();
             foreach (var piece in pieces)
             {
                 var along = (piece.B - piece.A) * (1 / piece.Length);
@@ -126,21 +130,50 @@ public static class SectionMarkers
                     if (fx1 - fx0 < 1e-6 || Views.PlaneCut(view, plane, fx0, fx1, y0, y1) is not var (a, b)) continue;
                     if (spanned && Clip(view, piece, a, b) is var (ca, cb)) (a, b) = (ca, cb);
                     else if (spanned) continue;
-                    mk.Line(a, b, "SECTION", Pens.Default.Hatch, "#333333", LineStyles.DashOf("dashed"));
                     // The arrow at the end that lies up (or to the right), across the trace the way the section looks; the name past its tip.
-                    var top = b.Y > a.Y + 1e-9 || (Math.Abs(b.Y - a.Y) <= 1e-9 && b.X >= a.X) ? b : a;
+                    var (top, bottom) = b.Y > a.Y + 1e-9 || (Math.Abs(b.Y - a.Y) <= 1e-9 && b.X >= a.X) ? (b, a) : (a, b);
+                    var run = top - bottom;
+                    var up = run.Length > 1e-9 ? run * (1 / run.Length) : new Vec2(0, 1);
+                    // Shortened, never below a tenth of the scale (10 cm at 1:100), nor turned over.
+                    var least = Math.Min(0.1 * k, run.Length);
+                    var bottomBy = moved.Bottom < 0 ? Math.Max(moved.Bottom, least - run.Length) : moved.Bottom;
+                    var topBy = moved.Top < 0 ? Math.Max(moved.Top, least - run.Length - bottomBy) : moved.Top;
+                    (top, bottom) = (top + up * topBy, bottom - up * bottomBy);
+                    mk.Line(bottom, top, "SECTION", Pens.Default.Hatch, "#333333", LineStyles.DashOf("dashed"));
+                    var foot = top + moved.Head;
+                    if (moved.Head.Length > 1e-9) mk.Line(top, foot, "SECTION", Pens.Default.Hatch, "#333333");
                     var dir = new Vec2(Vec3.Dot(look3, view.Right), Vec3.Dot(look3, view.Up)).Normalized();
-                    var tip = top + dir * arrow;
-                    mk.Line(top, tip, "SECTION", Pens.Default.Seen, "#333333")
+                    var tip = foot + dir * arrow;
+                    traces.Add((JsonNode)new JsonObject
+                    {
+                        ["top"] = Pt(top), ["bottom"] = Pt(bottom), ["up"] = Pt(up), ["tip"] = Pt(tip),
+                        ["topBy"] = Math.Round(moved.Top, 6), ["bottomBy"] = Math.Round(moved.Bottom, 6), ["head"] = Pt(moved.Head),
+                    });
+                    mk.Line(foot, tip, "SECTION", Pens.Default.Seen, "#333333")
                       .Line(tip, tip - dir * head + dir.Perp * (head * 0.5), "SECTION", Pens.Default.Seen, "#333333")
                       .Line(tip, tip - dir * head - dir.Perp * (head * 0.5), "SECTION", Pens.Default.Seen, "#333333")
                       .Text(new PenText(tip + dir * (0.35 * u), SymbolSlots.MarkerText(v), textHeight, Anchor: dir.X < -0.5 ? "end" : "start", Baseline: "middle", Font: text.Font), "#333333");
-                    mk.Snaps.AddRange([a, b]);
+                    mk.Snaps.AddRange([bottom, top]);
                 }
             }
+            if (traces.Count > 0) mk.Data = new JsonObject { ["traces"] = traces };
             if (mk.Lines.Count > 0) yield return mk;
         }
     }
+
+    /// <summary>
+    /// How a section's mark is moved in a view that draws it (forum topic 552, decision 3871), kept on that view
+    /// (<c>markHeads: {"&lt;section id&gt;": {top, bottom, head: [dx, dy]}}</c>, drawing metres): its line longer (+) or shorter
+    /// (−) at the top and the bottom, its head off the top end. Nothing kept: drawn as before.
+    /// </summary>
+    public const string HeadsKey = "markHeads";
+
+    public static (double Top, double Bottom, Vec2 Head) HeadsIn(Entity view, string sectionId) =>
+        (view.Attrs[HeadsKey] as JsonObject)?[sectionId] is JsonObject o
+            ? (Json.Number(o["top"]) ?? 0, Json.Number(o["bottom"]) ?? 0, o["head"] is JsonArray { Count: >= 2 } h ? Args.PointOf(h) : default)
+            : (0, 0, default);
+
+    static JsonArray Pt(Vec2 p) => new(Math.Round(p.X, 6), Math.Round(p.Y, 6));
 
     /// <summary>The trace held between the piece's ends (its stations 0..length along it); null when it lies wholly past one.</summary>
     static (Vec2 A, Vec2 B)? Clip(WorkPlane view, SectionPaths.Piece piece, Vec2 a, Vec2 b)
@@ -187,6 +220,43 @@ public static class SectionMarkers
             if (shownIn == "views" && only.Count > 0) attrs[ViewsKey] = new JsonArray(only.Order(StringComparer.Ordinal).Select(i => (JsonNode)i).ToArray());
             else attrs.Remove(ViewsKey);
             ctx.Replace(s.With(attrs: attrs));
+            return null;
+        });
+
+        // Another section's mark moved in this section or elevation (forum topic 552, decision 3871): {viewId,
+        // sectionId, top?: m, bottom?: m (the line longer or shorter there), head?: [dx, dy] (the head off the top end)}, each
+        // null for back as drawn. Only the mark moves, never the section's cut. One undo step.
+        r.Command("view.moveTraceMark", "Move section mark in view", (ctx, a) =>
+        {
+            var v = ctx.Model.Get((string?)a["viewId"] ?? "") is { Class: Views.Class } w && w.Str("kind") is "section" or "elevation"
+                ? w : throw new CommandException("A section's mark is moved this way in a section or an elevation; in a plan, drag its head.");
+            var s = ctx.Model.Get((string?)a["sectionId"] ?? "") is { Class: Views.Class } x && x.Str("kind") == "section" && x.Id != v.Id ? x : throw new CommandException("Not another section.");
+            var all = v.Attrs[HeadsKey]?.DeepClone() as JsonObject ?? new JsonObject();
+            var o = all[s.Id]?.DeepClone() as JsonObject ?? new JsonObject();
+            var any = false;
+            foreach (var key in new[] { "top", "bottom" })
+            {
+                if (!a.ContainsKey(key)) continue;
+                any = true;
+                if (a[key] == null) o.Remove(key);
+                else if (Json.Number(a[key]) is { } d && double.IsFinite(d)) { if (Math.Abs(d) > 1e-9) o[key] = Math.Round(d, 6); else o.Remove(key); }
+                else throw new CommandException($"How much longer at the {key}, in metres.");
+            }
+            if (a.ContainsKey("head"))
+            {
+                any = true;
+                if (a["head"] is JsonArray { Count: >= 2 } h && Json.Number(h[0]) is { } dx && Json.Number(h[1]) is { } dy && double.IsFinite(dx) && double.IsFinite(dy))
+                {
+                    if (Math.Abs(dx) > 1e-9 || Math.Abs(dy) > 1e-9) o["head"] = new JsonArray(Math.Round(dx, 6), Math.Round(dy, 6)); else o.Remove("head");
+                }
+                else if (a["head"] == null) o.Remove("head");
+                else throw new CommandException("A head's offset is [dx, dy].");
+            }
+            if (!any) throw new CommandException("Say what moves: top, bottom or head.");
+            if (o.Count > 0) all[s.Id] = o; else all.Remove(s.Id);
+            var attrs = v.CloneAttrs();
+            if (all.Count > 0) attrs[HeadsKey] = all; else attrs.Remove(HeadsKey);
+            ctx.Replace(v.With(attrs: attrs));
             return null;
         });
 

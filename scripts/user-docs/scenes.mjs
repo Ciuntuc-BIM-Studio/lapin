@@ -23865,7 +23865,7 @@ export const scenes = [
       await t.wait(400);
       await t.shot('rules-combinations', { of: '[data-dialog=rules]', pad: 8 });
       await page.locator('[data-rules-section=notation]').click();
-      await t.until(async () => (await page.locator('[data-testid=rules-notation] tbody tr').count()) === 2, 'the pack\'s notation is listed');
+      await t.until(async () => (await page.locator('[data-testid=rules-notation-rebar-symbol]').count()) === 1 && (await page.locator('[data-testid=rules-notation-rebar-symbol]').inputValue()) === 'DB', 'the pack\'s notation is shown, its texts editable');
       await t.wait(300);
       await t.shot('rules-notation', { of: '[data-dialog=rules]', pad: 8 });
       await t.ui({ dialog: null });

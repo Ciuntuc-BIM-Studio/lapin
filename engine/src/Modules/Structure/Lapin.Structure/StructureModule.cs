@@ -185,6 +185,11 @@ public sealed class StructureModule : ILapinModule
             var type = Place.TypeFor(ctx, a, IfcClass.BeamType, () => Beams.DefaultType(ctx));
             var attrs = new JsonObject { ["start"] = Place.Json2(s), ["end"] = Place.Json2(e), ["topOffset"] = Json.Number(a["topOffset"]) ?? 0 };
             // A sloped beam (decision 3778): its end's top offset, or the two ends' heights in the model (z1, z2) as offsets on its storey.
+            // catalogue topOffset: the start's height as an offset from the top of the storey (metres; 0 by default).
+            // catalogue topOffsetEnd: the end's height as an offset from the top of the storey (metres); left out, the beam is level.
+            // catalogue z1: the start's height in the model (metres), in place of topOffset; on the reference line (insertion).
+            // catalogue z2: the end's height in the model (metres), in place of topOffsetEnd.
+            // catalogue insertion: the section's line the heights give: "top" (default), "center" or "bottom".
             var reference = storey.Num("elevation") + storey.Num("height", 3);
             if (Json.Number(a["z1"]) is { } z1) attrs["topOffset"] = Math.Round(z1 - reference, 9);
             var end = Json.Number(a["z2"]) is { } z2 ? Math.Round(z2 - reference, 9) : Json.Number(a["topOffsetEnd"]);
@@ -208,6 +213,7 @@ public sealed class StructureModule : ILapinModule
         // beam from its start's and its length in plan; 0 or none: level again. Several beams, one step.
         r.Command("setBeamSlope", "Beam slope", (ctx, a) =>
         {
+            // catalogue slope: rise over run from the start to the end (0.25 is 25 %; negative falls; 0 makes the beam level), the start's height kept.
             var ids = Args.Ids(a);
             if (ids.Count == 0) throw new CommandException("Select the beams to slope.");
             var slope = Json.Number(a["slope"]) ?? 0;
@@ -221,6 +227,38 @@ public sealed class StructureModule : ILapinModule
                 {
                     if (Math.Abs(e.Num(PathCurve.Key)) > 1e-9) throw new CommandException("A curved beam cannot slope yet: give its ends one top.");
                     attrs[Beams.TopEndKey] = Math.Round(e.Num("topOffset") + slope * (Joins.End(e) - Joins.Start(e)).Length, 9);
+                }
+                ctx.Replace(e.With(attrs: attrs));
+            }
+            return null;
+        });
+
+        // A beam's two end heights at once (forum topic 556): the start's and the end's, as heights in the model (z1, z2) or as
+        // offsets from the top of its storey (topOffset, topOffsetEnd), on the line its reference line names; what is not given
+        // stays. Ends at one height make it level. Several beams, one step.
+        r.Command("setBeamEnds", "Beam end heights", (ctx, a) =>
+        {
+            // catalogue z1: the start's height in the model (metres), on the beam's reference line (its top unless insertion says center or bottom).
+            // catalogue z2: the end's height in the model (metres), as z1.
+            // catalogue topOffset: the start's height as an offset from the top of the beam's storey (metres).
+            // catalogue topOffsetEnd: the end's height as an offset from the top of the beam's storey (metres).
+            var ids = Args.Ids(a);
+            if (ids.Count == 0) throw new CommandException("Select the beams whose ends to set.");
+            if (a["z1"] == null && a["z2"] == null && a["topOffset"] == null && a["topOffsetEnd"] == null)
+                throw new CommandException("Give the start's or the end's height: z1, z2 (in the model) or topOffset, topOffsetEnd (from the top of the storey).");
+            foreach (var id in ids)
+            {
+                var e = ctx.Model.Get(id) is { Class: IfcClass.Beam } x ? x : throw new CommandException("Only beams have end heights.");
+                var reference = Place.Elevation(ctx.Model, e) + Place.StoreyHeight(ctx.Model, e);
+                var start = Json.Number(a["z1"]) is { } z1 ? Math.Round(z1 - reference, 9) : Json.Number(a["topOffset"]) ?? e.Num("topOffset");
+                var end = Json.Number(a["z2"]) is { } z2 ? Math.Round(z2 - reference, 9) : Json.Number(a["topOffsetEnd"]) ?? e.NumOrNull(Beams.TopEndKey) ?? e.Num("topOffset");
+                var attrs = e.CloneAttrs();
+                attrs["topOffset"] = start;
+                if (Math.Abs(end - start) <= 1e-9) attrs.Remove(Beams.TopEndKey);
+                else
+                {
+                    if (Math.Abs(e.Num(PathCurve.Key)) > 1e-9) throw new CommandException("A curved beam cannot slope yet: give its ends one top.");
+                    attrs[Beams.TopEndKey] = end;
                 }
                 ctx.Replace(e.With(attrs: attrs));
             }

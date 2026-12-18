@@ -132,3 +132,36 @@ describe('imperial scales, areas and volumes (in-app report #229, decision 1131)
     expect(volumeText(1.5)).toBe('1.500 m³');
   });
 });
+
+describe('imperial fractions as typed (forum topic 547)', () => {
+  const IN = 0.0254;
+  it('reads feet and inches with fractions in their common forms', () => {
+    expect(parseLength("5'-6 1/2\"", 'ft-in')).toBeCloseTo(66.5 * IN, 9);
+    expect(parseLength("5' 6-1/2\"", 'ft-in')).toBeCloseTo(66.5 * IN, 9);
+    expect(parseLength("5'-6-1/2\"", 'ft-in')).toBeCloseTo(66.5 * IN, 9);
+    expect(parseLength("3'-4 1/2\"", 'ft-in')).toBeCloseTo(40.5 * IN, 9);
+    expect(parseLength('6 1/2"', 'ft-in')).toBeCloseTo(6.5 * IN, 9);
+    expect(parseLength('6-1/2"', 'ft-in')).toBeCloseTo(6.5 * IN, 9);
+    expect(parseLength('1/2"', 'ft-in')).toBeCloseTo(0.5 * IN, 9);
+    expect(parseLength('9/16"', 'ft-in')).toBeCloseTo(9 / 16 * IN, 9);
+    expect(parseLength("5'6.5\"", 'ft-in')).toBeCloseTo(66.5 * IN, 9);
+    expect(parseLength("5'-1/2\"", 'ft-in')).toBeCloseTo(60.5 * IN, 9);
+    expect(parseLength('-6 1/2"', 'ft-in')).toBeCloseTo(-6.5 * IN, 9);
+  });
+  it('reads a fraction with no mark in the project unit: feet in feet and inches, inches in inches', () => {
+    expect(parseLength('5 3/8', 'in')).toBeCloseTo(5.375 * IN, 9);
+    expect(parseLength('5-3/8', 'in')).toBeCloseTo(5.375 * IN, 9);
+    expect(parseLength('1/2', 'in')).toBeCloseTo(0.5 * IN, 9);
+    expect(parseLength('1/2', 'ft-in')).toBeCloseTo(6 * IN, 9);
+    expect(parseLength('5 3/8in', 'ft-in')).toBeCloseTo(5.375 * IN, 9);
+    expect(parseLength('2 1/2ft', 'in')).toBeCloseTo(30 * IN, 9);
+    expect(parseLength('10 1/2+1/2', 'in')).toBeCloseTo(11 * IN, 9);
+    expect(parseLength('5.5', 'ft-in')).toBeCloseTo(66 * IN, 9);
+  });
+  it('refuses what is not a fraction, and keeps metric as it was', () => {
+    for (const bad of ['1/0', '1/', '/2', '1//2', '1/2/3']) expect(parseLength(bad, 'in'), bad).toBeNull();
+    expect(parseLength('24 00', 'mm')).toBeCloseTo(2.4, 9);
+    expect(parseLength('3000 - 250', 'mm')).toBeCloseTo(2.75, 9);
+    expect(parseLength('2400', 'mm')).toBeCloseTo(2.4, 9);
+  });
+});
