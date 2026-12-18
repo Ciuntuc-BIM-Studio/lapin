@@ -177,6 +177,21 @@ public static class ShellGroups
     }
 
     /// <summary>
+    /// A notebook run again (decision 3895): what a shell builds (its elements, their outdoor parts, its group) and a built shell itself
+    /// are the shell's, never a cell's outputs to delete and make again. A re-run leaves them in place, the cell that gets the shell by
+    /// name (<c>lapin.shell.get</c>, else <c>create</c>) finds it, and its build updates the house with the same GlobalIds. A shell not
+    /// built yet is replaced as any cell's output.
+    /// </summary>
+    public sealed class Outputs : IScriptOutputOwner
+    {
+        public bool Owns(IModelView m, Entity e) =>
+            ShellOf(e) != null || IsShellGroup(e) || (e.Class == ShellModel.Class && e.Attrs["built"] != null)
+            || (e.Str(OutdoorSpaces.OfKey) is { } space && m.Get(space) is { } s && ShellOf(s) != null)
+            // An opening comes with its host and its door or window: one of the house's is the shell's too (deleted, it would take them).
+            || (e.Class == IfcClass.OpeningElement && m.RelationsOf(e.Id).Any(r => r.Related.Prepend(r.Relating).Any(x => x != e.Id && m.Get(x) is { } o && ShellOf(o) != null)));
+    }
+
+    /// <summary>
     /// The built house is the shell's (docs/plan-shell-simple.md §2.2, decision 3841): after every command, in its undo step, a
     /// change or a delete of an element a guarded shell built is refused when the command was aimed at it (its id is among the
     /// command's arguments) and the shell's own build did not make it. What follows from another edit (a neighbour's join, a room
