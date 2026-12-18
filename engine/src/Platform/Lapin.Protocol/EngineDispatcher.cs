@@ -821,6 +821,9 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// <summary>The most elements quantities.many answers in one call (the assistant asks in parts of 2000).</summary>
     public const int MaxQuantityIds = 5000;
 
+    /// <summary>The most steps one doc.undo or doc.redo takes (its count).</summary>
+    public const int MaxStepCount = 10_000;
+
     /// <summary>The library files a firm's folder may hold (docs/plan-user-extensibility.md §4.2), by extension.</summary>
     public static readonly string[] LibraryKinds = ["lapinsymbols", "lapintypes", "lapinstandards", "lapinrules", "lapinbarshapes", "lapinparams", "lapinmapping", "lapinfamily", "lapinpart", "lapinlib", "lapintitleblock", "lapinprofiles", "lapinprices", "lapinschedule", "lapinaliases", "lapinpanels", "pat", "lin"];
 
@@ -858,7 +861,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         {
             // mesh.formats: which 3D formats this engine writes (docs/plan-render-bridge.md R4), a list of names and options, nothing of the host's.
             // project.exportSelection (WBLOCK, decision 1212): as the IFC export, its bytes only (a `path` is refused above); its suggested name is the host's (it names a folder).
-            case "session.info" or "session.memory" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
+            // doc.history: the guest's own undo and redo steps by name (decision PLACEHOLDER-UNDOHIST); doc.undoLimit stays the host's.
+            case "session.info" or "session.memory" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.history" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
                 or "project.versions" or "project.compareVersions"
                 or "export.pdf" or "export.dxf" or "export.publish" or "project.exportIfc" or "project.exportSelection" or "project.exportStep" or "project.exportMesh" or "project.exportSurvey" or "project.exportHtml" or "project.htmlPlan":
                 return null;
@@ -1058,6 +1062,20 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         string FurnitureId() => (string?)p["id"] ?? throw new CommandException("Which furniture?");
         string PathParam() => HostFiles.Check((string?)p["path"] ?? throw new CommandException("The file's path is missing."));
         int Number() => p["number"] is JsonValue nv && nv.TryGetValue<int>(out var n) ? n : throw new CommandException("Which version?");
+        int StepCount() => p["count"] is JsonValue cv && cv.TryGetValue<int>(out var c) && c > 1 ? Math.Min(c, MaxStepCount) : 1;
+        JsonObject UndoHistory()
+        {
+            var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m > 0 ? m : 100;
+            var undo = session.History.UndoStepsOf(session.Author);
+            var redo = session.History.RedoStepsOf(session.Author);
+            static JsonArray Steps(IReadOnlyList<Transaction> steps, int max) =>
+                [.. steps.Take(max).Select(t => (JsonNode)new JsonObject { ["label"] = t.Label, ["at"] = t.At.ToString("O") })];
+            return new JsonObject
+            {
+                ["undo"] = Steps(undo, max), ["redo"] = Steps(redo, max),
+                ["undoCount"] = undo.Count, ["redoCount"] = redo.Count, ["limit"] = session.History.Limit,
+            };
+        }
 
         switch (method)
         {
@@ -1101,8 +1119,15 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "doc.cell": session.MarkCell((string?)p["cell"]); return (new JsonObject { ["cell"] = (string?)p["cell"] }, null);
             case "doc.commit": return (null, session.Commit());
             case "doc.rollback": return (null, session.Rollback());
-            case "doc.undo": return (null, session.Undo(session.Author));
-            case "doc.redo": return (null, session.Redo(session.Author));
+            // {count}: that many steps in one go (the Undo and Redo lists, forum topic 555, decision PLACEHOLDER-UNDOHIST); none, one, as always.
+            case "doc.undo": return (null, session.Undo(session.Author, StepCount()));
+            case "doc.redo": return (null, session.Redo(session.Author, StepCount()));
+            // The caller's own undo and redo steps by name, most recent first ({max}, default 100): {undo: [{label, at}], redo, undoCount, redoCount, limit}.
+            case "doc.history": return (UndoHistory(), null);
+            // How many steps undo keeps (Preferences → General → Undo; 0: every one, the default): {limit} sets it; the host's alone.
+            case "doc.undoLimit":
+                if (p["limit"] is JsonValue lv) session.History.Limit = lv.TryGetValue<int>(out var limit) && limit >= 0 ? limit : throw new CommandException("The limit is a whole number of steps, 0 for none.");
+                return (new JsonObject { ["limit"] = session.History.Limit }, null);
             case "doc.query":
                 return (session.Query((string?)p["name"] ?? throw new CommandException("The query is missing."), p["args"] as JsonObject ?? [])?.DeepClone(), null);
             case "view.caps": return (session.Caps(ClipPlanes(p["planes"]), drawing: (string?)p["style"] == "drawing", scale: Json.Number(p["scale"]) is { } sc && sc > 0 ? sc : 50, layers: ViewStyles.LayersOf(p["layers"]), fine: p["fine"] is JsonValue fv && fv.TryGetValue<bool>(out var fb) && fb,

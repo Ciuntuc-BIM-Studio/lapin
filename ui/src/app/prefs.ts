@@ -186,6 +186,11 @@ export interface Prefs {
    */
   autosaveMinutes: number;
   /**
+   * How many steps undo keeps (forum topic 555, decision PLACEHOLDER-UNDOHIST): past it the oldest are dropped from the engine's
+   * history and their memory freed; 0, every step (the default, as before). Sent to this computer's engine, never a host's.
+   */
+  undoSteps: number;
+  /**
    * A level moved (its elevation or height typed, its mark moved in a section or an elevation) reviewed in 3D before it is made
    * (forum topic 404, viewport/impactReview.ts): `auto` when it would remove something, leave a problem or reshape many elements;
    * `always` whenever it touches anything; `off` never.
@@ -211,6 +216,8 @@ export const INTERFACE_STYLE_IDS = ['beginner', 'revit', 'autocad', 'sketchup'] 
 export type InterfaceStyleId = (typeof INTERFACE_STYLE_IDS)[number];
 /** The intervals Autosave offers, minutes (0: off). */
 export const AUTOSAVE_MINUTES: readonly number[] = [0, 5, 10, 15, 30];
+/** The undo step limits Preferences offers (0: every step, the default). */
+export const UNDO_STEPS: readonly number[] = [0, 20, 50, 100, 200, 500, 1000];
 
 /** The extras the Flow preset turns on, in the order Preferences shows them (tactile sounds and the role's quick tools stay their own choice). */
 export const FLOW_EXTRAS = ['viewCube', 'selectionToolbar', 'healthRadar', 'microTips', 'quickWalkSplit', 'keycapHints', 'ghostPreview', 'xrayPeek', 'scrubFields', 'roleCards', 'precisionTools'] as const;
@@ -266,6 +273,7 @@ export const DEFAULT_PREFS: Prefs = {
   shareRelay: null,
   shareLanPort: 47830,
   autosaveMinutes: 0,
+  undoSteps: 0,
   reviewLevelMoves: 'auto',
   uiTextSize: UI_TEXT_DEFAULT,
 };
@@ -352,6 +360,7 @@ export function readPrefs(stored: unknown): Prefs {
     shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),
+    undoSteps: pick(o.undoSteps, UNDO_STEPS, d.undoSteps),
     reviewLevelMoves: pick(o.reviewLevelMoves, REVIEW_MODES, d.reviewLevelMoves),
     uiTextSize: clampUiTextSize(o.uiTextSize),
     openingAlong: {

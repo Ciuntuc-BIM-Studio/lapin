@@ -49,6 +49,10 @@ Uneltele mari ale panglicii își arată literele de la tastatură cât ții ap�
 
 În orice mod, bara de sus păstrează **Anulează** și **Refă** la capătul din dreapta: cu numele lor în Confortabil, ca două săgeți în Compact și Concentrare (<kbd>Ctrl</kbd> <kbd>Z</kbd> și <kbd>Ctrl</kbd> <kbd>Y</kbd>; indicația lor spune ce anulează).
 
+**Istoricul anulărilor.** Săgeata mică de lângă **Anulează** listează după nume pașii pe care îi poți anula, cel mai recent primul (*Redenumire*, *Perete*, *Mutare*…); săgeata de lângă **Refă** îi listează pe cei pe care îi poți reface. Ține mouse-ul pe un pas și el e marcat împreună cu toți pașii de deasupra lui, iar josul listei spune câți ia un clic; dă clic și sunt toți anulați (sau refăcuți) deodată, ca și cum ai fi apăsat Anulează de atâtea ori. Lista arată ultimii 50 de pași și spune câți mai vechi mai sunt. **Edit → Istoricul anulărilor…** și **Istoricul refacerilor…** deschid aceleași liste. Într-o sesiune partajată fiecare își vede și își anulează doar pașii lui. Cât e deschis un mod de editare cu anularea lui proprie (o schiță, ciorna anvelopei), săgețile sunt ascunse: Anulează ia acolo pașii acelui mod.
+
+Câți pași se păstrează se alege în **Preferințe → General → Anulează → Pași de anulare păstrați**: **Toți (fără limită)** implicit, ca până acum, sau între 20 și 1000. Peste limită pașii cei mai vechi sunt lăsați deoparte și memoria lor e eliberată; schimbările însele rămân în model. O sesiune partajată păstrează toți pașii, oricare ar fi limita.
+
 Sub moduri, fiecare parte se poate alege separat: ribbonul, uneltele rapide (sau deloc: tastele cu cifre merg în continuare), bara uneltelor generale, linia de comandă, HUD-ul, mesajul și câmpurile uneltei, planul-cheie, panourile și înălțimea rândurilor de proprietăți. Când schimbi o parte, alegerea devine **Personalizat**.
 
 Când ribbonul e pe **Se deschide din filă**, acul de lângă file (sau **Fixat deschis** sub **Ribbonul când se deschide**, în același dialog) ține banda deschisă sub file; nefixat, banda se deschide peste vedere dintr-o filă și se închide după o unealtă, la <kbd>Esc</kbd> sau la un clic în afară. **Ribbonul când se deschide** alege și dacă se deschide ca **Doar pictograme** sau **Mare, cu nume**. Cele două se rețin separat de moduri, deci schimbarea modului nu le desface.
@@ -353,7 +357,7 @@ Tema se păstrează: Lapin pornește din nou în cea în care l-ai lăsat. **Fi�
 **Fișier → Preferințe…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>, și în **Vedere → Interfață**) ține setările tale, păstrate pe acest calculator pentru toate proiectele și aplicate pe loc, în opt pagini. O casetă de căutare sus găsește fiecare loc unde apare un cuvânt (scrie *linie* și vezi linia mai groasă a grilei, linia marcajelor de snap, cursorul, conturul editat…); un clic pe un rezultat deschide pagina și luminează setarea. Două grupuri de câmpuri se salvează în proiect, nu pe calculator, și o spun prin **Salvat în proiect**: **Culorile diagramei** și **Punctele proiectului**. Setările proiectului deschis sunt în [Setările proiectului](#setările-proiectului).
 
 
-- **Limbă și proiecte noi**: limba, șablonul de proiect și standardul de materiale de la care pornește Fișier → Nou, standardele de profile oferite de un proiect nou și salvarea automată.
+- **Limbă și proiecte noi**: limba, șablonul de proiect și standardul de materiale de la care pornește Fișier → Nou, standardele de profile oferite de un proiect nou, salvarea automată și câți pași de anulare se păstrează.
 - **Aspect**: tema (luminoasă, întunecată, Clasică, Contrast ridicat sau ca sistemul), vederea 3D și planurile (viewport), **Calitatea afișării…**, **Culorile diagramei**, culorile selecției, conturul editat și mostrele de culoare (mai jos).
 - **Interfață**: **Stilul interfeței…**, **Interfață…** (spațiile de lucru, presetările, barele și laturile panourilor), dacă Proprietățile se deschid singure și extrele Flow.
 - **Tastatură și comenzi**: **Scurtături cu litere (ca în Revit)**, **Scurtături de tastatură…** și, pe lângă ele, **Un clic în afara casetei de introducere o acceptă** (oprit implicit): cu o valoare tastată în caseta de lângă cursor (o lungime, un unghi, o lățime) sau în linia de comandă, un clic stânga în altă parte ia valoarea ca <kbd>Enter</kbd>, iar clicul este consumat, deci nu pune un punct al lui; <kbd>Esc</kbd> sau clic dreapta aruncă în schimb valoarea tastată. Într-un plan sau un desen, clicul pe vedere ia deja o lungime tastată, clicul dând direcția, oricum ar fi setat. Câmpurile din panoul Proprietăți își iau mereu valoarea când dai clic în altă parte.
@@ -392,7 +396,7 @@ O paletă poate fi umplută și dintr-un fișier: o carte de culori (`.acb`, a l
 
 ![Meniul Edit](shots/menu-edit.webp)
 
-- **Edit**: Undo și Redo (cu numele pasului), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo și Redo (cu numele pasului), Undo history… și Redo history…, Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (unde ediția le are), Check și Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), panourile Script și Graphs (unde ediția le are), Customize My tools, Quick tools, Extensions…, Interface… și Keyboard shortcuts….
 

@@ -51,6 +51,10 @@ The ribbon's large tools show their keyboard letters while you hold <kbd>Alt</kb
 
 In every mode the top bar keeps **Undo** and **Redo** at its right end: with their names in Comfortable, as two arrows in Compact and Focus (<kbd>Ctrl</kbd> <kbd>Z</kbd> and <kbd>Ctrl</kbd> <kbd>Y</kbd>; their tooltip says what they undo).
 
+**The undo history.** The small arrow beside **Undo** lists the steps you can undo by name, the most recent first (*Rename*, *Wall*, *Move*…); the arrow beside **Redo** lists the ones you can do again. Point at a step and it is marked with every step above it, and the bottom of the list says how many a click takes; click it and they are all undone (or done again) at once, as if you had pressed Undo that many times. The list shows the latest 50 steps and says how many older ones there are. **Edit → Undo history…** and **Redo history…** open the same lists. In a shared session each person lists and undoes only their own steps. While an edit mode with its own undo is open (a sketch, the shell's draft) the arrows are hidden: Undo there takes that mode's steps.
+
+How many steps are kept is set in **Preferences → General → Undo → Undo steps kept**: **All (no limit)** by default, as before, or 20 to 1000. Past the limit the oldest steps are dropped and the memory they hold is freed; the changes themselves stay in the model. A shared session keeps every step whatever the limit.
+
 Below the modes, each part can be set on its own: the ribbon, the quick tools (or none: the number keys still work), the general tools' rail, the command line, the HUD, the tool's prompt and fields, the key plan, the panels and the height of the property rows. Changing one part makes the choice **Custom**.
 
 When the ribbon is set to **Opens from its tab**, the pin beside the tabs (or **Pinned open** under **Ribbon when it opens** in the same dialog) keeps the band open under the tabs; unpinned, the band opens over the view from a tab and folds after a tool, on <kbd>Esc</kbd> or on a click outside. **Ribbon when it opens** also chooses whether it opens as **Icons only** or **Large with names**. These two are kept apart from the modes, so changing the mode does not undo them.
@@ -355,7 +359,7 @@ The theme is kept: Lapin starts again in the one you left it in. **File → Pref
 **File → Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>, also in **View → Interface**) holds your own settings, kept on this computer for every project and applied at once, in eight pages. A search box at the top finds every place a word appears (type *line* and see the grid's heavier line, the snap markers' line, the cursor, the outline being edited…); a click on a result opens its page and lights the setting. Two groups of fields are saved in the project, not on the computer, and say so with **Saved in the project**: the **Diagram colours** and **The project's points**. The settings of the open project are in [Project settings](#project-settings).
 
 
-- **Language and new projects**: the language, the project template and material standard File → New starts from, the profile standards a new project offers, and autosave.
+- **Language and new projects**: the language, the project template and material standard File → New starts from, the profile standards a new project offers, autosave and how many undo steps are kept.
 - **Appearance**: the theme (light, dark, Classic, High contrast, or as the system), the viewport, **Display quality…**, the **Diagram colours**, the selection colours, the outline being edited and the colour swatches (below).
 - **Interface**: **Interface style…**, **Interface…** (the workspaces, presets, rails and panel sides), whether Properties opens by itself, and the Flow extras.
 - **Keyboard and commands**: **Letter shortcuts (Revit-style)**, **Keyboard shortcuts…** and, besides, **A click outside an input box accepts it** (off by default): with a value typed in the box beside the cursor (a length, an angle, a width) or on the command line, a left click elsewhere takes the value as <kbd>Enter</kbd> does, and that click is used up, so it places no point of its own; <kbd>Esc</kbd> or a right click throws the typed value away instead. In a plan or a drawing the click on the view already takes a typed length, with the click giving the direction, whichever way this is set. Fields in the Properties panel take their value when you click away, always.
@@ -394,7 +398,7 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ![The Edit menu](shots/menu-edit.webp)
 
-- **Edit**: Undo and Redo (with the name of the step), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (where your edition has them), Check and Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the Script and Graphs panels (where your edition has them), Customize My tools, Quick tools, Extensions…, Interface… and Keyboard shortcuts….
 

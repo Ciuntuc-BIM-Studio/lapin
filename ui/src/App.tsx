@@ -5,6 +5,7 @@
  */
 
 import { useDialogLayer } from './shell/Dialog';
+import { UndoHistoryMenu } from './shell/UndoHistoryMenu';
 import { create } from 'zustand';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AppWindow, Bot, Pencil, Box, Columns2, Footprints, Ruler, FolderTree, Layers, ListTree, PanelLeftOpen, PanelRightOpen, Rows2, SlidersHorizontal, Volume2, X } from 'lucide-react';
@@ -645,6 +646,7 @@ function Workspace() {
       <PartBoundary part="Project map" overlay><ProjectMap /></PartBoundary>
       <DockOverlay />
       <StatusBar />
+      <UndoHistoryMenu />
       <TabDragOverlay />
       {Dialog && <PartBoundary part={`Dialog ${open}`} overlay onClose={() => useUi.setState({ dialog: null })} resetKey={open}><Dialog /></PartBoundary>}
       <ScopeNote dialog={open} />

@@ -389,10 +389,81 @@ public sealed class History(ModelStore store)
     public bool CanRedoOf(string author) => NextOf(author) != null;
     public string? UndoLabelOf(string author) => LastOf(author)?.Label;
     public string? RedoLabelOf(string author) => NextOf(author)?.Label;
-    /// <summary>The transactions since the project was opened, oldest first: what the journal writes.</summary>
+    /// <summary>
+    /// The transactions since the project was opened, oldest first (what the journal writes); with a <see cref="Limit"/>, only
+    /// the latest that many while one author edits.
+    /// </summary>
     public IReadOnlyList<Transaction> Done => _undo;
     /// <summary>Changed since the last save (or open).</summary>
-    public bool Dirty => (_undo.Count > 0 ? _undo[^1].Seq : 0) != _savedAt;
+    public bool Dirty => Top != _savedAt;
+
+    /// <summary>The last transaction's sequence number; when every one kept was undone, the last one dropped by the <see cref="Limit"/> (0 when none).</summary>
+    long Top => _undo.Count > 0 ? _undo[^1].Seq : _floor;
+
+    // ------------------------------------------------------------ the steps listed, and how many are kept (decision PLACEHOLDER-UNDOHIST)
+
+    /// <summary>
+    /// The steps <paramref name="author"/>'s undo would take, one after the other, most recent first (forum topic 555, decision
+    /// PLACEHOLDER-UNDOHIST): the first is <see cref="UndoLabelOf"/>'s. In a shared history only their own, not yet undone.
+    /// </summary>
+    public IReadOnlyList<Transaction> UndoStepsOf(string author = Me)
+    {
+        var steps = new List<Transaction>();
+        var solo = Solo(author);
+        for (var i = _undo.Count - 1; i >= 0; i--)
+            if (solo || _undo[i] is { } t && t.Author == author && t.Reverts == null && !_undone.Contains(t.Seq)) steps.Add(_undo[i]);
+        return steps;
+    }
+
+    /// <summary>The steps <paramref name="author"/>'s redo would do again, one after the other, the next first.</summary>
+    public IReadOnlyList<Transaction> RedoStepsOf(string author = Me)
+    {
+        var steps = new List<Transaction>();
+        for (var i = _redo.Count - 1; i >= 0; i--) if (_redo[i].Author == author) steps.Add(_redo[i]);
+        return steps;
+    }
+
+    /// <summary>
+    /// The most steps undo keeps (decision PLACEHOLDER-UNDOHIST, Preferences → General → Undo): past it the oldest are dropped
+    /// from the history (their changes stay in the model, out of undo's reach). 0, the default: every step, as before. Only a
+    /// history one author edits is trimmed: a shared one keeps its log whole (each undoes their own, checked against it).
+    /// </summary>
+    public int Limit
+    {
+        get => _limit;
+        set { _limit = Math.Max(0, value); Trim(); }
+    }
+
+    int _limit;
+    /// <summary>The sequence number of the last transaction dropped by the limit: what <see cref="Dirty"/> compares once every one kept is undone.</summary>
+    long _floor;
+
+    void Trim()
+    {
+        if (_limit <= 0 || _authors.Count > 1) return;
+        var over = _undo.Count - _limit;
+        if (over <= 0) return;
+        _floor = _undo[over - 1].Seq;
+        _undo.RemoveRange(0, over);
+    }
+
+    /// <summary>
+    /// Several transactions done one after the other, as one (each id's state before the first and after the last, in the order
+    /// first touched; what came and went again left out): what a run of undos or redos changed, for its diff.
+    /// </summary>
+    public static Transaction Fold(string label, IEnumerable<Transaction> parts)
+    {
+        var step = new OpenStep(label, Me);
+        foreach (var t in parts) step.Join(t);
+        return new Transaction(0, label, step.Entities, step.Relations, DateTimeOffset.UtcNow);
+    }
+
+    /// <summary><paramref name="t"/>'s changes the other way round, last first: what undoing it does.</summary>
+    public static Transaction Backwards(Transaction t) => t with
+    {
+        Entities = [.. t.Entities.Reverse().Select(c => new Change<Entity>(c.Id, c.After, c.Before, c.Order))],
+        Relations = [.. t.Relations.Reverse().Select(c => new Change<Relation>(c.Id, c.After, c.Before, c.Order))],
+    };
 
     /// <summary>
     /// Runs <paramref name="edit"/> as one transaction; nothing changed means no transaction (null). A throw leaves the model as it was.
@@ -428,6 +499,7 @@ public sealed class History(ModelStore store)
         _authors.Add(t.Author);
         // A new edit ends what its author could redo (and no one else's).
         _redo.RemoveAll(x => x.Author == t.Author);
+        Trim();
     }
 
     // ------------------------------------------------------------ a step held open
@@ -655,6 +727,7 @@ public sealed class History(ModelStore store)
         _open = null;
         Reuse = null;
         _savedAt = 0;
+        _floor = 0;
         _seq = 0;
     }
 
@@ -677,6 +750,7 @@ public sealed class History(ModelStore store)
         else _redo.RemoveAll(x => x.Author == t.Author);
         _undo.Add(t);
         _authors.Add(t.Author);
+        Trim();
         return t;
     }
 
@@ -696,7 +770,7 @@ public sealed class History(ModelStore store)
         return Replay(new Transaction(0, recorded.Label, entities, relations, recorded.At, recorded.Author));
     }
 
-    public void MarkSaved() => _savedAt = _undo.Count > 0 ? _undo[^1].Seq : 0;
+    public void MarkSaved() => _savedAt = Top;
 
     /// <summary>Loads entities and relationships as they were saved: no transaction, no undo step.</summary>
     public void Load(IEnumerable<Entity> entities, IEnumerable<Relation> relations)

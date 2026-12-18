@@ -198,11 +198,14 @@ export async function query<T = unknown>(name: string, args: Record<string, unkn
   try { return await engine.call<T>('doc.query', { name, args }); } catch { return null; }
 }
 
-/** Undo or redo one step: a failure is said the way an edit's is (the session's `error`), never swallowed. */
-async function step(method: 'doc.undo' | 'doc.redo'): Promise<unknown> {
+/**
+ * Undo or redo one step, or `count` of them in one go (the Undo and Redo lists, forum topic 555, decision PLACEHOLDER-UNDOHIST):
+ * a failure is said the way an edit's is (the session's `error`), never swallowed.
+ */
+async function step(method: 'doc.undo' | 'doc.redo', count = 1): Promise<unknown> {
   try {
     const before = editSeq;
-    const result = await engine.call(method);
+    const result = await engine.call(method, count > 1 ? { count } : {});
     editSeq++;
     useSession.setState({ error: null });
     if (method === 'doc.undo') for (const f of [...undoneListeners]) f(before);
@@ -214,6 +217,9 @@ async function step(method: 'doc.undo' | 'doc.redo'): Promise<unknown> {
 }
 export const undo = () => step('doc.undo');
 export const redo = () => step('doc.redo');
+/** `count` steps undone (or done again) in one call: the Undo and Redo lists' pick. */
+export const undoSteps = (count: number) => step('doc.undo', count);
+export const redoSteps = (count: number) => step('doc.redo', count);
 
 /**
  * How long a refused edit's banner stays over the view when nothing else clears it (the film findings of 06.12.2026: a
