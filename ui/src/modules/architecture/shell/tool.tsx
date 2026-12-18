@@ -23,7 +23,6 @@ import { addGroupKind } from '../../../platform/groups';
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { createPreview, type Preview, type PreviewStatus } from './preview';
-import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
 import { followAction, readShow, showAction, storeyIndex, type ShowRequest } from './show';
 import { notify } from '../../../app/store';
 import { refreshRibbon } from '../../../platform/ribbonTick';
@@ -31,8 +30,10 @@ import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridg
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, ROLE_MENU, roleMenuCurrent, roleMenuOp, sideParts, splitAt, undoDraft, WALL_KINDS, type DiagonalGrip, type DraftHistory, type RoleMenuItem, type WallKind } from './edit';
-import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, knifeDimension, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
-import { areaOf, areaOfCells, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
+import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
+import { areaOf, areaOfCells, fitLabel, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, spanAt, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
+import { ShellDims } from './ShellDims';
+import { StyleCards } from './StyleCards';
 import { checksCount, COMPASS, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks, shownCheck, type NeedRelation } from './checks';
 
 const SCOPE = 'Shell';
@@ -519,7 +520,7 @@ export function ShellPanel() {
         ))}
       </div>
       {storey && st.step === 'rooms' && <RoomsPanel />}
-      {st.step === 'look' && <><StylePanel /><RoofPanel /></>}
+      {st.step === 'look' && <><StyleCards spec={st.spec} op={shellOp} /><RoofPanel /></>}
       {storey && st.step === 'shape' && <>
         <p className="small" data-testid="shell-inheritance">
           {inh.kind === 'own' ? t('Edits of its own') : inh.kind === 'below' && inh.from ? `${t('As below')} (${inh.from})` : inh.kind === 'below' ? t('As below') : t('The body as cut')}
@@ -866,8 +867,8 @@ function ShellChecks() {
               {r.check && !r.check.ok && <div className="muted" data-no-i18n>{r.check.why}</div>}
             </li>
           ))}
-          {otherChecks(checks).map(shownCheck).map((c, i) => (
-            <li key={`c${i}`} className={c.ok ? 'ok' : 'bad'} title={c.why} data-check={c.kind}>{c.ok ? '✓' : '✗'} {c.unnamed ? <>{t('Areas not named yet')} · <span data-no-i18n>{storeyOfLabel(c.storeys[0])}</span></> : <span data-no-i18n>{c.need}</span>}{!c.ok && <div className="muted" data-no-i18n>{c.why}</div>}</li>
+          {otherChecks(checks).map((x) => shownCheck(x, programme)).map((c, i) => (
+            <li key={`c${i}`} className={c.ok ? 'ok' : 'bad'} title={c.why} data-check={c.kind}>{c.ok ? '✓' : '✗'} {c.unnamed ? <>{t('Areas not named yet')} · <span data-no-i18n>{storeyOfLabel(c.storeys[0])}</span></> : <span data-no-i18n>{c.text}</span>}{!c.ok && <div className="muted" data-no-i18n>{c.why}</div>}</li>
           ))}
         </ul>
       )}
@@ -998,29 +999,6 @@ function RoofPanel() {
         <button type="button" className="btn small primary" onClick={() => void shellOp({ op: 'roofFromBody' })} data-testid="shell-roof-use">{t('Use the body\'s roof')}</button>
       </> : <p className="muted small">{t('The body\'s top is flat: it proposes no roof. A style or the rules may ask for one.')}</p>}
       <p className="small"><b>{t('Roof built')}</b>: <span data-no-i18n>{roof?.kind ? `${roof.kind}${roof.pitch != null ? `, ${roof.pitch}°` : ''}` : '—'}</span></p>
-    </div>
-  );
-}
-
-/** The Style step: the project's style the shell builds with, and the dialog that edits the styles. */
-function StylePanel() {
-  const st = useShell();
-  const nodes = useSession((s) => s.nodes);
-  const [styles, setStyles] = useState<LayoutStyle[]>([]);
-  const [open, setOpen] = useState(false);
-  useEffect(() => { void layoutStyles().then(setStyles); }, [nodes]);
-  const current = (st.spec?.style as string | undefined) ?? '';
-  return (
-    <div className="shell-style" data-testid="shell-style">
-      <p className="muted small">{t('A style is a set of build rules kept in the project: wall types by role, the slab, doors and windows, the stair, the roof. The shell\'s own rules win over it.')}</p>
-      <label className="row small"><span className="grow">{t('Style')}</span>
-        <select className="input small" value={current} onChange={(e) => void shellOp({ op: 'style', style: e.target.value || null })} data-testid="shell-style-select">
-          <option value="">{t('None (Lapin\'s defaults)')}</option>
-          {styles.map((x) => <option key={x.id} value={x.name} data-no-i18n>{x.builtIn ? `${x.name} (${t('built-in')})` : x.name}</option>)}
-        </select>
-      </label>
-      <button type="button" className="btn small" onClick={() => setOpen(true)} data-testid="shell-styles-edit"><Palette size={12} />{t('Edit styles…')}</button>
-      {open && <StylesDialog initial={current || null} onClose={() => setOpen(false)} />}
     </div>
   );
 }
@@ -1328,36 +1306,36 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     return <text key={c.id} x={q.x} y={q.y} className="shell-cell-label" textAnchor="middle" data-cell={c.id} data-no-i18n>{c.void ? `⇣ ${c.id}` : `${c.id}${room ? ` · ${room.name}` : ''} · ${c.area.toFixed(1)} m²${h}`}</text>;
   }) : roomLabels(s, read, layoutLabel(st.storey)).map((l) => {
     const q = toScreen({ x: l.at[0], y: l.at[1] });
-    const [name, area] = labelLines(l, words);
+    const [name, areaLine] = labelLines(l, words);
+    // Fitted to the area it sits in (never drawn outside it): the area's free width and height at the label point, in px.
+    const host = (s.cells ?? []).find((c) => l.cells.includes(c.id) && c.seed[0] === l.at[0] && c.seed[1] === l.at[1]) ?? (s.cells ?? []).find((c) => l.cells.includes(c.id));
+    const span = host ? spanAt(host, { x: l.at[0], y: l.at[1] }) : { w: 1e3, h: 1e3 };
+    const cut = areaLine.indexOf(' / ');
+    const fit = fitLabel(name, cut < 0 ? areaLine : areaLine.slice(0, cut), cut < 0 ? '' : areaLine.slice(cut + 1), span.w / px, span.h / px);
+    if (!fit) return null;
+    const n = fit.lines.length;
     return (
-      <text key={l.key} x={q.x} y={q.y} className="shell-cell-label room" textAnchor="middle" data-room-label={l.space ?? ''} data-cells={l.cells.join(' ')} data-no-i18n>
-        <tspan x={q.x} dy="-0.2em" className="shell-room-name">{name}</tspan>
-        <tspan x={q.x} dy="1.2em" className={l.ok === false ? 'bad' : undefined}>{area}</tspan>
+      <text key={l.key} x={q.x} y={q.y} className="shell-cell-label room" textAnchor="middle" fontSize={fit.font} transform={fit.rotate ? `rotate(-90 ${q.x} ${q.y})` : undefined}
+        data-room-label={l.space ?? ''} data-cells={l.cells.join(' ')} data-fit={fit.rotate ? 'rotated' : n === 3 ? 'wrapped' : fit.lines[1] === areaLine ? 'full' : 'short'} data-no-i18n>
+        {fit.lines.map((ln, i) => (
+          <tspan key={i} x={q.x} dy={i === 0 ? `${0.4 - (n - 1) * 0.6}em` : '1.2em'} className={i === 0 ? 'shell-room-name' : l.ok === false ? 'bad' : undefined}>{ln}</tspan>
+        ))}
       </text>
     );
   });
   const sel = (s.knives ?? []).find((k) => k.id === st.knife);
-  let dim: React.ReactNode = null;
-  if (sel && roomsStep) {
-    const d = knifeDimension(sel, read.axes);
-    if (d) {
-      // Drawn just outside the footprint, at the knife's start.
-      const off = 0.8;
-      const [a, b]: [[number, number], [number, number]] = sel.dir === 'x' ? [[d.from, by0 - off], [d.to, by0 - off]] : [[bx0 - off, d.from], [bx0 - off, d.to]];
-      const mid = toScreen({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 });
-      dim = <g data-testid="shell-knife-dim" className={`shell-dim${d.bound ? ' bound' : ''}`}>
-        <line {...line(a, b)} className="shell-dim-line" />
-        <text x={mid.x} y={mid.y - 4} textAnchor="middle" className="shell-dim-text" data-no-i18n>{d.text}</text>
-      </g>;
-    }
-  }
+  // The line selected (Rooms) or the façade (Shape): its temporary dimensions with their padlocks (decision 3848, ShellDims.tsx).
+  const dimSide = st.step === 'shape' && !drag ? s.segments.find((x) => x.id === st.selected) ?? null : null;
+  const dim = !kdrag && ((sel && roomsStep) || dimSide)
+    ? <ShellDims storey={s} read={read} knife={roomsStep ? sel : null} side={dimSide} op={shellOp} toScreen={toScreen} scale={scale} /> : null;
   let kpreview: React.ReactNode = null;
   const gesture = kdrag?.kind === 'draw' && kdrag.pts && Math.hypot(kdrag.p.x - kdrag.p0.x, kdrag.p.y - kdrag.p0.y) > 6 * px ? roomsGesture(s, kdrag.pts, read.axes, reach, min) : null;
   if (gesture?.kind === 'join') {
     // A drag from one area into another: the areas it joins lit.
     kpreview = <g data-testid="shell-join-preview">{(s.cells ?? []).filter((c) => gesture.cells.includes(c.id)).flatMap((c) => c.rings
       ? [<path key={c.id} d={c.rings.map((r) => 'M' + ringPts(r, toScreen).replace(/ /g, ' L') + ' Z').join(' ')} fillRule="evenodd" className="shell-join" />]
-      : c.rects.map(([x1, y1, x2, y2], i) => { const a = toScreen({ x: x1, y: y2 }), b = toScreen({ x: x2, y: y1 }); return <rect key={`${c.id}-${i}`} x={Math.min(a.x, b.x)} y={Math.min(a.y, b.y)} width={Math.abs(b.x - a.x)} height={Math.abs(b.y - a.y)} className="shell-join" />; }))}</g>;
+      : c.rects.map(([x1, y1, x2, y2], i) => { const a = toScreen({ x: x1, y: y2 }), b = toScreen({ x: x2, y: y1 }); return <rect key={`${c.id}-${i}`} x={Math.min(a.x, b.x)} y={Math.min(a.y, b.y)} width={Math.abs(b.x - a.x)} height={Math.abs(b.y - a.y)} className="shell-join" />; }))}
+      {(() => { const q = toScreen(kdrag?.p ?? { x: 0, y: 0 }); return <text x={q.x + 8} y={q.y - 8} className="shell-preview-text" data-no-i18n>{`⊕ ${t('Join areas')}`}</text>; })()}</g>;
   } else if (kdrag?.kind === 'draw' && Math.hypot(kdrag.p.x - kdrag.p0.x, kdrag.p.y - kdrag.p0.y) > 6 * px) {
     const k = knifeFromStroke(kdrag.p0, kdrag.p, s, read.axes, 12 * px, 0);
     if (k?.dir === 'd' && k.a && k.b) {

@@ -35,6 +35,12 @@ export interface Shown {
   /** Only read, not typed (a wall's junction row: forum topic 509). */
   readOnly?: boolean;
   permanent?: () => void;
+  /**
+   * A padlock that keeps a distance (the shell's lines, decision 3848): drawn shut when it does, open when a click would lock it;
+   * `lockTitle` says what the click does. Without it, the padlock is the drafting dimension's *make permanent*.
+   */
+  locked?: boolean;
+  lockTitle?: string;
   /** How the value is written and read back (a length in the project's unit unless given: an angle, say). */
   format?: (v: number) => string;
   parse?: (text: string) => number | null;
@@ -179,10 +185,10 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
               </g>
             )}
             {live && !editingThis && d.permanent && (
-              <g {...hit} data-lock onClick={d.permanent} transform={`translate(${lock.x} ${lock.y})`}>
+              <g {...hit} data-lock data-locked={d.locked == null ? undefined : String(d.locked)} onClick={d.permanent} transform={`translate(${lock.x} ${lock.y})`}>
                 <rect x={-7} y={-7} width={14} height={14} className="temp-dim-hit" />
-                <path className="temp-dim-lock" d="M-3.5 -0.5V-3a3.5 3.5 0 0 1 7 0V-0.5M-4.5 -0.5H4.5V5H-4.5Z" />
-                <title>{t('Make this dimension permanent')}</title>
+                <path className={`temp-dim-lock${d.locked ? ' locked' : ''}`} d={d.locked === false ? 'M-3.5 -0.5V-3a3.5 3.5 0 0 1 7 0V-2.2M-4.5 -0.5H4.5V5H-4.5Z' : 'M-3.5 -0.5V-3a3.5 3.5 0 0 1 7 0V-0.5M-4.5 -0.5H4.5V5H-4.5Z'} />
+                <title>{d.lockTitle ?? t('Make this dimension permanent')}</title>
               </g>
             )}
             {editingThis && (
