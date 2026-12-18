@@ -87,6 +87,23 @@ public static class IfcPredefinedTypes
         // Room separation lines (forum topic 80): IFC4's IfcVirtualElement has no PredefinedType.
         [RoomDividers.Class] = null,
         ["IfcSwitchingDevice"] = ["CONTACTOR", "DIMMERSWITCH", "EMERGENCYSTOP", "KEYPAD", "MOMENTARYSWITCH", "SELECTORSWITCH", "STARTER", "SWITCHDISCONNECTOR", "TOGGLESWITCH"],
+        // The electrical classes an MEP node may be written as (forum topic 451, Mike's point 1; IfcReclass): IFC4's enumerations.
+        ["IfcProtectiveDevice"] = ["CIRCUITBREAKER", "EARTHLEAKAGECIRCUITBREAKER", "EARTHINGSWITCH", "FUSEDISCONNECTOR", "RESIDUALCURRENTCIRCUITBREAKER", "RESIDUALCURRENTSWITCH", "VARISTOR"],
+        ["IfcProtectiveDeviceTrippingUnit"] = ["ELECTRONIC", "ELECTROMAGNETIC", "RESIDUALCURRENT", "THERMAL"],
+        ["IfcElectricAppliance"] = ["DISHWASHER", "ELECTRICCOOKER", "FREESTANDINGELECTRICHEATER", "FREESTANDINGFAN", "FREESTANDINGWATERHEATER", "FREESTANDINGWATERCOOLER", "FREEZER",
+            "FRIDGE_FREEZER", "HANDDRYER", "KITCHENMACHINE", "MICROWAVE", "PHOTOCOPIER", "REFRIGERATOR", "TUMBLEDRYER", "VENDINGMACHINE", "WASHINGMACHINE"],
+        ["IfcCableFitting"] = ["CONNECTOR", "ENTRY", "EXIT", "JUNCTION", "TRANSITION"],
+        ["IfcLamp"] = ["COMPACTFLUORESCENT", "FLUORESCENT", "HALOGEN", "HIGHPRESSUREMERCURY", "HIGHPRESSURESODIUM", "LED", "METALHALIDE", "OLED", "TUNGSTENFILAMENT"],
+        ["IfcCommunicationsAppliance"] = ["ANTENNA", "COMPUTER", "FAX", "GATEWAY", "MODEM", "NETWORKAPPLIANCE", "NETWORKBRIDGE", "NETWORKHUB", "PRINTER", "REPEATER", "ROUTER", "SCANNER"],
+        ["IfcAudioVisualAppliance"] = ["AMPLIFIER", "CAMERA", "DISPLAY", "MICROPHONE", "PLAYER", "PROJECTOR", "RECEIVER", "SPEAKER", "SWITCHER", "TELEPHONE", "TUNER"],
+        ["IfcElectricFlowStorageDevice"] = ["BATTERY", "CAPACITORBANK", "HARMONICFILTER", "INDUCTORBANK", "UPS"],
+        ["IfcElectricTimeControl"] = ["TIMECLOCK", "TIMEDELAY", "RELAY"],
+        ["IfcTransformer"] = ["CURRENT", "FREQUENCY", "INVERTER", "RECTIFIER", "VOLTAGE"],
+        ["IfcElectricMotor"] = ["DC", "INDUCTION", "POLYPHASE", "RELUCTANCESYNCHRONOUS", "SYNCHRONOUS"],
+        ["IfcElectricGenerator"] = ["CHP", "ENGINEGENERATOR", "STANDALONE"],
+        ["IfcActuator"] = ["ELECTRICACTUATOR", "HANDOPERATEDACTUATOR", "HYDRAULICACTUATOR", "PNEUMATICACTUATOR", "THERMOSTATICACTUATOR"],
+        ["IfcController"] = ["FLOATING", "PROGRAMMABLE", "PROPORTIONAL", "MULTIPOSITION", "TWOPOSITION"],
+        ["IfcFlowInstrument"] = ["PRESSUREGAUGE", "THERMOMETER", "AMMETER", "FREQUENCYMETER", "POWERFACTORMETER", "PHASEANGLEMETER", "VOLTMETER_PEAK", "VOLTMETER_RMS"],
     };
 
     /// <summary>What IFC 4.3 adds: the railway's classes, and predefined types IFC4 lacks (a platform slab, a track panel).</summary>
