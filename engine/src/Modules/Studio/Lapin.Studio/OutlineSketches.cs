@@ -49,8 +49,8 @@ public static class OutlineSketches
         _ => null,
     };
 
-    /// <summary>Whether an element's outline may have holes of its own (audit S4): a floor, a ceiling, a platform.</summary>
-    static bool TakesHoles(Entity e) => e.Class is IfcClass.Slab or "LapinCeiling" or IfcClass.EarthworksCut;
+    /// <summary>Whether an element's outline may have holes of its own (audit S4): a floor, a ceiling, a platform, a hardscape (forum topic 421).</summary>
+    static bool TakesHoles(Entity e) => e.Class is IfcClass.Slab or "LapinCeiling" or IfcClass.EarthworksCut or "LapinHardscape";
 
         /// <summary>
     /// Whether an element's outline can be edited as a sketch: a floor, a floor opening or a ceiling built from its outline. A floor

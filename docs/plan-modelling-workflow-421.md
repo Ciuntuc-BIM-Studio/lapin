@@ -34,6 +34,8 @@ Forum topic 421 (benlungu, 08.12.2026, "Some things that could help general work
 
 **The plan.** The hardscape takes `holes` as a floor does: `OutlineHoles.Apply` in `civil.addHardscape` and `updateHardscape`, `LapinHardscape` added to `TakesHoles`, the body built from the outline less its holes (each layer), the top surface (`TopSurface`) over the same region, the area quantities net of the holes. When it is cut into a terrain, the holes' edges are breaklines too and the survey points inside a hole stay in the triangulation, so the ground shows in a hole (a tree pit, a planting bed). A kerb can run along a hole's edges as along the outline's. IFC: the body as built.
 
+**Status (18.12.2026).** H1 built (decision PLACEHOLDER-421A): `holes` on `civil.addHardscape` / `updateHardscape` (`OutlineHoles.Apply`), `LapinHardscape` in `TakesHoles`, the hole corner edits through `hole` as a platform's, each layer cut plumb by the holes (booleans), plan outline and hatch round them, quantities net (`HardscapeHoleTests`). H2 (the terrain and the kerbs) not built: a hardscape cut into a terrain still cuts the ground under its holes.
+
 **Stages.** H1: the holes, the body, the quantities, Edit sketch (`HardscapeTests`: a 10 × 10 m plaza with a 2 × 2 m hole has 96 m²; Edit sketch with a loop inside writes a hole; a loop crossing the outline is refused). H2: the terrain and the kerbs (the ground shows in the hole; a kerb around it).
 
 ## 7. Continue a path from its end
