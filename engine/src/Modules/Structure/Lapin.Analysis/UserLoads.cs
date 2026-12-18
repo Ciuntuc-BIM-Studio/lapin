@@ -80,6 +80,7 @@ public static class UserLoads
         IReadOnlyList<FieldDescriptor> Fields(string unit) =>
         [
             new("caseId", "Load case", "ref"),
+            new("zone", "Zone", "text"),
             new("value", $"Value ({unit})", "number", Min: 0),
             new("direction", "Direction", "choice", Choices: Directions),
             new("z", "Height above the storey", "length"),

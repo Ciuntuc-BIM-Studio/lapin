@@ -131,4 +131,66 @@ public class CombinationTests
         Assert.Equal(new Dictionary<string, double> { ["G1"] = 1, ["G2"] = 1, ["Q-A:L"] = 0.3, ["Q-A:C"] = 0.3, ["Q-A:R"] = 0.3 }, Factors(c["slsq"]));
         Assert.Equal("G1 + G2 + 0.3 Q-A:L + 0.3 Q-A:C + 0.3 Q-A:R", (string?)c["slsq"]["name"]);
     }
+
+    [Fact]
+    public void A_user_combination_expands_a_zoned_case_into_its_sub_cases()
+    {
+        var (f, id) = Loaded("G1");
+        var q = id["Q-A"];
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "R") });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "L" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "R" });
+        f.Run("analysis.addCombination", new JsonObject { ["name"] = "Mine", ["kind"] = "uls", ["factors"] = new JsonArray(new JsonObject { ["caseId"] = q, ["factor"] = 3 }) });
+
+        var (c, _, _) = Combinations(f);
+        var mine = c.Values.Single(x => (string?)x["source"] == "user");
+        Assert.Equal("3 Q-A:L + 3 Q-A:R", (string?)mine["formula"]);
+        Assert.Equal(new Dictionary<string, double> { ["Q-A:L"] = 3, ["Q-A:R"] = 3 }, Factors(mine));
+    }
+
+    [Fact]
+    public void A_zoned_wind_case_expands_in_the_uplift_combination()
+    {
+        var (f, id) = Loaded("G1");
+        var w = id["W"];
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = w, ["zoneGroup"] = new JsonArray("L", "R") });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0.5, 0.5), ["value"] = 1, ["caseId"] = w, ["zone"] = "L" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1.5, 0.5), ["value"] = 1, ["caseId"] = w, ["zone"] = "R" });
+
+        var (c, keys, _) = Combinations(f);
+        Assert.Contains("uls/wind-uplift", keys);
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.0, ["W:L"] = 1.5, ["W:R"] = 1.5 }, Factors(c["uls/wind-uplift"]));
+    }
+
+    [Fact]
+    public void A_zoned_case_expands_in_the_ASCE7_combinations()
+    {
+        var (f, id) = Loaded("G1");
+        f.Run("analysis.setCombinationOptions", new JsonObject { ["set"] = "asce7" });
+        var q = id["Q-A"];
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "R") });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "L" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "R" });
+
+        var (c, _, _) = Combinations(f);
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.2, ["Q-A:L"] = 1.6, ["Q-A:R"] = 1.6 }, Factors(c["uls/asce7/2/none"]));
+    }
+
+    [Fact]
+    public void The_IFC_structural_view_writes_a_full_zoned_arrangement_but_not_a_partial_one()
+    {
+        var (f, id) = Loaded("G1", "G2");
+        var q = id["Q-A"];
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "R") });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "L" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "R" });
+
+        var rep = Lapin.Analysis.LoadsReport.Compute(f.Session.Reader);
+        var (combos, _) = Lapin.Analysis.Combinations.Of(rep, f.Model);
+        var full = combos.Single(c => c.Key == $"uls/{q}:L+R");
+        var partial = combos.Single(c => c.Key == $"uls/{q}:L");
+        // The full arrangement (both zones) collapses to the case; a partial one cannot be written and is left out.
+        Assert.Equal(1.5, Lapin.Analysis.Combinations.ToData(full, rep)!.Factors.Single(x => x.CaseId == q).Factor);
+        Assert.Null(Lapin.Analysis.Combinations.ToData(partial, rep));
+    }
 }

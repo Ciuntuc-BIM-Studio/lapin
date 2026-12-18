@@ -567,7 +567,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         // The active ones; a seismic one is not written (AEd is no load case).
         return new StructuralLoadsData(
             rep.Cases.Select(c => new StructuralLoadCaseData(c.Id, c.Code, c.Name, c.ActionType, c.ActionSource, c.SelfWeight)).ToList(),
-            Actions(query.Model, rep), Combinations.Static(combinations).Select(Combinations.ToData).ToList());
+            Actions(query.Model, rep), Combinations.Static(combinations).Select(c => Combinations.ToData(c, rep)).Where(c => c != null).Select(c => c!).ToList());
     }
 
     // ── element.update and element.delete ──

@@ -236,4 +236,20 @@ public class LoadCaseTests
         // Changing the group so a load's zone is stranded is refused.
         Assert.Throws<CommandException>(() => f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("C", "R") }));
     }
+
+    [Fact]
+    public void A_loads_zone_is_an_editable_field_set_and_cleared_by_element_update()
+    {
+        var f = F();
+        f.Run("analysis.defaultCases", []);
+        var q = IdOf(f, "Q-A");
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "R") });
+        var p = (string)f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1, 1), ["value"] = 1, ["caseId"] = q })!["id"]!;
+        // The zone is an editable field: assigned afterwards, cleared again, and a zone not in the group refused.
+        f.Run("element.update", new JsonObject { ["id"] = p, ["attrs"] = new JsonObject { ["zone"] = "L" } });
+        Assert.Equal("L", f.Model.Get(p)!.Str("zone"));
+        f.Run("element.update", new JsonObject { ["id"] = p, ["attrs"] = new JsonObject { ["zone"] = null } });
+        Assert.Null(f.Model.Get(p)!.Str("zone"));
+        Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = p, ["attrs"] = new JsonObject { ["zone"] = "X" } }));
+    }
 }
