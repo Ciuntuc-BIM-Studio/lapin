@@ -7,7 +7,7 @@ using Lapin.Platform;
 namespace Lapin.Civil;
 
 /// <summary>
-/// Paths joining where they meet, stage J1 (docs/plan-modelling-workflow-421.md §7b, forum topic 421, decision PLACEHOLDER-JUNCTION):
+/// Paths joining where they meet, stage J1 (docs/plan-modelling-workflow-421.md §7b, forum topic 421, decision 3877):
 /// in plan, where two or more paths with <see cref="Key"/> on meet (a cross, a T, an L; on the same storey), their outlines draw as
 /// one: each path draws only the part of its outline outside the others, so together they draw the union, and every re-entrant corner
 /// where one outline crosses another is filleted with the larger of the two paths' radii (<see cref="RadiusOf"/>; a square corner for

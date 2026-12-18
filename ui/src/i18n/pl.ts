@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Łącz na skrzyżowaniach",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Tam, gdzie spotyka inne ścieżki, które też się łączą, obrysy rysują się w rzucie jako jeden, z łukami, a jej linie kończą się na skrzyżowaniu (bryły 3D nadal się nakładają). Wyłączone: rysowana osobno, jak dotąd.",
   "Junction corners": "Narożniki skrzyżowania",

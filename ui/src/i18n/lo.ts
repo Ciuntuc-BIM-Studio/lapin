@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "ເຊື່ອມຢູ່ທາງແຍກ",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "ບ່ອນທີ່ມັນພົບກັບທາງອື່ນທີ່ເຊື່ອມເຊັ່ນກັນ, ເສັ້ນຂອບຖືກແຕ້ມເປັນອັນດຽວໃນແຜນຜັງ, ມົນມຸມ, ແລະ ເສັ້ນຂອງມັນຢຸດຢູ່ທາງແຍກ (ຮູບຊົງ 3D ຍັງຊ້ອນກັນ). ປິດ: ແຕ້ມດ່ຽວ, ຄືເກົ່າ.",
   "Junction corners": "ມຸມຂອງທາງແຍກ",

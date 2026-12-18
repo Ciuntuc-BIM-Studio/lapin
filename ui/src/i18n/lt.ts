@@ -11,7 +11,7 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Sujungti sankryžose",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Ten, kur jis susitinka su kitais takais, kurie taip pat jungiasi, kontūrai plane braižomi kaip vienas, suapvalinti, o jo linijos baigiasi sankryžoje (3D kūnai vis dar persidengia). Išjungta: braižomas atskirai, kaip anksčiau.",
   "Junction corners": "Sankryžos kampai",

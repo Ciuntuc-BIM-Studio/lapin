@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "在交叉处连接",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "与同样连接的其他道路相遇处，轮廓在平面中绘制为一个整体并倒圆角，其线条在交叉处止住（三维实体仍会重叠）。关闭：如以前一样单独绘制。",
   "Junction corners": "交叉处转角",

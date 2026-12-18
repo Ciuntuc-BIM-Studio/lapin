@@ -1,7 +1,7 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Unește la intersecții",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Unde întâlnește alte alei care se unesc și ele, contururile se desenează ca unul singur în plan, racordate, iar liniile ei se opresc la intersecție (corpurile 3D încă se suprapun). Dezactivat: desenată singură, ca înainte.",
   "Junction corners": "Colțurile intersecției",

@@ -3,7 +3,7 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Unir nos cruzamentos",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Onde encontra outros caminhos que também se unem, os contornos são desenhados como um só em planta, concordados, e as suas linhas param no cruzamento (os corpos 3D ainda se sobrepõem). Desligado: desenhado sozinho, como antes.",
   "Junction corners": "Cantos do cruzamento",

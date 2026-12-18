@@ -1,7 +1,7 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Foga samman vid korsningar",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Där den möter andra gångar som också fogas samman ritas konturerna som en i plan, avrundade, och dess linjer slutar vid korsningen (3D-kropparna överlappar fortfarande). Av: ritad för sig, som förut.",
   "Junction corners": "Hörn i korsningen",

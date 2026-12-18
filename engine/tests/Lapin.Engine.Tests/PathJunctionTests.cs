@@ -7,7 +7,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// Paths joining where they meet, stage J1 (docs/plan-modelling-workflow-421.md §7b, forum topic 421, decision PLACEHOLDER-JUNCTION):
+/// Paths joining where they meet, stage J1 (docs/plan-modelling-workflow-421.md §7b, forum topic 421, decision 3877):
 /// in plan, the outlines of paths meeting in a cross, a T or an L draw as one, their re-entrant corners filleted, and each path's own
 /// lines (its outline, axis, carriageway edges and joints) stop where the other path begins. Derived on every ask; switched off, or in a
 /// project saved before, a path draws as it always did.

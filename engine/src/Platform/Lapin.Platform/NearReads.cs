@@ -59,7 +59,7 @@ public static class NearReads
 
     /// <summary>
     /// The store a build reads through, when it is one: what a module's index of a class, kept per revision of the store, is made from
-    /// (the joining paths, decision PLACEHOLDER-JUNCTION); null for a view over an edit (a command checking), which lists the class instead.
+    /// (the joining paths, decision 3877); null for a view over an edit (a command checking), which lists the class instead.
     /// </summary>
     public static ModelStore? Store(IModelView m) => (m is TrackingView tv ? tv.Inner : m) as ModelStore;
 

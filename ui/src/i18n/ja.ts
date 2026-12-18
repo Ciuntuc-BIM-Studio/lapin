@@ -12,7 +12,7 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "交差部で結合",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "結合する他の通路と出会う所では、平面で輪郭が一つに描かれ、隅切りされ、その線は交差部で止まります（3Dの本体はまだ重なります）。オフ：従来どおり単独で描かれます。",
   "Junction corners": "交差部の角",

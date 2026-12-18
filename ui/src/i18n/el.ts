@@ -1,7 +1,7 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
-  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision PLACEHOLDER-JUNCTION).
+  // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Ένωση στις διασταυρώσεις",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Όπου συναντά άλλα μονοπάτια που ενώνονται επίσης, τα περιγράμματα σχεδιάζονται ως ένα στην κάτοψη, με καμπύλωση, και οι γραμμές του σταματούν στη διασταύρωση (τα τρισδιάστατα σώματα ακόμη επικαλύπτονται). Ανενεργό: σχεδιάζεται μόνο του, όπως πριν.",
   "Junction corners": "Γωνίες διασταύρωσης",
