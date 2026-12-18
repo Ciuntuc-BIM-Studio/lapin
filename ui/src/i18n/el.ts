@@ -19349,6 +19349,8 @@ const S5D_TAILS_EL: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "οι σεισμικές επιρροές × 1/(1 − θ) εκεί (ή δεύτερη τάξη).",
   'a second-order analysis is needed there.': "εκεί απαιτείται ανάλυση δεύτερης τάξης.",
   'above 0.3, not allowed: stiffen the structure.': "πάνω από 0.3, δεν επιτρέπεται: ενίσχυσε τον φορέα.",
+  // The earth band a terrain's cut is drawn with in sections (decision PLACEHOLDER-RAIL1).
+  "Earth drawn in sections (0: all)": "Έδαφος σχεδιασμένο στις τομές (0: όλο)",
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [

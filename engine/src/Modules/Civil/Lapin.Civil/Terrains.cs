@@ -48,7 +48,16 @@ public static class Terrains
         public const int MajorEvery = 5;
         public const double Depth = 2;
         public const string Material = "Earth";
+        /// <summary>How deep the earth under the ground line is drawn in sections and elevations (m; decision PLACEHOLDER-RAIL1).</summary>
+        public const double SectionBand = 1.0;
     }
+
+    /// <summary>
+    /// How deep a section or an elevation draws the earth under the ground's line (decision PLACEHOLDER-RAIL1): the terrain's own
+    /// <c>sectionBand</c> (m; 0: its whole body, down to its base), else <see cref="Defaults.SectionBand"/>. A drawing then shows
+    /// the ground as civil and building sections do, its line and a band of earth, not a block as deep as the lowest point asks.
+    /// </summary>
+    public static double? SectionBandOf(Entity e) => (e.NumOrNull("sectionBand") ?? Defaults.SectionBand) is var b && b > 0 ? b : null;
 
     /// <summary>
     /// A new terrain's attributes: its points (surveyed heights), its datum, and the interval, major contours and depth asked
@@ -754,7 +763,7 @@ public static class Terrains
             else problems.Add("Ditches, paths and hardscapes need the boolean library (manifold), missing here.");
         }
         var material = e.Str("material");
-        var parts = new List<GeometryPart> { new("Ground", Materials.ColorOf(m, material) is "#c9ced6" ? Color : Materials.ColorOf(m, material), body, material, "ground") { LodKeepsEdges = true } };
+        var parts = new List<GeometryPart> { new("Ground", Materials.ColorOf(m, material) is "#c9ced6" ? Color : Materials.ColorOf(m, material), body, material, "ground") { LodKeepsEdges = true, CutBand = SectionBandOf(e) } };
         foreach (var sr in SubregionsOf(e))
             if (SubregionPart(t, sr, m) is { } part) parts.Add(part);
         if (e.Str("analysis") is { } kind && kind != "none" && Analysis.Of(m, e, kind) is { } analysis) parts.AddRange(Analysis.Overlay(analysis));

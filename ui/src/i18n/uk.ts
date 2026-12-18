@@ -19396,6 +19396,8 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "сейсмічні впливи × 1/(1 − θ) там (або другий порядок).",
   'a second-order analysis is needed there.': "там потрібен розрахунок за другим порядком.",
   'above 0.3, not allowed: stiffen the structure.': "понад 0.3, неприпустимо: підсильте жорсткість конструкції.",
+  // The earth band a terrain's cut is drawn with in sections (decision PLACEHOLDER-RAIL1).
+  "Earth drawn in sections (0: all)": "Ґрунт, що малюється в розрізах (0: увесь)",
 };
 export const UK_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `Знайдено Node ${m[1]}.`],

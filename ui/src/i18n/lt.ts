@@ -19368,6 +19368,8 @@ const LT5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': 'ten seisminiai efektai × 1/(1 − θ) (arba antra eilė).',
   'a second-order analysis is needed there.': 'ten reikia antros eilės skaičiavimo.',
   'above 0.3, not allowed: stiffen the structure.': 'virš 0.3, neleidžiama: padidinkite konstrukcijos standumą.',
+  // The earth band a terrain's cut is drawn with in sections (decision PLACEHOLDER-RAIL1).
+  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
 };
 
 export const LT_PATTERNS: Language['patterns'] = [

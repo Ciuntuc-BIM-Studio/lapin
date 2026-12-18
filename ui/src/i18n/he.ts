@@ -19507,6 +19507,8 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ההשפעות הסיסמיות × 1/(1 − θ) שם (או ניתוח מסדר שני).",
   'a second-order analysis is needed there.': "נדרש שם ניתוח מסדר שני.",
   'above 0.3, not allowed: stiffen the structure.': "מעל 0.3 אסור: חזק את המבנה.",
+  // The earth band a terrain's cut is drawn with in sections (decision PLACEHOLDER-RAIL1).
+  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `נמצא Node ${m[1]}.`],

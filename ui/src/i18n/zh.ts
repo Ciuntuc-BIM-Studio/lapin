@@ -13224,6 +13224,8 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "该处地震作用 × 1/(1 − θ)（或二阶分析）。",
   'a second-order analysis is needed there.': "该处需要二阶分析。",
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
+  // The earth band a terrain's cut is drawn with in sections (decision PLACEHOLDER-RAIL1).
+  "Earth drawn in sections (0: all)": "剖面中绘制的土层深度（0：全部）",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `已找到 Node ${m[1]}。`],

@@ -178,12 +178,19 @@ export function DrawingView() {
     if (!b || !size.w) return;
     go(framing(b, size, 0.85, 2, maxScale));
   }, [drawing?.bounds, size, go, maxScale]);
+  /** The model framed (a section's cut and what lies near it), a level far from it left out; ZE frames everything. */
+  const fitModel = useLeanCallback(() => {
+    const b = drawing?.fit ?? drawing?.bounds;
+    if (!b || !size.w) return;
+    go(framing(b, size, 0.85, 2, maxScale));
+  }, [drawing?.fit, drawing?.bounds, size, go, maxScale]);
   useEffect(() => { setView(recall<View>(id ?? 'drawing:none') ?? null); }, [id]);
-  useEffect(() => { if (!view && drawing?.bounds) fit(); }, [drawing, view, fit]);
+  useEffect(() => { if (!view && drawing?.bounds) fitModel(); }, [drawing, view, fitModel]);
 
   const v = view ?? { cx: 0, cy: 0, scale: 40 };
   const host: ZoomHost = {
     fitAll: fit,
+    fitModel,
     fitSelection: () => {
       const pts: Vec2[] = [];
       for (const m of drawing?.marks ?? []) if (markSelected(m.id, shown)) for (let k = 0; k + 1 < m.segments.length; k += 2) pts.push({ x: m.segments[k], y: m.segments[k + 1] });
