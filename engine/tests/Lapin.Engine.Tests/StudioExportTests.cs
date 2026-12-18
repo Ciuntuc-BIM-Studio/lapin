@@ -95,7 +95,7 @@ public class StudioExportTests
         {
             var e = f.Model.Get(id)!;
             var (lo, hi) = f.Bounds(id);
-            return new Source(id, e.Name, lo, hi, f.Session.Geometry(id)!.Parts.Sum(p => Measure.Volume(p.Solid)), MeshScene.ExportClass(e),
+            return new Source(id, e.Name, lo, hi, f.Session.Geometry(id)!.Parts.Sum(p => Measure.Volume(p.Solid)), MeshScene.ExportClass(f.Model, e),
                 f.Model.RelatingOf(id, IfcClass.RelDefinesByType)?.Name, Boxes.AssemblyOf(f.Model, id)?.Id);
         }).ToList();
         Assert.Equal(15, sources.Count);
