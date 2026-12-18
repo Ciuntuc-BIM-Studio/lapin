@@ -8225,6 +8225,9 @@ export const ZH: Record<string, string> = {
   "Above the block (when no item draws it)": "在图签上方(当没有对象绘制它时)",
   "Logo or image…": "徽标或图片…",
   "Logo placed: drag it into position, then Finish sketch.": "徽标已放置：将其拖到合适位置，然后点击“完成草图”。",
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "无法读取该 SVG。",
+  "The SVG could not be drawn as a picture.": "无法将该 SVG 绘制为图片。",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "点击字段即可复制，然后粘贴到文字(TEXT)中。每张图纸会用自己的值填入。",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "用绘图工具在图签框内绘制图签(长度为图纸毫米)，然后完成草图。",
   "Drawn outline": "绘制的轮廓",

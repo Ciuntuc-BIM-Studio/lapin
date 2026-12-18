@@ -14155,6 +14155,9 @@ export const UK: Record<string, string> = {
   "Above the block (when no item draws it)": "Над основним написом (якщо його не малює жоден елемент)",
   "Logo or image…": "Логотип або зображення…",
   "Logo placed: drag it into position, then Finish sketch.": "Логотип розміщено: перетягніть його на місце, потім натисніть «Завершити ескіз».",
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "Не вдалося прочитати SVG.",
+  "The SVG could not be drawn as a picture.": "Не вдалося намалювати SVG як зображення.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Клацніть поле, щоб скопіювати його, потім вставте в текст (TEXT). Кожен аркуш заповнює його своїм значенням.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Накресліть основний напис у його рамці інструментами Креслення (довжини в мм на папері), потім завершіть ескіз.",
   "Drawn outline": "Накреслений контур",

@@ -31,17 +31,21 @@ public static partial class TitleBlocks
             try { bytes = Convert.FromBase64String(data); } catch (FormatException) { throw new CommandException("An image of the title block is not base64."); }
             if (bytes.Length == 0 || bytes.Length > Images.MaxBytes || Images.Sniff(bytes) is not { } sniffed || (mime.Length > 0 && sniffed != mime))
                 throw new CommandException("An image of the title block is not a PNG or a JPEG of at most 8 MB.");
-            var image = new Entity(ctx.NewId(), Images.Class, (string?)item["name"] is { Length: > 0 } n ? n : "Logo", new JsonObject { ["mime"] = sniffed, ["data"] = Convert.ToBase64String(bytes) });
+            var attrs = new JsonObject { ["mime"] = sniffed, ["data"] = Convert.ToBase64String(bytes) };
+            // A vector logo's SVG (decision PLACEHOLDER-SVG) travels beside its picture, made safe again as it comes in.
+            if ((string?)item["svg"] is { Length: > 0 } svg) attrs["svg"] = Images.CheckedSvg(svg);
+            var image = new Entity(ctx.NewId(), Images.Class, (string?)item["name"] is { Length: > 0 } n ? n : "Logo", attrs);
             ctx.Add(image);
             item["imageId"] = image.Id;
             item.Remove("data");
             item.Remove("mime");
             item.Remove("name");
+            item.Remove("svg");
         }
         return t;
     }
 
-    /// <summary>A template whole, to save as a file: its name and template, its images' files inside (so another computer has them).</summary>
+    /// <summary>A template whole, to save as a file: its name and template, its images' files inside (so another computer has them), a vector logo's SVG with its picture.</summary>
     public static JsonObject Export(IModelView m, string id)
     {
         var t = TemplateById(m, id) ?? throw new CommandException("There is no such title block.");
@@ -52,6 +56,7 @@ public static partial class TitleBlocks
                 item["data"] = image.Str("data");
                 item["mime"] = image.Str("mime");
                 item["name"] = image.Name;
+                if (Images.SvgOf(image) is { } svg) item["svg"] = svg;
                 item.Remove("imageId");
             }
         return LibraryFile.Write(Spec, new JsonObject { ["name"] = NameOf(m, id), ["template"] = json }, LibraryFile.SourceOf(m));

@@ -119,6 +119,7 @@ public static class PublishSets
         }
         var outs = new List<Output>();
         var images = Sheets.ImageOf(q);
+        var svgs = Sheets.SvgOf(q);
         // Each drawing's page made once: its own PDF and the combined one share it.
         var pages = new List<PaperPage>();
         foreach (var sheet in sheets)
@@ -126,7 +127,7 @@ public static class PublishSets
             var stem = StemOf(sheet);
             var page = Sheets.Compose(q, sheet);
             pages.Add(page);
-            if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images)));
+            if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images, svg: svgs)));
             if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Sheets.Dxf(q, sheet, profile: f.DxfProfile)));
         }
         foreach (var view in views)
@@ -134,10 +135,10 @@ public static class PublishSets
             var stem = FileStem(view.Name);
             var page = ViewPages.Page(q, view);
             pages.Add(page);
-            if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images)));
+            if (f.Pdf) outs.Add(new(Unique(stem, "pdf"), PdfWriter.Write([page], images, svg: svgs)));
             if (f.Dxf) outs.Add(new(Unique(stem, "dxf"), Views.Dxf(q, view, "internal", f.DxfProfile)));
         }
-        if (f.Combined) outs.Add(new(Unique(FileStem(combinedName), "pdf"), PdfWriter.Write(pages, images)));
+        if (f.Combined) outs.Add(new(Unique(FileStem(combinedName), "pdf"), PdfWriter.Write(pages, images, svg: svgs)));
         return outs;
     }
 

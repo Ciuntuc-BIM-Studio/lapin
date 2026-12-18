@@ -8232,6 +8232,9 @@ export const PL: Record<string, string> = {
   "Above the block (when no item draws it)": "Nad tabliczką (gdy żaden element jej nie rysuje)",
   "Logo or image…": "Logo lub obraz…",
   "Logo placed: drag it into position, then Finish sketch.": "Logo umieszczone: przeciągnij je na miejsce, a potem Zakończ szkic.",
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "Nie udało się odczytać pliku SVG.",
+  "The SVG could not be drawn as a picture.": "Nie udało się narysować pliku SVG jako obrazu.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Kliknij pole, aby je skopiować, a następnie wklej je w tekst (TEXT). Każdy arkusz wypełnia je własną wartością.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Narysuj tabliczkę w jej ramce narzędziami z Rysowania (długości w mm na papierze), a potem Zakończ szkic.",
   "Drawn outline": "Narysowany kontur",

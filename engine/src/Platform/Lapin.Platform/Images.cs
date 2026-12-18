@@ -71,6 +71,20 @@ public static class Images
         return Convert.ToBase64String(bytes);
     }
 
+    /// <summary>
+    /// An SVG's text made safe to keep (forum topic 562, decision PLACEHOLDER-SVG; <see cref="Lapin.Drawing.Svg.SvgSafe"/>):
+    /// an image holds it as <c>svg</c> beside its picture (<c>data</c>, a PNG the interface rasterised from it at print
+    /// resolution), so the PDF and the DXF draw it as vectors and an exported title block carries it.
+    /// </summary>
+    public static string CheckedSvg(string? text)
+    {
+        var (svg, problem) = Lapin.Drawing.Svg.SvgSafe.Clean(text ?? "");
+        return svg ?? throw new CommandException(problem!);
+    }
+
+    /// <summary>An image's SVG (made safe when it came in), or null for a picture that came as a PNG or a JPEG.</summary>
+    public static string? SvgOf(Entity image) => image.Str("svg") is { Length: > 0 } s ? s : null;
+
     /// <summary>A material's own image (or, by <paramref name="key"/>, its normal or bump map), or null.</summary>
     public static Entity? Of(IModelView m, Entity material, string key = "textureImage") =>
         material.Str(key) is { } id && m.Get(id) is { Class: Class } image ? image : null;

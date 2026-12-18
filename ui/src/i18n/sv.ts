@@ -14166,6 +14166,9 @@ export const SV: Record<string, string> = {
   "Above the block (when no item draws it)": "Ovanför blocket (när inget objekt ritar det)",
   "Logo or image…": "Logotyp eller bild…",
   "Logo placed: drag it into position, then Finish sketch.": "Logotyp placerad: dra den på plats och välj sedan Avsluta skiss.",
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "SVG-filen kunde inte läsas.",
+  "The SVG could not be drawn as a picture.": "SVG-filen kunde inte ritas som en bild.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Klicka på ett fält för att kopiera det och klistra sedan in det i en text (TEXT). Varje ritningsblad fyller i det med sitt eget värde.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Rita ritningshuvudet i dess ruta med Draft-verktygen (längder i papper mm) och avsluta sedan skissen.",
   "Drawn outline": "Ritad kontur",

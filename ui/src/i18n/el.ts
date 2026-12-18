@@ -12700,6 +12700,9 @@ export const EL: Record<string, string> = {
   'Above the block (when no item draws it)': 'Πάνω από το πλαίσιο τίτλου (όταν κανένα στοιχείο δεν το σχεδιάζει)',
   'Logo or image…': 'Λογότυπο ή εικόνα…',
   'Logo placed: drag it into position, then Finish sketch.': 'Το λογότυπο τοποθετήθηκε: σύρετέ το στη θέση του και μετά πατήστε Ολοκλήρωση σκίτσου.',
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "Δεν ήταν δυνατή η ανάγνωση του SVG.",
+  "The SVG could not be drawn as a picture.": "Δεν ήταν δυνατή η σχεδίαση του SVG ως εικόνας.",
   'Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.': 'Κάντε κλικ σε ένα πεδίο για να το αντιγράψετε και μετά επικολλήστε το σε ένα κείμενο (TEXT). Κάθε φύλλο το συμπληρώνει με τη δική του τιμή.',
   'Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.': 'Σχεδιάστε το πλαίσιο τίτλου στο πλαίσιό του με τα εργαλεία Σχεδίασης (μήκη σε mm στο χαρτί) και μετά Ολοκλήρωση σκαριφήματος.',
   'Drawn outline': 'Σχεδιασμένο περίγραμμα',

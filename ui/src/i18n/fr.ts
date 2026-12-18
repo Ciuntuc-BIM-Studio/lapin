@@ -8194,6 +8194,9 @@ export const FR: Record<string, string> = {
   "Above the block (when no item draws it)": "Au-dessus du cartouche (quand aucun élément ne le dessine)",
   "Logo or image…": "Logo ou image…",
   "Logo placed: drag it into position, then Finish sketch.": "Logo placé : faites-le glisser à sa place, puis Terminer l'esquisse.",
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "Le SVG n’a pas pu être lu.",
+  "The SVG could not be drawn as a picture.": "Le SVG n’a pas pu être dessiné comme image.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Cliquez sur un champ pour le copier, puis collez-le dans un texte (TEXT). Chaque feuille le remplit avec sa propre valeur.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Dessinez le cartouche dans son cadre avec les outils de Dessin (longueurs en mm papier), puis Terminer l’esquisse.",
   "Drawn outline": "Contour dessiné",

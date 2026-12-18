@@ -14338,6 +14338,9 @@ export const JA: Record<string, string> = {
   "Above the block (when no item draws it)": "ブロックの上（どの項目も描画しない場合）",
   "Logo or image…": "ロゴまたは画像…",
   "Logo placed: drag it into position, then Finish sketch.": "ロゴを配置しました。位置までドラッグして、スケッチを終了してください。",
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "SVG を読み込めませんでした。",
+  "The SVG could not be drawn as a picture.": "SVG を画像として描画できませんでした。",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "フィールドをクリックしてコピーし、テキスト（TEXT）に貼り付けます。各シートがそれぞれの値で埋めます。",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "作図ツールで表題欄をその枠内に描き（長さは用紙上のmm）、スケッチを終了してください。",
   "Drawn outline": "描いた輪郭",

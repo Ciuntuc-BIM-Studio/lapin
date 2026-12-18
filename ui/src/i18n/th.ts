@@ -14166,6 +14166,9 @@ export const TH: Record<string, string> = {
   "Above the block (when no item draws it)": "เหนือบล็อก (เมื่อไม่มีรายการใดวาดมัน)",
   "Logo or image…": "โลโก้หรือรูปภาพ…",
   "Logo placed: drag it into position, then Finish sketch.": "วางโลโก้แล้ว: ลากไปยังตำแหน่งที่ต้องการ แล้วเลือก เสร็จสิ้นภาพร่าง.",
+  // SVG pictures (forum topic 562, decision PLACEHOLDER-SVG).
+  "The SVG could not be read.": "ไม่สามารถอ่านไฟล์ SVG ได้.",
+  "The SVG could not be drawn as a picture.": "ไม่สามารถวาด SVG เป็นภาพได้.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "คลิกฟิลด์เพื่อคัดลอก แล้ววางลงในข้อความ (TEXT) แต่ละแผ่นแบบจะเติมค่าของตัวเอง.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "วาดตารางชื่อแบบในกล่องของมันด้วยเครื่องมือ Draft (ความยาวเป็นมม. บนกระดาษ) แล้วเลือก Finish sketch.",
   "Drawn outline": "เส้นขอบที่วาดเอง",

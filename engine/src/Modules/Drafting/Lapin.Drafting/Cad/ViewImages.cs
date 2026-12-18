@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Drawing.Svg;
 using Lapin.Drawing.Views;
 using Lapin.Geometry;
 using Lapin.Model;
@@ -52,9 +53,12 @@ public static class ViewImages
     }
 
     /// <summary>An image resource made from bytes and a picture of it laid in a view.</summary>
-    public static Entity Place(ICommandContext ctx, string viewId, byte[] bytes, string mime, string name, Vec2 at, double width, double? height, double rotation, double opacity)
+    /// <remarks><paramref name="svg"/>: the SVG the picture was rasterised from (made safe), kept on the image beside it.</remarks>
+    public static Entity Place(ICommandContext ctx, string viewId, byte[] bytes, string mime, string name, Vec2 at, double width, double? height, double rotation, double opacity, string? svg = null)
     {
-        var image = new Entity(ctx.NewId(), Images.Class, name, new JsonObject { ["mime"] = mime, ["data"] = Convert.ToBase64String(bytes) });
+        var attrs = new JsonObject { ["mime"] = mime, ["data"] = Convert.ToBase64String(bytes) };
+        if (svg != null) attrs["svg"] = svg;
+        var image = new Entity(ctx.NewId(), Images.Class, name, attrs);
         ctx.Add(image);
         var (pw, ph) = PixelSize(bytes) ?? (1, 1);
         var h = height ?? width * ph / Math.Max(1, pw);
@@ -119,17 +123,23 @@ public static class ViewImages
         ], "#888888", Kind: "annotation"));
         r.Service<IElementPlacement>(new ImagePlacement());
 
-        // A picture into a view: at a point, as wide as asked (its height by its pixels), half see-through.
+        // A picture into a view: at a point, as wide as asked (its height by its pixels), half see-through. An SVG (forum topic
+        // 562, decision PLACEHOLDER-SVG) comes as its picture, a PNG the interface rasterised from it (`data`), and its text
+        // (`svg`), made safe and kept on the image: sheets show the picture, the PDF and the DXF draw the SVG as vectors.
         r.Command("placeImage", "Import image", (ctx, a) =>
         {
             var view = Views.Find(ctx.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("An image goes into a view.");
             var bytes = Bytes(a, out var name);
-            var mime = Images.Sniff(bytes) ?? throw new CommandException("An image to trace is a PNG or a JPEG (a PDF is imported as a PDF).");
+            var svg = (string?)a["svg"] is { Length: > 0 } text ? Images.CheckedSvg(text) : null;
+            if (svg == null && SvgSafe.Is(bytes))
+                throw new CommandException("An SVG comes in with its picture: a PNG of it as the data and the SVG's text as svg (Lapin's interface makes the picture).");
+            var mime = Images.Sniff(bytes) ?? throw new CommandException("An image to trace is a PNG, a JPEG or an SVG (a PDF is imported as a PDF).");
+            if (svg != null && mime != "image/png") throw new CommandException("An SVG's picture is a PNG.");
             if (bytes.Length > 40 * 1024 * 1024) throw new CommandException("An image is at most 40 MB.");
             var at = a["at"] is JsonArray ? P(a["at"]) : default;
             var width = Json.Number(a["width"]) ?? 10;
             if (!(width > 0)) throw new CommandException("An image needs a width.");
-            var e = Place(ctx, view.Id, bytes, mime, Path.GetFileNameWithoutExtension(name), at, width, null, Json.Number(a["rotation"]) ?? 0, Json.Number(a["opacity"]) ?? 0.5);
+            var e = Place(ctx, view.Id, bytes, mime, Path.GetFileNameWithoutExtension(name), at, width, null, Json.Number(a["rotation"]) ?? 0, Json.Number(a["opacity"]) ?? 0.5, svg);
             return new JsonObject { ["id"] = e.Id };
         });
 
@@ -158,6 +168,18 @@ public static class ViewImages
                     ["ids"] = new JsonArray([.. drafted.Select(x => (JsonNode)x)]),
                 });
             return new JsonObject { ["factor"] = k };
+        });
+
+        // An SVG picked to import (forum topic 562, decision PLACEHOLDER-SVG): its text made safe and its own size (CSS pixels),
+        // for the interface to rasterise; by its bytes or, on the desktop, its path. Nothing else is read back: a file that is
+        // not an SVG is refused.
+        r.Query("svgSource", (q, a) =>
+        {
+            var bytes = Bytes(a, out var name);
+            var (svg, problem) = SvgSafe.Clean(bytes);
+            if (svg == null) throw new CommandException(problem!);
+            var (w, h) = SvgSafe.Size(svg);
+            return new JsonObject { ["name"] = name, ["svg"] = svg, ["width"] = Math.Round(w, 3), ["height"] = Math.Round(h, 3) };
         });
 
         // What a PDF holds: its pages and their sizes (mm), to choose from.
