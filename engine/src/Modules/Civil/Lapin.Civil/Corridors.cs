@@ -435,7 +435,7 @@ public static class Corridors
     /// <summary>
     /// <see cref="Sweep"/> with each part one solid through every station it goes on through (<see cref="SiteGeometry.LoftMany"/>),
     /// from where it starts or changes shape to where it ends or changes again, within a segment of the chain: no cap and no ring
-    /// of edges at every station (a track's rails and ballast, decision PLACEHOLDER-RAIL3: read as lines every few metres in 3D, and
+    /// of edges at every station (a track's rails and ballast, decision 3884: read as lines every few metres in 3D, and
     /// as faces inside the solid), the same surfaces and volume.
     /// </summary>
     static Dictionary<string, List<Solid>> SweepOn(Chain c, IReadOnlyList<(double From, double To)> runs, Func<double, int, IReadOnlyList<SectionPart>> sectionAt, double step,

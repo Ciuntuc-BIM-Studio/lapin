@@ -1056,7 +1056,7 @@ public static class Views
         /// <summary>What the drawing shows of its materials: the one seen at a point, those its cuts and seen faces show (forum topic 255).</summary>
         public SeenSurfaces? Seen { get; init; }
         /// <summary>
-        /// What the view is framed on when opened or fitted (decision PLACEHOLDER-RAIL1): the model drawn and the annotations near it,
+        /// What the view is framed on when opened or fitted (decision 3882): the model drawn and the annotations near it,
         /// a level far under a section of a track or a road left out (<see cref="Bounds"/> still holds everything); null: the bounds.
         /// </summary>
         public (Vec2 Min, Vec2 Max)? Fit { get; init; }

@@ -539,7 +539,7 @@ public sealed record GeometryPart
     /// <summary>A part plans cut as any other although its class draws by its symbols there (a lift's shaft walls round its car's symbol).</summary>
     public bool CutInPlan { get; init; }
     /// <summary>
-    /// The ground (a terrain's body, decision PLACEHOLDER-RAIL1): a section or an elevation draws its cut only as a band this deep
+    /// The ground (a terrain's body, decision 3882): a section or an elevation draws its cut only as a band this deep
     /// (m) under its top, the ground line and the earth under it, as civil and building sections show the ground, not the whole
     /// body down to its base. Null: cut whole, as any part.
     /// </summary>

@@ -13276,7 +13276,7 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "os efeitos sísmicos × 1/(1 − θ) aí (ou segunda ordem).",
   'a second-order analysis is needed there.': "é preciso aí uma análise de segunda ordem.",
   'above 0.3, not allowed: stiffen the structure.': "acima de 0.3, não admitido: rigidifica a estrutura.",
-  // The earth band a terrain's cut is drawn with in sections (decision PLACEHOLDER-RAIL1).
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
   "Earth drawn in sections (0: all)": "Terreno desenhado nos cortes (0: todo)",
 };
 export const PT_PT_PATTERNS: Language['patterns'] = [

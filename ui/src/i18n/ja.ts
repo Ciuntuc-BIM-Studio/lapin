@@ -19740,7 +19740,7 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "そこでは地震による影響 × 1/(1 − θ)（または2次解析）。",
   'a second-order analysis is needed there.': "そこでは2次解析が必要です。",
   'above 0.3, not allowed: stiffen the structure.': "0.3を超えると不可：構造の剛性を高めてください。",
-  // The earth band a terrain's cut is drawn with in sections (decision PLACEHOLDER-RAIL1).
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
   "Earth drawn in sections (0: all)": "断面に描く土の深さ (0: すべて)",
 };
 export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [

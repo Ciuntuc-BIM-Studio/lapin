@@ -1285,7 +1285,7 @@ public static class Gradings
         // A path or road graded into its terrain on its own (GitHub #82, decision 1344): its top laid into the ground (a patch on its
         // whole top, the ground passing through its carriageway, crown and kerbs) and a slope from each edge down or up to the
         // ground, at 1 : cutSlope in cut and 1 : fillSlope in fill; all three follow the path as it changes. A track (a corridor
-        // kind, decision PLACEHOLDER-RAIL2) the same way by its subgrade: its embankment or cutting, the ground trimmed under it.
+        // kind, decision 3883) the same way by its subgrade: its embankment or cutting, the ground trimmed under it.
         // {id, cutSlope?, fillSlope?, maxWidth?, sides?: both | left | right}. One undo step.
         r.Command("gradeRoad", "Grade road", (ctx, a) =>
         {

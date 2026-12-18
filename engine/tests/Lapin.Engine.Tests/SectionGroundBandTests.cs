@@ -11,7 +11,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// The ground in a section (decision PLACEHOLDER-RAIL1): a terrain's cut is drawn as its line and a band of earth under it
+/// The ground in a section (decision 3882): a terrain's cut is drawn as its line and a band of earth under it
 /// (<c>sectionBand</c>, 1 m unless the terrain says otherwise; 0: its whole body down to its base, as before), so a cross-section
 /// of a track or a road reads its build-up and a building section its basement, not a hatched block as deep as the ground's lowest
 /// point asks. The band follows the line as it rises and falls; its bottom has no line; the area's ends keep theirs.

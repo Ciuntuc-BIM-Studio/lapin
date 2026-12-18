@@ -48,12 +48,12 @@ public static class Terrains
         public const int MajorEvery = 5;
         public const double Depth = 2;
         public const string Material = "Earth";
-        /// <summary>How deep the earth under the ground line is drawn in sections and elevations (m; decision PLACEHOLDER-RAIL1).</summary>
+        /// <summary>How deep the earth under the ground line is drawn in sections and elevations (m; decision 3882).</summary>
         public const double SectionBand = 1.0;
     }
 
     /// <summary>
-    /// How deep a section or an elevation draws the earth under the ground's line (decision PLACEHOLDER-RAIL1): the terrain's own
+    /// How deep a section or an elevation draws the earth under the ground's line (decision 3882): the terrain's own
     /// <c>sectionBand</c> (m; 0: its whole body, down to its base), else <see cref="Defaults.SectionBand"/>. A drawing then shows
     /// the ground as civil and building sections do, its line and a band of earth, not a block as deep as the lowest point asks.
     /// </summary>

@@ -243,7 +243,7 @@ public static class Generator
         foreach (var a in areas)
         {
             var p = primary[a.Owner];
-            // The ground in a section (decision PLACEHOLDER-RAIL1): its line and a band of earth under it, not its whole body.
+            // The ground in a section (decision 3882): its line and a band of earth under it, not its whole body.
             if (!plan && p.CutBand is { } depth && depth > 0)
             {
                 if (Band(a.Loops, depth) is not { } band) continue;
