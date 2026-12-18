@@ -106,6 +106,8 @@ export function itemOf(node: NodeDto): BrowserItem | null {
     : isDraftingView(node) ? 'drafting' : null)
     : node.type === 'LapinSheet' ? 'sheet' : node.type === 'LapinSchedule' ? 'schedule' : node.type === 'LapinProfileView' ? 'profile' : null;
   if (!kind) return null;
+  // A plane Dissociate made for what it let go is unlisted (decision 3802).
+  if (kind === 'plane' && node.props.free === true) return null;
   return {
     id: node.id, name: node.name, kind, discipline: str(node.props.discipline) ?? DEFAULT_DISCIPLINE,
     storeyId: str(node.props.storeyId), scale: number(node.props.scale), phaseId: str(node.props.phaseId), params: paramsOf(node), node,

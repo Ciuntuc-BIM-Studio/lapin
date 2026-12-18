@@ -74,9 +74,14 @@ public class StudioGroupVoidTests
         // Still cut, by the same void (its id kept), now where the solid is.
         Assert.Equal(Cut, Vol(f, a), 6);
         Assert.NotNull(f.Model.Get(v));
-        Assert.NotEqual(before, f.Model.Get(v)!.Attrs.ToJsonString());
+        // Its sketch lies on the plane of the cube's east face, hosted by the cube (decision 3802): the plane went with the cube and
+        // took the void with it (the void's own placement unchanged, so it moved once).
+        Entity Plane() => f.Model.Get(f.Model.Get(f.Model.Get(v)!.Str("profile")!)!.Str("viewId")!)!;
+        Assert.Equal(7, RefPlanes.Of(Plane()).Origin.X, 6);
+        Assert.Equal(before, f.Model.Get(v)!.Attrs.ToJsonString());
         // One undo step puts both back.
         f.Session.Undo();
+        Assert.Equal(2, RefPlanes.Of(Plane()).Origin.X, 6);
         Assert.Equal(0, f.Bounds(a).Min.X, 6);
         Assert.Equal(before, f.Model.Get(v)!.Attrs.ToJsonString());
         Assert.Equal(Cut, Vol(f, a), 6);

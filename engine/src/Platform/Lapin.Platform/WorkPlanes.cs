@@ -34,7 +34,7 @@ public static class WorkPlanes
             {
                 var elementId = (string?)a["elementId"];
                 var (p, n) = Views.OnNamedFace(q.Model, q.Services, elementId, at, n0.Normalized());
-                if (RefPlanes.Find(q.Model, p, n, RefPlanes.SameTolerance) is { } same)
+                if (RefPlanes.Find(q.Model, p, n, RefPlanes.SameTolerance, elementId) is { } same)
                     return new JsonObject { ["id"] = same.Id, ["name"] = same.Name, ["kind"] = "face", ["plane"] = PlaneJson(same.Attrs) };
                 var element = elementId != null ? q.Model.Get(elementId) : null;
                 return new JsonObject

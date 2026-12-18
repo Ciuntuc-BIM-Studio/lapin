@@ -38,7 +38,23 @@ public sealed partial class StudioModule
         g = PartPanels.Ghost(e, m, g) ?? g;
         // A board's grain, when one is set, laid on its bodies for the 3D view's textures (decision 1573).
         g = StudioBoards.WithGrain(e, m, g);
-        return Cutters.Ghost(e, g) ?? g;
+        g = Cutters.Ghost(e, g) ?? g;
+        return HostLost(e, m) is { } lost ? g with { Diagnostics = [.. g.Diagnostics ?? [], lost] } : g;
+    }
+
+    /// <summary>
+    /// A solid sketched on a plane hosted by a face that can no longer be found (decision 3802): built where the plane stayed,
+    /// with that said.
+    /// </summary>
+    static string? HostLost(Entity e, IModelView m)
+    {
+        if (!StudioPlacement.FromSketch(e) || m.Get(e.Str("profile") ?? e.Str("guide") ?? "") is not { } sketch) return null;
+        if (m.Get(sketch.Str("viewId") ?? "") is not { } plane || !plane.Bool(PlaneHosts.LostKey)) return null;
+        var host = m.Get(PlaneHosts.HostOf(plane) ?? "");
+        var face = (string?)(plane.Attrs[PlaneHosts.HostKey] as JsonObject)?["label"];
+        return host == null
+            ? $"The element its work plane „{plane.Name}” was hosted on is gone: the plane stays where it was (Let go frees it, Host on… hosts it again)."
+            : $"The face of „{host.Name}” its work plane „{plane.Name}” was hosted on{(face != null ? $" ({face.ToLowerInvariant()})" : "")} is not found: the plane stays where it was.";
     }
 
     static ElementGeometry? Made(Entity e, IModelView m, IServices? services, bool raw)

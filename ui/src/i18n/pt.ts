@@ -7878,6 +7878,7 @@ export const PT: Record<string, string> = {
   "Select similar in the whole project": "Selecionar semelhantes em todo o projeto",
   "Select all with the same…": "Selecionar tudo com o mesmo…",
   "Same type": "Mesmo tipo",
+  "Same kind": "Mesmo gênero",
   "Same width": "Mesma largura",
   "Same core material": "Mesmo material do núcleo",
   "Same material": "Mesmo material",
@@ -10953,6 +10954,8 @@ export const PT: Record<string, string> = {
   "Custom shape": "Forma personalizada",
   "Louvre": "Veneziana",
   "Custom configuration (bay, bow, window wall)": "Configuração personalizada (bay window, janela em arco, parede-janela)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Terreno desenhado nos cortes (0: todo)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Superfícies exatas",
   "Studio solids as advanced B-rep on their exact surfaces": "Sólidos do Studio como B-rep avançado sobre as suas superfícies exatas",
@@ -13184,6 +13187,16 @@ export const PT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Todos os planos de referência estão em uso: nada a limpar.",
   "on a face": "numa face",
   "Remove ticked": "Remover marcados",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Hospedado em",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "O que segue: um plano movido leva o que está desenhado nele; um plano na face de um elemento segue o elemento",
+  "Free (a plane of its own)": "Livre (um plano próprio)",
+  "Its face is not found: the plane stays where it was.": "A face dele não é encontrada: o plano fica onde estava.",
+  "hosting|Let go": "Soltar",
+  "It stays where it is and stops following (DISSOCIATE)": "Fica onde está e deixa de seguir (DISSOCIATE)",
+  "Host on…": "Hospedar em…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Hospede-o numa face clicada na vista 3D ou num plano pelo nome (REHOST)",
+  "Host on": "Hospedar em",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Entrada direta",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Entrada direta: a inferência e os valores digitados do SketchUp em Linha, Retângulo, Círculo e Deslocamento. Desativada: só as capturas e os valores da linha de comando. Guardada para este computador.",
@@ -13239,8 +13252,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "os efeitos sísmicos × 1/(1 − θ) aí (ou segunda ordem).",
   'a second-order analysis is needed there.': "é preciso aí uma análise de segunda ordem.",
   'above 0.3, not allowed: stiffen the structure.': "acima de 0.3, não admitido: rigidifica a estrutura.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Terreno desenhado nos cortes (0: todo)",
 };
 export const PT_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} encontrado.`],

@@ -13695,6 +13695,7 @@ export const RU: Record<string, string> = {
   "Select similar in the whole project": "Выбрать подобные во всём проекте",
   "Select all with the same…": "Выбрать все с тем же…",
   "Same type": "Тот же тип",
+  "Same kind": "Тот же вид",
   "Same width": "Та же ширина",
   "Same core material": "Тот же материал сердцевины",
   "Same material": "Тот же материал",
@@ -17086,6 +17087,8 @@ export const RU: Record<string, string> = {
   "Custom shape": "Произвольная форма",
   "Louvre": "Жалюзийное",
   "Custom configuration (bay, bow, window wall)": "Пользовательская конфигурация (эркер, полукруглый эркер, оконная стена)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Грунт, рисуемый в разрезах (0: весь)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Точные поверхности",
   "Studio solids as advanced B-rep on their exact surfaces": "Тела Studio как расширенный B-rep на их точных поверхностях",
@@ -19341,6 +19344,16 @@ export const RU: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Все опорные плоскости используются: удалять нечего.",
   "on a face": "на грани",
   "Remove ticked": "Удалить отмеченные",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Привязан к",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "За чем следует: перемещённая плоскость несёт то, что на ней начерчено; плоскость на грани элемента следует за элементом",
+  "Free (a plane of its own)": "Свободно (своя плоскость)",
+  "Its face is not found: the plane stays where it was.": "Его грань не найдена: плоскость остаётся на месте.",
+  "hosting|Let go": "Отпустить",
+  "It stays where it is and stops following (DISSOCIATE)": "Остаётся на месте и перестаёт следовать (DISSOCIATE)",
+  "Host on…": "Привязать к…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Привязать к грани, выбранной в 3D-виде, или к плоскости по имени (REHOST)",
+  "Host on": "Привязать к",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Прямой ввод",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямой ввод: привязки-подсказки и вводимые значения SketchUp для линии, прямоугольника, окружности и смещения. Выключен: только привязки и значения командной строки. Сохраняется для этого компьютера.",
@@ -19402,8 +19415,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "сейсмические воздействия × 1/(1 − θ) там (или второй порядок).",
   'a second-order analysis is needed there.': "там нужен расчёт по второму порядку.",
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Грунт, рисуемый в разрезах (0: весь)",
 };
 export const RU_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `Найден Node ${m[1]}.`],

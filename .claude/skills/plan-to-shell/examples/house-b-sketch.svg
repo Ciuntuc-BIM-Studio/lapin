@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760">
+<rect width="1000" height="760" fill="#fbfaf4"/>
+<g font-family="Bradley Hand, Segoe Print, Comic Sans MS, cursive">
+<path d="M 197.7 610.1 L 238.1 609.6 L 278.6 608.6 L 319.1 610.0 L 359.5 608.5 L 400.0 609.8 L 440.5 608.6 L 480.9 608.7 L 521.4 609.8 L 561.9 611.0 L 602.3 608.8 L 642.8 609.1 L 683.3 610.4 L 723.8 611.4 L 764.2 610.2 L 804.7 609.7" fill="none" stroke="#223" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 798.9 610.3 L 798.8 569.2 L 799.4 528.1 L 801.0 486.9 L 799.0 445.8 L 800.3 404.7 L 800.4 363.6 L 799.6 322.4 L 800.2 281.3 L 798.6 240.2 L 798.6 199.0 L 799.1 157.9" fill="none" stroke="#223" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 804.9 160.1 L 764.4 160.6 L 723.9 159.1 L 683.5 159.4 L 643.0 160.8 L 602.5 159.8 L 562.0 159.9 L 521.6 158.8 L 481.1 159.3 L 440.6 160.7 L 400.1 158.5 L 359.6 161.2 L 319.2 160.3 L 278.7 159.2 L 238.2 161.1 L 197.7 160.0" fill="none" stroke="#223" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 198.8 155.2 L 200.6 196.9 L 199.4 238.6 L 199.7 280.4 L 199.7 322.1 L 200.1 363.8 L 198.9 405.5 L 198.6 447.2 L 200.1 489.0 L 199.5 530.7 L 201.4 572.4 L 199.4 614.1" fill="none" stroke="#223" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 439.6 617.2 L 440.5 575.4 L 438.5 533.7 L 439.9 491.9 L 438.9 450.2 L 438.8 408.4 L 438.6 366.7 L 440.9 324.9 L 438.8 283.2 L 439.2 241.4 L 439.7 199.7 L 441.2 158.0" fill="none" stroke="#223" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 525.0 613.2 L 525.2 571.5 L 523.3 529.7 L 523.7 487.9 L 523.5 446.1 L 525.2 404.3 L 525.5 362.5 L 522.9 320.8 L 523.0 279.0 L 523.1 237.2 L 523.1 195.4 L 524.0 153.6" fill="none" stroke="#223" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke-dasharray="3 9"><path d="M 195.8 339.6 L 236.5 340.2 L 277.2 341.4 L 317.9 340.6 L 358.6 340.0 L 399.3 340.4 L 440.0 340.6" fill="none" stroke="#223" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/></g>
+<path d="M 523.6 359.0 L 570.6 357.7 L 617.6 357.7 L 664.6 356.7 L 711.6 358.4 L 758.6 356.6 L 805.6 356.6" fill="none" stroke="#223" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 654.4 359.2 L 654.9 309.3 L 654.7 259.4 L 655.6 209.5 L 654.5 159.6" fill="none" stroke="#223" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="449.0" y="604.0" width="66.0" height="12" fill="#fbfaf4"/>
+<path d="M 482.0 669.0 L 482.0 619.0 M 473.0 633.0 L 482.0 619.0 L 491.0 633.0" fill="none" stroke="#223" stroke-width="2.4"/>
+<text x="482.0" y="691.0" font-size="20" text-anchor="middle" fill="#223" transform="rotate(0.0 482.0 691.0)">intrare</text>
+<text x="320.0" y="484.0" font-size="26" text-anchor="middle" fill="#223" transform="rotate(-2 320.0 484.0)">LIVING</text>
+<text x="320.0" y="256.0" font-size="22" text-anchor="middle" fill="#223" transform="rotate(1 320.0 256.0)">bucătărie</text>
+<text x="482.0" y="394.0" font-size="22" text-anchor="middle" fill="#223" transform="rotate(-90 482.0 394.0)">hol</text>
+<text x="662.0" y="490.0" font-size="24" text-anchor="middle" fill="#223" transform="rotate(1 662.0 490.0)">DORMITOR</text>
+<text x="590.0" y="262.0" font-size="22" text-anchor="middle" fill="#223" transform="rotate(0.0 590.0 262.0)">baie</text>
+<text x="728.0" y="262.0" font-size="22" text-anchor="middle" fill="#223" transform="rotate(-2 728.0 262.0)">cameră</text>
+<text x="728.0" y="295.0" font-size="18" text-anchor="middle" fill="#223" transform="rotate(-2 728.0 295.0)">copil</text>
+<path d="M 248.0 616.7 L 296.0 616.8 L 344.0 616.0 L 392.0 618.3" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 248.0 601.5 L 296.0 602.3 L 344.0 602.0 L 392.0 603.9" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 572.0 616.1 L 614.0 617.3 L 656.0 615.7 L 698.0 617.3 L 740.0 618.7" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 572.0 601.7 L 614.0 603.7 L 656.0 602.9 L 698.0 603.7 L 740.0 602.3" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 260.0 168.2 L 292.0 168.2 L 324.0 168.0 L 356.0 166.3" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 260.0 152.1 L 292.0 152.0 L 324.0 153.4 L 356.0 154.3" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 692.0 166.8 L 716.0 166.3 L 740.0 166.3 L 764.0 166.2" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 692.0 152.7 L 716.0 153.3 L 740.0 153.8 L 764.0 151.5" fill="none" stroke="#223" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 200.0 105.0 L 800.0 108.0" stroke="#223" stroke-width="1.6" fill="none"/>
+<path d="M 212.0 98.0 L 200.0 105.0 L 212.0 112.0" stroke="#223" stroke-width="1.6" fill="none"/>
+<path d="M 788.0 101.0 L 800.0 108.0 L 788.0 115.0" stroke="#223" stroke-width="1.6" fill="none"/>
+<text x="500.0" y="95.0" font-size="26" text-anchor="middle" fill="#223">10 m</text>
+<text x="40" y="720" font-size="22" fill="#223">casă parter — schiță</text>
+<path d="M 930 70 L 930 20 M 920 34 L 930 20 L 940 34" stroke="#223" stroke-width="2.4" fill="none"/><text x="930" y="94" font-size="20" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#223">N</text>
+</g>
+</svg>

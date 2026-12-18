@@ -13770,6 +13770,7 @@ export const HE: Record<string, string> = {
   "Select similar in the whole project": "בחר דומים בכל הפרויקט",
   "Select all with the same…": "בחר הכול עם אותו…",
   "Same type": "אותו סוג",
+  "Same kind": "אותו סוג אלמנט",
   "Same width": "אותו רוחב",
   "Same core material": "אותו חומר ליבה",
   "Same material": "אותו חומר",
@@ -19463,6 +19464,16 @@ export const HE: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "כל מישורי הייחוס בשימוש: אין מה לנקות.",
   "on a face": "על פאה",
   "Remove ticked": "הסרת המסומנים",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "מתארח על",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "מה הוא עוקב: מישור שהוזז נושא את מה שמשורטט עליו; מישור על פאה של רכיב עוקב אחרי הרכיב",
+  "Free (a plane of its own)": "חופשי (מישור משלו)",
+  "Its face is not found: the plane stays where it was.": "הפאה שלו לא נמצאה: המישור נשאר במקומו.",
+  "hosting|Let go": "שחרר",
+  "It stays where it is and stops following (DISSOCIATE)": "נשאר במקומו ומפסיק לעקוב (DISSOCIATE)",
+  "Host on…": "הצב על…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "הצב אותו על פאה שנלחצה בתצוגת התלת־ממד או על מישור לפי שמו (REHOST)",
+  "Host on": "הצב על",
   // Direct input (decision 3800, stage U3).
   "Direct input": "הזנה ישירה",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "הזנה ישירה: ההסקה והערכים המוקלדים של SketchUp בקו, מלבן, עיגול והיסט. כבויה: רק הצמדות וערכים של שורת הפקודה. נשמרת עבור מחשב זה.",
@@ -19484,6 +19495,8 @@ export const HE: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "איך קו ההפניה מסתיים בנקודה שהוא מראה; ריק: כפי שסגנון הטקסט שלו אומר (ניהול ← תקני שרטוט ← טקסט)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "מוצלל", "Shaded with edges": "מוצלל עם קצוות", "Wireframe": "שלד תיל", "The 3D view is back to shaded.": "תצוגת התלת־ממד חזרה למוצלל.", "The 3D view is back to wireframe.": "תצוגת התלת־ממד חזרה לשלד תיל.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "תצוגה: סגנון חזותי, צילום רנטגן, ערפל, איכות תצוגה, שמיים ונוף, השמש",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19515,8 +19528,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ההשפעות הסיסמיות × 1/(1 − θ) שם (או ניתוח מסדר שני).",
   'a second-order analysis is needed there.': "נדרש שם ניתוח מסדר שני.",
   'above 0.3, not allowed: stiffen the structure.': "מעל 0.3 אסור: חזק את המבנה.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `נמצא Node ${m[1]}.`],

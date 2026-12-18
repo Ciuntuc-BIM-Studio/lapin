@@ -8878,8 +8878,40 @@ export const scenes = [
         await page.keyboard.press('Escape');
         await t.until(async () => !(await sh()).follow, 'Esc leaves it');
         t.expect(!(await t.nodes()).some((n) => n.type === 'IfcWall'), 'nothing was applied or built on leaving');
+
+        // A notebook that builds the shell, Run all twice (decision 3895): the second run is refused nothing and the house keeps its
+        // GlobalIds, the shell's own and not the cell's to replace. Only with Python (Run all runs the code cells in it).
+        if ((await t.call('script.status', {})).ok) {
+          const build = ['# %% id="build"', 'house = lapin.shell.get("Shell 1")', 'print(house.build().get("built"))', ''].join('\n');
+          await page.evaluate(async (code) => {
+            await (await import('/src/engine/session.ts')).engine.call('script.save', { name: 'shell_build.py', code });
+            const s = await import('/src/modules/scripting/store.ts');
+            await s.refreshFiles();
+            await s.openScript('shell_build.py');
+            const ui = (await import('/src/app/store.ts')).useUi;
+            const pane = ui.getState().panes.find((x) => x.view === 'scripting') ?? { ...ui.getState().panes[0], view: 'scripting' };
+            ui.setState({ panes: [pane], pane: 0, view: 'scripting' });
+          }, build);
+          const nb = page.locator('[data-panel=script]').first();
+          await nb.locator('[data-cell-id=build]').waitFor({ timeout: 10_000 });
+          const idle = () => page.evaluate(async () => (await import('/src/modules/scripting/store.ts')).useScripting.getState().running == null);
+          const said = () => page.evaluate(async () => {
+            const s = (await import('/src/modules/scripting/store.ts')).useScripting.getState();
+            return [...s.lines.map((l) => l.text), ...s.cells.flatMap((c) => (c.outputs ?? []).map((o) => o.text))].join('\n');
+          });
+          const walls = async () => (await t.nodes()).filter((n) => n.type === 'IfcWall').map((n) => n.id).sort().join();
+          await nb.locator('[data-action=script-run]').click();
+          await t.until(async () => (await idle()) && (await walls()) !== '', 'the first Run all builds the house', 120_000);
+          const first = await walls();
+          await nb.locator('[data-action=script-run]').click();
+          await t.wait(500);
+          await t.until(idle, 'the second Run all ends', 120_000);
+          t.expect(!/is built by the shell|Nothing the script did is kept/.test(await said()), 'the second Run all is refused nothing');
+          t.expect((await walls()) === first, 'the house keeps its walls and their GlobalIds');
+        } else console.log('  ! shell-notebook: no Python; the Run all twice check is left out.');
       } finally {
         await t.call('script.delete', { name: 'shell_cell.py' }).catch(() => undefined);
+        await t.call('script.delete', { name: 'shell_build.py' }).catch(() => undefined);
       }
     },
   },
@@ -19523,6 +19555,28 @@ export const scenes = [
       t.expect(await page.locator('.axis-drag-value input').count() === 1, 'the rectangle typed as its size is closed, and the push/pull arrow stands on it');
       await t.keys('Escape');
       await t.wait(300);
+
+      // Hosted or free (decision 3802, U4): the plane the first line took on the wall's face is hosted by the wall, so the wall
+      // moved carries it, and the line with it; Properties → Hosted on names it; Let go keeps the line where it is, on a plane of its own.
+      await t.keys('Escape', 'Escape');
+      const facePlane = (await t.nodes()).find((n) => n.id === onWall[0]?.id);
+      t.expect(!!facePlane?.props.host?.id, `the face's plane is hosted by its wall (${JSON.stringify(facePlane?.props.host ?? null)})`);
+      const yOf = async () => (await t.nodes()).find((n) => n.id === onWall[0]?.id)?.props.y;
+      const y0 = await yOf();
+      await t.call('doc.execute', { command: 'element.transform', args: { ids: [facePlane.props.host.id], op: 'move', by: [0, -0.6] } });
+      await t.wait(900);
+      const y1 = await yOf();
+      t.expect(Math.abs(y1 - (y0 - 0.6)) < 1e-6, `the wall moved 0.6 m, its face's plane went with it (${y0} → ${y1})`);
+      const line = drafts.at(-1);
+      await select(t, line.id);
+      await page.waitForSelector('aside.props [data-group="studioHosted"]', { timeout: 8000 });
+      t.expect(/south face/.test(await page.locator('aside.props [data-testid=hosted-on]').innerText()), 'Properties says the line is hosted on the face\'s plane');
+      await propsGroupShot(t, 'commands-hosted', 'studioHosted');
+      await page.locator('aside.props [data-hosting-action=let-go]').click();
+      await t.wait(900);
+      const freed = (await t.nodes()).find((n) => n.id === line.id);
+      const own = (await t.nodes()).find((n) => n.id === freed?.props.viewId);
+      t.expect(freed?.props.viewId !== onWall[0]?.id && own?.props.free === true, 'Let go put the line on a free plane of its own, where it was');
     },
   },
   {

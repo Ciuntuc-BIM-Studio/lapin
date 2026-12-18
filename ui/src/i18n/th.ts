@@ -13706,6 +13706,7 @@ export const TH: Record<string, string> = {
   "Select similar in the whole project": "เลือกที่คล้ายกันในทั้งโครงการ",
   "Select all with the same…": "เลือกทั้งหมดที่เหมือนกัน…",
   "Same type": "ชนิดเดียวกัน",
+  "Same kind": "แบบเดียวกัน",
   "Same width": "ความกว้างเดียวกัน",
   "Same core material": "วัสดุแกนกลางเดียวกัน",
   "Same material": "วัสดุเดียวกัน",
@@ -17103,6 +17104,8 @@ export const TH: Record<string, string> = {
   "Custom shape": "รูปทรงกำหนดเอง",
   "Louvre": "บานเกล็ด",
   "Custom configuration (bay, bow, window wall)": "การกำหนดค่าเอง (หน้าต่างยื่น, ผนังหน้าต่าง)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "ดินที่วาดในรูปตัด (0: ทั้งหมด)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "พื้นผิวที่แม่นยำ",
   "Studio solids as advanced B-rep on their exact surfaces": "ชิ้นงานตัน Studio เป็น B-rep ขั้นสูงบนพื้นผิวที่แม่นยำ",
@@ -19363,6 +19366,16 @@ export const TH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ระนาบอ้างอิงทั้งหมดกำลังใช้งาน: ไม่มีอะไรให้ล้าง.",
   "on a face": "บนผิว",
   "Remove ticked": "ลบที่เลือก",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ยึดอยู่กับ",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "สิ่งที่มันติดตาม: ระนาบที่ถูกย้ายจะพาสิ่งที่วาดบนมันไปด้วย; ระนาบบนผิวของชิ้นส่วนจะติดตามชิ้นส่วนนั้น",
+  "Free (a plane of its own)": "อิสระ (ระนาบของมันเอง)",
+  "Its face is not found: the plane stays where it was.": "ไม่พบผิวของมัน: ระนาบยังอยู่ที่เดิม.",
+  "hosting|Let go": "ปล่อย",
+  "It stays where it is and stops following (DISSOCIATE)": "มันอยู่ที่เดิมและเลิกติดตาม (DISSOCIATE)",
+  "Host on…": "ยึดกับ…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "ยึดกับผิวที่คลิกในมุมมอง 3D หรือกับระนาบตามชื่อ (REHOST)",
+  "Host on": "ยึดกับ",
   // Direct input (decision 3800, stage U3).
   "Direct input": "การป้อนโดยตรง",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "การป้อนโดยตรง: การอนุมานและค่าที่พิมพ์แบบ SketchUp กับเส้น สี่เหลี่ยมผืนผ้า วงกลม และออฟเซ็ต ปิด: ใช้เฉพาะการจับและค่าของบรรทัดคำสั่ง จดจำไว้สำหรับคอมพิวเตอร์เครื่องนี้.",
@@ -19417,8 +19430,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ผลจากแผ่นดินไหว × 1/(1 − θ) ที่นั่น (หรือวิเคราะห์อันดับสอง).",
   'a second-order analysis is needed there.': "ต้องวิเคราะห์อันดับสองที่นั่น.",
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "ดินที่วาดในรูปตัด (0: ทั้งหมด)",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `พบ Node ${m[1]}.`],

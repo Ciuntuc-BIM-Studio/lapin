@@ -13706,6 +13706,7 @@ export const SV: Record<string, string> = {
   "Select similar in the whole project": "Markera liknande i hela projektet",
   "Select all with the same…": "Markera alla med samma…",
   "Same type": "Samma typ",
+  "Same kind": "Samma slag",
   "Same width": "Samma bredd",
   "Same core material": "Samma kärnmaterial",
   "Same material": "Samma material",
@@ -17103,6 +17104,8 @@ export const SV: Record<string, string> = {
   "Custom shape": "Anpassad form",
   "Louvre": "Jalusi",
   "Custom configuration (bay, bow, window wall)": "Anpassad konfiguration (burspråk, bågfönster, fönstervägg)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Jord ritad i sektioner (0: all)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Exakta ytor",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio-solider som avancerad B-rep på sina exakta ytor",
@@ -19363,6 +19366,16 @@ export const SV: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Alla referensplan används: inget att rensa.",
   "on a face": "på en yta",
   "Remove ticked": "Ta bort ikryssade",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Värd",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Det den följer: ett flyttat plan tar med det som är ritat på det; ett plan på ett elements yta följer elementet",
+  "Free (a plane of its own)": "Fri (ett eget plan)",
+  "Its face is not found: the plane stays where it was.": "Dess yta hittas inte: planet stannar där det var.",
+  "hosting|Let go": "Släpp",
+  "It stays where it is and stops following (DISSOCIATE)": "Den stannar där den är och slutar följa (DISSOCIATE)",
+  "Host on…": "Fäst på…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Fäst den på en yta klickad i 3D-vyn eller på ett plan efter namn (REHOST)",
+  "Host on": "Fäst på",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Direktinmatning",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direktinmatning: SketchUps inferens och inskrivna värden på Linje, Rektangel, Cirkel och Förskjutning. Av: bara kommandoradens fästpunkter och värden. Sparas för den här datorn.",
@@ -19417,8 +19430,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "seismiska effekter × 1/(1 − θ) där (eller andra ordningen).",
   'a second-order analysis is needed there.': "där krävs en analys av andra ordningen.",
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Jord ritad i sektioner (0: all)",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} hittades.`],

@@ -13709,6 +13709,7 @@ export const LT: Record<string, string> = {
   "Select similar in the whole project": "Pasirinkti panašius visame projekte",
   "Select all with the same…": "Pasirinkti visus su tuo pačiu…",
   "Same type": "Tas pats tipas",
+  "Same kind": "Ta pati rūšis",
   "Same width": "Tas pats plotis",
   "Same core material": "Ta pati šerdies medžiaga",
   "Same material": "Ta pati medžiaga",
@@ -16993,6 +16994,8 @@ export const LT: Record<string, string> = {
   "Select similar": "Pasirinkti panašius",
   "Advanced": "Išplėstiniai",
   "Property categories": "Savybių kategorijos",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
   // Interface phrases once kept by mistake in S5D_TAILS (issue #156), the furniture mask (decision 942) and door and window styles (decision 943).
   "Mask under furniture": "Maskuoti po baldais",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Planuose po baldais ir santechnikos prietaisais išpjaunamos grindų apdailos ir grindų paviršiaus štrichuotės, o ten piešiamas tipo plano užpildas (Baldų tipai); prieš šią parinktį sukurtas projektas piešiamas kaip anksčiau, kol parinktis pažymima",
@@ -19331,6 +19334,16 @@ export const LT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Visos atskaitos plokštumos naudojamos: nėra ką išvalyti.",
   "on a face": "ant paviršiaus",
   "Remove ticked": "Šalinti pažymėtas",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Pritvirtinta prie",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Ką seka: perkelta plokštuma neša tai, kas ant jos nubraižyta; plokštuma ant elemento sienos seka elementą",
+  "Free (a plane of its own)": "Laisva (sava plokštuma)",
+  "Its face is not found: the plane stays where it was.": "Jo siena nerasta: plokštuma lieka, kur buvo.",
+  "hosting|Let go": "Atleisti",
+  "It stays where it is and stops following (DISSOCIATE)": "Lieka, kur yra, ir nebeseka (DISSOCIATE)",
+  "Host on…": "Pritvirtinti prie…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Pritvirtinti prie sienos, spustelėtos 3D vaizde, arba prie plokštumos pagal pavadinimą (REHOST)",
+  "Host on": "Pritvirtinti prie",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Tiesioginis įvedimas",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Tiesioginis įvedimas: „SketchUp“ išvados ir įvedamos reikšmės naudojant liniją, stačiakampį, apskritimą ir poslinkį. Išjungta: tik komandų eilutės patrauka ir reikšmės. Išsaugoma šiam kompiuteriui.",
@@ -19376,8 +19389,6 @@ const LT5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': 'ten seisminiai efektai × 1/(1 − θ) (arba antra eilė).',
   'a second-order analysis is needed there.': 'ten reikia antros eilės skaičiavimo.',
   'above 0.3, not allowed: stiffen the structure.': 'virš 0.3, neleidžiama: padidinkite konstrukcijos standumą.',
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
 };
 
 export const LT_PATTERNS: Language['patterns'] = [

@@ -7934,6 +7934,7 @@ export const LO: Record<string, string> = {
   "Select similar in the whole project": "ເລືອກອັນທີ່ຄ້າຍກັນໃນທັງໂຄງການ",
   "Select all with the same…": "ເລືອກທັງໝົດທີ່ຄືກັນ…",
   "Same type": "ປະເພດດຽວກັນ",
+  "Same kind": "ຊະນິດດຽວກັນ",
   "Same width": "ຄວາມກວ້າງດຽວກັນ",
   "Same core material": "ວັດສະດຸແກນດຽວກັນ",
   "Same material": "ວັດສະດຸດຽວກັນ",
@@ -11009,6 +11010,8 @@ export const LO: Record<string, string> = {
   "Custom shape": "ຮູບຮ່າງກຳນົດເອງ",
   "Louvre": "ບານປີກໄມ້ (ລູ້ເວີ)",
   "Custom configuration (bay, bow, window wall)": "ການຕັ້ງຄ່າກຳນົດເອງ (ປ່ອງຢ້ຽມຍື່ນ, ຝາປ່ອງຢ້ຽມ)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "ດິນທີ່ແຕ້ມໃນຮູບຕັດ (0: ທັງໝົດ)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "ພື້ນຜິວທີ່ແນ່ນອນ",
   "Studio solids as advanced B-rep on their exact surfaces": "ຮູບທຣົງຕັນຂອງ Studio ເປັນ B-rep ຂັ້ນສູງເທິງພື້ນຜິວທີ່ແນ່ນອນຂອງມັນ",
@@ -13240,6 +13243,16 @@ export const LO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ລະນາບອ້າງອີງທັງໝົດກຳລັງໃຊ້ຢູ່: ບໍ່ມີຫຍັງໃຫ້ລຶບ.",
   "on a face": "ຢູ່ເທິງໜ້າ",
   "Remove ticked": "ລຶບອັນທີ່ເລືອກ",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "ຕິດຢູ່ກັບ",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "ສິ່ງທີ່ມັນຕິດຕາມ: ພື້ນລະນາບທີ່ຍ້າຍຈະພາສິ່ງທີ່ແຕ້ມຢູ່ເທິງມັນໄປນຳ; ພື້ນລະນາບເທິງໜ້າຂອງອົງປະກອບຈະຕິດຕາມອົງປະກອບ",
+  "Free (a plane of its own)": "ອິດສະຫຼະ (ພື້ນລະນາບຂອງມັນເອງ)",
+  "Its face is not found: the plane stays where it was.": "ບໍ່ພົບໜ້າຂອງມັນ: ພື້ນລະນາບຢູ່ບ່ອນເດີມ.",
+  "hosting|Let go": "ປ່ອຍ",
+  "It stays where it is and stops following (DISSOCIATE)": "ມັນຢູ່ບ່ອນເດີມ ແລະ ເຊົາຕິດຕາມ (DISSOCIATE)",
+  "Host on…": "ຕິດໃສ່…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "ຕິດມັນໃສ່ໜ້າທີ່ຄລິກໃນມຸມມອງ 3D ຫຼື ໃສ່ພື້ນລະນາບຕາມຊື່ (REHOST)",
+  "Host on": "ຕິດໃສ່",
   // Direct input (decision 3800, stage U3).
   "Direct input": "ການປ້ອນໂດຍກົງ",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ການປ້ອນໂດຍກົງ: ການອະນຸມານ ແລະ ຄ່າທີ່ພິມຂອງ SketchUp ກັບເສັ້ນ, ສີ່ຫຼ່ຽມ, ວົງມົນ ແລະ ການຍ້າຍຂະໜານ. ປິດ: ໃຊ້ສະເພາະການຈັບ ແລະ ຄ່າຂອງແຖວຄຳສັ່ງ. ຈື່ໄວ້ສຳລັບຄອມພິວເຕີເຄື່ອງນີ້.",
@@ -13294,8 +13307,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ຜົນແຜ່ນດິນໄຫວ × 1/(1 − θ) ບ່ອນນັ້ນ (ຫຼື ອັນດັບສອງ).",
   'a second-order analysis is needed there.': "ບ່ອນນັ້ນຕ້ອງວິເຄາະອັນດັບສອງ.",
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "ດິນທີ່ແຕ້ມໃນຮູບຕັດ (0: ທັງໝົດ)",
 };
 export const LO_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `ພົບ Node ${m[1]}.`],

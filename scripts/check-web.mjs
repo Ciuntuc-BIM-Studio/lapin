@@ -75,13 +75,20 @@ const chromePath = process.env.CHROME ?? (process.platform === 'darwin' ? '/Appl
 const profile = mkdtempSync(join(tmpdir(), 'lapin-check-web-'));
 const port = 9300 + Math.floor(Math.random() * 500);
 // --enable-automation sets navigator.webdriver, so the first start's Interface style dialog (issue #112) is not asked, as in the guide's runs.
-const chrome = spawn(chromePath, ['--headless=new', '--enable-automation', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: 'ignore' });
+// Software WebGL (SwiftShader) so the 3D view and its point cloud draw on a CI runner without a GPU: headless Chrome
+// otherwise reports GL_VENDOR = Disabled and the check's point-cloud step fails. The perf scripts use the same flags.
+const chrome = spawn(chromePath, ['--headless=new', '--enable-automation', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+// Chrome's own stderr and how it ended, said when its debugging port never answers: a Chrome that crashed, one that lost the
+// port to another listener and one that only started slowly otherwise leave the same message.
+let chromeErr = '', chromeEnd = '';
+chrome.stderr.on('data', (d) => { chromeErr = (chromeErr + d).slice(-1500); });
+chrome.on('exit', (code, signal) => { chromeEnd = ` It exited with ${signal ?? code}.`; });
 let failed = false;
 const fail = (m) => { console.error(`check-web: ${m}`); failed = true; };
 try {
-  let tabs;
-  for (let k = 0; k < 60 && !tabs; k++) { await sleep(250); try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { /* not yet */ } }
-  if (!tabs) throw new Error(`Chrome did not start (${chromePath}).`);
+  let tabs, lastPoll = '';
+  for (let k = 0; k < 60 && !tabs; k++) { await sleep(250); try { tabs = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch (e) { lastPoll = String(e.cause?.code ?? e.message); } }
+  if (!tabs) throw new Error(`Chrome did not start (${chromePath}) within ${60 * 250 / 1000} s: port ${port} said ${lastPoll || 'nothing'}.${chromeEnd} ${chromeErr.trim()}`.trim());
   const ws = new WebSocket(tabs.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let seq = 0;
@@ -429,6 +436,8 @@ try {
   fail(e instanceof Error ? e.message : String(e));
 } finally {
   chrome.kill();
+  // A CHROME wrapper that left Chrome running in the background would otherwise keep the stderr pipe, and Node, open after a pass.
+  chrome.stderr.destroy();
   server.close();
   await sleep(300);
   rmSync(profile, { recursive: true, force: true });

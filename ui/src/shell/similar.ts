@@ -8,7 +8,7 @@ import type { NodeDto } from '../engine/protocol';
 import { layersOf, materialOf, typeLayers, typeOf, type ModelState } from '../engine/model';
 
 /** What a selected element can be matched by, besides its class. */
-export type SimilarKey = 'type' | 'width' | 'coreMaterial' | 'material' | 'storey';
+export type SimilarKey = 'type' | 'kind' | 'width' | 'coreMaterial' | 'material' | 'storey';
 
 export interface Criterion { key: SimilarKey; label: string; value: string }
 
@@ -23,6 +23,18 @@ function layersFor(model: ModelState, id: string) {
 
 const mmOf = (m: number) => `${Math.round(m * 1000)} mm`;
 
+/**
+ * What kind of annotation it is (in-app report #352: a circle's Select similar took the dimensions and texts too, all of them
+ * IfcAnnotation with no type): a drafted shape's own kind (circle, line, polyline, hatch…), else the annotation's (dimension, text, tag…).
+ */
+export function kindOf(node: NodeDto): string | null {
+  if (node.type !== 'IfcAnnotation') return null;
+  const pre = typeof node.props.predefinedType === 'string' ? node.props.predefinedType : null;
+  const shape = (node.props.shape as { type?: unknown } | null | undefined)?.type;
+  if (pre === 'DRAFT' && typeof shape === 'string') return shape;
+  return pre ? pre.toLowerCase() : null;
+}
+
 /** What `id` is told apart by: each criterion's key, its label (a phrase of the interface) and its value as text. */
 export function criteriaOf(model: ModelState, id: string): Criterion[] {
   const node = model.nodes.get(id);
@@ -30,6 +42,8 @@ export function criteriaOf(model: ModelState, id: string): Criterion[] {
   const out: Criterion[] = [];
   const type = typeOf(model, id);
   if (type) out.push({ key: 'type', label: 'Same type', value: type.name });
+  const kind = kindOf(node);
+  if (kind) out.push({ key: 'kind', label: 'Same kind', value: kind });
   const layers = layersFor(model, id);
   if (layers.length) {
     out.push({ key: 'width', label: 'Same width', value: mmOf(layers.reduce((s, l) => s + (l.thickness || 0), 0)) });
@@ -76,7 +90,8 @@ export function similarIds(model: ModelState, ids: string[], keys: SimilarKey[],
   return out;
 }
 
-/** The keys "Select similar" matches by: the type when the selection has one (each of them), else the class alone. */
+/** The keys "Select similar" matches by: the type when the selection has one (each of them), an annotation's kind (report #352), else the class alone. */
 export function defaultKeys(model: ModelState, ids: string[]): SimilarKey[] {
-  return ids.every((id) => !!typeOf(model, id)) ? ['type'] : [];
+  if (ids.every((id) => !!typeOf(model, id))) return ['type'];
+  return ids.every((id) => { const n = model.nodes.get(id); return !!n && kindOf(n) != null; }) ? ['kind'] : [];
 }

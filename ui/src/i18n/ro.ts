@@ -7876,6 +7876,7 @@ export const RO: Record<string, string> = {
   "Select similar in the whole project": "Selectează similare în tot proiectul",
   "Select all with the same…": "Selectează tot ce are același…",
   "Same type": "Același tip",
+  "Same kind": "Același fel",
   "Same width": "Aceeași lățime",
   "Same core material": "Același material al miezului",
   "Same material": "Același material",
@@ -10909,6 +10910,8 @@ export const RO: Record<string, string> = {
   "Custom shape": "Formă personalizată",
   "Louvre": "Jaluzea cu lamele",
   "Custom configuration (bay, bow, window wall)": "Configurație personalizată (bovindou, fereastră în arc, perete-fereastră)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Pământ desenat în secțiuni (0: tot)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Suprafețe exacte",
   "Studio solids as advanced B-rep on their exact surfaces": "Solidele Studio ca B-rep avansat pe suprafețele lor exacte",
@@ -13140,6 +13143,16 @@ export const RO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Toate planurile de referință sunt folosite: nimic de curățat.",
   "on a face": "pe o față",
   "Remove ticked": "Șterge bifatele",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Găzduit pe",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Ce urmează: un plan mutat ia cu el ce e desenat pe el; un plan pe fața unui element urmează elementul",
+  "Free (a plane of its own)": "Liber (un plan al lui)",
+  "Its face is not found: the plane stays where it was.": "Fața lui nu mai e găsită: planul rămâne unde era.",
+  "hosting|Let go": "Eliberează",
+  "It stays where it is and stops following (DISSOCIATE)": "Rămâne unde e și nu mai urmează (DISSOCIATE)",
+  "Host on…": "Găzduiește pe…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Găzduiește-l pe o față aleasă în vederea 3D sau pe un plan după nume (REHOST)",
+  "Host on": "Găzduiește pe",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Introducere directă",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Introducere directă: inferența și valorile tastate ale lui SketchUp pe Linie, Dreptunghi, Cerc și Decalare. Oprită: doar capturile și valorile liniei de comandă. Păstrată pentru acest calculator.",
@@ -13194,8 +13207,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "efectele seismice × 1/(1 − θ) acolo (sau ordinul doi).",
   'a second-order analysis is needed there.': "acolo este nevoie de o analiză de ordinul doi.",
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Pământ desenat în secțiuni (0: tot)",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} găsit.`],

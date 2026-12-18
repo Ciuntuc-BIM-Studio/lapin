@@ -12250,6 +12250,7 @@ export const EL: Record<string, string> = {
   'Select similar in the whole project': 'Επιλογή παρόμοιων σε ολόκληρο το έργο',
   'Select all with the same…': 'Επιλογή όλων με το ίδιο…',
   'Same type': 'Ίδιος τύπος',
+  'Same kind': 'Ίδιο είδος',
   'Same width': 'Ίδιο πλάτος',
   'Same core material': 'Ίδιο υλικό πυρήνα',
   'Same material': 'Ίδιο υλικό',
@@ -17047,6 +17048,8 @@ export const EL: Record<string, string> = {
   "Custom shape": "Προσαρμοσμένο σχήμα",
   "Louvre": "Περσίδες",
   "Custom configuration (bay, bow, window wall)": "Προσαρμοσμένη διαμόρφωση (εξώστης, κυρτό, τοίχος-παράθυρο)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Έδαφος σχεδιασμένο στις τομές (0: όλο)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   // The File menu in submenus, the quick-access group and the view settings (forum topic 257, second batch).
   "Open recent": "Πρόσφατα",
@@ -19306,6 +19309,16 @@ export const EL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Όλα τα επίπεδα αναφοράς χρησιμοποιούνται: τίποτα για εκκαθάριση.",
   "on a face": "σε όψη",
   "Remove ticked": "Αφαίρεση επιλεγμένων",
+  // Hosted or free (decision 3802, stage U4).
+  "Hosted on": "Φιλοξενείται σε",
+  "What it follows: a plane moved carries what is drawn on it; a plane on an element's face follows the element": "Τι ακολουθεί: ένα επίπεδο που μετακινείται παίρνει μαζί ό,τι είναι σχεδιασμένο πάνω του· ένα επίπεδο στην όψη ενός στοιχείου ακολουθεί το στοιχείο",
+  "Free (a plane of its own)": "Ελεύθερο (δικό του επίπεδο)",
+  "Its face is not found: the plane stays where it was.": "Η όψη του δεν βρίσκεται: το επίπεδο μένει εκεί που ήταν.",
+  "hosting|Let go": "Αποδέσμευση",
+  "It stays where it is and stops following (DISSOCIATE)": "Μένει εκεί που είναι και παύει να ακολουθεί (DISSOCIATE)",
+  "Host on…": "Φιλοξενία σε…",
+  "Host it on a face clicked in the 3D view, or on a plane by its name (REHOST)": "Φιλοξενήστε το σε μια όψη που πατήσατε στην προβολή 3D ή σε ένα επίπεδο με το όνομά του (REHOST)",
+  "Host on": "Φιλοξενία σε",
   // Direct input (decision 3800, stage U3).
   "Direct input": "Άμεση εισαγωγή",
   "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Άμεση εισαγωγή: η συναγωγή και οι τιμές που πληκτρολογούνται του SketchUp σε Γραμμή, Ορθογώνιο, Κύκλο και Μετατόπιση. Ανενεργή: μόνο οι αναγραμμίσεις και οι τιμές της γραμμής εντολών. Αποθηκεύεται για αυτόν τον υπολογιστή.",
@@ -19357,8 +19370,6 @@ const S5D_TAILS_EL: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "οι σεισμικές επιρροές × 1/(1 − θ) εκεί (ή δεύτερη τάξη).",
   'a second-order analysis is needed there.': "εκεί απαιτείται ανάλυση δεύτερης τάξης.",
   'above 0.3, not allowed: stiffen the structure.': "πάνω από 0.3, δεν επιτρέπεται: ενίσχυσε τον φορέα.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Έδαφος σχεδιασμένο στις τομές (0: όλο)",
 };
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
