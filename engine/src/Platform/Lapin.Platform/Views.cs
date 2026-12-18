@@ -1676,16 +1676,30 @@ public static class Views
                 var (size, textHeight) = SectionMarkers.Sizes(c.Book, v, text);
                 var u = size * c.Mm;
                 var (arrow, head) = (0.7 * u, 0.25 * u);
-                mk.Polyline(path, false, "SECTION", Pens.Default.Hatch, dash: LineStyles.DashOf("center"));
                 var u0 = (first.B - first.A) * (1 / first.Length);
                 var u1 = (last.B - last.A) * (1 / last.Length);
-                mk.Line(first.A, first.A + u0 * Math.Min(0.8 * u, first.Length / 3), "SECTION", Pens.Default.Cut).Line(last.B, last.B - u1 * Math.Min(0.8 * u, last.Length / 3), "SECTION", Pens.Default.Cut);
+                // Its heads and its cut line as this plan draws them (forum topic 565): the plan's own, else the section's, else
+                // the project's; nothing set, both heads and the whole line, as always.
+                var drawn = SectionEnds.In(c.Book, c.View, v, plan: true);
+                var (headA, headB) = (MarkDisplay.AtStart(drawn.Ends), MarkDisplay.AtEnd(drawn.Ends));
+                switch (drawn.Line)
+                {
+                    case "whole":
+                        mk.Polyline(path, false, "SECTION", Pens.Default.Hatch, dash: LineStyles.DashOf("center"));
+                        mk.Line(first.A, first.A + u0 * Math.Min(0.8 * u, first.Length / 3), "SECTION", Pens.Default.Cut).Line(last.B, last.B - u1 * Math.Min(0.8 * u, last.Length / 3), "SECTION", Pens.Default.Cut);
+                        break;
+                    case "ends":
+                        // Short heavy segments at its ends only (GB/T 50001's cut position lines), at the ends with a head.
+                        foreach (var piece in SectionEnds.Segments(path, drawn.Length * c.Mm, headA, headB)) mk.Polyline(piece, false, "SECTION", Pens.Default.Cut);
+                        break;
+                }
                 // Each head (its arrow and name) where its end is, or moved off it (decision 460: headA, headB), a fine leader back.
                 var heads = new JsonArray();
-                // A symbol of the user's for the head (docs/plan-user-extensibility.md §3.3): the section's own, else the project's; none, Lapin's arrow.
-                var headSymbol = SymbolSlots.SymbolFor(m, "sectionHead", v);
                 foreach (var (key, end, look) in new[] { ("a", first.A, u0.Perp), ("b", last.B, u1.Perp) })
                 {
+                    if (key == "a" ? !headA : !headB) continue;
+                    // A symbol of the user's for the head (docs/plan-user-extensibility.md §3.3): this end's own, else the section's, else the project's; none, Lapin's arrow.
+                    var headSymbol = SymbolSlots.SectionHeadFor(m, v, key);
                     var off = SectionHeads.Offset(v, key);
                     var foot = end + off;
                     if (off.Length > 1e-9) mk.Line(end, foot, "SECTION", Pens.Default.Hatch);
@@ -2199,6 +2213,7 @@ public static class Views
         ElevationMarkers.Register(r);
         SectionHeads.Register(r);
         MarkDisplay.Register(r);
+        SectionEnds.Register(r);
 
         // A section across an element moved along it or widened: {id, station?, marginA?, marginB?} (AcrossSections).
         r.Command("view.updateAcross", "Move section", (ctx, a) =>
