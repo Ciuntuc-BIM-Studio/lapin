@@ -1,5 +1,5 @@
 /**
- * How a leader note's leader ends (forum topic 560, decision PLACEHOLDER-LEADEREND), as the engine keeps them (`leaderEnd`, on
+ * How a leader note's leader ends (forum topic 560, decision 3870), as the engine keeps them (`leaderEnd`, on
  * a text style and on a note): a filled arrow (the default, as every note was drawn before), an open arrow, a dot, a tick or
  * nothing.
  */

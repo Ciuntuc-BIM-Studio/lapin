@@ -23,7 +23,7 @@ public static class DimArrow
     /// <summary>
     /// A terminator of kind <paramref name="kind"/> ("tick", "dot", "arrow" open, anything else nothing) of size
     /// <paramref name="s"/> (view units) on <paramref name="layer"/>: a dimension's, and a leader note's end (forum topic 560,
-    /// decision PLACEHOLDER-LEADEREND), which fills its dot (<paramref name="fillDot"/>).
+    /// decision 3870), which fills its dot (<paramref name="fillDot"/>).
     /// </summary>
     public static void Draw(ViewMark mk, string kind, double s, Vec2 tip, Vec2 inward, Vec2 lean, double lineWeight, double tickWeight, string color, string layer, bool fillDot = false)
     {

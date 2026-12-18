@@ -403,7 +403,7 @@ public static class Texts
     public const double LeaderEndSize = 2.5;
 
     /// <summary>
-    /// A note's leader end at <paramref name="tip"/> (forum topic 560, decision PLACEHOLDER-LEADEREND), <paramref name="d"/> the
+    /// A note's leader end at <paramref name="tip"/> (forum topic 560, decision 3870), <paramref name="d"/> the
     /// leader's direction from it, <paramref name="side"/> across: its text style's or its own (<c>leaderEnd</c>). A filled
     /// arrow (none said: as every note was drawn before), else a dimension's terminator (<see cref="DimArrow"/>): an open
     /// arrow, a filled dot, a tick (its pen a dimension tick's), or nothing.

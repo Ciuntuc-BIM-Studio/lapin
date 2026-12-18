@@ -9,7 +9,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// A leader note's end (forum topic 560, decision PLACEHOLDER-LEADEREND): a filled arrow as before, or an open arrow, a dot,
+/// A leader note's end (forum topic 560, decision 3870): a filled arrow as before, or an open arrow, a dot,
 /// a tick or nothing, set on its text style (Manage → Drafting standards → Text) and over it on the note itself; a note with
 /// neither draws exactly the arrow it always drew.
 /// </summary>

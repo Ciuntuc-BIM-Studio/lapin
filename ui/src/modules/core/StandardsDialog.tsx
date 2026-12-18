@@ -97,7 +97,7 @@ const TABS: Tab[] = [
   { id: 'text', label: 'Text', list: 'textStyles', fresh: { name: 'Text', height: 2.5 }, cols: [
     { key: 'name', label: 'Name', kind: 'text' }, { key: 'height', label: 'Height mm', kind: 'mm' }, { key: 'font', label: 'Font', title: "Lapin's sans, serif or mono (all print in Lapin Sans), or the name of a font installed on this computer, embedded in the PDF", kind: 'font' },
     { key: 'bold', label: 'B', kind: 'bool' }, { key: 'italic', label: 'I', kind: 'bool' }, { key: 'color', label: 'Colour', kind: 'color' },
-    // How its leader notes' leaders end (forum topic 560, decision PLACEHOLDER-LEADEREND); a note's own choice goes before. None: the filled arrow.
+    // How its leader notes' leaders end (forum topic 560, decision 3870); a note's own choice goes before. None: the filled arrow.
     { key: 'leaderEnd', label: 'Leader end', title: "How a leader note's leader ends; a note's own choice in its properties goes before", kind: 'choice', choices: [...LEADER_ENDS], labels: LEADER_END_LABELS }] },
   { id: 'dim', label: 'Dimensions', list: 'dimStyles', fresh: { name: 'Dimension' }, cols: [
     { key: 'name', label: 'Name', kind: 'text' }, { key: 'textStyle', label: 'Text', kind: 'style' }, { key: 'arrow', label: 'Arrow', kind: 'choice', choices: ['tick', 'arrow', 'dot', 'none'] },

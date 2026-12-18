@@ -486,7 +486,7 @@ function TextFields({ node }: { node: NodeDto }) {
       {/* A leader note's arrow (decision 620): taken off, the text stays. */}
       {hasLeader(node.props) && (
         <><dt>Leader</dt><dd><button type="button" className="link" data-testid="text-leader-remove" onClick={() => void execute('element.update', { ids: [node.id], attrs: { leader: null } })}>remove</button></dd>
-        {/* How it ends (forum topic 560, decision PLACEHOLDER-LEADEREND): its own over its text style's; empty, as the style says. */}
+        {/* How it ends (forum topic 560, decision 3870): its own over its text style's; empty, as the style says. */}
         <dt title="How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)">Leader end</dt>
         <dd><select className="cell" data-field="leaderEnd" value={leaderEndAttr(String(node.props.leaderEnd ?? '')) ?? ''}
           onChange={(e) => void execute('element.update', { ids: selectionWith(node, (n) => n.type === 'IfcAnnotation' && hasLeader(n.props)), attrs: { leaderEnd: leaderEndAttr(e.target.value) } })}>

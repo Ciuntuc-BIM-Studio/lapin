@@ -9,7 +9,7 @@ namespace Lapin.Drawing;
 
 /// <summary>
 /// A text style: paper height (mm), font, bold, italic, a colour (none: the layer's), and how its leader notes' leaders end
-/// (<see cref="LeaderEnd"/>, forum topic 560, decision PLACEHOLDER-LEADEREND): one of <see cref="Standards.LeaderEnds"/>, a
+/// (<see cref="LeaderEnd"/>, forum topic 560, decision 3870): one of <see cref="Standards.LeaderEnds"/>, a
 /// filled arrow ("arrow", as every note was drawn before; also when none is said), an open arrow, a dot, a tick or nothing.
 /// </summary>
 public sealed record TextStyle(string Id, string Name, double Height, string Font, bool Bold, bool Italic, string? Color = null, string? LeaderEnd = null);
@@ -397,7 +397,7 @@ public static class Standards
         v is JsonValue j && j.TryGetValue<string>(out var s) && s.Trim() is { Length: > 0 and <= MaxFontName } t && !t.Any(char.IsControl) ? t : fallback;
     public static readonly string[] Arrows = ["tick", "arrow", "dot", "none"];
     /// <summary>
-    /// How a leader note's leader ends (forum topic 560, decision PLACEHOLDER-LEADEREND): a filled arrow (the default, as before),
+    /// How a leader note's leader ends (forum topic 560, decision 3870): a filled arrow (the default, as before),
     /// an open arrow, a dot, a tick, or nothing; drawn as a dimension draws its terminators (<c>DimArrow</c>).
     /// </summary>
     public static readonly string[] LeaderEnds = ["arrow", "open", "dot", "tick", "none"];
