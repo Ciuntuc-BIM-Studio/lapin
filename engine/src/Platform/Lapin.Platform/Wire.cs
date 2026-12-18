@@ -132,7 +132,18 @@ public sealed record RenderItem(
     /// <summary>True when <see cref="Lines"/> are a ghost (<see cref="ElementGeometry.GhostLines"/>: a cutter's edges); null otherwise.</summary>
     bool? GhostLines = null,
     /// <summary>True when the ghost <see cref="Lines"/> keep their colour when the element is lit (<see cref="ElementGeometry.GhostReference"/>: a driving body); null otherwise.</summary>
-    bool? GhostReference = null);
+    bool? GhostReference = null,
+    /// <summary>The edges the seams took away (<see cref="RenderJoint"/>, GitHub #263); null when none.</summary>
+    IReadOnlyList<RenderJoint>? Joints = null);
+
+/// <summary>
+/// Edges of an element's part the seams took away (<see cref="Lapin.Geometry.Seams"/>: its surface goes on there into a neighbour of
+/// the same material), with the neighbours whose faces take them (GitHub #263, decision 3916). The 3D view draws them while every
+/// one of <see cref="By"/> is hidden (a storey left out, an element hidden, a section box taking it away), so a wall whose storey
+/// below is hidden gets its bottom edge back, as the drawings have it. <see cref="Part"/>: the part's index in the item's parts (a
+/// copy's: in its mesh's); <see cref="Edges"/>: six numbers a segment, in world coordinates.
+/// </summary>
+public sealed record RenderJoint(int Part, IReadOnlyList<string> By, float[] Edges);
 
 /// <summary>
 /// An element drawn as an instance of a shared mesh (<see cref="SharedMesh"/>, docs/plan-instancing.md):
