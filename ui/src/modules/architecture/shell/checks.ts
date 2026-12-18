@@ -79,6 +79,15 @@ export function needRows(lines: readonly string[], checks: readonly ShellCheck[]
 /** The checks that are not need lines: targets, the stair, the brief, and Lapin's indicative minimums only when missed. */
 export const otherChecks = (checks: readonly ShellCheck[]): ShellCheck[] => checks.filter((c) => c.level !== 'need' && (c.level !== 'indicative' || !c.ok));
 
+/**
+ * A check as the panel says it (decision 3847): the engine's check of the cells no room is given names them by id (`2.A, k1.k2`);
+ * the panel leaves the ids out (they stay in notebooks and under Advanced) and says the storey's areas not named yet.
+ */
+export function shownCheck(c: ShellCheck): ShellCheck & { unnamed: boolean } {
+  if (c.kind !== 'assigned') return { ...c, unnamed: false };
+  return { ...c, unnamed: true, why: c.why.replace(/\s*\([^()]*\)(?=\.?\s*$)/, '') };
+}
+
 /** How many of the checks shown are met and how many are not. */
 export function checksCount(checks: readonly ShellCheck[]): { ok: number; bad: number } {
   const shown = checks.filter((c) => c.level !== 'indicative' || !c.ok);

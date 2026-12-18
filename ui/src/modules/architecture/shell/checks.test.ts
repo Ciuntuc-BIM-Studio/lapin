@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checksCount, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks } from './checks';
+import { checksCount, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks, shownCheck } from './checks';
 import type { ShellCheck, ShellRoom } from './read';
 
 const room = (id: string, name: string, fn: string | null = null): ShellRoom => ({ id, kind: 'room', function: fn, name, target: null, area: 0, storeys: {} });
@@ -44,5 +44,13 @@ describe('the checks panel (decision 3845)', () => {
     expect(needLine('living', 'facade', 'S')).toBe('living facade S');
     expect(needLine('', 'next', 'living')).toBeNull();
     expect(needLine('living', 'next', 'living')).toBeNull();
+  });
+
+  it('says the unassigned cells\' check without their ids (decision 3847)', () => {
+    const c = { need: 'cells on Ground floor', kind: 'assigned', ok: false, why: '54.0 m² unassigned on Ground floor (2.A, k1.A, k1.k2).', level: 'shell', spaces: [], storeys: ['Ground floor'] };
+    const s = shownCheck(c);
+    expect(s.unnamed).toBe(true);
+    expect(s.why).toBe('54.0 m² unassigned on Ground floor.');
+    expect(shownCheck({ ...c, kind: 'area' }).why).toBe(c.why);
   });
 });
