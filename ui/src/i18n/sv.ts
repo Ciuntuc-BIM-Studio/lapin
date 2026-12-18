@@ -18267,6 +18267,13 @@ export const SV: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Projektet har inga egna beteckningar: paketet har nu inga heller.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Det här paketet ger inga beteckningar: projektet skriver Lapins eller sina egna.",
   "Take the project's notation": "Ta projektets beteckningar",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Ett lands eller ett kontors symboler, prefix och rubriker, burna av paketet: en förinställning och egna texter ovanpå den. Tom är en text förinställningens eller Lapins. Projektets egna beteckningsinställningar går över paketet.",
+  "Pack's text": "Paketets text",
+  "Tokens": "Token",
+  "Clear this notation": "Töm de här beteckningarna",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Beteckningar för moduler som den här utgåvan inte har, behållna som filen har dem:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "En formel fungerar i en text: {= if(steel == 'SR24', 'RB', 'DB')}{d} skriver RB före en slät stångs diameter och DB före de andra.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Kopierar projektets beteckningar (Beteckningsblocken i Armeringsinställningar och Nivåer) till det här paketet",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Ett pakets beteckningar ligger under projektets: en förinställning eller text vald i projektets Beteckningsinställningar går före.",
   "From the rules": "Från reglerna",

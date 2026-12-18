@@ -12090,6 +12090,13 @@ export const PL: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Projekt nie ma własnej notacji: pakiet też jej teraz nie ma.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Ten pakiet nie daje notacji: projekt pisze notacją Lapina lub własną.",
   "Take the project's notation": "Przejmij notację projektu",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Symbole, przedrostki i nagłówki kraju lub biura, niesione przez pakiet: zestaw i własne teksty nad nim. Pusty tekst jest tekstem zestawu lub Lapina. Ustawienia Notacji projektu są ważniejsze od pakietu.",
+  "Pack's text": "Tekst pakietu",
+  "Tokens": "Tokeny",
+  "Clear this notation": "Wyczyść tę notację",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Notacja dla modułów, których ta edycja nie ma, zachowana tak, jak zawiera ją plik:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Formuła działa w tekście: {= if(steel == 'SR24', 'RB', 'DB')}{d} pisze RB przed średnicą pręta gładkiego i DB przed pozostałymi.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Kopiuje notację projektu (bloki Notacji w Ustawieniach zbrojenia i Poziomach) do tego pakietu",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Notacja pakietu leży pod notacją projektu: ustawienie wstępne lub tekst wybrany w ustawieniach Notacji projektu ma pierwszeństwo.",
   "From the rules": "Z reguł",

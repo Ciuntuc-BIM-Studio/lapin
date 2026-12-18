@@ -18235,6 +18235,13 @@ export const LT: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Projektas neturi savo žymėjimo: paketas dabar irgi neturi.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Šis paketas nesuteikia žymėjimo: projektas rašo Lapin arba savo.",
   "Take the project's notation": "Perimti projekto žymėjimą",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Šalies ar biuro simboliai, priešdėliai ir antraštės, kuriuos neša paketas: rinkinys ir savi tekstai virš jo. Tuščias tekstas yra rinkinio arba Lapin. Projekto žymėjimo nustatymai yra viršesni už paketą.",
+  "Pack's text": "Paketo tekstas",
+  "Tokens": "Žetonai",
+  "Clear this notation": "Išvalyti šį žymėjimą",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Žymėjimas moduliams, kurių šis leidimas neturi, paliktas toks, kokį turi failas:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Formulė veikia tekste: {= if(steel == 'SR24', 'RB', 'DB')}{d} rašo RB prieš lygaus strypo skersmenį ir DB prieš kitus.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Nukopijuoja projekto žymėjimą (Armatūros nustatymų ir Lygių žymėjimo blokus) į šį paketą",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Paketo žymėjimas yra po projekto žymėjimu: projekto Žymėjimo nustatymuose pasirinktas šablonas ar tekstas jį viršija.",
   "From the rules": "Iš taisyklių",

@@ -18478,6 +18478,13 @@ export const JA: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "プロジェクトには独自の表記がありません：パックにも表記は保持されなくなりました。",
   "This pack gives no notation: the project writes Lapin's, or its own.": "このパックは表記を提供しません：プロジェクトは Lapin の表記、または独自の表記を使用します。",
   "Take the project's notation": "プロジェクトの表記を取り込む",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "国や事務所の記号、接頭辞、見出しをパックが持ちます：プリセットと、その上の独自のテキスト。空のテキストはプリセットまたは Lapin のものになります。プロジェクトの表記設定はパックより優先されます。",
+  "Pack's text": "パックのテキスト",
+  "Tokens": "トークン",
+  "Clear this notation": "この表記をクリア",
+  "Notation for modules this edition does not have, kept as the file holds it:": "このエディションにないモジュールの表記（ファイルのまま保持）：",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "テキストでは数式も使えます：{= if(steel == 'SR24', 'RB', 'DB')}{d} は丸鋼の径の前に RB、それ以外の前に DB を書きます。",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "プロジェクトの表記（鉄筋設定とレベルの表記ブロック）をこのパックにコピーします",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "パックの表記はプロジェクトの表記より下位です：プロジェクトの表記設定で選んだプリセットやテキストが優先されます。",
   "From the rules": "ルールから",

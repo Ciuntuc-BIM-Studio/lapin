@@ -18210,6 +18210,13 @@ export const EL: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Το έργο δεν έχει δικό του συμβολισμό: το πακέτο πλέον δεν έχει κανέναν.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Αυτό το πακέτο δεν δίνει συμβολισμό: το έργο γράφει αυτόν του Lapin ή τον δικό του.",
   "Take the project's notation": "Λήψη του συμβολισμού του έργου",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Τα σύμβολα, τα προθέματα και οι επικεφαλίδες μιας χώρας ή ενός γραφείου, που φέρει το πακέτο: ένα προκαθορισμένο σύνολο και δικά του κείμενα από πάνω. Κενό, ένα κείμενο είναι του συνόλου ή του Lapin. Οι ρυθμίσεις Συμβολισμού του έργου υπερισχύουν του πακέτου.",
+  "Pack's text": "Κείμενο του πακέτου",
+  "Tokens": "Διακριτικά",
+  "Clear this notation": "Εκκαθάριση αυτού του συμβολισμού",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Συμβολισμός για ενότητες που δεν έχει αυτή η έκδοση, διατηρημένος όπως τον έχει το αρχείο:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Ένας τύπος λειτουργεί σε ένα κείμενο: {= if(steel == 'SR24', 'RB', 'DB')}{d} γράφει RB πριν από τη διάμετρο μιας λείας ράβδου και DB πριν από τις άλλες.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Αντιγράφει τον συμβολισμό του έργου (τα μπλοκ Συμβολισμού των Ρυθμίσεων οπλισμού και των Σταθμών) σε αυτό το πακέτο",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Ο συμβολισμός ενός πακέτου βρίσκεται κάτω από αυτόν του έργου: μια προεπιλογή ή ένα κείμενο που επιλέγεται στις ρυθμίσεις Συμβολισμού του έργου υπερισχύει.",
   "From the rules": "Από τους κανόνες",

@@ -12083,6 +12083,13 @@ export const ZH: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "项目没有自己的标注法：规则包现在也没有。",
   "This pack gives no notation: the project writes Lapin's, or its own.": "此规则包不提供标注法：项目使用 Lapin 的或自己的。",
   "Take the project's notation": "采用项目的标注法",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "国家或事务所的符号、前缀和标题，由规则包携带：一个预设，以及覆盖其上的自有文本。文本为空时取预设或 Lapin 的。项目自己的标注法设置优先于规则包。",
+  "Pack's text": "规则包的文本",
+  "Tokens": "标记",
+  "Clear this notation": "清除此标注法",
+  "Notation for modules this edition does not have, kept as the file holds it:": "本版本没有的模块的标注法，按文件原样保留：",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "文本中可以使用公式：{= if(steel == 'SR24', 'RB', 'DB')}{d} 在光圆钢筋的直径前写 RB，在其他钢筋前写 DB。",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "将项目的标注法（钢筋设置和标高中的标注法块）复制到此规则包",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "规则包的标注法位于项目的标注法之下：在项目标注法设置中选择的预设或文字会覆盖它。",
   "From the rules": "来自规则",

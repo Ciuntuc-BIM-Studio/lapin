@@ -12051,6 +12051,13 @@ export const IT: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Il progetto non ha una notazione propria: ora non ce l’ha nemmeno il pacchetto.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Questo pacchetto non dà notazione: il progetto scrive quella di Lapin, o la propria.",
   "Take the project's notation": "Prendi la notazione del progetto",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "I simboli, i prefissi e le intestazioni di un paese o di uno studio, portati dal pacchetto: un preset e testi propri sopra di esso. Vuoto, un testo è quello del preset o di Lapin. Le impostazioni di Notazione del progetto vanno sopra il pacchetto.",
+  "Pack's text": "Testo del pacchetto",
+  "Tokens": "Token",
+  "Clear this notation": "Svuota questa notazione",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Notazione per moduli che questa edizione non ha, conservata come la contiene il file:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Una formula funziona in un testo: {= if(steel == 'SR24', 'RB', 'DB')}{d} scrive RB davanti al diametro di una barra liscia e DB davanti alle altre.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Copia la notazione del progetto (i blocchi Notazione di Impostazioni armature e Livelli) in questo pacchetto",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "La notazione di un pacchetto sta sotto quella del progetto: un preset o un testo scelto nelle impostazioni di Notazione del progetto passa sopra.",
   "From the rules": "Dalle regole",

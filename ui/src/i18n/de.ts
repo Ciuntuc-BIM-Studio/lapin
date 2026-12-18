@@ -12048,6 +12048,13 @@ export const DE: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Das Projekt hat keine eigene Notation: das Paket hat jetzt auch keine.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Dieses Paket liefert keine Notation: das Projekt schreibt die von Lapin oder seine eigene.",
   "Take the project's notation": "Notation des Projekts übernehmen",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Symbole, Präfixe und Überschriften eines Landes oder eines Büros, vom Paket mitgebracht: eine Vorlage und eigene Texte darüber. Leer ist ein Text der der Vorlage oder von Lapin. Die Notationseinstellungen des Projekts gehen über das Paket.",
+  "Pack's text": "Text des Pakets",
+  "Tokens": "Tokens",
+  "Clear this notation": "Diese Notation leeren",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Notation für Module, die diese Edition nicht hat, so behalten, wie die Datei sie enthält:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Eine Formel funktioniert in einem Text: {= if(steel == 'SR24', 'RB', 'DB')}{d} schreibt RB vor den Durchmesser eines glatten Stabs und DB vor die anderen.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Kopiert die Notation des Projekts (die Notation-Blöcke der Bewehrungseinstellungen und der Ebenen) in dieses Paket",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Die Notation eines Pakets liegt unter der des Projekts: eine Vorlage oder ein Text aus den Notation-Einstellungen des Projekts gilt darüber.",
   "From the rules": "Aus den Regeln",

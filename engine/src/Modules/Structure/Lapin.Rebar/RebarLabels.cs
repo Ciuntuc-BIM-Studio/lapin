@@ -206,8 +206,10 @@ public sealed record LabelStyle(IReadOnlyList<string> Parts, bool Balloon, strin
             string? s = part switch
             {
                 "count" => f.Count.Length > 0 ? n.Format("count", k => k == "count" ? f.Count : null) : null,
-                // A steel with its own symbol (RB, DB) writes it in the notation's diameter template instead of the notation's symbol.
-                "diameter" => f.Symbol is { } sym ? n.Format("diameter", k => k == "d" ? Lapin.Model.Numbers.Mm(f.Diameter) : k == "symbol" ? sym : null) : RebarShapes.Dia(f.Diameter, n),
+                // A steel with its own symbol (RB, DB) writes it in the notation's diameter template instead of the notation's symbol;
+                // the template reads the bar's steel too ({steel}, or a formula choosing the symbol by grade).
+                "diameter" => f.Symbol == null && ReferenceEquals(n, RebarNotation.Default) ? RebarShapes.Dia(f.Diameter)
+                    : n.Format("diameter", k => k == "d" ? Lapin.Model.Numbers.Mm(f.Diameter) : k == "symbol" ? f.Symbol : k == "steel" ? f.Steel : null),
                 "step" => f.Step != null ? n.Format("step", k => k == "step" ? f.Step : null) : null,
                 "length" => f.Length is { } len ? n.Format("length", k => k == "length" ? RebarShapes.Mm(len) : null) : null,
                 "mark" => f.Mark.Length > 0 ? f.Mark : null,

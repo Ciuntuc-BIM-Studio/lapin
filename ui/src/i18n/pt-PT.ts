@@ -11629,6 +11629,13 @@ export const PT_PT: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "O projecto não tem notação própria: o pacote deixa de ter alguma.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Este pacote não dá notação: o projecto escreve a do Lapin, ou a sua.",
   "Take the project's notation": "Usar a notação do projecto",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Os símbolos, prefixos e cabeçalhos de um país ou de um gabinete, trazidos pelo pacote: uma predefinição e textos próprios sobre ela. Vazio, um texto é o da predefinição ou o do Lapin. As definições de Notação do projecto ficam acima do pacote.",
+  "Pack's text": "Texto do pacote",
+  "Tokens": "Tokens",
+  "Clear this notation": "Limpar esta notação",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Notação para módulos que esta edição não tem, mantida como o ficheiro a contém:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Uma fórmula funciona num texto: {= if(steel == 'SR24', 'RB', 'DB')}{d} escreve RB antes do diâmetro de um varão liso e DB antes dos outros.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Copia a notação do projecto (os blocos de Notação das Configurações de armadura e dos Níveis) para este pacote",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "A notação de um pacote fica sob a do projecto: uma predefinição ou texto escolhido nas configurações de Notação do projecto passa por cima.",
   "From the rules": "Das regras",

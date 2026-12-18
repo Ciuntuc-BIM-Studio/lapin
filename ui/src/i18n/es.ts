@@ -12090,6 +12090,13 @@ export const ES: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "El proyecto no tiene notación propia: el paquete ya no tiene ninguna.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Este paquete no da notación: el proyecto escribe la de Lapin o la suya.",
   "Take the project's notation": "Tomar la notación del proyecto",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Los símbolos, prefijos y encabezados de un país o de una oficina, traídos por el paquete: un conjunto y textos propios sobre él. Vacío, un texto es el del conjunto o el de Lapin. Los ajustes de Notación del proyecto van por encima del paquete.",
+  "Pack's text": "Texto del paquete",
+  "Tokens": "Tokens",
+  "Clear this notation": "Vaciar esta notación",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Notación para módulos que esta edición no tiene, conservada tal como la tiene el archivo:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Una fórmula funciona en un texto: {= if(steel == 'SR24', 'RB', 'DB')}{d} escribe RB delante del diámetro de una barra lisa y DB delante de las demás.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Copia la notación del proyecto (los bloques de Notación de Ajustes de armado y Niveles) en este paquete",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "La notación de un paquete queda bajo la del proyecto: un preajuste o texto elegido en los ajustes de Notación del proyecto va por encima.",
   "From the rules": "De las reglas",

@@ -12052,6 +12052,13 @@ export const FR: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Le projet n’a pas de notation propre : le pack n’en a plus.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Ce pack ne donne aucune notation : le projet écrit celle de Lapin, ou la sienne.",
   "Take the project's notation": "Reprendre la notation du projet",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Les symboles, préfixes et en-têtes d'un pays ou d'un bureau, portés par le pack : un jeu prédéfini, et ses propres textes par-dessus. Vide, un texte est celui du jeu prédéfini ou de Lapin. Les réglages de Notation du projet passent par-dessus le pack.",
+  "Pack's text": "Texte du pack",
+  "Tokens": "Jetons",
+  "Clear this notation": "Vider cette notation",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Notation pour des modules que cette édition n'a pas, gardée telle que le fichier la contient :",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Une formule fonctionne dans un texte : {= if(steel == 'SR24', 'RB', 'DB')}{d} écrit RB devant le diamètre d'une barre lisse et DB devant les autres.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Copie la notation du projet (les blocs Notation des Réglages du ferraillage et des Niveaux) dans ce pack",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "La notation d’un pack se place sous celle du projet : un préréglage ou un texte choisi dans les réglages de Notation du projet passe par-dessus.",
   "From the rules": "Des règles",

@@ -18245,6 +18245,13 @@ export const UK: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "Проєкт не має власних позначень: набір їх тепер теж не має.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "Цей набір не дає позначень: проєкт пише позначення Lapin або свої.",
   "Take the project's notation": "Взяти позначення проєкту",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "Символи, префікси й заголовки країни чи бюро, які несе набір: набір налаштувань і власні тексти поверх нього. Порожній текст береться з набору налаштувань або від Lapin. Налаштування позначень проєкту стоять вище за набір.",
+  "Pack's text": "Текст набору",
+  "Tokens": "Токени",
+  "Clear this notation": "Очистити ці позначення",
+  "Notation for modules this edition does not have, kept as the file holds it:": "Позначення для модулів, яких немає в цій редакції, збережені так, як їх містить файл:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "Формула працює в тексті: {= if(steel == 'SR24', 'RB', 'DB')}{d} пише RB перед діаметром гладкого стрижня і DB перед іншими.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "Копіює позначення проєкту (блоки «Позначення» в Налаштуваннях арматури та Рівнях) у цей набір",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "Позначення набору лежать під позначеннями проєкту: шаблон або текст, вибраний у налаштуваннях «Позначень» проєкту, має пріоритет.",
   "From the rules": "З правил",

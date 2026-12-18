@@ -18267,6 +18267,13 @@ export const TH: Record<string, string> = {
   "The project has no notation of its own: the pack now holds none.": "โครงการไม่มีสัญกรณ์ของตัวเอง: ตอนนี้ชุดกฎก็ไม่มีเช่นกัน.",
   "This pack gives no notation: the project writes Lapin's, or its own.": "ชุดกฎนี้ไม่ให้สัญกรณ์: โครงการจะเขียนตามของ Lapin หรือของตัวเอง.",
   "Take the project's notation": "ใช้สัญกรณ์ของโครงการ",
+  // A pack's notation edited in Manage → Rules (N6) and the steel token (decision PLACEHOLDER-NOTATION).
+  "A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.": "สัญลักษณ์ คำนำหน้า และหัวข้อของประเทศหรือสำนักงาน ที่ชุดกฎนำมา: ค่าตั้งล่วงหน้าหนึ่งชุด และข้อความของตัวเองทับบนนั้น ถ้าว่าง ข้อความจะเป็นของค่าตั้งล่วงหน้าหรือของ Lapin การตั้งค่าสัญกรณ์ของโครงการอยู่เหนือชุดกฎ.",
+  "Pack's text": "ข้อความของชุดกฎ",
+  "Tokens": "โทเค็น",
+  "Clear this notation": "ล้างสัญกรณ์นี้",
+  "Notation for modules this edition does not have, kept as the file holds it:": "สัญกรณ์สำหรับโมดูลที่รุ่นนี้ไม่มี เก็บไว้ตามที่ไฟล์มี:",
+  "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.": "ใช้สูตรในข้อความได้: {= if(steel == 'SR24', 'RB', 'DB')}{d} เขียน RB หน้าขนาดของเหล็กเส้นกลม และ DB หน้าเหล็กอื่น.",
   "Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack": "คัดลอกสัญกรณ์ของโครงการ (บล็อกสัญกรณ์ของการตั้งค่าเหล็กเสริมและระดับ) เข้าสู่ชุดกฎนี้",
   "A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.": "สัญกรณ์ของชุดกฎอยู่ใต้สัญกรณ์ของโครงการ: ค่าที่ตั้งไว้ล่วงหน้าหรือข้อความที่เลือกในการตั้งค่าสัญกรณ์ของโครงการจะอยู่เหนือกว่า.",
   "From the rules": "จากกฎ",
