@@ -9076,12 +9076,27 @@ export const scenes = [
       const at = (k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
       const side = [(-(b[1] - a[1]) / len) * 0.7, ((b[0] - a[0]) / len) * 0.7];
+      // The clicks reach the tool at once (the command goes out on the third); it is the engine that is slow to answer on a loaded machine or a cold worker
+      // (the run's hosts are rebuilt with it, their provision openings: 30 s measured at a load of 100), so the scene waits for the engine's answer to this
+      // command, not for a time. The page counts the answers of mep.detour from here.
+      await t.page.evaluate(async () => {
+        const { engine } = await import('/src/engine/session.ts');
+        const w = window; w.__detour = { sent: 0, answered: 0 };
+        const call = engine.call.bind(engine);
+        engine.call = (method, params, ...rest) => {
+          if (method !== 'doc.execute' || params?.command !== 'mep.detour') return call(method, params, ...rest);
+          w.__detour.sent++;
+          return call(method, params, ...rest).finally(() => { w.__detour.answered++; });
+        };
+      });
       await t.tool('mep.detour');
       for (const [x, y] of [at(0.3), at(0.65), [at(0.65)[0] + side[0], at(0.65)[1] + side[1]]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(300); }
+      await t.until(() => t.page.evaluate(() => window.__detour.sent > 0), 'the third click sends the detour to the engine', 30_000);
+      await t.until(() => t.page.evaluate(() => window.__detour.answered > 0), 'the engine answers the detour', 240_000);
       await t.keys('Escape');
-      // The run's hosts are rebuilt with it (their provision openings), so the new route comes in a moment later (up to 20 s: the first scene of a worker runs cold).
+      // The answer is in; its diff (the new route) lands in the session a moment later.
       let after = (await t.nodes()).find((n) => n.id === r.runId);
-      for (let i = 0; i < 200 && after.props.points.length === pts.length; i++) { await t.wait(100); after = (await t.nodes()).find((n) => n.id === r.runId); }
+      await t.until(async () => { after = (await t.nodes()).find((n) => n.id === r.runId); return after.props.points.length !== pts.length; }, `the detour adds four corners (${pts.length} → ${after.props.points.length})`, 30_000);
       t.expect(after.props.points.length === pts.length + 4, `the detour adds four corners (${pts.length} → ${after.props.points.length})`);
       await select(t, r.runId);
       await t.wait(500);
