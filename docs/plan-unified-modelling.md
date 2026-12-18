@@ -17,7 +17,7 @@ Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = pow
   iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
   constraints, with elements dissociated on the fly.
 
-The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3901); U5 built 18.12.2026 (decisions 3803, 3916); U6–U8 not built.**
+The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3901); U5 built 18.12.2026 (decisions 3803, 3917); U6–U8 not built.**
 
 ## 1. The capability
 
@@ -443,7 +443,7 @@ Interface only; no engine change.
 - **No upgrade.** Planes made before (U2's face planes too) have no host and stay free until hosted; what was drawn on a plane follows it as before.
 - **Left:** chains (a plane on a solid sketched on another hosted plane does not follow the outer host), a storey moved under a host only when the storey entity changes, a hosted mark in the work-plane chip, Python's `plane.host`/`drafts.dissociate`.
 
-## 15. U5 as built (18.12.2026, decision 3916)
+## 15. U5 as built (18.12.2026, decision 3917)
 
 - **One word, two stores.** `studio.extrude`, `studio.revolve`, `studio.sweep` and `studio.loft` decide by the place (`StudioModule.InPart.cs`): a profile drafted on a part's sketch board (`partSketchOf`), or a command naming `partId` and `sketchId`, makes a body of the part through `studio.addPartBody` with the same operation and numbers, `mode` New, Join, Cut or Intersect (default New), `of`, holes from inner outlines (`auto`, as a model extrusion's inner outlines are holes); any other profile makes a Studio solid exactly as before. On a board the sketch is written back first (`studio.finishPartSketch`, the shapes keeping their ids), the profile's, the axis's and the path's drafts mapped to the shapes they became, and the board closed; both are one undo step, which brings the board back with its lines. A revolution turns about a line of the sketch or its own `u`/`v` axis; a sweep runs along a line of the same sketch or another sketch of the part (`pathSketchId`, `pathShape`, `pathMore`); a loft goes through the part's other sketches (`profileSketchIds`). The volumes are the same either way (tests: extrusion with a hole 0.184 m³, revolution, half revolution, frustum loft 0.5833 m³).
 - **Intersect** is a fourth body mode (`PartBodies.Intersect`, Inventor's): only what the body shares with the one before it (or `of`) is left of that one; the Parts editor's form offers it (*Intersect with*).
