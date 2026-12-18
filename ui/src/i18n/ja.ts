@@ -17281,6 +17281,8 @@ export const JA: Record<string, string> = {
   "Custom shape": "カスタム形状",
   "Louvre": "ルーバー",
   "Custom configuration (bay, bow, window wall)": "カスタム構成（出窓、弓形窓、窓壁）",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "断面に描く土の深さ (0: すべて)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "正確な曲面",
   "Studio solids as advanced B-rep on their exact surfaces": "Studioソリッドを正確な曲面のアドバンストB-repとして",

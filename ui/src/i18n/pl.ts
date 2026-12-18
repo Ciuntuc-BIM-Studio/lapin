@@ -10958,6 +10958,8 @@ export const PL: Record<string, string> = {
   "Custom shape": "Kształt własny",
   "Louvre": "Żaluzjowe",
   "Custom configuration (bay, bow, window wall)": "Konfiguracja własna (wykusz, okno narożne, ściana okienna)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Grunt rysowany w przekrojach (0: cały)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Powierzchnie dokładne",
   "Studio solids as advanced B-rep on their exact surfaces": "Bryły Studio jako zaawansowany B-rep na ich dokładnych powierzchniach",

@@ -10920,6 +10920,8 @@ export const FR: Record<string, string> = {
   "Custom shape": "Forme personnalisée",
   "Louvre": "Persienne",
   "Custom configuration (bay, bow, window wall)": "Configuration personnalisée (baie en saillie, bow-window, mur-fenêtre)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Terre dessinée en coupe (0 : toute)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Surfaces exactes",
   "Studio solids as advanced B-rep on their exact surfaces": "Solides Studio en B-rep avancé sur leurs surfaces exactes",

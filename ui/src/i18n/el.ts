@@ -17050,6 +17050,8 @@ export const EL: Record<string, string> = {
   "Custom shape": "Προσαρμοσμένο σχήμα",
   "Louvre": "Περσίδες",
   "Custom configuration (bay, bow, window wall)": "Προσαρμοσμένη διαμόρφωση (εξώστης, κυρτό, τοίχος-παράθυρο)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Έδαφος σχεδιασμένο στις τομές (0: όλο)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   // The File menu in submenus, the quick-access group and the view settings (forum topic 257, second batch).
   "Open recent": "Πρόσφατα",

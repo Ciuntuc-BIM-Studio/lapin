@@ -17106,6 +17106,8 @@ export const SV: Record<string, string> = {
   "Custom shape": "Anpassad form",
   "Louvre": "Jalusi",
   "Custom configuration (bay, bow, window wall)": "Anpassad konfiguration (burspråk, bågfönster, fönstervägg)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Jord ritad i sektioner (0: all)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Exakta ytor",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio-solider som avancerad B-rep på sina exakta ytor",

@@ -19487,6 +19487,8 @@ export const HE: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "איך קו ההפניה מסתיים בנקודה שהוא מראה; ריק: כפי שסגנון הטקסט שלו אומר (ניהול ← תקני שרטוט ← טקסט)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "מוצלל", "Shaded with edges": "מוצלל עם קצוות", "Wireframe": "שלד תיל", "The 3D view is back to shaded.": "תצוגת התלת־ממד חזרה למוצלל.", "The 3D view is back to wireframe.": "תצוגת התלת־ממד חזרה לשלד תיל.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "תצוגה: סגנון חזותי, צילום רנטגן, ערפל, איכות תצוגה, שמיים ונוף, השמש",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

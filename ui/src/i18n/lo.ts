@@ -11012,6 +11012,8 @@ export const LO: Record<string, string> = {
   "Custom shape": "ຮູບຮ່າງກຳນົດເອງ",
   "Louvre": "ບານປີກໄມ້ (ລູ້ເວີ)",
   "Custom configuration (bay, bow, window wall)": "ການຕັ້ງຄ່າກຳນົດເອງ (ປ່ອງຢ້ຽມຍື່ນ, ຝາປ່ອງຢ້ຽມ)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "ດິນທີ່ແຕ້ມໃນຮູບຕັດ (0: ທັງໝົດ)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "ພື້ນຜິວທີ່ແນ່ນອນ",
   "Studio solids as advanced B-rep on their exact surfaces": "ຮູບທຣົງຕັນຂອງ Studio ເປັນ B-rep ຂັ້ນສູງເທິງພື້ນຜິວທີ່ແນ່ນອນຂອງມັນ",

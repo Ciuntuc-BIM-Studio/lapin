@@ -10953,6 +10953,8 @@ export const DA: Record<string, string> = {
   "Custom shape": "Brugerdefineret form",
   "Louvre": "Jalousi",
   "Custom configuration (bay, bow, window wall)": "Brugerdefineret konfiguration (karnap, buet karnap, vinduesvæg)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Jord tegnet i snit (0: al)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Eksakte flader",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio-legemer som avanceret B-rep på deres eksakte flader",

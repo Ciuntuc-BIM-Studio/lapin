@@ -17089,6 +17089,8 @@ export const UK: Record<string, string> = {
   "Custom shape": "Довільна форма",
   "Louvre": "Жалюзійне",
   "Custom configuration (bay, bow, window wall)": "Користувацька конфігурація (еркер, напівкруглий еркер, віконна стіна)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Ґрунт, що малюється в розрізах (0: увесь)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Точні поверхні",
   "Studio solids as advanced B-rep on their exact surfaces": "Тіла Studio як розширений B-rep на їхніх точних поверхнях",

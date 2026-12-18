@@ -10951,6 +10951,8 @@ export const ZH: Record<string, string> = {
   "Custom shape": "自定义形状",
   "Louvre": "百叶",
   "Custom configuration (bay, bow, window wall)": "自定义配置（凸窗、弧形窗、窗墙）",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "剖面中绘制的土层深度（0：全部）",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "精确曲面",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio 实体以高级 B-rep 写在其精确曲面上",
