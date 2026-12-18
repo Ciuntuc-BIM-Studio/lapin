@@ -22,11 +22,31 @@ Type **HELP** and press <kbd>Enter</kbd>: it asks which command, and you type it
 
 ## The Studio tab and the Draft tab
 
-The **Sketch** group of the **Studio** tab starts the commands above:
+The **Draw** group of the **Studio** tab starts the commands above:
 
 - **Line**, **Rectangle**, **Circle**, **Offset** and **Polyline**, the **3-point arc**, and **Trim**, **Extend** and **Fillet** under **Sketch edits**, in the view in front of you: in a plan, a section or an elevation they are the commands of the Draft tab, drawing in that view; on a work plane in 3D they draw on it.
-- In the 3D view with no work plane (no face sketched on, no reference plane active), the Line, Rectangle, Circle and Offset buttons draw straight on the face under the cursor, as in SketchUp ([Sketching in 3D](studio.md#sketching-in-3d)).
+- **Direct input**, a button beside them, is the switch between drawing them SketchUp's way and as CAD commands ([below](#direct-input)). On in the 3D view, the Line, Rectangle, Circle and Offset buttons draw straight on the face under the cursor, as in SketchUp ([Sketching in 3D](studio.md#sketching-in-3d)).
 - Their keys, <kbd>KL</kbd>, <kbd>KR</kbd>, <kbd>KC</kbd>, <kbd>KA</kbd> and <kbd>KO</kbd>, stay as they were.
+
+## Direct input
+
+**Direct input** is a switch over the same commands, not other tools: **Studio → Draw → Direct input**, and a button on the work-plane chip and on the chip of a tool drawing in 3D. It is kept for this computer: on for the 3D view and off for the 2D views until you change it (the switch in front of you is the one of the view you are in).
+
+- **On, in the 3D view**, Line, Rectangle, Circle and Offset (from either tab, typed as `L`, `REC`, `C`, `O` or `LINE`, or by <kbd>KL</kbd>, <kbd>KR</kbd>, <kbd>KC</kbd>, <kbd>KO</kbd>) draw SketchUp's way: the cursor infers endpoints, midpoints, edges and the red, green and blue axes that lie in the plane (the arrows lock one), and a value is typed with no box clicked. A closed shape gets the push/pull arrow at once. Over a flat face the face is the plane; with a plane named as the work plane (**CPLANE**, **Pick a face**, a reference plane selected) they draw on it. Offset works on a face, so on a named plane it is the command's own OFFSET. While a sketch is open (Sketch on face, a part's or an outline's sketch) they stay the CAD commands, which keep its constraints.
+- **Off**, they are the CAD commands alone: the snaps, ortho and tracking of a plan on the work plane, and the command line's own typed values. Only one of the two ways of snapping runs at a time.
+- **Typed values** have two ways, and Direct input chooses which one reads what you type at a corner or a length:
+
+| You type | Direct input off (the command line) | Direct input on |
+|---|---|---|
+| `1200,600` after a rectangle's first corner | the opposite corner at x 1200, y 600 | a rectangle 1200 wide and 600 high, toward the cursor |
+| `@1200,600` | the size from the first corner | the same |
+| `1200<30` after a line's first point | a point at 1200 and 30° from the origin | the next point, 1200 along 30° from the last |
+| `r300` for a circle | not read | a radius of 300 |
+| `1200` | a distance toward the cursor | the same |
+
+`@` and `#` always mean the command line's, whatever the switch says.
+
+![Direct input on: RECTANGLE with its first corner placed and its size typed as 3 m, 2 m; the chip shows the switch pressed](shots/commands-direct-input.webp)
 
 ## Work planes in 3D
 

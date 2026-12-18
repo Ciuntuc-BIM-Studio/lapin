@@ -17,6 +17,15 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "בסיסי",
+  "Painted finishes": "גימורי צבע",
+  "Performance": "ביצועים",
+  "Differs from the default": "שונה מברירת המחדל",
+  "Show the picture": "הצג את האיור",
+  "Hide the picture": "הסתר את האיור",
+  "The type's layers, right face to left face. They are edited in the type.": "שכבות הטיפוס, מהפן הימני לפן השמאלי. עורכים אותן בטיפוס.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "ערך U,‏ Rw, עמידות אש, מחסום אדים: של הקיר עצמו לפני אלה של הטיפוס.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "חיבור בצמתים",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "במקום שבו הוא פוגש שבילים אחרים שגם הם מתחברים, קווי המתאר משורטטים כאחד בתוכנית, מעוגלים, וקוויו נעצרים בצומת (הגופים התלת־ממדיים עדיין חופפים). כבוי: משורטט לבדו, כמו קודם.",
@@ -19446,6 +19455,11 @@ export const HE: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "כל מישורי הייחוס בשימוש: אין מה לנקות.",
   "on a face": "על פאה",
   "Remove ticked": "הסרת המסומנים",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "הזנה ישירה",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "הזנה ישירה: ההסקה והערכים המוקלדים של SketchUp בקו, מלבן, עיגול והיסט. כבויה: רק הצמדות וערכים של שורת הפקודה. נשמרת עבור מחשב זה.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "ההזנה הישירה פועלת: קו, מלבן, עיגול והיסט מקבלים את ההסקה והערכים המוקלדים של SketchUp‏ (1200,600 · r300 · 1200<30) בנוסף לאלה של שורת הפקודה.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "ההזנה הישירה כבויה: קו, מלבן, עיגול והיסט מקבלים רק את ההצמדות והערכים המוקלדים של שורת הפקודה (@רוחב,גובה).",
   "Work plane (CPLANE)": "מישור עבודה (CPLANE)",
   "Work plane": "מישור עבודה",
   "Tick the planes to remove.": "סמנו את המישורים להסרה.",

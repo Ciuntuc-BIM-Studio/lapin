@@ -7,21 +7,19 @@
 
 import { useShallow } from 'zustand/react/shallow';
 import { useScope } from '../platform/scope';
-import { ColourField } from './ColourField';
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { AlignHorizontalJustifyCenter, ChevronRight, Code2, CopyCheck, EyeOff, Focus, ListOrdered, Pipette, Search, Trash2 } from 'lucide-react';
-import { Cell, LengthCell } from './cells';
-import { panelFocus, panelKeys, parseNumber } from './cellKeys';
+import { LengthCell } from './cells';
+import { panelFocus, panelKeys } from './cellKeys';
 import { useUi } from '../app/store';
 import { usePrefs } from '../app/prefs';
-import { FrameRow } from './DialogFrame';
 import { governor, setPanelWidth, usePanels } from '../app/panels';
 import { activeStorey, execute, useSession } from '../engine/session';
 import { ownPlanOf } from '../viewport/storeyPlan';
 import { frontView } from '../viewport/frontView';
 import { view3dNode } from '../viewport/storeys3d';
 import { ofClass, relatedOf, relatingOf, storeys, typeOf } from '../engine/model';
-import { elevationOf, offsetFor, raisedBy } from '../engine/elevation';
+import { elevationOf, raisedBy } from '../engine/elevation';
 import { useLiveRise } from '../viewport/viewFrame';
 import { fieldShown, type FieldDescriptor, type NodeDto } from '../engine/protocol';
 import type { PropertySectionDef } from '../platform/module';
@@ -38,16 +36,21 @@ import { ParamsSection } from './ParamsSection';
 import { AxisFields } from './AxisFields';
 import { paramKey, sameKind, type Param } from './params';
 import { filterSets, importedSets } from './ifcProperties';
-import { MaterialPicker } from '../modules/core/MaterialPicker';
-import { MaterialPick } from '../modules/architecture/MaterialPick';
 import { hiddenHere, useShownHere } from '../viewport/cad/shown';
 import { ElementMarkField, hasMark, TypeMarkField } from '../modules/core/MarkField';
 import { PartBoundary } from './PartBoundary';
+import { FieldRow } from './FieldRow';
+import { Group } from './PropsGroup';
+import { toElevation } from './props/genericRows';
+import { DescriptorGroups, DescriptorModelTab, descriptorLayout } from './props/DescriptorPanel';
 import { DimensionDiagram, initialPropsTab, isAdvancedModelSection, PROPS_TABS, propsTabOf, rememberPropsTab, type PropsTab } from './propsTabs';
 import { startCommand } from '../viewport/cad/session';
 import { isolateSelection } from '../viewport/temporary';
 import { selectSimilarHere } from './selectionMenu';
 import { elementMaterials, scriptValues } from './scriptBody';
+
+/** The class field's row, where it was (the Info bar, the selection card and the Quad read it from here). */
+export { FieldRow };
 
 /** An input that commits on Enter or when it loses focus, not on every key. */
 function Commit({ value, onCommit, suffix, className }: { value: string; onCommit: (v: string) => void; suffix?: string; className?: string }) {
@@ -73,96 +76,7 @@ function fieldsShown(fields: FieldDescriptor[], sections: PropertySectionDef[], 
   return (keys ? fields.filter((f) => keys.includes(f.key)) : fields).filter((f) => [node, ...others].some((n) => fieldShown(f, n.props)));
 }
 
-export function FieldRow({ node, field, compact }: { node: NodeDto; field: FieldDescriptor; compact?: boolean }) {
-  const nodes = useSession((s) => s.nodes);
-  const typeNode = useSession((s) => (compact ? typeOf(s, node.id) : undefined));
-  useUi((s) => s.selected);
-  const v = node.props[field.key];
-  // Several selected: a value they share is shown, otherwise "varies"; a change goes to all of them.
-  const others = sameKind(node).map((id) => nodes.get(id)?.props[field.key]);
-  const varies = others.some((x) => JSON.stringify(x ?? null) !== JSON.stringify(v ?? null));
-  const update = (value: unknown) => void execute('element.update', { ids: sameKind(node), attrs: { [field.key]: value } });
-  const ph = varies ? 'varies' : undefined;
-  let input;
-  if (field.kind === 'length') {
-    input = <LengthCell metres={varies ? null : (v as number | undefined)} placeholder={ph} onCommit={update} />;
-  } else if (field.kind === 'number' || field.kind === 'angle') {
-    input = <Cell className="num" value={!varies && typeof v === 'number' ? String(v) : ''} placeholder={ph} suffix={field.kind === 'angle' ? '°' : undefined}
-      onCommit={(t) => { if (!t.trim()) { update(null); return; } const n = parseNumber(t); if (n != null) update(n); }} />;
-  } else if (field.kind === 'bool') {
-    input = <input type="checkbox" checked={v === true} ref={(el) => { if (el) el.indeterminate = varies; }} onChange={(e) => update(e.target.checked)} />;
-  } else if (field.kind === 'choice') {
-    input = <select className="cell" value={!varies && typeof v === 'string' ? v : ''} onChange={(e) => update(e.target.value)}>{varies && <option value="">varies</option>}{!varies && typeof v !== 'string' && <option value="" disabled>—</option>}{(field.choices ?? []).map((c) => <option key={c} value={c}>{c}</option>)}</select>;
-  } else if (field.kind === 'material') {
-    // A project material by name (a roof's covering, decision 328): picked from the project's, or a new one made.
-    input = <MaterialPicker value={!varies && typeof v === 'string' ? v : ''} placeholder={varies ? 'varies' : 'none'} allowEmpty onChange={(name) => update(name)} />;
-  } else if (field.kind === 'materialRef') {
-    // A project material by its id (a Studio solid's, forum topic 60); none clears it (a solid then takes its type's).
-    input = <MaterialPicker byId value={!varies && typeof v === 'string' ? v : ''} placeholder={varies ? 'varies' : 'none'} allowEmpty onChange={(id) => update(id || null)} />;
-  } else if (field.kind === 'color') {
-    input = <ColourField value={typeof v === 'string' ? v : '#c9ced6'} onChange={(v) => update(v)} />;
-  } else {
-    input = <Cell value={!varies && typeof v === 'string' ? v : ''} placeholder={ph} onCommit={(t) => update(t)} />;
-  }
-  if (compact) {
-    // The compact panel's row (decision 2660): the dialog frame's row, with a dot and a reset where the value differs from its type's.
-    const tv = typeNode?.props[field.key];
-    const differs = !field.readOnly && tv !== undefined && !varies && JSON.stringify(tv) !== JSON.stringify(v ?? null);
-    // A material field also gets the frame's Pick and Edit (T2, decision 2741): the panel stays open, so Materials needs no way back.
-    const byId = field.kind === 'materialRef';
-    const matName = typeof v === 'string' && !varies ? (byId ? nodes.get(v)?.name ?? '' : v) : '';
-    const material = !field.readOnly && (field.kind === 'material' || byId);
-    const pick = material ? <MaterialPick value={matName} onChange={(name) => update(byId ? (name ? [...nodes.values()].find((n) => n.type === 'IfcMaterial' && n.name === name)?.id ?? null : null) : name)} /> : undefined;
-    const edit = material ? { onClick: () => useUi.setState({ materialFocus: { name: matName, tab: 'graphics' }, dialog: 'materials' }), title: 'Open in Materials…', disabled: !matName } : undefined;
-    return <FrameRow label={field.label} title={field.key} differs={differs} differsLabel="Differs from its type" resetLabel="Back to the type’s value" onReset={differs ? () => update(tv) : undefined} pickNode={pick} edit={edit}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</FrameRow>;
-  }
-  return <><dt title={field.key}>{field.label}</dt><dd className={field.readOnly ? 'ro' : ''}>{field.readOnly ? <span className="num">{String(v ?? '—')}</span> : input}</dd></>;
-}
-
 // ─── Groups that fold, and remember it ──────────────────────────────────────
-
-const CLOSED_KEY = 'lapin.props.closed';
-const readClosed = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]') as string[]); } catch { return new Set(); } };
-function Group({ id, label, badge, summary, defaultClosed, children }: { id: string; label: string; badge?: string; /** The compact panel's one line when the group is folded. */ summary?: readonly string[]; defaultClosed?: boolean; children: ReactNode }) {
-  const compact = usePrefs((p) => p.compactProps);
-  const [open, setOpen] = useState(() => {
-    const closed = readClosed();
-    return defaultClosed ? closed.has(`!${id}`) : !closed.has(id);
-  });
-  const toggle = () => {
-    const closed = readClosed();
-    if (defaultClosed) {
-      if (open) closed.delete(`!${id}`); else closed.add(`!${id}`);
-    } else {
-      if (open) closed.add(id); else closed.delete(id);
-    }
-    try { localStorage.setItem(CLOSED_KEY, JSON.stringify([...closed])); } catch { /* remembered for this session only */ }
-    setOpen(!open);
-  };
-  if (compact) {
-    const line = summary && summary.length > 0 ? summary : badge ? [badge] : [];
-    return (
-      <section className="sect group-sect props-compact-group dframe-group" data-group={id} data-collapsed={open ? 'false' : 'true'}>
-        <button type="button" className="dframe-group-toggle" onClick={toggle} aria-expanded={open}>
-          <ChevronRight size={12} className="chev" />
-          <span className="dframe-group-title eyebrow">{label}</span>
-          {!open && line.length > 0 && <span className="dframe-summary" data-testid={`summary-${id}`}>{line.map((part, i) => <span key={i}>{i > 0 && ' · '}{part}</span>)}</span>}
-        </button>
-        {open && <div className="dframe-group-body">{children}</div>}
-      </section>
-    );
-  }
-  return (
-    <section className={`sect group-sect${open ? '' : ' closed'}`} data-group={id}>
-      <button type="button" className="sect-head" onClick={toggle} aria-expanded={open}>
-        <ChevronRight size={12} className="chev" />
-        <span className="eyebrow">{label}</span>
-        {badge && <span className="group-badge">{badge}</span>}
-      </button>
-      {open && <div className="sect-body">{children}</div>}
-    </section>
-  );
-}
 
 // ─── What an imported element brought from its IFC file ─────────────────────
 
@@ -333,20 +247,6 @@ function FrontViewPanel() {
   );
 }
 
-/**
- * An absolute elevation typed (the top, the base or the bottom above ±0.00): every selected element of the kind moved there,
- * each by its own offset from its own level (topic #29: with several selected, only one moved), one undo step.
- */
-function toElevation(node: NodeDto, absolute: number, declared: readonly string[]) {
-  const model = useSession.getState();
-  const steps = sameKind(node).flatMap((id) => {
-    const n = model.nodes.get(id);
-    const level = n ? elevationOf(n, relatingOf(model, id, 'IfcRelContainedInSpatialStructure'), typeOf(model, id), declared) : null;
-    return level ? [{ command: 'element.update', args: { ids: [id], attrs: { [level.key]: offsetFor(level, absolute) } } }] : [];
-  });
-  return steps.length ? execute('edit.batch', { steps }) : Promise.resolve(null);
-}
-
 function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
   const nodes = useSession((s) => s.nodes);
   const relations = useSession((s) => s.relations);
@@ -396,6 +296,9 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
   const dimFields = cls && cls.fields.length > 0 && node.editable && !sections.some((s) => s.replacesFields?.(node))
     ? fieldsShown(cls.fields, sections, node, sameKind(node).map((id) => nodes.get(id)).filter((n): n is NodeDto => !!n)).filter((f) => f.key !== elevation?.key)
     : [];
+  // A class with a layout of its own (forum topic 571: the wall's) has its panel built from descriptor files; the others keep this one.
+  const layout = descriptorLayout(node, sections, dimFields);
+  const unplaced = (s: PropertySectionDef) => !layout || !layout.placed.has(s.id);
   const renderSection = (s: PropertySectionDef) => (
     <Group key={s.id} id={s.id} label={s.label}><PartBoundary part={`Properties: ${s.label}`} compact resetKey={node.id}><s.component node={node} /></PartBoundary></Group>
   );
@@ -451,6 +354,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
                   </Group>
                 );
               })()}
+              {layout ? <DescriptorModelTab node={node} layout={layout} sections={sections} fields={dimFields} renderSection={renderSection} /> : <>
               {modelBasic.map(renderSection)}
               {dimFields.length > 0 && (
                 <Group id="dimensions" label="Dimensions" badge={`${dimFields.length}`} summary={dimFields.slice(0, 3).map((f) => `${f.label} ${typeof node.props[f.key] === 'number' ? Number((node.props[f.key] as number).toFixed(3)) : String(node.props[f.key] ?? '—')}`)}>
@@ -516,6 +420,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
                   {modelAdvanced.map(renderSection)}
                 </Group>
               )}
+              </>}
               {node.editable && type && (
                 <Group id="typeParams" label="Type parameters" badge={type.name}>
                   <p className="muted small pad">Every element of the type has these; a change here changes them all ({relatedOf(model, type.id, 'IfcRelDefinesByType').length}).</p>
@@ -535,18 +440,20 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
 
             {/* ── Tab 2: 2D / View ──────────────────────────────────────────── */}
             <div data-props-tab="view" id={`props-pane-view-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-view-${node.id}`} className={tab === 'view' ? 'props-pane' : 'props-pane props-pane-hidden'}>
-              {viewSections.map(renderSection)}
+              {layout && <DescriptorGroups tab="view" node={node} layout={layout} sections={sections} fields={dimFields} />}
+              {viewSections.filter(unplaced).map(renderSection)}
               {node.editable && hasHatchOrigin(node) && <Group id="hatchOrigin" label="Hatch origin"><HatchOriginSection node={node} /></Group>}
               {/* Graphics in the view in front (decision 718): hatch, fill and lines over the material's, for any element a view draws. */}
               {node.editable && (node.storeyId || typeof node.props.viewId === 'string') && !node.type.endsWith('Type') && node.type !== 'LapinView' && <Group id="elementGraphics" label="Graphics in view"><ElementGraphicsSection node={node} /></Group>}
-              {viewSections.length === 0 && !(node.editable && hasHatchOrigin(node)) && !(node.editable && (node.storeyId || typeof node.props.viewId === 'string') && !node.type.endsWith('Type') && node.type !== 'LapinView') && (
+              {viewSections.length === 0 && !layout?.resolved.tabs.view?.groups.length && !(node.editable && hasHatchOrigin(node)) && !(node.editable && (node.storeyId || typeof node.props.viewId === 'string') && !node.type.endsWith('Type') && node.type !== 'LapinView') && (
                 <p className="muted small pad">No 2D or view overrides for this element.</p>
               )}
             </div>
 
             {/* ── Tab 3: Data / Info ────────────────────────────────────────── */}
             <div data-props-tab="data" id={`props-pane-data-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-data-${node.id}`} className={tab === 'data' ? 'props-pane' : 'props-pane props-pane-hidden'}>
-              {dataSections.map(renderSection)}
+              {layout && <DescriptorGroups tab="data" node={node} layout={layout} sections={sections} fields={dimFields} />}
+              {dataSections.filter(unplaced).map(renderSection)}
               {node.editable && <Group id="params" label="Parameters"><ParamsSection node={node} /></Group>}
               {/* The codes of the classification systems the project holds (docs/plan-user-extensibility.md §7.3). */}
               {node.editable && node.type !== 'IfcProject' && <Group id="classification" label="Classification"><ClassificationSection node={node} /></Group>}
@@ -569,7 +476,8 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
 
             {/* ── Tab 4: 4D / 5D ────────────────────────────────────────────── */}
             <div data-props-tab="plan" id={`props-pane-plan-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-plan-${node.id}`} className={tab === 'plan' ? 'props-pane' : 'props-pane props-pane-hidden'}>
-              {planSections.map(renderSection)}
+              {layout && <DescriptorGroups tab="plan" node={node} layout={layout} sections={sections} fields={dimFields} />}
+              {planSections.filter(unplaced).map(renderSection)}
               <QuantitiesSection node={node} />
               {planSections.length === 0 && (
                 <p className="muted small pad">Phasing, scheduling and cost sections appear here when active for this element.</p>

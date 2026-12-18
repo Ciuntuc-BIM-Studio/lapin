@@ -502,6 +502,8 @@ Partea de sus a panoului de proprietăți rămâne pe loc cât câmpurile lui de
 - **Date / Info**: **Parametri**, **Clasificare**, dependențele, seturile de proprietăți IFC și secțiunile disciplinelor (termic, structural, analiză).
 - **4D / 5D**: faze, planificare, cantități și cost.
 
+**De bază și Avansat (întâi pereții).** Tabul **Model (3D)** al unui perete e construit din două fișiere mici, unul care spune ce este fiecare proprietate (eticheta, felul, unitatea, la ce revine) și unul care spune unde stă (subiectul 571 de pe forum). Are două categorii principale: **De bază**, cu aceleași grupuri pentru fiecare element (**General**, **Geometrie**, **Amplasament**), și **Avansat**, cu ce e propriu elementului (la perete **Capete**, **Îmbinări**, **Construcție**…). O secțiune adăugată de un modul pe care fișierul nu o așază apare la **Avansat** sau pe tabul ei, ca înainte. Fiecare rând are aceeași așezare: o valoare care diferă de a tipului sau de cea implicită are un punct și o săgeată de revenire. Un grup cu imagine are pe antet un buton care o arată, cu literele pe rândurile pe care le măsoară. Celelalte elemente păstrează panoul descris mai sus până primesc un fișier al lor.
+
 **Se deschide singur.** Un panou de proprietăți pliat se desface când selectezi ceva sau pornești o unealtă cu setări, ca să le poți schimba înainte să continui. Pliat din nou, rămâne pliat până la următoarea selecție; **Fișier → Preferințe → Interfață → Deschide Proprietăți când se selectează ceva sau pornește o unealtă** oprește asta.
 
 Un filtru tastat în casetă caută în toate filele: o filă care are un câmp potrivit e marcată cu un punct.

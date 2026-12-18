@@ -1,6 +1,15 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Βασικά",
+  "Painted finishes": "Βαμμένα φινιρίσματα",
+  "Performance": "Επιδόσεις",
+  "Differs from the default": "Διαφέρει από την προεπιλογή",
+  "Show the picture": "Εμφάνιση εικόνας",
+  "Hide the picture": "Απόκρυψη εικόνας",
+  "The type's layers, right face to left face. They are edited in the type.": "Οι στρώσεις του τύπου, από τη δεξιά στην αριστερή όψη. Επεξεργάζονται στον τύπο.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Τιμή U, Rw, πυραντίσταση, φράγμα υδρατμών: του τοίχου πριν από του τύπου του.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Ένωση στις διασταυρώσεις",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Όπου συναντά άλλα μονοπάτια που ενώνονται επίσης, τα περιγράμματα σχεδιάζονται ως ένα στην κάτοψη, με καμπύλωση, και οι γραμμές του σταματούν στη διασταύρωση (τα τρισδιάστατα σώματα ακόμη επικαλύπτονται). Ανενεργό: σχεδιάζεται μόνο του, όπως πριν.",
@@ -19289,6 +19298,11 @@ export const EL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Όλα τα επίπεδα αναφοράς χρησιμοποιούνται: τίποτα για εκκαθάριση.",
   "on a face": "σε όψη",
   "Remove ticked": "Αφαίρεση επιλεγμένων",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Άμεση εισαγωγή",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Άμεση εισαγωγή: η συναγωγή και οι τιμές που πληκτρολογούνται του SketchUp σε Γραμμή, Ορθογώνιο, Κύκλο και Μετατόπιση. Ανενεργή: μόνο οι αναγραμμίσεις και οι τιμές της γραμμής εντολών. Αποθηκεύεται για αυτόν τον υπολογιστή.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Η άμεση εισαγωγή είναι ενεργή: η Γραμμή, το Ορθογώνιο, ο Κύκλος και η Μετατόπιση δέχονται τη συναγωγή και τις τιμές του SketchUp (1200,600 · r300 · 1200<30) εκτός από εκείνες της γραμμής εντολών.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Η άμεση εισαγωγή είναι ανενεργή: η Γραμμή, το Ορθογώνιο, ο Κύκλος και η Μετατόπιση δέχονται μόνο τις αναγραμμίσεις και τις τιμές της γραμμής εντολών (@πλάτος,ύψος).",
   "Work plane (CPLANE)": "Επίπεδο εργασίας (CPLANE)",
   "Work plane": "Επίπεδο εργασίας",
   "Tick the planes to remove.": "Επιλέξτε τα επίπεδα προς αφαίρεση.",

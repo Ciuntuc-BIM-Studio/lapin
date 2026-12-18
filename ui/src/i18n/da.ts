@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Grundlæggende",
+  "Painted finishes": "Malede overflader",
+  "Performance": "Ydeevne",
+  "Differs from the default": "Afviger fra standarden",
+  "Show the picture": "Vis billedet",
+  "Hide the picture": "Skjul billedet",
+  "The type's layers, right face to left face. They are edited in the type.": "Typens lag, fra højre side til venstre side. De redigeres i typen.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U-værdi, Rw, brandmodstand, dampspærre: væggens egne frem for typens.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Sammenføj ved kryds",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Hvor den møder andre stier, der også sammenføjes, tegnes konturerne som én i plan, afrundede, og dens linjer stopper ved krydset (3D-legemerne overlapper stadig). Fra: tegnet for sig selv som før.",
@@ -13164,6 +13173,11 @@ export const DA: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Alle referenceplaner er i brug: intet at rydde.",
   "on a face": "på en flade",
   "Remove ticked": "Fjern afkrydsede",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Direkte input",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direkte input: SketchUps inferens og indtastede værdier på Linje, Rektangel, Cirkel og Forskyd. Fra: kun kommandolinjens fangster og værdier. Gemmes for denne computer.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Direkte input er slået til: Linje, Rektangel, Cirkel og Forskyd bruger SketchUps inferens og indtastede værdier (1200,600 · r300 · 1200<30) ud over kommandolinjens.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Direkte input er slået fra: Linje, Rektangel, Cirkel og Forskyd bruger kun kommandolinjens fangster og indtastede værdier (@bredde,højde).",
   "Work plane (CPLANE)": "Arbejdsplan (CPLANE)",
   "Work plane": "Arbejdsplan",
   "Tick the planes to remove.": "Afkryds de planer, der skal fjernes.",

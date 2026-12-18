@@ -33,6 +33,7 @@ import { nearestOnShape, type Shape } from './cad/shapes';
 import { frameOfView, rayOnPlane, toPlane, toWorld, workPlaneView } from './workPlane';
 import { axesInPlane, infer, type Inferred } from './sketch/inference';
 import { edgesInPlane, guidesInPlane, guidesOf, sceneSegments } from './sketch/edges';
+import { DirectInputSwitch } from './sketch/DirectInputSwitch';
 import { clearWorkPlane, finishSketch, lookAtPlane, setWorkPlane, useWorkPlane } from './sketch/sketch3d';
 import { autoChoice, choosesPlane, facePlaneArgs, flatFaceOf, hitKey, onFacePlane, planeNameAt, setAutoPlane, whenHostIs, type Hit } from './autoPlane';
 import './cplane';
@@ -352,6 +353,7 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       {command && mode !== 'sketch' && <button type="button" className={`toggle${facePick ? ' active' : ''}`} aria-pressed={facePick} data-draft3d="face"
         title="Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)" onClick={() => setFacePick((v) => !v)}>Pick a face</button>}
       {mode === 'sketch' && <button type="button" className="toggle" data-draft3d="finish" title="Finish sketch: the closed shape drawn gets the push/pull arrow (Enter)" onClick={() => void finish()}>Finish sketch</button>}
+      <DirectInputSwitch view3d />
       {frame && <button type="button" className="toggle" data-draft3d="look" title="Look at plane: the view square to it" onClick={lookAt}>Look at plane</button>}
       {work && (sketch || named) && <button type="button" className="toggle" data-draft3d="open2d" title="Open the plane in a 2D view, to draw on it there" onClick={openIn2d}>Open in 2D</button>}
       {(sketch || named) && <button type="button" className="mode-close" data-draft3d="letgo" title="Let the plane go: back to the auto work plane (Esc for the auto plane)" aria-label="Let the plane go" onClick={letGo}><X size={12} /></button>}

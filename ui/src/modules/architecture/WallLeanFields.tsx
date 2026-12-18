@@ -40,7 +40,7 @@ export const leanValues = (props: Record<string, unknown>): LeanValues => ({
   openingCut: cutOf(props.openingCut),
 });
 
-function FromSelect({ value, onChange, inherit, disabled, varies }: { value: LeanFrom | null; onChange: (v: LeanFrom | null) => void; inherit?: boolean; disabled?: boolean; varies?: boolean }) {
+export function FromSelect({ value, onChange, inherit, disabled, varies }: { value: LeanFrom | null; onChange: (v: LeanFrom | null) => void; inherit?: boolean; disabled?: boolean; varies?: boolean }) {
   return (
     <select className="cell" data-testid="wall-lean-from" title={LEAN_FROM_TIP} value={varies ? '~' : value ?? (inherit ? '' : 'base')} disabled={disabled}
       onChange={(e) => onChange(e.target.value === '' ? null : (e.target.value as LeanFrom))}>
@@ -53,7 +53,7 @@ function FromSelect({ value, onChange, inherit, disabled, varies }: { value: Lea
   );
 }
 
-function CutSelect({ value, onChange, inherit, disabled, varies }: { value: LeanCut | null; onChange: (v: LeanCut | null) => void; inherit?: boolean; disabled?: boolean; varies?: boolean }) {
+export function CutSelect({ value, onChange, inherit, disabled, varies }: { value: LeanCut | null; onChange: (v: LeanCut | null) => void; inherit?: boolean; disabled?: boolean; varies?: boolean }) {
   return (
     <select className="cell" data-testid="wall-lean-cut" title={LEAN_CUT_TIP} value={varies ? '~' : value ?? (inherit ? '' : 'wall')} disabled={disabled}
       onChange={(e) => onChange(e.target.value === '' ? null : (e.target.value as LeanCut))}>

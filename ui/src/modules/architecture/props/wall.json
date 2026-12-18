@@ -1,0 +1,32 @@
+{
+  "about": "Where each property of a wall goes (forum topic 571; docs/plan-properties-descriptors.md): tabs > tab > main category (Model only: Basic, Advanced) > sub-category > names. A name is a property of properties.json, or @<id> for a module's whole section. What this file does not place still shows: a module's section under Advanced or on its own tab.",
+  "object": "Wall",
+  "version": 1,
+  "tabs": {
+    "Design": {
+      "Basic": {
+        "General":  ["type", "buildUp", "layer"],
+        "Geometry": ["thickness", "height", "length", "axisLength", "referenceLine", "referenceOffset", "arcRise", "lean", "leanFrom", "leanOpenings", "profile", "layersRun"],
+        "Location": ["storey", "baseOffset", "baseElevation", "top", "topOffset", "finishedFloor", "pinned", "linkedTo"]
+      },
+      "Advanced": {
+        "Ends":                ["startShape", "startAngle", "endShape", "endAngle", "wrapTop"],
+        "Joins":               ["@autoJoin", "cutPriority", "topUnderRoof"],
+        "Construction":        ["thicknessTop", "thicknessEnd", "taperFace", "taperLayer", "@layerExtents"],
+        "Sweeps and reveals":  ["@wallSweeps"],
+        "Painted finishes":    ["@paintedFinishes"],
+        "Made from solids":    ["@originalSolids"]
+      }
+    },
+    "Display": {
+      "Hatch": ["hatchAlignment"]
+    },
+    "Data": {
+      "Identity":    ["@areaRole"],
+      "Performance": ["assemblyData"]
+    }
+  },
+  "pictures": {
+    "Geometry": { "A": "thickness", "B": "height", "C": "length" }
+  }
+}

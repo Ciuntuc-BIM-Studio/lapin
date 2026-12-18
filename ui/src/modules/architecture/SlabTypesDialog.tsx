@@ -127,8 +127,6 @@ export function SlabTypesDialog() {
   if (frameOn) {
     const layerDetails = (r: Row, i: number) => (
       <>
-        <label className="field-line"><span className="eyebrow" title={PRIORITY_TIP}>Priority</span>
-          <NumberField className="layer-priority" testId="layer-priority" value={r.priority ?? null} placeholder={String(layerRankHint(model, r.material, r.core))} blank min={0} max={100} integer title={PRIORITY_TIP} onCommit={(n) => set(i, { priority: n })} /></label>
         <label className="field-line"><span className="eyebrow" title={CATEGORY_TIP}>Category</span><LayerCategory value={r.category ?? null} onChange={(category) => set(i, { category })} /></label>
         <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note ?? ''} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
         <label className="field-line"><span className="eyebrow" title={DECLARED_R_TIP}>Declared R</span><LayerDeclaredR value={r.thermalResistance ?? null} onCommit={(n) => set(i, { thermalResistance: n })} /></label>
@@ -149,8 +147,10 @@ export function SlabTypesDialog() {
           <p className="muted small">Layers from the top down.</p>
           {beamBlock && <p className="muted small">The core is the beam-and-block structure: it is as deep as the block and the topping.</p>}
           <FrameLayerStack id="slab" rows={shown} faces={['Top', 'Underside']}
-            material={(r, i) => <><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /><MaterialPick value={r.material} onChange={(material) => set(i, { material })} /><MaterialHatchButton material={r.material} from={hatchFrom} /></>}
+            material={(r, i) => <><MaterialPicker value={r.material} onChange={(material) => set(i, { material })} /><MaterialPick value={r.material} onChange={(material) => set(i, { material })} /></>}
+            hatch={(r) => <MaterialHatchButton material={r.material} from={hatchFrom} />}
             thickness={(r, i) => <LayerThickness model={model} material={r.material} metres={r.thickness} onCommit={(m) => set(i, { thickness: m })} />}
+            priority={(r, i) => <NumberField className="layer-priority" testId="layer-priority" value={r.priority ?? null} placeholder={String(layerRankHint(model, r.material, r.core))} blank min={0} max={100} integer title={PRIORITY_TIP} onCommit={(n) => set(i, { priority: n })} />}
             onCore={(i) => setRows(setCore(rows, i))} onMove={move} onRemove={(i) => setRows(removeLayer(rows, i))} onAdd={() => setRows(addLayer(rows, { material: 'Insulation', thickness: 0.05, core: false }))} onReverse={() => void reverse()}
             details={layerDetails} total={formatLength(totalThickness(shown))} />
         </>), layersSummary(shown))}

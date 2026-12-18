@@ -6,6 +6,9 @@ import type { ComponentType } from 'react';
 import type { PlacementRequest, Vec2, Gizmo3DOps, Grip, Grip3D, GripView, LapinModule, ModuleViewDef, Overlay3DProps, PlaceSourceDef, PlanOverlayProps, DrawingOverlayProps, RefLine, RibbonTabDef, ToolDef } from './module';
 import type { NodeDto } from '../engine/protocol';
 import type { AssistantToolSet } from '../assistant/contract';
+import type { PropertyLayoutDef } from './module';
+import { mergeRegistries, registryOf, type PropertyRegistry } from '../shell/props/descriptors';
+import shellProperties from '../shell/props/properties.json';
 import { addModuleViews, toggleTool, useUi } from '../app/store';
 import { mergeTabs } from './ribbon';
 import { cancel, useCad } from '../viewport/cad/session';
@@ -86,6 +89,10 @@ export function subSelectionTag(node: NodeDto, partKey: string): string | null {
   for (const m of modules) { const tag = m.subSelectionPick?.[node.type]?.(node, partKey); if (tag) return tag; }
   return null;
 }
+/** What every property is (forum topic 571): the shell's registry, then the modules', a name kept from the first that has it. */
+export const propertyRegistry = (): PropertyRegistry => mergeRegistries(registryOf(shellProperties), ...modules.map((m) => m.propertyRegistry));
+/** The layout a module gives this class's Properties panel, from the first that has one; null: the panel it always had. */
+export const propertyLayoutOf = (ifcClass: string): PropertyLayoutDef | null => modules.flatMap((m) => m.propertyLayouts ?? []).find((l) => l.classes.includes(ifcClass)) ?? null;
 export const propertySections = (ifcClass: string) => modules.flatMap((m) => m.propertySections ?? []).filter((s) => s.classes.includes(ifcClass) || s.classes.includes('*'));
 /** The modules' status bar items, in the modules' order. */
 export const statusItems = (): ComponentType[] => modules.flatMap((m) => m.statusItems ?? []);

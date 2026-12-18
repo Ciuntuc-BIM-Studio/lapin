@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Base",
+  "Painted finishes": "Finiture dipinte",
+  "Performance": "Prestazioni",
+  "Differs from the default": "Diverso dal valore predefinito",
+  "Show the picture": "Mostra l'immagine",
+  "Hide the picture": "Nascondi l'immagine",
+  "The type's layers, right face to left face. They are edited in the type.": "Gli strati del tipo, dalla faccia destra alla sinistra. Si modificano nel tipo.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Valore U, Rw, resistenza al fuoco, controllo del vapore: quelli del muro prima di quelli del tipo.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Unisci agli incroci",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Dove incontra altri percorsi che si uniscono anch’essi, i contorni si disegnano come uno solo in pianta, raccordati, e le sue linee si fermano all’incrocio (i corpi 3D si sovrappongono ancora). Disattivato: disegnato da solo, come prima.",
@@ -13130,6 +13139,11 @@ export const IT: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Ogni piano di riferimento è in uso: nulla da eliminare.",
   "on a face": "su una faccia",
   "Remove ticked": "Rimuovi spuntati",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Input diretto",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Input diretto: l'inferenza e i valori digitati di SketchUp su Linea, Rettangolo, Cerchio e Offset. Disattivato: solo gli snap e i valori della riga di comando. Salvato per questo computer.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "L'input diretto è attivo: Linea, Rettangolo, Cerchio e Offset usano l'inferenza e i valori digitati di SketchUp (1200,600 · r300 · 1200<30) oltre a quelli della riga di comando.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "L'input diretto è disattivato: Linea, Rettangolo, Cerchio e Offset usano solo gli snap e i valori digitati della riga di comando (@larghezza,altezza).",
   "Work plane (CPLANE)": "Piano di lavoro (CPLANE)",
   "Work plane": "Piano di lavoro",
   "Tick the planes to remove.": "Spunta i piani da rimuovere.",

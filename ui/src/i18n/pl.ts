@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Podstawowe",
+  "Painted finishes": "Wykończenia malowane",
+  "Performance": "Parametry",
+  "Differs from the default": "Różni się od domyślnej",
+  "Show the picture": "Pokaż rysunek",
+  "Hide the picture": "Ukryj rysunek",
+  "The type's layers, right face to left face. They are edited in the type.": "Warstwy typu, od prawej strony do lewej. Edytuje się je w typie.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Współczynnik U, Rw, odporność ogniowa, paroizolacja: własne ściany przed wartościami typu.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Łącz na skrzyżowaniach",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Tam, gdzie spotyka inne ścieżki, które też się łączą, obrysy rysują się w rzucie jako jeden, z łukami, a jej linie kończą się na skrzyżowaniu (bryły 3D nadal się nakładają). Wyłączone: rysowana osobno, jak dotąd.",
@@ -13169,6 +13178,11 @@ export const PL: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Każda płaszczyzna odniesienia jest używana: nic do usunięcia.",
   "on a face": "na powierzchni",
   "Remove ticked": "Usuń zaznaczone",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Wprowadzanie bezpośrednie",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Wprowadzanie bezpośrednie: wnioskowanie i wpisywane wartości z SketchUp przy Linii, Prostokącie, Okręgu i Odsunięciu. Wyłączone: tylko przyciąganie i wartości wiersza poleceń. Zapamiętane dla tego komputera.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Wprowadzanie bezpośrednie jest włączone: Linia, Prostokąt, Okrąg i Odsunięcie przyjmują wnioskowanie i wpisywane wartości z SketchUp (1200,600 · r300 · 1200<30) obok tych z wiersza poleceń.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Wprowadzanie bezpośrednie jest wyłączone: Linia, Prostokąt, Okrąg i Odsunięcie przyjmują tylko przyciąganie i wpisywane wartości wiersza poleceń (@szerokość,wysokość).",
   "Work plane (CPLANE)": "Płaszczyzna robocza (CPLANE)",
   "Work plane": "Płaszczyzna robocza",
   "Tick the planes to remove.": "Zaznacz płaszczyzny do usunięcia.",

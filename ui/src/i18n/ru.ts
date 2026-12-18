@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Основное",
+  "Painted finishes": "Окрашенные покрытия",
+  "Performance": "Характеристики",
+  "Differs from the default": "Отличается от значения по умолчанию",
+  "Show the picture": "Показать рисунок",
+  "Hide the picture": "Скрыть рисунок",
+  "The type's layers, right face to left face. They are edited in the type.": "Слои типа, от правой грани к левой. Они редактируются в типе.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Коэффициент U, Rw, огнестойкость, пароизоляция: собственные значения стены поверх значений типа.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Соединять на перекрёстках",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Там, где она встречает другие дорожки, которые тоже соединяются, контуры рисуются на плане как один, со скруглениями, а её линии обрываются у перекрёстка (3D-тела пока перекрываются). Выкл.: рисуется отдельно, как раньше.",
@@ -19324,6 +19333,11 @@ export const RU: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Все опорные плоскости используются: удалять нечего.",
   "on a face": "на грани",
   "Remove ticked": "Удалить отмеченные",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Прямой ввод",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямой ввод: привязки-подсказки и вводимые значения SketchUp для линии, прямоугольника, окружности и смещения. Выключен: только привязки и значения командной строки. Сохраняется для этого компьютера.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Прямой ввод включён: линия, прямоугольник, окружность и смещение принимают подсказки и вводимые значения SketchUp (1200,600 · r300 · 1200<30) наряду со значениями командной строки.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Прямой ввод выключен: линия, прямоугольник, окружность и смещение принимают только привязки и вводимые значения командной строки (@ширина,высота).",
   "Work plane (CPLANE)": "Рабочая плоскость (CPLANE)",
   "Work plane": "Рабочая плоскость",
   "Tick the planes to remove.": "Отметьте плоскости для удаления.",

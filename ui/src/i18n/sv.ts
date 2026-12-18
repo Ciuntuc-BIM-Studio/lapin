@@ -1,6 +1,15 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Grundläggande",
+  "Painted finishes": "Målade ytor",
+  "Performance": "Prestanda",
+  "Differs from the default": "Skiljer sig från standard",
+  "Show the picture": "Visa bilden",
+  "Hide the picture": "Dölj bilden",
+  "The type's layers, right face to left face. They are edited in the type.": "Typens skikt, från höger sida till vänster sida. De redigeras i typen.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U-värde, Rw, brandmotstånd, ångspärr: väggens egna före typens.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "Foga samman vid korsningar",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Där den möter andra gångar som också fogas samman ritas konturerna som en i plan, avrundade, och dess linjer slutar vid korsningen (3D-kropparna överlappar fortfarande). Av: ritad för sig, som förut.",
@@ -19346,6 +19355,11 @@ export const SV: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Alla referensplan används: inget att rensa.",
   "on a face": "på en yta",
   "Remove ticked": "Ta bort ikryssade",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Direktinmatning",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Direktinmatning: SketchUps inferens och inskrivna värden på Linje, Rektangel, Cirkel och Förskjutning. Av: bara kommandoradens fästpunkter och värden. Sparas för den här datorn.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Direktinmatning är på: Linje, Rektangel, Cirkel och Förskjutning använder SketchUps inferens och inskrivna värden (1200,600 · r300 · 1200<30) utöver kommandoradens.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Direktinmatning är av: Linje, Rektangel, Cirkel och Förskjutning använder bara kommandoradens fästpunkter och inskrivna värden (@bredd,höjd).",
   "Work plane (CPLANE)": "Arbetsplan (CPLANE)",
   "Work plane": "Arbetsplan",
   "Tick the planes to remove.": "Kryssa i planen som ska tas bort.",

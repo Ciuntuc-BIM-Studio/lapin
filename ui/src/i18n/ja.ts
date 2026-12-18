@@ -12,6 +12,15 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "基本",
+  "Painted finishes": "塗装仕上げ",
+  "Performance": "性能",
+  "Differs from the default": "既定値と異なります",
+  "Show the picture": "図を表示",
+  "Hide the picture": "図を隠す",
+  "The type's layers, right face to left face. They are edited in the type.": "タイプのレイヤー（右面から左面へ）。タイプで編集します。",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U 値、Rw、耐火性能、防湿：壁自身の値がタイプの値より優先されます。",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "交差部で結合",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "結合する他の通路と出会う所では、平面で輪郭が一つに描かれ、隅切りされ、その線は交差部で止まります（3Dの本体はまだ重なります）。オフ：従来どおり単独で描かれます。",
@@ -19679,6 +19688,11 @@ export const JA: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "すべての参照平面が使用中です：削除するものはありません。",
   "on a face": "面上",
   "Remove ticked": "チェックしたものを削除",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "ダイレクト入力",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ダイレクト入力：線、長方形、円、オフセットで SketchUp の推定と入力値を使います。オフのときはコマンドラインのスナップと値だけです。このコンピューターに保存されます。",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "ダイレクト入力はオンです：線、長方形、円、オフセットは、コマンドラインの値に加えて SketchUp の推定と入力値（1200,600 · r300 · 1200<30）を受け付けます。",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "ダイレクト入力はオフです：線、長方形、円、オフセットは、コマンドラインのスナップと入力値（@幅,高さ）だけを受け付けます。",
   "Work plane (CPLANE)": "作業平面 (CPLANE)",
   "Work plane": "作業平面",
   "Tick the planes to remove.": "削除する平面にチェックを入れてください。",

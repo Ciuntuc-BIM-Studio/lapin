@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "Основне",
+  "Painted finishes": "Пофарбовані оздоблення",
+  "Performance": "Характеристики",
+  "Differs from the default": "Відрізняється від типового значення",
+  "Show the picture": "Показати рисунок",
+  "Hide the picture": "Сховати рисунок",
+  "The type's layers, right face to left face. They are edited in the type.": "Шари типу, від правої грані до лівої. Їх редагують у типі.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "Коефіцієнт U, Rw, вогнестійкість, пароізоляція: власні значення стіни понад значення типу.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "З’єднувати на перехрестях",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "Там, де вона зустрічає інші доріжки, які теж з’єднуються, контури малюються на плані як один, із заокругленнями, а її лінії обриваються біля перехрестя (3D-тіла поки перекриваються). Вимк.: малюється окремо, як раніше.",
@@ -19324,6 +19333,11 @@ export const UK: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "Усі опорні площини використовуються: нічого вилучати.",
   "on a face": "на грані",
   "Remove ticked": "Вилучити позначені",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "Прямий ввід",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "Прямий ввід: підказки-прив'язки та введені значення SketchUp для лінії, прямокутника, кола й зсуву. Вимкнено: лише прив'язки та значення командного рядка. Зберігається для цього комп'ютера.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "Прямий ввід увімкнено: лінія, прямокутник, коло й зсув приймають підказки та введені значення SketchUp (1200,600 · r300 · 1200<30) разом зі значеннями командного рядка.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "Прямий ввід вимкнено: лінія, прямокутник, коло й зсув приймають лише прив'язки та введені значення командного рядка (@ширина,висота).",
   "Work plane (CPLANE)": "Робоча площина (CPLANE)",
   "Work plane": "Робоча площина",
   "Tick the planes to remove.": "Позначте площини для вилучення.",

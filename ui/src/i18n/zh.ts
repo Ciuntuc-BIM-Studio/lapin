@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "基本",
+  "Painted finishes": "涂装饰面",
+  "Performance": "性能",
+  "Differs from the default": "不同于默认值",
+  "Show the picture": "显示图示",
+  "Hide the picture": "隐藏图示",
+  "The type's layers, right face to left face. They are edited in the type.": "类型的各层，从右侧面到左侧面。在类型中编辑。",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "U 值、Rw、耐火等级、隔汽：墙体自身的值优先于其类型的值。",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "在交叉处连接",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "与同样连接的其他道路相遇处，轮廓在平面中绘制为一个整体并倒圆角，其线条在交叉处止住（三维实体仍会重叠）。关闭：如以前一样单独绘制。",
@@ -13162,6 +13171,11 @@ export const ZH: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "所有参照平面都在使用中：无需清除。",
   "on a face": "在面上",
   "Remove ticked": "删除已勾选",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "直接输入",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "直接输入：在直线、矩形、圆和偏移上使用 SketchUp 的推断和键入值。关闭时：只用命令行的捕捉和数值。保存在这台电脑上。",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "直接输入已开启：直线、矩形、圆和偏移除了命令行的数值外，还使用 SketchUp 的推断和键入值（1200,600 · r300 · 1200<30）。",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "直接输入已关闭：直线、矩形、圆和偏移只使用命令行的捕捉和键入值（@宽,高）。",
   "Work plane (CPLANE)": "工作平面 (CPLANE)",
   "Work plane": "工作平面",
   "Tick the planes to remove.": "请勾选要删除的平面。",

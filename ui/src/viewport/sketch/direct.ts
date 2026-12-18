@@ -17,7 +17,11 @@ import type { Vcb } from './vcb';
 export type DirectTool = 'line' | 'rect' | 'circle' | 'arc' | 'offset' | 'tape';
 
 /** The plane drawn on: a face's (its pick and outline) or the storey's level (no pick). */
-export interface DirectPlane { frame: WorkFrame; pick?: FacePick; outline?: Vec3[]; storeyId?: string | null; name: string; /** The face's key in the overlay's cache. */ key?: string }
+export interface DirectPlane {
+  frame: WorkFrame; pick?: FacePick; outline?: Vec3[]; storeyId?: string | null; name: string; /** The face's key in the overlay's cache. */ key?: string;
+  /** A reference plane named as the work plane (Direct input, decision 3800): what is drawn is drafted on this view, not on a face or the level. */
+  viewId?: string;
+}
 
 /**
  * A module drawing with the direct tools for its own ends (the finish painter's splits, forum topic 83): what it does with a
@@ -28,6 +32,8 @@ export interface DirectOwner { store: (p: DirectPlane, o: Exclude<Outcome, { kin
 
 export interface DirectState {
   tool: DirectTool | null;
+  /** A named work plane the tool draws on (Direct input on a CPLANE or Pick a face plane): the face under the cursor is not looked for. */
+  fixed?: DirectPlane | null;
   /** Who the shapes drawn go to; null: Studio (a sketch on the face, the push/pull). */
   owner?: DirectOwner | null;
   /** The plane under the cursor before the first click; locked by it. */
@@ -53,10 +59,11 @@ export interface DirectState {
 const idle = { plane: null, locked: false, pts: [], inferred: null, text: '', lock: null, shiftLock: false, loop: null, tapeEdge: null, planeLock: null };
 export const useDirect = create<DirectState>(() => ({ tool: null, ...idle }));
 
-export const startDirect = (tool: DirectTool, owner: DirectOwner | null = null) => useDirect.setState({ tool, owner, ...idle });
-export const endDirect = () => useDirect.setState({ tool: null, owner: null, ...idle });
+export const startDirect = (tool: DirectTool, owner: DirectOwner | null = null, fixed: DirectPlane | null = null) =>
+  useDirect.setState({ tool, owner, fixed, ...idle, ...(fixed ? { plane: fixed, locked: true } : {}) });
+export const endDirect = () => useDirect.setState({ tool: null, owner: null, fixed: null, ...idle });
 /** The shape in hand dropped, the tool kept (SketchUp's: draw the next one). */
-export const resetDirect = () => useDirect.setState({ ...idle });
+export const resetDirect = () => useDirect.setState({ ...idle, ...(useDirect.getState().fixed ? { plane: useDirect.getState().fixed, locked: true } : {}) });
 
 /**
  * Whether the tool draws on a face under the cursor by itself (decision 1082): a level one (a slab's top, a box's), or any

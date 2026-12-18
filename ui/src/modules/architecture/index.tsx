@@ -35,6 +35,7 @@ import { cornerStep, wallCorners } from '../../viewport/wallCorners';
 import { endAngleGrips, endJoined } from './wallEndAngle';
 import { askLength } from '../../shell/AskBox';
 import { WallLayers } from './WallLayers';
+import { ARCHITECTURE_PROPERTIES, WALL_PROPERTIES } from './wallRows';
 import { asStructural } from './structuralTools';
 import { mirrorLine, wallGhost } from './wallLine';
 import { newWallSection } from './newWallSection';
@@ -1089,6 +1090,9 @@ const architecture: LapinModule = {
   sharedGroups: { structuralBuild: { label: 'Walls and floors', tools: [asStructural(wall, 'structure.wall', 'Structural wall'), asStructural(slab, 'structure.floor', 'Structural floor')] } },
   legacyTools: [curvedWall, roomDividerArc, mitre, butt, swap, trimTool, extendTool, ...openingAliases, editStairSketchTool],
   hotbar: [wall, door, window_, slab, roof],
+  // The wall's panel built from descriptor files (forum topic 571): props/properties.json says what each property is, props/wall.json where it goes.
+  propertyRegistry: ARCHITECTURE_PROPERTIES,
+  propertyLayouts: [WALL_PROPERTIES],
   propertySections: [
     { id: 'wall', label: 'Wall', classes: ['IfcWall'], component: WallLayers },
     { id: 'originalSolids', label: 'Made from solids', classes: ['IfcWall'], shows: hidesSolids, component: OriginalSolidsSection },

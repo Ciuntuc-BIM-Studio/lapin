@@ -27,11 +27,11 @@ import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LE
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
 
-const REVERSE_TIP = 'Swap the wall\'s exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.';
-const THICKNESS_TIP = 'The wall\'s thickness comes from its type\'s layers. Type a new one and the selected walls take the type with the same build-up and that thickness (the core resized, the finishes kept): the project\'s, or a new one named after their type, e.g. Partition wall 150mm.';
+export const REVERSE_TIP = 'Swap the wall\'s exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.';
+export const THICKNESS_TIP = 'The wall\'s thickness comes from its type\'s layers. Type a new one and the selected walls take the type with the same build-up and that thickness (the core resized, the finishes kept): the project\'s, or a new one named after their type, e.g. Partition wall 150mm.';
 
 /** A straight wall's end moved along its axis so the wall is `length` long. */
-function setLength(node: NodeDto, length: number) {
+export function setLength(node: NodeDto, length: number) {
   const [x1, y1] = node.props.start as number[];
   const [x2, y2] = node.props.end as number[];
   const k = length / Math.hypot(x2 - x1, y2 - y1);

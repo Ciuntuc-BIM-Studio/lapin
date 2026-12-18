@@ -620,6 +620,9 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .layer-edit input:not([type="radio"]) { width: 100%; padding: 4px 6px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--raised); }
 .layer-edit td.num input { text-align: right; width: 80px; }
 .layer-edit .row-tools { display: flex; gap: 2px; }
+/* One tool per column (forum topic 571): an empty cell where a tool does not apply, so every row lines up. */
+.layer-edit td.row-tool { width: 22px; padding-inline: 1px; text-align: center; }
+.layer-edit td.layer-hatch { width: 26px; }
 .layer-edit tr.total td { font-weight: 600; }
 
 /* Unsaved work on the start screen. */
@@ -4552,6 +4555,31 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .props-compact .fields input:not([type=checkbox]):not([type=color]):not([type=radio]), .props-compact .fields select { height: auto; min-height: 18px; margin: 1px 0; font-size: 11.5px; }
 .props-compact .sect-body { padding: 0 8px 6px; }
 .dframe-row.filtered { display: none; }
+/* A panel built from descriptor files (forum topic 571; the wall's): the dialog frame's rows in both densities, one divider. */
+.props-desc { --dframe-row: 22px; }
+.props-compact .props-desc { --dframe-row: 18px; }
+.props-desc .props-desc-rows { display: flex; flex-direction: column; }
+.props-desc .dframe-row, .props-pane .props-desc-rows .dframe-row { grid-template-columns: minmax(80px, 40%) minmax(0, 1fr) auto; column-gap: 6px; border-bottom: 1px solid var(--rule-faint, transparent); }
+.props-pane .props-desc-rows { display: flex; flex-direction: column; --dframe-row: 22px; }
+.props-compact .props-pane .props-desc-rows { --dframe-row: 18px; }
+.props-pane .props-desc-rows .dframe-actions { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 18px; }
+/* The reset's column is kept on every row so the controls line up; empty Pick and Edit slots give their width to the control. */
+.props-pane .props-desc-rows .dframe-actions > .dframe-slot:not(:first-child) { display: none; }
+.props-desc-rows .dframe-control > select { flex: 1 1 auto; min-width: 0; width: 100%; }
+.props-desc-rows .dframe-control > .num { white-space: nowrap; }
+.props-desc-rows .dframe-control > .muted.small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.props-desc .group-sect .group-sect { margin-inline-start: 2px; }
+.props-desc .props-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+.props-desc .props-buildup { padding: 0 0 4px; }
+.props-desc .props-buildup table { margin-top: 2px; font-size: 11.5px; }
+.props-desc .props-buildup-bar { flex: 1 1 auto; }
+.props-desc .props-inline-section { padding: 2px 0; }
+.props-desc .props-row-note { margin: 0 0 2px; }
+.props-letter { display: inline-block; min-width: 1em; margin-inline-end: 3px; color: var(--accent); font-weight: 700; }
+.props-group-head { display: flex; align-items: center; }
+.props-group-head > :first-child { flex: 1 1 auto; min-width: 0; }
+.props-group-extra { display: flex; gap: 2px; padding-inline-end: 4px; }
+.props-group-extra .icon.mini.on { color: var(--accent); }
 
 /* The 3D view's performance status (perfStats.ts, PerformanceHud.tsx). */
 .perf-hud { position: absolute; left: 12px; bottom: 44px; z-index: 6; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: var(--hud); border: 1px solid var(--line, transparent); color: var(--ink); font-size: 11px; backdrop-filter: blur(4px); pointer-events: auto; min-width: 190px; }

@@ -3,6 +3,15 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The Properties panel from descriptor files (forum topic 571).
+  "Basic": "ພື້ນຖານ",
+  "Painted finishes": "ພື້ນຜິວທາສີ",
+  "Performance": "ປະສິດທິພາບ",
+  "Differs from the default": "ແຕກຕ່າງຈາກຄ່າເລີ່ມຕົ້ນ",
+  "Show the picture": "ສະແດງຮູບ",
+  "Hide the picture": "ເຊື່ອງຮູບ",
+  "The type's layers, right face to left face. They are edited in the type.": "ຊັ້ນຂອງປະເພດ ຈາກໜ້າຂວາຫາໜ້າຊ້າຍ. ແກ້ໄຂໃນປະເພດ.",
+  "U-value, Rw, fire rating, vapour control: the wall's own over its type's.": "ຄ່າ U, Rw, ການທົນໄຟ, ການກັນອາຍ: ຄ່າຂອງຝາເອງກ່ອນຄ່າຂອງປະເພດ.",
   // Paths joining at junctions (docs/plan-modelling-workflow-421.md §7b, J1; decision 3877).
   "Join at junctions": "ເຊື່ອມຢູ່ທາງແຍກ",
   "Where it meets other paths that join too, the outlines draw as one in plan, filleted, and its lines stop at the junction (the 3D bodies still overlap). Off: drawn on its own, as before.": "ບ່ອນທີ່ມັນພົບກັບທາງອື່ນທີ່ເຊື່ອມເຊັ່ນກັນ, ເສັ້ນຂອບຖືກແຕ້ມເປັນອັນດຽວໃນແຜນຜັງ, ມົນມຸມ, ແລະ ເສັ້ນຂອງມັນຢຸດຢູ່ທາງແຍກ (ຮູບຊົງ 3D ຍັງຊ້ອນກັນ). ປິດ: ແຕ້ມດ່ຽວ, ຄືເກົ່າ.",
@@ -13223,6 +13232,11 @@ export const LO: Record<string, string> = {
   "Every reference plane is in use: nothing to purge.": "ລະນາບອ້າງອີງທັງໝົດກຳລັງໃຊ້ຢູ່: ບໍ່ມີຫຍັງໃຫ້ລຶບ.",
   "on a face": "ຢູ່ເທິງໜ້າ",
   "Remove ticked": "ລຶບອັນທີ່ເລືອກ",
+  // Direct input (decision 3800, stage U3).
+  "Direct input": "ການປ້ອນໂດຍກົງ",
+  "Direct input: SketchUp's inference and typed values on Line, Rectangle, Circle and Offset. Off: the command line's snaps and values alone. Kept for this computer.": "ການປ້ອນໂດຍກົງ: ການອະນຸມານ ແລະ ຄ່າທີ່ພິມຂອງ SketchUp ກັບເສັ້ນ, ສີ່ຫຼ່ຽມ, ວົງມົນ ແລະ ການຍ້າຍຂະໜານ. ປິດ: ໃຊ້ສະເພາະການຈັບ ແລະ ຄ່າຂອງແຖວຄຳສັ່ງ. ຈື່ໄວ້ສຳລັບຄອມພິວເຕີເຄື່ອງນີ້.",
+  "Direct input is on: Line, Rectangle, Circle and Offset take SketchUp's inference and typed values (1200,600 · r300 · 1200<30) as well as the command line's.": "ການປ້ອນໂດຍກົງເປີດຢູ່: ເສັ້ນ, ສີ່ຫຼ່ຽມ, ວົງມົນ ແລະ ການຍ້າຍຂະໜານໃຊ້ການອະນຸມານ ແລະ ຄ່າທີ່ພິມຂອງ SketchUp (1200,600 · r300 · 1200<30) ນອກເໜືອຈາກຂອງແຖວຄຳສັ່ງ.",
+  "Direct input is off: Line, Rectangle, Circle and Offset take the command line's snaps and typed values (@width,height).": "ການປ້ອນໂດຍກົງປິດຢູ່: ເສັ້ນ, ສີ່ຫຼ່ຽມ, ວົງມົນ ແລະ ການຍ້າຍຂະໜານໃຊ້ສະເພາະການຈັບ ແລະ ຄ່າທີ່ພິມຂອງແຖວຄຳສັ່ງ (@ກວ້າງ,ສູງ).",
   "Work plane (CPLANE)": "ລະນາບເຮັດວຽກ (CPLANE)",
   "Work plane": "ລະນາບເຮັດວຽກ",
   "Tick the planes to remove.": "ເລືອກລະນາບທີ່ຈະລຶບ.",

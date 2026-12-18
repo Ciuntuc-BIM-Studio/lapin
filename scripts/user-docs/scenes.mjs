@@ -236,11 +236,16 @@ const wallTopOf = (t, id) => t.page.evaluate(async (id) => (await import('/src/e
 /** Selects an element, as a click on it does. */
 const select = (t, id) => t.ui({ selection: id, selected: [id] });
 /** One of the Properties panel's side tabs (forum topic 296): model, view (2D / View), data (Data / Info) or plan (4D / 5D). */
-/** The Properties panel's Model tab: its Advanced group (auto-join, array, group…) opened if it is folded. */
+/**
+ * The Properties panel's Model tab: its Advanced group (auto-join, array, group…) opened if it is folded; a panel built from
+ * descriptor files (a wall's, forum topic 571) has its Advanced main category instead.
+ */
 const propsAdvanced = async (t) => {
   await propsTab(t, 'model');
-  const group = t.page.locator('aside.props [data-group=modelAdvanced]').first();
-  if (await group.count() && (await group.getAttribute('class') ?? '').includes('closed')) { await group.locator('.sect-head').click(); await t.wait(300); }
+  for (const id of ['modelAdvanced', 'props-advanced']) {
+    const group = t.page.locator(`aside.props [data-group=${id}]`).first();
+    if (await group.count() && (await group.getAttribute('class') ?? '').includes('closed')) { await group.locator('.sect-head').first().click(); await t.wait(300); }
+  }
 };
 const propsTab = async (t, id) => { await t.page.locator(`[data-testid=props-tab-${id}]`).first().click(); await t.wait(300); };
 
@@ -1164,7 +1169,8 @@ export const scenes = [
       await t.wait(400);
       await t.page.locator('[data-testid=wall-top]').scrollIntoViewIfNeeded();
       await t.wait(200);
-      await t.shot('wall-top', { of: 'aside.props dl:has([data-testid=wall-top])', pad: 6 });
+      // The wall's panel is built from descriptor files (forum topic 571): its top is a row of Basic › Location.
+      await t.shot('wall-top', { of: 'aside.props section[data-group="model.basic.Location"]', pad: 6 });
       await t.tool('architecture.wallTypes');
       t.expect(await t.page.locator('.dialog [data-testid=wall-legend]').count() === 1, 'the wall types show their legend');
       await t.shot('wall-types', { of: '.dialog', pad: 0 });
@@ -1278,7 +1284,7 @@ export const scenes = [
       const wall = (await t.nodes()).find((n) => n.id === ids[0]);
       t.expect(wall?.props.endShapes?.start?.shape === 'chamfer' && wall?.props.endShapes?.end?.shape === 'wrap', `the start is chamfered, the end still wrapped (${JSON.stringify(wall?.props.endShapes)})`);
       t.expect(await t.page.locator('[data-field=wall-end-start-size]').count() === 1, 'a chamfer takes its size');
-      await t.shot('wall-end-shapes-properties', { of: 'aside.props dl:has([data-testid=wall-end-start])', pad: 6 });
+      await t.shot('wall-end-shapes-properties', { of: 'aside.props section[data-group="model.advanced.Ends"]', pad: 6 });
     },
   },
   {
@@ -1306,7 +1312,7 @@ export const scenes = [
       await t.wait(700);
       const cut = (await t.nodes()).find((n) => n.id === wall);
       t.expect(Math.abs((cut?.props.endAngle ?? 0) - 30) < 1e-9 && cut?.props.startAngle == null, `the end is cut at 30°, the start square (${cut?.props.startAngle}, ${cut?.props.endAngle})`);
-      await t.shot('wall-end-angle-properties', { of: 'aside.props dl:has([data-field=wall-end-angle-end])', pad: 6 });
+      await t.shot('wall-end-angle-properties', { of: 'aside.props section[data-group="model.advanced.Ends"]', pad: 6 });
       // The block wall selected: its free ends' angle grips on their cut lines, at its left face.
       await select(t, other);
       await t.fit();
@@ -15413,7 +15419,8 @@ export const scenes = [
       await t.cmd('architecture.setWallData', { typeId: type.id, data: { rw: '48 dB', fireRating: 'REI 120', vapourControl: 'none (vapour-open)' } });
       await select(t, wall);
       await t.wait(600);
-      await propsTab(t, 'model');
+      // Its assembly data is a row of the Data / Info tab's Performance (forum topic 571).
+      await propsTab(t, 'data');
       await t.page.locator('[data-testid=wall-data]').first().click();
       await t.page.waitForSelector('[data-testid=wall-data-form]', { timeout: 10000 });
       await t.wait(500);
@@ -19359,6 +19366,13 @@ export const scenes = [
       await open3d(t);
       await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: Math.PI / 2, pitch: -0.22, distance: 17, target: { x: 6, y: 0, z: 1.3 } }, false));
       await t.wait(1200);
+      // Direct input (decision 3800, U3): on in the 3D view by default, so LINE would be SketchUp's way; Studio → Sketch → Direct input
+      // switches it off here, and LINE below is the CAD command on the auto plane. It is switched on again at the end.
+      const directOn = () => page.evaluate(async () => (await import('/src/app/display.ts')).useDisplay.getState().directInput3d);
+      t.expect(await directOn() === true, 'Direct input is on in the 3D view by default');
+      await t.tool('studio.directInput');
+      await t.wait(300);
+      t.expect(await directOn() === false, 'Studio → Sketch → Direct input switches it off');
       const planes = async () => (await t.nodes()).filter((n) => n.type === 'LapinView' && n.props.kind === 'plane');
       const box = await page.locator('[data-testid=view3d]').boundingBox();
       const at = (fx, fy) => [box.x + box.width * fx, box.y + box.height * fy];
@@ -19420,6 +19434,34 @@ export const scenes = [
       await t.wait(800);
       const left = await planes();
       t.expect(left.length === 1 && left[0].id === onWall[0]?.id, `Purge removed Front and kept the plane drawn on (${left.map((p) => p.name).join(', ')})`);
+
+      // Direct input on again: the same word, RECTANGLE, is SketchUp's way (no CAD command runs); its typed value is a size, 1200,600, and the
+      // closed shape ends in the push/pull arrow at once.
+      await t.tool('studio.directInput');
+      await t.wait(300);
+      t.expect(await directOn() === true, 'Direct input is switched on again');
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.keyboard.type('RECTANGLE');
+      await page.keyboard.press('Enter');
+      await t.wait(500);
+      const mode = await page.evaluate(async () => ({ direct: (await import('/src/viewport/sketch/direct.ts')).useDirect.getState().tool, cad: (await import('/src/viewport/cad/session.ts')).useCad.getState().command }));
+      t.expect(mode.direct === 'rect' && mode.cad === null, `RECTANGLE with Direct input on is the direct tool (${JSON.stringify(mode)})`);
+      t.expect(await page.locator('[data-sketch3d=chip] [data-directinput=switch][aria-pressed=true]').count() === 1, 'the tool\'s chip shows the switch, pressed');
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const [gx, gy] = at(0.3, 0.86);
+      await page.mouse.move(gx, gy, { steps: 8 });
+      await t.wait(700);
+      await page.mouse.click(gx, gy);
+      await t.wait(400);
+      await page.mouse.move(gx + 80, gy - 30, { steps: 6 });
+      await page.keyboard.type(`${await length(3)},${await length(2)}`);
+      await t.wait(400);
+      await t.shot('commands-direct-input', { of: '[data-testid=view3d]', pad: 0 });
+      await page.keyboard.press('Enter');
+      await t.wait(900);
+      t.expect(await page.locator('.axis-drag-value input').count() === 1, 'the rectangle typed as its size is closed, and the push/pull arrow stands on it');
+      await t.keys('Escape');
+      await t.wait(300);
     },
   },
   {

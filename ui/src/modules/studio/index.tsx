@@ -14,7 +14,7 @@ import { pulldownTool } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
   Boxes, PackagePlus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
-  ClipboardList, MousePointer2, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
+  ClipboardList, MousePointer2, MousePointerClick, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
 } from 'lucide-react';
 import type { Grip, LapinModule, PlaceEntry, RefLine, ToolDef, ToolInput } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
@@ -64,6 +64,8 @@ import { useCamera, type Vec3 } from '../../viewport/camera';
 import { XYZ, beginAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { beginFaceSketch, frameOf, roundOnFace, snapPoints, type FaceShape } from '../../viewport/faceSketch';
 import { startDirect, type DirectTool } from '../../viewport/sketch/direct';
+import { directInputOn, switchDirectInput } from '../../viewport/sketch/directInput';
+import { refreshRibbon } from '../../platform/ribbonTick';
 import { finishSketch, lookAtPlane, setWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { frameOfView } from '../../viewport/workPlane';
 import { cancel as cancelCommand } from '../../viewport/cad/session';
@@ -490,20 +492,27 @@ const onFace = (shape: FaceShape, label: string, icon: ToolDef['icon'], shortcut
 // ─── The 3D sketch (docs/plan-studio-sketch.md, decision 374) ──────────────
 
 /**
- * Line, Rectangle, Circle: with a work plane active (Sketch on face), the command line's own command on it (the CAD
- * way); otherwise the direct tool, SketchUp's, drawing right on the face under the cursor (in the 3D view).
+ * Line, Rectangle, Circle, Offset: the command of that name (decision 3800), the same word the command line and Draft's button
+ * start, in the view in front. In the 3D view with Direct input on (the switch below) the command is drawn SketchUp's way, by
+ * the cursor's inference and the typed value (`viewport/sketch/directInput.ts` decides, on the word); off, it is the CAD command.
  */
 const sketchTool = (direct: DirectTool, command: string, label: string, icon: ToolDef['icon'], shortcut: string): ToolDef => ({
   id: `studio.sketch.${direct}`, label, icon, shortcut,
-  // One command whatever the button (decision 3800): the same word Draft's button and the command line start, in the view in front
-  // (in 3D on a work plane too). Only in 3D with no work plane does the direct tool draw, SketchUp's way, until Direct input (U3).
-  run: () => {
-    if (useWorkPlane.getState().plane || useUi.getState().view !== '3d') { void startCommand(command); return; }
-    useUi.setState({ view: '3d', tool: null });
-    cancelCommand(true);
-    startDirect(direct);
-  },
+  run: () => { void startCommand(command); },
 });
+
+/** Direct input (decision 3800): SketchUp's inference and typed value on the four drawing commands, in the view in front; kept for this computer. */
+const directInputTool: ToolDef = {
+  id: 'studio.directInput', label: 'Direct input', icon: MousePointerClick,
+  lit: () => directInputOn(useUi.getState().view),
+  run: () => {
+    const on = switchDirectInput(useUi.getState().view);
+    refreshRibbon();
+    notify(on
+      ? 'Direct input is on: Line, Rectangle, Circle and Offset take SketchUp\'s inference and typed values (1200,600 · r300 · 1200<30) as well as the command line\'s.'
+      : 'Direct input is off: Line, Rectangle, Circle and Offset take the command line\'s snaps and typed values (@width,height).');
+  },
+};
 
 /** A direct tool with no command line twin: the tape measure. */
 const directTool = (direct: DirectTool, label: string, icon: ToolDef['icon'], shortcut: string): ToolDef => ({
@@ -902,16 +911,23 @@ const studio: LapinModule = {
     groups: [
       // Fewer groups than the tools (audit S14: about eighty on one tab): the tools used most stay buttons, the rest gathered under
       // pulldowns; each keeps its id, letters and place in My tools.
+      // The Draw group is Draft's vocabulary (decision 3800): the same four buttons, one switch (Direct input) for their SketchUp way;
+      // the Work plane group is where a sketch's plane is chosen (decision 3801).
       {
-        label: 'Sketch',
+        label: 'Draw',
         tools: [sketchTool('line', 'LINE', 'Line', Slash, 'KL'), sketchTool('rect', 'RECTANGLE', 'Rectangle', RectangleHorizontal, 'KR'), sketchTool('circle', 'CIRCLE', 'Circle', Circle, 'KC'),
           // Two arcs, each one thing whatever the work plane (decision 377): SketchUp's by its chord and bulge, CAD's ARC through three points.
           pulldownTool('studio.more.arcs', 'Arcs', Rainbow, [directTool('arc', '2-point arc', Rainbow, 'KA'),
             { id: 'studio.sketch.arc3', label: '3-point arc', icon: Redo2, run: () => { void startCommand('ARC'); } }]),
           sketchTool('offset', 'OFFSET', 'Offset', CopyPlus, 'KO')],
-        small: [sketchCad('pline', 'PLINE', 'Polyline', Waypoints), sketchOnFace, sketchOnPlane, finishSketchTool, lookAtPlaneTool,
+        small: [directInputTool, sketchCad('pline', 'PLINE', 'Polyline', Waypoints),
           pulldownTool('studio.more.sketchEdits', 'Sketch edits', Scissors, [sketchCad('trim', 'TRIM', 'Trim', Scissors), sketchCad('extend', 'EXTEND', 'Extend', ArrowRightToLine), sketchCad('fillet', 'FILLET', 'Fillet', CornerUpRight),
-            directTool('tape', 'Tape measure', Ruler, 'KM'), eraseGuides, followMe, path3d, sketchupKeys]),
+            directTool('tape', 'Tape measure', Ruler, 'KM'), eraseGuides, followMe, path3d, sketchupKeys])],
+      },
+      {
+        label: 'Work plane',
+        tools: [],
+        small: [sketchOnFace, sketchOnPlane, finishSketchTool, lookAtPlaneTool,
           pulldownTool('studio.more.workPlanes', 'Work planes', SquareStack, [cmd('cplane', 'Work plane (CPLANE)', SquareStack, 'CPLANE'), cmd('refPlane', 'Plane from view', SquareStack, 'REFPLANE'), planeOnFace, planeBy3,
             { id: 'studio.purgePlanes', label: 'Purge unused planes', icon: Eraser, run: () => useUi.setState({ dialog: 'purgePlanes' }) }]),
           pulldownTool('studio.more.onFace', 'On face', Hexagon, [onFace('rect', 'Rectangle on face', RectangleHorizontal, 'FRE'), onFace('circle', 'Circle on face', Circle, 'FCI'), onFace('polygon', 'Polygon on face', Hexagon, 'FPL')])],

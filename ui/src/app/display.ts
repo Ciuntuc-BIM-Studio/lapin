@@ -12,7 +12,7 @@
 
 import { create } from 'zustand';
 
-export interface Display { grid: boolean; thinLines: boolean; drafts3d: boolean; dxf3d: boolean; zoomToCursor: boolean; orbitSelection: boolean; drillSelect: boolean; sketchupKeys: boolean; dragMove3d: boolean; gizmo3d: boolean }
+export interface Display { grid: boolean; thinLines: boolean; drafts3d: boolean; dxf3d: boolean; zoomToCursor: boolean; orbitSelection: boolean; drillSelect: boolean; sketchupKeys: boolean; dragMove3d: boolean; gizmo3d: boolean; directInput3d: boolean; directInput2d: boolean }
 
 const KEY = 'lapin.display';
 
@@ -23,7 +23,8 @@ export function readDisplay(stored: unknown): Display {
   return { grid: !(obj && o.grid === false), thinLines: !!(obj && o.thinLines === true), drafts3d: !(obj && o.drafts3d === false), dxf3d: !(obj && o.dxf3d === false),
     zoomToCursor: !(obj && o.zoomToCursor === false), orbitSelection: !(obj && o.orbitSelection === false),
     drillSelect: !!(obj && o.drillSelect === true), sketchupKeys: !!(obj && o.sketchupKeys === true),
-    dragMove3d: !(obj && o.dragMove3d === false), gizmo3d: !!(obj && o.gizmo3d === true) };
+    dragMove3d: !(obj && o.dragMove3d === false), gizmo3d: !!(obj && o.gizmo3d === true),
+    directInput3d: !(obj && o.directInput3d === false), directInput2d: !!(obj && o.directInput2d === true) };
 }
 
 function read(): Display {
@@ -47,6 +48,13 @@ export const toggleOrbitSelection = () => setDisplay({ orbitSelection: !useDispl
 export const toggleDrillSelect = () => setDisplay({ drillSelect: !useDisplay.getState().drillSelect });
 /** SketchUp's one-letter shortcuts in the 3D view (decision 376), off by default: they would shadow Lapin's two-letter ones. */
 export const toggleSketchupKeys = () => setDisplay({ sketchupKeys: !useDisplay.getState().sketchupKeys });
+
+/**
+ * Direct input (docs/plan-unified-modelling.md §4.1, decision 3800): SketchUp's inference and typed value on the drawing commands
+ * (Line, Rectangle, Circle, Offset), a switch over the same commands, kept per computer: on by default in the 3D view (SketchUp's
+ * users arrive there), off in the 2D views (where only its typed value applies).
+ */
+export const toggleDirectInput = (view3d: boolean) => (view3d ? setDisplay({ directInput3d: !useDisplay.getState().directInput3d }) : setDisplay({ directInput2d: !useDisplay.getState().directInput2d }));
 
 /** Pressing on a selected element in 3D and dragging moves it (docs/plan-3d-modelling.md), on by default; off, the drag orbits. */
 export const toggleDragMove3d = () => setDisplay({ dragMove3d: !useDisplay.getState().dragMove3d });
