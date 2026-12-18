@@ -418,4 +418,53 @@ public class Ec2RibbedSlabTests
         // 434783 × 0.729 = 575.0 mm²) and the web at its own 729.0 mm (121.5 kN·m: 383.3 mm²), 958.3 mm² in all.
         Assert.InRange(RibbedSlab.Sagging(303.7503, s, 0.754, 0.046, C25).As * 1e6, 958.2, 958.4);
     }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(90.0)]
+    [InlineData(180.0)]
+    [InlineData(270.0)]
+    public void Clause_7_4_2_a_rib_on_either_axis_reads_the_same_moments_whichever_way_its_angle_is_written(double angle)
+    {
+        // The same floor turned about: along the ribs one node hogs 30 kN·m/m (15 kN·m a rib on the 120 mm web, d = 254 mm, K = 0.0775,
+        // As = 144.80 mm², ρ = 0.1140 %) and one has no moment along the ribs (0) while the moment across them is −30 kN·m/m. The rib never
+        // sags, so ρ is read from its top bars at every angle. cos 90° is 6.1e-17, not 0: projected as it is, the −30 kN·m/m across the ribs
+        // leaves a residual of −1e-31 along them at 90° and 270° that read as a sagging node and moved ρ to the minimum bars' 0.0320 %.
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        var alongX = angle is 0 or 180;
+        ShellForces Along(double m) => alongX ? new(0, 0, 0, m, 0, 0, 0, 0) : new(0, 0, 0, 0, m, 0, 0, 0);
+        ShellForces Across(double m) => alongX ? new(0, 0, 0, 0, m, 0, 0, 0) : new(0, 0, 0, m, 0, 0, 0, 0);
+        var checks = RibChecks(s, angle, new[] { Along(30), Across(-30) });
+        Assert.Equal(0.1140, Rho(checks), 4);
+    }
+
+    [Fact]
+    public void Clause_9_2_1_1_the_top_bars_of_a_rib_that_hogs_have_the_flanges_width_in_their_minimum_since_the_flange_is_in_tension()
+    {
+        // 9.2.1.1(1): As,min = 0.26 fctm/fyk bt d, bt the width of the tension zone; "for a T-beam with the flange in compression, only the
+        // width of the web is taken". A 500 mm apart, 120 mm wide rib under a 50 mm flange, 300 mm deep, C25/30, d = 254 mm, fctm = 2.565 MPa:
+        // 0.26 × 2.565/500 = 0.001334 of b d, so the web's 120 mm hold 40.65 mm² and the flange's 500 mm (b = s) hold 169.4 mm².
+        // A node hogging 15 kN·m a rib needs 144.80 mm² on its web alone, under the 169.4 mm² its tension zone asks at least: the top
+        // bars are the minimum. A node sagging 30 kN·m a rib has its flange in compression: its top bars are the web's 40.65 mm².
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        ShellForces M(double mx) => new(0, 0, 0, mx, 0, 0, 0, 0);
+        double Top(params ShellForces[] node) => RibChecks(s, 0, node).Single(c => c.Key == "concrete.ribBars").Values.Single(v => v.Name == "As top").Value * 100;
+        Assert.Equal(169.4, Top(M(30)), 1);
+        Assert.Equal(40.65, Top(M(-60)), 2);
+    }
+
+    [Fact]
+    public void Clause_6_2_2_the_rib_shear_row_is_there_with_nothing_to_resist_where_no_node_off_the_supports_shears()
+    {
+        // The slab's four rib checks are always the four: a rib with no shear at its nodes off the supports' line (node 0 is on it, node 1
+        // has none) shows VEd 0 against the VRd,c of its least bars, utilisation 0, and names no combination.
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        var calm = new ShellForces(0, 0, 0, -60, 0, 0, 0, 0);
+        var checks = RibbedSlab.Design(new RibInput(s, 0, 4, "simple", 1.0, 3.0), C25, [0, 1], [0, 1], [0], [[calm, calm]], [("c0", "Set 0")]).Checks;
+        var row = checks.Single(c => c.Key == "concrete.ribShear");
+        Assert.Equal(0, row.Utilisation);
+        Assert.Equal(0, row.Values.Single(v => v.Name == "VEd").Value);
+        Assert.True(row.Values.Single(v => v.Name == "VRd,c").Value > 0);
+        Assert.Null(row.Combination);
+    }
 }

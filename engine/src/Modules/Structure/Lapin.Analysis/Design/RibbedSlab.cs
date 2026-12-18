@@ -146,9 +146,14 @@ public static class RibbedSlab
         if (!Designable(s, c)) throw new ArgumentException($"A {s.Depth * 1000:0.#} mm rib has no lever arm for bars {c.Edge * 1000:0.#} mm from its faces.", nameof(r));
         if (!OnAxis(r.AngleDegrees)) throw new ArgumentException($"Ribs at {r.AngleDegrees}° run along neither x nor y.", nameof(r));
         var n = idx.Length;
-        var (cos, sin) = (Math.Cos(r.AngleDegrees * Math.PI / 180), Math.Sin(r.AngleDegrees * Math.PI / 180));
+        // On an axis the vectors are exact: cos 90° is 6e-17, and the residue it leaves in a moment across the ribs would read as sagging
+        // (or hogging) along them at one angle and not at another.
+        var (cos, sin) = (Math.Round(Math.Cos(r.AngleDegrees * Math.PI / 180)), Math.Round(Math.Sin(r.AngleDegrees * Math.PI / 180)));
         var d = s.Depth - c.Edge;
         var asMin = ConcreteDesign.MinAs(s.Width, d, c);
+        // 9.2.1.1(1): bt is the width of the tension zone, the web's alone only where the flange is in compression; where the rib hogs the
+        // flange is in tension and its top bars have the spacing (the flange's width) in their minimum.
+        var asMinTop = ConcreteDesign.MinAs(s.Spacing, d, c);
         var asMax = 0.04 * s.Area;
         var bottom = new double[n];
         var top = new double[n];
@@ -157,7 +162,7 @@ public static class RibbedSlab
         // The most tension bars a rib needs in either face (the floor of As,min), and the combination that needs them.
         var sagTension = (As: asMin, Set: -1);
         var hogTension = (As: asMin, Set: -1);
-        var worstV = (Util: 0.0, V: 0.0, Vrd: 0.0, Set: -1);
+        var worstV = (Util: 0.0, V: 0.0, Vrd: Shear(0, s, d, asMin, c).VRdc, Set: -1);
         for (var j = 0; j < n; j++)
         {
             double b = asMin, t = asMin;
@@ -170,6 +175,7 @@ public static class RibbedSlab
                 var hog = Hogging(Math.Max(0, mu) * s.Spacing, s, d, c.Edge, c);
                 b = Math.Max(b, Math.Max(sag.As, hog.As2));
                 t = Math.Max(t, Math.Max(hog.As, sag.As2));
+                if (mu > 0) t = Math.Max(t, asMinTop);
                 if (sag.As > sagTension.As) sagTension = (sag.As, si);
                 if (hog.As > hogTension.As) hogTension = (hog.As, si);
                 if (-mu * s.Spacing > worstSag.M) worstSag = (-mu * s.Spacing, si, sag.K);
@@ -229,19 +235,17 @@ public static class RibbedSlab
         var together = n > 0 ? Enumerable.Range(0, n).Max(j => bottom[j] + top[j]) : 2 * asMin;
         checks.Add(new Check("concrete.ribBars", "Rib reinforcement", $"{norm} 6.1, 9.2.1.1", together / asMax,
             [new("MEd sag", worstSag.M, "kN·m/rib"), new("MEd hog", worstHog.M, "kN·m/rib"), new("K", worstSag.K, ""), new("K'", c.KPrime, ""),
-             new("As bottom", maxB * 1e4, "cm²/rib"), new("As top", maxT * 1e4, "cm²/rib"), new("As,min", asMin * 1e4, "cm²/rib"), new("As,max", asMax * 1e4, "cm²/rib"),
+             new("As bottom", maxB * 1e4, "cm²/rib"), new("As top", maxT * 1e4, "cm²/rib"), new("As,min", asMin * 1e4, "cm²/rib"), new("As,min flange", asMinTop * 1e4, "cm²/rib"), new("As,max", asMax * 1e4, "cm²/rib"),
              new("s", s.Spacing, "m"), new("bw", s.Width, "m"), new("hf", s.Flange, "m"), new("d", d, "m")],
             "The slab's moments a metre about the ribs' axis times the rib spacing; sagging as a T-section on the spacing (the stress block in the flange is a rectangle), hogging on the web alone. "
             + "The slab stays a solid shell for its weight and stiffness. Utilisation: the bars of both faces at the node that needs the most, over As,max = 0.04 Ac of the rib's strip; the combination named is the one whose face needs the most tension bars.")
         { Combination = governing.Set >= 0 ? governingSet.Key : null, CombinationName = governing.Set >= 0 ? governingSet.Name : null, X = 0 });
 
-        if (worstV.Set >= 0)
-        {
-            var vSet = sets[Math.Min(worstV.Set, sets.Count - 1)];
-            checks.Add(new Check("concrete.ribShear", "Rib shear without links", $"{norm} 6.2.2", worstV.Util, [new("VEd", worstV.V, "kN/rib"), new("VRd,c", worstV.Vrd, "kN/rib")],
-                "The shear a metre along the ribs times their spacing, off the supports' lines, against VRd,c of the web with the bars the rib needs; over it, links are needed (6.2.3), which are not designed here.")
-            { Combination = vSet.Key, CombinationName = vSet.Name, X = 0 });
-        }
+        // The row is there when nothing shears off the supports' lines too: VEd 0 against VRd,c of the least bars, naming no combination.
+        var vSet = worstV.Set >= 0 ? sets[Math.Min(worstV.Set, sets.Count - 1)] : default;
+        checks.Add(new Check("concrete.ribShear", "Rib shear without links", $"{norm} 6.2.2", worstV.Util, [new("VEd", worstV.V, "kN/rib"), new("VRd,c", worstV.Vrd, "kN/rib")],
+            "The shear a metre along the ribs times their spacing, off the supports' lines, against VRd,c of the web with the bars the rib needs; over it, links are needed (6.2.3), which are not designed here.")
+        { Combination = worstV.Set >= 0 ? vSet.Key : null, CombinationName = worstV.Set >= 0 ? vSet.Name : null, X = 0 });
 
         var ratio = r.Span / d;
         // 7.4.2's ρ counts the tension bars of the span (the sagging face), at the support of a cantilever; a rib that never sags is read at its support.
