@@ -32,7 +32,7 @@ A tester (mxw, forum topic 362, 04.12.2026) models a small structure without lea
 
 ## 3. What is left
 
-- **Stage C (#4): the column tool's Tool Properties.** Give `structure.column` a `typed` (the column types, as walls and slabs have) and a small properties panel (section, height, top/base offset), so the tab that opens with the tool shows them. Small; same for Beam.
+- **Stage C (#4), built (PLACEHOLDER-TOOLPROPS): the column and beam tools' Tool Properties.** Give `structure.column` a `typed` (the column types, as walls and slabs have) and a small properties panel (section, height, top/base offset), so the tab that opens with the tool shows them. Small; same for Beam.
 - **Stage P (#11, the rest): → and ← lock a vertical plane** through the point hovered, square to red or green, before the first click: a reference plane made in the same step as the shape (as `studio.onFace` makes one for a face), the shape drawn and pushed on it. Medium.
 - **Stage G (#3): grid axes' ends kept in step.** Revit's aligned-extents lock: axes whose ends line up (within 1 mm, square to them) move their ends together when one is dragged, unless unlocked by a padlock on the end. Engine: a `grid.moveEnds {id, tag, end, to, together}`; UI: the plan's axis grips and the 3D grips. Medium.
 - **Stage T: the tape measure across faces.** A guide line drawn on one plane is snapped to in the sketch only where it lies in or crosses the plane drawn on; a guide on a column's side seen from the floor gives its foot. That is the rule today; a projected guide (its vertical plane's trace on the level, as the grid's axes are taken) could follow if asked.
