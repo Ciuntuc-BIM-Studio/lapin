@@ -7873,6 +7873,7 @@ export const ZH: Record<string, string> = {
   "Select similar in the whole project": "在整个项目中选择相似项",
   "Select all with the same…": "选择所有相同…",
   "Same type": "相同类型",
+  "Same kind": "相同种类",
   "Same width": "相同宽度",
   "Same core material": "相同核心材料",
   "Same material": "相同材料",
@@ -10948,6 +10949,8 @@ export const ZH: Record<string, string> = {
   "Custom shape": "自定义形状",
   "Louvre": "百叶",
   "Custom configuration (bay, bow, window wall)": "自定义配置（凸窗、弧形窗、窗墙）",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "剖面中绘制的土层深度（0：全部）",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "精确曲面",
   "Studio solids as advanced B-rep on their exact surfaces": "Studio 实体以高级 B-rep 写在其精确曲面上",
@@ -13242,8 +13245,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "该处地震作用 × 1/(1 − θ)（或二阶分析）。",
   'a second-order analysis is needed there.': "该处需要二阶分析。",
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "剖面中绘制的土层深度（0：全部）",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `已找到 Node ${m[1]}。`],

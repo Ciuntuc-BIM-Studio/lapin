@@ -13770,6 +13770,7 @@ export const HE: Record<string, string> = {
   "Select similar in the whole project": "בחר דומים בכל הפרויקט",
   "Select all with the same…": "בחר הכול עם אותו…",
   "Same type": "אותו סוג",
+  "Same kind": "אותו סוג אלמנט",
   "Same width": "אותו רוחב",
   "Same core material": "אותו חומר ליבה",
   "Same material": "אותו חומר",
@@ -19494,6 +19495,8 @@ export const HE: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "איך קו ההפניה מסתיים בנקודה שהוא מראה; ריק: כפי שסגנון הטקסט שלו אומר (ניהול ← תקני שרטוט ← טקסט)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "מוצלל", "Shaded with edges": "מוצלל עם קצוות", "Wireframe": "שלד תיל", "The 3D view is back to shaded.": "תצוגת התלת־ממד חזרה למוצלל.", "The 3D view is back to wireframe.": "תצוגת התלת־ממד חזרה לשלד תיל.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "תצוגה: סגנון חזותי, צילום רנטגן, ערפל, איכות תצוגה, שמיים ונוף, השמש",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19525,8 +19528,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ההשפעות הסיסמיות × 1/(1 − θ) שם (או ניתוח מסדר שני).",
   'a second-order analysis is needed there.': "נדרש שם ניתוח מסדר שני.",
   'above 0.3, not allowed: stiffen the structure.': "מעל 0.3 אסור: חזק את המבנה.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `נמצא Node ${m[1]}.`],

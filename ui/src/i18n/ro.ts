@@ -7876,6 +7876,7 @@ export const RO: Record<string, string> = {
   "Select similar in the whole project": "Selectează similare în tot proiectul",
   "Select all with the same…": "Selectează tot ce are același…",
   "Same type": "Același tip",
+  "Same kind": "Același fel",
   "Same width": "Aceeași lățime",
   "Same core material": "Același material al miezului",
   "Same material": "Același material",
@@ -10909,6 +10910,8 @@ export const RO: Record<string, string> = {
   "Custom shape": "Formă personalizată",
   "Louvre": "Jaluzea cu lamele",
   "Custom configuration (bay, bow, window wall)": "Configurație personalizată (bovindou, fereastră în arc, perete-fereastră)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Pământ desenat în secțiuni (0: tot)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Suprafețe exacte",
   "Studio solids as advanced B-rep on their exact surfaces": "Solidele Studio ca B-rep avansat pe suprafețele lor exacte",
@@ -13204,8 +13207,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "efectele seismice × 1/(1 − θ) acolo (sau ordinul doi).",
   'a second-order analysis is needed there.': "acolo este nevoie de o analiză de ordinul doi.",
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Pământ desenat în secțiuni (0: tot)",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} găsit.`],
