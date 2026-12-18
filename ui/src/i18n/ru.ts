@@ -17086,6 +17086,8 @@ export const RU: Record<string, string> = {
   "Custom shape": "Произвольная форма",
   "Louvre": "Жалюзийное",
   "Custom configuration (bay, bow, window wall)": "Пользовательская конфигурация (эркер, полукруглый эркер, оконная стена)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Грунт, рисуемый в разрезах (0: весь)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Точные поверхности",
   "Studio solids as advanced B-rep on their exact surfaces": "Тела Studio как расширенный B-rep на их точных поверхностях",
@@ -19402,8 +19404,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "сейсмические воздействия × 1/(1 − θ) там (или второй порядок).",
   'a second-order analysis is needed there.': "там нужен расчёт по второму порядку.",
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Грунт, рисуемый в разрезах (0: весь)",
 };
 export const RU_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `Найден Node ${m[1]}.`],

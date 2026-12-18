@@ -17103,6 +17103,8 @@ export const TH: Record<string, string> = {
   "Custom shape": "รูปทรงกำหนดเอง",
   "Louvre": "บานเกล็ด",
   "Custom configuration (bay, bow, window wall)": "การกำหนดค่าเอง (หน้าต่างยื่น, ผนังหน้าต่าง)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "ดินที่วาดในรูปตัด (0: ทั้งหมด)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "พื้นผิวที่แม่นยำ",
   "Studio solids as advanced B-rep on their exact surfaces": "ชิ้นงานตัน Studio เป็น B-rep ขั้นสูงบนพื้นผิวที่แม่นยำ",
@@ -19417,8 +19419,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ผลจากแผ่นดินไหว × 1/(1 − θ) ที่นั่น (หรือวิเคราะห์อันดับสอง).",
   'a second-order analysis is needed there.': "ต้องวิเคราะห์อันดับสองที่นั่น.",
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "ดินที่วาดในรูปตัด (0: ทั้งหมด)",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `พบ Node ${m[1]}.`],

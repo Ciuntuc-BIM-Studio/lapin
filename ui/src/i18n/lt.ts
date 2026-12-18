@@ -16993,6 +16993,8 @@ export const LT: Record<string, string> = {
   "Select similar": "Pasirinkti panašius",
   "Advanced": "Išplėstiniai",
   "Property categories": "Savybių kategorijos",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
   // Interface phrases once kept by mistake in S5D_TAILS (issue #156), the furniture mask (decision 942) and door and window styles (decision 943).
   "Mask under furniture": "Maskuoti po baldais",
   "Plans cut the floor finish and floor surface hatches away under furniture and sanitary fixtures, and draw a type's plan fill there (Furniture types); a project made before this option draws them as before until it is ticked": "Planuose po baldais ir santechnikos prietaisais išpjaunamos grindų apdailos ir grindų paviršiaus štrichuotės, o ten piešiamas tipo plano užpildas (Baldų tipai); prieš šią parinktį sukurtas projektas piešiamas kaip anksčiau, kol parinktis pažymima",
@@ -19376,8 +19378,6 @@ const LT5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': 'ten seisminiai efektai × 1/(1 − θ) (arba antra eilė).',
   'a second-order analysis is needed there.': 'ten reikia antros eilės skaičiavimo.',
   'above 0.3, not allowed: stiffen the structure.': 'virš 0.3, neleidžiama: padidinkite konstrukcijos standumą.',
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
 };
 
 export const LT_PATTERNS: Language['patterns'] = [

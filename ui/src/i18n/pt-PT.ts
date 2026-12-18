@@ -10494,6 +10494,8 @@ export const PT_PT: Record<string, string> = {
   "Custom shape": "Forma personalizada",
   "Louvre": "Veneziana",
   "Custom configuration (bay, bow, window wall)": "Configuração personalizada (bay window, janela em arco, parede-janela)",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Terreno desenhado nos cortes (0: todo)",
   // Interface phrases once kept by mistake in S5D_TAILS, where translate() never looked (issue #156).
   "Exact surfaces": "Superfícies exatas",
   "Studio solids as advanced B-rep on their exact surfaces": "Sólidos do Studio como B-rep avançado sobre as suas superfícies exatas",
@@ -13284,8 +13286,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "os efeitos sísmicos × 1/(1 − θ) aí (ou segunda ordem).",
   'a second-order analysis is needed there.': "é preciso aí uma análise de segunda ordem.",
   'above 0.3, not allowed: stiffen the structure.': "acima de 0.3, não admitido: rigidifica a estrutura.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Terreno desenhado nos cortes (0: todo)",
 };
 export const PT_PT_PATTERNS: Language['patterns'] = [
   // Stretch's report.
