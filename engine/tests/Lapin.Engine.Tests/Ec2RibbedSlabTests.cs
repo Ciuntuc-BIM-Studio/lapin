@@ -1,6 +1,5 @@
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Solver;
-using Lapin.Geometry;
 
 namespace Lapin.Engine.Tests;
 
@@ -418,22 +417,5 @@ public class Ec2RibbedSlabTests
         // A profile with no cap keeps the book's equilibrium, the arm the block gives: the outstands at d − hf/2 = 729 mm (182.25 kN·m over
         // 434783 × 0.729 = 575.0 mm²) and the web at its own 729.0 mm (121.5 kN·m: 383.3 mm²), 958.3 mm² in all.
         Assert.InRange(RibbedSlab.Sagging(303.7503, s, 0.754, 0.046, C25).As * 1e6, 958.2, 958.4);
-    }
-
-    [Fact]
-    public void Clause_7_4_2_a_ribs_span_on_a_sloping_deck_is_its_length_on_the_surface_not_the_plans()
-    {
-        // A deck 4 m by 3 m in plan whose surface rises 0.5 m for each metre along x (gradient (0.5, 0)): a rib along x is 4 √(1 + 0.5²) =
-        // 4.472 m long, a rib along y, across the slope, 3 m. With gradient (0.3, 0.4) a rib along x rises 0.3 per metre of plan:
-        // 4 √1.09 = 4.176 m; one along y rises 0.4: 3 √1.16 = 3.231 m. A level slab keeps the plan's extent.
-        Vec2[] deck = [new(0, 0), new(4, 0), new(4, 3), new(0, 3)];
-        Assert.Equal(4.0, RibbedSlab.SpanAlong(deck, 0, new Vec2(0, 0)), 9);
-        Assert.Equal(3.0, RibbedSlab.SpanAlong(deck, 90, new Vec2(0, 0)), 9);
-        Assert.Equal(4.472136, RibbedSlab.SpanAlong(deck, 0, new Vec2(0.5, 0)), 6);
-        Assert.Equal(3.0, RibbedSlab.SpanAlong(deck, 90, new Vec2(0.5, 0)), 9);
-        Assert.Equal(4.176123, RibbedSlab.SpanAlong(deck, 0, new Vec2(0.3, 0.4)), 6);
-        Assert.Equal(3.231099, RibbedSlab.SpanAlong(deck, 90, new Vec2(0.3, 0.4)), 6);
-        // 180° is 0°: a rib has a line, not an arrow.
-        Assert.Equal(4.176123, RibbedSlab.SpanAlong(deck, 180, new Vec2(0.3, 0.4)), 6);
     }
 }

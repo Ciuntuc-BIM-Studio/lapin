@@ -781,7 +781,9 @@ public sealed class DesignRun
             if (mm.Mat.Kind == "concrete" && mm.Mat.Fc is { } fc)
             {
                 nodal ??= Run.UlsShellNodal();
-                Surfaces.Add(Reinforcement(m, rebarCover, g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets, srcShell?.Source));
+                // A roof's planes are one source and one surface; any plane that rises takes the whole deck out of the rib checks.
+                var sloping = sp.Model.Shells.Any(x => x.Source.SourceId == info.SourceId && x.Source.Gradient.Length > 1e-6);
+                Surfaces.Add(Reinforcement(m, rebarCover, g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets, srcShell?.Source, sloping));
             }
         }
         foreach (var (kind, names) in unchecked_)
@@ -945,12 +947,14 @@ public sealed class DesignRun
     /// A slab's ribs for the one-way ribbed floor's checks (issue #120): the slab's own design values (<c>ribSpacing</c>, <c>ribWidth</c>,
     /// <c>ribFlange</c>, <c>ribAngle</c>, <c>ribSpan</c>, <c>ribTransverse</c>, <c>ribBlocks</c>) one at a time over what its floor type
     /// gives (a beam-and-block floor's joists), the ribs' way else the short way of the outline's box (as a joist floor lays them), and
-    /// their span else the slab's extent along them (over its surface where it slopes, a roof's deck). Spacing, width and flange are needed together: a slab that names some and has no
+    /// their span else the slab's extent along them. Spacing, width and flange are needed together: a slab that names some and has no
     /// type to give the rest is checked as a solid slab, and the note says so. Null with a note too when they do not make a section, when
-    /// the slab is too shallow for its bars to have a lever arm, or when the ribs run along neither x nor y (a slab reports its bars along
-    /// those two only, so the ribs' bars of an oblique floor would be filed in a layer they do not lie in).
+    /// the slab is too shallow for its bars to have a lever arm, when the ribs run along neither x nor y (a slab reports its bars along
+    /// those two only, so the ribs' bars of an oblique floor would be filed in a layer they do not lie in), or when the slab slopes (a
+    /// roof's deck: the shell's axes follow each plane's slope, so the plan's x and y that the ribs' forces are read in are not its own,
+    /// and the planes of one roof have different spans).
     /// </summary>
-    static (RibInput? Ribs, string? Note) RibsOf(IModelView m, ConcreteValues c, string sourceId, AnalyticalShell? source, double depth)
+    static (RibInput? Ribs, string? Note) RibsOf(IModelView m, ConcreteValues c, string sourceId, AnalyticalShell? source, double depth, bool sloping)
     {
         var own = DesignSettings.Element(m, sourceId);
         var type = source?.Ribs;
@@ -964,13 +968,16 @@ public sealed class DesignRun
         var section = new RibSection(sp, bw, hf, depth, (string?)own?[DesignSettings.RibBlocksKey] is { } yn ? yn == "yes" : type?.PermanentBlocks ?? false);
         if (!RibbedSlab.Designable(section, c))
             return (null, $"The slab is too shallow for its ribs' bars: the {Checks.F(depth * 1000, "0.#")} mm slab's bars lie {Checks.F(c.Edge * 1000, "0.#")} mm from a face (cover, stirrup and half a bar), so a rib has no lever arm between them (6.1), and it is checked as a solid slab.");
+        if (sloping)
+            return (null, "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.");
         var outline = source?.Outline;
         var angle = DesignSettings.Num(own, "ribAngle") ?? type?.Angle
             ?? (outline is { Count: > 0 } o && o.Max(q => q.X) - o.Min(q => q.X) > o.Max(q => q.Y) - o.Min(q => q.Y) + 1e-9 ? 90 : 0);
         if (!RibbedSlab.OnAxis(angle))
             return (null, $"The slab's ribs run at {Checks.F(angle, "0.##")}° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.");
+        var (cos, sin) = (Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
         var span = DesignSettings.Num(own, "ribSpan")
-            ?? (outline is { Count: > 0 } ol ? RibbedSlab.SpanAlong(ol, angle, source!.Gradient) : 0);
+            ?? (outline is { Count: > 0 } ol ? ol.Max(q => q.X * cos + q.Y * sin) - ol.Min(q => q.X * cos + q.Y * sin) : 0);
         var system = (string?)own?["system"] is { } given && DesignSettings.Systems.Contains(given) ? given : "simple";
         var name = system switch { "cantilever" => "cantilever", "end" => "end span of a continuous slab", "interior" => "interior span", "flat" => "flat slab", _ => "simply supported" };
         return (new RibInput(section, angle, span, name, c.Ndp.KOf(system), DesignSettings.Num(own, "ribTransverse")), null);
@@ -1070,7 +1077,7 @@ public sealed class DesignRun
     }
 
     SurfaceDesign Reinforcement(IModelView m, double rebarCover, string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
-        (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, AnalyticalShell? source)
+        (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, AnalyticalShell? source, bool sloping)
     {
         var p = Run.Problem.Problem;
         var t = p.Shells[shells[0]].Thickness;
@@ -1090,7 +1097,7 @@ public sealed class DesignRun
         var supported = p.Elements.SelectMany(e => new[] { e.I, e.J }).Concat(p.Shells.Where(x => x.Group != g).SelectMany(x => x.Nodes)).ToHashSet();
         if (slab)
         {
-            var (ribs, ribNote) = RibsOf(m, c, info.SourceId, source, t);
+            var (ribs, ribNote) = RibsOf(m, c, info.SourceId, source, t, sloping);
             if (ribs != null)
             {
                 var (ribLayers, ribChecks) = RibbedSlab.Design(ribs, c, nodes, idx, supported, nodal, sets.Select(x => (x.Key, x.Name)).ToList());

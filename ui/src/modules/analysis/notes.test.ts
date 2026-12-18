@@ -12,6 +12,7 @@ export const RIB_NOTES = [
   'The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).',
   'The slab\'s ribs do not make a section (the width 600 mm must be under the spacing 500 mm and the flange 50 mm under the overall depth 200 mm), so it is checked as a solid slab.',
   'The slab is too shallow for its ribs\' bars: the 200 mm slab\'s bars lie 106 mm from a face (cover, stirrup and half a bar), so a rib has no lever arm between them (6.1), and it is checked as a solid slab.',
+  'The slab slopes (a roof\'s deck): its shell\'s axes follow the slope, not the plan\'s x and y, so its ribs\' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.',
   'The slab\'s ribs run at 30° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.',
   'A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab\'s of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.',
 ];

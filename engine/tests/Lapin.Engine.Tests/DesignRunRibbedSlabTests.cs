@@ -286,13 +286,15 @@ public class DesignRunRibbedSlabTests
         Assert.Throws<CommandException>(() => t.F.Run("analysis.setDesign", new JsonObject { ["ids"] = Ids(), ["ribBlocks"] = "maybe" }));
     }
 
-    [Fact]
-    public void A_sloping_roof_decks_default_rib_span_is_its_length_on_the_surface_and_across_the_slope_the_plans()
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(90.0)]
+    public void A_sloping_roof_decks_ribs_are_checked_as_a_solid_slab_with_a_note_whichever_way_they_run(double angle)
     {
-        // Review of the contribution: a roof's deck is a slab too, and a rib up its slope is longer than its plan, and L/d reads the rib's
-        // own length. A 10 × 6 m house under a 30° gable roof with no framing, its deck of C25/30: each plane is 10.6 m long along the ridge
-        // (x) and 3.3 m in plan up its slope (y, from the eave 0.3 m out to the ridge), and rises tan 30° = 0.57735 a metre of plan. Ribs
-        // along y are 3.3 / cos 30° = 3.8105 m long; ribs along x, across the slope, 10.6 m.
+        // Review of the contribution: a roof's deck is a slab too, but its shell's axes run along its slope (a plane of a hip roof has its own),
+        // so the plan's x and y that the ribs' forces, spans and bars are read in are not the shell's, and one span does not hold for the deck's
+        // planes. A 10 × 6 m house under a 30° gable roof with no framing, its deck of C25/30, rises tan 30° = 0.57735 a metre of plan: its
+        // ribs are not checked as ribs, and its solid rows and the note say so.
         var f = LoadCaseTests.F();
         (double, double)[] o = [(0, 0), (10, 0), (10, 6), (0, 6)];
         var walls = Enumerable.Range(0, 4).Select(i => f.Wall(o[i].Item1, o[i].Item2, o[(i + 1) % 4].Item1, o[(i + 1) % 4].Item2)).ToList();
@@ -303,14 +305,10 @@ public class DesignRunRibbedSlabTests
         f.Run("analysis.defaultCases", []);
         var deck = AnalysisRun.Of(f.Session.Reader).Problem.Model.Shells.Where(x => x.Source.SourceId == roof).Select(x => x.Source).ToList();
         Assert.All(deck, d => Assert.Equal(Math.Tan(Math.PI / 6), Math.Abs(d.Gradient.Y), 5));
-        Assert.All(deck, d => Assert.Equal(0, d.Gradient.X, 9));
-        double Span(double angle)
-        {
-            f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(roof), ["ribSpacing"] = 0.5, ["ribWidth"] = 0.1, ["ribFlange"] = 0.05, ["ribAngle"] = angle });
-            var surface = Q(f, "check", new JsonObject { ["id"] = roof })["surfaces"]!.AsArray().Single()!.AsObject();
-            return Val(Check(surface, "concrete.ribDeflection"), "L");
-        }
-        Assert.Equal(10.6, Span(0), 4);
-        Assert.Equal(3.8105, Span(90), 4);
+        f.Run("analysis.setDesign", new JsonObject { ["ids"] = new JsonArray(roof), ["ribSpacing"] = 0.5, ["ribWidth"] = 0.1, ["ribFlange"] = 0.05, ["ribAngle"] = angle });
+        var surface = Q(f, "check", new JsonObject { ["id"] = roof })["surfaces"]!.AsArray().Single()!.AsObject();
+        Assert.Empty(Keys(surface).Intersect(RibKeys));
+        Assert.Empty(SolidKeys.Except(Keys(surface)));
+        Assert.Contains(surface["notes"]!.AsArray().Select(n => (string)n!), n => n.Contains("The slab slopes") && n.Contains("checked as a solid slab"));
     }
 }
