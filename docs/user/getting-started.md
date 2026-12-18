@@ -58,6 +58,8 @@ Every length follows this setting: the panels, the values you type while drawing
 
 In millimetres, centimetres and metres, lengths are kept and shown to a tenth of a millimetre: a 12.5 mm board stays 12.5 mm (1.25 cm), and whole values are written without decimals. Feet and inches go to the nearest 1/16". Dimensions on drawings are rounded as their dimension style says.
 
+**Typing feet and inches.** In feet and inches or inches you type a length the way it is written, with its fractions: `5'-6 1/2"`, `5' 6-1/2"`, `5'6.5"`, `6 1/2"`, `1/2"` or `9/16"`, in the panels, in the box at the cursor while you draw, on the command line and in the 3D tools. A number with no mark is in the project's unit: feet in feet and inches (`5 3/8` is 5 3/8 feet), inches in inches. Between the whole number and its fraction a space or a dash both work; on the command line, where Space runs what is typed, use the dash (`5-3/8`). A length may still name its own unit (`5 3/8in`, `240cm`), and sums such as `10 1/2+1/2` add up.
+
 ### Scales, areas and volumes in feet
 
 In feet and inches or inches, the rest of the project follows too:

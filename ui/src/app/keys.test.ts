@@ -221,6 +221,40 @@ describe('keyIntent', () => {
   });
 });
 
+describe('imperial fractions typed at the cursor and on the command line (forum topic 547)', () => {
+  const typeAll = (typed: string, snap: (text: string) => KeySnapshot) => {
+    let text = '';
+    for (const k of typed) {
+      const i = keyIntent(press(k), snap(text));
+      expect(i, `${typed} at "${text}"`).toEqual({ kind: 'liveType', key: k });
+      text += k;
+    }
+  };
+  it('takes the slash, the space of a mixed number and the marks in the live box of a project in feet and inches', () => {
+    const live = (text: string) => state({ live: { active: true, text, typed: !!text }, hotbar: 9, imperial: true });
+    for (const t of ['9/16"', "3'-4 1/2\"", '5 3/8', "5' 6-1/2\"", "5'6.5\"", '1/2']) typeAll(t, live);
+  });
+  it('leaves a metric project as it was: no slash, Space not the box\'s', () => {
+    const live = (text: string) => state({ live: { active: true, text, typed: !!text }, hotbar: 9 });
+    expect(keyIntent(press('/'), live('9'))).not.toEqual({ kind: 'liveType', key: '/' });
+    expect(keyIntent(press(' '), live('5'))).not.toEqual({ kind: 'liveType', key: ' ' });
+  });
+  it('a rectangle keeps Space for its mode; a 3D value takes the space of a mixed number', () => {
+    expect(keyIntent(press(' '), state({ live: { active: true, text: '5', typed: true, rect: true, mode: 'polar' }, hotbar: 9, imperial: true }))).toEqual({ kind: 'liveMode' });
+    expect(keyIntent(press(' '), state({ value: { text: '5' }, hotbar: 9, imperial: true }))).toEqual({ kind: 'valueType', key: ' ' });
+    expect(keyIntent(press(' '), state({ value: { text: '5' }, hotbar: 9 }))).not.toEqual({ kind: 'valueType', key: ' ' });
+  });
+  it('the command line takes the slash and the marks in a project in feet and inches', () => {
+    let buffer = '@';
+    for (const k of "3'-4/2\"") {
+      const i = keyIntent(press(k), state({ buffer, step: { want: 'point' }, imperial: true }));
+      buffer += k;
+      expect(i).toEqual({ kind: 'type', buffer });
+    }
+    expect(keyIntent(press('/'), state({ buffer: '@3', step: { want: 'point' } }))).toBeNull();
+  });
+});
+
 describe('a value a 3D tool waits for (decision 378)', () => {
   /** A keydown on the window with no field focused (target: the page), through the real handler. */
   const keydown = (key: string, did: KeyIntent[]) => {

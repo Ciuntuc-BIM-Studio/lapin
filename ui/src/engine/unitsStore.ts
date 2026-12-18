@@ -96,35 +96,53 @@ export function formatLevel(z: number, u: Unit = unit(), zero = false): string {
 /** A length with its label: "2400 mm", "12'-3 1/2"". */
 export const lengthText = (m: number, u: Unit = unit()): string => `${formatLength(m, u)}${unitLabel(u) ? ` ${unitLabel(u)}` : ''}`;
 
-/** A feet-and-inches term: 12'-3 1/2", 3'6", 3', 42", 6 1/2", 3.5'. Metres, or null when it is not one. */
+/**
+ * A feet-and-inches term: 12'-3 1/2", 5' 6-1/2", 3'6", 3', 42", 6 1/2", 6-1/2", 1/2", 5'6.5", 3.5' (forum topic 547: the
+ * fraction after a space or a dash). Metres, or null when it is not one.
+ */
 export function parseImperial(text: string): number | null {
   const t = text.replace(/\s+/g, ' ').trim().replace(/″/g, '"').replace(/′/g, "'");
   if (!/['"]/.test(t)) return null;
-  const m = /^([+-]?)(?:(\d+(?:\.\d+)?)')?\s*-?\s*(?:(\d+(?:\.\d+)?)?(?:\s+(\d+)\/(\d+)|(?:(\d+)\/(\d+)))?"?)?$/.exec(t);
-  if (!m || (m[2] == null && m[3] == null && m[4] == null && m[6] == null)) return null;
+  const m = /^([+-]?)(?:(\d+(?:\.\d+)?)')?\s*-?\s*(?:(\d+(?:\.\d+)?)?(?:\s*-\s*(\d+)\/(\d+)|\s+(\d+)\/(\d+)|(?:(\d+)\/(\d+)))?"?)?$/.exec(t);
+  if (!m || (m[2] == null && m[3] == null && m[4] == null && m[6] == null && m[8] == null)) return null;
+  // A dash before the fraction joins it to the inches only when they are whole (6-1/2"), never after a decimal.
+  if (m[4] != null && (m[3] == null || m[3].includes('.'))) return null;
   const feet = m[2] ? Number(m[2]) : 0;
   const whole = m[3] ? Number(m[3]) : 0;
-  const frac = m[4] ? Number(m[4]) / Number(m[5]) : m[6] ? Number(m[6]) / Number(m[7]) : 0;
+  const num = m[4] ?? m[6] ?? m[8], den = m[5] ?? m[7] ?? m[9];
+  if (den != null && Number(den) === 0) return null;
+  const frac = num != null ? Number(num) / Number(den) : 0;
   const total = feet * 12 + whole + frac;
   if (!Number.isFinite(total)) return null;
   return (m[1] === '-' ? -1 : 1) * total * INCH;
 }
 
-/** A typed length in the project's unit (unless it says its own), sums and differences allowed; metres, or null. */
+/**
+ * A typed length in the project's unit (unless it says its own), sums and differences allowed, and fractions (1/2, 5 3/8,
+ * 5-3/8: in feet and inches a bare number is feet); metres, or null.
+ */
 export function parseLength(text: string, dflt: Unit = unit()): number | null {
   const raw = text.trim();
   if (!raw) return null;
   if (/['"″′]/.test(raw)) return parseImperial(raw);
-  const t = raw.replace(/\s+/g, '').replace(/,/g, '.');
+  // A whole number and its fraction (5 3/8, 5-3/8: forum topic 547) stay one term; every other space goes, as before.
+  const t = raw.replace(/,/g, '.')
+    .replace(/(^|[^.\d])(\d+)\s*-\s*(?=\d+\/\d)/g, '$1$2 ')
+    .replace(/\s*([+-])\s*/g, '$1')
+    .replace(/\s+(?!\d+\/\d)/g, '')
+    .replace(/\s+/g, ' ');
   const terms = t.match(/[+-]?[^+-]+/g);
   if (!terms) return null;
   let sum = 0;
   for (const term of terms) {
-    const m = /^([+-]?)(\d+\.?\d*|\.\d+)(mm|cm|dm|m|in|ft)?$/.exec(term);
+    const m = /^([+-]?)(?:(\d+) (\d+)\/(\d+)|(\d+)\/(\d+)|(\d+\.?\d*|\.\d+))(mm|cm|dm|m|in|ft)?$/.exec(term);
     if (!m) return null;
-    const u = m[3] ?? (dflt === 'ft-in' ? 'ft' : dflt);
+    const den = Number(m[4] ?? m[6] ?? 1);
+    if (den === 0) return null;
+    const value = m[7] != null ? Number(m[7]) : m[2] != null ? Number(m[2]) + Number(m[3]) / den : Number(m[5]) / den;
+    const u = m[8] ?? (dflt === 'ft-in' ? 'ft' : dflt);
     const factor = u === 'in' ? INCH : u === 'ft' ? 12 * INCH : METRIC[u];
-    sum += (m[1] === '-' ? -1 : 1) * Number(m[2]) * factor;
+    sum += (m[1] === '-' ? -1 : 1) * value * factor;
   }
   return sum;
 }
