@@ -116,7 +116,7 @@ others** — and **Add a layer extent** (the first free place, 2 cm past). Each 
 - Edit layers is reachable only from Architecture → Edit layers: the reply points to it.
 
 
-## A layer past a wall's faces (forum topic 508, Leo9idas, 14.12.2026; decision 3709; stage 1 built, decision PLACEHOLDER-LAYERPROJ)
+## A layer past a wall's faces (forum topic 508, Leo9idas, 14.12.2026; decision 3709; stage 1 built, decision 3868)
 
 **Stage 1, built (18.12.2026).** `edge: "exterior" | "interior"`, positive only, never cutting, on the type or the wall, the
 outermost layer with a thickness on that side only; straight, plumb walls of one thickness (`WallFaceExtents.Unsupported`).

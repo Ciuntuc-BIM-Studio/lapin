@@ -774,7 +774,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             {
                 var e = ctx.Model.Get(id) ?? throw new CommandException("The element is not in the project.");
                 LayerExtentCheck(ctx.Model, e, layer, edge, ref index);
-                // Past a face (decision PLACEHOLDER-LAYERPROJ): past it only (a layer short of a face is not built yet), and it overlaps what it meets.
+                // Past a face (decision 3868): past it only (a layer short of a face is not built yet), and it overlaps what it meets.
                 if (WallFaceExtents.IsFace(edge))
                 {
                     if (offset < -1e-9) throw new CommandException("A layer reaches past a face (a positive offset); one stopping short of it is not built yet.");
@@ -2384,7 +2384,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (!(layers[layer].Thickness > 1e-9)) throw new CommandException("A layer of no thickness has no body to extend.");
             if (e.Class == IfcClass.WallType && WallFaceExtents.IsFace(edge))
             {
-                // Past a face (decision PLACEHOLDER-LAYERPROJ): only the outermost layer with a thickness on that side.
+                // Past a face (decision 3868): only the outermost layer with a thickness on that side.
                 if (WallFaceExtents.Outermost([.. layers.Select(l => l.Thickness)], edge) != layer)
                     throw new CommandException(FaceLayerMessage(edge));
                 index = null;
@@ -2419,7 +2419,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         {
             if (WallFaceExtents.IsFace(edge))
             {
-                // Past a face (decision PLACEHOLDER-LAYERPROJ): the outermost layer on that side, on a wall that can carry it.
+                // Past a face (decision 3868): the outermost layer on that side, on a wall that can carry it.
                 if (WallFaceExtents.Placed(m, e, Walls.Section(m, e), new LayerExtents.Extent(layer, edge, null, 0, false)) == null)
                     throw new CommandException(FaceLayerMessage(edge));
                 if (WallFaceExtents.Unsupported(m, e) is { } why) throw new CommandException($"A layer past the wall's face is built on straight, plumb walls of one thickness only, not on {why}.");

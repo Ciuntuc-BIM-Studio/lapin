@@ -5,7 +5,7 @@ using Lapin.Platform;
 namespace Lapin.Architecture;
 
 /// <summary>
-/// A wall's outermost layer reaching past the wall's face (forum topic 508, decisions 3709 and PLACEHOLDER-LAYERPROJ,
+/// A wall's outermost layer reaching past the wall's face (forum topic 508, decisions 3709 and 3868,
 /// docs/plan-layer-extents.md): a coping or cap wider than the wall, a plinth, projecting cladding. It is a layer extent
 /// across the thickness (<see cref="LayerExtents"/>), at the edge <see cref="Exterior"/> (the face of the first layer) or
 /// <see cref="Interior"/> (the last layer's face), positive only, on the wall type or the wall. Only the layer with a thickness
@@ -151,7 +151,7 @@ public static partial class Walls
 
     /// <summary>
     /// The pieces of a straight wall's outermost layers past its faces (<see cref="WallFaceExtents"/>, decision
-    /// PLACEHOLDER-LAYERPROJ): each in plan as the joins leave it (mitred with the walls joined at its ends, stopped by the walls
+    /// 3868): each in plan as the joins leave it (mitred with the walls joined at its ends, stopped by the walls
     /// ending on its run), in its height and its pieces in height, cut along the roof, the bodies under it and its top planes as
     /// the wall is, and by the openings through their own outline; joined in one body with the layer, and drawn in plan with the
     /// layer's cut as one outline. Added after the cut priorities, as the pieces past the ends are.

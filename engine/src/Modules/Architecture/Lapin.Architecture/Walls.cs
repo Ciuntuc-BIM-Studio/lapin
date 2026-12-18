@@ -383,7 +383,7 @@ public static partial class Walls
         if (WallWedge.Problem(m, wall) is { } wedgeProblem) problems.Add(wedgeProblem);
         // Another wall lying on top of this one (in-app report #314): named, with the length they share.
         if (WallOverlaps.Problem(m, wall) is { } overlapProblem) problems.Add(overlapProblem);
-        // A layer past its face that it cannot build (decision PLACEHOLDER-LAYERPROJ: straight, plumb walls of one thickness only).
+        // A layer past its face that it cannot build (decision 3868: straight, plumb walls of one thickness only).
         if (WallFaceExtents.Problem(m, wall) is { } faceProblem) problems.Add(faceProblem);
         if (WallLean.Touches(m, wall) && LeanGeometry(wall, m, services, problems) is { } leaning) return leaning;
         var paths = services?.Get<IPathElements>();
@@ -696,7 +696,7 @@ public static partial class Walls
         // and each is one body with the part of its layer it goes on from.
         foreach (var x in ExtentPieces(wall, m, services, cuttingOnly: false))
             LayerExtents.AddJoined(parts, Cut(new GeometryPart(x.Name, Materials.ColorOf(m, x.Material), x.Solid, x.Material, x.Key), x.Z0 - z, x.Z1 - z, isCore: x.Core), booleans);
-        // The outermost layers past the wall's faces (forum topic 508, decision PLACEHOLDER-LAYERPROJ): pieces of their own too,
+        // The outermost layers past the wall's faces (forum topic 508, decision 3868): pieces of their own too,
         // mitred with the walls joined at the ends, cut as the wall is (roof, bottom, top planes; reaching as far past the faces
         // as a layer may) and by the openings.
         if (WallFaceExtents.Extents(wall, m).Count > 0)

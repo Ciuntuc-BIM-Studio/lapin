@@ -7,7 +7,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// A wall's outermost layer past the wall's face (forum topic 508, decisions 3709 and PLACEHOLDER-LAYERPROJ,
+/// A wall's outermost layer past the wall's face (forum topic 508, decisions 3709 and 3868,
 /// docs/plan-layer-extents.md): a layer extent at the edge <c>exterior</c> or <c>interior</c>, positive, on the type or the
 /// wall; a piece of its own, one body with its layer; mitred at L corners (no notch, no overlap), flush with a wall that does
 /// not project, stopped at a T by the stem's outer lines, cut by openings; the wall's own faces (its bands) stay as they are.

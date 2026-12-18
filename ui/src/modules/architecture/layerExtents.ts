@@ -13,7 +13,7 @@ export interface LayerExtent { layer: number; edge: string; index?: number; offs
 
 export const WALL_EDGES = ['start', 'end', 'bottom', 'top'] as const;
 /**
- * A wall's faces (forum topic 508, decision PLACEHOLDER-LAYERPROJ): its outermost layer there reaches past the face, a coping,
+ * A wall's faces (forum topic 508, decision 3868): its outermost layer there reaches past the face, a coping,
  * a plinth or projecting cladding. Past it only (a positive offset), never cutting what it meets; the exterior face is the
  * first layer's, the interior the last's.
  */
