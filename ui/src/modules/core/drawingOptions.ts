@@ -38,7 +38,7 @@ export const clearHeightLessThreshold = (stored?: boolean | null): boolean => st
 export const clearHeightLessThresholdArg = (ticked: boolean): false | null => (ticked ? null : false);
 
 /**
- * How roofs' pitches are written (decision PLACEHOLDER-ROOFNOT): the engine's notations (Lapin.Drawing.SlopeNotation), degrees by
+ * How roofs' pitches are written (decision 3867): the engine's notations (Lapin.Drawing.SlopeNotation), degrees by
  * default as roof plans always wrote them. The roof plan's slope arrows and the roof tag's {roofPitch} follow it.
  */
 export const SLOPE_NOTATIONS: { value: string; label: string }[] = [

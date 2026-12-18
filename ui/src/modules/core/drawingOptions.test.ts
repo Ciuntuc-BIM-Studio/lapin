@@ -48,7 +48,7 @@ describe('the follow-ups\' words', async () => {
   it('translate the two drafting options in every language', () => {
     for (const { id } of LANGUAGES) if (id !== 'en') for (const w of ['Floor slope marks', 'Project language (drawings)', 'at 1:50 and larger', 'at every scale']) expect(translate(w, id), `${id} ${w}`).not.toBeNull();
   });
-  it('offers the engine\'s roof pitch notations, degrees first and kept as none (decision PLACEHOLDER-ROOFNOT)', () => {
+  it('offers the engine\'s roof pitch notations, degrees first and kept as none (decision 3867)', () => {
     expect(SLOPE_NOTATIONS.map((c) => c.value)).toEqual(['deg', 'percent', 'ratio', 'in12', 'deg-percent']);
     expect(slopeNotationArg('deg')).toBeNull();
     expect(slopeNotationArg('ratio')).toBe('ratio');

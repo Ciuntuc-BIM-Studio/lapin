@@ -65,7 +65,7 @@ public sealed class BubbleMarkerTests
         var f = new Fixture(new ArchitectureModule(), new Lapin.Drafting.DraftingModule());
         var offered = f.Session.Query("standards.tagPresets", new JsonObject())!.AsArray().OfType<JsonObject>().ToList();
         Assert.Equal(["door-pl", "window-pl", "door-cz", "roof"], offered.Select(o => (string)o["id"]!));
-        // The roof tag is a new project's already (decision PLACEHOLDER-ROOFNOT); the others are not.
+        // The roof tag is a new project's already (decision 3867); the others are not.
         Assert.All(offered, o => Assert.Equal((string)o["id"]! == "roof", (bool)o["added"]!));
         f.Run("standards.addTagPreset", new JsonObject { ["preset"] = "door-pl" });
         // Again: a copy beside it, numbered.

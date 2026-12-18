@@ -189,7 +189,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             IReadOnlyList<string> notes = framed ? ["The rafter zone under the layers (timber and what fills it) is not counted."] : [];
             return ("roof", layers.Select(l => new ThermalLayerInput(l.DisplayName, l.Material.Length > 0 ? Materials.Find(m, l.Material)?.Id : null, l.Thickness)).ToList(), "element", notes);
         });
-        // A roof's pitch in the project's notation, its areas, covering and build-up for tags (decision PLACEHOLDER-ROOFNOT).
+        // A roof's pitch in the project's notation, its areas, covering and build-up for tags (decision 3867).
         Roofs.RoofFields.Register();
         r.Service<Lapin.Platform.Coordination.IOpeningVoids>(new ArchitectureVoids());
         // The openings' boxes a dimension across one reads its height from (report #92, decision 338).

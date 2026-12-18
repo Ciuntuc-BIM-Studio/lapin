@@ -10,7 +10,7 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// The project's slope notation and the roof tag (decision PLACEHOLDER-ROOFNOT, docs/plan-roof-drawings.md "Later"): roofs' pitches
+/// The project's slope notation and the roof tag (decision 3867, docs/plan-roof-drawings.md "Later"): roofs' pitches
 /// written in degrees (the default, as roof plans always wrote them), percent, 1:n, n:12 or degrees with percent, chosen in the
 /// drafting standards; a roof tag type whose fields ({roofPitch}, {roofArea}, {roofBuildup}…) read the roof as it is now.
 /// </summary>

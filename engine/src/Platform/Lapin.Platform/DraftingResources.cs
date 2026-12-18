@@ -1017,7 +1017,7 @@ public static class DraftingResources
                 if (a["floorSlopeMarks"] is null) raw.Remove("floorSlopeMarks");
                 else raw["floorSlopeMarks"] = Standards.FloorSlopeMarksOf(a["floorSlopeMarks"]) ?? throw new CommandException("Floors' slope marks are drawn down to a scale of 1:1 to 1:100000 (its denominator).");
             }
-            // How roofs' pitches are written (decision PLACEHOLDER-ROOFNOT): deg, percent, ratio, in12, deg-percent; null or deg: degrees, as before.
+            // How roofs' pitches are written (decision 3867): deg, percent, ratio, in12, deg-percent; null or deg: degrees, as before.
             if (a.ContainsKey("slopeNotation"))
             {
                 if (a["slopeNotation"] is null || (string?)a["slopeNotation"] == SlopeNotation.Degrees) raw.Remove("slopeNotation");

@@ -6,7 +6,7 @@ using Lapin.Platform;
 namespace Lapin.Architecture.Roofs;
 
 /// <summary>
-/// A roof's numbers and words as fields (decision PLACEHOLDER-ROOFNOT, docs/plan-roof-drawings.md "Later": a roof tag type): what a
+/// A roof's numbers and words as fields (decision 3867, docs/plan-roof-drawings.md "Later": a roof tag type): what a
 /// tag, live text, a schedule or a formula reads of a roof, worked out from the roof as it is now (<see cref="DerivedField"/>, never
 /// stored): {roofPitch} in the project's slope notation (<see cref="SlopeNotation"/>; several pitches "30° / 45°", a flat roof's
 /// falls as a grade), {roofArea} on the slope, {roofAreaNet} less its openings, {roofAreaPlan} in plan (each in the project's area

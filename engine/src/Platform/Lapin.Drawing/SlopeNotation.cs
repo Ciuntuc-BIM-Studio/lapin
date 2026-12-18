@@ -1,7 +1,7 @@
 namespace Lapin.Drawing;
 
 /// <summary>
-/// How a project writes a roof's pitch (decision PLACEHOLDER-ROOFNOT, docs/plan-roof-drawings.md "Later"): a local notation, so
+/// How a project writes a roof's pitch (decision 3867, docs/plan-roof-drawings.md "Later"): a local notation, so
 /// the user chooses it in the drafting standards (<see cref="StyleBook.SlopeNotation"/>) and Lapin's own output stays the default.
 /// <list type="bullet">
 /// <item><c>deg</c> (the default, null): 30°, 27.5°, as roof plans always wrote it;</item>

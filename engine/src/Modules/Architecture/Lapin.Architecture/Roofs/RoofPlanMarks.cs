@@ -55,7 +55,7 @@ public static class RoofPlanMarks
     /// <summary>A pitch as a roof plan writes it by default: 30°, 27.5°.</summary>
     public static string PitchText(double degrees) => SlopeNotation.Text(degrees, (string?)null);
 
-    /// <summary>A pitch in the project's notation (decision PLACEHOLDER-ROOFNOT): 30°, 57.7 %, 1:1.73, 6.9:12, 30° (57.7 %).</summary>
+    /// <summary>A pitch in the project's notation (decision 3867): 30°, 57.7 %, 1:1.73, 6.9:12, 30° (57.7 %).</summary>
     public static string PitchText(double degrees, StyleBook? book) => SlopeNotation.Text(degrees, book);
 
     /// <summary>An arrow down each plane, at its middle, its pitch beside it; planes too small on paper for one go without.</summary>

@@ -301,7 +301,7 @@ public sealed record StyleBook(
     /// </summary>
     public int? FloorSlopeMarks { get; init; }
     /// <summary>
-    /// How roofs' pitches are written on drawings and in their tags (decision PLACEHOLDER-ROOFNOT): one of <see cref="Lapin.Drawing.SlopeNotation.Choices"/>
+    /// How roofs' pitches are written on drawings and in their tags (decision 3867): one of <see cref="Lapin.Drawing.SlopeNotation.Choices"/>
     /// (percent, ratio 1:n, in12 n:12, deg-percent); null: degrees, as roof plans always wrote them.
     /// </summary>
     public string? SlopeNotation { get; init; }
@@ -603,7 +603,7 @@ public static class Standards
         ["IfcWall", "IfcSlab", "IfcRoof", "IfcCovering", "LapinRoomFinish"], "buildup", Unit: "mm", Header: "EXTERIOR", Footer: "INTERIOR",
         Order: "out-in", ZeroLayers: true, Leaders: "one", Bullet: "bullet", Width: BuildupWidth);
     /// <summary>
-    /// A roof's tag (decision PLACEHOLDER-ROOFNOT): its pitch in the project's slope notation, its area on the slope and its type or
+    /// A roof's tag (decision 3867): its pitch in the project's slope notation, its area on the slope and its type or
     /// build-up, a line each; its fields the architecture module's (RoofFields), the template the user's to edit. Declared before
     /// the presets and the defaults that list it.
     /// </summary>
@@ -638,7 +638,7 @@ public static class Standards
         new("window-pl", "Window marker (Polish: bubble, wall opening, sill)", "{mark}", ["IfcWindow"], "opening", "{sillFinished}", "cm", TextOrientation: "across",
             Layout: "bubble", Above: "{openingWidth}", Below: "{openingHeight}", LineLength: BubbleLine, LineOffset: 0, LineInside: 0.1, BubbleSize: BubbleSize, InnerOffset: 0),
         new("door-cz", "Door marker (Czech: clear opening 800/1970)", "{mark}", ["IfcDoor"], "opening", "{clearWidth}/{clearHeight}", "mm"),
-        // A project whose tag types were saved before the roof tag existed adds it from here (decision PLACEHOLDER-ROOFNOT).
+        // A project whose tag types were saved before the roof tag existed adds it from here (decision 3867).
         DefaultRoofTag,
     ];
 
@@ -672,7 +672,7 @@ public static class Standards
         // A stair's tag (in-app report #218): by default what the plan's stair label always wrote, its fields the stair's own numbers
         // (the architecture module's StairFields); edited, the plan's label follows it.
         DefaultStairTag,
-        // A roof's tag (decision PLACEHOLDER-ROOFNOT): new roof tags take it; tags placed before keep what they wrote (their type is stored).
+        // A roof's tag (decision 3867): new roof tags take it; tags placed before keep what they wrote (their type is stored).
         DefaultRoofTag,
     ];
 

@@ -403,7 +403,7 @@ export function StandardsDialog() {
       <dd><select data-field="floorSlopeMarks" value={String(book.floorSlopeMarks ?? DEFAULT_FLOOR_SLOPE_MARKS)} onChange={(e) => void execute('standards.options', { floorSlopeMarks: floorSlopeMarksArg(Number(e.target.value)) })}>
         {floorSlopeMarkChoices(book.floorSlopeMarks).map((c) => <option key={c.value} value={String(c.value)}>{c.label}</option>)}
       </select></dd>
-      {/* How roofs' pitches are written (decision PLACEHOLDER-ROOFNOT): degrees by default, as roof plans always wrote them. */}
+      {/* How roofs' pitches are written (decision 3867): degrees by default, as roof plans always wrote them. */}
       <dt title="How roofs' pitches are written: the roof plan's slope arrows and the roof tag's {roofPitch}; flat roofs' and gutters' falls stay in percent">Roof pitch notation</dt>
       <dd><select data-field="slopeNotation" value={book.slopeNotation ?? 'deg'} onChange={(e) => void execute('standards.options', { slopeNotation: slopeNotationArg(e.target.value) })}>
         {SLOPE_NOTATIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
