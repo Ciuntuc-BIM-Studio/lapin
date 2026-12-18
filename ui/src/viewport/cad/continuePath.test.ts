@@ -69,13 +69,14 @@ describe('Continue path', () => {
     expect(useCad.getState().step).toBeFalsy();
   });
 
-  it('puts Continue path on the end vertices\' Ctrl/⌘-click and menu only', () => {
+  it('puts Continue path in the end vertices\' menu only, their Ctrl/⌘-click left as it was', () => {
     const line = [P(0, 0), P(2, 0), P(4, 0)];
     const grips: Grip[] = line.map((p, i) => ({ key: `v${i}`, kind: 'vertex', at: p, step: () => null }));
     grips.push({ key: 'e0', kind: 'edgeMid', at: P(1, 0), step: () => null });
     const out = withContinue(grips, 'r1', line, { view: 'plan:s' });
-    expect(withContinue(grips, 'r1', line, { view: 's1', frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0] } })[0].extend).toBeUndefined();
-    expect(out.map((g) => !!g.extend)).toEqual([true, false, true, false]);
+    expect(withContinue(grips, 'r1', line, { view: 's1', frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0] } })[0].menu).toBeUndefined();
+    expect(out.map((g) => !!g.menu?.some((m) => m.label === 'Continue path'))).toEqual([true, false, true, false]);
+    expect(out.some((g) => g.extend)).toBe(false);
     expect(out[0].menu?.map((m) => m.label)).toEqual(['Continue path']);
   });
 

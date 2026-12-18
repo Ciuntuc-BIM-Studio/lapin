@@ -573,7 +573,7 @@ function carrierGrips(node: NodeDto): Grip[] {
   return grips;
 }
 
-// A run continues from its ends (forum topic 421, item 7): Ctrl/⌘-click an end's grip, or its right click → Continue path.
+// A run continues from its ends (forum topic 421, item 7): an end grip's right click → Continue path.
 registerContinuable((n) => (isRun(n) ? runPoints(n) : null));
 const grips = (n: NodeDto, view?: GripView): Grip[] => (isRun(n) ? withContinue(runGrips(n), n.id, runPoints(n), view) : isNode(n) ? nodeGrips(n) : []);
 const references = (n: NodeDto): RefLine[] => (isRun(n) ? [{ points: runPoints(n), closed: false, kind: 'axis' }] : []);

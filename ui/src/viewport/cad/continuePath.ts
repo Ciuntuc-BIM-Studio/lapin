@@ -1,6 +1,6 @@
 /**
  * Continue path (forum topic 421, item 7, C1; docs/plan-modelling-workflow-421.md): an element along a polyline (a railing, an
- * MEP run, a path or a road, a retaining wall) carried on from one of its ends. Ctrl/⌘-click on an end's grip, or its right
+ * MEP run, a path or a road, a retaining wall) carried on from one of its ends. An end grip's right
  * click → Continue path, or CONTINUE on the command line with the element selected (the end nearer the click): the next clicks
  * add points beyond that end, straight or, in arc mode (A; L back to lines), as arcs going on tangent to the side before, with
  * typed lengths and angles as any point step takes them; U takes back the last point, Enter sends them all as one
@@ -105,7 +105,7 @@ function continueCommand(): Step | null {
 }
 registerCommand({ names: ['CONTINUE', 'CONT'], label: 'Continue path', start: continueCommand });
 
-/** Starts Continue path on an element from one of its ends (a grip's Ctrl/⌘-click or its menu). */
+/** Starts Continue path on an element from one of its ends (an end grip's menu). */
 export function continuePath(id: string, end: 'start' | 'end'): void {
   select(id);
   pending = { id, end };
@@ -116,8 +116,8 @@ export function continuePath(id: string, end: 'start' | 'end'): void {
 export const inPlan = (v?: GripView): boolean => !!v?.view && !v.frame;
 
 /**
- * An element's grips with Continue path on its two end vertices: `extend` (Ctrl/⌘-click) and the grip's right-click menu. The
- * end vertices are the grips standing on the line's first and last points.
+ * An element's grips with Continue path on its two end vertices, in the grip's right-click menu. Its Ctrl/⌘-click is
+ * left as it was (it takes the end point out): extend, never break. The end vertices are the grips standing on the line's first and last points.
  */
 export function withContinue(grips: Grip[], id: string, line: Vec2[], view?: GripView): Grip[] {
   if (line.length < 2 || !inPlan(view)) return grips;
@@ -127,6 +127,6 @@ export function withContinue(grips: Grip[], id: string, line: Vec2[], view?: Gri
     const hit = ends.find(([p]) => dist(p, g.at) < 1e-9);
     if (!hit) return g;
     const run = () => { continuePath(id, hit[1]); return null; };
-    return { ...g, extend: () => continuePath(id, hit[1]), menu: [...(g.menu ?? []), { label: 'Continue path', run }] };
+    return { ...g, menu: [...(g.menu ?? []), { label: 'Continue path', run }] };
   });
 }
