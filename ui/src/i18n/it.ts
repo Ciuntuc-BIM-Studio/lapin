@@ -8137,6 +8137,7 @@ export const IT: Record<string, string> = {
   "Frame round the sheet": "Cornice attorno al foglio",
   "Above the block (when no item draws it)": "Sopra il cartiglio (quando nessun elemento lo disegna)",
   "Logo or image…": "Logo o immagine…",
+  "Logo placed: drag it into position, then Finish sketch.": "Logo posizionato: trascinalo al suo posto, poi Termina schizzo.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Fai clic su un campo per copiarlo, poi incollalo in un testo (TEXT). Ogni foglio lo compila con il proprio valore.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Disegna il cartiglio nel suo riquadro con gli strumenti di Disegno (lunghezze in mm su carta), poi Termina schizzo.",
   "Drawn outline": "Contorno disegnato",

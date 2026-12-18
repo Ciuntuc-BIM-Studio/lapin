@@ -14099,6 +14099,7 @@ export const RU: Record<string, string> = {
   "Frame round the sheet": "Рамка вокруг листа",
   "Above the block (when no item draws it)": "Над основной надписью (если её не рисует ни один элемент)",
   "Logo or image…": "Логотип или изображение…",
+  "Logo placed: drag it into position, then Finish sketch.": "Логотип размещён: перетащите его на место, затем нажмите «Завершить эскиз».",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Щёлкните поле, чтобы скопировать его, затем вставьте в текст (TEXT). Каждый лист заполняет его своим значением.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Нарисуйте основную надпись в её рамке инструментами Черчения (длины в мм на бумаге), затем завершите эскиз.",
   "Drawn outline": "Нарисованный контур",

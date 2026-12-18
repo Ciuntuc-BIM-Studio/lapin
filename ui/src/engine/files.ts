@@ -11,7 +11,7 @@ import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
 import { brand } from '../platform/brand';
 import { dismissAbsentExtensions, tellAbsentExtensions } from '../platform/extensions/absent';
-import { activeStorey, engine, engineInBrowser, restartEngine, useSession } from './session';
+import { activeStorey, engine, engineInBrowser, execute, restartEngine, useSession } from './session';
 import { projectOpenedHooks } from './projectOpened';
 import { LONG_TIMEOUT_MS } from './client';
 import { begin, editableText, end, surveyIfc, useIfcImport, type EditableReport } from './ifcImport';
@@ -631,6 +631,21 @@ export async function importTrace(): Promise<void> {
   if (!path) return;
   traceFile.current = picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name: path.split(/[\\/]/).pop() ?? path, path };
   useUi.setState({ dialog: 'importTrace' });
+}
+
+/**
+ * The title block editor's "Logo or image…" (forum topic 562): a PNG or a JPEG picked, then put on the board as an opaque
+ * picture in the bottom-left corner, `width` metres wide (paper mm / 1000). Finish sketch keeps it as the template's image
+ * item. The button used to open the trace dialog with no file picked, which draws nothing.
+ */
+export async function importLogo(viewId: string, width = 0.03): Promise<string | null> {
+  const exts = ['png', 'jpg', 'jpeg'];
+  const picked = isDesktop() ? null : await pickFile('PNG or JPEG image', exts);
+  const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'PNG or JPEG image', extensions: exts }]) : picked?.name ?? null;
+  if (!path) return null;
+  const file = picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name: path.split(/[\\/]/).pop() ?? path, path };
+  const r = await execute('drafting.placeImage', { ...file, viewId, width, at: [0.005, 0.005], opacity: 1 }) as { id?: string } | null;
+  return r?.id ?? null;
 }
 
 /** A DXF into the view in front, as Lapin's own drafting: the file is picked here, the rest is asked in the import dialog. */

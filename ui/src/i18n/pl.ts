@@ -8176,6 +8176,7 @@ export const PL: Record<string, string> = {
   "Frame round the sheet": "Ramka wokół arkusza",
   "Above the block (when no item draws it)": "Nad tabliczką (gdy żaden element jej nie rysuje)",
   "Logo or image…": "Logo lub obraz…",
+  "Logo placed: drag it into position, then Finish sketch.": "Logo umieszczone: przeciągnij je na miejsce, a potem Zakończ szkic.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Kliknij pole, aby je skopiować, a następnie wklej je w tekst (TEXT). Każdy arkusz wypełnia je własną wartością.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Narysuj tabliczkę w jej ramce narzędziami z Rysowania (długości w mm na papierze), a potem Zakończ szkic.",
   "Drawn outline": "Narysowany kontur",

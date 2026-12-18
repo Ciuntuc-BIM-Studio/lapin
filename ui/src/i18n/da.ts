@@ -8171,6 +8171,7 @@ export const DA: Record<string, string> = {
   "Frame round the sheet": "Ramme om arket",
   "Above the block (when no item draws it)": "Over blokken (når intet element tegner den)",
   "Logo or image…": "Logo eller billede…",
+  "Logo placed: drag it into position, then Finish sketch.": "Logo placeret: træk det på plads, og vælg derefter Afslut skitse.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Klik på et felt for at kopiere det, og indsæt det derefter i en tekst (TEXT). Hvert ark udfylder det med sin egen værdi.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Tegn tegningshovedet i dets boks med værktøjerne under Tegning (længder i mm på papir), og afslut derefter skitsen.",
   "Drawn outline": "Tegnet omrids",

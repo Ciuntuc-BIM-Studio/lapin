@@ -14113,6 +14113,7 @@ export const LT: Record<string, string> = {
   "Frame round the sheet": "Rėmelis aplink lapą",
   "Above the block (when no item draws it)": "Virš spaudo (kai jo nebraižo joks elementas)",
   "Logo or image…": "Logotipas arba vaizdas…",
+  "Logo placed: drag it into position, then Finish sketch.": "Logotipas padėtas: nuvilkite jį į vietą, tada spauskite Baigti eskizą.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Spustelėkite lauką, kad jį nukopijuotumėte, tada įklijuokite į tekstą (TEXT). Kiekvienas lapas jį užpildo savo reikšme.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Nubraižykite spaudą jo rėmelyje „Braižymo“ įrankiais (ilgiai popieriaus mm), tada „Baigti eskizą“.",
   "Drawn outline": "Nubraižytas kontūras",

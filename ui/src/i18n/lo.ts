@@ -8230,6 +8230,7 @@ export const LO: Record<string, string> = {
   "Frame round the sheet": "ກອບອ້ອມແຜ່ນ",
   "Above the block (when no item draws it)": "ຢູ່ເໜືອບລັອກ (ເມື່ອບໍ່ມີລາຍການໃດແຕ້ມມັນ)",
   "Logo or image…": "ໂລໂກ້ ຫຼື ຮູບ…",
+  "Logo placed: drag it into position, then Finish sketch.": "ວາງໂລໂກ້ແລ້ວ: ລາກໄປຕຳແໜ່ງ ແລ້ວກົດ ສໍາເລັດຮ່າງ.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "ຄລິກຊ່ອງຂໍ້ມູນເພື່ອສຳເນົາ ແລ້ວວາງໃສ່ຂໍ້ຄວາມ (TEXT). ແຕ່ລະແຜ່ນຕື່ມມັນດ້ວຍຄ່າຂອງຕົນເອງ.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "ແຕ້ມກອບຫົວແຜ່ນໃນກ່ອງຂອງມັນດ້ວຍເຄື່ອງມືການແຕ້ມ (ຄວາມຍາວເປັນ mm ເທິງເຈ້ຍ), ແລ້ວ ສຳເລັດແບບຮ່າງ.",
   "Drawn outline": "ຂອບທີ່ແຕ້ມ",

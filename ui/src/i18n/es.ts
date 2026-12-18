@@ -8176,6 +8176,7 @@ export const ES: Record<string, string> = {
   "Frame round the sheet": "Marco alrededor de la hoja",
   "Above the block (when no item draws it)": "Encima del cajetín (cuando ningún elemento lo dibuja)",
   "Logo or image…": "Logotipo o imagen…",
+  "Logo placed: drag it into position, then Finish sketch.": "Logotipo colocado: arrástralo a su sitio y pulsa Terminar boceto.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Haz clic en un campo para copiarlo y pégalo después en un texto (TEXT). Cada hoja lo rellena con su propio valor.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Dibuja el cajetín en su recuadro con las herramientas de Delineación (longitudes en mm de papel) y después Terminar boceto.",
   "Drawn outline": "Contorno dibujado",

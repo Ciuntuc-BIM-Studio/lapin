@@ -7721,6 +7721,7 @@ export const PT_PT: Record<string, string> = {
   "Frame round the sheet": "Moldura em volta da folha",
   "Above the block (when no item draws it)": "Acima do carimbo (quando nenhum item o desenha)",
   "Logo or image…": "Logotipo ou imagem…",
+  "Logo placed: drag it into position, then Finish sketch.": "Logótipo colocado: arraste-o para o sítio e depois Terminar esboço.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "Clique em um campo para copiá-lo e depois cole-o em um texto (TEXT). Cada folha o preenche com o seu próprio valor.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "Desenhe o carimbo na sua caixa com as ferramentas de Desenho (comprimentos em mm de papel) e depois Terminar esboço.",
   "Drawn outline": "Contorno desenhado",

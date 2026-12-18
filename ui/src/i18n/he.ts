@@ -14173,6 +14173,7 @@ export const HE: Record<string, string> = {
   "Frame round the sheet": "מסגרת סביב הגיליון",
   "Above the block (when no item draws it)": "מעל הטבלה (כשאף פריט אינו משרטט אותה)",
   "Logo or image…": "לוגו או תמונה…",
+  "Logo placed: drag it into position, then Finish sketch.": "הלוגו הונח: גרור אותו למקומו ואז לחץ על סיום סקיצה.",
   "Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.": "לחץ על שדה כדי להעתיק אותו, ואז הדבק אותו בטקסט (TEXT). כל גיליון ממלא אותו בערך שלו.",
   "Draw the title block in its box with the Draft tools (lengths in paper mm), then Finish sketch.": "שרטט את טבלת הכותרת בתיבתה עם כלי השרטוט (אורכים במ\"מ נייר), ואז סיים סקיצה.",
   "Drawn outline": "קו מתאר משורטט",
