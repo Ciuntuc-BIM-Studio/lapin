@@ -8250,6 +8250,7 @@ export const scenes = [
       t.expect(/double-click/.test(refused), `a built wall renamed by hand is refused (${refused})`);
       // A style kept in the project (stage 5): made in the dialog, chosen for the shell, in the Look step.
       await page.locator('[data-testid=shell-stack] [data-step=look]').click();
+      await page.locator('[data-testid=shell-style-advanced] summary').click();
       await page.locator('[data-testid=shell-styles-edit]').click();
       // The dialog reads the styles as it opens and shows the first one: the name typed once it has.
       await t.until(async () => { const f = page.locator('[data-testid=layout-style-name]'); await f.fill('Brick house'); await t.wait(300); return (await f.inputValue()) === 'Brick house'; }, 'the new style named');
@@ -8257,7 +8258,7 @@ export const scenes = [
       await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinLayoutStyle' && n.name === 'Brick house'), 'the style is saved in the project');
       await t.shot('shell-styles', { of: '[data-testid=layout-styles]', pad: 4 });
       await page.locator('[data-dialog=layoutStyles] .dialog-head button[aria-label=Close]').click();
-      await page.locator('[data-testid=shell-style-select]').selectOption('Brick house');
+      await page.locator('[data-style-card="Brick house"]').click();
       await t.until(async () => (await st()).spec?.style === 'Brick house', 'the shell takes the style');
       await page.locator('button[data-tip-tool="architecture.shell.done"]').click();
       await t.wait(1500);
@@ -8288,6 +8289,120 @@ export const scenes = [
       await page.locator('.ask-box .btn.primary').click();
       await t.until(async () => !(await t.nodes()).some((n) => n.type === 'IfcGroup' || n.props?.spaceLayout?.layout?.startsWith?.('shell:')), 'exploded: no group, nothing tied to the shell');
       t.expect((await t.nodes()).some((n) => n.type === 'LapinShell'), 'the shell stays in the project');
+    },
+  },
+  {
+    // Precision by temporary dimensions (docs/plan-shell-simple.md item 4, decision 3848): in Rooms a line selected shows its
+    // distances to the nearest axis, line or façade on each side; a value typed moves it exactly; the padlock makes the distance
+    // its reference, so it follows that line when it moves; in Shape a façade selected shows its own, and typed it is pushed.
+    id: 'shell-dims',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        const storey = s.read?.storeys[s.storey];
+        return { knife: s.knife, storeys: s.read?.storeys.length ?? 0, spec: s.spec,
+          knives: (storey?.knives ?? []).map((k) => ({ id: k.id, kind: k.kind, at: k.at, parent: k.parent ?? null, locked: !!k.locked })) };
+      });
+      const stroke = async (from, to) => {
+        const [a, b] = [await t.planPoint(...from), await t.planPoint(...to)];
+        await page.mouse.move(a[0], a[1]);
+        await page.mouse.down();
+        for (let i = 1; i <= 12; i++) await page.mouse.move(a[0] + (b[0] - a[0]) * i / 12, a[1] + (b[1] - a[1]) * i / 12);
+        await page.mouse.up();
+        await t.wait(500);
+      };
+      const select = async (x, y, id) => {
+        const [a] = [await t.planPoint(x, y)];
+        await page.mouse.click(a[0], a[1]);
+        await t.until(async () => (await st()).knife === id, `the line ${id} selected`);
+        await page.keyboard.press('Escape'); // the boundary menu closed; the line stays selected
+        await t.until(async () => await page.locator('[data-testid=shell-role-menu]').count() === 0, 'the menu closed');
+      };
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [4.5, 4.5] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).storeys >= 2, 'edit mode opens the new shell');
+      await t.fit();
+      await page.locator('[data-testid=shell-stack] [data-step=rooms]').click();
+      // Two lines north–south: the hall's at 2.40, the bath's at 3.90 (free, on the module).
+      await stroke([2.43, -0.8], [2.43, 9.8]);
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k1'), 'the hall\'s line');
+      await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ knife: null }));
+      await stroke([3.93, -0.8], [3.93, 9.8]);
+      await t.until(async () => (await st()).knives.some((k) => k.id === 'k2' && Math.abs(k.at - 3.9) < 1e-6), 'the bath\'s line');
+      await select(3.9, 2, 'k2');
+      // Its temporary dimensions: to the hall's line on one side, to the axis on the other; chosen for the user, nearest first.
+      const dim = (to) => page.locator(`[data-testid=shell-dims] [data-to="${to}"]`);
+      await t.until(async () => await dim('k1').count() === 1, 'a dimension to the hall\'s line');
+      t.expect(await page.locator('[data-testid=shell-dims] [data-ref=axis]').count() === 1, 'and one to the axis');
+      // Typed: 1.37 from the hall's line, exactly (not on the module).
+      await dim('k1').locator('[data-value-hit]').click();
+      await page.locator('[data-field=temp-dim]').fill('1370'); // the project's unit: mm
+      await page.keyboard.press('Enter');
+      await t.until(async () => Math.abs((await st()).knives.find((k) => k.id === 'k2')?.at - 3.77) < 1e-6, 'the line moved to 3.77, exactly');
+      // The padlock: 1.37 from the hall's line, kept for good.
+      await dim('k1').locator('[data-lock]').click();
+      await t.until(async () => (await st()).knives.find((k) => k.id === 'k2')?.parent === 'k1', 'the dimension made its reference');
+      await t.until(async () => await dim('k1').getAttribute('data-locked') === 'true', 'its padlock shut');
+      await t.shot('shell-dims', { of: '[data-testid=plan]', pad: 0 });
+      // The hall's line moved: the bath's follows it, 1.37 away.
+      await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ knife: null }));
+      await select(2.4, 7, 'k1');
+      await stroke([2.4, 7], [2.83, 7]);
+      await t.until(async () => Math.abs((await st()).knives.find((k) => k.id === 'k1')?.at - 2.8) < 1e-6, 'the hall\'s line dragged on the module');
+      await t.until(async () => Math.abs((await st()).knives.find((k) => k.id === 'k2')?.at - 4.17) < 1e-6, 'the bath\'s line followed it');
+      // A loop is refused, naming it: the hall's line made to follow the bath's.
+      await dim('k2').locator('[data-lock]').click().catch(() => undefined);
+      await t.until(async () => /k1 → k2 → k1/.test(await page.evaluate(async () => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState().message ?? '')) || (await st()).knives.find((k) => k.id === 'k1')?.parent !== 'k2', 'a loop is refused');
+      t.expect((await st()).knives.find((k) => k.id === 'k1')?.parent !== 'k2', 'the hall\'s line does not follow the bath\'s');
+      // Shape: a façade selected shows its distances; typed, it is pushed.
+      await page.locator('[data-testid=shell-stack] [data-step=shape]').click();
+      const { east, middle } = await page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        return { east: s.read?.storeys[s.storey]?.segments.find((x) => x.facing === 'E')?.id, middle: `ax.${s.read?.axes.x.find((a) => Math.abs(a.at - 6) < 1e-6)?.name}` };
+      });
+      await page.evaluate(async (id) => (await import('/src/modules/architecture/shell/tool.tsx')).useShell.setState({ selected: id }), east);
+      await t.until(async () => await page.locator(`[data-testid=shell-dims] [data-to="${middle}"]`).count() === 1, 'the east façade measured to the middle axis');
+      await page.locator(`[data-testid=shell-dims] [data-to="${middle}"] [data-value-hit]`).click();
+      await page.locator('[data-field=temp-dim]').fill('7000');
+      await page.keyboard.press('Enter');
+      await t.until(async () => {
+        const r = await page.evaluate(async () => { const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState(); return s.read?.storeys[s.storey]?.area ?? 0; });
+        return Math.abs(r - 117) < 1e-6;
+      }, 'the façade pushed out to 7.00 from the axis');
+    },
+  },
+  {
+    // The Look step's styles as cards (docs/plan-shell-simple.md item 7, decision 3849): Modern, Traditional and Brick with a
+    // picture drawn from their rules; one chosen, its three fields; a field changed saves the project's own copy of the style.
+    id: 'shell-style-cards',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const st = () => page.evaluate(async () => {
+        const s = (await import('/src/modules/architecture/shell/tool.tsx')).useShell.getState();
+        return { storeys: s.read?.storeys.length ?? 0, style: s.spec?.style ?? null };
+      });
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [4.5, 4.5] });
+      await t.tool('architecture.shell');
+      await t.until(async () => (await st()).storeys >= 2, 'edit mode opens the new shell');
+      await t.fit();
+      await page.locator('[data-testid=shell-stack] [data-step=look]').click();
+      await t.until(async () => await page.locator('[data-style-card]').count() >= 4, 'the styles as cards: Lapin\'s defaults, Modern, Traditional, Brick');
+      t.expect(await page.locator('[data-style-card="Traditional"] svg[data-roof=gable]').count() === 1, 'Traditional pictured with its gable roof');
+      t.expect(await page.locator('[data-style-card="Modern"] svg[data-roof=flat]').count() === 1, 'Modern with its flat roof');
+      await page.locator('[data-style-card="Traditional"]').click();
+      await t.until(async () => (await st()).style === 'Traditional', 'the shell takes Traditional');
+      await t.until(async () => await page.locator('[data-testid=shell-style-fields]').count() === 1, 'its three fields');
+      t.expect(Math.abs(Number(await page.locator('[data-testid=shell-style-wall]').inputValue()) - 0.435) < 1e-6, 'its walls 0.435 m');
+      // The roof changed on the card: the project's own copy of Traditional is saved, and wins.
+      await page.locator('[data-testid=shell-style-roof]').selectOption('hipped');
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinLayoutStyle' && n.name === 'Traditional'), 'the project\'s copy of Traditional saved');
+      await t.until(async () => await page.locator('[data-style-card="Traditional"] svg[data-roof=hipped]').count() === 1, 'its picture follows: hipped');
+      await t.shot('shell-style-cards', { of: '[data-testid=shell-style]', pad: 6 });
     },
   },
   {

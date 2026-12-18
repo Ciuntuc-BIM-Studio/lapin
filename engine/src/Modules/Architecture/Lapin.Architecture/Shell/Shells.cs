@@ -69,6 +69,16 @@ public static class Shells
             return new JsonObject { ["spec"] = next, ["read"] = ToJson(ShellModel.Read(q.Model, q.Services, shell, next), q.Model) };
         });
 
+        // A line's temporary dimensions ({id | spec, storeyId, knife | side}; decision 3848): to the nearest axis, knife or side on
+        // each side of it, its own reference among them: {dims: [{to, kind, name, side, at, value, parent, locked}]}.
+        r.Query("shellDims", (q, a) =>
+        {
+            var shell = Find(q.Model, (string?)a["id"] ?? (string?)a["name"], required: a["spec"] == null);
+            var read = ShellModel.Read(q.Model, q.Services, shell, a["spec"] as JsonObject);
+            var storeyId = (string?)a["storeyId"] ?? throw new CommandException("On which storey? storeyId.");
+            return new JsonObject { ["dims"] = ShellDims.ToJson(ShellDims.Of(read, storeyId, (string?)a["knife"], (string?)a["side"])) };
+        });
+
         // The space layout's text a shell makes ({id | spec}; stage 3, layout_from_shell): its axes, programme and each storey's
         // cells as a cut tree whose positions are the knives' references, the storeys it maps to the project's, the notebook's
         // values it names. {ok, text, storeys, inputs, message?}.
@@ -694,6 +704,16 @@ public static class Shells
     static JsonArray ChecksJson(ShellRead read, IModelView m)
     {
         var list = new List<LayoutCheck>(ShellRooms.Unassigned(read));
+        // Lines a reference puts off the 10 cm module (decision 3848): exact, listed as information only.
+        for (var i = 0; i < read.Storeys.Count; i++)
+        {
+            var s = read.Storeys[i];
+            var off = s.Knives.Where(k => k.Kind == "ref" && Math.Abs(ShellKnives.Snap(k.At, false) - k.At) > 1e-6).ToList();
+            if (off.Count > 0)
+                list.Add(new LayoutCheck($"off the module on {s.Storey.Name}", "offModule", true,
+                    $"On {s.Storey.Name}: {string.Join(", ", off.Select(k => $"{k.Id} ({k.Label}) at {k.At.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)}"))} off the 10 cm module, where their references put them (exact, as asked).",
+                    [], [ShellLayout.Label(i)], 0, "shell"));
+        }
         // An attic's areas by clear height (stage 7): said, with the limits counted (Lapin's indicative ones unless the user's).
         var (lo, hi) = ShellTops.Limits(read.Spec);
         string M(double v) => v.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
@@ -758,10 +778,12 @@ public static class Shells
         return new JsonObject
         {
             ["id"] = k.Id, ["dir"] = k.Dir.ToString(), ["at"] = Math.Round(k.At, 6), ["kind"] = k.Kind, ["axis"] = k.Axis,
-            ["offset"] = k.Kind is "offset" or "value" ? Math.Round(k.Offset, 6) : null, ["value"] = k.Value, ["ref"] = k.Ref, ["label"] = k.Label,
+            ["offset"] = k.Kind is "offset" or "value" or "ref" ? Math.Round(k.Offset, 6) : null, ["value"] = k.Value, ["ref"] = k.Ref, ["label"] = k.Label,
             ["auto"] = k.Auto, ["every"] = k.Every, ["from"] = Math.Round(from, 6), ["to"] = Math.Round(to, 6), ["fromKnife"] = k.FromKnife, ["toKnife"] = k.ToKnife,
             ["a"] = k.Dir == 'x' ? P(new Vec2(k.At, from)) : P(new Vec2(from, k.At)),
             ["b"] = k.Dir == 'x' ? P(new Vec2(k.At, to)) : P(new Vec2(to, k.At)),
+            // What it is placed from and where that lies here (decision 3848), and whether the padlock keeps it.
+            ["parent"] = k.Auto ? null : k.Parent, ["parentAt"] = k.Auto || k.ParentAt is not { } pa ? null : Math.Round(pa, 6), ["locked"] = !k.Auto && (k.Locked || k.Kind == "ref"),
         };
     }
 

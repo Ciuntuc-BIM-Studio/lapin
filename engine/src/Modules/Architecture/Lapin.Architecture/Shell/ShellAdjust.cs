@@ -32,7 +32,7 @@ public static class ShellAdjust
                 var id = (string?)k["id"];
                 for (var i = 0; i < read.Storeys.Count; i++)
                 {
-                    if (read.Storeys[i].Knives.FirstOrDefault(x => x.Id == id) is not { } knife || knife.Kind is "axis" or "value") continue;
+                    if (read.Storeys[i].Knives.FirstOrDefault(x => x.Id == id) is not { } knife || knife.Kind is "axis" or "value" or "ref" || knife.Locked) continue;
                     var label = ShellLayout.Label(i);
                     var mv = r.Moved.FirstOrDefault(x => x.Storey == label && x.Dir == knife.Dir && Math.Abs(x.From - knife.At) < 1e-4);
                     if (mv == null) continue;
@@ -95,7 +95,7 @@ public static class ShellAdjust
                 if (locked.Any(l => Math.Abs(a.GetValueOrDefault(l) - start.GetValueOrDefault(l)) > 1e-6)) return null;
                 return targets.Where(t => a.ContainsKey(t.Key)).Sum(t => Math.Pow((a[t.Key] - t.Value) / t.Value, 2));
             }
-            var movable = knives.Where(k => !k.Auto && k.Dir != 'd' && k.Kind is "free" or "offset" && !moved.Contains(k.Id)).ToList();
+            var movable = knives.Where(k => !k.Auto && k.Dir != 'd' && k.Kind is "free" or "offset" && !k.Locked && !moved.Contains(k.Id)).ToList();
             if (movable.Count == 0) continue;
             // A knife put at a position: a free one's at, an offset one's offset.
             static void Put(JsonObject spec, ShellKnife k, double at)

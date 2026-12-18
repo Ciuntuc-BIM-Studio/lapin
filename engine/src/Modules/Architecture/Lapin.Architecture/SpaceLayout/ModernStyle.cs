@@ -21,6 +21,9 @@ public static class ModernStyle
     /// <summary>Anthracite (RAL 7016-like) frames, the glass as Lapin's, an oak entrance leaf.</summary>
     const string Anthracite = "#383e42", Glass = "#9cc8e8", Oak = "#a47148";
 
+    /// <summary>Its frames' colour, as its card shows it (its types carry it; its rules have no <c>frame</c>, so its build is as before).</summary>
+    public const string Frame = Anthracite;
+
     public static JsonObject Rules() => new()
     {
         ["types"] = new JsonObject

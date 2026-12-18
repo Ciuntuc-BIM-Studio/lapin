@@ -23,7 +23,6 @@ import { addGroupKind } from '../../../platform/groups';
 import { useUi } from '../../../app/store';
 import { t } from '../../../i18n';
 import { createPreview, type Preview, type PreviewStatus } from './preview';
-import { layoutStyles, StylesDialog, type LayoutStyle } from './StylesDialog';
 import { followAction, readShow, showAction, storeyIndex, type ShowRequest } from './show';
 import { notify } from '../../../app/store';
 import { refreshRibbon } from '../../../platform/ribbonTick';
@@ -31,8 +30,10 @@ import { hasPartEditor, openPartEditor } from '../../../platform/partEditorBridg
 import { ROLE_STYLE } from '../spaceLayout/read';
 import { ROLE_LABELS } from '../spaceLayout/LayoutPanel';
 import { diagonalDrop, diagonalGrip, partAt, partEnds, pushOp, recordDraft, redoDraft, ROLE_MENU, roleMenuCurrent, roleMenuOp, sideParts, splitAt, undoDraft, WALL_KINDS, type DiagonalGrip, type DraftHistory, type RoleMenuItem, type WallKind } from './edit';
-import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, knifeDimension, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
+import { bandsLine, changed, FUNCTIONS, inheritance, knifeAt, roomColour, knifeDrop, knifeFromStroke, pushTo, SHELL_CLASS, shellGroupShell, shellOf, STACK, stepOf, type ShellKnife, type ShellRead, type ShellSegment, type ShellSpec, type StackStep } from './read';
 import { areaOf, areaOfCells, fitLabel, giveOps, joinOps, labelLines, layoutLabel, nameOps, OUTDOOR_USE, roomLabels, roomsGesture, spanAt, STAIR_USE, targetMet, unnamedAreas, useOfRoom } from './rooms';
+import { ShellDims } from './ShellDims';
+import { StyleCards } from './StyleCards';
 import { checksCount, COMPASS, NEED_RELATIONS, needLine, needRows, needSentence, otherChecks, shownCheck, type NeedRelation } from './checks';
 
 const SCOPE = 'Shell';
@@ -519,7 +520,7 @@ export function ShellPanel() {
         ))}
       </div>
       {storey && st.step === 'rooms' && <RoomsPanel />}
-      {st.step === 'look' && <><StylePanel /><RoofPanel /></>}
+      {st.step === 'look' && <><StyleCards spec={st.spec} op={shellOp} /><RoofPanel /></>}
       {storey && st.step === 'shape' && <>
         <p className="small" data-testid="shell-inheritance">
           {inh.kind === 'own' ? t('Edits of its own') : inh.kind === 'below' && inh.from ? `${t('As below')} (${inh.from})` : inh.kind === 'below' ? t('As below') : t('The body as cut')}
@@ -1002,29 +1003,6 @@ function RoofPanel() {
   );
 }
 
-/** The Style step: the project's style the shell builds with, and the dialog that edits the styles. */
-function StylePanel() {
-  const st = useShell();
-  const nodes = useSession((s) => s.nodes);
-  const [styles, setStyles] = useState<LayoutStyle[]>([]);
-  const [open, setOpen] = useState(false);
-  useEffect(() => { void layoutStyles().then(setStyles); }, [nodes]);
-  const current = (st.spec?.style as string | undefined) ?? '';
-  return (
-    <div className="shell-style" data-testid="shell-style">
-      <p className="muted small">{t('A style is a set of build rules kept in the project: wall types by role, the slab, doors and windows, the stair, the roof. The shell\'s own rules win over it.')}</p>
-      <label className="row small"><span className="grow">{t('Style')}</span>
-        <select className="input small" value={current} onChange={(e) => void shellOp({ op: 'style', style: e.target.value || null })} data-testid="shell-style-select">
-          <option value="">{t('None (Lapin\'s defaults)')}</option>
-          {styles.map((x) => <option key={x.id} value={x.name} data-no-i18n>{x.builtIn ? `${x.name} (${t('built-in')})` : x.name}</option>)}
-        </select>
-      </label>
-      <button type="button" className="btn small" onClick={() => setOpen(true)} data-testid="shell-styles-edit"><Palette size={12} />{t('Edit styles…')}</button>
-      {open && <StylesDialog initial={current || null} onClose={() => setOpen(false)} />}
-    </div>
-  );
-}
-
 /** Adjust's proposal: the knives it moves, kept as the draft or dropped. */
 function AdjustProposal() {
   const p = useShell((s) => s.proposal)!;
@@ -1346,20 +1324,10 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     );
   });
   const sel = (s.knives ?? []).find((k) => k.id === st.knife);
-  let dim: React.ReactNode = null;
-  if (sel && roomsStep) {
-    const d = knifeDimension(sel, read.axes);
-    if (d) {
-      // Drawn just outside the footprint, at the knife's start.
-      const off = 0.8;
-      const [a, b]: [[number, number], [number, number]] = sel.dir === 'x' ? [[d.from, by0 - off], [d.to, by0 - off]] : [[bx0 - off, d.from], [bx0 - off, d.to]];
-      const mid = toScreen({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 });
-      dim = <g data-testid="shell-knife-dim" className={`shell-dim${d.bound ? ' bound' : ''}`}>
-        <line {...line(a, b)} className="shell-dim-line" />
-        <text x={mid.x} y={mid.y - 4} textAnchor="middle" className="shell-dim-text" data-no-i18n>{d.text}</text>
-      </g>;
-    }
-  }
+  // The line selected (Rooms) or the façade (Shape): its temporary dimensions with their padlocks (decision 3848, ShellDims.tsx).
+  const dimSide = st.step === 'shape' && !drag ? s.segments.find((x) => x.id === st.selected) ?? null : null;
+  const dim = !kdrag && ((sel && roomsStep) || dimSide)
+    ? <ShellDims storey={s} read={read} knife={roomsStep ? sel : null} side={dimSide} op={shellOp} toScreen={toScreen} scale={scale} /> : null;
   let kpreview: React.ReactNode = null;
   const gesture = kdrag?.kind === 'draw' && kdrag.pts && Math.hypot(kdrag.p.x - kdrag.p0.x, kdrag.p.y - kdrag.p0.y) > 6 * px ? roomsGesture(s, kdrag.pts, read.axes, reach, min) : null;
   if (gesture?.kind === 'join') {
