@@ -69,7 +69,7 @@ Before this version, picking a face made a new plane at every click. **Manage �
 
 What is drawn on a reference plane moves with it: move or turn the plane (its Properties, the gizmo) and its lines and the Studio solids sketched on it go too. A plane made on an element's face (by the auto work plane, **CPLANE Face**, **Pick a face** or **Sketch on face**) is **hosted** by that face: move or turn the wall, or make it thicker, and the plane follows its face, with everything on it, in the same undo step. If the face is gone (the wall deleted), the plane stays where it was and the solids on it say so.
 
-Properties shows it in one row, for a drafted shape, a solid, a plane and an element linked to an axis or a plane: **Hosted on** *Wall 1, right face*, with two buttons.
+Properties shows it in one row, for a drafted shape, a solid, a plane and an element linked to an axis or a plane: **Hosted on** *Brick wall 285, south face* (the plane it is drawn on), with two buttons.
 
 - **Let go** (the command **DISSOCIATE**, or **LetGo**): it stays exactly where it is and stops following. Shapes and solids go onto a free plane of their own (not listed among the reference planes); a solid takes its whole sketch with it, its holes too. A plane let go stops following its face; an element is unlinked.
 - **Host on…** (the command **REHOST**, or **HostOn**): click a flat face in the 3D view, or type a reference plane's name or number. What lies on that plane (within 1 mm, turned less than 0.1°) is hosted on it and follows it from then on. Further off, Lapin says how far and leaves it; type **P** (**Project**) at the prompt first and it is moved onto the plane along its normal.
