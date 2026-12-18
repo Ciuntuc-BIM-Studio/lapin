@@ -12,6 +12,14 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "経路を延長",
+  "Next point [Arc/Undo], Enter to finish": "次の点 [円弧/元に戻す]、Enter で終了",
+  "Next point of the arc [Line/Undo], Enter to finish": "円弧の次の点 [直線/元に戻す]、Enter で終了",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "経路を延長 · A 円弧、L 直線 · U 最後の点を取り消し · Enter で終了 · Esc で新しい点を破棄",
+  "Click near the end to continue from": "延長する端の近くをクリック",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "先に手すり、設備ルート、通路または道路を選択し、端から延長してください。",
+  "Continue to where? One point at least.": "どこまで延長しますか？ 少なくとも 1 点。",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "最も近いものに戻す",
   "Drag: measure to another element or grid axis": "ドラッグ：別の要素または通り芯まで測る",

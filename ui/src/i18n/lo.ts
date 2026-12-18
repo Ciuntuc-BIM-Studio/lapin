@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "ສືບຕໍ່ເສັ້ນທາງ",
+  "Next point [Arc/Undo], Enter to finish": "ຈຸດຕໍ່ໄປ [ໂຄ້ງ/ຍົກເລີກ], Enter ເພື່ອສຳເລັດ",
+  "Next point of the arc [Line/Undo], Enter to finish": "ຈຸດຕໍ່ໄປຂອງເສັ້ນໂຄ້ງ [ເສັ້ນ/ຍົກເລີກ], Enter ເພື່ອສຳເລັດ",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "ສືບຕໍ່ເສັ້ນທາງ · A ເສັ້ນໂຄ້ງ, L ເສັ້ນຊື່ · U ເອົາຈຸດສຸດທ້າຍອອກ · Enter ສຳເລັດ · Esc ຖິ້ມຈຸດໃໝ່",
+  "Click near the end to continue from": "ຄລິກໃກ້ປາຍທີ່ຈະສືບຕໍ່",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "ເລືອກຮາວກັ້ນ, ສາຍ MEP, ທາງຍ່າງ ຫຼື ຖະໜົນກ່ອນ, ແລ້ວສືບຕໍ່ຈາກປາຍ.",
+  "Continue to where? One point at least.": "ສືບຕໍ່ໄປໃສ? ຢ່າງໜ້ອຍໜຶ່ງຈຸດ.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "ກັບໄປຫາອັນທີ່ໃກ້ທີ່ສຸດ",
   "Drag: measure to another element or grid axis": "ລາກ: ວັດແທກຫາອົງປະກອບອື່ນ ຫຼື ແກນຕາໜ່າງ",

@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "Fortsæt forløb",
+  "Next point [Arc/Undo], Enter to finish": "Næste punkt [Bue/Fortryd], Enter for at afslutte",
+  "Next point of the arc [Line/Undo], Enter to finish": "Buens næste punkt [Linje/Fortryd], Enter for at afslutte",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "Fortsæt forløb · A buer, L linjer · U fjerner sidste punkt · Enter afslutter · Esc kasserer de nye punkter",
+  "Click near the end to continue from": "Klik nær den ende, der fortsættes fra",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "Vælg først et rækværk, en installationsføring, en sti eller en vej, og fortsæt den derefter fra en ende.",
+  "Continue to where? One point at least.": "Fortsæt hvortil? Mindst ét punkt.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "Tilbage til nærmeste",
   "Drag: measure to another element or grid axis": "Træk: mål til et andet element eller en gitterakse",

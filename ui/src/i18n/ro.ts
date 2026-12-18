@@ -1,6 +1,14 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "Continuă traseul",
+  "Next point [Arc/Undo], Enter to finish": "Punctul următor [Arc/Anulează], Enter pentru a termina",
+  "Next point of the arc [Line/Undo], Enter to finish": "Punctul următor al arcului [Linie/Anulează], Enter pentru a termina",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "Continuă traseul · A arce, L linii · U retrage ultimul punct · Enter termină · Esc renunță la punctele noi",
+  "Click near the end to continue from": "Dă clic lângă capătul de la care continui",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "Selectează întâi o balustradă, un traseu MEP, o alee sau un drum, apoi continuă-l de la un capăt.",
+  "Continue to where? One point at least.": "Continui până unde? Cel puțin un punct.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "Înapoi la cel mai apropiat",
   "Drag: measure to another element or grid axis": "Trage: măsoară până la alt element sau ax",

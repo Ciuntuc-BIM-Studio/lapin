@@ -17,6 +17,14 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "המשך מסלול",
+  "Next point [Arc/Undo], Enter to finish": "הנקודה הבאה [קשת/בטל], Enter לסיום",
+  "Next point of the arc [Line/Undo], Enter to finish": "הנקודה הבאה של הקשת [קו/בטל], Enter לסיום",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "המשך מסלול · A קשתות, L קווים · U מבטל את הנקודה האחרונה · Enter מסיים · Esc משליך את הנקודות החדשות",
+  "Click near the end to continue from": "לחץ ליד הקצה שממנו להמשיך",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "בחר תחילה מעקה, תוואי מערכות, שביל או כביש, ואז המשך אותו מקצה.",
+  "Continue to where? One point at least.": "להמשיך עד לאן? לפחות נקודה אחת.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "חזרה לקרוב ביותר",
   "Drag: measure to another element or grid axis": "גרור: מדוד עד אלמנט אחר או ציר רשת",

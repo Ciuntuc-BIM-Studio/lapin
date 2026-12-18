@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "延续路径",
+  "Next point [Arc/Undo], Enter to finish": "下一点 [圆弧/撤销]，回车结束",
+  "Next point of the arc [Line/Undo], Enter to finish": "圆弧的下一点 [直线/撤销]，回车结束",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "延续路径 · A 圆弧，L 直线 · U 撤回最后一点 · 回车结束 · Esc 放弃新点",
+  "Click near the end to continue from": "在要延续的端点附近单击",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "请先选择栏杆、机电管线、小路或道路，再从其端点延续。",
+  "Continue to where? One point at least.": "延续到哪里？至少一个点。",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "回到最近的",
   "Drag: measure to another element or grid axis": "拖动：测量到另一个构件或轴网轴线",

@@ -11,6 +11,14 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "Tęsti trasą",
+  "Next point [Arc/Undo], Enter to finish": "Kitas taškas [Lankas/Atšaukti], Enter – baigti",
+  "Next point of the arc [Line/Undo], Enter to finish": "Kitas lanko taškas [Linija/Atšaukti], Enter – baigti",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "Tęsti trasą · A lankai, L linijos · U atšaukia paskutinį tašką · Enter baigia · Esc atmeta naujus taškus",
+  "Click near the end to continue from": "Spustelėkite prie galo, nuo kurio tęsti",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "Pirmiausia pažymėkite turėklą, inžinerinių sistemų trasą, taką ar kelią, tada tęskite jį nuo galo.",
+  "Continue to where? One point at least.": "Tęsti iki kur? Bent vienas taškas.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "Grįžti prie artimiausio",
   "Drag: measure to another element or grid axis": "Vilkite: matuoti iki kito elemento ar tinklelio ašies",

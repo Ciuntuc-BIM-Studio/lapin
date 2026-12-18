@@ -1,6 +1,14 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "Fortsätt dragning",
+  "Next point [Arc/Undo], Enter to finish": "Nästa punkt [Båge/Ångra], Enter för att avsluta",
+  "Next point of the arc [Line/Undo], Enter to finish": "Bågens nästa punkt [Linje/Ångra], Enter för att avsluta",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "Fortsätt dragning · A bågar, L linjer · U tar bort sista punkten · Enter avslutar · Esc kastar de nya punkterna",
+  "Click near the end to continue from": "Klicka nära änden att fortsätta från",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "Markera först ett räcke, en installationsdragning, en gång eller en väg och fortsätt den sedan från en ände.",
+  "Continue to where? One point at least.": "Fortsätt vart? Minst en punkt.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "Tillbaka till närmaste",
   "Drag: measure to another element or grid axis": "Dra: mät till ett annat element eller en rutnätsaxel",

@@ -1,6 +1,14 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "ต่อเส้นทาง",
+  "Next point [Arc/Undo], Enter to finish": "จุดถัดไป [โค้ง/เลิกทำ], Enter เพื่อจบ",
+  "Next point of the arc [Line/Undo], Enter to finish": "จุดถัดไปของส่วนโค้ง [เส้นตรง/เลิกทำ], Enter เพื่อจบ",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "ต่อเส้นทาง · A ส่วนโค้ง, L เส้นตรง · U ถอนจุดสุดท้าย · Enter จบ · Esc ทิ้งจุดใหม่",
+  "Click near the end to continue from": "คลิกใกล้ปลายที่จะต่อ",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "เลือกราวกันตก แนวงานระบบ ทางเดิน หรือถนนก่อน แล้วต่อจากปลาย.",
+  "Continue to where? One point at least.": "ต่อไปถึงไหน? อย่างน้อยหนึ่งจุด.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "กลับไปที่ใกล้ที่สุด",
   "Drag: measure to another element or grid axis": "ลาก: วัดไปยังองค์ประกอบอื่นหรือแกนกริด",

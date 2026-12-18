@@ -3,6 +3,14 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "Продовжити трасу",
+  "Next point [Arc/Undo], Enter to finish": "Наступна точка [Дуга/Скасувати], Enter для завершення",
+  "Next point of the arc [Line/Undo], Enter to finish": "Наступна точка дуги [Лінія/Скасувати], Enter для завершення",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "Продовжити трасу · A дуги, L лінії · U прибирає останню точку · Enter завершує · Esc відкидає нові точки",
+  "Click near the end to continue from": "Клацніть біля кінця, від якого продовжити",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "Спершу виберіть огородження, трасу інженерних мереж, доріжку або дорогу, потім продовжте її від кінця.",
+  "Continue to where? One point at least.": "Продовжити докуди? Щонайменше одна точка.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "Повернути до найближчого",
   "Drag: measure to another element or grid axis": "Перетягніть: розмір до іншого елемента або осі сітки",

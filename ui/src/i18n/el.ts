@@ -1,6 +1,14 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Continue path from an element's end (forum topic 421, item 7).
+  "Continue path": "Συνέχιση διαδρομής",
+  "Next point [Arc/Undo], Enter to finish": "Επόμενο σημείο [Τόξο/Αναίρεση], Enter για τέλος",
+  "Next point of the arc [Line/Undo], Enter to finish": "Επόμενο σημείο του τόξου [Γραμμή/Αναίρεση], Enter για τέλος",
+  "Continue path · A arcs, L lines · U takes back the last point · Enter finishes · Esc drops the new points": "Συνέχιση διαδρομής · A τόξα, L γραμμές · U αφαιρεί το τελευταίο σημείο · Enter τελειώνει · Esc απορρίπτει τα νέα σημεία",
+  "Click near the end to continue from": "Κάντε κλικ κοντά στο άκρο από όπου συνεχίζει",
+  "Select a railing, an MEP run, a path or a road first, then continue it from an end.": "Επιλέξτε πρώτα ένα κιγκλίδωμα, μια όδευση Η/Μ, ένα μονοπάτι ή έναν δρόμο και μετά συνεχίστε το από ένα άκρο.",
+  "Continue to where? One point at least.": "Συνέχιση ως πού; Τουλάχιστον ένα σημείο.",
   // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
   "Back to nearest": "Επιστροφή στο πλησιέστερο",
   "Drag: measure to another element or grid axis": "Σύρετε: μέτρηση ως άλλο στοιχείο ή άξονα κανάβου",
