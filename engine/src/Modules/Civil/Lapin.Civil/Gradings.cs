@@ -80,6 +80,12 @@ public static class Gradings
     public static readonly string[] PathSides = ["left", "right", "deck"];
 
     /// <summary>
+    /// What can be graded into its terrain by its sides and top (<c>civil.gradeRoad</c>, an edge's <c>side</c>): a path or a road, and
+    /// a corridor a module adds (a track, laid by its subgrade: <see cref="ICorridorKind.GroundLine"/>).
+    /// </summary>
+    public static bool Gradable(Entity x) => x.Class == IfcClass.Pavement || CorridorKinds.Of(x) != null;
+
+    /// <summary>
     /// A path's side as a line in space (its top's outer edge), or its whole top as a closed ring (its left edge on, across its end, its
     /// right edge back, across its start) with the lines of its top inside; null when its top cannot be laid along it.
     /// </summary>
@@ -142,7 +148,7 @@ public static class Gradings
             if ((string?)a["id"] is { Length: > 0 } id)
             {
                 if (m.Get(id) is not { } x) { problems.Add($"{name}: what it followed is gone."); continue; }
-                if ((string?)a["side"] is { } side && x.Class == IfcClass.Pavement)
+                if ((string?)a["side"] is { } side && Gradable(x))
                 {
                     if (PathSide(m, x, side) is not { } ps) { problems.Add($"{name}: the top of {x.Name} cannot be laid along it (its sections change shape)."); continue; }
                     raw.Add((new EdgeLine(ps.Points, ps.Closed, id, $"{name} ({x.Name})") { Inner = ps.Inner }, a));
@@ -1146,7 +1152,7 @@ public static class Gradings
                 var e = new JsonObject { ["id"] = id };
                 if ((string?)a["side"] is { } side)
                 {
-                    if (x.Class != IfcClass.Pavement || !PathSides.Contains(side)) throw new CommandException("An edge's side is a path's left, right or deck (its whole top).");
+                    if (!Gradable(x) || !PathSides.Contains(side)) throw new CommandException("An edge's side is a path's, road's or track's left, right or deck (its whole top).");
                     e["side"] = side;
                 }
                 foreach (var k in new[] { "from", "to" }) if (Vec(a[k]) is { } p) e[k] = new JsonArray(p.X, p.Y);
@@ -1278,12 +1284,13 @@ public static class Gradings
 
         // A path or road graded into its terrain on its own (GitHub #82, decision 1344): its top laid into the ground (a patch on its
         // whole top, the ground passing through its carriageway, crown and kerbs) and a slope from each edge down or up to the
-        // ground, at 1 : cutSlope in cut and 1 : fillSlope in fill; all three follow the path as it changes. {id, cutSlope?,
-        // fillSlope?, maxWidth?, sides?: both | left | right}. One undo step.
+        // ground, at 1 : cutSlope in cut and 1 : fillSlope in fill; all three follow the path as it changes. A track (a corridor
+        // kind, decision 3883) the same way by its subgrade: its embankment or cutting, the ground trimmed under it.
+        // {id, cutSlope?, fillSlope?, maxWidth?, sides?: both | left | right}. One undo step.
         r.Command("gradeRoad", "Grade road", (ctx, a) =>
         {
             var m = ctx.Model;
-            var road = m.Get((string?)a["id"] ?? "") is { Class: IfcClass.Pavement } p ? p : throw new CommandException("Pick a path or a road to grade.");
+            var road = m.Get((string?)a["id"] ?? "") is { } p && Gradable(p) ? p : throw new CommandException("Pick a path, a road or a track to grade.");
             if (Following(m, road.Id).Any()) throw new CommandException($"{road.Name} is graded already: change its slopes in their properties, or delete them first.");
             var terrain = Corridors.TerrainEntity(m, road) ?? throw new CommandException("No terrain: a road is graded into one, so make the terrain first.");
             if (Corridors.TopLines(m, road) == null) throw new CommandException($"The top of {road.Name} cannot be laid along it (its sections change shape).");

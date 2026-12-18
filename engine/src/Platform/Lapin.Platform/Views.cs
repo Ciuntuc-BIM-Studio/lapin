@@ -805,7 +805,7 @@ public static class Views
                 // A roof seen from above: what lies on top (the covering, gutters, roof windows), drawn where seen; its framing
                 // under the covering is drawn only where the view hides the covering (a roof framing plan, docs/plan-roof-drawings.md, stage 2).
                 if (fromAbove && PlanRoofs.Framing(p.Key) && !framingSeen) continue;
-                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || fromBelow || inRange && !heldSymbol) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || fromBelow || inRange && !heldSymbol) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300 });
+                if ((Cut(p, wholeFinish) ? ViewStyles.Draws(m, style, e.Id, p.Key, bandCache) && PartShown(e, p.Key) : PartShown(e, p.Key, cut: false)) && Detailed(e, p)) parts.Add(new DrawPart(p.Solid, e.Id, e.Class, p.Key, MaterialOf(e, p), CutInPlan: stored || p.CutInPlan && (!p.CutInPlanWithLayers || style.Layers == "all") || fromAbove || fromBelow || inRange && !heldSymbol) { BySilhouette = bySilhouette, Smooth = smooth || p.Smooth || SmoothBodies.Is(p.Solid), NoHidden = (fromAbove || fromBelow || inRange && !heldSymbol) && !stored || plan && p.CutInPlanWithLayers, Covers = p.CoversInPlan && building >= PlanDetail.Lod300, CutBand = plan ? null : p.CutBand });
             }
             if (bySilhouette && silhouettes != null)
                 foreach (var sh in g.Silhouettes!)
@@ -1055,6 +1055,32 @@ public static class Views
         public ViewDrawing? Generated { get; init; }
         /// <summary>What the drawing shows of its materials: the one seen at a point, those its cuts and seen faces show (forum topic 255).</summary>
         public SeenSurfaces? Seen { get; init; }
+        /// <summary>
+        /// What the view is framed on when opened or fitted (decision 3882): the model drawn and the annotations near it,
+        /// a level far under a section of a track or a road left out (<see cref="Bounds"/> still holds everything); null: the bounds.
+        /// </summary>
+        public (Vec2 Min, Vec2 Max)? Fit { get; init; }
+    }
+
+    /// <summary>
+    /// The model drawn and the annotations that lie near it (within a tenth of its size and a metre): a section's levels, its
+    /// dimensions and tags, not a level ten metres under the ground the section cuts. Null without a model drawn.
+    /// </summary>
+    static (Vec2 Min, Vec2 Max)? FitOf((Vec2 Min, Vec2 Max)? model, IEnumerable<ViewMark> marks)
+    {
+        if (model is not var (lo, hi)) return null;
+        var grow = 0.1 * Math.Max(hi.X - lo.X, hi.Y - lo.Y) + 1;
+        var (g0, g1) = (new Vec2(lo.X - grow, lo.Y - grow), new Vec2(hi.X + grow, hi.Y + grow));
+        var (min, max) = (lo, hi);
+        foreach (var mk in marks)
+        {
+            var pts = mk.Lines.SelectMany(l => new[] { l.A, l.B }).Concat(mk.Texts.Select(t => t.Item1.At)).ToList();
+            if (pts.Count == 0) continue;
+            var (m0, m1) = (new Vec2(pts.Min(p => p.X), pts.Min(p => p.Y)), new Vec2(pts.Max(p => p.X), pts.Max(p => p.Y)));
+            if (m1.X < g0.X || m0.X > g1.X || m1.Y < g0.Y || m0.Y > g1.Y) continue;
+            (min, max) = (new Vec2(Math.Min(min.X, m0.X), Math.Min(min.Y, m0.Y)), new Vec2(Math.Max(max.X, m1.X), Math.Max(max.Y, m1.Y)));
+        }
+        return (min, max);
     }
 
     /// <summary>
@@ -1487,6 +1513,7 @@ public static class Views
             Window = spec.Span is { } sp && spec.Rise is { } rs ? (new Vec2(sp.Min, rs.Min), new Vec2(sp.Max, rs.Max)) : null,
             Generated = drawing,
             Seen = seenSurfaces,
+            Fit = !paper && crop == null && spec.Kind is "section" or "elevation" ? FitOf(drawing.Bounds, marks) : null,
         };
     }
 
@@ -1534,6 +1561,7 @@ public static class Views
             }).ToArray()),
         };
         if (r.Bounds is { } b) o["bounds"] = new JsonArray(b.Min.X, b.Min.Y, b.Max.X, b.Max.Y);
+        if (r.Fit is { } fb && fb != r.Bounds) o["fit"] = new JsonArray(fb.Min.X, fb.Min.Y, fb.Max.X, fb.Max.Y);
         if (r.Kind == "plan") o["problems"] = new JsonArray(r.RangeProblems.Select(x => (JsonNode)x).ToArray());
         if (r.LineworkOrphans is { Count: > 0 } lo) o["lineworkOrphans"] = new JsonArray(lo.Select(x => (JsonNode)x).ToArray());
         // Where the drawing lies in the model: a drawing point (x, y) is origin + right·x + up·y; dir looks into the scene (the 3D view's section box).

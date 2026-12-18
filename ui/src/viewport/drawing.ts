@@ -105,6 +105,8 @@ export interface DrawingDto {
   units?: string;
   pens: PenDto[];
   bounds?: [number, number, number, number];
+  /** What a section or an elevation is framed on when opened or fitted: the model and the annotations near it (a level far under a track's section left out); none: `bounds`. */
+  fit?: [number, number, number, number];
   problem?: string;
   /** Annotations a click selects: their entity, segments and snap points. */
   marks?: { id: string; segments: number[]; snaps?: number[]; data?: Record<string, unknown>; hit?: { solid: boolean; loops: number[][] } }[];

@@ -13194,6 +13194,8 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "efectele seismice × 1/(1 − θ) acolo (sau ordinul doi).",
   'a second-order analysis is needed there.': "acolo este nevoie de o analiză de ordinul doi.",
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Pământ desenat în secțiuni (0: tot)",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} găsit.`],

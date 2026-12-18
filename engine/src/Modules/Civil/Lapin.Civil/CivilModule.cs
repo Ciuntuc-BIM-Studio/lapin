@@ -25,6 +25,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             new("interval", "Contour interval", "length", Min: 0.05),
             new("majorEvery", "Major contour every", "number", Min: 1, Max: 100),
             new("depth", "Depth below the lowest point", "length", Min: 0.1),
+            new("sectionBand", "Earth drawn in sections (0: all)", "length", Min: 0),
             new("analysis", "Analysis", "choice", Choices: Analysis.Kinds),
         ], Terrains.Color));
         r.Class(new(IfcClass.EarthworksCut, "Earthwork",

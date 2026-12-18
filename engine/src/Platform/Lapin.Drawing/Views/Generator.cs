@@ -27,6 +27,11 @@ public sealed record DrawPart(Solid Solid, string Element, string Class, string?
     /// decision 1640): the bodies' lines seen in its footprint (in its cut, where the plan cuts it) are not drawn (<see cref="Generator"/>'s Covered).
     /// </summary>
     public bool Covers { get; init; }
+    /// <summary>
+    /// A section or an elevation draws its cut only as a band this deep (m) under its top: the ground's line and the earth under it
+    /// (a terrain's body, <c>GeometryPart.CutBand</c>), the band's bottom without a line. Null: its cut whole. Plans ignore it.
+    /// </summary>
+    public double? CutBand { get; init; }
 }
 
 /// <summary>One stroke of a silhouette, in its own (across, up) metres from the figure's foot: a closed contour or an open line.</summary>
@@ -238,6 +243,15 @@ public static class Generator
         foreach (var a in areas)
         {
             var p = primary[a.Owner];
+            // The ground in a section (decision 3882): its line and a band of earth under it, not its whole body.
+            if (!plan && p.CutBand is { } depth && depth > 0)
+            {
+                if (Band(a.Loops, depth) is not { } band) continue;
+                areaOwner.Add(a.Owner);
+                cuts.Add(new DPolygon(band.Loops, p.Element, p.Class, p.Key, p.Material));
+                foreach (var (la, lb) in band.Lines) lines.Add(new DLine(la, lb, LineRole.Cut, p.Element, p.Class));
+                continue;
+            }
             areaOwner.Add(a.Owner);
             cuts.Add(new DPolygon(a.Loops, p.Element, p.Class, p.Key, p.Material));
             foreach (var loop in a.Loops)
@@ -550,6 +564,66 @@ public static class Generator
         foreach (var s in seen) { var p = primary[s.Owner]; lines.Add(new DLine(F(s.A), F(s.B), LineRole.Projection, p.Element, p.Class)); }
         foreach (var s in behind) { var p = primary[s.Owner]; if (!p.NoHidden) lines.Add(new DLine(F(s.A), F(s.B), LineRole.Hidden, p.Element, p.Class)); }
         return new ViewDrawing(cuts, lines);
+    }
+
+    /// <summary>
+    /// A cut area (even-odd loops, view metres, up the view's y) kept only within <paramref name="depth"/> under its boundary above
+    /// each point: the area less itself moved down by the depth (the ground's band under its line, however the line rises and falls
+    /// or steps at a platform's cut). Its loops, and the sides to draw as cut lines: those of the area itself (its top, its ends),
+    /// not the band's bottom. Null when nothing is left.
+    /// </summary>
+    public static (List<Vec2[]> Loops, List<(Vec2 A, Vec2 B)> Lines)? Band(IReadOnlyList<Vec2[]> loops, double depth)
+    {
+        var segs = new List<RegionBooleans.Seg>();
+        var down = new Vec2(0, -depth);
+        // The area's own sides first: where the moved copy's side lies on one of them (an end standing upright), the area's tag holds.
+        for (var k = 0; k < 2; k++)
+            foreach (var l in loops)
+                for (var i = 0; i < l.Length; i++)
+                {
+                    var (a, b) = (l[i], l[(i + 1) % l.Length]);
+                    segs.Add(k == 0 ? new(a, b, 0, 0) : new(a + down, b + down, 1, 1));
+                }
+        var regions = RegionBooleans.Apply(segs, 2, RegionBooleans.Op.Subtract);
+        if (regions.Count == 0) return null;
+        var outLoops = new List<Vec2[]>();
+        var outLines = new List<(Vec2, Vec2)>();
+        foreach (var ring in regions.SelectMany(r => r.Holes.Prepend(r.Outer)))
+        {
+            outLoops.Add([.. ring.Pts]);
+            for (var i = 0; i < ring.Pts.Count; i++)
+                if (ring.Tags[i] == 0) outLines.Add((ring.Pts[i], ring.Pts[(i + 1) % ring.Pts.Count]));
+        }
+        // An upright face of the ground standing over lower ground beside it (a platform's cut, a cutting's wall) is the ground's line
+        // all the way down to that ground, though the band under its top stops a depth lower: the stretch under the band, drawn.
+        const double eps = 1e-6;
+        foreach (var l in loops)
+            for (var i = 0; i < l.Length; i++)
+            {
+                var (a, b) = (l[i], l[(i + 1) % l.Length]);
+                if (Math.Abs(a.X - b.X) > eps || Math.Abs(a.Y - b.Y) < eps) continue;
+                var x = a.X;
+                var (inside, outside) = (TopAt(loops, x - eps) ?? double.NegativeInfinity, TopAt(loops, x + eps) ?? double.NegativeInfinity);
+                if (inside < outside) (inside, outside) = (outside, inside);
+                var (lo, hi) = (Math.Max(Math.Min(a.Y, b.Y), outside), Math.Min(Math.Max(a.Y, b.Y), inside - depth));
+                if (double.IsFinite(outside) && hi - lo > eps) outLines.Add((new Vec2(x, lo), new Vec2(x, hi)));
+            }
+        return (outLoops, outLines);
+    }
+
+    /// <summary>The highest point of even-odd loops over <paramref name="x"/>, or null where none reaches.</summary>
+    static double? TopAt(IReadOnlyList<Vec2[]> loops, double x)
+    {
+        double? top = null;
+        foreach (var l in loops)
+            for (var i = 0; i < l.Length; i++)
+            {
+                var (a, b) = (l[i], l[(i + 1) % l.Length]);
+                if (x < Math.Min(a.X, b.X) || x > Math.Max(a.X, b.X) || Math.Abs(b.X - a.X) < 1e-12) continue;
+                var y = a.Y + (b.Y - a.Y) * (x - a.X) / (b.X - a.X);
+                if (top == null || y > top) top = y;
+            }
+        return top;
     }
 
     /// <summary>
