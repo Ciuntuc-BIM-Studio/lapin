@@ -16,7 +16,7 @@ import { openContextMenu } from '../shell/ContextMenu';
 import { t } from '../i18n';
 import { Marks, ROW_PX, type Shown } from './TempDimMarks';
 import { openTempDimProperties } from './tempDimProps';
-import { DIM_REFS, DIM_REF_LABELS, framePoint, refOfPlace, type AxisLine, type DimLineInfo, type DimPick, type DimRef, type Host, type LineDim } from './lineDims';
+import { DIM_REFS, DIM_REF_LABELS, dropTarget, framePoint, refOfPlace, type AxisLine, type DimLineInfo, type DimPick, type DimRef, type Host, type LineDim } from './lineDims';
 
 interface Answer {
   storeyId: string;
@@ -83,7 +83,9 @@ export function DimRefChoice() {
 }
 
 /** A dot's right click: this dimension's other end made the default for every one, or any of the five; or the whole dialog (decision 738). */
-export const dimRefMenu = (x: number, y: number, make: DimRef, current: DimRef) => openContextMenu(x, y, [
+export const dimRefMenu = (x: number, y: number, make: DimRef, current: DimRef, nearest?: () => void) => openContextMenu(x, y, [
+  // An end dragged onto another element (forum topic 421, item 10): back to the one nearest.
+  ...(nearest ? [{ label: 'Back to nearest', onSelect: nearest }] : []),
   { label: 'Make this the default', hint: DIM_REF_LABELS[make], onSelect: () => setDimRef(make) },
   ...DIM_REFS.map((r) => ({ label: DIM_REF_LABELS[r], checked: r === current, onSelect: () => setDimRef(r) })),
   { label: 'Temporary dimension properties…', onSelect: openTempDimProperties },
@@ -97,39 +99,51 @@ export interface HostDims {
   commit: (d: LineDim, value: number) => Promise<unknown>;
   valueTitle: (d: LineDim) => string;
   ownTitle: string;
+  /**
+   * What an end's dot may be dragged onto (forum topic 421, item 10): the lines and grid axes the dimensions were measured
+   * among; none, the dots are not dragged.
+   */
+  among?: { lines: DimLineInfo[]; axes: AxisLine[] };
 }
 
 /** The dimensions of one or more hosts (a column's two lines), with the dimension reference's menu on a dot's right click. */
-export function TempDimSet({ testId, className, sets, live, drawing, pick, toScreen, scale, view, extra, lengthOut }:
+export function TempDimSet({ testId, className, sets, live, drawing, pick, toScreen, toWorld, scale, view, extra, lengthOut }:
   {
     testId: string; className: string; sets: HostDims[]; live: boolean; drawing?: boolean; pick: (key: string, p: DimPick) => void;
     /** More dimensions drawn with these (a wall's junction row: forum topic 509). */
     extra?: Shown[];
     /** The side (−1: the right) whose length stands one row out, beyond a junction row there (the left's always does). */
     lengthOut?: 1 | -1;
-  } & Pick<PlanOverlayProps, 'toScreen' | 'scale' | 'view'>) {
+  } & Pick<PlanOverlayProps, 'toScreen' | 'scale' | 'view'> & Partial<Pick<PlanOverlayProps, 'toWorld'>>) {
   const current = useDimRef();
-  const menu = (x: number, y: number, make: DimRef) => dimRefMenu(x, y, make, current);
+  const menu = (x: number, y: number, make: DimRef, nearest?: () => void) => dimRefMenu(x, y, make, current, nearest);
   const viewId = view.id ?? `plan:${view.storeyId}`;
   const items: Shown[] = [];
-  for (const { host, dims, commit, valueTitle, ownTitle } of sets) {
+  for (const { host, dims, commit, valueTitle, ownTitle, among } of sets) {
     // A length (forum topic 240) runs outside the wall on its side, its witness lines from the line it measures along.
     const outer = (side: number) => (side > 0 ? Math.max(...host.faces) : Math.min(...host.faces));
     const world = (d: LineDim, s: number, out: number) => d.kind === 'across' ? framePoint(host, s, d.station + out / scale)
       : d.kind === 'length' ? framePoint(host, outer(d.side ?? 1) + (d.side ?? 1) * out / scale, s)
         : framePoint(host, host.faces[1] + out / scale, s);
     const endTitle = t('Click: the next reference at this end (near face, far face, core faces, axis)');
+    // Dragged, an end measures to the element or grid axis it is dropped on (forum topic 421, item 10): 8 px of reach.
+    const dropAt = (d: LineDim, q: { x: number; y: number }) => among && toWorld ? dropTarget(host, d, among.lines, among.axes, toWorld(q.x, q.y), 8 / scale) : null;
+    const dragTitle = among && toWorld ? ` · ${t('Drag: measure to another element or grid axis')}` : '';
     for (const d of dims) items.push({
       // A length on the left stands beyond the dimensions from the free ends.
       key: d.key, row: d.kind === 'length' && ((d.side ?? 1) > 0 || lengthOut === -1) ? 1 : 0, a: d.a, b: d.b, pt: (s, out) => toScreen(world(d, s, out)), steps: 1, value: d.value,
       data: { ref: d.target.kind, what: d.options[d.opt].what, own: d.ownWhat, target: d.target.id },
       refTitle: d.kind === 'length' ? `${endTitle} · ${t('Right click: make it the default')}`
-        : `${t(d.target.kind === 'axis' ? 'The grid axis' : 'Click: the next reference (near face, far face, core faces, axis)')} · ${d.target.name} · ${t('Right click: make it the default')}`,
+        : `${t(d.target.kind === 'axis' ? 'The grid axis' : 'Click: the next reference (near face, far face, core faces, axis)')} · ${d.target.name} · ${t('Right click: make it the default')}${dragTitle}`,
       cycleRef: live && d.options.length > 1 ? () => pick(d.key, { opt: d.opt + 1 }) : undefined,
       cycleOwn: live && d.kind !== 'end' && d.ownOptions.length > 1 ? () => pick(d.key, { own: d.own + 1 }) : undefined,
       ownTitle: d.kind === 'length' ? endTitle : ownTitle, valueTitle: valueTitle(d),
       commit: (v) => commit(d, v),
-      onMenu: live ? (p) => menu(p.x, p.y, refOfPlace(d.options[d.opt].what, d.ownWhat)) : undefined,
+      onMenu: live ? (p) => menu(p.x, p.y, refOfPlace(d.options[d.opt].what, d.ownWhat), d.pinned ? () => pick(d.key, { target: undefined, opt: undefined }) : undefined) : undefined,
+      dragRef: live && d.kind !== 'length' && among && toWorld ? {
+        over: (q) => { const r = dropAt(d, q); return r ? { a: toScreen(r.line.a), b: toScreen(r.line.b) } : null; },
+        drop: (q) => { const r = dropAt(d, q); if (r) pick(d.key, { target: r.target, opt: r.opt }); },
+      } : undefined,
       permanent: live && hasModule('drafting') ? () => {
         const [a, b, at] = [world(d, d.a, 0), world(d, d.b, 0), world(d, (d.a + d.b) / 2, ROW_PX[0])];
         // Each end held on the element it measured (forum topic 432): a centre of core or a reference line too, not only a drawn face.

@@ -11,6 +11,9 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
+  "Back to nearest": "Grįžti prie artimiausio",
+  "Drag: measure to another element or grid axis": "Vilkite: matuoti iki kito elemento ar tinklelio ašies",
   "built-in": "įtaisytasis",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Stilius, kurį pateikia Lapin. Išsaugotas jis tampa projekto kopija tuo pačiu pavadinimu, kuri turi pirmenybę; keiskite ją ten arba išsaugokite kitu pavadinimu.",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).

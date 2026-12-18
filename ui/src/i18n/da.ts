@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
+  "Back to nearest": "Tilbage til nærmeste",
+  "Drag: measure to another element or grid axis": "Træk: mål til et andet element eller en gitterakse",
   "built-in": "indbygget",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "En stil, Lapin leverer. Gemt bliver den projektets egen kopi med samme navn, som går forud for den; ret den dér, eller gem den under et andet navn.",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).

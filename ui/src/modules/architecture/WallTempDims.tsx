@@ -34,7 +34,7 @@ import { acrossMove, commitEnd, commitLength, hostOf, wallDims, type Host } from
 import { useRefs } from './TempDimensions';
 import { junctionRow, withoutTwinLength, type JunctionRow } from './wallJunctionDims';
 
-export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
+export function WallDims({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   const tool = useUi((s) => s.tool);
   const selected = useUi((s) => s.selected);
   const nodes = useSession((s) => s.nodes);
@@ -89,10 +89,10 @@ export function WallDims({ toScreen, scale, view }: PlanOverlayProps) {
   const row = wall && refs?.wallId === wall.id ? junctionRow(refs, mode) : null;
   const extra = row && wall ? junctionItems(row, wall.id, refs!, toScreen, scale, view.id ?? `plan:${view.storeyId}`) : undefined;
   return (
-    <TempDimSet testId="wall-dims" className="wall-dims" live={live} drawing={!!drawing && !wall} pick={pick} toScreen={toScreen} scale={scale} view={view}
+    <TempDimSet testId="wall-dims" className="wall-dims" live={live} drawing={!!drawing && !wall} pick={pick} toScreen={toScreen} toWorld={toWorld} scale={scale} view={view}
       extra={extra} lengthOut={row ? (row.side === 'left' ? 1 : -1) : undefined}
       sets={[{
-        host, dims,
+        host, dims, among: { lines, axes },
         commit: (d, v) => d.kind === 'across' ? move(acrossMove(host, d, v)) : update(d.kind === 'length' ? commitLength(host, d, v) : commitEnd(host, d, v)),
         valueTitle: (d) => d.kind === 'across' ? t('Click to type the distance: the wall moves to match')
           : d.kind === 'length' ? t('Click to type the wall\'s length along this face: its free end (else its end) moves to match')

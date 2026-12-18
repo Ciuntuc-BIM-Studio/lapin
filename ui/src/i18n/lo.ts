@@ -3,6 +3,9 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
+  "Back to nearest": "ກັບໄປຫາອັນທີ່ໃກ້ທີ່ສຸດ",
+  "Drag: measure to another element or grid axis": "ລາກ: ວັດແທກຫາອົງປະກອບອື່ນ ຫຼື ແກນຕາໜ່າງ",
   "built-in": "ມີໃນຕົວ",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "ຮູບແບບທີ່ Lapin ມາພ້ອມ. ເມື່ອບັນທຶກ ມັນຈະກາຍເປັນສຳເນົາຂອງໂຄງການທີ່ມີຊື່ດຽວກັນ ເຊິ່ງມີສິດກ່ອນ; ແກ້ໄຂຢູ່ທີ່ນັ້ນ ຫຼື ບັນທຶກພາຍໃຕ້ຊື່ອື່ນ.",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).

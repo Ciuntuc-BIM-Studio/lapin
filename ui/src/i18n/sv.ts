@@ -1,6 +1,9 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
+  "Back to nearest": "Tillbaka till närmaste",
+  "Drag: measure to another element or grid axis": "Dra: mät till ett annat element eller en rutnätsaxel",
   "built-in": "inbyggd",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "En stil som följer med Lapin. Sparad blir den projektets egen kopia med samma namn, som går före den; ändra den där eller spara den under ett annat namn.",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).

@@ -17,6 +17,9 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
+  "Back to nearest": "חזרה לקרוב ביותר",
+  "Drag: measure to another element or grid axis": "גרור: מדוד עד אלמנט אחר או ציר רשת",
   "built-in": "מובנה",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "סגנון ש-Lapin מספק. בשמירה הוא הופך לעותק של הפרויקט באותו שם, שגובר עליו; שנו אותו שם, או שמרו אותו בשם אחר.",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).

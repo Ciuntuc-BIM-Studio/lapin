@@ -12,6 +12,9 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
+  "Back to nearest": "最も近いものに戻す",
+  "Drag: measure to another element or grid axis": "ドラッグ：別の要素または通り芯まで測る",
   "built-in": "組み込み",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Lapin に付属するスタイルです。保存すると同じ名前のプロジェクト独自のコピーになり、そちらが優先されます。そこで変更するか、別の名前で保存してください。",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).

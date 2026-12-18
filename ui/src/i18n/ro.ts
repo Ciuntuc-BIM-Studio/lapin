@@ -1,6 +1,9 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // A temporary dimension's end dragged onto another element (forum topic 421, item 10).
+  "Back to nearest": "Înapoi la cel mai apropiat",
+  "Drag: measure to another element or grid axis": "Trage: măsoară până la alt element sau ax",
   "built-in": "predefinit",
   "A style Lapin ships. Saved, it becomes the project's own copy of the same name, which wins over it; change it there, or save it under another name.": "Un stil pe care îl aduce Lapin. Salvat, devine copia proiectului cu același nume, care are întâietate; schimb-o acolo sau salvează-l sub alt nume.",
   // Per-layer thermal data and a declared layer R (PR #247, issue #124).
