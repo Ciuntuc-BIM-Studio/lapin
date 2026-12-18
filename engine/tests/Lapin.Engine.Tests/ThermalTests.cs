@@ -187,7 +187,8 @@ public sealed class ThermalTests
         Lambda(f, "Mineral wool", 0.035);
         f.Run("element.setParam", new JsonObject { ["ids"] = new JsonArray(type), ["pset"] = "Pset_WallCommon", ["name"] = "ThermalTransmittance", ["value"] = 0.25 });
         text = Export();
-        Assert.Contains("'ThermalTransmittance',$,IFCREAL(0.25)", text);
+        // As IFC 4 types the property (StandardPsetTypes), as Lapin's own value is.
+        Assert.Contains("'ThermalTransmittance',$,IFCTHERMALTRANSMITTANCEMEASURE(0.25)", text);
         Assert.DoesNotContain("IFCTHERMALTRANSMITTANCEMEASURE(0.2085)", text);
     }
 

@@ -894,7 +894,9 @@ public sealed partial class Session
             var (id, _, gp) = owners[cuts[c].Owner];
             var kind = cuts[c].Group == 1 ? "plan" : "section";
             // At the drawing's scale, its step by scale (decision 680).
-            var look = MaterialGraphics.Resolve(gp.Material == null ? null : _store.Get(gp.Material), kind, gp.Material != null && _store.Get(gp.Material) == null && !GlobalId.IsValid(gp.Material) ? gp.Material : null, scale: scale, standard: standard);
+            var cutMaterial = gp.Material == null ? null : _store.Get(gp.Material);
+            var look = MaterialGraphics.Resolve(cutMaterial, kind, gp.Material != null && cutMaterial == null && !GlobalId.IsValid(gp.Material) ? gp.Material : null, scale: scale, standard: standard,
+                textureColour: Materials.FillTextureColour(_store, cutMaterial));
             if (layerLooks != null && gp.Material != null)
             {
                 if (!layerLooks.TryGetValue(id, out var own)) layerLooks[id] = own = LayerSets.DrawnBandsOf(_store, id);

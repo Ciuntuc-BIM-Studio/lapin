@@ -33,10 +33,13 @@ public static class ClassLayers
     const int MaxName = 64;
     static readonly Regex ClassName = new("^Ifc[A-Za-z0-9]+$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    /// <summary>The class an element is filed under: what it exports as, a group's class, IfcWallStandardCase as IfcWall.</summary>
+    /// <summary>
+    /// The class an element is filed under: the class the IFC export writes it as (<see cref="IfcReclass.WrittenClass"/>: the one
+    /// chosen for it or its type, an MEP box written as an outlet; else what it is classed as), a group's class, IfcWallStandardCase as IfcWall.
+    /// </summary>
     public static string? ClassOf(IModelView m, Entity e)
     {
-        var cls = e.Class == Groups.Class ? ClassedGroups.ClassOf(m, e) : e.Str("exportAs") ?? e.Class;
+        var cls = e.Class == Groups.Class ? ClassedGroups.ClassOf(m, e) : IfcReclass.WrittenClass(m, e);
         return cls switch { "IfcWallStandardCase" or "IfcWallElementedCase" => IfcClass.Wall, "IfcSlabStandardCase" or "IfcSlabElementedCase" => IfcClass.Slab, _ => cls };
     }
 

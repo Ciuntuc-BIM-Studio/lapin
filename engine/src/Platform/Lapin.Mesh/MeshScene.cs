@@ -338,7 +338,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
                 return new MeshPart(kv.Key, Shift(merged.Positions, ox, oy, oz), merged.Normals, merged.Indices, uvs);
             }).ToList();
             var type = m.RelatingOf(e.Id, IfcClass.RelDefinesByType)?.Name;
-            var element = new MeshElement(e.Id, e.Name, ExportClass(e), type, meshParts, Shift([.. edges], ox, oy, oz)) { Plants = grown != null ? plantings.Of(grown, realistic!, ox, oy, oz) : null };
+            var element = new MeshElement(e.Id, e.Name, ExportClass(m, e), type, meshParts, Shift([.. edges], ox, oy, oz)) { Plants = grown != null ? plantings.Of(grown, realistic!, ox, oy, oz) : null };
             var storey = Spatial.StoreyOf(m, e, followHost: true);
             var group = storey != null && groups.TryGetValue(storey.Id, out var gr) ? gr : siteGroup;
             group.Elements.Add(element);
@@ -551,9 +551,11 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         return o;
     }
 
-    /// <summary>The class an element is exported as: a Studio solid classed by <c>exportAs</c> is written as that class, as the IFC export writes it.</summary>
-    public static string ExportClass(Entity e) =>
-        e.Str("exportAs") is { Length: > 3 } x && x.StartsWith("Ifc", StringComparison.Ordinal) ? x : e.Class;
+    /// <summary>
+    /// The class an element is exported as, as the IFC export writes it (<see cref="IfcReclass.WrittenClass"/>): the class chosen for it
+    /// or its type (an MEP box written as an outlet), else a Studio solid's <c>exportAs</c>, else its own.
+    /// </summary>
+    public static string ExportClass(IModelView m, Entity e) => IfcReclass.WrittenClass(m, e);
 
     /// <summary>
     /// Assemblies without a body of their own (a Studio box with its bottom and top, an assembly read from IFC): each becomes an
