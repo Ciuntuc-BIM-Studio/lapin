@@ -19424,6 +19424,17 @@ export const UK: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Набір властивостей, до якого він потрапляє: один із його наборів або новий власний (ніколи «Pset_…», це префікс IFC)",
   "Rename parameter": "Перейменування параметра",
   "Rename property set": "Перейменування набору властивостей",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Перетнути з",
+  "Added to the part as a body.": "Додано до деталі як тіло.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Спершу намалюйте ескіз деталі (Ескіз), потім виконайте команду на ньому.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Вкажіть ще хоча б один ескіз деталі: лофт проходить через них по черзі.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Клацніть тіло деталі в 3D: воно поєднується з тілом перед ним.",
+  "The body cuts the one before it now.": "Тіло тепер вирізає попереднє.",
+  "The body is joined to the one before it now.": "Тіло тепер об'єднане з попереднім.",
+  "Only what the bodies share is left.": "Лишається тільки те, що в тіл спільне.",
+  "Click on a face of an element, near the edge.": "Клацніть грань елемента біля ребра.",
+  "There is no edge there.": "Там немає ребра.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

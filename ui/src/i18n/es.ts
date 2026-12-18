@@ -13269,6 +13269,17 @@ export const ES: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "El conjunto de propiedades al que va: uno de sus conjuntos o uno nuevo propio (nunca «Pset_…», el prefijo de IFC)",
   "Rename parameter": "Cambiar nombre de parámetro",
   "Rename property set": "Cambiar nombre de conjunto de propiedades",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Intersecar con",
+  "Added to the part as a body.": "Añadido a la pieza como un cuerpo.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Dibuja primero un boceto de la pieza (Boceto) y luego ejecuta el comando sobre él.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Nombra al menos otro boceto de la pieza: la transición pasa por ellos en orden.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Haz clic en un cuerpo de la pieza en 3D: se combina con el cuerpo anterior.",
+  "The body cuts the one before it now.": "El cuerpo corta ahora al anterior.",
+  "The body is joined to the one before it now.": "El cuerpo está unido ahora al anterior.",
+  "Only what the bodies share is left.": "Solo queda lo que los cuerpos comparten.",
+  "Click on a face of an element, near the edge.": "Haz clic en una cara de un elemento, cerca de la arista.",
+  "There is no edge there.": "Ahí no hay ninguna arista.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

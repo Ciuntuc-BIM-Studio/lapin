@@ -482,9 +482,9 @@
    "rhino": [
     "ExtrudeCrv"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, a part's board (a body of the part there)",
    "prompts": [
-    "Pick the closed profile",
+    "Pick the closed profile [New/Join/Cut/Intersect in the Parts editor]",
     "Specify the height"
    ],
    "engine": [
@@ -501,10 +501,10 @@
    "rhino": [
     "Revolve"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, a part's board (a body of the part there)",
    "prompts": [
-    "Pick the closed profile",
-    "Pick the axis line",
+    "Pick the closed profile [New/Join/Cut/Intersect in the Parts editor]",
+    "Pick the axis line [U/V in the Parts editor]",
     "Specify the angle"
    ],
    "engine": [
@@ -522,10 +522,11 @@
     "Sweep1",
     "Sweep2"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, along edges of another element, a part's board (a body of the part there)",
    "prompts": [
-    "Pick the profile",
-    "Pick the path"
+    "Pick the path [Edges: of another element, in 3D]",
+    "Click the edges, then Enter",
+    "Pick the profile [Copy: a 3D path of its own]"
    ],
    "engine": [
     "studio.sweep"
@@ -541,10 +542,11 @@
    "rhino": [
     "Loft"
    ],
-   "where": "the 3D view, a part's board",
+   "where": "the 3D view, a part's board (a body of the part there)",
    "prompts": [
     "Select the profiles in order",
-    "Enter, or Smooth"
+    "Enter, or Smooth",
+    "In the Parts editor: the first profile, then the part's other sketches in order"
    ],
    "engine": [
     "studio.loft"
@@ -578,7 +580,7 @@
    "rhino": [
     "BooleanUnion"
    ],
-   "where": "2D regions on a view; 3D solids",
+   "where": "2D regions on a view; 3D solids; a part's bodies in the Parts editor",
    "prompts": [
     "Select the shapes (2D) or the target, then the solids to join (3D)"
    ],
@@ -596,7 +598,7 @@
    "rhino": [
     "BooleanDifference"
    ],
-   "where": "2D regions on a view; 3D solids",
+   "where": "2D regions on a view; 3D solids; a part's bodies in the Parts editor",
    "prompts": [
     "Select the shapes (2D) or the target, then the solids to cut (3D)"
    ],
@@ -614,7 +616,7 @@
    "rhino": [
     "BooleanIntersection"
    ],
-   "where": "2D regions on a view; 3D solids",
+   "where": "2D regions on a view; 3D solids; a part's bodies in the Parts editor",
    "prompts": [
     "Select the shapes (2D) or the target, then the solids to intersect (3D)"
    ],

@@ -19446,6 +19446,17 @@ export const TH: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "ชุดคุณสมบัติที่มันอยู่: หนึ่งในชุดของมัน หรือชุดใหม่ของคุณเอง (ห้ามขึ้นต้นด้วย „Pset_…” ซึ่งเป็นคำนำหน้าของ IFC)",
   "Rename parameter": "เปลี่ยนชื่อพารามิเตอร์",
   "Rename property set": "เปลี่ยนชื่อชุดคุณสมบัติ",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "ตัดกันกับ",
+  "Added to the part as a body.": "เพิ่มลงในชิ้นส่วนเป็นตัวทึบแล้ว.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "วาดภาพร่างของชิ้นส่วนก่อน (ภาพร่าง) แล้วจึงใช้คำสั่งบนภาพร่างนั้น.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "ระบุภาพร่างอื่นของชิ้นส่วนอย่างน้อยหนึ่งภาพ: การลอฟต์จะผ่านภาพร่างเหล่านั้นตามลำดับ.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "คลิกตัวทึบของชิ้นส่วนใน 3D: จะรวมกับตัวทึบก่อนหน้า.",
+  "The body cuts the one before it now.": "ตอนนี้ตัวทึบตัดตัวก่อนหน้า.",
+  "The body is joined to the one before it now.": "ตอนนี้ตัวทึบรวมกับตัวก่อนหน้า.",
+  "Only what the bodies share is left.": "เหลือเพียงส่วนที่ตัวทึบมีร่วมกัน.",
+  "Click on a face of an element, near the edge.": "คลิกที่หน้าของชิ้นงาน ใกล้ขอบ.",
+  "There is no edge there.": "ไม่มีขอบตรงนั้น.",
 };
 
 /** Phrases with a number or a name in them. */

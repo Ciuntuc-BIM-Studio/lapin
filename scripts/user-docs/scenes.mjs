@@ -24784,6 +24784,120 @@ export const scenes = [
     },
   },
   {
+    // 3D commands in every place (decision 3803, docs/plan-unified-modelling.md U5): SWEEP along the top edge of a slab clicked in 3D
+    // (Edges), the nosing following the slab when it is made longer; then EXTRUDE in the Parts editor on the part's own sketch, the
+    // same prompt with its New/Join/Cut/Intersect keywords, making a body of the part.
+    id: 'unified-solids',
+    touches: ['studio', 'architecture', 'drafting', 'core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: storey, points: [[0, 0], [6, 0], [6, 4], [0, 4]] })).id;
+      t.expect(slab, 'the slab is made');
+      const nodes = async () => t.nodes();
+      const top = (await nodes()).find((n) => n.id === slab);
+      t.expect(top, 'the slab is listed');
+      // The slab's top and south side, from its body.
+      const faces = await page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('core.faces', { id }), slab);
+      const flat = (faces ?? []).filter((f) => !f.edge);
+      const topZ = Math.max(...flat.filter((f) => f.normal[2] > 0.99).map((f) => f.outline[0][2]));
+      t.expect(Number.isFinite(topZ), `the slab's top is found (${topZ})`);
+      // A 0.2 × 0.1 nosing profile on a plane square to the slab's west end, standing on the south top edge.
+      const plane = (await t.cmd('view.create', { kind: 'plane', name: 'Nosing', points: [[0, 0, 0], [0, 1, 0], [0, 0, 1]] })).id;
+      const profile = (await t.cmd('drafting.draw', { viewId: plane, shape: { type: 'polyline', pts: [[0, topZ], [0.2, topZ], [0.2, topZ + 0.1], [0, topZ + 0.1]], closed: true } })).ids[0];
+      await open3d(t);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.9, pitch: -0.45, distance: 11, target: { x: 3, y: 2, z: 0 } }, false));
+      await t.wait(1200);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      await page.evaluate(() => document.activeElement instanceof HTMLElement && document.activeElement.blur());
+      await page.keyboard.type('SWEEP');
+      await page.keyboard.press('Enter');
+      await t.wait(300);
+      await page.keyboard.type('E');
+      await page.keyboard.press('Enter');
+      await t.wait(400);
+      // The south top edge, clicked on the top face near it.
+      const e = await screen({ x: 3, y: 0.08, z: topZ });
+      t.expect(e, 'the edge is on the screen');
+      await page.mouse.move(e.x, e.y, { steps: 6 });
+      await page.mouse.click(e.x, e.y);
+      await t.wait(900);
+      const said = await page.locator('[data-testid=command-line]').innerText();
+      t.expect(/Edge 1/.test(said), `the command line names the edge picked (${said.replace(/\s+/g, ' ').slice(-160)})`);
+      await page.keyboard.press('Enter');
+      await t.wait(400);
+      // The profile is picked on its plane: the plane is the work plane while it is picked.
+      await page.evaluate(async (id) => (await import('/src/viewport/sketch/sketch3d.ts')).setWorkPlane({ planeId: id, name: 'Nosing' }), plane);
+      await t.wait(500);
+      const pp = await screen({ x: 0, y: 0.1, z: topZ });
+      await page.mouse.move(pp.x, pp.y, { steps: 6 });
+      await page.mouse.click(pp.x, pp.y);
+      await t.wait(1500);
+      const swept = (await nodes()).find((n) => Array.isArray(n.props.pathRef));
+      t.expect(swept, 'the sweep keeps the edges it runs along');
+      t.expect(swept?.props.profile === profile, 'it sweeps the profile picked');
+      await page.evaluate(async () => (await import('/src/viewport/sketch/sketch3d.ts')).clearWorkPlane());
+      await t.ui({ selection: swept.id, selected: [swept.id] });
+      await t.wait(1200);
+      await t.shot('studio-sweep-edges', { of: '[data-testid=view3d]', pad: 0 });
+      // The slab made 8 m long: the nosing runs along the whole edge again.
+      const reach = async () => { const r = (await nodes()).find((n) => n.id === swept.id)?.props.pathRef?.[0]; return r ? Math.max(r.a[0], r.b[0]) : null; };
+      const before = await reach();
+      await t.cmd('architecture.updateSlab', { id: slab, points: [[0, 0], [8, 0], [8, 4], [0, 4]] });
+      await t.until(async () => Math.abs(((await reach()) ?? 0) - 8) < 0.01, `the sweep follows the slab made longer (it reached ${before}, now ${await reach()})`);
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(1000);
+      await t.shot('studio-sweep-edges-follow', { of: '[data-testid=view3d]', pad: 0 });
+
+      // The Parts editor: a placed part, a new sketch of it, a rectangle on it, EXTRUDE typed: the same prompt, with the part's keywords.
+      const def = { sketches: [], bodies: [{ name: 'Base', plane: 'xy', points: [[0, 0], [0.6, 0], [0.6, 0.6], [0, 0.6]], depth: 0.05 }] };
+      const part = await t.cmd('studio.createPart', { name: 'Bracket', def });
+      const placed = await t.cmd('studio.placePart', { typeId: part.id, storeyId: storey, at: [2, 6] });
+      await t.ui({ selection: placed.id, selected: [placed.id] });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.7, pitch: -0.7, distance: 4, target: { x: 2.5, y: 6.3, z: 0 } }, false));
+      await t.wait(1000);
+      await t.keys('Tab');
+      const tree = page.locator('[data-testid=part-tree]');
+      await tree.waitFor({ timeout: 10_000 });
+      await page.locator('[data-part-tool=sketch]').click();
+      await page.locator('[data-testid=part-add-sketch-button]').click();
+      const bar = page.locator('[data-testid=part-sketch-bar]');
+      await bar.waitFor({ timeout: 15_000 });
+      await t.wait(1200);
+      const board = await page.evaluate(async () => (await import('/src/modules/studio/partSketchStore.ts')).usePartSketch.getState().viewId);
+      t.expect(board, 'the part\'s sketch is open on its board');
+      // A rectangle drawn on the sketch with its bar's Rectangle, two clicks.
+      const vbox = await page.locator('[data-testid=view3d]').boundingBox();
+      const vat = (fx, fy) => [vbox.x + vbox.width * fx, vbox.y + vbox.height * fy];
+      const vclick = async (fx, fy) => { const [x, y] = vat(fx, fy); await page.mouse.move(x, y, { steps: 3 }); await page.mouse.click(x, y); await t.wait(300); };
+      await bar.locator('[data-sketch-tool=RECTANGLE]').click();
+      await vclick(0.38, 0.38);
+      await vclick(0.62, 0.6);
+      await t.wait(800);
+      const open = await page.evaluate(async () => (await import('/src/modules/studio/partSketchStore.ts')).usePartSketch.getState().viewId);
+      t.expect(open === board, `the part's sketch is still open (${open})`);
+      // EXTRUDE, as the Studio tab's button and the typed word start it.
+      await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).startCommand('EXTRUDE'));
+      const prompt = async () => (await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().step?.prompt)) ?? '';
+      await t.until(async () => /part's sketch/.test(await prompt()) && /INTersect/.test(await prompt()), `EXTRUDE asks for the profile on the part's sketch, with New/Join/Cut/Intersect (${await prompt()})`);
+      // The rectangle's bottom side, clicked at its middle (the sketch's drawing is fetched once the command runs: tried again until it is).
+      await t.wait(1500);
+      for (let k = 0; k < 6 && !/Depth/.test(await prompt()); k++) { await vclick(0.5, 0.6); await t.wait(700); }
+      const host = await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().host?.viewId);
+      await t.until(async () => /Depth/.test(await prompt()), `the profile is picked, the depth asked (${await prompt()}; host ${host}, board ${board})`);
+      t.expect(/Depth/.test(await prompt()), `the profile is picked, the depth asked (${await prompt()})`);
+      await page.keyboard.type('300');
+      await t.wait(300);
+      await t.shot('parts-editor-commands');
+      await page.keyboard.press('Enter');
+      await t.until(async () => (await tree.locator('[data-part-body]').count()) === 2, 'the extrusion is a second body of the part');
+      await t.until(async () => (await bar.count()) === 0, 'the sketch was finished with it');
+      await page.locator('[data-testid=part-bar-finish]').click();
+      await t.until(async () => (await tree.count()) === 0, 'Finish leaves the Parts editor');
+    },
+  },
+  {
     // The Parts editor, task first (decision 1068, docs/plan-parts-editor.md): Library → Parts → New part opens the editor on a temporary object;
     // a sketch of a slot with a dimension typed `Slot = 400` (the parameter is made and bound), a hole from an inner outline, an extrusion,
     // a second sketch cut out of it, the Parameters with a formula, the Library's parts. The part is left as one nobody placed.

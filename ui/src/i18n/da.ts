@@ -13264,6 +13264,17 @@ export const DA: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Egenskabssættet, den kommer i: et af dets sæt eller et nyt af dine egne (aldrig „Pset_…“, IFC's præfiks)",
   "Rename parameter": "Omdøb parameter",
   "Rename property set": "Omdøb egenskabssæt",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Skær med",
+  "Added to the part as a body.": "Tilføjet til delen som et legeme.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Tegn først en skitse af delen (Skitse), og kør så kommandoen på den.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Angiv mindst én anden skitse af delen: overgangen går gennem dem i rækkefølge.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Klik på et legeme i delen i 3D: det kombineres med legemet før det.",
+  "The body cuts the one before it now.": "Legemet skærer nu det før det.",
+  "The body is joined to the one before it now.": "Legemet er nu forenet med det før det.",
+  "Only what the bodies share is left.": "Kun det, legemerne har til fælles, er tilbage.",
+  "Click on a face of an element, near the edge.": "Klik på en flade af et element, nær kanten.",
+  "There is no edge there.": "Der er ingen kant der.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

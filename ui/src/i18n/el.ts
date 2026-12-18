@@ -19389,6 +19389,17 @@ export const EL: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Το σύνολο ιδιοτήτων όπου πηγαίνει: ένα από τα σύνολά του ή ένα νέο δικό σας (ποτέ «Pset_…», το πρόθεμα του IFC)",
   "Rename parameter": "Μετονομασία παραμέτρου",
   "Rename property set": "Μετονομασία συνόλου ιδιοτήτων",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Τομή με",
+  "Added to the part as a body.": "Προστέθηκε στο εξάρτημα ως σώμα.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Σχεδιάστε πρώτα ένα σκαρίφημα του εξαρτήματος (Σκαρίφημα) και μετά εκτελέστε την εντολή σε αυτό.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Ορίστε τουλάχιστον ένα ακόμη σκαρίφημα του εξαρτήματος: η μετάβαση περνά από αυτά με τη σειρά.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Κάντε κλικ σε ένα σώμα του εξαρτήματος σε 3D: συνδυάζεται με το προηγούμενο σώμα.",
+  "The body cuts the one before it now.": "Το σώμα κόβει τώρα το προηγούμενο.",
+  "The body is joined to the one before it now.": "Το σώμα ενώθηκε τώρα με το προηγούμενο.",
+  "Only what the bodies share is left.": "Μένει μόνο ό,τι έχουν κοινό τα σώματα.",
+  "Click on a face of an element, near the edge.": "Κάντε κλικ σε μια όψη ενός στοιχείου, κοντά στην ακμή.",
+  "There is no edge there.": "Δεν υπάρχει ακμή εκεί.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

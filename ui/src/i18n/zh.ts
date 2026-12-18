@@ -13262,6 +13262,17 @@ export const ZH: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "其所属的属性集：现有属性集之一，或您自己的新属性集（不得以“Pset_…”开头，那是 IFC 的前缀）",
   "Rename parameter": "重命名参数",
   "Rename property set": "重命名属性集",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "与之相交",
+  "Added to the part as a body.": "已作为实体添加到零件。",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "请先绘制零件的草图（草图），再在其上运行命令。",
+  "Name another sketch of the part at least: the loft goes through them in order.": "至少再指定零件的另一个草图：放样按顺序经过它们。",
+  "Click a body of the part in 3D: it is combined with the body before it.": "在三维中点击零件的一个实体：它与前一个实体组合。",
+  "The body cuts the one before it now.": "该实体现在切除前一个实体。",
+  "The body is joined to the one before it now.": "该实体现在与前一个实体合并。",
+  "Only what the bodies share is left.": "只保留实体共有的部分。",
+  "Click on a face of an element, near the edge.": "点击元素的一个面，靠近边。",
+  "There is no edge there.": "那里没有边。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

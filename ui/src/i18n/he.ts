@@ -19546,6 +19546,17 @@ export const HE: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "קבוצת המאפיינים שאליה הוא נכנס: אחת מהקבוצות שלו או קבוצה חדשה משלך (לעולם לא „Pset_…”, הקידומת של IFC)",
   "Rename parameter": "שינוי שם פרמטר",
   "Rename property set": "שינוי שם קבוצת מאפיינים",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "חיתוך עם",
+  "Added to the part as a body.": "נוסף לחלק כגוף.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "צייר תחילה סקיצה של החלק (סקיצה), ואז הרץ עליה את הפקודה.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "ציין לפחות סקיצה נוספת אחת של החלק: המעבר עובר דרכן לפי הסדר.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "לחץ על גוף של החלק בתלת־ממד: הוא משולב עם הגוף שלפניו.",
+  "The body cuts the one before it now.": "הגוף חותך עכשיו את זה שלפניו.",
+  "The body is joined to the one before it now.": "הגוף מאוחד עכשיו עם זה שלפניו.",
+  "Only what the bodies share is left.": "נשאר רק מה שמשותף לגופים.",
+  "Click on a face of an element, near the edge.": "לחץ על פאה של רכיב, ליד המקצוע.",
+  "There is no edge there.": "אין שם מקצוע.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

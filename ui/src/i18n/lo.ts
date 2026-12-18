@@ -13323,6 +13323,17 @@ export const LO: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "ຊຸດຄຸນສົມບັດທີ່ມັນເຂົ້າໄປ: ໜຶ່ງໃນຊຸດຂອງມັນ ຫຼື ຊຸດໃໝ່ຂອງທ່ານເອງ (ບໍ່ແມ່ນ „Pset_…” ເຊິ່ງເປັນຄຳນຳໜ້າຂອງ IFC)",
   "Rename parameter": "ປ່ຽນຊື່ພາຣາມິເຕີ",
   "Rename property set": "ປ່ຽນຊື່ຊຸດຄຸນສົມບັດ",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "ຕັດກັນກັບ",
+  "Added to the part as a body.": "ເພີ່ມໃສ່ຊິ້ນສ່ວນເປັນໂຕທຶບແລ້ວ.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "ແຕ້ມແບບຮ່າງຂອງຊິ້ນສ່ວນກ່ອນ (ແບບຮ່າງ), ແລ້ວຈຶ່ງໃຊ້ຄຳສັ່ງໃສ່ມັນ.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "ລະບຸແບບຮ່າງອື່ນຂອງຊິ້ນສ່ວນຢ່າງໜ້ອຍໜຶ່ງອັນ: ການລອຟຜ່ານພວກມັນຕາມລຳດັບ.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "ຄລິກໂຕທຶບຂອງຊິ້ນສ່ວນໃນ 3D: ມັນຈະລວມກັບໂຕທຶບກ່ອນໜ້າ.",
+  "The body cuts the one before it now.": "ຕອນນີ້ໂຕທຶບຕັດອັນກ່ອນໜ້າ.",
+  "The body is joined to the one before it now.": "ຕອນນີ້ໂຕທຶບຕໍ່ເຂົ້າກັບອັນກ່ອນໜ້າ.",
+  "Only what the bodies share is left.": "ເຫຼືອແຕ່ສ່ວນທີ່ໂຕທຶບມີຮ່ວມກັນ.",
+  "Click on a face of an element, near the edge.": "ຄລິກໜ້າຂອງອົງປະກອບ, ໃກ້ຂອບ.",
+  "There is no edge there.": "ບໍ່ມີຂອບຢູ່ບ່ອນນັ້ນ.",
 };
 
 /** Phrases with a number or a name in them. */

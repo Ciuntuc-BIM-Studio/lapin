@@ -13223,6 +13223,17 @@ export const RO: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Setul de proprietăți în care intră: unul dintre seturile lui sau unul nou, al tău (niciodată „Pset_…”, prefixul IFC)",
   "Rename parameter": "Redenumire parametru",
   "Rename property set": "Redenumire set de proprietăți",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Intersectează cu",
+  "Added to the part as a body.": "Adăugat la piesă ca un corp.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Desenează întâi o schiță a piesei (Schiță), apoi rulează comanda pe ea.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Numește cel puțin încă o schiță a piesei: tranziția trece prin ele în ordine.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Dă clic pe un corp al piesei în 3D: se combină cu corpul dinaintea lui.",
+  "The body cuts the one before it now.": "Corpul îl taie acum pe cel dinaintea lui.",
+  "The body is joined to the one before it now.": "Corpul e îmbinat acum cu cel dinaintea lui.",
+  "Only what the bodies share is left.": "Rămâne doar ce au corpurile în comun.",
+  "Click on a face of an element, near the edge.": "Dă clic pe o față a unui element, lângă muchie.",
+  "There is no edge there.": "Acolo nu e nicio muchie.",
 };
 
 /** Phrases with a number or a name in them. */

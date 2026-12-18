@@ -63,6 +63,9 @@ import './boards';
 import { COMMAND, DEFAULT_JUSTIFY, JUSTIFY, frontViewId, makesNative, nativeArgs, convertArgs, shapeFits, solidArgs, threePoints, viewOf, type ThickChoice, type ThickOp } from './thick';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
 import { solidBoolean } from '../../viewport/cad/vocabulary';
+import { solidPlace, type SolidPlace } from './solidPlace';
+import { booleanInPart, extrudeInPart, loftInPart, revolveInPart, sweepAlongEdges, sweepInPart } from './partSolidCommands';
+import { usePartSketch } from './partSketchStore';
 import { useCamera, type Vec3 } from '../../viewport/camera';
 import { XYZ, beginAxisDrag, middleOf } from '../../viewport/axisDrag';
 import { beginFaceSketch, frameOf, roundOnFace, snapPoints, type FaceShape } from '../../viewport/faceSketch';
@@ -210,7 +213,12 @@ const selectedElements = (): string[] => {
  * from the sketch), Taper (the sides lean in by an angle), Cut (the solid cuts the elements selected before
  * EXTRUDE and is not drawn itself).
  */
-function extrude(): Step {
+/** Where a 3D command runs (decision 3803): the model, or the part being edited (its open sketch, when one is). */
+const solidWhere = (): SolidPlace => solidPlace(editedPlacedPart(), usePartSketch.getState().viewId);
+
+function extrude(): Step | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return extrudeInPart(where);
   let cls = 'PROXY';
   let symmetric = false;
   let taper = 0;
@@ -260,7 +268,9 @@ function byRole(): Record<string, string> {
   for (const id of useUi.getState().selected) { const r = nodes.get(id)?.props.role; if (typeof r === 'string' && !out[r]) out[r] = id; }
   return out;
 }
-function sweep(): Step | null | Promise<null> {
+function sweep(): Step | null | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return sweepInPart(where);
   const roles = byRole();
   if (roles.path && roles.profile) {
     return execute('studio.sweep', { profileId: roles.profile, pathId: roles.path, ...(roles.endProfile ? { endProfileId: roles.endProfile } : {}), ...(roles.rail ? { railId: roles.rail } : {}) })
@@ -292,7 +302,8 @@ function sweep(): Step | null | Promise<null> {
     value: (v) => { gap = v; return pickProfile(path); },
     pick: (profile) => run(path, profile),
   });
-  return { prompt: 'Pick the path (a line, polyline, arc or circle)', want: 'pick', pick: (path) => pickProfile(path) };
+  // Edges of other elements clicked in 3D (decision 3803): the sweep follows them, or Copy sweeps along a 3D path of its own.
+  return { prompt: 'Pick the path (a line, polyline, arc or circle) [Edges: of an element, in 3D]', want: 'pick', keywords: { E: () => sweepAlongEdges(selectMade), EDGES: () => sweepAlongEdges(selectMade) }, pick: (path) => pickProfile(path) };
 }
 
 /**
@@ -300,7 +311,9 @@ function sweep(): Step | null | Promise<null> {
  * another level, a section further on); a shape selected with the role rail bends it as a guide. Enter lofts
  * straight from one profile to the next, Smooth on a curve through them.
  */
-function loft(): Step | null {
+function loft(): Step | null | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return loftInPart(where);
   const nodes = useSession.getState().nodes;
   const sel = useUi.getState().selected.filter((id) => nodes.get(id)?.props.predefinedType === 'DRAFT');
   const rail = sel.find((id) => nodes.get(id)?.props.role === 'rail');
@@ -313,7 +326,9 @@ function loft(): Step | null {
 registerCommand({ names: ['LOFT', 'LO'], label: 'Loft', start: loft });
 
 /** REVOLVE: pick the closed profile, then the axis line, then the angle (Enter: all the way round). */
-function revolve(): Step {
+function revolve(): Step | Promise<Step | null> {
+  const where = solidWhere();
+  if (where.kind === 'part') return revolveInPart(where);
   return {
     prompt: 'Pick the closed profile', want: 'pick',
     pick: (profile) => ({
@@ -345,6 +360,9 @@ const boolean = (op: 'subtract' | 'union' | 'intersect'): ToolDef['run'] => () =
 
 // UNION, SUBTRACT, INTERSECT and Rhino's Boolean words take the selection's Studio solids to the live boolean (drafted shapes keep theirs).
 solidBoolean.run = (op) => {
+  // In the Parts editor the bodies of the part (decision 3803): each tool becomes a Cut, Join or Intersect of the target.
+  const part = editedPlacedPart();
+  if (part) return booleanInPart(part, op);
   if (!selectedSolids().length) return false;
   boolean(op)?.();
   return true;

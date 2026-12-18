@@ -13269,6 +13269,17 @@ export const PL: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Zestaw właściwości, do którego trafia: jeden z jego zestawów lub nowy własny (nigdy „Pset_…”, prefiks IFC)",
   "Rename parameter": "Zmiana nazwy parametru",
   "Rename property set": "Zmiana nazwy zestawu właściwości",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Przetnij z",
+  "Added to the part as a body.": "Dodano do części jako bryłę.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Najpierw narysuj szkic części (Szkic), a potem uruchom na nim polecenie.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Podaj co najmniej jeszcze jeden szkic części: wyciągnięcie przechodzi przez nie po kolei.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Kliknij bryłę części w 3D: zostanie połączona z bryłą przed nią.",
+  "The body cuts the one before it now.": "Bryła przecina teraz tę przed nią.",
+  "The body is joined to the one before it now.": "Bryła jest teraz połączona z tą przed nią.",
+  "Only what the bodies share is left.": "Zostaje tylko to, co bryły mają wspólne.",
+  "Click on a face of an element, near the edge.": "Kliknij ścianę elementu, blisko krawędzi.",
+  "There is no edge there.": "Nie ma tam krawędzi.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

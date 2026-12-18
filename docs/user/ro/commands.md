@@ -77,3 +77,7 @@ Proprietățile arată asta pe un singur rând, pentru o formă desenată, un so
 Fiecare este un singur pas de anulare, iar formele și solidele își păstrează identitatea (GlobalId-urile). Proiectele salvate înainte de această versiune își păstrează planurile cum erau: planul unei fețe făcut atunci rămâne liber până îl găzduiești.
 
 ![Găzduit sau liber: schița de pe fața peretelui, Proprietățile arătând Găzduit pe, cu Eliberează și Găzduiește pe…](shots/commands-hosted.webp)
+
+## Comenzile 3D în orice loc
+
+**EXTRUDE**, **REVOLVE**, **SWEEP** și **LOFT** (și cuvintele Rhino **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) cer aceleași lucruri oriunde le rulezi. Locul în care ești hotărăște ce fac: în model un solid Studio, în editorul de piese un corp al piesei, cu **NEW**, **J** (Join, îmbină), **CUT** (tăiere) și **INT** (Intersect, intersectează) drept cuvinte-cheie ([Editorul de piese](studio-parts.md#editorul-de-piese)). Booleenele fac la fel: solide Studio în model, corpurile piesei în editorul de piese. **SWEEP** merge și de-a lungul muchiilor altui element alese în 3D, urmându-l când se schimbă ([Cum faci un solid](studio.md#cum-faci-un-solid)).

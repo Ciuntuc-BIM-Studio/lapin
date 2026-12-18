@@ -19446,6 +19446,17 @@ export const SV: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Egenskapsuppsättningen den hamnar i: en av dess uppsättningar eller en ny egen (aldrig ”Pset_…”, IFC:s prefix)",
   "Rename parameter": "Byt namn på parameter",
   "Rename property set": "Byt namn på egenskapsuppsättning",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Skär med",
+  "Added to the part as a body.": "Tillagd i delen som en kropp.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Rita först en skiss av delen (Skiss) och kör sedan kommandot på den.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Ange minst en skiss till av delen: övergången går genom dem i ordning.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Klicka på en kropp i delen i 3D: den kombineras med kroppen före den.",
+  "The body cuts the one before it now.": "Kroppen skär nu den före den.",
+  "The body is joined to the one before it now.": "Kroppen är nu förenad med den före den.",
+  "Only what the bodies share is left.": "Bara det kropparna har gemensamt finns kvar.",
+  "Click on a face of an element, near the edge.": "Klicka på en yta av ett element, nära kanten.",
+  "There is no edge there.": "Där finns ingen kant.",
 };
 
 /** Phrases with a number or a name in them. */

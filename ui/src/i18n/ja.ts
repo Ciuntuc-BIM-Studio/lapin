@@ -19779,6 +19779,17 @@ export const JA: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "入るプロパティセット：既存のセットのいずれか、または独自の新しいセット（IFC の接頭辞「Pset_…」は不可）",
   "Rename parameter": "パラメーター名の変更",
   "Rename property set": "プロパティセット名の変更",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "次と交差",
+  "Added to the part as a body.": "パーツにボディとして追加しました。",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "まずパーツのスケッチを描いてください（スケッチ）。その上でコマンドを実行します。",
+  "Name another sketch of the part at least: the loft goes through them in order.": "パーツの別のスケッチを少なくとも1つ指定してください：ロフトは順にそれらを通ります。",
+  "Click a body of the part in 3D: it is combined with the body before it.": "3Dでパーツのボディをクリックしてください：その前のボディと組み合わされます。",
+  "The body cuts the one before it now.": "このボディは前のボディを切り取ります。",
+  "The body is joined to the one before it now.": "このボディは前のボディに結合されました。",
+  "Only what the bodies share is left.": "ボディの共通部分だけが残ります。",
+  "Click on a face of an element, near the edge.": "要素の面をエッジの近くでクリックしてください。",
+  "There is no edge there.": "そこにエッジはありません。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

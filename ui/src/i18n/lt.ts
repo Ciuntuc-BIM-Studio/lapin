@@ -19414,6 +19414,17 @@ export const LT: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Savybių rinkinys, į kurį jis patenka: vienas iš jo rinkinių arba naujas jūsų (niekada „Pset_…“, IFC priešdėlis)",
   "Rename parameter": "Parametro pervadinimas",
   "Rename property set": "Savybių rinkinio pervadinimas",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Kirsti su",
+  "Added to the part as a body.": "Pridėta prie detalės kaip kūnas.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Pirmiausia nubraižykite detalės eskizą (Eskizas), tada vykdykite komandą jame.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Nurodykite bent dar vieną detalės eskizą: perėjimas eina per juos iš eilės.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Spustelėkite detalės kūną 3D: jis sujungiamas su prieš jį esančiu kūnu.",
+  "The body cuts the one before it now.": "Kūnas dabar išpjauna esantį prieš jį.",
+  "The body is joined to the one before it now.": "Kūnas dabar sujungtas su esančiu prieš jį.",
+  "Only what the bodies share is left.": "Lieka tik tai, kas kūnams bendra.",
+  "Click on a face of an element, near the edge.": "Spustelėkite elemento paviršių prie briaunos.",
+  "There is no edge there.": "Ten nėra briaunos.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

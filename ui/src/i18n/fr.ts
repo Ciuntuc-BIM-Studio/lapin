@@ -13231,6 +13231,17 @@ export const FR: Record<string, string> = {
   "The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)": "Le jeu de propriétés où il va : un de ses jeux, ou un nouveau à vous (jamais « Pset_… », le préfixe d'IFC)",
   "Rename parameter": "Renommer le paramètre",
   "Rename property set": "Renommer le jeu de propriétés",
+  // Studio, the 3D commands in the Parts editor and Sweep along edges (decision 3803, stage U5).
+  "Intersect with": "Intersecter avec",
+  "Added to the part as a body.": "Ajouté à la pièce comme corps.",
+  "Draw a sketch of the part first (Sketch), then run the command on it.": "Dessinez d'abord une esquisse de la pièce (Esquisse), puis lancez la commande dessus.",
+  "Name another sketch of the part at least: the loft goes through them in order.": "Nommez au moins une autre esquisse de la pièce : le lissage passe par elles dans l'ordre.",
+  "Click a body of the part in 3D: it is combined with the body before it.": "Cliquez sur un corps de la pièce en 3D : il est combiné avec le corps qui le précède.",
+  "The body cuts the one before it now.": "Le corps coupe maintenant celui qui le précède.",
+  "The body is joined to the one before it now.": "Le corps est maintenant uni à celui qui le précède.",
+  "Only what the bodies share is left.": "Il ne reste que ce que les corps ont en commun.",
+  "Click on a face of an element, near the edge.": "Cliquez sur une face d'un élément, près de l'arête.",
+  "There is no edge there.": "Il n'y a pas d'arête ici.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
