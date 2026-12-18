@@ -17,7 +17,7 @@ Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = pow
   iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
   constraints, with elements dissociated on the fly.
 
-The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3887); U5–U8 not built.**
+The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3896); U5–U8 not built.**
 
 ## 1. The capability
 
@@ -433,7 +433,7 @@ Interface only; no engine change.
 - **The ribbon.** Studio's Sketch group became **Draw** (Line, Rectangle, Circle, Arcs, Offset; Direct input, Polyline, Sketch edits) and **Work plane** (Sketch on face, Sketch on plane, Finish sketch, Look at plane, Work planes, On face), every tool keeping its id and letters.
 - Strings in all 19 languages; guide: `commands.md` (Direct input, the two grammars as a table, a picture), `studio.md` (and `ro/`); scene `commands` switches it off for the auto-plane CAD part and on again for a typed rectangle ending in the arrow.
 
-## 14. U4 as built (18.12.2026, decision 3887)
+## 14. U4 as built (18.12.2026, decision 3896)
 
 - **The host.** A reference plane may keep `host` (`PlaneHosts`, platform): `{id, face, label, frame}` for an element's named face (`ElementFaces`: a wall's Face.Left/Right, Top, End.Start/End; a slab's, a beam's…), found again by its role, the plane kept in the face's own frame (its first corner; x level along it, or along its first side on a level face; its normal), the frame stored with the host and taken again after each follow; `{id, normal, offset}` for any other flat face of the body (a Studio solid's, a mesh's). A plane made on a face by `view.create {reuse}` (the auto work plane, CPLANE Face, Pick a face) or by `RefPlanes.OnFacePlane` (`studio.onFace`: Sketch on face, draw on face) is hosted (§10 answer 4; `host: false` keeps it free). A plane picked on one element's face never takes a plane hosted by another element lying in the same plane (two walls in line): a plane hosted by that element first, else a free one there.
 - **Following.** After every command (`ICommandFollowUp`), in its undo step, the planes hosted by what it touched (the host's entity, a relation it is in, its type's or its storey's change) are placed again through an index of planes by host built once per command: a named face's plane mapped from the stored frame to the face's frame now (a move, a turn, a thicker type carry it exactly); a flat face's plane put back on the nearest flat face facing its way, at its offset (a solid made deeper lifts the plane on its top), element.transform carrying it by the move or turn first (`ITransformFollowers`). No element build reads a plane. A solid sketched on a plane whose host the same move carries keeps its own placement (it moves once). A face that cannot be found leaves the plane where it was, marked `hostLost`, named in the result (`planesLost`); the Studio solids on it add a diagnostic. `view.movePlane` keeps the host (a flat face's offset grows by the move along its normal; turned off its direction, it is let go).

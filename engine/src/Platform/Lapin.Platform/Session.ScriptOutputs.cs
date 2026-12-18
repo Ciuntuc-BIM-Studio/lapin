@@ -54,6 +54,8 @@ public sealed partial class Session
             var restoring = new List<Entity>();
             var pool = new IdReuse();
             var kept = new JsonArray();
+            // A record written before decision 3895 may hold what a module owns (a shell's house): left to its owner, as a new record leaves it.
+            bool Owned(Entity? e) => ScriptOutputs.Owned(_catalog, _store, e);
             foreach (var cell in spec.Cells.Where(c => !c.Append))
             {
                 if (ScriptOutputs.Find(_store, spec.Source, cell.Id) is not { } record) continue;
@@ -61,6 +63,7 @@ public sealed partial class Session
                 foreach (var made in r.Created)
                 {
                     var now = _store.Get(made.Id);
+                    if (Owned(now)) continue;
                     // Changed by hand since, and the user said Keep mine: it stays, theirs now, and its id is not given again.
                     if (now != null && spec.Keep && ScriptOutputs.Hash(now) != made.Hash) { run.KeptEdited.Add(made.Id); continue; }
                     if (now != null) deleting.Add(made.Id);
@@ -68,7 +71,7 @@ public sealed partial class Session
                 }
                 foreach (var c in r.Changes)
                 {
-                    if (_store.Get(c.Id) is not { } now || run.Deleted.Contains(c.Id) || deleting.Contains(c.Id)) continue;
+                    if (_store.Get(c.Id) is not { } now || run.Deleted.Contains(c.Id) || deleting.Contains(c.Id) || Owned(now)) continue;
                     // Put back only where nobody changed it since the run; otherwise it is kept and said.
                     if (ScriptOutputs.Hash(now) == c.Hash)
                     {
@@ -203,10 +206,12 @@ public sealed partial class Session
         }
         var created = spec.Cells.ToDictionary(c => c.Id, _ => new List<ScriptOutputs.Made>(), StringComparer.Ordinal);
         var changed = spec.Cells.ToDictionary(c => c.Id, _ => new List<ScriptOutputs.Changed>(), StringComparer.Ordinal);
+        // What a module keeps and builds again in place (a shell, its house): its owner's, not a cell's output (decision 3895).
         foreach (var c in _history.StepEntities)
         {
             if ((c.Before ?? c.After)!.Class is ScriptOutputs.Class or NotebookResults.Class) continue;
             if (c.After is not { } after) continue;
+            if (ScriptOutputs.Owned(_catalog, _store, after)) continue;
             if (c.Before == null || run.Deleted.Contains(c.Id))
             {
                 created[CellOf(c.Id)].Add(new(c.Id, after.Class, ScriptOutputs.Hash(after)));

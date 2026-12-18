@@ -25,6 +25,8 @@ from ._out import Out as Out
 from ._ref import Refs as Refs
 from ._calc import Calc as Calc, CalcError as CalcError
 from ._layout import Layout as Layout, LayoutError as LayoutError, Layouts as Layouts
+from ._shell import Shell as Shell, Shells as Shells, layout_from_shell as layout_from_shell
+from ._styles import Styles as Styles
 
 __version__: str
 __all__: list[str]
@@ -89,6 +91,9 @@ out: Out
 ref: Refs
 calc: Calc
 layout: Layouts
+shell: Shells
+styles: Styles
+style: Styles
 {modules}
 '''
 

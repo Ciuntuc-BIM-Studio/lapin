@@ -18,6 +18,19 @@ namespace Lapin.Platform;
 /// </para>
 /// Being in the model, it goes with the run's undo step: Undo brings back the record of the run before with its elements.
 /// </summary>
+/// <summary>
+/// What a module keeps of its own in the model and builds again in place, keeping the GlobalIds (decision 3895): a shell, the
+/// house it built and its group. A notebook cell that made or changed such an entity through its owner (<c>createShell</c>,
+/// <c>applyShell</c>) does not record it as its output (<see cref="ScriptOutputs"/>): run again, the cell leaves it where it is
+/// rather than deleting it (which the owner may refuse, as the shell's guard does), the notebook finds it again by name, and the
+/// owner's own build updates it. Whatever else the cell made is replaced as before.
+/// </summary>
+public interface IScriptOutputOwner
+{
+    /// <summary>Whether <paramref name="e"/> is the module's own, built again in place by it.</summary>
+    bool Owns(IModelView m, Entity e);
+}
+
 public static class ScriptOutputs
 {
     public const string Class = "LapinScriptOutputs";
@@ -74,6 +87,10 @@ public static class ScriptOutputs
         var keep = p["keep"] is JsonValue kv && kv.TryGetValue<bool>(out var k) && k;
         return new(source, cells, keep);
     }
+
+    /// <summary>Whether a module keeps <paramref name="e"/> and builds it again in place (<see cref="IScriptOutputOwner"/>): never a cell's output.</summary>
+    public static bool Owned(IServices? services, IModelView m, Entity? e) =>
+        e != null && services != null && services.All<IScriptOutputOwner>() is { Count: > 0 } owners && owners.Any(o => o.Owns(m, e));
 
     /// <summary>An entity's state as a short hash (its class, name, type and attributes): what tells whether someone changed it since.</summary>
     public static string Hash(Entity e)
@@ -136,13 +153,14 @@ public static class ScriptOutputs
     /// What the cells' last runs made that was changed by another step since (moved, renamed, edited by hand): replacing it
     /// would lose that, so the interface asks first (Replace / Keep mine / Stop). Each <c>{id, class, name, cell}</c>.
     /// </summary>
-    public static JsonArray Edited(IModelView m, string source, IEnumerable<string> cells)
+    /// <param name="services">The modules' services: what a module owns (<see cref="Owned"/>, a record written before decision 3895) is not asked about.</param>
+    public static JsonArray Edited(IModelView m, string source, IEnumerable<string> cells, IServices? services = null)
     {
         var list = new JsonArray();
         foreach (var cell in cells)
             if (Find(m, source, cell) is { } e)
                 foreach (var made in Read(e).Created)
-                    if (m.Get(made.Id) is { } now && Hash(now) != made.Hash)
+                    if (m.Get(made.Id) is { } now && Hash(now) != made.Hash && !Owned(services, m, now))
                         list.Add((JsonNode)new JsonObject { ["id"] = now.Id, ["class"] = now.Class, ["name"] = now.Name, ["cell"] = cell });
         return list;
     }
@@ -153,7 +171,8 @@ public static class ScriptOutputs
     /// mode}</c>; <c>ids: []</c> when it has no record.
     /// </summary>
     /// <param name="element">Which classes count as elements to select (not types or resources); null: every class.</param>
-    public static JsonObject Describe(IModelView m, string source, string cell, Func<string, bool>? element = null)
+    /// <param name="services">The modules' services: what a module owns (<see cref="Owned"/>) is left out.</param>
+    public static JsonObject Describe(IModelView m, string source, string cell, Func<string, bool>? element = null, IServices? services = null)
     {
         var o = new JsonObject { ["source"] = source, ["cell"] = cell };
         if (Find(m, source, cell) is not { } e)
@@ -172,13 +191,14 @@ public static class ScriptOutputs
         {
             if (m.Get(made.Id) is not { } now) { gone++; continue; }
             if (element != null && !element(now.Class)) continue;
+            if (Owned(services, m, now)) continue;
             ids.Add((JsonNode)made.Id);
             if (Hash(now) != made.Hash) edited.Add((JsonNode)made.Id);
         }
         o["ids"] = ids;
         o["gone"] = gone;
         o["edited"] = edited;
-        o["changed"] = new JsonArray([.. r.Changes.Where(c => m.Get(c.Id) != null).Select(c => (JsonNode)c.Id)]);
+        o["changed"] = new JsonArray([.. r.Changes.Where(c => m.Get(c.Id) is { } e && !Owned(services, m, e)).Select(c => (JsonNode)c.Id)]);
         o["mode"] = r.Append ? "append" : "replace";
         if (r.Sha256 != null) o["sha256"] = r.Sha256;
         if (r.At != null) o["at"] = r.At;
@@ -186,8 +206,10 @@ public static class ScriptOutputs
     }
 
     /// <summary><c>scripting.madeBy {id}</c>: the notebook and cell whose last run made the element (<c>{source, cell, script}</c>), null when none.</summary>
-    public static JsonObject? MadeBy(IModelView m, string id)
+    /// <param name="services">The modules' services: what a module owns (<see cref="Owned"/>) is its own, made by no cell.</param>
+    public static JsonObject? MadeBy(IModelView m, string id, IServices? services = null)
     {
+        if (Owned(services, m, m.Get(id))) return null;
         foreach (var e in m.OfClass(Class))
             if (e.Attrs["created"] is JsonArray a && a.Any(n => n is JsonArray x && x.Count > 0 && (string?)x[0] == id))
             {
