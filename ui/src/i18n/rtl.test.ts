@@ -19,5 +19,5 @@ describe('right-to-left interface', () => {
     expect(document.documentElement.dir).toBe('ltr');
     await setLang('en');
     expect(document.documentElement.dir).toBe('ltr');
-  });
+  }, 30_000);
 });

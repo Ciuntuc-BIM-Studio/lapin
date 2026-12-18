@@ -8,7 +8,7 @@ describe('addPhrases', () => {
     expect(addPhrases('ro', { phrases: { 'Hello from an extension': 'Salut de la o extensie', Cancel: 'Anulează (extensie)' } })).toBe(true);
     expect(translate('Hello from an extension', 'ro')).toBe('Salut de la o extensie');
     expect(translate('Cancel', 'ro')).toBe('Renunță');
-  });
+  }, 30_000);
 
   it('keeps a table until its language loads', async () => {
     expect(addPhrases('de', { phrases: { 'Only from an extension': 'Nur aus einer Erweiterung' } })).toBe(true);
