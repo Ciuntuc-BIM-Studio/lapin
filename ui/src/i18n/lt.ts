@@ -13709,6 +13709,9 @@ export const LT: Record<string, string> = {
   "Select similar in the whole project": "Pasirinkti panašius visame projekte",
   "Select all with the same…": "Pasirinkti visus su tuo pačiu…",
   "Same type": "Tas pats tipas",
+  "Same kind": "Ta pati rūšis",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
   "Same width": "Tas pats plotis",
   "Same core material": "Ta pati šerdies medžiaga",
   "Same material": "Ta pati medžiaga",
@@ -19376,8 +19379,6 @@ const LT5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': 'ten seisminiai efektai × 1/(1 − θ) (arba antra eilė).',
   'a second-order analysis is needed there.': 'ten reikia antros eilės skaičiavimo.',
   'above 0.3, not allowed: stiffen the structure.': 'virš 0.3, neleidžiama: padidinkite konstrukcijos standumą.',
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Grunto juosta pjūviuose (0: visas)",
 };
 
 export const LT_PATTERNS: Language['patterns'] = [

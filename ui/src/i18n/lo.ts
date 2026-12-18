@@ -7934,6 +7934,9 @@ export const LO: Record<string, string> = {
   "Select similar in the whole project": "ເລືອກອັນທີ່ຄ້າຍກັນໃນທັງໂຄງການ",
   "Select all with the same…": "ເລືອກທັງໝົດທີ່ຄືກັນ…",
   "Same type": "ປະເພດດຽວກັນ",
+  "Same kind": "ຊະນິດດຽວກັນ",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "ດິນທີ່ແຕ້ມໃນຮູບຕັດ (0: ທັງໝົດ)",
   "Same width": "ຄວາມກວ້າງດຽວກັນ",
   "Same core material": "ວັດສະດຸແກນດຽວກັນ",
   "Same material": "ວັດສະດຸດຽວກັນ",
@@ -13294,8 +13297,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ຜົນແຜ່ນດິນໄຫວ × 1/(1 − θ) ບ່ອນນັ້ນ (ຫຼື ອັນດັບສອງ).",
   'a second-order analysis is needed there.': "ບ່ອນນັ້ນຕ້ອງວິເຄາະອັນດັບສອງ.",
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "ດິນທີ່ແຕ້ມໃນຮູບຕັດ (0: ທັງໝົດ)",
 };
 export const LO_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `ພົບ Node ${m[1]}.`],

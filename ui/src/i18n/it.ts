@@ -7883,6 +7883,9 @@ export const IT: Record<string, string> = {
   "Select similar in the whole project": "Seleziona simili in tutto il progetto",
   "Select all with the same…": "Seleziona tutto con lo stesso…",
   "Same type": "Stesso tipo",
+  "Same kind": "Stesso genere",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Terreno disegnato nelle sezioni (0: tutto)",
   "Same width": "Stessa larghezza",
   "Same core material": "Stesso materiale del nucleo",
   "Same material": "Stesso materiale",
@@ -13202,8 +13205,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "gli effetti sismici × 1/(1 − θ) lì (o secondo ordine).",
   'a second-order analysis is needed there.': "lì serve un'analisi del secondo ordine.",
   'above 0.3, not allowed: stiffen the structure.': "oltre 0.3, non ammesso: irrigidisci la struttura.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Terreno disegnato nelle sezioni (0: tutto)",
 };
 export const IT_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} trovato.`],

@@ -13770,6 +13770,9 @@ export const HE: Record<string, string> = {
   "Select similar in the whole project": "בחר דומים בכל הפרויקט",
   "Select all with the same…": "בחר הכול עם אותו…",
   "Same type": "אותו סוג",
+  "Same kind": "אותו סוג אלמנט",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
   "Same width": "אותו רוחב",
   "Same core material": "אותו חומר ליבה",
   "Same material": "אותו חומר",
@@ -19515,8 +19518,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ההשפעות הסיסמיות × 1/(1 − θ) שם (או ניתוח מסדר שני).",
   'a second-order analysis is needed there.': "נדרש שם ניתוח מסדר שני.",
   'above 0.3, not allowed: stiffen the structure.': "מעל 0.3 אסור: חזק את המבנה.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `נמצא Node ${m[1]}.`],

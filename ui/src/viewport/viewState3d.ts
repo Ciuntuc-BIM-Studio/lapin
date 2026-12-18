@@ -34,3 +34,28 @@ export function changed3d(key: string): boolean {
   current = key;
   return was !== key;
 }
+
+/** A saved 3D view's camera as the project keeps it (`view.setCamera`), as a pose; null when it keeps none. */
+export function savedPose(camera: unknown): { pose: CameraPose; ortho: boolean; twoPoint: boolean } | null {
+  const c = camera as { azimuth?: unknown; pitch?: unknown; distance?: unknown; target?: unknown; ortho?: unknown; twoPoint?: unknown } | null | undefined;
+  if (!c || typeof c !== 'object') return null;
+  const n = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  const t = Array.isArray(c.target) ? c.target : [];
+  return {
+    pose: { azimuth: n(c.azimuth, 0), pitch: n(c.pitch, -0.5), distance: n(c.distance, 30), target: { x: n(t[0], 0), y: n(t[1], 0), z: n(t[2], 0) } },
+    ortho: Boolean(c.ortho), twoPoint: Boolean(c.twoPoint),
+  };
+}
+
+/**
+ * A saved 3D view opened from the project browser (in-app report #342): it goes to the camera it keeps (Keep the camera as it
+ * is now), as a SketchUp scene does, so the session's pose for it is let go (its section box stays). Switching tabs still
+ * brings back the camera a tab had (forum topic 62): only an explicit open goes back to the kept one.
+ */
+export function forgetPose(key: string): void {
+  const k = kept.get(key);
+  if (!k) return;
+  const rest: Kept3d = { ...k };
+  delete rest.pose; delete rest.ortho; delete rest.twoPoint;
+  kept.set(key, rest);
+}

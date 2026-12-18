@@ -7875,6 +7875,9 @@ export const DA: Record<string, string> = {
   "Select similar in the whole project": "Markér lignende i hele projektet",
   "Select all with the same…": "Markér alt med samme…",
   "Same type": "Samme type",
+  "Same kind": "Samme slags",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Jord tegnet i snit (0: al)",
   "Same width": "Samme bredde",
   "Same core material": "Samme kernemateriale",
   "Same material": "Samme materiale",
@@ -13237,8 +13240,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "jordskælvspåvirkningerne × 1/(1 − θ) dér (eller andenorden).",
   'a second-order analysis is needed there.': "en andenordensberegning er nødvendig dér.",
   'above 0.3, not allowed: stiffen the structure.': "over 0.3, ikke tilladt: afstiv konstruktionen.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Jord tegnet i snit (0: al)",
 };
 export const DA_PATTERNS: Language['patterns'] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} fundet.`],

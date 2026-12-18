@@ -50,6 +50,25 @@ describe('select similar', () => {
   });
 });
 
+describe('select similar on drafting (in-app report #352)', () => {
+  it('takes the circles of a circle, not the dimensions and texts beside it', () => {
+    const nodes = new Map<string, NodeDto>();
+    const ann = (id: string, props: NodeDto['props']) => node(id, 'IfcAnnotation', { props });
+    for (const n of [
+      ann('c1', { predefinedType: 'DRAFT', shape: { type: 'circle', c: [0, 0], r: 0.3 } }), ann('c2', { predefinedType: 'DRAFT', shape: { type: 'circle', c: [2, 0], r: 0.5 } }),
+      ann('l1', { predefinedType: 'DRAFT', shape: { type: 'line', a: [0, 0], b: [1, 0] } }),
+      ann('dim', { predefinedType: 'DIMENSION' }), ann('txt', { predefinedType: 'TEXT' }), ann('dim2', { predefinedType: 'DIMENSION' }),
+    ]) nodes.set(n.id, n);
+    const m = { nodes, relations: new Map<string, RelationDto>() };
+    expect(defaultKeys(m, ['c1'])).toEqual(['kind']);
+    expect(similarIds(m, ['c1'], defaultKeys(m, ['c1'])).sort()).toEqual(['c1', 'c2']);
+    expect(similarIds(m, ['dim'], defaultKeys(m, ['dim'])).sort()).toEqual(['dim', 'dim2']);
+    // A circle and a line selected: both kinds.
+    expect(similarIds(m, ['c1', 'l1'], defaultKeys(m, ['c1', 'l1'])).sort()).toEqual(['c1', 'c2', 'l1']);
+    expect(criteriaOf(m, 'c1').map((c) => [c.key, c.value])).toEqual([['kind', 'circle']]);
+  });
+});
+
 describe('the selection history', () => {
   it('keeps the newest first, none twice, and at most ten', () => {
     let h: string[][] = [];

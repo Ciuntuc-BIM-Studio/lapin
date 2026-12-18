@@ -13878,6 +13878,9 @@ export const JA: Record<string, string> = {
   "Select similar in the whole project": "プロジェクト全体で類似を選択",
   "Select all with the same…": "同じ条件ですべて選択…",
   "Same type": "同じタイプ",
+  "Same kind": "同じ種類",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "断面に描く土の深さ (0: すべて)",
   "Same width": "同じ幅",
   "Same core material": "同じ芯の材料",
   "Same material": "同じ材料",
@@ -19748,8 +19751,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "そこでは地震による影響 × 1/(1 − θ)（または2次解析）。",
   'a second-order analysis is needed there.': "そこでは2次解析が必要です。",
   'above 0.3, not allowed: stiffen the structure.': "0.3を超えると不可：構造の剛性を高めてください。",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "断面に描く土の深さ (0: すべて)",
 };
 export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} が見つかりました。`],

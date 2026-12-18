@@ -13706,6 +13706,9 @@ export const TH: Record<string, string> = {
   "Select similar in the whole project": "เลือกที่คล้ายกันในทั้งโครงการ",
   "Select all with the same…": "เลือกทั้งหมดที่เหมือนกัน…",
   "Same type": "ชนิดเดียวกัน",
+  "Same kind": "แบบเดียวกัน",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "ดินที่วาดในรูปตัด (0: ทั้งหมด)",
   "Same width": "ความกว้างเดียวกัน",
   "Same core material": "วัสดุแกนกลางเดียวกัน",
   "Same material": "วัสดุเดียวกัน",
@@ -19417,8 +19420,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "ผลจากแผ่นดินไหว × 1/(1 − θ) ที่นั่น (หรือวิเคราะห์อันดับสอง).",
   'a second-order analysis is needed there.': "ต้องวิเคราะห์อันดับสองที่นั่น.",
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "ดินที่วาดในรูปตัด (0: ทั้งหมด)",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `พบ Node ${m[1]}.`],

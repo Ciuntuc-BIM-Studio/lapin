@@ -13706,6 +13706,9 @@ export const SV: Record<string, string> = {
   "Select similar in the whole project": "Markera liknande i hela projektet",
   "Select all with the same…": "Markera alla med samma…",
   "Same type": "Samma typ",
+  "Same kind": "Samma slag",
+  // The earth band a terrain's cut is drawn with in sections (decision 3882).
+  "Earth drawn in sections (0: all)": "Jord ritad i sektioner (0: all)",
   "Same width": "Samma bredd",
   "Same core material": "Samma kärnmaterial",
   "Same material": "Samma material",
@@ -19417,8 +19420,6 @@ const S5D_TAILS: Record<string, string> = {
   'the seismic effects × 1/(1 − θ) there (or second order).': "seismiska effekter × 1/(1 − θ) där (eller andra ordningen).",
   'a second-order analysis is needed there.': "där krävs en analys av andra ordningen.",
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
-  // The earth band a terrain's cut is drawn with in sections (decision 3882).
-  "Earth drawn in sections (0: all)": "Jord ritad i sektioner (0: all)",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} hittades.`],
