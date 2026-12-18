@@ -1719,14 +1719,14 @@ public static partial class Walls
         return new ElementGeometry(parts, plan, [c.Start, c.End, c.PointAt(length / 2)], problems.Count > 0 ? problems : null);
     }
 
+    /// <summary>How much wider across the wall a lintel is where it cuts the core than as drawn: no face of the two shared.</summary>
+    const double LintelCutPad = 1e-3;
+
     /// <summary>
     /// What a roof takes off the wall: the region above its top profile (u along
     /// the wall's own axis, v above its base), across the whole thickness. The
     /// profile runs on in line past the wall's ends, where joins reach.
     /// </summary>
-    /// <summary>How much wider across the wall a lintel is where it cuts the core than as drawn: no face of the two shared.</summary>
-    const double LintelCutPad = 1e-3;
-
     static Solid? AboveRoof(List<(double U, double V)> profile, double shift, Vec2 start, Vec2 dir, Vec2 left, double z, double yMin, double yMax, double built, double reach = 2)
     {
         var sky = built + 1;

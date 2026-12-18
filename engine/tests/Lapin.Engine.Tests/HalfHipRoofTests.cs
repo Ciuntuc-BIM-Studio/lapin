@@ -249,11 +249,22 @@ public class HalfHipRoofTests
     }
 
     [Fact]
-    public void A_mansard_whose_half_hips_reach_the_plate_has_eaves_all_round()
+    public void A_mansard_refuses_a_half_hipped_end()
     {
-        var s = RoofSolver.Solve(House, Rules(new HalfHip(45, 10)), new Mansard(30, 1.5));
-        Assert.All(s.Rules, r => Assert.Equal(EdgeKind.Eave, r.Kind));
-        Assert.All(s.Rules, r => Assert.Null(r.Hip));
+        Assert.Throws<ArgumentException>(() => RoofSolver.Solve(House, Rules(new HalfHip(45, 1.25)), new Mansard(30, 1.5)));
+        var f = new Fixture(new ArchitectureModule());
+        var roof = (string)f.Run("architecture.addRoof", new JsonObject
+        {
+            ["storeyId"] = f.Storey,
+            ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(10.67, 0), new JsonArray(10.67, 7.5), new JsonArray(0, 7.5)),
+        })!["id"]!;
+        f.Run("architecture.updateRoof", new JsonObject { ["id"] = roof, ["attrs"] = new JsonObject { ["shape"] = "mansard" } });
+        var e = Assert.ThrowsAny<Exception>(() => f.Run("architecture.updateRoof", new JsonObject
+        {
+            ["id"] = roof,
+            ["edges"] = new JsonArray(null, new JsonObject { ["kind"] = "halfhip" }, null, null),
+        }));
+        Assert.Contains("half-hip", e.Message);
     }
 
     [Fact]

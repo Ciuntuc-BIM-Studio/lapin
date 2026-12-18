@@ -155,9 +155,14 @@ public static class RoofSolver
     /// a roof at the upper pitch — two solves of the same rules, meeting exactly
     /// on the break lines. A gable edge stays a gable in both tiers (a gambrel).
     /// </summary>
+    /// <summary>Why a mansard takes no half-hip.</summary>
+    public const string MansardHalfHip = "A mansard roof's ends are gables or hips in both tiers; a half-hip needs a plain pitched roof.";
+
     public static RoofShape Solve(IReadOnlyList<Vec2> outline, IReadOnlyList<EdgeRule> rules, Mansard? mansard)
     {
         if (mansard == null) return Solve(outline, rules);
+        // The break is inset from the rules as given, so a half-hip the lower tier turned into a hip would leave the tiers overlapping.
+        if (rules.Any(r => r.Hip != null)) throw new ArgumentException(MansardHalfHip);
         var lower = Solve(outline, rules);
         var (pts, rs) = Orient(outline, rules);
         var hb = mansard.BreakHeight;
@@ -180,8 +185,7 @@ public static class RoofSolver
             .ToList();
         var gables = lower.Gables.Select(g => (g.Edge, ClipHalf(g.Points, q => hb - q.Z).ToArray()))
             .Concat(upper.Gables.Select(g => (g.Edge, g.Points.Select(Up).ToArray()))).ToList();
-        // The rules as the lower tier built them (a half-hip that reached the plate an eave: its wall plate, its gutter).
-        return new RoofShape(planes, gables, Lines(planes), pts, lower.Rules);
+        return new RoofShape(planes, gables, Lines(planes), pts, rs);
     }
 
     /// <summary>The roof over the outline with its per-edge rules. Throws <see cref="ArgumentException"/> with <see cref="Problem"/>'s message.</summary>
