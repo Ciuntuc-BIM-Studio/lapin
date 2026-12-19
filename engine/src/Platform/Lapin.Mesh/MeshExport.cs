@@ -58,6 +58,8 @@ public static class MeshExport
             "usda" => UsdWriter.Usda(scene),
             "dae" => ColladaWriter.Dae(scene),
             "obj" => ObjWriter.Zip(scene),
+            "stl" => StlWriter.Write(scene),
+            "3mf" => ThreeMfWriter.Write(scene),
             "frag" => Fragments.FragWriter.Write(scene, context: Fragments.FragContext.Of(session, scene, o)),
             "bos" => Bos.BosWriter.Write(scene, Fragments.FragContext.Of(session, scene, o),
                 Lapin.Platform.Coordination.OpeningVoids.Of(session.Model, session.Catalog, Lapin.Platform.Coordination.VoidOptions.All)),
