@@ -78,22 +78,39 @@ public static class RibbedSlab
     /// the flange"), else a T: the flange's outstands take their block at its own arm, the web the rest as a rectangle (doubly
     /// reinforced past K'). The block never goes deeper than its ductility limit λ·xu,max·d: where that limit is already inside the flange
     /// the section stays the rectangle at any moment (past K' it takes compression bars), so the bars do not jump as the moment
-    /// crosses the flange's own resistance. <paramref name="d"/> and <paramref name="d2"/> are the depths of the tension and compression bars.
+    /// crosses the flange's own resistance. <paramref name="d"/> and <paramref name="d2"/> are the depths of the tension and compression bars;
+    /// <paramref name="flangeWidth"/> is the flange's effective width in compression (5.3.2.1, <see cref="EffectiveFlange"/>), the
+    /// spacing when not given.
     /// </summary>
-    public static RibBending Sagging(double mRib, RibSection s, double d, double d2, ConcreteValues c)
+    public static RibBending Sagging(double mRib, RibSection s, double d, double d2, ConcreteValues c, double? flangeWidth = null)
     {
-        var (a, a2, k, z) = ConcreteDesign.Bending(mRib, s.Spacing, d, d2, c);
+        var b = Math.Min(s.Spacing, Math.Max(s.Width, flangeWidth ?? s.Spacing));
+        var (a, a2, k, z) = ConcreteDesign.Bending(mRib, b, d, d2, c);
         if (mRib <= 0) return new(0, 0, 0, z, true);
         var stress = c.BlockRatio * c.Fck / 1000;
-        var mFlange = stress * s.Spacing * s.Flange * (d - s.Flange / 2);
+        var mFlange = stress * b * s.Flange * (d - s.Flange / 2);
         if (mRib <= mFlange || c.Lambda * c.XuMax * d <= s.Flange) return new(a, a2, k, z, true);
         var arm = d - s.Flange / 2;
-        var m1 = stress * (s.Spacing - s.Width) * s.Flange * arm;
+        var m1 = stress * (b - s.Width) * s.Flange * arm;
         var web = ConcreteDesign.Bending(mRib - m1, s.Width, d, d2, c);
         // A profile's cap on the lever arm holds for the outstands too: their arm d − hf/2 is past 0.95 d for a thin flange, and
         // uncapped they would need less steel for the moment that the rectangle, capped, needs more for.
         var outstandArm = c.Ndp.LeverArmMax is { } cap ? Math.Min(cap * d, arm) : arm;
         return new(m1 / (c.Fyd * outstandArm) + web.As, web.As2, k, web.Z, false);
+    }
+
+    /// <summary>
+    /// The flange width a rib takes in compression when it sags (EN 1992-1-1 5.3.2.1, eq. 5.7, 5.7a, 5.7b): the web plus, each side,
+    /// b_eff,i = 0.2 b_i + 0.1 l0 ≤ 0.2 l0 and ≤ b_i, b_i half the clear distance to the next rib, l0 the distance between the points of
+    /// zero moment of Figure 5.2 (the span for a simply supported rib, 0.85 of it for an end span, 0.7 for an interior one). At most the
+    /// spacing; the spacing where the span is not known.
+    /// </summary>
+    public static double EffectiveFlange(RibSection s, double span, string system)
+    {
+        if (span <= 0) return s.Spacing;
+        var l0 = span * (system.StartsWith("end", StringComparison.Ordinal) ? 0.85 : system.StartsWith("interior", StringComparison.Ordinal) ? 0.7 : 1.0);
+        var bi = s.ClearSpacing / 2;
+        return Math.Min(s.Spacing, ConcreteDesign.EffectiveFlange(bi, bi, s.Width, l0));
     }
 
     /// <summary>
@@ -153,6 +170,7 @@ public static class RibbedSlab
         // (or hogging) along them at one angle and not at another.
         var (cos, sin) = (Math.Round(Math.Cos(r.AngleDegrees * Math.PI / 180)), Math.Round(Math.Sin(r.AngleDegrees * Math.PI / 180)));
         var d = s.Depth - c.Edge;
+        var beff = EffectiveFlange(s, r.Span, r.System);
         var asMin = ConcreteDesign.MinAs(s.Width, d, c);
         // 9.2.1.1(1): bt is the width of the tension zone, the web's alone only where the flange is in compression; where the rib hogs the
         // flange is in tension and its top bars have the spacing (the flange's width) in their minimum.
@@ -174,7 +192,7 @@ public static class RibbedSlab
                 var f = nodal[si][idx[j]];
                 // The moment about the rib's own axis: mu = mx cos² + my sin² + 2 mxy sin cos, positive when the top is in tension.
                 var mu = f.Mx * cos * cos + f.My * sin * sin + 2 * f.Mxy * sin * cos;
-                var sag = Sagging(Math.Max(0, -mu) * s.Spacing, s, d, c.Edge, c);
+                var sag = Sagging(Math.Max(0, -mu) * s.Spacing, s, d, c.Edge, c, beff);
                 var hog = Hogging(Math.Max(0, mu) * s.Spacing, s, d, c.Edge, c);
                 b = Math.Max(b, Math.Max(sag.As, hog.As2));
                 t = Math.Max(t, Math.Max(hog.As, sag.As2));
@@ -241,8 +259,8 @@ public static class RibbedSlab
         checks.Add(new Check("concrete.ribBars", "Rib reinforcement", $"{norm} 6.1, 9.2.1.1", together / asMax,
             [new("MEd sag", worstSag.M, "kN·m/rib"), new("MEd hog", worstHog.M, "kN·m/rib"), new("K", worstSag.K, ""), new("K'", c.KPrime, ""),
              new("As bottom", maxB * 1e4, "cm²/rib"), new("As top", maxT * 1e4, "cm²/rib"), new("As,min", asMin * 1e4, "cm²/rib"), new("As,min flange", asMinTop * 1e4, "cm²/rib"), new("As,max", asMax * 1e4, "cm²/rib"),
-             new("s", s.Spacing, "m"), new("bw", s.Width, "m"), new("hf", s.Flange, "m"), new("d", d, "m")],
-            "The slab's moments a metre about the ribs' axis times the rib spacing; sagging as a T-section on the spacing (the stress block in the flange is a rectangle), hogging on the web alone. "
+             new("s", s.Spacing, "m"), new("beff", beff, "m"), new("bw", s.Width, "m"), new("hf", s.Flange, "m"), new("d", d, "m")],
+            "The slab's moments a metre about the ribs' axis times the rib spacing; sagging as a T-section on the effective flange width beff of 5.3.2.1 (at most the spacing; the stress block in the flange is a rectangle), hogging on the web alone. "
             + "The slab stays a solid shell for its weight and stiffness. Utilisation: the bars of both faces at the node that needs the most, over As,max = 0.04 Ac of the rib's strip; the combination named is the one whose face needs the most tension bars.")
         { Combination = governing.Set >= 0 ? governingSet.Key : null, CombinationName = governing.Set >= 0 ? governingSet.Name : null, X = 0 });
 

@@ -490,4 +490,24 @@ public class Ec2RibbedSlabTests
         Assert.Equal(111.88, Across(-60), 1);
         Assert.Equal(33.34, Across(0), 1);
     }
+
+    // 5.3.2.1: beff = bw + Σ min(0.2 b_i + 0.1 l0, 0.2 l0, b_i), at most the spacing. The JRC's 500 mm ribs over 4 m take the whole
+    // spacing (0.2·0.19 + 0.4 > 0.19); 1.5 m ribs 150 mm wide over 3 m do not: 0.15 + 2·(0.135 + 0.3) = 1.02 m simply supported, and
+    // with l0 = 0.7·3 = 2.1 m on an interior span 0.15 + 2·(0.135 + 0.21) = 0.84 m.
+    [Fact]
+    public void Effective_flange_width_follows_5_3_2_1()
+    {
+        Assert.Equal(0.5, RibbedSlab.EffectiveFlange(Jrc, 4, "simply supported"), 9);
+        Assert.Equal(0.5, RibbedSlab.EffectiveFlange(Jrc, 0, "simply supported"), 9);
+        var wide = new RibSection(1.5, 0.15, 0.1, 0.45);
+        Assert.Equal(1.02, RibbedSlab.EffectiveFlange(wide, 3, "simply supported"), 9);
+        Assert.Equal(0.84, RibbedSlab.EffectiveFlange(wide, 3, "interior span"), 9);
+        Assert.Equal(0.15 + 2 * (0.135 + 0.255), RibbedSlab.EffectiveFlange(wide, 3, "end span of a continuous slab"), 9);
+        // In the flange the section is the rectangle beff wide.
+        var m = 40.0;
+        var sag = RibbedSlab.Sagging(m, wide, 0.4, 0.04, C25, 1.02);
+        Assert.True(sag.InFlange);
+        Assert.Equal(ConcreteDesign.Bending(m, 1.02, 0.4, 0.04, C25).As, sag.As, 12);
+        Assert.True(sag.As >= RibbedSlab.Sagging(m, wide, 0.4, 0.04, C25).As);
+    }
 }
