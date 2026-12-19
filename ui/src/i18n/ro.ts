@@ -264,6 +264,23 @@ export const RO: Record<string, string> = {
   "Menus instead of the ribbon": "Meniuri în loc de ribbon",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Ascunde filele și uneltele ribbon-ului: fiecare unealtă e în meniuri. Fereastră → Meniuri în loc de ribbon aduce ribbon-ul înapoi.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Fișier, Editare, Vizualizare, Proiectare, Documentare… ca meniuri deasupra ribbon-ului.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Planșeu nervurat (pe o direcție)",
+  "Rib axis spacing (m)": "Distanța interax dintre nervuri (m)",
+  "Rib width (m)": "Lățimea nervurii (m)",
+  "Flange thickness (m)": "Grosimea plăcii superioare (m)",
+  "Rib angle (°)": "Unghiul nervurilor (°)",
+  "Rib span (m)": "Deschiderea nervurilor (m)",
+  "Cross ribs' clear spacing (m)": "Distanța liberă dintre nervurile transversale (m)",
+  "Blocks between the ribs": "Blocuri între nervuri",
+  "Permanent blocks": "Blocuri permanente",
+  "No permanent blocks": "Fără blocuri permanente",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Distanța, lățimea și placa superioară la un loc fac din planșeu un planșeu nervurat pe o direcție, verificat ca nervurile lui: lățimea trebuie să fie sub distanță, iar placa superioară sub grosimea planșeului, iar nervurile trebuie să meargă pe x sau pe y (0°, 90° sau 180°). Un planșeu din grinzi și blocuri le dă singur; o valoare de aici are întâietate. Gol: cele ale tipului de planșeu, altfel o placă plină. Distanța liberă dintre nervurile transversale este opțională: dacă e goală, condiția aceea nu se verifică.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Deschiderea nervurilor lăsată goală: întinderea întreagă a conturului pe direcția nervurilor. Schema deschiderii lăsată goală: simplu rezemată, K = 1,0 (Tabelul 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Placa indică unele valori ale nervurilor ei, dar nu pe toate trei (distanța, lățimea și placa superioară), așa că este verificată ca placă plină (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Placa este înclinată (planșeul unui acoperiș): axele cochiliei ei urmează panta, nu x și y ai planului, așa că eforturile, deschiderile și armăturile nervurilor se citesc doar pentru plăci orizontale, iar placa este verificată ca placă plină.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Un planșeu nervurat pe o direcție (EN 1992-1-1 5.3.1(6)): greutatea și rigiditatea lui în analiză sunt ale plăcii pline de grosimea lui totală, așa că momentele pe metru se citesc pe direcția nervurilor și se iau pe o nervură; deschiderea fisurilor (7.3.4) nervurilor, forfecarea lor între inimă și placa superioară (6.2.4) și zonele pline de la reazeme nu se verifică aici, nici străpungerea (6.4) stâlpilor lui.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Grinzile unui planșeu din grinzi și blocuri sunt calculate ca niște nervuri simple din beton armat: nu se potrivește grinzilor precomprimate (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13306,6 +13323,7 @@ export const RO: Record<string, string> = {
   "menu|Copy": "Copiază",
   "menu|Paste": "Lipește",
   "Use the macOS menu bar for the menus": "Folosește bara de meniuri macOS pentru meniuri",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Bara de meniuri macOS nu a putut fi configurată; meniurile Lapin rămân în fereastră. Poți încerca din nou în Preferințe.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniurile (Fișier, Editare, Vizualizare…) sunt în bara de meniuri din partea de sus a ecranului, nu în fereastră, ceea ce dă mai mult loc zonei de lucru. Oprește opțiunea ca să fie în fereastră, ca pe Windows și Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Editor Quad…",
@@ -13397,6 +13415,9 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Tipul lui „${m[1]}” îi dă clasa: schimb-o pe tip`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Scris din nou cum e el însuși (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Nervurile plăcii nu alcătuiesc o secțiune (lățimea ${m[1]} mm trebuie să fie sub distanța ${m[2]} mm, iar placa superioară ${m[3]} mm sub grosimea totală ${m[4]} mm), așa că este verificată ca placă plină.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Placa este prea subțire pentru armăturile nervurilor ei: barele plăcii de ${m[1]} mm sunt la ${m[2]} mm de o față (acoperire, etrier și jumătate de bară), așa că o nervură nu are braț de pârghie între ele (6.1), iar placa este verificată ca placă plină.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Nervurile plăcii merg la ${m[1]}° și armăturile ei sunt date pe x și pe y: doar nervurile pe x sau pe y (0°, 90° sau 180°) sunt verificate ca nervuri, așa că placa este verificată ca placă plină.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} găsit.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} găsit, e nevoie de 22 sau mai nou.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

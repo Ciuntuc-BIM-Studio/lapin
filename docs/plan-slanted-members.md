@@ -8,7 +8,7 @@ Decisions 3778–3784 (17.12.2026). Forum topic 544 "Slanted columns, beams":
   and slanted and horizontal concrete beams underneath. Modern attics have concrete slanted frames and timber rafters for
   increased rigidity and fire protection."
 
-The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2 built (decisions 3958–3959, 19.12.2026, §10); S3–S8 proposed.**
+The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2 built (decisions 3976–3977, 19.12.2026, §10); S3–S8 proposed.**
 
 ## 1. The capability
 
@@ -325,10 +325,10 @@ Models (CLAUDE.md): every engine stage on Opus; UI, guide, scenes and translatio
    beams), or are the beam tool and the roof snap enough?
 10. **Roll** about the axis (hip beams square to the roof): needed soon, or later (S8)?
 
-## 10. S2 as built (decisions 3958–3959, 19.12.2026)
+## 10. S2 as built (decisions 3976–3977, 19.12.2026)
 
 - **End cuts** (`startCut`, `endCut`: `plumb` absent, `square`, `level`; Properties' **Start cut** and **End cut**, `structure.addBeam`'s
-  arguments). Each plane passes through the end's point on the beam's **reference line** (decision 3959: the plan's "a horizontal plane at
+  arguments). Each plane passes through the end's point on the beam's **reference line** (decision 3977: the plan's "a horizontal plane at
   the end's top" for the default top line, and wherever the heights were given for a centre or bottom line), so a level start is a
   bearing at the height given. Only a free end is cut: a joined end keeps the join's cut, an end stopping at a column's face stops
   there. A level end on a slope so shallow it would run more than half the run past its point is cut plumb with a Problem. A level

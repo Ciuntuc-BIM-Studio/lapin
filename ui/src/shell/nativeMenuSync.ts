@@ -10,11 +10,11 @@ import { current, runCommand } from '../app/commands';
 import { useInterface } from '../app/interface';
 import { useLayoutStyle } from '../app/layoutStyle';
 import { useClassicMenus } from '../app/classicMenus';
-import { usePrefs } from '../app/prefs';
+import { setPrefs, usePrefs } from '../app/prefs';
 import { resetPreferences, restartInSafeMode, restartNormally, useSafeMode } from '../app/safeMode';
 import { checkForUpdates } from '../app/updates';
 import { openOnboarding } from '../app/onboarding';
-import { useUi } from '../app/store';
+import { notify, useUi } from '../app/store';
 import { useKeymap } from '../app/shortcuts';
 import { useSession } from '../engine/session';
 import { isGuest, useShare } from '../engine/share';
@@ -60,6 +60,21 @@ export function currentNativeMenu() {
   return buildNativeMenu(menus, deps);
 }
 
+/** What the user is told when the shell could not make the menu bar (translated by the notice's display). */
+export const NATIVE_MENU_FAILED = "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.";
+
+/**
+ * The shell could not make the menu bar: the in-app menus stay, the preference is turned off so the next start does not try again,
+ * and the user is told once (the preference was on, so a second failure after it is off says nothing).
+ */
+export function nativeMenuFailed(e: unknown): void {
+  console.warn('Native menu:', e);
+  useNativeMenu.setState({ active: false });
+  if (!usePrefs.getState().nativeMenu) return;
+  setPrefs({ nativeMenu: false });
+  notify(NATIVE_MENU_FAILED);
+}
+
 let started = false;
 
 /** Starts keeping the menu bar (the main window of the macOS desktop app only). */
@@ -87,9 +102,7 @@ export function startNativeMenu(): void {
       if (text !== sent) { await invoke('set_native_menu', { spec: built.spec }); sent = text; }
       useNativeMenu.setState({ active: true });
     } catch (e) {
-      // The shell could not make the menu bar: the in-app menus stay.
-      console.warn('Native menu:', e);
-      useNativeMenu.setState({ active: false });
+      nativeMenuFailed(e);
     }
   };
   const later = () => { if (!timer) timer = setTimeout(() => void apply(), 150); };

@@ -266,6 +266,23 @@ export const FR: Record<string, string> = {
   "Menus instead of the ribbon": "Menus à la place du ruban",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Masque les onglets et les outils du ruban: chaque outil est dans les menus. Fenêtre → Menus à la place du ruban rétablit le ruban.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Fichier, Édition, Affichage, Conception, Documentation… en menus au-dessus du ruban.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Dalle nervurée (unidirectionnelle)",
+  "Rib axis spacing (m)": "Entraxe des nervures (m)",
+  "Rib width (m)": "Largeur des nervures (m)",
+  "Flange thickness (m)": "Épaisseur de la table (m)",
+  "Rib angle (°)": "Angle des nervures (°)",
+  "Rib span (m)": "Portée des nervures (m)",
+  "Cross ribs' clear spacing (m)": "Distance libre entre nervures transversales (m)",
+  "Blocks between the ribs": "Entrevous entre les nervures",
+  "Permanent blocks": "Entrevous permanents",
+  "No permanent blocks": "Pas d'entrevous permanents",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "L'entraxe, la largeur et la table réunis font de la dalle un plancher nervuré unidirectionnel, vérifié comme ses nervures : la largeur doit être inférieure à l'entraxe et la table à l'épaisseur de la dalle, et les nervures doivent suivre x ou y (0°, 90° ou 180°). Un plancher à poutrelles et entrevous les donne lui-même ; une valeur saisie ici l'emporte. Vide : celles du type de plancher, sinon une dalle pleine. La distance libre entre nervures transversales est facultative : vide, cette condition n'est pas vérifiée.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Portée des nervures vide : toute l'étendue du contour dans la direction des nervures. Système de travée vide : appuyée simplement, K = 1,0 (Tableau 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "La dalle indique une partie de ses nervures mais pas les trois données (entraxe, largeur et table), elle est donc vérifiée comme une dalle pleine (analysis.setDesign : ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "La dalle est inclinée (le plancher d'une toiture) : les axes de sa coque suivent la pente, et non les x et y du plan, donc les efforts, les portées et les armatures de ses nervures ne sont lus que pour des dalles horizontales, et elle est vérifiée comme une dalle pleine.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Un plancher nervuré unidirectionnel (EN 1992-1-1 5.3.1(6)) : son poids et sa rigidité dans l'analyse sont ceux de la dalle pleine de son épaisseur totale, donc ses moments par mètre sont lus selon les nervures et pris par nervure ; la fissuration (7.3.4) des nervures, leur cisaillement entre âme et table (6.2.4) et les zones pleines aux appuis ne sont pas vérifiés ici, ni le poinçonnement (6.4) de ses poteaux.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Les poutrelles d'un plancher poutrelles et entrevous sont calculées comme de simples nervures en béton armé : cela ne convient pas aux poutrelles précontraintes (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sa hauteur et son épaisseur sont celles du profil : u hors de la face du mur, v vers le haut depuis le sol, le point d’insertion sur la face au niveau du sol. Modifier le profil (Gérer → Profils) modifie toutes les plinthes du type.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13314,6 +13331,7 @@ export const FR: Record<string, string> = {
   "menu|Copy": "Copier",
   "menu|Paste": "Coller",
   "Use the macOS menu bar for the menus": "Utiliser la barre des menus de macOS pour les menus",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "La barre de menus de macOS n'a pas pu être mise en place ; les menus de Lapin restent dans la fenêtre. Vous pouvez réessayer dans les Préférences.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Les menus (Fichier, Édition, Affichage…) sont dans la barre des menus en haut de l’écran et non dans la fenêtre, ce qui laisse plus de place à la zone de travail. Désactivez cette option pour les avoir dans la fenêtre, comme sous Windows et Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Éditeur du Quad…",
@@ -13407,6 +13425,9 @@ export const FR_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Son type « ${m[1]} » donne sa classe : changez-la sur le type`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Écrit de nouveau tel qu'il est par lui-même (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Les nervures de la dalle ne forment pas une section (la largeur ${m[1]} mm doit être inférieure à l'entraxe ${m[2]} mm et la table ${m[3]} mm à l'épaisseur totale ${m[4]} mm), la dalle est donc vérifiée comme une dalle pleine.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `La dalle est trop mince pour les armatures de ses nervures : les barres de la dalle de ${m[1]} mm sont à ${m[2]} mm d'une face (enrobage, cadre et demi-barre), une nervure n'a donc pas de bras de levier entre elles (6.1), et la dalle est vérifiée comme une dalle pleine.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Les nervures de la dalle sont à ${m[1]}° et ses armatures sont données selon x et selon y : seules les nervures selon x ou selon y (0°, 90° ou 180°) sont vérifiées comme nervures, la dalle est donc vérifiée comme une dalle pleine.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} trouvé.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} trouvé, la version 22 ou plus récente est requise.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

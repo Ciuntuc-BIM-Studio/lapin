@@ -266,6 +266,23 @@ export const PT_PT: Record<string, string> = {
   "Menus instead of the ribbon": "Menus em vez da faixa de opções",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Oculta os separadores e as ferramentas da faixa de opções. Todas as ferramentas estão nos menus. Janela → Menus em vez da faixa de opções repõe a faixa.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Ficheiro, Editar, Vista, Projecto, Documento… em menus acima da faixa de opções.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Laje nervurada (unidirecional)",
+  "Rib axis spacing (m)": "Afastamento entre eixos das nervuras (m)",
+  "Rib width (m)": "Largura da nervura (m)",
+  "Flange thickness (m)": "Espessura do banzo (m)",
+  "Rib angle (°)": "Ângulo das nervuras (°)",
+  "Rib span (m)": "Vão das nervuras (m)",
+  "Cross ribs' clear spacing (m)": "Distância livre das nervuras transversais (m)",
+  "Blocks between the ribs": "Blocos entre as nervuras",
+  "Permanent blocks": "Blocos permanentes",
+  "No permanent blocks": "Sem blocos permanentes",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "O afastamento, a largura e o banzo em conjunto fazem desta uma laje nervurada unidirecional, verificada como as suas nervuras: a largura tem de ser inferior ao afastamento e o banzo inferior à espessura da laje, e as nervuras têm de seguir x ou y (0°, 90° ou 180°). Uma laje de vigotas e blocos fornece-os por si; um valor aqui prevalece. Vazio: os do tipo de laje; caso contrário, uma laje maciça. A distância livre das nervuras transversais é opcional: vazia, essa condição não é verificada.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Vão das nervuras vazio: toda a extensão do contorno ao longo das nervuras. Sistema de vão vazio: simplesmente apoiada, K = 1,0 (Tabela 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "A laje indica alguns dos valores das suas nervuras, mas não os três (afastamento, largura e banzo), por isso é verificada como laje maciça (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "A laje é inclinada (o tabuleiro de uma cobertura): os eixos da sua casca seguem a inclinação, e não os x e y da planta, por isso os esforços, vãos e armaduras das suas nervuras só são lidos para lajes horizontais, e é verificada como laje maciça.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Uma laje nervurada unidirecional (EN 1992-1-1 5.3.1(6)): o seu peso e a sua rigidez na análise são os da laje maciça da sua espessura total, por isso os momentos por metro são lidos ao longo das nervuras e tomados por nervura; a largura de fendas (7.3.4) das nervuras, o seu esforço transverso entre alma e banzo (6.2.4) e as zonas maciças nos apoios não são verificados aqui, nem o punçoamento (6.4) dos seus pilares.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "As vigotas de uma laje de vigotas e blocos são dimensionadas como nervuras comuns de betão armado: isso não serve para vigotas pré-esforçadas (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "A altura e a espessura são definidas pelo perfil: u para fora da face da parede, v acima do pavimento, com o ponto de inserção na face ao nível do pavimento. Alterar o perfil (Gerir → Perfis) actualiza todos os rodapés desse tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13476,6 +13493,7 @@ export const PT_PT: Record<string, string> = {
   "menu|Copy": "Copiar",
   "menu|Paste": "Colar",
   "Use the macOS menu bar for the menus": "Utilizar a barra de menus do macOS para os menus",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Não foi possível configurar a barra de menus do macOS; os menus do Lapin ficam na janela. Pode tentar de novo em Preferências.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Os menus (Ficheiro, Editar, Ver…) estão na barra de menus no topo do ecrã, e não na janela, dando mais espaço à área de trabalho. Desative para os ter na janela, como no Windows e no Linux.",
   "Quad editor…": "Editor do Quad…",
   "Quad editor": "Editor do Quad",
@@ -13566,6 +13584,9 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `O tipo «${m[1]}» define a classe: altere-a no tipo`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Escrito de novo tal como é por si (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `As nervuras da laje não formam uma secção (a largura ${m[1]} mm tem de ser inferior ao afastamento ${m[2]} mm e o banzo ${m[3]} mm à espessura total ${m[4]} mm), por isso é verificada como laje maciça.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `A laje é demasiado delgada para as armaduras das suas nervuras: os varões da laje de ${m[1]} mm ficam a ${m[2]} mm de uma face (recobrimento, estribo e meio varão), por isso uma nervura não tem braço entre eles (6.1), e é verificada como laje maciça.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `As nervuras da laje seguem ${m[1]}° e as suas armaduras são dadas segundo x e segundo y: só as nervuras segundo x ou segundo y (0°, 90° ou 180°) são verificadas como nervuras, por isso é verificada como laje maciça.`],
   // Stretch's report.
   [/^Stretched: (\d+) moved, (\d+) reshaped, (\d+) left as they were \(no way to stretch them\)$/, (m) => `Esticar: elementos deslocados, ${m[1]}. Elementos deformados, ${m[2]}. Elementos inalterados por não admitirem esta operação, ${m[3]}`],
   [/^Stretched: (\d+) moved, (\d+) reshaped$/, (m) => `Esticar: elementos deslocados, ${m[1]}. Elementos deformados, ${m[2]}`],

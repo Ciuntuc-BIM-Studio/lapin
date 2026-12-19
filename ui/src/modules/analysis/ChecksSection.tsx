@@ -383,16 +383,22 @@ function DesignValues() {
 }
 
 /** A number typed in a field: applied on Enter or leaving it, put back when it does not read. */
-export function Field({ label, title, test, value, placeholder, onApply, width = 64 }: {
+export function Field({ label, title, test, value, placeholder, onApply, width = 64, inGrid = false }: {
   label: string; title: string; test: string; value: string; placeholder?: string; width?: number; onApply: (text: string) => boolean;
+  /** The label and the input as a row of a `dl.fields` (a long label has the panel's width, not a flex row's). */
+  inGrid?: boolean;
 }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   const apply = () => { if (text.trim() === value.trim()) return; if (!onApply(text)) setText(value); };
+  const input = (
+    <input aria-label={label} data-testid={test} style={inGrid ? undefined : { width }} value={text} placeholder={placeholder} onChange={(e) => setText(e.target.value)} onBlur={apply} onKeyDown={(e) => { if (e.key === 'Enter') apply(); }} />
+  );
+  if (inGrid) return (<><dt title={title}>{label}</dt><dd>{input}</dd></>);
   return (
     <label className="row small" title={title}>
       <span>{label}</span>
-      <input aria-label={label} data-testid={test} style={{ width }} value={text} placeholder={placeholder} onChange={(e) => setText(e.target.value)} onBlur={apply} onKeyDown={(e) => { if (e.key === 'Enter') apply(); }} />
+      {input}
     </label>
   );
 }

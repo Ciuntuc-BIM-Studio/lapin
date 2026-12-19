@@ -264,6 +264,23 @@ export const SV: Record<string, string> = {
   "Menus instead of the ribbon": "Menyer i stället för menybandet",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Döljer menybandets flikar och verktyg: varje verktyg finns i menyerna. Fönster → Menyer i stället för menybandet tar tillbaka menybandet.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Arkiv, Redigera, Visa, Design, Dokumentation… som menyer ovanför menyfliksområdet.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ribbplatta (enkelriktad)",
+  "Rib axis spacing (m)": "Ribbornas centrumavstånd (m)",
+  "Rib width (m)": "Ribbans bredd (m)",
+  "Flange thickness (m)": "Flänstjocklek (m)",
+  "Rib angle (°)": "Ribbornas vinkel (°)",
+  "Rib span (m)": "Ribbornas spännvidd (m)",
+  "Cross ribs' clear spacing (m)": "Fritt avstånd mellan tvärribborna (m)",
+  "Blocks between the ribs": "Block mellan ribborna",
+  "Permanent blocks": "Permanenta block",
+  "No permanent blocks": "Inga permanenta block",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Avstånd, bredd och fläns tillsammans gör detta till en enkelriktad ribbplatta, som kontrolleras som sina ribbor: bredden måste vara mindre än avståndet och flänsen tunnare än plattans tjocklek, och ribborna måste löpa längs x eller längs y (0°, 90° eller 180°). Ett balk-och-block-bjälklag ger dem självt; ett värde här gäller först. Tomt: bjälklagstypens, annars en massiv platta. Tvärribbornas fria avstånd är valfritt: är det tomt kontrolleras inte det villkoret.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Tom ribbspännvidd: konturens hela utsträckning längs ribborna. Tomt spännsystem: fritt upplagd, K = 1,0 (tabell 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Plattan anger några av sina ribbvärden men inte alla tre (avstånd, bredd och fläns), så den kontrolleras som en massiv platta (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Plattan lutar (ett taks bjälklag): dess skalaxlar följer lutningen, inte planens x och y, så ribbornas krafter, spännvidder och armering läses bara för vågräta plattor, och den kontrolleras som en massiv platta.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "En enkelriktad ribbplatta (EN 1992-1-1 5.3.1(6)): dess vikt och styvhet i analysen är den massiva plattans med hela dess tjocklek, så dess moment per meter läses längs ribborna och tas per ribba; ribbornas sprickbredd (7.3.4), deras skjuvning mellan liv och fläns (6.2.4) och de massiva zonerna vid stöden kontrolleras inte här, inte heller genomstansningen (6.4) vid dess pelare.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Balkarna i ett balk-och-block-bjälklag dimensioneras som vanliga armerade betongribbor: det passar inte för spända balkar (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höjden och tjockleken är profilens: u ut från väggens yta, v upp från golvet, insättningspunkten på ytan vid golvet. Ändras profilen (Hantera → Profiler) ändras alla typens golvlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19529,6 +19546,7 @@ export const SV: Record<string, string> = {
   "menu|Copy": "Kopiera",
   "menu|Paste": "Klistra in",
   "Use the macOS menu bar for the menus": "Använd macOS menyrad för menyerna",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "macOS-menyraden kunde inte ställas in; Lapins menyer stannar i fönstret. Du kan försöka igen i Inställningar.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menyerna (Arkiv, Redigera, Visa…) finns i menyraden högst upp på skärmen och inte i fönstret, så arbetsytan får mer plats. Stäng av för att ha dem i fönstret, som i Windows och Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Quad-redigerare…",
@@ -19620,6 +19638,9 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Dess typ ”${m[1]}” anger klassen: ändra den på typen`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Skrivs igen som det är i sig (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Plattans ribbor bildar inget tvärsnitt (bredden ${m[1]} mm måste vara mindre än avståndet ${m[2]} mm och flänsen ${m[3]} mm tunnare än hela tjockleken ${m[4]} mm), så den kontrolleras som en massiv platta.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Plattan är för tunn för ribbornas armering: stängerna i den ${m[1]} mm tjocka plattan ligger ${m[2]} mm från en yta (täckskikt, bygel och en halv stång), så en ribba har ingen hävarm mellan dem (6.1), och den kontrolleras som en massiv platta.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Plattans ribbor löper i ${m[1]}° och dess armering redovisas längs x och längs y: bara ribbor längs x eller längs y (0°, 90° eller 180°) kontrolleras som ribbor, så den kontrolleras som en massiv platta.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} hittades.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} hittades, 22 eller nyare krävs.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
