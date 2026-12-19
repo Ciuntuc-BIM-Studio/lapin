@@ -19467,15 +19467,15 @@ export const TH: Record<string, string> = {
   "Add a command…": "เพิ่มคำสั่ง…",
   "Add a command": "เพิ่มคำสั่ง",
   "Reset this class": "รีเซ็ตคลาสนี้",
-  "Imported.": "นำเข้าแล้ว",
-  "That file is not a Quad settings file.": "ไฟล์นี้ไม่ใช่ไฟล์การตั้งค่า Quad",
+  "Imported.": "นำเข้าแล้ว.",
+  "That file is not a Quad settings file.": "ไฟล์นี้ไม่ใช่ไฟล์การตั้งค่า Quad.",
   "More…": "เพิ่มเติม…",
   "The Quad opens small and widens as the pointer stays or hovers": "Quad เปิดขึ้นเล็ก ๆ แล้วขยายขณะที่ตัวชี้หยุดอยู่หรือวางทับ",
   "The Quad puts the commands I choose most first": "Quad วางคำสั่งที่ฉันเลือกบ่อยที่สุดไว้ก่อน",
   "Forget what the Quad learned": "ลืมสิ่งที่ Quad เรียนรู้",
-  "The counts stay on this computer, per class of element.": "ตัวนับอยู่ในคอมพิวเตอร์เครื่องนี้ แยกตามคลาสของชิ้นส่วน",
-  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "คำสั่งที่แต่ละส่วนของ Quad แสดงสำหรับแต่ละคลาสของชิ้นส่วน ระดับ 1 เปิดใกล้ตัวชี้ ระดับ 2 และ 3 มาเมื่อตัวชี้หยุดอยู่หรือวางทับ (เมื่อ Quad เปิดเป็นระดับ) ซ่อนคือเอาคำสั่งออก เก็บเฉพาะการเปลี่ยนแปลงของคุณ รีเซ็ตกลับไปเป็นที่ Quad เคยแสดง",
-  "Open the Quad on an element of this class once to list the commands it offers here.": "เปิด Quad หนึ่งครั้งบนชิ้นส่วนของคลาสนี้ เพื่อให้คำสั่งของมันแสดงที่นี่",
+  "The counts stay on this computer, per class of element.": "ตัวนับอยู่ในคอมพิวเตอร์เครื่องนี้ แยกตามคลาสของชิ้นส่วน.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "คำสั่งที่แต่ละส่วนของ Quad แสดงสำหรับแต่ละคลาสของชิ้นส่วน ระดับ 1 เปิดใกล้ตัวชี้ ระดับ 2 และ 3 มาเมื่อตัวชี้หยุดอยู่หรือวางทับ (เมื่อ Quad เปิดเป็นระดับ) ซ่อนคือเอาคำสั่งออก เก็บเฉพาะการเปลี่ยนแปลงของคุณ รีเซ็ตกลับไปเป็นที่ Quad เคยแสดง.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "เปิด Quad หนึ่งครั้งบนชิ้นส่วนของคลาสนี้ เพื่อให้คำสั่งของมันแสดงที่นี่.",
 };
 
 /** Phrases with a number or a name in them. */
