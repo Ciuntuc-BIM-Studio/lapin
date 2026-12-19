@@ -6215,6 +6215,8 @@ export const HE: Record<string, string> = {
   "Align": "יישר",
   "Turn the box the way the selected element runs (a wall's axis)": "סובב את התיבה בכיוון הרכיב הנבחר (ציר של קיר)",
   "Multiple alignment": "יישור מרובה",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "לחצו על פאת הייחוס, ואז על פאה של הרכיב שזז · Esc מבטל", "Pick a flat face: Align takes its plane.": "בחרו פאה שטוחה: יישור לוקח את המישור שלה.", "Now a face of the element to move: it comes square onto the reference face.": "עכשיו פאה של הרכיב שזז: הוא מגיע בניצב אל פאת הייחוס.", "Pick a face of another element: the reference stays where it is.": "בחרו פאה של רכיב אחר: הייחוס נשאר במקומו.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "לא מקבילה לייחוס: יישור מסובב רכיב רק סביב האנך, אז בחרו פאה מקבילה או שתי פאות אנכיות.", "Align one element after another to the same reference face, until Esc": "יישור רכיב אחר רכיב לאותה פאת ייחוס, עד Esc",
   "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "יישר רכיב אחר רכיב לאותו ייחוס, עד Enter או Esc (או החזק Ctrl בעת הבחירה)",
   "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "שמור על מה שמיושר לציר ברשת או למישור ייחוס המקושר אליו: הוא עוקב כשהציר או המישור זז (ומוצמד)",
   "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "יישור: לחץ על קו הייחוס (פנים או ציר של קיר, ציר ברשת, מישור ייחוס, קצה, קו משורטט) · Esc מבטל",

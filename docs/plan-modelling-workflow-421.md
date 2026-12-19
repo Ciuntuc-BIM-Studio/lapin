@@ -1,10 +1,12 @@
 # Modelling workflow: forum topic 421, the remaining items
 
-Forum topic 421 (benlungu, 08.12.2026, "Some things that could help general workflow") lists eleven items. Items 1–3 (horizontal and vertical guides, Align's hover feedback, the preview of Extend, Fillet and Trim), 8 (elements below hidden by those above), 9 (a path inheriting its hardscape type's hatch) and 11 (the shaft tool) are handled elsewhere. This plan covers the rest. Proposed; decision 1802 in `docs/decisions-pending.md`. Built since: 6 H1, 7 C1, 7b J1 and 10 T1 (each section's status, 18.12.2026); the rest is proposed. The topic numbers two items "4"; here they are 4 (align to faces in 3D) and 5 (grids), and the rest follow the topic's own numbers plus one.
+Forum topic 421 (benlungu, 08.12.2026, "Some things that could help general workflow") lists eleven items. Items 1–3 (horizontal and vertical guides, Align's hover feedback, the preview of Extend, Fillet and Trim), 8 (elements below hidden by those above), 9 (a path inheriting its hardscape type's hatch) and 11 (the shaft tool) are handled elsewhere. This plan covers the rest. Proposed; decision 1802 in `docs/decisions-pending.md`. Built since: 4 A1–A2 (decisions 4040–4041, 19.12.2026), 6 H1, 7 C1, 7b J1 and 10 T1 (each section's status, 18.12.2026); the rest is proposed. The topic numbers two items "4"; here they are 4 (align to faces in 3D) and 5 (grids), and the rest follow the topic's own numbers plus one.
 
 **Quick wins** (small, self-contained, no new model data): 5c (no grids from the reference level), 5a (all grid ends at once), 6 (holes in a hardscape), 7's first stage (continue a polyline element), 10's first stage (drag a temporary dimension's end onto another element).
 
 ## 4. Align to faces in 3D
+
+**Status (19.12.2026):** A1 and A2 built (decisions 4040–4041: `element.align`'s plane form, the 3D tool `modify.align3d` started by AL in the 3D view, guide scene `align-3d`); A3, the lock to a named face, is not built.
 
 **What exists.** Align (`element.align`, `Lapin.Platform/ElementAlign.cs`, `ui/src/viewport/cad/align.tsx`; forum topics 109, 170, 171, 234) works on a view's lines: in a plan, or in a section or an elevation through its `frame`. It moves the element square to the reference, with `rotate` for a line not parallel, and `lock` to a grid axis or a reference plane (`Pins.LockTo`). In 3D it does not exist. 3D has what it needs: `core.faceAt {id, point, normal}` (`ElementFaces.cs`) finds the named face a pick lands on (a floor's soffit, a beam's side), and `Draft3D` already picks a face and its normal (`planeOnFace`).
 

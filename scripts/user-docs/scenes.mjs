@@ -5045,6 +5045,52 @@ export const scenes = [
     },
   },
   {
+    // Align in 3D (forum topic 421, item 4; decisions 4040–4041): AL with the 3D view active takes faces. A wall's north face is the
+    // reference, a second wall's north face comes flush onto it (in plan); then a slab's top comes level with another slab's top (up).
+    id: 'align-3d',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const storey = await t.storey();
+      const typeId = (await t.cmd('architecture.createWallType', { name: 'Brick 300', layers: [{ material: 'Brick', thickness: 0.3, core: true }] })).id;
+      const w1 = await t.cmd('architecture.addWall', { storeyId: storey, typeId, x1: 0, y1: 0, x2: 4, y2: 0 });
+      const w2 = await t.cmd('architecture.addWall', { storeyId: storey, typeId, x1: 5, y1: 2, x2: 8, y2: 2 });
+      const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+      const sa = await t.cmd('architecture.addSlab', { storeyId: storey, points: rect(0, 3.5, 4, 6.5), offset: 0 });
+      const sb = await t.cmd('architecture.addSlab', { storeyId: storey, points: rect(5, 3.5, 8, 6.5), offset: -0.6 });
+      await t.ui({ view: '3d', keyPlan: false, selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 4, y: 3, z: 0.5 }, azimuth: -Math.PI * 0.62, pitch: -0.45, distance: 20 }, false));
+      await t.wait(1500);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const hover = async (p) => { const a = await screen(p); t.expect(!!a, `the point ${JSON.stringify(p)} is on the screen`); await page.mouse.move(a.x, a.y, { steps: 6 }); await t.wait(700); return a; };
+      const click = async (p) => { const a = await hover(p); await page.mouse.click(a.x, a.y); await t.wait(900); };
+      const node = async (id) => (await t.nodes()).find((n) => n.id === id);
+      await t.tool('modify.align');
+      t.expect(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'modify.align3d', 'AL in the 3D view starts Align on faces');
+      t.expect(await page.locator('[data-testid=align-bar]').count() === 1, 'the bar shows Align\'s options');
+      // The reference: the first wall's north face (y = 0.15); then the second wall's north face (y = 2.15), lit under the pointer.
+      await click({ x: 2, y: 0.15, z: 1.5 });
+      await t.until(async () => (await page.locator('[data-align3d=reference]').count()) === 1, 'the reference face stays drawn');
+      await hover({ x: 6.5, y: 2.15, z: 1.5 });
+      await t.shot('align-3d', { of: '[data-testid=view3d]', pad: 0 });
+      const a = await screen({ x: 6.5, y: 2.15, z: 1.5 });
+      await page.mouse.click(a.x, a.y);
+      await t.until(async () => Math.abs((await node(w2.id)).props.start[1]) < 1e-3, 'the second wall comes flush with the first: its axis on y = 0');
+      const n2 = await node(w2.id);
+      t.expect(Math.abs(n2.props.start[0] - 5) < 1e-6 && Math.abs(n2.props.end[1]) < 1e-3, 'only square to the face: along it, nothing moved');
+      // A slab's top level with the other's: the lower slab rises 0.60.
+      await click({ x: 2, y: 5, z: 0 });
+      await click({ x: 6.5, y: 5, z: -0.6 });
+      await t.until(async () => Math.abs(Number((await node(sb.id)).props.offset ?? 0)) < 1e-3, 'the lower slab rises to the other\'s top');
+      t.expect(Math.abs(Number((await node(sa.id)).props.offset ?? 0)) < 1e-6 && Math.abs((await node(w1.id)).props.start[1]) < 1e-6, 'the references stay where they were');
+      await page.keyboard.press('Escape');
+      await t.wait(600);
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // The arrow keys nudge the selection (forum topic 212): a step that follows the zoom, ten times as far with Shift, along the UCS's axes when one is set.
     id: 'nudge',
     touches: ['architecture', 'core'],
