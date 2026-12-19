@@ -17882,6 +17882,8 @@ export const HE: Record<string, string> = {
   "The whole sketch": "הסקיצה כולה",
   "Horizontal axis of the sketch": "הציר האופקי של הסקיצה",
   "Vertical axis of the sketch": "הציר האנכי של הסקיצה",
+  "As set in the part's definition": "כפי שנקבע בהגדרת החלק",
+  "Profiles drawn in the definition are kept as they are.": "פרופילים שצוירו בהגדרה נשמרים כפי שהם.",
   "Through, after the first sketch": "דרך, אחרי הסקיצה הראשונה",
   "Draw another sketch to loft through.": "שרטט סקיצה נוספת כדי לבצע דרכה לופט.",
   "Holes from inner outlines": "חורים ממתארים פנימיים",

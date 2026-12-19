@@ -18048,6 +18048,8 @@ export const JA: Record<string, string> = {
   "The whole sketch": "スケッチ全体",
   "Horizontal axis of the sketch": "スケッチの水平軸",
   "Vertical axis of the sketch": "スケッチの垂直軸",
+  "As set in the part's definition": "パーツの定義のとおり",
+  "Profiles drawn in the definition are kept as they are.": "定義内に描かれたプロファイルはそのまま保持されます。",
   "Through, after the first sketch": "最初のスケッチの後、通過",
   "Draw another sketch to loft through.": "ロフトで通す別のスケッチを作図してください。",
   "Holes from inner outlines": "内側の輪郭から穴",

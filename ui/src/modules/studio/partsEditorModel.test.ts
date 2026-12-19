@@ -88,6 +88,22 @@ describe('an existing body\'s form', () => {
     expect(updateBodyArgs('p', body, form({ depth: '' }), mm)).toHaveProperty('problem');
   });
 
+  it('keeps an axis or loft profiles written in the definition untouched', () => {
+    const axis = { at: [0, 0], dir: [0, 'H'] };
+    const revolve = { name: 'Turn', op: 'revolve' as const, mode: 'new' as const, angle: 360, axis };
+    const rf = formFromBody(revolve, 's1', m);
+    expect(rf.axis).toBe('');
+    expect(updateBodyArgs('p', revolve, rf, mm)).toBeNull();
+    expect(updateBodyArgs('p', revolve, { ...rf, axis: 'u' }, mm)).toEqual({ args: { partId: 'p', name: 'Turn', axis: 'u' } });
+    const inline = { points: [[0, 0], [1, 0], [1, 1]], offset: [0, 0, 1] };
+    const loft = { name: 'Loft', op: 'loft' as const, mode: 'new' as const, profiles: ['s2', inline, 's3'] };
+    const lf = formFromBody(loft, 's1', m);
+    expect(lf.profiles).toEqual(['s2', 's3']);
+    expect(updateBodyArgs('p', loft, lf, mm)).toBeNull();
+    expect(updateBodyArgs('p', loft, { ...lf, profiles: ['s2'] }, mm)).toEqual({ args: { partId: 'p', name: 'Loft', profiles: ['s2', inline] } });
+    expect(updateBodyArgs('p', { ...loft, profiles: [inline] }, { ...formFromBody({ ...loft, profiles: [inline] }, 's1', m) }, mm)).toBeNull();
+  });
+
   it('reads an angle as degrees or a formula', () => {
     expect(angleInput('90')).toBe(90);
     expect(angleInput('45,5°')).toBe(45.5);

@@ -17817,6 +17817,8 @@ export const EL: Record<string, string> = {
   "The whole sketch": "Ολόκληρο το σκαρίφημα",
   "Horizontal axis of the sketch": "Οριζόντιος άξονας του σκαριφήματος",
   "Vertical axis of the sketch": "Κατακόρυφος άξονας του σκαριφήματος",
+  "As set in the part's definition": "Όπως ορίζεται στον ορισμό του τμήματος",
+  "Profiles drawn in the definition are kept as they are.": "Τα προφίλ που σχεδιάστηκαν στον ορισμό διατηρούνται ως έχουν.",
   "Through, after the first sketch": "Μέσα από, μετά το πρώτο σκαρίφημα",
   "Draw another sketch to loft through.": "Σχεδιάστε ένα ακόμη σκαρίφημα για να περάσει το loft.",
   "Holes from inner outlines": "Οπές από εσωτερικά περιγράμματα",

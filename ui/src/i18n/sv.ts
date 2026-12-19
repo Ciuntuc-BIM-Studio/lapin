@@ -17873,6 +17873,8 @@ export const SV: Record<string, string> = {
   "The whole sketch": "Hela skissen",
   "Horizontal axis of the sketch": "Skissens vågräta axel",
   "Vertical axis of the sketch": "Skissens lodräta axel",
+  "As set in the part's definition": "Som angivet i delens definition",
+  "Profiles drawn in the definition are kept as they are.": "Profiler ritade i definitionen behålls som de är.",
   "Through, after the first sketch": "Genom, efter den första skissen",
   "Draw another sketch to loft through.": "Rita ännu en skiss som loften går genom.",
   "Holes from inner outlines": "Hål från inre konturer",

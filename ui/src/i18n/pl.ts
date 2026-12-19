@@ -11697,6 +11697,8 @@ export const PL: Record<string, string> = {
   "The whole sketch": "Cały szkic",
   "Horizontal axis of the sketch": "Pozioma oś szkicu",
   "Vertical axis of the sketch": "Pionowa oś szkicu",
+  "As set in the part's definition": "Jak ustawiono w definicji części",
+  "Profiles drawn in the definition are kept as they are.": "Profile narysowane w definicji pozostają bez zmian.",
   "Through, after the first sketch": "Przez, po pierwszym szkicu",
   "Draw another sketch to loft through.": "Narysuj kolejny szkic, przez który przejdzie loft.",
   "Holes from inner outlines": "Otwory z konturów wewnętrznych",
