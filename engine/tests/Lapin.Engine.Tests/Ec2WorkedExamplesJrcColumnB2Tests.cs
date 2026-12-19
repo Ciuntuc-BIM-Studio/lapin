@@ -9,7 +9,7 @@ namespace Lapin.Engine.Tests;
 /// slab building, C30/37, B500, NEd = 4384 kN and MEd = 42 kN·m (the book's chapter 2 loads), bars 46 mm from the face.
 /// The book takes the column's effective height from the relative flexibilities of its end springs (eq. 3.32, Table 3.2.1,
 /// pages 76-79) and gets l0 = 3.1 m; Lapin has no such rule yet (the buckling length of a concrete column is k·L, the user's
-/// k, or αcr's), so this class gives the column the book's l0 and checks what follows from it. The book's own arithmetic has
+/// k, or αcr's; GitHub #273), so this class gives the column the book's l0 and checks what follows from it. The book's own arithmetic has
 /// slips that these tests name where they matter: λ = 22.5 where 3.46 × 3.1/0.5 is 21.45, e_i taken over 4 m instead of l0, and
 /// e2 worked with l0 = 3.2 m and 0.25 d where eq. 3.38 has 0.45 d.
 /// </summary>
@@ -48,7 +48,6 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         // but its own 3.46 × 3.1/0.5 is 21.45: either way λ is far over λlim and second order effects are to be taken.
         Assert.Equal(21.4774, V(column, "λ (strong)"), 4);
         Assert.Equal(21.4774, V(column, "λ (weak)"), 4);
-        Assert.Equal(21.452, 3.46 * 3.1 / 0.5, 3);
         Assert.True(V(column, "λ (strong)") > V(column, "λlim"));
         Assert.Contains("Slender", column.Note);
     }
@@ -60,7 +59,6 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         // 4384 × (25 + 10 + 14) mm = 214.8 kN·m, with e0 = b/20 = 25 mm, ei = θ0 l/2 = 0.005 × 4000/2 = 10 mm over the column's
         // 4 m, and e2 = Kφ Kr l0²/π² εyd/(0.25 d) = 1.14 × 0.62 × 3200²/π² × 2.17e-3/(0.25 × 454) = 14 mm (its arithmetic takes
         // l0 = 3.2 m and 0.25 d, where eq. 3.38 and EN 1992-1-1's 5.34 have 0.45 d).
-        Assert.Equal(214.816, NEd * (0.025 + 0.010 + 0.014), 3);
         var (checks, _) = ConcreteMembers.Check(Column(), [Forces()]);
         var column = Get(checks, "concrete.column");
         // Lapin takes 5.8.8's moment: the first-order 42 kN·m with the imperfection l0/400 = 7.75 mm (θi/2 at l0 = 3.1 m, αh = αm = 1)
@@ -70,10 +68,10 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         // nu = 1.65 and Kr = 0.62; εyd = 2.174e-3 and d = 454 mm: M2 = 13.75 kN·m, an e2 of 3.1 mm against the book's 14.
         Assert.Equal(13.747, V(column, "M2 (strong)"), 3);
         Assert.Equal(75.976 + 13.747, V(column, "My,Ed (strong)"), 3);
-        // Lapin takes no creep in Kφ (its note says so): the book's Kφ = 1 + (0.35 + 30/200 − 22.1/150) × 0.4 = 1.14 would
-        // raise M2 by that factor.
+        // Lapin takes no creep in Kφ (its note says so): the book's Kφ = 1 + (0.35 + 30/200 − 22.1/150) × 0.4 = 1.14 (eq. 5.37,
+        // φef = 0.4, page 81) would raise M2 by that factor. That is a non-conservative gap, GitHub #272; this pins the note
+        // until Kφ is worked.
         Assert.Contains("Kφ = 1 (creep not taken)", column.Note);
-        Assert.Equal(1.1411, 1 + (0.35 + 30.0 / 200 - 22.1 / 150) * 0.4, 4);
         // The weak axis has no moment of its own: the minimum eccentricity governs there, e0 = max(h/30, 20 mm) = 20 mm,
         // 4384 × 0.020 = 87.68 kN·m, where the book's b/20 would be 25 mm. The same M2 = 13.75 kN·m is worked there (the section
         // is square), but with no first-order moment the imperfection and M2 make 33.98 + 13.75 = 47.7 kN·m, under that minimum.
@@ -99,22 +97,23 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         // reads: the book's moment is the sum of three eccentricities, and Lapin's is 42 % of it.
         Assert.Equal(1008.32, need.Total * 1e6, 2);
         Assert.Equal(10.0832, V(column, "As required"), 4);
-        Assert.Equal(2300.0, 0.20 * 0.5 * 0.5 * 20.0 / (500.0 / 1.15) * 1e6, 1);
-        Assert.Equal(2513.27, 8 * Math.PI * 0.010 * 0.010 * 1e6, 2);
+        // (0.20 × 500² × 20/434.78 = 2300 mm²; 8φ20 = 8π × 10² = 2513 mm².)
     }
 
     [Fact]
     public void Clause_6_1_the_books_8_phi_20_of_the_JRC_column_B2_carry_the_books_design_moment_in_Lapin()
     {
         // §3.2.2.4, printed page 82: Mtot = 214.82 kN·m on the 500 mm square section at NEd = 4384 kN, μ = 214.82/(0.5³ × 20 000)
-        // = 0.086 and ν = 0.877, which the book answers with 8φ20 (2513 mm², 0.2 ω) in two faces of four. By strain
-        // compatibility (εcu3 = 3.5 ‰, the pivot εc2 = 2 ‰ at 3h/7 above x = h) Lapin's resistance is 331.7 kN·m with them,
-        // 315.7 kN·m with the 2299 mm² the book reads, and 217.0 kN·m with As,min alone: all over the book's 214.82, so its bars
-        // carry its moment. At this load the neutral axis is below the section (x > h) and Lapin's uniform block there is 9 %
-        // over the parabola-rectangle of 3.1.7(1) integrated over the same section (303.4 kN·m with the 8φ20); the test pins
-        // Lapin's own values, not that integration.
+        // = 0.086 and ν = 0.877, which the book answers with 8φ20 (2513 mm², 0.2 ω) in two faces of four. Lapin's resistance is
+        // worked by strain compatibility on the parabola-rectangle diagram of 3.1.7(1) (εc2 = 2 ‰, εcu2 = 3.5 ‰ for C30/37),
+        // with the concrete displaced by the bars taken out. At this load the neutral axis is still inside the section,
+        // x ≈ 475 mm of the 500, so the strain is εcu2 at the compressed face. The resistance is 303.43 kN·m with the 8φ20 and
+        // 287.63 kN·m with the 2299 mm² the book reads, both over the book's 214.82: its bars carry its moment. With As,min alone
+        // (1008 mm²) it is 189.06 kN·m, under 214.82, so the book's sum of eccentricities would need more than As,min; Lapin's own
+        // 89.7 kN·m (the test above) does not. The rectangular block of 3.1.7(3) would read about 9 % more with the 8φ20 at this
+        // axial load (331.7 kN·m): some 6 % from the diagram's shape near a fully compressed section and some 3 % from the
+        // concrete displaced at the bars.
         const double asBook = 8 * Math.PI * 0.010 * 0.010;
-        Assert.Equal(0.0859, 214.82 / (0.5 * 0.5 * 0.5 * 20000), 4);
         var c = C30;
         var withBook = ConcreteDesign.MomentResistance(NEd, B, B, c.Edge, asBook, c);
         var withRead = ConcreteDesign.MomentResistance(NEd, B, B, c.Edge, 2299e-6, c);
@@ -122,12 +121,14 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         Assert.NotNull(withBook);
         Assert.NotNull(withRead);
         Assert.NotNull(withMin);
-        Assert.Equal(331.70, withBook!.Value, 2);
-        Assert.Equal(315.69, withRead!.Value, 2);
-        Assert.Equal(217.01, withMin!.Value, 2);
-        Assert.True(withMin.Value > 214.82);
-        // The strut's axial limit: the same bars give no resistance beyond NRd = Ac fcd + As fyd (at 2 ‰ in the steel) = 5000 +
-        // 2513 × 0.4 = 6005 kN, so the 4384 kN of the column is 73 % of it, and a load past it has none.
-        Assert.Null(ConcreteDesign.MomentResistance(6100, B, B, c.Edge, asBook, c));
+        Assert.Equal(303.43, withBook!.Value, 2);
+        Assert.Equal(287.63, withRead!.Value, 2);
+        Assert.Equal(189.06, withMin!.Value, 2);
+        Assert.True(withRead.Value > 214.82);
+        Assert.True(withMin.Value < 214.82);
+        // The strut's axial limit: the same bars give no resistance beyond NRd = (Ac − As) fcd + As Es εc2 = (0.25 − 0.002513)
+        // × 20 000 + 2513 × 0.4 = 4950 + 1005 = 5955 kN, so the 4384 kN of the column is 74 % of it, and a load past it has none.
+        Assert.Null(ConcreteDesign.MomentResistance(6000, B, B, c.Edge, asBook, c));
+        Assert.NotNull(ConcreteDesign.MomentResistance(5900, B, B, c.Edge, asBook, c));
     }
 }
