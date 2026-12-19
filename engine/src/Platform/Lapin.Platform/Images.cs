@@ -28,10 +28,48 @@ public static class Images
             var mime = (string?)a["mime"] ?? "";
             var data = Checked(mime, (string?)a["data"]);
             var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : "Image";
-            var image = new Entity(ctx.NewId(), Class, name, new JsonObject { ["mime"] = mime, ["data"] = data });
+            var attrs = new JsonObject { ["mime"] = mime, ["data"] = data };
+            if (CheckedAverage(a["average"]) is { } average) attrs[AverageKey] = average;
+            var image = new Entity(ctx.NewId(), Class, name, attrs);
             ctx.Add(image);
             return new JsonObject { ["id"] = image.Id };
         });
+
+        // The average colours of images the project already holds (GitHub issue #236): {averages: {imageId: "#rrggbb"}}, worked out
+        // by the interface (the engine decodes no image) for an image that came without one (a project saved before, an IFC's
+        // textures). Each set once; one already the same changes nothing, so a call that changes nothing makes no undo step.
+        r.Command("image.average", "Image colours", (ctx, a) =>
+        {
+            if (a["averages"] is not JsonObject given || given.Count == 0) throw new CommandException("No image colour to set.");
+            foreach (var (id, value) in given)
+            {
+                var image = ctx.Model.Get(id) is { Class: Class } i ? i : throw new CommandException($"„{id}” is not an image of the project.");
+                var average = CheckedAverage(value) ?? throw new CommandException("An image's colour is like #a8a8a8.");
+                if (AverageOf(image) == average) continue;
+                var attrs = image.CloneAttrs();
+                attrs[AverageKey] = average;
+                ctx.Replace(image.With(attrs: attrs));
+            }
+            return null;
+        });
+    }
+
+    /// <summary>
+    /// The attribute an image keeps its average colour in, <c>#rrggbb</c> (GitHub issue #236): worked out by the interface from its
+    /// pixels when it comes in (the see-through ones left out), so a material with this image and no colour of its own fills its
+    /// faces with it on drawings and sheets (<see cref="Materials.ColorOf(IModelView, string?)"/>).
+    /// </summary>
+    public const string AverageKey = "average";
+
+    /// <summary>An image's average colour, lower case, or null when it has none stored.</summary>
+    public static string? AverageOf(Entity image) => image.Str(AverageKey) is { } s && Lapin.Geometry.HexColor.IsColour(s) ? s.ToLowerInvariant() : null;
+
+    /// <summary>An average colour given to a command: <c>#rrggbb</c> in lower case, null when not given; anything else refused.</summary>
+    public static string? CheckedAverage(JsonNode? n)
+    {
+        if (n == null) return null;
+        var s = n is JsonValue v && v.TryGetValue<string>(out var t) ? t : null;
+        return Lapin.Geometry.HexColor.IsColour(s) ? s!.ToLowerInvariant() : throw new CommandException("An image's colour is like #a8a8a8.");
     }
 
     /// <summary>What an image's first bytes say it is: PNG, JPEG, or neither.</summary>

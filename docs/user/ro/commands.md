@@ -64,3 +64,20 @@ Grupul **Desenează** din fila **Studio** pornește comenzile de mai sus:
 Înainte de această versiune, alegerea unei fețe făcea un plan nou la fiecare clic. **Gestionare → Curăță planurile nefolosite** (și sub Studio → **Planuri de lucru**) arată planurile de referință pe care nu e desenat, găzduit sau blocat nimic și pe care nu le arată nicio planșă. Bifează-le pe cele de șters și apasă **Șterge bifatele**: o anulare le aduce înapoi. Lapin nu face asta niciodată singur.
 
 ![Curăță planurile nefolosite: planurile pe care nu le folosește nimic, bifate](shots/commands-purge-planes.webp)
+
+## Găzduit sau liber
+
+Ce e desenat pe un plan de referință se mută cu el: mută sau rotește planul (din Proprietăți, cu gizmo-ul) și liniile lui și solidele Studio schițate pe el merg și ele. Un plan făcut pe fața unui element (de planul de lucru automat, **CPLANE Face**, **Alege o față** sau **Schiță pe față**) este **găzduit** de fața aceea: mută sau rotește peretele, ori fă-l mai gros, și planul își urmează fața, cu tot ce e pe el, în același pas de anulare. Dacă fața nu mai există (peretele a fost șters), planul rămâne unde era, iar solidele de pe el spun asta.
+
+Proprietățile arată asta pe un singur rând, pentru o formă desenată, un solid, un plan și un element legat de o axă sau de un plan: **Găzduit pe**, cu numele elementului și al feței (ca *Brick wall 285, south face*, planul pe care e desenat), și două butoane.
+
+- **Eliberează** (comanda **DISSOCIATE**, sau **LetGo**): rămâne exact unde este și nu mai urmează. Formele și solidele trec pe un plan liber al lor (care nu apare printre planurile de referință); un solid își ia cu el toată schița, și golurile. Un plan eliberat nu-și mai urmează fața; un element se dezleagă.
+- **Găzduiește pe…** (comanda **REHOST**, sau **HostOn**): dă clic pe o față plană în vederea 3D sau scrie numele ori numărul unui plan de referință. Ce stă pe planul acela (la cel mult 1 mm, rotit cu mai puțin de 0,1°) este găzduit pe el și îl urmează de acum. Dacă e mai departe, Lapin spune cât și îl lasă; scrie întâi **P** (**Project**) la prompt și este mutat pe plan de-a lungul normalei lui.
+
+Fiecare este un singur pas de anulare, iar formele și solidele își păstrează identitatea (GlobalId-urile). Proiectele salvate înainte de această versiune își păstrează planurile cum erau: planul unei fețe făcut atunci rămâne liber până îl găzduiești.
+
+![Găzduit sau liber: schița de pe fața peretelui, Proprietățile arătând Găzduit pe, cu Eliberează și Găzduiește pe…](shots/commands-hosted.webp)
+
+## Comenzile 3D în orice loc
+
+**EXTRUDE**, **REVOLVE**, **SWEEP** și **LOFT** (și cuvintele Rhino **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) cer aceleași lucruri oriunde le rulezi. Locul în care ești hotărăște ce fac: în model un solid Studio, în editorul de piese un corp al piesei, cu **NEW**, **J** (Join, îmbină), **CUT** (tăiere) și **INT** (Intersect, intersectează) drept cuvinte-cheie ([Editorul de piese](studio-parts.md#editorul-de-piese)). Booleenele fac la fel: solide Studio în model, corpurile piesei în editorul de piese. **SWEEP** merge și de-a lungul muchiilor altui element alese în 3D, urmându-l când se schimbă ([Cum faci un solid](studio.md#cum-faci-un-solid)).

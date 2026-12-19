@@ -862,7 +862,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // mesh.formats: which 3D formats this engine writes (docs/plan-render-bridge.md R4), a list of names and options, nothing of the host's.
             // project.exportSelection (WBLOCK, decision 1212): as the IFC export, its bytes only (a `path` is refused above); its suggested name is the host's (it names a folder).
             // doc.history: the guest's own undo and redo steps by name (decision 3872); doc.undoLimit stays the host's.
-            case "session.info" or "session.memory" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.history" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
+            case "session.info" or "session.memory" or "session.catalogue" or "mesh.formats" or "doc.snapshot" or "doc.nodes" or "doc.history" or "doc.query" or "quantities.of" or "quantities.many" or "view.caps" or "view.fine" or "pointcloud.tiles" or "pointcloud.splats"
                 or "project.versions" or "project.compareVersions"
                 or "export.pdf" or "export.dxf" or "export.publish" or "project.exportIfc" or "project.exportSelection" or "project.exportStep" or "project.exportMesh" or "project.exportSurvey" or "project.exportHtml" or "project.htmlPlan":
                 return null;
@@ -1090,6 +1090,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             // textures it draws; the host's only (a guest is refused; not one of the host's own render.* calls, which are answered past the queue), never in the model or undo.
             case "mesh.realistic": return ((_render ?? throw new CommandException(Lapin.Platform.RenderLinks.BrowserRefused)).Realistic(p), null);
             case "doc.snapshot": return (session.Snapshot(), null);
+            // The entities and relationships alone, nothing built (lapinbim's model reads; docs/plan-boolean-cache.md).
+            case "doc.nodes": return (session.Nodes(), null);
             case "doc.execute":
             {
                 var command = (string?)p["command"] ?? throw new CommandException("The command is missing.");

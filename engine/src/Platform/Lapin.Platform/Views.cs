@@ -1676,16 +1676,30 @@ public static class Views
                 var (size, textHeight) = SectionMarkers.Sizes(c.Book, v, text);
                 var u = size * c.Mm;
                 var (arrow, head) = (0.7 * u, 0.25 * u);
-                mk.Polyline(path, false, "SECTION", Pens.Default.Hatch, dash: LineStyles.DashOf("center"));
                 var u0 = (first.B - first.A) * (1 / first.Length);
                 var u1 = (last.B - last.A) * (1 / last.Length);
-                mk.Line(first.A, first.A + u0 * Math.Min(0.8 * u, first.Length / 3), "SECTION", Pens.Default.Cut).Line(last.B, last.B - u1 * Math.Min(0.8 * u, last.Length / 3), "SECTION", Pens.Default.Cut);
+                // Its heads and its cut line as this plan draws them (forum topic 565): the plan's own, else the section's, else
+                // the project's; nothing set, both heads and the whole line, as always.
+                var drawn = SectionEnds.In(c.Book, c.View, v, plan: true);
+                var (headA, headB) = (MarkDisplay.AtStart(drawn.Ends), MarkDisplay.AtEnd(drawn.Ends));
+                switch (drawn.Line)
+                {
+                    case "whole":
+                        mk.Polyline(path, false, "SECTION", Pens.Default.Hatch, dash: LineStyles.DashOf("center"));
+                        mk.Line(first.A, first.A + u0 * Math.Min(0.8 * u, first.Length / 3), "SECTION", Pens.Default.Cut).Line(last.B, last.B - u1 * Math.Min(0.8 * u, last.Length / 3), "SECTION", Pens.Default.Cut);
+                        break;
+                    case "ends":
+                        // Short heavy segments at its ends only (GB/T 50001's cut position lines), at the ends with a head.
+                        foreach (var piece in SectionEnds.Segments(path, drawn.Length * c.Mm, headA, headB)) mk.Polyline(piece, false, "SECTION", Pens.Default.Cut);
+                        break;
+                }
                 // Each head (its arrow and name) where its end is, or moved off it (decision 460: headA, headB), a fine leader back.
                 var heads = new JsonArray();
-                // A symbol of the user's for the head (docs/plan-user-extensibility.md §3.3): the section's own, else the project's; none, Lapin's arrow.
-                var headSymbol = SymbolSlots.SymbolFor(m, "sectionHead", v);
                 foreach (var (key, end, look) in new[] { ("a", first.A, u0.Perp), ("b", last.B, u1.Perp) })
                 {
+                    if (key == "a" ? !headA : !headB) continue;
+                    // A symbol of the user's for the head (docs/plan-user-extensibility.md §3.3): this end's own, else the section's, else the project's; none, Lapin's arrow.
+                    var headSymbol = SymbolSlots.SectionHeadFor(m, v, key);
                     var off = SectionHeads.Offset(v, key);
                     var foot = end + off;
                     if (off.Length > 1e-9) mk.Line(end, foot, "SECTION", Pens.Default.Hatch);
@@ -2148,12 +2162,16 @@ public static class Views
                     if (a["reuse"] is JsonValue rv && rv.TryGetValue<bool>(out var reuse) && reuse)
                     {
                         var wp = RefPlanes.Of(new Entity("", Class, "", placed));
-                        if (RefPlanes.Find(ctx.Model, wp.Origin, wp.Normal, RefPlanes.SameTolerance) is { } same)
+                        if (RefPlanes.Find(ctx.Model, wp.Origin, wp.Normal, RefPlanes.SameTolerance, a["point"] != null ? (string?)a["elementId"] : null) is { } same)
                             return new JsonObject { ["id"] = same.Id, ["name"] = same.Name, ["reused"] = true };
                         if (a["point"] != null && (string?)a["elementId"] is { } onId && ctx.Model.Get(onId) is { } onEl)
                         {
                             attrs[RefPlanes.OnFaceKey] = onEl.Id;
                             name = (string?)a["name"] ?? $"{onEl.Name}, {RefPlanes.SideOf(wp.Normal)}";
+                            // Hosted by the face (decision 3802, §10 answer 4): it follows the element; host: false keeps it free.
+                            if (!(a["host"] is JsonValue hv && hv.TryGetValue<bool>(out var hb) && !hb)
+                                && PlaneHosts.HostFor(ctx.Model, ctx.Services, onEl, wp.Origin, wp.Normal) is { } host)
+                                attrs[PlaneHosts.HostKey] = host;
                         }
                     }
                     break;
@@ -2180,6 +2198,8 @@ public static class Views
         });
 
         WorkPlanes.Register(r);
+        // Hosted or free (decision 3802): planes on a face follow their element; view.hostPlane lets them go and hosts them again.
+        PlaneHosts.Register(r);
 
         Insets.Register(r);
         Callouts.Register(r);
@@ -2199,6 +2219,7 @@ public static class Views
         ElevationMarkers.Register(r);
         SectionHeads.Register(r);
         MarkDisplay.Register(r);
+        SectionEnds.Register(r);
 
         // A section across an element moved along it or widened: {id, station?, marginA?, marginB?} (AcrossSections).
         r.Command("view.updateAcross", "Move section", (ctx, a) =>
@@ -2234,6 +2255,8 @@ public static class Views
             Vec3? about = a["about"] is JsonArray ? V(a["about"]) : null;
             var attrs = v.CloneAttrs();
             foreach (var (k, val) in RefPlanes.Moved(v, by, Json.Number(a["turn"]) ?? 0, about)) attrs[k] = val?.DeepClone();
+            // A flat face's host kept while the plane stays parallel to it (decision 3802); a named face's keeps the plane where it is put.
+            PlaneHosts.Moved(attrs, RefPlanes.Of(v), RefPlanes.Of(v.With(attrs: attrs)));
             ctx.Replace(v.With(attrs: attrs));
             return null;
         });

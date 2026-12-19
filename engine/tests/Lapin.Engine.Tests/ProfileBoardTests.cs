@@ -144,6 +144,29 @@ public sealed class ProfileBoardTests
     }
 
     [Fact]
+    public void An_arched_bottom_joined_into_one_polyline_keeps_its_arch_and_a_step_a_hair_off_plumb_is_a_step()
+    {
+        // In-app report #344: a bottom drawn with an arch (lines, a half circle, lines), joined into one polyline by a 0.5 mm gap,
+        // could not be finished ("turns back"): a step a fraction of a millimetre off plumb was taken for the line running back,
+        // and the polyline's arc sides (its bulges) were read as straight.
+        var f = F();
+        var wall = f.Wall(0, 0, 6, 0);
+        var (view, ids) = EditWall(f, wall);
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(ids[1]) });
+        // Up at x 2 leaning back 0.4 mm, over a half circle of radius 1.0004 (bulge -1: clockwise, over the top) to x 4.0004, down to x 4.
+        Draw(f, view, new Polyline([new Vec2(0, 0), new Vec2(2, 0), new Vec2(1.9996, 1.5), new Vec2(4.0004, 1.5), new Vec2(4, 0), new Vec2(6, 0)], false,
+            [0, 0, -1, 0, 0]));
+        f.Run("studio.finishWallProfile", new JsonObject { ["viewId"] = view });
+        var bottom = f.Model.Get(wall)!.Attrs["bottomProfile"]!.AsArray().Select(p => (U: (double)p![0]!, V: (double)p[1]!)).ToList();
+        // The arch kept: its crown at 2.5004 m, laid in chords; the steps plumb at x 2 (to 1.9996 within a millimetre) and x 4.
+        Assert.Equal(2.5004, bottom.Max(p => p.V), 3);
+        Assert.True(bottom.Count > 8);
+        Assert.True(bottom.Zip(bottom.Skip(1)).All(x => x.Second.U >= x.First.U));
+        Assert.Contains(bottom, p => Math.Abs(p.U - 2) < 1e-9 && Math.Abs(p.V - 1.5) < 1e-9);
+        Assert.Contains(bottom, p => Math.Abs(p.U - 4.0004) < 1e-9 && Math.Abs(p.V) < 1e-9);
+    }
+
+    [Fact]
     public void A_top_that_turns_back_is_open_in_pieces_or_closed_is_refused_and_the_board_stays()
     {
         var f = F();

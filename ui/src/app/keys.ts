@@ -19,7 +19,7 @@ import { useSession } from '../engine/session';
 import { select, useUi } from './store';
 import { findTool, hotbarIds, useToolTick } from '../platform/modules';
 import { keyReach } from './hotbar';
-import { cancel, spaceStep, submit, useCad } from '../viewport/cad/session';
+import { cancel, dropCommandDatum, spaceStep, submit, useCad } from '../viewport/cad/session';
 import { recordTyped, useCmdHistory, useSuggest } from '../viewport/cad/cmdline';
 import { moveChosen, runChosen, takeChosen, walkInto } from '../viewport/cad/suggestSources';
 import { liveAcceptAtCursor, liveClear, liveCommit, liveFields, liveSwitchCoord, liveToggleMode, useLive, type LiveField, type LiveMode } from '../viewport/liveInput';
@@ -200,6 +200,8 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
   }
   // The nudge's arrows (and their Ctrl and Shift forms) are the nudge's only while it is ready: else the key is nobody's here.
   if (isNudgeCommand(bound)) return s.nudge && !e.inWidget && !e.composing && !e.altKey ? { kind: 'command', id: bound! } : null;
+  // Ctrl+C copies elements only when some are selected (forum topic 435); with none it is the browser's own text copy.
+  if (bound === 'app.copy') return s.selected.length && !s.buffer ? { kind: 'command', id: bound } : null;
   // Chords with Ctrl, Alt or Cmd, and the function keys: whatever is typed.
   if (mod || /^(Shift\+)?F\d+$/.test(chord)) return bound ? { kind: 'command', id: bound } : null;
   // The command line's key: it takes all typing (and gives it back), whatever is typed.
@@ -333,6 +335,8 @@ export function carryOut(intent: KeyIntent): void {
     case 'cancel':
       // An armed snap override (forum topic 154) is what Esc lets go of first; the command keeps running.
       if (useCad.getState().snapOverride || useCad.getState().snapCompound) { useCad.setState({ snapOverride: null, snapCompound: null }); break; }
+      // From's reference point held for a command (forum topic 538): Esc drops it, the command goes on.
+      if (dropCommandDatum()) break;
       // "Grid only" ends with the Esc that has no command left to cancel.
       if (useCad.getState().gridOnly && !useCad.getState().step && !useCad.getState().buffer && !useCad.getState().takeAll) { useCad.setState({ gridOnly: false }); break; }
       cancel(); useCad.setState({ takeAll: false }); break;

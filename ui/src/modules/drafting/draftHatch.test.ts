@@ -32,8 +32,10 @@ describe('a closed shape that carries a fill (report #216, decision 1054)', () =
 describe('the hatch origin grip (report #221, decision 1053)', () => {
   it('stands on the origin, else on the outline\'s first point, and drops the origin there', () => {
     expect(originGripAt(node({ hatch: { pattern: 'LINES45', origin: [0.5, 0.25], loops: [[[1, 1], [3, 1], [3, 3]]] } }))).toEqual({ x: 0.5, y: 0.25 });
-    expect(originGripAt(node({ hatch: { pattern: 'LINES45', loops: [[[1, 1], [3, 1], [3, 3]]] } }))).toEqual({ x: 1, y: 1 });
-    expect(originGripAt(node({ shape: square, infill: { pattern: 'LINES45' } }))).toEqual({ x: 0, y: 0 });
+    // None of its own (GitHub issue #241): in the middle of its outline's bounds, not on a corner, whose grip took every drag.
+    expect(originGripAt(node({ hatch: { pattern: 'LINES45', loops: [[[1, 1], [3, 1], [3, 3]]] } }))).toEqual({ x: 2, y: 2 });
+    expect(originGripAt(node({ shape: square, infill: { pattern: 'LINES45' } }))).toEqual({ x: 1, y: 1 });
+    expect(originGripAt(node({ shape: { type: 'spline', pts: [[0, 0], [4, 0], [4, 2]], closed: true }, infill: { pattern: 'LINES45' } }))).toEqual({ x: 2, y: 1 });
     expect(originGripAt(node({ shape: { type: 'circle', c: [4, 5], r: 1 }, infill: { pattern: 'LINES45' } }))).toEqual({ x: 4, y: 5 });
     const g = hatchOriginGrip(node({ shape: square, infill: { pattern: 'LINES45' } }))!;
     expect(g.key).toBe('hatchOrigin');

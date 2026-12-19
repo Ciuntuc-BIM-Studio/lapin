@@ -307,6 +307,12 @@ public static class DraftingResources
                 case "vertical": attrs[ImageGrainKey] = "vertical"; break;
                 default: throw new CommandException("The grain in a material's image runs horizontal or vertical.");
             }
+        // How its texture is laid on (GitHub #265, decision 3935): flat, cylinder or sphere; "box" or null back to the box, which stores nothing.
+        if (a.ContainsKey(TextureMaps.ProjectionKey))
+        {
+            var p = a[TextureMaps.ProjectionKey] == null ? "box" : TextureMaps.CheckProjection((string?)a[TextureMaps.ProjectionKey]);
+            if (p == "box") attrs.Remove(TextureMaps.ProjectionKey); else attrs[TextureMaps.ProjectionKey] = p;
+        }
         if (a.ContainsKey("category")) { if ((string?)a["category"] is { Length: > 0 } cat) attrs["category"] = cat; else attrs.Remove("category"); }
         // What it draws as by the project's standard, whatever its name's language (DrawsAs): a kind, or null back to its name.
         if (a.ContainsKey(DrawsAs.Key))
@@ -420,7 +426,7 @@ public static class DraftingResources
         }
         // At the sample's scale, the material's step for it (decision 680).
         var look = MaterialGraphics.Resolve(mat, kind, paperSurfaces: MaterialHatchUpgrade.PaperSurfaces(q.Model), scale: scale, standard: MaterialStandards.Of(q.Model),
-            alignDefault: MaterialHatchUpgrade.AlignDefault(q.Model));
+            alignDefault: MaterialHatchUpgrade.AlignDefault(q.Model), textureColour: Materials.FillTextureColour(q.Model, mat));
         var book = Book(q.Model);
         var project = Spatial.Project(q.Model);
         var options = new Lapin.Drawing.Views.Pens.Options(scale, Patterns: Patterns(q.Model), Table: LineStyles.ReadTable(project?.Attrs["penTable"]), LineTypes: book.LineTypes,
@@ -591,7 +597,7 @@ public static class DraftingResources
         });
 
         // A material's maps in one step (docs/plan-render.md, S1): {id | ids, set?, size?: [w, h] m, maps: {color?, normal?, bump?,
-        // roughness?, ao?: {name, mime, data}}, and any look field (roughness, metalness, normalStrength, aoStrength…)}. The maps
+        // roughness?, ao?: {name, mime, data, average?}}, and any look field (roughness, metalness, normalStrength, aoStrength…)}. The maps
         // given become the project's images (one with the same bytes already there is shared), the five map attributes are replaced
         // all together (a map not given is taken off), the set named or taken off. maps {} with no set: the material's maps all go.
         r.Command("material.textures", "Change material textures", (ctx, a) =>
@@ -610,11 +616,21 @@ public static class DraftingResources
                 var mime = (string?)file["mime"];
                 var data = Images.Checked(mime, (string?)file["data"]);
                 var image = Images.Same(ctx.Model, mime!, data);
+                // Its average colour (GitHub issue #236), when the interface worked it out: a shared image without one takes it.
+                var average = Images.CheckedAverage(file["average"]);
                 if (image == null)
                 {
                     var name = ((string?)file["name"])?.Trim() is { Length: > 0 } n ? n : map;
-                    image = new Entity(ctx.NewId(), Images.Class, name, new JsonObject { ["mime"] = mime, ["data"] = data });
+                    var attrs = new JsonObject { ["mime"] = mime, ["data"] = data };
+                    if (average != null) attrs[Images.AverageKey] = average;
+                    image = new Entity(ctx.NewId(), Images.Class, name, attrs);
                     ctx.Add(image);
+                }
+                else if (average != null && Images.AverageOf(image) == null)
+                {
+                    var attrs = image.CloneAttrs();
+                    attrs[Images.AverageKey] = average;
+                    ctx.Replace(image.With(attrs: attrs));
                 }
                 args[key] = image.Id;
             }
@@ -696,7 +712,7 @@ public static class DraftingResources
             o["look"] = MaterialLook.Of(mat).ToJson(mat);
             foreach (var kind in MaterialGraphics.Kinds)
             {
-                var k = MaterialGraphics.Resolve(mat, kind, paperSurfaces: paper, standard: standard, alignDefault: align).ToJson();
+                var k = MaterialGraphics.Resolve(mat, kind, paperSurfaces: paper, standard: standard, alignDefault: align, textureColour: Materials.FillTextureColour(q.Model, mat)).ToJson();
                 // Its steps by scale (decision 680), as saved on the kind (a plan's own; a plan takes the section's too).
                 if (mat.Attrs[kind]?["byScale"] is JsonArray steps) k["byScale"] = steps.DeepClone();
                 o[kind] = k;
@@ -1052,6 +1068,21 @@ public static class DraftingResources
                 else if (a["clearHeightLessThreshold"] is JsonValue cv && cv.TryGetValue<bool>(out var less)) { if (less) raw.Remove("clearHeightLessThreshold"); else raw["clearHeightLessThreshold"] = false; }
                 else throw new CommandException("A door's clear height takes its threshold off or not (true or false).");
             }
+            // How sections are marked in plans by default (forum topic 565): their heads (both, start, end, none), their cut line
+            // (whole, ends, none) and its ends' length (paper mm); null: both heads, the whole line, 10 mm, as before.
+            foreach (var (key, choices, what) in new[] { ("sectionHeads", Standards.SectionHeadChoices, "A section's heads are at both ends, the start, the end or none"), ("sectionLine", Standards.SectionLineChoices, "A section's cut line is drawn whole, as its ends or not at all") })
+            {
+                if (!a.ContainsKey(key)) continue;
+                if (a[key] is null) raw.Remove(key);
+                else raw[key] = Standards.OneOfOrNull(a[key], choices) ?? throw new CommandException($"{what} ({string.Join(", ", choices)}).");
+            }
+            if (a.ContainsKey("sectionLineEnds"))
+            {
+                if (a["sectionLineEnds"] is null) raw.Remove("sectionLineEnds");
+                else raw["sectionLineEnds"] = Standards.MarkValue(a["sectionLineEnds"], Standards.MinSectionLineEnds, Standards.MaxSectionLineEnds) ?? throw new CommandException($"A section's cut line ends are {Standards.MinSectionLineEnds}–{Standards.MaxSectionLineEnds} mm on paper.");
+            }
+            if ((string?)(raw["sectionHeads"] as JsonValue) == "none" && (string?)(raw["sectionLine"] as JsonValue) == "none")
+                throw new CommandException("With no head and no line a section is not marked at all: choose Marker shown in none on the sections instead.");
             // The section and elevation markers' symbol size and text height (paper mm, decision 455); null: the defaults.
             void Mark(string key, double min, double max, string what)
             {

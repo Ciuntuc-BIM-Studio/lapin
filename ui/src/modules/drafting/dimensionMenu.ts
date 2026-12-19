@@ -12,6 +12,7 @@ import type { MenuItem } from '../../shell/ContextMenu';
 import { pt } from '../../viewport/gripKit';
 import { runSteps } from '../../viewport/grips';
 import type { GripStep } from '../../platform/module';
+import { hasModule } from '../../platform/brand';
 
 /** A linear or aligned dimension string (not an angle, a radius…). */
 export const isDimensionString = (n: NodeDto | undefined): n is NodeDto => n?.props.predefinedType === 'DIMENSION' && !n.props.dimKind;
@@ -92,11 +93,27 @@ export function groupItems(dims: NodeDto[], nodes: Map<string, NodeDto>): MenuIt
  * EQ (in-app report #321, Revit's equality): for one string of three points or more, its middle elements spaced equally and each
  * segment written "EQ" (drafting.setDimensionEq, one undo step); checked, it turns the values back on, nothing moving.
  */
-export function eqItems(dims: NodeDto[]): MenuItem[] {
+export function eqItems(dims: NodeDto[], studio = hasModule('studio')): MenuItem[] {
   const d = dims.length === 1 ? dims[0] : undefined;
   if (!d || !Array.isArray(d.props.pts) || d.props.pts.length < 3 || d.editable === false) return [];
   const on = d.props.eq === true;
-  return [{ label: on ? 'EQ: show the values' : 'EQ: space equally', checked: on, onSelect: () => void execute('drafting.setDimensionEq', { id: d.id, on: !on }) }];
+  // On a sketch's points (every point on a drafted line's or polyline's), EQ is kept by the sketch's solver (decision 3804).
+  const kept = studio && holdsOnDrafts(d);
+  return [{ label: on ? 'EQ: show the values' : 'EQ: space equally', checked: on, onSelect: () => void execute(kept ? 'studio.dimensionEq' : 'drafting.setDimensionEq', { id: d.id, on: !on }) }];
+}
+
+/** Whether each point of a string holds on a drafted line's or polyline's point: a sketch's dimension (decision 3804). */
+export function holdsOnDrafts(n: NodeDto): boolean {
+  const pts = Array.isArray(n.props.pts) ? n.props.pts : [];
+  const refs = Array.isArray(n.props.refs) ? n.props.refs as ({ kind?: string } | null)[] : [];
+  return pts.length >= 2 && refs.length === pts.length && refs.every((r) => r?.kind === 'vertex');
+}
+
+/** Make driving (decision 3804): one dimension of two points on drafted points becomes the sketch's driving dimension. */
+export function drivingItems(dims: NodeDto[], studio = hasModule('studio')): MenuItem[] {
+  const d = dims.length === 1 ? dims[0] : undefined;
+  if (!studio || !d || d.editable === false || !holdsOnDrafts(d) || (d.props.pts as unknown[]).length !== 2) return [];
+  return [{ label: 'Make driving', onSelect: () => void execute('studio.makeDriving', { id: d.id }).then((r) => { if (r !== undefined && !useSession.getState().error) notify('Driving dimension: double-click its value to change it; Make driven turns it back into a measuring one.'); }) }];
 }
 
 /** Split into single dimensions, Join selected dimensions, Align selected dimensions: those that apply to the selection. */
@@ -132,6 +149,7 @@ export function dimensionItems(): MenuItem[] {
       },
     });
   }
+  items.push(...drivingItems(dims));
   items.push(...eqItems(dims));
   items.push(...groupItems(dims, nodes));
   return items;

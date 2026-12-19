@@ -5,16 +5,14 @@
  * the point and drops the reference. Plans and sections share it; the views draw its mark and read it for the live input.
  */
 
-import { create } from 'zustand';
 import type { Vec2 } from '../platform/module';
 import { useUi } from '../app/store';
 import { findTool } from '../platform/modules';
-import { useCad } from './cad/session';
+import { feedPoint, useCad } from './cad/session';
+import { liveBegin } from './liveInput';
+import { setDatum, useDatum } from './datumState';
 
-/** How the reference point's offset is typed: as ΔX and ΔY (the key), or as a distance and an angle (the plan's right-click menu, as before). */
-export type DatumMode = 'xy' | 'polar';
-export const useDatum = create<{ pt: Vec2 | null; mode: DatumMode }>(() => ({ pt: null, mode: 'polar' }));
-export const setDatum = (pt: Vec2 | null, mode: DatumMode = 'polar'): void => useDatum.setState({ pt, mode });
+export { setDatum, useDatum, type DatumMode } from './datumState';
 
 /** The gestures that take a point a reference can be set before. */
 const POINT_GESTURES = new Set(['point', 'twoPoints', 'polyline', 'polygon', 'rectangle', 'threePoints']);
@@ -38,7 +36,15 @@ export function datumHere(): boolean {
 /** A point `dx`, `dy` from the reference point, as typed. */
 export const fromDatum = (d: Vec2, dx: number, dy: number): Vec2 => ({ x: d.x + dx, y: d.y + dy });
 
-/** From (the override menu, forum topics 154 and 538): the base picked becomes the temporary reference point where a tool waits for a point; a command takes typed offsets from its last point instead. */
+/**
+ * From (the override menu, forum topics 154 and 538): the base picked becomes the temporary reference point, for a tool waiting for
+ * a point and, the same way, for a command (L, PL, REC, C, A, MOVE, COPY…): the base is marked, ΔX and ΔY are typed at the cursor
+ * (Space: distance and angle), Enter or a click takes the point, and `@dx,dy` on the command line is measured from it.
+ */
 export function fromBase(base: Vec2): void {
-  if (datumWanted()) setDatum(base, 'xy');
+  if (datumWanted()) { setDatum(base, 'xy'); return; }
+  const step = useCad.getState().step;
+  if (!step || step.want !== 'point') return;
+  setDatum(base, 'xy');
+  liveBegin('cad', base, (p, typed, angle) => { setDatum(null); void feedPoint(p, { length: typed, angle }); }, { rect: `datum:${useCad.getState().command ?? 'point'}` });
 }

@@ -302,6 +302,10 @@ Cu **Info bar layout** (opțional) pornit, **View → Interface… → Layout** 
 
 ![Meniuri în locul ribonului](shots/classic-menus-instead.webp)
 
+### Meniurile în bara de meniuri macOS
+
+Pe un Mac, aplicația desktop pune meniurile în bara de meniuri din partea de sus a ecranului, ca orice aplicație Mac, și nu în fereastră, așa că fereastra dă zonei de lucru rândul pe care îl ocupau (subiectul 573 de pe forum). Bara conține meniul **Lapin** (Despre Lapin, Preferințe…, Servicii, Ascunde, Închide) și apoi aceleași meniuri ca meniurile clasice de mai sus: **Fișier, Editare, Vizualizare, Design, Document, Opțiuni, Fereastră** și **Ajutor**, făcute din aceleași comenzi, cu tastele lor, gri când o comandă nu poate fi folosită acum, bifate când sunt o alegere activă și în limba interfeței. Meniul Editare se încheie cu **Taie**, **Copiază** și **Lipește** ale sistemului, pentru câmpurile de text; **Fereastră** se încheie cu **Minimizează** și **Zoom**. Tastele <kbd>⌘</kbd> <kbd>A</kbd>, <kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> și <kbd>Z</kbd> rămân câmpului de text în care scrii, iar o tastă care este o literă sau o combinație cu <kbd>⌥</kbd> nu apare în bara de meniuri, dar funcționează ca înainte. **Închide Lapin** întreabă despre lucrul nesalvat, ca la închiderea ferestrei. Ca să ai din nou meniurile în fereastră, ca pe Windows și Linux, debifează **Preferințe → Interfață → Folosește bara de meniuri macOS pentru meniuri**; are efect imediat. Windows, Linux și versiunea din browser au mereu meniurile în fereastră.
+
 ## Ribonul pe o parte și bara plutitoare
 
 **Ribonul în stânga sau în dreapta.** **View → Interface… → Poziția ribonului** pune ribonul **Sus** (implicit), **În stânga** sau **În dreapta**, pentru spațiul de lucru în care ești (fiecare își ține poziția). Pe o parte, taburile devin o bandă de pictograme lângă vedere: ține cursorul peste una pentru nume, dă clic și grupurile ei se deschid ca un meniu lângă bandă, care se închide după o unealtă, la <kbd>Esc</kbd> sau la un clic în altă parte. Bara de sus păstrează sigla, spațiul de lucru, Commands… și restul. Merge în toate modurile, inclusiv Flow și Comfortable.
@@ -397,7 +401,7 @@ O paletă poate fi umplută și dintr-un fișier: o carte de culori (`.acb`, a l
 
 ![Meniul Edit](shots/menu-edit.webp)
 
-- **Edit**: Undo și Redo (cu numele pasului), Undo history… și Redo history…, Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo și Redo (cu numele pasului), Undo history… și Redo history…, Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) și Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (unde ediția le are), Check și Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), panourile Script și Graphs (unde ediția le are), Customize My tools, Quick tools, Extensions…, Interface… și Keyboard shortcuts….
 
@@ -451,7 +455,7 @@ Un clic, o fereastră de selecție sau un lasou iau doar ce arată vederea, în 
 
 Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) oferă ce se potrivește:
 
-- **Selectează similare în această vedere** și **Selectează similare în tot proiectul** selectează elementele din aceeași clasă și de același tip (din aceeași clasă, când elementul nu are tip). În vedere contează doar ce arată vederea, iar într-un plan doar nivelul pe care ești. **Selectează similare în această vedere** are și o tastă: <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>A</kbd> (se schimbă în **Scurtături de tastatură**).
+- **Selectează similare în această vedere** și **Selectează similare în tot proiectul** selectează elementele din aceeași clasă și de același tip (din aceeași clasă, când elementul nu are tip; o formă desenată, o cotă sau un text, de același fel: ale unui cerc sunt cercurile, nu și liniile, cotele și textele de lângă ele). În vedere contează doar ce arată vederea, iar într-un plan doar nivelul pe care ești. **Selectează similare în această vedere** are și o tastă: <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>A</kbd> (se schimbă în **Scurtături de tastatură**).
 - **Selectează tot ce are același…** deschide o listă cu ce deosebește elementul. Prima intrare, **Aceeași clasă, în această vedere**, selectează toate elementele clasei pe care le arată vederea, oricare le-ar fi tipul (toți pereții, toți stâlpii); celelalte sunt tipul, lățimea, materialul miezului, materialul, nivelul. Fiecare intrare arată valoarea elementului; alegând-o se selectează toate elementele clasei care o au la fel, oricum ar fi restul.
 - **Editează tipul…** deschide dialogul de tipuri al tipului elementului (cel pe care îl deschide **Editează tipurile…**) direct pe acel tip, făcut cel curent: o ușă sau o fereastră deschide **Uși și ferestre** pe tipul ei, nu pe primul din listă, și la fel planșeele, scările și rampele, tavanele, plintele, pereții cortină, stâlpii, grinzile și fundațiile (**Tipuri de structură**), mobilierul, parasolarele, porțile, ventilatoarele, schelele și cofrajele. Butonul cu rotiță de lângă **Tip** din proprietățile unui element face la fel.
 - **Selecții anterioare** arată ultimele zece selecții, cea mai nouă prima. O selecție intră în listă când o golești sau alegi altceva; una reluată trece în față, iar elementele șterse dispar din ea. Dai clic pe una ca s-o selectezi din nou. Comanda **Selectează selecția anterioară** (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Z</kbd>, se schimbă în **Scurtături de tastatură**) o ia pe cea mai nouă, fără meniu.
@@ -471,6 +475,18 @@ Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) ofer
 Îl deschizi cu <kbd>Shift</kbd> <kbd>F12</kbd> (se schimbă în **Scurtături de tastatură**, ca **Quad**): se deschide la cursor pentru selecția curentă, iar aceeași tastă îl închide. Se închide și cu <kbd>Esc</kbd>, cu un clic în altă parte sau când fereastra își schimbă mărimea. O comandă pe care dai clic rulează și îl închide.
 
 Clicul dreapta nu se schimbă: deschide meniul contextual ca întotdeauna. Dacă îl preferi pe Quad acolo, bifează **Preferințe → Mouse și navigare → Quad → Un clic dreapta pe o selecție deschide Quad** (oprit implicit); intrările meniului stau atunci în partea Editare a lui Quad. Fără nimic selectat, clicul dreapta deschide mereu meniul.
+
+### Niveluri, editorul Quad și învățarea
+
+![Quad la primul nivel, apoi editorul Quad](shots/quad-editor.webp)
+
+Implicit, Quad arată totul deodată, ca mai sus. Trei setări din **Preferințe → Mouse și navigare → Quad** schimbă asta, fiecare oprită până o bifezi:
+
+- **Quad se deschide mic și se lărgește cât timp cursorul stă sau trece peste el.** Se deschide doar cu primul nivel: proprietățile elementului și Mută, Copiază, Șterge. Dacă cursorul stă cam o jumătate de secundă, sau treci peste panou, vine al doilea nivel (Rotește, Oglindește, Scalează, ce ar mai oferi un clic dreapta, și partea Recente); după cam o secundă și jumătate, sau ceva mai mult de trecut cu cursorul peste el, al treilea (partea Selecție). **Mai multe…** de jos îl lărgește cu un nivel, manual. Nu se mai îngustează până se închide.
+- **Quad pune primele comenzile pe care le aleg cel mai des.** Quad numără, pentru fiecare clasă de elemente (pereți, uși, ferestre…), cât de des alegi fiecare comandă din el și le pune pe cele mai alese primele în fiecare parte. Numărătorile rămân pe acest calculator. **Uită ce a învățat Quad** le șterge.
+- **Editor Quad…** deschide editorul: alege o **Clasă** (sau **Toate clasele**) și dă fiecărei comenzi un **Nivel** (1, 2 sau 3) sau **Ascuns**. **Adaugă o comandă…** adaugă orice comandă din vocabularul de desen (Linie, Trim, Offset…) la partea Editare sau Selecție a unei clase, la un nivel. O clasă listează comenzile proprii ale lui Quad și pe cele arătate de Quad-ul ei, deci deschide Quad o dată pe un element din clasă ca să vezi acolo și celelalte comenzi. Se salvează doar schimbările tale, pe acest calculator; **Resetează această clasă** și **Resetează tot** revin la ce arăta Quad înainte, iar **Exportă…** și **Importă…** mută setările ca fișier (`lapin-quad.json`) pe alt calculator.
+
+Fără niveluri, comenzile ascunse rămân ascunse și cele adăugate apar în partea lor, deci editorul merge în ambele cazuri.
 
 ## Dublu clic pentru editare
 

@@ -41,8 +41,15 @@ Lapin nu are un plan de lucru global (UCS) pe care să-l setezi și apoi să-l r
 
 - **Extrudare** (EXTRUDE) împinge conturul drept în afară. Scrie S pentru ambele sensuri față de schiță, T pentru o înclinare care strânge laturile spre interior, și Cut ca să taie elementele selectate înainte. Ca să meargă până la fața altui element, folosește **Până la → o față…** din proprietățile lui, sau **Extrudează până la față**. Adâncimea, înălțimile și grosimile se scriu în unitatea proiectului, cum spune mesajul (`Depth (mm)`: `2000` înseamnă 2 m).
 - **Măturare** (SWEEP) duce un profil de-a lungul unui traseu. TWist rotește secțiunea pe drum, SCale o crește, iar RIse o ridică. Un cerc care urcă devine elice și face TUrns ture.
+  - **De-a lungul muchiilor altui element**: la *Pick the path* scrie **E** (**Edges**), apoi dă clic pe muchii în vederea 3D, una după alta (pe o față, lângă muchie: linia de comandă numește fiecare muchie și lungimea ei; **U** o ia înapoi pe ultima), și apasă <kbd>Enter</kbd>. Alege profilul închis, desenat acolo unde începe măturarea (pe fața de capăt a plăcii, cu planul de lucru automat): este măturat de unde stă. Măturarea **urmează** elementul: lungește placa, mut-o, ridic-o sau fă peretele mai înalt, și nasul de treaptă sau coronamentul merge iar de-a lungul muchiei, în același pas de anulare. Scrie **C** (**Copy**) înainte să alegi profilul ca să mături de-a lungul unui traseu 3D al lui, care rămâne unde este. **Eliberează** (DISSOCIATE) face dintr-o măturare care urmează una de-a lungul propriului traseu 3D, acolo unde e acum. Dacă elementul e șters, măturarea își păstrează ultimul traseu și spune asta.
+
+  ![Un nas de treaptă măturat de-a lungul muchiei de sus a plăcii, aleasă în 3D cu SWEEP → Edges](shots/studio-sweep-edges.webp)
+
+  ![Placa lungită la 8 m: nasul de treaptă merge iar de-a lungul întregii muchii](shots/studio-sweep-edges-follow.webp)
+
 - **Loft** (LOFT) unește profile desenate pe vederi diferite. Scrie S ca să treacă neted prin ele: prin trei profile sau mai multe e o singură suprafață B-spline care trece exact prin fiecare, cu arcele păstrate ca arce, pe care un export IFC sau STEP o poate scrie cum e ([Suprafețe exacte](import-export.md#ifc-și-fragments)). O linie selectată cu rolul *al doilea traseu* îl îndoaie, ca ghidaj.
 - **Revoluție** (REVOLVE) rotește un profil în jurul unei linii-axă.
+- **Aceleași comenzi în editorul de piese.** Extrudare, Revoluție, Măturare și Loft cer aceleași lucruri în editorul de piese, iar ce fac este un corp al piesei, nu un solid în model: desenează profilul pe schița piesei și rulează comanda ([Editorul de piese](studio-parts.md#editorul-de-piese)). Booleenele lucrează și pe corpurile ei.
 - **Primitivele** așază cu un clic un cub, un cilindru, o sferă, un con, un tor, o pană sau o piramidă. Dimensiunile și poziția lor le schimbi în proprietăți.
 
 ![O mână curentă măturată pe un cerc care urcă 3 m în două ture](shots/studio-helix.webp)

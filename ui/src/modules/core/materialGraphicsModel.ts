@@ -81,6 +81,19 @@ export function groupPatch(own: OwnGraphics | undefined, group: GroupField, key:
   return Object.keys(next).length ? { [group]: next } : { reset: [group] };
 }
 
+/**
+ * A line type's choices (GitHub issue #243): continuous first (the engine lists only dashed ones, so a solid line over a dashed
+ * Object style could not be chosen), then the engine's, then the value itself when the list lacks it (a line type removed since).
+ */
+export function lineTypeChoices(names: readonly string[], value: string | undefined): string[] {
+  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const all = names.some((n) => same(n, 'continuous')) ? [...names] : ['continuous', ...names];
+  return value && !all.some((n) => same(n, value)) ? [...all, value] : all;
+}
+
+/** What a pick in a line type's list sets: "default" (the empty choice) clears the material's own, back to the Object styles'. */
+export const lineTypePicked = (v: string): string | undefined => (v === '' ? undefined : v);
+
 /** The command's arguments for a change to one or many materials (many: one undo step, `ids`). */
 export function updateArgs(targets: readonly string[], kind: MaterialKind, patch: Record<string, unknown> | null): Record<string, unknown> {
   return { ...(targets.length === 1 ? { id: targets[0] } : { ids: [...targets] }), [kind]: patch };

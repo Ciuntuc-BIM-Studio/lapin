@@ -289,12 +289,15 @@ public static class Costing
     {
         foreach (var e in q.Model.Entities)
         {
-            if (e.Class is IfcClass.Space or IfcClass.OpeningElement or IfcClass.Annotation or IfcClass.Grid) continue;
-            if (q.Describe(e.Class) is { } d && d.Kind != "element") continue;
+            if (!IsBuilt(q, e)) continue;
             var sets = q.Quantities(e.Id);
             if (sets.Count > 0) yield return (e, sets);
         }
     }
+
+    /// <summary>Whether an estimate measures an entity: built (its class an element's), rooms, voids, annotations and grids left out.</summary>
+    public static bool IsBuilt(IQueryContext q, Entity e) =>
+        e.Class is not (IfcClass.Space or IfcClass.OpeningElement or IfcClass.Annotation or IfcClass.Grid) && (q.Describe(e.Class) is not { } d || d.Kind == "element");
 
     /// <summary>
     /// The estimate worked out. <paramref name="times"/>: the work schedule when the caller has it (cost over time, the

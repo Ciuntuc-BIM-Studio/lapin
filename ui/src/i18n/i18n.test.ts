@@ -622,3 +622,16 @@ describe('a timber-frame header fitted to its core (report #150, decision 2122)'
     expect(translate(fit, 'ro')).toBe('Window 1: 2 straturi de 45 mm (90 mm) nu încap în miezul de 89 mm; s-au pus 1. Alege o secțiune de buiandrug mai îngustă sau mai puține straturi.');
   });
 });
+
+describe('the macOS menu bar\'s words (decision 3945)', () => {
+  it('are in every language, Cut, Copy and Paste with the menu meaning', () => {
+    expect(translate('Hide others', 'ro')).toBe('Ascunde celelalte');
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
+      for (const phrase of ['Services', 'Hide Lapin', 'Hide others', 'Quit Lapin', 'Use the macOS menu bar for the menus', 'Zoom'])
+        expect(translate(phrase, l), `${l}: ${phrase}`).not.toBeNull();
+    for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
+      for (const word of ['Cut', 'Copy', 'Paste']) expect(translate(word, l, 'menu'), `${l}: ${word}`).not.toBeNull();
+    expect(translate('Cut', 'ro', 'menu')).toBe('Taie');
+    expect(translate('Cut', 'ro')).toBe('Tăietură');
+  });
+});

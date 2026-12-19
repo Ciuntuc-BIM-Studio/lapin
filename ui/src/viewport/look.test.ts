@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guessLook, lookOf, LOOK_RANGES, PLAIN, rotateUv } from './look';
+import { edgesShown, guessLook, lookOf, LOOK_RANGES, PLAIN, rotateUv } from './look';
 import { reliefArgs, reliefOf, sizeOf, textureOf } from './textures';
 import { freeName, matches, PRESETS, presetArgs } from '../modules/core/materialLibrary';
 import type { NodeDto } from '../engine/protocol';
@@ -97,5 +97,15 @@ describe('a material’s relief (report #76)', () => {
   it('gives a first map the size its picture asks, and keeps a size the material has', () => {
     expect(reliefArgs('normalImage', 'img', 0.5, undefined)).toEqual({ normalImage: 'img', textureSize: [1, 0.5] });
     expect(reliefArgs('bumpImage', 'img', 0.5, [2, 2])).toEqual({ bumpImage: 'img' });
+  });
+});
+
+describe('a wholly transparent material in the 3D (GitHub issue #238)', () => {
+  it('draws no edges; any other, glass included, keeps them', () => {
+    expect(edgesShown(mat('Ar', { transparency: 1 }))).toBe(false);
+    expect(edgesShown(mat('Ar', { transparency: 0.95 }))).toBe(true);
+    expect(edgesShown(mat('Glass'))).toBe(true);
+    expect(edgesShown(mat('Brick'))).toBe(true);
+    expect(edgesShown(undefined)).toBe(true);
   });
 });

@@ -485,86 +485,11 @@ public static class MeshSimplify
             return worst;
         }
 
-        /// <summary>The original triangles in a grid of cells, for the distance from a point to the nearest.</summary>
-        sealed class Grid
-        {
-            readonly int[] _f;
-            readonly double[] _p;
-            readonly double _x0, _y0, _z0, _h;
-            readonly int _nx, _ny, _nz;
-            readonly Dictionary<long, List<int>> _cells = [];
-            readonly int[] _seen;
-            int _token;
-
-            public Grid(int[] f, double[] p)
-            {
-                (_f, _p) = (f, p);
-                var T = f.Length / 3;
-                _seen = new int[T];
-                double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
-                for (var i = 0; i < p.Length; i += 3)
-                {
-                    x0 = Math.Min(x0, p[i]); y0 = Math.Min(y0, p[i + 1]); z0 = Math.Min(z0, p[i + 2]);
-                    x1 = Math.Max(x1, p[i]); y1 = Math.Max(y1, p[i + 1]); z1 = Math.Max(z1, p[i + 2]);
-                }
-                (_x0, _y0, _z0) = (x0, y0, z0);
-                // About as many cells along the box's longest side as the cube root of the triangles, at most 256.
-                var span = Math.Max(Math.Max(x1 - x0, y1 - y0), Math.Max(z1 - z0, 1e-9));
-                _h = span / Math.Clamp(Math.Ceiling(Math.Pow(T, 1.0 / 3) * 2), 1, 256);
-                (_nx, _ny, _nz) = (Cell(x1, x0) + 1, Cell(y1, y0) + 1, Cell(z1, z0) + 1);
-                for (var t = 0; t < T; t++)
-                {
-                    int a = 3 * f[3 * t], b = 3 * f[3 * t + 1], c = 3 * f[3 * t + 2];
-                    int i0 = Cell(Math.Min(p[a], Math.Min(p[b], p[c])), x0), i1 = Cell(Math.Max(p[a], Math.Max(p[b], p[c])), x0);
-                    int j0 = Cell(Math.Min(p[a + 1], Math.Min(p[b + 1], p[c + 1])), y0), j1 = Cell(Math.Max(p[a + 1], Math.Max(p[b + 1], p[c + 1])), y0);
-                    int k0 = Cell(Math.Min(p[a + 2], Math.Min(p[b + 2], p[c + 2])), z0), k1 = Cell(Math.Max(p[a + 2], Math.Max(p[b + 2], p[c + 2])), z0);
-                    for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) for (var k = k0; k <= k1; k++)
-                    {
-                        var key = Key(i, j, k);
-                        if (!_cells.TryGetValue(key, out var list)) _cells[key] = list = [];
-                        list.Add(t);
-                    }
-                }
-            }
-
-            int Cell(double v, double v0) => (int)Math.Floor((v - v0) / _h);
-            static long Key(int i, int j, int k) => ((long)i * 1_000_003 + j) * 1_000_003 + k;
-
-            /// <summary>The distance from x y z to the nearest triangle; any answer at most <paramref name="enough"/> is as good (the search stops).</summary>
-            public double Distance(double x, double y, double z, double enough)
-            {
-                if (++_token == int.MaxValue) { Array.Clear(_seen); _token = 1; }
-                int ci = Math.Clamp(Cell(x, _x0), 0, _nx - 1), cj = Math.Clamp(Cell(y, _y0), 0, _ny - 1), ck = Math.Clamp(Cell(z, _z0), 0, _nz - 1);
-                var best = double.MaxValue;
-                var reach = Math.Max(_nx, Math.Max(_ny, _nz));
-                for (var r = 0; r <= reach; r++)
-                {
-                    // Every cell on the ring r cells out (a cube's shell), each triangle once.
-                    for (var i = ci - r; i <= ci + r; i++)
-                    for (var j = cj - r; j <= cj + r; j++)
-                    for (var k = ck - r; k <= ck + r; k++)
-                    {
-                        if (Math.Max(Math.Abs(i - ci), Math.Max(Math.Abs(j - cj), Math.Abs(k - ck))) != r) continue;
-                        if (!_cells.TryGetValue(Key(i, j, k), out var list)) continue;
-                        foreach (var t in list)
-                        {
-                            if (_seen[t] == _token) continue;
-                            _seen[t] = _token;
-                            best = Math.Min(best, PointTriangle(x, y, z, t, _f, _p));
-                        }
-                    }
-                    // Past this ring a triangle is at least r cells away (the point may lie outside the box: its cell is clamped).
-                    if (best <= enough || best <= r * _h) break;
-                }
-                return best;
-            }
-        }
-
         /// <summary>The distance from a point to triangle t (Ericson's closest point on a triangle).</summary>
         double PointTriangle(double px, double py, double pz, int t) => PointTriangle(px, py, pz, t, _f, _p);
 
         /// <summary>The distance from a point to triangle t of <paramref name="f"/> over the points <paramref name="pts"/>.</summary>
-        static double PointTriangle(double px, double py, double pz, int t, int[] f, double[] pts)
+        internal static double PointTriangle(double px, double py, double pz, int t, int[] f, double[] pts)
         {
             int ia = f[3 * t], ib = f[3 * t + 1], ic = f[3 * t + 2];
             var a = new Vec3(pts[3 * ia], pts[3 * ia + 1], pts[3 * ia + 2]);
@@ -641,6 +566,183 @@ public static class MeshSimplify
                 edges.Add((float)_p[3 * b]); edges.Add((float)_p[3 * b + 1]); edges.Add((float)_p[3 * b + 2]);
             }
             return new TriMesh([.. pos], [], [], [.. edges]);
+        }
+    }
+
+    /// <summary>
+    /// The original triangles in a grid of cells, for the distance from a point to the nearest. The cells are sized to the
+    /// surface, not only to its box: a long thin part (a pipe run's insulation round its bends) put hundreds of triangles into
+    /// each of the few cells it crossed, and every point measured looked at all of them (a detour's run took 1 s to build,
+    /// decision 3956). Each triangle's box is kept, so one farther than the nearest found is passed over.
+    /// The distance found is the same whatever the cells: only how many triangles are looked at changes.
+    /// </summary>
+    /// <summary>The distance from a point to triangle t of <paramref name="f"/> over the points <paramref name="pts"/> (the tests read it).</summary>
+    internal static double TriangleDistance(double px, double py, double pz, int t, int[] f, double[] pts) => State.PointTriangle(px, py, pz, t, f, pts);
+
+    internal sealed class Grid
+    {
+        readonly int[] _f;
+        readonly double[] _p;
+        readonly double[] _box;     // min x y z, max x y z per triangle
+        readonly double _x0, _y0, _z0, _h;
+        readonly int _nx, _ny, _nz;
+        readonly Dictionary<long, List<int>> _cells = [];
+        readonly int[] _seen;
+        int _token;
+
+        /// <summary>How many triangles the distances measured so far looked at (the tests read it).</summary>
+        internal long Measured;
+
+        /// <summary>The most triangles in one cell (the tests read it).</summary>
+        internal int Fullest => _cells.Count == 0 ? 0 : _cells.Values.Max(l => l.Count);
+
+        /// <summary>At most this many cells along the box's longest side.</summary>
+        const int MaxCells = 256;
+
+        /// <summary>The cells are made finer while the triangles' entries in them stay within this many per triangle.</summary>
+        const int EntriesPerTriangle = 8;
+
+        /// <summary>Finer cells are worth it while the fullest holds more than this many triangles.</summary>
+        const int Crowded = 64;
+
+        public Grid(int[] f, double[] p)
+        {
+            (_f, _p) = (f, p);
+            var T = f.Length / 3;
+            _seen = new int[T];
+            _box = new double[6 * T];
+            double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
+            for (var i = 0; i < p.Length; i += 3)
+            {
+                x0 = Math.Min(x0, p[i]); y0 = Math.Min(y0, p[i + 1]); z0 = Math.Min(z0, p[i + 2]);
+                x1 = Math.Max(x1, p[i]); y1 = Math.Max(y1, p[i + 1]); z1 = Math.Max(z1, p[i + 2]);
+            }
+            (_x0, _y0, _z0) = (x0, y0, z0);
+            for (var t = 0; t < T; t++)
+            {
+                int a = 3 * f[3 * t], b = 3 * f[3 * t + 1], c = 3 * f[3 * t + 2];
+                for (var k = 0; k < 3; k++)
+                {
+                    _box[6 * t + k] = Math.Min(p[a + k], Math.Min(p[b + k], p[c + k]));
+                    _box[6 * t + 3 + k] = Math.Max(p[a + k], Math.Max(p[b + k], p[c + k]));
+                }
+            }
+            // About as many cells along the box's longest side as twice the cube root of the triangles; then halved while the
+            // fullest cell is crowded and the entries stay within budget (a thin part's box is mostly empty).
+            var span = Math.Max(Math.Max(x1 - x0, y1 - y0), Math.Max(z1 - z0, 1e-9));
+            var n = (int)Math.Clamp(Math.Ceiling(Math.Pow(T, 1.0 / 3) * 2), 1, MaxCells);
+            _h = span / n;
+            Fill();
+            while (n * 2 <= MaxCells && _cells.Count > 0 && Fullest() > Crowded && Entries(span / (n * 2)) <= (long)EntriesPerTriangle * T)
+            {
+                n *= 2;
+                _h = span / n;
+                _cells.Clear();
+                Fill();
+            }
+            (_nx, _ny, _nz) = (Cell(x1, x0) + 1, Cell(y1, y0) + 1, Cell(z1, z0) + 1);
+
+            void Fill()
+            {
+                for (var t = 0; t < T; t++)
+                {
+                    int i0 = Cell(_box[6 * t], x0), i1 = Cell(_box[6 * t + 3], x0);
+                    int j0 = Cell(_box[6 * t + 1], y0), j1 = Cell(_box[6 * t + 4], y0);
+                    int k0 = Cell(_box[6 * t + 2], z0), k1 = Cell(_box[6 * t + 5], z0);
+                    for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) for (var k = k0; k <= k1; k++)
+                    {
+                        var key = Key(i, j, k);
+                        if (!_cells.TryGetValue(key, out var list)) _cells[key] = list = [];
+                        list.Add(t);
+                    }
+                }
+            }
+
+            int Fullest()
+            {
+                var most = 0;
+                foreach (var list in _cells.Values) most = Math.Max(most, list.Count);
+                return most;
+            }
+
+            // How many entries the triangles would take with cells of size h.
+            long Entries(double h)
+            {
+                long sum = 0;
+                for (var t = 0; t < T; t++)
+                {
+                    long ni = (long)Math.Floor((_box[6 * t + 3] - x0) / h) - (long)Math.Floor((_box[6 * t] - x0) / h) + 1;
+                    long nj = (long)Math.Floor((_box[6 * t + 4] - y0) / h) - (long)Math.Floor((_box[6 * t + 1] - y0) / h) + 1;
+                    long nk = (long)Math.Floor((_box[6 * t + 5] - z0) / h) - (long)Math.Floor((_box[6 * t + 2] - z0) / h) + 1;
+                    sum += ni * nj * nk;
+                    if (sum > (long)EntriesPerTriangle * T) return sum;
+                }
+                return sum;
+            }
+        }
+
+        int Cell(double v, double v0) => (int)Math.Floor((v - v0) / _h);
+        static long Key(int i, int j, int k) => ((long)i * 1_000_003 + j) * 1_000_003 + k;
+
+        /// <summary>The squared distance from x y z to triangle t's box.</summary>
+        double BoxDistance2(double x, double y, double z, int t)
+        {
+            var o = 6 * t;
+            double dx = Math.Max(0, Math.Max(_box[o] - x, x - _box[o + 3]));
+            double dy = Math.Max(0, Math.Max(_box[o + 1] - y, y - _box[o + 4]));
+            double dz = Math.Max(0, Math.Max(_box[o + 2] - z, z - _box[o + 5]));
+            return dx * dx + dy * dy + dz * dz;
+        }
+
+        /// <summary>The distance from x y z to the nearest triangle; any answer at most <paramref name="enough"/> is as good (the search stops).</summary>
+        public double Distance(double x, double y, double z, double enough)
+        {
+            if (++_token == int.MaxValue) { Array.Clear(_seen); _token = 1; }
+            int ci = Math.Clamp(Cell(x, _x0), 0, _nx - 1), cj = Math.Clamp(Cell(y, _y0), 0, _ny - 1), ck = Math.Clamp(Cell(z, _z0), 0, _nz - 1);
+            var best = double.MaxValue;
+            var reach = Math.Max(_nx, Math.Max(_ny, _nz));
+            void Look(int i, int j, int k)
+            {
+                if (_cells.TryGetValue(Key(i, j, k), out var list)) LookAt(list);
+            }
+            void LookAt(List<int> list)
+            {
+                foreach (var t in list)
+                {
+                    if (_seen[t] == _token) continue;
+                    _seen[t] = _token;
+                    // A triangle whose box lies farther than the nearest found cannot be nearer (with a margin over rounding,
+                    // so the nearest found is the same as when every one is measured).
+                    if (best < double.MaxValue && BoxDistance2(x, y, z, t) > best * best * (1 + 1e-9) + 1e-24) continue;
+                    Measured++;
+                    best = Math.Min(best, State.PointTriangle(x, y, z, t, _f, _p));
+                }
+            }
+            for (var r = 0; r <= reach; r++)
+            {
+                // A ring of more cells than the grid holds (a point far from the part, in cells fine for its surface): every
+                // triangle once instead, the nearest is then known.
+                if (r > 0 && 24L * r * r + 2 > _cells.Count)
+                {
+                    foreach (var list in _cells.Values) LookAt(list);
+                    break;
+                }
+                // Every cell on the ring r cells out (a cube's shell), each triangle once: the shell's faces only, not the cube inside.
+                for (var i = ci - r; i <= ci + r; i++)
+                for (var j = cj - r; j <= cj + r; j++)
+                {
+                    if (i == ci - r || i == ci + r || j == cj - r || j == cj + r)
+                        for (var k = ck - r; k <= ck + r; k++) Look(i, j, k);
+                    else
+                    {
+                        Look(i, j, ck - r);
+                        if (r > 0) Look(i, j, ck + r);
+                    }
+                }
+                // Past this ring a triangle is at least r cells away (the point may lie outside the box: its cell is clamped).
+                if (best <= enough || best <= r * _h) break;
+            }
+            return best;
         }
     }
 }

@@ -27,17 +27,17 @@ import { tp } from './prompts';
 import { SNAP_CODES, type SnapOverride } from './snaps';
 import { COMPOUND_CODES, type Compound } from './snapCompoundTypes';
 import { liveBegin, liveEnd } from '../liveInput';
+import { setDatum, useDatum } from '../datumState';
 import { previousRef } from '../angleDims';
 import { traceBegin, traceEnd } from '../moveTrace';
 import { lassoTest, type RegionTest } from '../selectBox';
 import { clearMarquee, hasArea, idsInMarquee, rectPoly, setMarquee, useMarquee, type Marquee } from '../marquee';
 import { pt, xy } from '../../platform/vec';
 import { isPathElement } from '../../modules/core/autoJoin';
-import { usePrefs } from '../../app/prefs';
 import type { Aimed } from './aim';
 import type { Outcome } from './commandPreview';
-import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, sketchViews, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
-import { viewHasConstraints } from './sketchStore';
+import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
+import { recordsConstraints } from './recordSwitch';
 import { TOOL_ALIASES, entryOfWord, helpLines, helpOverview } from './vocabulary';
 import type { ViewFrame } from '../viewFrame';
 
@@ -250,7 +250,13 @@ async function advance(next: Next): Promise<void> {
   if (g !== generation) return;
   if (step) useCad.setState({ step });
   else useCad.setState({ step: null, command: null });
-  // A point asked for from a base: its length and angle can be typed at the cursor.
+  // The step is answered: a From's temporary reference point (viewport/datum.ts) was for that point.
+  if (useDatum.getState().pt) setDatum(null);
+  resumeLive(step ?? null);
+}
+
+/** A point asked for from a base: its length and angle can be typed at the cursor. Nothing asked from a base: the box is put away. */
+export function resumeLive(step: Step | null = useCad.getState().step): void {
   if (step && step.want === 'point' && step.base) {
     const ref = step.trace || step.rect ? null : previousRef(step.base, step.angleFrom);
     liveBegin('cad', step.base, (p, typed, angle) => void feedPoint(p, { length: typed, angle }), { delta: !!step.trace, ...(step.rect ? { rect: step.rect } : {}), ...(ref ? { ref } : {}), ...(step.angles ? { angles: true } : {}) });
@@ -258,6 +264,14 @@ async function advance(next: Next): Promise<void> {
   else liveEnd('cad');
   if (step?.trace && step.base) traceBegin('cad', step.base, step.trace);
   else traceEnd('cad');
+}
+
+/** Esc while a command holds From's reference point (forum topic 538, viewport/datum.ts): it is dropped, the command goes on asking. False when none is held. */
+export function dropCommandDatum(): boolean {
+  if (useCad.getState().step?.want !== 'point' || !useDatum.getState().pt) return false;
+  setDatum(null);
+  resumeLive();
+  return true;
 }
 
 function host(): CadHost | null {
@@ -372,8 +386,8 @@ function draftsOf(viewId: string): Map<string, Shape> {
  * engine adds and solves them with the drawing; a batch the solver refuses is tried one by one there, so what holds stays.
  */
 function recordWhileDrawing(viewId: string, role: string, shapes: Shape[], hints?: DrawHints): ConstraintSpec[] {
-  if (!usePrefs.getState().constrainWhileDrawing) { prevDrawn = null; return []; }
-  if (!(viewHasConstraints(viewId) || role || sketchViews(useSession.getState().nodes.values()).has(viewId))) { prevDrawn = null; return []; }
+  // Record constraints (decision 3804): a sketch as before; plain Draft only with its own switch on (off by default).
+  if (!recordsConstraints(viewId, role)) { prevDrawn = null; return []; }
   const world = draftsOf(viewId);
   if (prevDrawn) world.set(prevDrawn.id, prevDrawn.shape);
   return shapes.flatMap((shape, i) => {
@@ -1731,6 +1745,7 @@ export function cancel(quiet = false): void {
   if (s.step?.escape) void Promise.resolve(s.step.escape()).catch(() => undefined);
   generation++;
   resetRecording();
+  if (s.step && useDatum.getState().pt) setDatum(null);
   useCad.setState({ command: null, step: null, buffer: '', snapOverride: null, snapCompound: null });
   liveEnd('cad');
   traceEnd('cad');
@@ -1862,7 +1877,8 @@ export const submit = serial(async (raw: string): Promise<void> => {
   if (n != null && step.scalar) { await advance(step.scalar(n)); return; }
   if (step.want === 'point' || step.want === 'select' || step.want === 'pick' || step.want === 'none') {
     const frame = s.host?.isPlan?.() ? ucsOf(useLocation.getState().loc) : null;
-    const parsed = parseCoordinateInput(text, { last: step.base ?? s.lastPoint, frame });
+    // From's reference point (viewport/datum.ts) is where @dx,dy is measured from while it is set.
+    const parsed = parseCoordinateInput(text, { last: useDatum.getState().pt ?? step.base ?? s.lastPoint, frame });
     if (parsed?.kind === 'point' && step.point) {
       useCad.setState({ lastPoint: parsed.pt });
       // A rectangle's corner typed as @width,height: its size is what was typed.

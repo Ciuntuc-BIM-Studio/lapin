@@ -83,7 +83,28 @@ public static class Features
         catch (InvalidOperationException ex) { return (null, ex.Message); }
     }
 
+    /// <summary>
+    /// One step, taken from <see cref="StepMemo"/> when the same step was done on the same body before (docs/plan-boolean-cache.md):
+    /// a solid's steps are all done again whenever it is built (a step added, the solid's envelope asked for by a neighbour's cut),
+    /// so the steps before the one that changed come back at once. A step reads only the body and its own numbers, but a shell
+    /// also its inner body: that is made first and goes in the key.
+    /// </summary>
     static (Solid? Solid, string? Problem) One(Solid cur, JsonObject f, Context c)
+    {
+        if (c.Booleans == null || !StepMemo.On) return Do(cur, f, c);
+        var op = (string?)f["op"];
+        if (op == "shell")
+        {
+            if (c.ShellInner == null) return Do(cur, f, c);
+            var made = c.ShellInner(f);
+            if (made.Inner is not { } inner) return Do(cur, f, c with { ShellInner = _ => made });
+            var cached = c with { ShellInner = _ => made };
+            return StepMemo.Get(cur, f, inner, () => Do(cur, f, cached));
+        }
+        return StepMemo.Get(cur, f, null, () => Do(cur, f, c));
+    }
+
+    static (Solid? Solid, string? Problem) Do(Solid cur, JsonObject f, Context c)
     {
         string? Need() => c.Booleans == null ? "it needs the boolean library (manifold), missing here." : null;
         switch ((string?)f["op"])

@@ -6,7 +6,7 @@
  */
 
 import type { ComponentType } from 'react';
-import { ArrowRightToLine, Check, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FlipHorizontal2, Grid3x3, Move, MoveDiagonal2, Redo2, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Scan, Type, X, Box } from 'lucide-react';
+import { ArrowRightToLine, Check, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FlipHorizontal2, Grid3x3, Move, MoveDiagonal2, Redo2, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Scan, Type, X, Box, Magnet } from 'lucide-react';
 import { EllipseIcon } from '../../icons';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
@@ -17,6 +17,8 @@ import { boardOf, type Board } from '../../viewport/sketch/board';
 import { setWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { flatView } from '../../viewport/sketch/sketchMode';
 import { DIMENSIONS, GEOMETRIC } from './constraintTools';
+import { usePrefs } from '../../app/prefs';
+import { recordsConstraints, switchRecordConstraints } from '../../viewport/cad/recordSwitch';
 
 type Icon = ComponentType<{ size?: number | string }>;
 
@@ -50,6 +52,8 @@ export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean
   const onLevel = useSession((s) => { const v = s.nodes.get(board.viewId); return !!v && v.props.sketch === true && (v.props.kind ?? 'plan') === 'plan'; });
   const to3d = (isPlane && (board.kind === 'part' || board.kind === 'face' || board.kind === 'wall-profile')) || onLevel;
   const chip = chipOf(status);
+  usePrefs((p) => p.constrainWhileDrawing); usePrefs((p) => p.recordConstraintsDraft);
+  const record = recordsConstraints(board.viewId);
   const tools = board.tools.filter((c) => DRAFT_TOOLS[c]);
   const draw = tools.filter((c) => !EDITS.has(c)), edit = tools.filter((c) => EDITS.has(c));
   const button = (c: string, label: string, Icon: Icon | undefined, attr: Record<string, string>) => (
@@ -71,6 +75,9 @@ export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean
       {board.constraints && (
         <span className="sketch-bar-group" data-group="constrain">
           {[...GEOMETRIC, ...DIMENSIONS].map((t) => button(t.command, t.label, t.icon as Icon | undefined, { 'data-sketch-constraint': t.kind }))}
+          {/* Record constraints for this board (decision 3804): the CNSTR switch's, read for the sketch. */}
+          <button type="button" className={`icon mini${record ? ' on' : ''}`} title="Record constraints" aria-pressed={record} data-sketch-record={record ? 'on' : 'off'}
+            onClick={() => switchRecordConstraints(board.viewId)}><Magnet size={14} /></button>
         </span>
       )}
       {board.hint && !command && !in3d && <span className="muted sketch-bar-hint">{board.hint}</span>}

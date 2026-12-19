@@ -40,7 +40,8 @@ import { RenderLinksStatus } from './shell/RenderLinksStatus';
 import { watchLocation } from './app/location';
 import { useShortcuts } from './app/keys';
 import { useXrayPeekKeys } from './app/xrayPeek';
-import { activeStorey, useSession } from './engine/session';
+import { activeStorey, engine, useSession } from './engine/session';
+import { watchImageAverages } from './viewport/imageAverage';
 import { useWalk } from './viewport/walk';
 import { toggleQuickWalk } from './app/quickWalk';
 import { SectionIcon } from './icons';
@@ -572,6 +573,7 @@ const ProjectSettingsDialog = lazyPart(() => import('./shell/ProjectSettingsDial
 const PreferencesDialog = lazyPart(() => import('./shell/PreferencesDialog').then((m) => m.PreferencesDialog), { title: 'Preferences' });
 const RibbonToolsDialog = lazyPart(() => import('./shell/RibbonToolsDialog').then((m) => m.RibbonToolsDialog), { title: 'Ribbon tools' });
 const QuickToolsDialog = lazyPart(() => import('./shell/QuickToolsDialog').then((m) => m.QuickToolsDialog), { title: 'Quick tools' });
+const QuadEditorDialog = lazyPart(() => import('./shell/QuadEditorDialog').then((m) => m.QuadEditorDialog), { title: 'Quad editor' });
 const ShortcutsDialog = lazyPart(() => import('./shell/ShortcutsDialog').then((m) => m.ShortcutsDialog), { title: 'Keyboard shortcuts' });
 const OptimizeIfcDialog = lazyPart(() => import('./shell/OptimizeIfcDialog').then((m) => m.OptimizeIfcDialog), { title: 'Optimize IFC' });
 const ProjectTemplatesDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog').then((m) => m.ProjectTemplatesDialog), { title: 'Project templates' });
@@ -581,7 +583,7 @@ const SaveTemplateDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog
 const SideloadDialog = lazyPart(() => import('./shell/SideloadDialog').then((m) => m.SideloadDialog), { title: 'Install from file' });
 const ExtensionsDialog = lazyPart(() => import('./shell/ExtensionsDialog').then((m) => m.ExtensionsDialog), { title: 'Extensions' });
 const MyToolsDialog = lazyPart(() => import('./shell/MyToolsDialog').then((m) => m.MyToolsDialog), { title: 'Customize My tools' });
-const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, sideload: SideloadDialog, placeOnSheet: PlaceOnSheetDialog };
+const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, quadEditor: QuadEditorDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, sideload: SideloadDialog, placeOnSheet: PlaceOnSheetDialog };
 
 /** Properties unfolded on a selection or a tool started, as Preferences says (report 185, decision 1272). */
 function useOpenPropsOnSelect(): void {
@@ -689,7 +691,7 @@ export function App() {
   useXrayPeekKeys();
   usePiePointer();
   useDialogLayer();
-  useEffect(() => { watchLocation(); installTruncationTitles(); }, []);
+  useEffect(() => { watchLocation(); installTruncationTitles(); startImageAverages(); }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   // The cursor styles (File → Preferences → Grid and snaps → Cursor): theme.css reads them off the page's root.
   const objectCursor = usePrefs((p) => p.objectCursor);
@@ -725,4 +727,20 @@ export function App() {
   if (screen === 'join') return <JoinGate onJoin={() => void connect()} />;
   // The start screen asks in Lapin's own box too (New project over unsaved changes, decision 1820).
   return <>{screen === 'start' ? <><StartScreen /><AskBox /></> : role === 'view' ? <ViewWindow /> : <Workspace />}<SafeModeBand /><EngineNotice /><BusyOverlay /><ContextMenuHost /><QuadPanel /></>;
+}
+
+/**
+ * The textures' average colours a project lacks (GitHub issue #236), filled by the main window as the project opens or an image
+ * arrives (viewport/imageAverage.ts), so a photo-textured material prints its photo's colour on sheets, not grey.
+ */
+let imageAveragesStarted = false;
+function startImageAverages(): void {
+  if (imageAveragesStarted || useUi.getState().windowRole !== 'main') return;
+  imageAveragesStarted = true;
+  watchImageAverages((fn) => {
+    let last: unknown = null;
+    const go = (nodes: Map<string, import('./engine/protocol').NodeDto>) => { if (nodes !== last) { last = nodes; fn(nodes); } };
+    useSession.subscribe((s) => go(s.nodes));
+    go(useSession.getState().nodes);
+  }, (averages) => engine.call('doc.execute', { command: 'image.average', args: { averages } }));
 }

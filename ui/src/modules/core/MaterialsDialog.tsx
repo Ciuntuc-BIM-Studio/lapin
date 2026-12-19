@@ -39,6 +39,7 @@ import { LengthField } from '../../shell/cells';
 import { MaterialDataTab } from './MaterialDataTab';
 import { exportedFile, MATERIAL_IMPORT } from './materialData';
 import { openImportTable } from './tables/tables';
+import { PROJECTION_LABELS, PROJECTION_TIP, PROJECTIONS, projectionOf } from './textureProjection';
 import { saveFile } from '../../engine/files';
 import { backLabelFor, dropStash, openProfilesFrom, returnToDialog, takeMaterialBack } from './dialogReturn';
 import { openMaterialStandards } from './materialStandardsOpen';
@@ -285,6 +286,10 @@ export function MaterialsDialog() {
               )}
               <label className="small" title="The texture's turn on the faces, degrees">Rotation <input className="num" data-field="material-rotation" key={`${m.id}r${look.textureRotation}`} defaultValue={look.textureRotation}
                 onBlur={(e) => commitDecimalField(e.target, look.textureRotation, { min: -360, max: 360 }, (v) => update({ textureRotation: v }))} />°</label>
+              {/* How the texture is laid on (GitHub #265, decision 3935): the box as before, or flat, round a cylinder or a sphere. */}
+              <label className="small" title={PROJECTION_TIP}>Texture projection <select data-field="material-projection" value={projectionOf(node?.props)} onChange={(e) => update({ textureProjection: e.target.value })}>
+                {PROJECTIONS.map((p) => <option key={p} value={p}>{PROJECTION_LABELS[p]}</option>)}
+              </select></label>
               {/* Which way the grain runs in its own image (decision 2881): a board with a grain lays the image's grain along it. */}
               {ownImage && (
                 <label className="small" title="Which way the wood's grain runs in this material's own image. A board with a grain set lays the image so that its grain follows the board's">Grain in the image <select data-field="material-image-grain"
@@ -404,7 +409,7 @@ export function MaterialsDialog() {
       );
     };
     const tabs = m && multi.length < 2 ? [
-      { id: 'appearance', label: 'Appearance', content: previewNode ? (
+      { id: 'appearance', label: '3D appearance', content: previewNode ? (
         <>
           <FrameGroup id="materials.colour" title="Colour and texture">{surfaceBody(m)}</FrameGroup>
           <FrameGroup id="materials.surface" title="Surface and glass">{sliders(true)}{glassBody(m)}</FrameGroup>
@@ -502,7 +507,7 @@ export function MaterialsDialog() {
             <div className="type-edit">
               {headBody(m)}
               <div className="tabs-inline" role="tablist">
-                <button type="button" role="tab" aria-selected={tab === 'appearance'} className={tab === 'appearance' ? 'on' : ''} data-tab="appearance" onClick={() => setTab('appearance')}>Appearance</button>
+                <button type="button" role="tab" aria-selected={tab === 'appearance'} className={tab === 'appearance' ? 'on' : ''} data-tab="appearance" onClick={() => setTab('appearance')}>3D appearance</button>
                 <button type="button" role="tab" aria-selected={tab === 'graphics'} className={tab === 'graphics' ? 'on' : ''} data-tab="graphics" onClick={() => setTab('graphics')}>2D graphics</button>
                 <button type="button" role="tab" aria-selected={tab === 'data'} className={tab === 'data' ? 'on' : ''} data-tab="data" data-field="mat-data-tab" onClick={() => setTab('data')}>Data</button>
               </div>

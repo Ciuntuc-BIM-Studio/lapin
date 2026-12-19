@@ -1,7 +1,7 @@
 ---
 title: Fișiere, versiuni și recuperare
 order: 120
-summary: Salvezi și deschizi proiecte, pornești proiecte noi din șabloanele tale, recuperezi lucrul nesalvat după o cădere și păstrezi versiuni în fișierul proiectului.
+summary: Salvezi și deschizi proiecte, pornești proiecte noi din șabloanele tale, copiezi și lipești elemente dintr-un proiect în altul, recuperezi lucrul nesalvat după o cădere și păstrezi versiuni în fișierul proiectului.
 ---
 
 <!-- video files -->
@@ -57,6 +57,19 @@ Versiunile stau în fișierul proiectului, iar părțile pe care o versiune le a
 - o restaura, ca un singur pas pe care îl poți anula;
 - o exporta sau deschide separat;
 - o șterge.
+
+## Copiere și lipire, și între proiecte
+
+Selectează elemente și apasă <kbd>Ctrl</kbd> <kbd>C</kbd> (sau **Edit → Copy the selection**), deschide alt proiect, în aceeași fereastră sau în alta, și apasă <kbd>Ctrl</kbd> <kbd>V</kbd> (**Edit → Paste**). Conturul a ce ai copiat urmează cursorul de la punctul lui de bază, colțul cel mai de jos în plan: dă clic unde vrei să ajungă sau apasă <kbd>Enter</kbd> ca să-l pui unde era. <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>V</kbd> (**Edit → Paste in place**) îl pune imediat la coordonatele lui. Lipirea e un singur pas pe care îl poți anula.
+
+![Lipire: pereții copiați pe cursor, în alt proiect](shots/clip-paste.webp)
+
+- **Ce vine.** Elementele selectate cu ce găzduiesc (goluri, uși, ferestre), părțile lor, finisajele unei încăperi și etichetele și cotele care numesc doar elemente copiate. Vin și tipurile lor, seturile de straturi, materialele, profilele și stilurile de text și de cotă ale textelor copiate.
+- **Ce are deja proiectul.** Un material cu același nume e al proiectului. Un tip la fel cu unul al proiectului e acela; un tip cu același nume, dar altfel, vine ca „Nume (2)”. Un stil de text sau de cotă cu același nume e al proiectului.
+- **Pe ce nivel.** Din alt proiect, fiecare element merge pe nivelul cu același nume când proiectul are unul, altfel pe nivelul activ, la aceeași înălțime peste el. În același proiect merge pe nivelul activ, așa că poți copia o încăpere și o poți lipi la etajul de deasupra. Formele desenate merg pe planul acelui nivel sau pe vederea activă, când au fost desenate pe o secțiune, o fațadă sau o planșă.
+- **Ce nu vine.** Nivelurile însele, o legătură cu un element pe care nu l-ai copiat (îmbinarea unui perete cu un perete rămas în urmă), extrasele, planurile de faze și regulile de cost. Fiecare copie are un GlobalId nou. Un element al cărui modul nu există în ediția ta de Lapin e lăsat deoparte, iar Lapin spune ce a lăsat deoparte.
+
+Copia ajunge în clipboardul sistemului ca text, așa că trece dintr-o fereastră a aplicației desktop în alta și dintr-un tab de browser în altul. Fără nimic selectat sau într-un câmp de text, <kbd>Ctrl</kbd> <kbd>C</kbd> și <kbd>Ctrl</kbd> <kbd>V</kbd> copiază și lipesc text ca întotdeauna. Dacă browserul nu-i dă voie lui Lapin să citească clipboardul, o lipire în aceeași fereastră ia tot ce ai copiat ultima dată acolo.
 
 ## Anulare
 

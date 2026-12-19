@@ -64,3 +64,20 @@ In the 3D view a command draws on a **work plane**, and one chip at the top says
 Before this version, picking a face made a new plane at every click. **Manage → Purge unused planes** (also under Studio → **Work planes**) lists the reference planes nothing is drawn on, hosted on or locked to, and that no sheet shows. Tick the ones to remove and press **Remove ticked**: one undo brings them back. Lapin never does it by itself.
 
 ![Purge unused planes: the planes nothing uses, ticked](shots/commands-purge-planes.webp)
+
+## Hosted or free
+
+What is drawn on a reference plane moves with it: move or turn the plane (its Properties, the gizmo) and its lines and the Studio solids sketched on it go too. A plane made on an element's face (by the auto work plane, **CPLANE Face**, **Pick a face** or **Sketch on face**) is **hosted** by that face: move or turn the wall, or make it thicker, and the plane follows its face, with everything on it, in the same undo step. If the face is gone (the wall deleted), the plane stays where it was and the solids on it say so.
+
+Properties shows it in one row, for a drafted shape, a solid, a plane and an element linked to an axis or a plane: **Hosted on** *Brick wall 285, south face* (the plane it is drawn on), with two buttons.
+
+- **Let go** (the command **DISSOCIATE**, or **LetGo**): it stays exactly where it is and stops following. Shapes and solids go onto a free plane of their own (not listed among the reference planes); a solid takes its whole sketch with it, its holes too. A plane let go stops following its face; an element is unlinked.
+- **Host on…** (the command **REHOST**, or **HostOn**): click a flat face in the 3D view, or type a reference plane's name or number. What lies on that plane (within 1 mm, turned less than 0.1°) is hosted on it and follows it from then on. Further off, Lapin says how far and leaves it; type **P** (**Project**) at the prompt first and it is moved onto the plane along its normal.
+
+Each is one undo step, and the shapes and solids keep their identity (their GlobalIds). Projects saved before this version keep their planes as they were: a face's plane made then stays free until you host it.
+
+![Hosted or free: the sketch on the wall's face, Properties showing Hosted on with Let go and Host on…](shots/commands-hosted.webp)
+
+## 3D commands in every place
+
+**EXTRUDE**, **REVOLVE**, **SWEEP** and **LOFT** (and Rhino's **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) ask the same wherever you run them. Where you are decides what they make: in the model a Studio solid, in the Parts editor a body of the part, with **NEW**, **J** (Join), **CUT** and **INT** (Intersect) as keywords ([The Parts editor](studio-parts.md#the-parts-editor)). The Booleans do the same: Studio solids in the model, the part's bodies in the Parts editor. **SWEEP** also runs along edges of another element clicked in 3D, following it when it changes ([Making a solid](studio.md#making-a-solid)).

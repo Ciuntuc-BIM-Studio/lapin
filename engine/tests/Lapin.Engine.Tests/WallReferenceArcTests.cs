@@ -117,4 +117,30 @@ public class WallReferenceArcTests
         Assert.Equal(0, (P(f.Model.Get(south)!.Attrs["end"]) - P(f.Model.Get(east)!.Attrs["start"])).Length, 9);
         Assert.Equal(1, Line(f, south).Rise, 9);
     }
+
+    /// <summary>
+    /// The reporter's follow-up on #233 (a video): a wall joined at both ends into a C, its reference line on its core's exterior
+    /// face, Length 2 m, given a rise of 1. It rose off its axis's ends, set off onto the line (2.11 m apart past the corners), so its
+    /// arc's radius was 1.057 and its Length 3.206, not a half circle of radius 1 (π). It now bends the line between its ends as
+    /// the joins leave them, the 2 m that Length shows.
+    /// </summary>
+    [Theory]
+    [InlineData("coreExterior")]
+    [InlineData("exteriorFace")]
+    [InlineData("interiorFace")]
+    public void A_rise_on_a_wall_joined_at_both_ends_bends_the_reference_length_Properties_shows(string reference)
+    {
+        var f = new Fixture();
+        var type = f.Type("Brick wall 285", ("Pladur", 0.015, false), ("Tijolo", 0.25, false), ("Ar", 0.05, false), ("Tijolo", 0.11, true), ("Reboco", 0.02, false));
+        Draw(f, type, reference, -3, 2, 0, 2);
+        var id = Draw(f, type, reference, 0, 2, 0, 0);
+        Draw(f, type, reference, 0, 0, -3, 0);
+        double Len() => (double)f.Session.Query("architecture.wallReferenceLength", new JsonObject { ["id"] = id })!["length"]!;
+        var before = Len();
+        Rise(f, before / 2, id);
+        var line = Line(f, id);
+        Assert.Equal(before / 2, line.Radius, 6);
+        Assert.Equal(Math.PI * before / 2, Len(), 6);
+        Assert.Equal(before / 2, line.Rise, 6);
+    }
 }

@@ -1,4 +1,4 @@
-"""The model as Python reads it: the entities of ``doc.snapshot`` (JSON, read once and kept until a diff comes)."""
+"""The model as Python reads it: the entities of ``doc.nodes`` (JSON, read once and kept until a diff comes)."""
 
 from __future__ import annotations
 

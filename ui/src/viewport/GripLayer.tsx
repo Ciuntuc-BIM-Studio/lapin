@@ -442,7 +442,7 @@ export function useGripEditor(o: GripEditorOptions) {
     setDrag({ ...drag, members, at, moved });
     // A point of a constrained sketch: what the solver would make of it, shown live.
     const sk = members.length === 1 ? members[0].sketch : undefined;
-    if (moved && sk && viewHasConstraints(sk.viewId)) void previewDrag(sk.viewId, sk.shape, sk.part, at);
+    if (moved && sk && viewHasConstraints(sk.viewId)) void previewDrag(sk.viewId, sk.shape, sk.part, at, e.altKey);
     return true;
   };
   again.current = () => { if (drag && !drag.offset && lastMove.current) onPointerMove({ ...lastMove.current, ctrlKey: ctrl.current, metaKey: false }); };

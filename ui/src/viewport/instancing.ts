@@ -22,7 +22,7 @@ import { elements, placedBox } from '../engine/instances';
 import { selectionColour } from '../app/highlight';
 import { copyArrays, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
 import { useSession } from '../engine/session';
-import { lookOf } from './look';
+import { edgesShown, lookOf } from './look';
 import { standardMaterial } from './materialLook';
 import type { TraceInstance } from './pathTrace';
 import { boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, reliefOf, sizeOf, textureOf, withRelief, type OwnImage, type Relief } from './textures';
@@ -126,7 +126,7 @@ class Batch {
       solid.castShadow = !(solid.material as THREE.Material).transparent && !(solid.material as THREE.Material).userData.glass;
       solid.receiveShadow = true;
       faded.castShadow = false;
-      const edgeMatrix = part.edges.length ? new THREE.InstancedBufferAttribute(new Float32Array(capacity * 16), 16) : null;
+      const edgeMatrix = part.edges.length && edgesShown(part.material ? useSession.getState().nodes.get(part.material) : undefined) ? new THREE.InstancedBufferAttribute(new Float32Array(capacity * 16), 16) : null;
       const edges = edgeMatrix ? instancedLines(part.edges, this.edgeMaterial, edgeMatrix) : null;
       const pb: PartBatch = { part, colour, solid, faded, edges, edgeMatrix, copies: [], errors: [], shown: prev?.shown ?? true };
       if (prev) {
@@ -321,7 +321,7 @@ function geometryOf(part: RenderPart): THREE.BufferGeometry {
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(part.indices.buffer, part.indices.byteOffset, part.indices.length), 1));
   // Its maps laid on in metres of the shared mesh (they go round with each copy, as the copy's own faces do).
   const maps = mapsOf(part);
-  if (maps) boxUvSized(g, maps.size[0], maps.size[1], maps.rotation, part.grain, maps.up);
+  if (maps) boxUvSized(g, maps.size[0], maps.size[1], maps.rotation, part.grain, maps.up, part.uv);
   return g;
 }
 

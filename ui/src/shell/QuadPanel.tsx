@@ -6,6 +6,11 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useUi } from '../app/store';
+import { usePrefs } from '../app/prefs';
+import { startCommand } from '../viewport/cad/session';
+import { VOCABULARY } from '../viewport/cad/vocabulary';
+import { addedFor, addedId, arrange, countsFor, hiddenByLevel, hoverLevel, type QuadShown } from './quadSets';
+import { noteQuadSeen, noteQuadUse, useQuadUser } from './quadStore';
 import { useSession } from '../engine/session';
 import { bindingText } from '../app/commands';
 import { placeMenu, openContextMenu } from './ContextMenu';
@@ -36,6 +41,27 @@ export function QuadPanel() {
   const nodes = useSession((s) => s.nodes);
   const info = useSession((s) => s.info);
   const readOnly = useRenameReadOnly();
+  const hoverLevels = usePrefs((p) => p.quadHoverLevels);
+  const learn = usePrefs((p) => p.quadLearn);
+  const settings = useQuadUser((u) => u.settings);
+  const counts = useQuadUser((u) => u.counts);
+  const [level, setLevel] = useState<QuadShown>(1);
+  const insideSince = useRef<number | null>(null);
+
+  // The hover levels: the Quad opens at the first level and widens as the pointer stays or hovers over it; it never narrows again.
+  useEffect(() => {
+    setLevel(1);
+    insideSince.current = null;
+    if (!at || !hoverLevels) return;
+    const opened = Date.now();
+    const tick = window.setInterval(() => {
+      const now = Date.now();
+      const l = hoverLevel(now - opened, insideSince.current == null ? 0 : now - insideSince.current);
+      setLevel((cur) => (l > cur ? l : cur));
+      if (l === 3) window.clearInterval(tick);
+    }, 80);
+    return () => window.clearInterval(tick);
+  }, [at, hoverLevels]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -71,21 +97,41 @@ export function QuadPanel() {
     const sel = selectionCommands();
     const selKnown = new Set(sel.map((c) => c.label));
     const edit = [...builtIn, ...menu.filter((c) => !selKnown.has(c.label))];
+    // The vocabulary's commands the user added for this class (the Quad editor).
+    const added = addedFor(settings, node.type).flatMap((a) => {
+      const w = VOCABULARY.find((v) => v.command === a.command);
+      return w ? [{ tab: a.tab, c: { id: addedId(a.command), label: w.label, disabled: false, run: () => void startCommand(a.command) } as QuadCommand }] : [];
+    });
+    for (const a of added) (a.tab === 'edit' ? edit : sel).push(a.c);
     const cls = info?.nodeTypes.find((t) => t.type === node.type);
     const fields = selected.every((n) => n.type === node.type) && node.editable ? quadFields(cls?.fields ?? [], node, preferredFields(ctx)) : [];
     return { edit, sel, fields, recent: recentCommands(readRecent(), [...edit, ...sel]) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [at, items, node, selected.length, nodes, info]);
+  }, [at, items, node, selected.length, nodes, info, settings]);
+
+  const type = node?.type ?? '';
+  useEffect(() => {
+    if (model && type) noteQuadSeen(type, [...model.edit.map((c) => ({ id: c.id, label: c.label, tab: 'edit' as const })), ...model.sel.map((c) => ({ id: c.id, label: c.label, tab: 'selection' as const }))]);
+  }, [model, type]);
 
   if (!at || !node || !model) return null;
-  const run = (c: QuadCommand) => { noteRecent(c.id); closeQuad(); c.run(); };
+  const run = (c: QuadCommand) => { noteRecent(c.id); if (learn) noteQuadUse(node.type, c.id); closeQuad(); c.run(); };
+  // Without the levels every command not hidden shows, as the Quad always did.
+  const upTo: QuadShown | 'all' = hoverLevels ? level : 'all';
+  const own = learn ? countsFor(counts, node.type) : null;
+  const edit = arrange(model.edit, 'edit', node.type, settings, upTo, own);
+  const sel = arrange(model.sel, 'selection', node.type, settings, upTo, own);
+  const more = hoverLevels && level < 3 && (hiddenByLevel(model.edit, 'edit', node.type, settings, level) + hiddenByLevel(model.sel, 'selection', node.type, settings, level) > 0 || level < 2);
+  const showRecent = !hoverLevels || level >= 2;
+  const showSel = !hoverLevels || sel.length > 0 || level >= 3;
   const many = selected.length > 1;
-  const level = levelName(node, nodes);
+  const storey = levelName(node, nodes);
   const openKeys = bindingText('app.quad').split(', ')[0];
 
   return (
     <div ref={ref} className="quad" role="dialog" aria-label="Quad" data-testid="quad" style={{ left: (pos ?? at).x, top: (pos ?? at).y, visibility: pos ? 'visible' : 'hidden' }}
-      onContextMenu={(e) => e.preventDefault()}>
+      onContextMenu={(e) => e.preventDefault()} data-level={hoverLevels ? level : undefined}
+      onPointerMove={() => { if (insideSince.current == null) insideSince.current = Date.now(); }} onPointerLeave={() => { insideSince.current = null; }}>
       <section className="quad-q quad-props" aria-label="Properties">
         <h5>{many ? <>Several elements <span data-no-i18n="">({selected.length})</span></> : classLabel(node.type, info?.nodeTypes)}</h5>
         {!many && (
@@ -96,7 +142,7 @@ export function QuadPanel() {
                 onBlur={(e) => commitRename(node.id, node.name, e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
               : <span data-no-i18n="">{node.name}</span>}</dd>
-            {level && <><dt>Level</dt><dd data-no-i18n="">{level}</dd></>}
+            {storey && <><dt>Level</dt><dd data-no-i18n="">{storey}</dd></>}
             {model.fields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}
           </dl>
         )}
@@ -104,17 +150,18 @@ export function QuadPanel() {
       </section>
       <section className="quad-q" aria-label="Edit">
         <h5>Edit</h5>
-        {model.edit.map((c) => <Item key={c.id} c={c} onRun={run} />)}
+        {edit.map((c) => <Item key={c.id} c={c} onRun={run} />)}
       </section>
-      <section className="quad-q" aria-label="Recent">
+      {showRecent && <section className="quad-q" aria-label="Recent">
         <h5>Recent</h5>
         {model.recent.length ? model.recent.map((c) => <Item key={c.id} c={c} onRun={run} />) : <p className="muted small">Commands you use here come back in this list.</p>}
-      </section>
-      <section className="quad-q" aria-label="Selection">
+      </section>}
+      {showSel && <section className="quad-q" aria-label="Selection">
         <h5>Selection</h5>
-        {model.sel.length ? model.sel.map((c) => <Item key={c.id} c={c} onRun={run} />) : <p className="muted small">Nothing more to do with this selection.</p>}
+        {sel.length ? sel.map((c) => <Item key={c.id} c={c} onRun={run} />) : <p className="muted small">Nothing more to do with this selection.</p>}
         {openKeys && <p className="muted small quad-foot">Open or close the Quad with <kbd data-no-i18n="">{openKeys}</kbd></p>}
-      </section>
+      </section>}
+      {more && <button type="button" className="quad-item quad-more" data-testid="quad-more" onClick={() => setLevel((l) => (l < 3 ? ((l + 1) as QuadShown) : l))}>More…</button>}
     </div>
   );
 }

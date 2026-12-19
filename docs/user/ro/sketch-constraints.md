@@ -12,7 +12,7 @@ Constrângerile aparțin schiței și se salvează cu proiectul. Nu se scriu în
 
 ## Uneltele Constrângeri
 
-**Studio → Constrângeri** (al doilea grup din fila Studio) are câte o unealtă pentru fiecare fel, în două liste: **Geometrice** ▾ și **Dimensiuni** ▾; literele lor (CNC, CNH…) le pornesc ca înainte. Fiecare cere în vedere ce îi trebuie: clic pe un punct, o muchie, un cerc sau un arc. Partea de sub cursor se luminează și își spune numele (*vertex*, *start*, *end*, *centru*, *muchie*, *curbă*) și se prinde ca la desenare. Când alegerile sunt complete, constrângerea se face, iar unealta rămâne pornită pentru următoarea; **Esc** o oprește.
+**Studio → Constrângeri**, și același grup din fila **Desen**, are câte o unealtă pentru fiecare fel, în două liste: **Geometrice** ▾ și **Dimensiuni** ▾; literele lor (CNC, CNH…) le pornesc ca înainte. Fiecare cere în vedere ce îi trebuie: clic pe un punct, o muchie, un cerc sau un arc. Partea de sub cursor se luminează și își spune numele (*vertex*, *start*, *end*, *centru*, *muchie*, *curbă*) și se prinde ca la desenare. Când alegerile sunt complete, constrângerea se face, iar unealta rămâne pornită pentru următoarea; **Esc** o oprește.
 
 ![O unealtă luminează muchia de sub cursor și o numește](shots/sketch-constraints-pick.webp)
 
@@ -33,6 +33,29 @@ Constrângerile aparțin schiței și se salvează cu proiectul. Nu se scriu în
 Dacă a doua alegere se poate lua în mai multe feluri (două forme se întâlnesc într-un colț), clicul înseamnă prima parte a primei forme care se potrivește; clic din nou pe cealaltă ca s-o iei pe ea. O alegere care nu poate face constrângerea e refuzată în linia de comandă, cu ce primește unealta.
 
 Merge și tastând comanda: `CNHORIZONTAL`, `CNFIX`, `CDIM`… sunt în indiciul fiecărei unelte.
+
+Grupul mai are **Fă conducătoare**, **Fă condusă**, **EQ** și **Înregistrează constrângeri** (mai jos). Merg la fel pe desenele unui plan, unei secțiuni, unei fațade sau unui plan de referință, pe o schiță pe o față în 3D și în schița unei piese:
+
+| Unde | Constrângeri | Cote conducătoare | Formule | EQ | Fixează |
+|---|---|---|---|---|---|
+| Desenele unui plan, unei secțiuni, unei fațade sau unui plan de referință | păstrate | da | numere | păstrat (Egală pe lanț) | da |
+| O schiță pe o față în 3D | păstrate | da | numere | păstrat | da |
+| Schița unei piese | păstrate în piesă | da | parametrii piesei (`=W/2`) | păstrat | da |
+| Planșele de contur, scară și profil de perete | ajutor la desenare, scoase la Termină | da | nu | da | da |
+
+![Grupul Constrângeri din fila Desen](shots/sketch-constraints-draft-ribbon.webp)
+
+## O cotă din Desen care conduce
+
+O cotă trasă cu uneltele din Desen (`DIMLINEAR`, `DIMALIGNED`) ale cărei două capete se țin de puncte desenate (capetele unei linii, colțurile unei polilinii) poate deveni o cotă a schiței: selecteaz-o și apasă **Fă conducătoare** (e și în meniul de clic dreapta, sau tastează `DRIVING` și alege-o). Devine cota conducătoare a schiței, cu valoarea pe care o măsoară, desenată unde stătea (cele orizontale și verticale rămân orizontale și verticale); dublu clic pe valoare ca s-o schimbi, iar forma o urmează. O cotă pe un perete sau pe alt element rămâne a elementului.
+
+Selectează o cotă a schiței și apasă **Fă condusă** (sau **D**, ori insigna **D** de lângă ea): una venită dintr-o cotă din Desen redevine acea cotă, care doar măsoară, același obiect ca înainte; oricare alta devine o referință, arătată în paranteze. **D** pe una condusă o face din nou conducătoare, la cât măsoară. Fiecare este un singur pas de anulare.
+
+![O cotă din Desen făcută conducătoare, pusă la 3 m](shots/sketch-constraints-driving.webp)
+
+## EQ într-o schiță
+
+**EQ** pe un lanț de cote din Desen al cărui fiecare punct se ține de puncte desenate (clic dreapta **EQ: distanțe egale**, butonul **EQ** sau `EQ` cu lanțul selectat) îi distanțează punctele egal, capetele rămânând pe loc, și le ține așa: schița primește o constrângere Egală pe fiecare trei puncte la rând, măsurată de-a lungul lanțului, iar orice editare de mai târziu păstrează distanțarea. **EQ: arată valorile** le scoate. Pe un lanț ținut de pereți sau alte elemente, EQ le distanțează o dată, ca înainte. Fără un lanț selectat, **EQ** este unealta Egală: două drepte, sau două cercuri ori arce, ținute la aceeași lungime sau rază.
 
 ## Cotele
 
@@ -90,9 +113,11 @@ Schimbi o cotă și schița o urmează, la fel tot ce e construit din ea: aici l
 
 Trage un punct al unei forme constrânse de mânerul lui: restul schiței urmează regulile cât muți, arătat pe măsură ce tragi, iar rezultatul este un singur pas de anulare la eliberare. Dacă regulile nu lasă punctul acolo (un punct fix, o cotă care s-ar strica), tragerea se arată în roșu cu motivul și e refuzată. Celelalte editări (mutare, tăiere, prelungire, decalare, racordare) se rezolvă la fel. O regulă care nu poate urma o editare (forma ei a fost tăiată) se scoate cu o notificare care spune care și de ce; nu rămâne niciodată greșită.
 
+**Tragere liberă**: ține **Alt** cât tragi un punct și tragerea se face chiar unde regulile ar refuza-o. Regulile din calea ei se scot (previzualizarea le numește: *Tragerea liberă renunță la: distance, fix*), iar o notificare spune care; celelalte rămân, așa că restul schiței își păstrează forma. Un **Undo** aduce înapoi punctul și regulile.
+
 ## Constrângeri în timp ce desenezi
 
-Într-o schiță (o vedere ale cărei forme construiesc un solid Studio, o vedere care are deja constrângeri sau când desenezi cu un rol, de pildă *profile*), ce găsește inferența pe măsură ce faci clic se păstrează ca restricții, implicit pornit:
+Într-o schiță (o vedere ale cărei forme construiesc un solid Studio, o vedere care are deja constrângeri, schița unei piese sau când desenezi cu un rol, de pildă *profile*), ce găsește inferența pe măsură ce faci clic se păstrează ca constrângeri, implicit pornit. Pe desenul simplu (un plan, o secțiune sau o fațadă care nu e încă o schiță) e oprit implicit, ca un desen CAD să nu se umple de constrângeri: pornește **Înregistrează constrângeri** (în grupul Constrângeri, sau comutatorul **CNSTR** din linia de comandă) ca să le păstrezi și acolo. Comutatorul se citește pentru vederea pe care desenezi: cel al schițelor și cel al desenului simplu sunt separate. Ce se păstrează:
 
 - o prindere de **capăt** sau de **centru** face punctul coincident cu el; o prindere de **mijloc** îl face mijlocul acelei muchii; **pe muchie**, **cadran** și **intersecție** pun punctul pe obiect; **perpendicular** îl pune pe muchie și face latura perpendiculară pe ea;
 - o latură trasă pe linia **ortho** sau pe una **polară** este orizontală sau verticală;
@@ -102,7 +127,7 @@ Trage un punct al unei forme constrânse de mânerul lui: restul schiței urmeaz
 - o regulă pe care rezolvitorul o refuză cât desenezi rămâne în afara desenului, nu desenul însuși, iar o notificare spune care și de ce (*2 constrângeri lăsate deoparte: horizontal — …*);
 - un dreptunghi are două laturi orizontale și două verticale, iar o linie începută unde s-a sfârșit precedenta se leagă de ea.
 
-Ține apăsat **Ctrl** (⌘ pe Mac) la clic ca să pui punctul acela fără constrângeri. Comutatorul **CNSTR** din linia de comandă pornește și oprește totul. Forma și constrângerile ei sunt un singur pas: un **Undo** le scoate pe amândouă. O constrângere care ar intra în conflict cu schița e lăsată deoparte; forma se desenează oricum.
+Ține apăsat **Ctrl** (⌘ pe Mac) la clic ca să pui punctul acela fără constrângeri. Comutatorul **CNSTR** din linia de comandă (Înregistrează constrângeri) îl pornește și îl oprește pentru locul în care desenezi. Forma și constrângerile ei sunt un singur pas: un **Undo** le scoate pe amândouă. O constrângere care ar intra în conflict cu schița e lăsată deoparte; forma se desenează oricum.
 
 ![O linie trasă din colț pe linia ortho](shots/sketch-constraints-drawing.webp)
 

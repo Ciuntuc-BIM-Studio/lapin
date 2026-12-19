@@ -23,6 +23,9 @@ public sealed partial class StudioModule
 
     const double Past = 1e-3;
 
+    /// <summary>Read by a build made without the boolean library at hand: no stamp tells it, so nothing keeps it (<see cref="Made"/>).</summary>
+    internal const string NoBooleansKey = "studio:no-booleans";
+
     public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services) => Build(e, m, services, raw: false);
 
     /// <summary>
@@ -38,7 +41,24 @@ public sealed partial class StudioModule
         g = PartPanels.Ghost(e, m, g) ?? g;
         // A board's grain, when one is set, laid on its bodies for the 3D view's textures (decision 1573).
         g = StudioBoards.WithGrain(e, m, g);
-        return Cutters.Ghost(e, g) ?? g;
+        g = Cutters.Ghost(e, g) ?? g;
+        if (PathLost(e, m) is { } gone) g = g with { Diagnostics = [.. g.Diagnostics ?? [], gone] };
+        return HostLost(e, m) is { } lost ? g with { Diagnostics = [.. g.Diagnostics ?? [], lost] } : g;
+    }
+
+    /// <summary>
+    /// A solid sketched on a plane hosted by a face that can no longer be found (decision 3802): built where the plane stayed,
+    /// with that said.
+    /// </summary>
+    static string? HostLost(Entity e, IModelView m)
+    {
+        if (!StudioPlacement.FromSketch(e) || m.Get(e.Str("profile") ?? e.Str("guide") ?? "") is not { } sketch) return null;
+        if (m.Get(sketch.Str("viewId") ?? "") is not { } plane || !plane.Bool(PlaneHosts.LostKey)) return null;
+        var host = m.Get(PlaneHosts.HostOf(plane) ?? "");
+        var face = (string?)(plane.Attrs[PlaneHosts.HostKey] as JsonObject)?["label"];
+        return host == null
+            ? $"The element its work plane „{plane.Name}” was hosted on is gone: the plane stays where it was (Let go frees it, Host on… hosts it again)."
+            : $"The face of „{host.Name}” its work plane „{plane.Name}” was hosted on{(face != null ? $" ({face.ToLowerInvariant()})" : "")} is not found: the plane stays where it was.";
     }
 
     static ElementGeometry? Made(Entity e, IModelView m, IServices? services, bool raw)
@@ -47,6 +67,9 @@ public sealed partial class StudioModule
         if (Parts.IsInstance(e)) return PartGeometry(e, m, services, raw);
         if (services?.Get<ISolidBooleans>() is { } b) _booleans = b;
         var booleans = services?.Get<ISolidBooleans>() ?? _booleans;
+        // Its steps without the booleans (an envelope asked for before any build with services): a key no stamp tells, so what is
+        // made of it is never taken again at a later revision (docs/plan-boolean-cache.md) — the next one makes it with them.
+        if (booleans == null && e.Attrs["features"] is JsonArray { Count: > 0 }) BuildReads.Untold(m, NoBooleansKey);
         var (solid, sketchPlan, problem) = Base(e, m, services, null);
         if (solid == null) return new ElementGeometry([], Diagnostics: [problem ?? "The solid could not be built from its sketch."]);
         var problems = new List<string>();
@@ -291,7 +314,12 @@ public sealed partial class StudioModule
                 if (inner != null) return (null, null, "a Follow Me solid is not hollowed.");
                 var (path, gProblem) = FollowedLine(m, services, e);
                 if (path == null) return (null, null, gProblem);
-                var fm = Solids.FollowMe(W(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)W(h)).ToList(), path, new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) }, Vec3.UnitZ);
+                // Along edges of another element (decision 3803): the profile carried as the path's start has moved since it was drawn.
+                // Placed since (moved with the element it runs along): the path taken back into the solid's own place first, as the profile is.
+                if (e.Attrs[PathRefKey] is JsonArray && Placed(e) is { } xf) path = [.. path.Select(q => Unplaced(xf, q))];
+                var follow = AlongEdges(e, path);
+                List<Vec3> Wf(IReadOnlyList<Vec2> l) => [.. W(l).Select(follow)];
+                var fm = Solids.FollowMe(Wf(outer2), holes2.Select(h => (IReadOnlyList<Vec3>)Wf(h)).ToList(), path, new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) }, Vec3.UnitZ);
                 return (fm.Solid, null, fm.Problem);
             }
             case "loft":

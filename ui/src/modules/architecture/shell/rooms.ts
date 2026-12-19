@@ -100,14 +100,14 @@ export interface RoomNaming { use: string; name: string; target: number | null }
 export const STAIR_USE = 'stair', OUTDOOR_USE = 'outdoor';
 
 /** How a choice of the name box is kept in the programme: its kind and function. */
-export function useOf(use: string): { kind: ShellRoom['kind']; function: string | null } {
+export function usageOf(use: string): { kind: ShellRoom['kind']; function: string | null } {
   if (use === STAIR_USE) return { kind: 'stair', function: null };
   if (use === OUTDOOR_USE) return { kind: 'outdoor', function: 'terrace' };
   return { kind: 'room', function: use };
 }
 
 /** The name box's choice for a programme entry (its function, or stair / outdoor). */
-export function useOfRoom(r: Pick<ShellRoom, 'kind' | 'function'>): string {
+export function usageOfRoom(r: Pick<ShellRoom, 'kind' | 'function'>): string {
   if (r.kind === 'stair') return STAIR_USE;
   if (r.kind === 'outdoor') return OUTDOOR_USE;
   return r.function ?? 'Living';
@@ -137,7 +137,7 @@ export function nextRoomId(programme: readonly { id: string }[], word: string): 
  * new room (its id made here, so the cells are given to it in the same step). Null when nothing changes.
  */
 export function nameOps(storey: ShellStorey, programme: readonly ShellRoom[], area: ShellArea, n: RoomNaming): Op[] | null {
-  const { kind, function: fn } = useOf(n.use);
+  const { kind, function: fn } = usageOf(n.use);
   const name = n.name.trim();
   const target = n.target != null && Number.isFinite(n.target) && n.target > 0 ? n.target : null;
   const room = area.space ? programme.find((p) => p.id === area.space) : undefined;
@@ -215,7 +215,7 @@ export function unnamedAreas(storey: ShellStorey): { count: number; area: number
 export function spanAt(cell: Pick<ShellCell, 'rects' | 'rings'>, p: P): { w: number; h: number } {
   const run = (alongX: boolean): number => {
     const fixed = alongX ? p.y : p.x, at = alongX ? p.x : p.y;
-    let ivs: [number, number][] = [];
+    const ivs: [number, number][] = [];
     if (cell.rings) {
       const xs: number[] = [];
       for (const r of cell.rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
