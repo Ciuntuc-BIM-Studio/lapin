@@ -281,6 +281,20 @@ public static class Nodes
                 o.Add(new PlanItem("symbol", false, [P(0.1, 0.1), P(0.14, 0.07)]));
                 o.Add(new PlanItem("symbol", false, [P(0.072, 0.072), P(0.112, 0.042)]));
                 break;
+            // Two-way and intermediate switches and the push-button (forum topic 563, in-app report #341): IEC 60617-11 in spirit.
+            case "switchTwoWay":
+            case "switchIntermediate":
+                o.Add(new PlanItem("symbol", true, Circle(0.04)));
+                foreach (var (sx, sy) in code == "switchTwoWay" ? new[] { (1.0, 1.0), (-1.0, -1.0) } : [(1.0, 1.0), (-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0)])
+                {
+                    o.Add(new PlanItem("symbol", false, [P(0.028 * sx, 0.028 * sy), P(0.1 * sx, 0.1 * sy)]));
+                    o.Add(new PlanItem("symbol", false, [P(0.1 * sx, 0.1 * sy), P(0.14 * sx, 0.07 * sy)]));
+                }
+                break;
+            case "pushButton":
+                o.Add(new PlanItem("symbol", true, Circle(0.04)));
+                o.Add(new PlanItem("symbol", true, Circle(0.02)));
+                break;
             case "dimmer":
                 o.Add(new PlanItem("symbol", true, Circle(0.04)));
                 o.Add(new PlanItem("symbol", false, [P(0.028, 0.028), P(0.1, 0.1)]));

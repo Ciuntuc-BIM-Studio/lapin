@@ -164,6 +164,27 @@ public static class SwitchLegs
             ctx.Replace(sw.With(attrs: attrs));
             return new JsonObject { ["letter"] = (string?)attrs[LetterKey], ["count"] = lights.Count };
         });
+        // How a leg's letter is written on plans (in-app report #267): {switchId, size?, offset?}, the size in paper mm (0.5–20; null:
+        // 2.5), the offset from each point the letter stands by [dx, dy] in paper mm (−50–50 each; null: [2, 2]). On the leg's own switch.
+        r.Command("legLetterStyle", "Leg letter", (ctx, a) =>
+        {
+            var sw = ctx.Model.Get((string?)a["switchId"] ?? "") is { } s && IsSwitch(s) ? LegOwner(ctx.Model, s) : throw new CommandException("Pick a switch first.");
+            var attrs = sw.CloneAttrs();
+            if (a.ContainsKey("size"))
+            {
+                if (a["size"] is null) attrs.Remove(LetterSizeKey);
+                else attrs[LetterSizeKey] = Json.Number(a["size"]) is { } mm && mm >= 0.5 && mm <= 20 ? mm : throw new CommandException("The letter's size is 0.5 to 20 mm on paper.");
+            }
+            if (a.ContainsKey("offset"))
+            {
+                if (a["offset"] is null) attrs.Remove(LetterOffsetKey);
+                else if (a["offset"] is JsonArray { Count: 2 } off && Json.Number(off[0]) is { } dx && Json.Number(off[1]) is { } dy && Math.Abs(dx) <= 50 && Math.Abs(dy) <= 50)
+                    attrs[LetterOffsetKey] = new JsonArray(dx, dy);
+                else throw new CommandException("The letter's offset is [dx, dy], each −50 to 50 mm on paper.");
+            }
+            ctx.Replace(sw.With(attrs: attrs));
+            return new JsonObject { ["id"] = sw.Id };
+        });
         // A second switch for a leg (two-way switching, decision 1533): {switchId, otherId}; the other's own lights join the leg.
         r.Command("twoWay", "Two-way switch", (ctx, a) =>
         {
