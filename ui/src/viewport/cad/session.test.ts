@@ -487,6 +487,49 @@ describe('constraints recorded while drawing (decision 520, C2)', () => {
     expect(added()).toEqual([]);
   });
 
+  // Record constraints (decision 3804, stage U6): plain Draft records only with its own switch on, off by default.
+  it('Record constraints off on plain Draft: a rectangle on a plan that is no sketch records nothing, exactly as before', async () => {
+    const { setPrefs, usePrefs } = await import('../../app/prefs');
+    expect(usePrefs.getState().recordConstraintsDraft).toBe(false);
+    setPrefs({ recordConstraintsDraft: false });
+    engine.useSession.getState.mockReturnValue({ nodes: new Map(), error: null });
+    await startCommand('RECTANGLE');
+    await feedPoint(P(0, 0));
+    await submit('@3,2');
+    expect(added()).toEqual([]);
+    expect(engine.execute.mock.calls.filter(([c]) => c === 'drafting.draw')).toHaveLength(1);
+  });
+
+  it('Record constraints on in plain Draft: the rectangle keeps its four right angles and its driving 3 × 2 m, one command', async () => {
+    const { setPrefs } = await import('../../app/prefs');
+    setPrefs({ recordConstraintsDraft: true });
+    engine.useSession.getState.mockReturnValue({ nodes: new Map(), error: null });
+    try {
+      await startCommand('RECTANGLE');
+      await feedPoint(P(0, 0));
+      await submit('@3000,2000'); // millimetres, the test project's unit
+      const [call] = added();
+      expect(call.constraints?.map((c) => c.kind)).toEqual(['horizontal', 'vertical', 'horizontal', 'vertical', 'distance', 'distance']);
+      expect(call.constraints?.slice(4).map((c) => c.value)).toEqual([3, 2]);
+      expect(engine.execute.mock.calls.filter(([c]) => c === 'drafting.draw')).toHaveLength(0);
+    } finally { setPrefs({ recordConstraintsDraft: false }); }
+  });
+
+  it('the switch turns the place it is read for: a sketch\'s own, or plain Draft\'s', async () => {
+    const { usePrefs, setPrefs } = await import('../../app/prefs');
+    const { recordPlace, recordsConstraints, switchRecordConstraints } = await import('./recordSwitch');
+    expect(recordPlace('v')).toBe('sketch');
+    expect(recordsConstraints('v')).toBe(true);
+    engine.useSession.getState.mockReturnValue({ nodes: new Map(), error: null });
+    expect(recordPlace('plain')).toBe('draft');
+    expect(recordPlace('plain', 'profile')).toBe('sketch');
+    expect(recordsConstraints('plain')).toBe(false);
+    expect(switchRecordConstraints('plain')).toBe(true);
+    expect(usePrefs.getState()).toMatchObject({ recordConstraintsDraft: true, constrainWhileDrawing: true });
+    expect(switchRecordConstraints('plain')).toBe(false);
+    setPrefs({ recordConstraintsDraft: false });
+  });
+
   it('draws the shape alone when the constrained drawing cannot run (no Studio)', async () => {
     await startCommand('RECTANGLE');
     engine.execute.mockImplementation((cmd: string) => new Promise((r) => setTimeout(() => r(cmd === 'studio.drawConstrained' ? null : { ids: ['x'] }), 2)));

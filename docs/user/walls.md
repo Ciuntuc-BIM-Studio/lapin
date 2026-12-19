@@ -549,6 +549,19 @@ The Thermal section names the studs under the layer (material, width/spacing, sh
 - **Metal studs** through the insulation are not computed: EN ISO 6946's method does not apply to them. The U-value shows as incomplete with a note; type a value from a calculation or a test in the wall's data.
 - Thermal bridges at junctions (corners, floors, windows) are not included.
 
+### Condensation inside a wall (Glaser)
+
+Under the layers, **Condensation (Glaser, EN ISO 13788)** checks whether water vapour condenses inside the element, for one design condition (a winter's): the inside and outside temperatures **θ** and relative humidities **φ**. Lapin works out the temperature at each interface between layers from their R, the saturation pressure **p_sat** there (EN ISO 13788, Annex E), and the vapour pressure **p**, which falls from the room's to the outside's along the layers' **sd = μ·d**. Where p would rise above p_sat, it touches p_sat instead: that interface is a **condensation plane**, marked in red in the diagram and in the table, and the amount of condensate is given in g/(m²·h) and g/(m²·day).
+
+![The Glaser check of a brick wall insulated on the inside: the vapour pressure meeting the saturation pressure on the cold face of the wool](shots/thermal-condensation.webp)
+
+- **The diagram** draws p_sat (dashed) and p (solid) over the layers' sd from the inside (left) to the outside; hover an interface for its θ, p_sat and p. The table below lists the same for each interface.
+- **μ** is the material's own (Manage → Materials → Data, *Pset_MaterialHygroscopic*; the larger of the two when it has an upper and a lower value). A material without one takes Lapin's **indicative** μ by its name (brick 10, mineral wool 1, EPS 60, XPS 150, concrete 100, gypsum board 10, PE foil 100 000…), named under the table; a layer that has none is named and the pressures are not worked out. The Thermal section's μ column shows only the material's own.
+- **The inner surface**: **f_Rsi** is the surface's temperature factor (with Rsi 0.25 m²K/W, as EN ISO 13788 takes it for the surface check), compared with the minimum that keeps the surface under 80 % humidity, where mould starts. **Mould risk** shows when it is lower.
+- **The design condition** is the project's: Manage → **Thermal settings → Condensation design condition** (Lapin's is 20 °C and 50 % inside, −10 °C and 80 % outside, indicative). Type other values in the Thermal section and they become the type's own (the arrow takes it back to the project's).
+- **Walls and roofs** run from their last layer (inside) to their first (outside); **floors** from their top. Studs are left out (the check runs through the layers between them), and an element against the ground is shown for reading only: EN ISO 13788's method does not cover it.
+- This is EN ISO 13788's check for one condition. The monthly method (accumulation and drying over a year, with monthly climate data) is not done yet.
+
 ### Assembly data
 
 A wall type carries its performance data as free text: **Wall types → Assembly data → Data…** opens a box with **U-value**, **Sound reduction Rw** (52 dB), **Fire rating** (REI 60, EI 90, A2-s1,d0…) and **Vapour control**; **More data** adds rows of your own, such as *Reaction to fire* or *Test report*. Selected walls have the same **Data…** button in their properties (**Data / Info → Performance → Assembly data**): a wall's own value wins over its type's, and an empty field falls back to the type's (shown greyed).

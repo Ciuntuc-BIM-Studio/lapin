@@ -3,7 +3,7 @@
 Asked on 25.11.2026 in forum topic 261 (Slawomir: has any work been done on integrating 3Dconnexion devices such as the SpaceMouse). Follows decision 219 (31.10.2026, a tester's report), which analysed the wheel emulation.
 
 **Order: 6 of 6** (angle lock, structural usage, level datums, leaning walls, national packs, 3D mouse). Only S0 now; S1 waits for a confirmed tester.
-**Status: S0 done (26.11.2026); S1 built and tried with a SpaceMouse Enterprise in Chrome on Windows (17.12.2026, decision 3918); navigation hooks for extensions in SDK 1.6 (decision 3919); S2 and S3 proposed.**
+**Status: S0 done (26.11.2026); S1 built and tried with a SpaceMouse Enterprise in Chrome on Windows (17.12.2026, decision 3958); navigation hooks for extensions in SDK 1.6 (decision 3959); S2 and S3 proposed.**
 
 ## What exists today
 
@@ -85,7 +85,7 @@ Option C stays out of the repo, as the user answered (5). What the repo gains is
 - `claimNavigation(id, on)`: while a provider has the device, Lapin's own WebHID reading leaves the motion and the buttons to it, so nothing moves twice.
 - `navigationActions()` / `runNavigationAction(id)`: the view actions above and every command, with their labels in the interface's language, groups and ribbon icons, for the device's buttons.
 - Tests: `navProviders.test.ts`.
-- The desktop app's content security policy (`desktop/src-tauri/tauri.conf.json` `connect-src`) blocked a driver an extension reaches on a local HTTPS address; `connect-src` now takes `https:` beside `wss:` (decision 3920). A narrower answer, an extension declaring the local addresses it needs and the user approving them at install, can replace it later.
+- The desktop app's content security policy (`desktop/src-tauri/tauri.conf.json` `connect-src`) blocked a driver an extension reaches on a local HTTPS address; `connect-src` now takes `https:` beside `wss:` (decision 3960). A narrower answer, an extension declaring the local addresses it needs and the user approving them at install, can replace it later.
 
 ## S0, done (26.11.2026)
 

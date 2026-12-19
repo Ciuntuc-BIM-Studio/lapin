@@ -197,6 +197,9 @@ public static partial class SketchConstraints
                 }
                 else yield return SketchConstraint.Tangent(En(0), En(1));
                 break;
+            case "equal" when refs.Count == 3:
+                yield return SketchConstraint.EqualSpacing(Pt(0), Pt(1), Pt(2), Args.TryPoint(c["dir"]) is { } u ? Math.Atan2(u.Y, u.X) : double.NaN);
+                break;
             case "equal": yield return SketchConstraint.Equal(En(0), En(1)); break;
             case "symmetric": yield return IsPt(2) ? SketchConstraint.SymmetricAboutPoint(Pt(0), Pt(1), Pt(2)) : SketchConstraint.Symmetric(Pt(0), Pt(1), En(2)); break;
             case "midpoint": yield return SketchConstraint.Midpoint(Pt(0), En(1)); break;
@@ -527,13 +530,55 @@ public static partial class SketchConstraints
     /// <summary>A point of a sketch dragged to <paramref name="to"/>: the solver's system with that one goal, solved, or why it cannot be.</summary>
     static (SolverSketch S, SolveResult? R, string? Error) Drag(IModelView m, string viewId, string shape, string part, Vec2 to)
     {
-        var s = Build(m, Sound(m, viewId), [shape], null, viewId);
+        var (s, r, error, _) = Drag(m, viewId, shape, part, to, Sound(m, viewId));
+        return (s, r, error);
+    }
+
+    static (SolverSketch S, SolveResult? R, string? Error, List<int> Conflicting) Drag(IModelView m, string viewId, string shape, string part, Vec2 to, IReadOnlyList<JsonObject> list)
+    {
+        var s = Build(m, list, [shape], null, viewId);
         var p = s.PointAt(shape, part) ?? throw new CommandException($"„{part}” is not a point of the shape.");
         var goals = new List<DragGoal> { new(p, to.X, to.Y) };
         var r = Run(s, goals);
-        if (!r.Succeeded) return (s, null, Failure(s, r));
-        if (!Reached(goals, r)) return (s, null, Blocked(s, goals, r));
-        return (s, r, null);
+        if (!r.Succeeded) return (s, null, Failure(s, r), [.. r.Conflicting]);
+        if (!Reached(goals, r)) return (s, null, Blocked(s, goals, r), InTheWay(s, goals));
+        return (s, r, null, []);
+    }
+
+    /// <summary>The solver constraints that hold the dragged points off their goals: those conflicting with the points held there.</summary>
+    static List<int> InTheWay(SolverSketch s, IReadOnlyList<DragGoal> goals)
+    {
+        var sketch = s.ToSketch();
+        var cs = sketch.Constraints.ToList();
+        foreach (var g in goals)
+        {
+            cs.Add(SketchConstraint.DistanceXFromOrigin(g.Point, g.X));
+            cs.Add(SketchConstraint.DistanceYFromOrigin(g.Point, g.Y));
+        }
+        try { return SketchSolver.Solve(sketch with { Constraints = cs }).Conflicting.Where(i => i < s.Constraints.Count).ToList(); }
+        catch (ArgumentException) { return []; }
+    }
+
+    /// <summary>
+    /// Drag free (Alt held, decision 3804, plan-unified-modelling.md §4.5): the drag the constraints cannot have is made anyway, the
+    /// constraints in its way dropped and named. What is in the way: the stored constraints the solver finds conflicting with the
+    /// point held at its goal, dropped a round at a time until the drag is reached; when it cannot tell, those naming the dragged
+    /// shape. The rest of the sketch still follows its constraints. A drag the constraints allow drops nothing.
+    /// </summary>
+    static (SolverSketch S, SolveResult R, List<JsonObject> Kept, List<JsonObject> Dropped) DragFree(IModelView m, string viewId, string shape, string part, Vec2 to)
+    {
+        var kept = Sound(m, viewId);
+        var dropped = new List<JsonObject>();
+        for (var round = 0; ; round++)
+        {
+            var (s, r, error, conflicting) = Drag(m, viewId, shape, part, to, kept);
+            if (error == null) return (s, r!, kept, dropped);
+            var owners = OwnersOf(s, conflicting).ToList();
+            if (owners.Count == 0 || round > kept.Count) owners = kept.Where(c => Refs(c).Any(x => x.Shape == shape)).ToList();
+            if (owners.Count == 0) owners = [.. kept];
+            if (owners.Count == 0) throw new CommandException(error);
+            foreach (var c in owners) { kept.Remove(c); dropped.Add(c); }
+        }
     }
 
     /// <summary>The drag's arguments checked: the view, the shape on it, the point part written the one way, where to.</summary>
@@ -556,9 +601,22 @@ public static partial class SketchConstraints
         r.Query("sketchStatus", (q, a) => StatusOf(q.Model, (string?)a["viewId"] ?? throw new CommandException("Which sketch: {viewId}?")));
 
         // {viewId, shape, part, to: [x, y]}: one point dragged, the rest of the sketch following its constraints; one undo step.
+        // free (Drag free, Alt held; decision 3804): the constraints in the way are dropped and named (dropped: [{id, kind, reason}]).
         r.Command("dragSketch", "Drag in sketch", (ctx, a) =>
         {
             var (view, shape, part, to) = DragArgs(ctx.Model, (string?)a["viewId"], (string?)a["shape"], (string?)a["part"], a["to"]);
+            if (a["free"] is JsonValue fv && fv.TryGetValue<bool>(out var free) && free)
+            {
+                var (fs, fr, kept, gone) = DragFree(ctx.Model, view, shape, part, to);
+                if (gone.Count > 0)
+                {
+                    Write(ctx, view, kept);
+                    foreach (var c in gone) Report(ctx).Dropped.Add(Dropped(c, "Drag free"));
+                }
+                var movedFree = Changes(fs, fr).Select(x => (JsonNode)x.Id).ToArray();
+                WriteBack(ctx, fs, fr);
+                return Attach(ctx, new JsonObject { ["ids"] = new JsonArray(movedFree) });
+            }
             var (s, res, error) = Drag(ctx.Model, view, shape, part, to);
             if (error != null) throw new CommandException(error);
             var moved = Changes(s, res!).Select(x => (JsonNode)x.Id).ToArray();
@@ -570,6 +628,17 @@ public static partial class SketchConstraints
         r.Query("dragPreview", (q, a) =>
         {
             var (view, shape, part, to) = DragArgs(q.Model, (string?)a["viewId"], (string?)a["shape"], (string?)a["part"], a["to"]);
+            // Drag free: what it would move, and the constraints it would drop.
+            if (a["free"] is JsonValue fv && fv.TryGetValue<bool>(out var free) && free)
+            {
+                var (fs, fr, _, gone) = DragFree(q.Model, view, shape, part, to);
+                return new JsonObject
+                {
+                    ["ok"] = true,
+                    ["shapes"] = new JsonArray(Changes(fs, fr).Select(x => (JsonNode)new JsonObject { ["id"] = x.Id, ["shape"] = x.Shape.ToJson() }).ToArray()),
+                    ["drops"] = new JsonArray(gone.Select(c => (JsonNode)new JsonObject { ["id"] = (string?)c["id"], ["kind"] = (string?)c["kind"] }).ToArray()),
+                };
+            }
             var (s, res, error) = Drag(q.Model, view, shape, part, to);
             if (error != null) return new JsonObject { ["ok"] = false, ["reason"] = error, ["shapes"] = new JsonArray() };
             return new JsonObject

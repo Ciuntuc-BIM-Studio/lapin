@@ -24,6 +24,8 @@ import { refreshSketch, useSketch } from '../../viewport/cad/sketchStore';
 import { constraintCommandOn } from './constraintTools';
 import { bindNamedDimension } from './partDimension';
 import { activePartSketch } from './partSketchStore';
+import { makeDriven, makeDriving } from './draftConstraints';
+import { t as tr } from '../../i18n';
 
 /**
  * A sketch the overlay draws that is not a view's drafted shapes: a part's own sketch in its edit mode. Its shapes, constraints and
@@ -98,6 +100,11 @@ const DRAG_PX = 4;
 export function ConstraintOverlay({ local, toScreen, toWorld, scale, view }: Props) {
   const viewId = local ? local.key : view.id ?? (view.storeyId ? `plan:${view.storeyId}` : null);
   const update = (args: Record<string, unknown>) => (local ? local.update(args) : execute('studio.updateConstraint', args));
+  /** Make driven / Make driving (decision 3804): a view's sketch through its commands (a Draft dimension comes back as it), a part's by its own update. */
+  const toggleDriving = (c: ConstraintDto) => {
+    if (local) return local.update(c.driving ? { id: c.id, driving: false } : { id: c.id, driving: true, ...(c.formula || c.value != null ? {} : { value: c.measured }) });
+    return c.driving ? makeDriven(c.id) : makeDriving(c.id);
+  };
   const nodes = useSession((s) => s.nodes);
   const version = useSession((s) => s.version);
   const stored = useSketch((s) => (viewId && !local ? s.views[viewId] : undefined));
@@ -128,6 +135,14 @@ export function ConstraintOverlay({ local, toScreen, toWorld, scale, view }: Pro
         const ids = useSketch.getState().selected;
         void (local ? local.remove(ids) : execute('studio.removeConstraint', { ids }));
       } else if (e.key === 'Escape') useSketch.setState({ selected: [] });
+      else if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // D: Make driven / Make driving (decision 3804), each dimension selected the other way.
+        const list = local ? local.constraints : (viewId ? useSketch.getState().views[viewId]?.constraints : undefined) ?? [];
+        const dims = list.filter((c) => isDimension(c.kind) && useSketch.getState().selected.includes(c.id));
+        if (!dims.length) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        for (const c of dims) void toggleDriving(c);
+      }
       else if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const list = (viewId ? useSketch.getState().views[viewId]?.constraints : undefined) ?? [];
         const placed = list.filter((c) => isDimension(c.kind) && c.place && useSketch.getState().selected.includes(c.id));
@@ -235,6 +250,14 @@ export function ConstraintOverlay({ local, toScreen, toWorld, scale, view }: Pro
                 <circle r={9} className="sk-badge" />
                 <text className="sk-letter" textAnchor="middle" dominantBaseline="central">A</text>
                 <title>Automatic position</title>
+              </g>
+            )}
+            {on && editing !== c.id && hit && (
+              <g className="sk-dim-auto" data-overlay-hit data-testid="constraint-driving" style={{ pointerEvents: 'all', cursor: 'pointer' }} transform={`translate(${t.x - text.length * 3.6 - 22} ${t.y})`}
+                onPointerDown={(e) => { e.stopPropagation(); void toggleDriving(c); }}>
+                <circle r={9} className="sk-badge" />
+                <text className="sk-letter" textAnchor="middle" dominantBaseline="central">D</text>
+                <title>{c.driving ? tr('Make driven (D)') : tr('Make driving (D)')}</title>
               </g>
             )}
             {editing === c.id ? <EditField c={c} x={t.x} y={t.y} update={update} done={() => useSketch.setState({ editing: null })} /> : (

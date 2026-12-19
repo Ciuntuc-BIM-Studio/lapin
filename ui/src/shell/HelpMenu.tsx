@@ -32,6 +32,7 @@ import { RESET_QUESTION } from './SafeModeBand';
 import { confirmAction } from './prompts';
 import { ASK_LAPIN_EVENT, bindingText, runCommand } from '../app/commands';
 import { ConnectAgentDialog } from './ConnectAgentDialog';
+import { NATIVE_HELP_EVENT, type NativeHelpAction } from './nativeMenuState';
 
 // Ask Lapin and its answers (help/faq.ts), fetched the first time it is opened.
 const AskDialog = lazyPart(() => import('../help/AskDialog').then((m) => m.AskDialog), { title: 'Ask Lapin' });
@@ -146,6 +147,16 @@ export function HelpMenu({ bar }: { bar?: HelpInBar } = {}) {
     const onAsk = () => setAsking(true);
     window.addEventListener(ASK_LAPIN_EVENT, onAsk);
     return () => window.removeEventListener(ASK_LAPIN_EVENT, onAsk);
+  }, [inBar]);
+  // The macOS menu bar's Help menu and application menu open these dialogs (shell/nativeMenuSync.ts).
+  useEffect(() => {
+    if (inBar) return;
+    const onNative = (e: Event) => {
+      const a = (e as CustomEvent<NativeHelpAction>).detail;
+      if (a === 'ask') setAsking(true); else if (a === 'report') setReport(true); else if (a === 'about') setAbout(true); else if (a === 'messages') setMessages(true); else if (a === 'agent') setAgent(true);
+    };
+    window.addEventListener(NATIVE_HELP_EVENT, onNative);
+    return () => window.removeEventListener(NATIVE_HELP_EVENT, onNative);
   }, [inBar]);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

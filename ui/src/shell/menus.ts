@@ -25,6 +25,7 @@ export const MENUS: Record<MenuId, { label: string; groups: MenuEntry[][] }> = {
     label: 'Edit',
     groups: [
       [{ id: 'app.undo', guest: 'editor' }, { id: 'app.redo', guest: 'editor' }, { id: 'app.undoHistory', guest: 'editor' }, { id: 'app.redoHistory', guest: 'editor' }],
+      [{ id: 'app.copy', guest: true }, { id: 'app.paste', guest: 'editor' }, { id: 'app.pasteInPlace', guest: 'editor' }],
       [{ id: 'app.selectAll', guest: true }, { id: 'app.selectSimilar', guest: true }, { id: 'app.previousSelection', guest: true }, { id: 'view.quickSelect', guest: true }],
       [{ id: 'view.findById', guest: true }, { id: 'app.findInBrowser', guest: true }],
       [{ id: 'app.delete', guest: 'editor' }],

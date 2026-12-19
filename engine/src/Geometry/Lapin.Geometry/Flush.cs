@@ -27,6 +27,9 @@ public static class Flush
     /// </summary>
     public static Solid Sunk(Solid tool, Solid host, double by = By, double tol = On) => Move(tool, host, same: false, by, tol);
 
+    /// <summary>The host's faces found by their normals (the same result); off only for the tests that compare with the plain loop.</summary>
+    public static bool Indexed = !CacheSwitch.Off("flush");
+
     static Solid Move(Solid t, Solid host, bool same, double by, double tol)
     {
         if (t.Faces.Length == 0 || host.Faces.Length == 0) return t;
@@ -34,16 +37,28 @@ public static class Flush
         var hn = host.Faces.Select(f => f.Normal.Normalized()).ToArray();
         var hd = host.Faces.Select((f, i) => Vec3.Dot(hn[i], host.Vertices[f.Outer[0]])).ToArray();
         var moved = new bool[t.Faces.Length];
+        // Many faces each way (a dome cut by a dome): the host's faces by their normals, so a tool face tries only those turned
+        // its way (the others fail the first test); whether a face moves is the same, since any one host face that passes moves it.
+        var byNormal = Indexed && (long)t.Faces.Length * host.Faces.Length > 4096 ? new NormalIndex(hn) : null;
         for (var i = 0; i < t.Faces.Length; i++)
         {
             var f = t.Faces[i];
-            for (var j = 0; j < host.Faces.Length && !moved[i]; j++)
+            if (byNormal != null)
             {
-                var dot = Vec3.Dot(hn[j], n[i]);
-                if (same ? dot < 1 - 1e-9 : dot > -1 + 1e-9) continue;
-                if (!Loops(f).SelectMany(l => l).All(v => Math.Abs(Vec3.Dot(hn[j], t.Vertices[v]) - hd[j]) < tol)) continue;
-                moved[i] = same ? Overlap(t, f, host, host.Faces[j], hn[j]) : Within(t, f, host, host.Faces[j], hn[j], tol);
+                foreach (var j in byNormal.Near(same ? n[i] : -n[i]))
+                {
+                    if (Try(i, f, j)) { moved[i] = true; break; }
+                }
+                continue;
             }
+            for (var j = 0; j < host.Faces.Length && !moved[i]; j++) moved[i] = Try(i, f, j);
+        }
+        bool Try(int i, Face f, int j)
+        {
+            var dot = Vec3.Dot(hn[j], n[i]);
+            if (same ? dot < 1 - 1e-9 : dot > -1 + 1e-9) return false;
+            if (!Loops(f).SelectMany(l => l).All(v => Math.Abs(Vec3.Dot(hn[j], t.Vertices[v]) - hd[j]) < tol)) return false;
+            return same ? Overlap(t, f, host, host.Faces[j], hn[j]) : Within(t, f, host, host.Faces[j], hn[j], tol);
         }
         if (!moved.Any(x => x)) return t;
         var inc = Enumerable.Range(0, t.Vertices.Length).Select(_ => new List<int>()).ToArray();
@@ -117,6 +132,43 @@ public static class Flush
     }
 
     static IEnumerable<int[]> Loops(Face f) => f.Holes.Prepend(f.Outer);
+
+    /// <summary>
+    /// Unit normals by cells of 1e-4 on each axis. Two unit normals whose dot is over 1 − 1e-9 differ by under 4.5e-5 on every
+    /// axis, so they lie in the same cell or in one next to it: <see cref="Near"/> gives every normal that may pass (and others).
+    /// </summary>
+    sealed class NormalIndex
+    {
+        const double Cell = 1e-4;
+        readonly Dictionary<(long, long, long), List<int>> _cells = [];
+        readonly List<int> _odd = [];
+        readonly int _count;
+
+        public NormalIndex(Vec3[] normals)
+        {
+            _count = normals.Length;
+            for (var i = 0; i < normals.Length; i++)
+            {
+                if (Key(normals[i]) is not { } k) { _odd.Add(i); continue; }
+                (_cells.TryGetValue(k, out var l) ? l : _cells[k] = []).Add(i);
+            }
+        }
+
+        static (long, long, long)? Key(Vec3 v) =>
+            double.IsFinite(v.X + v.Y + v.Z) ? ((long)Math.Floor(v.X / Cell), (long)Math.Floor(v.Y / Cell), (long)Math.Floor(v.Z / Cell)) : null;
+
+        public IEnumerable<int> Near(Vec3 n)
+        {
+            // A normal that is not a number passes the first test against any (NaN compares false): all of them, as the plain loop.
+            if (Key(n) is not var (x, y, z)) { for (var i = 0; i < _count; i++) yield return i; yield break; }
+            foreach (var i in _odd) yield return i;
+            for (var dx = -1; dx <= 1; dx++)
+                for (var dy = -1; dy <= 1; dy++)
+                    for (var dz = -1; dz <= 1; dz++)
+                        if (_cells.TryGetValue((x + dx, y + dy, z + dz), out var l))
+                            foreach (var i in l) yield return i;
+        }
+    }
 
     /// <summary>How deep two faces on one plane must overlap, across every edge of a pair of their triangles, to share area (1 µm).</summary>
     const double Share = 1e-6;

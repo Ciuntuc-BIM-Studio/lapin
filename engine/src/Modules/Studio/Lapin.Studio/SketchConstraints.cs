@@ -58,7 +58,8 @@ public static partial class SketchConstraints
         ["parallel"] = [["L", "L"]],
         ["perpendicular"] = [["L", "L"]],
         ["tangent"] = [["L", "C"], ["C", "L"], ["C", "C"], ["P", "P"]],
-        ["equal"] = [["L", "L"], ["C", "C"]],
+        // Three points: a dimension string's, spaced equally (EQ in a sketch, decision 3804), along `dir` or end to end.
+        ["equal"] = [["L", "L"], ["C", "C"], ["P", "P", "P"]],
         ["symmetric"] = [["P", "P", "L"], ["P", "P", "P"]],
         ["fix"] = [["P"], ["L"], ["C"], ["S"]],
         ["distanceX"] = [["P"], ["P", "P"], ["L"]],
@@ -313,6 +314,7 @@ public static partial class SketchConstraints
             if (c["value"] != null || c["formula"] != null) throw new CommandException($"{Label(kind)} takes no value.");
             if (c["place"] != null) throw new CommandException($"{Label(kind)} has no place of its own; only a dimension is placed.");
             if (!driving) throw new CommandException($"{Label(kind)} is always driving; only a dimension may be driven.");
+            CheckDir(c, kind, found.Count);
             c.Remove("driving");
             c["driving"] = true;
             return view!;
@@ -350,6 +352,18 @@ public static partial class SketchConstraints
             if (kind == "angle" && formula == null) c["value"] = Angle(v);
         }
         return view!;
+    }
+
+    /// <summary>
+    /// An equal spacing's direction (<c>dir</c>, a unit vector in the view's x, y; decision 3804): three points spaced equally
+    /// measured along it, as a horizontal or vertical dimension string measures; absent, end to end. Only that pattern takes one.
+    /// </summary>
+    static void CheckDir(JsonObject c, string kind, int refs)
+    {
+        if (c["dir"] is null) { c.Remove("dir"); return; }
+        if (kind != "equal" || refs != 3) throw new CommandException($"{Label(kind)} takes no direction; only three points spaced equally do.");
+        var d = Args.TryPoint(c["dir"]) is { } v && v.Length > 1e-9 ? v.Normalized() : throw new CommandException("A spacing's direction is [x, y], not nothing.");
+        c["dir"] = new JsonArray(Math.Round(d.X, 12), Math.Round(d.Y, 12));
     }
 
     /// <summary>An angle in degrees, in (-180, 180].</summary>
@@ -574,6 +588,7 @@ public static partial class SketchConstraints
                 {
                     ["kind"] = (string?)a["kind"], ["refs"] = (a["refs"] as JsonArray)?.DeepClone(), ["value"] = a["value"]?.DeepClone(), ["formula"] = (string?)a["formula"],
                     ["driving"] = a["driving"] is JsonValue one && one.TryGetValue<bool>(out var drives) ? drives : null,
+                    ["dir"] = a["dir"]?.DeepClone(),
                 }];
             if (items.Count == 0) throw new CommandException("Which constraints?");
             var ids = new List<string>();
@@ -585,6 +600,7 @@ public static partial class SketchConstraints
                 if ((string?)item["formula"] is { } formula) c["formula"] = formula;
                 if (item["driving"] is JsonValue dv && dv.TryGetValue<bool>(out var driving)) c["driving"] = driving;
                 if (item["place"] is JsonObject place) c["place"] = place.DeepClone();
+                if (item["dir"] is JsonArray dir) c["dir"] = dir.DeepClone();
                 var viewId = (string?)item["viewId"] ?? (string?)item["sketch"] ?? (string?)a["viewId"] ?? (string?)a["sketch"];
                 var view = Check(ctx.Model, c, viewId);
                 var id = ctx.NewId();
@@ -638,6 +654,7 @@ public static partial class SketchConstraints
         RegisterMapping(r);
         RegisterSolve(r);
         RegisterDraw(r);
+        RegisterDriving(r);
     }
 
     static JsonArray Query(IModelView m, string? viewId, JsonArray? shapeIds, string? elementId)

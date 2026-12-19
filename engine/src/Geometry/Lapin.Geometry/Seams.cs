@@ -21,6 +21,9 @@ public static class Seams
     const double BoxTol = 1e-3;         // m: faces whose boxes miss by more cannot touch
     const double OnPlane = 1e-4;        // m: how far an edge may lie off a tangent neighbour's plane and still be its edge
 
+    /// <summary>The neighbour faces found by a grid of their boxes (the same edges); off only for the tests that compare with the plain loop.</summary>
+    public static bool Indexed = !CacheSwitch.Off("seams");
+
     /// <summary>A planar face ready to be tested against: its plane, a basis in it and its rings in that basis.</summary>
     public sealed class Plane
     {
@@ -130,15 +133,27 @@ public static class Seams
             if (s.Faces[fi].Outer.Length >= 3) own[fi] = planes[pi++];
         // Per face, the neighbour faces its plane goes on into.
         var onward = new List<int>?[s.Faces.Length];
+        // Many neighbour faces (a dome beside a ring of curved parts: tens of thousands each way): only those whose boxes may touch
+        // the face are tried, found by a grid of their boxes in ascending order, so the list is the plain loop's exactly.
+        var index = Indexed && neighbours.Count > PlaneIndex.From ? new PlaneIndex(neighbours) : null;
         for (var fi = 0; fi < own.Length; fi++)
         {
             if (own[fi] is not { } f) continue;
             List<int>? list = null;
-            for (var k = 0; k < neighbours.Count; k++)
+            if (index != null)
             {
-                var n = neighbours[k];
-                if (n.Touches(f) && (n.Coplanar(f) || n.Smooth(f, cos))) (list ??= []).Add(k);
+                foreach (var k in index.Near(f))
+                {
+                    var n = neighbours[k];
+                    if (n.Touches(f) && (n.Coplanar(f) || n.Smooth(f, cos))) (list ??= []).Add(k);
+                }
             }
+            else
+                for (var k = 0; k < neighbours.Count; k++)
+                {
+                    var n = neighbours[k];
+                    if (n.Touches(f) && (n.Coplanar(f) || n.Smooth(f, cos))) (list ??= []).Add(k);
+                }
             onward[fi] = list;
         }
 
@@ -196,6 +211,72 @@ public static class Seams
             runTo = s1;
         }
         Close();
+    }
+
+    /// <summary>
+    /// The neighbour faces by the cells of a grid their boxes fall in: what may touch a face (within <see cref="BoxTol"/>) is
+    /// in one of the cells its box covers, so only those are tried. A face over too many cells is tried by every face.
+    /// </summary>
+    sealed class PlaneIndex
+    {
+        /// <summary>Fewer neighbour faces than this are tried one by one, as they always were.</summary>
+        public const int From = 64;
+        const int MaxCellsEach = 512;
+        readonly Dictionary<(long, long, long), List<int>> _cells = [];
+        readonly List<int> _large = [];
+        readonly double _size;
+        readonly int[] _seen;
+        int _stamp;
+        readonly List<int> _found = [];
+
+        public PlaneIndex(IReadOnlyList<Plane> planes)
+        {
+            // A cell about twice a typical face (the median of their largest sides), so a face falls in a few cells.
+            var sides = new double[planes.Count];
+            for (var i = 0; i < planes.Count; i++) { var d = planes[i].Max - planes[i].Min; sides[i] = Math.Max(d.X, Math.Max(d.Y, d.Z)); }
+            Array.Sort(sides);
+            _size = Math.Max(2 * sides[sides.Length / 2], 0.01);
+            _seen = new int[planes.Count];
+            for (var i = 0; i < planes.Count; i++)
+            {
+                var p = planes[i];
+                if (Span(p.Min, p.Max) is not var (x0, y0, z0, x1, y1, z1)) { _large.Add(i); continue; }
+                for (var x = x0; x <= x1; x++)
+                    for (var y = y0; y <= y1; y++)
+                        for (var z = z0; z <= z1; z++)
+                            (_cells.TryGetValue((x, y, z), out var l) ? l : _cells[(x, y, z)] = []).Add(i);
+            }
+        }
+
+        (long, long, long, long, long, long)? Span(Vec3 min, Vec3 max)
+        {
+            double x0 = Math.Floor(min.X / _size), y0 = Math.Floor(min.Y / _size), z0 = Math.Floor(min.Z / _size);
+            double x1 = Math.Floor(max.X / _size), y1 = Math.Floor(max.Y / _size), z1 = Math.Floor(max.Z / _size);
+            if (!double.IsFinite(x0 + y0 + z0 + x1 + y1 + z1) || (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > MaxCellsEach) return null;
+            return ((long)x0, (long)y0, (long)z0, (long)x1, (long)y1, (long)z1);
+        }
+
+        /// <summary>The indices of the faces whose boxes may touch <paramref name="f"/>'s, each once, in ascending order (the plain loop's).</summary>
+        public List<int> Near(Plane f)
+        {
+            _found.Clear();
+            if (++_stamp == int.MaxValue) { Array.Clear(_seen); _stamp = 1; }
+            // Twice the tolerance: the grid only narrows down, Touches decides.
+            var t = new Vec3(2 * BoxTol, 2 * BoxTol, 2 * BoxTol);
+            if (Span(f.Min - t, f.Max + t) is not var (x0, y0, z0, x1, y1, z1))
+            {
+                for (var i = 0; i < _seen.Length; i++) _found.Add(i);
+                return _found;
+            }
+            foreach (var i in _large) if (_seen[i] != _stamp) { _seen[i] = _stamp; _found.Add(i); }
+            for (var x = x0; x <= x1; x++)
+                for (var y = y0; y <= y1; y++)
+                    for (var z = z0; z <= z1; z++)
+                        if (_cells.TryGetValue((x, y, z), out var l))
+                            foreach (var i in l) if (_seen[i] != _stamp) { _seen[i] = _stamp; _found.Add(i); }
+            _found.Sort();
+            return _found;
+        }
     }
 
     /// <summary>Whether the tessellator draws the edge: one face only (the body is open there), or a face folding from the first by more than the crease.</summary>

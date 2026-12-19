@@ -28,6 +28,7 @@ import './suggestSources';
 import { ROW_PX, maxLogPx, minLogPx, resetLogPx, rowsOf, setLogPx, useCmdHeight } from './cmdline';
 import './PlineOptions';
 import './RectangleOptions';
+import { recordsConstraints, switchRecordConstraints } from './recordSwitch';
 // WBLOCK (in-app report #238): registered with the command line's commands.
 import '../wblock';
 
@@ -38,7 +39,10 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   const tool = useUi((s) => s.tool);
   const snaps = useSnapSummary();
   const polarStep = usePrefs((s) => s.polarStep);
-  const constrain = usePrefs((s) => s.constrainWhileDrawing);
+  // Record constraints for the place in front (decision 3804): a sketch's switch, or plain Draft's (off by default).
+  usePrefs((s) => s.constrainWhileDrawing); usePrefs((s) => s.recordConstraintsDraft);
+  const hostView = useCad((s) => s.host?.viewId ?? null);
+  const constrain = recordsConstraints(hostView, role);
   const dynamicInput = usePrefs((s) => s.dynamicInput);
   const showArcCenters = usePrefs((s) => s.showArcCenters);
   const thinLines = useDisplay((s) => s.thinLines);
@@ -82,7 +86,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
       {twoD && <button type="button" className={`cad-toggle${showArcCenters ? ' on' : ''}`} data-testid="arc-centers-toggle" aria-pressed={showArcCenters}
         title={t('Show circle and arc centerpoints permanently (off: show on hover and selection)')} onClick={() => setPrefs({ showArcCenters: !showArcCenters })}>CEN</button>}
       {twoD && <button type="button" className={`cad-toggle${constrain ? ' on' : ''}`} data-testid="constrain-toggle" aria-pressed={constrain}
-        title="Constrain while drawing: in a sketch, snaps and typed values become constraints (hold Ctrl on a click for a free point)" onClick={() => setPrefs({ constrainWhileDrawing: !constrain })}>CNSTR</button>}
+        title={t('Record constraints: snaps and typed values become constraints of the sketch (hold Ctrl on a click for a free point); off by default on plain drafting')} onClick={() => switchRecordConstraints(hostView, role)}>CNSTR</button>}
       {(!inline || twoD) && <>
         <select className="cad-layer" value={layer} title="The layer new shapes go on" onChange={(e) => useCad.setState({ layer: e.target.value })}>
           {(layers.length ? layers : [{ name: '0' }]).map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}

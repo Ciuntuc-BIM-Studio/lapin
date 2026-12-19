@@ -14126,6 +14126,34 @@ export const scenes = [
       await t.page.keyboard.press('Escape');
       await t.wait(200);
       t.expect(await t.page.locator('[data-testid=quad]').count() === 0, 'Esc closes the Quad');
+      // Decision 3950: the Quad in levels (small first, wider as the pointer stays), the editor, and what the Quad learned.
+      await t.ui({ dialog: 'preferences' });
+      await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
+      await t.page.locator('[data-field=prefs-mouse]').click();
+      await t.page.locator('[data-field=prefs-quad-levels]').check();
+      await t.page.locator('[data-field=prefs-quad-learn]').check();
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null });
+      await t.page.mouse.move(px + 6, py + 6, { steps: 2 });
+      await t.page.keyboard.press('Shift+F12');
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await t.page.locator('[data-testid=quad]').getAttribute('data-level') === '1', 'the Quad opens at its first level');
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Rotate', { exact: true }).count() === 0, 'the first level holds Move, Copy and Delete only');
+      await t.wait(1800);
+      t.expect(await t.page.locator('[data-testid=quad]').getAttribute('data-level') === '3', 'staying widens it to the third level');
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Rotate', { exact: true }).count() === 1, 'the second level adds Rotate');
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: 'quadEditor' });
+      await t.page.waitForSelector('[data-testid=quad-editor]', { timeout: 10_000 });
+      await t.page.locator('[data-field=quad-class]').selectOption('IfcWall');
+      await t.page.locator('[data-testid=quad-editor]').getByLabel('Scale', { exact: true }).selectOption('1');
+      await t.shot('quad-editor', { of: '[data-testid=quad-editor]', pad: 8 });
+      await t.ui({ dialog: null });
+      await t.page.mouse.move(px + 6, py + 6, { steps: 2 });
+      await t.page.keyboard.press('Shift+F12');
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Scale', { exact: true }).count() === 1, 'a command the editor put on level 1 is there at once');
+      await t.page.keyboard.press('Escape');
     },
   },
   {
@@ -15625,6 +15653,42 @@ export const scenes = [
       await studs.scrollIntoViewIfNeeded();
       await t.shot('layer-studs', { of: '.dialog .layer-edit, .dialog .dframe-stack', pad: 4 });
       await t.page.locator('.dialog button[title="Close"]').first().click();
+      await t.wait(300);
+    },
+  },
+  {
+    // Interstitial condensation, Glaser (GitHub #262, EN ISO 13788): a brick wall insulated on the inside without vapour control,
+    // every λ and μ the material's own; the Thermal section's check shows one condensation plane, on the cold face of the wool,
+    // with its rate, the p / p_sat diagram and the interfaces' table; then the design condition in the thermal settings.
+    id: 'thermal-condensation',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = await t.cmd('architecture.createWallType', { name: 'Brick, insulated inside', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Brick', thickness: 0.24, core: true },
+        { material: 'Mineral wool', thickness: 0.08 }, { material: 'Gypsum board', thickness: 0.0125 }] });
+      const id = async (name) => (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === name)?.id;
+      const data = (lambda, mu) => [{ pset: 'Pset_MaterialThermal', name: 'ThermalConductivity', value: lambda },
+        { pset: 'Pset_MaterialHygroscopic', name: 'UpperVaporResistanceFactor', value: mu }];
+      for (const [name, lambda, mu] of [['Render', 0.87, 15], ['Brick', 0.8, 10], ['Mineral wool', 0.04, 1], ['Gypsum board', 0.25, 10]])
+        await t.cmd('material.setData', { id: await id(name), params: data(lambda, mu) });
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 8, y2: 0, typeId: type.id })).id;
+      await t.fit();
+      await select(t, wall);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      const check = t.page.locator('[data-testid=condensation-check]');
+      t.expect(await check.count() === 1, 'the Thermal section has the Glaser check');
+      t.expect(await check.locator('[data-testid=condensation-rate]').count() === 1, 'the wall insulated inside condenses, and the rate is given');
+      t.expect(await check.locator('[data-plane=true]').count() === 1, 'one condensation plane is marked in the diagram');
+      t.expect(await check.locator('tr[data-condenses=true]').count() === 1, 'and in the interfaces\' table');
+      await check.scrollIntoViewIfNeeded();
+      await t.shot('thermal-condensation', { of: '[data-testid=condensation-check]', pad: 8 });
+      await t.tool('manage.thermalSettings');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=condensation-settings]').count() === 1, 'the thermal settings hold the design condition');
+      await t.page.locator('[data-testid=thermal-settings] button[title="Close"]').first().click();
       await t.wait(300);
     },
   },
@@ -18818,6 +18882,34 @@ export const scenes = [
       await house(t, { roof: false });
       await t.tool('manage.versions');
       await t.shot('versions', { of: '.dialog', pad: 0 });
+    },
+  },
+  {
+    // Copy and paste between projects (forum topic 435, docs/plan-copy-between-projects.md): the house's walls copied with Ctrl+C, a new
+    // project, Ctrl+V: the copied walls' outline on the cursor from their base point, a click puts them there, one undo step.
+    id: 'clip-paste',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      const ids = Object.values(walls);
+      await t.ui({ selected: ids, selection: ids[0] });
+      await t.keys('ControlOrMeta+c');
+      await t.wait(800);
+      const text = await t.page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+      t.expect(text.startsWith('{"format":"lapin-clip"'), 'Ctrl+C put a Lapin clip on the system clipboard');
+      await t.fresh();
+      await t.keys('ControlOrMeta+v');
+      await t.wait(600);
+      const [px, py] = await t.planPoint(3, 2);
+      await t.page.mouse.move(px, py, { steps: 8 });
+      await t.wait(400);
+      await t.shot('clip-paste');
+      await t.page.mouse.click(px, py);
+      await t.wait(1200);
+      const pasted = (await t.nodes()).filter((n) => n.type === 'IfcWall').length;
+      t.expect(pasted === ids.length, `the ${ids.length} walls are pasted into the new project (${pasted})`);
     },
   },
   {
@@ -25776,6 +25868,39 @@ export const scenes = [
       await t.keys('Escape');
       { const now = await constraintsNow(); t.expect(now.length === count, `a line drawn with ⌘/Ctrl held on its points has no constraints (it has ${now.slice(count).map((c) => `${c.kind} ${c.refs.map((r) => r.part).join('/')}`).join(', ')})`); }
       await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.setState({ ortho: false }));
+
+      // The same tools on the Draft tab (decision 3804, stage U6): a Draft dimension on a drafted shape's corners made driving,
+      // then set to 3 m: the shape follows. Record constraints is off on plain drafting (its own switch).
+      // A panel drawn as RECTANGLE draws it with Record constraints on: its sides level and plumb, so it stays a rectangle.
+      const side = (kind, i) => ({ kind, refs: [{ new: 0, part: `edge:${i}` }] });
+      const panel = (await t.cmd('studio.drawConstrained', { viewId: plan, shapes: [{ type: 'polyline', pts: [[0, -3], [2.4, -3], [2.4, -1.8], [0, -1.8]], closed: true }],
+        constraints: [side('horizontal', 0), side('vertical', 1), side('horizontal', 2), side('vertical', 3)] })).ids[0];
+      const measured = (await t.cmd('drafting.addDimension', { viewId: plan, pts: [[0, -3], [2.4, -3]], at: [1.2, -3.6], dir: [1, 0] })).id;
+      t.expect(!!measured, 'a Draft dimension is drawn on the panel\'s corners');
+      await t.ui({ view: 'plan', selection: measured, selected: [measured] });
+      await t.wait(600);
+      await fitSmall();
+      await t.button('Draft', { exact: true });
+      await t.wait(400);
+      t.expect((await page.locator('.band').getByText('Constraints', { exact: true }).count()) > 0, 'the Draft tab has the Constraints group too');
+      t.expect(!(await page.evaluate(async () => (await import('/src/viewport/cad/recordSwitch.ts')).recordsConstraints(null))), 'Record constraints is off on plain drafting');
+      // The Constraints group is the tab's last: scrolled into the window for the picture.
+      await page.evaluate(() => { const g = [...document.querySelectorAll('.band .group-label')].filter((x) => x.textContent === 'Constraints').pop(); g?.closest('.group')?.scrollIntoView({ inline: 'end', block: 'nearest' }); });
+      await page.mouse.move(700, 600);
+      await t.wait(400);
+      await t.shot('sketch-constraints-draft-ribbon', { of: '.topbar', pad: 0 });
+      await page.evaluate(() => { const b = document.querySelector('.band'); if (b) b.scrollLeft = 0; });
+      await t.tool('studio.makeDriving');
+      await t.until(async () => !(await t.nodes()).some((n) => n.id === measured), 'Make driving turns the Draft dimension into the sketch\'s');
+      const driving = (await constraintsNow()).find((c) => c.kind === 'distanceX' && c.refs.some((r) => r.shape === panel));
+      t.expect(driving && driving.driving && Math.abs(driving.value - 2.4) < 1e-6, 'it drives the panel\'s width at 2.4 m');
+      await t.cmd('studio.makeDriving', { id: driving.id, value: 3 });
+      await t.until(async () => { const p = (await t.nodes()).find((n) => n.id === panel)?.props.shape.pts; return p && Math.abs(p[1][0] - p[0][0] - 3) < 1e-6 && Math.abs(p[2][0] - p[3][0] - 3) < 1e-6; }, 'set to 3 m, the panel is 3 m wide, still a rectangle');
+      await t.ui({ view: 'plan', selection: null, selected: [] });
+      await page.evaluate(async (id) => (await import('/src/viewport/cad/sketchStore.ts')).useSketch.setState({ selected: [id] }), driving.id);
+      await t.wait(800);
+      t.expect((await page.locator('[data-testid=constraint-driving]').count()) > 0, 'a selected sketch dimension offers Make driven (D)');
+      await t.shot('sketch-constraints-driving', { of: '[data-testid=plan]', pad: 0 });
     },
   },
   {
@@ -26301,6 +26426,40 @@ export const scenes = [
       await t.until(async () => await dialog.locator('[data-testid=hp-list], [data-testid=fb-hatchPatterns]').count() === 1, 'the hatch patterns are listed');
       await dialog.locator('[data-testid=hp-new]').click();
       await t.wait(800);
+    },
+  },
+  {
+    // Texture mapping (GitHub #265, #266, #245; decision 3935): a material's Texture projection in Materials → 3D appearance, and a
+    // wall layer's own projection, origin and rotation from the brush beside the layer in the wall's properties.
+    id: 'layer-texture',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Clad 250', layers: [
+        { material: 'Timber cladding', thickness: 0.02 }, { material: 'Brick', thickness: 0.23, core: true },
+      ] })).id;
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, typeId: type })).id;
+      await t.cmd('element.setTextureMap', { ids: [wall], part: 'layer:0', projection: 'flat', origin: [0.6, 0.3], rotation: 90 });
+      await t.wait(800);
+      await select(t, wall);
+      await t.wait(1000);
+      const brush = t.page.locator('aside.props [data-action=layer-texture][data-layer="layer:0"]');
+      t.expect(await brush.count() === 1, 'each wall layer has its texture button');
+      await brush.click();
+      await t.wait(400);
+      const fields = t.page.locator('[data-testid=layer-texture]');
+      t.expect(await fields.count() === 1, 'the layer\'s texture fields open');
+      t.expect(await fields.locator('[data-field=layer-texture-projection]').inputValue() === 'flat', 'the layer keeps its own projection');
+      await fields.scrollIntoViewIfNeeded();
+      await t.shot('layer-texture', { of: '[data-testid=layer-texture]', pad: 10 });
+      // The material's projection, in Materials → 3D appearance.
+      await t.tool('manage.materials');
+      const dialog = t.page.locator('.dialog');
+      await t.until(async () => await dialog.locator('[data-material="Timber cladding"]').count() > 0, 'Materials lists the cladding');
+      await dialog.locator('[data-material="Timber cladding"]').first().click();
+      await t.until(async () => await dialog.locator('[data-field=material-projection]').count() > 0, 'Materials → 3D appearance offers the texture projection');
+      await dialog.locator('button[title="Close"]').first().click();
     },
   },
   {

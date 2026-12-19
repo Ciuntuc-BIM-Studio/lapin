@@ -34,11 +34,10 @@ import { lassoTest, type RegionTest } from '../selectBox';
 import { clearMarquee, hasArea, idsInMarquee, rectPoly, setMarquee, useMarquee, type Marquee } from '../marquee';
 import { pt, xy } from '../../platform/vec';
 import { isPathElement } from '../../modules/core/autoJoin';
-import { usePrefs } from '../../app/prefs';
 import type { Aimed } from './aim';
 import type { Outcome } from './commandPreview';
-import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, sketchViews, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
-import { viewHasConstraints } from './sketchStore';
+import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
+import { recordsConstraints } from './recordSwitch';
 import { TOOL_ALIASES, entryOfWord, helpLines, helpOverview } from './vocabulary';
 import type { ViewFrame } from '../viewFrame';
 
@@ -387,8 +386,8 @@ function draftsOf(viewId: string): Map<string, Shape> {
  * engine adds and solves them with the drawing; a batch the solver refuses is tried one by one there, so what holds stays.
  */
 function recordWhileDrawing(viewId: string, role: string, shapes: Shape[], hints?: DrawHints): ConstraintSpec[] {
-  if (!usePrefs.getState().constrainWhileDrawing) { prevDrawn = null; return []; }
-  if (!(viewHasConstraints(viewId) || role || sketchViews(useSession.getState().nodes.values()).has(viewId))) { prevDrawn = null; return []; }
+  // Record constraints (decision 3804): a sketch as before; plain Draft only with its own switch on (off by default).
+  if (!recordsConstraints(viewId, role)) { prevDrawn = null; return []; }
   const world = draftsOf(viewId);
   if (prevDrawn) world.set(prevDrawn.id, prevDrawn.shape);
   return shapes.flatMap((shape, i) => {

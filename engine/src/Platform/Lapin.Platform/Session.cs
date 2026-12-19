@@ -68,7 +68,7 @@ public sealed partial class Session
     readonly System.Collections.Concurrent.ConcurrentDictionary<Solid, byte> _planesUsed = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The shared bodies' meshes (docs/plan-instancing.md), each with the body it was tessellated from; and those the interface has.</summary>
-    readonly System.Collections.Concurrent.ConcurrentDictionary<string, (object Body, SharedMesh Mesh)> _meshes = new();
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, (object Body, string Maps, SharedMesh Mesh)> _meshes = new();
     readonly HashSet<string> _meshesSent = [];
     /// <summary>
     /// One lock per shared body (docs/plan-performance.md, S1.3): the elements built on every core tessellate different bodies
@@ -1039,6 +1039,14 @@ public sealed partial class Session
             _store.Relations.Select(Dto).ToList(), [], meshes, []);
     }
 
+    /// <summary>
+    /// The model's entities and relationships as a snapshot gives them, without building anything (<c>doc.nodes</c>): what a script
+    /// reads the model by (lapinbim's <c>lapin.model</c>), which before asked for a whole snapshot, every element built again and
+    /// its render made, each time the model had changed (docs/plan-boolean-cache.md).
+    /// </summary>
+    public Diff Nodes() =>
+        new(_version, true, _store.Entities.Select(Dto).ToList(), [], [], [], [], [], State(), _store.Relations.Select(Dto).ToList(), [], [], []);
+
     /// <summary>A diff in parts of at most <paramref name="max"/> nodes, render items and relationships each and <see cref="PartBytes"/> of meshes and render.</summary>
     public IReadOnlyList<Diff> Parts(Diff d, int max) => Parts(d, max, PartBytes);
 
@@ -1601,21 +1609,39 @@ public sealed partial class Session
         if (part.Mesh != null || part.FaceCount > SeamedUpTo) return null;
         var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
         if (key == null || part.Bounds() is not { } pbox) return null;
-        var onward = new List<Seams.Plane>();
-        var owner = new List<int>();
+        // The neighbours' solids it may go on into, in order, each with its owner (its index in near).
+        var solids = new List<(Solid Solid, int Owner)>();
         for (var k = 0; k < near.Count; k++)
         {
             var (_, nb, ncls) = near[k];
             foreach (var q in nb.Geometry!.Parts)
                 if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox))
-                {
-                    var planes = SeamPlanes(q.Solid);
-                    onward.AddRange(planes);
-                    for (var j = 0; j < planes.Count; j++) owner.Add(k);
-                }
+                    solids.Add((q.Solid, k));
         }
-        if (onward.Count == 0) return null;
-        return Seams.EdgesAndJoints(part.Solid, onward, owner);
+        if (solids.Count == 0) return null;
+        // Kept with the part's solid (docs/plan-boolean-cache.md) under the numbers of those solids and their owners: the same solids
+        // beside it, owned alike, give the same edges and joints, as EdgesAndJoints reads nothing else. Small parts among few faces
+        // (a tower's thousands of walls) are worked out each time: keeping them costs more than that.
+        long faces = 0;
+        foreach (var (q, _) in solids) faces += q.Faces.Length;
+        long[]? ids = null;
+        if (SeamMemoOn && faces * part.Solid.Faces.Length >= SeamMemoFrom)
+        {
+            ids = new long[solids.Count * 2];
+            for (var i = 0; i < solids.Count; i++) { ids[2 * i] = SolidIds.Of(solids[i].Solid); ids[2 * i + 1] = solids[i].Owner; }
+            if (_seamMemo.TryGetValue(part.Solid, out var memo) && memo.Onward.AsSpan().SequenceEqual(ids)) { Interlocked.Increment(ref _seamHits); return memo.Seams; }
+        }
+        var onward = new List<Seams.Plane>();
+        var owner = new List<int>();
+        foreach (var (q, k) in solids)
+        {
+            var planes = SeamPlanes(q);
+            onward.AddRange(planes);
+            for (var j = 0; j < planes.Count; j++) owner.Add(k);
+        }
+        (List<(Vec3 A, Vec3 B)> Kept, List<Seams.Joint> Joints)? made = onward.Count == 0 ? null : Seams.EdgesAndJoints(part.Solid, onward, owner);
+        if (ids != null) _seamMemo.AddOrUpdate(part.Solid, new SeamMemo(ids, made));
+        return made;
     }
 
     /// <summary>A part's joints as they travel: one <see cref="RenderJoint"/> per set of owners, its segments together.</summary>
@@ -1632,6 +1658,19 @@ public sealed partial class Session
         into ??= [];
         foreach (var (by, edges) in bySet.Values) into.Add(new RenderJoint(part, by, Seams.Flat(edges)));
     }
+
+    /// <summary>The seams kept with the parts' solids; off for a run with <c>LAPIN_NOCACHE=seams</c>, or by a test.</summary>
+    public static bool SeamMemoOn = !CacheSwitch.Off("seams");
+
+    /// <summary>The part's faces times its neighbours' from which its seams are kept (below: worked out again, in microseconds).</summary>
+    const long SeamMemoFrom = 50_000;
+
+    sealed record SeamMemo(long[] Onward, (List<(Vec3 A, Vec3 B)> Kept, List<Seams.Joint> Joints)? Seams);
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<Solid, SeamMemo> _seamMemo = new();
+    long _seamHits;
+
+    /// <summary>How many parts' seams were taken from what was worked out before (a test counts them).</summary>
+    public long SeamHits => Interlocked.Read(ref _seamHits);
 
     /// <summary>A solid's faces ready for the seams, kept (or marked used, for the planes let go when the tuning says so).</summary>
     List<Seams.Plane> SeamPlanes(Solid s) { if (!_tuning.KeepSeamPlanes) _planesUsed[s] = 0; return _planes.GetOrAdd(s, Seams.Planes); }
@@ -1706,25 +1745,29 @@ public sealed partial class Session
 
     SharedMesh MeshOf(string bodyId, object body, IReadOnlyList<GeometryPart> shared, Entity e, IModelView read, Dictionary<string, IReadOnlyList<LayerBand>?> bands)
     {
-        if (_meshes.TryGetValue(bodyId, out var known) && ReferenceEquals(known.Body, body)) return known.Mesh;
-        lock (_meshLocks.GetOrAdd(bodyId, _ => new object())) return MeshOfLocked(bodyId, body, shared, e, read, bands);
+        // Its materials' projections (decision 3935) are part of what it is: one changed makes it again.
+        var maps = TextureMaps.Signature(read, shared.Select(p => p.Material));
+        if (_meshes.TryGetValue(bodyId, out var known) && ReferenceEquals(known.Body, body) && known.Maps == maps) return known.Mesh;
+        lock (_meshLocks.GetOrAdd(bodyId, _ => new object())) return MeshOfLocked(bodyId, body, maps, shared, e, read, bands);
     }
 
-    SharedMesh MeshOfLocked(string bodyId, object body, IReadOnlyList<GeometryPart> shared, Entity e, IModelView read, Dictionary<string, IReadOnlyList<LayerBand>?> bands)
+    SharedMesh MeshOfLocked(string bodyId, object body, string maps, IReadOnlyList<GeometryPart> shared, Entity e, IModelView read, Dictionary<string, IReadOnlyList<LayerBand>?> bands)
     {
-        if (_meshes.TryGetValue(bodyId, out var known) && ReferenceEquals(known.Body, body)) return known.Mesh;
+        if (_meshes.TryGetValue(bodyId, out var known) && ReferenceEquals(known.Body, body) && known.Maps == maps) return known.Mesh;
         var parts = new List<RenderPart>();
         (Vec3 Min, Vec3 Max)? box = null;
         foreach (var p in shared)
         {
             var m = p.Tessellate();
             // Its soft edges too: an element drawn as a copy of it draws its silhouettes as one built in place does (decision 2406).
-            parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class)));
+            // Its materials' own projections (decision 3935), in the body's frame: every copy shares them.
+            var rp = new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class));
+            parts.Add(TextureMaps.Has(read, null, p.Material, p.Key) ? rp.Mapped(read, null, m) : rp);
             if (p.Bounds() is { } b) box = box is { } o ? (new Vec3(Math.Min(o.Min.X, b.Min.X), Math.Min(o.Min.Y, b.Min.Y), Math.Min(o.Min.Z, b.Min.Z)), new Vec3(Math.Max(o.Max.X, b.Max.X), Math.Max(o.Max.Y, b.Max.Y), Math.Max(o.Max.Z, b.Max.Z))) : b;
         }
         var (lo, hi) = box ?? (Vec3.Zero, Vec3.Zero);
         var mesh = new SharedMesh(bodyId, parts, [(float)lo.X, (float)lo.Y, (float)lo.Z, (float)hi.X, (float)hi.Y, (float)hi.Z]);
-        _meshes[bodyId] = (body, mesh);
+        _meshes[bodyId] = (body, maps, mesh);
         lock (_meshesSent) _meshesSent.Remove(bodyId);
         return mesh;
     }
@@ -1827,7 +1870,9 @@ public sealed partial class Session
         foreach (var p in element.Mesh != null ? [] : g?.Parts ?? [])
         {
             var unseamed = Unseamed.Contains(e.Class);
-            if (p.Mesh == null && p.HasSolid && MovedRenders.TryGetValue(p.Solid.Faces, out var src) && src.Unseamed == unseamed && src.Of.LodKeepsEdges == p.LodKeepsEdges && Moved(src.Of.Solid, p.Solid) is { } by)
+            // A part with a texture mapping of its own (decision 3935) is drawn from its own mesh, its coordinates worked out on it.
+            var mapped = TextureMaps.Has(read, e, p.Material, p.Key);
+            if (!mapped && p.Mesh == null && p.HasSolid && MovedRenders.TryGetValue(p.Solid.Faces, out var src) && src.Unseamed == unseamed && src.Of.LodKeepsEdges == p.LodKeepsEdges && Moved(src.Of.Solid, p.Solid) is { } by)
             {
                 // (The same body where it was drawn, an element built again, keeps arrays of its own: only a copy elsewhere is a reference.)
                 parts.Add(asRefs && by.Length > 1e-9
@@ -1837,7 +1882,7 @@ public sealed partial class Session
             }
             // A part that is another one turned (SolidBuilder.Turned: a free bar set's copies turned along its path, decision 3404):
             // the render of the body it was turned from, turned the same way.
-            if (p.Mesh == null && p.HasSolid && TurnedFromSource(p, unseamed) is var (tsrc, tx, ty, tz, tt))
+            if (!mapped && p.Mesh == null && p.HasSolid && TurnedFromSource(p, unseamed) is var (tsrc, tx, ty, tz, tt))
             {
                 parts.Add(asRefs
                     ? RefPart(tsrc, [(float)tx.X, (float)tx.Y, (float)tx.Z, (float)ty.X, (float)ty.Y, (float)ty.Z, (float)tz.X, (float)tz.Y, (float)tz.Z, (float)tt.X, (float)tt.Y, (float)tt.Z], p, ViewStyles.HiddenBy(read, e.Id, p, bands))
@@ -1845,6 +1890,11 @@ public sealed partial class Session
                 continue;
             }
             var m = p.Tessellate();
+            if (mapped)
+            {
+                parts.Add(new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), null, p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class)).Mapped(read, e, m));
+                continue;
+            }
             var part = new RenderPart(p.Name, p.Color, m.Positions, m.Normals, m.Indices, m.Edges, p.Material, ViewStyles.HiddenBy(read, e.Id, p, bands), RenderLod.Of(m, RenderLod.KeepsEdges(p)), p.Key, RenderPart.GrainOf(p), SoftOf(p, e.Class));
             parts.Add(part);
             if (p.Mesh == null && p.HasSolid) MovedRenders.AddOrUpdate(p.Solid.Faces, new MovedSource(p, part, unseamed));

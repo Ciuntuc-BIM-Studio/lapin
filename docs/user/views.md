@@ -336,7 +336,7 @@ The landscape is far away: it stays put as you walk round the model, as real hil
 
 ![Sky and landscape in Sun and shadows](shots/sky-dialog.webp)
 
-A material with a **texture set** or maps of its own (Manage → **Materials** → Appearance, see [Texture sets](materials.md#texture-sets)) shows its relief, its glossy and matt parts and the shade in its joints in the Medium and Realistic views. A low sun along a wall shows it best: the mortar joints fall into shade and the bricks catch the light. The same wall, first with the brick texture Lapin draws by itself, then with the **Red brick** set:
+A material with a **texture set** or maps of its own (Manage → **Materials** → 3D appearance, see [Texture sets](materials.md#texture-sets)) shows its relief, its glossy and matt parts and the shade in its joints in the Medium and Realistic views. A low sun along a wall shows it best: the mortar joints fall into shade and the bricks catch the light. The same wall, first with the brick texture Lapin draws by itself, then with the **Red brick** set:
 
 ![A brick wall under a low evening sun, with Lapin's drawn brick texture](shots/texture-wall-before.webp)
 
@@ -346,7 +346,7 @@ The realistic view takes some of its numbers (the shade in corners, the shadows'
 
 ### Lights and the night
 
-In the Medium and Realistic views the light fixtures light the model: an MEP **light** (see [MEP](mep.md#nodes)), a lamp from the furniture library once you give it light data, and anything made of a material that **Lights** (Manage → **Materials** → Appearance, next to **Glows**). Select one and its **Light** section in the properties says what it gives off:
+In the Medium and Realistic views the light fixtures light the model: an MEP **light** (see [MEP](mep.md#nodes)), a lamp from the furniture library once you give it light data, and anything made of a material that **Lights** (Manage → **Materials** → 3D appearance, next to **Glows**). Select one and its **Light** section in the properties says what it gives off:
 
 - **Kind**: a **point** that lights every way (a bare lamp), a **spot** with its **Beam angle** (full light inside it) and **Field angle** (no light past it), or a **panel** that lights out of its face, its size its own or the fixture's.
 - **Luminous flux** in lumens, as the maker states it, and **Colour temperature** in kelvin (2700 K a warm lamp, 4000 K neutral, 6500 K daylight); the swatch shows the colour.
@@ -375,7 +375,7 @@ With **Bounced light** on, the light that the floors, walls and ceilings throw b
 
 ### Reflections
 
-In the Medium and Realistic views a glossy floor, a polished worktop or a metal reflects the room it is in: its windows where the windows are, the furniture, the light patches of the sun, the lamps at night. What counts as glossy is a material whose **Roughness** is under 0.3, or whose **Metalness** is over 0.3 (Manage → **Materials** → Appearance); with a texture set the roughness multiplies the set's own map, so a lacquered oak floor is the oak set with a roughness of about 0.15. Glass keeps its own look. A project whose materials are all matt looks as it always did.
+In the Medium and Realistic views a glossy floor, a polished worktop or a metal reflects the room it is in: its windows where the windows are, the furniture, the light patches of the sun, the lamps at night. What counts as glossy is a material whose **Roughness** is under 0.3, or whose **Metalness** is over 0.3 (Manage → **Materials** → 3D appearance); with a texture set the roughness multiplies the set's own map, so a lacquered oak floor is the oak set with a roughness of about 0.15. Glass keeps its own look. A project whose materials are all matt looks as it always did.
 
 The reflection comes from the project's [rooms](rooms.md): each room that holds something glossy gets a *probe*, the room seen from 1.70 m over its floor, and a room longer than 12 m one every 8 m. Reflections are fitted to the room's box, so a window is reflected in the floor in front of it rather than somewhere in the sky, and they blend across a wall or a doorway into the next room's over about a metre. A glossy face outside every room (a terrace, a model without rooms) reflects a soft studio, as before. The probes are made from the model as it is, never saved: a few frames after you open the view, change the model, move the sun or switch a light, the reflections are drawn again, the nearest room first; until then the old ones stay.
 

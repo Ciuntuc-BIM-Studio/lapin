@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Model;
 
 namespace Lapin.Platform;
 
@@ -34,9 +35,26 @@ public sealed record PlanItemDto(string Kind, bool Closed, double[] Points, stri
 /// <para><see cref="Of"/>: a part that is another one's render placed (a free bar set's copies, bars of one shape in other sets: decision
 /// 3472), sent as that render's mesh (<see cref="Diff.Meshes"/>, once) and a placement, its own arrays empty; null for a part drawn
 /// from its own arrays. Its name, colour, material, layers modes, key and grain are its own.</para>
+/// <para><see cref="Uv"/>: its texture coordinates, metres (u v a vertex: a texture of w × h metres divides them), when its mapping is not
+/// today's box (a material's flat, cylinder or sphere projection, an element's or a wall layer's own origin or rotation: GitHub #265,
+/// #266, decision 3935), worked out by <see cref="Lapin.Geometry.TextureProjection"/> as the mesh exports work them out; null: the
+/// interface lays the box as it always did. Such a part has no coarser copies (they would need coordinates of their own).</para>
 /// </summary>
 public sealed record RenderPart(string Name, string Color, float[] Positions, float[] Normals, int[] Indices, float[] Edges, string? Material = null, string[]? HiddenBy = null, IReadOnlyList<RenderLod>? Lods = null, string? Key = null, double[]? Grain = null, float[]? Soft = null, PartRef? Of = null)
 {
+    /// <summary>Its texture coordinates in metres when its mapping is not the box (see the record's remarks); null otherwise.</summary>
+    public float[]? Uv { get; init; }
+
+    /// <summary>
+    /// The part with its texture mapping, when it has one of its own (<see cref="TextureMaps.Map"/>): its mesh with the seam's
+    /// vertices again and its coordinates, no coarser copies; else as it is.
+    /// </summary>
+    public RenderPart Mapped(IModelView m, Entity? element, Lapin.Geometry.TriMesh mesh)
+    {
+        if (TextureMaps.Map(m, element, Material, Key, mesh) is not { } uv) return this;
+        return this with { Positions = uv.Positions, Normals = uv.Normals, Indices = uv.Indices, Lods = null, Uv = uv.Uv };
+    }
+
     /// <summary>A part's grain as it travels: three numbers, or null when none is set.</summary>
     public static double[]? GrainOf(GeometryPart p) => p.Grain is { } g ? [Math.Round(g.X, 6), Math.Round(g.Y, 6), Math.Round(g.Z, 6)] : null;
 
