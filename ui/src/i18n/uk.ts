@@ -19435,6 +19435,25 @@ export const UK: Record<string, string> = {
   "Only what the bodies share is left.": "Лишається тільки те, що в тіл спільне.",
   "Click on a face of an element, near the edge.": "Клацніть грань елемента біля ребра.",
   "There is no edge there.": "Там немає ребра.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Редактор Quad…",
+  "Quad editor": "Редактор Quad",
+  "All classes": "Усі класи",
+  "Level 1": "Рівень 1",
+  "Level 2": "Рівень 2",
+  "Level 3": "Рівень 3",
+  "Add a command…": "Додати команду…",
+  "Add a command": "Додати команду",
+  "Reset this class": "Скинути цей клас",
+  "Imported.": "Імпортовано.",
+  "That file is not a Quad settings file.": "Цей файл не є файлом налаштувань Quad.",
+  "More…": "Ще…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad відкривається маленьким і розширюється, поки вказівник залишається або наведений на нього",
+  "The Quad puts the commands I choose most first": "Quad ставить першими команди, які я обираю найчастіше",
+  "Forget what the Quad learned": "Забути, чого навчився Quad",
+  "The counts stay on this computer, per class of element.": "Лічильники залишаються на цьому комп’ютері, за класами елементів.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Які команди показує кожна частина Quad для кожного класу елементів. Рівень 1 відкривається біля вказівника; рівні 2 і 3 з’являються, поки вказівник залишається або наведений (коли Quad відкривається рівнями). Приховано прибирає команду. Зберігаються лише ваші зміни; Скинути повертає те, що Quad показував раніше.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Відкрийте Quad один раз на елементі цього класу, щоб його команди з’явилися тут.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

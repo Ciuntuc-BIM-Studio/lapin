@@ -13,6 +13,7 @@ import { setKeymap, useKeymap } from '../app/shortcuts';
 import { useEffect, useState } from 'react';
 import { FolderPlus, Trash2, X } from 'lucide-react';
 import { useUi } from '../app/store';
+import { resetQuadUse } from './quadStore';
 import { NAV_STYLES, NAV_STYLE_IDS, type NavStyleId } from '../app/navStyle';
 import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
@@ -405,6 +406,13 @@ export function PreferencesDialog() {
               <h4 data-pref="quad">Quad</h4>
               <label data-pref="quad-right-click" className="row small"><input type="checkbox" data-field="prefs-quad-right-click" checked={p.quadOnRightClick} onChange={(e) => setPrefs({ quadOnRightClick: e.target.checked })} /> A right click on a selection opens the Quad</label>
               <p className="muted small">Off by default: the right click opens the context menu as always. The Quad shows the selection's type, name, level and key properties (editable), the commands that edit it, the ones you used lately and what to do with the selection; its own key (Shift+F12 by default, changeable in Keyboard shortcuts) opens it at the cursor either way.</p>
+              <label data-pref="quad-levels" className="row small"><input type="checkbox" data-field="prefs-quad-levels" checked={p.quadHoverLevels} onChange={(e) => setPrefs({ quadHoverLevels: e.target.checked })} /> The Quad opens small and widens as the pointer stays or hovers</label>
+              <label data-pref="quad-learn" className="row small"><input type="checkbox" data-field="prefs-quad-learn" checked={p.quadLearn} onChange={(e) => setPrefs({ quadLearn: e.target.checked })} /> The Quad puts the commands I choose most first</label>
+              <div className="row small">
+                <button type="button" className="btn small" data-field="prefs-quad-editor" onClick={() => useUi.setState({ dialog: 'quadEditor' })}>Quad editor…</button>
+                <button type="button" className="btn small" data-field="prefs-quad-forget" onClick={() => resetQuadUse()}>Forget what the Quad learned</button>
+              </div>
+              <p className="muted small">The counts stay on this computer, per class of element.</p>
               <h4 data-pref="nudge">Nudge</h4>
               <label className="row small">Arrow keys move the selection by <select value={p.nudgeStep} data-field="prefs-nudge" onChange={(e) => setPrefs({ nudgeStep: Number(e.target.value) })}>
                 {NUDGE_STEPS.map((m) => <option key={m} value={m} data-no-i18n={m ? true : undefined}>{m ? `${Math.round(m * 1000)} mm` : 'a step that follows the zoom'}</option>)}

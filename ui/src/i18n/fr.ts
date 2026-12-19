@@ -13242,6 +13242,25 @@ export const FR: Record<string, string> = {
   "Only what the bodies share is left.": "Il ne reste que ce que les corps ont en commun.",
   "Click on a face of an element, near the edge.": "Cliquez sur une face d'un élément, près de l'arête.",
   "There is no edge there.": "Il n'y a pas d'arête ici.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Éditeur du Quad…",
+  "Quad editor": "Éditeur du Quad",
+  "All classes": "Toutes les classes",
+  "Level 1": "Niveau 1",
+  "Level 2": "Niveau 2",
+  "Level 3": "Niveau 3",
+  "Add a command…": "Ajouter une commande…",
+  "Add a command": "Ajouter une commande",
+  "Reset this class": "Réinitialiser cette classe",
+  "Imported.": "Importé.",
+  "That file is not a Quad settings file.": "Ce fichier n’est pas un fichier de réglages du Quad.",
+  "More…": "Plus…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Le Quad s’ouvre petit et s’élargit tant que le pointeur reste ou le survole",
+  "The Quad puts the commands I choose most first": "Le Quad place en premier les commandes que je choisis le plus",
+  "Forget what the Quad learned": "Oublier ce que le Quad a appris",
+  "The counts stay on this computer, per class of element.": "Les comptes restent sur cet ordinateur, par classe d’élément.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Les commandes que chaque partie du Quad montre, pour chaque classe d’élément. Le niveau 1 s’ouvre près du pointeur ; les niveaux 2 et 3 viennent tant que le pointeur reste ou survole (quand le Quad s’ouvre par niveaux). Masquée retire une commande. Seuls vos changements sont enregistrés ; Réinitialiser revient à ce que le Quad montrait avant.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Ouvrez le Quad une fois sur un élément de cette classe pour lister ici les commandes qu’il propose.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

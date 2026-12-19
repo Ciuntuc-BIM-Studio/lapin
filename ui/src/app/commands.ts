@@ -147,6 +147,7 @@ function appCommands(): CommandDef[] {
     { id: 'app.textSmaller', label: 'Interface text: smaller', category: general, defaults: ['Ctrl+-'], run: () => { smallerUiText(); } },
     { id: 'app.textReset', label: 'Interface text: back to 100 %', category: general, defaults: ['Ctrl+0'], run: () => { resetUiText(); } },
     { id: 'app.preferences', label: 'Preferences…', category: general, defaults: ['Ctrl+,'], run: dialog('preferences') },
+    { id: 'app.quadEditor', label: 'Quad editor…', category: general, defaults: [], run: dialog('quadEditor') },
     { id: 'app.quickTools', label: 'Quick tools…', category: general, defaults: [], run: dialog('quickTools') },
     { id: 'app.myTools', label: 'Customize My tools…', category: general, defaults: [], run: dialog('myTools') },
     // The workspaces (decision 243), each a command of its own: Commands… → "Workspace: MEP".

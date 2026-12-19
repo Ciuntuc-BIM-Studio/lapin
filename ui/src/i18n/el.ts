@@ -19400,6 +19400,25 @@ export const EL: Record<string, string> = {
   "Only what the bodies share is left.": "Μένει μόνο ό,τι έχουν κοινό τα σώματα.",
   "Click on a face of an element, near the edge.": "Κάντε κλικ σε μια όψη ενός στοιχείου, κοντά στην ακμή.",
   "There is no edge there.": "Δεν υπάρχει ακμή εκεί.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Επεξεργαστής Quad…",
+  "Quad editor": "Επεξεργαστής Quad",
+  "All classes": "Όλες οι κλάσεις",
+  "Level 1": "Επίπεδο 1",
+  "Level 2": "Επίπεδο 2",
+  "Level 3": "Επίπεδο 3",
+  "Add a command…": "Προσθήκη εντολής…",
+  "Add a command": "Προσθήκη εντολής",
+  "Reset this class": "Επαναφορά αυτής της κλάσης",
+  "Imported.": "Εισήχθη.",
+  "That file is not a Quad settings file.": "Αυτό το αρχείο δεν είναι αρχείο ρυθμίσεων του Quad.",
+  "More…": "Περισσότερα…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Το Quad ανοίγει μικρό και διευρύνεται όσο ο δείκτης μένει ή περνά από πάνω του",
+  "The Quad puts the commands I choose most first": "Το Quad βάζει πρώτες τις εντολές που επιλέγω συχνότερα",
+  "Forget what the Quad learned": "Ξέχασε ό,τι έμαθε το Quad",
+  "The counts stay on this computer, per class of element.": "Οι μετρητές μένουν σε αυτόν τον υπολογιστή, ανά κλάση στοιχείου.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Ποιες εντολές δείχνει κάθε μέρος του Quad για κάθε κλάση στοιχείου. Το επίπεδο 1 ανοίγει κοντά στον δείκτη· τα επίπεδα 2 και 3 έρχονται όσο ο δείκτης μένει ή περνά από πάνω (όταν το Quad ανοίγει σε επίπεδα). Κρυφή αφαιρεί μια εντολή. Αποθηκεύονται μόνο οι αλλαγές σας· η Επαναφορά γυρίζει σε ό,τι έδειχνε πριν το Quad.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Ανοίξτε το Quad μία φορά σε ένα στοιχείο αυτής της κλάσης για να εμφανιστούν εδώ οι εντολές του.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -472,6 +472,18 @@ Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) ofer
 
 Clicul dreapta nu se schimbă: deschide meniul contextual ca întotdeauna. Dacă îl preferi pe Quad acolo, bifează **Preferințe → Mouse și navigare → Quad → Un clic dreapta pe o selecție deschide Quad** (oprit implicit); intrările meniului stau atunci în partea Editare a lui Quad. Fără nimic selectat, clicul dreapta deschide mereu meniul.
 
+### Niveluri, editorul Quad și învățarea
+
+![Quad la primul nivel, apoi editorul Quad](shots/quad-editor.webp)
+
+Implicit, Quad arată totul deodată, ca mai sus. Trei setări din **Preferințe → Mouse și navigare → Quad** schimbă asta, fiecare oprită până o bifezi:
+
+- **Quad se deschide mic și se lărgește cât timp cursorul stă sau trece peste el.** Se deschide doar cu primul nivel: proprietățile elementului și Mută, Copiază, Șterge. Dacă cursorul stă cam o jumătate de secundă, sau treci peste panou, vine al doilea nivel (Rotește, Oglindește, Scalează, ce ar mai oferi un clic dreapta, și partea Recente); după cam o secundă și jumătate, sau ceva mai mult de trecut cu cursorul peste el, al treilea (partea Selecție). **Mai multe…** de jos îl lărgește cu un nivel, manual. Nu se mai îngustează până se închide.
+- **Quad pune primele comenzile pe care le aleg cel mai des.** Quad numără, pentru fiecare clasă de elemente (pereți, uși, ferestre…), cât de des alegi fiecare comandă din el și le pune pe cele mai alese primele în fiecare parte. Numărătorile rămân pe acest calculator. **Uită ce a învățat Quad** le șterge.
+- **Editor Quad…** deschide editorul: alege o **Clasă** (sau **Toate clasele**) și dă fiecărei comenzi un **Nivel** (1, 2 sau 3) sau **Ascuns**. **Adaugă o comandă…** adaugă orice comandă din vocabularul de desen (Linie, Trim, Offset…) la partea Editare sau Selecție a unei clase, la un nivel. O clasă listează comenzile proprii ale lui Quad și pe cele arătate de Quad-ul ei, deci deschide Quad o dată pe un element din clasă ca să vezi acolo și celelalte comenzi. Se salvează doar schimbările tale, pe acest calculator; **Resetează această clasă** și **Resetează tot** revin la ce arăta Quad înainte, iar **Exportă…** și **Importă…** mută setările ca fișier (`lapin-quad.json`) pe alt calculator.
+
+Fără niveluri, comenzile ascunse rămân ascunse și cele adăugate apar în partea lor, deci editorul merge în ambele cazuri.
+
 ## Dublu clic pentru editare
 
 Un dublu clic pe un element deschide locul în care se editează, la fel într-un plan, o secțiune, o fațadă sau vederea 3D:

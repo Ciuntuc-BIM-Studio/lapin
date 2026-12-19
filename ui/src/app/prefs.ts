@@ -125,6 +125,10 @@ export interface Prefs {
   dynamicInput: boolean;
   /** A right click on a selection opens the Quad (a panel of its properties and commands at the cursor) instead of the context menu (in-app idea #296); off: the context menu. */
   quadOnRightClick: boolean;
+  /** The Quad opens small near the pointer and widens as the pointer stays or hovers (decision 3950); off: every command at once, as before. */
+  quadHoverLevels: boolean;
+  /** The Quad orders its commands by how often each was chosen, per class (counts stay on this computer); off: the set's own order. */
+  quadLearn: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
   showArcCenters: boolean;
   /** How the snap markers and their callouts look (forum topic 403): text size, colour, bold, outline, marker size and line. */
@@ -253,6 +257,8 @@ export const DEFAULT_PREFS: Prefs = {
   toolCursor: 'crosshair',
   dynamicInput: true,
   quadOnRightClick: false,
+  quadHoverLevels: false,
+  quadLearn: false,
   showArcCenters: false,
   snapLook: DEFAULT_SNAP_LOOK,
   methodPalette: true,
@@ -338,6 +344,8 @@ export function readPrefs(stored: unknown): Prefs {
     toolCursor: pick(o.toolCursor, ['crosshair', 'thin'] as const, d.toolCursor),
     dynamicInput: o.dynamicInput !== false,
     quadOnRightClick: o.quadOnRightClick === true,
+    quadHoverLevels: o.quadHoverLevels === true,
+    quadLearn: o.quadLearn === true,
     showArcCenters: o.showArcCenters === true,
     snapLook: readSnapLook(o.snapLook),
     methodPalette: o.methodPalette !== false,

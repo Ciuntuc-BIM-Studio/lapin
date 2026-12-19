@@ -573,6 +573,7 @@ const ProjectSettingsDialog = lazyPart(() => import('./shell/ProjectSettingsDial
 const PreferencesDialog = lazyPart(() => import('./shell/PreferencesDialog').then((m) => m.PreferencesDialog), { title: 'Preferences' });
 const RibbonToolsDialog = lazyPart(() => import('./shell/RibbonToolsDialog').then((m) => m.RibbonToolsDialog), { title: 'Ribbon tools' });
 const QuickToolsDialog = lazyPart(() => import('./shell/QuickToolsDialog').then((m) => m.QuickToolsDialog), { title: 'Quick tools' });
+const QuadEditorDialog = lazyPart(() => import('./shell/QuadEditorDialog').then((m) => m.QuadEditorDialog), { title: 'Quad editor' });
 const ShortcutsDialog = lazyPart(() => import('./shell/ShortcutsDialog').then((m) => m.ShortcutsDialog), { title: 'Keyboard shortcuts' });
 const OptimizeIfcDialog = lazyPart(() => import('./shell/OptimizeIfcDialog').then((m) => m.OptimizeIfcDialog), { title: 'Optimize IFC' });
 const ProjectTemplatesDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog').then((m) => m.ProjectTemplatesDialog), { title: 'Project templates' });
@@ -582,7 +583,7 @@ const SaveTemplateDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog
 const SideloadDialog = lazyPart(() => import('./shell/SideloadDialog').then((m) => m.SideloadDialog), { title: 'Install from file' });
 const ExtensionsDialog = lazyPart(() => import('./shell/ExtensionsDialog').then((m) => m.ExtensionsDialog), { title: 'Extensions' });
 const MyToolsDialog = lazyPart(() => import('./shell/MyToolsDialog').then((m) => m.MyToolsDialog), { title: 'Customize My tools' });
-const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, sideload: SideloadDialog, placeOnSheet: PlaceOnSheetDialog };
+const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, quadEditor: QuadEditorDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, sideload: SideloadDialog, placeOnSheet: PlaceOnSheetDialog };
 
 /** Properties unfolded on a selection or a tool started, as Preferences says (report 185, decision 1272). */
 function useOpenPropsOnSelect(): void {

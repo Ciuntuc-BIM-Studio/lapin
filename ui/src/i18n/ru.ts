@@ -19435,6 +19435,25 @@ export const RU: Record<string, string> = {
   "Only what the bodies share is left.": "Остаётся только то, что у тел общее.",
   "Click on a face of an element, near the edge.": "Щёлкните грань элемента рядом с ребром.",
   "There is no edge there.": "Там нет ребра.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Редактор Quad…",
+  "Quad editor": "Редактор Quad",
+  "All classes": "Все классы",
+  "Level 1": "Уровень 1",
+  "Level 2": "Уровень 2",
+  "Level 3": "Уровень 3",
+  "Add a command…": "Добавить команду…",
+  "Add a command": "Добавить команду",
+  "Reset this class": "Сбросить этот класс",
+  "Imported.": "Импортировано.",
+  "That file is not a Quad settings file.": "Этот файл не является файлом настроек Quad.",
+  "More…": "Ещё…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad открывается маленьким и расширяется, пока указатель остаётся или наведён на него",
+  "The Quad puts the commands I choose most first": "Quad ставит первыми команды, которые я выбираю чаще всего",
+  "Forget what the Quad learned": "Забыть, чему научился Quad",
+  "The counts stay on this computer, per class of element.": "Счётчики остаются на этом компьютере, по классам элементов.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Какие команды показывает каждая часть Quad для каждого класса элементов. Уровень 1 открывается у указателя; уровни 2 и 3 появляются, пока указатель остаётся или наведён (когда Quad открывается по уровням). Скрыта убирает команду. Сохраняются только ваши изменения; Сбросить возвращает то, что Quad показывал раньше.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Откройте Quad один раз на элементе этого класса, чтобы его команды появились здесь.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

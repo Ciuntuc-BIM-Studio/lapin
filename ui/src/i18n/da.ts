@@ -13275,6 +13275,25 @@ export const DA: Record<string, string> = {
   "Only what the bodies share is left.": "Kun det, legemerne har til fælles, er tilbage.",
   "Click on a face of an element, near the edge.": "Klik på en flade af et element, nær kanten.",
   "There is no edge there.": "Der er ingen kant der.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Quad-editor…",
+  "Quad editor": "Quad-editor",
+  "All classes": "Alle klasser",
+  "Level 1": "Niveau 1",
+  "Level 2": "Niveau 2",
+  "Level 3": "Niveau 3",
+  "Add a command…": "Tilføj en kommando…",
+  "Add a command": "Tilføj en kommando",
+  "Reset this class": "Nulstil denne klasse",
+  "Imported.": "Importeret.",
+  "That file is not a Quad settings file.": "Filen er ikke en Quad-indstillingsfil.",
+  "More…": "Mere…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad åbner lille og bliver bredere, mens markøren bliver eller svæver over den",
+  "The Quad puts the commands I choose most first": "Quad sætter de kommandoer, jeg vælger oftest, først",
+  "Forget what the Quad learned": "Glem, hvad Quad har lært",
+  "The counts stay on this computer, per class of element.": "Tællerne bliver på denne computer, pr. elementklasse.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Hvilke kommandoer hver del af Quad viser for hver elementklasse. Niveau 1 åbner ved markøren; niveau 2 og 3 kommer, mens markøren bliver eller svæver over (når Quad åbner i niveauer). Skjult fjerner en kommando. Kun dine ændringer gemmes; Nulstil vender tilbage til det, Quad viste før.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Åbn Quad én gang på et element i denne klasse for at vise dens kommandoer her.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

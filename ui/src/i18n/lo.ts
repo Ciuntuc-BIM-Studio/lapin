@@ -13334,6 +13334,25 @@ export const LO: Record<string, string> = {
   "Only what the bodies share is left.": "ເຫຼືອແຕ່ສ່ວນທີ່ໂຕທຶບມີຮ່ວມກັນ.",
   "Click on a face of an element, near the edge.": "ຄລິກໜ້າຂອງອົງປະກອບ, ໃກ້ຂອບ.",
   "There is no edge there.": "ບໍ່ມີຂອບຢູ່ບ່ອນນັ້ນ.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "ຕົວແກ້ໄຂ Quad…",
+  "Quad editor": "ຕົວແກ້ໄຂ Quad",
+  "All classes": "ທຸກຄລາດ",
+  "Level 1": "ລະດັບ 1",
+  "Level 2": "ລະດັບ 2",
+  "Level 3": "ລະດັບ 3",
+  "Add a command…": "ເພີ່ມຄຳສັ່ງ…",
+  "Add a command": "ເພີ່ມຄຳສັ່ງ",
+  "Reset this class": "ຣີເຊັດຄລາດນີ້",
+  "Imported.": "ນຳເຂົ້າແລ້ວ.",
+  "That file is not a Quad settings file.": "ໄຟລ໌ນີ້ບໍ່ແມ່ນໄຟລ໌ການຕັ້ງຄ່າ Quad.",
+  "More…": "ເພີ່ມເຕີມ…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad ເປີດນ້ອຍໆ ແລ້ວຂະຫຍາຍໃນຂະນະທີ່ຕົວຊີ້ຢຸດຢູ່ ຫຼື ຜ່ານເທິງມັນ",
+  "The Quad puts the commands I choose most first": "Quad ວາງຄຳສັ່ງທີ່ຂ້ອຍເລືອກຫຼາຍທີ່ສຸດໄວ້ກ່ອນ",
+  "Forget what the Quad learned": "ລືມສິ່ງທີ່ Quad ຮຽນຮູ້",
+  "The counts stay on this computer, per class of element.": "ຕົວນັບຢູ່ໃນຄອມພິວເຕີເຄື່ອງນີ້ ແຍກຕາມຄລາດຂອງອົງປະກອບ.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "ຄຳສັ່ງທີ່ແຕ່ລະສ່ວນຂອງ Quad ສະແດງສຳລັບແຕ່ລະຄລາດຂອງອົງປະກອບ. ລະດັບ 1 ເປີດໃກ້ຕົວຊີ້; ລະດັບ 2 ແລະ 3 ມາເມື່ອຕົວຊີ້ຢຸດຢູ່ ຫຼື ຜ່ານເທິງ (ເມື່ອ Quad ເປີດເປັນລະດັບ). ເຊື່ອງແມ່ນເອົາຄຳສັ່ງອອກ. ບັນທຶກສະເພາະການປ່ຽນແປງຂອງທ່ານ; ຣີເຊັດກັບໄປທີ່ Quad ເຄີຍສະແດງ.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "ເປີດ Quad ໜຶ່ງຄັ້ງເທິງອົງປະກອບຂອງຄລາດນີ້ ເພື່ອໃຫ້ຄຳສັ່ງຂອງມັນຂຶ້ນຢູ່ນີ້.",
 };
 
 /** Phrases with a number or a name in them. */

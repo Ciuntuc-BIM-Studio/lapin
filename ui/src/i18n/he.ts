@@ -19557,6 +19557,25 @@ export const HE: Record<string, string> = {
   "Only what the bodies share is left.": "נשאר רק מה שמשותף לגופים.",
   "Click on a face of an element, near the edge.": "לחץ על פאה של רכיב, ליד המקצוע.",
   "There is no edge there.": "אין שם מקצוע.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "עורך Quad…",
+  "Quad editor": "עורך Quad",
+  "All classes": "כל המחלקות",
+  "Level 1": "רמה 1",
+  "Level 2": "רמה 2",
+  "Level 3": "רמה 3",
+  "Add a command…": "הוספת פקודה…",
+  "Add a command": "הוספת פקודה",
+  "Reset this class": "איפוס מחלקה זו",
+  "Imported.": "יובא.",
+  "That file is not a Quad settings file.": "הקובץ אינו קובץ הגדרות של Quad.",
+  "More…": "עוד…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad נפתח קטן ומתרחב כל עוד המצביע נשאר או מרחף מעליו",
+  "The Quad puts the commands I choose most first": "Quad מציב קודם את הפקודות שאני בוחר הכי הרבה",
+  "Forget what the Quad learned": "שכחו מה ש-Quad למד",
+  "The counts stay on this computer, per class of element.": "הספירות נשארות במחשב זה, לפי מחלקת רכיב.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "אילו פקודות מציג כל חלק של Quad לכל מחלקת רכיב. רמה 1 נפתחת ליד המצביע; רמות 2 ו-3 מגיעות כל עוד המצביע נשאר או מרחף (כש-Quad נפתח ברמות). מוסתר מסיר פקודה. רק השינויים שלך נשמרים; איפוס חוזר למה ש-Quad הציג קודם.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "פתחו את Quad פעם אחת על רכיב ממחלקה זו כדי שהפקודות שלו יופיעו כאן.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
