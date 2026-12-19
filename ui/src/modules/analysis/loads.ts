@@ -15,6 +15,8 @@ export interface LoadCaseDto {
   selfWeight: boolean; derives: string[]; psi?: Psi | null; userLoads: number; total: number; empty: boolean;
   /** A zoned case's ordered zone names (pattern loading); empty: not zoned. */
   zoneGroup: string[];
+  /** Where a zoned case leads: en1992 (EN 1992-1-1 5.1.3's arrangements, the default) or all (every arrangement). */
+  zonePatterns?: 'en1992' | 'all';
   /** A wind case's direction (+x, -x, +y, -y), a snow case's drift; a wind case's roof coefficients (min: suction, max: pressure). */
   windDirection?: string | null; roofCpe?: string | null;
 }

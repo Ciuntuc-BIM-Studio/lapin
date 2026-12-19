@@ -65,7 +65,19 @@ function ZoneCell({ c }: { c: LoadCaseDto }) {
       if (useSession.getState().error) setText(c.zoneGroup.join(', '));
     }
   };
-  return <input style={{ width: 96 }} value={text} aria-label="Zones" placeholder="L, C, R" onChange={(e) => setText(e.target.value)} onBlur={commit} />;
+  return (
+    <>
+      <input style={{ width: 96 }} value={text} aria-label="Zones" data-testid="case-zones" placeholder="L, C, R" onChange={(e) => setText(e.target.value)} onBlur={commit} />
+      {c.zoneGroup.length > 1 && (
+        <select aria-label="Zone arrangements" data-testid="case-zone-patterns" value={c.zonePatterns ?? 'en1992'}
+          title="Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement"
+          onChange={(e) => void execute('analysis.updateCase', { id: c.id, zonePatterns: e.target.value })}>
+          <option value="en1992">EN 1992-1-1 5.1.3</option>
+          <option value="all">All arrangements</option>
+        </select>
+      )}
+    </>
+  );
 }
 
 function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {

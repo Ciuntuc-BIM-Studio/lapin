@@ -492,7 +492,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             {
                 ["id"] = c.Id, ["code"] = c.Code, ["name"] = c.Name, ["actionType"] = c.ActionType, ["actionSource"] = c.ActionSource, ["category"] = c.Category,
                 ["selfWeight"] = c.SelfWeight, ["derives"] = new JsonArray(c.Derives.Select(d => (JsonNode)d).ToArray()),
-                ["zoneGroup"] = new JsonArray(c.ZoneGroup.Select(z => (JsonNode)z).ToArray()),
+                ["zoneGroup"] = new JsonArray(c.ZoneGroup.Select(z => (JsonNode)z).ToArray()), ["zonePatterns"] = c.ZonePatterns,
                 ["psi"] = c.Variable ? c.Psi.ToJson() : null, ["windDirection"] = c.WindDirection, ["roofCpe"] = c.RoofCpe,
                 ["userLoads"] = rep.UserLoads.Count(l => l.CaseId == c.Id), ["total"] = R(rep.Total(c)), ["empty"] = rep.Empty(c),
             });
@@ -565,9 +565,23 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         var rep = LoadsReport.Compute(query, options);
         var (combinations, _) = Combinations.Of(rep, query.Model);
         // The active ones; a seismic one is not written (AEd is no load case).
-        return new StructuralLoadsData(
-            rep.Cases.Select(c => new StructuralLoadCaseData(c.Id, c.Code, c.Name, c.ActionType, c.ActionSource, c.SelfWeight)).ToList(),
-            Actions(query.Model, rep), Combinations.Static(combinations).Select(c => Combinations.ToData(c, rep)).Where(c => c != null).Select(c => c!).ToList());
+        // A pattern-loaded case (variable, with loads in its zones) is written as the case (its whole-case loads) and one load
+        // case per zone (caseId:zone, its code naming the zone) holding that zone's loads, so each arrangement's combination
+        // names the zones it loads.
+        var cases = new List<StructuralLoadCaseData>();
+        var zoneOf = new Dictionary<string, string>();
+        foreach (var c in rep.Cases)
+        {
+            cases.Add(new StructuralLoadCaseData(c.Id, c.Code, c.Name, c.ActionType, c.ActionSource, c.SelfWeight));
+            if (!c.Variable) continue;
+            foreach (var z in rep.Zones(c))
+                cases.Add(new StructuralLoadCaseData(SubCases.Of(c.Id, z), SubCases.Of(c.Code, z), $"{c.Name} ({z})", c.ActionType, c.ActionSource, false));
+        }
+        var zoned = rep.Cases.Where(c => c.Variable && rep.Zones(c).Count > 0).Select(c => c.Id).ToHashSet();
+        foreach (var l in rep.UserLoads.Where(l => l.Zone != null && l.CaseId != null && zoned.Contains(l.CaseId)))
+            zoneOf[l.Entity.Id] = SubCases.Of(l.CaseId!, l.Zone!);
+        var actions = Actions(query.Model, rep).Select(a => !a.Derived && zoneOf.TryGetValue(a.Id, out var sub) ? a with { CaseId = sub } : a).ToList();
+        return new StructuralLoadsData(cases, actions, Combinations.Static(combinations).Select(Combinations.ToData).ToList());
     }
 
     // ── element.update and element.delete ──

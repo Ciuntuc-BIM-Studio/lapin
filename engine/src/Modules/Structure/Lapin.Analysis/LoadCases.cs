@@ -13,6 +13,8 @@ public sealed record LoadCase(string Id, string Code, string Name, string Action
     public string? RoofCpe { get; init; }
     /// <summary>The ordered zone names of a zoned case (pattern loading, part 1 of the load arrangements); empty: not zoned.</summary>
     public IReadOnlyList<string> ZoneGroup { get; init; } = [];
+    /// <summary>A zoned case's arrangements where it leads: <see cref="LoadCases.PatternsAdjacent"/> (EN 1992-1-1 5.1.3, the default) or <see cref="LoadCases.PatternsAll"/> (every subset).</summary>
+    public string ZonePatterns { get; init; } = LoadCases.PatternsAdjacent;
     /// <summary>The cases whose loads are alternatives of one action (the arrangements of the snow, the directions of the wind): a combination takes one of them.</summary>
     public string? Exclusive => Takes(LoadCases.Snow) ? LoadCases.Snow : Takes(LoadCases.Wind) ? LoadCases.Wind : null;
     public bool Permanent => ActionType == LoadCases.Permanent;
@@ -27,6 +29,33 @@ public sealed record LoadCase(string Id, string Code, string Name, string Action
 
     /// <summary>The ψ factors the combinations use: the case's own, else the project's for its category, else its set's by its category, else A's (the report says so).</summary>
     public Psi Psi => OwnPsi ?? GivenPsi ?? SetPsi ?? Categories.TableOf(Category) ?? Categories.Fallback;
+}
+
+/// <summary>
+/// The ids of a case's sub-cases, solved on their own and combined back (a zone of a pattern-loaded case; a position of a
+/// moving load): <c>caseId:part</c>. The separator is reserved: no case id, zone name or position part holds it, so a
+/// sub-case id always names its case.
+/// </summary>
+public static class SubCases
+{
+    public const char Separator = ':';
+    /// <summary>The sub-case of a case for one part (a zone's name, a position's <see cref="Position"/>).</summary>
+    public static string Of(string caseId, string part) => caseId + Separator + part;
+    /// <summary>A moving load's position part: @1, @2, … (no zone name holds @).</summary>
+    public static string Position(int index) => "@" + (index + 1);
+    /// <summary>The case a solver case id names: a sub-case's own case, else the id itself.</summary>
+    public static string Parent(string id)
+    {
+        var i = id.IndexOf(Separator);
+        return i < 0 ? id : id[..i];
+    }
+    /// <summary>The part of a sub-case id (null for a case's own id).</summary>
+    public static string? Part(string id)
+    {
+        var i = id.IndexOf(Separator);
+        return i < 0 ? null : id[(i + 1)..];
+    }
+    public static bool IsSub(string id) => id.IndexOf(Separator) >= 0;
 }
 
 /// <summary>
@@ -47,6 +76,9 @@ public static class LoadCases
 
     /// <summary>At most this many zones in a case's zone group: the 2^n arrangements stay in the user's hands.</summary>
     public const int MaxZones = 8;
+    /// <summary>A zoned lead's arrangements: EN 1992-1-1 5.1.3's (all, alternate, adjacent pairs; the default) or every subset (2^n − 1).</summary>
+    public const string PatternsAdjacent = "en1992", PatternsAll = "all";
+    public static readonly string[] ZonePatternChoices = [PatternsAdjacent, PatternsAll];
 
     /// <summary>A zone's name: letters, digits, _ or -, at most 16 characters.</summary>
     public static bool ZoneNameOk(string name) =>
@@ -60,6 +92,7 @@ public static class LoadCases
         WindDirection = e.Str("windDirection") is { } d && Climate.Directions.Contains(d) ? d : null,
         RoofCpe = e.Str("roofCpe") is { } r && Climate.RoofSets.Contains(r) ? r : null,
         ZoneGroup = (e.Attrs["zoneGroup"] as JsonArray)?.Select(x => (string?)x).OfType<string>().Where(ZoneNameOk).Distinct().ToList() ?? [],
+        ZonePatterns = e.Str("zonePatterns") == PatternsAll ? PatternsAll : PatternsAdjacent,
     };
 
     static Psi? ReadPsi(JsonNode? n) =>
@@ -285,6 +318,14 @@ public static class LoadCases
         if (zoneGroup.Count > MaxZones) throw new CommandException($"A case's zone group holds {MaxZones} zones at most.");
         if (zoneGroup.Count > 0) attrs["zoneGroup"] = new JsonArray(zoneGroup.Select(z => (JsonNode)z).ToArray());
         else attrs.Remove("zoneGroup");
+        if (a.ContainsKey("zonePatterns"))
+        {
+            var zp = a["zonePatterns"] is JsonValue zv && zv.TryGetValue<string>(out var zs) ? zs : null;
+            if (a["zonePatterns"] is null || zp == PatternsAdjacent) attrs.Remove("zonePatterns");
+            else if (zp == PatternsAll) attrs["zonePatterns"] = PatternsAll;
+            else throw new CommandException("A case's zone patterns are „en1992” (EN 1992-1-1 5.1.3: all, alternate and adjacent zones) or „all” (every arrangement).");
+        }
+        if (zoneGroup.Count == 0) attrs.Remove("zonePatterns");
         // A load's zone names one of its case's zones: changing or clearing the group may not strand a load's zone.
         foreach (var l in UserLoads.All(m).Where(l => l.CaseId == was?.Id && l.Zone != null && !zoneGroup.Contains(l.Zone)))
             throw new CommandException($"The load „{l.Entity.Name}” is in the zone „{l.Zone}”, which is not in the case's zone group.");

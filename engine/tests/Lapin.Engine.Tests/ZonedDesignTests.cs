@@ -7,7 +7,7 @@ namespace Lapin.Engine.Tests;
 
 /// <summary>
 /// A zoned variable case through the design and seismic paths (docs/plan-fem.md §9–§12): its solver sub-cases (caseId:zone)
-/// map back to their case by LoadsReport.Parent, so the ULS durations, the support reactions' permanent factor and the seismic
+/// map back to their case by SubCases.Parent, so the ULS durations, the support reactions' permanent factor and the seismic
 /// gravity (G + ψ2 Q) read the zones instead of throwing or dropping them.
 /// </summary>
 public class ZonedDesignTests
@@ -29,9 +29,9 @@ public class ZonedDesignTests
     {
         var (f, q) = Zoned();
         var run = AnalysisRun.For(f.Session.Reader);
-        // The ULS duration loop maps each sub-case back to its case (no throw) and keeps the 2^3 arrangements.
+        // The ULS duration loop maps each sub-case back to its case (no throw) and keeps its five EN 1992-1-1 5.1.3 arrangements.
         var (sets, durations, _, _) = run.UlsTerms();
-        Assert.Equal(8, sets.Count(s => s.Key.StartsWith($"uls/{q}")));
+        Assert.Equal(5, sets.Count(s => s.Key.StartsWith($"uls/{q}")));
         Assert.Equal(sets.Count, durations.Count);
         // The support reactions' permanent factor maps the sub-cases back too.
         var support = run.Problem.Model.Nodes.Select(n => n.Support).OfType<AnalyticalSupport>().First();

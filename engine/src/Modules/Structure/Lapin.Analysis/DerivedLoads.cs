@@ -67,13 +67,6 @@ public sealed class LoadsReport
     public bool WholeCase(LoadCase c) =>
         UserLoads.Any(l => l.CaseId == c.Id && l.Zone == null) || Derived.Any(d => d.CaseId == c.Id);
 
-    /// <summary>The case id a solver case id names: a zoned case's sub-case (caseId:zone) names its case.</summary>
-    public static string Parent(string solverCaseId)
-    {
-        var i = solverCaseId.IndexOf(':');
-        return i < 0 ? solverCaseId : solverCaseId[..i];
-    }
-
     static string N(double v) => Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
 
     public static LoadsReport Compute(IQueryContext q, AnalyticalOptions? options = null)

@@ -19788,6 +19788,8 @@ export const JA: Record<string, string> = {
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "シェーディング", "Shaded with edges": "エッジ付きシェーディング", "Wireframe": "ワイヤーフレーム", "The 3D view is back to shaded.": "3D ビューをシェーディングに戻しました。", "The 3D view is back to wireframe.": "3D ビューをワイヤーフレームに戻しました。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "表示: ビジュアルスタイル、X 線、霧、表示品質、空と風景、太陽",
   "Whole case": "ケース全体",
+  "All arrangements": "すべての配置",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "ケースが終局限界状態の組み合わせで主たる作用となる場合：EN 1992-1-1 5.1.3 の配置（全部、交互、隣接）またはすべての配置",
   "The zone of the case's group the load lies in; whole case: not pattern-loaded": "荷重があるケースグループのゾーン；ケース全体：ゾーン分割なし",
   "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "ゾーン分割荷重ケースのゾーン。カンマ区切り。例：L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
@@ -20272,6 +20274,8 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} 件の材料に密度がないため、床の仕上げと間仕切りから除外されます：${m[2]}。`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `カテゴリ ${m[2]} の部屋 ${m[1]} 件がどのケースにも含まれていません：analysis.addMissingCases が Q-${m[3]} を作成します。`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” は何も含まれていません：組み合わせから除外されます。`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” は終局限界状態の組み合わせで主たる作用となる場合、ゾーン ${m[2]} ごとに載荷されます（${m[3] === 'every arrangement' ? 'すべての配置' : 'EN 1992-1-1 5.1.3：全ゾーン、交互のゾーン、隣接する2ゾーンずつ'}）：${m[4]} ${m[4] === '1' ? '組み合わせ' : '組み合わせ'}。それ以外ではすべてのゾーンが載荷されます（従たる作用、6.10a、使用限界状態）。`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” にはゾーン（${m[2]}）があります：${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 の組み合わせ' : 'ルールに記載された組み合わせ'}はすべてを載荷します。ゾーン載荷は EN 1990 の組み合わせでのみ行われます。`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” は偶発作用です：偶発組み合わせはまだ作成されません。`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” にはカテゴリがありません：ψ にはカテゴリ A の値（0.7、0.5、0.3）を使用します。`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `積雪の配置と風向は択一です：各組み合わせはそのうち 1 つを使用します（${m[1]} 組み合わせ）。`],

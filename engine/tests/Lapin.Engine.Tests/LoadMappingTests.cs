@@ -213,7 +213,7 @@ public class LoadMappingTests
         f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = t.First, ["at"] = new JsonArray(6, 4), ["value"] = 5, ["caseId"] = q, ["zone"] = "R" });
         f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = t.First, ["at"] = new JsonArray(0, 4), ["value"] = 7, ["caseId"] = q });
 
-        var subs = AnalysisRun.Of(f.Session.Reader).Problem.Cases.Where(c => LoadsReport.Parent(c.Loads.Id) == q).ToList();
+        var subs = AnalysisRun.Of(f.Session.Reader).Problem.Cases.Where(c => SubCases.Parent(c.Loads.Id) == q).ToList();
         // The case itself (its whole-case load) and one sub-case per zone, each summing only its own loads.
         Assert.Equal([q, $"{q}:C", $"{q}:L", $"{q}:R"], subs.Select(c => c.Loads.Id).OrderBy(x => x).ToList());
         Assert.Equal(-7, subs.Single(c => c.Loads.Id == q).Loads.Sum.Z, 9);

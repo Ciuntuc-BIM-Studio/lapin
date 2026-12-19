@@ -297,7 +297,7 @@ public sealed partial class StructuralProblem
                 Cases.Add(made);
                 return made;
             }
-            MappedCase For(string? zone) => zones.Count == 0 ? Sub(c.Id) : Sub(zone == null ? c.Id : $"{c.Id}:{zone}");
+            MappedCase For(string? zone) => zones.Count == 0 ? Sub(c.Id) : Sub(zone == null ? c.Id : SubCases.Of(c.Id, zone));
             var mc = Sub(c.Id);
             if (c.Id == selfCase?.Id)
             {

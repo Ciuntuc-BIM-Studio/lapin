@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Analysis;
 
 namespace Lapin.Engine.Tests;
 
@@ -101,35 +102,79 @@ public class CombinationTests
         Assert.Contains(notes, n => n.Contains("„Q1” has no category"));
     }
 
-    [Fact]
-    public void A_zoned_variable_case_makes_the_2_to_the_n_arrangements_and_patterns_its_quasi_permanent_combination()
+    static (Fixture F, string Q) ThreeZones(string? patterns = null)
     {
         var (f, id) = Loaded("G1", "G2");
         var q = id["Q-A"];
-        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+        var update = new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "C", "R") };
+        if (patterns != null) update["zonePatterns"] = patterns;
+        f.Run("analysis.updateCase", update);
         foreach (var (zone, x) in new[] { ("L", 1.0), ("C", 2.0), ("R", 3.0) })
             f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(x, 1), ["value"] = 1, ["caseId"] = q, ["zone"] = zone });
+        return (f, q);
+    }
 
-        var (c, keys, _) = Combinations(f);
+    [Fact]
+    public void A_zoned_variable_case_leads_in_the_EN_1992_5_1_3_arrangements_by_default()
+    {
+        var (f, q) = ThreeZones();
+        var (c, keys, notes) = Combinations(f);
 
-        // 8 ULS arrangements (2^3): the all-off one and each non-empty subset of the zones, each key naming the zones present.
+        // EN 1992-1-1 5.1.3 (simplified): all zones (the case's own key, as before zones), alternate zones (L+R, then C), and any
+        // two adjacent zones (L+C, C+R); five ULS arrangements, not 2^3.
         Assert.Equal(
         [
-            $"uls/{q}", $"uls/{q}:L", $"uls/{q}:C", $"uls/{q}:L+C",
-            $"uls/{q}:R", $"uls/{q}:L+R", $"uls/{q}:C+R", $"uls/{q}:L+C+R",
+            $"uls/{q}", $"uls/{q}:L+R", $"uls/{q}:C", $"uls/{q}:L+C", $"uls/{q}:C+R",
             "uls/permanent", $"slsc/{q}", $"slsf/{q}", "slsq",
         ], keys);
-        Assert.Equal(8, c.Values.Count(x => (string?)x["kind"] == "uls" && (string?)x["key"] != "uls/permanent"));
-
-        // The all-off arrangement holds only the permanent cases; one zone adds γQ on that zone only; two on both; three on all.
-        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35 }, Factors(c[$"uls/{q}"]));
-        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5 }, Factors(c[$"uls/{q}:L"]));
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5, ["Q-A:C"] = 1.5, ["Q-A:R"] = 1.5 }, Factors(c[$"uls/{q}"]));
+        // An unloaded zone is left out, the permanent cases stay at γG,sup on every span (5.1.3's recommended choice).
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:C"] = 1.5 }, Factors(c[$"uls/{q}:C"]));
         Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5, ["Q-A:C"] = 1.5 }, Factors(c[$"uls/{q}:L+C"]));
-        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5, ["Q-A:C"] = 1.5, ["Q-A:R"] = 1.5 }, Factors(c[$"uls/{q}:L+C+R"]));
 
-        // The quasi-permanent combination patterns its zones: ψ2 (0.3) on each loaded zone's sub-case, never every zone at once.
+        // The serviceability combinations load every zone; the note says so, and counts the arrangements.
         Assert.Equal(new Dictionary<string, double> { ["G1"] = 1, ["G2"] = 1, ["Q-A:L"] = 0.3, ["Q-A:C"] = 0.3, ["Q-A:R"] = 0.3 }, Factors(c["slsq"]));
         Assert.Equal("G1 + G2 + 0.3 Q-A:L + 0.3 Q-A:C + 0.3 Q-A:R", (string?)c["slsq"]["name"]);
+        var note = Assert.Single(notes, n => n.Contains("pattern-loaded"));
+        Assert.Contains("EN 1992-1-1 5.1.3", note);
+        Assert.Contains(": 5 combinations.", note);
+        Assert.Contains("Elsewhere all its zones are loaded", note);
+    }
+
+    [Fact]
+    public void A_zoned_case_takes_every_arrangement_when_asked()
+    {
+        var (f, q) = ThreeZones(LoadCases.PatternsAll);
+        var (c, keys, notes) = Combinations(f);
+
+        // 2^3 − 1: each non-empty subset of the zones, the full one keeping the case's own key.
+        Assert.Equal(
+        [
+            $"uls/{q}", $"uls/{q}:L", $"uls/{q}:C", $"uls/{q}:L+C", $"uls/{q}:R", $"uls/{q}:L+R", $"uls/{q}:C+R",
+            "uls/permanent", $"slsc/{q}", $"slsf/{q}", "slsq",
+        ], keys);
+        Assert.Equal(new Dictionary<string, double> { ["G1"] = 1.35, ["G2"] = 1.35, ["Q-A:L"] = 1.5 }, Factors(c[$"uls/{q}:L"]));
+        Assert.Contains(notes, n => n.Contains("(every arrangement): 7 combinations."));
+    }
+
+    [Fact]
+    public void The_arrangements_of_five_zones_by_5_1_3()
+    {
+        var zones = new[] { "A", "B", "C", "D", "E" };
+        var made = Lapin.Analysis.Combinations.Arrangements(zones, LoadCases.PatternsAdjacent).Select(a => string.Join("+", a)).ToList();
+        Assert.Equal(["A+B+C+D+E", "A+C+E", "B+D", "A+B", "B+C", "C+D", "D+E"], made);
+        Assert.Equal(31, Lapin.Analysis.Combinations.Arrangements(zones, LoadCases.PatternsAll).Count);
+        // One zone, or two: no arrangement twice.
+        Assert.Equal(["A"], Lapin.Analysis.Combinations.Arrangements(["A"], LoadCases.PatternsAdjacent).Select(a => string.Join("+", a)));
+        Assert.Equal(["A+B", "A", "B"], Lapin.Analysis.Combinations.Arrangements(["A", "B"], LoadCases.PatternsAdjacent).Select(a => string.Join("+", a)));
+    }
+
+    [Fact]
+    public void A_case_refuses_an_unknown_zone_pattern()
+    {
+        var (f, id) = Loaded("G1");
+        var ex = Assert.ThrowsAny<Exception>(() => f.Run("analysis.updateCase", new JsonObject { ["id"] = id["Q-A"], ["zoneGroup"] = new JsonArray("L", "R"), ["zonePatterns"] = "some" }));
+        Assert.Contains("en1992", ex.Message);
     }
 
     [Fact]
@@ -177,7 +222,7 @@ public class CombinationTests
     }
 
     [Fact]
-    public void The_IFC_structural_view_writes_a_full_zoned_arrangement_but_not_a_partial_one()
+    public void The_IFC_structural_view_writes_each_zone_as_a_load_case_of_its_own()
     {
         var (f, id) = Loaded("G1", "G2");
         var q = id["Q-A"];
@@ -185,12 +230,18 @@ public class CombinationTests
         f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "L" });
         f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "R" });
 
-        var rep = Lapin.Analysis.LoadsReport.Compute(f.Session.Reader);
-        var (combos, _) = Lapin.Analysis.Combinations.Of(rep, f.Model);
-        var full = combos.Single(c => c.Key == $"uls/{q}:L+R");
-        var partial = combos.Single(c => c.Key == $"uls/{q}:L");
-        // The full arrangement (both zones) collapses to the case; a partial one cannot be written and is left out.
-        Assert.Equal(1.5, Lapin.Analysis.Combinations.ToData(full, rep)!.Factors.Single(x => x.CaseId == q).Factor);
-        Assert.Null(Lapin.Analysis.Combinations.ToData(partial, rep));
+        var data = new Lapin.Analysis.AnalysisModule().For(f.Session.Reader);
+        // The case and its two zones' sub-cases, each zone's load in its own sub-case.
+        Assert.Contains(data.Cases, c => c.Id == q);
+        Assert.Contains(data.Cases, c => c.Id == $"{q}:L" && c.Code == "Q-A:L");
+        Assert.Contains(data.Cases, c => c.Id == $"{q}:R" && c.Code == "Q-A:R");
+        Assert.Single(data.Actions, a => a.CaseId == $"{q}:L");
+        Assert.Single(data.Actions, a => a.CaseId == $"{q}:R");
+        Assert.DoesNotContain(data.Actions, a => a.CaseId == q);
+        // Each arrangement is written, naming the zones it loads; an unloaded zone is not among its factors.
+        var partial = data.Combinations.Single(c => c.Key == $"uls/{q}:L");
+        Assert.Equal([("G1", 1.35), ("G2", 1.35), ($"{q}:L", 1.5)], partial.Factors.Select(x => (x.CaseId == id["G1"] ? "G1" : x.CaseId == id["G2"] ? "G2" : x.CaseId, x.Factor)));
+        var full = data.Combinations.Single(c => c.Key == $"uls/{q}");
+        Assert.Equal(4, full.Factors.Count);
     }
 }
