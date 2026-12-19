@@ -1,7 +1,7 @@
 # Inventar idei de funcții și tool-uri neimplementate — Lapin
 
 > [!NOTE]
-> **Actualizat:** 19.12.2026, verificat punct cu punct față de `origin/main` (`7892c1677`): `docs/decisions-pending.md` (DP, până la decizia 3914), `docs/history.md`, planurile `docs/plan-*.md`, `docs/todo.md` și codul din `ui/src` și `engine/src`.
+> **Actualizat:** 19.12.2026, verificat punct cu punct față de `origin/main` (`7892c1677`); lotul 1 din 19.12.2026 (`0380ac547`: decizii 3930, 3935, 3940, 3945, 3950) e trecut mai jos: `docs/decisions-pending.md` (DP, până la decizia 3914), `docs/history.md`, planurile `docs/plan-*.md`, `docs/todo.md` și codul din `ui/src` și `engine/src`.
 > **Cum se citește:** punctele **gata până la capăt** au fost mutate în secțiunea A. La cele **parțiale**, textul spune acum doar **ce a rămas** (ce e construit e între paranteze, cu decizia). Cele **negăsite** au rămas neschimbate.
 > **Rezervă:** la câteva puncte marcate „negăsit”, verdictul înseamnă „nu am găsit nicio decizie, doc sau cod”, nu o dovadă că lipsește.
 > **Surse originale:** Forum (`forum.lapinbim.com`), In-App Feedback (`reports.sh`), GitHub Issues (`Ciuntuc-BIM-Studio/lapin`), note locale (`.local/idei-amanate.md`, `.local/triage-2026-12-16.md`, `docs/todo.md`, `docs/plan-*.md`).
@@ -34,18 +34,19 @@
 | Documente de referință în CDE + MCP pe Atrium Server | DP 878 (R1–R7, R6b) |
 | MCP bridge pentru modele locale mici (S0–S5) `[Amânate #43]` | DP 2743 |
 | Notebook Python partea 2 (etapele 1–8) `[Amânate #63]` | DP 3500–3507, 3513 |
+| Copy / Paste între proiecte, S1–S3 `[Amânate #16]` `[Forum #435]` | DP 3940 (`clip.copy` / `clip.paste`, Ctrl+C / V / Shift+V; rămân: geometria reală pe cursor pentru un clip din altă fereastră, grupurile ca componente) |
+| Meniu nativ macOS `[Forum #573]` | DP 3945 (construit și testat prin `cargo check` și teste; **neîncercat într-o fereastră reală**, vezi mai jos) |
 | Puncte de referință pe stâlpi structurali `[App #347]` | `structure/columnAnchor.ts` (ancora de inserție, 9 puncte; raportul în sine nu l-am putut lega) |
 
 ---
 
 ## 1. Interfață (UI/UX), Navigare & Workspace
 
-- **Meniu nativ macOS** — mutarea meniurilor Lapin în bara nativă, ca să nu existe două rânduri. Negăsit în cod (DP 3470 doar a mutat meniurile din aplicație în rândul tab-urilor). `[Forum #573]`
 - **Reordonare drag-and-drop în Project Browser** — ordine manuală pentru vederi, layout-uri și planșe. Negăsit (drag există doar în My tools, harta DXF și ProjectMap). `[Forum #574]` `[App #268]`
 - **Secțiuni de familii pliabile** în panouri. Parțial: DP 3112 pliază grupurile doar în dialogul Furniture types, iar DialogFrame (DP 2550) are grupuri pliabile. **Rămân** celelalte panouri și dialoguri de tip. `[App #293]`
 - **Workspace-uri / pachete de UI partajabile** — parțial: workspace-uri (DP 243, 367) și bara plutitoare cu separatoare, grupuri și tab-uri (DP 3719). **Rămân** mai multe bare cu nume, culori, nume per tool, export/import de pachet UI și partajarea configurațiilor de ribbon, palete și panouri. `[Forum #539, #454, #67]`
 - **Properties panel pe descriptori — etapele rămase** — construit doar pasii 1–2 (pereți, tabel de straturi, registru JSON; DP 3881). **Rămân** celelalte clase, tab „My properties”, tab IFC, catalog unic `propertyId` partajat cu Python/JSON, retragerea „Compact Properties”. `[Forum #571]` `[plan-properties-descriptors.md]`
-- **Bară contextuală dinamică (stil BricsCAD Quad)** — construit: `app.quad`, `Shift+F12`, click-dreapta opțional, furnizori (DP 3151). **Rămân** nivelurile la hover, editorul Quad, seturi de comenzi pe clasă, învățarea pe utilizator, planșele și desenele. `[App #296]` `[Amânate #21]`
+- **Bară contextuală dinamică (stil BricsCAD Quad)** — construit: `app.quad`, `Shift+F12`, click-dreapta opțional, furnizori (DP 3151); niveluri la hover, editor Quad (Preferences → Quad), seturi pe clasă după un tabel și învățare pe utilizator, ambele opționale și oprite implicit (DP 3950, 19.12.2026). **Rămân** Quad-ul pe planșe și desene, setările în proiect (acum doar pe calculator), editorul care listează comenzile unei clase abia după ce Quad-ul a fost deschis o dată pe ea, catalogul de comenzi al motorului ca sursă. `[App #296]` `[Amânate #21]`
 - **Aceeași bară de control în toate vederile** — etapa 1 construită (DP 3873). **Rămân** tragerea cubului și săgețile, ordinea fixă, lista de stiluri, separarea aspectului vederii de nivelurile de performanță. `[Forum #551]` `[Amânate #82]`
 - **Lock view între planuri în Split View** — funcția pe planuri separate e construită (DP 3869). **Rămâne** sincronizarea panoramării și zoom-ului în panourile împărțite. `[Forum #561]` `[Amânate #78]`
 - **Unificarea prompt-urilor, input-ului și istoricului de comenzi** în toate tool-urile. Negăsit (există doar istoricul de prompt pe F2, DP 1591). `[Forum #498]` `[App #247]`
@@ -72,7 +73,6 @@
 - **Parts Editor: selecție sub-părți** — construit: un corp se alege în 3D (DP 3705). **Rămâne** alegerea în plan/secțiune 2D (cere chei din motor). `[App #327]`
 - **Fill-uri / hașuri 2D în 3D** — „descris, nu construit” (DP 3223). `[Amânate #57]` `[plan-direct-3d-modelling.md]`
 - **Profile Manager unic — etapele P2–P7** — construite P1 (DP 3721) și profil custom pentru plintă (parte din P4, DP 3722). **Rămân** P2 profile parametrice, P3 balustrade și cornișe de plafon, P5 tâmplărie și pereți cortină, P6, P7. `[Forum #529, #528]` `[Amânate #33]` `[plan-profile-manager.md]`
-- **Copy / Paste între proiecte (`Ctrl+C` / `Ctrl+V`)** — doar propus (DP 2293); nu există `clip.copy` / `clip.paste`. `[Amânate #16]` `[plan-copy-between-projects.md]`
 - **Hosting unitar (`IHosts`), host-aware snaps, Align & Distribute (EQ), categoria Host** — doar propus (DP 1662). EQ există doar pe lanțuri de cote (DP 3715). `[Forum #413]` `[App #321]` `[Amânate #46]` `[plan-hosting.md]`
 - **Opțiuni de proiectare (Design Options)** — doar propus (DP 1800); nu există `Lapin.Options` în cod. `[Forum #422]` `[Amânate #51]` `[plan-design-options.md]`
 - **Section Box — precizie și îmbunătățiri de flux**. Negăsit (doar corecturi apropiate, DP 3904 și 1059). `[App #335]`
@@ -139,9 +139,7 @@
 
 ## 5. Vizualizare, Materiale, Texturi & Randare
 
-- **Basic 3D Texture Mapping** — proiecții `Flat`, `Box`, `Cylinder`, `Sphere`, per material/element, sincronizate cu exporturile. Negăsit (există doar `textureRotation` și un `BoxUv` la exportul de mesh). `[GH #265]`
-- **Origine și rotație a texturii la nivel de strat de perete**. Negăsit. `[GH #266]`
-- **Aliniere textură 3D în „Appearance” după modelul „2D graphics”**. Negăsit. `[GH #245]`
+- **Mapare de texturi 3D** — construit (DP 3935, 19.12.2026): proiecții box, flat, cilindru, sferă prin `Lapin.Geometry.TextureProjection`, folosită de vederea 3D și de toate exporturile de mesh; proiecție implicită pe material (`textureProjection`) și mapare proprie pe element sau strat (`textureMap`: proiecție, origine, rotație; `element.setTextureMap`); fila Materials a devenit „3D appearance”; butonul cu pensulă pe fiecare strat de perete. **Rămân** „fit to layer width” din #245 (fețele 3D nu au lățime de strat; de decis dacă mai e dorit), panou pentru maparea elementelor care nu sunt pereți (comanda o acceptă), coordonatele de textură din IFC (poartă doar rotația materialului), copiile instanțiate rotite își rotesc textura odată cu ele. Rotația unui strat se adaugă la a materialului. `[GH #265, #266, #245]`
 - **Un singur aspect implicit de tăiere (Cut) pentru materiale noi**. Negăsit. `[Forum #564]`
 - **Afișare implicită „Entire model” în plan** pentru proiecte noi (cere aprobare; inversează decizia 500, care rămâne regula). `[App #288]`
 - **Finisaje de față** — construit pictorul de finisaje (DP 573, 1122) pentru pereți, planșee, stâlpi, grinzi. **Rămân** (din `plan-face-finishes.md`): muchie curbă ca o singură față, muchii pictabile la goluri și deschideri, Paint face pentru acoperișuri, scări și solide Studio, vopsea fără grosime. `[Amânate #25]`
@@ -160,7 +158,7 @@
 - **Stâlpi și grinzi înclinate — S2–S8** — doar S1 (DP 3809–3810). **Rămân** capete și plasare în vederi, stâlpi înclinați, armătură, analiză, IFC, grinzi atașate acoperișului. `[Forum #544]` `[Amânate #48]` `[plan-slanted-members.md]`
 - **Membri din linii (ferme și cadre) — M2–M4** — doar M1 (DP 3266). `[Forum #502]` `[Amânate #49]` `[plan-members-from-lines.md]`
 - **Armătură liberă 3D nativă și seturi stil AutoCAD** — construit: `FreeBars.cs` în modulul `rebar` (axă 3D, cârlige, mandrină, seturi după număr și pas, IFC4 `IfcSweptDiskSolid`; DP 1420) și `LapinRebarSet` (DP 730); din planul 928 sunt făcute S1, S4–S6 și o parte din S7. **Rămân** BF3D și restul etapelor, plus decizia limitei open vs premium. `[Forum #175, #23]` `[Amânate #58]`
-- **Verificare condens interstițial (Glaser, EN ISO 13788)** — negăsit nicăieri (docs, engine, ui). Etapa 1: condiție de calcul (θ, p_sat, p, f_Rsi, tabel + grafic în secțiunea Thermal); etapa 2: metoda lunară cu date climatice per proiect. `[GH #262]`
+- **Verificare condens interstițial (Glaser, EN ISO 13788)** — etapa 1 construită (DP 3930, 19.12.2026): interogarea `thermal.condensation` (θ, p_sat, p la fiecare interfață, planuri de condens, cantitate de condensat, f_Rsi față de minimul pentru mucegai), condiție de calcul pe tip / proiect / implicită indicativă, bloc în secțiunea Thermal cu grafic p / p_sat, valori μ indicative pe nume de material. **Rămâne** etapa 2, metoda lunară cu date climatice pe proiect (nu există încă loc pentru ele), sd declarat pe strat (acum bariera de vapori are nevoie de o grosime), montanții (omiși) și elementele spre pământ (doar notă). `[GH #262]`
 - **Date de ansamblu — Etapa 2** — etapa 1 (pereți, DP 1670) și etapa 3 (straturi cu punți, EN ISO 6946, DP 1880–1882) construite. **Rămâne** etapa 2: date pentru plăci și acoperișuri, coloane în schedule „Type assemblies”, import IFC `Pset_*Common`, proprietățile ρ, c, μ, sd. `[GH #124]` `[Forum #411]` `[Amânate #22]` `[plan-assembly-data.md]`
 - **Pachete naționale & standarde** — construit: N0–N3 (DP 869), notații P1 (DP 1381), oțeluri P2 (DP 1384), pachete stivuite P3 (DP 1380), combinații explicite P4 (DP 1382), `fyk` din oțel P6 (DP 1385), `RulePackBaseUpgrade`. **Rămân** N4 (foc), N5 (limite U), N7 (pachet suedez), pachetele India (#161), Thailanda faza 2 (#170) și Polonia, colecții în store, P5, P8 și P9 (parțial). `[GH #161, #170, #218]` `[App #339]` `[Forum #342, #261]` `[Amânate #23, #24]`
 
@@ -232,4 +230,5 @@
 | Categorie | Ce a rămas |
 |---|---|
 | **Quick wins (ore – 1 zi)** | • `MCP batch` într-un singur Undo: motorul îl are, lipsește expunerea în `lapin_execute` și documentația (`App #356`)<br>• Mai multe capturi per raport in-app (`App #317`)<br>*Gata din lista veche:* Back to sheet, Project Browser sticky, `POL`, Edit symbol la dublu-click, Open-port marks pe sistemul curent. Secțiunile pliabile (`App #293`) sunt făcute doar în dialogul Furniture types. |
-| **Cele mai cerute de utilizatori** | • **Copy/Paste între proiecte** (`Amânate #16`)<br>• **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D** și **Unified Modelling U6–U8** (`Forum #421, #548`)<br>• **Elemente înclinate S2–S8** (`Forum #544`)<br>• **Bara Quad: editor, niveluri la hover** și **Meniu nativ macOS** (`App #296`, `Forum #573`)<br>• **3D Texture Mapping + aliniere per strat** (`GH #245, #265, #266`)<br>• **Condens Glaser** (`GH #262`) |
+| **Cele mai cerute de utilizatori** | • **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D** și **Unified Modelling U6–U8** (`Forum #421, #548`)<br>• **Elemente înclinate S2–S8** (`Forum #544`)<br>• **Quad pe planșe și desene** (`App #296`) |
+| **Făcute la 19.12.2026 (lotul 1)** | Copy/Paste între proiecte (DP 3940), Meniu nativ macOS (DP 3945; de încercat pe Mac), Quad: editor, hover și învățare (DP 3950), Mapare de texturi 3D (DP 3935), Glaser etapa 1 (DP 3930) |
