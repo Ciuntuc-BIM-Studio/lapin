@@ -132,6 +132,20 @@ describe('coordinate input', () => {
     expect(parseCoordinateInput('2.5', { last: null })).toEqual({ kind: 'distance', d: 2.5 });
     expect(parseCoordinateInput('-.5', { last: null })).toEqual({ kind: 'distance', d: -0.5 });
   });
+  it('reads imperial fractions on the command line (forum topic 547)', () => {
+    const IN = 0.0254;
+    useStandards.setState({ units: 'ft-in' });
+    const d = (t: string) => { const r = parseCoordinateInput(t, { last }); return r?.kind === 'distance' ? r.d : NaN; };
+    expect(d('9/16"')).toBeCloseTo(9 / 16 * IN, 9);
+    expect(d("3'-4 1/2\"")).toBeCloseTo(40.5 * IN, 9);
+    expect(d('1/2')).toBeCloseTo(6 * IN, 9);
+    const p = parseCoordinateInput('@5 1/2,1/2', { last: P(0, 0) });
+    nearPt(p?.kind === 'point' ? p.pt : P(NaN, NaN), P(5.5 * 12 * IN, 6 * IN));
+    const q = parseCoordinateInput("@3'-6 1/2\"<90", { last: P(0, 0) });
+    nearPt(q?.kind === 'point' ? q.pt : P(NaN, NaN), P(0, 42.5 * IN));
+    useStandards.setState({ units: 'in' });
+    expect(d('5 3/8')).toBeCloseTo(5.375 * IN, 9);
+  });
   it('rejects garbage and relative input without a last point', () => {
     for (const bad of ['', 'abc', '1,2,3', '1;2', '1,', '<5', '1<2<3', '@5', '1 2', '1e', '0x10']) expect(parseCoordinateInput(bad, { last })).toBeNull();
     expect(parseCoordinateInput('@1,1', { last: null })).toBeNull();

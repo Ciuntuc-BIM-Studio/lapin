@@ -5,13 +5,14 @@
  * modules/drafting/GridAxisDims.tsx), and by walls', columns' and beams' (viewport/LineTempDims.tsx, decision 733). `pt(t, out)` places a dimension: t along what it measures, `out` px off it.
  */
 
-import { useState } from 'react';
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { Vec2 } from '../platform/module';
 import { useSession } from '../engine/session';
 import { formatLength, parseLength } from '../engine/unitsStore';
 import { t } from '../i18n';
 import { usePrefs } from '../app/prefs';
 import { readableScreenDeg } from './orientation';
+import { useGripDrag } from './gripDrag';
 
 /** How far out from the wall's face (or the opening's head or side) the dimension lines run, px: the nearest wall's first, a neighbouring opening's further out. */
 export const ROW_PX = [22, 42];
@@ -34,6 +35,12 @@ export interface Shown {
   /** Only read, not typed (a wall's junction row: forum topic 509). */
   readOnly?: boolean;
   permanent?: () => void;
+  /**
+   * A padlock that keeps a distance (the shell's lines, decision 3848): drawn shut when it does, open when a click would lock it;
+   * `lockTitle` says what the click does. Without it, the padlock is the drafting dimension's *make permanent*.
+   */
+  locked?: boolean;
+  lockTitle?: string;
   /** How the value is written and read back (a length in the project's unit unless given: an angle, say). */
   format?: (v: number) => string;
   parse?: (text: string) => number | null;
@@ -42,11 +49,73 @@ export interface Shown {
   ownTitle?: string;
   /** A right click on either end's dot (decision 733: the dimension reference's menu), at the window's point clicked. */
   onMenu?: (client: Vec2) => void;
+  /**
+   * The reference end's dot dragged onto another element (forum topic 421, item 10): `over` the line it would measure to at a
+   * point (the overlay's pixels), to highlight, or null; `drop` takes it.
+   */
+  dragRef?: { over: (p: Vec2) => { a: Vec2; b: Vec2 } | null; drop: (p: Vec2) => void };
+}
+
+/** Values closer than this (m, or the unit of an angle) are unchanged. */
+const SAME = 1e-6;
+
+/**
+ * While something is being dragged (forum topic 509, post 4), the dimensions whose value the drag has not changed: they fade,
+ * so the ones it changes stand out. `before` holds each dimension's value from before the drag; one new since is not still.
+ */
+export function stillKeys(before: ReadonlyMap<string, number>, items: readonly { key: string; value: number }[]): Set<string> {
+  const out = new Set<string>();
+  for (const d of items) {
+    const v = before.get(d.key);
+    if (v != null && Math.abs(v - d.value) < SAME) out.add(d.key);
+  }
+  return out;
+}
+
+/** How far (px) a dot moves under the pointer before a press is a drag, not a click. */
+const DRAG_PX = 4;
+
+/** A window point in the coordinates of the element's own user space (the overlay's pixels). */
+function local(el: Element, x: number, y: number): Vec2 {
+  const g = el as SVGGraphicsElement, m = g.getScreenCTM?.();
+  if (!m) return { x, y };
+  const q = new DOMPoint(x, y).matrixTransform(m.inverse());
+  return { x: q.x, y: q.y };
 }
 
 /** The dimensions, their ends and values, an input for the one being typed. */
 export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
   const [editing, setEditing] = useState<{ key: string; text: string } | null>(null);
+  // A reference dot being dragged: where it is and the line it would measure to.
+  const [dragging, setDragging] = useState<{ key: string; at: Vec2; line: { a: Vec2; b: Vec2 } | null } | null>(null);
+  const dragged = useRef(false);
+  // The values before a grip drag began, so that those it leaves alone fade while it lasts (forum topic 509, post 4).
+  const moving = useGripDrag((s) => !!s.now);
+  const before = useRef<Map<string, number>>(new Map());
+  if (!moving) before.current = new Map(items.map((d) => [d.key, d.value]));
+  const still = moving ? stillKeys(before.current, items) : null;
+  const startDrag = (d: Shown, e: ReactPointerEvent<SVGGElement>) => {
+    if (!d.dragRef || e.button !== 0) return;
+    const el = e.currentTarget, x0 = e.clientX, y0 = e.clientY;
+    dragged.current = false;
+    const move = (ev: PointerEvent) => {
+      if (!dragged.current && Math.hypot(ev.clientX - x0, ev.clientY - y0) < DRAG_PX) return;
+      dragged.current = true;
+      const at = local(el, ev.clientX, ev.clientY);
+      setDragging({ key: d.key, at, line: d.dragRef!.over(at) });
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      setDragging(null);
+      if (dragged.current) d.dragRef!.drop(local(el, ev.clientX, ev.clientY));
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    e.stopPropagation();
+  };
+  // A drag ends in a click on the dot: not a cycle.
+  const click = (f?: () => void) => () => { if (dragged.current) { dragged.current = false; return; } f?.(); };
   const shown = usePrefs((p) => p.tempDimsOn);
   const arrow = usePrefs((p) => p.objectCursor) === 'arrow';
   const hit = live ? { 'data-overlay-hit': true, style: { pointerEvents: 'all' as const, cursor: arrow ? 'default' : 'pointer' } } : {};
@@ -88,10 +157,10 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
         const lock = { x: mid.x + Math.cos(rad) * (half + 9), y: mid.y + Math.sin(rad) * (half + 9) };
         const editingThis = editing?.key === d.key;
         return (
-          <g key={d.key} className={`temp-dim row${d.row}`} data-dim={d.key} {...Object.fromEntries(Object.entries(d.data).map(([k, v]) => [`data-${k}`, v]))} data-value={d.value.toFixed(4)}>
+          <g key={d.key} className={`temp-dim row${d.row}${still?.has(d.key) ? ' still' : ''}`} data-dim={d.key} data-still={still ? String(still.has(d.key)) : undefined} {...Object.fromEntries(Object.entries(d.data).map(([k, v]) => [`data-${k}`, v]))} data-value={d.value.toFixed(4)}>
             <path className="temp-dim-line" d={`${witness(d.a)}${witness(d.b)}M${pts.map((p) => `${p.x} ${p.y}`).join('L')}${tick(d.a, A)}${tick(d.b, B)}`} />
-            {live && d.cycleRef && (
-              <g {...hit} data-end="ref" onClick={d.cycleRef} onContextMenu={d.onMenu ? (e) => { e.preventDefault(); d.onMenu!({ x: e.clientX, y: e.clientY }); } : undefined}>
+            {live && (d.cycleRef || d.dragRef) && (
+              <g {...hit} data-end="ref" onClick={click(d.cycleRef)} onPointerDown={d.dragRef ? (e) => startDrag(d, e) : undefined} onContextMenu={d.onMenu ? (e) => { e.preventDefault(); d.onMenu!({ x: e.clientX, y: e.clientY }); } : undefined}>
                 <circle cx={A.x} cy={A.y} r={8} className="temp-dim-hit" /><circle cx={A.x} cy={A.y} r={3} className="temp-dim-end" />
                 <title>{d.refTitle}</title>
               </g>
@@ -102,6 +171,12 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
                 <title>{d.ownTitle ?? t('Click: measure from the opening\'s edge or its centre')}</title>
               </g>
             )}
+            {dragging?.key === d.key && (
+              <g className="temp-dim-drag" data-drag-target={dragging.line ? 'true' : 'false'}>
+                {dragging.line && <path className="temp-dim-target" d={`M${dragging.line.a.x} ${dragging.line.a.y}L${dragging.line.b.x} ${dragging.line.b.y}`} />}
+                <circle cx={dragging.at.x} cy={dragging.at.y} r={3} className="temp-dim-end" />
+              </g>
+            )}
             {!editingThis && (
               <g {...hit} data-value-hit onClick={live && !d.readOnly ? () => setEditing({ key: d.key, text: value }) : undefined}>
                 <rect x={mid.x - half} y={mid.y - 8} width={half * 2} height={16} className="temp-dim-hit" transform={`rotate(${angle} ${mid.x} ${mid.y})`} />
@@ -110,10 +185,10 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
               </g>
             )}
             {live && !editingThis && d.permanent && (
-              <g {...hit} data-lock onClick={d.permanent} transform={`translate(${lock.x} ${lock.y})`}>
+              <g {...hit} data-lock data-locked={d.locked == null ? undefined : String(d.locked)} onClick={d.permanent} transform={`translate(${lock.x} ${lock.y})`}>
                 <rect x={-7} y={-7} width={14} height={14} className="temp-dim-hit" />
-                <path className="temp-dim-lock" d="M-3.5 -0.5V-3a3.5 3.5 0 0 1 7 0V-0.5M-4.5 -0.5H4.5V5H-4.5Z" />
-                <title>{t('Make this dimension permanent')}</title>
+                <path className={`temp-dim-lock${d.locked ? ' locked' : ''}`} d={d.locked === false ? 'M-3.5 -0.5V-3a3.5 3.5 0 0 1 7 0V-2.2M-4.5 -0.5H4.5V5H-4.5Z' : 'M-3.5 -0.5V-3a3.5 3.5 0 0 1 7 0V-0.5M-4.5 -0.5H4.5V5H-4.5Z'} />
+                <title>{d.lockTitle ?? t('Make this dimension permanent')}</title>
               </g>
             )}
             {editingThis && (

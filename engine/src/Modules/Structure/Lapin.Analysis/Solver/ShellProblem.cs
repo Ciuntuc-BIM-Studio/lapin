@@ -229,7 +229,7 @@ public sealed partial class StructuralProblem
             {
                 var (a, b) = (ring[i], ring[(i + 1) % ring.Count]);
                 if (p.Held[a] == null || p.Held[b] == null) continue;
-                foreach (var x in mesh.NodesAlong(a, b)) if (Hold(x, null)) lined++;
+                foreach (var x in mesh.NodesAlong(a, b)) if (Hold(x, null)) { lined++; LineWallNodes.Add(x); }
             }
         }
 

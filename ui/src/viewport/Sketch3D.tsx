@@ -26,6 +26,7 @@ import { useCamera, type Vec3 } from './camera';
 import { useAxisDrag } from './axisDrag';
 import { frameOf } from './faceSketch';
 import { formatLength, parseLength } from './liveInput';
+import { unit } from '../engine/unitsStore';
 import { levelFrame, rayOnPlane, toPlane, toWorld, workPlaneView, type WorkFrame } from './workPlane';
 import { startCommand, useCad } from './cad/session';
 import { useDisplay } from '../app/display';
@@ -40,13 +41,15 @@ import { arrowLock, axesInPlane, holdLock, infer, segsOf, type Seg2 } from './sk
 import { ctrlPick, letterArrow } from './path3dModel';
 import { parseVcb } from './sketch/vcb';
 import { pushPullShape, type FacePick } from './sketch/sketch3d';
+import { DirectInputSwitch } from './sketch/DirectInputSwitch';
 
 type Pt = { x: number; y: number };
 
 /** SketchUp's one-letter shortcuts (View → the Studio tab's SketchUp shortcuts): the tool each starts in the 3D view. */
 /** The tool a SketchUp key starts, unless a value waits for that key (a digit, 'r' to begin a radius, a unit's letter): decision 378. */
 export function sketchupKeyFor(key: string, valueText: string | null): string | undefined {
-  if (valueText != null && valueKey(valueText, key)) return undefined;
+  // In feet and inches a mixed number's space (5 3/8) is the value's, not Select's (forum topic 547).
+  if (valueText != null && valueKey(valueText, key, unit() === 'ft-in' || unit() === 'in')) return undefined;
   return SKETCHUP_KEYS[key === ' ' ? ' ' : key.toUpperCase()];
 }
 
@@ -291,7 +294,7 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       const s0 = useDirect.getState();
       if (!s0.tool) return;
       // Before the first click: ↓ or Shift lock the face under the cursor whatever its slope, ↑ the level; again lets go (decision 1082).
-      if (!s0.pts.length && !s0.loop && s0.tool !== 'offset' && !s0.owner && !e.repeat) {
+      if (!s0.pts.length && !s0.loop && s0.tool !== 'offset' && !s0.owner && !s0.fixed && !e.repeat) {
         const want = planeKey(e.key, s0.planeLock);
         if (want !== undefined && (e.key !== 'Shift' || el === input.current || !keyIsForField(e))) {
           e.preventDefault(); e.stopPropagation();
@@ -398,8 +401,9 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       <div className="axis-drag-chip mode-chip" data-sketch3d="chip">
         <span>{TOOL_NAME[st.tool]}</span>
         {plane && <span data-no-i18n>{plane.name}</span>}
+        <DirectInputSwitch view3d />
         <span className="mode-hint">{HINT[st.tool]}</span>
-        {!st.pts.length && !st.loop && st.tool !== 'offset' && !st.owner
+        {!st.pts.length && !st.loop && st.tool !== 'offset' && !st.owner && !st.fixed
           ? <span className="mode-hint" data-sketch3d="plane-hint">{st.planeLock ? 'Plane locked: the same key again lets go' : '↓ or Shift: the face under the cursor · ↑ the level'}</span>
           : <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · ↓ along the edge · Shift holds'}</span>}
         {st.tool === 'line' && !st.pts.length && <span className="mode-hint" data-sketch3d="ctrl-hint">Ctrl+click: an edge whole, or a face's boundary</span>}
@@ -480,6 +484,11 @@ async function storeWhole(p: DirectPlane, whole: NonNullable<ReturnType<typeof c
 
 /** A shape drafted on the storey's level (its plan's drafts): the id made. */
 async function drawOnLevel(p: DirectPlane, shape: Shape): Promise<string | null> {
+  // A named plane (Direct input on a CPLANE or Pick a face plane): drafted on its own view.
+  if (p.viewId) {
+    const r = await execute('drafting.draw', { viewId: p.viewId, shape: toJson(shape) }) as { ids?: string[] } | null;
+    return r?.ids?.[0] ?? null;
+  }
   const ui = useUi.getState();
   const work = workPlaneView({ selection: null, planViewId: ui.planViewId, storeyId: p.storeyId ?? ui.storeyId ?? activeStorey()?.id ?? null }, useSession.getState().nodes);
   if (!work) { notify('Choose a storey to sketch on its level.'); return null; }

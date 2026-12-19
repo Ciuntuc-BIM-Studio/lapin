@@ -9,8 +9,9 @@
 import { parseDecimal } from '../../shell/parseDecimal';
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, FlipHorizontal2, FlipVertical2, Folder, FolderPlus, Image as ImageIcon, Plus, RotateCw, Trash2 } from 'lucide-react';
-import { notify, useUi } from '../../app/store';
+import { leaveView, notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
+import { importLogo } from '../../engine/files';
 import { hasModule } from '../../platform/brand';
 import { ANNOTATE_TOOLS, MODIFY_TOOLS, registerBoard, rememberReturn, SKETCH_TOOLS, takeReturn, type Board } from '../../viewport/sketch/board';
 import { pensToSvg } from './documents/docModel';
@@ -38,7 +39,7 @@ function open(viewId: string, dialog: string) {
 function leave(viewId: string) {
   libraryOf.delete(viewId);
   const back = takeReturn(viewId) ?? { view: 'plan', drawingViewId: null };
-  useUi.setState({ ...back, selected: [], selection: null } as Partial<ReturnType<typeof useUi.getState>>);
+  leaveView(viewId, back as Partial<ReturnType<typeof useUi.getState>>);
 }
 
 /** A command whose refusal the user reads; the board stays when it refuses. */
@@ -304,7 +305,7 @@ function TitleBlockPanel({ board }: { board: Board }) {
           <option value="none">None</option>
         </select>
       </label>
-      <button type="button" className="btn small" data-field="tbb-image" onClick={() => useUi.setState({ dialog: 'importTrace' })}><ImageIcon size={12} />Logo or image…</button>
+      <button type="button" className="btn small" data-field="tbb-image" onClick={() => void importLogo(viewId, Math.min(0.03, t.w / 4000)).then((id) => { if (id) { useUi.setState({ selected: [id], selection: id }); notify('Logo placed: drag it into position, then Finish sketch.'); } }).catch((e) => notify(e instanceof Error ? e.message : String(e)))}><ImageIcon size={12} />Logo or image…</button>
       <h4 className="eyebrow">Fields</h4>
       <p className="muted small">Click a field to copy it, then paste it into a text (TEXT). Each sheet fills it with its own value.</p>
       <div className="board-fields" data-field="tbb-fields">

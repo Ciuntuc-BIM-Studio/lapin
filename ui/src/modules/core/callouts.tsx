@@ -21,6 +21,7 @@ import { pt } from '../../viewport/gripKit';
 import { turnOfView } from './ViewCrop';
 import { registerDraftMenu } from '../../viewport/draftMenu';
 import { openCallout } from '../../viewport/openView';
+import { isDraftingView } from '../../shell/browserSets';
 import { FrameLineFields, useInheritedFrame } from './frameLine';
 import { ownFrameLine, ownPatch } from './frameLineModel';
 
@@ -94,9 +95,9 @@ export const calloutPolygonTool: ToolDef = {
   options: CalloutOptions,
 };
 
-/** The views a callout may refer to: every plan, section, elevation and reference plane's view but the one drawn on. */
+/** The views a callout may refer to: every plan, section, elevation, reference plane's view and drafting view (not a reference) but the one drawn on. */
 export function referableViews(nodes: Map<string, NodeDto>, hostId: string | null): { id: string; name: string; kind: string }[] {
-  return [...nodes.values()].filter((n) => n.type === 'LapinView' && n.id !== hostId && ['plan', 'section', 'elevation', 'plane'].includes(String(n.props.kind ?? 'plan')))
+  return [...nodes.values()].filter((n) => n.type === 'LapinView' && n.id !== hostId && (['plan', 'section', 'elevation', 'plane'].includes(String(n.props.kind ?? 'plan')) || isDraftingView(n)))
     .map((v) => ({ id: v.id, name: v.name ?? '', kind: String(v.props.kind ?? 'plan') }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

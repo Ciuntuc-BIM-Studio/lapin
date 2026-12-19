@@ -258,4 +258,43 @@ public class StairPlanCutTests
         Assert.Null(StairSpec.From(f.Model.Get(type)!.Attrs["spec"])!.LowerFlight);
         Assert.Throws<CommandException>(() => f.Run("architecture.setStairLowerFlight", new JsonObject { ["style"] = "dotted" }));
     }
+    /// <summary>
+    /// Forum topic 501 (post #5): the "UP" at the foot of the arrow and the "DN" an upper plan writes followed no language. They are
+    /// now written in the project's drawing language (the drafting standards' <c>drawingLang</c>, English by default), every
+    /// drawing language with its words, and a type may write words of its own instead (a local notation).
+    /// </summary>
+    [Fact]
+    public void Up_and_down_are_written_in_the_drawing_language_or_the_type_s_own_words()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var upper = (string)f.Run("storey.create", new JsonObject { ["name"] = "Level 1", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        string UpperPens() => ((JsonObject)f.Session.Query("view.drawing", new JsonObject { ["storeyId"] = upper })!)["pens"]!.ToJsonString();
+        var id = Place(f, StairSpec.Default() with { Symbols = new StairPlanSymbols(Up: true) });
+
+        // English by default, as before.
+        Assert.Contains("\"UP\"", Pens(f));
+        Assert.Contains("\"DN\"", UpperPens());
+
+        // Spanish drawings: SUBE and BAJA.
+        f.Run("standards.options", new JsonObject { ["drawingLang"] = "es" });
+        Assert.Contains("\"SUBE\"", Pens(f));
+        Assert.DoesNotContain("\"UP\"", Pens(f));
+        Assert.Contains("\"BAJA\"", UpperPens());
+        Assert.DoesNotContain("\"DN\"", UpperPens());
+
+        // Every drawing language has both words.
+        foreach (var lang in DrawingWords.Languages.Where(l => l != "en"))
+        {
+            Assert.NotEqual("UP", DrawingWords.Of("UP", lang));
+            Assert.NotEqual("DN", DrawingWords.Of("DN", lang));
+        }
+
+        // The type's own words win over the language's.
+        var type = f.Model.RelatingOf(id, IfcClass.RelDefinesByType)!.Id;
+        var own = StairSpec.Default() with { Symbols = new StairPlanSymbols(Up: true, UpText: "SUBIR", DownText: "BAJAR") };
+        f.Run("architecture.updateStairType", new JsonObject { ["id"] = type, ["spec"] = own.ToJson() });
+        Assert.Contains("\"SUBIR\"", Pens(f));
+        Assert.Contains("\"BAJAR\"", UpperPens());
+        Assert.DoesNotContain("\"BAJA\"", UpperPens());
+    }
 }

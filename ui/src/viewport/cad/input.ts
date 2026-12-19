@@ -8,7 +8,7 @@
  */
 
 import type { Vec2 } from '../../platform/module';
-import { parseImperial, unit } from '../../engine/unitsStore';
+import { parseLength, unit } from '../../engine/unitsStore';
 import { fromFrame, isIdentity, toFrame, type Frame } from '../../app/frame';
 
 export type Parsed = { kind: 'point'; pt: Vec2 } | { kind: 'distance'; d: number };
@@ -42,15 +42,23 @@ function parseInPlan(text: string, last: Vec2 | null): Parsed | null {
     if (!t) return { kind: 'point', pt: { ...o.last } };
   }
   const base = rel && o.last ? o.last : { x: 0, y: 0 };
-  // Feet and inches (3'6", 42"): a distance, or x,y of them; in an imperial project a bare number is feet.
-  const imperial = /['"″′]/.test(t);
+  // Feet and inches (3'6", 42", 3'-4 1/2") or a fraction in an imperial project (5 3/8, 1/2; forum topic 547): a distance,
+  // x,y of them, or d<deg; in an imperial project a bare number is feet (inches in a project in inches).
   const feet = unit() === 'ft-in' || unit() === 'in';
+  const imperial = /['"″′]/.test(t) || (feet && t.includes('/'));
   const metric = unit() === 'mm' ? 0.001 : unit() === 'cm' ? 0.01 : 1;
-  const len = (s: string): number | null => (imperial ? parseImperial(s) : feet ? Number(s) * (unit() === 'in' ? 0.0254 : 0.3048) : Number(s) * metric);
+  const len = (s: string): number | null => (feet ? parseLength(s) : Number(s) * metric);
   if (imperial) {
+    const polar = t.split('<');
+    if (polar.length === 2) {
+      const d = parseLength(polar[0]), deg = polar[1].trim();
+      if (d == null || !BARE.test(deg)) return null;
+      const a = (Number(deg) * Math.PI) / 180;
+      return { kind: 'point', pt: { x: base.x + d * Math.cos(a), y: base.y + d * Math.sin(a) } };
+    }
     const parts = t.split(',');
-    if (parts.length === 2) { const x = parseImperial(parts[0]), y = parseImperial(parts[1]); return x != null && y != null ? { kind: 'point', pt: { x: base.x + x, y: base.y + y } } : null; }
-    const d = parseImperial(t);
+    if (parts.length === 2) { const x = parseLength(parts[0]), y = parseLength(parts[1]); return x != null && y != null ? { kind: 'point', pt: { x: base.x + x, y: base.y + y } } : null; }
+    const d = parts.length === 1 && polar.length === 1 ? parseLength(t) : null;
     return d != null && !rel ? { kind: 'distance', d } : null;
   }
   let m = CART.exec(t);

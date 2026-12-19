@@ -129,11 +129,15 @@ The rest of the model fades and cannot be selected, but you can snap to it; **Sh
 | Tool | What it does |
 |---|---|
 | **Sketch** | A sketch on a plane of the part's origin, with an optional offset (a length or `=formula`). |
-| **Extrude**, **Revolve**, **Sweep**, **Loft** | A body from a sketch: along a depth (or both ways), around an axis by an angle, along a path sketch, or through several sketches. Each has **Operation**: **New**, **Join** (unite it with the body before it, or the one you choose) or **Cut** (take it away from them). **Holes from inner outlines** turns every closed outline inside the body's own into a hole, also one drawn later. A body may have its own **Material**. |
+| **Extrude**, **Revolve**, **Sweep**, **Loft** | A body from a sketch: along a depth (or both ways), around an axis by an angle, along a path sketch, or through several sketches. Each has **Operation**: **New**, **Join** (unite it with the body before it, or the one you choose), **Cut** (take it away from them) or **Intersect** (keep only what it shares with it). **Holes from inner outlines** turns every closed outline inside the body's own into a hole, also one drawn later. A body may have its own **Material**. |
 | **Fillet**, **Chamfer**, **Push/Pull**, **Shell**, **Mirror**, **Array** | Studio's 3D tools. In the Parts editor what they make is a **step of the part**, so every object of the part has it and it follows the parameters. |
 | **Panel from face**, **Vertical panel**, **Horizontal panel**, **Frontal panel** | Panels made from the faces of the driving body: see [Panels from a driving body](#panels-from-a-driving-body). |
 
 Depth, angle and offsets accept a value in the project's unit or a formula of the parameters.
+
+**The same commands as in the model.** EXTRUDE, REVOLVE, SWEEP and LOFT, typed or from the Studio tab, ask in the Parts editor what they ask in the model, and make a body of the part. Open a sketch of the part, draw the closed profile, and run the command: pick the profile, then type the depth (or pick the axis, the path, the other sketches). The sketch is finished for you and the body added, in one undo step. With no sketch open, the command asks for one of the part's sketches by its name (**S1**, **S2**…). Type **NEW**, **J** (**Join**), **CUT** or **INT** (**Intersect**) at any prompt to choose the operation; it starts as New. A revolution may turn about the sketch's own **U** or **V** axis, a sweep run along another sketch of the part, and a loft go through the part's other sketches in order. The Booleans do the same to the part's bodies: click a body in the 3D view, then **SUBTRACT**, **UNION** or **INTERSECT** (or **BooleanDifference**, **BooleanUnion**, **BooleanIntersection**) makes it cut, join or intersect the body before it, as a solid does in the model. A body is the same size whichever way it was made.
+
+![The Parts editor: a profile drawn on the part's sketch, EXTRUDE on the command line with its New/Join/Cut/Intersect keywords](shots/parts-editor-commands.webp)
 
 ### The browser
 
@@ -313,6 +317,17 @@ A part can hold **native elements**: walls, slabs, furniture, MEP equipment and 
 **In IFC.** The elements are written as their own classes (an IfcWall stays an IfcWall). Each is a part of the placed part through an aggregation relation (`IfcRelAggregates`), and a part of elements only is written as an `IfcElementAssembly`. Quantities are counted once, on the elements, not again on the part.
 
 **Limits.** Joins to walls outside the part are not kept when the part is rebuilt. An element that came from a file, a Studio solid, an opening of a wall (choose its wall, which brings it) or a placed part cannot be added.
+
+## Sculptural modelling & CNC output
+
+The **Parts editor** includes a **Sculptural & CNC** tool group for ornamental and CNC-ready parts:
+
+- **Braid**: generates multi-strand twisted ropes, flat braids, or tubular basket weaves along any 3D curve or sketch, with formula-driven pitch, amplitude, profile and hand (S/Z).
+- **Carve**: sweeps a V-bit, ball-nose, flat endmill or gouge profile with variable depth (smooth ramp-in / ramp-out) to carve flutes and ornaments, plus optional 2.5D CNC dogbone/T-bone corner reliefs on extruded sketches.
+- **Relief**: turns any PNG heightmap (8-bit or 16-bit) into a watertight planar or cylindrical bas-relief with border fade and smoothing. When a depth-map extension is installed (`@lapin/sdk` `addDepthProvider`), a **Generate depth map** button turns a photograph into a heightmap locally.
+- **Deform** (`Bend`, `Twist`, `Taper`) and **Flow** (`Flow along curve`): deform or wrap any sculptural body along a curve while preserving watertightness.
+- **Trace**: traces closed contours from a reference PNG directly into an editable part sketch.
+- **CNC**: checks 3-axis vertical (`-Z`) undercuts, tight internal corners, thin walls and stock waste; exports binary **STL**, **3MF** (millimetres, Z-up, G54 origin) and **16-bit PNG heightmaps**; splits oversized parts into bed-sized **tiles with alignment pin holes**; or **slices** a solid into 2.5D sheet layers as a nested **DXF**.
 
 ## Where to go next
 

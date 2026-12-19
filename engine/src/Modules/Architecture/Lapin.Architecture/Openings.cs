@@ -315,6 +315,49 @@ public static class Openings
         }
     }
 
+    /// <summary>
+    /// The ends and length of walls drawn in Lapin (not recognised from a file: <see cref="PlacesOnRecognised"/> keeps those), taken
+    /// before an edit that may move their ends, for <see cref="KeepFromEnds"/> (GitHub #256).
+    /// </summary>
+    public static List<(string Wall, Vec2 Start, Vec2 End, double Length)> DrawnEnds(IModelView m, IEnumerable<string> wallIds)
+    {
+        var o = new List<(string, Vec2, Vec2, double)>();
+        foreach (var id in wallIds.Distinct())
+            if (m.Get(id) is { Class: IfcClass.Wall } w && w.Attrs["imported"] == null && Of(m, id).Any())
+                o.Add((id, Walls.Start(w), Walls.End(w), PathCurve.Of(w).Length));
+        return o;
+    }
+
+    /// <summary>Whether a wall of <see cref="DrawnEnds"/> moved its start alone (the end where it was), as it is in <paramref name="m"/> now.</summary>
+    public static bool StartAloneMoved(Entity wall, Vec2 start, Vec2 end) =>
+        (Walls.End(wall) - end).Length <= 1e-9 && (Walls.Start(wall) - start).Length > 1e-9;
+
+    /// <summary>
+    /// GitHub #256: an opening is stored by its distance from its wall's start, so a wall whose start alone moved (its start grip
+    /// dragged, or a joined neighbour's end that drags it) carried its openings with the start, while its end dragged left them
+    /// where they stood: the same wall behaving by the way it was drawn. A wall whose start moved and whose end stayed now keeps its
+    /// openings as far from that end as they were (for a wall stretched along itself, where they stand in plan), as dragging the
+    /// end keeps them as far from the start. A wall moved by both ends takes its openings with it. Refused where one would no longer fit.
+    /// </summary>
+    public static void KeepFromEnds(IEdit edit, IEnumerable<(string Wall, Vec2 Start, Vec2 End, double Length)> before)
+    {
+        foreach (var (wallId, start, end, length) in before)
+        {
+            if (edit.Model.Get(wallId) is not { } w || !StartAloneMoved(w, start, end)) continue;
+            var delta = PathCurve.Of(w).Length - length;
+            if (Math.Abs(delta) < 1e-12) continue;
+            // All moved first, then each checked against the others where they now are (moved one by one, two close
+            // openings would seem to run into each other on the way).
+            foreach (var opening in Of(edit.Model, wallId).ToList())
+            {
+                var attrs = opening.CloneAttrs();
+                attrs["along"] = Math.Round(opening.Num("along") + delta, 9);
+                edit.Replace(opening.With(attrs: attrs));
+            }
+            foreach (var p in PlacedOn(edit.Model, wallId)) CheckFits(edit.Model, w, p.Along, p.Sill, p.Width, p.Height, p.Opening.Id);
+        }
+    }
+
     /// <summary>Where a point falls along the wall's axis, metres from its start.</summary>
     public static double AlongOf(Entity wall, Vec2 p)
     {
@@ -654,6 +697,8 @@ public static class Openings
     {
         var f = FrameOf(m, wall, p.Along);
         if (PathCurve.Of(wall) is { IsArc: true } c) return ArcCutter(c, f.Base, f.YMin, f.YMax, p);
+        // Through the layers past the faces too (decision 3868), so IFC's void cuts them as the body is cut.
+        if (WallFaceExtents.Reach(wall, m) is var (lo, hi) && lo + hi > 1e-9) f = f with { YMin = f.YMin - lo, YMax = f.YMax + hi };
         // A leaning wall's hole leans with it (plan-wall-lean-taper, L1), as its body is cut.
         return WallLean.Leaned(m, wall, Cutter(f, p));
     }

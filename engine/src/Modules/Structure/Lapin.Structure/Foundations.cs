@@ -200,6 +200,17 @@ public static class StripFootings
         return new JoinWall(s, e, core.From, core.To);
     }
 
+    /// <summary>
+    /// The base of a strip footing as its checks read it (EN 1992-1-1 9.8.2): the footing's width and height, the stem's core
+    /// thickness and the stem's height; null for a footing of a profile, whose base is not a rectangle.
+    /// </summary>
+    public static (double Width, double Height, double Core, double Stem)? Base(Entity footing, IModelView m)
+    {
+        if (Place.TypeOf(m, footing.Id) is not { } type || !IsStrip(type) || ProfileFrame(footing, m) != null) return null;
+        var core = CoreFrame(footing, m);
+        return (type.Num("footingWidth", 0.6), type.Num("footingHeight", 0.4), core is { } c ? c.YMax - c.YMin : 0, type.Num("stemHeight", 1.4));
+    }
+
     /// <summary>The footing as its joins cut it: centred on the axis, its own width.</summary>
     static JoinWall? FootingFrame(Entity footing, IModelView m)
     {

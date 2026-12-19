@@ -51,11 +51,12 @@ export const formatLengths = (ms: readonly number[], u?: Unit) => ms.map((m) => 
 
 /**
  * Lengths typed in one field, in the project's unit or their own: separated by
- * semicolons, or by spaces when no imperial mark is typed. Empty pieces are
- * skipped (a trailing separator adds nothing); null when one does not read.
+ * semicolons, or by spaces when no imperial mark is typed (a space before a
+ * fraction joins it to its whole number: 5 3/8, forum topic 547). Empty pieces
+ * are skipped (a trailing separator adds nothing); null when one does not read.
  */
 export function parseLengths(text: string, u?: Unit): number[] | null {
-  const pieces = text.split(';').flatMap((p) => (/['"″′]/.test(p) ? [p] : p.split(/\s+/))).map((p) => p.trim()).filter(Boolean);
+  const pieces = text.split(';').flatMap((p) => (/['"″′]/.test(p) ? [p] : p.split(/\s+(?=\S)(?!\d+\/\d)/))).map((p) => p.trim()).filter(Boolean);
   const out: number[] = [];
   for (const p of pieces) {
     const v = parseLength(p, u);

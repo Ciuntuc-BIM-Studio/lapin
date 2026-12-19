@@ -111,6 +111,8 @@ public static class MeshFormats
         new("usda", "USDA", ["usda"], false, MeshOptions.Edges, true),
         new("dae", "COLLADA", ["dae"], false, MeshOptions.Edges, true),
         new("obj", "OBJ + MTL", ["zip"], true, MeshOptions.Textures, true),
+        new("stl", "STL (CNC / 3D print)", ["stl"], true, MeshOptions.None, true),
+        new("3mf", "3MF (CNC / 3D print)", ["3mf"], true, MeshOptions.None, true),
         new("frag", "Fragments", ["frag"], true, MeshOptions.None, true),
         new("bos", "BIM Open Schema", ["bos"], true, MeshOptions.None, true),
     ];

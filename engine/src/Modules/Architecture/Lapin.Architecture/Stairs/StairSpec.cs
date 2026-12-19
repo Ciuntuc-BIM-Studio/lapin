@@ -97,8 +97,12 @@ public sealed record StairRailing(string Sides, double Height, double BarSize, d
 /// stair entire), <see cref="Break"/> "zigzag" or "double" (<see cref="StairPlan"/>).
 /// <para><see cref="NumbersAboveCut"/> (in-app report #219, decision 1050): false numbers only the steps under the cut, the part over
 /// it drawn but not numbered; true (the default) numbers them all. Over the cut and not drawn ("hidden"), they are never numbered.</para>
+/// <para><see cref="UpText"/> and <see cref="DownText"/> (forum topic 501, post #5): the words by the arrow, "UP" at its foot and "DN" where a
+/// plan of the storey above sees it go down; null (the default), the project's drawing language's (<c>DrawingWords</c>: SUBE and BAJA in
+/// Spanish), a word of the type's own a local notation that wins.</para>
 /// </summary>
-public sealed record StairPlanSymbols(bool Numbers = false, bool Label = false, bool Up = true, string AboveCut = "dashed", string Break = "zigzag", bool NumbersAboveCut = true);
+public sealed record StairPlanSymbols(bool Numbers = false, bool Label = false, bool Up = true, string AboveCut = "dashed", string Break = "zigzag", bool NumbersAboveCut = true,
+    string? UpText = null, string? DownText = null);
 
 /// <summary>
 /// A stair type as the configurator edits it: the shape (a straight run, a

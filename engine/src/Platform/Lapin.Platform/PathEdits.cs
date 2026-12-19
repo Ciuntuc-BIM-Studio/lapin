@@ -82,6 +82,11 @@ public static class PathEdits
         r.Command("element.trimExtend", "Trim or extend element", (ctx, a) => TrimExtend(ctx, a));
         // {id, side: [x, y], distance | through: true, from?: axis | face} → {id}.
         r.Command("element.offset", "Offset element", (ctx, a) => Offset(ctx, a));
+        // Continue path (forum topic 421, item 7): {id, end: "start" | "end", points: [[x, y]…] drawn outwards from that end,
+        // rises?: [one per new segment, left positive]} → {id}. Railings, MEP runs, paths and roads (IPolylinePieces).
+        r.Command("element.continue", "Continue path", (ctx, a) =>
+            Polyline(ctx, a) is { } poly ? PolylineEdits.Continue(ctx, a, poly.Item1, poly.Item2)
+            : throw new CommandException(ctx.Model.Get((string?)a["id"] ?? "") is { } e ? $"„{e.Name}” is not drawn along a polyline: draw on from its end with its own tool." : "The element is not in the project."));
     }
 
     // ─── The axis ─────────────────────────────────────────────────────────────

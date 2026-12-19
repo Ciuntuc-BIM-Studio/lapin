@@ -579,10 +579,13 @@ public static class Sheets
     }
 
     public static byte[] Pdf(IQueryContext q, IEnumerable<Entity> sheets, Issuing? issuing = null) =>
-        PdfWriter.Write(sheets.Select(s => Compose(q, s, null, issuing)).ToList(), ImageOf(q));
+        PdfWriter.Write(sheets.Select(s => Compose(q, s, null, issuing)).ToList(), ImageOf(q), svg: SvgOf(q));
 
     /// <summary>A picture's file by its id, as the PDF writer asks for it (the project's images).</summary>
     public static Func<string, byte[]?> ImageOf(IQueryContext q) => id => q.Model.Get(id) is { Class: Images.Class } image ? Images.Bytes(image) : null;
+
+    /// <summary>A picture's SVG by its image id, for the PDF and the DXF to draw as vectors (decision 3875); null for a raster.</summary>
+    public static Func<string, string?> SvgOf(IQueryContext q) => id => q.Model.Get(id) is { Class: Images.Class } image ? Images.SvgOf(image) : null;
 
     /// <param name="profile">A DXF export profile's id (forum topic 361, decision 1512); null: the classic DXF.</param>
     public static byte[] Dxf(IQueryContext q, Entity sheet, Issuing? issuing = null, string? profile = null)
@@ -590,6 +593,8 @@ public static class Sheets
         var chosen = DxfExports.Find(q.Model, profile);
         PaperPage page;
         using (DxfExports.Scope(chosen?.Profile)) page = Compose(q, sheet, null, issuing);
+        // A vector logo (decision 3875) as polylines and solid hatches: DXF holds no pictures.
+        page = Lapin.Drawing.Svg.SvgPens.Expand(page, SvgOf(q)).Page;
         var comment = $"Lapin · {sheet.Str("number")} {sheet.Name}" + (chosen is { } c ? DxfExports.Comment(c.Profile, c.Map) : "");
         return DxfWriter.Page(page, comment, options: chosen is { } o ? DxfExports.Options(q.Model, o.Profile, o.Map, q.Services) : null);
     }

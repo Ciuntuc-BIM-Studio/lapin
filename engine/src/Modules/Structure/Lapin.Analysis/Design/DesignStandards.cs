@@ -24,6 +24,15 @@ public static class DesignStandards
 
     public static readonly DesignStandard Ec2Standard = new(Ec2, "concrete", "SR EN 1992-1-1", "EN 1992-1-1:2004 with the project's NDP profile",
         "beams, columns, slabs and walls (docs/plan-fem.md §12.3)", "");
+    /// <summary>
+    /// EN 1992-1-1 under Spain's <c>es</c> NDP profile (<see cref="ConcreteNdpAnnexes.Spain"/>): the run names the Código Estructural,
+    /// whose Anejo 19 the profile's values are, not SR EN 1992-1-1. Same key: the project's standard is still the Eurocode.
+    /// </summary>
+    public static readonly DesignStandard Ec2SpainStandard = Ec2Standard with
+    {
+        Label = "Código Estructural, Anejo 19",
+        Edition = "Código Estructural (Real Decreto 470/2021), Anejo 19: EN 1992-1-1:2004 with Spain's NDPs, as the Ministry's application guide (2025) prints them",
+    };
     public static readonly DesignStandard Aci318Standard = new(Aci318, "concrete", "ACI CODE-318-25", "ACI CODE-318-25 (SI)",
         "beams: flexure (22.2, 21.2.2, 9.3.3.1, 9.6.1), shear (22.5, 9.6.3, 9.7.6.2.2), the torsion threshold (22.7.4.1), the minimum depth (Table 9.3.1.1); the bars and stirrups modelled against those required",
         "columns, slabs (flexure, one-way shear, punching), walls, torsion design past the threshold (22.7.6), development and splices, crack control (24.3), deflections by calculation (24.2), seismic detailing (Chapter 18)");
@@ -41,6 +50,13 @@ public static class DesignStandards
 
     /// <summary>The project's concrete standard (EC2 when it names none).</summary>
     public static DesignStandard ConcreteOf(JsonObject? project) => Of(DesignSettings.Choice(project, ConcreteKey, Concrete));
+
+    /// <summary>The project's concrete standard as the run names it: the Eurocode under Spain's profile is the Código Estructural.</summary>
+    public static DesignStandard ConcreteOf(JsonObject? project, ConcreteNdp ndp)
+    {
+        var s = ConcreteOf(project);
+        return s.Key == Ec2 && ndp.Name == ConcreteNdpAnnexes.SpainName ? Ec2SpainStandard : s;
+    }
 
     /// <summary>The project's steel standard (EC3 when it names none).</summary>
     public static DesignStandard SteelOf(JsonObject? project) => Of(DesignSettings.Choice(project, SteelKey, Steel));

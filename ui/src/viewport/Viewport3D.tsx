@@ -5,7 +5,7 @@
  */
 
 import { setMenuPick } from './menuPick';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { partLook, useLooks, type Look } from '../platform/looks';
 import { setSunlight, useSunlight } from '../platform/sunlight';
@@ -17,7 +17,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js';
-import { Aperture, Focus, Lightbulb, Maximize, X } from 'lucide-react';
+import { Aperture, Lightbulb, X } from 'lucide-react';
 import { openContextOrQuad } from '../shell/quad';
 import { selectionItems, temporaryItems } from '../shell/selectionMenu';
 import { viewSheetItems } from '../shell/browserFind';
@@ -27,6 +27,7 @@ import { num, storeys as storeysOf } from '../engine/model';
 import { chipText, cutZ, settingOf } from './storeys3d';
 import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
+import { JointLayer, revealedJoints, withJoints, type JointSource } from './joints3d';
 import { setTool, useUi } from '../app/store';
 import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, type CycleSource } from './pickCycle';
 import { isPlatformItem, platformFace, PLATFORM_LINE_LIFT } from './platformPick';
@@ -41,7 +42,7 @@ import { findTool, overlays3d, subSelectionTag } from '../platform/modules';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { completeTool } from './tools';
 import { boxUv, boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
-import { lookOf } from './look';
+import { edgesShown, lookOf } from './look';
 import { xrayLooks } from './xray';
 import { glassThrough, reflections, standardMaterial } from './materialLook';
 import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
@@ -70,6 +71,8 @@ import { giActive, giBudget } from './roomLight';
 import { RoomLight } from './roomLight3d';
 import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
+import { ViewZoom } from './ViewZoom';
+import { DisplayMenu3D } from './DisplayMenu3D';
 import { ndcRect, startZoomArea, stopZoomArea, useZoomArea, zoomToArea, ZOOM_AREA_CLICK } from './zoomArea';
 import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose, type Vec3 } from './camera';
 import { applyTwoPoint, clearTwoPoint } from './twoPoint';
@@ -180,9 +183,9 @@ function groundGrid(theme: keyof typeof GRID, z: number, step = 1, ucs: { x: num
 }
 
 /** A surface's meshes in its material (its own image, or its texture tinted by its colour, per face when they differ) added to `group`. */
-function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false) {
+function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false, uv?: Float32Array | null) {
   // A copy's geometries (decision 2407) are its mesh's, made once and shared by every copy (copies3d.ts); an element's own, its own.
-  const geometryFor = (key: string, make: () => THREE.BufferGeometry) => (shared ? sharedGeometry(positions, `${key}|${indices.length}|${grain ? Array.from(grain).join(',') : ''}`, make) : make());
+  const geometryFor = (key: string, make: () => THREE.BufferGeometry) => (shared ? sharedGeometry(positions, `${key}|${indices.length}|${grain ? Array.from(grain).join(',') : ''}${uv ? '|uv' : ''}`, make) : make());
   const nodes = useSession.getState().nodes;
   {
     if (positions.length) {
@@ -255,7 +258,7 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
           if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
           else g.computeVertexNormals();
           g.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer, indices.byteOffset, indices.length), 1));
-          boxUvSized(g, own.width, own.height, lk.textureRotation, grain, up);
+          boxUvSized(g, own.width, own.height, lk.textureRotation, grain, up, uv);
           return g;
         });
         const mesh = new THREE.Mesh(g, withRelief(standardMaterial(0xffffff, imageTexture(own), lk), relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength));
@@ -280,8 +283,8 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
           else g.computeVertexNormals();
           g.setIndex(new THREE.BufferAttribute(idx, 1));
           // A board's grain, when set (decision 1573): the texture along it.
-          if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain);
-          else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain, up); }
+          if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain, uv);
+          else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain, up, uv); }
           return g;
         });
         const base = standardMaterial(kind ? 0xffffff : new THREE.Color(color), kind ? textureFor(kind, color) : null, lk);
@@ -333,9 +336,10 @@ function meshOf(item: RenderItem): THREE.Group {
   // A part's edges drawn by each of its copies (a model solid's: copyArrays) go to the GPU once.
   const edgeGeometries = new Map<Float32Array, THREE.BufferGeometry>();
   const edgesOf = (edges: Float32Array) => { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.BufferAttribute(edges, 3)); return e; };
-  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null, shared = !!copy) => {
-    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, shared);
-    if (edges.length) {
+  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null, shared = !!copy, uv?: Float32Array | null) => {
+    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, shared, uv);
+    // A wholly transparent material's faces are not seen, nor their edges (GitHub issue #238).
+    if (edges.length && edgesShown(material ? useSession.getState().nodes.get(material) : undefined)) {
       // A copy's edges are its mesh's, shared; those the seams trimmed (decision 2431) its own, freed with it.
       let e = shared && !copy?.ownEdges.has(edges) ? sharedGeometry(edges, 'edges', () => edgesOf(edges)) : edgeGeometries.get(edges);
       if (!e) { e = edgesOf(edges); edgeGeometries.set(edges, e); }
@@ -371,7 +375,7 @@ function meshOf(item: RenderItem): THREE.Group {
     const sg = shared && soft ? sharedGeometry(soft, 'silhouettes', () => silhouetteGeometry(soft)!) : silhouetteGeometry(soft);
     // A reference draws its mesh's finest level alone: its copies are instanced by the merged drawing, which draws the finest only
     // (a bridge's 14,000 bars made 38,000 levels of objects the window never drew); one drawn as itself (lit, settling) is a few bars.
-    if (!d.lods?.length || src) { add(into, d.positions, d.normals, d.indices, d.edges, p.color, p.material, p.grain, sg, shared); continue; }
+    if (!d.lods?.length || src) { add(into, d.positions, d.normals, d.indices, d.edges, p.color, p.material, p.grain, sg, shared, d.uv); continue; }
     const levels = [d, ...d.lods.map((l) => copyArrays(l, d.edges))].map((m, k) => {
       const g = new THREE.Group();
       g.visible = k === 0;
@@ -813,9 +817,14 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
   /** The clipping planes: a section's shown in 3D, and the cut above the storeys shown; the renderer takes both. */
   const sectionClip = useRef<THREE.Plane[]>([]);
   const storeyClip = useRef<THREE.Plane[]>([]);
+  /** The joints the seams took away, drawn again where their neighbours are hidden (joints3d.ts, GitHub #263). */
+  const joints = useRef<JointLayer | null>(null);
+  const jointsDirty = useRef<() => void>(() => undefined);
   const applyClip = () => {
     const all = [...sectionClip.current, ...storeyClip.current];
     if (rendererRef.current) rendererRef.current.clippingPlanes = all;
+    // A neighbour the cut takes away wholly is hidden too.
+    jointsDirty.current();
     traceDirty.current();
     useClip3d.setState({ planes: all.map((p) => ({ normal: [p.normal.x, p.normal.y, p.normal.z], constant: p.constant })) });
   };
@@ -1419,6 +1428,9 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     const layer = new InstanceLayer(EDGES);
     s.add(layer.group);
     instances.current = layer;
+    const jointLayer = new JointLayer(EDGES);
+    s.add(jointLayer.lines);
+    joints.current = jointLayer;
     // The elements drawn merged (forum topic 391, decision 1206): a tower's tens of thousands of draws become a few hundred.
     // Merged on the page by default: measured on the tower, the merge's arithmetic is a tenth of its cost (the rest, gathering the
     // elements' state and making the batches, stays on the page), and sending the parts to a worker costs more than it saves.
@@ -3262,11 +3274,52 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     flatTextures(s, renderProfile === 'diagram');
     // The merged drawing follows: elements added or rebuilt merged a moment later, the others compared on the next frame.
     merged.current?.sync(live);
+    jointsDirty.current();
     boxDirty.current();
     traceDirty.current();
     invalidate.current();
     lastStyle.current = { deps, shown, selected, seen };
   }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion, cuttersShown]);
+  // The joints the seams took away (GitHub #263, decision 3916): drawn again where every neighbour that took one is hidden (a
+  // storey left out, a look, the cut taking it away wholly), so a wall over a hidden storey has its bottom edge, as the drawings.
+  // One small line set of their own, worked out when the elements, their looks or the cut change: the merged batches stay as they are.
+  const jointItems = useMemo(() => withJoints(render), [render]);
+  jointsDirty.current = () => {
+    const layer = joints.current;
+    if (!layer) return;
+    const t0 = performance.now();
+    const live = items.current;
+    const looksNow = useLooks.getState().looks;
+    const planes = rendererRef.current?.clippingPlanes ?? [];
+    const known = new Map<string, boolean>();
+    const hidden = (id: string): boolean => {
+      let h = known.get(id);
+      if (h === undefined) {
+        const e = live.get(id);
+        // Not drawn as an element: hidden by its look, or gone.
+        h = e ? !e.object.visible || clipped(e.item, planes) : !render.has(id) || !!looksNow[id]?.hidden;
+        known.set(id, h);
+      }
+      return h;
+    };
+    const sources: JointSource[] = [];
+    for (const whole of jointItems) {
+      if (!live.has(whole.nodeId) || hidden(whole.nodeId)) continue;
+      const parts = isCopy(whole) ? meshes.get(whole.instance!.mesh)?.parts : whole.parts;
+      const partLooks = looksNow[whole.nodeId]?.parts;
+      sources.push({
+        joints: whole.joints!,
+        shown: true,
+        partShown: (i) => {
+          const p = parts?.[i];
+          if (!p || (layers !== 'all' && p.hiddenBy?.includes(layers))) return false;
+          return !(p.key && partLooks && partLook(partLooks, p.key)?.hidden);
+        },
+      });
+    }
+    if (layer.set(revealedJoints(sources, hidden), visualStyle !== 'shaded')) invalidate.current();
+    layer.ms = performance.now() - t0;
+  };
   // The rooms' reflection probes again when the model or its looks change, not the selection (docs/plan-render.md, S3).
   useEffect(() => { probesDirty.current(); }, [render, meshes, layers, expansion, looks, visualStyle, capsShown, drafts3d, fineBodies.on, fineBodies.version]);
 
@@ -3485,19 +3538,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
           <Lightbulb size={12} /><span>{`${lightBudget.drawn} / ${lightBudget.total} lights, ${lightBudget.shadowed} with shadows`}</span>
         </div>
       )}
-      {!walkStart && !renderMode.on && (
-        <button type="button" className="render-button fit-button" data-testid="fit-3d-button" aria-label="Fit the model (ZE: everything)" onClick={() => useCamera.getState().api?.fit(true)}
-          title="Fit the model (ZE: everything)">
-          <Maximize size={14} />
-        </button>
-      )}
-      {!walkStart && !renderMode.on && selected.length > 0 && (
-        <button type="button" className="render-button fit-button fit-selection" data-testid="fit-selection-3d-button" aria-label="Zoom to the selection (ZS, Shift+Z)"
-          onClick={() => { const api = useCamera.getState().api; const box = api?.boxOf?.(useUi.getState().selected); if (box) api?.fitBox?.(box); }}
-          title="Zoom to the selection (ZS, Shift+Z)">
-          <Focus size={14} />
-        </button>
-      )}
+      {!walkStart && !renderMode.on && <ViewZoom />}
+      {!walkStart && !renderMode.on && <DisplayMenu3D />}
       {renderProfile !== 'drawing' && renderProfile !== 'diagram' && !walkStart && !renderMode.on && (
         <button type="button" className="render-button" data-testid="render-button" onClick={() => setRendering(true)}
           title="Render this view as a photograph: light traced as it bounces, refining while the camera rests">

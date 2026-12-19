@@ -37,6 +37,8 @@ export interface CombinationDto {
 }
 export interface CombinationSetDto {
   name: string; label: string; gammaGSup: number; gammaGInf: number; gammaQ: number; psi: Record<string, PsiCategory>;
+  /** γ of the permanent actions that have their own (earth and water pressure), when the set gives them. */
+  permanentKinds?: Record<string, { unfavourable: number; favourable: number }>;
   expression?: '6.10' | '6.10ab'; xi?: number; safetyClasses?: Record<string, number>; snowPsi?: { from: number; psi: PsiCategory }[];
   /** Whether it holds exactly Lapin's values of its name. */
   builtin?: boolean;
@@ -57,18 +59,29 @@ export const COMBINATION_KIND_LABEL: Record<CombinationKind, string> = {
   uls: 'Ultimate (ULS)', 'sls-characteristic': 'Characteristic (SLS)', 'sls-frequent': 'Frequent (SLS)', 'sls-quasi': 'Quasi-permanent (SLS)',
   seismic: 'Seismic (with AEd)', accidental: 'Accidental',
 };
-export const FACTOR_SET_LABEL: Record<string, string> = { cr0: 'CR 0-2012 (Romania)', en: 'EN 1990 Annex A1, recommended' };
+export const FACTOR_SET_LABEL: Record<string, string> = { cr0: 'CR 0-2012 (Romania)', en: 'EN 1990 Annex A1, recommended', es: 'CTE DB SE (Spain)' };
 
-/** The sets offered, Lapin's first (cr0, en), then the rule pack's by name; each its label and whether it is a translated one of Lapin's. */
+/** The sets offered, Lapin's first (cr0, en, es), then the rule pack's by name; each its label and whether it is a translated one of Lapin's. */
 export function factorSetOptions(sets: Record<string, CombinationSetDto>): { key: string; label: string; ours: boolean }[] {
   const keys = Object.keys(sets);
-  const lapin = ['cr0', 'en'].filter((k) => keys.includes(k));
+  const lapin = ['cr0', 'en', 'es'].filter((k) => keys.includes(k));
   const own = keys.filter((k) => !lapin.includes(k)).sort();
   return [
     ...lapin.map((k) => ({ key: k, label: sets[k]!.builtin === false ? sets[k]!.label : FACTOR_SET_LABEL[k]!, ours: sets[k]!.builtin !== false })),
     ...own.map((k) => ({ key: k, label: sets[k]!.label || k, ours: false })),
   ];
 }
+/** The kinds a permanent case may be when a set gives them γ of their own (Spain's earth and water pressure); the engine's `category` of such a case. */
+export const PERMANENT_KINDS = ['earth', 'water'] as const;
+export const PERMANENT_KIND_LABEL: Record<string, string> = { earth: 'Earth pressure', water: 'Water pressure' };
+
+/** The categories a case's selector offers: a permanent case none or a kind of permanent action, a variable one a category of use, snow or wind, any other none. */
+export function caseCategoryKeys(actionType: string, usageKeys: string[]): string[] {
+  if (actionType === 'PERMANENT_G') return ['', ...PERMANENT_KINDS];
+  if (actionType === 'VARIABLE_Q') return ['', ...usageKeys, 'snow', 'wind'];
+  return [''];
+}
+
 /** The categories of the ψ table, in the engine's order. */
 export const PSI_CATEGORIES = ['A', 'A-stairs', 'A-balcony', 'B', 'C1', 'C2', 'C3', 'C4', 'C5', 'D1', 'D2', 'E1', 'F', 'G', 'H', 'snow', 'wind'] as const;
 

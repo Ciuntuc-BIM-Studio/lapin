@@ -1,6 +1,7 @@
 /**
  * Thermal resistance and U-value of a wall, floor or roof (and of its type), worked out by the engine from the layers
- * (EN ISO 6946; `thermal.of`): U and R, the case the heat flows in, each layer's λ and R, the surface resistances.
+ * (EN ISO 6946; `thermal.of`): U and R, the case the heat flows in, each layer's λ and R, the surface resistances, and each
+ * layer's material's own ρ, c and μ with sd = μ·d (empty when the material has none: never indicative).
  */
 
 import { useEffect, useState } from 'react';
@@ -8,7 +9,8 @@ import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { sameKind } from '../../shell/params';
-import { caseChoice, caseLabel, fmtLambda, fmtMm, fmtPercent, fmtR, fmtU, isIndicative, type Thermal, type ThermalSettings } from './thermal';
+import { CondensationCheck } from './CondensationCheck';
+import { caseChoice, caseLabel, fmtLambda, fmtMm, fmtMu, fmtPercent, fmtR, fmtSd, fmtU, fmtWhole, isIndicative, type Thermal, type ThermalSettings } from './thermal';
 
 const INDICATIVE_TITLE = 'An indicative value of Lapin’s: check it.';
 
@@ -52,15 +54,16 @@ export function ThermalSection({ node }: { node: NodeDto }) {
         {caseChoice(t) === '' && <span className="muted small">{byKind?.label ?? caseLabel(cases, t.case)}</span>}
       </label>
       <table className="thermal-layers" data-testid="thermal-layers">
-        <thead><tr><th>Layer</th><th className="num">d (mm)</th><th className="num">λ</th><th className="num">R</th></tr></thead>
+        <thead><tr><th>Layer</th><th className="num">d (mm)</th><th className="num">λ</th><th className="num">R</th><th className="num" title="Density (kg/m³)">ρ</th><th className="num" title="Specific heat capacity (J/(kg·K))">c</th><th className="num" title="Water vapour resistance factor">μ</th><th className="num" title="Equivalent air layer thickness sd = μ·d (m)">sd</th></tr></thead>
         <tbody>
-          <tr data-row="rsi"><td>Inner surface</td><td /><td /><td className="num">{fmtR(t.rsi)}</td></tr>
+          <tr data-row="rsi"><td>Inner surface</td><td /><td /><td className="num">{fmtR(t.rsi)}</td><td colSpan={4} /></tr>
           {t.layers.map((l) => (
             <tr key={l.index} data-source={l.source}>
               <td>
                 {l.name}
                 {l.source === 'indicative' && l.as && <span className="muted small"> <span>taken as</span> <em>{l.as}</em></span>}
                 {l.source === 'air' && <span className="muted small"> <span>air layer</span></span>}
+                {l.source === 'declared' && <span className="muted small" data-testid="thermal-declared"> <span>declared R</span></span>}
                 {/* Forum topic 412: the studs through it, their share and λ; a timber frame's from its frame. */}
                 {l.bridge && (
                   <span className="muted small" data-testid="thermal-bridge"> <span>{l.bridge.from === 'framing' ? 'studs of the timber frame' : 'studs'}</span>{' '}
@@ -79,10 +82,14 @@ export function ThermalSection({ node }: { node: NodeDto }) {
                 {isIndicative(l) && <span className="muted" title={INDICATIVE_TITLE} data-testid="thermal-indicative">*</span>}
               </td>
               <td className="num">{l.r != null ? fmtR(l.r) : '–'}</td>
+              <td className="num" data-col="density">{fmtWhole(l.density ?? null)}</td>
+              <td className="num" data-col="specificHeat">{fmtWhole(l.specificHeat ?? null)}</td>
+              <td className="num" data-col="mu">{fmtMu(l.mu ?? [])}</td>
+              <td className="num" data-col="sd">{fmtSd(l.sd ?? [])}</td>
             </tr>
           ))}
-          <tr data-row="rse"><td>Outer surface</td><td /><td /><td className="num">{fmtR(t.rse)}</td></tr>
-          <tr className="total"><td>R total</td><td /><td /><td className="num">{fmtR(t.rTotal)}</td></tr>
+          <tr data-row="rse"><td>Outer surface</td><td /><td /><td className="num">{fmtR(t.rse)}</td><td colSpan={4} /></tr>
+          <tr className="total"><td>R total</td><td /><td /><td className="num">{fmtR(t.rTotal)}</td><td colSpan={4} /></tr>
         </tbody>
       </table>
       {t.rUpper != null && t.rLower != null && (
@@ -94,6 +101,7 @@ export function ThermalSection({ node }: { node: NodeDto }) {
       )}
       {t.indicative && <p className="muted small"><span>*</span> <span>Includes values that are Lapin’s indicative ones: check them.</span></p>}
       {t.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
+      <CondensationCheck node={node} />
       <button type="button" className="btn" data-field="thermal-settings" onClick={() => useUi.setState({ dialog: 'thermalSettings' })}>Surface resistances…</button>
     </section>
   );

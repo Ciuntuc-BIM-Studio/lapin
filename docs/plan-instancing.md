@@ -1262,3 +1262,12 @@ What remains: Realistic's close pose is GPU-bound by the transmission pass (ever
 half-float target with its mipmaps, every frame while glass is in view): a lower `transmissionResolutionScale` while moving, or
 the pass skipped for glass far off, is the next gain there; the single shadow map (Diagram) is still fitted again on moving
 frames at the close pose (about 145 draws); the state look's total work is the same as before, only spread.
+
+## Large curved models: what a build works out again, kept (decision 3957, 19.12.2026)
+
+The Hagia Sophia massing (62 elements, 274,000 triangles, Studio solids of up to 77,000) took 137 s to build and 10–12 s for a
+snapshot, an open or a column moved: the seams tried every face against every neighbour's face, each script read rebuilt the
+whole model, and the cuts, the Studio steps and the cutters' envelopes were done again at every revision. Seams by a grid and
+kept with the part, `Flush.Move` by normals, booleans and Studio steps kept by the content of what went in, the cutters' list
+kept across revisions, and `doc.nodes` for scripts' reads; every output the same bit for bit. Measured and described in
+docs/plan-boolean-cache.md.

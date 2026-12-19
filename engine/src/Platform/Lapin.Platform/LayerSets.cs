@@ -4,9 +4,10 @@ using Lapin.Model;
 namespace Lapin.Platform;
 
 /// <summary>A layer as a command gives it: a material by name, a thickness in metres, the core mark, its priority at joins (null: its material's), its note (how it is laid in this build-up),
-/// its category (null: its material's), whether a wall's layer extends down and up into the floors' layers ranked under it, its own graphics over its material's (decision 758; <see cref="MaterialLayer"/>).</summary>
+/// its category (null: its material's), whether a wall's layer extends down and up into the floors' layers ranked under it, its own graphics over its material's (decision 758),
+/// its declared thermal resistance in m²K/W (null: d/λ; <see cref="MaterialLayer"/>).</summary>
 public sealed record LayerSpec(string Material, double Thickness, bool Core = false, string? Color = null, string? Name = null, double? From = null, double? To = null, IReadOnlyList<LayerPartSpec>? Parts = null, int? Priority = null, string? Note = null,
-    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null, LayerBridgeSpec? Bridge = null);
+    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null, LayerBridgeSpec? Bridge = null, double? ThermalResistance = null);
 
 /// <summary>The studs bridging a layer as a command gives them (forum topic 412): their material by name, width and spacing (m), or the fraction (0–1) as a fallback.</summary>
 public sealed record LayerBridgeSpec(string Material, double? Width = null, double? Spacing = null, double? Fraction = null, string? Color = null);
@@ -28,6 +29,17 @@ public static class LayerSets
 {
     /// <summary>A thickness (metres) in millimetres for a type's name, to a tenth (report #94: a 12.5 mm board), whole ones without decimals: "300", "12.5".</summary>
     public static string Millimetres(double m) => (Math.Round(m * 10000) / 10).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The largest declared thermal resistance a layer takes (m²K/W; PR #247, issue #124), one limit for the commands, the type
+    /// editors, a type file and IFC import: a 400 mm board of λ 0.008 is 50, so more is a slip (a unit, an R-value in ft²·°F·h/BTU)
+    /// rather than a product. An IFC import leaves a larger one out (the layer keeps d/λ) and says so, so every type it makes stays
+    /// saveable; it never clamps, which would invent a value the file did not give.
+    /// </summary>
+    public const double MaxDeclaredResistance = 50;
+
+    /// <summary>Whether a declared layer R is one a layer takes: above 0, finite, at most <see cref="MaxDeclaredResistance"/>.</summary>
+    public static bool DeclaredResistanceOk(double r) => r > 0 && r <= MaxDeclaredResistance && double.IsFinite(r);
 
     public static Entity? Of(IModelView m, string typeId) =>
         m.RelatingOf(typeId, IfcClass.RelAssociatesMaterial) is { Class: IfcClass.MaterialLayerSet } set ? set : null;
@@ -74,8 +86,16 @@ public static class LayerSets
                 JsonObject g => g.Count > 0 ? (JsonObject)g.DeepClone() : null,
                 _ => throw new CommandException("A layer's graphics are {cutLine?, separatorLine?, hatch?, fill?, …, byScale?}, as a material's kind of view."),
             };
+            // A declared R of the product at this thickness (m²K/W), over d/λ; none (or null): d/λ.
+            double? declared = null;
+            if (l["thermalResistance"] is JsonValue rv)
+            {
+                if (Json.Number(rv) is not { } rn || !DeclaredResistanceOk(rn))
+                    throw new CommandException($"A layer's declared thermal resistance is above 0 and at most {MaxDeclaredResistance.ToString(System.Globalization.CultureInfo.InvariantCulture)} m²K/W.");
+                declared = rn;
+            }
             o.Add(new LayerSpec(material, thickness.Value, l["core"] is JsonValue c && c.TryGetValue<bool>(out var core) && core, (string?)l["color"], (string?)l["name"], from, to, ParseParts(l["parts"]), priority, note,
-                category, True(l["extendDown"]), True(l["extendUp"]), graphics, ParseBridge(l["bridge"])));
+                category, True(l["extendDown"]), True(l["extendUp"]), graphics, ParseBridge(l["bridge"]), declared));
         }
         Validate(o, what);
         return o;
@@ -139,14 +159,14 @@ public static class LayerSets
         layers.Select((l, i) => new MaterialLayer(Materials.Ensure(edit, l.Material, l.Color).Id, l.Thickness, l.Core, l.Name, l.From, l.To,
             l.Parts is { Count: > 0 } ps ? ps.Select(p => new LayerPart(Materials.Ensure(edit, p.Material, p.Color).Id, p.Height, p.Name)).ToList() : null, l.Priority, l.Note,
             l.Category, l.ExtendDown ? true : null, l.ExtendUp ? true : null, DraftingResources.CheckLayerGraphics(edit.Model, l.Graphics, $"Layer {i + 1}'s graphics"),
-            l.Bridge is { } b ? new LayerBridge(Materials.Ensure(edit, b.Material, b.Color).Id, b.Width, b.Spacing, b.Fraction) : null)).ToList();
+            l.Bridge is { } b ? new LayerBridge(Materials.Ensure(edit, b.Material, b.Color).Id, b.Width, b.Spacing, b.Fraction) : null, l.ThermalResistance)).ToList();
 
     /// <summary>A stored layer as a command would give it again (materials by name), its pieces in height with it.</summary>
     public static LayerSpec SpecOf(IModelView m, MaterialLayer l) =>
         new(m.Get(l.Material)?.Name ?? "Material", l.Thickness, l.Core, Name: l.Name, From: l.From, To: l.To,
             Parts: l.Parts?.Select(p => new LayerPartSpec(m.Get(p.Material)?.Name ?? "Material", p.Height, p.Name)).ToList(), Priority: l.Priority, Note: l.Note,
             Category: l.Category, ExtendDown: l.ExtendDown == true, ExtendUp: l.ExtendUp == true, Graphics: l.Graphics?.DeepClone() as JsonObject,
-            Bridge: l.Bridge is { } b ? new LayerBridgeSpec(m.Get(b.Material)?.Name ?? "Material", b.Width, b.Spacing, b.Fraction) : null);
+            Bridge: l.Bridge is { } b ? new LayerBridgeSpec(m.Get(b.Material)?.Name ?? "Material", b.Width, b.Spacing, b.Fraction) : null, ThermalResistance: l.ThermalResistance);
 
     /// <summary>A new layer set, associated with the type.</summary>
     public static Entity Attach(IEdit edit, Entity type, IReadOnlyList<LayerSpec> layers)

@@ -138,6 +138,8 @@ export const ENGINE_NOTES = [
   'The seismic analysis did not run: analysis.modal says why.',
   'An envelope is „uls”, „sls” or „seismic”.',
   'Indicative checks (docs/plan-fem.md §12): the Eurocodes\' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer\'s.',
+  'Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes\' recommended values and CR 6-2013; the signed design remains the engineer\'s.',
+  'Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry\'s application guide (2025) prints them, and XA3\'s wmax 0.1 mm Lapin\'s own (the guide\'s Table 7.1.1.a stops at XA2); yours to check against the edition in force.',
   'There are no ULS combinations: nothing to check.',
   'The analysis did not run: analysis.run says why.',
   'Laterally restrained by the slab it carries: no lateral torsional buckling.',

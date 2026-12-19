@@ -121,4 +121,40 @@ public sealed class SteelPackTests
         f.Run("analysis.setDesign", new JsonObject { ["fykFrom"] = null });
         Assert.Equal(450e6, Fyk());
     }
+
+    [Fact]
+    public void The_diameter_template_reads_the_bar_s_steel_so_a_formula_picks_the_symbol_with_no_pack()
+    {
+        var f = F();
+        var view = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, 0), ["end"] = new JsonArray(8, 0) })!["id"]!;
+        f.Run("rebar.add", new JsonObject { ["viewId"] = view, ["shape"] = "straight", ["at"] = new JsonArray(1, 1), ["params"] = new JsonObject { ["length"] = 2.5 }, ["count"] = 4, ["steel"] = "SR24", ["diameter"] = 0.009 });
+        f.Run("rebar.add", new JsonObject { ["viewId"] = view, ["shape"] = "straight", ["at"] = new JsonArray(1, 3), ["params"] = new JsonObject { ["length"] = 3 }, ["count"] = 4, ["steel"] = "SD40", ["diameter"] = 0.016 });
+        var before = Labels(f, view);
+
+        // The steel token is offered with the diameter's.
+        var keys = (JsonArray)((JsonArray)f.Session.Query("notation.describe", new JsonObject { ["domain"] = "rebar" })!)[0]!["keys"]!;
+        var diameter = keys.First(k => (string?)k!["key"] == "diameter")!;
+        Assert.Contains("steel", diameter["tokens"]!.AsArray().Select(t => (string?)t));
+
+        f.Run("notation.set", new JsonObject { ["domain"] = "rebar", ["values"] = new JsonObject { ["diameter"] = "{= if(steel == 'SR24', 'RB', 'DB')}{d}", ["count"] = "{count}-" } });
+        var labels = Labels(f, view);
+        Assert.Contains("4-RB9 L=2500", labels);
+        Assert.Contains("4-DB16 L=3000", labels);
+        // A plain token too: the grade written beside the size.
+        f.Run("notation.set", new JsonObject { ["domain"] = "rebar", ["values"] = new JsonObject { ["diameter"] = "{symbol}{d} ({steel})" } });
+        Assert.Contains("4-Ø16 (SD40) L=3000", Labels(f, view));
+
+        // A pack can carry the same template (data, not code).
+        f.Run("notation.set", new JsonObject { ["domain"] = "rebar", ["reset"] = true });
+        Assert.Equal(before, Labels(f, view));
+        f.Run("rules.create", new JsonObject
+        {
+            ["name"] = "Example", ["activate"] = true,
+            ["def"] = new JsonObject { ["notation"] = new JsonObject { ["rebar"] = new JsonObject { ["values"] = new JsonObject { ["diameter"] = "{= if(steel == 'SR24', 'RB', 'DB')}{d}" } } } },
+        });
+        Assert.Contains("4RB9 L=2500", Labels(f, view));
+        Assert.Contains("4DB16 L=3000", Labels(f, view));
+        f.Run("rules.setActive", new JsonObject { ["id"] = RulePacks.Builtin });
+        Assert.Equal(before, Labels(f, view));
+    }
 }

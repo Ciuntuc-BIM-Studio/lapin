@@ -76,6 +76,10 @@ export interface Prefs {
   clickAdds: boolean;
   /** Pressing on an element that is not selected and dragging moves it at once, with no click to select it first (reports #275 and #313, Vectorworks'); off by default. */
   dragMoves: boolean;
+  /** Lock view between plans (forum topic 561, decision 3869): switching to another plan keeps the same point at the centre and the same zoom on screen; off by default. */
+  lockPlanViews: boolean;
+  /** The plan views that keep their own camera under the lock (a detail plan), by view key. */
+  lockPlanOptOut: string[];
   /**
    * How fast a drag orbits the 3D view (forum topic 405, decision 2190): the part of a full turn a drag across the pane's height
    * makes (1: a full turn, as three's orbit controls; 0.5 by default, a half turn, nearer SketchUp's).
@@ -85,6 +89,12 @@ export interface Prefs {
   orbitSlowerClose: boolean;
   /** Drawing in a sketch records what the inference found as constraints (decision 520, C2); Ctrl on a click places that point free. */
   constrainWhileDrawing: boolean;
+  /**
+   * Record constraints in plain Draft (decision 3804, plan-unified-modelling.md §4.5): a plan's, section's, elevation's or reference
+   * plane's drafts that are no sketch yet (no constraints, no role, no solid built from them) record what the inference found too.
+   * Off by default (§10 answer 9), so a CAD drawing does not fill with constraints; sketches keep `constrainWhileDrawing`.
+   */
+  recordConstraintsDraft: boolean;
   /** What an opening's "Along the wall" measures (Properties): from the wall's start, the meeting wall's face or its core face, to the opening's start, centre or end. */
   openingAlong: { from: 'start' | 'face' | 'core'; point: 'start' | 'centre' | 'end' };
   /** A click outside the input box takes what is typed in it, as Enter does (forum 155); off: it stays pending, as before. Esc and a right click throw it away. */
@@ -121,6 +131,10 @@ export interface Prefs {
   dynamicInput: boolean;
   /** A right click on a selection opens the Quad (a panel of its properties and commands at the cursor) instead of the context menu (in-app idea #296); off: the context menu. */
   quadOnRightClick: boolean;
+  /** The Quad opens small near the pointer and widens as the pointer stays or hovers (decision 3950); off: every command at once, as before. */
+  quadHoverLevels: boolean;
+  /** The Quad orders its commands by how often each was chosen, per class (counts stay on this computer); off: the set's own order. */
+  quadLearn: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
   showArcCenters: boolean;
   /** How the snap markers and their callouts look (forum topic 403): text size, colour, bold, outline, marker size and line. */
@@ -148,6 +162,8 @@ export interface Prefs {
   nudgeStep: number;
   /** Subtle synthetic tactile sounds on snap, placement, undo and mission completion (docs/plan-ux-game-like.md, P9); off by default. */
   tactileSounds: boolean;
+  /** macOS desktop app only (decision 3945): the menus (File, Edit, …) are in the system's menu bar, not in the window; on by default there. */
+  nativeMenu: boolean;
   /**
    * The Flow extras (docs/plan-ux-game-like.md): on by default (the user's decision of 26.11.2026); the start screen's
    * Flow extras switch turns them all off or on, Preferences → Flow extras switches each, and the Flow preset turns them on.
@@ -182,11 +198,29 @@ export interface Prefs {
    */
   autosaveMinutes: number;
   /**
+   * How many steps undo keeps (forum topic 555, decision 3872): past it the oldest are dropped from the engine's
+   * history and their memory freed; 0, every step (the default, as before). Sent to this computer's engine, never a host's.
+   */
+  undoSteps: number;
+  /**
    * A level moved (its elevation or height typed, its mark moved in a section or an elevation) reviewed in 3D before it is made
    * (forum topic 404, viewport/impactReview.ts): `auto` when it would remove something, leave a problem or reshape many elements;
    * `always` whenever it touches anything; `off` never.
    */
   reviewLevelMoves: ReviewMode;
+  /** The interface's text size, per cent (View → Interface…, Ctrl+= / Ctrl+- / Ctrl+0): the chrome scales (app/uiTextSize.ts), the drawing does not; 100 is the interface as it always was. */
+  uiTextSize: number;
+}
+
+/** The interface text sizes: 90 % to 150 % in steps of 5; 100 is today's look. */
+export const UI_TEXT_MIN = 90;
+export const UI_TEXT_MAX = 150;
+export const UI_TEXT_STEP = 5;
+export const UI_TEXT_DEFAULT = 100;
+/** A size kept or typed, as the nearest step within the range; anything else is 100. */
+export function clampUiTextSize(v: unknown): number {
+  if (typeof v !== 'number' || !Number.isFinite(v)) return UI_TEXT_DEFAULT;
+  return Math.min(UI_TEXT_MAX, Math.max(UI_TEXT_MIN, Math.round(v / UI_TEXT_STEP) * UI_TEXT_STEP));
 }
 
 /** The interface styles offered at the first start (issue #112): what each sets is in app/interfaceStyle.ts. */
@@ -194,6 +228,8 @@ export const INTERFACE_STYLE_IDS = ['beginner', 'revit', 'autocad', 'sketchup'] 
 export type InterfaceStyleId = (typeof INTERFACE_STYLE_IDS)[number];
 /** The intervals Autosave offers, minutes (0: off). */
 export const AUTOSAVE_MINUTES: readonly number[] = [0, 5, 10, 15, 30];
+/** The undo step limits Preferences offers (0: every step, the default). */
+export const UNDO_STEPS: readonly number[] = [0, 20, 50, 100, 200, 500, 1000];
 
 /** The extras the Flow preset turns on, in the order Preferences shows them (tactile sounds and the role's quick tools stay their own choice). */
 export const FLOW_EXTRAS = ['viewCube', 'selectionToolbar', 'healthRadar', 'microTips', 'quickWalkSplit', 'keycapHints', 'ghostPreview', 'xrayPeek', 'scrubFields', 'roleCards', 'precisionTools'] as const;
@@ -213,7 +249,7 @@ export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
   profileStandardsHidden: [], profileFavourites: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
-  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
+  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, lockPlanViews: false, lockPlanOptOut: [], orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true, recordConstraintsDraft: false,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
@@ -229,6 +265,8 @@ export const DEFAULT_PREFS: Prefs = {
   toolCursor: 'crosshair',
   dynamicInput: true,
   quadOnRightClick: false,
+  quadHoverLevels: false,
+  quadLearn: false,
   showArcCenters: false,
   snapLook: DEFAULT_SNAP_LOOK,
   methodPalette: true,
@@ -241,6 +279,7 @@ export const DEFAULT_PREFS: Prefs = {
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
+  nativeMenu: true,
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
   keycapHints: true, ghostPreview: true, xrayPeek: true, scrubFields: true, roleCards: true, precisionTools: true, roleHotbars: false,
   flowChosen: false,
@@ -249,7 +288,9 @@ export const DEFAULT_PREFS: Prefs = {
   shareRelay: null,
   shareLanPort: 47830,
   autosaveMinutes: 0,
+  undoSteps: 0,
   reviewLevelMoves: 'auto',
+  uiTextSize: UI_TEXT_DEFAULT,
 };
 
 const names = (v: unknown): string[] | null => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && !!x.trim()).map((x) => x.trim()))] : null);
@@ -293,9 +334,12 @@ export function readPrefs(stored: unknown): Prefs {
     navStyle: pick(o.navStyle, NAV_STYLE_IDS, d.navStyle),
     clickAdds: o.clickAdds === true,
     dragMoves: o.dragMoves === true,
+    lockPlanViews: o.lockPlanViews === true,
+    lockPlanOptOut: Array.isArray(o.lockPlanOptOut) ? o.lockPlanOptOut.filter((k): k is string => typeof k === 'string') : [],
     orbitSpeed: pick(o.orbitSpeed, ORBIT_SPEEDS, d.orbitSpeed),
     orbitSlowerClose: o.orbitSlowerClose !== false,
     constrainWhileDrawing: o.constrainWhileDrawing !== false,
+    recordConstraintsDraft: o.recordConstraintsDraft === true,
     clickOutAccepts: o.clickOutAccepts === true,
     doubleClickEdits: o.doubleClickEdits !== false,
     openPropsOnSelect: o.openPropsOnSelect !== false,
@@ -310,6 +354,8 @@ export function readPrefs(stored: unknown): Prefs {
     toolCursor: pick(o.toolCursor, ['crosshair', 'thin'] as const, d.toolCursor),
     dynamicInput: o.dynamicInput !== false,
     quadOnRightClick: o.quadOnRightClick === true,
+    quadHoverLevels: o.quadHoverLevels === true,
+    quadLearn: o.quadLearn === true,
     showArcCenters: o.showArcCenters === true,
     snapLook: readSnapLook(o.snapLook),
     methodPalette: o.methodPalette !== false,
@@ -322,6 +368,7 @@ export function readPrefs(stored: unknown): Prefs {
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
     tactileSounds: o.tactileSounds === true,
+    nativeMenu: o.nativeMenu !== false,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
     roleHotbars: o.roleHotbars === true,
@@ -332,7 +379,9 @@ export function readPrefs(stored: unknown): Prefs {
     shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),
+    undoSteps: pick(o.undoSteps, UNDO_STEPS, d.undoSteps),
     reviewLevelMoves: pick(o.reviewLevelMoves, REVIEW_MODES, d.reviewLevelMoves),
+    uiTextSize: clampUiTextSize(o.uiTextSize),
     openingAlong: {
       from: pick((o.openingAlong as { from?: unknown } | undefined)?.from, ['start', 'face', 'core'] as const, d.openingAlong.from),
       point: pick((o.openingAlong as { point?: unknown } | undefined)?.point, ['start', 'centre', 'end'] as const, d.openingAlong.point),

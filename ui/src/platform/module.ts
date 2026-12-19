@@ -12,6 +12,7 @@ import type { NodeDto } from '../engine/protocol';
 import type { Icon } from '../icons';
 import type { DrawMethods } from './drawMethods';
 import type { AssistantToolSet } from '../assistant/contract';
+import type { ClassLayout, PropertyDescriptor, PropertyRegistry } from '../shell/props/descriptors';
 
 export interface Vec2 { x: number; y: number }
 
@@ -141,6 +142,8 @@ export interface ToolDef {
    * or the one picked or on last), and a small arrow beside it opens the list. Without it a pulldown's button opens the list.
    */
   split?: boolean;
+  /** A button that stays lit while it is true (a choice among buttons: the shell's Built model); asked again with `refreshRibbon`. */
+  lit?: () => boolean;
   /** A button that works only for some selections (Create similar): false greys it out; asked as the selection changes. */
   enabled?: () => boolean;
   /** The mode the tool is in now (a chain tool's Line or Arc): its gesture follows it, so a change starts the gesture over. */
@@ -276,6 +279,9 @@ export interface GripStep { command: string; args: Record<string, unknown> }
  * slab's vertices and edge middles, a circle's radius. Grips of several
  * selected elements at one point become one grip that moves them all.
  */
+/** The keys held with a grip's drag (`Grip.step`). */
+export interface GripMods { alt?: boolean; ctrl?: boolean; shift?: boolean }
+
 export interface Grip {
   /** Unique within its element. */
   key: string;
@@ -311,9 +317,10 @@ export interface Grip {
   view?: string;
   /**
    * What dragging it to a point does, as one engine command; `alt`: Alt was held at the drop (a wall's end then joins nothing,
-   * decision 1076); `ctrl`: Ctrl/⌘ was held (an arc's end keeps its radius, its middle its centre: issue #189, decision 1132).
+   * decision 1076); `ctrl`: Ctrl/⌘ was held (an arc's end keeps its radius, its middle its centre: issue #189, decision 1132);
+   * `shift`: Shift was held when the drag began (a grid axis's end: every end lined up with it moves, forum topic 421 §5a).
    */
-  step?: (to: Vec2, mods?: { alt?: boolean; ctrl?: boolean }) => GripStep | null;
+  step?: (to: Vec2, mods?: GripMods) => GripStep | null;
   /**
    * An end of an arc (issue #189, decision 1132): its circle. A drag moves the end alone, the arc redrawn through its other end
    * and its middle as they are (a three-point arc); Ctrl/⌘ held while dragging keeps the end on this circle (the radius kept,
@@ -537,6 +544,31 @@ export interface PropertySectionDef {
   fieldKeys?: (node: NodeDto) => string[] | null;
 }
 
+/** What a row of a panel built from descriptor files is given (forum topic 571): the element, the property and its descriptor. */
+export interface PropRowProps {
+  node: NodeDto;
+  name: string;
+  d: PropertyDescriptor;
+  /** The letter of the picture its sub-category shows, while the picture is open. */
+  letter?: string;
+}
+
+/**
+ * A class's Properties panel built from descriptor files (forum topic 571; docs/plan-properties-descriptors.md): where its
+ * properties go (`layout`, data) and the rows that draw them, by property name (a row draws nothing where the property does
+ * not apply). The panel places the modules' sections the layout names (`@id`) and puts the others where they were. A class
+ * without one keeps the panel it had.
+ */
+export interface PropertyLayoutDef {
+  classes: string[];
+  layout: ClassLayout;
+  rows: Record<string, ComponentType<PropRowProps>>;
+  /** The ids of the sections its rows stand in for (the wall's Wall section): not shown while the layout is. */
+  replaces?: string[];
+  /** The element's tools (Flip, Reverse…), which are not properties: a strip at the top of its Model tab. */
+  tools?: ComponentType<{ node: NodeDto }>;
+}
+
 /** One action of the File menu (shell/fileActions.ts), by its stable id ("file.save"): what a module may replace. */
 export interface FileAction {
   id: string;
@@ -646,6 +678,10 @@ export interface LapinModule {
    */
   assistant?: () => AssistantToolSet | null;
   propertySections?: PropertySectionDef[];
+  /** What its properties are (forum topic 571): added to the shell's registry, a name already there kept as it was. */
+  propertyRegistry?: PropertyRegistry;
+  /** Classes whose Properties panel it builds from a layout (forum topic 571). */
+  propertyLayouts?: PropertyLayoutDef[];
   /**
    * The properties panel of a part of an element selected on its own (`owner#tag`, as a grid's axis is: a stair's railing,
    * `stairId#railing:left`), by the owner's IFC class; null when it does not show that tag.

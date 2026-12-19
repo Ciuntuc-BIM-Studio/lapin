@@ -1,5 +1,6 @@
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Solver;
+using Lapin.Platform.Analysis;
 
 namespace Lapin.Engine.Tests;
 
@@ -8,7 +9,8 @@ namespace Lapin.Engine.Tests;
 /// design of concrete buildings", §3.2.1.1-3.2.1.3, printed pages 53-58: the continuous T-beam of axis 2, web 250 mm,
 /// h 500 mm, d 372 mm, span 7125 mm, a 5750 mm bay each side (b_1 = b_2 = 2875 mm), C25/30. The b_eff the report derives at
 /// mid-span (2611 mm, page 54) and the sagging and hogging reinforcement it gets from it (pages 57-58), and §3.2.1.5's slab
-/// strip (page 66), whose arm runs above 0.95 d.
+/// strip (page 66), whose arm runs above 0.95 d. And §4.2.1.1, pages 107-110, the footing B-2: the soil pressure of EN 1997-1
+/// Annex 1, the tension force of EN 1992-1-1 9.8.2.2 and its bars, and Table 4.1.2 (page 104)'s anchorage lengths of footings.
 /// </summary>
 public class Ec2WorkedExamplesJrcTests
 {
@@ -271,5 +273,118 @@ public class Ec2WorkedExamplesJrcTests
         // The span/depth row stays beside it as before (JRC eq. 3.48, p. 92) and the crack row is unchanged.
         Assert.Contains(checks, c => c.Key == "concrete.deflection" && c.Clause.Contains("7.4.2"));
         Assert.Contains(checks, c => c.Key == "concrete.crack");
+    }
+
+    /// <summary>The JRC's footing B-2 (Figure 4.2.1, page 107): 2.00 × 2.00 m, 800 mm deep, under a 500 × 500 mm column.</summary>
+    static readonly AnalyticalFooting FootingB2 = new("pad", 2.0, 2.0, 0.8, 0.5, 0.5);
+
+    /// <summary>Combination 10 of Table 4.2.1 (page 108), the highest soil pressure: NEd 5780.18 kN, the eccentricities taken as nought.</summary>
+    static readonly FootingLoad Comb10 = new("uls/10", "Combination 10", 5780.18, 0, 0);
+
+    [Fact]
+    public void Clause_9_8_2_2_footing_B2_soil_pressure_effective_pressure_and_the_tension_force()
+    {
+        // §4.2.1.1, pages 107-110. Combination 10 (Table 4.2.1) has eL = 0.8 mm and eB = −0.4 mm, which the book takes as nought:
+        // σEd = NEd/(B' L') = 5780.18/(2.00 · 2.00) = 1445 kN/m².
+        var p = FootingDesign.SoilPressure(5780.18, 2.0, 2.0, 0, 0)!.Value;
+        Assert.Equal(1445.0, p.Sigma, 0);
+        Assert.Equal(2.0, p.LEff, 12);
+        // With the table's own eccentricities L' = 2.00 − 2·0.0008 = 1.9984 m and B' = 2.00 − 2·0.0004 = 1.9992 m: σEd = 1446.8
+        // kN/m², 0.1 % over the book's, which is why it may take them as nought.
+        var e = FootingDesign.SoilPressure(5780.18, 2.0, 2.0, 0.0008, -0.0004)!.Value;
+        Assert.Equal(1.9984, e.LEff, 9);
+        Assert.Equal(1.9992, e.BEff, 9);
+        Assert.Equal(1446.8, e.Sigma, 1);
+        // σ'Ed = σEd − qsw,d = 1445 − 1.35 · 25 · 0.80 = 1418 kN/m² (Figure 4.2.3, page 109).
+        Assert.Equal(27.0, FootingDesign.SelfWeight(0.8), 9);
+        Assert.Equal(1418.0, 1445.0 - FootingDesign.SelfWeight(0.8), 9);
+        // a = 500 mm, e = 0.15 a = 75 mm, d = h − cnom − 1.5 φ = 800 − 40 − 1.5 · 16 = 736 mm, zi = 0.9 d = 662 mm (page 110), and the
+        // largest force at x = b/2 − 0.35 a = 1.000 − 0.175 = 0.825 m.
+        Assert.Equal(0.736, FootingDesign.EffectiveDepth(0.8, 0.04, 0.016), 12);
+        Assert.Equal(0.825, FootingDesign.CriticalX(2.0, 0.5), 12);
+        // Fs(x) = Rd(x) ze(x)/zi with Rd = σ'Ed b' x = 2836 x and ze = b/2 − 0.35 a − x/2, which the book writes as
+        // Fs(x) = 2836 x (0.825 − 0.5 x)/0.662, at the book's σ'Ed 1418 kN/m² and zi 0.662 m.
+        foreach (var x in new[] { 0.1, 0.2, 0.4, 0.6, 0.825 })
+            Assert.Equal(2836 * x * (0.825 - 0.5 * x) / 0.662, FootingDesign.TensionForce(1418, 2.0, 2.0, 0.825, 0.662, x), 9);
+        // Fs,max = Fs(0.825) = 1457.9 kN, and the first crack at xmin = h/2 = 0.40 m: Fs(0.40) = 1071.0 kN (page 110).
+        var fsMax = FootingDesign.TensionForce(1418, 2.0, 2.0, 0.825, 0.662, 0.825);
+        Assert.Equal(1457.9, fsMax, 1);
+        Assert.Equal(1071.0, FootingDesign.TensionForce(1418, 2.0, 2.0, 0.825, 0.662, 0.4), 1);
+        // Past the critical section the force is not larger.
+        Assert.Equal(fsMax, FootingDesign.TensionForce(1418, 2.0, 2.0, 0.825, 0.662, 1.0), 9);
+        // As = Fs,max/(fyk/γs) = 1457.9/434.78 = 3353 mm², 17 Ø16 (17 · 201.06 = 3418 mm²).
+        var c = new ConcreteValues(25e6);
+        Assert.Equal(3353, fsMax / c.Fyd * 1e6, 0);
+        Assert.Equal(17, (int)Math.Ceiling(fsMax / c.Fyd / (Math.PI * 0.016 * 0.016 / 4)));
+    }
+
+    [Fact]
+    public void Clause_8_4_table_4_1_2_anchorage_lengths_of_footing_bars()
+    {
+        // Table 4.1.2 (page 104), footings of C25/30 with cnom = 40 mm: the straight bar's design anchorage lbd in tension, good bond,
+        // at fyd, by its diameter: 8 mm 226, 10 mm 283, 12 mm 339, 14 mm 408, 16 mm 500, 20 mm 686, 25 mm 918 (the book rounds to
+        // the whole millimetre). lbd = α2 lb,rqd, lb,rqd = (φ/4) fyd/fbd, fbd = 2.25 fctd = 2.693 MPa, α2 = 1 − 0.15 (cnom − φ)/φ ≥ 0.7.
+        var c = new ConcreteValues(25e6);
+        (double Phi, double Lbd)[] book = [(8, 226), (10, 283), (12, 339), (14, 408), (16, 500), (20, 686), (25, 918)];
+        foreach (var (phi, lbd) in book)
+            Assert.InRange(FootingDesign.Anchorage(phi / 1000, 0.04, c.Fyd, c).Lbd * 1000, lbd - 1, lbd + 1);
+        // Part of the stress only needs part of the length (page 110: lb = lbd Fs(xmin)/(As fyd)), and never under lb,min (8.4.4(1)):
+        // 10 φ = 160 mm for a Ø16 at a tenth of fyd, where 0.3 lb,rqd is 19 mm.
+        Assert.Equal(0.160, FootingDesign.Anchorage(0.016, 0.04, 0.1 * c.Fyd, c).Lbd, 12);
+    }
+
+    [Fact]
+    public void Clause_9_8_2_2_footing_B2_checks_end_to_end_with_the_books_marginal_anchorage()
+    {
+        // The JRC's footing, whole: Ø16 bars (the book's assumption for d), cnom 40 mm, C25/30, B500.
+        var c = new ConcreteValues(25e6);
+        var r = FootingDesign.Check(FootingB2, [Comb10], c);
+        var tension = Get(r.Checks, "footing.tension");
+        Assert.Equal("uls/10", tension.Combination);
+        Assert.Equal(1445.045, V(tension, "σEd"), 3);
+        Assert.Equal(1418.045, V(tension, "σ'Ed"), 3);
+        Assert.Equal(0.825, V(tension, "x"), 12);
+        // The book's zi = 662 mm is 0.9 · 736 = 662.4 mm rounded, so Fs,max is 1457.06 kN here where the book has 1457.9 kN (0.06 %),
+        // and As = 3351 mm² where it has 3353 mm²; either way 17 Ø16, 3418 mm².
+        Assert.Equal(0.6624, V(tension, "zi"), 12);
+        Assert.Equal(1457.06, V(tension, "Fs,max"), 2);
+        Assert.Equal(33.5124, V(tension, "As,req"), 4);
+        Assert.Equal(19.6333, V(tension, "As,min"), 4);
+        Assert.Equal(17, V(tension, "bars"), 12);
+        Assert.Equal(34.1805, V(tension, "As,prov"), 4);
+        Assert.Equal(3351.24e-6, r.As[0], 8);
+        Assert.Equal([17, 17], r.Bars);
+        // Page 110: Fs(xmin) = 1071.0 kN; lb = lbd Fs(xmin)/(As fyd) = 500 · 1071.0/1485.7 = 360 mm and lb + cnom = 400 mm = xmin = 400 mm,
+        // a footing at the limit. Unrounded (zi 0.6624 m, lbd 500.45 mm, 17 Ø16 = 3418 mm²) the same bars give Fs(xmin) = 1070.4 kN,
+        // lb = 360.5 mm and 400.5 mm against 400 mm: a utilisation of 1.001, the book's rounding of lbd to 500 mm making it exactly 1.
+        var anchorage = Get(r.Checks, "footing.anchorage");
+        Assert.Equal(1070.38, V(anchorage, "Fs(xmin)"), 2);
+        Assert.Equal(360.46, V(anchorage, "lb"), 2);
+        Assert.Equal(400, V(anchorage, "xmin"), 9);
+        Assert.Equal(1.0011, anchorage.Utilisation, 4);
+        // The least bar diameter 8 mm (9.8.2.1(1)) against Ø16: 0.5.
+        Assert.Equal(0.5, Get(r.Checks, "footing.bars").Utilisation, 12);
+    }
+
+    [Fact]
+    public void Clause_9_8_2_2_a_rectangular_pad_with_eccentric_load_takes_the_effective_area_and_its_worse_direction()
+    {
+        // A 2.50 × 2.00 m pad under a 500 × 400 mm column, the JRC's NEd and depth, with eL = 0.30 m and eB = 0.10 m (EN 1997-1 Annex D):
+        // L' = 2.50 − 0.60 = 1.90 m, B' = 2.00 − 0.20 = 1.80 m, σEd = 5780.18/(1.90 · 1.80) = 1690.11 kN/m², σ'Ed = 1663.11 kN/m².
+        // Along the length (the span L = 2.50 m, across B' = 1.80 m): x = 1.25 − 0.35 · 0.5 = 1.075 m, Fs,max = σ'Ed B' x²/(2 zi) with zi 0.6624 m
+        // = 2611.3 kN, As = 6006 mm², 30 Ø16; across the width (the span B = 2.00 m, across L' = 1.90 m): x = 1.00 − 0.35 · 0.4 = 0.86 m,
+        // Fs,max = 1764.1 kN, As = 4057 mm², 21 Ø16 (above its As,min = 2454 mm²).
+        var pad = new AnalyticalFooting("pad", 2.5, 2.0, 0.8, 0.5, 0.4);
+        var r = FootingDesign.Check(pad, [new FootingLoad("uls/e", "Eccentric", 5780.18, 0.30, 0.10)], new ConcreteValues(25e6));
+        var tension = Get(r.Checks, "footing.tension");
+        Assert.Equal(1690.11, V(tension, "σEd"), 2);
+        Assert.Equal(1663.11, V(tension, "σ'Ed"), 2);
+        Assert.Equal(1.075, V(tension, "x"), 12);
+        Assert.Equal(2611.32, V(tension, "Fs,max"), 2);
+        Assert.Equal(30, V(tension, "bars"), 12);
+        Assert.Equal([30, 21], r.Bars);
+        Assert.Equal(6006.04e-6, r.As[0], 8);
+        Assert.Equal(4057.41e-6, r.As[1], 8);
+        Assert.Contains("along the length L", tension.Note);
     }
 }

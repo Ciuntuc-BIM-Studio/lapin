@@ -23,6 +23,7 @@ import { arcAlias, chainTool, setChainMode } from '../core/chainTool';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
+import { BeamToolProperties, ColumnToolProperties } from './toolProps';
 import { BeamOffsetOption, BeamSlopeOption, ColumnOffsetOption, beamArgs, columnArgs } from './beamOptions';
 import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePilePrefs } from './pileOptions';
 import { underFootingsArgs, underFootingsIds } from './piles';
@@ -38,12 +39,13 @@ const column: ToolDef = {
   id: 'structure.column', label: 'Column', icon: ColumnIcon, shortcut: 'CL',
   // The point of the column's box at the cursor (forum topic 226): its centre, a corner or an edge's middle; F4 steps through them.
   anchor: 'box',
+  properties: ColumnToolProperties,
   gesture: { kind: 'point', ghost: columnGhost },
   options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
   complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column'), ...columnArgs() }); },
 };
 const beam: ToolDef = chainTool({
-  id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><BeamSlopeOption /><DimRefChoice /></>,
+  id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', properties: BeamToolProperties, more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><BeamSlopeOption /><DimRefChoice /></>,
   // A straight beam takes the bar's End top or Slope (decision 3783); a curved one stays level (an arc cannot slope yet).
   line: async (a, b, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...typeArg('beam'), ...beamArgs(a, b) }); },
   arc: async (a, b, p, ctx) => { await ctx.execute('structure.addBeam', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, ...typeArg('beam'), ...beamArgs() }); },

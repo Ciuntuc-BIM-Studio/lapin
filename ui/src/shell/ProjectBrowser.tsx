@@ -11,16 +11,18 @@ import { useShallow } from 'zustand/react/shallow';
 import { hasModule } from '../platform/brand';
 import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { Box, Camera, Pencil, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
+import { Box, Camera, Pencil, PencilRuler, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, query, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
 import { ownPlanOf, storeyPlanView } from '../viewport/storeyPlan';
 import { num, storeys } from '../engine/model';
 import { useCamera } from '../viewport/camera';
+import { forgetPose, key3d, savedPose } from '../viewport/viewState3d';
 import { disciplineOf, groupItems, implicitPlan, itemOf, setsOf, SHEETABLE, THREE_D, VIEW_DRAG, VIEWS_DRAG, pickRows, type BrowserItem, type BrowserSet } from './browserSets';
 import { IfcTree } from './IfcTree';
 import { ReferencesGroup } from './ReferencesGroup';
+import { NEW_DRAFTING_VIEW_HINT, newDraftingView } from './draftingViews';
 import { GroupManager } from '../modules/core/GroupManager';
 import { useGroupManagerOpen } from '../modules/core/groupRows';
 import { openContextMenu } from './ContextMenu';
@@ -170,7 +172,18 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   // A plan's own view is selected too, so its properties (discipline, style, range, storeys shown, reference level) come to the panel; a level's default plan has no entity to select.
   const showPlan = (id: string, planViewId: string | null = null) => useUi.setState({ view: 'plan', storeyId: id, planViewId, selection: planViewId, selected: planViewId ? [planViewId] : [] });
   const showDrawing = (id: string) => useUi.setState({ view: 'drawing', drawingViewId: id, selection: id, selected: [id] });
-  const show3d = (id: string | null) => useUi.setState({ view: '3d', view3dId: id, ...(id ? { selection: id, selected: [id] } : {}) });
+  const show3d = (id: string | null) => {
+    // A saved view opened goes to the camera it keeps (in-app report #342), not to where it was last orbited this session; opened
+    // again while in front, it goes back there at once.
+    const saved = id ? savedPose(useSession.getState().nodes.get(id)?.props.camera) : null;
+    if (id && saved) {
+      forgetPose(key3d(id));
+      const ui = useUi.getState();
+      const api = useCamera.getState().api;
+      if (ui.view === '3d' && ui.view3dId === id && api) { api.setOrtho(saved.ortho); api.setTwoPoint?.(saved.twoPoint); api.orbitTo(saved.pose, false); }
+    }
+    useUi.setState({ view: '3d', view3dId: id, ...(id ? { selection: id, selected: [id] } : {}) });
+  };
   const showSheet = (id: string) => useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] });
   const showSchedule = (id: string) => useUi.setState({ view: 'schedule', scheduleId: id, selection: id, selected: [id] });
   // A view listed under its sheet (GitHub issue 234) opens as its own row does.
@@ -369,6 +382,11 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                 : <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
             </Kind>
           )}
+          {/* Drafting views (forum topic 548, decision 3874): drawings of their own, apart from every level; references are under References. */}
+          {segmentShowsKind(segment, 'drafting') && (set || of('drafting').length > 0) && <Kind id={`${id}:drafting`} icon={<PencilRuler size={13} />} label="Drafting views" list={of('drafting')}
+            plus={set && <button type="button" className="icon mini" data-new-drafting-view title={NEW_DRAFTING_VIEW_HINT} onClick={() => void newDraftingView(discipline)}><Plus size={14} /></button>}>
+            {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
+          </Kind>}
           {of('plane').length > 0 && segmentShowsKind(segment, 'plane') && (
             <Kind id={`${id}:planes`} icon={<Frame size={13} />} label="Reference planes" list={of('plane')}>
               {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)} />}

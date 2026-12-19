@@ -22,13 +22,16 @@ import { anchorFor, setAnchor, stepAnchor } from '../platform/anchor';
 import { datumHere } from '../viewport/datum';
 import { findTool, activate, activateSlot, allTools, defaultHotbar, hotbarSlots, ribbonTabs, similarFor } from '../platform/modules';
 import { extraTools, extraToolsRev } from '../platform/extraTools';
-import { tabHandlers } from '../platform/scope';
+import { tabHandlers, useScope } from '../platform/scope';
 import { redo, undo, useSession } from '../engine/session';
+import { openUndoMenu } from './undoHistory';
 import { deleteElements } from '../engine/dependents';
 import { previousSelection } from '../shell/selectionHistory';
 import { selectAll } from '../shell/selectAll';
+import { copySelection, pasteClip } from './clipboard';
 import { selectSimilarHere } from '../shell/selectionMenu';
 import { runFileAction } from '../shell/fileActions';
+import { installDirectInput } from '../viewport/sketch/directInput';
 import { COMMANDS, TOOL_WORDS, findCommand, setAliasHook, setCommandFallback, startCommand, useCad } from '../viewport/cad/session';
 import { zoomHost } from '../viewport/zoom';
 import { takeHotRemove } from '../viewport/grips';
@@ -41,6 +44,7 @@ import { nudgeSelection } from '../viewport/nudge';
 import { useMove3d } from '../viewport/moveIn3d';
 import { cancel as cancelStep } from '../viewport/cad/session';
 import { notify } from './store';
+import { biggerUiText, resetUiText, smallerUiText } from './uiTextSize';
 import { useCamera } from '../viewport/camera';
 import { canPlace, findInBrowser, placeOnSheet, viewIdOfTab } from '../shell/browserFind';
 import { BOOKMARK_SLOTS, gotoCameraBookmark, saveCameraBookmark } from './cameraBookmarks';
@@ -81,8 +85,11 @@ const zoom = (f: (h: NonNullable<ReturnType<typeof zoomHost>>) => void) => () =>
 function appCommands(): CommandDef[] {
   const general = 'General', views = 'Views', panels = 'Panels', draw = 'Drawing aids';
   return [
-    { id: 'app.undo', label: 'Undo', category: general, defaults: ['Ctrl+Z'], run: () => { if (gestureFree()) { playSound('undo'); void undo(); } } },
-    { id: 'app.redo', label: 'Redo', category: general, defaults: ['Ctrl+Y', 'Ctrl+Shift+Z'], run: () => { if (gestureFree()) { playSound('undo'); void redo(); } } },
+    { id: 'app.undo', label: 'Undo', category: general, defaults: ['Ctrl+Z'], run: () => { if (gestureFree()) { playSound('undo'); if (!useScope.getState().scope?.undo?.()) void undo(); } } },
+    { id: 'app.redo', label: 'Redo', category: general, defaults: ['Ctrl+Y', 'Ctrl+Shift+Z'], run: () => { if (gestureFree()) { playSound('undo'); if (!useScope.getState().scope?.redo?.()) void redo(); } } },
+    // The steps by name, to undo or redo several at once (forum topic 555, decision 3872).
+    { id: 'app.undoHistory', label: 'Undo history…', category: general, defaults: [], run: () => { if (useSession.getState().doc?.canUndo) openUndoMenu('undo'); } },
+    { id: 'app.redoHistory', label: 'Redo history…', category: general, defaults: [], run: () => { if (useSession.getState().doc?.canRedo) openUndoMenu('redo'); } },
     { id: 'app.new', label: 'New project', category: general, defaults: ['Ctrl+N'], run: () => void runFileAction('file.new') },
     { id: 'app.open', label: 'Open…', category: general, defaults: ['Ctrl+O'], run: () => void runFileAction('file.open') },
     { id: 'app.save', label: 'Save', category: general, defaults: ['Ctrl+S'], run: () => void runFileAction('file.save') },
@@ -100,6 +107,11 @@ function appCommands(): CommandDef[] {
     // The last ten selections (forum topic 73): this takes the newest again, and the right-click menu lists them all.
     { id: 'app.previousSelection', label: 'Select the previous selection', category: general, defaults: ['Ctrl+Alt+Z'], run: previousSelection },
     { id: 'app.selectAll', label: 'Select all', category: general, defaults: ['Ctrl+A'], run: selectAll },
+    // Copy and paste of elements, between projects too (forum topic 435): the clip goes to the system clipboard as text (app/clipboard.ts).
+    // With nothing selected Ctrl+C is the browser's text copy (keys.ts); in a text field both keys are the field's.
+    { id: 'app.copy', label: 'Copy the selection', category: general, defaults: ['Ctrl+C'], run: () => void copySelection() },
+    { id: 'app.paste', label: 'Paste', category: general, defaults: ['Ctrl+V'], run: () => void pasteClip(false) },
+    { id: 'app.pasteInPlace', label: 'Paste in place', category: general, defaults: ['Ctrl+Shift+V'], run: () => void pasteClip(true) },
     // The selection's class and type in the view in front (forum topic 250); the right-click menu's Select similar in this view.
     { id: 'app.selectSimilar', label: 'Select similar in this view', category: general, defaults: ['Ctrl+Shift+A'], run: selectSimilarHere },
     // Smart eyedropper / Pick Block (docs/plan-ux-game-like.md, P5): activates the authoring tool with the selected element's exact type.
@@ -136,7 +148,12 @@ function appCommands(): CommandDef[] {
     { id: 'app.quad', label: 'Quad: the selection\'s properties and commands at the cursor', category: general, defaults: ['Shift+F12'], run: () => { if (!toggleQuad()) notify('Select something first, then open the Quad.'); } },
     { id: 'app.shortcuts', label: 'Keyboard shortcuts…', category: general, defaults: [], run: dialog('shortcuts') },
     { id: 'app.interface', label: 'Interface…', category: general, defaults: ['Ctrl+.'], run: dialog('interface') },
+    // The interface text size (decision 3830): Ctrl+= and Ctrl+Plus bigger, Ctrl+- smaller, Ctrl+0 back to 100 %.
+    { id: 'app.textBigger', label: 'Interface text: bigger', category: general, defaults: ['Ctrl+=', 'Ctrl+Plus'], run: () => { biggerUiText(); } },
+    { id: 'app.textSmaller', label: 'Interface text: smaller', category: general, defaults: ['Ctrl+-'], run: () => { smallerUiText(); } },
+    { id: 'app.textReset', label: 'Interface text: back to 100 %', category: general, defaults: ['Ctrl+0'], run: () => { resetUiText(); } },
     { id: 'app.preferences', label: 'Preferences…', category: general, defaults: ['Ctrl+,'], run: dialog('preferences') },
+    { id: 'app.quadEditor', label: 'Quad editor…', category: general, defaults: [], run: dialog('quadEditor') },
     { id: 'app.quickTools', label: 'Quick tools…', category: general, defaults: [], run: dialog('quickTools') },
     { id: 'app.myTools', label: 'Customize My tools…', category: general, defaults: [], run: dialog('myTools') },
     // The workspaces (decision 243), each a command of its own: Commands… → "Workspace: MEP".
@@ -210,6 +227,8 @@ const hotbarCommands = (): CommandDef[] => Array.from({ length: 9 }, (_, i) => (
 /** The command-line command a tool starts, when it is one (the Modify and Draft tools). */
 const SAME: Record<string, string> = {
   'modify.move': 'MOVE', 'modify.stretch': 'STRETCH', 'cad.stretch': 'STRETCH', 'modify.copy': 'COPY', 'modify.rotate': 'ROTATE', 'modify.mirror': 'MIRROR', 'modify.delete': 'ERASE', 'modify.match': 'MATCHPROP', 'modify.align': 'ALIGN', 'modify.arrange': 'ARRANGE',
+  // Studio's sketch buttons start the same commands as Draft's (decision 3800): one row in the command line's list, with the KL, KR… keys.
+  'studio.sketch.line': 'LINE', 'studio.sketch.pline': 'PLINE', 'studio.sketch.rect': 'RECTANGLE', 'studio.sketch.circle': 'CIRCLE', 'studio.sketch.arc3': 'ARC', 'studio.sketch.offset': 'OFFSET', 'studio.sketch.trim': 'TRIM', 'studio.sketch.extend': 'EXTEND', 'studio.sketch.fillet': 'FILLET',
   'cad.line': 'LINE', 'cad.pline': 'PLINE', 'cad.spline': 'SPLINE', 'cad.rect': 'RECTANGLE', 'cad.circle': 'CIRCLE', 'cad.arc': 'ARC', 'cad.polygon': 'POLYGON', 'cad.move': 'MOVE', 'cad.copy': 'COPY',
   'cad.rotate': 'ROTATE', 'cad.mirror': 'MIRROR', 'cad.scale': 'SCALE', 'cad.array': 'ARRAY', 'modify.array': 'ARRAY', 'cad.erase': 'ERASE', 'cad.offset': 'OFFSET', 'cad.trim': 'TRIM', 'cad.extend': 'EXTEND',
   'cad.fillet': 'FILLET', 'cad.chamfer': 'CHAMFER', 'cad.connect': 'CONNECT', 'cad.layerVis': 'LAYERVIS', 'cad.freehand': 'FREEHAND', 'cad.wipeout': 'WIPEOUT', 'cad.explode': 'EXPLODE', 'cad.divide': 'DIVIDE', 'cad.measureAlong': 'MEASUREALONG', 'cad.hatch': 'HATCH', 'cad.tag': 'TAG', 'drafting.dimension': 'DIMENSION', 'architecture.join': 'JOINWALLS', 'architecture.stair': 'STAIR', 'architecture.ramp': 'RAMP',
@@ -294,6 +313,7 @@ export function useBindings(): Record<string, Binding[]> {
 }
 
 // A word typed on the command line and ended with Enter that no command-line command knows: a sequence's command (ZF ↵).
+installDirectInput();
 setCommandFallback((text) => {
   const word = text.trim().toUpperCase();
   const id = current().map.sequences[word] ?? TOOL_WORDS[word];

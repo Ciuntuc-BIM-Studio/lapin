@@ -13,6 +13,7 @@ import { BrickWall, Cloud, Combine, Globe, Landmark, TrainFrontTunnel as TunnelI
 import { PlatformIcon, TerrainIcon } from '../../icons';
 import type { Grip, Grip3D, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
+import { registerContinuable, withContinue } from '../../viewport/cad/continuePath';
 import { curvedOutlineGrips, holeGrips, outlineGrips, outlineRef, toPairs } from '../../viewport/gripKit';
 import { arcsOf, edgeMiddles, fromPairs, insertVertex, moveVertex, removeVertex } from '../../viewport/contour';
 import { PlainShapeBar, toggleOutlineArcs, PLAIN_OUTLINE_METHODS } from '../../viewport/outlineShape';
@@ -609,6 +610,8 @@ function polylineGrips(pts: Vec2[], save: (next: Vec2[]) => { command: string; a
   return grips;
 }
 const pathOf = (n: NodeDto) => fromPairs(n.props.path);
+// Paths, roads and retaining walls continue from their ends (forum topic 421, item 7; corridors in the engine's CorridorPieces).
+registerContinuable((n) => (n.type === 'IfcPavement' || n.type === 'LapinRetainingWall' ? pathOf(n) : null));
 const pathRefs = (n: NodeDto): RefLine[] => { const pts = pathOf(n); return pts.length >= 2 ? [{ points: pts, closed: false, kind: 'axis' }] : []; };
 
 /**
@@ -690,8 +693,8 @@ const civil: LapinModule = {
     // In a plan only (it names its view): in 3D a corner's plan grips would stand on the storey's level, under the ground; there it has its height grips.
     LapinFeatureLine: (n: NodeDto, view?: GripView) => (view?.view ? featureLineGrips(n) : []),
     // In a plan only: in 3D their plan grips would stand on the storey's level, under the ground they follow.
-    IfcPavement: (n: NodeDto, view?: GripView) => (view?.view ? polylineGrips(pathOf(n), (pts) => ({ command: 'civil.updatePath', args: { id: n.id, points: toPairs(pts) } })) : []),
-    LapinRetainingWall: (n: NodeDto, view?: GripView) => (view?.view ? polylineGrips(pathOf(n), (pts) => ({ command: 'civil.updateRetainingWall', args: { id: n.id, points: toPairs(pts) } })) : []),
+    IfcPavement: (n: NodeDto, view?: GripView) => (view?.view ? withContinue(polylineGrips(pathOf(n), (pts) => ({ command: 'civil.updatePath', args: { id: n.id, points: toPairs(pts) } })), n.id, pathOf(n), view) : []),
+    LapinRetainingWall: (n: NodeDto, view?: GripView) => (view?.view ? withContinue(polylineGrips(pathOf(n), (pts) => ({ command: 'civil.updateRetainingWall', args: { id: n.id, points: toPairs(pts) } })), n.id, pathOf(n), view) : []),
     LapinHardscape: hardscapeGrips,
     LapinChannel: channelGrips,
     LapinKerb: kerbGrips,

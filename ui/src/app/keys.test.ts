@@ -7,6 +7,7 @@ import { useCad } from '../viewport/cad/session';
 const cmd = (id: string, defaults: string[], same?: string): CommandDef => ({ id, label: id, category: 'test', defaults, same, run: () => undefined });
 const COMMANDS = [
   cmd('app.undo', ['Ctrl+Z']), cmd('app.redo', ['Ctrl+Y', 'Ctrl+Shift+Z']), cmd('app.new', ['Ctrl+N']), cmd('app.open', ['Ctrl+O']),
+  cmd('app.copy', ['Ctrl+C']), cmd('app.paste', ['Ctrl+V']), cmd('app.pasteInPlace', ['Ctrl+Shift+V']),
   cmd('app.save', ['Ctrl+S']), cmd('app.saveAs', ['Ctrl+Shift+S']), cmd('app.delete', ['Delete', 'Backspace']),
   cmd('app.ortho', ['F8']), cmd('app.zoomIn', ['Plus', '=']), cmd('app.zoomOut', ['-']), cmd('app.zoomSelection', ['Shift+Z']),
   ...Array.from({ length: 9 }, (_, i) => cmd(`hotbar.${i + 1}`, [String(i + 1)])),
@@ -25,6 +26,16 @@ const state = (more: Partial<KeySnapshot> = {}): KeySnapshot => ({
 });
 
 describe('keyIntent', () => {
+  it('Ctrl+C copies elements only when some are selected, else it is the browser\'s text copy; a field keeps both keys (forum topic 435)', () => {
+    const c = press('c', { ctrlKey: true, code: 'KeyC' });
+    expect(keyIntent(c, state({ selected: ['w1'] }))).toEqual({ kind: 'command', id: 'app.copy' });
+    expect(keyIntent(c, state())).toBeNull();
+    expect(keyIntent({ ...c, inField: true }, state({ selected: ['w1'] }))).toBeNull();
+    expect(keyIntent(press('v', { ctrlKey: true, code: 'KeyV' }), state())).toEqual({ kind: 'command', id: 'app.paste' });
+    expect(keyIntent(press('V', { ctrlKey: true, shiftKey: true, code: 'KeyV' }), state())).toEqual({ kind: 'command', id: 'app.pasteInPlace' });
+    expect(keyIntent(press('v', { ctrlKey: true, code: 'KeyV', inField: true }), state())).toBeNull();
+  });
+
   it('Backspace takes a point back while a tool has points placed and nothing is typed (issue 206)', () => {
     const drawing = (more: Partial<KeySnapshot> = {}) => state({ tool: 'architecture.wall', chainBack: true, ...more });
     expect(keyIntent(press('Backspace'), drawing())).toEqual({ kind: 'chainBack' });
@@ -218,6 +229,40 @@ describe('keyIntent', () => {
     expect(keyIntent(press('3'), state())).toEqual({ kind: 'command', id: 'hotbar.3' });
     expect(keyIntent(press('9'), state())).toBeNull();
     expect(keyIntent(press('3'), state({ buffer: '1' }))).toEqual({ kind: 'type', buffer: '13' });
+  });
+});
+
+describe('imperial fractions typed at the cursor and on the command line (forum topic 547)', () => {
+  const typeAll = (typed: string, snap: (text: string) => KeySnapshot) => {
+    let text = '';
+    for (const k of typed) {
+      const i = keyIntent(press(k), snap(text));
+      expect(i, `${typed} at "${text}"`).toEqual({ kind: 'liveType', key: k });
+      text += k;
+    }
+  };
+  it('takes the slash, the space of a mixed number and the marks in the live box of a project in feet and inches', () => {
+    const live = (text: string) => state({ live: { active: true, text, typed: !!text }, hotbar: 9, imperial: true });
+    for (const t of ['9/16"', "3'-4 1/2\"", '5 3/8', "5' 6-1/2\"", "5'6.5\"", '1/2']) typeAll(t, live);
+  });
+  it('leaves a metric project as it was: no slash, Space not the box\'s', () => {
+    const live = (text: string) => state({ live: { active: true, text, typed: !!text }, hotbar: 9 });
+    expect(keyIntent(press('/'), live('9'))).not.toEqual({ kind: 'liveType', key: '/' });
+    expect(keyIntent(press(' '), live('5'))).not.toEqual({ kind: 'liveType', key: ' ' });
+  });
+  it('a rectangle keeps Space for its mode; a 3D value takes the space of a mixed number', () => {
+    expect(keyIntent(press(' '), state({ live: { active: true, text: '5', typed: true, rect: true, mode: 'polar' }, hotbar: 9, imperial: true }))).toEqual({ kind: 'liveMode' });
+    expect(keyIntent(press(' '), state({ value: { text: '5' }, hotbar: 9, imperial: true }))).toEqual({ kind: 'valueType', key: ' ' });
+    expect(keyIntent(press(' '), state({ value: { text: '5' }, hotbar: 9 }))).not.toEqual({ kind: 'valueType', key: ' ' });
+  });
+  it('the command line takes the slash and the marks in a project in feet and inches', () => {
+    let buffer = '@';
+    for (const k of "3'-4/2\"") {
+      const i = keyIntent(press(k), state({ buffer, step: { want: 'point' }, imperial: true }));
+      buffer += k;
+      expect(i).toEqual({ kind: 'type', buffer });
+    }
+    expect(keyIntent(press('/'), state({ buffer: '@3', step: { want: 'point' } }))).toBeNull();
   });
 });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, sideParts, splitAt, wholeBoundary } from './edit';
+import { DRAFT_HISTORY, recordDraft, redoDraft, undoDraft, type DraftHistory, bodyFaces, needsSource, sourceMesh, diagonalDrop, facePart, splitFace, diagonalGrip, faceAtRay, faceDrag, knifePlanes, partAt, partEnds, pushOp, roleOp, rolePieceAt, ROLE_MENU, roleMenuCurrent, roleMenuOp, WALL_KINDS, sideParts, splitAt, wholeBoundary, removableTop, remapIds } from './edit';
 import type { ShellKnife, ShellRead, ShellRolePiece, ShellSegment, ShellStorey } from './read';
 
 const seg = (id: string, a: [number, number], b: [number, number], facing: ShellSegment['facing']): ShellSegment =>
@@ -39,6 +39,39 @@ describe('the segment brush in the shell (decision 3749)', () => {
     expect('error' in roleOp(s, p, 'default', false)).toBe(true);
     expect('error' in roleOp(s, p, 'partition', false)).toBe(true);
     expect('error' in roleOp(s, piece([0, 0], [1, 0], 'outside', 'outside', 'none'), 'open', true)).toBe(true);
+  });
+});
+
+describe('wall roles from context: the boundary menu (decision 3846)', () => {
+  it('offers Wall, Open, Glass and Railing; Wall is the role from code; shell, structural and partition under Advanced', () => {
+    expect(ROLE_MENU.map((m) => [m.id, m.brush])).toEqual([['wall', 'default'], ['open', 'open'], ['glass', 'glazed'], ['railing', 'railing']]);
+    expect(ROLE_MENU.map((m) => m.label)).toEqual(['Wall', 'Open (no wall)', 'Glass', 'Railing']);
+    expect([...WALL_KINDS]).toEqual(['shell', 'structural', 'partition']);
+  });
+  it('marks the piece\'s current choice: a wall worked out, or its own role', () => {
+    expect(roleMenuCurrent(ROLES[0]!)).toEqual({ item: 'wall', kind: 'partition', own: false });
+    expect(roleMenuCurrent(ROLES[2]!)).toEqual({ item: 'glass', kind: null, own: true });
+    expect(roleMenuCurrent(ROLES[3]!)).toEqual({ item: 'wall', kind: 'shell', own: false });
+    expect(roleMenuCurrent(piece([0, 0], [1, 0], 'a', 'b', 'structural', true))).toEqual({ item: 'wall', kind: 'structural', own: true });
+    expect(roleMenuCurrent(piece([0, 0], [1, 0], 'a', 'b', 'railing', true))).toEqual({ item: 'railing', kind: null, own: true });
+  });
+  it('makes today\'s role op: a piece, or with Shift the whole boundary between the two rooms', () => {
+    const s = storey();
+    expect(roleMenuOp(s, ROLES[0]!, 'glass', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 0, to: 4.5, role: 'glazed' } });
+    expect(roleMenuOp(s, ROLES[0]!, 'open', true)).toEqual({ op: { op: 'edge', storeyId: 'P', a: 'u1_a', b: 'u1_b', role: 'open' } });
+    expect(roleMenuOp(s, ROLES[0]!, 'railing', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 0, to: 4.5, role: 'railing' } });
+    // Wall on a piece with a role of its own: back to the role from code.
+    expect(roleMenuOp(s, ROLES[2]!, 'wall', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 9, to: 12, role: null } });
+    // Wall on the whole boundary: every piece between the two rooms back to the role from code.
+    expect(roleMenuOp(s, ROLES[1]!, 'wall', true)).toEqual({ op: { op: 'edge', storeyId: 'P', a: 'u1_c', b: 'u1_d', role: null } });
+    // Wall on a wall worked out already: nothing to do (no error to show).
+    expect(roleMenuOp(s, ROLES[0]!, 'wall', false)).toBeNull();
+    // The same choice again: nothing to do either.
+    expect(roleMenuOp(s, ROLES[2]!, 'glass', false)).toBeNull();
+    // Advanced: an explicit wall kind.
+    expect(roleMenuOp(s, ROLES[0]!, 'structural', false)).toEqual({ op: { op: 'edge', storeyId: 'P', dir: 'x', at: 6, from: 0, to: 4.5, role: 'structural' } });
+    // A line with no room on either side: said.
+    expect(roleMenuOp(s, piece([0, 0], [1, 0], 'outside', 'outside', 'none'), 'open', true)).toEqual({ error: 'That line has no space on either side.' });
   });
 });
 
@@ -155,5 +188,47 @@ describe('the source solid, before it is cut (decision 3785)', () => {
     expect(m.indices).toEqual([0, 1, 2, 3, 4, 5]);
     expect(m.edges).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 3, 1, 0, 3]);
     expect(sourceMesh(null)).toEqual({ positions: [], indices: [], edges: [] });
+  });
+});
+
+describe('the draft\'s own history in edit mode (decision 3844)', () => {
+  it('steps back and forward through the drafts; a new gesture drops what was undone', () => {
+    let h: DraftHistory<number> = { back: [], forward: [] };
+    expect(undoDraft(h, 0)).toBeNull();
+    h = recordDraft(h, 0);
+    h = recordDraft(h, 1);
+    const u = undoDraft(h, 2)!;
+    expect(u.spec).toBe(1);
+    const u2 = undoDraft(u.history, 1)!;
+    expect(u2.spec).toBe(0);
+    const r = redoDraft(u2.history, 0)!;
+    expect(r.spec).toBe(1);
+    expect(recordDraft(r.history, 1).forward).toEqual([]);
+  });
+
+  it('keeps at most a hundred drafts', () => {
+    let h: DraftHistory<number> = { back: [], forward: [] };
+    for (let i = 0; i < 150; i++) h = recordDraft(h, i);
+    expect(h.back.length).toBe(DRAFT_HISTORY);
+    expect(h.back[0]).toBe(50);
+  });
+});
+
+describe('add storey above (decision 3885)', () => {
+  const storey = (storeyId: string) => ({ storeyId }) as unknown as ShellStorey;
+  const read = (...ids: string[]) => ({ storeys: ids.map(storey) }) as unknown as ShellRead;
+  const made = (id: string) => ({ id, name: id, elevation: 3, height: 3 });
+
+  it('lets the top storey go only when this session made it', () => {
+    expect(removableTop(read('g', 'l1'), [made('l1')])?.id).toBe('l1');
+    expect(removableTop(read('g', 'l1'), [])).toBeNull();
+    expect(removableTop(read('g', 'l1', 'l2'), [made('l1')])).toBeNull();
+    expect(removableTop(null, [made('l1')])).toBeNull();
+  });
+
+  it('renames storey ids through a spec, as keys and as values', () => {
+    const spec = { knives: [{ id: 'k3', storeys: ['old'] }], assign: { old: { 'A.1': 'hall_2' } }, edges: [{ storeyId: 'old', a: 'x' }] };
+    expect(remapIds(spec, { old: 'new' })).toEqual({ knives: [{ id: 'k3', storeys: ['new'] }], assign: { new: { 'A.1': 'hall_2' } }, edges: [{ storeyId: 'new', a: 'x' }] });
+    expect(remapIds(spec, {})).toBe(spec);
   });
 });

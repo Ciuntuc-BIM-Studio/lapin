@@ -51,6 +51,10 @@ The ribbon's large tools show their keyboard letters while you hold <kbd>Alt</kb
 
 In every mode the top bar keeps **Undo** and **Redo** at its right end: with their names in Comfortable, as two arrows in Compact and Focus (<kbd>Ctrl</kbd> <kbd>Z</kbd> and <kbd>Ctrl</kbd> <kbd>Y</kbd>; their tooltip says what they undo).
 
+**The undo history.** The small arrow beside **Undo** lists the steps you can undo by name, the most recent first (*Rename*, *Wall*, *Move*…); the arrow beside **Redo** lists the ones you can do again. Point at a step and it is marked with every step above it, and the bottom of the list says how many a click takes; click it and they are all undone (or done again) at once, as if you had pressed Undo that many times. The list shows the latest 50 steps and says how many older ones there are. **Edit → Undo history…** and **Redo history…** open the same lists. In a shared session each person lists and undoes only their own steps. While an edit mode with its own undo is open (a sketch, the shell's draft) the arrows are hidden: Undo there takes that mode's steps.
+
+How many steps are kept is set in **Preferences → General → Undo → Undo steps kept**: **All (no limit)** by default, as before, or 20 to 1000. Past the limit the oldest steps are dropped and the memory they hold is freed; the changes themselves stay in the model. A shared session keeps every step whatever the limit.
+
 Below the modes, each part can be set on its own: the ribbon, the quick tools (or none: the number keys still work), the general tools' rail, the command line, the HUD, the tool's prompt and fields, the key plan, the panels and the height of the property rows. Changing one part makes the choice **Custom**.
 
 When the ribbon is set to **Opens from its tab**, the pin beside the tabs (or **Pinned open** under **Ribbon when it opens** in the same dialog) keeps the band open under the tabs; unpinned, the band opens over the view from a tab and folds after a tool, on <kbd>Esc</kbd> or on a click outside. **Ribbon when it opens** also chooses whether it opens as **Icons only** or **Large with names**. These two are kept apart from the modes, so changing the mode does not undo them.
@@ -68,7 +72,8 @@ Lapin starts in **Comfortable**, the full interface, with the **Flow extras** be
 Flow is also the fourth mode of **View → Interface…**: picking it turns the extras on too, and choosing another mode afterwards leaves them as they are. Each extra can be switched on or off by itself in **File → Preferences… → General → Flow extras** (**Turn all on** and **Turn all off** are there too). Lapin keeps your choice.
 
 - **ViewCube in the 3D view**: a small cube at the top right of the 3D view; click a face for Top, Bottom, the four sides, **ISO**, and **PERSP**/**ORTHO** to switch the projection. It stands left of the key plan, or of its button, so both stay within reach.
-- **Selection toolbar over the view**: with something selected and no tool on, a row at the bottom right with Move, Copy, Rotate, Pick & create similar, Isolate, Hide and Delete. Its tooltips show your own keys (Keyboard shortcuts…). Delete does what the <kbd>Delete</kbd> key does.
+- **The same controls in every view** (forum topic 551): **Fit** and a **Zoom** menu at the bottom right of a plan, a section, an elevation and the 3D view; in 3D a **Display** menu at the top, beside the mode and level card. See *The 3D view* in Views.
+- **Selection toolbar over the view**: with something selected and no tool on, a row at the bottom right, above Zoom and Fit, with Move, Copy, Rotate, Pick & create similar, Isolate, Hide and Delete. Its tooltips show your own keys (Keyboard shortcuts…). Delete does what the <kbd>Delete</kbd> key does.
 - **Model health in the status line**: a pill that counts very short walls, walls lying on top of each other (each pair once, worked out by the engine: [Walls on top of each other](walls.md#drawing-walls)), columns at the same point and elements on no level; click it for the list, and the crosshair beside an entry selects it and zooms to it.
 - **A shortcut tip after the same ribbon tool is clicked three times**: once per tool, a notice with its keys.
 - **Walk and Plan + 3D buttons before the view tabs**: Walk starts walking in 3D (in the active level's first room, else where the 3D view looks); Plan + 3D splits the view into the plan and the 3D view, and a second click closes that split. A split you made yourself is left alone.
@@ -99,6 +104,10 @@ At the right end the bar repeats what the command line asks now. The command lin
 ![The Info bar while the Wall tool is on](shots/info-bar-tool.webp)
 
 The layout's other parts are the **Tool column**, the **Project map** and the **Classic menus**, each a separate tick in the same row.
+
+## Interface text size
+
+If the ribbon, the panels and the rails are too small to read, **View → Interface…** has **Interface text size**, a slider from 90 % to 150 % in steps of 5 (100 %, the default, is the interface as it always was). It scales the ribbon, the project browser and Properties, the tool rails and the tool column, the dialogs and the status bar at once; the drawing itself (the plan, the 3D view, sheets) is not scaled, and the panels grow with their text. The keyboard does it too: <kbd>Ctrl</kbd> <kbd>=</kbd> makes the text bigger, <kbd>Ctrl</kbd> <kbd>-</kbd> smaller and <kbd>Ctrl</kbd> <kbd>0</kbd> goes back to 100 %, and the status line says the new size. Lapin keeps it on this computer, the same for every project.
 
 ## The drawing methods palette
 
@@ -299,6 +308,10 @@ With the optional **Info bar layout** on, **View → Interface… → Layout** o
 
 ![Menus instead of the ribbon](shots/classic-menus-instead.webp)
 
+### The menus in the macOS menu bar
+
+On a Mac, the desktop app puts the menus in the menu bar at the top of the screen, as every Mac application does, and not in the window, so the window gives the work area the row they took (forum topic 573). The menu bar holds the **Lapin** menu (About Lapin, Preferences…, Services, Hide, Quit) and then the same menus as the Classic menus above: **File, Edit, View, Design, Document, Options, Window** and **Help**, made from the same commands, with their keys, greyed out when a command cannot be used now, ticked when it is a choice that is on, and in the language of the interface. The Edit menu ends with the system's **Cut**, **Copy** and **Paste** for the text fields; **Window** ends with **Minimize** and **Zoom**. The keys <kbd>⌘</kbd> <kbd>A</kbd>, <kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> and <kbd>Z</kbd> stay with the text field you are typing in, and a key that is a letter or an <kbd>⌥</kbd> chord is not shown in the menu bar but works as before. **Quit** asks about unsaved work, as closing the window does. To have the menus in the window again, as on Windows and Linux, untick **Preferences → Interface → Use the macOS menu bar for the menus**; it takes effect at once. Windows, Linux and the browser version always have their menus in the window. If the menu bar cannot be set up, Lapin keeps the menus in the window, unticks that box so it does not try again at every start, and tells you once; you can tick it to try again.
+
 ## The ribbon at a side, and the floating toolbar
 
 **The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.
@@ -351,7 +364,7 @@ The theme is kept: Lapin starts again in the one you left it in. **File → Pref
 **File → Preferences…** (<kbd>Ctrl</kbd>+<kbd>,</kbd>, also in **View → Interface**) holds your own settings, kept on this computer for every project and applied at once, in eight pages. A search box at the top finds every place a word appears (type *line* and see the grid's heavier line, the snap markers' line, the cursor, the outline being edited…); a click on a result opens its page and lights the setting. Two groups of fields are saved in the project, not on the computer, and say so with **Saved in the project**: the **Diagram colours** and **The project's points**. The settings of the open project are in [Project settings](#project-settings).
 
 
-- **Language and new projects**: the language, the project template and material standard File → New starts from, the profile standards a new project offers, and autosave.
+- **Language and new projects**: the language, the project template and material standard File → New starts from, the profile standards a new project offers, autosave and how many undo steps are kept.
 - **Appearance**: the theme (light, dark, Classic, High contrast, or as the system), the viewport, **Display quality…**, the **Diagram colours**, the selection colours, the outline being edited and the colour swatches (below).
 - **Interface**: **Interface style…**, **Interface…** (the workspaces, presets, rails and panel sides), whether Properties opens by itself, and the Flow extras.
 - **Keyboard and commands**: **Letter shortcuts (Revit-style)**, **Keyboard shortcuts…** and, besides, **A click outside an input box accepts it** (off by default): with a value typed in the box beside the cursor (a length, an angle, a width) or on the command line, a left click elsewhere takes the value as <kbd>Enter</kbd> does, and that click is used up, so it places no point of its own; <kbd>Esc</kbd> or a right click throws the typed value away instead. In a plan or a drawing the click on the view already takes a typed length, with the click giving the direction, whichever way this is set. Fields in the Properties panel take their value when you click away, always.
@@ -390,11 +403,11 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ![The Edit menu](shots/menu-edit.webp)
 
-- **Edit**: Undo and Redo (with the name of the step), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) and Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (where your edition has them), Check and Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the Script and Graphs panels (where your edition has them), Customize My tools, Quick tools, Extensions…, Interface… and Keyboard shortcuts….
 
-Each entry shows the keys it has now, including the ones you changed. Open a menu with the mouse, or focus its name and press <kbd>↓</kbd>; <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between entries, <kbd>Enter</kbd> runs one and <kbd>Esc</kbd> closes the menu. An entry your edition does not have is left out. In a shared session a guest sees only what selects, finds and (for an editor) undoes or deletes; the Project and Tools menus are the host's. **Keyboard shortcuts…** is also in the **?** menu.
+Each entry shows the keys it has now, including the ones you changed. Open a menu with the mouse, or focus its name and press <kbd>↓</kbd>; <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between entries, <kbd>Enter</kbd> runs one and <kbd>Esc</kbd> closes the menu. An entry your edition does not have is left out. In a shared session a guest sees only what selects, copies, finds and (for an editor) pastes, undoes or deletes; the Project and Tools menus are the host's. **Keyboard shortcuts…** is also in the **?** menu.
 
 ## Project settings
 
@@ -444,7 +457,7 @@ A click, a selection box or a lasso takes only what the view shows, in plans, se
 
 A right click on a selected element (in a plan, a drawing or the 3D view) offers what applies to it:
 
-- **Select similar in this view** and **Select similar in the whole project** select the elements of the same class and the same type (those of the same class when the element has no type). In the view, only what the view shows counts, and in a plan only the level you are on. **Select similar in this view** has a key too: <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>A</kbd> (changeable in **Keyboard shortcuts**).
+- **Select similar in this view** and **Select similar in the whole project** select the elements of the same class and the same type (those of the same class when the element has no type; a drafted shape, a dimension or a text, the same kind: a circle's are the circles, not the lines, dimensions and texts beside them). In the view, only what the view shows counts, and in a plan only the level you are on. **Select similar in this view** has a key too: <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>A</kbd> (changeable in **Keyboard shortcuts**).
 - **Select all with the same…** opens a list of what the element is told apart by. Its first entry, **Same class, in this view**, selects every element of the class the view shows whatever its type (all the walls, all the columns); the others are its type, its width, its core material, its material, its storey. Each entry shows the element's value; choosing it selects every element of the class that has the same one, whatever the rest.
 - **Edit type…** opens the types dialog of the element's type (the one **Edit types…** opens) straight on that type, made the current one: a door or window opens **Doors and windows** on its own type, not the first of the list, and so do floors, stairs and ramps, ceilings, skirtings, curtain walls, columns, beams and footings (**Structure types**), furniture, sunshades, gates, exhaust fans, scaffolds and formwork. The gear button beside **Type** in an element's properties does the same.
 - **Previous selections** lists the last ten selections, the newest first. A selection goes in the list when you clear it or pick something else; one that was taken again moves to the front, and elements that are gone drop out. Click one to select it again. The command **Select the previous selection** (<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Z</kbd>, changeable in **Keyboard shortcuts**) takes the newest one without the menu.
@@ -464,6 +477,18 @@ The **Quad** is a panel at the cursor for what is selected, in four parts:
 Open it with <kbd>Shift</kbd> <kbd>F12</kbd> (changeable in **Keyboard shortcuts**, as **Quad**): it opens at the pointer for the current selection, and the same key closes it. It also closes with <kbd>Esc</kbd>, a click elsewhere or when the window changes size. A command you click runs and closes it.
 
 The right click is not changed: it opens the context menu as always. If you prefer the Quad there, tick **Preferences → Mouse and navigation → Quad → A right click on a selection opens the Quad** (off by default); the menu's entries then sit in the Quad's Edit part. With nothing selected the right click always opens the menu.
+
+### Levels, the Quad editor and learning
+
+![The Quad in its first level, then the Quad editor](shots/quad-editor.webp)
+
+By default the Quad shows everything at once, as above. Three settings in **Preferences → Mouse and navigation → Quad** change that, each off until you tick it:
+
+- **The Quad opens small and widens as the pointer stays or hovers.** It opens with the first level only: the element's properties and Move, Copy and Delete. If the pointer stays for about half a second, or you move over the panel, the second level comes (Rotate, Mirror, Scale, what a right click would also offer, and the Recent part); after about a second and a half, or a little longer of hovering, the third (the Selection part). **More…** at the bottom widens it by one level by hand. It never narrows again until it is closed.
+- **The Quad puts the commands I choose most first.** The Quad counts, for each class of element (walls, doors, windows…), how often you choose each command from it, and lists the most chosen first within each part. The counts stay on this computer. **Forget what the Quad learned** clears them.
+- **Quad editor…** opens the editor: pick a **Class** (or **All classes**) and give each command a **Level** (1, 2 or 3) or **Hidden**. **Add a command…** adds any command of the drawing vocabulary (Line, Trim, Offset…) to a class's Edit or Selection part at a level. A class lists the Quad's own commands and those its Quad has shown, so open the Quad once on an element of a class to see its other commands there. Only your changes are saved, on this computer; **Reset this class** and **Reset all** return to what the Quad showed before, and **Export…** and **Import…** move the settings as a file (`lapin-quad.json`) to another computer.
+
+Without the levels, hidden commands stay hidden and added commands appear in their part, so the editor works either way.
 
 ## Double-click to edit
 
@@ -494,6 +519,8 @@ The top of the properties panel stays put while its fields scroll: the element's
 - **2D / View**: how the view in front draws it: **Graphics in view**, **Hatch origin**, a view's own settings. A view selected opens on this tab.
 - **Data / Info**: **Parameters**, **Classification**, the dependencies, the IFC property sets and the discipline sections (thermal, structural, analysis).
 - **4D / 5D**: phases, planning, quantities and cost.
+
+**Basic and Advanced (walls first).** A wall's **Model (3D)** tab is built from two small files, one saying what each property is (its label, kind, unit, what it resets to) and one saying where it goes (forum topic 571). It has two main categories: **Basic**, with the same groups for every element (**General**, **Geometry**, **Location**), and **Advanced**, with what is the element's own (a wall's **Ends**, **Joins**, **Construction**…). A section a module adds and the file does not place shows under **Advanced**, or on its tab as before. Every row has the same layout: a value that differs from its type's or from its default has a dot and a reset arrow. A group with a picture has a button on its header that shows it, with the letters on the rows it measures. The other elements keep the panel described above until they get a file of their own.
 
 **It opens by itself.** A folded properties panel unfolds when you select something or start a tool with settings, so its values can be changed before you go on. Fold it again and it stays folded until the next selection; **File → Preferences → Interface → Open Properties when something is selected or a tool starts** turns this off.
 
@@ -690,3 +717,5 @@ At the right of the status bar, two buttons show what the view in front uses and
 - **Graphic overrides: None** names the view's graphics: the shared set it takes, *Own* when the view overrides things itself, or *None*. Its list has two groups: **View style** (by the discipline, or one of the project's styles) and **Graphics set** (the view's own, or a set shared by several views). **Visibility / Graphics…** and **View styles…** open the full dialogs; the view's filters are edited there. Each choice is one undo step.
 
 In a narrow window the buttons shorten to their icon and value, then to their icon; the tooltip says the rest. **View → Interface… → Status bar** shows or hides each one (both shown to begin with); it is kept for you and does not depend on the presets. Design options will join them when they exist.
+
+In Hebrew the interface is mirrored: the project browser and the properties panel swap sides and text, menus and dialogs read from right to left, while the views, drawings, numbers and the command line stay left to right; choosing another language restores the usual layout at once.

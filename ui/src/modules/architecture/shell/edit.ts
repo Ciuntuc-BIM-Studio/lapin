@@ -57,6 +57,42 @@ const same = (x: ShellRolePiece, p: ShellRolePiece) => (x.low === p.low && x.hig
 /** The pieces a Shift-click would paint: every piece between the two spaces. */
 export const wholeBoundary = (storey: ShellStorey, piece: ShellRolePiece): ShellRolePiece[] => (storey.roles ?? []).filter((x) => same(x, piece));
 
+// ─── The boundary menu (decision 3846) ────────────────────────────────
+
+/**
+ * What a click on a boundary between two rooms offers in the Rooms step: *Wall* (the role from code: shell on the outline,
+ * structural on an axis, partition elsewhere), *Open* (no wall, a separation line), *Glass* (a curtain wall), *Railing*. The wall's
+ * kind set by hand (shell, structural, partition) is under Advanced, as `WALL_KINDS`.
+ */
+export const ROLE_MENU = [
+  { id: 'wall', label: 'Wall', brush: 'default' },
+  { id: 'open', label: 'Open (no wall)', brush: 'open' },
+  { id: 'glass', label: 'Glass', brush: 'glazed' },
+  { id: 'railing', label: 'Railing', brush: 'railing' },
+] as const satisfies readonly { id: string; label: string; brush: ShellBrush }[];
+export type RoleMenuItem = typeof ROLE_MENU[number]['id'];
+export const WALL_KINDS = ['shell', 'structural', 'partition'] as const satisfies readonly ShellRole[];
+export type WallKind = typeof WALL_KINDS[number];
+
+/** A piece's choice in the menu: its item, the wall's kind when it is a wall, and whether it is the piece's own (not from code). */
+export function roleMenuCurrent(piece: ShellRolePiece): { item: RoleMenuItem; kind: WallKind | null; own: boolean } {
+  const kind = (WALL_KINDS as readonly string[]).includes(piece.role) ? piece.role as WallKind : null;
+  const item = ROLE_MENU.find((m) => m.brush === piece.role)?.id ?? 'wall';
+  return { item: kind ? 'wall' : item, kind, own: piece.override };
+}
+
+/**
+ * The op a menu choice makes (today's `edge` op, through `roleOp`): on the piece, or with Shift on the whole boundary between its
+ * two rooms. Null when nothing changes (Wall on a wall from code, the same choice again); an error when the line has no room.
+ */
+export function roleMenuOp(storey: ShellStorey, piece: ShellRolePiece, choice: RoleMenuItem | WallKind, whole: boolean): { op: Record<string, unknown> } | { error: string } | null {
+  const brush: ShellBrush = (WALL_KINDS as readonly string[]).includes(choice) ? choice as WallKind : ROLE_MENU.find((m) => m.id === choice)!.brush;
+  if (!whole && brush === 'default' && !piece.override) return null;
+  const r = roleOp(storey, piece, brush, whole);
+  if ('error' in r && (r.error === 'The line has that role already.' || r.error === 'The line has its role from code already.')) return null;
+  return r;
+}
+
 // ─── Part of a side ───────────────────────────────────────────────────
 
 /** A side's coordinate along itself: x for a side facing N or S, y for one facing E or W. */
@@ -279,4 +315,52 @@ export function sourceMesh(body: ShellSourceBody | null): { positions: number[];
     edges.push(...b.edges);
   }
   return { positions, indices, edges };
+}
+
+// ─── The draft's own history in edit mode (decision 3844) ─────────────
+
+/** The drafts before the one shown (newest last) and those undone (newest last), at most `DRAFT_HISTORY` each. */
+export interface DraftHistory<S> { back: S[]; forward: S[] }
+
+export const DRAFT_HISTORY = 100;
+
+/** A gesture changed the draft from `was`: it goes on the back list, and what was undone is dropped. */
+export function recordDraft<S>(h: DraftHistory<S>, was: S): DraftHistory<S> {
+  return { back: [...h.back, was].slice(-DRAFT_HISTORY), forward: [] };
+}
+
+/** Undo in edit mode: the draft before `now`, or null when there is none. */
+export function undoDraft<S>(h: DraftHistory<S>, now: S): { history: DraftHistory<S>; spec: S } | null {
+  if (!h.back.length) return null;
+  return { spec: h.back[h.back.length - 1]!, history: { back: h.back.slice(0, -1), forward: [...h.forward, now].slice(-DRAFT_HISTORY) } };
+}
+
+/** Redo in edit mode: the draft undone last, or null. */
+export function redoDraft<S>(h: DraftHistory<S>, now: S): { history: DraftHistory<S>; spec: S } | null {
+  if (!h.forward.length) return null;
+  return { spec: h.forward[h.forward.length - 1]!, history: { back: [...h.back, now].slice(-DRAFT_HISTORY), forward: h.forward.slice(0, -1) } };
+}
+
+// ─── Add storey above (decision 3885) ──────────────────────────────────
+
+/** A storey edit mode made in this session (*Add storey above*): what remaking it after a restart needs. */
+export interface AddedStorey { id: string; name: string; elevation: number; height: number }
+
+/** The top storey can be removed when this session made it (and none it made above it is left). */
+export function removableTop(read: ShellRead | null, added: AddedStorey[]): AddedStorey | null {
+  const top = read?.storeys.at(-1);
+  const last = added.at(-1);
+  return top && last && top.storeyId === last.id ? last : null;
+}
+
+/** Ids renamed through a spec (the storeys made again after a restart take new ids): every string equal to one is replaced. */
+export function remapIds<T>(spec: T, map: Record<string, string>): T {
+  if (Object.keys(map).length === 0) return spec;
+  const walk = (v: unknown): unknown => {
+    if (typeof v === 'string') return map[v] ?? v;
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [map[k] ?? k, walk(x)]));
+    return v;
+  };
+  return walk(spec) as T;
 }

@@ -12,6 +12,28 @@ import type { Layer } from '../../engine/model';
 export interface LayerExtent { layer: number; edge: string; index?: number; offset: number; cuts?: boolean | 'order' }
 
 export const WALL_EDGES = ['start', 'end', 'bottom', 'top'] as const;
+/**
+ * A wall's faces (forum topic 508, decision 3868): its outermost layer there reaches past the face, a coping,
+ * a plinth or projecting cladding. Past it only (a positive offset), never cutting what it meets; the exterior face is the
+ * first layer's, the interior the last's.
+ */
+export const FACE_EDGES = ['exterior', 'interior'] as const;
+export const isFaceEdge = (edge: string) => (FACE_EDGES as readonly string[]).includes(edge);
+
+/** The layer that may reach past a face: at the exterior the first with a thickness, at the interior the last; null when none has one. */
+export function outermostLayer(layers: Layer[], edge: string): number | null {
+  const thick = layers.flatMap((l, i) => (l.thickness > 0 ? [i] : []));
+  if (thick.length === 0) return null;
+  return edge === 'exterior' ? thick[0] : thick[thick.length - 1];
+}
+
+/** An extent moved to another edge: to a face, on its outermost layer, past it (an offset short of an edge becomes 2 cm past), overlapping. */
+export function toEdge(x: LayerExtent, edge: string, layers: Layer[]): LayerExtent {
+  const { index: _drop, ...rest } = x;
+  if (!isFaceEdge(edge)) return { ...rest, edge };
+  const layer = outermostLayer(layers, edge) ?? x.layer;
+  return { layer, edge, offset: x.offset > 0 ? x.offset : 0.02 };
+}
 export const OUTLINE = 'outline';
 export const EDGE = 'edge';
 

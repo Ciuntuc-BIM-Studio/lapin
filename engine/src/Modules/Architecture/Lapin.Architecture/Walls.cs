@@ -383,6 +383,8 @@ public static partial class Walls
         if (WallWedge.Problem(m, wall) is { } wedgeProblem) problems.Add(wedgeProblem);
         // Another wall lying on top of this one (in-app report #314): named, with the length they share.
         if (WallOverlaps.Problem(m, wall) is { } overlapProblem) problems.Add(overlapProblem);
+        // A layer past its face that it cannot build (decision 3868: straight, plumb walls of one thickness only).
+        if (WallFaceExtents.Problem(m, wall) is { } faceProblem) problems.Add(faceProblem);
         if (WallLean.Touches(m, wall) && LeanGeometry(wall, m, services, problems) is { } leaning) return leaning;
         var paths = services?.Get<IPathElements>();
         // Its ends where its joins put them; a free end cut at its own angle (startAngle, endAngle).
@@ -694,6 +696,20 @@ public static partial class Walls
         // and each is one body with the part of its layer it goes on from.
         foreach (var x in ExtentPieces(wall, m, services, cuttingOnly: false))
             LayerExtents.AddJoined(parts, Cut(new GeometryPart(x.Name, Materials.ColorOf(m, x.Material), x.Solid, x.Material, x.Key), x.Z0 - z, x.Z1 - z, isCore: x.Core), booleans);
+        // The outermost layers past the wall's faces (forum topic 508, decision 3868): pieces of their own too,
+        // mitred with the walls joined at the ends, cut as the wall is (roof, bottom, top planes; reaching as far past the faces
+        // as a layer may) and by the openings.
+        if (WallFaceExtents.Extents(wall, m).Count > 0)
+        {
+            var (wLo, wHi) = (yMin - LayerExtents.MaxOffset - 0.1, yMax + LayerExtents.MaxOffset + 0.1);
+            var faceCuts = new List<Solid>();
+            if (bottom != null && WallBottoms.Below(bottom, shift, start, dir, left, z, wLo, wHi, -drop - 1) is { } underWide) faceCuts.Add(underWide);
+            if (WallTopPlanes.Of(wall) is { } planesWide)
+                faceCuts.AddRange(planesWide.Select(p => WallTopPlanes.Above(p, Start(wall), axisDir, (End(wall) - Start(wall)).Length, z, wLo, wHi, z + built + 1)).OfType<Solid>());
+            AddFacePieces(wall, m, parts, plan, booleans, start, dir, length, z, height, built, bands, zones, extents, Reach, roofTop != null, drop,
+                roofTop == null ? null : by => AboveRoof(Shifted(roofTop, by), shift, start, dir, left, z, wLo, wHi, built + Math.Max(0, by)),
+                faceCuts, openings, frame, shift, services?.Get<GeometryOptions>()?.CutOpenings ?? true, planCut0, gaps, problems);
+        }
         if (booleans != null)
         {
             var ring = zones.FirstOrDefault(zb => zb.Zone.Role == "ringBeam");
@@ -1550,6 +1566,7 @@ public static partial class Walls
         if (WallLean.Problem(m, wall, services) is { } leanProblem) problems.Add(leanProblem);
         if (WallTaper.Problem(m, wall, services) is { } taperProblem) problems.Add(taperProblem);
         if (WallWedge.Problem(m, wall) is { } wedgeProblem) problems.Add(wedgeProblem);
+        if (WallFaceExtents.Problem(m, wall) is { } faceProblem) problems.Add(faceProblem);
         var paths = services?.Get<IPathElements>();
         var ends = paths != null ? Joins.EndsOf(m, wall, paths, problems) : new (Vec2 Point, EndCut Cut)?[2];
         var length = c.Length;

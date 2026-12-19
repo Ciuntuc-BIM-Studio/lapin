@@ -19,11 +19,12 @@ import { useSession } from '../engine/session';
 import { select, useUi } from './store';
 import { findTool, hotbarIds, useToolTick } from '../platform/modules';
 import { keyReach } from './hotbar';
-import { cancel, spaceStep, submit, useCad } from '../viewport/cad/session';
+import { cancel, dropCommandDatum, spaceStep, submit, useCad } from '../viewport/cad/session';
 import { recordTyped, useCmdHistory, useSuggest } from '../viewport/cad/cmdline';
 import { moveChosen, runChosen, takeChosen, walkInto } from '../viewport/cad/suggestSources';
 import { liveAcceptAtCursor, liveClear, liveCommit, liveFields, liveSwitchCoord, liveToggleMode, useLive, type LiveField, type LiveMode } from '../viewport/liveInput';
 import { usePrefs } from './prefs';
+import { unit } from '../engine/unitsStore';
 import { chordOf, isBareKey, matchSequence, PendingSequence, readKeyboardLayout, type Keymap } from './shortcuts';
 import { keymap, runCommand } from './commands';
 import { useKeymap } from './shortcuts';
@@ -91,6 +92,8 @@ export interface KeySnapshot {
   nudge?: boolean;
   /** A project is open behind the start screen (it has a file or edits): Escape goes back to it. */
   project?: boolean;
+  /** The project's lengths are in feet and inches or inches: a typed length takes '/', the marks and a mixed number's space (forum topic 547). */
+  imperial?: boolean;
   /** The selection is one text that can be edited on the drawing (forum topic 409): Enter edits it. */
   textSelected?: boolean;
   /** The view in front has a tool with points placed and can take the last one back (Backspace, issue 206; viewport/chainTrail.ts). */
@@ -134,13 +137,27 @@ export function unitKey(text: string, key: string): boolean {
 }
 
 /**
+ * Whether a typed length is where a mixed number's space may come (forum topic 547): after a whole number (5 3/8) or the
+ * feet's mark (5' 6), not twice, not after a decimal or a fraction.
+ */
+export function mixedSpace(text: string): boolean {
+  return /(^|[^\d./])\d+$/.test(text) || /\d'$/.test(text);
+}
+
+/** Whether `key` is a fraction's slash in a typed length: after a whole number, one per number (forum topic 547). */
+export function slashKey(text: string, key: string): boolean {
+  return key === '/' && /(^|[^\d./])\d+$/.test(text);
+}
+
+/**
  * Whether a key goes on a value a 3D tool waits for (decision 378): digits, the decimal marks, '+', '-', the angle's '<',
  * CAD's '@', a pair's ';' or 'x' after a number, 'r' (a radius) to begin with, a row's '*' or '/' after a copy in 3D
  * (decision 1082), and a unit's letters after a number.
  */
-export function valueKey(text: string, key: string): boolean {
+export function valueKey(text: string, key: string, imperial = false): boolean {
   if (key.length !== 1) return false;
   if (/^[0-9.,+\-<@;*×'"/]$/.test(key)) return true;
+  if (key === ' ' && imperial && mixedSpace(text)) return true;
   if ((key === 'r' || key === 'R') && !text.trim()) return true;
   if ((key === 'x' || key === 'X') && /\d\s*$/.test(text)) return true;
   return unitKey(text, key);
@@ -183,6 +200,8 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
   }
   // The nudge's arrows (and their Ctrl and Shift forms) are the nudge's only while it is ready: else the key is nobody's here.
   if (isNudgeCommand(bound)) return s.nudge && !e.inWidget && !e.composing && !e.altKey ? { kind: 'command', id: bound! } : null;
+  // Ctrl+C copies elements only when some are selected (forum topic 435); with none it is the browser's own text copy.
+  if (bound === 'app.copy') return s.selected.length && !s.buffer ? { kind: 'command', id: bound } : null;
   // Chords with Ctrl, Alt or Cmd, and the function keys: whatever is typed.
   if (mod || /^(Shift\+)?F\d+$/.test(chord)) return bound ? { kind: 'command', id: bound } : null;
   // The command line's key: it takes all typing (and gives it back), whatever is typed.
@@ -192,7 +211,7 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
   if (s.value && !s.buffer && !all) {
     if (e.key === 'Enter') return { kind: 'valueEnter' };
     if (e.key === 'Backspace' && s.value.text) return { kind: 'valueBack' };
-    if (valueKey(s.value.text, e.key)) return { kind: 'valueType', key: e.key };
+    if (valueKey(s.value.text, e.key, s.imperial)) return { kind: 'valueType', key: e.key };
   }
   // Drawing a segment, nothing on the command line: its length, angle or coordinates are typed at the cursor (when Dynamic input is on).
   if (s.live?.active && s.dynamicInput !== false && !s.buffer && !all) {
@@ -205,6 +224,8 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
     if (e.key === '@' && coordOk && !s.live.typed) return { kind: 'liveCoord', coord: 'rel' };
     // A rectangle: Space switches length/angle with width/height; in width/height or X/Y coordinate mode a comma goes on to the second field.
     if (e.key === ' ' && s.live.rect) return { kind: 'liveMode' };
+    // Feet and inches (forum topic 547): a fraction's slash, and the space of a mixed number (5 3/8, 3'-4 1/2").
+    if (s.imperial && (slashKey(s.live.text, e.key) || (e.key === ' ' && mixedSpace(s.live.text)))) return { kind: 'liveType', key: e.key };
     if (e.key === ',' && (s.live.mode === 'abs' || s.live.mode === 'rel' || (s.live.rect && s.live.mode === 'rect'))) return { kind: 'liveFocus', field: 'ang' };
     // Typing `10,10` in polar mode (non-rectangle): comma switches the cursor box to absolute X,Y coordinates (forum topic 295).
     if (e.key === ',' && coordOk && !s.live.rect && (!s.live.mode || s.live.mode === 'polar') && s.live.text && s.live.focus !== 'ang') return { kind: 'liveCoord', coord: 'abs', keepLen: true };
@@ -247,7 +268,8 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
     return { kind: 'command', id: bound };
   }
   // A text step takes any character; otherwise letters, digits and the coordinate signs.
-  const allowed = s.step?.want === 'text' ? e.key.length === 1 : /^[\w@#<.,\-+]$/.test(e.key);
+  // Feet and inches also take the marks and a fraction's slash (forum topic 547; the space still runs: 5-3/8 there).
+  const allowed = s.step?.want === 'text' ? e.key.length === 1 : /^[\w@#<.,\-+]$/.test(e.key) || (!!s.imperial && /^['"/]$/.test(e.key));
   if (!allowed) return null;
   const buffer = s.buffer + e.key;
   // Letters that are a shortcut's sequence start its command (when no command is running).
@@ -280,6 +302,7 @@ function snapshot(): KeySnapshot {
     nudge: nudgeReady(nudgeState()),
     project: (() => { const d = useSession.getState().doc; return !!d && (!!d.path || d.canUndo); })(),
     suggest: (() => { const g = useSuggest.getState(); return { rows: g.list.length, chosen: g.chosen >= 0, walking: g.walk !== null, history: useCmdHistory.getState().list.filter((x) => x.text).length }; })(),
+    imperial: unit() === 'ft-in' || unit() === 'in',
     textSelected: ui.selected.length === 1 && isEditableText(useSession.getState().nodes.get(ui.selected[0])),
   };
 }
@@ -312,6 +335,8 @@ export function carryOut(intent: KeyIntent): void {
     case 'cancel':
       // An armed snap override (forum topic 154) is what Esc lets go of first; the command keeps running.
       if (useCad.getState().snapOverride || useCad.getState().snapCompound) { useCad.setState({ snapOverride: null, snapCompound: null }); break; }
+      // From's reference point held for a command (forum topic 538): Esc drops it, the command goes on.
+      if (dropCommandDatum()) break;
       // "Grid only" ends with the Esc that has no command left to cancel.
       if (useCad.getState().gridOnly && !useCad.getState().step && !useCad.getState().buffer && !useCad.getState().takeAll) { useCad.setState({ gridOnly: false }); break; }
       cancel(); useCad.setState({ takeAll: false }); break;

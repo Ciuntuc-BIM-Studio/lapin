@@ -29,7 +29,7 @@ function pickedType(kind: 'column' | 'beam', nodes: ReturnType<typeof useSession
   return (id ? nodes.get(id) : undefined) ?? ofClass(s, kind === 'column' ? 'IfcColumnType' : 'IfcBeamType')[0];
 }
 
-export function MemberDims({ toScreen, scale, view }: PlanOverlayProps) {
+export function MemberDims({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
   const tool = useUi((s) => s.tool);
   const selected = useUi((s) => s.selected);
   const nodes = useSession((s) => s.nodes);
@@ -58,7 +58,7 @@ export function MemberDims({ toScreen, scale, view }: PlanOverlayProps) {
   const ownTitle = t('Click: measure from the element\'s axis, its near face, its far face or its core faces');
   if (member?.type === 'IfcColumn') {
     const own = lines.filter((l) => l.id === member.id && l.kind === 'column');
-    for (const { host, dims } of columnDims(own, lines, axes, picks, mode)) sets.push({ host, dims, commit: moveColumn(member.id, host), valueTitle: columnTitle, ownTitle });
+    for (const { host, dims } of columnDims(own, lines, axes, picks, mode)) sets.push({ host, dims, commit: moveColumn(member.id, host), valueTitle: columnTitle, ownTitle, among: { lines: lines.filter((l) => l.kind === 'wall' || l.kind === 'column'), axes } });
   } else if (member?.type === 'IfcBeam') {
     const c = arcOf(member.props);
     const info = lines.find((l) => l.id === member.id && l.kind === 'beam');
@@ -69,7 +69,7 @@ export function MemberDims({ toScreen, scale, view }: PlanOverlayProps) {
     // Across, the beam moves as dragging it does (element.transform): what is joined to it stretches with it (decision 1180).
     const move = (by: [number, number] | null) => by ? execute('element.transform', { ids: [member.id], op: 'move', by }) : Promise.resolve(null);
     sets.push({
-      host, dims: beamDims(host, lines, axes, picks, mode),
+      host, dims: beamDims(host, lines, axes, picks, mode), among: { lines: lines.filter((l) => l.kind === 'beam' || l.kind === 'wall'), axes },
       commit: (d, v) => d.kind === 'across' ? move(acrossMove(host, d, v)) : update(commitEnd(host, d, v)),
       valueTitle: (d) => d.kind === 'across' ? t('Click to type the distance: the beam moves to match') : t('Click to type the distance: the beam\'s end moves to match'),
       ownTitle,
@@ -90,6 +90,6 @@ export function MemberDims({ toScreen, scale, view }: PlanOverlayProps) {
   const column = member?.type === 'IfcColumn' || !!placing;
   return (
     <TempDimSet testId={column ? 'column-dims' : 'beam-dims'} className={column ? 'column-dims' : 'beam-dims'} live={live} drawing={!live}
-      pick={pick} toScreen={toScreen} scale={scale} view={view} sets={sets} />
+      pick={pick} toScreen={toScreen} toWorld={toWorld} scale={scale} view={view} sets={sets} />
   );
 }

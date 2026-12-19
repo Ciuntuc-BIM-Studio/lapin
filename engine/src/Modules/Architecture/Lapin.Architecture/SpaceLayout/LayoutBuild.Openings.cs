@@ -211,10 +211,25 @@ public static partial class LayoutBuild
         {
             var cls = kind == "door" ? IfcClass.DoorType : IfcClass.WindowType;
             if ((string?)given is { Length: > 0 } named)
-                return ctx.Model.Get(named) is { Class: IfcClass.DoorType or IfcClass.WindowType } byId ? byId
+                return Framed(ctx.Model.Get(named) is { Class: IfcClass.DoorType or IfcClass.WindowType } byId ? byId
                     : ctx.Model.OfClass(cls).FirstOrDefault(x => x.Name == named) ?? Builtin(named, kind)
-                    ?? throw new CommandException($"There is no {kind} type „{named}”.");
-            return ctx.Model.OfClass(cls).FirstOrDefault(x => x.Name == fallback) ?? Builtin(fallback, kind)!;
+                    ?? throw new CommandException($"There is no {kind} type „{named}”."));
+            return Framed(ctx.Model.OfClass(cls).FirstOrDefault(x => x.Name == fallback) ?? Builtin(fallback, kind)!);
+        }
+
+        /// <summary>
+        /// The frames' colour a style asks for (<c>rules.frame</c>, decision 3849: a card's field): a window or an outside door whose
+        /// frames are another colour is built as a copy of its type in that colour (<c>Tall window 1000×2300 · #f4f1ea</c>, made once
+        /// in the project); inside doors keep theirs. Without <c>frame</c> the types are as before.
+        /// </summary>
+        Entity Framed(Entity type)
+        {
+            if ((string?)rules["frame"] is not { Length: > 0 } colour || JoinerySpec.From(type.Attrs["spec"]) is not { } spec) return type;
+            if (spec.IsDoor && !spec.IsExternal) return type;
+            if (string.Equals(spec.Colors.Frame, colour, StringComparison.OrdinalIgnoreCase)) return type;
+            var name = $"{type.Name} · {colour}";
+            return ctx.Model.OfClass(type.Class).FirstOrDefault(x => x.Name == name)
+                ?? Openings.CreateType(ctx, spec with { Name = name, Colors = spec.Colors with { Frame = colour, Leaf = spec.IsDoor ? spec.Colors.Leaf : colour } });
         }
 
         /// <summary>The built-in types the defaults use, made in the project the first time (their sizes are the usual ones, indicative).</summary>
@@ -230,7 +245,8 @@ public static partial class LayoutBuild
                 {
                     Width = 0.6, Height = 0.6, SillHeight = 1.5, Columns = [1], Rows = [1], Panels = [new(0, 0, "tilt-turn-left")],
                 },
-                _ => null,
+                // The built-in styles' own (decision 3812).
+                _ => ModernStyle.JoineryType(name),
             };
             if (spec == null || spec.IsDoor != (kind == "door")) return null;
             return ctx.Model.OfClass(spec.IsDoor ? IfcClass.DoorType : IfcClass.WindowType).FirstOrDefault(x => x.Name == name) ?? Openings.CreateType(ctx, spec);
@@ -284,7 +300,7 @@ public static partial class LayoutBuild
             var net = Rooms.Live(room, m, ctx.Services)?.NetArea ?? gross;
             var stated = off ? null : given?[$"{storey}/{space.Id}"] as JsonArray ?? given?[space.Id] as JsonArray
                 ?? (Fn(space) is { Length: > 0 } fn ? given?.FirstOrDefault(kv => string.Equals(kv.Key, fn, StringComparison.OrdinalIgnoreCase)).Value as JsonArray : null);
-            var entries = stated != null ? Stated(storey, space, sides, stated, net) : defaults ? Defaults(storey, space, sides, net, ground) : [];
+            var entries = stated != null ? Stated(storey, space, sides, stated, net, ground) : defaults ? Defaults(storey, space, sides, net, ground) : [];
             var olds = _oldOpenings.GetValueOrDefault(roomKey);
 
             // What was done by hand to a door the rules made before: kept.
@@ -404,19 +420,36 @@ public static partial class LayoutBuild
 
         // ─── Items as the rules state them ───────────────────────────────
 
-        List<Entry> Stated(string storey, LayoutSpace space, List<Side> sides, JsonArray items, double net)
+        List<Entry> Stated(string storey, LayoutSpace space, List<Side> sides, JsonArray items, double net, bool ground)
         {
             var o = new List<Entry>();
             var n = 0;
             foreach (var node in items)
             {
                 if (node is not JsonObject item) continue;
+                // The function's defaults among the items (decision 3812): {defaults: true} all of them, {defaults: "doors"} its doors
+                // (the hall's entrance and the need lines' doors with them), so a list can change the windows and keep the doors.
+                if (item["defaults"] is JsonValue dv)
+                {
+                    var doorsOnly = dv.TryGetValue<string>(out var ds) && ds == "doors";
+                    if (doorsOnly || (dv.TryGetValue<bool>(out var all) && all))
+                        o.AddRange(Defaults(storey, space, sides, net, ground).Where(e => !doorsOnly || (string?)e.Item["kind"] == "door"));
+                    continue;
+                }
                 var kind = (string?)item["kind"] == "window" ? "window" : "door";
                 var type = JoineryType(item["type"] ?? item["typeId"], kind, kind == "door" ? DoorTypeName : WindowTypeName);
                 var key = (string?)item["key"] ?? $"{kind}{++n}";
                 if (kind == "window" && item["glazing"] is JsonNode g && !(g is JsonValue gv && gv.TryGetValue<bool>(out var gb) && !gb))
                 {
                     var share = Json.Number(g) is { } x && x > 0 && x < 1 ? x : Json.Number(rules["glazing"]) ?? DefaultGlazing;
+                    // A list of façades (decision 3812): those façades' sides filled in the list's order, the longest first on each.
+                    if (item["facade"] is JsonArray fl)
+                    {
+                        var rank = fl.Select(x => ((string?)x)?.ToUpperInvariant()).ToList();
+                        var listed = ShellSides(sides).Where(p => rank.Contains(p.Facade)).ToList();
+                        o.AddRange(Windows(listed, type, share * net, key, roundRobin: false, Json.Number(item["sill"]), p => rank.IndexOf(p.Facade)));
+                        continue;
+                    }
                     var f = ((string?)item["facade"])?.ToUpperInvariant();
                     var pieces = ShellSides(sides).Where(p => f is null or "ANY" || p.Facade == f).ToList();
                     o.AddRange(Windows(pieces, type, share * net, key, roundRobin: true, Json.Number(item["sill"])));
@@ -583,15 +616,15 @@ public static partial class LayoutBuild
 
         /// <summary>
         /// Windows of a type on shell sides until their area reaches <paramref name="needed"/> (at least one): the longest side filled
-        /// first, or one on each side in turn (<paramref name="roundRobin"/>, a living room's façades); 0.40 m clear of a side's ends
+        /// first (or those <paramref name="rank"/> puts first, decision 3812), or one on each side in turn (<paramref name="roundRobin"/>, a living room's façades); 0.40 m clear of a side's ends
         /// and 0.60 m between windows, spread evenly on each side.
         /// </summary>
-        static List<Entry> Windows(List<Side> pieces, Entity type, double needed, string key, bool roundRobin, double? sill)
+        static List<Entry> Windows(List<Side> pieces, Entity type, double needed, string key, bool roundRobin, double? sill, Func<Side, int>? rank = null)
         {
             var spec = SpecOf(type);
             var (w, a) = (spec.Width, spec.Width * spec.Height);
             var want = Math.Max(1, (int)Math.Ceiling(needed / a - 1e-9));
-            var order = pieces.OrderByDescending(p => p.Length).ThenBy(p => p.Order.Item1).ThenBy(p => p.Order.Item2).ThenBy(p => p.Order.Item3).ToList();
+            var order = pieces.OrderBy(p => rank?.Invoke(p) ?? 0).ThenByDescending(p => p.Length).ThenBy(p => p.Order.Item1).ThenBy(p => p.Order.Item2).ThenBy(p => p.Order.Item3).ToList();
             var cap = order.Select(p => Math.Max(0, (int)Math.Floor((p.Length - 0.8 + 0.6) / (w + 0.6) + 1e-9))).ToArray();
             var on = new int[order.Count];
             var placed = 0;

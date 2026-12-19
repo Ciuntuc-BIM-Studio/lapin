@@ -4,8 +4,8 @@
  * own, report #107), and Flip.
  */
 
-import { Fragment } from 'react';
-import { ArrowRightLeft, FlipHorizontal2, Mountain, Settings2 } from 'lucide-react';
+import { Fragment, useState } from 'react';
+import { ArrowRightLeft, Brush, FlipHorizontal2, Mountain, Settings2 } from 'lucide-react';
 import { execute, useSession } from '../../engine/session';
 import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wallLength } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
@@ -22,16 +22,18 @@ import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
 import { useEngineQuery } from '../../engine/useEngineQuery';
+import { LayerTextureFields, LAYER_TEXTURE_TIP } from './LayerTextureFields';
+import { hasPartTextureMap, layerKey } from './layerTexture';
 import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcRise, type ReferenceLength } from './wallReferenceLength';
 
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
 
-const REVERSE_TIP = 'Swap the wall\'s exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.';
-const THICKNESS_TIP = 'The wall\'s thickness comes from its type\'s layers. Type a new one and the selected walls take the type with the same build-up and that thickness (the core resized, the finishes kept): the project\'s, or a new one named after their type, e.g. Partition wall 150mm.';
+export const REVERSE_TIP = 'Swap the wall\'s exterior and interior: its faces stay where they are and its direction turns. Flip mirrors it across its axis instead.';
+export const THICKNESS_TIP = 'The wall\'s thickness comes from its type\'s layers. Type a new one and the selected walls take the type with the same build-up and that thickness (the core resized, the finishes kept): the project\'s, or a new one named after their type, e.g. Partition wall 150mm.';
 
 /** A straight wall's end moved along its axis so the wall is `length` long. */
-function setLength(node: NodeDto, length: number) {
+export function setLength(node: NodeDto, length: number) {
   const [x1, y1] = node.props.start as number[];
   const [x2, y2] = node.props.end as number[];
   const k = length / Math.hypot(x2 - x1, y2 - y1);
@@ -55,6 +57,8 @@ export function WallLayers({ node }: { node: NodeDto }) {
   const along = useEngineQuery<ReferenceLength>(kept ? 'architecture.wallReferenceLength' : null, { id: node.id }, [node.id, kept], [nodes]);
   const alongField = referenceLengthField(node, along);
   const rows = lengthRows(node, along);
+  // The layer whose texture in 3D is open (GitHub #266, decision 3935), by its key.
+  const [textureOf, setTextureOf] = useState<string | null>(null);
   return (
     <div className="layers">
       <label className="type-pick">
@@ -75,13 +79,23 @@ export function WallLayers({ node }: { node: NodeDto }) {
           </div>
           <table>
             <tbody>
-              {shown.map((l, i) => (
-                <tr key={i}>
-                  <td><span className="swatch" style={{ background: materialColor(model, l.material) }} />{l.name ?? materialName(model, l.material)}{l.core && <span className="chip">core</span>}</td>
-                  <td className="num">{lengthText(l.thickness)}</td>
-                </tr>
-              ))}
-              <tr className="total"><td>Total</td><td className="num">{lengthText(total)}</td></tr>
+              {shown.map((l, i) => {
+                const key = layerKey(i, shown.length, !!usage?.negative);
+                return (
+                  <Fragment key={i}>
+                    <tr>
+                      <td><span className="swatch" style={{ background: materialColor(model, l.material) }} />{l.name ?? materialName(model, l.material)}{l.core && <span className="chip">core</span>}</td>
+                      <td className="num">{lengthText(l.thickness)}</td>
+                      <td>{node.editable && (
+                        <button type="button" className={`icon mini${hasPartTextureMap(node, key) ? ' on' : ''}`} data-action="layer-texture" data-layer={key} title={LAYER_TEXTURE_TIP}
+                          aria-label="Texture mapping" aria-pressed={textureOf === key} onClick={() => setTextureOf(textureOf === key ? null : key)}><Brush size={11} /></button>
+                      )}</td>
+                    </tr>
+                    {textureOf === key && <tr><td colSpan={3}><LayerTextureFields node={node} ids={sameKind(node)} layerKey={key} /></td></tr>}
+                  </Fragment>
+                );
+              })}
+              <tr className="total"><td>Total</td><td className="num">{lengthText(total)}</td><td /></tr>
             </tbody>
           </table>
         </>

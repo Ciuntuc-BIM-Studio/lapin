@@ -58,6 +58,31 @@ export function notationRows(section: Section | undefined): { domain: string; ke
   return rows;
 }
 
+/** One change to a pack's notation, as the Notation section's editor makes it: a preset (null: none), a key's text ('' takes it back), or the domain cleared. */
+export type PackNotationChange = { preset: string | null } | { key: string; text: string } | { reset: true };
+
+/** A pack's notation with one domain changed (N6): a new section, a domain left with nothing removed, the others as they were. */
+export function setPackNotation(section: Section | undefined, domain: string, change: PackNotationChange): Section {
+  const next: Section = { ...(section ?? {}) };
+  const d = { ...((next[domain] ?? {}) as { preset?: string; values?: Record<string, string> }) };
+  if ('reset' in change) { delete next[domain]; return next; }
+  if ('preset' in change) {
+    if (change.preset) d.preset = change.preset; else delete d.preset;
+  } else {
+    const values = { ...(d.values ?? {}) };
+    if (change.text === '') delete values[change.key]; else values[change.key] = change.text;
+    if (Object.keys(values).length > 0) d.values = values; else delete d.values;
+  }
+  if (d.preset || d.values) next[domain] = d; else delete next[domain];
+  return next;
+}
+
+/** The plain `{token}`s a text names that its key does not read (a formula's names are the engine's to check): the rules' check would leave the text out. */
+export function unreadTokens(text: string, tokens: string[], symbols: string[]): string[] {
+  const named = [...text.replace(/\{=[^}]*\}/g, '').matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)].map((m) => m[1]!);
+  return [...new Set(named.filter((t) => !tokens.includes(t) && !symbols.includes(t)))];
+}
+
 // ─── Listed load combinations (P4) ───────────────────────────────────────────
 
 export const COMBINATION_GROUPS = ['G', 'Q', 'S', 'W'] as const;

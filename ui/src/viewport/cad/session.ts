@@ -14,7 +14,7 @@ import type { Vec2 } from '../../platform/module';
 import { notify, select, useUi } from '../../app/store';
 import { execute, query, undo, useSession } from '../../engine/session';
 import { beginMove3d } from '../moveIn3d';
-import { useWorkPlane } from '../sketch/sketch3d';
+import { sketchPlaneOpen } from '../sketch/sketch3d';
 import { deleteElements } from '../../engine/dependents';
 import { ucsOf, useLocation } from '../../app/location';
 import { directionFrom, directionOf, normalizeTurn, rotatedShape, rotationFromReference } from './rotate';
@@ -27,17 +27,18 @@ import { tp } from './prompts';
 import { SNAP_CODES, type SnapOverride } from './snaps';
 import { COMPOUND_CODES, type Compound } from './snapCompoundTypes';
 import { liveBegin, liveEnd } from '../liveInput';
+import { setDatum, useDatum } from '../datumState';
 import { previousRef } from '../angleDims';
 import { traceBegin, traceEnd } from '../moveTrace';
 import { lassoTest, type RegionTest } from '../selectBox';
 import { clearMarquee, hasArea, idsInMarquee, rectPoly, setMarquee, useMarquee, type Marquee } from '../marquee';
 import { pt, xy } from '../../platform/vec';
 import { isPathElement } from '../../modules/core/autoJoin';
-import { usePrefs } from '../../app/prefs';
 import type { Aimed } from './aim';
 import type { Outcome } from './commandPreview';
-import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, sketchViews, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
-import { viewHasConstraints } from './sketchStore';
+import { drawConstrainedArgs, inferConstraints, newShapeId, newShapeIndex, type ConstraintSpec, type DrawHints, type Drawn, type PlacedPoint } from './recorded';
+import { recordsConstraints } from './recordSwitch';
+import { TOOL_ALIASES, entryOfWord, helpLines, helpOverview } from './vocabulary';
 import type { ViewFrame } from '../viewFrame';
 
 /** What a 2D view lends the command line: its view, and what lies under a point. */
@@ -110,6 +111,11 @@ export interface Step {
   escape?: () => void | Promise<void>;
   /** An element clicked in the 3D view (where a click has no point on a drawing): the step takes it, rather than the selection. */
   element?: (id: string) => Next;
+  /**
+   * A point of the model clicked in the 3D view (CPLANE's Face and 3Point, decision 3801): the element and the face's way when
+   * the click met one, else the point on the work plane (no element, no normal).
+   */
+  model?: (hit: { id: string | null; point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } | null }) => Next;
   /** The previous point of the line or polyline being drawn (decision 738): the live box measures the angle to that segment too. */
   angleFrom?: Vec2;
   /** A line's or polyline's segment (decision 738): its angle at its start is drawn (to `angleFrom`, the element it starts on, or X). */
@@ -244,7 +250,13 @@ async function advance(next: Next): Promise<void> {
   if (g !== generation) return;
   if (step) useCad.setState({ step });
   else useCad.setState({ step: null, command: null });
-  // A point asked for from a base: its length and angle can be typed at the cursor.
+  // The step is answered: a From's temporary reference point (viewport/datum.ts) was for that point.
+  if (useDatum.getState().pt) setDatum(null);
+  resumeLive(step ?? null);
+}
+
+/** A point asked for from a base: its length and angle can be typed at the cursor. Nothing asked from a base: the box is put away. */
+export function resumeLive(step: Step | null = useCad.getState().step): void {
   if (step && step.want === 'point' && step.base) {
     const ref = step.trace || step.rect ? null : previousRef(step.base, step.angleFrom);
     liveBegin('cad', step.base, (p, typed, angle) => void feedPoint(p, { length: typed, angle }), { delta: !!step.trace, ...(step.rect ? { rect: step.rect } : {}), ...(ref ? { ref } : {}), ...(step.angles ? { angles: true } : {}) });
@@ -252,6 +264,14 @@ async function advance(next: Next): Promise<void> {
   else liveEnd('cad');
   if (step?.trace && step.base) traceBegin('cad', step.base, step.trace);
   else traceEnd('cad');
+}
+
+/** Esc while a command holds From's reference point (forum topic 538, viewport/datum.ts): it is dropped, the command goes on asking. False when none is held. */
+export function dropCommandDatum(): boolean {
+  if (useCad.getState().step?.want !== 'point' || !useDatum.getState().pt) return false;
+  setDatum(null);
+  resumeLive();
+  return true;
 }
 
 function host(): CadHost | null {
@@ -366,8 +386,8 @@ function draftsOf(viewId: string): Map<string, Shape> {
  * engine adds and solves them with the drawing; a batch the solver refuses is tried one by one there, so what holds stays.
  */
 function recordWhileDrawing(viewId: string, role: string, shapes: Shape[], hints?: DrawHints): ConstraintSpec[] {
-  if (!usePrefs.getState().constrainWhileDrawing) { prevDrawn = null; return []; }
-  if (!(viewHasConstraints(viewId) || role || sketchViews(useSession.getState().nodes.values()).has(viewId))) { prevDrawn = null; return []; }
+  // Record constraints (decision 3804): a sketch as before; plain Draft only with its own switch on (off by default).
+  if (!recordsConstraints(viewId, role)) { prevDrawn = null; return []; }
   const world = draftsOf(viewId);
   if (prevDrawn) world.set(prevDrawn.id, prevDrawn.shape);
   return shapes.flatMap((shape, i) => {
@@ -914,7 +934,7 @@ function moveOrCopy(copy: boolean): Step | null | void | Promise<Step | null | v
 }
 
 /** Whether a move is the 3D view's own: in 3D, no sketch's work plane open. */
-const in3dModel = () => useUi.getState().view === '3d' && !useWorkPlane.getState().plane;
+const in3dModel = () => useUi.getState().view === '3d' && !sketchPlaneOpen();
 /** Drafted shapes and annotations only: they lie on their view's plane. */
 const draftsOnly = (ids: readonly string[]) => { const nodes = useSession.getState().nodes; return ids.every((id) => nodes.get(id)?.type === 'IfcAnnotation'); };
 
@@ -1594,10 +1614,12 @@ export const COMMANDS: CommandDef[] = [
   { names: ['TEXT', 'T', 'DT', 'MTEXT'], label: 'Text', start: text },
   { names: ['LAYER', 'LA'], label: 'Layer', start: layer },
   { names: ['MARQUEE'], label: 'Marquee', start: marquee },
+  // HELP: Space ends a typed word, so the word is asked for after it (HELP ↵ SWEEP1 ↵); `HELP SWEEP1` pasted or `?SWEEP1` also work.
+  { names: ['HELP', '?'], label: 'Help', start: helpStart },
 ];
 
 /** Words the command line also takes for a tool of the ribbon (MEASURE, DIST: the Measure tool, as CAD users type it). */
-export const TOOL_WORDS: Record<string, string> = { MEASURE: 'measure', MEA: 'measure', DIST: 'measure', DISTANCE: 'measure' };
+export const TOOL_WORDS: Record<string, string> = { MEASURE: 'measure', MEA: 'measure', DIST: 'measure', DISTANCE: 'measure', ...TOOL_ALIASES };
 
 /** What a word no command knows may still be (a keyboard shortcut's letters, ZF ↵): true when it ran something. */
 let fallback: (text: string) => boolean = () => false;
@@ -1610,7 +1632,42 @@ export const setLabelFallback = (f: typeof labelFallback) => { labelFallback = f
 let aliasHook: (text: string) => { cad: string } | { done: true } | null = () => null;
 export const setAliasHook = (f: typeof aliasHook) => { aliasHook = f; };
 
-export const findCommand = (name: string) => COMMANDS.find((c) => c.names.includes(name.trim().toUpperCase()));
+/**
+ * Direct input (decision 3800, stage U3): a command that, in the 3D view with Direct input on, is drawn SketchUp's way instead
+ * (the same word, another style of input): the hook answers what starts in its place, or null when the command runs as the CAD
+ * command it is. Set by `viewport/sketch/directInput.ts`.
+ */
+let routeHook: (command: string) => (() => void) | null = () => null;
+export const setRouteHook = (f: typeof routeHook) => { routeHook = f; };
+
+/** What Direct input makes of a typed value that the command line's grammar would read otherwise (`1200,600` as a size, `1200<30`, `r300`). */
+export type TypedAnswer = { point: Vec2; size?: { w: number; h: number }; length?: number } | { value: number } | null;
+let typedHook: (o: { command: string | null; step: Step; text: string; cursor: Vec2 | null }) => TypedAnswer = () => null;
+export const setTypedHook = (f: typeof typedHook) => { typedHook = f; };
+
+/**
+ * A command by one of its names; failing that, by a Rhino word of the vocabulary (decision 3800: Rhino's names are aliases beside
+ * today's, never replacing one: a word a command already owns went first).
+ */
+export const findCommand = (name: string) => {
+  const w = name.trim().toUpperCase();
+  const own = COMMANDS.find((c) => c.names.includes(w));
+  if (own) return own;
+  const e = entryOfWord(w);
+  return e && !e.tool ? COMMANDS.find((c) => c.names.includes(e.command)) : undefined;
+};
+
+/** HELP: which command's words, where it runs and what it asks (Enter alone: the list of every command). */
+function helpStart(): Step {
+  return { prompt: 'Command word (Enter: every command)', want: 'text', text: (w) => { helpOf(w.trim()); return null; }, enter: () => { helpOf(''); return null; } };
+}
+
+/** HELP and HELP <word> (or ?): the words of a command, where it runs and what it asks; with no word, every command's words. */
+function helpOf(word: string): void {
+  if (!word) { for (const l of ['Commands and their words (HELP <word> says more):', ...helpOverview()]) log(l); return; }
+  const lines = helpLines(word, findCommand(word)?.names);
+  for (const l of lines ?? [`„${word}” is not a command. HELP lists them.`]) log(l);
+}
 
 /** A module's own command for the command line (Studio's EXTRUDE…). */
 export function registerCommand(c: CommandDef): void {
@@ -1672,6 +1729,8 @@ async function runCommand(name: string): Promise<boolean> {
   cancel(true);
   resetRecording();
   useUi.setState({ tool: null });
+  const direct = routeHook(c.names[0]);
+  if (direct) { useCad.setState({ last: c.names[0], buffer: '' }); direct(); return true; }
   log(`> ${c.names[0]}`);
   // Create similar's pen stays with its command (repeated too), not with another (decision 1196).
   const pen = useCad.getState().pen;
@@ -1686,6 +1745,7 @@ export function cancel(quiet = false): void {
   if (s.step?.escape) void Promise.resolve(s.step.escape()).catch(() => undefined);
   generation++;
   resetRecording();
+  if (s.step && useDatum.getState().pt) setDatum(null);
   useCad.setState({ command: null, step: null, buffer: '', snapOverride: null, snapCompound: null });
   liveEnd('cad');
   traceEnd('cad');
@@ -1754,6 +1814,13 @@ export function feedElement(id: string): boolean {
   return true;
 }
 
+/** A point of the model clicked in the 3D view while a step takes one (`model`): true when it took it. */
+export function feedModel(hit: Parameters<NonNullable<Step['model']>>[0]): boolean {
+  if (!useCad.getState().step?.model) return false;
+  void serial(async () => { const step = useCad.getState().step; if (step?.model) await advance(step.model(hit)); })();
+  return true;
+}
+
 /** A right-click in a view while a step runs: what Enter does (finish, accept); false when no step takes it. */
 export const finishStep = serial(async (): Promise<boolean> => {
   const s = useCad.getState();
@@ -1782,12 +1849,24 @@ export const submit = serial(async (raw: string): Promise<void> => {
     if (!text) { if (s.last) await runCommand(s.last); return; }
     const alias = aliasHook(text);
     if (alias) { if ('cad' in alias) await runCommand(alias.cad); return; }
+    // Pasted whole, or ?word: the word is taken at once.
+    const help = /^(?:HELP\s+|\?\s*)(\S.*)$/i.exec(text);
+    if (help) { helpOf(help[1].trim()); return; }
     if (!(await runCommand(text)) && !fallback(text) && !labelFallback(text)) log(`Unknown command „${text}”.`);
     return;
   }
   const step = s.step;
   if (!text) { log(answered(s)); await advance(step.enter ? step.enter() : null); return; }
   log(answered(s, text));
+  // Direct input's own grammar (1200,600 as a rectangle's size, 1200<30, r300) where the command line would read it otherwise.
+  const alt = step.want === 'point' ? typedHook({ command: s.command, step, text, cursor: s.cursor }) : null;
+  if (alt && 'point' in alt && step.point) {
+    useCad.setState({ lastPoint: alt.point });
+    noteFed(alt.point, alt.size ? { typed: { size: alt.size } } : { typed: { length: alt.length } });
+    await advance(step.point(alt.point));
+    return;
+  }
+  if (alt && 'value' in alt && step.value) { await advance(step.value(alt.value)); return; }
   if (step.want === 'text' && step.text) { await advance(step.text(raw)); return; }
   const kw = text.toUpperCase();
   if (step.keywords?.[kw]) { await advance(step.keywords[kw]()); return; }
@@ -1798,7 +1877,8 @@ export const submit = serial(async (raw: string): Promise<void> => {
   if (n != null && step.scalar) { await advance(step.scalar(n)); return; }
   if (step.want === 'point' || step.want === 'select' || step.want === 'pick' || step.want === 'none') {
     const frame = s.host?.isPlan?.() ? ucsOf(useLocation.getState().loc) : null;
-    const parsed = parseCoordinateInput(text, { last: step.base ?? s.lastPoint, frame });
+    // From's reference point (viewport/datum.ts) is where @dx,dy is measured from while it is set.
+    const parsed = parseCoordinateInput(text, { last: useDatum.getState().pt ?? step.base ?? s.lastPoint, frame });
     if (parsed?.kind === 'point' && step.point) {
       useCad.setState({ lastPoint: parsed.pt });
       // A rectangle's corner typed as @width,height: its size is what was typed.

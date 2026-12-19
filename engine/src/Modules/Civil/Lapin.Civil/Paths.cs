@@ -215,7 +215,8 @@ public static class Paths
             parts.Add(new GeometryPart(name, material != null ? Materials.ColorOf(m, material) : color, Combine(list, key), material, key));
         }
         var t = TemplateOf(e, m);
-        var plan = new List<PlanItem> { new("heavy", true, Corridors.Outline(c, t.Left, -t.Right)), new("symbol", false, c.Axis()) };
+        var axis = new PlanItem("symbol", false, c.Axis());
+        var plan = new List<PlanItem> { new("heavy", true, Corridors.Outline(c, t.Left, -t.Right)), axis };
         // The carriageway's edges inside the outline, where something stands beside it.
         if (t.L.Extent > 0) plan.Add(new("symbol", false, OffsetLine(c, t.Half)));
         if (t.R.Extent > 0) plan.Add(new("symbol", false, OffsetLine(c, -t.Half)));
@@ -225,6 +226,8 @@ public static class Paths
             var (a, b) = Corridors.LineAcross(c, j, t.Left, -t.Right);
             plan.Add(new("symbol", false, [a, b]));
         }
+        // Where it meets other paths joining as it does, its lines stop at theirs and the corners are filleted, its axis only where it ends in one (J1, derived on every ask).
+        plan = PathJunctions.Plan(m, e, plan, axis);
         return new ElementGeometry(parts, plan, [c.Path[0], c.Path[^1]], c.Problem is { } why ? [why] : null);
     }
 

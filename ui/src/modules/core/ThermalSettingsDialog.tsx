@@ -1,6 +1,7 @@
 /**
  * Manage → Thermal settings: the surface resistances Rsi and Rse of each case (EN ISO 6946), and whether Lapin's indicative λ
- * by a material's name stands in for a material without its own. The project's, one undo step each.
+ * by a material's name stands in for a material without its own, and the condensation check's design condition (issue #262). The project's,
+ * one undo step each.
  */
 
 import { useEffect, useState } from 'react';
@@ -8,7 +9,7 @@ import { RotateCcw, X } from 'lucide-react';
 import { backdropClose } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
-import { fmtR, parseResistance, type ThermalCase, type ThermalSettings } from './thermal';
+import { fmtR, parseResistance, parseSigned, type CondensationConditions, type ThermalCase, type ThermalSettings } from './thermal';
 
 const FLOW = { horizontal: 'Horizontal', upward: 'Upward', downward: 'Downward' } as const;
 
@@ -20,6 +21,29 @@ function ResistanceBox({ value, field, onCommit }: { value: number; field: strin
     if (v == null) { setText(fmtR(value)); return; }
     if (Math.abs(v - value) > 1e-9) onCommit(v);
     else setText(fmtR(value));
+  };
+  return (
+    <input className="cell num" inputMode="decimal" data-field={field} value={text} onChange={(e) => setText(e.target.value)}
+      onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+  );
+}
+
+const CONDITIONS: { key: keyof CondensationConditions; label: string; unit: string }[] = [
+  { key: 'thetaI', label: 'Inside temperature θi', unit: '°C' },
+  { key: 'rhI', label: 'Inside relative humidity φi', unit: '%' },
+  { key: 'thetaE', label: 'Outside temperature θe', unit: '°C' },
+  { key: 'rhE', label: 'Outside relative humidity φe', unit: '%' },
+  { key: 'rsiSurface', label: 'Rsi for the surface check', unit: 'm²K/W' },
+];
+
+function ConditionField({ value, field, onCommit }: { value: number; field: string; onCommit: (v: number) => void }) {
+  const show = (v: number) => String(Number(v.toFixed(2)));
+  const [text, setText] = useState(show(value));
+  useEffect(() => setText(show(value)), [value]);
+  const commit = () => {
+    const v = parseSigned(text);
+    if (v == null || Math.abs(v - value) < 1e-9) { setText(show(value)); return; }
+    onCommit(v);
   };
   return (
     <input className="cell num" inputMode="decimal" data-field={field} value={text} onChange={(e) => setText(e.target.value)}
@@ -63,6 +87,26 @@ export function ThermalSettingsDialog() {
               onChange={(e) => void execute('thermal.setSettings', { indicative: e.target.checked })} />
             <span>Use Lapin’s indicative λ for materials without their own</span>
           </label>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Condensation design condition</h4>
+          {settings?.condensation && (
+            <table data-testid="condensation-settings">
+              <tbody>
+                {CONDITIONS.map((c) => {
+                  const cond = settings.condensation!;
+                  const own = Math.abs(cond.conditions[c.key] - cond.defaults[c.key]) > 1e-9;
+                  return (
+                    <tr key={c.key} data-own={own ? 'true' : 'false'}>
+                      <td>{c.label}</td>
+                      <td><ConditionField value={cond.conditions[c.key]} field={`condensation-${c.key}`} onCommit={(v) => void execute('thermal.setSettings', { condensation: { [c.key]: v } })} /></td>
+                      <td className="muted small">{c.unit}</td>
+                      <td>{own && <button type="button" className="icon" title="Back to Lapin’s values" onClick={() => void execute('thermal.setSettings', { condensation: { [c.key]: null } })}><RotateCcw size={14} /></button>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          <p className="muted small">The design condition of the Glaser check (EN ISO 13788) in each wall, floor or roof type’s Thermal section; a type can have its own. Lapin’s is a winter condition, indicative.</p>
           <p className="muted small">Lapin’s values follow EN ISO 6946 and are indicative: they are yours to check against the norm and your project’s requirements.</p>
         </div>
         <footer className="dialog-foot">

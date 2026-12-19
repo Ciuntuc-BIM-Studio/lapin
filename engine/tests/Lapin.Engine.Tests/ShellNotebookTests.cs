@@ -110,7 +110,7 @@ public class ShellNotebookTests
                 ["openings"] = new JsonObject { ["Living"] = new JsonArray(new JsonObject { ["kind"] = "window", ["facade"] = "S", ["count"] = 2 }) },
             },
         })!["id"]!;
-        Assert.Single(f.Session.Query("architecture.layoutStyles", new JsonObject())!["styles"]!.AsArray());
+        Assert.Single(f.Session.Query("architecture.layoutStyles", new JsonObject())!["styles"]!.AsArray(), x => x!["builtIn"] == null);
         Assert.Throws<CommandException>(() => f.Run("architecture.saveLayoutStyle", new JsonObject { ["name"] = "bare", ["rules"] = new JsonObject() }));
         // Resolved: the build's own rules over the style's, a space's style giving its openings by function.
         var layout = LayoutText.Parse("living = room Living 30 style=Bare\nP: living\n");

@@ -12,7 +12,7 @@ import { LengthField } from '../../shell/cells';
 import { sameKind } from '../../shell/params';
 import { keptReference, type ReferenceKind } from '../../viewport/wallReference';
 
-const TIP = 'The line the wall is snapped, moved and dragged by, and grows round when its thickness or type changes. Changing it moves the line, not the wall.';
+export const REFERENCE_TIP = 'The line the wall is snapped, moved and dragged by, and grows round when its thickness or type changes. Changing it moves the line, not the wall.';
 
 /** The value of the field's choice: a kind, or `layer:i` for layer face i (0 the exterior face). */
 export function choiceOf(props: Record<string, unknown>): string {
@@ -36,9 +36,9 @@ export function WallReferenceField({ node, layers, name }: { node: NodeDto; laye
   const faces = layers.length > 1 ? layers.slice(0, -1).map((l, i) => ({ i: i + 1, label: `${name(l)} | ${name(layers[i + 1])}` })) : [];
   return (
     <>
-      <dt title={TIP}>Reference line</dt>
+      <dt title={REFERENCE_TIP}>Reference line</dt>
       <dd>
-        <select value={choice} disabled={!node.editable} data-testid="wall-reference" title={TIP} onChange={(e) => set(argsOf(e.target.value, offset))}>
+        <select value={choice} disabled={!node.editable} data-testid="wall-reference" title={REFERENCE_TIP} onChange={(e) => set(argsOf(e.target.value, offset))}>
           <option value="coreCentre">Core centre (the axis)</option>
           <option value="coreExterior">Core, exterior face</option>
           <option value="coreInterior">Core, interior face</option>

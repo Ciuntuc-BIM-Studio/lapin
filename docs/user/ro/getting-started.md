@@ -58,6 +58,8 @@ Toate lungimile urmează setarea: panourile, valorile pe care le scrii când des
 
 În milimetri, centimetri și metri, lungimile sunt ținute și arătate la o zecime de milimetru: o placă de 12,5 mm rămâne 12.5 mm (1.25 cm), iar valorile întregi se scriu fără zecimale. Picioarele și țolii merg la cea mai apropiată 1/16". Cotele de pe desene se rotunjesc cum spune stilul lor de cotare.
 
+**Cum scrii picioare și țoli.** În picioare și țoli sau în țoli scrii o lungime cum se scrie, cu fracțiile ei: `5'-6 1/2"`, `5' 6-1/2"`, `5'6.5"`, `6 1/2"`, `1/2"` sau `9/16"`, în panouri, în caseta de lângă cursor când desenezi, în linia de comandă și în uneltele 3D. Un număr fără semn e în unitatea proiectului: picioare în picioare și țoli (`5 3/8` înseamnă 5 3/8 picioare), țoli în țoli. Între numărul întreg și fracția lui merge un spațiu sau o liniuță; în linia de comandă, unde Space rulează ce e scris, folosește liniuța (`5-3/8`). O lungime își poate numi și acum unitatea (`5 3/8in`, `240cm`), iar sumele ca `10 1/2+1/2` se adună.
+
 ### Scări, arii și volume în picioare
 
 În picioare și țoli sau în țoli, restul proiectului urmează și el:

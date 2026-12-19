@@ -54,3 +54,13 @@ describe('a list of lengths in one field', () => {
     expect(back[1]).toBeCloseTo(1.0668, 4);
   });
 });
+
+describe('a list of lengths with imperial fractions (forum topic 547)', () => {
+  it('keeps a whole number and its fraction together', () => {
+    const v = parseLengths('5 3/8 2 1/2', 'in');
+    expect(v).toHaveLength(2);
+    expect(v![0]).toBeCloseTo(5.375 * 0.0254, 9);
+    expect(v![1]).toBeCloseTo(2.5 * 0.0254, 9);
+    expect(parseLengths('1200 2400', 'mm')).toEqual([1.2, 2.4]);
+  });
+});

@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { FrameLayerStack } from './FrameLayerStack';
+import { FrameLayerStack, stackColumnCount } from './FrameLayerStack';
 import { PickButton } from './FramePicker';
 
 const rows = [{ material: 'Render', thickness: 0.02, core: false }, { material: 'Brick', thickness: 0.25, core: true }];
@@ -53,5 +53,33 @@ describe('PickButton', () => {
     expect(html).toContain('aria-haspopup="dialog"');
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain('dframe-picker');
+  });
+});
+
+describe('FrameLayerStack as a table (forum topic 571)', () => {
+  const cellsOf = (row: string) => (row.match(/<td[ >]/g) ?? []).length;
+  const rowsOf = (html: string) => html.match(/<tr class="dframe-layer[^"]*"[\s\S]*?<\/tr>/g) ?? [];
+  it('gives every control a column of its own, the core\'s row the same cells as the others though a tool does not apply to it', () => {
+    const html = renderToStaticMarkup(<FrameLayerStack {...props}
+      hatch={() => <s>hatch</s>} priority={() => <input data-testid="layer-priority" />} details={() => <u>more</u>}
+      toolColumns={[{ id: 'piece', cell: (r) => (r.core ? null : <button data-testid="layer-part-add" />) }, { id: 'pens', cell: () => <button data-testid="layer-pens-toggle" /> }]} />);
+    const rows = rowsOf(html);
+    expect(rows).toHaveLength(2);
+    const expected = stackColumnCount({ hatch: true, priority: true, toolColumns: 2, details: true });
+    expect(expected).toBe(12);
+    expect(rows.map(cellsOf)).toEqual([expected, expected]);
+    // The core (the second row) has no piece up its height: its cell is there, empty.
+    expect(rows[0]).toContain('data-testid="layer-part-add"');
+    expect(rows[1]).not.toContain('data-testid="layer-part-add"');
+    expect(rows[1]).toContain('data-column="piece"></td>');
+    // The header has as many columns as a row.
+    expect((html.match(/<th[ >]/g) ?? []).length).toBe(expected);
+    expect(html).toContain('>Hatch</th>');
+    expect(html).toContain('>Priority</th>');
+  });
+  it('keeps the columns it was given only: no hatch, priority or tool columns without them', () => {
+    const html = renderToStaticMarkup(<FrameLayerStack {...props} />);
+    expect(rowsOf(html).map(cellsOf)).toEqual([7, 7]);
+    expect(html).not.toContain('>Hatch</th>');
   });
 });

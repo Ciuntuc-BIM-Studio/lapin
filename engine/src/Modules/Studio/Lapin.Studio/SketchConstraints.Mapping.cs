@@ -274,6 +274,15 @@ public static partial class SketchConstraints
         var formula = (string?)c["formula"];
         switch (kind)
         {
+            // An equal spacing's direction turns and mirrors with its points (decision 3804).
+            case "equal" when Args.TryPoint(c["dir"]) is { } dir:
+            {
+                var d = t.Dir(dir);
+                if (d.Length < 1e-12) return (null, "its direction was lost");
+                d = d.Normalized();
+                o["dir"] = new JsonArray(Math.Round(d.X, 12), Math.Round(d.Y, 12));
+                return (o, null);
+            }
             case "horizontal" or "vertical":
             {
                 var (axis, _) = Along(t.Dir(kind == "horizontal" ? ex : ey));

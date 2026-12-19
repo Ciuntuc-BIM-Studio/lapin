@@ -10,7 +10,10 @@ import { Dialog } from '../../../shell/Dialog';
 import { execute, query, useSession } from '../../../engine/session';
 import { t } from '../../../i18n';
 
-export interface LayoutStyle { id: string; name: string; rules: Record<string, unknown> }
+/** A style; `builtIn`: one Lapin ships (Modern, decision 3812), saved as a project's copy of the same name that then wins over it. */
+export interface LayoutStyle { id: string; name: string; rules: Record<string, unknown>; builtIn?: boolean;
+  /** The colour its windows' frames build (decision 3849: its card's field). */
+  frame?: string }
 
 /** A style's rules as typed: a JSON object, or why it is not one. */
 export function parseRules(text: string): { rules: Record<string, unknown> } | { error: string } {
@@ -40,12 +43,15 @@ export function StylesDialog({ onClose, initial }: { onClose: () => void; initia
   const nodes = useSession((s) => s.nodes);
   const [styles, setStyles] = useState<LayoutStyle[]>([]);
   const [id, setId] = useState<string | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [text, setText] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   useEffect(() => { void layoutStyles().then(setStyles); }, [nodes]);
   const pick = (s: LayoutStyle | null) => {
-    setId(s?.id ?? null);
+    // A built-in style is shown, not edited: Save makes the project's copy of it.
+    setId(s && !s.builtIn ? s.id : null);
+    setShown(s?.id ?? null);
     setName(s?.name ?? '');
     setText(JSON.stringify(s?.rules ?? STARTER_RULES, null, 2));
     setProblem(null);
@@ -59,14 +65,14 @@ export function StylesDialog({ onClose, initial }: { onClose: () => void; initia
     if ('error' in r) { setProblem(r.error); return; }
     if (!name.trim()) { setProblem(t('A style has a name.')); return; }
     const made = await execute('architecture.saveLayoutStyle', { ...(id ? { id } : {}), name: name.trim(), rules: r.rules }) as { id?: string } | null;
-    if (made?.id) { setId(made.id); setProblem(null); }
+    if (made?.id) { setId(made.id); setShown(made.id); setProblem(null); }
   };
   return (
     <Dialog title={t('Layout styles')} onClose={onClose} className="wide layout-styles-dialog" dataDialog="layoutStyles" testId="layout-styles">
       <div className="row layout-styles">
         <div className="layout-styles-list">
           {styles.map((s) => (
-            <button key={s.id} type="button" className={`btn small${s.id === id ? ' primary' : ''}`} onClick={() => pick(s)} data-style={s.name}><span data-no-i18n>{s.name}</span></button>
+            <button key={s.id} type="button" className={`btn small${s.id === shown ? ' primary' : ''}`} onClick={() => pick(s)} data-style={s.name} data-built-in={s.builtIn ? '' : undefined}><span data-no-i18n>{s.name}</span>{s.builtIn && <span className="muted">{` (${t('built-in')})`}</span>}</button>
           ))}
           <button type="button" className="btn small" onClick={() => pick(null)} data-testid="layout-style-new"><Plus size={12} />{t('New style')}</button>
         </div>
@@ -74,6 +80,7 @@ export function StylesDialog({ onClose, initial }: { onClose: () => void; initia
           <label className="row small"><span>{t('Name')}</span><input className="input small grow" value={name} onChange={(e) => setName(e.target.value)} data-testid="layout-style-name" data-no-i18n /></label>
           <p className="muted small">{t('The build\'s rules, as in a notebook: types by role (a type\'s name or a thickness), slab, openings by function, stair, outdoor, roof. A shell or a build names the style; its own rules win.')}</p>
           <textarea className="input small layout-style-rules" rows={14} value={text} onChange={(e) => setText(e.target.value)} data-testid="layout-style-rules" data-no-i18n spellCheck={false} />
+          {styles.find((s) => s.id === shown)?.builtIn && <p className="muted small" data-testid="layout-style-built-in">{t('A style Lapin ships. Saved, it becomes the project\'s own copy of the same name, which wins over it; change it there, or save it under another name.')}</p>}
           {problem && <p className="small warn" data-testid="layout-style-problem">{problem}</p>}
           <div className="row">
             <button type="button" className="btn small primary" onClick={() => void save()} data-testid="layout-style-save"><Save size={12} />{t('Save')}</button>

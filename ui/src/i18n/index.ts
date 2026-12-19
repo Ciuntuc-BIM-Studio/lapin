@@ -144,8 +144,18 @@ export const useLang = create<{ lang: Lang }>(() => ({ lang: stored() }));
 /** The stored language, loaded: main.tsx draws the interface once it is here (English if it cannot be fetched). */
 export const languageReady: Promise<void> = loadLanguage(useLang.getState().lang).catch(() => { useLang.setState({ lang: 'en' }); });
 
-/** The page says its language, so the browser hyphenates and reads it as such. */
-const mark = (lang: Lang) => { if (typeof document !== 'undefined') document.documentElement.lang = lang; };
+/** Languages written right to left (Hebrew now; Arabic and Persian could join): the interface's chrome mirrors in them, the views and drawings do not. */
+const RTL_LANGS = new Set(['he', 'ar', 'fa', 'ur']);
+
+/** Whether a language is written right to left (a region or script after a hyphen is ignored). */
+export const isRtl = (lang: string): boolean => RTL_LANGS.has(lang.toLowerCase().split(/[-_]/)[0]);
+
+/** The page says its language, so the browser hyphenates and reads it as such; and its direction, so the chrome mirrors in a right-to-left one. */
+export const mark = (lang: Lang) => {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = isRtl(lang) ? 'rtl' : 'ltr';
+};
 
 /** Chooses the interface's language; done once its file is loaded and the interface redrawn in it. */
 export function setLang(lang: Lang): Promise<void> {
@@ -174,7 +184,8 @@ export function translate(text: string, lang: Lang = useLang.getState().lang, ct
   if (exact != null) return text.replace(core, exact);
   for (const [re, f] of patterns) {
     const m = re.exec(core);
-    if (m) return text.replace(core, f(m));
+    // A replacer function: a string would be read for $&, $$, $` and $', and a pattern's translation holds names the model's users typed.
+    if (m) { const out = f(m); return text.replace(core, () => out); }
   }
   return null;
 }

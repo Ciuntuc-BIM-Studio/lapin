@@ -12,7 +12,7 @@ import { useLive } from './liveInput';
 import { useWalk } from './walk';
 import { useMove3d } from './moveIn3d';
 import { carrying } from './moveTrace';
-import { useWorkPlane } from './sketch/sketch3d';
+import { sketchPlaneOpen } from './sketch/sketch3d';
 import { useCamera } from './camera';
 import { ucsOf, useLocation } from '../app/location';
 import { usePrefs } from '../app/prefs';
@@ -31,7 +31,7 @@ export function nudgeState(): NudgeState {
   const ui = useUi.getState();
   const cad = useCad.getState();
   const live = useLive.getState();
-  const model3d = ui.view === '3d' && !useWorkPlane.getState().plane;
+  const model3d = ui.view === '3d' && !sketchPlaneOpen();
   return {
     screen: ui.screen, dialog: ui.dialog, view: ui.view, selected: ui.selected.length, tool: ui.tool,
     typing: !!cad.step || cad.buffer.length > 0 || cad.takeAll || !!live.owner,

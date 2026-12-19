@@ -171,6 +171,41 @@ public static class Grids
         return result;
     }
 
+    /// <summary>
+    /// One axis's end dragged, and with it every end lined up with it (forum topic 421 §5a, Revit's aligned ends without a
+    /// stored lock): the axes of its family (parallel, a 180° turn included; those in <paramref name="only"/> when given, the
+    /// dragged one always) whose start or end lies on the line square to the axis through the dragged end (within 1 mm) move
+    /// that end by <paramref name="by"/> metres along the dragged axis's direction (start to end), so they stay lined up. An
+    /// axis whose end lies elsewhere stays as it is. Refused when an end would reach or pass its axis's other end.
+    /// </summary>
+    public static List<Axis> MoveEnds(IReadOnlyList<Axis> axes, string tag, string end, double by, IReadOnlySet<string>? only, out List<string> moved)
+    {
+        var result = axes.ToList();
+        moved = [];
+        var i = result.FindIndex(x => x.Tag == tag);
+        if (i < 0) throw new CommandException("The grid has no such axis.");
+        if (end is not ("start" or "end")) throw new CommandException("An axis end is its start or its end.");
+        var x0 = axes[i];
+        var d = x0.Dir;
+        var at = end == "start" ? x0.A : x0.B;
+        var shift = d * by;
+        if (Math.Abs(by) < 1e-9) return result;
+        for (var j = 0; j < axes.Count; j++)
+        {
+            var x = axes[j];
+            if (j != i && (only != null && !only.Contains(x.Tag) || Math.Abs(Vec2.Cross(x.Dir, d)) >= 0.02)) continue;
+            bool On(Vec2 p) => Math.Abs(Vec2.Dot(p - at, d)) < 1e-3;
+            // The dragged axis moves the end it was dragged by; another the end of its own on that line.
+            var start = j == i ? end == "start" : On(x.A) ? true : On(x.B) ? false : (bool?)null;
+            if (start is not { } s) continue;
+            var y = s ? x with { A = x.A + shift } : x with { B = x.B + shift };
+            if (Vec2.Dot(y.B - y.A, x.B - x.A) <= 1e-6) throw new CommandException($"Axis {x.Tag}'s end would pass its other end.");
+            result[j] = y;
+            moved.Add(x.Tag);
+        }
+        return result;
+    }
+
     /// <summary>Across an axis, the way its family counts: towards +x, or towards +y for an axis along x (whichever way it was drawn).</summary>
     public static Vec2 Across(Vec2 dir)
     {
@@ -365,9 +400,12 @@ public static class Grids
                 }
                 // Each axis is its own mark: a click selects that axis, Delete removes it.
                 var mk = new ViewMark(AxisId(grid.Id, axis.Tag));
-                mk.Line(a, b, "GRID", Pens.Default.Hidden, color, dash);
+                // The view may draw it in part (forum topic 552, decision 3871): its own ends and line, else the axis' as before.
+                var part = MarkDisplay.Of(c.View, MarkDisplay.Grids, AxisId(grid.Id, axis.Tag));
+                var drawLine = part.Line ?? true;
+                if (drawLine) mk.Line(a, b, "GRID", Pens.Default.Hidden, color, dash);
                 var u = (b - a).Normalized();
-                var ends = c.Kind == "plan" ? axis.Ends ?? axisStyle.Ends : "end";
+                var ends = part.Ends ?? (c.Kind == "plan" ? axis.Ends ?? axisStyle.Ends : "end");
                 // A symbol of the user's for the bubbles (the grid's own, else the project's), its insertion point on the axis' end, +y outward.
                 var bubbleSymbol = SymbolSlots.SymbolFor(c.Model, "gridBubble", grid);
                 foreach (var (end, outward, on) in new[] { (a, -u, ends is "both" or "start"), (b, u, ends is "both" or "end") })
@@ -387,7 +425,7 @@ public static class Grids
                     mk.Polyline(outline, true, "GRID", Pens.Default.Seen, color);
                     mk.Text(new PenText(centre, axis.Tag, Math.Min(text.Height, axisStyle.Size * 0.55), Baseline: "middle", Bold: text.Bold, Font: text.Font, Italic: text.Italic), color);
                 }
-                mk.Snaps.AddRange([a, b]);
+                if (drawLine) mk.Snaps.AddRange([a, b]);
                 yield return mk;
             }
         }

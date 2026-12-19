@@ -11,6 +11,7 @@ import { selectionItems } from '../../shell/selectionMenu';
 import { findTool } from '../../platform/modules';
 import { extraToolsRev } from '../../platform/extraTools';
 import { t, useLang } from '../../i18n';
+import { rhinoAliasesOf } from './vocabulary';
 import { COMMANDS, TOOL_WORDS, findCommand, setLabelFallback, startCommand, useCad } from './session';
 import { emptySuggestions, exactMatch, foldTwins, mergeCandidates, rankSuggestions, type Candidate } from './suggest';
 import { noteCommand, noteOwnText, ownedText, setTypedRecorder, useCmdHistory, useSuggest, walkHistory } from './cmdline';
@@ -40,7 +41,7 @@ export function buildCandidates(): Candidate[] {
     if (c.id.startsWith('hotbar.') || c.id === 'app.palette' || c.id === 'app.commandLine' || mirror.has(c.id)) continue;
     const cad = c.same ? findCommand(c.same) : undefined;
     const letters = [...(c.defaults ?? []), ...(bindings[c.id] ?? [])].filter((b) => LETTERS.test(b));
-    const aliases = [...(cad?.names ?? (c.same ? [c.same] : [])), ...letters, ...(WORDS_OF.get(c.id) ?? []), ...aliasesOf(c.id), ...alsoCalled(c.id), ...(cad ? aliasesOf(`cad:${cad.names[0]}`) : [])];
+    const aliases = [...(cad?.names ?? (c.same ? [c.same] : [])), ...(cad ? rhinoAliasesOf(cad.names) : []), ...letters, ...(WORDS_OF.get(c.id) ?? []), ...aliasesOf(c.id), ...alsoCalled(c.id), ...(cad ? aliasesOf(`cad:${cad.names[0]}`) : [])];
     out.push({
       key: c.same ? `cad:${cad?.names[0] ?? c.same}` : `cmd:${c.id}`,
       label: t(c.label), names: c.label !== t(c.label) ? [c.label] : undefined,
@@ -52,7 +53,7 @@ export function buildCandidates(): Candidate[] {
   for (const c of COMMANDS) {
     out.push({
       key: `cad:${c.names[0]}`, label: t(c.label), names: c.label !== t(c.label) ? [c.label] : undefined,
-      aliases: [...c.names, ...aliasesOf(`cad:${c.names[0]}`)], source: t('Command line'), run: () => startCommand(c.names[0]),
+      aliases: [...c.names, ...rhinoAliasesOf(c.names), ...aliasesOf(`cad:${c.names[0]}`)], source: t('Command line'), run: () => startCommand(c.names[0]),
     });
   }
   return foldTwins(mergeCandidates(out), [t('Command line'), t('Other')]);

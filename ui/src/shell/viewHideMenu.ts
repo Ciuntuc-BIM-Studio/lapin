@@ -3,10 +3,13 @@
  * (kept), Hide and Isolate for now (HH, HI), Reset temporary hide/isolate (HR), Reveal hidden and, with it, Unhide in view;
  * and Quick select… (the dialog choosing elements by class, type, storey, material or a property). Its own entries, put
  * after the selection's, so the menu's other providers stay as they are. A section's marker selected: shown only in this view,
- * hidden in every view, or back in every view, kept on the section (in-app report 244, decision 1571).
+ * hidden in every view, or back in every view, kept on the section (in-app report 244, decision 1571). A grid axis or a
+ * level selected: drawn in part in this view, its bubble or marker at one end, both or none, its line or not, for it or for
+ * every one of the view (forum topic 552, decision 3871). A section's marker selected: its heads at one end, both or none, its
+ * cut line whole, as its ends or none, in this view, for it or for every section of the view (forum topic 565).
  */
 
-import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, RotateCcw, ScanEye } from 'lucide-react';
+import { Eye, EyeOff, Focus, Hash, ListFilter, Paintbrush, RotateCcw, ScanEye, SlidersHorizontal } from 'lucide-react';
 import { createElement } from 'react';
 import { useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
@@ -30,6 +33,7 @@ export function viewHideItems(viewId: string | null): MenuItem[] {
       { label: 'Graphics in this view…', icon: icon(Paintbrush), onSelect: () => useUi.setState({ dialog: 'elementGraphics' }) },
     );
     items.push(...sectionMarkerItems(viewId, selected));
+    items.push(...markDisplayItems(viewId, selected));
   }
   if (t.hidden.length || t.isolated) items.push({ label: 'Reset temporary hide/isolate', icon: icon(RotateCcw), shortcut: 'HR', onSelect: () => resetTemporarily(viewId) });
   const kept = hiddenInView(viewId);
@@ -61,4 +65,77 @@ export function sectionMarkerItems(viewId: string, selected: readonly string[]):
     { label: 'Hide the marker in every view', icon: icon(EyeOff), onSelect: () => run({ shownIn: 'none' }) },
     ...(limited ? [{ label: 'Show the marker in every view', icon: icon(Eye), onSelect: () => run({ shownIn: 'all' }) }] : []),
   ];
+}
+
+type MarkCategory = 'grids' | 'levels';
+type MarkLook = { ends?: string; line?: boolean; cut?: string };
+
+/** The grid axes (grid#tag) and levels among the selection, by category. */
+export function selectedMarks(selected: readonly string[]): { grids: string[]; levels: string[] } {
+  const nodes = useSession.getState().nodes;
+  const grids = selected.filter((id) => id.includes('#') && nodes.get(id.slice(0, id.indexOf('#')))?.type === 'IfcGrid');
+  const levels = selected.filter((id) => nodes.get(id)?.type === 'IfcBuildingStorey');
+  return { grids, levels };
+}
+
+/** The entries of one submenu: the ends, the line, and back to the default, each one step (view.markDisplay). */
+export function markDisplayEntries(category: MarkCategory, look: MarkLook, run: (args: Record<string, unknown>) => void): MenuItem[] {
+  const ends: [string, string][] = category === 'grids'
+    ? [['start', 'Bubble at the start'], ['end', 'Bubble at the end'], ['both', 'Bubbles at both ends'], ['none', 'No bubble']]
+    : [['start', 'Marker on the left'], ['end', 'Marker on the right'], ['both', 'Markers on both sides'], ['none', 'No marker']];
+  const line = look.line !== false;
+  return [
+    ...ends.map(([id, label]) => ({ label, checked: look.ends === id, disabled: id === 'none' && !line, onSelect: () => run({ ends: id }) })),
+    { label: 'Line drawn', checked: line, disabled: line && look.ends === 'none', onSelect: () => run({ line: !line }) },
+    { label: 'As drawn by default', icon: icon(RotateCcw), disabled: look.ends == null && look.line == null, onSelect: () => run({ reset: true }) },
+  ];
+}
+
+/**
+ * The entries of a section's submenu in a view (forum topic 565): its heads, its cut line, and back to the default, each one
+ * step (view.markDisplay). In a plan its heads are at the line's start and end; in a section or an elevation it crosses, at
+ * the bottom and the top of its mark.
+ */
+export function sectionDisplayEntries(look: MarkLook, plan: boolean, run: (args: Record<string, unknown>) => void): MenuItem[] {
+  const ends: [string, string][] = plan
+    ? [['start', 'Head at the start'], ['end', 'Head at the end'], ['both', 'Heads at both ends'], ['none', 'No head']]
+    : [['start', 'Head at the bottom'], ['end', 'Head at the top'], ['both', 'Heads at both ends'], ['none', 'No head']];
+  const cuts: [string, string][] = [['whole', 'Cut line drawn whole'], ['ends', 'Cut line at its ends only'], ['none', 'No cut line']];
+  return [
+    ...ends.map(([id, label]) => ({ label, checked: look.ends === id, disabled: id === 'none' && look.cut === 'none', onSelect: () => run({ ends: id }) })),
+    ...cuts.map(([id, label]) => ({ label, checked: look.cut === id, disabled: id === 'none' && look.ends === 'none', onSelect: () => run({ cut: id }) })),
+    { label: 'As drawn by default', icon: icon(RotateCcw), disabled: look.ends == null && look.cut == null, onSelect: () => run({ reset: true }) },
+  ];
+}
+
+/**
+ * A grid axis or a level selected in a view: drawn in part there (forum topic 552, decision 3871), for those
+ * selected or every one of the view; levels only in sections and elevations. One undo step each.
+ */
+export function markDisplayItems(viewId: string, selected: readonly string[]): MenuItem[] {
+  const { grids, levels } = selectedMarks(selected);
+  const view = useSession.getState().nodes.get(viewId);
+  const kind = (view?.props.kind as string | undefined) ?? 'plan';
+  const display = (view?.props.markDisplay ?? {}) as { grids?: MarkLook; levels?: MarkLook; sections?: MarkLook; items?: Record<string, MarkLook> };
+  const run = (args: Record<string, unknown>) => void execute('view.markDisplay', { viewId, ...args });
+  const items: MenuItem[] = [];
+  for (const [category, ids] of [['grids', grids], ['levels', kind === 'plan' ? [] : levels]] as [MarkCategory, string[]][]) {
+    if (!ids.length) continue;
+    const own = ids.length === 1 ? display.items?.[ids[0]] ?? {} : {};
+    items.push(
+      { label: category === 'grids' ? 'Axis in this view' : 'Level in this view', icon: icon(SlidersHorizontal), onSelect: () => {}, submenu: markDisplayEntries(category, own, (args) => run({ ids, ...args })) },
+      { label: category === 'grids' ? 'Every axis in this view' : 'Every level in this view', icon: icon(SlidersHorizontal), onSelect: () => {}, submenu: markDisplayEntries(category, display[category] ?? {}, (args) => run({ category, ...args })) },
+    );
+  }
+  // A section's marker (forum topic 565): its heads and its cut line in this view, for it or every section of the view.
+  const sections = selectedSections(selected).filter((id) => id !== viewId);
+  if (sections.length) {
+    const own = sections.length === 1 ? display.items?.[sections[0]] ?? {} : {};
+    const plan = kind === 'plan';
+    items.push(
+      { label: 'Section marker in this view', icon: icon(SlidersHorizontal), onSelect: () => {}, submenu: sectionDisplayEntries(own, plan, (args) => run({ ids: sections, ...args })) },
+      { label: 'Every section marker in this view', icon: icon(SlidersHorizontal), onSelect: () => {}, submenu: sectionDisplayEntries(display.sections ?? {}, plan, (args) => run({ category: 'sections', ...args })) },
+    );
+  }
+  return items;
 }

@@ -1,0 +1,32 @@
+{
+  "about": "The architecture module's properties: what each one IS (forum topic 571; docs/plan-properties-descriptors.md). Labels are the panel's; where they go is in wall.json.",
+  "version": 1,
+  "properties": {
+    "buildUp":        { "label": "Build-up", "kind": "strip", "help": "The type's layers, right face to left face. They are edited in the type." },
+    "thickness":      { "label": "Thickness", "kind": "length", "unit": "mm", "step": 5 },
+    "height":         { "label": "Height", "kind": "length", "unit": "mm", "step": 50, "field": "height" },
+    "length":         { "label": "Length", "kind": "length", "unit": "mm", "step": 50 },
+    "axisLength":     { "label": "Axis length", "kind": "calculated", "unit": "mm" },
+    "referenceLine":  { "label": "Reference line", "kind": "choice", "resetTo": "default", "default": "coreCentre" },
+    "referenceOffset": { "label": "Offset", "kind": "length", "unit": "mm", "step": 10, "showIf": { "referenceLine": ["offset"] } },
+    "arcRise":        { "label": "Arc rise", "kind": "length", "unit": "mm", "step": 50, "resetTo": "default", "default": 0 },
+    "lean":           { "label": "Lean", "kind": "angle", "unit": "deg", "step": 1, "resetTo": "type" },
+    "leanFrom":       { "label": "Lean from", "kind": "choice", "resetTo": "type" },
+    "leanOpenings":   { "label": "Openings in a leaning wall", "kind": "choice", "resetTo": "type" },
+    "profile":        { "label": "Profile", "kind": "dialog", "opens": "wallProfile" },
+    "layersRun":      { "label": "Layers run", "kind": "calculated" },
+    "top":            { "label": "Top", "kind": "choice", "default": "above" },
+    "topOffset":      { "label": "Top offset", "kind": "length", "unit": "mm", "step": 50, "resetTo": "default", "default": 0, "field": "topOffset" },
+    "finishedFloor":  { "label": "Finished floor above base", "kind": "length", "unit": "mm", "step": 10, "resetTo": "type", "field": "finishedFloor" },
+    "startShape":     { "label": "Shape at start", "kind": "choice", "resetTo": "type" },
+    "startAngle":     { "label": "Cut angle at start", "kind": "angle", "unit": "deg", "step": 5, "resetTo": "default", "default": 0, "field": "startAngle" },
+    "endShape":       { "label": "Shape at end", "kind": "choice", "resetTo": "type" },
+    "endAngle":       { "label": "Cut angle at end", "kind": "angle", "unit": "deg", "step": 5, "resetTo": "default", "default": 0, "field": "endAngle" },
+    "wrapTop":        { "label": "Wrap at top", "kind": "choice", "resetTo": "type" },
+    "thicknessTop":   { "label": "Thickness at top", "kind": "length", "unit": "mm", "step": 5, "resetTo": "type" },
+    "thicknessEnd":   { "label": "Thickness at end", "kind": "length", "unit": "mm", "step": 5, "resetTo": "default" },
+    "taperFace":      { "label": "Face that stays plumb", "kind": "choice", "resetTo": "type" },
+    "taperLayer":     { "label": "Layer that tapers", "kind": "choice", "resetTo": "type" },
+    "assemblyData":   { "label": "Assembly data", "kind": "dialog", "opens": "wallData", "help": "U-value, Rw, fire rating, vapour control: the wall's own over its type's.", "ifc": "Pset_WallCommon" }
+  }
+}

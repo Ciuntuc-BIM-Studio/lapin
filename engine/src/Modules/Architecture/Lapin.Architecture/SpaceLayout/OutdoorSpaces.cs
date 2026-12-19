@@ -25,7 +25,26 @@ public static class OutdoorSpaces
 {
     public const string KindKey = "outdoor", CoveredKey = "outdoorCovered", SlabKey = "outdoorSlab", FallKey = "outdoorFall",
         EdgeKey = "outdoorEdge", EdgeHeightKey = "outdoorEdgeHeight", PlanKey = "outdoorPlan", DefaultsKey = "outdoorDefaults",
-        OfKey = "outdoorOf", PartKey = "outdoorPart";
+        OfKey = "outdoorOf", PartKey = "outdoorPart",
+        /// <summary>The railings' look on its open sides (a layout's <c>rules.railing</c>, decision 3812): {style, profile, barSize, postSize, postSpacing, balusterSpacing}; none: a bar railing.</summary>
+        RailingKey = "outdoorRailing";
+
+    /// <summary>The railing's settings a look may give (<see cref="Stairs.Railings"/>' fields).</summary>
+    public static readonly string[] RailingLook = ["style", "profile", "barSize", "postSize", "postSpacing", "balusterSpacing"];
+
+    /// <summary>
+    /// A railing made with a look (<paramref name="look"/>: its style and sizes, unknown ones left out; null: as made): its fields
+    /// written, each checked as Properties checks it.
+    /// </summary>
+    public static void Dress(ICommandContext ctx, string railingId, JsonObject? look)
+    {
+        if (look == null || ctx.Model.Get(railingId) is not { } e) return;
+        var attrs = e.CloneAttrs();
+        var fields = Stairs.Railings.Fields;
+        foreach (var key in RailingLook)
+            if (look[key] is { } v && fields.FirstOrDefault(f => f.Key == key) is { } f) attrs[key] = Lapin.Platform.Fields.Check(f, v.DeepClone(), ctx.Model);
+        ctx.Replace(e.With(attrs: attrs));
+    }
 
     public static readonly string[] SlabKinds = ["building", "own", "roof", "none"];
     public static readonly string[] EdgeKinds = ["railing", "parapet", "none"];
@@ -134,10 +153,13 @@ public static class OutdoorSpaces
         for (var i = 0; i < open.Count; i++)
         {
             if (edge == "railing")
-                Tag((string)Cmd("architecture.addRailing", new JsonObject
+            {
+                var id = Tag((string)Cmd("architecture.addRailing", new JsonObject
                 {
                     ["storeyId"] = storey.Id, ["points"] = J(Inset(open[i], 0.05)), ["height"] = height, ["style"] = "bar",
                 })!["id"]!, $"edge#{i}");
+                Dress(ctx, id, space.Attrs[RailingKey] as JsonObject);
+            }
             else if (edge == "parapet")
             {
                 var type = WallType(ctx, Cmd);

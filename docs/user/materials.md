@@ -8,18 +8,31 @@ summary: Set each material's colour, hatches and joints, put your own image on i
 
 ![The Materials dialog](shots/materials-dialog.webp)
 
-## Appearance: how a material renders
+## 3D appearance: how a material renders
 
-The **Appearance** tab sets how the material looks in 3D and in the renderers you export to. The **2D graphics** tab sets its hatches, fills, lines and pens; see [Material graphics](material-graphics.md).
+The **3D appearance** tab sets how the material looks in 3D and in the renderers you export to. The **2D graphics** tab sets its hatches, fills, lines and pens; see [Material graphics](material-graphics.md).
 
 ![A material's appearance, with its live preview](shots/material-appearance.webp)
 
-- **Colour** and **Texture**: a drawn texture (brick, wood planks, tiles…) or your own image. The arrow beside the colour opens the swatches: recent colours, the project's palette and your own, with **Add the colours of the materials in use** (see [Colour swatches](interface.md#colour-swatches)). **W** and **H** set how large one tile lies on the model, in metres; **Rotation** turns it.
+- **Colour** and **Texture**: a drawn texture (brick, wood planks, tiles…) or your own image. The arrow beside the colour opens the swatches: recent colours, the project's palette and your own, with **Add the colours of the materials in use** (see [Colour swatches](interface.md#colour-swatches)). **W** and **H** set how large one tile lies on the model, in metres; **Rotation** turns it; **Texture projection** sets how it is laid on (see [Texture projection and alignment](#texture-projection-and-alignment)).
 - **Roughness**: 0 is a mirror, 1 is chalk. **Metalness**: 1 for bare metal (anodised aluminium, steel, chrome), 0 for anything painted or powder-coated, wood and stone.
-- **Transparency**: how much shows through. **Glass (transmission)** and **IOR** (1.52 for glass) make glass refract in a renderer.
+- **Transparency**: how much shows through. At 100 % the faces are not seen in the 3D, nor their edges (an air gap between two leaves of brick). **Glass (transmission)** and **IOR** (1.52 for glass) make glass refract in a renderer.
 - **Glows** gives off light, like a lamp's diffuser.
 
 The sphere shows the result at once. What you do not set comes from the name: a material called *glass* is clear, *steel* is metallic, *parquet* and *laminate* are wood planks. **Appearance from the name** takes your values off again.
+
+## Texture projection and alignment
+
+A texture is laid on the faces by a **projection**, the same in the 3D view and in every 3D export (GLB, glTF, USDZ, DAE, FBX, OBJ), so a render shows what the 3D view shows.
+
+- **Box mapping** (what every material had, and still the default): each face takes the texture from its nearest side: a floor from above, a wall from the front or the side.
+- **Planar**: one plane for the whole element. On a wall it runs along the wall's axis and up, whatever the wall's direction, so a wall at 45° shows its boards straight; its ends and top stretch.
+- **Cylindrical**: round a vertical axis, for round columns and curved walls (round the wall's own centre). The texture keeps its size in metres on both faces of a curved wall; the top and bottom are laid flat.
+- **Spherical**: round the element's middle, for domes and balls.
+
+Set a material's projection in Manage → **Materials** → **3D appearance** → **Texture projection**. A wall can lay each of its layers its own way: select the wall, and in its **Layers** click the brush beside a layer. There you set the layer's **Texture projection** (empty: the material's), its **Texture origin**, **along (u)** the wall from its start and **up (v)** from the layer's base, as the hatch origin is set in the 2D graphics, and its **Texture rotation**, added to the material's. The tiles or the cladding then start whole at that point, on every selected wall at once (one step to undo). The arrow beside the rotation brings back the material's.
+
+![A wall layer's texture: its projection, origin and rotation](shots/layer-texture.webp)
 
 ## From the library
 
@@ -34,7 +47,7 @@ The **Data** tab holds what the material says of itself. You write it once; ever
 ![A material's data: its description, its parameters, how it is measured and its catalogue thicknesses](shots/material-data.webp)
 
 - **Description**: the specification text, on several lines (*Mineral wool boards, λ = 0.035 W/mK, fixed with dowels*). A build-up tag writes it in place of the name.
-- **Parameters**: a name, a kind and a value, as on elements. **Add a usual one…** offers **Thermal conductivity λ**, **Vapour resistance μ** and **Density**, which go to IFC under their standard names (*Pset_MaterialThermal.ThermalConductivity*, *Pset_MaterialHygroscopic.UpperVaporResistanceFactor*, *Pset_MaterialCommon.MassDensity*, in SI units), and **Reaction to fire** and **Compressive strength**, which stay your own. Your own parameters go to IFC as *Lapin_Material*.
+- **Parameters**: a name, a kind and a value, as on elements. **Add a usual one…** offers **Thermal conductivity λ**, **Vapour resistance μ**, **Density** and **Specific heat capacity c**, which go to IFC under their standard names (*Pset_MaterialThermal.ThermalConductivity*, *Pset_MaterialHygroscopic.UpperVaporResistanceFactor*, *Pset_MaterialCommon.MassDensity*, *Pset_MaterialThermal.SpecificHeatCapacity*, in SI units), and **Reaction to fire** and **Compressive strength**, which stay your own. Your own parameters go to IFC as *Lapin_Material*.
 - **Measured by** says how **Construction → Quantity takeoff** (by material) and the estimate count it: **area** (m², a row per thickness: boards, insulation, membranes), **volume** (m³: concrete, ballast, screed), **mass** (kg, from its density) or **count** (pieces of a board of the size you give). Left empty, it is measured as its elements are.
 - **Catalogue thicknesses (mm)**: the thicknesses its maker makes it in, for example *50, 80, 100, 150, 200, 240*. The layer tables of **Wall types** and **Floor types** offer them beside the thickness (you can still type another), and a layer of another thickness is marked with a warning sign.
 
@@ -94,14 +107,14 @@ Hatch colour, weight, line type, opacity and halftone, the background and second
 - **Category**, for example finish, insulation or structure. The view styles use it to leave the finishes out of a structural view.
 - **Draws as**: what the project's material standard draws it as, whatever language its name is in. By default (*by its name*) the standard reads the name, in English or Romanian, and since version 1.2 of Lapin's standard in Italian too. A name it does not know, or one it misreads (an Italian *Conglomerato bituminoso* is asphalt, not the membrane its *bituminoso* would suggest), draws as the kind you choose: concrete, reinforced concrete, masonry, blocks, stone, steel, timber, insulation, membrane, glass, plaster, tiles, sand, gravel, earth, asphalt, elastomer, or nothing. The material's own graphics still come first.
 - **Membrane** draws a thin layer as a dashed line instead of a band.
-- **Draw joints.** By default, a material runs on from one element into the next without a line, like two walls in line, render over two storeys, or a curved wall going on smoothly into a straight one (where two faces meet tangentially; a corner, even a slight one between two straight walls, keeps its line). Tick it to draw the joint. Sheets and their PDF follow the same rule as the 3D view, a 3D view placed on a sheet and seen at an angle too. A curved surface shows its outline where it turns away from you, in the 3D view as in the drawings (the line moves as you orbit).
+- **Draw joints.** By default, a material runs on from one element into the next without a line, like two walls in line, render over two storeys, or a curved wall going on smoothly into a straight one (where two faces meet tangentially; a corner, even a slight one between two straight walls, keeps its line). Tick it to draw the joint. When the element it runs on into is hidden in the 3D view (its storey left out, the element hidden, the section box taking it away), nothing goes on there any more, so the line is drawn: a wall over a hidden storey keeps its bottom edge. Sheets and their PDF follow the same rule as the 3D view, a 3D view placed on a sheet and seen at an angle too. A curved surface shows its outline where it turns away from you, in the 3D view as in the drawings (the line moves as you orbit).
 
   ![A curved wall going on smoothly into a straight one: no line where they meet](shots/tangent-seam.webp)
 - **Joins with other elements.** On by default: elements of this material join where they meet others. Walls join at their corners and beams into columns, the cut order lets one element cut another (a column through a beam, a beam into a wall's head), and a drawing merges the cuts of touching elements of the same material into one area. Untick it for members that must keep their shape, such as steel girders or timber trusses. Their elements are then not joined automatically, nothing cuts them and they cut nothing, and plans and sections draw each one's own outline. A beam stops at the faces of the columns its ends stand in, but runs whole through a column it passes. Unticking it takes off the joins of the walls, beams and strip footings mainly of this material; ticking it again joins them to what they meet. You can undo either in one step. The library's steel and timber materials join by default, as before.
 
 ## Texture sets
 
-The Appearance tab offers eight **texture sets**: photographed materials with their relief, from [ambientCG](https://ambientcg.com) (CC0, free for any use). They are red brick, concrete, plaster, a wood floor, white tiles, stone setts, brushed steel and fabric.
+The 3D appearance tab offers eight **texture sets**: photographed materials with their relief, from [ambientCG](https://ambientcg.com) (CC0, free for any use). They are red brick, concrete, plaster, a wood floor, white tiles, stone setts, brushed steel and fabric.
 
 Click a picture to lay that set on the material. In one step, and one undo, the material takes five maps:
 
@@ -113,7 +126,7 @@ Click a picture to lay that set on the material. In one step, and one undo, the 
 
 They lie at the set's real size: the brick is 2.4 × 1.2 m a tile, so the bricks come out the size of real bricks. **Roughness** below is set to 1, since it multiplies the roughness map.
 
-![Materials → Appearance: the texture sets, Red brick chosen](shots/texture-sets.webp)
+![Materials → 3D appearance: the texture sets, Red brick chosen](shots/texture-sets.webp)
 
 The set's pictures are copied into the project, a few hundred kilobytes each. The project then looks the same on another computer and in the browser, and the 3D exports and IFC carry them. Two materials with the same set share one copy. **Take the maps off** removes all five maps, and the material's colour and drawn texture show again.
 
@@ -133,6 +146,8 @@ The picture shows in the 3D view and is saved inside the project file. It also g
 ![The same house with the material's own image in 3D](shots/own-image-3d.webp)
 
 Pictures larger than 2048 pixels are reduced to that size when you import them. The trash button removes the picture from the material.
+
+**On sheets and drawings.** Drawings, sheets and their PDF fill faces with flat colours, not with pictures. A material with a picture (its own or a texture set's) and no colour of its own is filled with the picture's **average colour**: a brick photo prints brick red, not grey, in a 3D view set to its materials' colours on a sheet, and in a cut whose fill is the material's colour. Lapin works out that colour when the picture comes in, and for the pictures already in a project the first time it opens in this version (one step in the undo list, *Image colours*). A colour you set in **3D appearance** always comes first, so give the material one when the average is not the colour you want on paper.
 
 ### Wood decors and the grain
 

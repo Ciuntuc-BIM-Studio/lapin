@@ -33,6 +33,7 @@ import { placeOf, useRibbonDock } from '../app/ribbonDock';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
 import { pressTool, shownPulldownTool, usePulldownActive } from './pulldown';
 import { SplitArrow } from './SplitArrow';
+import { UndoArrow } from './UndoHistoryMenu';
 import { bindingText, hint, useBindings } from '../app/commands';
 import { recordToolClick } from '../app/microTips';
 import { IDLE, nextTips, type TipEvent, type TipState } from './altTap';
@@ -41,6 +42,7 @@ import { iconInGroup } from '../platform/discipline';
 import { groupLayout } from '../app/ribbonLayout';
 import { useMenusInsteadOfRibbon } from '../app/classicMenus';
 import { ClassicMenuBar } from './ClassicMenuBar';
+import { useNativeMenuActive } from './nativeMenuState';
 
 export { wheelAcross } from './wheelAcross';
 import { wheelAcross } from './wheelAcross';
@@ -67,12 +69,16 @@ function QuickAccess() {
   const guest = isGuest();
   const keys = (id: string) => bindingText(id).split(', ')[0];
   const plain = (verb: string, id: string) => { const k = keys(id); return `${verb}${k ? ` (${k})` : ''}`; };
+  // An edit mode with its own undo (a sketch, the shell's draft) has no list: the engine's steps are not what its Undo takes.
+  const ownUndo = useScope((s) => !!s.scope?.undo);
   return (
     <span className="quick-access" role="group" aria-label="Quick access">
       {!guest && <button type="button" className="qa-btn" onClick={() => void runFileAction('file.open')} title={plain('Open…', 'app.open')} aria-label="Open…"><FolderOpen size={15} strokeWidth={1.8} /></button>}
       {!guest && <button type="button" className="qa-btn" onClick={() => void runFileAction('file.save')} title={plain('Save', 'app.save')} aria-label="Save"><Save size={15} strokeWidth={1.8} /></button>}
-      <button type="button" className="qa-btn" disabled={!doc?.canUndo} onClick={() => void undo()} title={undoTitle('Undo', doc?.undoLabel, keys('app.undo'))} aria-label="Undo"><Undo2 size={15} strokeWidth={1.8} /></button>
-      <button type="button" className="qa-btn" disabled={!doc?.canRedo} onClick={() => void redo()} title={undoTitle('Redo', doc?.redoLabel, keys('app.redo'))} aria-label="Redo"><Redo2 size={15} strokeWidth={1.8} /></button>
+      <button type="button" className="qa-btn" disabled={!doc?.canUndo} onClick={() => { if (!useScope.getState().scope?.undo?.()) void undo(); }} title={undoTitle('Undo', doc?.undoLabel, keys('app.undo'))} aria-label="Undo"><Undo2 size={15} strokeWidth={1.8} /></button>
+      {!ownUndo && <UndoArrow dir="undo" disabled={!doc?.canUndo} />}
+      <button type="button" className="qa-btn" disabled={!doc?.canRedo} onClick={() => { if (!useScope.getState().scope?.redo?.()) void redo(); }} title={undoTitle('Redo', doc?.redoLabel, keys('app.redo'))} aria-label="Redo"><Redo2 size={15} strokeWidth={1.8} /></button>
+      {!ownUndo && <UndoArrow dir="redo" disabled={!doc?.canRedo} />}
       {!guest && <button type="button" className="qa-btn" onClick={() => void runFileAction('file.publish')} title="Publish…" aria-label="Publish…"><Printer size={15} strokeWidth={1.8} /></button>}
     </span>
   );
@@ -211,7 +217,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
     onMouseDown: () => { clearTimeout(tipTimer.current); setTip(null); },
   });
   // A pulldown is lit while one of its tools is on, and marked by its arrow.
-  const on = (tl: ToolDef) => tool === tl.id || !!tl.items?.some((x) => x.id === tool);
+  const on = (tl: ToolDef) => tool === tl.id || !!tl.lit?.() || !!tl.items?.some((x) => x.id === tool);
   // A pulldown shows the tool of its list that is on, else the one picked from it last (its click still opens the list).
   const shownOf = (tl: ToolDef): ToolDef => (tl.items?.length ? shownPulldownTool(tl, tool, pulldownLast) : tl);
   const mark = (tl: ToolDef, size: number) => (tl.items?.length && !tl.split ? <ChevronDown className="pulldown-mark" size={size} strokeWidth={2} aria-hidden /> : null);
@@ -310,6 +316,8 @@ export function Ribbon() {
   const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
   // The Classic menus instead of the ribbon (the Info bar layout's choice, app/classicMenus.ts): no tabs, no bands, the menus in their place.
   const menus = useMenusInsteadOfRibbon();
+  // The menus are in the macOS menu bar (decision 3945): no menu strip in the window.
+  const native = useNativeMenuActive();
   const theme = useUi((s) => s.theme);
   const mode = useInterface((s) => s.parts.ribbon);
   // Forum topic 523: how the band looks when it opens, and the pin that keeps it open.
@@ -363,7 +371,7 @@ export function Ribbon() {
       <div className="tabs-row">
         <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
         <QuickAccess />
-        {menus ? <ClassicMenuBar /> : <>
+        {native ? (menus ? null : <WorkspaceSwitch />) : menus ? <ClassicMenuBar /> : <>
         {/* The menus File, Edit, Project and Tools stand in the tabs' row, before the tabs (the Help menu stays at its end with Ask Me). */}
         <FileMenu />
         <TopMenu menu="edit" />

@@ -186,6 +186,38 @@ export function sectionHeadGrips(node: NodeDto, view?: GripView): Grip[] {
   });
 }
 
+/**
+ * What a section's mark in another section or elevation tells of itself (forum topic 552, decision 3871): each
+ * trace's ends as drawn now, its unit direction up, its arrow's tip, and how far it was moved in this view.
+ */
+type SectionTrace = { top: number[]; bottom: number[]; up: number[]; tip: number[]; topBy: number; bottomBy: number; head: number[]; topHead?: boolean };
+
+/**
+ * A section's mark in a section or an elevation (forum topic 552, decision 3871): its top and bottom ends dragged
+ * along it draw it longer or shorter, its head dragged moves off the top end; only this view's mark moves, never the cut.
+ * Ctrl/⌘-click puts each back.
+ */
+export function sectionTraceGrips(node: NodeDto, view?: GripView): Grip[] {
+  const traces = (view?.mark?.data as { traces?: SectionTrace[] } | undefined)?.traces;
+  if (!traces?.length || !view?.view) return [];
+  const viewId = view.view;
+  const set = (args: Record<string, unknown>) => ({ command: 'view.moveTraceMark', args: { viewId, sectionId: node.id, ...args } });
+  return traces.flatMap((t, i) => {
+    const up = { x: t.up[0], y: t.up[1] };
+    const top = { x: t.top[0], y: t.top[1] }, bottom = { x: t.bottom[0], y: t.bottom[1] }, tip = { x: t.tip[0], y: t.tip[1] };
+    const by = (from: Vec2, to: Vec2) => (to.x - from.x) * up.x + (to.y - from.y) * up.y;
+    return [
+      { key: `trace${i}-top`, kind: 'end' as const, at: top, view: viewId, along: { from: bottom, dir: up }, title: 'Drag along: the mark longer or shorter at its top (the section cuts the same); Ctrl/⌘-click: as drawn',
+        step: (to: Vec2) => set({ top: r3(t.topBy + by(top, to)) }), remove: () => (t.topBy ? set({ top: null }) : null) },
+      { key: `trace${i}-bottom`, kind: 'end' as const, at: bottom, view: viewId, along: { from: top, dir: { x: -up.x, y: -up.y } }, title: 'Drag along: the mark longer or shorter at its bottom; Ctrl/⌘-click: as drawn',
+        step: (to: Vec2) => set({ bottom: r3(t.bottomBy - by(bottom, to)) }), remove: () => (t.bottomBy ? set({ bottom: null }) : null) },
+      // No head at its top in this view (forum topic 565): no grip to move it by.
+      ...(t.topHead === false ? [] : [{ key: `trace${i}-head`, kind: 'move' as const, at: tip, view: viewId, title: 'Drag: move the head in this view (the section cuts the same); Ctrl/⌘-click: back on its end',
+        step: (to: Vec2) => set({ head: [r3(t.head[0] + to.x - tip.x), r3(t.head[1] + to.y - tip.y)] }), remove: () => (t.head[0] || t.head[1] ? set({ head: null }) : null) }]),
+    ];
+  });
+}
+
 /** Whether a section can be flipped to look the other way (forum topic 247): any of its own, not one following an element or a shop drawing's. */
 export const canFlipSection = (node: NodeDto): boolean => isSection(node) && !followedBy(node) && node.props.of == null;
 
@@ -214,6 +246,8 @@ function sectionFlipGrip(node: NodeDto): Grip | null {
 export function sectionGrips(node: NodeDto, view?: GripView): Grip[] {
   if (node.props.kind === 'elevation') return elevationGrips(node, view);
   if (!isSection(node)) return [];
+  // Its mark in another section or elevation: only that mark's grips (forum topic 552).
+  if ((view?.mark?.data as { traces?: unknown } | undefined)?.traces) return sectionTraceGrips(node, view);
   const flip = sectionFlipGrip(node);
   const heads = [...sectionHeadGrips(node, view), ...(flip ? [flip] : [])];
   if (followedBy(node)) return heads;

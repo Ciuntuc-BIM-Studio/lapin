@@ -6,6 +6,10 @@ describe('a shell shown by a script (decision 3776)', () => {
   it('reads the host\'s show event, dropping a step that is not a view', () => {
     expect(readShow({ type: 'show', what: 'shell', id: 's1', step: 'knives', storey: 'E1' })).toEqual({ id: 's1', step: 'knives', storey: 'E1' });
     expect(readShow({ type: 'show', what: 'shell', id: 's1', step: 'build' })).toEqual({ id: 's1', step: null, storey: null });
+    // The three steps' own names too (decision 3845); the old ones stay, mapped where edit mode opens.
+    expect(readShow({ type: 'show', what: 'shell', id: 's1', step: 'shape' })?.step).toBe('shape');
+    expect(readShow({ type: 'show', what: 'shell', id: 's1', step: 'look' })?.step).toBe('look');
+    for (const old of ['body', 'knives', 'rooms', 'roles', 'style', 'roof']) expect(readShow({ type: 'show', what: 'shell', id: 's1', step: old })?.step).toBe(old);
     expect(readShow({ type: 'show', what: 'layout', id: 's1' })).toBeNull();
     expect(readShow({ type: 'ask', what: 'shell', id: 's1' })).toBeNull();
     expect(readShow({ type: 'show', what: 'shell' })).toBeNull();

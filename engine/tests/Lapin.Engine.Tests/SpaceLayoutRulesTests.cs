@@ -305,6 +305,102 @@ public class SpaceLayoutRulesTests
         Assert.All(r["stairs"]!.AsArray(), s => Assert.True((bool)s!["fits"]!));
     }
 
+    /// <summary>A built stair's foot (the middle of its first riser, the way one climbs) and top (where it arrives, the way one walks off), in plan.</summary>
+    static ((Vec2 At, Vec2 Dir) Foot, (Vec2 At, Vec2 Dir) Top) Ends(Fixture f, Entity stair)
+    {
+        var (res, place, _) = StairBuilder.Resolve(f.Model, stair)!.Value;
+        Vec2 D(Vec2 d) => place.Dir * d.X + place.Dir.Perp * d.Y;
+        return ((place.World(res.Foot.At), D(res.Foot.Dir)), (place.World(res.Top.At), D(res.Top.Dir)));
+    }
+
+    [Fact]
+    public void A_straight_stair_starts_on_the_side_its_block_is_entered_from_and_arrives_where_it_is_left_upstairs()
+    {
+        // The stair block along the north, x 2..8: entered from the hall east of it on P, left onto the landing west of it on E.
+        var f = new Fixture(new ArchitectureModule());
+        var text = """
+            x: A=0, B=+2, C=+6, D=+2
+            y: 1=0, 2=+3, 3=+1.60
+            hall    = room Circulation 4 "Hall"
+            landing = room Circulation 4 "Landing"
+            stair   = stair
+            P: y@2 [living, x@B,C [office, stair, hall]]
+            P edge hall|stair: open
+            E: y@2 [bed1, x@B,C [landing, stair, bath]]
+            E edge landing|stair: open
+            """;
+        var r = Build(f, text);
+        var stair = f.Model.OfClass(IfcClass.Stair).Single();
+        Assert.Equal("Concrete stair 100", f.Model.RelatingOf(stair.Id, IfcClass.RelDefinesByType)!.Name);
+        var (foot, top) = Ends(f, stair);
+        // The first step facing the hall (x = 8), the floor between them clear, climbing west; the arrival on the landing's side
+        // (x = 2), walking on west onto it (the stair, 4.76 m long, shorter than its block: flush with the end it arrives at).
+        Assert.Equal(-1, foot.Dir.X, 6);
+        Assert.InRange(foot.At.X, 6.0, 8.0 + 1e-6);
+        var (res, place, _) = StairBuilder.Resolve(f.Model, stair)!.Value;
+        Assert.All(res.Footprint().SelectMany(x => x).Select(q => place.World(q)), q => Assert.True(q.X <= foot.At.X + 1e-6));
+        Assert.InRange(top.At.X, 2.0 - 1e-6, 2.3);
+        Assert.Equal(-1, top.Dir.X, 6);
+        Assert.Equal(180, stair.Num("rotation"), 6);
+        Assert.True((bool)r["stairs"]![0]!["fits"]!);
+        Assert.DoesNotContain(r["warnings"]!.AsArray(), w => ((string)w!).Contains("first step") || ((string)w!).Contains("arrive"));
+        // Built again: the same stair, in the same place.
+        var (id, at) = (stair.Id, stair.Attrs["at"]!.ToJsonString());
+        Build(f, text);
+        var again = f.Model.OfClass(IfcClass.Stair).Single();
+        Assert.Equal(id, again.Id);
+        Assert.Equal(at, again.Attrs["at"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void A_block_entered_from_the_north_takes_its_first_step_there_with_nothing_said_of_the_storey_above()
+    {
+        // The stair block x 3..4.40, y 0..6, the hall north of it on P; on E it is walled all round (nothing known of its way out).
+        var f = new Fixture(new ArchitectureModule());
+        var r = Build(f, """
+            x: A=0, B=+3, C=+1.40
+            y: 1=0, 2=+6, 3=+1.60
+            hall  = room Circulation 4 "Hall"
+            stair = stair
+            P: x@B [living, y@2 [stair, hall]]
+            P edge hall|stair: open
+            E: x@B [bed1, y@2 [stair, bath]]
+            """);
+        var stair = f.Model.OfClass(IfcClass.Stair).Single();
+        var (foot, _) = Ends(f, stair);
+        Assert.InRange(foot.At.Y, 5.7, 6.0 + 1e-6);
+        Assert.Equal(-1, foot.Dir.Y, 6);
+        Assert.Equal(270, stair.Num("rotation"), 6);
+        Assert.True((bool)r["stairs"]![0]!["fits"]!);
+    }
+
+    [Fact]
+    public void A_dog_leg_entered_from_the_north_starts_there_and_arrives_beside_its_start_onto_the_hall_upstairs()
+    {
+        // The stair block x 4..7, y 0..3.80, the hall north of it on both storeys, open to it.
+        var f = new Fixture(new ArchitectureModule());
+        var r = Build(f, """
+            x: A=0, B=+4, C=+3
+            y: 1=0, 2=+3.80, 3=+1.50
+            hall  = room Circulation 4 "Hall"
+            stair = stair
+            P: x@B [living, y@2 [stair, hall]]
+            P edge hall|stair: open
+            E: x@B [bed1, y@2 [stair, hall]]
+            E edge hall|stair: open
+            """);
+        var stair = f.Model.OfClass(IfcClass.Stair).Single();
+        Assert.Equal("Dog-leg stair", f.Model.RelatingOf(stair.Id, IfcClass.RelDefinesByType)!.Name);
+        var (foot, top) = Ends(f, stair);
+        // The first step at the hall's side (y = 3.80) climbing south; the arrival there too, walking north onto the upper hall.
+        Assert.InRange(foot.At.Y, 3.5, 3.8 + 1e-6);
+        Assert.Equal(-1, foot.Dir.Y, 6);
+        Assert.InRange(top.At.Y, 3.5, 3.8 + 1e-6);
+        Assert.Equal(1, top.Dir.Y, 6);
+        Assert.True((bool)r["stairs"]![0]!["fits"]!);
+        Assert.DoesNotContain(r["warnings"]!.AsArray(), w => ((string)w!).Contains("first step") || ((string)w!).Contains("arrive"));
+    }
+
     // ─── Outdoor spaces ──────────────────────────────────────────────────
 
     [Fact]

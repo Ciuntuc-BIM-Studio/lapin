@@ -11,7 +11,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
-import { FileText, Maximize, RotateCw } from 'lucide-react';
+import { FileText, RotateCw } from 'lucide-react';
 import { select, setTool, useUi } from '../app/store';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
@@ -76,6 +76,7 @@ import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, useLi
 import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
+import { ViewZoom } from './ViewZoom';
 import { elementViewTurn, turnableElementView, turnItems } from './elementViewTurn';
 import { isPaperView, openSheetOf, sheetOfPaper } from './paperView';
 import { insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
@@ -177,12 +178,19 @@ export function DrawingView() {
     if (!b || !size.w) return;
     go(framing(b, size, 0.85, 2, maxScale));
   }, [drawing?.bounds, size, go, maxScale]);
+  /** The model framed (a section's cut and what lies near it), a level far from it left out; ZE frames everything. */
+  const fitModel = useLeanCallback(() => {
+    const b = drawing?.fit ?? drawing?.bounds;
+    if (!b || !size.w) return;
+    go(framing(b, size, 0.85, 2, maxScale));
+  }, [drawing?.fit, drawing?.bounds, size, go, maxScale]);
   useEffect(() => { setView(recall<View>(id ?? 'drawing:none') ?? null); }, [id]);
-  useEffect(() => { if (!view && drawing?.bounds) fit(); }, [drawing, view, fit]);
+  useEffect(() => { if (!view && drawing?.bounds) fitModel(); }, [drawing, view, fitModel]);
 
   const v = view ?? { cx: 0, cy: 0, scale: 40 };
   const host: ZoomHost = {
     fitAll: fit,
+    fitModel,
     fitSelection: () => {
       const pts: Vec2[] = [];
       for (const m of drawing?.marks ?? []) if (markSelected(m.id, shown)) for (let k = 0; k + 1 < m.segments.length; k += 2) pts.push({ x: m.segments[k], y: m.segments[k + 1] });
@@ -518,8 +526,8 @@ export function DrawingView() {
             title="Turn view: turn this shop drawing view on screen and on its sheet"
             onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
         )}
-        <button type="button" className="icon" title="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
       </div>
+      <ViewZoom paper />
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}
       <svg ref={ref} className={`plan-svg drawing-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="drawing"
         onWheel={(e) => {
@@ -556,7 +564,7 @@ export function DrawingView() {
             const hit = pickAny(raw);
             const sel = useUi.getState().selected;
             if (hit && (sel.includes(hit) || sel.includes(pickTarget(hit) ?? hit) || markSelected(hit, sel))) { carry = sel; base = aimed.point; }
-            else if (hit && dragMovesNow(modsOf(e))) { pre = pickTarget(hit) ?? hit; carry = [pre]; base = aimed.point; }
+            else if (hit && !tool && dragMovesNow(modsOf(e))) { pre = pickTarget(hit) ?? hit; carry = [pre]; base = aimed.point; }
           }
           drag.current = { x: e.clientX, y: e.clientY, view: v, moved: false, carry, pre, copy: e.altKey || e.ctrlKey || e.metaKey, base, pan: e.button === 0 || pansIn2d(currentNavStyle(), e.button, modsOf(e)) };
           (e.target as Element).setPointerCapture?.(e.pointerId);

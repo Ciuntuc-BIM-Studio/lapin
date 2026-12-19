@@ -483,19 +483,22 @@ public static class Railings
         return new JsonObject { ["id"] = ea.Id };
     }
 
+    /// <summary>A railing's fields, as Properties shows and checks them.</summary>
+    public static readonly FieldDescriptor[] Fields =
+    [
+        new("style", "Design", "choice", Choices: StairSpec.RailingStyles),
+        new("height", "Height", "length", Min: 0.3, Max: 2.5),
+        new("baseOffset", "Base offset", "length", Min: -5, Max: 50),
+        new("profile", "Handrail", "choice", Choices: ["round", "square"]),
+        new("barSize", "Handrail size", "length", Min: 0.02, Max: 0.15),
+        new("postSize", "Post size", "length", Min: 0.01, Max: 0.15),
+        new("postSpacing", "Post spacing", "length", Min: 0.3, Max: 3),
+        new("balusterSpacing", "Baluster spacing", "length", Min: 0.05, Max: 0.3),
+    ];
+
     public static void Register(IModuleRegistry r)
     {
-        r.Class(new(Class, "Railing",
-        [
-            new("style", "Design", "choice", Choices: StairSpec.RailingStyles),
-            new("height", "Height", "length", Min: 0.3, Max: 2.5),
-            new("baseOffset", "Base offset", "length", Min: -5, Max: 50),
-            new("profile", "Handrail", "choice", Choices: ["round", "square"]),
-            new("barSize", "Handrail size", "length", Min: 0.02, Max: 0.15),
-            new("postSize", "Post size", "length", Min: 0.01, Max: 0.15),
-            new("postSpacing", "Post spacing", "length", Min: 0.3, Max: 3),
-            new("balusterSpacing", "Baluster spacing", "length", Min: 0.05, Max: 0.3),
-        ], "#4a4a4a"));
+        r.Class(new(Class, "Railing", Fields, "#4a4a4a"));
         r.Geometry(Class, (e, m, _) => Geometry(e, m));
         r.Quantities(Class, (e, _, m) => Quantities(e, m));
         // Moved, turned, mirrored and copied by its line (its points in plan; forum 102: a railing did not move, nor its dimensions).

@@ -142,7 +142,7 @@ public static class CorridorCommands
         });
     }
 
-    /// <summary>The path's cross-section as given to addPath or updatePath: template (alley | road), laneWidth, crossfall (%), fall (crown | left | right), left and right sides.</summary>
+    /// <summary>The path's cross-section as given to addPath or updatePath: template (alley | road), laneWidth, crossfall (%), fall (crown | left | right), left and right sides; and how it joins other paths: autoJoin, junction (fillet | join), junctionRadius (m).</summary>
     public static JsonObject WithTemplate(JsonObject attrs, JsonObject a)
     {
         if ((string?)a["template"] is "alley" or "road") attrs["template"] = (string?)a["template"];
@@ -159,6 +159,18 @@ public static class CorridorCommands
         if ((string?)a["fall"] is "crown" or "left" or "right") attrs["fall"] = (string?)a["fall"];
         foreach (var side in new[] { "left", "right" })
             if (a[side] is JsonObject) attrs[side] = Paths.MergeSide(attrs[side], a[side]);
+        // Joining other paths where it meets them (J1): the switch, square or filleted corners, the fillet's radius (null: the default).
+        if (a["autoJoin"] is JsonValue jv && jv.TryGetValue<bool>(out var join)) attrs[PathJunctions.Key] = join;
+        if ((string?)a["junction"] is "join" or "fillet") attrs[PathJunctions.ModeKey] = (string?)a["junction"];
+        if (a.ContainsKey("junctionRadius"))
+        {
+            if (a["junctionRadius"] == null) attrs.Remove(PathJunctions.RadiusKey);
+            else if (Json.Number(a["junctionRadius"]) is { } jr)
+            {
+                if (!(jr >= 0 && jr <= 100)) throw new CommandException("A junction's fillet radius is between 0 and 100 m.");
+                attrs[PathJunctions.RadiusKey] = jr;
+            }
+        }
         return attrs;
     }
 

@@ -13,7 +13,7 @@ import { execute, useSession } from '../../engine/session';
 import { storeys } from '../../engine/model';
 import { DISCIPLINES, KINDS, setsOf, type BrowserSet, type SetFilter } from '../../shell/browserSets';
 
-const KIND_LABEL: Record<string, string> = { plan: 'Floor plans', section: 'Sections', elevation: 'Elevations', '3d': '3D views', sheet: 'Sheets', schedule: 'Schedules' };
+const KIND_LABEL: Record<string, string> = { plan: 'Floor plans', section: 'Sections', elevation: 'Elevations', drafting: 'Drafting views', '3d': '3D views', sheet: 'Sheets', schedule: 'Schedules' };
 
 /** The filter's parameters as lines "name = value". */
 const paramsText = (p: Record<string, unknown> | undefined) => Object.entries(p ?? {}).map(([k, v]) => `${k} = ${String(v)}`).join('\n');

@@ -7,6 +7,7 @@ import { App } from './App';
 import { WindowBoundary } from './shell/PartBoundary';
 import { connect, useSession } from './engine/session';
 import { hideSplash, watchStartup } from './app/splash';
+import { startNativeMenu } from './shell/nativeMenuSync';
 import { guardWindowClose, openStartupFile } from './engine/files';
 import './theme.css';
 import { languageReady, startTranslator } from './i18n';
@@ -15,6 +16,7 @@ import { paneFromUrl, syncWindows } from './app/windows';
 import { checkForUpdates } from './app/updates';
 import { startReplies } from './shell/replies';
 import { startAutosave } from './app/autosave';
+import { startUndoLimit } from './app/undoHistory';
 import { isGuest, savedName } from './engine/share';
 import { brand } from './platform/brand';
 import { startFinished } from './app/safeMode';
@@ -43,6 +45,10 @@ if (!detached) setTimeout(() => void checkForUpdates(), 8000);
 if (!detached && !isGuest()) startReplies();
 // Autosave, when the preferences ask for it (decision 1304).
 if (!detached && !isGuest()) startAutosave();
+// How many steps undo keeps, from the preferences (decision 3872); this computer's engine only.
+if (!detached && !isGuest()) startUndoLimit();
+// On a Mac the menus go to the system's menu bar, unless the preferences say otherwise (decision 3945).
+if (!detached) startNativeMenu();
 void syncWindows();
 // The interface in the language chosen (English, Romanian, Spanish, German, French, Danish, Italian, Polish, Portuguese, Lao,
 // Simplified Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian, Japanese or Hebrew), drawn once that language's file is here.

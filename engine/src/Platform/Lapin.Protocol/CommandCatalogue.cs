@@ -16,6 +16,17 @@ public static class CommandCatalogue
 
     static readonly Lazy<(Dictionary<string, JsonObject> Commands, Dictionary<string, JsonObject> Queries)> Source = new(Read);
 
+    /// <summary>
+    /// The typed vocabulary (decision 3807, docs/plan-unified-modelling.md §4.8): the command words with their aliases, Rhino
+    /// words, where they run and the engine commands they end in, as <c>scripts/command-catalogue.mjs</c> wrote them from
+    /// <c>ui/src/viewport/cad/vocabulary.json</c>. Served as is.
+    /// </summary>
+    static readonly Lazy<JsonNode?> Words = new(() =>
+    {
+        using var s = typeof(CommandCatalogue).Assembly.GetManifestResourceStream(Resource);
+        return s == null ? null : (JsonNode.Parse(s) as JsonObject)?["words"]?.DeepClone();
+    });
+
     static (Dictionary<string, JsonObject>, Dictionary<string, JsonObject>) Read() => Parse(typeof(CommandCatalogue).Assembly, Resource);
 
     static (Dictionary<string, JsonObject>, Dictionary<string, JsonObject>) Parse(System.Reflection.Assembly asm, string resource)
@@ -57,7 +68,7 @@ public static class CommandCatalogue
     /// <summary>
     /// The product's commands and queries with their arguments: <c>{format, version, commands: [{name, module, label,
     /// args: [{name, type?, doc?}], returns?}], queries: [{name, module, args, returns?}]}</c>, each sorted by name; <c>returns</c>
-    /// says what one gives back, where its source says it.
+    /// says what one gives back, where its source says it; <c>words</c> is the typed vocabulary (<see cref="Words"/>).
     /// </summary>
     public static JsonObject For(Session session)
     {
@@ -84,6 +95,8 @@ public static class CommandCatalogue
                 ["module"] = (queries.TryGetValue(name, out var o) || ownQueries.TryGetValue(name, out o)) && (string?)o["module"] is { } m ? m : name.Split('.')[0],
                 ["args"] = Args(queries, name),
             }, queries, name));
-        return new JsonObject { ["format"] = 1, ["version"] = Session.AppVersion, ["commands"] = c, ["queries"] = q };
+        var result = new JsonObject { ["format"] = 1, ["version"] = Session.AppVersion, ["commands"] = c, ["queries"] = q };
+        if (Words.Value is { } w) result["words"] = w.DeepClone();
+        return result;
     }
 }

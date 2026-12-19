@@ -5,14 +5,14 @@
 .dialog.dframe.resizable > .dialog-body { overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) var(--dframe-right); grid-template-rows: minmax(0, 1fr); gap: 0; padding: 0; }
 .dialog.dframe.no-preview > .dialog-body { grid-template-columns: auto minmax(0, 1fr); }
 .dframe .dialog-head .panel-title { flex: 1 1 auto; }
-.dframe-left { display: flex; min-height: 0; border-right: 1px solid var(--rule); }
-.dframe-rail { display: flex; flex-direction: column; gap: 2px; padding: 6px 3px; background: var(--wash); border-right: 1px solid var(--rule); }
+.dframe-left { display: flex; min-height: 0; border-inline-end: 1px solid var(--rule); }
+.dframe-rail { display: flex; flex-direction: column; gap: 2px; padding: 6px 3px; background: var(--wash); border-inline-end: 1px solid var(--rule); }
 .dframe-rail-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 3px; }
 .dframe-rail-btn.on { background: var(--accent-wash); color: var(--accent); }
 .dframe-browser { width: var(--dframe-left); min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 6px; }
 .dframe-browser .type-list { padding: 0; margin: 0; }
 .dframe-centre { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.dframe-right { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; border-left: 1px solid var(--rule); padding: 6px 8px; }
+.dframe-right { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; border-inline-start: 1px solid var(--rule); padding: 6px 8px; }
 .dframe-tabs { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 .dframe-tablist { display: flex; gap: 2px; border-bottom: 1px solid var(--rule); padding: 0 6px; flex: 0 0 auto; flex-wrap: wrap; }
 .dframe-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 4px 10px; color: var(--ink-muted); font: inherit; cursor: pointer; }
@@ -23,7 +23,7 @@
 .dframe-panel[hidden], .dframe-group-body[hidden] { display: none; }
 .dframe-group { border-bottom: 1px solid var(--rule); }
 .dframe-group-head { display: flex; align-items: center; gap: 4px; }
-.dframe-group-toggle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 2px; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.dframe-group-toggle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 4px 2px; color: var(--ink); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
 .dframe-group-title { white-space: nowrap; }
 .dframe-summary { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-muted); font-weight: 400; font-size: 11.5px; }
 .dframe-group-body { padding: 2px 0 8px 14px; display: flex; flex-direction: column; gap: 2px; }
@@ -55,21 +55,28 @@
 .dframe-picker-item.active { background: var(--accent-wash); }
 .dframe-picker-item.current { font-weight: 600; }
 .dframe-picker-empty { padding: 6px 10px; }
-.dframe-picker-new { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border: 0; border-top: 1px solid var(--rule); background: none; color: var(--accent); font: inherit; text-align: left; cursor: pointer; }
+.dframe-picker-new { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border: 0; border-top: 1px solid var(--rule); background: none; color: var(--accent); font: inherit; text-align: start; cursor: pointer; }
 .dframe-picker-new:hover { background: var(--accent-wash); }
-.dframe-stack-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.dframe-layer { display: grid; grid-template-columns: 16px 18px minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 6px; min-height: var(--dframe-row); padding: 1px 2px; border-radius: 3px; font-size: 11.5px; }
-.dframe-layer.lit { background: var(--accent-wash); }
-.dframe-layer.core { box-shadow: inset 2px 0 0 var(--accent); }
-.dframe-layer-no { text-align: right; }
-.dframe-layer-material { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.dframe-layer-material select { min-width: 0; flex: 1 1 auto; min-height: var(--dframe-row); padding-top: 0; padding-bottom: 0; font-size: 11.5px; }
-.dframe-layer-thickness { min-width: 0; }
+/* The layers as a table (forum topic 571): every control in a column of its own, an empty cell where one does not apply. */
+.dframe-stack-table { width: 100%; border-collapse: separate; border-spacing: 0 2px; font-size: 11.5px; }
+.dframe-stack-head th { font-weight: 500; text-align: start; padding: 0 3px; white-space: nowrap; }
+.dframe-layer > td { padding: 1px 3px; vertical-align: middle; height: var(--dframe-row); }
+.dframe-layer > td:first-child { border-radius: 3px 0 0 3px; }
+.dframe-layer > td:last-child { border-radius: 0 3px 3px 0; }
+.dframe-layer.lit > td { background: var(--accent-wash); }
+.dframe-layer.core > td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.dframe-layer-no { text-align: right; width: 16px; }
+.dframe-layer-material { width: 100%; min-width: 0; }
+.dframe-layer-material > * { vertical-align: middle; }
+.dframe-layer-material { white-space: nowrap; }
+.dframe-layer-material select { min-width: 0; max-width: calc(100% - 26px); min-height: var(--dframe-row); padding-top: 0; padding-bottom: 0; font-size: 11.5px; }
 .dframe-layer-thickness :is(input:not([type="checkbox"]), select) { min-height: var(--dframe-row); padding-top: 0; padding-bottom: 0; font-size: 11.5px; max-width: 84px; }
-.dframe-layer-core { display: flex; align-items: center; gap: 3px; }
+.dframe-layer-priority input { min-height: var(--dframe-row); padding-top: 0; padding-bottom: 0; font-size: 11.5px; width: 44px; }
+.dframe-layer-core { text-align: center; }
+.dframe-layer-tool { width: 20px; text-align: center; }
 .dframe-layer-tools { display: flex; gap: 1px; }
-.dframe-layer-tools .icon.mini { width: 18px; height: 18px; display: grid; place-items: center; padding: 0; }
-.dframe-layer-details { margin: 0 0 4px 40px; padding: 4px 6px; border-left: 2px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
+:is(.dframe-layer-tool, .dframe-layer-tools) .icon.mini { width: 18px; height: 18px; display: inline-grid; place-items: center; padding: 0; }
+.dframe-layer-details { margin: 0 0 4px 22px; padding: 4px 6px; border-inline-start: 2px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
 .dframe-stack-face { padding: 1px 4px; }
 .dframe-stack-foot { display: flex; align-items: center; gap: 6px; padding-top: 4px; flex-wrap: wrap; }
 .dframe-head-fields { padding: 4px 8px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 2px; }
@@ -87,7 +94,7 @@
 .dframe-fb-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .dframe-fb-list ul.plain { list-style: none; margin: 0; padding: 0; }
 .dframe-fb-item { display: flex; align-items: center; gap: 4px; }
-.dframe-fb-btn { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: left; }
+.dframe-fb-btn { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; text-align: start; }
 .dframe-fb-btn > span:not(.swatch) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dframe-fb-preview { position: sticky; bottom: 0; margin-top: auto; padding: 6px 0 0; display: grid; place-items: center; background: var(--raised); border-top: 1px solid var(--rule); }
 .dframe-material-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; }
@@ -97,7 +104,7 @@
 .dframe-browser .type-list .tree-item { min-width: 0; }
 .dframe-browser .type-list .tree-item > :not(.icon) { min-width: 0; }
 /* The delete icon sits at the row's right edge, the description gives way to it: a click on the row's middle picks the type, never deletes it. */
-.dframe-browser .type-list .tree-item > .icon { margin-left: auto; flex: none; }
+.dframe-browser .type-list .tree-item > .icon { margin-inline-start: auto; flex: none; }
 .dframe-browser .type-list .tree-item > .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The new-type controls (a kind, a layout, New type, Import…) stack in the narrow browser, not run out of it. */
 .dframe-browser .furniture-new { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }

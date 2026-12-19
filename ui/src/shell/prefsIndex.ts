@@ -43,6 +43,7 @@ export const PREFS_INDEX: PrefsEntry[] = [
   { id: 'new-projects', page: 'general', label: 'New projects', keywords: 'template start from material standard project templates' },
   { id: 'new-standards', page: 'general', label: 'Standards a new project offers', keywords: 'profile profiles sections EN AISC picker' },
   { id: 'saving', page: 'general', label: 'Saving', keywords: 'autosave recovery journal crash' },
+  { id: 'undo-steps', page: 'general', label: 'Undo', keywords: 'undo redo history steps limit memory' },
   { id: 'level-review', page: 'general', label: 'Level changes', keywords: 'storey elevation height review confirm preview 3D halftone' },
 
   { id: 'theme', page: 'display', label: 'Theme', keywords: 'light dark classic contrast colours paper graphite' },
@@ -54,6 +55,7 @@ export const PREFS_INDEX: PrefsEntry[] = [
   { id: 'swatches', page: 'display', label: 'Colour swatches', keywords: 'palette recent colours' },
 
   { id: 'interface', page: 'interface', label: 'Interface', keywords: 'ribbon workspace preset panels rails quick tools my tools style' },
+  { id: 'native-menu', page: 'interface', label: 'Use the macOS menu bar for the menus', keywords: 'menu bar mac native file edit' },
   { id: 'open-props', page: 'interface', label: 'Open Properties when something is selected or a tool starts', keywords: 'properties panel unfold' },
   { id: 'flow', page: 'interface', label: 'Flow extras', keywords: 'viewcube toolbar health tips keycaps ghost preview x-ray scrub' },
   { id: 'sounds', page: 'interface', label: 'Tactile feedback sounds (snap, place, undo)', keywords: 'sound audio click' },
@@ -67,7 +69,7 @@ export const PREFS_INDEX: PrefsEntry[] = [
   { id: 'drill', page: 'mouse', label: 'Clicks drill into assemblies', keywords: 'drill select group assembly' },
   { id: 'sketchup-keys', page: 'mouse', label: 'SketchUp’s one-letter keys in 3D', keywords: 'keys letters sketchup' },
   { id: 'double-click', page: 'mouse', label: 'A double click on an element opens its edit mode', keywords: 'edit sketch configurator' },
-  { id: 'quad', page: 'mouse', label: 'Quad', keywords: 'context panel cursor properties commands right click' },
+  { id: 'quad', page: 'mouse', label: 'Quad', keywords: 'context panel cursor properties commands right click levels hover editor learn frequent most used' },
   { id: 'cursor', page: 'mouse', label: 'Cursor', keywords: 'crosshair pointer hand arrow cross line' },
   { id: 'nudge', page: 'mouse', label: 'Nudge', keywords: 'arrow keys move selection step' },
 

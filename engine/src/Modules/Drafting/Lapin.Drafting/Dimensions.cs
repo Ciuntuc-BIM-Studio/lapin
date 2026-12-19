@@ -1047,6 +1047,8 @@ public static class Dimensions
         if (e.Attrs["overrides"] is JsonObject o) foreach (var (k, v) in o) p["o." + k] = v?.DeepClone();
         // Its own text height (paper mm, decision 271) over the style's.
         if (e.NumOrNull("textHeight") is { } h) p["o.height"] = h;
+        // A leader note's own end (forum topic 560, decision 3870) over its text style's.
+        if (Standards.LeaderEndOf(e.Attrs["leaderEnd"]) is { } end) p["o.leaderEnd"] = end;
         // Its own extension lines left out (issue #66: first, second, both, or none of them whatever its style says) over the style's.
         if (e.Str("extSuppress") is { } sup && Standards.ExtSuppressChoices.Contains(sup)) p["o.extSuppress"] = sup;
         return p;

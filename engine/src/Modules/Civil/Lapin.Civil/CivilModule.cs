@@ -25,6 +25,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             new("interval", "Contour interval", "length", Min: 0.05),
             new("majorEvery", "Major contour every", "number", Min: 1, Max: 100),
             new("depth", "Depth below the lowest point", "length", Min: 0.1),
+            new("sectionBand", "Earth drawn in sections (0: all)", "length", Min: 0),
             new("analysis", "Analysis", "choice", Choices: Analysis.Kinds),
         ], Terrains.Color));
         r.Class(new(IfcClass.EarthworksCut, "Earthwork",
@@ -379,8 +380,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             : throw new CommandException("Only a platform, a hardscape, a terrain's outline or its parcel has its outline's edges bent and its corners rounded here.");
         var corners = ArcOutline.CornersOf(e, key);
         if (corners.Count < 3) throw new CommandException(key == "parcel" ? "The terrain has no parcel." : key == Terrains.BoundaryKey ? "The terrain has no outline of its own: draw its boundary first." : "The platform has no outline.");
-        // One of a platform's own holes (audit S4): {hole: its index}.
-        if (key == "contour" && !Hardscapes.Is(e) && OutlineHoles.Index(a, e) is { } k) { var h = OutlineHoles.Of(e)[k]; return (e, "hole:" + k, arcsKey, [.. h.Corners], h.Rises); }
+        // One of a platform's or a hardscape's own holes (audit S4, forum topic 421): {hole: its index}.
+        if (key == "contour" && OutlineHoles.Index(a, e) is { } k) { var h = OutlineHoles.Of(e)[k]; return (e, "hole:" + k, arcsKey, [.. h.Corners], h.Rises); }
         return (e, key, arcsKey, corners, ArcOutline.RisesOf(e, key, arcsKey));
     }
 
@@ -409,7 +410,7 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         // A terrain whose outline is its own points keeps it so, as a boundary drawn again does: the fillet's or the chamfer's new
         // corners become points at the ground's height there, the corner cut away takes its point with it (TerrainOutlines.cs).
         if (key == Terrains.BoundaryKey) TerrainOutlines.Follow(attrs, e, prune: true);
-        if (key == "contour" && !Hardscapes.Is(e)) OutlineHoles.Apply(attrs, new JsonObject());
+        if (key == "contour") OutlineHoles.Apply(attrs, new JsonObject());
         // A hardscape's corners' own heights follow the corners that stayed (a fillet adds two, a chamfer one: none of their own).
         if (Hardscapes.Is(e) && attrs["cornerZ"] is JsonArray) attrs.Remove("cornerZ");
         ctx.Replace(e.With(attrs: attrs));
@@ -619,7 +620,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             if (hidden.Contains(e.Id) || graphics.Hides(e) || (!site && Spatial.StoreyOf(m, e.Id)?.Id != storey) || Hardscapes.Corners(e).Count < 3) continue;
             var top = Hardscapes.Top(e);
             var mk = new ViewMark(null) { Under = true, Top = top.Max };
-            if (Hardscapes.LayersOf(m, e).FirstOrDefault() is { } layer) PavingHatch(c, mk, [top.Points], layer.Material, patterns, standard, minSpacing);
+            // Its own holes left unhatched (even-odd, forum topic 421, item 6).
+            if (Hardscapes.LayersOf(m, e).FirstOrDefault() is { } layer) PavingHatch(c, mk, [top.Points, .. OutlineHoles.Built(e)], layer.Material, patterns, standard, minSpacing);
             if (mk.Lines.Count > 0) yield return mk;
             // Its level, its fall and its corners' levels: the Site levels annotations (forum topic 546), owned by the hardscape.
             var label = VisibilityGraphics.SiteLevel(new ViewMark(e.Id));

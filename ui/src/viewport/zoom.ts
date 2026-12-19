@@ -62,7 +62,7 @@ export function useZoomHost(active: boolean, host: ZoomHost): void {
   useEffect(() => {
     if (!active) return;
     const proxy: ZoomHost = {
-      fitAll: () => ref.current.fitAll(), fitSelection: () => ref.current.fitSelection(), zoomWindow: (a, b) => ref.current.zoomWindow(a, b), zoomArea: ref.current.zoomArea ? () => ref.current.zoomArea?.() : undefined,
+      fitAll: () => ref.current.fitAll(), fitModel: ref.current.fitModel ? () => ref.current.fitModel?.() : undefined, fitSelection: () => ref.current.fitSelection(), zoomWindow: (a, b) => ref.current.zoomWindow(a, b), zoomArea: ref.current.zoomArea ? () => ref.current.zoomArea?.() : undefined,
       visible: ref.current.visible ? () => ref.current.visible?.() ?? null : undefined, setView: ref.current.setView ? (v) => ref.current.setView?.(v) : undefined,
       actual: () => ref.current.actual(), zoomBy: (f) => ref.current.zoomBy(f), previous: () => ref.current.previous(),
     };
@@ -76,6 +76,21 @@ export function useZoomHost(active: boolean, host: ZoomHost): void {
 const kept = new Map<string, unknown>();
 export const recall = <T,>(key: string): T | undefined => kept.get(key) as T | undefined;
 export const remember = (key: string, v: unknown): void => { kept.set(key, v); };
+
+// ─── Lock view between plans (forum topic 561, decision 3869) ──
+
+/** The last plan view seen that takes part in the lock: where the next plan opens when the switch is on. */
+let lockSource: { key: string; view: { cx: number; cy: number; scale: number } } | null = null;
+/** A plan view's centre and zoom noted as the lock's source, unless this plan is opted out (it keeps its own). */
+export function noteLockSource(key: string, view: { cx: number; cy: number; scale: number }, optOut: readonly string[]): void {
+  if (!optOut.includes(key)) lockSource = { key, view };
+}
+/** Where a plan opens under the lock: the last plan's centre and screen scale, null when the switch is off, this plan is opted out, or there is no other plan yet. */
+export function lockedView(on: boolean, key: string, optOut: readonly string[]): { cx: number; cy: number; scale: number } | null {
+  if (!on || optOut.includes(key) || !lockSource || lockSource.key === key) return null;
+  return { ...lockSource.view };
+}
+export const resetLockSource = (): void => { lockSource = null; };
 
 const history = new Map<string, unknown[]>();
 /** The view before a zoom, kept for ZP (ten deep). */

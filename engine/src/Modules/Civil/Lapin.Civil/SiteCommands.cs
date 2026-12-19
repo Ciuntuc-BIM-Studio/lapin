@@ -850,7 +850,10 @@ public static class SiteCommands
         var surface = Materials.Ensure(ctx, (string?)a["surfaceMaterial"] ?? "Paving stone", Paths.Color);
         var @base = Materials.Ensure(ctx, (string?)a["baseMaterial"] ?? "Gravel", "#a39888");
         var n = ctx.Model.OfClass(IfcClass.Pavement).Count() + 1;
-        var e = new Entity(ctx.NewId(), IfcClass.Pavement, ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : $"Path {n}", CorridorCommands.WithTemplate(Paths.Attrs(path, c, surface.Id, @base.Id), a), "FLEXIBLE");
+        var attrs = Paths.Attrs(path, c, surface.Id, @base.Id);
+        // A new path joins the paths it meets unless told not to (J1); one saved before the switch has none, and draws as it did.
+        attrs[PathJunctions.Key] = true;
+        var e = new Entity(ctx.NewId(), IfcClass.Pavement, ((string?)a["name"])?.Trim() is { Length: > 0 } nm ? nm : $"Path {n}", CorridorCommands.WithTemplate(attrs, a), "FLEXIBLE");
         ctx.Add(e);
         Spatial.Contain(ctx, terrain != null ? Spatial.StoreyOf(ctx.Model, terrain.Id)?.Id ?? storeyId : storeyId, e.Id);
         if (terrain != null) ctx.AddRelation(new Relation(ctx.NewId(), IfcClass.RelVoidsElement, terrain.Id, [e.Id]));

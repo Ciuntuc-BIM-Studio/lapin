@@ -221,7 +221,7 @@ public sealed class ViewMaterialGraphics
     {
         if (_base.TryGetValue(id, out var r)) return r;
         // A material named rather than kept (a track's ballast, its rails): its look guessed from the name.
-        return _base[id] = _m.Get(id) is { } mat ? MaterialGraphics.Resolve(mat, _kind, paperSurfaces: _paper, scale: _scale, standard: _standard, alignDefault: _align)
+        return _base[id] = _m.Get(id) is { } mat ? MaterialGraphics.Resolve(mat, _kind, paperSurfaces: _paper, scale: _scale, standard: _standard, alignDefault: _align, textureColour: Materials.FillTextureColour(_m, mat))
             : GlobalId.IsValid(id) ? null : MaterialGraphics.Resolve(null, _kind, id, _paper, _scale, _standard, _align);
     }
 

@@ -36,7 +36,7 @@ export const taperValues = (props: Record<string, unknown>): TaperValues => ({
 });
 
 /** `kept`: the wall keeps a reference line, which the face along it follows when none is chosen (else its exterior, layer 1's face). */
-function FaceSelect({ value, onChange, inherit, disabled, varies, along, kept }: { value: PlumbFace | null; onChange: (v: PlumbFace | null) => void; inherit?: boolean; disabled?: boolean; varies?: boolean; along?: boolean; kept?: boolean }) {
+export function FaceSelect({ value, onChange, inherit, disabled, varies, along, kept }: { value: PlumbFace | null; onChange: (v: PlumbFace | null) => void; inherit?: boolean; disabled?: boolean; varies?: boolean; along?: boolean; kept?: boolean }) {
   return (
     <select className="cell" data-testid="wall-plumb-face" title={along ? FACE_ALONG_TIP : PLUMB_TIP} value={varies ? '~' : value ?? (inherit ? '' : 'first')} disabled={disabled}
       onChange={(e) => onChange(e.target.value === '' ? null : (e.target.value as PlumbFace))}>
@@ -50,7 +50,7 @@ function FaceSelect({ value, onChange, inherit, disabled, varies, along, kept }:
 }
 
 /** The layer that tapers: the core (empty), or one of the layers by its place from the first. */
-function LayerSelect({ value, onChange, layers, inherit, disabled, varies }: { value: number | null; onChange: (v: number | null) => void; layers: string[]; inherit?: boolean; disabled?: boolean; varies?: boolean }) {
+export function LayerSelect({ value, onChange, layers, inherit, disabled, varies }: { value: number | null; onChange: (v: number | null) => void; layers: string[]; inherit?: boolean; disabled?: boolean; varies?: boolean }) {
   return (
     <select className="cell" data-testid="wall-taper-layer" title={TAPER_LAYER_TIP} value={varies ? '~' : value == null ? '' : String(value)} disabled={disabled}
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}>

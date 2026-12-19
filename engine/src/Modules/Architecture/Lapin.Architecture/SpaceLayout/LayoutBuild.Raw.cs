@@ -83,10 +83,7 @@ public static partial class LayoutBuild
                             Count("dividers");
                             break;
                         case SegmentRoles.Railing:
-                            Make(key, Railings.Class, () => Cmd("architecture.addRailing", new JsonObject
-                            {
-                                ["storeyId"] = storey.Id, ["points"] = new JsonArray(new JsonArray(p1.X, p1.Y), new JsonArray(p2.X, p2.Y)),
-                            }));
+                            Make(key, Railings.Class, () => Railing(storey.Id, p1, p2));
                             Make(key + "|line", RoomDividers.Class, () => Cmd("architecture.addRoomDivider", Divider(storey.Id, p1, p2)));
                             Count("railings");
                             break;
@@ -201,16 +198,7 @@ public static partial class LayoutBuild
                     if ((string?)r["kind"] != SpaceKinds.Room || r["outdoor"] != null) continue;
                     var space = plan.Layout.Programme.FirstOrDefault(p => p.Id == (string?)r["space"]);
                     if (space == null) continue;
-                    var sides = new List<Side>();
-                    foreach (var x in (r["sides"] as JsonArray ?? []).OfType<JsonObject>())
-                    {
-                        var (a, b) = (Args.PointOf(x["a"]), Args.PointOf(x["b"]));
-                        var role = (string?)x["role"] ?? SegmentRoles.Partition;
-                        var other = (string?)x["other"] is { } o && o != LayoutText.Outside ? plan.Layout.Programme.Select((p, i) => (p.Id, i)).Where(y => y.Id == o).Select(y => y.i).DefaultIfEmpty(-2).First() : -1;
-                        var d = b - a;
-                        sides.Add(new Side(a, b, role, other, role == SegmentRoles.Shell ? FacadeOf(a, b) : null, d.Length, (Math.Round(Math.Atan2(d.Y, d.X), 9), Math.Round(a.X, 6), Math.Round(a.Y, 6))));
-                    }
-                    RoomOpeningsOf(label, space, Json.Number(r["area"]) ?? 0, id, sides, Bool(st["ground"]), wallIds);
+                    RoomOpeningsOf(label, space, Json.Number(r["area"]) ?? 0, id, RawSides(r), Bool(st["ground"]), wallIds);
                 }
 
                 // The stair, through to the storey above when its block goes on there.
@@ -223,6 +211,21 @@ public static partial class LayoutBuild
                     StairIn($"{label}|stair|{space}", label, space, storey, top, ShiftPoly(outline, wallIds, outward: false), outline.Count == 4);
                 }
             }
+        }
+
+        /// <summary>A cut storey's space's sides, from its record (<c>sides: [{a, b, role, other}]</c>).</summary>
+        List<Side> RawSides(JsonObject r)
+        {
+            var sides = new List<Side>();
+            foreach (var x in (r["sides"] as JsonArray ?? []).OfType<JsonObject>())
+            {
+                var (a, b) = (Args.PointOf(x["a"]), Args.PointOf(x["b"]));
+                var role = (string?)x["role"] ?? SegmentRoles.Partition;
+                var other = (string?)x["other"] is { } o && o != LayoutText.Outside ? plan.Layout.Programme.Select((p, i) => (p.Id, i)).Where(y => y.Id == o).Select(y => y.i).DefaultIfEmpty(-2).First() : -1;
+                var d = b - a;
+                sides.Add(new Side(a, b, role, other, role == SegmentRoles.Shell ? FacadeOf(a, b) : null, d.Length, (Math.Round(Math.Atan2(d.Y, d.X), 9), Math.Round(a.X, 6), Math.Round(a.Y, 6))));
+            }
+            return sides;
         }
 
         static bool Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;

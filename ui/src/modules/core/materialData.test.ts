@@ -38,6 +38,7 @@ describe('a material’s data', () => {
     expect(keys).toContain('Pset_MaterialThermal.ThermalConductivity');
     expect(keys).toContain('Pset_MaterialHygroscopic.UpperVaporResistanceFactor');
     expect(keys).toContain('Pset_MaterialCommon.MassDensity');
+    expect(keys).toContain('Pset_MaterialThermal.SpecificHeatCapacity');
     expect(PARAM_PRESETS.filter((p) => !p.param.pset).every((p) => !p.param.name.startsWith('Pset_'))).toBe(true);
     expect(unitOf({ pset: 'Pset_MaterialThermal', name: 'ThermalConductivity', kind: 'number', value: 0.035 })).toBe('W/(m·K)');
     expect(paramKey({ name: 'Reaction to fire', kind: 'text', value: 'A1' })).toBe('.reaction to fire');

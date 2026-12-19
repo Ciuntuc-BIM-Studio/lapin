@@ -253,6 +253,29 @@ describe('national packs: the stack, notation and listed combinations (docs/plan
     expect(notationRows(undefined)).toEqual([]);
   });
 
+  it('edits a pack\'s notation: a preset, a text, a text taken back, a domain left out when empty', async () => {
+    const { setPackNotation } = await import('./rulesModel');
+    const a = setPackNotation(undefined, 'rebar', { preset: 'uk' });
+    expect(a).toEqual({ rebar: { preset: 'uk' } });
+    const b = setPackNotation(a, 'rebar', { key: 'diameter', text: "{= if(steel == 'SR24', 'RB', 'DB')}{d}" });
+    expect(b).toEqual({ rebar: { preset: 'uk', values: { diameter: "{= if(steel == 'SR24', 'RB', 'DB')}{d}" } } });
+    // The section it came from is not changed.
+    expect(a).toEqual({ rebar: { preset: 'uk' } });
+    const c = setPackNotation(b, 'levels', { key: 'symbol', text: '+' });
+    expect(Object.keys(c)).toEqual(['rebar', 'levels']);
+    expect(setPackNotation(c, 'rebar', { preset: null })).toEqual({ rebar: { values: { diameter: "{= if(steel == 'SR24', 'RB', 'DB')}{d}" } }, levels: { values: { symbol: '+' } } });
+    // An empty text takes it back; a domain with nothing left goes.
+    expect(setPackNotation(setPackNotation(c, 'rebar', { key: 'diameter', text: '' }), 'rebar', { preset: null })).toEqual({ levels: { values: { symbol: '+' } } });
+    expect(setPackNotation(c, 'rebar', { reset: true })).toEqual({ levels: { values: { symbol: '+' } } });
+  });
+
+  it('names the tokens a pack\'s text gives that its key does not read', async () => {
+    const { unreadTokens } = await import('./rulesModel');
+    expect(unreadTokens('{symbol}{d} ({steel})', ['symbol', 'd', 'steel'], ['symbol'])).toEqual([]);
+    expect(unreadTokens('{count}-{d}', ['count'], ['symbol'])).toEqual(['d']);
+    expect(unreadTokens("{= if(steel == 'SR24', 'RB', 'DB')}{d}{x}{x}", ['d'], [])).toEqual(['x']);
+  });
+
   it('writes listed combinations as lines and reads them back', async () => {
     const { formatCombinations, parseCombinations } = await import('./rulesModel');
     const list = [{ name: '1.5(DL+LL)', factors: { G: 1.5, Q: 1.5 } }, { name: 'DL+LL', kind: 'sls-characteristic', factors: { G: 1, Q: 1 } }, { name: '1.2(DL+LL+WL)', factors: { G: 1.2, Q: 1.2, W: 1.2 } }];

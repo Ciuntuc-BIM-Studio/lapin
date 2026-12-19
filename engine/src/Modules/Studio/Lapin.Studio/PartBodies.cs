@@ -14,14 +14,16 @@ namespace Lapin.Studio;
 /// </summary>
 public static class PartBodies
 {
-    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op];
+    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp];
     /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
-    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness"];
+    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius"];
     /// <summary>
     /// <c>cutter</c> (decision 1233, docs/plan-cutter-bodies.md): a negative body, never part of the part's own body, taken away from
     /// the other Studio solids and parts of the part's assembly (its group) that it reaches, as a door cuts its wall.
     /// </summary>
-    public static readonly string[] Modes = ["new", "join", "cut", Cutter, Driving];
+    public static readonly string[] Modes = ["new", "join", "cut", Cutter, Driving, Intersect];
+    /// <summary><c>intersect</c> (decision 3803, Inventor's Intersect): only what the body shares with the one before it (or <c>of</c>) is left of that one.</summary>
+    public const string Intersect = "intersect";
     public const string Cutter = "cutter";
     /// <summary>
     /// <c>driving</c> (decision 3180, docs/plan-studio-furniture-panels.md): a reference volume the part is built round, never part of
@@ -32,9 +34,9 @@ public static class PartBodies
     public const string AutoHoles = "auto";
 
     /// <summary>The numbers of a step that may be formulas.</summary>
-    internal static readonly string[] StepNumbers = ["distance", "radius", "thickness", "count", "rows", "levels", "angle"];
+    internal static readonly string[] StepNumbers = ["distance", "radius", "thickness", "count", "rows", "levels", "angle", "scaleX", "scaleY", "startT", "endT", "repeat"];
     /// <summary>The points and directions of a step, each number of them maybe a formula.</summary>
-    internal static readonly string[] StepVectors = ["point", "normal", "a", "b", "centre", "axis", "step", "rowStep", "levelStep", "by"];
+    internal static readonly string[] StepVectors = ["point", "normal", "a", "b", "centre", "axis", "step", "rowStep", "levelStep", "by", "bendDir", "baseStart", "baseEnd"];
 
     static ISolidBooleans? _booleans;
 
@@ -118,6 +120,15 @@ public static class PartBodies
             if (mode == "cut") return;
             mode = "new";
         }
+        if (mode == Intersect)
+        {
+            if ((of == null ? r.Items.LastOrDefault(i => !i.IsCutter && !i.IsDriving) : r.Own(of).FirstOrDefault()) is not { } kept) { r.Items.AddRange(pieces); return; }
+            var with = pieces.Count == 1 ? pieces[0].Solid : _booleans!.Union([.. pieces.Select(p => p.Solid)], kept.Solid.Tag);
+            if (with == null || !Meet(with, kept.Solid) || _booleans!.Intersection(kept.Solid, with, kept.Solid.Tag) is not { } common) r.Items.Remove(kept);
+            else kept.Solid = common;
+            r.Hosts[name] = kept.Name;
+            return;
+        }
         if (mode == "cut")
         {
             foreach (var t in r.Own(of).ToList())
@@ -150,6 +161,7 @@ public static class PartBodies
         var material = (string?)b["material"];
         var own = Parts.Offset(b["offset"], values, name);
         if (PartSubD.Is(b)) return [new(name, material, PartSubD.Build(b, values, name), null)];
+        if (PartSculptural.IsSculpturalOp(b)) return PartSculptural.BuildBody(def, b, values, name, _booleans);
         double Number(string key, double none = 0) => b[key] == null ? none : Parts.Eval(b[key], values, $"{name}'s {key}");
         var (outlines, plane, off, sketch) = Source(def, b, values, name);
         var (u, v, n) = Parts.Frame(plane);
@@ -218,6 +230,8 @@ public static class PartBodies
                 {
                     var depth = Parts.Eval(b["depth"], values, $"{name}'s depth");
                     if (Math.Abs(depth) < 1e-6) continue;
+                    var dogboneR = Number("dogboneRadius");
+                    var effOuter = dogboneR > 1e-5 ? Carve.AddDogbones(outer, dogboneR, (string?)b["dogboneStyle"] ?? "dogbone") : outer;
                     var start = Flag(b["symmetric"]) ? -depth / 2 : 0;
                     Solid? Prismatic(IReadOnlyList<Vec2> ring, IEnumerable<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
                         Prism.Extrude([.. W(ring).Select(p => p + n * s0)], [.. inner.Select(h => (IReadOnlyList<Vec3>)W(h).Select(p => p + n * s0).ToList())], n * (s1 - s0), "part");
@@ -273,7 +287,7 @@ public static class PartBodies
                         }));
                         break;
                     }
-                    if (Prismatic(outer, holes, start, start + depth) is not { } solid) continue;
+                    if (Prismatic(effOuter, holes, start, start + depth) is not { } solid) continue;
                     Corners(0, p => p + n * start);
                     Corners(1, p => p + n * (start + depth));
                     o.Add(new(name, material, solid, f =>

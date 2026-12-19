@@ -17,7 +17,7 @@ namespace Lapin.Studio;
 public sealed partial class StudioModule
 {
     /// <summary>The field a reference plane made for a face keeps: the element it was drawn on.</summary>
-    public const string OnFaceKey = "onFace";
+    public const string OnFaceKey = RefPlanes.OnFaceKey;
 
     static void RegisterOnFace(IModuleRegistry r) => r.Command("onFace", "Draw on face", OnFace);
 
@@ -131,15 +131,7 @@ public sealed partial class StudioModule
     /// The reference plane lying on a face: one made for a face before in that plane, facing the same way (so shapes drawn on
     /// one face share it), else a new one through the point, named after the element and marked as a face's.
     /// </summary>
-    static Entity PlaneOnFace(ICommandContext ctx, Entity element, Vec3 at, Vec3 normal)
-    {
-        if (FacePlane(ctx.Model, at, normal) is { } found) return found;
-        var attrs = new JsonObject { ["kind"] = RefPlanes.Kind, ["scale"] = 50, [OnFaceKey] = element.Id };
-        foreach (var (k, val) in RefPlanes.OnFace(at, normal)) attrs[k] = val?.DeepClone();
-        var view = new Entity(ctx.NewId(), Views.Class, $"{element.Name}, {SideOf(normal)}", attrs);
-        ctx.Add(view);
-        return view;
-    }
+    static Entity PlaneOnFace(ICommandContext ctx, Entity element, Vec3 at, Vec3 normal) => RefPlanes.OnFacePlane(ctx, element, at, normal);
 
     /// <summary>
     /// A shape drawn on a face's plane that a Studio solid is made from (a face, or a region of it, pushed or pulled): not
@@ -167,16 +159,7 @@ public sealed partial class StudioModule
     }
 
     /// <summary>The reference plane lying on a face's plane and facing its way, if one was made (by a shape drawn on it, or Sketch on face).</summary>
-    static Entity? FacePlane(IModelView m, Vec3 at, Vec3 normal)
-    {
-        foreach (var v in m.OfClass(Views.Class))
-        {
-            if (v.Str("kind") != RefPlanes.Kind) continue;
-            var pl = RefPlanes.Of(v);
-            if (Vec3.Dot(pl.Normal, normal) > 1 - 1e-7 && Math.Abs(Vec3.Dot(at - pl.Origin, pl.Normal)) < 1e-5) return v;
-        }
-        return null;
-    }
+    static Entity? FacePlane(IModelView m, Vec3 at, Vec3 normal) => RefPlanes.Find(m, at, normal);
 
     /// <summary>
     /// A region of a face (decisions 375, 377): its outline in the model, its holes (the closed loops sketched inside it that
@@ -241,15 +224,7 @@ public sealed partial class StudioModule
     }
 
     /// <summary>Which face a normal is, in words: the top, the underside, or the compass way it faces (sloping when it leans).</summary>
-    public static string SideOf(Vec3 n)
-    {
-        if (n.Z > 0.999) return "top face";
-        if (n.Z < -0.999) return "underside";
-        var deg = (Math.Atan2(n.Y, n.X) * 180 / Math.PI + 360) % 360;
-        string[] ways = ["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"];
-        var way = ways[(int)Math.Round(deg / 45) % 8];
-        return Math.Abs(n.Z) > 0.02 ? $"{way} slope" : $"{way} face";
-    }
+    public static string SideOf(Vec3 n) => RefPlanes.SideOf(n);
 
     /// <summary>
     /// A face picked on <paramref name="host"/> that is a cut's own (a pocket's floor or side, left by a Studio solid cutting

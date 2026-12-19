@@ -11,7 +11,8 @@ import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUp, Check, Copy, FileDown, FileUp, Layers, ListChecks, Plus, Stamp, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { pickFile, safeFileName, saveFile } from '../../../engine/files';
-import { execute, useSession } from '../../../engine/session';
+import { execute, query, useSession } from '../../../engine/session';
+import type { NotationDomain } from '../../../shell/notation';
 import { LengthField, NumberField } from '../../../shell/cells';
 import { ask, runOk as run } from '../LibraryChoices';
 import { FirmFolderFiles } from '../FirmFolderFiles';
@@ -20,7 +21,7 @@ import { importLibraryText } from '../../../platform/ImportPreview';
 import {
   BUILTIN_LOAD_SETS, LOAD_SET_FIELDS, addLoadSet, addSnowZone, languageFrom, loadSetProblem, removeLoadSet, removeSafetyClass, removeSnowZone, setLoadSet, setPsi,
   setSafetyClass, setSnowZone, sourcesFrom, type LoadSet, type LoadsSection,
-  formatCombinations, moveInStack, notationRows, onTopOfStack, originRows, parseCombinations, type EffectiveRules, type RulesList as RulesListT,
+  formatCombinations, moveInStack, notationRows, setPackNotation, unreadTokens, type PackNotationChange, onTopOfStack, originRows, parseCombinations, type EffectiveRules, type RulesList as RulesListT,
 } from './rulesModel';
 import { AccessibilityEditor, ClimateEditor } from './ClimateAccessEditors';
 import { EgressEditor } from './EgressEditor';
@@ -210,7 +211,7 @@ export function RulesDialog() {
             {section === 'egress' && pack.sections.egress && <EgressEditor values={pack.sections.egress as unknown as EgressSection} readOnly={readOnly} onChange={(v) => void update('egress', v as unknown as Section)} setProblem={setProblem} />}
             {section === 'bestPractices' && <BestPracticesEditor values={pack.sections.bestPractices ?? NO_PRACTICES} readOnly={readOnly} onChange={(v) => update('bestPractices', v)} setProblem={setProblem} readFailures={readFailures} />}
             {section === 'concreteNdps' && <NdpsEditor values={pack.sections.concreteNdps ?? NO_NDPS} readOnly={readOnly} onChange={(v) => update('concreteNdps', v)} setProblem={setProblem} readFailures={readFailures} />}
-            {section === 'notation' && <NotationPackEditor values={pack.sections.notation} readOnly={readOnly} packId={item.id} />}
+            {section === 'notation' && <NotationPackEditor values={pack.sections.notation} readOnly={readOnly} packId={item.id} onChange={(v) => void update('notation', v)} />}
             {PACK_LISTS.filter((l) => l.spec.section === section).map((l) => (
               <PackListEditor key={l.spec.section} spec={l.spec} intro={l.intro} none={l.none} add={l.add} values={pack.sections[l.spec.section] ?? l.empty} readOnly={readOnly}
                 onChange={(v) => update(l.spec.section, v)} setProblem={setProblem} readFailures={readFailures} />
@@ -823,21 +824,71 @@ function OriginsTable({ eff, section }: { eff: EffectiveRules; section: string }
   );
 }
 
-/** A pack's notation (P1): what it gives each domain, and the project's own notation taken into it. */
-function NotationPackEditor({ values, readOnly, packId }: { values: Section | undefined; readOnly: boolean; packId: string }) {
-  const rows = notationRows(values);
+/** The steel token's use, as the Notation section shows it under its texts. */
+const STEEL_FORMULA_HINT = "A formula works in a text: {= if(steel == 'SR24', 'RB', 'DB')}{d} writes RB before a plain bar's diameter and DB before the others.";
+
+/**
+ * A pack's notation (P1, N6): for each domain the edition has (Reinforcement, Levels…), the preset the pack names and its own texts,
+ * typed here as in the project's Notation blocks (empty: the preset's or Lapin's); the project's own notation copied in with one
+ * button. A domain of another edition is listed as the file holds it.
+ */
+function NotationPackEditor({ values, readOnly, packId, onChange }: { values: Section | undefined; readOnly: boolean; packId: string; onChange: (v: Section) => void }) {
+  const nodes = useSession((s) => s.nodes);
+  const [domains, setDomains] = useState<NotationDomain[]>([]);
+  useEffect(() => {
+    let live = true;
+    void query<NotationDomain[]>('notation.describe', {}).then((r) => { if (live && r) setDomains(r); });
+    return () => { live = false; };
+  }, [nodes]);
+  const section = values ?? {};
+  const others = notationRows(section).filter((r) => !domains.some((d) => d.id === r.domain));
+  const change = (domain: string, c: PackNotationChange) => onChange(setPackNotation(section, domain, c));
   const take = async () => {
     const r = await run<{ domains: string[] }>('rules.notationFromProject', { id: packId });
     if (r) notify(r.domains.length ? 'The project\'s notation is now the pack\'s.' : 'The project has no notation of its own: the pack now holds none.');
   };
   return (
     <div data-testid="rules-notation">
-      {rows.length === 0
-        ? <p className="muted small">This pack gives no notation: the project writes Lapin's, or its own.</p>
-        : <table className="layer-table rules-table"><thead><tr><th>Notation</th><th>Text</th><th /></tr></thead>
-          <tbody>{rows.map((r) => <tr key={r.domain + r.key}><td data-no-i18n>{r.domain}</td><td data-no-i18n>{r.key}</td><td data-no-i18n>{r.value}</td></tr>)}</tbody></table>}
+      <p className="muted small">A country's or an office's symbols, prefixes and headings, carried by the pack: a preset, and texts of its own over it. Empty, a text is the preset's or Lapin's. The project's own Notation settings go over the pack.</p>
+      {domains.map((d) => {
+        const own = (section[d.id] ?? {}) as { preset?: string; values?: Record<string, string> };
+        const symbols = d.keys.filter((k) => k.kind === 'symbol').map((k) => k.key);
+        return (
+          <fieldset key={d.id} className="rules-notation-domain" data-notation-domain={d.id}>
+            <legend className="eyebrow">{d.label}</legend>
+            <label className="field-line"><span className="eyebrow">Preset</span>
+              <select value={own.preset ?? ''} disabled={readOnly} data-field={`rules-notation-${d.id}-preset`} onChange={(e) => change(d.id, { preset: e.target.value || null })}>
+                <option value="">None</option>
+                {d.presets.map((p) => <option key={p.id} value={p.id} title={p.source}>{p.label}</option>)}
+              </select>
+            </label>
+            <table className="layer-table rules-table"><thead><tr><th>Text</th><th>Pack's text</th><th>Tokens</th></tr></thead>
+              <tbody>{d.keys.map((k) => {
+                const text = own.values?.[k.key] ?? '';
+                const unread = unreadTokens(text, k.tokens, symbols);
+                return (
+                  <tr key={k.key}>
+                    <td>{k.label}</td>
+                    <td>
+                      <Draft value={text} placeholder={k.default} disabled={readOnly} testid={`rules-notation-${d.id}-${k.key}`} style={{ width: 220 }} onCommit={(t) => change(d.id, { key: k.key, text: t })} />
+                      {unread.length > 0 && <span className="error-text small" data-no-i18n> {unread.map((t) => `{${t}}`).join(' ')} ?</span>}
+                    </td>
+                    <td className="muted small" data-no-i18n>{k.tokens.map((t) => `{${t}}`).join(' ')}</td>
+                  </tr>
+                );
+              })}</tbody></table>
+            {!readOnly && (own.preset || own.values) && <button type="button" className="btn small" data-field={`rules-notation-${d.id}-clear`} onClick={() => change(d.id, { reset: true })}><X size={12} />Clear this notation</button>}
+          </fieldset>
+        );
+      })}
+      {others.length > 0 && <>
+        <p className="muted small">Notation for modules this edition does not have, kept as the file holds it:</p>
+        <table className="layer-table rules-table"><thead><tr><th>Notation</th><th>Text</th><th /></tr></thead>
+          <tbody>{others.map((r) => <tr key={r.domain + r.key}><td data-no-i18n>{r.domain}</td><td data-no-i18n>{r.key}</td><td data-no-i18n>{r.value}</td></tr>)}</tbody></table>
+      </>}
+      {domains.length === 0 && notationRows(section).length === 0 && <p className="muted small">This pack gives no notation: the project writes Lapin's, or its own.</p>}
       {!readOnly && <button type="button" className="btn small" data-field="rules-notation-take" title="Copies the project's notation (the Notation blocks of Rebar settings and Levels) into this pack" onClick={() => void take()}><Copy size={12} />Take the project's notation</button>}
-      <p className="muted small">A pack's notation sits under the project's: a preset or text chosen in the project's Notation settings goes over it.</p>
+      <p className="muted small">{STEEL_FORMULA_HINT}</p>
     </div>
   );
 }

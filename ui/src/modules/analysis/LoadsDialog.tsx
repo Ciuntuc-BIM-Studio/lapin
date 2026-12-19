@@ -11,14 +11,13 @@ import { useAnalysis } from './hooks';
 import { CombinationsTab } from './CombinationsTab';
 import { runAnalysis } from './useResults';
 import {
-  ACTION_SOURCES, ACTION_SOURCE_LABEL, ACTION_TYPES, ACTION_TYPE_LABEL, EXPOSURES, formatKn, imposedArgs, psiFrom,
+  ACTION_SOURCES, ACTION_SOURCE_LABEL, ACTION_TYPES, ACTION_TYPE_LABEL, caseCategoryKeys, EXPOSURES, formatKn, imposedArgs, PERMANENT_KIND_LABEL, psiFrom,
   regionArgs, regionSummary, snowArgs, TERRAINS, windArgs,
   type CategoryDto, type ClimateDto, type CombinationsDto, type LoadCaseDto, type LoadsDto,
 } from './loads';
 
 type Tab = 'cases' | 'imposed' | 'site' | 'summary' | 'combinations';
 const TABS: [Tab, string][] = [['cases', 'Cases'], ['imposed', 'Imposed loads'], ['site', 'Snow and wind'], ['summary', 'Summary'], ['combinations', 'Combinations']];
-const CATEGORY_EXTRA = ['snow', 'wind'];
 
 export function LoadsDialog() {
   const [tab, setTab] = useState<Tab>('cases');
@@ -59,7 +58,7 @@ function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {
   const [type, setType] = useState<string>('VARIABLE_Q');
   useLang((s) => s.lang);
   const update = (id: string, args: Record<string, unknown>) => void execute('analysis.updateCase', { id, ...args });
-  const categoryKeys = ['', ...cats.map((c) => c.key), ...CATEGORY_EXTRA];
+  const usageKeys = cats.map((c) => c.key);
   return (
     <>
       <table className="standards-table">
@@ -71,7 +70,7 @@ function CasesTab({ loads, cats }: { loads: LoadsDto; cats: CategoryDto[] }) {
               <td><input key={c.id + c.name + t(c.name)} defaultValue={t(c.name)} aria-label="Name" onBlur={(e) => e.target.value.trim() && e.target.value !== t(c.name) && update(c.id, { name: e.target.value.trim() })} /></td>
               <td><select value={c.actionType} onChange={(e) => update(c.id, { actionType: e.target.value })}>{ACTION_TYPES.map((t) => <option key={t} value={t}>{ACTION_TYPE_LABEL[t]}</option>)}</select></td>
               <td><select value={c.actionSource} onChange={(e) => update(c.id, { actionSource: e.target.value })}>{ACTION_SOURCES.map((t) => <option key={t} value={t}>{ACTION_SOURCE_LABEL[t]}</option>)}</select></td>
-              <td><select value={c.category ?? ''} onChange={(e) => update(c.id, { category: e.target.value || null })}>{categoryKeys.map((k) => <option key={k} value={k}>{k === 'snow' ? 'Snow' : k === 'wind' ? 'Wind' : k || '(none)'}</option>)}</select></td>
+              <td><select value={c.category ?? ''} onChange={(e) => update(c.id, { category: e.target.value || null })}>{caseCategoryKeys(c.actionType, usageKeys).map((k) => <option key={k} value={k}>{k === 'snow' ? 'Snow' : k === 'wind' ? 'Wind' : PERMANENT_KIND_LABEL[k] ?? (k || '(none)')}</option>)}</select></td>
               <td><PsiFields c={c} onChange={(psi) => update(c.id, { psi })} /></td>
               <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => void execute('analysis.removeCase', { id: c.id })}><Trash2 size={12} /></button></td>
             </tr>

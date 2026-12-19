@@ -35,6 +35,7 @@ import { xy } from '../../platform/vec';
 import { GridDialog, GridSection } from './GridDialog';
 import { RenumberAxesDialog } from './RenumberAxesDialog';
 import './axisLabelEdit';
+import { withEndsTogether } from './axisEnds';
 import { TagByCategoryDialog } from './TagByCategoryDialog';
 import { DimensionRulesDialog } from './DimensionRulesDialog';
 import { drawableElement } from '../core/shopDrawing';
@@ -982,8 +983,8 @@ function draftGrips(node: NodeDto): Grip[] {
 
 /**
  * A point grip of a shape in a constrained sketch: dragging it asks the sketch's solver (`studio.dragSketch`, previewed live),
- * so what the constraints tie to the point follows, or the drag is refused with its reason. The constraints are read when the
- * drag drops, not when the grips are made.
+ * so what the constraints tie to the point follows, or the drag is refused with its reason; with Alt held it is Drag free (the
+ * constraints in its way dropped and named, decision 3804). The constraints are read when the drag drops, not when the grips are made.
  */
 function withSketch(g: Grip, id: string, view: string | undefined, s: Shape): Grip {
   const part = sketchPartOf(s, g.key);
@@ -991,7 +992,8 @@ function withSketch(g: Grip, id: string, view: string | undefined, s: Shape): Gr
   const plain = g.step;
   return {
     ...g, view, sketch: { viewId: view, shape: id, part },
-    step: (to) => (viewHasConstraints(view) ? { command: 'studio.dragSketch', args: { viewId: view, shape: id, part, to: [to.x, to.y] } } : plain(to)),
+    // Alt held: Drag free (decision 3804), the constraints in the way dropped and named.
+    step: (to, mods) => (viewHasConstraints(view) ? { command: 'studio.dragSketch', args: { viewId: view, shape: id, part, to: [to.x, to.y], ...(mods?.alt ? { free: true } : {}) } } : plain(to, mods)),
   };
 }
 
@@ -1113,13 +1115,15 @@ function textBoxGrips(node: NodeDto, view?: GripView): Grip[] {
 
 const annotationGrips = (node: NodeDto, view?: GripView): Grip[] => [...draftGrips(node), ...originGrips(node), ...leaderGrips(node), ...textBoxGrips(node, view), ...dimensionGrips(node, view), ...tagGrips(node, view), ...tableGrips(node, view), ...keyGrips(node, view)];
 
-/** A grid's axes: each axis's ends and middle (keys "<tag>:start"…), shown when that axis is selected (grid#tag). */
+/** A grid's axes: each axis's ends and middle (keys "<tag>:start"…), shown when that axis is selected (grid#tag); Shift-dragging an end moves every end lined up with it. */
 function gridGrips(node: NodeDto): Grip[] {
   const axes = (node.props.axes as { tag: string; a: number[]; b: number[] }[] | undefined) ?? [];
   return axes.flatMap((ax) => {
     const a = pt(ax.a), b = pt(ax.b);
     if (!a || !b) return [];
-    return axisGrips(a, b, (s, e) => ({ command: 'drafting.updateAxis', args: { gridId: node.id, tag: ax.tag, x1: s.x, y1: s.y, x2: e.x, y2: e.y } })).map((g) => ({ ...g, key: `${ax.tag}:${g.key}` }));
+    // Shift on an end: every axis end lined up with it moves too (forum topic 421 §5a).
+    const own = axisGrips(a, b, (s, e) => ({ command: 'drafting.updateAxis', args: { gridId: node.id, tag: ax.tag, x1: s.x, y1: s.y, x2: e.x, y2: e.y } }));
+    return withEndsTogether(own, node.id, ax.tag, () => useUi.getState().selected).map((g) => ({ ...g, key: `${ax.tag}:${g.key}` }));
   });
 }
 const gridRefs = (node: NodeDto): RefLine[] => ((node.props.axes as { tag: string; a: number[]; b: number[] }[] | undefined) ?? [])

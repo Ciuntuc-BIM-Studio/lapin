@@ -16,7 +16,7 @@ import { executeRewriters, useSession } from '../../engine/session';
 import { notify } from '../../app/store';
 import { useRenderProfile } from '../../viewport/render3d';
 import { toggleRendering } from '../../viewport/renderMode';
-import { nextVisualStyle, XRAY_NOTICE } from '../../app/visualStyle';
+import { nextVisualStyle, xraySwitched, xrayNotice, XRAY_NOTICE } from '../../app/visualStyle';
 import { ribbonTabs, similarFor } from '../../platform/modules';
 import { openPulldown, pulldownTool, splitTool } from '../../shell/pulldown';
 import { PlaceCatalogDialog, openPlaceCatalog } from '../../shell/PlaceCatalog';
@@ -77,6 +77,8 @@ import { toggleRegion3d } from '../../viewport/select3d';
 import { hideHere, isolateHere, resetHere } from '../../viewport/viewTemporary';
 import { QuickSelectDialog } from './QuickSelectDialog';
 import { FindByIdDialog } from './FindByIdDialog';
+import { PurgePlanesDialog } from './PurgePlanesDialog';
+import '../../viewport/cplane';
 import { ElementGraphicsDialog } from './ElementGraphicsDialog';
 import { ThermalSection } from './ThermalSection';
 import { ThermalSettingsDialog } from './ThermalSettingsDialog';
@@ -84,6 +86,7 @@ import { THERMAL_CLASSES } from './thermal';
 import { cropGrips } from './ViewCrop';
 import { InsetSection, insetGrips, insetTool } from './insets';
 import { CalloutSection, calloutCircleTool, calloutGrips, calloutPolygonTool, calloutTool } from './callouts';
+import { NEW_DRAFTING_VIEW_HINT, newDraftingView } from '../../shell/draftingViews';
 import { Storeys3DLooks } from './Storeys3D';
 import { setStoreys3d, showAllStoreys3d } from '../../viewport/storeys3dActions';
 import { ViewSettingsDialog, ViewSettingsSection, ViewStylesDialog } from './ViewSettings';
@@ -380,6 +383,8 @@ const core: LapinModule = {
         { id: 'manage.hatchPatterns', label: 'Hatch patterns', icon: Grid3x3, run: () => useUi.setState({ dialog: 'hatchPatterns' }) },
         { id: 'manage.objectStyles', label: 'Object styles', icon: PenTool, run: () => useUi.setState({ dialog: 'objectStyles' }) },
         { id: 'manage.location', label: 'Location', icon: MapPin, run: () => useUi.setState({ dialog: 'location' }) },
+        // The reference planes nothing uses, removed on the user's choice (decision 3801).
+        { id: 'manage.purgePlanes', label: 'Purge unused planes', icon: Trash2, run: () => useUi.setState({ dialog: 'purgePlanes' }) },
         // Layers named by IFC class, the mapping the office's (decision 1400; in-app idea #232).
         { id: 'manage.viewStyles', label: 'View styles', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'viewStyles' }) },
         { id: 'manage.viewFilters', label: 'View filters', icon: Filter, run: () => openVisibility('filters') },
@@ -460,6 +465,8 @@ const core: LapinModule = {
         insetTool,
         // A detail of an area of the view, at a larger scale (forum topic 107): a view of its own, marked here with its number and sheet.
         splitTool('view.calloutTools', [calloutTool, calloutCircleTool, calloutPolygonTool]),
+        // A drawing space of its own, apart from every level, for details drawn by hand (forum topic 548, decision 3874).
+        { id: 'view.drafting', label: 'Drafting view', icon: PencilRuler, tooltip: NEW_DRAFTING_VIEW_HINT, run: () => void newDraftingView(frontDiscipline()) },
       ] },
       { label: 'Cut', tools: [
         splitTool('view.sectionBoxTools', [{ id: 'view.sectionBox', label: 'Section box', icon: BoxSelect, shortcut: 'BX', run: toggleSectionBox },
@@ -491,7 +498,7 @@ const core: LapinModule = {
         { id: 'view.window', label: 'New window', icon: AppWindow, run: () => { const s = useUi.getState(); if (isDesktop()) void openViewWindow(s.panes[s.pane]); else notify('A view in a window of its own needs the desktop app.'); } },
         // Shaded → edges → X-ray → wireframe (report #142); X-ray is also a button of its own.
         { id: 'view.style', label: 'Visual style', icon: Eye, run: () => { const next = nextVisualStyle(useUi.getState().visualStyle); useUi.setState({ visualStyle: next }); if (next === 'xray') notify(XRAY_NOTICE); } },
-        { id: 'view.xray', label: 'X-ray', icon: ScanEye, run: () => { const on = useUi.getState().visualStyle !== 'xray'; useUi.setState({ visualStyle: on ? 'xray' : 'edges' }); notify(on ? XRAY_NOTICE : 'The 3D view is back to shaded with edges.'); } },
+        { id: 'view.xray', label: 'X-ray', icon: ScanEye, run: () => { const next = xraySwitched(useUi.getState().visualStyle); useUi.setState({ visualStyle: next }); notify(xrayNotice(next)); } },
         { id: 'view.fog', label: 'Fog', icon: CloudFog, run: () => useUi.setState((s) => ({ fog: !s.fog })) },
         // For the eyes only (decision 247): the plan's background grid (F7) and every line one pixel (TL); sheets and PDFs keep their pens.
         { id: 'view.grid', label: 'Grid', icon: Grid3x3, run: toggleGrid },
@@ -595,7 +602,7 @@ const core: LapinModule = {
   },
   references: { LapinView: (n) => [...sectionRefs(n), ...sectionFarLine(n)] },
   placeSources: corePlaceSources,
-  dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, dxfStandards: DxfStandardsDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, levels: LevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, exportHtml: ExportHtmlDialog, connectAgent: ConnectAgentDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, displayPrecision: DisplayPrecisionDialog, sunDefaults: SunDefaultsDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
+  dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, dxfStandards: DxfStandardsDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, levels: LevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, exportHtml: ExportHtmlDialog, connectAgent: ConnectAgentDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, displayPrecision: DisplayPrecisionDialog, sunDefaults: SunDefaultsDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, purgePlanes: PurgePlanesDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
   background: CoreBackground,
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],

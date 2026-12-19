@@ -242,6 +242,35 @@ public sealed class SlopedBeamTests : IDisposable
         Assert.Null(E(f, a).Attrs[Beams.TopEndKey]);
     }
 
+    [Fact]
+    public void An_existing_beams_end_heights_are_set_by_model_heights_or_offsets_in_one_step_forum_topic_556()
+    {
+        var f = F();
+        var a = Beam(f, 0, 0, 6, 0, top: -0.2);
+        var b = Beam(f, 0, 3, 6, 3);
+        // The end raised to 4,50 in the model (the storey's top is 3,00): the start kept, one step for both beams.
+        f.Run("structure.setBeamEnds", new JsonObject { ["ids"] = new JsonArray(a, b), ["z2"] = 4.5 });
+        Assert.Equal((-0.2, 1.5), (E(f, a).Num("topOffset"), E(f, a).Num(Beams.TopEndKey)));
+        Assert.Equal((0.0, 1.5), (E(f, b).Num("topOffset"), E(f, b).Num(Beams.TopEndKey)));
+        Assert.Equal(Ref + 1.5, f.Bounds(b).Max.Z, 9);
+        f.Session.Undo();
+        Assert.Null(E(f, a).Attrs[Beams.TopEndKey]);
+        Assert.Null(E(f, b).Attrs[Beams.TopEndKey]);
+        f.Session.Redo();
+        // The start by its model height, the end kept.
+        f.Run("structure.setBeamEnds", new JsonObject { ["id"] = b, ["z1"] = 3.5 });
+        Assert.Equal((0.5, 1.5), (E(f, b).Num("topOffset"), E(f, b).Num(Beams.TopEndKey)));
+        // Offsets do the same; ends at one height make the beam level again.
+        f.Run("structure.setBeamEnds", new JsonObject { ["id"] = b, ["topOffsetEnd"] = 0.5 });
+        Assert.Equal(0.5, E(f, b).Num("topOffset"), 12);
+        Assert.Null(E(f, b).Attrs[Beams.TopEndKey]);
+        Assert.Null(Beams.SlopeOf(f.Model, E(f, b)));
+        // Nothing given, or not a beam: refused.
+        Assert.Throws<CommandException>(() => f.Run("structure.setBeamEnds", new JsonObject { ["id"] = b }));
+        var arc = (string)f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = 0, ["y1"] = 9, ["x2"] = 6, ["y2"] = 9, ["x3"] = 3, ["y3"] = 10 })!["id"]!;
+        Assert.Throws<CommandException>(() => f.Run("structure.setBeamEnds", new JsonObject { ["id"] = arc, ["z2"] = 4 }));
+    }
+
     // ---------------------------------------------------------------- moves, steel, IFC
 
     [Fact]

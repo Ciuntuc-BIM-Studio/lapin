@@ -175,10 +175,12 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // A solid drawn from a sketch on a plan goes with its sketch, when no other solid is made from it (forum topic 362, decision 1080).
         r.Service<IDeletionFollowers>(new StudioSketchDeletions());
 
-        r.Command("extrude", "Extrude", (ctx, a) => Create(ctx, a, "extrude"));
-        r.Command("sweep", "Sweep", (ctx, a) => Create(ctx, a, "sweep"));
-        r.Command("revolve", "Revolve", (ctx, a) => Create(ctx, a, "revolve"));
-        r.Command("loft", "Loft", (ctx, a) => Create(ctx, a, "loft"));
+        // One word, two stores (decision 3803): in the Parts editor (a profile on a part's sketch board, or a partId) a body of the
+        // part; in the model a Studio solid, as before. A sweep along edges of other elements keeps them (pathRef).
+        r.Command("extrude", "Extrude", (ctx, a) => InPart(ctx, a, "extrude") ?? Create(ctx, a, "extrude"));
+        r.Command("sweep", "Sweep", (ctx, a) => InPart(ctx, a, "sweep") ?? EdgeSweep(ctx, a) ?? Create(ctx, a, "sweep"));
+        r.Command("revolve", "Revolve", (ctx, a) => InPart(ctx, a, "revolve") ?? Create(ctx, a, "revolve"));
+        r.Command("loft", "Loft", (ctx, a) => InPart(ctx, a, "loft") ?? Create(ctx, a, "loft"));
         // Thick solids from a drafted shape: {profileId, thickness, height, justify, class?; a box's bottom, top and their thicknesses}.
         r.Command("ring", "Ring", (ctx, a) => CreateThick(ctx, a, Thick.Ring));
         r.Command("box", "Box", (ctx, a) => CreateThick(ctx, a, Thick.Box));
@@ -193,9 +195,12 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<IIfcExportFilter>(subdIfc);
         RegisterEdits(r);
         RegisterOnFace(r);
+        // Dissociate and Re-host (decision 3802): drafts and solids let go of their plane, or hosted on another.
+        RegisterHosting(r);
         RegisterSubPick(r);
         RegisterFollowMe(r);
         RegisterPaths3D(r);
+        RegisterEdgePaths(r);
         // 3D to BIM (decision 1193): free solids classed by their shape and made native where they fit.
         RegisterBimify(r);
 
@@ -246,6 +251,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // The first is the target, the others its tools: subtract, union or intersect, live.
         r.Command("boolean", "Boolean", (ctx, a) =>
         {
+            // Bodies of the part edited (`partId#part:Name`): the tools made Cut, Join or Intersect of the target (decision 3803).
+            if (PartBoolean(ctx, a) is { } inPart) return inPart;
             var op = ((string?)a["op"])?.ToLowerInvariant() switch { "subtract" => "Subtract", "union" => "Union", "intersect" or "intersection" => "Intersection", var x => throw new CommandException($"„{x}” is not subtract, union or intersect.") };
             var target = ctx.Model.Get((string?)a["target"] ?? "") ?? throw new CommandException("Select the target first, then the elements to combine with it.");
             // Archicad's subtraction with upward or downward extrusion (GitHub #130, decision 1371): the tool taken as reaching up (or

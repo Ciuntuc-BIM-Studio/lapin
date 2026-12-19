@@ -25,7 +25,7 @@ export const SEGMENT_KEY = 'lapin.browser.segment';
 /** The segment a drawing kind (a view, a sheet, a schedule) belongs to; a kind not known falls into Other. */
 export function segmentOfKind(kind: string): Exclude<Segment, 'all'> {
   switch (kind) {
-    case 'plan': case 'section': case 'elevation': case 'plane': case '3d': case 'profile': return 'views';
+    case 'plan': case 'section': case 'elevation': case 'plane': case 'drafting': case '3d': case 'profile': return 'views';
     case 'sheet': case 'schedule': return 'layouts';
     case 'site': return 'model';
     default: return 'other';

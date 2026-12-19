@@ -5,6 +5,7 @@
  */
 
 import { useDialogLayer } from './shell/Dialog';
+import { UndoHistoryMenu } from './shell/UndoHistoryMenu';
 import { create } from 'zustand';
 import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AppWindow, Bot, Pencil, Box, Columns2, Footprints, Ruler, FolderTree, Layers, ListTree, PanelLeftOpen, PanelRightOpen, Rows2, SlidersHorizontal, Volume2, X } from 'lucide-react';
@@ -23,7 +24,7 @@ import { openViewWindow } from './app/windows';
 import { beginTabDrag, DROP_LABELS, tabToWindow, useTabDrag } from './app/tabDrag';
 import { openContextMenu, type MenuItem } from './shell/ContextMenu';
 import { QuadPanel } from './shell/QuadPanel';
-import { t as tr, useLang } from './i18n';
+import { isRtl, t as tr, useLang } from './i18n';
 import { brand } from './platform/brand';
 import { installTruncationTitles } from './shell/truncTitles';
 import { resolveTheme, setPrefs, usePrefs } from './app/prefs';
@@ -39,7 +40,8 @@ import { RenderLinksStatus } from './shell/RenderLinksStatus';
 import { watchLocation } from './app/location';
 import { useShortcuts } from './app/keys';
 import { useXrayPeekKeys } from './app/xrayPeek';
-import { activeStorey, useSession } from './engine/session';
+import { activeStorey, engine, useSession } from './engine/session';
+import { watchImageAverages } from './viewport/imageAverage';
 import { useWalk } from './viewport/walk';
 import { toggleQuickWalk } from './app/quickWalk';
 import { SectionIcon } from './icons';
@@ -88,6 +90,7 @@ import { PartBoundary } from './shell/PartBoundary';
 import { MethodPalette } from './shell/MethodPalette';
 import { LayoutSlot } from './shell/layoutParts';
 import { ToolColumn } from './shell/ToolColumn';
+import { useUiTextSize } from './app/uiTextSize';
 import { useMenusInsteadOfRibbon } from './app/classicMenus';
 import { viewTabLabel } from './shell/viewTabLabel';
 import { EdgePalette } from './shell/EdgePalette';
@@ -441,7 +444,7 @@ function SideSep({ side }: { side: Side }) {
     const st = usePanels.getState();
     const first = panelsOn(st, side).find((p) => (p === 'browser' ? st.browserOpen : st.propsOpen)) ?? 'browser';
     const width = first === 'browser' ? st.browserWidth : st.propsWidth;
-    const move = (ev: PointerEvent) => setPanelWidth(first, width + (side === 'left' ? ev.clientX - start : start - ev.clientX));
+    const move = (ev: PointerEvent) => setPanelWidth(first, width + ((side === 'left') !== isRtl(useLang.getState().lang) ? ev.clientX - start : start - ev.clientX) / (usePrefs.getState().uiTextSize / 100));
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -570,6 +573,7 @@ const ProjectSettingsDialog = lazyPart(() => import('./shell/ProjectSettingsDial
 const PreferencesDialog = lazyPart(() => import('./shell/PreferencesDialog').then((m) => m.PreferencesDialog), { title: 'Preferences' });
 const RibbonToolsDialog = lazyPart(() => import('./shell/RibbonToolsDialog').then((m) => m.RibbonToolsDialog), { title: 'Ribbon tools' });
 const QuickToolsDialog = lazyPart(() => import('./shell/QuickToolsDialog').then((m) => m.QuickToolsDialog), { title: 'Quick tools' });
+const QuadEditorDialog = lazyPart(() => import('./shell/QuadEditorDialog').then((m) => m.QuadEditorDialog), { title: 'Quad editor' });
 const ShortcutsDialog = lazyPart(() => import('./shell/ShortcutsDialog').then((m) => m.ShortcutsDialog), { title: 'Keyboard shortcuts' });
 const OptimizeIfcDialog = lazyPart(() => import('./shell/OptimizeIfcDialog').then((m) => m.OptimizeIfcDialog), { title: 'Optimize IFC' });
 const ProjectTemplatesDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog').then((m) => m.ProjectTemplatesDialog), { title: 'Project templates' });
@@ -579,7 +583,7 @@ const SaveTemplateDialog = lazyPart(() => import('./shell/ProjectTemplatesDialog
 const SideloadDialog = lazyPart(() => import('./shell/SideloadDialog').then((m) => m.SideloadDialog), { title: 'Install from file' });
 const ExtensionsDialog = lazyPart(() => import('./shell/ExtensionsDialog').then((m) => m.ExtensionsDialog), { title: 'Extensions' });
 const MyToolsDialog = lazyPart(() => import('./shell/MyToolsDialog').then((m) => m.MyToolsDialog), { title: 'Customize My tools' });
-const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, sideload: SideloadDialog, placeOnSheet: PlaceOnSheetDialog };
+const shareDialogs: Record<string, React.ComponentType> = { myTools: MyToolsDialog, share: ShareDialog, join: JoinDialog, interface: InterfaceDialog, interfaceStyle: InterfaceStyleDialog, preferences: PreferencesDialog, projectSettings: ProjectSettingsDialog, quickTools: QuickToolsDialog, quadEditor: QuadEditorDialog, ribbonTools: RibbonToolsDialog, shortcuts: ShortcutsDialog, palette: CommandPalette, optimizeIfc: OptimizeIfcDialog, projectTemplates: ProjectTemplatesDialog, saveTemplate: SaveTemplateDialog, extensions: ExtensionsDialog, sideload: SideloadDialog, placeOnSheet: PlaceOnSheetDialog };
 
 /** Properties unfolded on a selection or a tool started, as Preferences says (report 185, decision 1272). */
 function useOpenPropsOnSelect(): void {
@@ -611,6 +615,7 @@ function Workspace() {
   const Dialog = open ? dialog(open, shareDialogs) : null;
   const panels = usePanels();
   const ui = useInterface();
+  const uiScale = usePrefs((p) => p.uiTextSize) / 100;
   useKeepFloatsInWindow();
   return (
     <div className={`workspace ui-${ui.preset} rows-${ui.parts.rows}`}>
@@ -625,7 +630,7 @@ function Workspace() {
       <LayoutSlot at="leftEdge" />
       <PartBoundary part="Tool column" overlay><ToolColumn /></PartBoundary>
       <RibbonSide>
-      <div className="body" style={{ gridTemplateColumns: columns(panels) }}>
+      <div className="body" style={{ gridTemplateColumns: columns(panels, uiScale) }}>
         <SideColumn side="left" />
         {panelsOn(panels, 'left').some((p) => (p === 'browser' ? panels.browserOpen : panels.propsOpen)) ? <SideSep side="left" /> : <span />}
         <main className="views"><Panes /></main>
@@ -643,6 +648,7 @@ function Workspace() {
       <PartBoundary part="Project map" overlay><ProjectMap /></PartBoundary>
       <DockOverlay />
       <StatusBar />
+      <UndoHistoryMenu />
       <TabDragOverlay />
       {Dialog && <PartBoundary part={`Dialog ${open}`} overlay onClose={() => useUi.setState({ dialog: null })} resetKey={open}><Dialog /></PartBoundary>}
       <ScopeNote dialog={open} />
@@ -681,10 +687,11 @@ export function App() {
   const screen = useUi((s) => s.screen);
   const theme = useUi((s) => s.theme);
   useShortcuts();
+  useUiTextSize();
   useXrayPeekKeys();
   usePiePointer();
   useDialogLayer();
-  useEffect(() => { watchLocation(); installTruncationTitles(); }, []);
+  useEffect(() => { watchLocation(); installTruncationTitles(); startImageAverages(); }, []);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   // The cursor styles (File → Preferences → Grid and snaps → Cursor): theme.css reads them off the page's root.
   const objectCursor = usePrefs((p) => p.objectCursor);
@@ -720,4 +727,20 @@ export function App() {
   if (screen === 'join') return <JoinGate onJoin={() => void connect()} />;
   // The start screen asks in Lapin's own box too (New project over unsaved changes, decision 1820).
   return <>{screen === 'start' ? <><StartScreen /><AskBox /></> : role === 'view' ? <ViewWindow /> : <Workspace />}<SafeModeBand /><EngineNotice /><BusyOverlay /><ContextMenuHost /><QuadPanel /></>;
+}
+
+/**
+ * The textures' average colours a project lacks (GitHub issue #236), filled by the main window as the project opens or an image
+ * arrives (viewport/imageAverage.ts), so a photo-textured material prints its photo's colour on sheets, not grey.
+ */
+let imageAveragesStarted = false;
+function startImageAverages(): void {
+  if (imageAveragesStarted || useUi.getState().windowRole !== 'main') return;
+  imageAveragesStarted = true;
+  watchImageAverages((fn) => {
+    let last: unknown = null;
+    const go = (nodes: Map<string, import('./engine/protocol').NodeDto>) => { if (nodes !== last) { last = nodes; fn(nodes); } };
+    useSession.subscribe((s) => go(s.nodes));
+    go(useSession.getState().nodes);
+  }, (averages) => engine.call('doc.execute', { command: 'image.average', args: { averages } }));
 }

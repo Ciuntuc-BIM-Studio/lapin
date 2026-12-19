@@ -12,6 +12,11 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
 {
     /// <summary>The EN 1992-1-1 national parameters these checks take (docs/plan-fem.md §12.3): the recommended ones unless the project names another profile.</summary>
     public ConcreteNdp Ndp { get; init; } = ConcreteNdp.RecommendedProfile;
+    /// <summary>
+    /// The nominal cover of a footing's bottom bars (m): 40 mm, the JRC's worked example (§4.2.1, page 110). A footing cast against the
+    /// ground without blinding takes more (the Spanish guide's 70 mm); the project's own (analysis.setDesign footingCover) wins.
+    /// </summary>
+    public double FootingCover { get; init; } = 0.040;
     /// <summary>In kN/m² (the engine's units with metres and kN).</summary>
     public double Fcd => AlphaCc * Fck / GammaC / 1000;
     public double Fyd => Fyk / GammaS / 1000;
@@ -33,6 +38,12 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     public double Lambda => FckMpa <= 50 ? 0.8 : 0.8 - (FckMpa - 50) / 400;
     /// <summary>The rectangular stress block's strength factor η (3.1.7(3), eq. 3.21–3.22): 1.0 up to C50/60.</summary>
     public double Eta => FckMpa <= 50 ? 1.0 : 1.0 - (FckMpa - 50) / 200;
+    /// <summary>εc2, the strain at which the parabola-rectangle diagram reaches fcd (Table 3.1): 2.0 ‰ up to C50/60, 2.0 + 0.085 (fck − 50)^0.53 ‰ above.</summary>
+    public double EpsC2 => (FckMpa <= 50 ? 2.0 : 2.0 + 0.085 * Math.Pow(Math.Min(FckMpa, 90) - 50, 0.53)) / 1000;
+    /// <summary>εcu2, the ultimate strain of that diagram (Table 3.1): 3.5 ‰ up to C50/60, 2.6 + 35 [(90 − fck)/100]^4 ‰ above (2.6 ‰ at C90/105, the table's last class).</summary>
+    public double EpsCu2 => (FckMpa <= 50 ? 3.5 : 2.6 + 35 * Math.Pow((90 - Math.Min(FckMpa, 90)) / 100, 4)) / 1000;
+    /// <summary>The exponent n of the parabola-rectangle diagram (3.1.7(1), eq. 3.17; Table 3.1): 2.0 up to C50/60, 1.4 + 23.4 [(90 − fck)/100]^4 above.</summary>
+    public double ExpN => FckMpa <= 50 ? 2.0 : 1.4 + 23.4 * Math.Pow((90 - Math.Min(FckMpa, 90)) / 100, 4);
     /// <summary>The block's stress over fck: η αcc / γc (0.567 for αcc 0.85, 0.667 for αcc 1.0 with γc 1.5).</summary>
     public double BlockRatio => Eta * AlphaCc / GammaC;
     /// <summary>The ductility limit of a section without redistribution, xu/d ≤ <see cref="ConcreteNdp.XuMax"/> (5.5(4) with δ = 1, k1 = 0.44, k2 = 1.25·(0.6 + 0.0014/εcu2): 0.45 recommended).</summary>
@@ -204,31 +215,67 @@ public static class ConcreteDesign
 
     /// <summary>
     /// A rectangle b × h (bending about the axis along b, so h the lever's direction) with As/2 at each face d2 from it: the
-    /// moment of resistance (kN·m) at the axial force n (kN, compression positive) by strain compatibility (εcu3 = 3.5 ‰ with
-    /// the rectangular block λ, η of 3.1.7(3), 0.8 and 1 up to C50/60; above x = h the pivot εc2 = 2 ‰ at 3h/7, 6.1(5)), the steel elastic–plastic.
-    /// Null when n is beyond the section's axial resistance either way.
+    /// moment of resistance (kN·m) at the axial force n (kN, compression positive) by strain compatibility. The concrete takes
+    /// the parabola-rectangle diagram of 3.1.7(1) (eq. 3.17–3.18, εc2, εcu2 and n of Table 3.1) integrated exactly over the
+    /// compressed depth, not the rectangular block of 3.1.7(3): the block is a bending device, and at a column's high axial
+    /// load, where the neutral axis nears or passes the far face, it reads a resistance over the diagram's (a 500 mm square
+    /// C30/37 section with 8 H20: 6 % over at 4384 kN, the neutral axis still inside the section, and 14 % at 5500 kN, beyond it).
+    /// The strain is εcu2 at the more compressed face while the neutral axis x is inside the section; past it the strain pivots
+    /// on εc2 at (1 − εc2/εcu2) h from that face (6.1(5): 3h/7 up to C50/60). The steel is elastic–plastic (3.2.7(2), Es), and
+    /// a bar in compressed concrete takes out the diagram's stress at its own strain, since that stress acts over the gross
+    /// section (3 % of the resistance at 4384 kN in the same section). Null when n is beyond the section's axial resistance
+    /// either way.
     /// </summary>
     public static double? MomentResistance(double n, double b, double h, double d2, double asTotal, ConcreteValues c)
     {
         var (fcd, fyd) = (c.Fcd, c.Fyd);
         var es = ConcreteValues.Es;
         var half = asTotal / 2;
+        var (ec2, ecu2, exp) = (c.EpsC2, c.EpsCu2, c.ExpN);
+        var pivot = h * (1 - ec2 / ecu2);
+        // The diagram's stress (kN/m²) at the strain e; concrete takes no tension.
+        double Stress(double e) => e <= 0 ? 0 : e >= ec2 ? fcd : fcd * (1 - Math.Pow(1 - e / ec2, exp));
+        // The diagram's stress over fcd, 1 − t^n with t = 1 − ε/εc2, integrated from t1 to t2: its area, and its first moment from t1.
+        double Area(double t1, double t2) => (t2 - t1) - (Math.Pow(t2, exp + 1) - Math.Pow(t1, exp + 1)) / (exp + 1);
+        double Moment(double t1, double t2) =>
+            (t2 * t2 - t1 * t1) / 2 - (Math.Pow(t2, exp + 2) - Math.Pow(t1, exp + 2)) / (exp + 2) - t1 * Area(t1, t2);
         (double N, double M) At(double x)
         {
-            double Eps(double y) => x <= h ? 0.0035 * (x - y) / x : 0.002 * (x - y) / (x - 3 * h / 7);
-            var block = Math.Min(c.Lambda * x, h);
-            var nc = block * b * c.Eta * fcd;
-            double Sig(double e) => Math.Clamp(e * es, -fyd, fyd);
-            var (s1, s2) = (Sig(Eps(d2)), Sig(Eps(h - d2)));
+            var (top, slope) = x <= h ? (ecu2, ecu2 / x) : (ec2 * x / (x - pivot), ec2 / (x - pivot));
+            double Eps(double y) => top - slope * y;
+            var depth = Math.Min(x, h);
+            // From the face down to εc2 the diagram is flat at fcd; below it the strain falls to Eps(depth) ≥ 0 along the parabola.
+            var flat = top > ec2 ? Math.Min(depth, (top - ec2) / slope) : 0;
+            var (f, s) = (fcd * flat, fcd * flat * flat / 2);
+            if (flat < depth)
+            {
+                var (t1, t2) = (Math.Max(0, 1 - Eps(flat) / ec2), Math.Min(1, 1 - Eps(depth) / ec2));
+                var scale = fcd * ec2 / slope;
+                var part = scale * Area(t1, t2);
+                f += part;
+                s += flat * part + scale * ec2 / slope * Moment(t1, t2);
+            }
+            var nc = f * b;
+            double Bar(double y)
+            {
+                var e = Eps(y);
+                return Math.Clamp(e * es, -fyd, fyd) - Stress(e);
+            }
+            var (s1, s2) = (Bar(d2), Bar(h - d2));
             var nn = nc + half * s1 + half * s2;
-            var mm = nc * (h / 2 - block / 2) + half * s1 * (h / 2 - d2) - half * s2 * (h / 2 - d2);
+            var mm = (f * h / 2 - s) * b + half * s1 * (h / 2 - d2) - half * s2 * (h / 2 - d2);
             return (nn, mm);
         }
-        var nMax = b * h * fcd + asTotal * Math.Min(fyd, 0.002 * es);
+        // x → ∞: the whole section at εc2, the concrete less the bars' area.
+        var nMax = (b * h - asTotal) * fcd + asTotal * Math.Min(fyd, ec2 * es);
         var nMin = -asTotal * fyd;
         if (n >= nMax || n <= nMin) return null;
         double lo = 1e-6, hi = 1e3;
         if (At(lo).N > n) return Math.Max(0, At(lo).M);
+        // N reaches nMax only as x → ∞, with nMax − N falling as 1/x, so a load just under the axial limit has its neutral axis
+        // far beyond the section (2 km for 7999.93 kN against a limit of 8000 kN: C25, 0.5 × 0.5 m, 1 % steel); the 1e9 m
+        // cap keeps top − εc2 above double precision's rounding.
+        while (At(hi).N < n && hi < 1e9) hi *= 10;
         for (var i = 0; i < 200; i++)
         {
             var mid = Math.Sqrt(lo * hi);
@@ -243,6 +290,26 @@ public static class ConcreteDesign
 
     /// <summary>The basic control perimeter u1 = u0 + 4πd, 2d from the column's face (6.4.2(1), Figure 6.13); u0 = 2(b + h) for a rectangle.</summary>
     public static double ControlPerimeter1(double b, double h, double d) => 2 * (b + h) + 4 * Math.PI * d;
+
+    /// <summary>
+    /// The loaded perimeter u0 and the basic control perimeter u1 of an edge column (6.4.2(4) and Figure 6.15, 6.4.5(3)):
+    /// the control perimeter at 2d is cut by the slab's edge, so only its part inside the slab counts — three sides of the loaded
+    /// area's face (c2 along the edge, c1 up each side) and the two quarter arcs of radius 2d, u1 = c2 + 2 c1 + 2πd; and u0 is the
+    /// face perimeter there, c2 + 2 × 1.5d at most, since beyond 1.5d from the face the stress has spread, so
+    /// u0 = min(c2 + 2 c1, c2 + 3d) (6.4.5(3)); c1 is the column's side perpendicular to the free edge and c2 the side along it.
+    /// </summary>
+    /// <param name="loaded1">The column's own side across the edge when it stands back from it; c1 when flush. u0 takes the loaded
+    /// area's own sides, the control perimeter the setback ones.</param>
+    /// <param name="loaded2">The column's own side along the edge when it stands back from it; c2 when flush.</param>
+    public static (double U0, double U1) EdgePerimeters(double c1, double c2, double d, double? loaded1 = null, double? loaded2 = null) =>
+        (Math.Min((loaded2 ?? c2) + 2 * (loaded1 ?? c1), (loaded2 ?? c2) + 3 * d), c2 + 2 * c1 + 2 * Math.PI * d);
+
+    /// <summary>
+    /// The same for a corner column (6.4.2(4) and Figure 6.15): two sides of the loaded area's face, c1 and c2, and one quarter arc
+    /// of radius 2d, u1 = c1 + c2 + πd; and u0 = min(c1 + c2, 3d) (6.4.5(3)), the two faces 1.5d each at most.
+    /// </summary>
+    public static (double U0, double U1) CornerPerimeters(double c1, double c2, double d, double? loaded1 = null, double? loaded2 = null) =>
+        (Math.Min((loaded1 ?? c1) + (loaded2 ?? c2), 3 * d), c1 + c2 + Math.PI * d);
 
     /// <summary>
     /// k of 6.4.3's general expression for β, by the column's sides c1/c2, c1 being the side parallel to the eccentricity
@@ -295,8 +362,36 @@ public static class ConcreteDesign
     /// </summary>
     public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) Punching(
         double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        => PunchingAt(u0, u0 + 4 * Math.PI * d, d, vEd, beta, asx, asy, c, sigmaCp);
+
+    /// <summary>
+    /// Punching shear at an edge column whose loaded area is the rectangle c1 × c2, c1 its side perpendicular to the slab's free
+    /// edge and c2 the one along it (6.4.2(4), Figure 6.15): its basic control perimeter and the rest as
+    /// <see cref="PunchingAt(double, double, double, double, double, double, double, ConcreteValues, double)"/>.
+    /// </summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingEdge(
+        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var u1 = u0 + 4 * Math.PI * d;
+        var (u0, u1) = EdgePerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>The same at a corner column (6.4.2(4), Figure 6.15), its two free sides c1 and c2.</summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingCorner(
+        double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
+    {
+        var (u0, u1) = CornerPerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>
+    /// The same at a column of any position whose loaded perimeter is <paramref name="u0"/> and whose <em>basic</em> control
+    /// perimeter is <paramref name="u1"/>: u0 + 4πd at an interior column, the edge or corner control perimeter of 6.4.2(4)
+    /// (Figure 6.15) at an edge or a corner one. Both stresses take the same β and d.
+    /// </summary>
+    public static (double U0, double U1, double VEd0, double VEd1, double VRdMax, double VRdc, double K, double RhoL, double Vmin) PunchingAt(
+        double u0, double u1, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+    {
         var fck = c.FckMpa;
         var k = Math.Min(2, 1 + Math.Sqrt(0.2 / d));
         var rhoL = Math.Min(0.02, Math.Sqrt(asx / d * (asy / d)));
@@ -341,8 +436,8 @@ public static class ConcreteDesign
         double FywdEf, double Uout, double First, double Last, double Sr, int Perimeters, double Asw, double AswMin,
         double StInner, double StOuter, double VRdcs)
     {
-        /// <summary>The outermost perimeter's own length (m), u0 + 2πx at <see cref="Last"/>: where the links stop.</summary>
-        public double ULast(double u0) => u0 + 2 * Math.PI * Last;
+        /// <summary>The outermost perimeter's own length (m): where the links stop, u(last) in the column's own shape.</summary>
+        public double ULast { get; init; }
     }
 
     /// <summary>
@@ -357,16 +452,50 @@ public static class ConcreteDesign
 
     /// <summary>The same for a loaded area of any convex plan whose perimeter is <paramref name="u0"/> (a circle's πD).</summary>
     public static PunchingLinks? PunchingReinforcement(double u0, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+        => PunchingReinforcementAt(u0, u0 + 4 * Math.PI * d, x => u0 + 2 * Math.PI * x, d, vEd, beta, asx, asy, c, sigmaCp);
+
+    /// <summary>
+    /// The same at an edge column, c1 × c2 with c1 its side perpendicular to the slab's free edge (6.4.2(4), Figure 6.15): its
+    /// basic control perimeter and the rest as <see cref="PunchingReinforcementAt"/>.
+    /// </summary>
+    public static PunchingLinks? PunchingReinforcementEdge(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
     {
-        var r = Punching(u0, d, vEd, beta, asx, asy, c, sigmaCp);
+        var (u0, u1) = EdgePerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingReinforcementAt(u0, u1, x => c2 + 2 * c1 + Math.PI * x, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>The same at a corner column (6.4.2(4), Figure 6.15), its two free sides c1 and c2.</summary>
+    public static PunchingLinks? PunchingReinforcementCorner(double c1, double c2, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0, double? loaded1 = null, double? loaded2 = null)
+    {
+        var (u0, u1) = CornerPerimeters(c1, c2, d, loaded1, loaded2);
+        return PunchingReinforcementAt(u0, u1, x => c1 + c2 + Math.PI * x / 2, d, vEd, beta, asx, asy, c, sigmaCp);
+    }
+
+    /// <summary>
+    /// The punching shear reinforcement 6.4.5 asks for at a column whose loaded perimeter is <paramref name="u0"/>, whose control
+    /// perimeter is <paramref name="u1"/> and whose perimeter at a distance x from the loaded area's face is
+    /// <paramref name="perimeterAt"/>: at an interior column u1 + 2πx, at an edge column the shape cut by the free edge, whose two
+    /// quarter arcs are the only part that grows (πx, 6.4.2(4) Figure 6.15), and at a corner one its one quarter arc (πx/2). uout is a
+    /// perimeter, so the distance at which the shape reaches it is that function's inverse (6.4.5(4)).
+    /// </summary>
+    public static PunchingLinks? PunchingReinforcementAt(double u0, double u1, Func<double, double> perimeterAt, double d, double vEd, double beta, double asx, double asy, ConcreteValues c, double sigmaCp = 0)
+    {
+        var r = PunchingAt(u0, u1, d, vEd, beta, asx, asy, c, sigmaCp);
         // A slab in so much tension that σcp takes vRd,c to nought has no uout (eq. 6.54 divides by it): no layout is designed and
         // the check fails on vEd over vRd,c.
         if (!(r.VEd1 > r.VRdc) || r.VEd0 > r.VRdMax || r.VRdc <= 1e-9) return null;
         // fywd,ef's 250 + 0.25 d takes d in mm; the 250 and the 0.25 are the norm's own (6.4.5(1)), not a profile's.
         var fywdEf = Math.Min(250 + 0.25 * d * 1000, c.Fyd / 1000);
         var uout = beta * vEd / (r.VRdc * d);
-        // uout is a length, so the perimeter it describes stands (uout − u0)/2π from the column's face (6.4.2(1)'s own u = u0 + 2πx).
-        var last = Math.Max(d / 2, (uout - r.U0) / (2 * Math.PI) - c.Ndp.PunchK * d);
+        // uout is a length: the rings stand at the distance where the column's own shape reaches it (6.4.2(1)'s u = u0 + 2πx at an
+        // interior column), found by halving the interval — the shape only grows as it moves out.
+        double lo = 0, hi = Math.Max(1, uout);
+        for (var i = 0; i < 200 && hi - lo > 1e-12; i++)
+        {
+            var mid = (lo + hi) / 2;
+            if (perimeterAt(mid) < uout) lo = mid; else hi = mid;
+        }
+        var last = Math.Max(d / 2, (lo + hi) / 2 - c.Ndp.PunchK * d);
         var first = d / 2;
         var srMax = 0.75 * d;
         // A zone thinner than one spacing (a slab only just over vRd,c at u1) still takes the two perimeters 9.4.3(1) asks for,
@@ -381,7 +510,7 @@ public static class ConcreteDesign
         // Eq. 9.11's (1.5 sin α + cos α) is 1.5 for vertical legs.
         var aswMin = c.Ndp.RhoWMin * Math.Sqrt(c.FckMpa) / c.FykMpa * sr * stInner / 1.5;
         var vRdcs = 0.75 * r.VRdc + 1.5 * asw * fywdEf * 1000 / (sr * r.U1);
-        return new PunchingLinks(fywdEf, uout, first, last, sr, n, asw, aswMin, stInner, 2 * d, vRdcs);
+        return new PunchingLinks(fywdEf, uout, first, last, sr, n, asw, aswMin, stInner, 2 * d, vRdcs) { ULast = perimeterAt(last) };
     }
 
     /// <summary>

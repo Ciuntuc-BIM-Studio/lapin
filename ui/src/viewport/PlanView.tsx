@@ -12,7 +12,7 @@ import { clickAddsNow, currentNavStyle, dragMovesNow } from '../app/navStyleStor
 import { orthophotos } from './textures';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLeanCallback } from '../app/leanCallback';
-import { ArrowUpDown, Compass, FileDown, Footprints, Layers, Maximize, MousePointer2, PenLine, RotateCw } from 'lucide-react';
+import { ArrowUpDown, Compass, FileDown, Footprints, Layers, MousePointer2, PenLine, RotateCw } from 'lucide-react';
 import { openContextMenu } from '../shell/ContextMenu';
 import { currentDxfProfile, dxfProfiles, profileArg, profileItems } from './dxfProfiles';
 import { selectionItems } from '../shell/selectionMenu';
@@ -67,7 +67,7 @@ import { DrawingLayer } from './DrawingLayer';
 import { PlanOverlays } from './PlanOverlays';
 import { useShallow } from 'zustand/react/shallow';
 import { useDisplay } from '../app/display';
-import { gridSnapStep, gridStepAt, useGridScale, usePrefs } from '../app/prefs';
+import { gridSnapStep, gridStepAt, setPrefs, useGridScale, usePrefs } from '../app/prefs';
 import { exportFile, planFileName } from '../engine/files';
 import { planViewAttr } from './planMapping';
 import { basePoint, surveyPoint, fromFrame, isIdentity, setTrueNorth, toFrame, trueNorthTurn, turn, ucsOf, useLocation, useTrueNorth, viewTrueNorth } from '../app/location';
@@ -100,8 +100,9 @@ import { takeCompound } from './cad/snapCompound';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
 import type { Shape } from './cad/shapes';
-import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
+import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCorners, framing, middleDouble, popHistory, pushHistory, recall, remember, lockedView, noteLockSource, useZoomHost, wheelGesture, wheelZoom, type Bounds, type View2, type ZoomHost } from './zoom';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
+import { ViewZoom } from './ViewZoom';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
 import { arcFromCenterStartEnd, arcLength, arcOf, arcShape, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
@@ -151,6 +152,8 @@ export function PlanView() {
   // Shared with sections and set by F6 as well (viewport/datum.ts, forum topic 226).
   const refPt = useDatum((d) => d.pt);
   const refMode = useDatum((d) => d.mode);
+  // A command asking for a point: From's base is marked for it as for a tool (forum topic 538).
+  const cadAsks = useCad((s) => s.step?.want === 'point');
   const setRefPt = (p: Vec2 | null) => setDatum(p, 'polar');
   const [pickRef, setPickRef] = useState(false);
   // A shaped outline's edges as drawn (forum topic 97): edge i's rise, from pts[i] to pts[i + 1].
@@ -229,8 +232,9 @@ export function PlanView() {
   // Trace (forum topics 436, 270): the reference hidden or shown again for the session, one key or the bar's button; nothing kept.
   const traceKey = ownPlan ?? (storey ? `plan:${storey.id}` : 'plan:none');
   const traceOff = useTraceRef((t) => !!t.off[traceKey]);
-  // The reference is a level (its plan as shown) or, since stage 4, any other plan view or a reference.
-  const underDrawing = useDrawing(under && !traceOff ? (isViewReference(nodes, under) ? under : underlayViewIdOf(nodes, under)) : null);
+  // The reference is a level (its plan as shown) or, since stage 4, any other plan view or a reference. A plan's model only,
+  // none of its annotations (forum topic 421, §5c: no second grid); a reference (a drafting view) is drawn whole by the engine.
+  const underDrawing = useDrawing(under && !traceOff ? (isViewReference(nodes, under) ? under : underlayViewIdOf(nodes, under)) : null, true, true);
   // The references this plan shows (forum topic 270): their own drawings, under or over this one, with their opacity.
   const planNode = ownPlan ? nodes.get(ownPlan) : undefined;
   const refViewsKey = useMemo(() => { const o: string[] = []; for (const n of nodes.values()) if (isReferenceView(n)) o.push(n.id); return o.join('|'); }, [nodes]);
@@ -270,7 +274,7 @@ export function PlanView() {
   // The view held is the key's only once it was recalled or framed for it: another plan's framing (a new plan view
   // opened from one zoomed in, 318 %) is never remembered as this one's (decision 399).
   const viewKey = useRef<string | null>(recall<View>(key) ? key : null);
-  useEffect(() => { if (viewKey.current === key) remember(key, view); }, [key, view]);
+  useEffect(() => { if (viewKey.current === key) { remember(key, view); noteLockSource(key, view, usePrefs.getState().lockPlanOptOut); } }, [key, view]);
   /** A zoom the user can come back from (ZP). */
   const go = useLeanCallback((v: View) => { setView((old) => { pushHistory(key, old); return v; }); }, [key]);
 
@@ -436,6 +440,9 @@ export function PlanView() {
     if (!measured) return;
     const r = recall<View>(key);
     viewKey.current = key;
+    // Lock view between plans: the last plan's centre and zoom, over a remembered view (decision 3869).
+    const locked = lockedView(usePrefs.getState().lockPlanViews, key, usePrefs.getState().lockPlanOptOut);
+    if (locked) { autoFit.current = null; setView(locked); return; }
     if (r) { autoFit.current = null; setView(r); return; }
     const v = frameRef.current();
     autoFit.current = { key, view: v, drawn: !!drawingRef.current };
@@ -1109,7 +1116,7 @@ export function PlanView() {
       const hit = pick(toWorld(e.clientX - rect.left, e.clientY - rect.top));
       const sel = useUi.getState().selected;
       if (hit && sel.includes(hit.id)) carry = sel;
-      else if (hit && dragMovesNow(modsOf(e))) { pre = pickTarget(hit.id) ?? hit.id; carry = [pre]; }
+      else if (hit && !tool && dragMovesNow(modsOf(e))) { pre = pickTarget(hit.id) ?? hit.id; carry = [pre]; }
     }
     const base = carry ? snapAt(e.clientX, e.clientY).point : undefined;
     // A drag tool (a contour dragged): the press is its first point, whatever follows.
@@ -1644,6 +1651,13 @@ export function PlanView() {
   const workspace = useInterface((s) => s.workspace);
   const ghostTargets = obOpen ? missionTargets(workspace) : [];
   const precisionTools = usePrefs((p) => p.precisionTools);
+  const lockOn = usePrefs((p) => p.lockPlanViews);
+  const lockOptOut = usePrefs((p) => p.lockPlanOptOut.includes(key));
+  const setLockOptOut = (out: boolean) => {
+    const cur = usePrefs.getState().lockPlanOptOut.filter((k) => k !== key);
+    setPrefs({ lockPlanOptOut: out ? [...cur, key] : cur });
+    if (!out) noteLockSource(key, view, usePrefs.getState().lockPlanOptOut);
+  };
   const showArcCenters = usePrefs((p) => p.showArcCenters);
   const magnets = useMemo(() => {
     if (!precisionTools || !hover || !tool?.gesture || !storey) return [];
@@ -1681,6 +1695,7 @@ export function PlanView() {
         </select>}
         {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
           title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
+        {lockOn && <button type="button" className="chip" data-testid="plan-lock-optout" title="Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)" aria-pressed={lockOptOut} onClick={() => setLockOptOut(!lockOptOut)}>{lockOptOut ? 'Own view' : 'Locked'}</button>}
         {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
         {under && !traceOff && !siteView && <>
           <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
@@ -1720,7 +1735,6 @@ export function PlanView() {
             title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
             onClick={() => { if (storey) void setTrueNorth(ownPlan ?? `plan:${storey.id}`, !trueNorth, ownPlan ? null : remembered); }}><Compass size={14} /></button>
         )}
-        <button type="button" className="icon" title="Fit the model (ZE: everything)" onClick={fitModel}><Maximize size={14} /></button>
         {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"
           onClick={async (e) => {
             const r = e.currentTarget.getBoundingClientRect();
@@ -1745,6 +1759,7 @@ export function PlanView() {
             show(currentDxfProfile(profiles));
           }}><FileDown size={14} /><span className="small">DXF</span></button>}
       </div>
+      <ViewZoom paper />
       <KeyPlan mode="plan" frame={measured ? screenCorners(toWorld, size.w, size.h) : null} onLookAt={(p) => go({ ...view, cx: p.x, cy: p.y })} />
       <svg ref={svgRef} className={`plan-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="plan" data-view={planViewAttr({ cx: view.cx, cy: view.cy, scale: view.scale, turn: rot })}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) carryEnd(); }}
@@ -1890,7 +1905,7 @@ export function PlanView() {
           );
         })()}
         {refArming && refServed && hover && <text className="plan-ref-hint" x={toScreen(hover.point).x + 14} y={toScreen(hover.point).y - 14} data-testid="ref-arming">{refArming === 'parallel' ? '∥ ?' : '⊥ ?'}</text>}
-        {refPt && pts.length > 0 && <DatumMark at={toScreen(refPt)} />}
+        {refPt && (pts.length > 0 || cadAsks) && <DatumMark at={toScreen(refPt)} />}
         <Crosshair at={marker ?? (hover ? toScreen(hover.point) : null)} width={size.w} height={size.h} />
         {marker && hover && !hover.mode && (hover.kind === 'point' && !hover.guides.length
           ? <rect x={marker.x - 5} y={marker.y - 5} width={10} height={10} className="plan-snap point" />

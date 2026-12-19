@@ -3,9 +3,12 @@
  * one runs, a left click places its point on the work plane (the active
  * storey's level, or the reference plane selected), aimed as on a plan (the
  * object snaps on the plan's cut lines and its drafts, ortho, the guides);
- * the preview, the snap and the guides are drawn over the model. Pick a face
- * makes a reference plane on the face clicked and draws on it. The right and
- * middle buttons still turn and move the view.
+ * the preview, the snap and the guides are drawn over the model. The work
+ * plane is automatic (decision 3801, autoPlane.ts): with no named plane, a
+ * command's first point on a flat face takes that face's plane (found again,
+ * never made twice), else the level; CPLANE and Pick a face name one. One chip
+ * says which plane is drawn on. The right and middle buttons still turn and
+ * move the view.
  */
 
 import { SNAP_REACH_PX } from './snap3d';
@@ -15,22 +18,25 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import * as THREE from 'three';
 import type { Vec2 } from '../platform/module';
-import { select, useUi } from '../app/store';
+import { notify, select, useUi } from '../app/store';
 import { pickTarget } from '../platform/groups';
 import { hitAt, rayAt as rayAt3 } from './scene3d';
 import { activeStorey, execute, useSession } from '../engine/session';
-import { useCameraWhile } from './camera';
+import { useCameraWhile, type Vec3 } from './camera';
 import { useDrawing } from './drawing';
 import { useCadCanvas, snapShapes, type Aimed } from './cad/aim';
 import { CadOverlay } from './cad/canvas';
 import { CommandLine } from './cad/CommandLine';
-import { cancel, feedElement, feedPoint, useCad } from './cad/session';
+import { cancel, feedElement, feedModel, feedPoint, useCad } from './cad/session';
 import { useTagHover } from './tagTarget';
 import { nearestOnShape, type Shape } from './cad/shapes';
 import { frameOfView, rayOnPlane, toPlane, toWorld, workPlaneView } from './workPlane';
 import { axesInPlane, infer, type Inferred } from './sketch/inference';
 import { edgesInPlane, guidesInPlane, guidesOf, sceneSegments } from './sketch/edges';
-import { clearWorkPlane, finishSketch, lookAtPlane, useWorkPlane } from './sketch/sketch3d';
+import { DirectInputSwitch } from './sketch/DirectInputSwitch';
+import { clearWorkPlane, finishSketch, lookAtPlane, setWorkPlane, useWorkPlane } from './sketch/sketch3d';
+import { autoChoice, choosesPlane, facePlaneArgs, flatFaceOf, hitKey, onFacePlane, planeNameAt, setAutoPlane, whenHostIs, type Hit } from './autoPlane';
+import './cplane';
 import { middleOf, useAxisDrag } from './axisDrag';
 import { boardKey, boardOf } from './sketch/board';
 
@@ -45,6 +51,13 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   const storeyId = useUi((s) => s.storeyId) ?? activeStorey()?.id ?? null;
   const dragging = useAxisDrag((s) => !!s.spec);
   const work = useMemo(() => workPlaneView({ selection, planViewId, storeyId, sketch: sketch?.planeId }, nodes), [selection, planViewId, storeyId, sketch, nodes]);
+  // A plane the user named (made active, or a reference plane selected): no face chooses another at a first point.
+  const selectedPlane = selection ? nodes.get(selection) : undefined;
+  const named = (!!sketch && !sketch.auto) || (selectedPlane?.type === 'LapinView' && selectedPlane.props.kind === 'plane');
+  const namedRef = useRef(named);
+  namedRef.current = named;
+  // The plane a first point over the face under the cursor would take (the chip says it while the command waits).
+  const [hoverPlane, setHoverPlane] = useState<string | null>(null);
   const frame = useMemo(() => (work ? frameOfView(work.id, nodes) : null), [work, nodes]);
   const active = !!command && !!frame && !!work;
   const drawing = useDrawing(active ? work!.id : null);
@@ -59,7 +72,7 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   }, [sketch, frame, work, scene, nodes]);
   const [inferred, setInferred] = useState<Inferred | null>(null);
   // The plane gone (undone, another project): the sketch with it.
-  useEffect(() => { if (sketch && !nodes.has(sketch.planeId)) clearWorkPlane(); }, [sketch, nodes]);
+  useEffect(() => { if (sketch && !nodes.has(sketch.planeId) && !(sketch.planeId.startsWith('plan:') && nodes.has(sketch.planeId.slice(5)))) clearWorkPlane(); }, [sketch, nodes]);
   const [aimed, setAimed] = useState<Aimed | null>(null);
   const [scale, setScale] = useState(50);
   const [facePick, setFacePick] = useState(false);
@@ -79,7 +92,7 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   aimRef.current = aim;
   const facePickRef = useRef(facePick);
   facePickRef.current = facePick;
-  useEffect(() => { if (!command) { setAimed(null); setFacePick(false); setInferred(null); } }, [command]);
+  useEffect(() => { if (!command) { setAimed(null); setFacePick(false); setInferred(null); setHoverPlane(null); } }, [command]);
   const sketchRef = useRef(sketch);
   sketchRef.current = sketch;
   const faceLinesRef = useRef(faceLines);
@@ -125,10 +138,30 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       if (sa && sb) { const px = Math.hypot(sb.x - sa.x, sb.y - sa.y); if (px > 1e-6 && Math.abs(px - scaleRef.current) / scaleRef.current > 0.05) setScale(px); }
       return p;
     };
-    let hoverFrame = 0;
+    let hoverFrame = 0, faceFrame = 0, faceAt = '';
+    /** What the cursor meets in the model: the element's triangle, or nothing. */
+    const modelHit = (cx: number, cy: number): Hit | null => {
+      const ray = rayAt3({ camera, canvas, scene }, cx, cy);
+      const h = ray ? hitAt(scene.current, ray) : null;
+      return h ? { nodeId: h.nodeId, point: h.point, normal: h.normal } : null;
+    };
+    /** While a command waits for the first point with no plane chosen: the plane the face under the cursor would give, said in the chip. */
+    const hoverFace = (cx: number, cy: number) => {
+      if (faceFrame) return;
+      faceFrame = requestAnimationFrame(() => {
+        faceFrame = 0;
+        const hit = modelHit(cx, cy);
+        const key = hitKey(hit);
+        if (key === faceAt) return;
+        faceAt = key;
+        if (!key) { setHoverPlane(null); return; }
+        void flatFaceOf(hit).then(planeNameAt).then((name) => { if (faceAt === key) setHoverPlane(name); });
+      });
+    };
     const onMove = (e: PointerEvent) => {
       if (e.buttons !== 0 || !inside(e) || facePickRef.current) return;
       const step = useCad.getState().step;
+      if (choosesPlane({ step, named: namedRef.current, chosen: !!useWorkPlane.getState().plane?.auto })) hoverFace(e.clientX, e.clientY);
       // The element a step waiting for one would take, lit under the cursor (tagTarget.ts; the 3D view draws it).
       if (step?.hover && step.want === 'select' && !hoverFrame) {
         const [cx, cy] = [e.clientX, e.clientY];
@@ -162,7 +195,18 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       if ((e.target as Element | null)?.closest?.('.mode-chip, .sketch-bar, .cad-line, input, button')) return;
       e.stopPropagation(); e.preventDefault();
       if (facePickRef.current) { void planeOnFace(e); return; }
+      if (choosing) return;
       const step = useCad.getState().step;
+      // A step taking a point of the model (CPLANE's Face, 3Point): the face under the click, else the point on the work plane.
+      if (step?.model) {
+        const hit = modelHit(e.clientX, e.clientY);
+        const raw = hit ? null : rawAt(e);
+        const at = hit?.point ?? (raw ? toWorld(frame, raw) : null);
+        if (at) feedModel({ id: hit?.nodeId ?? null, point: at, normal: hit?.normal ?? null });
+        return;
+      }
+      // The command's first point with no plane named: the face under it chooses the plane (decision 3801).
+      if (choosesPlane({ step, named: namedRef.current, chosen: !!useWorkPlane.getState().plane?.auto })) { void firstPoint(e); return; }
       // Selecting for a command typed in 3D (M, CO, RO, MI with nothing selected; decision 399): the body under the click,
       // as a click selects it in 3D, added to the selection; Enter goes on. What lies on the plane only (a draft) as before.
       if (step?.want === 'select' && !sketchRef.current) {
@@ -184,24 +228,64 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       if ((e.target as Element | null)?.closest?.('.mode-chip, .sketch-bar, .cad-line, input, button')) return;
       e.stopPropagation();
     };
-    /** A reference plane on the face under the click (Studio's Plane on face), selected: the next points go on it. */
+    /**
+     * The first point of a command with no plane named (decision 3801): on a flat face, that face's plane (found again, never
+     * made twice) becomes the work plane and the point goes on it; with Shift and a plane before, that one; else the level, as before.
+     */
+    let choosing = false;
+    const firstPoint = async (e: PointerEvent) => {
+      choosing = true;
+      try {
+        const shift = e.shiftKey;
+        const raw = rawAt(e);
+        const hit = modelHit(e.clientX, e.clientY);
+        const face = shift ? null : await flatFaceOf(hit);
+        const choice = autoChoice({ face, shift, previous: useWorkPlane.getState().previous });
+        const onPlane = async (planeId: string, name: string, at: (f: ReturnType<typeof frameOfView>) => Vec2 | null, outline?: Vec3[]) => {
+          setAutoPlane({ planeId, name, outline });
+          setHoverPlane(null);
+          if (!(await whenHostIs(planeId))) return;
+          const f = frameOfView(planeId, useSession.getState().nodes);
+          const p = f ? at(f) : null;
+          if (p && useCad.getState().step) { void feedPoint(p); acquire(p); }
+        };
+        if (choice.kind === 'face') {
+          const r = await execute('view.create', facePlaneArgs(choice.face)) as { id?: string; name?: string } | null;
+          if (!r?.id) return;
+          const q = onFacePlane(choice.face);
+          await onPlane(r.id, r.name ?? '', (f) => (f ? toPlane(f, q) : null), choice.face.outline);
+          return;
+        }
+        if (choice.kind === 'previous') {
+          const [cx, cy] = [e.clientX, e.clientY];
+          await onPlane(choice.planeId, choice.name, (f) => {
+            const ray = f ? rayAt3({ camera, canvas, scene }, cx, cy) : null;
+            return f && ray ? rayOnPlane(f, ray.origin, ray.dir) : null;
+          });
+          return;
+        }
+        // The level: the point as any point is taken, aimed and snapped.
+        const step = useCad.getState().step;
+        if (!raw || !step) return;
+        const a = inferOver(aimRef.current(raw, null, { orthoHeld: false }), raw, null);
+        void feedPoint(a.point);
+        acquire(a.point);
+      } finally { choosing = false; }
+    };
+    /** Pick a face: the face's plane (found again, never made twice) made the work plane, named, until × lets it go. */
     const planeOnFace = async (e: PointerEvent) => {
       setFacePick(false);
-      const ray = rayAt(e), s = scene.current;
-      if (!ray || !s) return;
-      const meshes: THREE.Object3D[] = [];
-      s.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.visible && o.userData.nodeId) meshes.push(o); });
-      const hit = ray.intersectObjects(meshes, false)[0];
-      if (!hit?.face) return;
-      const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-      const r = await execute('view.create', { kind: 'plane', point: [hit.point.x, hit.point.y, hit.point.z], normal: [n.x, n.y, n.z], elementId: hit.object.userData.nodeId }) as { id?: string } | null;
-      if (r?.id) useUi.setState({ selection: r.id, selected: [r.id] });
+      const face = await flatFaceOf(modelHit(e.clientX, e.clientY));
+      if (!face) { notify('There is no flat face there.'); return; }
+      const r = await execute('view.create', facePlaneArgs(face)) as { id?: string; name?: string } | null;
+      if (r?.id) setWorkPlane({ planeId: r.id, name: r.name ?? '', outline: face.outline, cplane: true });
     };
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
     return () => {
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      if (faceFrame) cancelAnimationFrame(faceFrame);
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
@@ -217,7 +301,9 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       if (keyIsForField(e)) return;
       const b = boardOf(sketch.planeId, useSession.getState().nodes);
       if (!b) {
-        if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); void finish(); }
+        // A plane CPLANE or Pick a face named stays until ×; the auto plane until Esc with no command (Enter repeats the command).
+        if (sketch.cplane) return;
+        if (e.key === 'Enter' && !sketch.auto) { e.preventDefault(); e.stopPropagation(); void finish(); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); clearWorkPlane(); }
         return;
       }
@@ -239,14 +325,38 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     if (!o || dragging) return null;
     return screenPath(o.map((q) => project(new THREE.Vector3(q.x, q.y, q.z))), true);
   })();
-  // A board's own bar is drawn by its module (Studio's Board3D); this chip is for a plane no board claims.
-  const sketchChip = sketch && !dragging && !board ? (
-    <div className="axis-drag-chip mode-chip sketch-chip" data-draft3d="sketch">
-      <span>Sketching on</span><span data-no-i18n>{sketch.name}</span>
-      {!command && <span className="mode-hint">Draw with Line, Rectangle, Circle or Arc (or the command line); Enter finishes, Esc leaves</span>}
-      <button type="button" className="toggle" data-draft3d="finish" title="Finish sketch: the closed shape drawn gets the push/pull arrow (Enter)" onClick={() => void finish()}>Finish sketch</button>
-      <button type="button" className="toggle" data-draft3d="look" title="Look at plane: the view square to it" onClick={lookAt}>Look at plane</button>
-      <button type="button" className="mode-close" title="Leave the sketch (Esc): what is drawn stays" aria-label="Leave the sketch" onClick={() => { cancel(true); clearWorkPlane(); }}><X size={12} /></button>
+  // One chip says the plane drawn on (decision 3801): auto (the face under the first point, else the level), named (CPLANE, Pick a
+  // face, a reference plane selected), or a sketch's (Studio's Sketch on face, with Finish sketch). A board's own bar is drawn by its
+  // module (Studio's Board3D) instead.
+  const mode: 'auto' | 'named' | 'sketch' = !sketch ? (named ? 'named' : 'auto') : sketch.auto ? 'auto' : sketch.cplane ? 'named' : 'sketch';
+  const planeName = sketch?.name ?? (named ? work?.name : null) ?? (hoverPlane ?? work?.name ?? '');
+  const isRefPlane = !!work && nodes.get(work.id)?.props.kind === 'plane';
+  const openIn2d = () => {
+    if (!work) return;
+    if (isRefPlane) useUi.setState({ view: 'drawing', drawingViewId: work.id });
+    else useUi.setState({ view: 'plan' });
+  };
+  const letGo = () => {
+    if (sketch && mode === 'sketch') cancel(true);
+    if (sketch) clearWorkPlane();
+    else if (named) useUi.setState({ selection: null, selected: [] });
+  };
+  const chipHint = mode === 'sketch'
+    ? (!command ? 'Draw with Line, Rectangle, Circle or Arc (or the command line); Enter finishes, Esc leaves' : null)
+    : mode === 'auto' && !sketch ? 'The face under the first point, else the level; Shift: the previous plane'
+      : mode === 'auto' ? 'Esc with no command goes back to auto' : null;
+  const workChip = (!dragging && !board && (sketch || command)) ? (
+    <div className={`axis-drag-chip mode-chip work-plane-chip${mode === 'sketch' ? ' sketch-chip' : ''}`} data-draft3d={sketch && !sketch.auto && !sketch.cplane ? 'sketch' : 'plane'} data-workplane={mode}>
+      <span>Work plane:</span><span data-no-i18n>{planeName}</span>
+      <span className="mode-tag">{mode === 'auto' ? 'Auto' : mode === 'named' ? 'Named' : 'Sketch'}</span>
+      {chipHint && <span className="mode-hint">{chipHint}</span>}
+      {command && mode !== 'sketch' && <button type="button" className={`toggle${facePick ? ' active' : ''}`} aria-pressed={facePick} data-draft3d="face"
+        title="Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)" onClick={() => setFacePick((v) => !v)}>Pick a face</button>}
+      {mode === 'sketch' && <button type="button" className="toggle" data-draft3d="finish" title="Finish sketch: the closed shape drawn gets the push/pull arrow (Enter)" onClick={() => void finish()}>Finish sketch</button>}
+      <DirectInputSwitch view3d />
+      {frame && <button type="button" className="toggle" data-draft3d="look" title="Look at plane: the view square to it" onClick={lookAt}>Look at plane</button>}
+      {work && (sketch || named) && <button type="button" className="toggle" data-draft3d="open2d" title="Open the plane in a 2D view, to draw on it there" onClick={openIn2d}>Open in 2D</button>}
+      {(sketch || named) && <button type="button" className="mode-close" data-draft3d="letgo" title="Let the plane go: back to the auto work plane (Esc for the auto plane)" aria-label="Let the plane go" onClick={letGo}><X size={12} /></button>}
     </div>
   ) : null;
   const facePathEl = sketchFace ? <svg className="grip-overlay face-sketch" data-draft3d="face"><path d={sketchFace} className="face-sketch-face" /></svg> : null;
@@ -262,7 +372,7 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   ) : null;
 
   // The command line in 3D too, as on a plan: what is typed, the prompt.
-  if (!command) return <>{facePathEl}{sketchChip}<CommandLine floating /></>;
+  if (!command) return <>{facePathEl}{workChip}<CommandLine floating /></>;
   if (!active) {
     return (
       <>
@@ -280,12 +390,7 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
         <CadOverlay aimed={aimed} toScreen={toScreen} />
       </svg>
       {inferEl}
-      {board ? null : sketchChip ?? <div className="axis-drag-chip mode-chip" data-draft3d="plane">
-        <span>Drafting on</span><span data-no-i18n>{work!.name}</span>
-        <span className="mode-hint">{work!.id.startsWith('plan:') || nodes.get(work!.id)?.props.kind === 'plan' ? 'Select a reference plane to draw on it instead' : 'Deselect it to draw on the storey\'s level'}</span>
-        <button type="button" className={`toggle${facePick ? ' active' : ''}`} aria-pressed={facePick} data-draft3d="face"
-          title="Click a face of the model: a reference plane is made on it, and the shapes go on it" onClick={() => setFacePick((v) => !v)}>Pick a face</button>
-      </div>}
+      {workChip}
       <CommandLine floating />
     </>
   );

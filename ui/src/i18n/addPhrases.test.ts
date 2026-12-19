@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { addPhrases, fillTemplate, loadLanguage, translate } from './index';
+
+// Each case loads a language; on a busy machine that took more than vitest's 5 s.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** An extension's phrase tables (docs/plan-extension-modules.md §3.3), merged into the translator. */
 describe('addPhrases', () => {

@@ -25,6 +25,13 @@ public interface ICorridorKind
     /// <summary>The material a part of the section is made of (an id the project keeps, or a name), for the drawn section.</summary>
     string? MaterialOf(Entity e, string key) => null;
 
+    /// <summary>
+    /// The line across the element the ground is laid through where it is graded into its terrain (<c>civil.gradeRoad</c>):
+    /// offsets (+ left) and absolute elevations from its right edge to its left, the same count of points at every station
+    /// (a track's subgrade, under its sub-ballast). Null: its section's top, as a road's.
+    /// </summary>
+    IReadOnlyList<Vec2>? GroundLine(IModelView m, Entity e, Chain c, double station) => null;
+
     /// <summary>After a corridor command changed the element (its axis, its profile).</summary>
     void AfterChange(ICommandContext ctx, string id) { }
 }

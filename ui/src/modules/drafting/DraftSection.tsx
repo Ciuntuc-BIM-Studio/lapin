@@ -34,7 +34,7 @@ import { closesShape, infillArgs, openFillArea, takesFill, type HatchField } fro
 import { FRAME_WORDS, type WipeoutFrame } from '../../viewport/cad/wipeout';
 import { edgeStep, hiddenEdgesOf, toggledEdges } from './draftEdges';
 import { DEFAULT_AREA_WORDS, defaultLengthWords, measuresArgs, measuresOf, toggledSide, writesAny, type Measures } from './draftMeasures';
-import { TEXT_ALIGNS, TEXT_ALIGN_LABELS, TEXT_ANCHORS, TEXT_ANCHOR_LABELS, TEXT_FORMATS, alignAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions, type StyleEntry } from './textProps';
+import { LEADER_ENDS, LEADER_END_LABELS, TEXT_ALIGNS, TEXT_ALIGN_LABELS, TEXT_ANCHORS, TEXT_ANCHOR_LABELS, TEXT_FORMATS, alignAttr, hasLeader, leaderEndAttr, alignOf, anchorAttrs, anchorOf, formatToggle, styleOptions, type StyleEntry } from './textProps';
 
 /**
  * Who a style change goes to (a forum user's report, topic #29: a change with several selected reached only one): every
@@ -484,8 +484,15 @@ function TextFields({ node }: { node: NodeDto }) {
       )}
       {at && <Point label="Position" p={at} />}
       {/* A leader note's arrow (decision 620): taken off, the text stays. */}
-      {Array.isArray(node.props.leader) && node.props.leader.length > 0 && (
-        <><dt>Leader</dt><dd><button type="button" className="link" data-testid="text-leader-remove" onClick={() => void execute('element.update', { ids: [node.id], attrs: { leader: null } })}>remove</button></dd></>
+      {hasLeader(node.props) && (
+        <><dt>Leader</dt><dd><button type="button" className="link" data-testid="text-leader-remove" onClick={() => void execute('element.update', { ids: [node.id], attrs: { leader: null } })}>remove</button></dd>
+        {/* How it ends (forum topic 560, decision 3870): its own over its text style's; empty, as the style says. */}
+        <dt title="How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)">Leader end</dt>
+        <dd><select className="cell" data-field="leaderEnd" value={leaderEndAttr(String(node.props.leaderEnd ?? '')) ?? ''}
+          onChange={(e) => void execute('element.update', { ids: selectionWith(node, (n) => n.type === 'IfcAnnotation' && hasLeader(n.props)), attrs: { leaderEnd: leaderEndAttr(e.target.value) } })}>
+          <option value="">as the style</option>
+          {LEADER_ENDS.map((x) => <option key={x} value={x}>{LEADER_END_LABELS[x]}</option>)}
+        </select></dd></>
       )}
     </dl>
   );

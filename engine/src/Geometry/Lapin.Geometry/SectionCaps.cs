@@ -54,6 +54,42 @@ public static class SectionCaps
     /// </summary>
     public static (TriMesh[] Meshes, List<CapFace>[] Faces) MakeWithFaces(IReadOnlyList<Solid> solids, IReadOnlyList<ClipPlane> planes, IReadOnlyList<string?>? keys = null, double lift = 0)
     {
+        var parts = Pieces(solids, planes, keys, lift);
+        var n = solids.Count;
+        var result = new TriMesh[n];
+        var faces = new List<CapFace>[n];
+        for (var s = 0; s < n; s++)
+        {
+            result[s] = parts[s].Count == 0 ? TriMesh.Empty : Mesh(parts[s], lift);
+            faces[s] = [.. parts[s].Select(p => FaceOf(p, lift))];
+        }
+        return (result, faces);
+    }
+
+    /// <summary>
+    /// As <see cref="MakeWithFaces"/>, each solid's caps split into groups by their faces' outward normals
+    /// (<paramref name="groupOf"/>), a mesh and its faces each, by group: a level cap is drawn as a plan's cut and an
+    /// upright one as a section's (GitHub issue #244), one solid cut by both taking each in its own look.
+    /// </summary>
+    public static List<(int Group, TriMesh Mesh, List<CapFace> Faces)>[] MakeGrouped(IReadOnlyList<Solid> solids, IReadOnlyList<ClipPlane> planes, Func<Vec3, int> groupOf,
+        IReadOnlyList<string?>? keys = null, double lift = 0)
+    {
+        var parts = Pieces(solids, planes, keys, lift);
+        var o = new List<(int, TriMesh, List<CapFace>)>[solids.Count];
+        for (var s = 0; s < solids.Count; s++)
+            o[s] = [.. parts[s].GroupBy(p => groupOf(-p.Plane.N)).OrderBy(g => g.Key).Select(g => (g.Key, Mesh([.. g], lift), g.Select(p => FaceOf(p, lift)).ToList()))];
+        return o;
+    }
+
+    static CapFace FaceOf(Piece piece, double lift)
+    {
+        var f = piece.Plane;
+        return new CapFace(f.O + f.N * lift, f.U, f.V, -f.N, [.. piece.Loops]);
+    }
+
+    /// <summary>Each solid's cap pieces: one a plane crossing it, its loops inside what all the planes keep.</summary>
+    static List<Piece>[] Pieces(IReadOnlyList<Solid> solids, IReadOnlyList<ClipPlane> planes, IReadOnlyList<string?>? keys, double lift)
+    {
         var n = solids.Count;
         var parts = new List<Piece>[n];
         for (var s = 0; s < n; s++) parts[s] = [];
@@ -98,20 +134,7 @@ public static class SectionCaps
             }
             foreach (var (s, loops) in outlines) parts[s].Add(new Piece(plane, loops, Edges(s, loops, outlines, keys)));
         }
-
-        var result = new TriMesh[n];
-        var faces = new List<CapFace>[n];
-        for (var s = 0; s < n; s++)
-        {
-            result[s] = parts[s].Count == 0 ? TriMesh.Empty : Mesh(parts[s], lift);
-            faces[s] = [];
-            foreach (var piece in parts[s])
-            {
-                var f = piece.Plane;
-                faces[s].Add(new CapFace(f.O + f.N * lift, f.U, f.V, -f.N, [.. piece.Loops]));
-            }
-        }
-        return (result, faces);
+        return parts;
     }
 
     /// <summary>A cutting plane's own axes: its origin (the point nearest the world's), U and V in it, N its kept side's normal.</summary>

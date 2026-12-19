@@ -35,6 +35,7 @@ import { cornerStep, wallCorners } from '../../viewport/wallCorners';
 import { endAngleGrips, endJoined } from './wallEndAngle';
 import { askLength } from '../../shell/AskBox';
 import { WallLayers } from './WallLayers';
+import { ARCHITECTURE_PROPERTIES, WALL_PROPERTIES } from './wallRows';
 import { asStructural } from './structuralTools';
 import { mirrorLine, wallGhost } from './wallLine';
 import { newWallSection } from './newWallSection';
@@ -58,6 +59,11 @@ import { roofSlopeGrips } from './roofEdges';
 import { roofOpeningGrips, roofOpeningRefs } from './roofOpeningGrips';
 import { DownpipeSection, downpipe, downpipeGrips } from './Downpipe';
 import { railing, railingGrips, railingRefs } from './Railing';
+import { registerContinuable, withContinue } from '../../viewport/cad/continuePath';
+
+/** A railing's line in plan, for Continue path (forum topic 421, item 7). */
+const railingLine = (n: NodeDto) => ((n.props.points as unknown[] | undefined) ?? []).filter((p): p is number[] => Array.isArray(p) && p.length >= 2).map((p) => ({ x: Number(p[0]), y: Number(p[1]) }));
+registerContinuable((n) => (n.type === 'LapinRailing' ? railingLine(n) : null));
 import { BALCONY, BalconySection, balcony, balconyConfigurator, balconyGrips, balconyOutline, balconySchedule, galleryEdge, stackBalconies, styleOf } from './Balconies';
 import { StairSection, type StairNumbers } from './StairSection';
 import { UnderStairDialog, openUnderStair } from './UnderStairDialog';
@@ -1084,6 +1090,9 @@ const architecture: LapinModule = {
   sharedGroups: { structuralBuild: { label: 'Walls and floors', tools: [asStructural(wall, 'structure.wall', 'Structural wall'), asStructural(slab, 'structure.floor', 'Structural floor')] } },
   legacyTools: [curvedWall, roomDividerArc, mitre, butt, swap, trimTool, extendTool, ...openingAliases, editStairSketchTool],
   hotbar: [wall, door, window_, slab, roof],
+  // The wall's panel built from descriptor files (forum topic 571): props/properties.json says what each property is, props/wall.json where it goes.
+  propertyRegistry: ARCHITECTURE_PROPERTIES,
+  propertyLayouts: [WALL_PROPERTIES],
   propertySections: [
     { id: 'wall', label: 'Wall', classes: ['IfcWall'], component: WallLayers },
     { id: 'originalSolids', label: 'Made from solids', classes: ['IfcWall'], shows: hidesSolids, component: OriginalSolidsSection },
@@ -1122,7 +1131,7 @@ const architecture: LapinModule = {
   subSelectionPick: { IfcStair: railingPick },
   dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, closures: ClosuresDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, curtainSystems: CurtainSystemDialog, roomColors: RoomColorsDialog, areaSchemes: AreaSchemesDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog, slabEdgeFinish: SlabEdgeFinishDialog, exportEnergy: EnergyExportDialog, egress: EgressDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
-  grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, [CURTAIN_SYSTEM]: contourGrips('architecture.updateCurtainSystem'), IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: ceilingGrips, IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: railingGrips, LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
+  grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, [CURTAIN_SYSTEM]: contourGrips('architecture.updateCurtainSystem'), IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: ceilingGrips, IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: (n: NodeDto, view?: GripView) => withContinue(railingGrips(n), n.id, railingLine(n), view), LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {
       const { nodes, relations } = useSession.getState();
       const kinds = (useSession.getState().info?.catalogs['architecture.gateKinds'] ?? []) as unknown as Parameters<typeof overallOf>[1];

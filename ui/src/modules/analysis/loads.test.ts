@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { factorSetOptions } from './loads';
+import { caseCategoryKeys, factorSetOptions } from './loads';
 import { addCombinationArgs, boundedOrNull, factorsPayload, factorTexts, groupCombinations, isUltimate, areaLoadArgs, combinationName, formatFactor, formatKn, imposedArgs, lineLoadArgs, parsePositive, pointLoadArgs, psiFrom, regionArgs, regionSummary, snowArgs, windArgs } from './loads';
 
 describe('structural load helpers', () => {
@@ -86,6 +86,19 @@ describe('the sets of factors offered (N1)', () => {
     ]);
     // A pack that changed Lapin's set: its own label, not translated.
     expect(factorSetOptions({ en: set('EN, our values', false) })[0]).toEqual({ key: 'en', label: 'EN, our values', ours: false });
+  });
+  it('offers Spain\'s set beside en and cr0 (issue #120)', () => {
+    const o = factorSetOptions({ es: set('CTE DB SE (Spain)', true), en: set('EN', true), cr0: set('CR 0-2012', true) });
+    expect(o.map((x) => x.key)).toEqual(['cr0', 'en', 'es']);
+    expect(o[2]).toEqual({ key: 'es', label: 'CTE DB SE (Spain)', ours: true });
+  });
+});
+
+describe('the category a load case can take', () => {
+  it('is earth or water pressure for a permanent case, a category of use, snow or wind for a variable one, none for the rest', () => {
+    expect(caseCategoryKeys('PERMANENT_G', ['A', 'B'])).toEqual(['', 'earth', 'water']);
+    expect(caseCategoryKeys('VARIABLE_Q', ['A', 'B'])).toEqual(['', 'A', 'B', 'snow', 'wind']);
+    expect(caseCategoryKeys('EXTRAORDINARY_A', ['A', 'B'])).toEqual(['']);
   });
 });
 
