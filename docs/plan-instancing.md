@@ -1263,7 +1263,7 @@ half-float target with its mipmaps, every frame while glass is in view): a lower
 the pass skipped for glass far off, is the next gain there; the single shadow map (Diagram) is still fitted again on moving
 frames at the close pose (about 145 draws); the state look's total work is the same as before, only spread.
 
-## Large curved models: what a build works out again, kept (decision 3956, 19.12.2026)
+## Large curved models: what a build works out again, kept (decision 3957, 19.12.2026)
 
 The Hagia Sophia massing (62 elements, 274,000 triangles, Studio solids of up to 77,000) took 137 s to build and 10–12 s for a
 snapshot, an open or a column moved: the seams tried every face against every neighbour's face, each script read rebuilt the

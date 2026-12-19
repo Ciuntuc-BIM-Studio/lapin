@@ -1,4 +1,4 @@
-# Large curved models: what a build works out again, kept (decision 3956, 19.12.2026)
+# Large curved models: what a build works out again, kept (decision 3957, 19.12.2026)
 
 Found while modelling Hagia Sophia with a notebook (`python/examples/hagia_sophia.py` on `feat/example-hagia-sophia`): 62
 elements, Studio solids among them of 16,000 to 77,000 triangles (the dome revolved, the semi-domes, the conches, pendentives
