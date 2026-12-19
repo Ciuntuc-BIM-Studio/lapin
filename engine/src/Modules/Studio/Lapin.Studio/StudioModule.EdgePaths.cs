@@ -43,7 +43,7 @@ public sealed partial class StudioModule
         });
     }
 
-    static JsonArray V(Vec3 p) => [Math.Round(p.X, 9), Math.Round(p.Y, 9), Math.Round(p.Z, 9)];
+    static JsonArray V(Vec3 p) => new(Math.Round(p.X, 9), Math.Round(p.Y, 9), Math.Round(p.Z, 9));
 
     /// <summary>An element's bodies as built now (after the command's changes so far), or null.</summary>
     static List<Solid>? BodiesNow(IModelView m, IServices? services, Entity e)
