@@ -19,6 +19,9 @@ export const LANGUAGES = [
   { id: 'it', name: 'Italiano' },
   { id: 'pl', name: 'Polski' },
   { id: 'pt', name: 'Português' },
+  { id: 'lo', name: 'ພາສາລາວ' },
+  { id: 'sv', name: 'Svenska' },
+  { id: 'el', name: 'Ελληνικά' },
 ];
 
 export const LANGS = LANGUAGES.map((l) => l.id);

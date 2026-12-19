@@ -18,8 +18,8 @@ import { formatLevel, useStandards } from '../../engine/unitsStore';
 interface Edge { level: string; offset: number }
 interface RangeDto { cutHeight: number; range: { top: Edge; bottom: Edge; depth: Edge }; custom: boolean; problems: string[]; resolved: { cut: number; top: number | null; bottom: number | null; depth: number | null } }
 
-const LEVELS: [string, string][] = [['self', 'this level'], ['above', 'the level above'], ['below', 'the level below'], ['unlimited', 'unlimited']];
-const PROBLEMS: Record<string, string> = {
+export const RANGE_LEVELS: [string, string][] = [['self', 'this level'], ['above', 'the level above'], ['below', 'the level below'], ['unlimited', 'unlimited']];
+export const RANGE_PROBLEMS: Record<string, string> = {
   topBelowCut: 'Top is below the cut plane.',
   bottomAboveCut: 'Bottom is above the cut plane.',
   depthAboveBottom: 'View depth is above Bottom.',
@@ -50,7 +50,7 @@ export function ViewRangeDialog() {
   const row = (edge: 'top' | 'bottom' | 'depth', label: string, at: number | null) => (
     <tr key={edge}>
       <td>{label}</td>
-      <td><select value={r.range[edge].level} onChange={(e) => set(edge, { level: e.target.value })}>{LEVELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+      <td><select value={r.range[edge].level} onChange={(e) => set(edge, { level: e.target.value })}>{RANGE_LEVELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
       <td><LengthField metres={r.range[edge].offset} readOnly={r.range[edge].level === 'unlimited'} onCommit={(m) => { if (m != null) set(edge, { offset: m }); }} /></td>
       <td className="muted small">{fmt(at)}</td>
     </tr>
@@ -73,7 +73,7 @@ export function ViewRangeDialog() {
               {row('depth', 'View depth', r.resolved.depth)}
             </tbody>
           </table>
-          {r.problems.length > 0 && <ul className="error-text">{r.problems.map((p) => <li key={p}>{PROBLEMS[p] ?? p}</li>)}</ul>}
+          {r.problems.length > 0 && <ul className="error-text">{r.problems.map((p) => <li key={p}>{RANGE_PROBLEMS[p] ?? p}</li>)}</ul>}
           {error && <p className="error-text" role="alert">{error}</p>}
           <label className="field-line"><span className="eyebrow">Seen from</span>
             <select value={nodes.get(id)?.props.look === 'up' ? 'up' : 'down'} onChange={(e) => void execute('view.setRange', { id, look: e.target.value })}>

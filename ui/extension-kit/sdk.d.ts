@@ -1,4 +1,4 @@
-/** The types of `@lapin/sdk` v1 (1.5) for a plug-in's TypeScript (the object is ui/src/platform/sdk.ts's `sdk`). */
+/** The types of `@lapin/sdk` v1 (1.6) for a plug-in's TypeScript (the object is ui/src/platform/sdk.ts's `sdk`). */
 declare module '@lapin/sdk' {
   type Sdk = import('../src/platform/sdk').LapinSdk;
   export type ModuleExports = import('../src/platform/sdk').ModuleExports;

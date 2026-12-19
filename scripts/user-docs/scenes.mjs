@@ -5045,6 +5045,52 @@ export const scenes = [
     },
   },
   {
+    // Align in 3D (forum topic 421, item 4; decisions 4040–4041): AL with the 3D view active takes faces. A wall's north face is the
+    // reference, a second wall's north face comes flush onto it (in plan); then a slab's top comes level with another slab's top (up).
+    id: 'align-3d',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      const storey = await t.storey();
+      const typeId = (await t.cmd('architecture.createWallType', { name: 'Brick 300', layers: [{ material: 'Brick', thickness: 0.3, core: true }] })).id;
+      const w1 = await t.cmd('architecture.addWall', { storeyId: storey, typeId, x1: 0, y1: 0, x2: 4, y2: 0 });
+      const w2 = await t.cmd('architecture.addWall', { storeyId: storey, typeId, x1: 5, y1: 2, x2: 8, y2: 2 });
+      const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+      const sa = await t.cmd('architecture.addSlab', { storeyId: storey, points: rect(0, 3.5, 4, 6.5), offset: 0 });
+      const sb = await t.cmd('architecture.addSlab', { storeyId: storey, points: rect(5, 3.5, 8, 6.5), offset: -0.6 });
+      await t.ui({ view: '3d', keyPlan: false, selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 4, y: 3, z: 0.5 }, azimuth: -Math.PI * 0.62, pitch: -0.45, distance: 20 }, false));
+      await t.wait(1500);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const hover = async (p) => { const a = await screen(p); t.expect(!!a, `the point ${JSON.stringify(p)} is on the screen`); await page.mouse.move(a.x, a.y, { steps: 6 }); await t.wait(700); return a; };
+      const click = async (p) => { const a = await hover(p); await page.mouse.click(a.x, a.y); await t.wait(900); };
+      const node = async (id) => (await t.nodes()).find((n) => n.id === id);
+      await t.tool('modify.align');
+      t.expect(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'modify.align3d', 'AL in the 3D view starts Align on faces');
+      t.expect(await page.locator('[data-testid=align-bar]').count() === 1, 'the bar shows Align\'s options');
+      // The reference: the first wall's north face (y = 0.15); then the second wall's north face (y = 2.15), lit under the pointer.
+      await click({ x: 2, y: 0.15, z: 1.5 });
+      await t.until(async () => (await page.locator('[data-align3d=reference]').count()) === 1, 'the reference face stays drawn');
+      await hover({ x: 6.5, y: 2.15, z: 1.5 });
+      await t.shot('align-3d', { of: '[data-testid=view3d]', pad: 0 });
+      const a = await screen({ x: 6.5, y: 2.15, z: 1.5 });
+      await page.mouse.click(a.x, a.y);
+      await t.until(async () => Math.abs((await node(w2.id)).props.start[1]) < 1e-3, 'the second wall comes flush with the first: its axis on y = 0');
+      const n2 = await node(w2.id);
+      t.expect(Math.abs(n2.props.start[0] - 5) < 1e-6 && Math.abs(n2.props.end[1]) < 1e-3, 'only square to the face: along it, nothing moved');
+      // A slab's top level with the other's: the lower slab rises 0.60.
+      await click({ x: 2, y: 5, z: 0 });
+      await click({ x: 6.5, y: 5, z: -0.6 });
+      await t.until(async () => Math.abs(Number((await node(sb.id)).props.offset ?? 0)) < 1e-3, 'the lower slab rises to the other\'s top');
+      t.expect(Math.abs(Number((await node(sa.id)).props.offset ?? 0)) < 1e-6 && Math.abs((await node(w1.id)).props.start[1]) < 1e-6, 'the references stay where they were');
+      await page.keyboard.press('Escape');
+      await t.wait(600);
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
     // The arrow keys nudge the selection (forum topic 212): a step that follows the zoom, ten times as far with Shift, along the UCS's axes when one is set.
     id: 'nudge',
     touches: ['architecture', 'core'],
@@ -13537,6 +13583,52 @@ export const scenes = [
       const mark = d.marks.find((m) => m.id === callout.id);
       t.expect(mark?.data?.label === '1 / A-501', 'the callout\'s head reads 1 / A-501');
       await t.shot('callout', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
+    // Forum topics 414 and 253 (decision 1661): View → Plan region (PR) drawn round a mezzanine, its cut height set to 2 m in
+    // Properties; the mezzanine's walls (1.5 to 2.5 m) cut inside the region, the rest of the plan at its own 1.2 m.
+    id: 'views-plan-region',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      for (const [x1, y1, x2, y2] of [[0, 0, 10, 0], [10, 0, 10, 6], [10, 6, 0, 6], [0, 6, 0, 0], [6, 0, 6, 6]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      // The mezzanine's walls, over the plan's cut.
+      const mezzanine = [];
+      for (const [x1, y1, x2, y2] of [[7, 2, 9.5, 2], [7, 2, 7, 5.5]]) mezzanine.push((await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2, baseOffset: 1.5, height: 1.0, join: false })).id);
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      await t.tool('view.planRegion');
+      await t.page.locator('[data-testid=command-line] [data-testid=outline-shape] [data-shape=rectangle]').click();
+      for (const [px, py] of [[6.4, 0.4], [9.6, 5.6]]) {
+        const [x, y] = await t.planPoint(px, py);
+        await t.page.mouse.click(x, y);
+        await t.wait(300);
+      }
+      await t.until(async () => (await t.nodes()).some((n) => n.props.predefinedType === 'PLANREGION'), 'the plan region is made');
+      const region = (await t.nodes()).find((n) => n.props.predefinedType === 'PLANREGION');
+      await t.page.locator('[data-testid=command-line] [data-testid=outline-shape] [data-shape=polygon]').click();
+      await t.keys('Escape');
+      await t.ui({ tool: null, selection: region.id, selected: [region.id] });
+      await t.until(async () => (await t.page.locator('[data-testid=plan-region-section]').count()) > 0, 'Properties shows the region\'s range');
+      // Its range is the region's view data: under 2D / View.
+      const tab = await t.page.locator('[data-testid=plan-region-section]').first().evaluate((e) => e.closest('[data-props-tab]')?.getAttribute('data-props-tab') ?? 'model');
+      t.expect(tab === 'view', `the region's range is under 2D / View (${tab})`);
+      await t.page.locator('[data-testid=props-tab-view]').click();
+      const cut = t.page.locator('[data-field=plan-region-cut]');
+      await cut.fill('2000');
+      await cut.press('Enter');
+      await t.until(async () => Math.abs(((await t.nodes()).find((n) => n.id === region.id)?.props.cutHeight ?? 0) - 2) < 1e-9, 'the region is cut at 2 m');
+      const info = await t.call('doc.query', { name: 'view.planRegion', args: { id: region.id } });
+      t.expect(Math.abs(info.resolved.cut - 2) < 1e-9 && info.problems.length === 0, 'the region\'s range resolves at 2 m with no problem');
+      const d = await t.call('doc.query', { name: 'view.drawing', args: { id: `plan:${s}` } });
+      t.expect(d.marks.some((m) => m.id === region.id), 'the region\'s outline is drawn on the plan');
+      t.expect(mezzanine.every((id) => d.marks.some((m) => m.id === id)), 'the mezzanine\'s walls are drawn in the region');
+      await t.page.locator('[data-testid=props-tab-model]').click();
+      await t.wait(800);
+      await t.shot('plan-region', { of: '[data-testid=plan]', pad: 0 });
     },
   },
   {
@@ -24958,7 +25050,17 @@ export const scenes = [
       const table = page.locator('[data-testid=part-params]');
       await table.waitFor({ timeout: 10_000 });
       await t.until(async () => (await table.locator('[data-part-param-row]').count()) === 6, 'Parameters lists the six parameters');
-      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 17, 'the bar has seventeen tools (the four panel tools and Panel grain last)');
+      const editorBar = page.locator('[data-testid=parts-editor-bar]');
+      for (const id of ['sketch', 'extrude', 'sweep', 'free', 'panelVertical']) t.expect((await editorBar.locator(`[data-part-tool=${id}]`).count()) === 1, `the bar has its ${id} tool`);
+      // The sculptural & CNC group, last (docs/plan-parts-sculptural.md): Braid, Carve, Relief, Deform, Flow, Trace and CNC.
+      const sculpt = ['braid', 'carve', 'relief', 'deform', 'flow', 'trace', 'cnc'];
+      for (const id of sculpt) t.expect((await editorBar.locator(`[data-part-tool=${id}]`).count()) === 1, `the bar has its ${id} tool`);
+      t.expect((await editorBar.locator('[data-part-tool]').count()) === 17 + sculpt.length, 'the bar has the seventeen tools and the seven sculptural ones');
+      // CNC opens its panel with the 3-axis check, and Close puts it away.
+      await editorBar.locator('[data-part-tool=cnc]').click();
+      await page.locator('[data-testid=part-form-cnc]').waitFor({ timeout: 10_000 });
+      await page.locator('[data-testid=part-form-cnc] [data-testid=part-form-close]').click();
+      await t.until(async () => (await page.locator('[data-testid=part-form-cnc]').count()) === 0, 'Close puts the CNC panel away');
       // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
       await page.locator('[data-field=part-show-model]').click();
       await t.wait(600);

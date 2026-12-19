@@ -402,6 +402,10 @@ Un capăt liber poate fi tăiat oblic în plan în loc de drept, ca peretele să
 
 ![Fețele a doi pereți aliniate la o axă cu Aliniere multiplă](shots/wall-align.webp)
 
+**Alinierea în 3D.** Cu vederea 3D activă, **Modifică → Aliniază** (sau AL) aliniază fețe în loc de linii. Dai clic mai întâi pe fața de referință: o față a oricărui element, latura unui perete, fața de sus sau marginea unei plăci, latura unui stâlp, panta unui acoperiș. Fața de sub cursor se luminează înainte de clic, cu numele ei lângă cursor, iar referința rămâne desenată punctat. Apoi dai clic pe o față a elementului de mutat: acesta vine perpendicular pe referință până când cele două fețe stau în același plan, într-un singur pas de anulare. Două fețe verticale mută elementul în plan, ca Aliniază într-un plan, iar una care nu e paralelă cu referința este întâi rotită pe ea, în jurul punctului pe care ai dat clic. O față de sus sau de dedesubt mută elementul în sus sau în jos: fața de sus a unei plăci adusă la nivelul feței de sus a altei plăci ridică sau coboară placa. O față care nu stă verticală nu este rotită niciodată, ca nimic să nu se răstoarne: alege o față paralelă cu referința. O față curbă nu are un singur plan și este refuzată. **Aliniere multiplă** și **Blocat** sunt în bară ca într-un plan; <kbd>Esc</kbd> termină.
+
+![Fața unui perete aliniată în 3D pe fața altui perete: referința desenată punctat, fața de mutat luminată](shots/align-3d.webp)
+
 ### Alinierea și distribuirea selecției
 
 **Modifică → Aliniază și distribuie** (ARRANGE sau AD în linia de comandă) aliniază ce e selectat sau îl împrăștie la distanțe egale, ca programele de desen: pereți, stâlpi, mobilier, linii desenate, texte și etichete deopotrivă, fiecare după dreptunghiul care îl cuprinde în vedere. Selectează întâi elementele (sau alege-le când comanda le cere, apoi <kbd>Enter</kbd>), apoi alege din bara de comandă:

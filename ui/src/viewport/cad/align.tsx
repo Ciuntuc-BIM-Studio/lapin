@@ -18,6 +18,9 @@ import { referenceArc } from '../wallReference';
 import { xy } from '../../platform/vec';
 import { nearestLine, type Line, type Shape } from './shapes';
 import { cadHost, cadLog, ctrlWasHeld, frameArg, registerCommand, submit, useCad, type Step } from './session';
+import { useUi } from '../../app/store';
+import { sketchPlaneOpen } from '../sketch/sketch3d';
+import { ALIGN3D_TOOL } from './align3dModel';
 
 export { nearestLine, segmentsOf, type Line } from './shapes';
 
@@ -107,7 +110,9 @@ const keys = (back: () => Step): Record<string, () => Step> => {
 };
 const flags = () => `[Multiple: ${onOff(useAlign.getState().multiple)} / Lock: ${onOff(useAlign.getState().lock)}]`;
 
-export function alignCommand(): Step {
+export function alignCommand(): Step | null {
+  // In the 3D view (no sketch's work plane open), faces instead of lines: the 3D tool (align3d.tsx, forum topic 421, decision 4041).
+  if (useUi.getState().view === '3d' && !sketchPlaneOpen()) { useUi.setState({ tool: ALIGN3D_TOOL }); return null; }
   const reference = (): Step => ({
     prompt: `Align: pick the reference line (a face, an axis, a grid axis, an edge, a drafted line) ${flags()}`, want: 'pick',
     hint: 'Align: click the reference line (a wall\'s face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels',

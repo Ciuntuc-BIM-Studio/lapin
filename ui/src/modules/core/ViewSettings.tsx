@@ -229,6 +229,12 @@ function ViewSettingsEditor({ view }: { view: NodeDto }) {
             </dd>
             <dt>Cut plane and depth</dt>
             <dd><button type="button" className="btn small" onClick={() => useUi.setState({ dialog: 'viewRange' })}>View range…</button></dd>
+            {nodes.get(view.id) && (
+              <>
+                <dt title="The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only">Print plan regions</dt>
+                <dd><input type="checkbox" data-testid="view-print-plan-regions" checked={view.props.printPlanRegions === true} onChange={(e) => void execute('element.update', { id: view.id, attrs: { printPlanRegions: e.target.checked ? true : null } })} /></dd>
+              </>
+            )}
             <dt title="Another level's plan drawn under this one on screen, faded, never picked but snapped to; it does not print">Reference level</dt>
             <dd>
               <select value={typeof view.props.underlay === 'string' ? view.props.underlay : ''} onChange={(e) => void execute('view.setUnderlay', { id: view.id, storeyId: e.target.value || null })}>

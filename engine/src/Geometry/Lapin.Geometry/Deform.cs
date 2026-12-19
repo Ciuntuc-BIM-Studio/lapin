@@ -10,6 +10,7 @@ public static class Deform
     /// <summary>
     /// Subdivide a solid's triangles so no edge exceeds <paramref name="maxEdge"/> (metres),
     /// using shared edge-midpoint splitting (no T-junctions, watertightness preserved).
+    /// <paramref name="maxTriangles"/> is a soft budget: it is checked before each pass, and one pass may quadruple the count.
     /// </summary>
     public static Solid Subdivide(Solid solid, double maxEdge, int maxPasses = 5, int maxTriangles = 80_000)
     {
@@ -189,7 +190,11 @@ public static class Deform
         scaleX = Math.Max(0.01, scaleX);
         scaleY = Math.Max(0.01, scaleY);
         var sub = Subdivide(solid, MaxEdgeFor(solid, 45, maxEdge));
-        var (u, v, w) = Basis(axisDir);
+        // Scale X goes along the world X (Y when the axis runs along X), scale Y square to it: the names the controls give.
+        var w = axisDir.Normalized();
+        var seed = Math.Abs(w.X) < 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
+        var u = (seed - w * Vec3.Dot(seed, w)).Normalized();
+        var v = Vec3.Cross(w, u).Normalized();
 
         double minW = double.PositiveInfinity, maxW = double.NegativeInfinity;
         double minU = double.PositiveInfinity, maxU = double.NegativeInfinity;

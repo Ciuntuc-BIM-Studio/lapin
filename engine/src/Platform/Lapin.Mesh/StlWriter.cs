@@ -11,11 +11,14 @@ namespace Lapin.Mesh;
 /// </summary>
 public static class StlWriter
 {
-    const float MetresToMm = 1000f;
-
     /// <summary>Export a <see cref="MeshScene"/> as a single binary STL file (millimetres, Z-up).</summary>
     public static byte[] Write(MeshScene scene)
     {
+        // A survey-origin export keeps positions relative to the survey point; the root adds the real coordinates back.
+        var (rx, ry, rz) = scene.RootOffset;
+        float X(float v) => (float)((v + rx) * 1000.0);
+        float Y(float v) => (float)((v + ry) * 1000.0);
+        float Z(float v) => (float)((v + rz) * 1000.0);
         var tris = new List<(float Ax, float Ay, float Az, float Bx, float By, float Bz, float Cx, float Cy, float Cz)>();
         foreach (var g in scene.Groups)
             foreach (var e in g.Elements.SelectMany(x => x.Flatten()))
@@ -30,9 +33,9 @@ public static class StlWriter
                         var ic = idx[t + 2] * 3;
                         if (ia + 2 >= pos.Length || ib + 2 >= pos.Length || ic + 2 >= pos.Length) continue;
                         tris.Add((
-                            pos[ia] * MetresToMm, pos[ia + 1] * MetresToMm, pos[ia + 2] * MetresToMm,
-                            pos[ib] * MetresToMm, pos[ib + 1] * MetresToMm, pos[ib + 2] * MetresToMm,
-                            pos[ic] * MetresToMm, pos[ic + 1] * MetresToMm, pos[ic + 2] * MetresToMm));
+                            X(pos[ia]), Y(pos[ia + 1]), Z(pos[ia + 2]),
+                            X(pos[ib]), Y(pos[ib + 1]), Z(pos[ib + 2]),
+                            X(pos[ic]), Y(pos[ic + 1]), Z(pos[ic + 2])));
                     }
                 }
         return Encode($"Lapin binary STL (mm, Z-up): {scene.Project}", tris);
@@ -45,13 +48,7 @@ public static class StlWriter
     public static byte[] FromSolids(IEnumerable<Solid> solids, string origin = "corner", string header = "Lapin CNC binary STL (mm, Z-up)")
     {
         var list = solids as IReadOnlyList<Solid> ?? solids.ToList();
-        var shift = Vec3.Zero;
-        if (origin is "corner" or "centre" && Measure.Bounds(list) is { } bounds)
-        {
-            shift = origin == "centre"
-                ? new Vec3(-0.5 * (bounds.Min.X + bounds.Max.X), -0.5 * (bounds.Min.Y + bounds.Max.Y), -bounds.Min.Z)
-                : new Vec3(-bounds.Min.X, -bounds.Min.Y, -bounds.Min.Z);
-        }
+        var shift = CncCheck.OriginShift(list, origin);
 
         var tris = new List<(float Ax, float Ay, float Az, float Bx, float By, float Bz, float Cx, float Cy, float Cz)>();
         foreach (var s in list)
