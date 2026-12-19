@@ -27,7 +27,8 @@ import { Marked } from 'marked';
 import { LANGS, LANGUAGES } from './languages.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const slugify = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Letters of any script stay (Greek, Lao…), so a heading in them has an id of its own; accents are stripped and Latin ids are as before.
+const slugify = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/<[^>]+>/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').replace(/^-|-$/g, '');
 
 /** A WebP's size in pixels (lossy, lossless or extended), for the page to keep its place before the picture loads. */
 function webpSize(file) {
