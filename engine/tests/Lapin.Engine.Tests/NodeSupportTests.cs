@@ -629,6 +629,11 @@ public class NodeSupportTests
         var custom = Assert.Single(conditions, l => l.Contains("IFCLINEARSTIFFNESSMEASURE", StringComparison.Ordinal));
         Assert.Contains("'custom',IFCBOOLEAN(.T.),IFCBOOLEAN(.T.),IFCLINEARSTIFFNESSMEASURE(2000000.),IFCBOOLEAN(.F.),IFCROTATIONALSTIFFNESSMEASURE(500000.),IFCBOOLEAN(.F.)", custom);
         Assert.Contains(conditions, l => l.Contains("'pinned',IFCBOOLEAN(.T.),IFCBOOLEAN(.T.),IFCBOOLEAN(.T.),IFCBOOLEAN(.F.),IFCBOOLEAN(.F.),IFCBOOLEAN(.F.)", StringComparison.Ordinal));
+        // The file says the stiffnesses' units: N/m and N·m/rad in its unit assignment.
+        Assert.Contains(lines, l => l.Contains("IFCDERIVEDUNIT(", StringComparison.Ordinal) && l.Contains(".LINEARSTIFFNESSUNIT.", StringComparison.Ordinal));
+        var rotational = Assert.Single(lines, l => l.Contains("IFCDERIVEDUNIT(", StringComparison.Ordinal) && l.Contains(".ROTATIONALSTIFFNESSUNIT.", StringComparison.Ordinal));
+        var unitAssignment = Assert.Single(lines, l => l.Contains("IFCUNITASSIGNMENT(", StringComparison.Ordinal));
+        Assert.Matches($"{rotational[..rotational.IndexOf('=', StringComparison.Ordinal)]}(?![0-9])", unitAssignment[(unitAssignment.IndexOf('=') + 1)..]);
         // Compression only, which an IfcBoundaryNodeCondition cannot say, rides in the support's Lapin_Intent; the pinned one has none to write.
         string IdOf(string line) => line[..line.IndexOf('=', StringComparison.Ordinal)];
         bool Refers(string line, string id) => System.Text.RegularExpressions.Regex.IsMatch(line[(line.IndexOf('=', StringComparison.Ordinal) + 1)..], $"{id}(?![0-9])");

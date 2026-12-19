@@ -1204,9 +1204,25 @@ public sealed class AnalyticalModel
             }
         }
         // A slab on the ground keeps its Winkler bed under a placed support.
+        return OnWinklerSlab(m).Contains(n);
+    }
+
+    HashSet<ANode>? _onWinklerSlab;
+
+    /// <summary>The nodes of the slabs on Winkler's bed, found once (Bears is asked for every node and every bar end: no search of every shell each time).</summary>
+    HashSet<ANode> OnWinklerSlab(IModelView m)
+    {
+        if (_onWinklerSlab != null) return _onWinklerSlab;
+        var bedded = new Dictionary<string, bool>();
+        var set = new HashSet<ANode>();
         foreach (var s in Shells)
-            if (s.Source.Kind == "slab" && s.Nodes.Contains(n) && SupportStiffness(m.Get(s.Source.SourceId)) is { Winkler: > 0 }) return true;
-        return false;
+        {
+            if (s.Source.Kind != "slab") continue;
+            if (!bedded.TryGetValue(s.Source.SourceId, out var on))
+                bedded[s.Source.SourceId] = on = SupportStiffness(m.Get(s.Source.SourceId)) is { Winkler: > 0 };
+            if (on) set.UnionWith(s.Nodes);
+        }
+        return _onWinklerSlab = set;
     }
 
     static (double? Winkler, bool Springs)? SupportStiffness(Entity? e)

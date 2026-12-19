@@ -272,7 +272,7 @@ public static partial class IfcExport
         readonly IReadOnlyList<IIfcExportKind> exportKinds = s.Catalog.All<IIfcExportKind>();
         readonly HashSet<string> privateKeys = [.. s.Catalog.All<IIfcExportFilter>().SelectMany(x => x.PrivateKeys)];
         Entity project = null!;
-        string model = "", body = "", axis = "", footprint = "", metre = "", siteRef = "", sitePlace = "";
+        string model = "", body = "", axis = "", footprint = "", metre = "", radian = "", siteRef = "", sitePlace = "";
         readonly Dictionary<string, string> storeyRef = [], storeyPlace = [], refIdOf = [];
         readonly Dictionary<string, (string Place, double Z0)> placeOf = [];
         string buildingRef = "", projectRef = "";
@@ -826,14 +826,11 @@ public static partial class IfcExport
             body = f.Add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", S("Body"), S("Model"), Derived, Derived, Derived, Derived, model, Null, E("MODEL_VIEW"), Null);
             axis = f.Add("IFCGEOMETRICREPRESENTATIONSUBCONTEXT", S("Axis"), S("Model"), Derived, Derived, Derived, Derived, model, Null, E("GRAPH_VIEW"), Null);
             metre = f.Add("IFCSIUNIT", Derived, E("LENGTHUNIT"), Null, E("METRE"));
-            var unitList = new List<string>
-            {
-                metre,
-                f.Add("IFCSIUNIT", Derived, E("AREAUNIT"), Null, E("SQUARE_METRE")),
-                f.Add("IFCSIUNIT", Derived, E("VOLUMEUNIT"), Null, E("CUBIC_METRE")),
-                f.Add("IFCSIUNIT", Derived, E("PLANEANGLEUNIT"), Null, E("RADIAN")),
-            };
-            // The structural analysis view's forces: N, N/m and N/m² (docs/plan-fem.md §8.7), only when it is written.
+            var area = f.Add("IFCSIUNIT", Derived, E("AREAUNIT"), Null, E("SQUARE_METRE"));
+            var volume = f.Add("IFCSIUNIT", Derived, E("VOLUMEUNIT"), Null, E("CUBIC_METRE"));
+            radian = f.Add("IFCSIUNIT", Derived, E("PLANEANGLEUNIT"), Null, E("RADIAN"));
+            var unitList = new List<string> { metre, area, volume, radian };
+            // The structural analysis view's forces and stiffnesses: N, N/m, N/m², N/m and N·m/rad (docs/plan-fem.md §8.7), only when it is written.
             if (o.Structural) unitList.AddRange(StructuralUnits());
             // The estimate's currency (docs/plan-4d5d.md, stage 6): the money its IfcCostValues are in.
             if (s.Catalog.All<IIfcControls>().SelectMany(c => c.CostSchedules(s.Reader)).Select(c => c.Currency).FirstOrDefault() is { Length: > 0 } currency)
