@@ -19767,10 +19767,10 @@ export const TH: Record<string, string> = {
   "Base cut": "การตัดที่ฐาน",
   "Top cut": "การตัดที่ยอด",
   "Towards": "ไปทาง",
-  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "เสาเอียงจากแนวดิ่งเท่าใด เป็นองศา (0 ถึง 60) จากจุดฐาน: เว้นว่างสำหรับเสาตั้งดิ่ง ความสูงยังคงเป็นแนวดิ่ง หน้าตัดตั้งฉากกับแกน",
-  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "ทิศทางในแปลนที่เสาเอียงไป เป็นองศาจากแกน x (0 ตะวันออก, 90 เหนือ) ไม่ว่าจะหมุนอย่างไร",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "เสาเอียงจากแนวดิ่งเท่าใด เป็นองศา (0 ถึง 60) จากจุดฐาน: เว้นว่างสำหรับเสาตั้งดิ่ง ความสูงยังคงเป็นแนวดิ่ง หน้าตัดตั้งฉากกับแกน.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "ทิศทางในแปลนที่เสาเอียงไป เป็นองศาจากแกน x (0 ตะวันออก, 90 เหนือ) ไม่ว่าจะหมุนอย่างไร.",
   "Plumb pieces within (°, section, elevation)": "ชิ้นที่ถือว่าดิ่งภายใน (°, รูปตัด, รูปด้าน)",
-  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "เสาในตำแหน่งของแต่ละวงกลม เส้นขอบ หรือเครื่องหมาย; ในรูปตัดหรือรูปด้าน แต่ละชิ้นที่ชันเป็นเสาที่ตั้งบนปลายล่างและเอียงตามชิ้นนั้น",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "เสาในตำแหน่งของแต่ละวงกลม เส้นขอบ หรือเครื่องหมาย; ในรูปตัดหรือรูปด้าน แต่ละชิ้นที่ชันเป็นเสาที่ตั้งบนปลายล่างและเอียงตามชิ้นนั้น.",
 };
 
 /** Phrases with a number or a name in them. */
