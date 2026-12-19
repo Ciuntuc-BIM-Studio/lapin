@@ -502,8 +502,10 @@ public static class MaterialGraphics
     /// </summary>
     /// <param name="alignDefault">The alignment of a hatch that neither the material nor its standard aligns: its project's
     /// (<c>MaterialHatchUpgrade.AlignDefault</c>); null: <see cref="HatchAlign.View"/>, as before decision 725.</param>
+    /// <param name="textureColour">The average colour of the material's own image when it has no colour of its own (GitHub issue #236;
+    /// <c>Materials.FillTextureColour</c>): its colour, and so a <c>"material"</c> fill, then; null leaves its colour as stored.</param>
     public static ResolvedMaterial Resolve(Entity? material, string kind = "section", string? name = null, bool paperSurfaces = false, double? scale = null, MaterialStandard? standard = null,
-        string? alignDefault = null)
+        string? alignDefault = null, string? textureColour = null)
     {
         name ??= material?.Name ?? "";
         standard ??= MaterialStandard.Lapin;
@@ -520,7 +522,7 @@ public static class MaterialGraphics
         if (std != null && own?.Hatch != null) std = std with { HatchScale = null, HatchAngle = null, HatchUnits = null };
         if (std != null && own?.BackgroundHatch?.Hatch != null) std = std with { BackgroundHatch = null };
         var g = Merge(std, own);
-        var color = material?.Str("color");
+        var color = textureColour ?? material?.Str("color");
         // "" is an explicit none; null is "not given" (nothing suggested either: no hatch).
         string? hatch = g?.Hatch is { Length: > 0 } h ? h.ToUpperInvariant() : null;
         // A fill only when asked: a colour, or "material" for the material's own (every material has a colour for 3D).

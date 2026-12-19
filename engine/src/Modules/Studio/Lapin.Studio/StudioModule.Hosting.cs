@@ -75,8 +75,12 @@ public sealed partial class StudioModule
 
     static JsonNode? Dissociate(ICommandContext ctx, JsonObject a)
     {
-        // catalogue returns: {planes: [id], moved, freed: [id], unlinked}
+        // catalogue returns: {planes: [id], moved, freed: [id], unlinked, paths: [id]}
         var m = ctx.Model;
+        // A sweep along edges of other elements lets go of them: its path a 3D path of its own (decision 3803).
+        var paths = new JsonArray();
+        foreach (var id in Args.Ids(a).Distinct())
+            if (m.Get(id) is { } s && Classes.Contains(s.Class) && LetGoOfEdges(ctx, s)) paths.Add((JsonNode)(string)ctx.Model.Get(id)!.Attrs["guide"]!);
         var g = Gather(m, Args.Ids(a));
         var made = new JsonArray();
         var moved = 0;
@@ -106,12 +110,14 @@ public sealed partial class StudioModule
         foreach (var plane in g.Planes)
             if (m.Get(plane.Id) is { } now && now.Attrs[PlaneHosts.HostKey] != null) { PlaneHosts.Host(ctx, now, null, false); freed.Add((JsonNode)plane.Id); }
         var unlinked = g.Linked.Count > 0 ? Pins.LockTo(ctx, g.Linked, null) : 0;
-        if (made.Count == 0 && freed.Count == 0 && unlinked == 0)
+        if (made.Count == 0 && freed.Count == 0 && unlinked == 0 && paths.Count == 0)
         {
             if (refused.Count > 0) throw new CommandException($"„{refused[0]}” is drawn on a plan, a section or an elevation: it is that view's drawing, with no plane to let go of.");
             throw new CommandException("Nothing selected is hosted: select shapes or solids drawn on a reference plane, a hosted plane, or an element linked to an axis or a plane.");
         }
-        return new JsonObject { ["planes"] = made, ["moved"] = moved, ["freed"] = freed, ["unlinked"] = unlinked };
+        var o = new JsonObject { ["planes"] = made, ["moved"] = moved, ["freed"] = freed, ["unlinked"] = unlinked };
+        if (paths.Count > 0) o["paths"] = paths;
+        return o;
     }
 
     /// <summary>A drafted shape put on another view, its shape given (null: as it is), its id and everything else kept.</summary>

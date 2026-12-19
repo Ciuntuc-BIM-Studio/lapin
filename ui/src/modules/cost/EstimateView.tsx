@@ -11,7 +11,7 @@ import { AlertTriangle, ChevronDown, ChevronRight, FileSpreadsheet, FileText, Li
 import { useUi } from '../../app/store';
 import { t } from '../../i18n';
 import { execute, query, useSession } from '../../engine/session';
-import { FORMS, exportPdf, exportXlsx, formOnSheet, linesHolding, inOther, money, parseRate, qty, EXCHANGE, PERCENT, type RateBounds, unpricedCount, useEstimate, useEstimateData, type FormDto, type LineDto, durationText, quantityDerived, spanText, TIME_UNITS, type TimeUnit } from './estimate';
+import { FORMS, spans, exportPdf, exportXlsx, formOnSheet, linesHolding, inOther, money, parseRate, qty, EXCHANGE, PERCENT, type RateBounds, unpricedCount, useEstimate, useEstimateData, type FormDto, type LineDto, durationText, quantityDerived, spanText, TIME_UNITS, type TimeUnit } from './estimate';
 
 /** A rate typed in the toolbar, sent when it is left or Enter is pressed. */
 function RateInput({ label, value, field, title, unit = '%', testId, bounds = PERCENT }: { label: string; value: number; field: string; title: string; unit?: string; testId: string; bounds?: RateBounds }) {
@@ -34,18 +34,6 @@ function Cell({ value, onCommit, num }: { value: string; onCommit: (v: string) =
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   return <input className={`estimate-cell${num ? ' num' : ''}`} value={text} onChange={(e) => setText(e.target.value)} onBlur={() => text !== value && onCommit(text)} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />;
-}
-
-/** A heading's or a total's label runs on over the empty text cells after it, as the printed form has it. */
-function spans(cells: string[], style: string, numeric: Set<number>): { text: string; at: number; span: number }[] {
-  const o: { text: string; at: number; span: number }[] = [];
-  for (let j = 0; j < cells.length; j++) {
-    let span = 1;
-    if (style !== 'line' && cells[j] && !numeric.has(j)) while (j + span < cells.length && !cells[j + span]) span++;
-    o.push({ text: cells[j], at: j, span });
-    j += span - 1;
-  }
-  return o;
 }
 
 function FormTable({ form }: { form: string }) {

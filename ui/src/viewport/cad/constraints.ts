@@ -373,6 +373,8 @@ export function glyphAnchor(c: ConstraintDto): Vec2 | null {
   if (!pts.length) return null;
   if (pts.length === 1 || c.kind === 'coincident') return pts[0];
   if (c.kind === 'pointOn' || c.kind === 'midpoint') return pts[0];
+  // An equal spacing of three points (EQ in a sketch, decision 3804): at the middle one.
+  if (c.kind === 'equal' && pts.length === 3) return pts[1];
   return mid(pts[0], pts[1]);
 }
 

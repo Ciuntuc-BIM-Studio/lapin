@@ -93,7 +93,7 @@ public static class TypePacks
         !Spatial.Contains(e.Class) && m.RelatingOf(e.Id, IfcClass.RelContainedInSpatialStructure) is null && m.RelatingOf(e.Id, IfcClass.RelDefinesByType) is null;
 
     /// <summary>The entities a JSON tree points at: by id anywhere, a material by name under a key that says material.</summary>
-    static IEnumerable<string> References(IModelView m, JsonNode? node)
+    internal static IEnumerable<string> References(IModelView m, JsonNode? node)
     {
         var found = new List<string>();
         Walk(node, false, s =>
@@ -289,12 +289,31 @@ public static class TypePacks
     {
         var types = chosen is { Count: > 0 } ? pack.Types.Where(t => chosen.Contains(t.Ref)).ToList() : [.. pack.Types];
         if (types.Count == 0) throw new CommandException("None of the chosen types is in the pack.");
+        var (outcomes, tally, _) = Bring(ctx, pack, types, [], choices, keepIds);
+        return (outcomes, tally);
+    }
+
+    /// <summary>
+    /// A clip's resources (<see cref="Clips"/>, docs/plan-copy-between-projects.md): every type of <paramref name="pack"/> and the
+    /// resources <paramref name="roots"/> (what its elements name) brought in by a pack's rules, without choices (a material of the
+    /// same name the project's, an identical type reused, one that differs made beside it as „Name (2)”). Each ref's id in the project.
+    /// </summary>
+    internal static (List<Outcome> Types, Dictionary<string, string> Map) Bring(ICommandContext ctx, Pack pack, IReadOnlyCollection<string> roots)
+    {
+        var byRef = pack.Types.Concat(pack.Resources).ToDictionary(i => i.Ref);
+        var (outcomes, _, map) = Bring(ctx, pack, [.. pack.Types], [.. roots.Where(byRef.ContainsKey).Select(r => byRef[r])], Choices.None, false);
+        return (outcomes, map);
+    }
+
+    static (List<Outcome> Types, LibraryMerge.MaterialTally Materials, Dictionary<string, string> Map) Bring(ICommandContext ctx, Pack pack, List<PackItem> types,
+        IReadOnlyList<PackItem> roots, Choices choices, bool keepIds)
+    {
         var byRef = pack.Types.Concat(pack.Resources).ToDictionary(i => i.Ref);
         var owned = types.Where(t => t.Material != null && byRef[t.Material].Class != IfcClass.Material).Select(t => t.Material!).ToHashSet();
 
         // What the chosen types need, by ref (their own layer sets apart: they come with their type). A material named under a
         // material key comes when the pack carries it (the export takes every one the project had); any other name is the module's to settle.
-        var needed = Closure(pack, types).Where(item => !owned.Contains(item.Ref) && !types.Contains(item)).Select(item => item.Ref).ToHashSet();
+        var needed = Closure(pack, [.. types, .. roots]).Where(item => !owned.Contains(item.Ref) && !types.Contains(item)).Select(item => item.Ref).ToHashSet();
 
         var map = new Dictionary<string, string>();
         // A material kept beside the project's as „Name (2)”: what names it by its name names the new one.
@@ -356,7 +375,7 @@ public static class TypePacks
                 else PlaceResource(ctx, i, map, names);
             }
         }
-        return (outcomes, tally);
+        return (outcomes, tally, map);
     }
 
     static IEnumerable<string> Refs(PackItem i, Dictionary<string, PackItem> byRef)

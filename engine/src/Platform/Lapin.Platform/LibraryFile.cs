@@ -39,6 +39,7 @@ public static class LibraryFile
     [
         new("lapin-symbols", "lapinsymbols", "a symbol library", 1, "core"),
         new("lapin-type-pack", "lapintypes", "a Lapin type pack", 1, "core"),
+        new("lapin-clip", "lapinclip", "a Lapin clip", 1, "core"),
         new("lapin-types", "json", "a wall and floor types file", 2, "architecture"),
         new("lapin-standards", "lapinstandards", "a drafting standards file", 1, "core"),
         new("lapin-rules", "lapinrules", "a rule pack", 1, "core"),

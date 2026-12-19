@@ -129,11 +129,15 @@ The rest of the model fades and cannot be selected, but you can snap to it; **Sh
 | Tool | What it does |
 |---|---|
 | **Sketch** | A sketch on a plane of the part's origin, with an optional offset (a length or `=formula`). |
-| **Extrude**, **Revolve**, **Sweep**, **Loft** | A body from a sketch: along a depth (or both ways), around an axis by an angle, along a path sketch, or through several sketches. Each has **Operation**: **New**, **Join** (unite it with the body before it, or the one you choose) or **Cut** (take it away from them). **Holes from inner outlines** turns every closed outline inside the body's own into a hole, also one drawn later. A body may have its own **Material**. |
+| **Extrude**, **Revolve**, **Sweep**, **Loft** | A body from a sketch: along a depth (or both ways), around an axis by an angle, along a path sketch, or through several sketches. Each has **Operation**: **New**, **Join** (unite it with the body before it, or the one you choose), **Cut** (take it away from them) or **Intersect** (keep only what it shares with it). **Holes from inner outlines** turns every closed outline inside the body's own into a hole, also one drawn later. A body may have its own **Material**. |
 | **Fillet**, **Chamfer**, **Push/Pull**, **Shell**, **Mirror**, **Array** | Studio's 3D tools. In the Parts editor what they make is a **step of the part**, so every object of the part has it and it follows the parameters. |
 | **Panel from face**, **Vertical panel**, **Horizontal panel**, **Frontal panel** | Panels made from the faces of the driving body: see [Panels from a driving body](#panels-from-a-driving-body). |
 
 Depth, angle and offsets accept a value in the project's unit or a formula of the parameters.
+
+**The same commands as in the model.** EXTRUDE, REVOLVE, SWEEP and LOFT, typed or from the Studio tab, ask in the Parts editor what they ask in the model, and make a body of the part. Open a sketch of the part, draw the closed profile, and run the command: pick the profile, then type the depth (or pick the axis, the path, the other sketches). The sketch is finished for you and the body added, in one undo step. With no sketch open, the command asks for one of the part's sketches by its name (**S1**, **S2**…). Type **NEW**, **J** (**Join**), **CUT** or **INT** (**Intersect**) at any prompt to choose the operation; it starts as New. A revolution may turn about the sketch's own **U** or **V** axis, a sweep run along another sketch of the part, and a loft go through the part's other sketches in order. The Booleans do the same to the part's bodies: click a body in the 3D view, then **SUBTRACT**, **UNION** or **INTERSECT** (or **BooleanDifference**, **BooleanUnion**, **BooleanIntersection**) makes it cut, join or intersect the body before it, as a solid does in the model. A body is the same size whichever way it was made.
+
+![The Parts editor: a profile drawn on the part's sketch, EXTRUDE on the command line with its New/Join/Cut/Intersect keywords](shots/parts-editor-commands.webp)
 
 ### The browser
 

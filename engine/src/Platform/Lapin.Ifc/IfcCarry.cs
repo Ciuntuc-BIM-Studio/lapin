@@ -313,9 +313,10 @@ public static class IfcCarry
         /// <summary>
         /// The element's carried sets, its type, material, ports and systems, for <paramref name="entity"/>:
         /// a set the user gave values in (<paramref name="user"/>, by set name) gets them over the file's; a set
-        /// named in <paramref name="skip"/> is Lapin's own this time and stays out.
+        /// named in <paramref name="skip"/> is Lapin's own this time and stays out. <paramref name="single"/> writes one of the
+        /// user's values: its set's name, its name, its value and description (a standard set's typed as IFC 4 types it).
         /// </summary>
-        public void Element(IModelView m, JsonObject own, string entity, string owner, IReadOnlyDictionary<string, List<(string Name, string Value)>> user, IReadOnlySet<string> skip, Func<string, string, string> single)
+        public void Element(IModelView m, JsonObject own, string entity, string owner, IReadOnlyDictionary<string, List<(string Name, string Value)>> user, IReadOnlySet<string> skip, Func<string?, string, string, string?, string> single)
         {
             foreach (var d in (own["defs"] as JsonArray)?.OfType<JsonObject>() ?? [])
             {
@@ -323,7 +324,7 @@ public static class IfcCarry
                 var name = Name(set);
                 if (name != null && skip.Contains(name)) continue;
                 var def = name != null && user.TryGetValue(name, out var values) && (string?)set["t"] == "IFCPROPERTYSET"
-                    ? Emit(set, owner, i => i == 4 ? Patched(set, owner, values, single) : null)
+                    ? Emit(set, owner, i => i == 4 ? Patched(set, owner, values, (n, v) => single(name, n, v, null)) : null)
                     : Emit(set, owner);
                 Relate("IFCRELDEFINESBYPROPERTIES", (string?)d["rel"], owner, "defs:" + name, def, entity);
             }

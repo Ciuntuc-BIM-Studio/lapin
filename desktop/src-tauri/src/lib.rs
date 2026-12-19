@@ -23,6 +23,8 @@
 //! The main window opens maximised the first time, and after that as it was
 //! closed: size, position, maximised (tauri-plugin-window-state; forum topic 257).
 
+mod native_menu;
+
 use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -1302,11 +1304,15 @@ pub fn run() {
                 .with_filter(|label| label == KEPT_WINDOW)
                 .build(),
         )
+        // The macOS menu bar's clicks go to the interface (native_menu.rs); only the macOS build ever has a menu of its own.
+        .on_menu_event(|app, event| {
+            let _ = app.emit_to(KEPT_WINDOW, "native-menu", event.id().as_ref().to_string());
+        })
         .manage(engine.clone())
         .manage(Arc::new(OllamaCalls::default()))
         .manage(Arc::new(SettingsFile::default()))
         .manage(Arc::new(SecretsFile::default()))
-        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, node_version, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set])
+        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, node_version, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set, native_menu::set_native_menu])
         .setup({
             let engine = engine.clone();
             move |app| {

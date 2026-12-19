@@ -42,6 +42,7 @@ import { iconInGroup } from '../platform/discipline';
 import { groupLayout } from '../app/ribbonLayout';
 import { useMenusInsteadOfRibbon } from '../app/classicMenus';
 import { ClassicMenuBar } from './ClassicMenuBar';
+import { useNativeMenuActive } from './nativeMenuState';
 
 export { wheelAcross } from './wheelAcross';
 import { wheelAcross } from './wheelAcross';
@@ -315,6 +316,8 @@ export function Ribbon() {
   const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
   // The Classic menus instead of the ribbon (the Info bar layout's choice, app/classicMenus.ts): no tabs, no bands, the menus in their place.
   const menus = useMenusInsteadOfRibbon();
+  // The menus are in the macOS menu bar (decision 3945): no menu strip in the window.
+  const native = useNativeMenuActive();
   const theme = useUi((s) => s.theme);
   const mode = useInterface((s) => s.parts.ribbon);
   // Forum topic 523: how the band looks when it opens, and the pin that keeps it open.
@@ -368,7 +371,7 @@ export function Ribbon() {
       <div className="tabs-row">
         <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
         <QuickAccess />
-        {menus ? <ClassicMenuBar /> : <>
+        {native ? (menus ? null : <WorkspaceSwitch />) : menus ? <ClassicMenuBar /> : <>
         {/* The menus File, Edit, Project and Tools stand in the tabs' row, before the tabs (the Help menu stays at its end with Ask Me). */}
         <FileMenu />
         <TopMenu menu="edit" />

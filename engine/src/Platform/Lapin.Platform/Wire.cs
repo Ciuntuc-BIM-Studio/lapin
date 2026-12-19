@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Model;
 
 namespace Lapin.Platform;
 
@@ -34,9 +35,26 @@ public sealed record PlanItemDto(string Kind, bool Closed, double[] Points, stri
 /// <para><see cref="Of"/>: a part that is another one's render placed (a free bar set's copies, bars of one shape in other sets: decision
 /// 3472), sent as that render's mesh (<see cref="Diff.Meshes"/>, once) and a placement, its own arrays empty; null for a part drawn
 /// from its own arrays. Its name, colour, material, layers modes, key and grain are its own.</para>
+/// <para><see cref="Uv"/>: its texture coordinates, metres (u v a vertex: a texture of w × h metres divides them), when its mapping is not
+/// today's box (a material's flat, cylinder or sphere projection, an element's or a wall layer's own origin or rotation: GitHub #265,
+/// #266, decision 3935), worked out by <see cref="Lapin.Geometry.TextureProjection"/> as the mesh exports work them out; null: the
+/// interface lays the box as it always did. Such a part has no coarser copies (they would need coordinates of their own).</para>
 /// </summary>
 public sealed record RenderPart(string Name, string Color, float[] Positions, float[] Normals, int[] Indices, float[] Edges, string? Material = null, string[]? HiddenBy = null, IReadOnlyList<RenderLod>? Lods = null, string? Key = null, double[]? Grain = null, float[]? Soft = null, PartRef? Of = null)
 {
+    /// <summary>Its texture coordinates in metres when its mapping is not the box (see the record's remarks); null otherwise.</summary>
+    public float[]? Uv { get; init; }
+
+    /// <summary>
+    /// The part with its texture mapping, when it has one of its own (<see cref="TextureMaps.Map"/>): its mesh with the seam's
+    /// vertices again and its coordinates, no coarser copies; else as it is.
+    /// </summary>
+    public RenderPart Mapped(IModelView m, Entity? element, Lapin.Geometry.TriMesh mesh)
+    {
+        if (TextureMaps.Map(m, element, Material, Key, mesh) is not { } uv) return this;
+        return this with { Positions = uv.Positions, Normals = uv.Normals, Indices = uv.Indices, Lods = null, Uv = uv.Uv };
+    }
+
     /// <summary>A part's grain as it travels: three numbers, or null when none is set.</summary>
     public static double[]? GrainOf(GeometryPart p) => p.Grain is { } g ? [Math.Round(g.X, 6), Math.Round(g.Y, 6), Math.Round(g.Z, 6)] : null;
 
@@ -132,7 +150,18 @@ public sealed record RenderItem(
     /// <summary>True when <see cref="Lines"/> are a ghost (<see cref="ElementGeometry.GhostLines"/>: a cutter's edges); null otherwise.</summary>
     bool? GhostLines = null,
     /// <summary>True when the ghost <see cref="Lines"/> keep their colour when the element is lit (<see cref="ElementGeometry.GhostReference"/>: a driving body); null otherwise.</summary>
-    bool? GhostReference = null);
+    bool? GhostReference = null,
+    /// <summary>The edges the seams took away (<see cref="RenderJoint"/>, GitHub #263); null when none.</summary>
+    IReadOnlyList<RenderJoint>? Joints = null);
+
+/// <summary>
+/// Edges of an element's part the seams took away (<see cref="Lapin.Geometry.Seams"/>: its surface goes on there into a neighbour of
+/// the same material), with the neighbours whose faces take them (GitHub #263, decision 3916). The 3D view draws them while every
+/// one of <see cref="By"/> is hidden (a storey left out, an element hidden, a section box taking it away), so a wall whose storey
+/// below is hidden gets its bottom edge back, as the drawings have it. <see cref="Part"/>: the part's index in the item's parts (a
+/// copy's: in its mesh's); <see cref="Edges"/>: six numbers a segment, in world coordinates.
+/// </summary>
+public sealed record RenderJoint(int Part, IReadOnlyList<string> By, float[] Edges);
 
 /// <summary>
 /// An element drawn as an instance of a shared mesh (<see cref="SharedMesh"/>, docs/plan-instancing.md):

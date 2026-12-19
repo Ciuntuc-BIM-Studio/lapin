@@ -1214,6 +1214,14 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .param-add { display: flex; gap: 4px; margin-top: 8px; }
 .param-add input { flex: 1; min-width: 0; }
 .param-add select { width: 86px; }
+.param-set { margin-top: 6px; }
+.param-set-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 2px 0; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.param-set-head .param-set-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.param-add.param-new { flex-direction: column; align-items: stretch; }
+.param-add.param-new input { flex: none; width: 100%; box-sizing: border-box; }
+.param-new-kind { display: flex; gap: 4px; }
+.param-add.param-new .param-new-kind select { flex: 1; width: auto; min-width: 0; }
+.param-add.param-full select { width: 100%; min-width: 0; }
 
 /* Stairs: the checks against the rules, the configurator's tabs and preview. */
 .stair-checks { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: auto auto 1fr; gap: 2px 10px; font-size: 12px; }
@@ -2284,6 +2292,8 @@ dl.fields label.check input { width: auto; margin: 0; }
 .estimate-table .row-line.holds td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 .estimate-table .row-line.unpriced td { color: var(--error, #b42318); }
 .estimate-table .row-subtotal td { color: var(--ink-muted); }
+/* A material with a quantity and no price (C7, decision 3912): muted, it adds nothing to the total. */
+.estimate-table .row-unpriced td { color: var(--ink-muted); font-style: italic; }
 .estimate-table .row-total td { font-weight: 700; border-top: 1px solid var(--rule-strong); }
 .estimate-table .row-add td { border-bottom: none; padding-top: 6px; }
 .estimate-table .row-add .link { display: inline-flex; align-items: center; gap: 4px; }
@@ -4621,6 +4631,10 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .quad-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; border: 0; border-radius: 3px; background: none; color: var(--ink); text-align: start; cursor: pointer; font: inherit; font-size: 12px; }
 .quad-item:hover:not(:disabled) { background: var(--accent-wash); color: var(--accent); }
 .quad-item:disabled { opacity: 0.45; cursor: default; }
+.quad-more { grid-column: 1 / -1; justify-content: center; background: var(--panel); color: var(--muted); }
+.quad-editor-dialog { width: min(720px, 94vw); }
+.quad-editor-table { display: grid; grid-template-columns: 1fr auto auto auto; gap: 4px 10px; align-items: center; margin: 8px 0; font-size: 12px; }
+.quad-editor-table .quad-editor-head { font-weight: 600; color: var(--muted); }
 .quad-keys { color: var(--muted); font-size: 11px; }
 .quad-foot { margin-top: auto; }
 
