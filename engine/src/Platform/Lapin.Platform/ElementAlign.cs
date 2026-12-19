@@ -169,4 +169,76 @@ public static class ElementAlign
         if ((q - p).Length < 1e-9) throw new CommandException($"The {what} needs two different points.");
         return (p, q);
     }
+
+    /// <summary>
+    /// Align to faces in 3D (forum topic 421, docs/plan-modelling-workflow-421.md §4):
+    /// {targetId, targetFace, sourceId, sourceFace, offset?, lock?}: moves <c>sourceId</c> along the target face's normal
+    /// so <c>sourceFace</c> lies flush with <c>targetFace</c> (+ optional <c>offset</c> m). Requires parallel (or opposite) face normals.
+    /// </summary>
+    public static JsonObject RunFace3d(ICommandContext ctx, JsonObject a)
+    {
+        var targetId = (string?)a["targetId"] ?? throw new CommandException("element.alignFace3d needs targetId.");
+        var targetRole = (string?)a["targetFace"] ?? throw new CommandException("element.alignFace3d needs targetFace.");
+        var sourceId = (string?)a["sourceId"] ?? throw new CommandException("element.alignFace3d needs sourceId.");
+        var sourceRole = (string?)a["sourceFace"] ?? throw new CommandException("element.alignFace3d needs sourceFace.");
+        if (targetId == sourceId) throw new CommandException("Pick faces on two different elements.");
+
+        var targetEntity = ctx.Model.Get(targetId) ?? throw new CommandException("Target element not found.");
+        var sourceEntity = ctx.Model.Get(sourceId) ?? throw new CommandException("Source element not found.");
+        var tf = ElementFaces.Find(ctx.Services, targetEntity, ctx.Model, targetRole)
+            ?? throw new CommandException($"Target face „{targetRole}” not found.");
+        var sf = ElementFaces.Find(ctx.Services, sourceEntity, ctx.Model, sourceRole)
+            ?? throw new CommandException($"Source face „{sourceRole}” not found.");
+
+        var tn = tf.Normal.Normalized();
+        var sn = sf.Normal.Normalized();
+        if (Math.Abs(Math.Abs(Vec3.Dot(tn, sn)) - 1.0) > Math.Sin(AngleTolerance))
+            throw new CommandException("Faces are not parallel: Align to face moves along the target face normal.");
+
+        var offset = Json.Number(a["offset"]) ?? 0.0;
+        var dist = Vec3.Dot(tf.Centre - sf.Centre, tn) + offset;
+        var delta = tn * dist;
+        EndReach.CheckMove(delta.Length, sourceEntity.Name);
+
+        if (Math.Abs(delta.X) > 1e-9 || Math.Abs(delta.Y) > 1e-9)
+        {
+            var move = new JsonObject
+            {
+                ["ids"] = new JsonArray((JsonNode)sourceId),
+                ["op"] = "move",
+                ["by"] = new JsonArray(delta.X, delta.Y),
+            };
+            var t = ElementTransform.Run(ctx, move);
+            ElementTransform.JoinWhatMeets(ctx, t);
+        }
+        if (Math.Abs(delta.Z) > 1e-9)
+        {
+            var cur = ctx.Model.Get(sourceId)!;
+            var attrs = cur.CloneAttrs();
+            attrs["baseOffset"] = Math.Round((cur.NumOrNull("baseOffset") ?? 0.0) + delta.Z, 6);
+            ctx.Replace(cur.With(attrs: attrs));
+        }
+
+        var locked = a["lock"] is JsonValue lv && lv.TryGetValue<bool>(out var lk) && lk;
+        if (locked)
+        {
+            var cur = ctx.Model.Get(sourceId)!;
+            var attrs = cur.CloneAttrs();
+            attrs["faceLock"] = new JsonObject
+            {
+                ["targetId"] = targetId,
+                ["targetFace"] = targetRole,
+                ["sourceFace"] = sourceRole,
+                ["offset"] = Math.Round(offset, 6),
+            };
+            ctx.Replace(cur.With(attrs: attrs));
+        }
+
+        return new JsonObject
+        {
+            ["id"] = sourceId,
+            ["delta"] = new JsonArray(Math.Round(delta.X, 6), Math.Round(delta.Y, 6), Math.Round(delta.Z, 6)),
+            ["locked"] = locked,
+        };
+    }
 }
