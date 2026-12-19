@@ -265,6 +265,23 @@ export const EL: Record<string, string> = {
   "Menus instead of the ribbon": "Μενού αντί για την κορδέλα",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Κρύβει τις καρτέλες και τα εργαλεία της κορδέλας: κάθε εργαλείο βρίσκεται στα μενού. Παράθυρο → Μενού αντί για την κορδέλα επαναφέρει την κορδέλα.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Αρχείο, Επεξεργασία, Προβολή, Σχεδιασμός, Τεκμηρίωση… ως μενού πάνω από την κορδέλα.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Πλάκα με νευρώσεις (μονής διεύθυνσης)",
+  "Rib axis spacing (m)": "Απόσταση αξόνων νευρώσεων (m)",
+  "Rib width (m)": "Πλάτος νεύρωσης (m)",
+  "Flange thickness (m)": "Πάχος πέλματος (m)",
+  "Rib angle (°)": "Γωνία νευρώσεων (°)",
+  "Rib span (m)": "Άνοιγμα νευρώσεων (m)",
+  "Cross ribs' clear spacing (m)": "Καθαρή απόσταση εγκάρσιων νευρώσεων (m)",
+  "Blocks between the ribs": "Μπλοκ ανάμεσα στις νευρώσεις",
+  "Permanent blocks": "Μόνιμα μπλοκ",
+  "No permanent blocks": "Χωρίς μόνιμα μπλοκ",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Η απόσταση, το πλάτος και το πέλμα μαζί κάνουν την πλάκα πλάκα με νευρώσεις μονής διεύθυνσης, που ελέγχεται όπως οι νευρώσεις της: το πλάτος πρέπει να είναι μικρότερο από την απόσταση και το πέλμα από το πάχος της πλάκας, και οι νευρώσεις πρέπει να έχουν διεύθυνση x ή y (0°, 90° ή 180°). Μια πλάκα με δοκίδες και στοιχεία πλήρωσης τα δίνει μόνη της· μια τιμή εδώ υπερισχύει. Κενό: του τύπου της πλάκας, αλλιώς συμπαγής πλάκα. Η καθαρή απόσταση των εγκάρσιων νευρώσεων είναι προαιρετική: αν είναι κενή, η συνθήκη αυτή δεν επαληθεύεται.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Άνοιγμα νευρώσεων κενό: όλη η έκταση του περιγράμματος κατά μήκος των νευρώσεων. Σύστημα ανοίγματος κενό: απλά εδραζόμενη, K = 1,0 (Πίνακας 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Η πλάκα ορίζει μερικά από τα στοιχεία των νευρώσεών της αλλά όχι και τα τρία (απόσταση, πλάτος, πέλμα), γι' αυτό ελέγχεται ως συμπαγής πλάκα (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Η πλάκα έχει κλίση (κατάστρωμα στέγης): οι άξονες του κελύφους της ακολουθούν την κλίση και όχι τα x και y της κάτοψης, γι' αυτό οι δυνάμεις, τα ανοίγματα και οι οπλισμοί των νευρώσεων διαβάζονται μόνο για οριζόντιες πλάκες και ελέγχεται ως συμπαγής πλάκα.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Πλάκα με νευρώσεις μονής διεύθυνσης (EN 1992-1-1 5.3.1(6)): το βάρος και η δυσκαμψία της στην ανάλυση είναι της συμπαγούς πλάκας με το συνολικό της πάχος, γι' αυτό οι ροπές της ανά μέτρο διαβάζονται κατά μήκος των νευρώσεων και λαμβάνονται ανά νεύρωση· το πλάτος ρωγμών (7.3.4) των νευρώσεων, η διάτμησή τους μεταξύ κορμού και πέλματος (6.2.4) και οι συμπαγείς ζώνες στις στηρίξεις δεν ελέγχονται εδώ, ούτε η διάτρηση (6.4) των υποστυλωμάτων της.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Οι δοκοί μιας πλάκας με δοκούς και μπλοκ υπολογίζονται ως απλές νευρώσεις οπλισμένου σκυροδέματος: αυτό δεν ταιριάζει σε προεντεταμένες δοκούς (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Το ύψος και το πάχος είναι του προφίλ: u έξω από την όψη του τοίχου, v προς τα πάνω από το δάπεδο, το σημείο εισαγωγής στην όψη στο δάπεδο. Η αλλαγή του προφίλ (Διαχείριση → Προφίλ) αλλάζει όλα τα σοβατεπί του τύπου.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19397,6 +19414,11 @@ export const EL: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Πώς τελειώνει ο οδηγός στο σημείο που δείχνει· κενό: όπως λέει το στυλ κειμένου του (Διαχείριση → Πρότυπα σχεδίασης → Κείμενο)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Σκιασμένο", "Shaded with edges": "Σκιασμένο με ακμές", "Wireframe": "Σκελετός", "The 3D view is back to shaded.": "Η τρισδιάστατη προβολή επέστρεψε σε σκιασμένο.", "The 3D view is back to wireframe.": "Η τρισδιάστατη προβολή επέστρεψε σε σκελετό.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Εμφάνιση: οπτικό στυλ, ακτίνες Χ, ομίχλη, ποιότητα εμφάνισης, ουρανός και τοπίο, ο ήλιος",
+  "Whole case": "Ολόκληρη η περίπτωση",
+  "All arrangements": "Όλες οι διατάξεις",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Όπου η περίπτωση είναι κύρια σε συνδυασμό ΟΚΑ: οι διατάξεις του EN 1992-1-1 5.1.3 (όλες, εναλλάξ και γειτονικές ζώνες) ή κάθε διάταξη",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Η ζώνη της ομάδας της περίπτωσης στην οποία βρίσκεται το φορτίο· ολόκληρη η περίπτωση: χωρίς ζωνική φόρτιση",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Οι ζώνες μιας περίπτωσης με ζωνική φόρτιση, χωρισμένες με κόμματα, π.χ. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Η κλάση IFC με την οποία γράφονται τα στοιχεία του (ο τύπος τους ως …Type)· το στοιχείο κρατά τον ρόλο του στο Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Η κλάση IFC με την οποία γράφεται· κρατά τον ρόλο, τις θύρες και το GlobalId του στο Lapin",
@@ -19472,6 +19494,7 @@ export const EL: Record<string, string> = {
   "menu|Copy": "Αντιγραφή",
   "menu|Paste": "Επικόλληση",
   "Use the macOS menu bar for the menus": "Χρήση της γραμμής μενού του macOS για τα μενού",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Η γραμμή μενού του macOS δεν μπόρεσε να ρυθμιστεί· τα μενού του Lapin παραμένουν στο παράθυρο. Μπορείτε να προσπαθήσετε ξανά στις Προτιμήσεις.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Τα μενού (Αρχείο, Επεξεργασία, Προβολή…) βρίσκονται στη γραμμή μενού στο πάνω μέρος της οθόνης και όχι στο παράθυρο, ώστε ο χώρος εργασίας να έχει περισσότερο χώρο. Απενεργοποιήστε το για να βρίσκονται στο παράθυρο, όπως στα Windows και στο Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Επεξεργαστής Quad…",
@@ -19536,6 +19559,30 @@ export const EL: Record<string, string> = {
   "Drag free drops: {0}": "Η ελεύθερη μετακίνηση αφαιρεί: {0}",
   "Make driven (D)": "Κάνε οδηγούμενη (D)",
   "Make driving (D)": "Κάνε οδηγό (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Προεπιλογή",
+  "Node": "Κόμβος",
+  "support|Supports": "Στηρίξεις",
+  "support|Fixed": "Πάκτωση",
+  "support|Pinned": "Άρθρωση",
+  "Roller (Z)": "Κύλιση (Z)",
+  "Held": "Δεσμευμένη",
+  "Free": "Ελεύθερη",
+  "Spring": "Ελατήριο",
+  "Overrides": "Αντικαθιστά",
+  "DOF": "ΒΕ",
+  "Stiffness": "Δυσκαμψία",
+  "Node support": "Στήριξη κόμβου",
+  "Remove support": "Αφαίρεση στήριξης",
+  "Show the placed and derived supports on the views": "Εμφάνιση των τοποθετημένων και παράγωγων στηρίξεων στις όψεις",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Αποσυνδεδεμένη: κανένας κόμβος ανάλυσης δεν βρίσκεται εντός 1 cm από την άγκυρά της· η ανάλυση αρνείται να εκτελεστεί. Μετακινήστε τη σε κόμβο ή διαγράψτε τη.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Σύγκρουση: μια άλλη τοποθετημένη στήριξη καταλήγει στον ίδιο κόμβο· η ανάλυση αρνείται να εκτελεστεί. Διαγράψτε ή μετακινήστε μία από αυτές.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Η βάση υποστυλώματος ακολουθεί τη σύνδεσή της: Πάκτωση ή Άρθρωση εδώ αλλάζει μόνο τα ελατήριά της· τοποθετήστε στήριξη κόμβου για να ασφαλίσετε αρθρωτή βάση.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Μια τοποθετημένη στήριξη κατέχει τους έξι βαθμούς ελευθερίας του κόμβου σε σφαιρικούς άξονες· τα παράγωγα ελατήρια εδάφους (Winkler, πάσσαλοι) παραμένουν από κάτω. Ενδεικτικά: του μηχανικού.",
+  "Pick an analysis node to place the support on.": "Επιλέξτε κόμβο ανάλυσης για να τοποθετήσετε τη στήριξη.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Μια στήριξη που θα εφελκυόταν σηκώνεται από τον κόμβο, ελεύθερη εκεί: κάθε συνδυασμός επιλύεται ξανά χωρίς αυτήν",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Μια προεπιλογή γράφει τα έξι ελατήρια: Πάκτωση καθαρίζει τις αντικαταστάσεις, Άρθρωση ελευθερώνει τις στροφές, Κύλιση Z δεσμεύει μόνο UZ",
+
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -19572,6 +19619,9 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Ο τύπος του «${m[1]}» ορίζει την κλάση του: αλλάξτε την στον τύπο`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Γράφεται ξανά όπως είναι από μόνο του (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Οι νευρώσεις της πλάκας δεν σχηματίζουν διατομή (το πλάτος ${m[1]} mm πρέπει να είναι μικρότερο από την απόσταση ${m[2]} mm και το πέλμα ${m[3]} mm από το συνολικό πάχος ${m[4]} mm), γι' αυτό ελέγχεται ως συμπαγής πλάκα.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Η πλάκα είναι πολύ λεπτή για τον οπλισμό των νευρώσεών της: οι ράβδοι της πλάκας των ${m[1]} mm απέχουν ${m[2]} mm από μια παρειά (επικάλυψη, συνδετήρας και μισή ράβδος), άρα η νεύρωση δεν έχει μοχλοβραχίονα ανάμεσά τους (6.1), και ελέγχεται ως συμπαγής πλάκα.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Οι νευρώσεις της πλάκας έχουν διεύθυνση ${m[1]}° και ο οπλισμός της δίνεται κατά x και κατά y: μόνο νευρώσεις κατά x ή κατά y (0°, 90° ή 180°) ελέγχονται ως νευρώσεις, γι' αυτό ελέγχεται ως συμπαγής πλάκα.`],
   [/^Node (.+) found\.$/, (m) => `Βρέθηκε το Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Βρέθηκε το Node ${m[1]}, απαιτείται η έκδοση 22 ή νεότερη.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -19881,6 +19931,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} υλικά χωρίς πυκνότητα, παραλείφθηκαν από τα φινιρίσματα των πλακών και τα χωρίσματα: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} χώροι κατηγορίας ${m[2]} δεν ανήκουν σε καμία φόρτιση: το analysis.addMissingCases δημιουργεί το Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `Το „${m[1]}” δεν περιέχει τίποτα: παραλείπεται από τους συνδυασμούς.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `Το „${m[1]}” φορτίζεται κατά ζώνες ${m[2]} όπου είναι κύρια δράση σε συνδυασμό ΟΚΑ (${m[3] === 'every arrangement' ? 'κάθε διάταξη' : 'EN 1992-1-1 5.1.3: όλες οι ζώνες, εναλλάξ ζώνες, ανά δύο γειτονικές ζώνες'}): ${m[4]} ${m[4] === '1' ? 'συνδυασμός' : 'συνδυασμοί'}. Αλλού φορτίζονται όλες οι ζώνες του (συνοδευτική, 6.10a, ΟΚΛ).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `Το „${m[1]}” έχει ζώνες (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'οι συνδυασμοί του ASCE 7' : 'οι συνδυασμοί της λίστας των κανόνων'} τις φορτίζουν όλες· η φόρτιση κατά ζώνες γίνεται μόνο για τους συνδυασμούς του EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `Το „${m[1]}” είναι τυχηματική δράση: ο τυχηματικός συνδυασμός δεν δημιουργείται ακόμη.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `Το „${m[1]}” δεν έχει κατηγορία: οι συντελεστές ψ του είναι της κατηγορίας A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Οι διατάξεις του χιονιού και οι διευθύνσεις του ανέμου είναι εναλλακτικές: κάθε συνδυασμός παίρνει μία από αυτές (${m[1]} συνδυασμοί).`],
@@ -20207,4 +20259,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Μέγεθος κειμένου διεπαφής: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} από ${m[2]} δεσμευμένα`],
 ];

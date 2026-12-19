@@ -266,6 +266,23 @@ export const DA: Record<string, string> = {
   "Menus instead of the ribbon": "Menuer i stedet for båndet",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Skjuler båndets faner og værktøjer: hvert værktøj findes i menuerne. Vindue → Menuer i stedet for båndet bringer båndet tilbage.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Filer, Rediger, Vis, Design, Dokumentation… som menuer over båndet.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ribbedæk (envejs)",
+  "Rib axis spacing (m)": "Ribbernes akseafstand (m)",
+  "Rib width (m)": "Ribbebredde (m)",
+  "Flange thickness (m)": "Flangetykkelse (m)",
+  "Rib angle (°)": "Ribbernes vinkel (°)",
+  "Rib span (m)": "Ribbernes spænd (m)",
+  "Cross ribs' clear spacing (m)": "Fri afstand mellem tværribberne (m)",
+  "Blocks between the ribs": "Blokke mellem ribberne",
+  "Permanent blocks": "Permanente blokke",
+  "No permanent blocks": "Ingen permanente blokke",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Afstand, bredde og flange sammen gør dette til et envejs ribbedæk, der kontrolleres som sine ribber: bredden skal være under afstanden og flangen under pladens tykkelse, og ribberne skal løbe langs x eller langs y (0°, 90° eller 180°). Et dæk af bjælker og blokke giver dem selv; en værdi her gælder først. Tom: dæktypens, ellers en massiv plade. Tværribbernes frie afstand er valgfri: er den tom, kontrolleres den betingelse ikke.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Tomt ribbespænd: konturens hele udstrækning langs ribberne. Tomt spændviddesystem: simpelt understøttet, K = 1,0 (tabel 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Pladen angiver nogle af sine ribber, men ikke alle tre af afstand, bredde og flange, så den kontrolleres som en massiv plade (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Pladen hælder (et tagdæk): dens skalakser følger hældningen, ikke planens x og y, så ribbernes kræfter, spændvidder og armering læses kun for vandrette plader, og den kontrolleres som en massiv plade.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Et envejs ribbedæk (EN 1992-1-1 5.3.1(6)): dets vægt og stivhed i analysen er den massive plades med dens samlede tykkelse, så dets momenter pr. meter læses langs ribberne og regnes pr. ribbe; ribbernes revnevidde (7.3.4), deres forskydning mellem krop og flange (6.2.4) og de massive zoner ved understøtningerne kontrolleres ikke her, heller ikke gennemlokning (6.4) ved dets søjler.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Bjælkerne i et dæk af bjælker og blokke dimensioneres som almindelige armerede betonribber: det egner sig ikke til spændte bjælker (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Højden og tykkelsen er profilens: u ud fra væggens flade, v op fra gulvet, indsætningspunktet på fladen ved gulvet. Ændres profilen (Administrer → Profiler), ændres alle typens fodlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13272,6 +13289,11 @@ export const DA: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hvordan henvisningslinjen ender ved det punkt, den viser; tom: som dens tekststil siger (Administrer → Tegningsstandarder → Tekst)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skygget", "Shaded with edges": "Skygget med kanter", "Wireframe": "Trådmodel", "The 3D view is back to shaded.": "3D-visningen er tilbage til skygget.", "The 3D view is back to wireframe.": "3D-visningen er tilbage til trådmodel.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuel stil, røntgen, tåge, visningskvalitet, himmel og landskab, solen",
+  "Whole case": "Hele tilfældet",
+  "All arrangements": "Alle opstillinger",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Hvor lasttilfældet er dominerende i en brudkombination: EN 1992-1-1 5.1.3's opstillinger (alle, hver anden og nabozoner) eller alle opstillinger",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zonen i tilfældets gruppe, hvor lasten ligger; hele tilfældet: ingen zonelast",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonerne i et tilfælde med zonelast, adskilt af kommaer, f.eks. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "IFC-klassen, som dens elementer skrives som (deres type som …Type); elementet beholder sin rolle i Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "IFC-klassen, det skrives som; det beholder sin rolle, sine porte og sit GlobalId i Lapin",
@@ -13347,6 +13369,7 @@ export const DA: Record<string, string> = {
   "menu|Copy": "Kopiér",
   "menu|Paste": "Sæt ind",
   "Use the macOS menu bar for the menus": "Brug macOS-menulinjen til menuerne",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "macOS-menulinjen kunne ikke oprettes; Lapins menuer bliver i vinduet. Du kan prøve igen under Indstillinger.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menuerne (Filer, Redigér, Vis…) er i menulinjen øverst på skærmen og ikke i vinduet, så arbejdsområdet får mere plads. Slå det fra for at have dem i vinduet, som på Windows og Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Quad-editor…",
@@ -13411,6 +13434,30 @@ export const DA: Record<string, string> = {
   "Drag free drops: {0}": "Frit træk fjerner: {0}",
   "Make driven (D)": "Gør styret (D)",
   "Make driving (D)": "Gør styrende (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Forudindstilling",
+  "Node": "Knude",
+  "support|Supports": "Understøtninger",
+  "support|Fixed": "Fast",
+  "support|Pinned": "Leddet",
+  "Roller (Z)": "Rulle (Z)",
+  "Held": "Holdt",
+  "Free": "Fri",
+  "Spring": "Fjeder",
+  "Overrides": "Overskriver",
+  "DOF": "FF",
+  "Stiffness": "Stivhed",
+  "Node support": "Knudeunderstøtning",
+  "Remove support": "Fjern understøtning",
+  "Show the placed and derived supports on the views": "Vis de placerede og afledte understøtninger i visningerne",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Løsnet: ingen analyseuden ligger inden for 1 cm af dens anker; analysen kører ikke. Flyt den til en knude eller slet den.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: en anden placeret understøtning falder på samme knude; analysen kører ikke. Slet eller flyt en af dem.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En søjlefod følger sin samling: Fast eller Leddet ændrer her kun dens fjedre; placer en knudeunderstøtning for at fastholde en leddet fod.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "En placeret understøtning ejer knudens seks frihedsgrader i globale akser; afledte jordfjedre (Winkler, pæle) bliver under den. Vejledende: ingeniørens egne.",
+  "Pick an analysis node to place the support on.": "Vælg en analyseuden at placere understøtningen på.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "En understøtning, der ville trække, løfter fra knuden, fri der: hver kombination løses igen uden den",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En forudindstilling skriver de seks fjedre: Fast sletter overskrivningerne, Leddet frigør drejningerne, Rulle Z holder kun UZ",
+
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13451,6 +13498,9 @@ export const DA_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Dets type „${m[1]}“ bestemmer klassen: skift den på typen`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Skrevet igen, som det selv er (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Pladens ribber danner ikke et tværsnit (bredden ${m[1]} mm skal være under afstanden ${m[2]} mm og flangen ${m[3]} mm under den samlede tykkelse ${m[4]} mm), så den kontrolleres som en massiv plade.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Pladen er for tynd til ribbernes armering: den ${m[1]} mm tykke plades stænger ligger ${m[2]} mm fra en flade (dæklag, bøjle og en halv stang), så en ribbe har ingen indre momentarm mellem dem (6.1), og den kontrolleres som en massiv plade.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Pladens ribber løber i ${m[1]}°, og dens armering angives langs x og langs y: kun ribber langs x eller langs y (0°, 90° eller 180°) kontrolleres som ribber, så den kontrolleres som en massiv plade.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} fundet.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} fundet, 22 eller nyere kræves.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -13779,6 +13829,8 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} materialer uden densitet, udeladt af dækkenes overflader og skillevæggene: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} rum i kategori ${m[2]} er ikke i noget tilfælde: analysis.addMissingCases laver Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `»${m[1]}« rummer intet: udeladt af kombinationerne.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `»${m[1]}« belastes zonevis over zonerne ${m[2]}, hvor den er dominerende i en brudkombination (${m[3] === 'every arrangement' ? 'alle opstillinger' : 'EN 1992-1-1 5.1.3: alle zoner, hver anden zone, to nabozoner ad gangen'}): ${m[4]} ${m[4] === '1' ? 'kombination' : 'kombinationer'}. Ellers er alle dens zoner belastet (ledsagende, 6.10a, anvendelse).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `»${m[1]}« har zoner (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7\'s kombinationer' : 'reglernes listede kombinationer'} belaster dem alle; zonevis belastning laves kun for EN 1990's egne kombinationer.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `»${m[1]}« er en ulykkespåvirkning: ulykkeskombinationen laves endnu ikke.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `»${m[1]}« har ingen kategori: dens ψ er kategori A's (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Snefordelingerne og vindretningerne er alternativer: hver kombination tager én af dem (${m[1]} kombinationer).`],
@@ -14117,4 +14169,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referenceplaner fjernet: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Tekststørrelse i grænsefladen: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} af ${m[2]} holdt`],
 ];

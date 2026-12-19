@@ -266,6 +266,23 @@ export const ZH: Record<string, string> = {
   "Menus instead of the ribbon": "用菜单代替功能区",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "隐藏功能区的选项卡和工具：所有工具都在菜单中。窗口 → 用菜单代替功能区 可恢复功能区。",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "文件、编辑、视图、设计、文档……作为功能区上方的菜单。",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "单向肋梁楼板",
+  "Rib axis spacing (m)": "肋的轴线间距 (m)",
+  "Rib width (m)": "肋宽 (m)",
+  "Flange thickness (m)": "翼缘厚度 (m)",
+  "Rib angle (°)": "肋的角度 (°)",
+  "Rib span (m)": "肋的跨度 (m)",
+  "Cross ribs' clear spacing (m)": "横肋的净间距 (m)",
+  "Blocks between the ribs": "肋间的砌块",
+  "Permanent blocks": "永久砌块",
+  "No permanent blocks": "无永久砌块",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "间距、肋宽和翼缘厚度合在一起，使楼板成为单向肋梁楼板，按其肋来验算：肋宽必须小于间距，翼缘厚度必须小于板厚，且肋必须沿 x 或 y 方向（0°、90° 或 180°）。梁块楼板会自行给出这些值；此处填写的值优先。留空：采用楼板类型的值，否则按实心板。横肋的净间距为可选项：留空时，该条件不作验证。",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "肋的跨度留空：沿肋方向轮廓的全部长度。跨度体系留空：简支，K = 1.0（表7.4N）。",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "楼板只给出了部分肋的数值，而不是间距、肋宽和翼缘厚度三项，因此按实心板验算 (analysis.setDesign: ribSpacing, ribWidth, ribFlange)。",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "该楼板是倾斜的（屋面板）：其壳体轴线沿坡度方向，而不是平面的 x 和 y，因此肋的内力、跨度和钢筋只对水平楼板读取，并按实心板验算。",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "单向肋梁楼板 (EN 1992-1-1 5.3.1(6))：分析中的自重和刚度取全厚实心板的值，因此每米的弯矩沿肋方向读取并按单根肋取值；肋的裂缝宽度 (7.3.4)、腹板与翼缘间的剪力 (6.2.4) 以及支座处的实心区在此不验算，其柱的冲切 (6.4) 也不验算。",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "梁块楼板的梁按普通钢筋混凝土肋设计：不适用于预应力梁（EN 15037）。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "其高度和厚度取自型材：u 自墙面向外，v 自地面向上，插入点位于地面处的墙面上。修改型材（管理 → 型材）会改变该类型的所有踢脚线。",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13270,6 +13287,11 @@ export const ZH: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引线在所指点处如何结束；留空：按其文字样式（管理 → 绘图标准 → 文字）",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "着色", "Shaded with edges": "带边着色", "Wireframe": "线框", "The 3D view is back to shaded.": "3D 视图已恢复为着色。", "The 3D view is back to wireframe.": "3D 视图已恢复为线框。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "显示：视觉样式、X 光、雾、显示质量、天空和景观、太阳",
+  "Whole case": "整个工况",
+  "All arrangements": "全部布置",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "当该工况为承载能力极限状态组合的主导作用时：EN 1992-1-1 5.1.3 的布置（全部、隔区和相邻分区）或全部布置",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "荷载所在工况组中的分区；整个工况：不按分区加载",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "分区加载工况的分区，用逗号分隔，例如 L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "其元素写出时所用的 IFC 类（其类型为 …Type）；元素在 Lapin 中保留其角色",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "写出时所用的 IFC 类；在 Lapin 中保留其角色、端口和 GlobalId",
@@ -13345,6 +13367,7 @@ export const ZH: Record<string, string> = {
   "menu|Copy": "拷贝",
   "menu|Paste": "粘贴",
   "Use the macOS menu bar for the menus": "使用 macOS 菜单栏显示菜单",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "无法设置 macOS 菜单栏；Lapin 的菜单保留在窗口中。你可以在偏好设置中再试一次。",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "菜单（文件、编辑、视图…）位于屏幕顶部的菜单栏中，而不在窗口内，这样工作区有更多空间。关闭后，菜单会像 Windows 和 Linux 那样显示在窗口内。",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Quad 编辑器…",
@@ -13409,6 +13432,30 @@ export const ZH: Record<string, string> = {
   "Drag free drops: {0}": "自由拖动会去掉：{0}",
   "Make driven (D)": "设为从动 (D)",
   "Make driving (D)": "设为驱动 (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "预设",
+  "Node": "节点",
+  "support|Supports": "支座",
+  "support|Fixed": "固定",
+  "support|Pinned": "铰接",
+  "Roller (Z)": "滚动 (Z)",
+  "Held": "约束",
+  "Free": "自由",
+  "Spring": "弹簧",
+  "Overrides": "替代",
+  "DOF": "自由度",
+  "Stiffness": "刚度",
+  "Node support": "节点支座",
+  "Remove support": "删除支座",
+  "Show the placed and derived supports on the views": "在视图中显示已放置和派生的支座",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "已脱离：锚点 1 cm 内没有分析节点；分析无法运行。请将其移到节点上或删除。",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "冲突：另一个已放置的支座解析到同一节点；分析无法运行。请删除或移动其中一个。",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚随其连接方式：此处的固定或铰接只改变其弹簧；要固定铰接柱脚请放置节点支座。",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "已放置的支座拥有节点在全局坐标下的六个自由度；派生的地基弹簧（Winkler、桩）保留在其下方。仅供参考：由工程师确定。",
+  "Pick an analysis node to place the support on.": "选择一个分析节点来放置支座。",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "会受拉的支座将从节点抬起并在此自由：每个组合都会在不含它的情况下重新求解",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "预设会写入六个弹簧：固定清除替代，铰接释放转动，滚动 Z 仅约束 UZ",
+
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -13446,6 +13493,9 @@ export const ZH_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `其类型“${m[1]}”决定其类：请在类型上更改`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `重新按其自身写出（${m[1]}）`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `楼板的肋不能构成截面（肋宽 ${m[1]} mm 必须小于间距 ${m[2]} mm，翼缘厚度 ${m[3]} mm 必须小于总厚 ${m[4]} mm），因此按实心板验算。`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `楼板对其肋的钢筋来说太薄：厚 ${m[1]} mm 的楼板的钢筋距板面 ${m[2]} mm（保护层、箍筋和半根钢筋），肋在它们之间没有内力臂 (6.1)，因此按实心板验算。`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `楼板的肋走向为 ${m[1]}°，其钢筋沿 x 和 y 方向给出：只有沿 x 或沿 y（0°、90° 或 180°）的肋才按肋验算，因此按实心板验算。`],
   [/^Node (.+) found\.$/, (m) => `已找到 Node ${m[1]}。`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `已找到 Node ${m[1]}，需要 22 或更新版本。`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -13774,6 +13824,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} 种材料没有密度，未计入楼板饰面和隔墙：${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} 个类别为 ${m[2]} 的房间不在任何工况中：analysis.addMissingCases 会创建 Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `“${m[1]}”没有任何内容：未计入组合.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `“${m[1]}”在作为承载能力极限状态组合的主导作用时按分区 ${m[2]} 布置（${m[3] === 'every arrangement' ? '全部布置' : 'EN 1992-1-1 5.1.3：全部分区、隔区、每两个相邻分区'}）：${m[4]} ${m[4] === '1' ? '个组合' : '个组合'}。其他情况下其所有分区均加载（伴随作用、6.10a、正常使用）。`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `“${m[1]}”有分区（${m[2]}）：${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 的组合' : '规则所列的组合'}对其全部加载；分区布置仅用于 EN 1990 自身的组合。`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `“${m[1]}”是偶然作用：尚未生成偶然组合.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `“${m[1]}”没有类别：其 ψ 取 A 类的值（0.7, 0.5, 0.3）.`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `雪的布置方式和风的方向是互斥的：每个组合取其中之一（${m[1]} 个组合）.`],
@@ -14112,4 +14164,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}。`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `界面文字大小：${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} / ${m[2]} 已约束`],
 ];

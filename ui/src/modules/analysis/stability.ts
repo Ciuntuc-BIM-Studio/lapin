@@ -169,6 +169,30 @@ export function formatStiffness(k: number | null | undefined): string {
 /** A typical ks range in MN/m³ (the engine gives kN/m³): 5–15. */
 export const formatSoilRange = (min: number, max: number): string => `${Math.round(min / 100) / 10}–${Math.round(max / 100) / 10} MN/m³`;
 
+
+/** The existing physical support's preset helper (a footing, a base or a pile): Fixed = as held (no spring overrides), Pinned = translations held and turns free (zeros to RX, RY, RZ), Roller Z = only UZ held, Custom = its own values. */
+export type FixityPreset = 'fixed' | 'pinned' | 'roller' | 'custom';
+export const FIXITY_PRESETS: { id: FixityPreset; label: string }[] = [
+  { id: 'fixed', label: 'Fixed' },
+  { id: 'pinned', label: 'Pinned' },
+  { id: 'roller', label: 'Roller (Z)' },
+  { id: 'custom', label: 'Custom' },
+];
+export function fixityPreset(springs: SpringValues): FixityPreset {
+  if (springs.every((x) => x === null)) return 'fixed';
+  if (springs[0] === null && springs[1] === null && springs[2] === null && springs[3] === 0 && springs[4] === 0 && springs[5] === 0) return 'pinned';
+  if (springs[0] === 0 && springs[1] === 0 && springs[2] === null && springs[3] === 0 && springs[4] === 0 && springs[5] === 0) return 'roller';
+  return 'custom';
+}
+/** The springs argument for analysis.setSupport: Fixed clears the overrides (null); Pinned zeros the turns; Roller Z zeros all but UZ. */
+export function fixitySprings(preset: Exclude<FixityPreset, 'custom'>): SpringValues | null {
+  switch (preset) {
+    case 'fixed': return null;
+    case 'pinned': return [null, null, null, 0, 0, 0];
+    case 'roller': return [0, 0, null, 0, 0, 0];
+  }
+}
+
 export type ActsIn = 'both' | 'tension' | 'compression';
 export const ACTS_IN: [ActsIn, string][] = [['both', 'Both ways'], ['tension', 'Tension only'], ['compression', 'Compression only']];
 export const actsIn = (only: unknown): ActsIn => (only === 'tension' || only === 'compression' ? only : 'both');

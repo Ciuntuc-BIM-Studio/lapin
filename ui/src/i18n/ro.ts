@@ -264,6 +264,23 @@ export const RO: Record<string, string> = {
   "Menus instead of the ribbon": "Meniuri în loc de ribbon",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Ascunde filele și uneltele ribbon-ului: fiecare unealtă e în meniuri. Fereastră → Meniuri în loc de ribbon aduce ribbon-ul înapoi.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Fișier, Editare, Vizualizare, Proiectare, Documentare… ca meniuri deasupra ribbon-ului.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Planșeu nervurat (pe o direcție)",
+  "Rib axis spacing (m)": "Distanța interax dintre nervuri (m)",
+  "Rib width (m)": "Lățimea nervurii (m)",
+  "Flange thickness (m)": "Grosimea plăcii superioare (m)",
+  "Rib angle (°)": "Unghiul nervurilor (°)",
+  "Rib span (m)": "Deschiderea nervurilor (m)",
+  "Cross ribs' clear spacing (m)": "Distanța liberă dintre nervurile transversale (m)",
+  "Blocks between the ribs": "Blocuri între nervuri",
+  "Permanent blocks": "Blocuri permanente",
+  "No permanent blocks": "Fără blocuri permanente",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Distanța, lățimea și placa superioară la un loc fac din planșeu un planșeu nervurat pe o direcție, verificat ca nervurile lui: lățimea trebuie să fie sub distanță, iar placa superioară sub grosimea planșeului, iar nervurile trebuie să meargă pe x sau pe y (0°, 90° sau 180°). Un planșeu din grinzi și blocuri le dă singur; o valoare de aici are întâietate. Gol: cele ale tipului de planșeu, altfel o placă plină. Distanța liberă dintre nervurile transversale este opțională: dacă e goală, condiția aceea nu se verifică.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Deschiderea nervurilor lăsată goală: întinderea întreagă a conturului pe direcția nervurilor. Schema deschiderii lăsată goală: simplu rezemată, K = 1,0 (Tabelul 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Placa indică unele valori ale nervurilor ei, dar nu pe toate trei (distanța, lățimea și placa superioară), așa că este verificată ca placă plină (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Placa este înclinată (planșeul unui acoperiș): axele cochiliei ei urmează panta, nu x și y ai planului, așa că eforturile, deschiderile și armăturile nervurilor se citesc doar pentru plăci orizontale, iar placa este verificată ca placă plină.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Un planșeu nervurat pe o direcție (EN 1992-1-1 5.3.1(6)): greutatea și rigiditatea lui în analiză sunt ale plăcii pline de grosimea lui totală, așa că momentele pe metru se citesc pe direcția nervurilor și se iau pe o nervură; deschiderea fisurilor (7.3.4) nervurilor, forfecarea lor între inimă și placa superioară (6.2.4) și zonele pline de la reazeme nu se verifică aici, nici străpungerea (6.4) stâlpilor lui.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Grinzile unui planșeu din grinzi și blocuri sunt calculate ca niște nervuri simple din beton armat: nu se potrivește grinzilor precomprimate (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Înălțimea și grosimea sunt ale profilului: u ieșind din fața peretelui, v în sus de la pardoseală, punctul de inserție pe față, la pardoseală. Schimbarea profilului (Gestionare → Profile) schimbă toate plintele tipului.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13231,6 +13248,11 @@ export const RO: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cum se termină indicatorul în punctul arătat; gol: cum spune stilul de text (Gestionare → Standarde de desen → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Umbrit", "Shaded with edges": "Umbrit cu muchii", "Wireframe": "Schelet", "The 3D view is back to shaded.": "Vederea 3D e înapoi la umbrit.", "The 3D view is back to wireframe.": "Vederea 3D e înapoi la schelet.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Afișare: stil vizual, raze X, ceață, calitatea afișării, cer și peisaj, soarele",
+  "Whole case": "Întreg cazul",
+  "All arrangements": "Toate așezările",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Unde cazul conduce o combinație ultimă: așezările din SR EN 1992-1-1 5.1.3 (toate, zone alternate și vecine) sau toate așezările",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zona din grupul cazului în care stă încărcarea; întreg cazul: fără încărcare pe zone",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonele unui caz cu încărcare pe zone, separate prin virgulă, de ex. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Clasa IFC în care sunt scrise elementele lui (tipul lor ca …Type); elementul își păstrează rolul în Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Clasa IFC în care e scris; își păstrează rolul, porturile și GlobalId-ul în Lapin",
@@ -13306,6 +13328,7 @@ export const RO: Record<string, string> = {
   "menu|Copy": "Copiază",
   "menu|Paste": "Lipește",
   "Use the macOS menu bar for the menus": "Folosește bara de meniuri macOS pentru meniuri",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Bara de meniuri macOS nu a putut fi configurată; meniurile Lapin rămân în fereastră. Poți încerca din nou în Preferințe.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniurile (Fișier, Editare, Vizualizare…) sunt în bara de meniuri din partea de sus a ecranului, nu în fereastră, ceea ce dă mai mult loc zonei de lucru. Oprește opțiunea ca să fie în fereastră, ca pe Windows și Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Editor Quad…",
@@ -13370,6 +13393,30 @@ export const RO: Record<string, string> = {
   "Drag free drops: {0}": "Tragerea liberă renunță la: {0}",
   "Make driven (D)": "Fă condusă (D)",
   "Make driving (D)": "Fă conducătoare (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Presetare",
+  "Node": "Nod",
+  "support|Supports": "Reazeme",
+  "support|Fixed": "Încastrat",
+  "support|Pinned": "Articulat",
+  "Roller (Z)": "Rolă (Z)",
+  "Held": "Ținut",
+  "Free": "Liber",
+  "Spring": "Arc",
+  "Overrides": "Suprascrie",
+  "DOF": "GL",
+  "Stiffness": "Rigiditate",
+  "Node support": "Reazem de nod",
+  "Remove support": "Elimină reazemul",
+  "Show the placed and derived supports on the views": "Arată reazemele plasate și derivate în vederi",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Desprins: niciun nod de analiză nu se află la 1 cm de ancora lui; analiza refuză să ruleze. Mută-l pe un nod sau șterge-l.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflict: un alt reazem amplasat ajunge pe același nod; analiza refuză să ruleze. Șterge sau mută unul dintre ele.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Baza stâlpului urmează legătura lui: Încastrat sau Articulat aici schimbă doar arcurile; plasează un reazem de nod ca să fixezi o bază articulată.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un reazem plasat deține cele șase grade de libertate ale nodului în axele globale; arcurile de la teren derivate (Winkler, piloți) rămân sub el. Indicativ: ale inginerului de dat.",
+  "Pick an analysis node to place the support on.": "Alege un nod de analiză pe care să plasezi reazemul.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un reazem care ar trage se ridică de pe nod, liber acolo: fiecare combinație se rezolvă din nou fără el",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "O presetare scrie cele șase arcuri: Încastrat șterge suprascrierile, Articulat eliberează turele, Rolă Z lasă ținut doar UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -13408,6 +13455,9 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Tipul lui „${m[1]}” îi dă clasa: schimb-o pe tip`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Scris din nou cum e el însuși (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Nervurile plăcii nu alcătuiesc o secțiune (lățimea ${m[1]} mm trebuie să fie sub distanța ${m[2]} mm, iar placa superioară ${m[3]} mm sub grosimea totală ${m[4]} mm), așa că este verificată ca placă plină.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Placa este prea subțire pentru armăturile nervurilor ei: barele plăcii de ${m[1]} mm sunt la ${m[2]} mm de o față (acoperire, etrier și jumătate de bară), așa că o nervură nu are braț de pârghie între ele (6.1), iar placa este verificată ca placă plină.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Nervurile plăcii merg la ${m[1]}° și armăturile ei sunt date pe x și pe y: doar nervurile pe x sau pe y (0°, 90° sau 180°) sunt verificate ca nervuri, așa că placa este verificată ca placă plină.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} găsit.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} găsit, e nevoie de 22 sau mai nou.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -13736,6 +13786,8 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} materiale fără densitate, lăsate în afara finisajelor planșeelor și a pereților despărțitori: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} încăperi de categoria ${m[2]} nu sunt în niciun caz: analysis.addMissingCases face Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” nu are nimic: lăsat în afara combinațiilor.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” e încărcat pe zonele ${m[2]} acolo unde conduce o combinație ultimă (${m[3] === 'every arrangement' ? 'toate așezările' : 'SR EN 1992-1-1 5.1.3: toate zonele, zone alternate, câte două zone vecine'}): ${m[4]} ${m[4] === '1' ? 'combinație' : 'combinații'}. În rest toate zonele lui sunt încărcate (însoțitoare, 6.10a, stări limită de serviciu).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” are zone (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'combinațiile ASCE 7' : 'combinațiile listate de reguli'} le încarcă pe toate; încărcarea pe zone se face doar pentru combinațiile proprii EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” e o acțiune accidentală: combinația accidentală nu se face încă.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” nu are categorie: ψ ai lui sunt ai categoriei A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Dispunerile zăpezii și direcțiile vântului sunt alternative: fiecare combinație ia una dintre ele (${m[1]} combinații).`],
@@ -14074,4 +14126,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Planuri de referință șterse: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Mărimea textului interfeței: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} din ${m[2]} ținute`],
 ];

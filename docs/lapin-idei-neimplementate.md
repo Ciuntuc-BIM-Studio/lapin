@@ -1,11 +1,23 @@
 # Inventar idei de funcții și tool-uri neimplementate — Lapin
 
 > [!NOTE]
-> **Actualizat:** 19.12.2026, verificat punct cu punct față de `origin/main` (`7892c1677`); lotul 1 din 19.12.2026 (`0380ac547`: decizii 3930, 3935, 3940, 3945, 3950) e trecut mai jos: `docs/decisions-pending.md` (DP, până la decizia 3914), `docs/history.md`, planurile `docs/plan-*.md`, `docs/todo.md` și codul din `ui/src` și `engine/src`.
+> **Actualizat:** 19.12.2026 (și cu ce a luat sesiunea din 17–19.12.2026: rândul din rezumatul de la final), verificat punct cu punct față de `origin/main` (`7892c1677`); lotul 1 din 19.12.2026 (`0380ac547`: decizii 3930, 3935, 3940, 3945, 3950) e trecut mai jos: `docs/decisions-pending.md` (DP, până la decizia 3914), `docs/history.md`, planurile `docs/plan-*.md`, `docs/todo.md` și codul din `ui/src` și `engine/src`.
 > **Cum se citește:** punctele **gata până la capăt** au fost mutate în secțiunea A. La cele **parțiale**, textul spune acum doar **ce a rămas** (ce e construit e între paranteze, cu decizia). Cele **negăsite** au rămas neschimbate.
 > **Rezervă:** la câteva puncte marcate „negăsit”, verdictul înseamnă „nu am găsit nicio decizie, doc sau cod”, nu o dovadă că lipsește.
 > **Surse originale:** Forum (`forum.lapinbim.com`), In-App Feedback (`reports.sh`), GitHub Issues (`Ciuntuc-BIM-Studio/lapin`), note locale (`.local/idei-amanate.md`, `.local/triage-2026-12-16.md`, `docs/todo.md`, `docs/plan-*.md`).
 > **Exclus:** modulele premium/private (`lapin-platform`, `lapin-urban`, `lapin-mep`, `lapin-rail`, `lapin-planning`) și bug-urile pure.
+
+---
+
+## În lucru acum: nu le lua
+
+> [!WARNING]
+> Lista e folosită de mai mulți agenți în paralel (Claude Code, Antigravity). Înainte să iei un punct, citește tabelul de mai jos pe `origin/main`; când iei unul, adaugă-l aici într-un commit separat împins pe main, înainte de a începe lucrul, iar când e gata, scoate-l de aici și mută-l în secțiunea A sau la punctul lui.
+
+| Punct | Cine lucrează | De când | Ramură / PR |
+|---|---|---|---|
+| Stâlpi și grinzi înclinate **S2**: plasare în vederi, snap pe acoperiș și stâlpi, `structure.beamToPlanes`, grip-uri, tăieturi de capăt `[Forum #544]` | Claude Code (sesiunea lui Ionuț) | 19.12.2026 | `feat/slanted-members-s2` |
+| Suport 3D Mouse **S1** (WebHID) și hook-urile de navigare din SDK 1.6 `[Forum #520]` | Claude Code: îmbinarea PR-ului lui MariusFal | 19.12.2026 | PR #269 |
 
 ---
 
@@ -35,7 +47,7 @@
 | MCP bridge pentru modele locale mici (S0–S5) `[Amânate #43]` | DP 2743 |
 | Notebook Python partea 2 (etapele 1–8) `[Amânate #63]` | DP 3500–3507, 3513 |
 | Copy / Paste între proiecte, S1–S3 `[Amânate #16]` `[Forum #435]` | DP 3940 (`clip.copy` / `clip.paste`, Ctrl+C / V / Shift+V; rămân: geometria reală pe cursor pentru un clip din altă fereastră, grupurile ca componente) |
-| Meniu nativ macOS `[Forum #573]` | DP 3945 (construit și testat prin `cargo check` și teste; **neîncercat într-o fereastră reală**, vezi mai jos) |
+| Meniu nativ macOS `[Forum #573]` | DP 3945 (construit și testat prin `cargo check` și teste; **neîncercat într-o fereastră reală**, vezi mai jos); DP 3958: dacă bara nu se poate instala, preferința se oprește și utilizatorul e anunțat (ideea din PR #268, închis în favoarea lui 3945, sesiunea din 19.12.2026) |
 | Puncte de referință pe stâlpi structurali `[App #347]` | `structure/columnAnchor.ts` (ancora de inserție, 9 puncte; raportul în sine nu l-am putut lega) |
 
 ---
@@ -55,13 +67,13 @@
 - **Gizmo mai bun de rotație a vederii** (pe lângă View Cube). Negăsit: cubul tras și săgețile sunt „propuse” în DP 3873. `[App #278]` `[Forum #469]`
 - **Group Manager extins** — construit: afișare per vedere, tab Groups, linked DXF în aceeași listă (DP 3725). **Rămân** grupurile imbricate (ierarhie) și underlays. `[App #269]`
 - **Layer Visibility Tool interactiv** — construit `LAYERVIS` cu hover și Invisible/Locked/Visible (DP 3717); butoane de layer în bara de stare (DP 2530). **Rămân** starea `Greyed` și straturile Xref/blocuri. `[App #326, #343, #350]`
-- **Suport 3D Mouse (SpaceMouse)** — doar S0 (notă în ghid, DP 870). **Rămâne** S1 WebHID / 6DOF nativ, care așteaptă un tester cu dispozitiv. `[Forum #520, #261]` `[Amânate #14]`
+- **Suport 3D Mouse (SpaceMouse)** — doar S0 (notă în ghid, DP 870). S1 WebHID și hook-urile de navigare din SDK 1.6 vin prin **PR #269 (MariusFal)**: **în lucru** (vezi „În lucru acum”): reparat (decizii renumerotate 3959–3961, adus la zi cu main), se îmbină după CI. Merge doar unde există WebHID (Chromium: ediția web, probabil Windows); nu în aplicația desktop pe macOS și Linux. `[Forum #520, #261]` `[Amânate #14]`
 
 ---
 
 ## 2. Modelare 3D, Studio, Gizmo & Flux de lucru (BIM + Freeform)
 
-- **Strat unic de modelare (Unified Modelling)** — U1–U5 construite (DP 3813, 3822, 3880, 3901, 3917). **Rămân** U6 (constrângeri pe bara comună), U7 (`Save selection as part` / `Explode part`; nu există `partFromSelection` în cod) și U8. `[Forum #548, #506]` `[Amânate #50]`
+- **Strat unic de modelare (Unified Modelling)** — U1–U7 construite (DP 3813, 3822, 3880, 3901, 3917, 3955, 3977; **U7 făcut în sesiunea din 19.12.2026**: Save as part / Explode part, `studio.partFromSelection`, `studio.explodePart`, corpuri fixe din triunghiuri). **Rămân** U8, resturile U6 din §16 al planului (Make driving pe segmente de șir, curățarea EQ la ștergerea șirului, Roles pe bara comună, Alt pe forme întregi, `make_driving` în Python) și resturile U7 din §17 (axele piesei din planul de lucru activ, câmp de adâncime în dialog, cota numită `W = …` făcută parametru, explodarea unei piese oglindite doar în solide-corp, sweep/loft păstrate ca rețetă, `part.from_selection` în Python). `[Forum #548, #506]` `[Amânate #50]`
 - **Align to faces în 3D** — `element.align` cu plane, unealtă 3D, blocare pe față numită. Doar planificat (DP 1802, `plan-modelling-workflow-421.md` §4). `[Forum #421]` `[Amânate #17]`
 - **Planuri de lucru: blocare plan vertical cu ← / →**. Lăsat la „stage P” (DP 1082), neatins de U2/U3. `[Forum #362]` `[Amânate #20]`
 - **Manipulator Universal (Gizmo 3D extins)** — construit: mutare, rotație pe verticală, scalare și rotație pe solide Studio, World/Local/Plane (DP 3726). **Rămân** inelele-sfert de cerc, `Mirror`, rotație/scalare liberă pentru elemente native. `[Forum #570, #541]` `[App #322]`
@@ -76,7 +88,7 @@
 - **Hosting unitar (`IHosts`), host-aware snaps, Align & Distribute (EQ), categoria Host** — doar propus (DP 1662). EQ există doar pe lanțuri de cote (DP 3715). `[Forum #413]` `[App #321]` `[Amânate #46]` `[plan-hosting.md]`
 - **Opțiuni de proiectare (Design Options)** — doar propus (DP 1800); nu există `Lapin.Options` în cod. `[Forum #422]` `[Amânate #51]` `[plan-design-options.md]`
 - **Section Box — precizie și îmbunătățiri de flux**. Negăsit (doar corecturi apropiate, DP 3904 și 1059). `[App #335]`
-- **Snap overrides** — construit în plan, secțiune, elevație și desen: `TT`, `FROM`, `M2P`, `.X`/`.Y` (DP 3702). **Rămâne** suportul în 3D. `[Forum #154, #538]`
+- **Snap overrides** — construit în plan, secțiune, elevație și desen: `TT`, `FROM`, `M2P`, `.X`/`.Y` (DP 3702); From merge și pentru comenzi, nu doar pentru tool-uri (DP 3887, **făcut în sesiunea din 18–19.12.2026**, topicul 538). **Rămâne** suportul în 3D. `[Forum #154, #538]`
 - **Actualizarea elementelor în fundal** (fără blocarea UI) — construit doar mesajul care numește operația și elimină repetările (DP 838). **Rămâne** actualizarea care nu blochează. `[App #348, #187]`
 
 ---
@@ -155,7 +167,7 @@
 ## 6. Structură, Analiză, Termică & Pachete Naționale
 
 - **Verificări ACI 318-25 și AISC 360-22** — construită etapa 1 (registru de standarde, combinații ASCE 7, grinzi ACI, profile I dublu simetrice și HSS AISC; DP 1179). **Rămân** stâlpi, plăci, pereți și detalii de forfecare ACI; profile U, L, T, secțiuni compuse și zvelte, torsiune și verificări combinate AISC; etapele 2–3 din `plan-aci-aisc.md`. `[GH #190]`
-- **Stâlpi și grinzi înclinate — S2–S8** — doar S1 (DP 3809–3810). **Rămân** capete și plasare în vederi, stâlpi înclinați, armătură, analiză, IFC, grinzi atașate acoperișului. `[Forum #544]` `[Amânate #48]` `[plan-slanted-members.md]`
+- **Stâlpi și grinzi înclinate — S2–S8** — S1 construit (DP 3809–3810, **în sesiunea din 17.12.2026**). **S2** (plasare pe secțiuni, fațade și în 3D, snap pe planele acoperișului și pe capetele stâlpilor, `structure.beamToPlanes`, grip-uri pe înălțimile capetelor, tăieturi de capăt) **luat în sesiunea din 19.12.2026, în lucru**. **Rămân** după S2: stâlpi înclinați, armătură, analiză, IFC, grinzi atașate acoperișului. `[Forum #544]` `[Amânate #48]` `[plan-slanted-members.md]`
 - **Membri din linii (ferme și cadre) — M2–M4** — doar M1 (DP 3266). `[Forum #502]` `[Amânate #49]` `[plan-members-from-lines.md]`
 - **Armătură liberă 3D nativă și seturi stil AutoCAD** — construit: `FreeBars.cs` în modulul `rebar` (axă 3D, cârlige, mandrină, seturi după număr și pas, IFC4 `IfcSweptDiskSolid`; DP 1420) și `LapinRebarSet` (DP 730); din planul 928 sunt făcute S1, S4–S6 și o parte din S7. **Rămân** BF3D și restul etapelor, plus decizia limitei open vs premium. `[Forum #175, #23]` `[Amânate #58]`
 - **Verificare condens interstițial (Glaser, EN ISO 13788)** — etapa 1 construită (DP 3930, 19.12.2026): interogarea `thermal.condensation` (θ, p_sat, p la fiecare interfață, planuri de condens, cantitate de condensat, f_Rsi față de minimul pentru mucegai), condiție de calcul pe tip / proiect / implicită indicativă, bloc în secțiunea Thermal cu grafic p / p_sat, valori μ indicative pe nume de material. **Rămâne** etapa 2, metoda lunară cu date climatice pe proiect (nu există încă loc pentru ele), sd declarat pe strat (acum bariera de vapori are nevoie de o grosime), montanții (omiși) și elementele spre pământ (doar notă). `[GH #262]`
@@ -230,5 +242,6 @@
 | Categorie | Ce a rămas |
 |---|---|
 | **Quick wins (ore – 1 zi)** | • `MCP batch` într-un singur Undo: motorul îl are, lipsește expunerea în `lapin_execute` și documentația (`App #356`)<br>• Mai multe capturi per raport in-app (`App #317`)<br>*Gata din lista veche:* Back to sheet, Project Browser sticky, `POL`, Edit symbol la dublu-click, Open-port marks pe sistemul curent. Secțiunile pliabile (`App #293`) sunt făcute doar în dialogul Furniture types. |
-| **Cele mai cerute de utilizatori** | • **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D** și **Unified Modelling U6–U8** (`Forum #421, #548`)<br>• **Elemente înclinate S2–S8** (`Forum #544`)<br>• **Quad pe planșe și desene** (`App #296`) |
+| **Cele mai cerute de utilizatori** | • **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D** și **Unified Modelling U8** (`Forum #421, #548`; U7 gata)<br>• **Elemente înclinate S2–S8** (`Forum #544`; S2 în lucru)<br>• **Quad pe planșe și desene** (`App #296`) |
+| **Luate în sesiunea 17–19.12.2026** (forum 528, 538, 544, 548; GitHub; rapoarte) | **Făcute:** Unified Modelling U1–U7 (DP 3813, 3822, 3880, 3901, 3917, 3955, 3977), grinzi înclinate S1 (DP 3809–3810), From pentru comenzi (DP 3887), Convert to → Wall opening pe fațade (topicul 528), meniul macOS care se anunță când nu poate fi instalat (DP 3958). **În lucru:** grinzi înclinate S2, mouse 3D S1 prin PR #269. Bug-urile din aceeași sesiune (GitHub #233, #236, #237, #238, #241–#244, #256, #257, #263; rapoarte #342, #344, #349, #351, #352) nu sunt în această listă (bug-urile pure sunt excluse). |
 | **Făcute la 19.12.2026 (lotul 1)** | Copy/Paste între proiecte (DP 3940), Meniu nativ macOS (DP 3945; de încercat pe Mac), Quad: editor, hover și învățare (DP 3950), Mapare de texturi 3D (DP 3935), Glaser etapa 1 (DP 3930) |

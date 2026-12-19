@@ -266,6 +266,23 @@ export const PT: Record<string, string> = {
   "Menus instead of the ribbon": "Menus em vez da faixa de opções",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Oculta as guias e as ferramentas da faixa de opções: cada ferramenta está nos menus. Janela → Menus em vez da faixa de opções traz a faixa de volta.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Arquivo, Editar, Exibir, Projeto, Documentação… como menus acima da faixa de opções.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Laje nervurada (unidirecional)",
+  "Rib axis spacing (m)": "Espaçamento entre eixos das nervuras (m)",
+  "Rib width (m)": "Largura da nervura (m)",
+  "Flange thickness (m)": "Espessura da mesa (m)",
+  "Rib angle (°)": "Ângulo das nervuras (°)",
+  "Rib span (m)": "Vão das nervuras (m)",
+  "Cross ribs' clear spacing (m)": "Distância livre das nervuras transversais (m)",
+  "Blocks between the ribs": "Blocos entre as nervuras",
+  "Permanent blocks": "Blocos permanentes",
+  "No permanent blocks": "Sem blocos permanentes",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Espaçamento, largura e mesa juntos fazem desta uma laje nervurada unidirecional, verificada como as suas nervuras: a largura deve ser menor que o espaçamento e a mesa menor que a espessura da laje, e as nervuras devem seguir x ou y (0°, 90° ou 180°). Uma laje de vigotas e blocos os fornece sozinha; um valor aqui prevalece. Vazio: os do tipo de laje; do contrário, uma laje maciça. A distância livre das nervuras transversais é opcional: vazia, essa condição não é verificada.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Vão das nervuras vazio: toda a extensão do contorno ao longo das nervuras. Sistema de vão vazio: simplesmente apoiada, K = 1,0 (Tabela 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "A laje informa alguns dos valores de suas nervuras, mas não os três (espaçamento, largura e mesa), por isso é verificada como laje maciça (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "A laje é inclinada (a laje de uma cobertura): os eixos de sua casca seguem a inclinação, e não os x e y da planta, por isso os esforços, vãos e armaduras de suas nervuras são lidos só para lajes horizontais, e ela é verificada como laje maciça.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Uma laje nervurada unidirecional (EN 1992-1-1 5.3.1(6)): seu peso e sua rigidez na análise são os da laje maciça de sua espessura total, por isso os momentos por metro são lidos ao longo das nervuras e tomados por nervura; a abertura de fissuras (7.3.4) das nervuras, o cisalhamento entre alma e mesa (6.2.4) e as zonas maciças nos apoios não são verificados aqui, nem a punção (6.4) de seus pilares.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "As vigotas de uma laje de vigotas e blocos são dimensionadas como nervuras comuns de concreto armado: isso não serve para vigotas protendidas (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Sua altura e espessura são as do perfil: u para fora da face da parede, v para cima a partir do piso, o ponto de inserção na face, no piso. Mudar o perfil (Gerenciar → Perfis) muda todos os rodapés do tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13275,6 +13292,11 @@ export const PT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Como a linha de chamada termina no ponto que indica; vazio: como diz seu estilo de texto (Gerenciar → Padrões de desenho → Texto)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Sombreado", "Shaded with edges": "Sombreado com arestas", "Wireframe": "Estrutura de arame", "The 3D view is back to shaded.": "A vista 3D voltou a sombreado.", "The 3D view is back to wireframe.": "A vista 3D voltou a estrutura de arame.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Exibição: estilo visual, raios X, neblina, qualidade de exibição, céu e paisagem, o sol",
+  "Whole case": "Caso inteiro",
+  "All arrangements": "Todas as disposições",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Onde o caso é principal em uma combinação ELU: as disposições da EN 1992-1-1 5.1.3 (todas, alternadas e adjacentes) ou todas as disposições",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "A zona do grupo do caso em que está a carga; caso inteiro: sem carga por zonas",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "As zonas de um caso com carga por zonas, separadas por vírgulas, ex. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "A classe IFC com que seus elementos são escritos (o tipo deles como …Type); o elemento mantém sua função no Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "A classe IFC com que é escrito; mantém sua função, portas e GlobalId no Lapin",
@@ -13350,6 +13372,7 @@ export const PT: Record<string, string> = {
   "menu|Copy": "Copiar",
   "menu|Paste": "Colar",
   "Use the macOS menu bar for the menus": "Usar a barra de menus do macOS para os menus",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Não foi possível configurar a barra de menus do macOS; os menus do Lapin ficam na janela. Você pode tentar de novo em Preferências.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Os menus (Arquivo, Editar, Visualizar…) ficam na barra de menus no alto da tela, e não na janela, dando mais espaço à área de trabalho. Desative para tê-los na janela, como no Windows e no Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Editor do Quad…",
@@ -13414,6 +13437,30 @@ export const PT: Record<string, string> = {
   "Drag free drops: {0}": "Arrastar livre remove: {0}",
   "Make driven (D)": "Tornar conduzida (D)",
   "Make driving (D)": "Tornar condutora (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Predefinição",
+  "Node": "Nó",
+  "support|Supports": "Apoios",
+  "support|Fixed": "Engastado",
+  "support|Pinned": "Articulado",
+  "Roller (Z)": "Rolo (Z)",
+  "Held": "Preso",
+  "Free": "Livre",
+  "Spring": "Mola",
+  "Overrides": "Substitui",
+  "DOF": "GL",
+  "Stiffness": "Rigidez",
+  "Node support": "Apoio de nó",
+  "Remove support": "Remover apoio",
+  "Show the placed and derived supports on the views": "Mostrar os apoios colocados e derivados nas vistas",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Separado: nenhum nó de análise está a 1 cm da sua âncora; a análise recusa executar. Mova-o para um nó ou exclua-o.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflito: outro apoio posicionado resolve-se no mesmo nó; a análise recusa executar. Exclua ou mova um deles.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "A base do pilar segue a sua ligação: Engastado ou Articulado aqui só altera as suas molas; coloque um apoio de nó para fixar uma base articulada.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Um apoio colocado é dono dos seis graus de liberdade do nó nos eixos globais; as molas do terreno derivadas (Winkler, estacas) ficam por baixo. Indicativo: valores do engenheiro.",
+  "Pick an analysis node to place the support on.": "Escolha um nó de análise para colocar o apoio.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Um apoio que puxaria levanta do nó, livre ali: cada combinação é resolvida de novo sem ele",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Uma predefinição escreve as seis molas: Engastado limpa as substituições, Articulado libera as rotações, Rolo Z mantém só UZ",
+
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13453,6 +13500,9 @@ export const PT_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `O tipo “${m[1]}” define a classe: altere-a no tipo`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Escrito de novo como é por si mesmo (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `As nervuras da laje não formam uma seção (a largura ${m[1]} mm deve ser menor que o espaçamento ${m[2]} mm e a mesa ${m[3]} mm menor que a espessura total ${m[4]} mm), por isso é verificada como laje maciça.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `A laje é fina demais para as armaduras de suas nervuras: as barras da laje de ${m[1]} mm ficam a ${m[2]} mm de uma face (cobrimento, estribo e meia barra), por isso uma nervura não tem braço de alavanca entre elas (6.1), e é verificada como laje maciça.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `As nervuras da laje seguem ${m[1]}° e suas armaduras são dadas segundo x e segundo y: só as nervuras segundo x ou segundo y (0°, 90° ou 180°) são verificadas como nervuras, por isso é verificada como laje maciça.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} encontrado.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} encontrado, é necessário o 22 ou mais recente.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -13781,6 +13831,8 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} materiais sem densidade, deixados fora dos acabamentos das lajes e das divisórias: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} compartimentos da categoria ${m[2]} não estão em nenhum caso: analysis.addMissingCases cria Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `“${m[1]}” não contém nada: deixado fora das combinações.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `“${m[1]}” é carregado por zonas (${m[2]}) onde é a ação principal de uma combinação ELU (${m[3] === 'every arrangement' ? 'todas as disposições' : 'EN 1992-1-1 5.1.3: todas as zonas, zonas alternadas, cada duas zonas adjacentes'}): ${m[4]} ${m[4] === '1' ? 'combinação' : 'combinações'}. No restante todas as suas zonas são carregadas (acompanhante, 6.10a, ELS).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `“${m[1]}” tem zonas (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'as combinações da ASCE 7' : 'as combinações listadas das regras'} carregam todas; o carregamento por zonas só é feito nas combinações próprias da EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `“${m[1]}” é uma ação acidental: a combinação acidental ainda não é feita.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `“${m[1]}” não tem categoria: os seus ψ são os da categoria A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `As disposições da neve e as direções do vento são alternativas: cada combinação toma uma delas (${m[1]} combinações).`],
@@ -14119,4 +14171,6 @@ export const PT_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Planos de referência removidos: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Tamanho do texto da interface: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} de ${m[2]} presos`],
 ];

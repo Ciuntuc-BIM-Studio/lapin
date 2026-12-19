@@ -10093,11 +10093,24 @@ export const scenes = [
       await t.until(async () => (await dialog.locator('tbody tr').count()) >= 5, 'the standard cases are listed');
       await t.wait(400);
       await t.shot('loads-cases', { of: '.dialog', pad: 0 });
+      // Pattern loading (EN 1992-1-1 5.1.3): Q-A's zones typed in its row, kept on leaving the field; the arrangements' picker beside them.
+      const before = await t.call('doc.query', { name: 'analysis.loads', args: {} });
+      const qaAt = before.cases.findIndex((c) => c.code === 'Q-A');
+      t.expect(qaAt >= 0, 'Q-A is among the standard cases');
+      const zonesField = dialog.locator('[data-testid=case-zones]').nth(qaAt);
+      await zonesField.fill('L, R');
+      await zonesField.press('Tab');
+      await t.until(async () => ((await t.call('doc.query', { name: 'analysis.loads', args: {} })).cases.find((c) => c.code === 'Q-A')?.zoneGroup ?? []).join(',') === 'L,R', 'Q-A takes the zones L and R');
+      t.expect(await dialog.locator('[data-testid=case-zone-patterns]').count() === 1, 'the zones offer their arrangements');
+      await t.wait(400);
+      await t.shot('loads-zones', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
-      // The Area load tool: a click at each corner of the room, Enter to finish; the value and the case in the command line's bar.
+      // The Area load tool: a click at each corner of the room, Enter to finish; the value, the case and (Q-A being zoned) its zone in the command line's bar.
       await t.tool('analysis.areaLoad');
       t.expect(await t.page.locator('[data-testid=load-value]').count() === 1, 'the Area load tool offers its value');
       await t.page.locator('[data-testid=load-value]').fill('2.5');
+      await t.page.locator('[data-testid=load-case]').selectOption(before.cases[qaAt].id);
+      await t.until(async () => (await t.page.locator('[data-testid=load-zone]').count()) === 1, 'a zoned case offers its zone in the bar');
       await t.ui({ keyPlan: false });
       await t.fit();
       await t.wait(400);
@@ -10313,6 +10326,67 @@ export const scenes = [
       await t.wait(500);
       await t.shot('analysis-mechanism', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
+    },
+  },
+  {
+    // A one-way ribbed floor (docs/plan-fem.md §12.3, issue #120): the slab's rib values in its design properties, and the rib checks they bring in place of the solid slab's.
+    id: 'analysis-ribbed',
+    touches: ['core', 'architecture', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const slabType = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const mat = (await t.nodes()).find((n) => n.name === concrete && n.type === 'IfcMaterial');
+      if (mat) await t.cmd('material.setData', { id: mat.id, params: [{ pset: 'Pset_MaterialCommon', name: 'MassDensity', value: 2500 }] });
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (const [x, y] of corners) await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col });
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slabType })).id;
+      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
+      await t.wait(600);
+      await t.button('Structure', { exact: true });
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
+      await t.ui({ dialog: null });
+      // 500 mm apart, 100 mm wide ribs under a 50 mm flange, along x: the slab is checked as its ribs.
+      await t.cmd('analysis.setDesign', { ids: [slab], ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 0 });
+      // A design value makes the results stale: run again, as the properties say.
+      await t.tool('analysis.run');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the analysis runs again');
+      await t.ui({ dialog: null });
+      const shown = await t.call('doc.query', { name: 'analysis.check', args: { id: slab } });
+      const keys = shown.surfaces[0].checks.map((c) => c.key);
+      t.expect(['concrete.ribConditions', 'concrete.ribBars', 'concrete.ribShear', 'concrete.ribDeflection'].every((k) => keys.includes(k)), `the slab is checked as its ribs (${keys.join(', ')})`);
+      t.expect(!keys.includes('concrete.slabShear'), 'the solid slab\'s shear check is not also made');
+      await select(t, slab);
+      await propsTab(t, 'data');
+      await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) >= 4, 'the slab lists the rib checks in its properties');
+      await t.until(async () => (await t.page.locator('[data-testid=rib-values]').count()) > 0, 'the slab\'s properties have the Ribbed slab section');
+      t.expect(await t.page.locator('[data-testid=design-own-ribSpacing]').inputValue() === '0.5', 'the rib spacing is the value stated');
+      // A ribbed floor does not check the crack width: its row stays in the list, as not verified.
+      const rows = shown.surfaces[0].checks;
+      t.expect(rows.some((c) => c.key === 'concrete.crack' && c.done === false), 'the crack width is a row that is not verified');
+      // The checks' table needs more than the panel's usual width for its Combination column: widened, as a user would drag its edge.
+      const propsWidth = (width) => t.page.evaluate(async (w) => {
+        const m = await import('/src/app/panels.ts');
+        const was = m.usePanels.getState().propsWidth;
+        if (w) m.setPanelWidth('props', w);
+        return was;
+      }, width);
+      const was = await propsWidth(520);
+      try {
+        await t.until(() => t.page.locator('[data-testid=element-check-lines]').evaluate((e) => e.getBoundingClientRect().right <= e.closest('aside').getBoundingClientRect().right), 'the checks\' table lies inside the panel, its Combination column whole');
+        await tallShot(t, 'analysis-ribbed', '[data-group=analysisChecks]');
+      } finally {
+        await propsWidth(was);
+      }
     },
   },
   {
@@ -10583,6 +10657,14 @@ export const scenes = [
       await propsTab(t, 'data');
       t.expect(await t.page.locator('[data-testid=support-section]').count() === 1, 'a footing has its Analysis support in its properties');
       await tallShot(t, 'analysis-support', '[data-testid=support-section]', { height: 1500, pad: 8 });
+      // A node support placed on the footing's node: its preset, its six freedoms and what it overrides.
+      const placed = await t.cmd('analysis.placeSupport', { at: [0, 0, 0], preset: 'pinned' });
+      await t.wait(500);
+      await select(t, placed.id);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      t.expect(await t.page.locator('[data-testid=node-support-section]').count() === 1, 'a placed node support has its properties');
+      await tallShot(t, 'analysis-node-support', '[data-testid=node-support-section]', { height: 1200, pad: 8 });
       // A bar's direction.
       await select(t, beams[0]);
       await t.wait(600);

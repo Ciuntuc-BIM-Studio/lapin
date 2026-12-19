@@ -332,12 +332,12 @@ O singură piesă plasată stă acolo unde era selecția și rămâne selectată
 
 **Ce devine ce.**
 
-- Un **solid Studio** devine un **corp** al piesei. Operația lui (extrudare, revoluție, sweep, loft), opțiunile și pașii (racordări, coji) vin cu el, iar schița lui se copiază în piesă împreună cu constrângerile; un paralelipiped, un cilindru și celelalte primitive devin schița extrudată sau rotită care sunt. O **booleană vie** devine **Join**, **Cut** sau **Intersect** al piesei, asupra corpului pe care acționa.
+- Un **solid Studio** devine un **corp** al piesei. O extrudare sau o revoluție își păstrează rețeta: schița ei se copiază în piesă împreună cu constrângerile, cu adâncimea sau unghiul și cu pașii (racordări, coji); un paralelipiped și un cilindru devin schița extrudată care sunt. Lapin păstrează rețeta doar dacă piesa iese cu volumul solidului, la 1 mm³. O **booleană vie** devine **Join**, **Cut** sau **Intersect** al piesei, asupra corpului pe care acționa.
 - O **schiță închisă** cu rolul **Hole** (gaură) devine un corp care taie. Orice altă schiță închisă devine un corp împins pe 0,5 m.
 - Un **element nativ** (un perete, o placă, o piesă de mobilier) devine **membru** al piesei, ca la Adaugă la piesă; o ușă sau o fereastră vine cu peretele ei. Cotele și textele rămân pe dinafară.
-- Un solid fără schiță de citit înapoi (o plasă, un SubD) se păstrează ca **corp fix**: forma lui e exactă, dar nu e condusă de parametri. Lapin le numește la sfârșit.
+- Orice alt solid (o plasă, un SubD, un sweep, un loft, o sferă, un solid schițat pe un plan înclinat) se păstrează ca **corp fix** din triunghiurile lui: își păstrează forma, dar nu îl conduce niciun parametru. Lapin le numește la sfârșit.
 
-**GlobalId.** Dacă se convertește un singur solid, piesa plasată ia **GlobalId-ul lui**, deci rămâne același obiect pentru extrase și IFC. Membrii și-l păstrează pe al lor. Celelalte solide dispar, ca formele unite prin Add. Cu **Păstrează originalele**, piesa primește unul nou.
+**GlobalId.** Piesa plasată ia **GlobalId-ul primului solid** (cel pe care celelalte îl taie sau i se alătură), deci rămâne același obiect pentru extrase și IFC. Membrii și-l păstrează pe al lor. Celelalte solide dispar, ca formele unite prin Add. Cu **Păstrează originalele**, piesa primește unul nou.
 
 **Refuzat, cu numele elementului.** O piesă plasată (deschide-o în editorul de piese), un element de pe alt nivel decât restul, o booleană cu ceva neselectat, o schiță deschisă, o ușă fără peretele ei: Lapin spune care și nu schimbă nimic.
 
@@ -348,6 +348,17 @@ O singură piesă plasată stă acolo unde era selecția și rămâne selectată
 **Studio → Piese → Explodează piesa** (sau **EXPLODEPART**, cuvântul Rhino **ExplodeBlock**, sau <kbd>EXPLODE</kbd> când sunt selectate doar piese plasate) dă piesa înapoi ca lucruri obișnuite: corpurile ei devin **solide Studio**, cu schițele pe planurile de referință unde le avea piesa, iar membrii ei devin elemente obișnuite. Piesa rămâne în proiect (**Studio → Piese…**), gata de plasat din nou. Este **un singur pas de anulare**.
 
 ![Piesa explodată: placa, montantul, tăietura și gaura sunt din nou solide, fiecare selectat](shots/save-as-part-exploded.webp)
+
+## Modelare sculpturală și ieșire CNC
+
+**Editorul de piese** include grupul de unelte **Sculptural & CNC** pentru piese ornamentale și pregătite pentru frezare CNC:
+
+- **Braid (Împletitură)**: generează funii răsucite, împletituri plate sau țesături tubulare cu `N` fire de-a lungul oricărei curbe 3D sau schițe, cu pas, amplitudine, profil și sens (S/Z) comandate prin formule.
+- **Carve (Crestare)**: mătură un profil de freză (V-bit, ball-nose, freză dreaptă sau daltă/gouge) cu adâncime variabilă (*ramp-in / ramp-out*) pentru caneluri și ornamente, plus degajări *dogbone / T-bone* pentru colțuri interioare 2.5D.
+- **Relief (Basorelief)**: transformă orice imagine PNG heightmap (8-bit sau 16-bit) într-un basorelief plan sau cilindric etanș (*watertight*), cu estompare pe margini și netezire. Dacă este instalată o extensie de estimare a adâncimii (`@lapin/sdk` `addDepthProvider`), butonul **Generate depth map** generează harta de adâncime local dintr-o fotografie.
+- **Deform** (`Bend`, `Twist`, `Taper`) și **Flow** (`Flow along curve`): deformează sau înfășoară orice corp sculptural pe o curbă păstrând etanșeitatea.
+- **Trace**: extrage contururi închise dintr-o imagine PNG de referință direct într-o schiță editabilă a piesei.
+- **CNC**: verifică subtăierile pe 3 axe (`-Z`), colțurile interioare prea strânse față de diametrul frezei, pereții subțiri și pierderea de material; exportă **STL binar**, **3MF** (milimetri, Z-up, origine `G54`) și **heightmap PNG 16-bit**; împarte piesele mari în **plăci pe dimensiunea mesei CNC cu găuri de dibluri** sau le **feliază** în straturi 2.5D exportate ca **DXF**.
 
 ## Mai departe
 

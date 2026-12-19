@@ -266,6 +266,23 @@ export const IT: Record<string, string> = {
   "Menus instead of the ribbon": "Menu al posto della barra multifunzione",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Nasconde le schede e gli strumenti della barra multifunzione: ogni strumento è nei menu. Finestra → Menu al posto della barra multifunzione riporta la barra.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "File, Modifica, Vista, Progetto, Documentazione… come menu sopra la barra multifunzione.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Solaio nervato (monodirezionale)",
+  "Rib axis spacing (m)": "Interasse delle nervature (m)",
+  "Rib width (m)": "Larghezza della nervatura (m)",
+  "Flange thickness (m)": "Spessore della soletta (m)",
+  "Rib angle (°)": "Angolo delle nervature (°)",
+  "Rib span (m)": "Luce delle nervature (m)",
+  "Cross ribs' clear spacing (m)": "Distanza libera delle nervature trasversali (m)",
+  "Blocks between the ribs": "Blocchi tra le nervature",
+  "Permanent blocks": "Blocchi permanenti",
+  "No permanent blocks": "Nessun blocco permanente",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Interasse, larghezza e soletta insieme fanno del solaio un solaio nervato monodirezionale, verificato come le sue nervature: la larghezza deve essere minore dell'interasse e la soletta minore dello spessore del solaio, e le nervature devono correre lungo x o lungo y (0°, 90° o 180°). Un solaio in travetti e pignatte le fornisce da sé; un valore qui ha la precedenza. Vuoto: quello del tipo di solaio, altrimenti una lastra piena. La distanza libera delle nervature trasversali è facoltativa: se vuota, quella condizione non è verificata.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Luce delle nervature vuota: tutta l'estensione del contorno lungo le nervature. Schema di campata vuoto: semplicemente appoggiata, K = 1,0 (Tabella 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Il solaio indica alcuni dati delle sue nervature ma non tutti e tre (interasse, larghezza e soletta), quindi è verificato come una lastra piena (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Il solaio è inclinato (l'impalcato di una copertura): gli assi del suo guscio seguono la pendenza e non gli x e y della pianta, quindi le sollecitazioni, le luci e le armature delle sue nervature sono lette solo per solai orizzontali, ed è verificato come una lastra piena.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Un solaio nervato monodirezionale (EN 1992-1-1 5.3.1(6)): peso e rigidezza nell'analisi sono quelli della lastra piena del suo spessore totale, quindi i momenti al metro sono letti lungo le nervature e riferiti a una nervatura; l'ampiezza delle fessure (7.3.4) delle nervature, il loro taglio tra anima e soletta (6.2.4) e le zone piene sugli appoggi non sono verificati qui, né il punzonamento (6.4) dei suoi pilastri.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "I travetti di un solaio in travetti e pignatte sono calcolati come semplici nervature in calcestruzzo armato: non si addice ai travetti precompressi (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Altezza e spessore sono quelli del profilo: u fuori dalla faccia del muro, v in alto dal pavimento, il punto d’inserimento sulla faccia al pavimento. Cambiare il profilo (Gestisci → Profili) cambia tutti i battiscopa del tipo.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13238,6 +13255,11 @@ export const IT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Come termina la linea di richiamo nel punto che indica; vuoto: come dice il suo stile di testo (Gestisci → Standard di disegno → Testo)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Ombreggiato", "Shaded with edges": "Ombreggiato con spigoli", "Wireframe": "Wireframe", "The 3D view is back to shaded.": "La vista 3D è tornata a ombreggiato.", "The 3D view is back to wireframe.": "La vista 3D è tornata a wireframe.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visualizzazione: stile visivo, raggi X, nebbia, qualità di visualizzazione, cielo e paesaggio, il sole",
+  "Whole case": "Caso intero",
+  "All arrangements": "Tutte le disposizioni",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Dove il caso è principale in una combinazione SLU: le disposizioni della EN 1992-1-1 5.1.3 (tutte, alterne e adiacenti) o ogni disposizione",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "La zona del gruppo del caso in cui sta il carico; caso intero: nessun carico per zone",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Le zone di un caso con carico per zone, separate da virgole, ad es. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "La classe IFC con cui sono scritti i suoi elementi (il loro tipo come …Type); l'elemento mantiene il suo ruolo in Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "La classe IFC con cui è scritto; mantiene ruolo, porte e GlobalId in Lapin",
@@ -13313,6 +13335,7 @@ export const IT: Record<string, string> = {
   "menu|Copy": "Copia",
   "menu|Paste": "Incolla",
   "Use the macOS menu bar for the menus": "Usa la barra dei menu di macOS per i menu",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Non è stato possibile impostare la barra dei menu di macOS; i menu di Lapin restano nella finestra. Puoi riprovare in Preferenze.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "I menu (File, Modifica, Vista…) sono nella barra dei menu in alto sullo schermo e non nella finestra, così l’area di lavoro ha più spazio. Disattivalo per averli nella finestra, come su Windows e Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Editor del Quad…",
@@ -13377,6 +13400,30 @@ export const IT: Record<string, string> = {
   "Drag free drops: {0}": "Trascina libero toglie: {0}",
   "Make driven (D)": "Rendi guidata (D)",
   "Make driving (D)": "Rendi guidante (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Preimpostazione",
+  "Node": "Nodo",
+  "support|Supports": "Vincoli",
+  "support|Fixed": "Incastrato",
+  "support|Pinned": "Cerniera",
+  "Roller (Z)": "Rullo (Z)",
+  "Held": "Fissato",
+  "Free": "Libero",
+  "Spring": "Molla",
+  "Overrides": "Sostituisce",
+  "DOF": "GDL",
+  "Stiffness": "Rigidezza",
+  "Node support": "Vincolo di nodo",
+  "Remove support": "Rimuovi vincolo",
+  "Show the placed and derived supports on the views": "Mostra i vincoli posizionati e derivati nelle viste",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Scollegato: nessun nodo di analisi è entro 1 cm dalla sua ancora; l'analisi rifiuta di eseguirsi. Spostalo su un nodo o eliminalo.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflitto: un altro vincolo posizionato si risolve sullo stesso nodo; l'analisi rifiuta di eseguirsi. Elimina o sposta uno dei due.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base del pilastro segue il suo collegamento: Incastrato o Cerniera qui cambia solo le molle; posiziona un vincolo di nodo per bloccare una base a cerniera.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un vincolo posizionato possiede i sei gradi di libertà del nodo negli assi globali; le molle del terreno derivate (Winkler, pali) restano sotto. Indicativo: da dare all'ingegnere.",
+  "Pick an analysis node to place the support on.": "Scegli un nodo di analisi su cui posizionare il vincolo.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un vincolo che tirerebbe si solleva dal nodo, libero lì: ogni combinazione è risolta di nuovo senza di esso",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Una preimpostazione scrive le sei molle: Incastrato cancella le sostituzioni, Cerniera libera le rotazioni, Rullo Z tiene solo UZ",
+
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -13416,6 +13463,9 @@ export const IT_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Il suo tipo «${m[1]}» ne dà la classe: cambiala sul tipo`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Scritto di nuovo com'è di per sé (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Le nervature del solaio non formano una sezione (la larghezza ${m[1]} mm deve essere minore dell'interasse ${m[2]} mm e la soletta ${m[3]} mm minore dello spessore totale ${m[4]} mm), quindi è verificato come una lastra piena.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Il solaio è troppo sottile per le armature delle sue nervature: le barre del solaio di ${m[1]} mm distano ${m[2]} mm da una faccia (copriferro, staffa e mezza barra), quindi una nervatura non ha braccio di leva tra di esse (6.1), ed è verificato come una lastra piena.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Le nervature del solaio corrono a ${m[1]}° e le sue armature sono riportate lungo x e lungo y: solo le nervature lungo x o lungo y (0°, 90° o 180°) sono verificate come nervature, quindi è verificato come una lastra piena.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} trovato.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} trovato, serve la versione 22 o successiva.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -13744,6 +13794,8 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} materiali senza densità, lasciati fuori dalle finiture dei solai e dai tramezzi: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} locali di categoria ${m[2]} non sono in nessun caso: analysis.addMissingCases crea Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `«${m[1]}» non contiene nulla: lasciato fuori dalle combinazioni.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `«${m[1]}» è caricato per zone (${m[2]}) dove è l'azione principale di una combinazione SLU (${m[3] === 'every arrangement' ? 'ogni disposizione' : 'EN 1992-1-1 5.1.3: tutte le zone, zone alterne, due zone adiacenti alla volta'}): ${m[4]} ${m[4] === '1' ? 'combinazione' : 'combinazioni'}. Altrove tutte le sue zone sono caricate (di accompagnamento, 6.10a, SLE).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `«${m[1]}» ha zone (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'le combinazioni dell\'ASCE 7' : 'le combinazioni elencate nelle regole'} le caricano tutte; il carico per zone si fa solo per le combinazioni proprie della EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `«${m[1]}» è un'azione accidentale: la combinazione accidentale non è ancora fatta.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `«${m[1]}» non ha categoria: i suoi ψ sono quelli della categoria A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Le disposizioni della neve e le direzioni del vento sono alternative: ogni combinazione ne prende una (${m[1]} combinazioni).`],
@@ -14082,4 +14134,6 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Piani di riferimento rimossi: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Dimensione del testo dell’interfaccia: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} di ${m[2]} fissati`],
 ];

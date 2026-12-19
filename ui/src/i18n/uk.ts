@@ -266,6 +266,23 @@ export const UK: Record<string, string> = {
   "Menus instead of the ribbon": "Меню замість стрічки",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Приховує вкладки та інструменти стрічки: кожен інструмент є в меню. Вікно → Меню замість стрічки повертає стрічку.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Редагування, Вигляд, Проєктування, Документація… у вигляді меню над стрічкою.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ребриста плита (односпрямована)",
+  "Rib axis spacing (m)": "Відстань між осями ребер (m)",
+  "Rib width (m)": "Ширина ребра (m)",
+  "Flange thickness (m)": "Товщина полиці (m)",
+  "Rib angle (°)": "Кут ребер (°)",
+  "Rib span (m)": "Проліт ребер (m)",
+  "Cross ribs' clear spacing (m)": "Світла відстань між поперечними ребрами (m)",
+  "Blocks between the ribs": "Блоки між ребрами",
+  "Permanent blocks": "Постійні блоки",
+  "No permanent blocks": "Без постійних блоків",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Крок, ширина і полиця разом роблять плиту односпрямованою ребристою, і її перевіряють як ребра: ширина має бути меншою за крок, а полиця тоншою за плиту, і ребра мають іти вздовж x або y (0°, 90° або 180°). Балково-блокове перекриття задає їх саме; значення тут має пріоритет. Порожньо: значення типу перекриття, інакше суцільна плита. Світла відстань між поперечними ребрами необов'язкова: якщо порожньо, ця умова не перевіряється.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Проліт ребер порожній: уся протяжність контуру вздовж ребер. Схема прольоту порожня: вільно оперта, K = 1,0 (Таблиця 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "У плиті задано не всі три величини ребер (крок, ширина і полиця), тому її перевіряють як суцільну плиту (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Плита похила (перекриття покрівлі): осі її оболонки йдуть за ухилом, а не за x і y плану, тому зусилля, прольоти й арматуру ребер зчитують лише для горизонтальних плит, а її перевіряють як суцільну плиту.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Односпрямована ребриста плита (EN 1992-1-1 5.3.1(6)): її вага і жорсткість у розрахунку дорівнюють вазі й жорсткості суцільної плити повної товщини, тому її моменти на метр зчитуються вздовж ребер і беруться на одне ребро; ширина розкриття тріщин (7.3.4) у ребрах, їхній зсув між стінкою і полицею (6.2.4) та суцільні зони біля опор тут не перевіряються, як і продавлювання (6.4) її колон.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Балки балково-блокового перекриття розраховуються як звичайні залізобетонні ребра: це не підходить для попередньо напружених балок (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Висота й товщина беруться з профілю: u назовні від грані стіни, v угору від підлоги, точка вставлення на грані біля підлоги. Зміна профілю (Керування → Профілі) змінює всі плінтуси цього типу.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19432,6 +19449,11 @@ export const UK: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Як виноска закінчується в точці, на яку вказує; порожньо: як задає її текстовий стиль (Керування → Стандарти оформлення → Текст)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Тонований", "Shaded with edges": "Тонований з ребрами", "Wireframe": "Каркас", "The 3D view is back to shaded.": "3D-вигляд знову тонований.", "The 3D view is back to wireframe.": "3D-вигляд знову каркасний.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Відображення: візуальний стиль, рентген, туман, якість відображення, небо і краєвид, сонце",
+  "Whole case": "Все завантаження",
+  "All arrangements": "Усі схеми",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Де випадок провідний у комбінації несучої здатності: схеми EN 1992-1-1 5.1.3 (усі, через одну та сусідні зони) або всі схеми",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Зона групи завантаження, в якій лежить навантаження; все завантаження: без зонного навантаження",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Зони завантаження з зонним навантаженням, через кому, напр. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Клас IFC, у якому записуються його елементи (їхній тип — як …Type); елемент зберігає свою роль у Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Клас IFC, у якому він записується; він зберігає роль, порти та GlobalId у Lapin",
@@ -19507,6 +19529,7 @@ export const UK: Record<string, string> = {
   "menu|Copy": "Копіювати",
   "menu|Paste": "Вставити",
   "Use the macOS menu bar for the menus": "Використовувати рядок меню macOS для меню",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Не вдалося налаштувати рядок меню macOS; меню Lapin залишаються у вікні. Можна спробувати знову в налаштуваннях.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Меню (Файл, Правка, Вигляд…) містяться в рядку меню у верхній частині екрана, а не у вікні, тож робоча область має більше місця. Вимкніть, щоб вони були у вікні, як у Windows і Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Редактор Quad…",
@@ -19571,6 +19594,30 @@ export const UK: Record<string, string> = {
   "Drag free drops: {0}": "Вільне перетягування знімає: {0}",
   "Make driven (D)": "Зробити керованим (D)",
   "Make driving (D)": "Зробити керувальним (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Передустановка",
+  "Node": "Вузол",
+  "support|Supports": "Опори",
+  "support|Fixed": "Жорстка",
+  "support|Pinned": "Шарнірна",
+  "Roller (Z)": "Котик (Z)",
+  "Held": "Зафіксовано",
+  "Free": "Вільно",
+  "Spring": "Пружина",
+  "Overrides": "Замінює",
+  "DOF": "СС",
+  "Stiffness": "Жорсткість",
+  "Node support": "Вузлова опора",
+  "Remove support": "Видалити опору",
+  "Show the placed and derived supports on the views": "Показувати розміщені та похідні опори у видах",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Від'єднана: жоден вузол розрахунку не лежить у межах 1 см від її прив'язки; розрахунок не запускається. Перенесіть її на вузол або видаліть.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Конфлікт: інша розміщена опора потрапляє на той самий вузол; розрахунок не запускається. Видаліть або перемістіть одну з них.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "База колони слідує своєму примиканню: Жорстка або Шарнірна тут змінює лише її пружини; розмістіть вузлову опору, щоб зафіксувати шарнірну базу.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Розміщена опора володіє шістьма ступенями свободи вузла в глобальних осях; похідні ґрунтові пружини (Вінклер, палі) залишаються під нею. Орієнтовно: задає інженер.",
+  "Pick an analysis node to place the support on.": "Виберіть вузол розрахунку для розміщення опори.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Опора, яка б розтягувалася, відривається від вузла й вільна там: кожне сполучення розв'язується знову без неї",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Передустановка записує шість пружин: Жорстка очищає заміни, Шарнірна звільняє повороти, Котик Z утримує лише UZ",
+
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -19618,6 +19665,9 @@ export const UK_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Його тип «${m[1]}» задає клас: змініть його в типі`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Знову записаний таким, яким він є сам (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Ребра плити не утворюють перерізу (ширина ${m[1]} мм має бути меншою за крок ${m[2]} мм, а полиця ${m[3]} мм тоншою за повну товщину ${m[4]} мм), тому плиту перевіряють як суцільну.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Плита занадто тонка для арматури її ребер: стрижні плити завтовшки ${m[1]} мм лежать за ${m[2]} мм від грані (захисний шар, хомут і половина стрижня), тому ребро не має плеча внутрішньої пари між ними (6.1), і плиту перевіряють як суцільну.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Ребра плити йдуть під кутом ${m[1]}°, а її арматуру видають уздовж x і вздовж y: як ребра перевіряють лише ребра вздовж x або y (0°, 90° або 180°), тому плиту перевіряють як суцільну.`],
   [/^Node (.+) found\.$/, (m) => `Знайдено Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Знайдено Node ${m[1]}, потрібна версія 22 або новіша.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -19946,6 +19996,8 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `Матеріалів без густини: ${m[1]}, їх не враховано в оздобленні перекриттів і перегородках: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `Приміщення категорії ${m[2]} (${m[1]}) не входять до жодного випадку навантаження: analysis.addMissingCases створює Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” нічого не містить: не враховано в комбінаціях.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” завантажується за зонами (${m[2]}) там, де воно провідне в комбінації граничного стану несучої здатності (${m[3] === 'every arrangement' ? 'усі схеми' : 'EN 1992-1-1 5.1.3: усі зони, зони через одну, по дві сусідні зони'}): ${m[4]} ${m[4] === '1' ? 'комбінація' : 'комбінацій'}. В інших випадках завантажено всі його зони (супутнє, 6.10a, експлуатаційні).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” має зони (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'комбінації ASCE 7' : 'комбінації зі списку правил'} завантажують їх усі; завантаження за зонами робиться лише для власних комбінацій EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” є особливим впливом: особлива комбінація поки не створюється.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” не має категорії: його ψ такі, як у категорії A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Схеми снігу та напрямки вітру є альтернативами: кожна комбінація бере одну з них (комбінацій: ${m[1]}).`],
@@ -20281,4 +20333,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Вилучено опорних площин: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Розмір тексту інтерфейсу: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} з ${m[2]} зафіксовано`],
 ];

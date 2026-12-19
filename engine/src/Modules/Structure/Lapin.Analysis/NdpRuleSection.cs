@@ -82,6 +82,14 @@ public sealed class NdpRuleSection : IRuleSection
         new("cotThetaFCompression", 1.0, 2.5, "the largest cot θf of a compression flange (6.2.4(4))"),
         new("cotThetaFTension", 1.0, 2.0, "the largest cot θf of a tension flange (6.2.4(4))"),
         new("footingBarMin", 4, 40, "the least bar diameter in a footing, mm (9.8.2.1(1))"),
+        new("ribSpacingMax", 0.3, 3.0, "the ribs' greatest axis-to-axis spacing for a ribbed slab to be taken as a slab (5.3.1(6)), m"),
+        new("ribDepthRatio", 1.0, 8.0, "the ribs' greatest depth below the flange over their width (5.3.1(6))"),
+        new("ribFlangeFraction", 0.02, 0.3, "the flange's least thickness over the clear distance between ribs (5.3.1(6))"),
+        new("ribFlangeMin", 0.02, 0.15, "the flange's least thickness (5.3.1(6)), m"),
+        new("ribFlangeMinBlocks", 0.02, 0.15, "the flange's least thickness with permanent blocks between the ribs (5.3.1(6)), m"),
+        new("ribTransverseRatio", 2.0, 30.0, "the cross ribs' greatest clear spacing over the overall depth (5.3.1(6))"),
+        new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's width above which 7.4.2(2)'s factor applies"),
+        new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -220,6 +228,14 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "cotThetaFCompression") is { } tfc) p = p with { CotThetaFCompression = tfc };
         if (D(values, "cotThetaFTension") is { } tft) p = p with { CotThetaFTension = tft };
         if (D(values, "footingBarMin") is { } fbm) p = p with { FootingBarMin = fbm };
+        if (D(values, "ribSpacingMax") is { } rsm) p = p with { RibSpacingMax = rsm };
+        if (D(values, "ribDepthRatio") is { } rdr) p = p with { RibDepthRatio = rdr };
+        if (D(values, "ribFlangeFraction") is { } rff) p = p with { RibFlangeFraction = rff };
+        if (D(values, "ribFlangeMin") is { } rfm) p = p with { RibFlangeMin = rfm };
+        if (D(values, "ribFlangeMinBlocks") is { } rfb) p = p with { RibFlangeMinBlocks = rfb };
+        if (D(values, "ribTransverseRatio") is { } rtr) p = p with { RibTransverseRatio = rtr };
+        if (D(values, "ribWideFlangeRatio") is { } rwr) p = p with { RibWideFlangeRatio = rwr };
+        if (D(values, "ribWideFlangeFactor") is { } rwf) p = p with { RibWideFlangeFactor = rwf };
         return p;
     }
 

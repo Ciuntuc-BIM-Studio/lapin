@@ -122,8 +122,10 @@ export interface DrawingDto {
   frame?: { origin: number[]; right: number[]; up: number[]; dir: number[] };
   /** A section's depth past its line (none: unlimited). */
   depth?: number;
+  /** The visible interval along frame.dir from frame.origin (sections and elevations; from the cut, to null when the far end is open; omitted: no clip). */
+  clip?: { from: number; to: number | null };
   /** A developed section (jogged, curved, along an element): each piece's frame and the stretch of x (its stations) it covers; a point (x, y) lies on the piece whose stretch holds x, at x − x0. */
-  frames?: { origin: number[]; right: number[]; up: number[]; dir: number[]; x0: number; x1: number }[];
+  frames?: { origin: number[]; right: number[]; up: number[]; dir: number[]; x0: number; x1: number; clip?: { from: number; to: number | null } | null }[];
 }
 
 /**

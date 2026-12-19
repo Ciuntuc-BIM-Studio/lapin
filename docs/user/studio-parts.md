@@ -335,12 +335,12 @@ One placed part stands where the selection was, and it is selected. The whole st
 
 **What becomes what.**
 
-- A **Studio solid** becomes a **body** of the part. Its operation (extrude, revolve, sweep, loft), its options and its steps (fillets, shells) come with it, and its sketch is copied into the part with its constraints; a box, a cylinder and the other primitives become the extruded or revolved sketch they are. A **live boolean** becomes the part's **Join**, **Cut** or **Intersect** of the body it acted on.
+- A **Studio solid** becomes a **body** of the part. An extrusion or a revolution keeps its recipe: its sketch is copied into the part with its constraints, with its depth or angle and its steps (fillets, shells); a box and a cylinder become the extruded sketch they are. Lapin keeps a recipe only when the part comes out with the solid's volume, within 1 mm³. A **live boolean** becomes the part's **Join**, **Cut** or **Intersect** of the body it acted on.
 - A **closed draft** with the role **Hole** becomes a body that cuts. Any other closed draft becomes a body pushed 0.5 m.
 - A **native element** (a wall, a slab, furniture) becomes a **member** of the part, as with Add to part; a door or window comes with its wall. Dimensions and texts are left out.
-- A solid with no sketch to read back (a mesh, a SubD) is kept as a **fixed body**: its shape is exact but not driven. Lapin names these when it is done.
+- Any other solid (a mesh, a SubD, a sweep, a loft, a sphere, a solid sketched on a sloping plane) is kept as a **fixed body** of its triangles: it keeps its shape, but no parameter drives it. Lapin names these when it is done.
 
-**GlobalIds.** With one solid converted, the placed part takes **its GlobalId**, so it stays the same object for schedules and IFC. Members keep theirs. The other solids are gone, as shapes merged by Add are. With **Keep the originals** the part gets a new one.
+**GlobalIds.** The placed part takes **the first solid's GlobalId** (the solid the others cut or join), so it stays the same object for schedules and IFC. Members keep theirs. The other solids are gone, as shapes merged by Add are. With **Keep the originals** the part gets a new one.
 
 **Refused, naming the element.** A placed part (open it in the Parts editor instead), an element on another storey than the rest, a boolean with something not selected, an open draft, a door without its wall: Lapin says which and changes nothing.
 
@@ -351,6 +351,17 @@ One placed part stands where the selection was, and it is selected. The whole st
 **Studio → Parts → Explode part** (or **EXPLODEPART**, Rhino's **ExplodeBlock**, or <kbd>EXPLODE</kbd> with only placed parts selected) gives the part back as plain things: its bodies become **Studio solids** with their sketches on reference planes where the part had them, and its members become ordinary elements. The part itself stays in the project (**Studio → Parts…**), ready to place again. It is **one undo step**.
 
 ![The part exploded: the plate, the upright, the cut and the hole are solids again, each selected](shots/save-as-part-exploded.webp)
+
+## Sculptural modelling & CNC output
+
+The **Parts editor** includes a **Sculptural & CNC** tool group for ornamental and CNC-ready parts:
+
+- **Braid**: generates multi-strand twisted ropes, flat braids, or tubular basket weaves along any 3D curve or sketch, with formula-driven pitch, amplitude, profile and hand (S/Z).
+- **Carve**: sweeps a V-bit, ball-nose, flat endmill or gouge profile with variable depth (smooth ramp-in / ramp-out) to carve flutes and ornaments, plus optional 2.5D CNC dogbone/T-bone corner reliefs on extruded sketches.
+- **Relief**: turns any PNG heightmap (8-bit or 16-bit) into a watertight planar or cylindrical bas-relief with border fade and smoothing. When a depth-map extension is installed (`@lapin/sdk` `addDepthProvider`), a **Generate depth map** button turns a photograph into a heightmap locally.
+- **Deform** (`Bend`, `Twist`, `Taper`) and **Flow** (`Flow along curve`): deform or wrap any sculptural body along a curve while preserving watertightness.
+- **Trace**: traces closed contours from a reference PNG directly into an editable part sketch.
+- **CNC**: checks 3-axis vertical (`-Z`) undercuts, tight internal corners, thin walls and stock waste; exports binary **STL**, **3MF** (millimetres, Z-up, G54 origin) and **16-bit PNG heightmaps**; splits oversized parts into bed-sized **tiles with alignment pin holes**; or **slices** a solid into 2.5D sheet layers as a nested **DXF**.
 
 ## Where to go next
 

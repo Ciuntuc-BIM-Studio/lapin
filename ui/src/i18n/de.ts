@@ -266,6 +266,23 @@ export const DE: Record<string, string> = {
   "Menus instead of the ribbon": "Menüs statt des Menübands",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Blendet die Register und Werkzeuge des Menübands aus: jedes Werkzeug steht in den Menüs. Fenster → Menüs statt des Menübands bringt das Menüband zurück.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Datei, Bearbeiten, Ansicht, Entwurf, Dokumentation… als Menüs über dem Menüband.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Rippendecke (einachsig)",
+  "Rib axis spacing (m)": "Rippenachsabstand (m)",
+  "Rib width (m)": "Rippenbreite (m)",
+  "Flange thickness (m)": "Gurtdicke (m)",
+  "Rib angle (°)": "Rippenwinkel (°)",
+  "Rib span (m)": "Rippenspannweite (m)",
+  "Cross ribs' clear spacing (m)": "Lichter Abstand der Querrippen (m)",
+  "Blocks between the ribs": "Steine zwischen den Rippen",
+  "Permanent blocks": "Verbleibende Steine",
+  "No permanent blocks": "Keine verbleibenden Steine",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Abstand, Breite und Gurt zusammen machen dies zu einer einachsigen Rippendecke, die wie ihre Rippen nachgewiesen wird: die Breite muss unter dem Abstand und der Gurt unter der Plattendicke liegen, und die Rippen müssen entlang x oder entlang y verlaufen (0°, 90° oder 180°). Eine Decke aus Trägern und Füllsteinen liefert sie selbst; ein Wert hier gilt vorrangig. Leer: die des Deckentyps, sonst eine Vollplatte. Der lichte Abstand der Querrippen ist optional: leer, wird diese Bedingung nicht nachgewiesen.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Rippenspannweite leer: die ganze Ausdehnung der Umrisslinie entlang der Rippen. Spannweitensystem leer: Einfeldträger, K = 1,0 (Tabelle 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Die Platte nennt einige ihrer Rippenwerte, aber nicht alle drei von Abstand, Breite und Gurt, daher wird sie als Vollplatte nachgewiesen (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Die Platte ist geneigt (eine Dachdecke): die Achsen ihrer Schale folgen der Neigung, nicht dem x und y des Grundrisses, daher werden Schnittgrößen, Spannweiten und Bewehrung der Rippen nur für waagerechte Platten gelesen, und sie wird als Vollplatte nachgewiesen.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Eine einachsige Rippendecke (EN 1992-1-1 5.3.1(6)): Eigengewicht und Steifigkeit in der Berechnung sind die der Vollplatte mit ihrer Gesamtdicke, daher werden ihre Momente je Meter entlang der Rippen gelesen und je Rippe angesetzt; die Rissbreite (7.3.4) der Rippen, ihre Schubkraft zwischen Steg und Gurt (6.2.4) und die Vollzonen an den Auflagern werden hier nicht nachgewiesen, ebenso wenig die Durchstanzung (6.4) ihrer Stützen.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Die Träger einer Decke aus Trägern und Füllsteinen werden als gewöhnliche Stahlbetonrippen bemessen: für vorgespannte Träger (EN 15037) passt das nicht.",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Höhe und Dicke sind die des Profils: u aus der Wandfläche heraus, v vom Boden nach oben, der Einfügepunkt auf der Fläche am Boden. Eine Änderung des Profils (Verwalten → Profile) ändert alle Sockelleisten des Typs.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13235,6 +13252,11 @@ export const DE: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Wie die Hinweislinie an dem Punkt endet, auf den sie zeigt; leer: wie ihr Textstil sagt (Verwalten → Zeichnungsstandards → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Schattiert", "Shaded with edges": "Schattiert mit Kanten", "Wireframe": "Drahtmodell", "The 3D view is back to shaded.": "Die 3D-Ansicht ist wieder schattiert.", "The 3D view is back to wireframe.": "Die 3D-Ansicht ist wieder ein Drahtmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Darstellung: visueller Stil, Röntgen, Nebel, Darstellungsqualität, Himmel und Landschaft, die Sonne",
+  "Whole case": "Gesamter Fall",
+  "All arrangements": "Alle Anordnungen",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Wo der Lastfall eine Kombination im GZT anführt: die Anordnungen nach EN 1992-1-1 5.1.3 (alle, jede zweite und benachbarte Zonen) oder jede Anordnung",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Die Zone der Gruppe des Falls, in der die Last liegt; gesamter Fall: keine Zonenlast",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Die Zonen eines Falls mit Zonenlast, durch Kommas getrennt, z. B. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Die IFC-Klasse, als die seine Elemente geschrieben werden (ihr Typ als …Type); das Element behält seine Rolle in Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Die IFC-Klasse, als die es geschrieben wird; es behält seine Rolle, Anschlüsse und GlobalId in Lapin",
@@ -13310,6 +13332,7 @@ export const DE: Record<string, string> = {
   "menu|Copy": "Kopieren",
   "menu|Paste": "Einsetzen",
   "Use the macOS menu bar for the menus": "Menüleiste von macOS für die Menüs verwenden",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Die macOS-Menüleiste konnte nicht eingerichtet werden; die Menüs von Lapin bleiben im Fenster. Du kannst es in den Einstellungen erneut versuchen.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Die Menüs (Datei, Bearbeiten, Ansicht …) befinden sich in der Menüleiste am oberen Bildschirmrand und nicht im Fenster; so bleibt mehr Platz für den Arbeitsbereich. Ausschalten, um sie wie unter Windows und Linux im Fenster zu haben.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Quad-Editor…",
@@ -13374,6 +13397,30 @@ export const DE: Record<string, string> = {
   "Drag free drops: {0}": "Frei ziehen entfernt: {0}",
   "Make driven (D)": "Getrieben machen (D)",
   "Make driving (D)": "Treibend machen (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Voreinstellung",
+  "Node": "Knoten",
+  "support|Supports": "Lager",
+  "support|Fixed": "Fest",
+  "support|Pinned": "Gelenkig",
+  "Roller (Z)": "Rolle (Z)",
+  "Held": "Gehalten",
+  "Free": "Frei",
+  "Spring": "Feder",
+  "Overrides": "Überschreibt",
+  "DOF": "FG",
+  "Stiffness": "Steifigkeit",
+  "Node support": "Knotenlager",
+  "Remove support": "Lager entfernen",
+  "Show the placed and derived supports on the views": "Platzierte und abgeleitete Lager in den Ansichten zeigen",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Gelöst: Kein Analyseknoten liegt innerhalb von 1 cm am Anker; die Analyse läuft nicht. Auf einen Knoten verschieben oder löschen.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: Eine andere gesetzte Lagerung fällt auf denselben Knoten; die Analyse läuft nicht. Löschen oder verschieben Sie eine davon.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Ein Stützenfuß folgt seinem Anschluss: Fest oder Gelenkig ändert hier nur seine Federn; ein Knotenlager setzen, um einen gelenkigen Fuß festzuhalten.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ein platziertes Lager besitzt die sechs Freiheitsgrade des Knotens in globalen Achsen; abgeleitete Bodenfedern (Winkler, Pfähle) bleiben darunter. Richtwert: Angaben des Ingenieurs.",
+  "Pick an analysis node to place the support on.": "Einen Analyseknoten wählen, auf dem das Lager sitzt.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Ein Lager, das ziehen würde, hebt vom Knoten ab, dort frei: jede Kombination wird ohne es neu gelöst",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Eine Voreinstellung schreibt die sechs Federn: Fest löscht die Überschreibungen, Gelenkig gibt die Drehungen frei, Rolle Z hält nur UZ",
+
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -13414,6 +13461,9 @@ export const DE_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Sein Typ „${m[1]}“ bestimmt seine Klasse: am Typ ändern`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Wieder so geschrieben, wie es selbst ist (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Die Rippen der Platte ergeben keinen Querschnitt (die Breite ${m[1]} mm muss unter dem Abstand ${m[2]} mm und der Gurt ${m[3]} mm unter der Gesamtdicke ${m[4]} mm liegen), daher wird sie als Vollplatte nachgewiesen.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Die Platte ist für die Bewehrung ihrer Rippen zu dünn: die Stäbe der ${m[1]} mm dicken Platte liegen ${m[2]} mm von einer Fläche (Betondeckung, Bügel und ein halber Stab), daher hat eine Rippe keinen Hebelarm zwischen ihnen (6.1), und sie wird als Vollplatte nachgewiesen.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Die Rippen der Platte verlaufen unter ${m[1]}° und ihre Bewehrung wird entlang x und entlang y ausgewiesen: nur Rippen entlang x oder entlang y (0°, 90° oder 180°) werden als Rippen nachgewiesen, daher wird sie als Vollplatte nachgewiesen.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} gefunden.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} gefunden, 22 oder neuer erforderlich.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -13742,6 +13792,8 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} Materialien ohne Dichte, nicht berücksichtigt im Ausbau der Decken und in den Trennwänden: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} Räume der Kategorie ${m[2]} sind in keinem Fall: analysis.addMissingCases erzeugt Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}“ enthält nichts: in den Kombinationen nicht berücksichtigt.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}“ wird feldweise über seine Zonen ${m[2]} angeordnet, wo es eine Kombination im GZT anführt (${m[3] === 'every arrangement' ? 'jede Anordnung' : 'EN 1992-1-1 5.1.3: alle Zonen, jede zweite Zone, je zwei benachbarte Zonen'}): ${m[4]} ${m[4] === '1' ? 'Kombination' : 'Kombinationen'}. Sonst sind alle seine Zonen belastet (Begleiteinwirkung, 6.10a, GZG).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}“ hat Zonen (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'die Kombinationen der ASCE 7' : 'die Kombinationen aus der Liste der Regeln'} belasten sie alle; die feldweise Anordnung wird nur für die eigenen Kombinationen der EN 1990 gebildet.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}“ ist eine außergewöhnliche Einwirkung: die außergewöhnliche Kombination wird noch nicht erzeugt.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}“ hat keine Kategorie: seine ψ sind die der Kategorie A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Die Schneeanordnungen und die Windrichtungen sind Alternativen: Jede Kombination nimmt eine davon (${m[1]} Kombinationen).`],
@@ -14080,4 +14132,6 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referenzebenen entfernt: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Textgröße der Oberfläche: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} von ${m[2]} gehalten`],
 ];

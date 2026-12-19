@@ -112,13 +112,13 @@ public static class FrameReleases
         var uses = new Dictionary<ANode, int>();
         foreach (var f in am.Frames) { uses[f.I] = uses.GetValueOrDefault(f.I) + 1; uses[f.J] = uses.GetValueOrDefault(f.J) + 1; }
         foreach (var sh in am.Shells) foreach (var n in sh.Nodes) uses[n] = uses.GetValueOrDefault(n) + 1;
-        bool Free(ANode n) => uses.GetValueOrDefault(n) <= 1 && n.Restraints == null;
+        bool Free(ANode n) => uses.GetValueOrDefault(n) <= 1 && !am.Bears(n, m);
         // What a member's end bears on: a support, a shell (a wall), or a member running through (a node inside it, not one of its ends).
         var bars = am.Frames.GroupBy(f => f.Source, ReferenceEqualityComparer.Instance).Select(g => g.ToList()).ToList();
         var through = new HashSet<ANode>();
         foreach (var b in bars) for (var k = 0; k + 1 < b.Count; k++) through.Add(b[k].J);
         var onShell = am.Shells.SelectMany(sh => sh.Nodes).ToHashSet();
-        bool Bears(ANode n) => n.Restraints != null || onShell.Contains(n) || through.Contains(n);
+        bool Bears(ANode n) => am.Bears(n, m) || onShell.Contains(n) || through.Contains(n);
         var o = new Dictionary<AFrame, EndReleases>();
         foreach (var bar in am.Frames.GroupBy(f => f.Source, ReferenceEqualityComparer.Instance))
         {
