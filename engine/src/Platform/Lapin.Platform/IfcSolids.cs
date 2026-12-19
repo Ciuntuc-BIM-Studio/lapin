@@ -95,6 +95,8 @@ public interface IIfcExportFilter
     IEnumerable<string> PrivateKeys => [];
     /// <summary>Whether this element's attribute is left out of its intent set (a module writes it in a set of its own: a SubD solid's cage in Lapin_SubD).</summary>
     bool IsPrivate(Entity element, string key) => false;
+    /// <summary>Whether this element is left out of the file (an element of a design option that is not its set's primary, docs/plan-design-options.md).</summary>
+    bool SkipsElement(IModelView model, Entity element) => false;
 }
 
 /// <summary>

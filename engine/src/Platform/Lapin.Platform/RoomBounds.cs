@@ -32,13 +32,22 @@ public static class RoomBounds
     public const double Height = 1.2;
 
     static readonly RevisionCache<FreeSpace> Cache = new();
+    /// <summary>The free spaces seen from each design option (a room in it), apart from the main model's.</summary>
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, RevisionCache<FreeSpace>> OptionCaches = new();
 
-    /// <summary>The free space of a storey's plan; null when the storey is not there.</summary>
-    public static FreeSpace? Of(IModelView m, IServices services, string storeyId) =>
-        m.Get(storeyId) is { Class: IfcClass.BuildingStorey } storey ? Cache.Get(storey, m, t => Solve(t, services, storey)) : null;
+    /// <summary>
+    /// The free space of a storey's plan; null when the storey is not there. Seen from <paramref name="option"/> (a room's design
+    /// option, docs/plan-design-options.md): the main model and that option's elements, with the other sets' primaries; from none,
+    /// the main model and every set's primary option.
+    /// </summary>
+    public static FreeSpace? Of(IModelView m, IServices services, string storeyId, string? option = null) =>
+        m.Get(storeyId) is { Class: IfcClass.BuildingStorey } storey
+            ? (option == null ? Cache : OptionCaches.GetOrAdd(option, _ => new())).Get(storey, m, t => Solve(t, services, storey, option)) : null;
 
-    static FreeSpace Solve(IModelView m, IServices services, Entity storey)
+    static FreeSpace Solve(IModelView m, IServices services, Entity storey, string? option)
     {
+        // What a design option keeps out (another option of a set, or a set's option that is not its primary).
+        var options = DesignOptions.Any(m);
         var z = storey.Num("elevation") + Height;
         var frame = new ViewFrame(new Vec3(0, 0, z), new Vec3(1, 0, 0), new Vec3(0, 1, 0), -Vec3.UnitZ);
         var cutters = services.Get<ICutters>();
@@ -55,6 +64,7 @@ public static class RoomBounds
             foreach (var cls in Bounding)
                 foreach (var found in NearReads.AtLevel(m, cls, z))
                 {
+                    if (options && !DesignOptions.Seen(m, DesignOptions.OptionOf(m, found), option)) continue;
                     var e = found;
                     if (inner != null)
                     {
@@ -160,9 +170,9 @@ public static class RoomBounds
         ArcFit.Fit(outline, Curves(m, services));
 
     /// <summary>The region round <paramref name="p"/> on the storey, or why there is none.</summary>
-    public static (FreeRegion? Region, string? Problem) At(IModelView m, IServices services, string storeyId, Vec2 p)
+    public static (FreeRegion? Region, string? Problem) At(IModelView m, IServices services, string storeyId, Vec2 p, string? option = null)
     {
-        var space = Of(m, services, storeyId);
+        var space = Of(m, services, storeyId, option);
         if (space == null) return (null, "The room's storey is gone.");
         if (space.InMaterial(p)) return (null, "That point is inside a wall or a column: click inside the room.");
         // Made exact on the room separation lines: the rooms on either side meet on the line (forum topic 80).

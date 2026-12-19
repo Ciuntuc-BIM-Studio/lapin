@@ -228,6 +228,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         if (o.Hidden != null) hidden.UnionWith(o.Hidden);
         var planes = MeshClip.Unit(o.Planes ?? []);
         var filters = q.Services.All<IViewElementFilter>();
+        var options = DesignOptions.Any(m);
         var reader = q;
         IReadOnlyList<IViewPartFilter> partFilters = view == null ? [] : q.Services.All<IViewPartFilter>();
         // The layers a 3D view shows (its style's, or its own), the parts it leaves out left out here too.
@@ -298,6 +299,8 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
             if (Links.Of(m, e) is { } link && !Links.Visible(link)) continue;
             // Rooms are volumes of air: a model without a view's graphics leaves them out, as the 3D view does.
             if (view == null && e.Class == IfcClass.Space) continue;
+            // The whole model is the design as it stands: of each set of design options, the primary (docs/plan-design-options.md).
+            if (view == null && options && !DesignOptions.InPrimary(m, e)) continue;
             if (view != null)
             {
                 if (vg!.Hides(e)) continue;

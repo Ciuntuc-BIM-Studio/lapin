@@ -83,7 +83,7 @@ public static class Rooms
     {
         var stored = Stored(room);
         if (!room.Bool("auto") || Seed(room) is not { } seed || services == null || Spatial.StoreyOf(m, room.Id) is not { } storey) return stored;
-        var (region, _) = RoomBounds.At(m, services, storey.Id, seed);
+        var (region, _) = RoomBounds.At(m, services, storey.Id, seed, DesignOptions.OptionOf(m, room));
         if (region != null) return new Outline(region.Outer, region.Islands, false);
         return stored == null ? null : stored with { Lost = true };
     }
@@ -293,15 +293,21 @@ public static class Rooms
     }
 
     /// <summary>The room already standing at a point of a storey (as the views have it), if any.</summary>
-    static Entity? RoomAt(ICommandContext ctx, string storeyId, Vec2 p, string? except = null) =>
+    /// <summary>A room of another option of the same set does not count (docs/plan-design-options.md): the two are never built together.</summary>
+    static Entity? RoomAt(ICommandContext ctx, string storeyId, Vec2 p, string? except = null, string? option = null) =>
         ctx.Model.OfClass(Class).FirstOrDefault(r => r.Id != except && Spatial.StoreyOf(ctx.Model, r.Id)?.Id == storeyId
+            && DesignOptions.Coexist(ctx.Model, option, DesignOptions.OptionOf(ctx.Model, r))
             && (OfGeometry(ctx.Query.Geometry(r.Id)) ?? Stored(r)) is { } o && o.Holds(p));
 
-    /// <summary>The region round a point of a storey, refused with the reason when there is none or a room has it already.</summary>
+    /// <summary>
+    /// The region round a point of a storey, refused with the reason when there is none or a room has it already. Seen from the
+    /// room's design option (one placed now: the active option's), bounded by the main model and that option.
+    /// </summary>
     static FreeRegion Region(ICommandContext ctx, string storeyId, Vec2 p, string? except = null)
     {
-        if (RoomAt(ctx, storeyId, p, except) is { } there) throw new CommandException($"There is a room here already: „{there.Name}” ({there.Str("number")}).");
-        var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, p);
+        var option = except != null && ctx.Model.Get(except) is { } own ? DesignOptions.OptionOf(ctx.Model, own) : DesignOptions.Active(ctx.Model);
+        if (RoomAt(ctx, storeyId, p, except, option) is { } there) throw new CommandException($"There is a room here already: „{there.Name}” ({there.Str("number")}).");
+        var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, p, option);
         return region ?? throw new CommandException(problem ?? "No room can be placed there.");
     }
 
@@ -421,7 +427,7 @@ public static class Rooms
         foreach (var room in rooms.ToList())
         {
             if (!room.Bool("auto") || Seed(room) is not { } seed || Spatial.StoreyOf(ctx.Model, room.Id) is not { } storey) continue;
-            var (region, _) = RoomBounds.At(ctx.Model, ctx.Services, storey.Id, seed);
+            var (region, _) = RoomBounds.At(ctx.Model, ctx.Services, storey.Id, seed, DesignOptions.OptionOf(ctx.Model, room));
             if (region == null) { lost++; continue; }
             var attrs = room.CloneAttrs();
             attrs["contour"] = SectionPaths.PointsJson(region.Outer);
@@ -528,6 +534,8 @@ public static class Rooms
         foreach (var room in m.OfClass(Class))
         {
             if (hiddenElements.Contains(room.Id) || graphics.Hides(room) || Spatial.StoreyOf(m, room.Id)?.Id != storeyId) continue;
+            // A room of a design option the view does not show (docs/plan-design-options.md): none of its fill, hatch or stamp.
+            if (DesignOptions.Any(m) && DesignOptions.HiddenIn(m, c.View, room)) continue;
             if (Of(room, m, c.Geometry) is not { } o) continue;
             if (scheme != null && ColorSchemes.LookOf(scheme, room) is { } look && Fill(c, o, look, patterns) is { } fill) yield return fill;
             if (finishes && FinishHatchMark(c, room, o, finishPart, patterns, hiddenElements, graphics) is { } fh) yield return fh;
@@ -665,6 +673,7 @@ public static class Rooms
         foreach (var room in m.OfClass(Class))
         {
             if (hidden.Contains(room.Id) || graphics.Hides(room) || Spatial.StoreyOf(m, room.Id)?.Id != storeyId) continue;
+            if (DesignOptions.Any(m) && DesignOptions.HiddenIn(m, c.View, room)) continue;
             if (Of(room, m, c.Geometry) is not { } outline) continue;
             if (StampPointIn(room, outline, crop) is not { } at) continue;
             var own = TagRules.RuleType(m, c.Book, room) is { Shape: "room" } ruled ? ruled : type;

@@ -154,8 +154,11 @@ public sealed class ClashModule : ILapinModule
         foreach (var id in ids)
             if (u.Body(id) is { } body) { index[id] = bodies.Count; bodies.Add(body); }
         int[] Of(List<string> s) => s.Where(index.ContainsKey).Select(x => index[x]).ToArray();
+        // Two options of one set are never built together (docs/plan-design-options.md): their pairs are not tested.
+        var m = u.Query.Model;
+        var options = DesignOptions.Any(m) ? bodies.Select(x => m.Get(x.Id) is { } e ? DesignOptions.OptionOf(m, e) : null).ToArray() : null;
         var job = new ClashJob(bodies, Of(a), b == null ? null : Of(b), t.Kind == ClashTests.Clearance, Math.Clamp(t.Tolerance, 0, ClashEngine.MaxTolerance),
-            Skip: (i, j) => u.Meant(bodies[i].Id, bodies[j].Id));
+            Skip: (i, j) => u.Meant(bodies[i].Id, bodies[j].Id) || (options != null && !DesignOptions.Coexist(m, options[i], options[j])));
         var run = ClashEngine.Run(job);
         return (run, run.Hits.Select(h => (bodies[h.A].Id, bodies[h.B].Id, h.Point, h.Distance, h.Crossing)).ToList());
     }

@@ -35,6 +35,7 @@
     <ProjectReference Include="../../src/Modules/Steel/Lapin.Steel/Lapin.Steel.csproj" />
     <ProjectReference Include="../../src/Modules/Drafting/Lapin.Drafting/Lapin.Drafting.csproj" />
     <ProjectReference Include="../../src/Modules/Phases/Lapin.Phases/Lapin.Phases.csproj" />
+    <ProjectReference Include="../../src/Modules/Options/Lapin.Options/Lapin.Options.csproj" />
     <ProjectReference Include="../../src/Modules/Coordination/Lapin.Clash/Lapin.Clash.csproj" />
     <ProjectReference Include="../../src/Modules/Environment/Lapin.Daylight/Lapin.Daylight.csproj" />
     <ProjectReference Include="../../src/Modules/Survey/Lapin.Scan/Lapin.Scan.csproj" />

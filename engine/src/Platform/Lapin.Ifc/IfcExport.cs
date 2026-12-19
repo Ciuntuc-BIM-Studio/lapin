@@ -401,7 +401,10 @@ public static partial class IfcExport
         }
 
         /// <summary>Whether the element is left out: by the kinds, storeys and hidden given, or outside the selection exported (decision 1212).</summary>
-        bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false || OnStoreyLeftOut(id);
+        bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false || OnStoreyLeftOut(id) || SkippedByModule(id);
+
+        /// <summary>What a module keeps out of the file (<see cref="IIfcExportFilter.SkipsElement"/>: a design option not its set's primary).</summary>
+        bool SkippedByModule(string id) => filters.Count > 0 && m.Get(id) is { } e && filters.Any(x => x.SkipsElement(m, e));
 
         /// <summary>The storeys not chosen (<see cref="IfcExportOptions.Storeys"/>, issue #196): not written.</summary>
         readonly HashSet<string> storeysLeftOut = [];
