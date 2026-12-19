@@ -264,6 +264,23 @@ export const TH: Record<string, string> = {
   "Menus instead of the ribbon": "เมนูแทนริบบอน",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "ซ่อนแท็บและเครื่องมือของริบบอน: ทุกเครื่องมืออยู่ในเมนู. หน้าต่าง → เมนูแทนริบบอน นำริบบอนกลับมา.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ไฟล์ แก้ไข มุมมอง ออกแบบ เอกสาร… เป็นเมนูเหนือริบบอน.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "พื้นซี่โครง (ทิศทางเดียว)",
+  "Rib axis spacing (m)": "ระยะห่างระหว่างแกนซี่โครง (m)",
+  "Rib width (m)": "ความกว้างซี่โครง (m)",
+  "Flange thickness (m)": "ความหนาปีก (m)",
+  "Rib angle (°)": "มุมของซี่โครง (°)",
+  "Rib span (m)": "ช่วงพาดของซี่โครง (m)",
+  "Cross ribs' clear spacing (m)": "ระยะห่างสุทธิของซี่โครงขวาง (m)",
+  "Blocks between the ribs": "บล็อกระหว่างซี่โครง",
+  "Permanent blocks": "บล็อกถาวร",
+  "No permanent blocks": "ไม่มีบล็อกถาวร",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "ระยะห่าง ความกว้าง และปีกรวมกันทำให้เป็นพื้นซี่โครงทิศทางเดียว ตรวจสอบแบบซี่โครง: ความกว้างต้องน้อยกว่าระยะห่าง และปีกต้องบางกว่าความหนาของพื้น และซี่โครงต้องวางตามแกน x หรือ y (0°, 90° หรือ 180°) พื้นคานและบล็อกให้ค่าเหล่านี้เอง ค่าที่กรอกที่นี่มีลำดับก่อน ว่าง: ใช้ของประเภทพื้น มิฉะนั้นเป็นพื้นตัน ระยะห่างสุทธิของซี่โครงขวางเป็นตัวเลือก: ถ้าว่าง จะไม่ตรวจสอบเงื่อนไขนั้น.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "เว้นช่วงพาดของซี่โครงว่าง: ใช้ความยาวทั้งหมดของเส้นขอบตามแนวซี่โครง เว้นระบบช่วงพาดว่าง: รองรับแบบง่าย, K = 1.0 (ตาราง 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "พื้นระบุค่าของซี่โครงบางค่าแต่ไม่ครบทั้งสามค่า (ระยะห่าง ความกว้าง และปีก) จึงตรวจสอบเป็นพื้นตัน (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "พื้นลาดเอียง (พื้นของหลังคา): แกนของเปลือกตามความลาดเอียง ไม่ใช่ x และ y ของแปลน ดังนั้นแรง ช่วงพาด และเหล็กเสริมของซี่โครงจึงอ่านค่าเฉพาะพื้นระดับ และตรวจสอบเป็นพื้นตัน.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "พื้นซี่โครงทิศทางเดียว (EN 1992-1-1 5.3.1(6)): น้ำหนักและความแข็งในการวิเคราะห์เป็นของพื้นตันที่มีความหนารวม จึงอ่านโมเมนต์ต่อเมตรตามแนวซี่โครงและคิดต่อซี่โครงหนึ่งซี่ ความกว้างรอยร้าว (7.3.4) ของซี่โครง แรงเฉือนระหว่างเอวกับปีก (6.2.4) และส่วนตันที่จุดรองรับไม่ได้ตรวจสอบที่นี่ รวมถึงการเจาะทะลุ (6.4) ของเสาด้วย.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "คานของพื้นคานและบล็อกถูกออกแบบเป็นซี่โครงคอนกรีตเสริมเหล็กธรรมดา: ไม่เหมาะกับคานอัดแรง (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ความสูงและความหนาเป็นของโปรไฟล์: u ออกจากผิวผนัง v ขึ้นจากพื้น จุดแทรกอยู่บนผิวที่ระดับพื้น การเปลี่ยนโปรไฟล์ (จัดการ → โปรไฟล์) จะเปลี่ยนบัวพื้นทั้งหมดของประเภทนี้.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19578,6 +19595,30 @@ export const TH: Record<string, string> = {
   "Drag free drops: {0}": "ลากอิสระจะตัดออก: {0}",
   "Make driven (D)": "ทำให้เป็นตัวตาม (D)",
   "Make driving (D)": "ทำให้เป็นตัวขับ (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "ค่าที่ตั้งไว้",
+  "Node": "โหนด",
+  "support|Supports": "ที่รองรับ",
+  "support|Fixed": "ยึดแน่น",
+  "support|Pinned": "บานพับ",
+  "Roller (Z)": "ลูกกลิ้ง (Z)",
+  "Held": "ยึดไว้",
+  "Free": "อิสระ",
+  "Spring": "สปริง",
+  "Overrides": "แทนที่",
+  "DOF": "DOF",
+  "Stiffness": "ความแข็ง",
+  "Node support": "ที่รองรับโหนด",
+  "Remove support": "ลบที่รองรับ",
+  "Show the placed and derived supports on the views": "แสดงที่รองรับที่วางและที่ได้มาในมุมมอง",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "หลุด: ไม่มีโหนดวิเคราะห์อยู่ภายใน 1 ซม. จากจุดยึด; การวิเคราะห์จะไม่รัน ย้ายไปยังโหนดหรือลบออก.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "ขัดแย้ง: ที่รองรับที่วางไว้อีกอันหนึ่งอยู่ที่โหนดเดียวกัน; การวิเคราะห์จะไม่รัน ลบหรือย้ายอันใดอันหนึ่ง.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ฐานเสาเป็นไปตามการเชื่อมต่อ: ยึดแน่นหรือบานพับที่นี่เปลี่ยนเพียงสปริง; วางที่รองรับโหนดเพื่อยึดฐานบานพับ.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ที่รองรับที่วางไว้เป็นเจ้าขององศาอิสระทั้งหกของโหนดในแกนโลก; สปริงพื้นดินที่ได้มา (Winkler, เสาเข็ม) ยังคงอยู่ใต้มัน ใช้เป็นแนวทาง: ค่าของวิศวกร.",
+  "Pick an analysis node to place the support on.": "เลือกโหนดวิเคราะห์เพื่อวางที่รองรับ.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "ที่รองรับที่จะดึงจะยกออกจากโหนด อิสระตรงนั้น: แต่ละชุดค่าผสมถูกแก้ใหม่โดยไม่มีมัน",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ค่าที่ตั้งไว้เขียนสปริงทั้งหก: ยึดแน่นล้างการแทนที่ บานพับปล่อยการหมุน ลูกกลิ้ง Z ยึดเพียง UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -19616,6 +19657,9 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `ชนิด „${m[1]}” ของมันกำหนดคลาส: เปลี่ยนที่ชนิด`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `เขียนใหม่ตามที่มันเป็นเอง (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `ซี่โครงของพื้นไม่ประกอบเป็นหน้าตัด (ความกว้าง ${m[1]} mm ต้องน้อยกว่าระยะห่าง ${m[2]} mm และปีก ${m[3]} mm ต้องบางกว่าความหนารวม ${m[4]} mm) จึงตรวจสอบเป็นพื้นตัน.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `พื้นบางเกินไปสำหรับเหล็กเสริมของซี่โครง: เหล็กของพื้นหนา ${m[1]} mm อยู่ห่างจากผิว ${m[2]} mm (ระยะหุ้ม เหล็กปลอก และครึ่งหนึ่งของเหล็กเส้น) ซี่โครงจึงไม่มีแขนโมเมนต์ระหว่างเหล็กเหล่านั้น (6.1) และตรวจสอบเป็นพื้นตัน`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `ซี่โครงของพื้นวางทำมุม ${m[1]}° และเหล็กเสริมรายงานตามแกน x และแกน y: ตรวจสอบเป็นซี่โครงเฉพาะซี่โครงตามแกน x หรือ y (0°, 90° หรือ 180°) เท่านั้น จึงตรวจสอบเป็นพื้นตัน.`],
   [/^Node (.+) found\.$/, (m) => `พบ Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `พบ Node ${m[1]} ต้องใช้เวอร์ชัน 22 หรือใหม่กว่า.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -20283,4 +20327,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `ลบระนาบอ้างอิงแล้ว: ${m[1]}`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `ขนาดข้อความของอินเทอร์เฟซ: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} จาก ${m[2]} ยึดไว้`],
 ];

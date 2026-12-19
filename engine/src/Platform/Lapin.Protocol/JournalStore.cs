@@ -26,6 +26,8 @@ public interface IJournalStore
     /// <summary>A name this store gave (and no other path).</summary>
     bool Holds(string name);
     IReadOnlyList<string> ReadLines(string name);
+    /// <summary>The lines one at a time, for a reader that needs only a little of each (the recovery list): a store holding its journals as files streams them instead of reading a whole journal, which can be hundreds of MB, into memory.</summary>
+    IEnumerable<string> StreamLines(string name) => ReadLines(name);
     DateTime LastWrite(string name);
     void Delete(string name);
     /// <summary>The SHA-256 of the project file a journal started from; null when there is no such file.</summary>
@@ -131,6 +133,8 @@ public sealed class FileJournalStore : IJournalStore
     public bool Holds(string name) => Path.GetDirectoryName(Path.GetFullPath(name)) == Path.GetFullPath(_dir);
 
     public IReadOnlyList<string> ReadLines(string name) => File.ReadAllLines(name);
+
+    public IEnumerable<string> StreamLines(string name) => File.ReadLines(name);
 
     public DateTime LastWrite(string name) => File.GetLastWriteTimeUtc(name);
 

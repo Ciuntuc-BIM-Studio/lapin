@@ -60,14 +60,20 @@ public sealed partial class AnalysisRun
         var seismicCombos = allCombos.Where(c => c.Active && c.Kind == UserCombinations.Seismic).ToList();
         var sp = StructuralProblem.Build(q.Model, rep);
         var notes = new List<string>(sp.Notes);
+        var detached = sp.Model.PlacedSupports.Where(p => p.Detached).ToList();
+        if (detached.Count > 0)
+            notes.Add($"{detached.Count} placed support{(detached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", detached.Take(6).Select(p => $"„{p.Name}”"))}{(detached.Count > 6 ? "…" : "")}): could not be resolved to an analysis node within 1 cm of where {(detached.Count == 1 ? "it was" : "they were")} placed. Move {(detached.Count == 1 ? "it" : "them")} onto a node or delete {(detached.Count == 1 ? "it" : "them")}; the analysis does not run.");
+        var conflicts = sp.Model.PlacedSupports.Where(p => p.Conflict).ToList();
+        if (conflicts.Count > 0)
+            notes.Add($"{conflicts.Count} placed supports conflict ({string.Join(", ", conflicts.Take(6).Select(p => $"„{p.Name}”"))}{(conflicts.Count > 6 ? "…" : "")}): two or more resolve to the same analysis node. Delete or move all but one at each node; the analysis does not run.");
         FrameSolution? sol = null;
-        if (sp.Refused.Count == 0)
+        if (sp.Refused.Count == 0 && detached.Count == 0 && conflicts.Count == 0)
         {
             sp.Problem.Cases.AddRange(sp.Cases.Select(c => c.Loads));
             try { sol = FrameSolver.Solve(sp.Problem); }
             catch (InvalidOperationException ex) { notes.Add(ex.Message); }
         }
-        if (sp.Refused.Count == 0 && sp.Problem.Elements.Count == 0 && sp.Problem.Shells.Count == 0)
+        if (sp.Refused.Count == 0 && detached.Count == 0 && conflicts.Count == 0 && sp.Problem.Elements.Count == 0 && sp.Problem.Shells.Count == 0)
             notes.Add(sp.Model.Shells.Any(x => x.Source.Kind == "wall")
                 ? "No bars and no shells: the slabs' loads go straight into the load-bearing walls under them, their reactions."
                 : "No bars, no shells and no load-bearing walls: nothing carries the loads.");
@@ -188,6 +194,16 @@ public sealed partial class AnalysisRun
         }
         if (Problem.Refused.Count > 0)
             o["refused"] = new JsonArray(Problem.Refused.Select(r => (JsonNode)new JsonObject { ["id"] = r.Frame.Id, ["sourceId"] = r.Frame.Source.SourceId, ["name"] = r.Frame.Source.Name, ["reason"] = r.Reason }).ToArray());
+        if (Problem.Model.PlacedSupports.Any(p => p.Detached))
+            o["detachedSupports"] = new JsonArray(Problem.Model.PlacedSupports.Where(p => p.Detached).Select(p => (JsonNode)new JsonObject
+            {
+                ["id"] = p.Id, ["name"] = p.Name, ["at"] = V3(p.At), ["hostId"] = p.HostId,
+            }).ToArray());
+        if (Problem.Model.PlacedSupports.Any(p => p.Conflict))
+            o["conflictingSupports"] = new JsonArray(Problem.Model.PlacedSupports.Where(p => p.Conflict).Select(p => (JsonNode)new JsonObject
+            {
+                ["id"] = p.Id, ["name"] = p.Name, ["at"] = V3(p.At), ["node"] = p.Node?.Id,
+            }).ToArray());
         o["notes"] = new JsonArray(Notes.Select(n => (JsonNode)n).ToArray());
         return o;
     }

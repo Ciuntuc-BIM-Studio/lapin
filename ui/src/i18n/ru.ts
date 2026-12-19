@@ -266,6 +266,23 @@ export const RU: Record<string, string> = {
   "Menus instead of the ribbon": "Меню вместо ленты",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Скрывает вкладки и инструменты ленты: каждый инструмент есть в меню. Окно → Меню вместо ленты возвращает ленту.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Файл, Правка, Вид, Проектирование, Документация… в виде меню над лентой.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ребристая плита (однонаправленная)",
+  "Rib axis spacing (m)": "Шаг рёбер по осям (m)",
+  "Rib width (m)": "Ширина ребра (m)",
+  "Flange thickness (m)": "Толщина полки (m)",
+  "Rib angle (°)": "Угол рёбер (°)",
+  "Rib span (m)": "Пролёт рёбер (m)",
+  "Cross ribs' clear spacing (m)": "Расстояние в свету между поперечными рёбрами (m)",
+  "Blocks between the ribs": "Блоки между рёбрами",
+  "Permanent blocks": "Постоянные блоки",
+  "No permanent blocks": "Без постоянных блоков",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Шаг, ширина и полка вместе делают плиту однонаправленной ребристой, и её проверяют как рёбра: ширина должна быть меньше шага, а полка тоньше плиты, и рёбра должны идти вдоль x или y (0°, 90° или 180°). Балочно-блочное перекрытие задаёт их само; значение здесь имеет приоритет. Пусто: значения типа перекрытия, иначе сплошная плита. Расстояние в свету между поперечными рёбрами необязательно: если пусто, это условие не проверяется.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Пролёт рёбер пуст: вся протяжённость контура вдоль рёбер. Схема пролёта пуста: свободно опёртая, K = 1,0 (Таблица 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "В плите заданы не все три величины рёбер (шаг, ширина и полка), поэтому она проверяется как сплошная плита (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Плита наклонная (перекрытие кровли): оси её оболочки идут по уклону, а не по x и y плана, поэтому усилия, пролёты и арматура рёбер считываются только для горизонтальных плит, и она проверяется как сплошная плита.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Однонаправленная ребристая плита (EN 1992-1-1 5.3.1(6)): её вес и жёсткость в расчёте равны весу и жёсткости сплошной плиты полной толщины, поэтому её моменты на метр считываются вдоль рёбер и берутся на одно ребро; ширина раскрытия трещин (7.3.4) в рёбрах, их сдвиг между стенкой и полкой (6.2.4) и сплошные зоны у опор здесь не проверяются, как и продавливание (6.4) её колонн.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Балки балочно-блочного перекрытия рассчитываются как обычные железобетонные рёбра: это не подходит для предварительно напряжённых балок (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Высота и толщина берутся из профиля: u наружу от грани стены, v вверх от пола, точка вставки на грани у пола. Изменение профиля (Управление → Профили) меняет все плинтусы этого типа.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19556,6 +19573,30 @@ export const RU: Record<string, string> = {
   "Drag free drops: {0}": "Свободное перетаскивание снимает: {0}",
   "Make driven (D)": "Сделать управляемым (D)",
   "Make driving (D)": "Сделать управляющим (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Предустановка",
+  "Node": "Узел",
+  "support|Supports": "Опоры",
+  "support|Fixed": "Жёсткая",
+  "support|Pinned": "Шарнирная",
+  "Roller (Z)": "Каток (Z)",
+  "Held": "Зафиксировано",
+  "Free": "Свободно",
+  "Spring": "Пружина",
+  "Overrides": "Заменяет",
+  "DOF": "СС",
+  "Stiffness": "Жёсткость",
+  "Node support": "Узловая опора",
+  "Remove support": "Удалить опору",
+  "Show the placed and derived supports on the views": "Показывать размещённые и производные опоры в видах",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Отсоединена: ни один узел расчёта не находится в пределах 1 см от её привязки; расчёт не запускается. Перенесите её на узел или удалите.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Конфликт: другая размещённая опора попадает на тот же узел; расчёт не запускается. Удалите или переместите одну из них.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "База колонны следует своему примыканию: Жёсткая или Шарнирная здесь меняет только её пружины; разместите узловую опору, чтобы зафиксировать шарнирную базу.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Размещённая опора владеет шестью степенями свободы узла в глобальных осях; производные грунтовые пружины (Винклер, сваи) остаются под ней. Ориентировочно: задаёт инженер.",
+  "Pick an analysis node to place the support on.": "Выберите узел расчёта для размещения опоры.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Опора, которая бы растягивалась, отрывается от узла и свободна там: каждое сочетание решается заново без неё",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Предустановка записывает шесть пружин: Жёсткая очищает замены, Шарнирная освобождает повороты, Каток Z удерживает только UZ",
+
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -19601,6 +19642,9 @@ export const RU_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Его тип «${m[1]}» задаёт класс: измените его в типе`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Снова записан таким, какой он есть сам (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Рёбра плиты не образуют сечения (ширина ${m[1]} мм должна быть меньше шага ${m[2]} мм, а полка ${m[3]} мм тоньше полной толщины ${m[4]} мм), поэтому плита проверяется как сплошная.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Плита слишком тонкая для арматуры её рёбер: стержни плиты толщиной ${m[1]} мм лежат в ${m[2]} мм от грани (защитный слой, хомут и половина стержня), поэтому у ребра нет плеча внутренней пары между ними (6.1), и плита проверяется как сплошная.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Рёбра плиты идут под углом ${m[1]}°, а её арматура выдаётся вдоль x и вдоль y: как рёбра проверяются только рёбра вдоль x или y (0°, 90° или 180°), поэтому плита проверяется как сплошная.`],
   [/^Node (.+) found\.$/, (m) => `Найден Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Найден Node ${m[1]}, нужна версия 22 или новее.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -20266,4 +20310,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Удалено опорных плоскостей: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Размер текста интерфейса: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} из ${m[2]} зафиксировано`],
 ];

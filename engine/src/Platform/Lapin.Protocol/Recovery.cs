@@ -115,16 +115,23 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
             if (file == _file || _store.InUse(file)) continue;
             try
             {
-                var lines = _store.ReadLines(file).Where(l => l.Length > 0).ToList();
-                var start = lines.Count > 0 ? JsonNode.Parse(lines[0]) as JsonObject : null;
-                var edits = lines.Skip(1).Select(l => JsonNode.Parse(l) as JsonObject).OfType<JsonObject>().ToList();
-                if (start == null || edits.Count == 0)
+                // Streamed, each line scanned for its "op" and "label" only: a journal can be hundreds of MB (a big
+                // model's transactions), and reading it whole into JSON trees just to list it held ~2 GB (memory probe, 19.12.2026).
+                bool started = false, isStart = false; string? path = null; DateTimeOffset? at = null; int edits = 0; string? lastTx = null;
+                foreach (var line in _store.StreamLines(file))
+                {
+                    if (line.Length == 0) continue;
+                    if (!started) { started = true; isStart = ScanStart(line, out path, out at); continue; }
+                    if (!ScanEdit(line, out var op, out var label)) continue;
+                    edits++;
+                    if (op == "tx") lastTx = label;
+                }
+                if (!isStart || edits == 0)
                 {
                     if (DateTime.UtcNow - _store.LastWrite(file) > Grace) _store.Delete(file);
                     continue;
                 }
-                o.Add(new RecoverableWork(file, (string?)start["path"], start["at"]?.GetValue<DateTimeOffset>() ?? _store.LastWrite(file),
-                    edits.Count, (string?)edits.LastOrDefault(e => (string?)e["op"] == "tx")?["label"]));
+                o.Add(new RecoverableWork(file, path, at ?? _store.LastWrite(file), edits, lastTx));
             }
             catch (Exception ex) when (ex is JsonException or IOException or FormatException or InvalidOperationException)
             {
@@ -133,6 +140,71 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
             }
         }
         return o.OrderByDescending(w => w.At).ToList();
+    }
+
+    /// <summary>A journal's first line: whether it is a JSON object, and its "path" and "at" (a new project's "base" skipped, not built).</summary>
+    static bool ScanStart(string line, out string? path, out DateTimeOffset? at)
+    {
+        string? p = null, atText = null; bool atIsString = false;
+        var ok = ScanTop(line, (string name, ref Utf8JsonReader r) =>
+        {
+            if (name == "path") { p = r.TokenType == JsonTokenType.Null ? null : r.GetString(); return true; }
+            if (name == "at")
+            {
+                atIsString = r.TokenType == JsonTokenType.String;
+                if (atIsString) atText = r.GetString();
+                else if (r.TokenType != JsonTokenType.Null) throw new FormatException("at");
+                return true;
+            }
+            return false;
+        });
+        path = p;
+        at = ok && atIsString ? DateTimeOffset.Parse(atText!, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind) : null;
+        return ok;
+    }
+
+    /// <summary>An edit line: whether it is a JSON object, and its "op" and "label".</summary>
+    static bool ScanEdit(string line, out string? op, out string? label)
+    {
+        string? o = null, l = null;
+        var ok = ScanTop(line, (string name, ref Utf8JsonReader r) =>
+        {
+            if (name == "op") { o = r.TokenType == JsonTokenType.Null ? null : r.GetString(); return true; }
+            if (name == "label") { l = r.TokenType == JsonTokenType.Null ? null : r.GetString(); return true; }
+            return false;
+        });
+        op = o; label = l;
+        return ok;
+    }
+
+    delegate bool TopProperty(string name, ref Utf8JsonReader r);
+
+    /// <summary>
+    /// Reads one line of JSON with a forward-only reader, handing each top-level property to <paramref name="take"/> and skipping
+    /// the rest unbuilt; false when the line is valid JSON but not an object; throws <see cref="JsonException"/> on a line that is
+    /// not valid JSON (one cut off by a crash), as parsing it did.
+    /// </summary>
+    static bool ScanTop(string line, TopProperty take)
+    {
+        var buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(System.Text.Encoding.UTF8.GetMaxByteCount(line.Length));
+        try
+        {
+            var n = System.Text.Encoding.UTF8.GetBytes(line, buffer);
+            var r = new Utf8JsonReader(buffer.AsSpan(0, n), default);
+            if (!r.Read()) throw new JsonException("an empty line");
+            if (r.TokenType != JsonTokenType.StartObject) { r.Skip(); if (r.Read()) throw new JsonException("more after the value"); return false; }
+            while (r.Read() && r.TokenType != JsonTokenType.EndObject)
+            {
+                var name = r.GetString()!;
+                r.Read();
+                if (!take(name, ref r)) r.Skip();
+                else if (r.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray) r.Skip();
+            }
+            if (r.TokenType != JsonTokenType.EndObject) throw new JsonException("cut off");
+            if (r.Read()) throw new JsonException("more after the object");
+            return true;
+        }
+        finally { System.Buffers.ArrayPool<byte>.Shared.Return(buffer); }
     }
 
     /// <summary>Brings the work of <paramref name="file"/> back into the session, which goes on journalling in it.</summary>

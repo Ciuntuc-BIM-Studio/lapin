@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DOF_NAMES, DOF_UNITS, drawingPointOf, drawingPointsOf, freshSupports, heldCount, inFrameDepth, kindOf, nearestSupportNode, ownSupport, parseStiffness, pickCandidates, presetOfKind, presetSprings, presetStates, withDofState,
+  type SupportNodeDto,
+} from './nodeSupports';
+import { fixityPreset, fixitySprings } from './stability';
+
+/**
+ * Node support objects (the research task's recommendation): a preset fills the six degrees of freedom in global axes, the
+ * six rows edit them (Held, Free, Spring with k), the pick resolves to the nearest analysis node, and the existing physical
+ * support editor writes the same presets to its springs.
+ */
+describe('node support presets fill the six degrees of freedom', () => {
+  it('Fixed holds all six, Pinned holds UX, UY, UZ, Roller Z holds only UZ, Custom starts free', () => {
+    expect(presetStates('fixed')).toEqual(['held', 'held', 'held', 'held', 'held', 'held']);
+    expect(presetStates('pinned')).toEqual(['held', 'held', 'held', 'free', 'free', 'free']);
+    expect(presetStates('roller')).toEqual(['free', 'free', 'held', 'free', 'free', 'free']);
+    expect(presetStates('custom')).toEqual(['free', 'free', 'free', 'free', 'free', 'free']);
+    expect(DOF_NAMES).toEqual(['UX', 'UY', 'UZ', 'RX', 'RY', 'RZ']);
+    expect(DOF_UNITS).toEqual(['kN/m', 'kN/m', 'kN/m', 'kN·m/rad', 'kN·m/rad', 'kN·m/rad']);
+    expect(heldCount(presetStates('pinned'))).toBe(3);
+    expect(presetSprings()).toEqual([null, null, null, null, null, null]);
+  });
+
+  it('recognizes the preset the six states make and treats any spring or other pattern as Custom', () => {
+    expect(kindOf(presetStates('fixed'), presetSprings())).toBe('fixed');
+    expect(kindOf(presetStates('pinned'), presetSprings())).toBe('pinned');
+    expect(kindOf(presetStates('roller'), presetSprings())).toBe('roller');
+    expect(kindOf(presetStates('custom'), presetSprings())).toBe('custom');
+    expect(kindOf(['held', 'held', 'held', 'held', 'spring', 'held'], [null, null, null, null, 2500, null])).toBe('custom');
+    expect(presetOfKind('roller')).toBe('roller');
+    expect(presetOfKind('custom')).toBe('custom');
+  });
+
+  it('edits one row: Spring starts with a stiffness, Free or Held clears it, and only spring rows keep k', () => {
+    const start = { dofs: presetStates('fixed'), springs: presetSprings() };
+    const springRow = withDofState(start.dofs, start.springs, 4, 'spring');
+    expect(springRow.dofs).toEqual(['held', 'held', 'held', 'held', 'spring', 'held']);
+    expect(springRow.springs).toEqual([null, null, null, null, 1000, null]);
+    const freeRow = withDofState(springRow.dofs, springRow.springs, 4, 'free');
+    expect(freeRow.springs[4]).toBeNull();
+    expect(parseStiffness('2500')).toBe(2500);
+    expect(parseStiffness('')).toBeNull();
+    expect(parseStiffness('0')).toBeUndefined();
+    expect(parseStiffness('-3')).toBeUndefined();
+  });
+
+  it('reads the placed support state from its entity\'s IFC boundary condition (true held, false free, a number a spring)', () => {
+    const pinned = ownSupport({ appliedCondition: { translational: [true, true, true], rotational: [false, false, false] }, compressionOnly: true });
+    expect(pinned.dofs).toEqual(['held', 'held', 'held', 'free', 'free', 'free']);
+    expect(pinned.compressionOnly).toBe(true);
+    expect(kindOf(pinned.dofs, pinned.springs)).toBe('pinned');
+    const sprung = ownSupport({ appliedCondition: { translational: [false, false, 2000], rotational: [false, 500, false] } });
+    expect(sprung.dofs).toEqual(['free', 'free', 'spring', 'free', 'spring', 'free']);
+    expect(sprung.springs).toEqual([null, null, 2000, null, 500, null]);
+    expect(kindOf(sprung.dofs, sprung.springs)).toBe('custom');
+  });
+});
+
+describe('picking an analysis node', () => {
+  const nodes: SupportNodeDto[] = [
+    { node: 'N1', at: [0, 0, 0], storeyId: 's', placed: null },
+    { node: 'N2', at: [6, 0, 0], storeyId: 's', placed: null },
+    { node: 'N3', at: [0, 0, 3], storeyId: 's', placed: null },
+  ];
+  it('takes the nearest node in a plan, in 3D, and projected on a section or elevation frame', () => {
+    expect(nearestSupportNode(nodes, { points: [{ x: 5.7, y: 0.1 }] })?.node).toBe('N2');
+    expect(nearestSupportNode(nodes, { points: [{ x: 0.05, y: 0.05 }] })?.node).toBe('N1'); // lowest when plan points coincide
+    expect(nearestSupportNode(nodes, { points: [{ x: 0.1, y: 0.1 }], heights: [3] })?.node).toBe('N3');
+    expect(nearestSupportNode(nodes, {
+      points: [{ x: 6.05, y: 0.05 }],
+      frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1] },
+    })?.node).toBe('N2');
+    expect(nearestSupportNode(nodes, { points: [{ x: 2, y: 2 }] })).toBeNull();
+  });
+  it('picks only the displayed storey in plan, and respects a section frame at every node', () => {
+    const two = [
+      { node: 'G', at: [0, 0, 0], storeyId: 'g', placed: null },
+      { node: 'U', at: [0, 0, 3], storeyId: 'u', placed: null },
+    ];
+    expect(pickCandidates(two, { points: [{ x: 0, y: 0 }] }, 'u').map((n) => n.node)).toEqual(['U']);
+    expect(nearestSupportNode(pickCandidates(two, { points: [{ x: 0, y: 0 }] }, 'u'), { points: [{ x: 0, y: 0 }] })?.node).toBe('U');
+    expect(pickCandidates(two, { points: [{ x: 0, y: 0 }], heights: [0] }, 'u')).toHaveLength(2);
+    expect(pickCandidates(two, { points: [{ x: 0, y: 0 }], frame: { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1] } }, 'u')).toHaveLength(2);
+    expect(nearestSupportNode(two, { points: [{ x: 0, y: 0 }] })?.node).toBe('G');
+
+    const frame = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], depth: 1 };
+    const outside = { node: 'Out', at: [0, 10, 0.2], storeyId: 's', placed: null };
+    const inside = { node: 'In', at: [0, 0.5, 0.2], storeyId: 's', placed: null };
+    expect(inFrameDepth(outside.at, frame)).toBe(false);
+    expect(inFrameDepth(inside.at, frame)).toBe(true);
+    expect(inFrameDepth(outside.at, { ...frame, depth: undefined })).toBe(true);
+    expect(nearestSupportNode([outside, inside], { points: [{ x: 0, y: 0.2 }], frame })?.node).toBe('In');
+    expect(nearestSupportNode([outside], { points: [{ x: 0, y: 0.2 }], frame })).toBeNull();
+  });
+
+  it('uses a finite clip from either side of an elevation and the piece frame of a developed section', () => {
+    const frame = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], clip: { from: -2, to: 2 } };
+    expect(inFrameDepth([3, 0, 2], frame)).toBe(true);
+    expect(inFrameDepth([3, -2.5, 2], frame)).toBe(false);
+    expect(inFrameDepth([3, 2.5, 2], frame)).toBe(false);
+    const open = { ...frame, clip: { from: 0, to: null } };
+    expect(inFrameDepth([3, -0.5, 2], open)).toBe(false);
+    expect(inFrameDepth([3, 50, 2], open)).toBe(true);
+    expect(drawingPointOf({ frame }, [3, 0.5, 2])).toEqual({ x: 3, y: 2 });
+    expect(drawingPointOf({ frame }, [3, -3, 2])).toBeNull();
+    expect(drawingPointOf({ frame }, [3, 2.5, 2])).toBeNull();
+    expect(drawingPointOf({ frame: { ...frame, clip: undefined, depth: 1 } }, [3, 0.5, 2])).toEqual({ x: 3, y: 2 });
+    expect(drawingPointOf({ frame: { ...frame, clip: undefined, depth: 1 } }, [3, 2, 2])).toBeNull();
+
+    const developed = {
+      frames: [
+        { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], x0: 0, x1: 4, clip: { from: 0, to: 2 } },
+        { origin: [4, 0, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [1, 0, 0], x0: 4, x1: 8, clip: { from: 0, to: 1 } },
+      ],
+    };
+    expect(drawingPointOf(developed, [2, 1.5, 0.5])).toEqual({ x: 2, y: 0.5 });
+    expect(drawingPointOf(developed, [5, 1, 0.2])).toEqual({ x: 5, y: 0.2 });
+    expect(drawingPointOf(developed, [5, 1, 0.2])).not.toBeNull();
+    expect(drawingPointOf(developed, [5.5, 1, 0.2])).toBeNull();
+    expect(drawingPointOf(developed, [2, 2.5, 0.5])).toBeNull();
+
+    const path = {
+      frames: [
+        { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], x0: 0, x1: 5, clip: { from: 0, to: 1 } },
+        { origin: [5, 0, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [-1, 0, 0], x0: 5, x1: 10, clip: { from: 0, to: 1 } },
+      ],
+    };
+    expect(drawingPointsOf(path, [4.5, 0.5, 0.25])).toEqual([{ x: 4.5, y: 0.25 }, { x: 5.5, y: 0.25 }]);
+  });
+
+  it('rejects nodes outside the picked developed piece horizontal span before measuring distance', () => {
+    const frame = { origin: [5, -5, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [1, 0, 0], clip: { from: 0, to: 1 }, x0: 5, x1: 10 };
+    const outside = { node: 'A', at: [5.5, -0.125, 0.25], storeyId: 's', placed: null };
+    const inside = { node: 'B', at: [5.5, 0.5, 0.25], storeyId: 's', placed: null };
+    expect(nearestSupportNode([outside, inside], { points: [{ x: 5.125, y: 0.25 }], frame })?.node).toBe('B');
+    expect(nearestSupportNode([outside], { points: [{ x: 4.9, y: 0.25 }], frame })).toBeNull();
+  });
+
+  it('hides a cached support answer from the model revision before the current one', () => {
+    const data = { supports: [], derived: [], nodes: [] };
+    const before = {};
+    const current = {};
+    expect(freshSupports(data, before, before)).toBe(data);
+    expect(freshSupports(data, before, current)).toBeNull();
+    expect(freshSupports(null, before, before)).toBeNull();
+  });
+
+});
+
+describe('the existing physical support editor shares the presets', () => {
+  it('fixed clears the overrides, pinned zeros RX RY RZ, roller Z zeros all but UZ', () => {
+    expect(fixitySprings('fixed')).toBeNull();
+    expect(fixitySprings('pinned')).toEqual([null, null, null, 0, 0, 0]);
+    expect(fixitySprings('roller')).toEqual([0, 0, null, 0, 0, 0]);
+    expect(fixityPreset([null, null, null, null, null, null])).toBe('fixed');
+    expect(fixityPreset([null, null, null, 0, 0, 0])).toBe('pinned');
+    expect(fixityPreset([0, 0, null, 0, 0, 0])).toBe('roller');
+    expect(fixityPreset([null, null, 50000, null, null, null])).toBe('custom');
+  });
+});

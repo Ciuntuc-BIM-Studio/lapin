@@ -176,11 +176,11 @@ public sealed class MeshExportHooksTests
         var r = Reply(d, "mesh.formats", []);
         Assert.Null(r["error"]);
         var list = r["result"]!.AsArray().Select(x => x!.AsObject()).ToList();
-        Assert.Equal(["glb", "gltf", "usdz", "usda", "dae", "obj", "frag", "bos", "fakefbx"], list.Select(x => (string)x["id"]!).ToArray());
-        Assert.All(list.Take(8), x => Assert.True((bool)x["builtIn"]!));
+        Assert.Equal(["glb", "gltf", "usdz", "usda", "dae", "obj", "stl", "3mf", "frag", "bos", "fakefbx"], list.Select(x => (string)x["id"]!).ToArray());
+        Assert.All(list.Take(10), x => Assert.True((bool)x["builtIn"]!));
         Assert.Equal(["lights", "cameras", "sun", "edges", "textures", "pointClouds"], list[0]["options"]!.AsArray().Select(x => (string)x!).ToArray());
         Assert.Equal(["zip"], list[5]["extensions"]!.AsArray().Select(x => (string)x!).ToArray());
-        var fake = list[8];
+        var fake = list[10];
         Assert.False((bool)fake["builtIn"]!);
         Assert.Equal("Fake FBX (test)", (string?)fake["name"]);
         Assert.Equal("fakefbx-module", (string?)fake["from"]);
@@ -190,7 +190,7 @@ public sealed class MeshExportHooksTests
 
         // Another product, another catalog: nothing of the first's format.
         var plain = new EngineDispatcher(new Fixture().Session, PackageFiles.Create());
-        Assert.Equal(8, Reply(plain, "mesh.formats", [])["result"]!.AsArray().Count);
+        Assert.Equal(10, Reply(plain, "mesh.formats", [])["result"]!.AsArray().Count);
         // Read-only and nothing of the host's: every guest let in may list them, as session.info.
         foreach (var role in new[] { "viewer", "editor", EngineDispatcher.ReaderRole }) Assert.Null(EngineDispatcher.AllowedRemote("mesh.formats", [], role));
     }
