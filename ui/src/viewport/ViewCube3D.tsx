@@ -6,6 +6,7 @@
  * it sits left of the key plan (or its button) so both stay reachable.
  */
 
+import { useRef } from 'react';
 import { POLE, STANDARD, useCamera } from './camera';
 import { playSound } from '../app/sounds';
 import { usePrefs } from '../app/prefs';
@@ -66,23 +67,49 @@ export function ViewCube3D() {
   // A Flow extra (Preferences → General): off by default, the 3D view as it was.
   const shown = usePrefs((p) => p.viewCube);
 
+  const dragRef = useRef<{ x: number; y: number; az: number; pitch: number; moved: boolean } | null>(null);
+
   const go = (pose: { azimuth: number; pitch: number }) => {
     playSound('click');
     api?.orbitTo(pose, true);
   };
+  const stepAzimuth = (delta: number) => go({ azimuth: azimuth + delta, pitch });
   const POSES = {
     top: STANDARD.plan, bottom: { azimuth: Math.PI / 2, pitch: Math.PI / 2 - POLE },
     front: STANDARD.S, back: STANDARD.N, right: STANDARD.E, left: STANDARD.W,
   } as const;
   const TITLES = { top: 'Top view', bottom: 'Bottom view', front: 'Front (South)', back: 'Back (North)', right: 'Right (East)', left: 'Left (West)' } as const;
 
+  const onCubePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    dragRef.current = { x: e.clientX, y: e.clientY, az: azimuth, pitch, moved: false };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onCubePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    d.moved = true;
+    const nextPitch = Math.max(-Math.PI / 2 + POLE, Math.min(Math.PI / 2 - POLE, d.pitch + dy * 0.012));
+    api?.orbitTo({ azimuth: d.az - dx * 0.012, pitch: nextPitch }, false);
+  };
+  const onCubePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    if (d?.moved) e.stopPropagation();
+  };
+
   if (!shown) return null;
   return (
     <div className="viewcube-host" aria-label="3D view cube" data-testid="viewcube-3d">
-      <svg className="viewcube-scene" width={52} height={52} viewBox="0 0 52 52">
+      <svg className="viewcube-scene" width={52} height={52} viewBox="0 0 52 52"
+        onPointerDown={onCubePointerDown} onPointerMove={onCubePointerMove} onPointerUp={onCubePointerUp}>
         {cubeFaces(azimuth, pitch).map((f) => (
           <g key={f.key} className={`vc-face vc-${f.key}${f.facing ? ' facing' : ''}`} role="button" tabIndex={0}
-            data-face={f.key} aria-label={TITLES[f.key]} onClick={() => go(POSES[f.key])}
+            data-face={f.key} aria-label={TITLES[f.key]} onClick={() => { if (!dragRef.current?.moved) go(POSES[f.key]); }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(POSES[f.key]); } }}>
             <title>{TITLES[f.key]}</title>
             <polygon points={f.points} />
@@ -91,6 +118,8 @@ export function ViewCube3D() {
         ))}
       </svg>
       <div className="viewcube-bar">
+        <button type="button" className="vc-chip" title="Rotate 90° left" aria-label="Rotate 90 degrees left" onClick={() => stepAzimuth(Math.PI / 2)}>↶</button>
+        <button type="button" className="vc-chip" title="Rotate 90° right" aria-label="Rotate 90 degrees right" onClick={() => stepAzimuth(-Math.PI / 2)}>↷</button>
         <button type="button" className="vc-chip" title="Isometric view" onClick={() => go(STANDARD.SW)}>ISO</button>
         <button type="button" className={`vc-chip${ortho ? ' on' : ''}`} title="Toggle perspective / orthographic"
           onClick={() => { playSound('click'); api?.setOrtho(!ortho); }}>{ortho ? 'ORTHO' : 'PERSP'}</button>

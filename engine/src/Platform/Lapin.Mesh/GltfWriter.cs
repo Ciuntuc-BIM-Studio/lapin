@@ -165,14 +165,32 @@ public static class GltfWriter
     {
         var buffers = new Buffers(limit, binary);
         // Meshes first: their accessors and views fill the buffer.
+        // Repeated elements share one prototype mesh and carry a node translation (docs/plan-instancing.md).
+        var instanced = MeshInstancing.Analyze(scene);
+        var protoMeshIndex = new int[instanced.Prototypes.Count];
         var meshes = new List<(string Name, List<(int Position, int Normal, int Indices, int Material, int? Uv)> Triangles, int? EdgePositions)>();
         var meshOf = new Dictionary<MeshElement, int>();
+        var translationOf = new Dictionary<MeshElement, Vec3>(ReferenceEqualityComparer.Instance);
         var edgeMaterial = scene.Materials.Count;
+        for (var pi = 0; pi < instanced.Prototypes.Count; pi++)
+        {
+            var proto = instanced.Prototypes[pi];
+            var prims = proto.LocalParts.Select(p => (buffers.Vec3(p.Positions, true), buffers.Vec3(p.Normals, false), buffers.Indices(p.Indices), p.Material, p.Uvs is { } uv ? buffers.Vec2Flip(uv) : (int?)null)).ToList();
+            int? edges = proto.LocalEdges.Length >= 6 ? buffers.Vec3(proto.LocalEdges, true) : null;
+            meshes.Add(($"Instance_{pi}", prims, edges));
+            protoMeshIndex[pi] = meshes.Count - 1;
+        }
         foreach (var g in scene.Groups)
             foreach (var e in g.Elements.SelectMany(x => x.Flatten()))
             {
                 // An assembly has no mesh of its own: it is a node over its parts' nodes.
                 if (e.Parts.Count == 0 && e.Edges.Length < 6) continue;
+                if (instanced.Instances.TryGetValue(e, out var inst))
+                {
+                    meshOf[e] = protoMeshIndex[inst.PrototypeIndex];
+                    translationOf[e] = inst.Translation;
+                    continue;
+                }
                 var prims = e.Parts.Select(p => (buffers.Vec3(p.Positions, true), buffers.Vec3(p.Normals, false), buffers.Indices(p.Indices), p.Material, p.Uvs is { } uv ? buffers.Vec2Flip(uv) : (int?)null)).ToList();
                 int? edges = e.Edges.Length >= 6 ? buffers.Vec3(e.Edges, true) : null;
                 meshes.Add((e.Name, prims, edges));
@@ -335,6 +353,7 @@ public static class GltfWriter
                 {
                     w.WriteStartObject(); w.WriteString("name", e.Name);
                     if (meshOf.TryGetValue(e, out var mesh)) w.WriteNumber("mesh", mesh);
+                    if (translationOf.TryGetValue(e, out var tr) && tr != Vec3.Zero) Translation(w, tr);
                     if (children.Count > 0) { w.WriteStartArray("children"); foreach (var c in children) w.WriteNumberValue(c); w.WriteEndArray(); }
                     w.WriteStartObject("extras"); w.WriteString("globalId", e.GlobalId); w.WriteString("ifcClass", e.IfcClass); if (e.Type != null) w.WriteString("type", e.Type); w.WriteString("storey", g.Name); w.WriteEndObject();
                     w.WriteEndObject();

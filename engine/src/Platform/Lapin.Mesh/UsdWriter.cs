@@ -214,9 +214,26 @@ public static class UsdWriter
         }
         o.Append("    }\n");
 
+        // Shared prototypes for repeated elements (USD native instancing, Amânate #42).
+        var instancing = MeshInstancing.Analyze(scene);
+        if (instancing.Prototypes.Count > 0)
+        {
+            o.Append("\n    over \"_Prototypes\"\n    {\n");
+            foreach (var proto in instancing.Prototypes)
+            {
+                o.Append($"        def Xform \"Proto_{proto.Index}\"\n        {{\n");
+                var pParts = new Names();
+                foreach (var p in proto.LocalParts) Mesh(o, pParts.Of(scene.Materials[p.Material].Name), p, materialPaths[p.Material], "            ");
+                if (proto.LocalEdges.Length >= 6) Curves(o, pParts.Of("Edges"), proto.LocalEdges, edgePath, "            ");
+                o.Append("        }\n");
+            }
+            o.Append("    }\n");
+        }
+
         // The building, its storeys, their elements.
         var top = new Names();
         top.Of("Materials");
+        top.Of("_Prototypes");
         o.Append($"\n    def Xform {Quote(top.Of(scene.Building))} (\n        displayName = {Quote(scene.Building)}\n    )\n    {{\n");
         var groups = new Names();
         foreach (var g in scene.Groups)
@@ -226,16 +243,30 @@ public static class UsdWriter
             o.Append($"            custom string lapin:ifcClass = {Quote(g.IfcClass)}\n");
             o.Append($"            custom double lapin:elevation = {F(g.Elevation)}\n");
             var elements = new Names();
-            foreach (var e in g.Elements) Element(o, scene, e, elements, materialPaths, edgePath, "            ");
+            foreach (var e in g.Elements) Element(o, scene, root, instancing, e, elements, materialPaths, edgePath, "            ");
             o.Append("        }\n");
         }
         o.Append("    }\n}\n");
         return o.ToString();
     }
 
-    /// <summary>An element as an Xform with its identity and a Mesh per material; an assembly's parts are Xforms under it.</summary>
-    static void Element(StringBuilder o, MeshScene scene, MeshElement e, Names siblings, List<string> materialPaths, string edgePath, string indent)
+    /// <summary>An element as an Xform with its identity and a Mesh per material; repeated elements reference a shared prototype with instanceable = true.</summary>
+    static void Element(StringBuilder o, MeshScene scene, string root, InstancedScene instancing, MeshElement e, Names siblings, List<string> materialPaths, string edgePath, string indent)
     {
+        if (instancing.Instances.TryGetValue(e, out var inst))
+        {
+            o.Append($"\n{indent}def Xform {Quote(siblings.Of(e.Name))} (\n{indent}    displayName = {Quote(e.Name)}\n{indent}    instanceable = true\n{indent}    prepend references = </{root}/_Prototypes/Proto_{inst.PrototypeIndex}>\n{indent})\n{indent}{{\n");
+            if (inst.Translation.X != 0 || inst.Translation.Y != 0 || inst.Translation.Z != 0)
+            {
+                o.Append($"{indent}    double3 xformOp:translate = ({F(inst.Translation.X)}, {F(inst.Translation.Y)}, {F(inst.Translation.Z)})\n");
+                o.Append($"{indent}    uniform token[] xformOpOrder = [\"xformOp:translate\"]\n");
+            }
+            o.Append($"{indent}    custom string lapin:globalId = {Quote(e.GlobalId)}\n");
+            o.Append($"{indent}    custom string lapin:ifcClass = {Quote(e.IfcClass)}\n");
+            if (e.Type != null) o.Append($"{indent}    custom string lapin:type = {Quote(e.Type)}\n");
+            o.Append($"{indent}}}\n");
+            return;
+        }
         o.Append($"\n{indent}def Xform {Quote(siblings.Of(e.Name))} (\n{indent}    displayName = {Quote(e.Name)}\n{indent})\n{indent}{{\n");
         o.Append($"{indent}    custom string lapin:globalId = {Quote(e.GlobalId)}\n");
         o.Append($"{indent}    custom string lapin:ifcClass = {Quote(e.IfcClass)}\n");
@@ -243,7 +274,7 @@ public static class UsdWriter
         var parts = new Names();
         foreach (var p in e.Parts) Mesh(o, parts.Of(scene.Materials[p.Material].Name), p, materialPaths[p.Material], indent + "    ");
         if (e.Edges.Length >= 6) Curves(o, parts.Of("Edges"), e.Edges, edgePath, indent + "    ");
-        foreach (var c in e.Children ?? []) Element(o, scene, c, parts, materialPaths, edgePath, indent + "    ");
+        foreach (var c in e.Children ?? []) Element(o, scene, root, instancing, c, parts, materialPaths, edgePath, indent + "    ");
         o.Append($"{indent}}}\n");
     }
 

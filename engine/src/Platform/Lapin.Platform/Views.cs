@@ -276,7 +276,18 @@ public static class Views
         view.Str("kind") == "elevation" && Bounds(Gather(q, view).Parts) is { } b ? Front(b, LookOf(view)) : null;
 
     /// <summary>The plan direction an elevation looks along.</summary>
-    static Vec2 LookOf(Entity view) => view.Str("direction") switch { "south" => new(0, 1), "east" => new(-1, 0), "west" => new(1, 0), _ => new(0, -1) };
+    static Vec2 LookOf(Entity view)
+    {
+        // Free-direction elevation (in-app report #319): explicit look vector [dx, dy] or angle in degrees.
+        if (Args.TryPoint(view.Attrs["look"]) is { } custom && custom.Length > 1e-9)
+            return custom.Normalized();
+        if (view.NumOrNull("angle") is { } deg && double.IsFinite(deg))
+        {
+            var rad = deg * Math.PI / 180.0;
+            return new Vec2(Math.Cos(rad), Math.Sin(rad));
+        }
+        return view.Str("direction") switch { "south" => new(0, 1), "east" => new(-1, 0), "west" => new(1, 0), _ => new(0, -1) };
+    }
 
     /// <summary>
     /// The plane an elevation's drawing lies on in the model, once it has one (<see cref="FixElevationPlane"/>): standing
@@ -2579,6 +2590,65 @@ public static class Views
             var next = v.With(attrs: attrs);
             ctx.Replace(next);
             return new JsonObject { ["problems"] = new JsonArray(ViewRanges.Problems(Range(ctx.Model, next)).Select(p => (JsonNode)p).ToArray()) };
+        });
+
+        // Free-direction elevation (in-app report #319): elevation defined by arbitrary line start -> end (looks perpendicular left, like a section).
+        r.Command("view.addFreeElevation", "Add free elevation", (ctx, a) =>
+        {
+            var p0 = Args.TryPoint(a["start"]) ?? throw new CommandException("view.addFreeElevation needs start: [x, y].");
+            var p1 = Args.TryPoint(a["end"]) ?? throw new CommandException("view.addFreeElevation needs end: [x, y].");
+            var along = p1 - p0;
+            if (along.Length < 1e-4) throw new CommandException("A free elevation needs two different points.");
+            var look = along.Normalized().Perp;
+            var name = (string?)a["name"] ?? $"Elevation {ctx.Model.OfClass(Class).Count(v => v.Str("kind") == "elevation") + 1}";
+            var attrs = new JsonObject
+            {
+                ["kind"] = "elevation",
+                ["direction"] = "custom",
+                ["look"] = new JsonArray(Math.Round(look.X, 6), Math.Round(look.Y, 6)),
+                ["start"] = new JsonArray(Math.Round(p0.X, 6), Math.Round(p0.Y, 6)),
+                ["end"] = new JsonArray(Math.Round(p1.X, 6), Math.Round(p1.Y, 6)),
+                ["scale"] = Json.Number(a["scale"]) ?? 100,
+            };
+            if (Json.Number(a["depth"]) is { } depth && depth > 0) attrs["depth"] = depth;
+            var entity = new Entity(ctx.NewId(), Class, name, attrs);
+            ctx.Add(entity);
+            return new JsonObject { ["id"] = entity.Id, ["look"] = attrs["look"]!.DeepClone() };
+        });
+
+        // Frozen views (in-app report #338): freeze/unfreeze a view so it stays at its captured revision until explicitly refreshed.
+        r.Command("view.setFrozen", "Freeze view", (ctx, a) =>
+        {
+            var id = (string?)a["id"] ?? throw new CommandException("view.setFrozen needs id.");
+            var v = Find(ctx.Model, id) ?? throw new CommandException("There is no such view.");
+            var frozen = a["frozen"] is JsonValue jv && jv.TryGetValue<bool>(out var b) ? b : throw new CommandException("Say frozen: true or false.");
+            var savedId = OwnView(ctx, v, attrs =>
+            {
+                if (frozen)
+                {
+                    attrs["frozen"] = true;
+                    attrs["frozenRevision"] = ctx.Model.Revision;
+                    attrs["frozenAt"] = DateTimeOffset.UtcNow.ToString("O");
+                }
+                else
+                {
+                    attrs.Remove("frozen");
+                    attrs.Remove("frozenRevision");
+                    attrs.Remove("frozenAt");
+                }
+            });
+            return new JsonObject { ["id"] = savedId, ["frozen"] = frozen, ["revision"] = ctx.Model.Revision };
+        });
+
+        r.Command("view.refreshFrozen", "Refresh frozen view", (ctx, a) =>
+        {
+            var id = (string?)a["id"] ?? throw new CommandException("view.refreshFrozen needs id.");
+            var v = ctx.Model.Get(id) is { Class: Class } x ? x : throw new CommandException("There is no such saved view.");
+            var attrs = v.CloneAttrs();
+            attrs["frozenRevision"] = ctx.Model.Revision;
+            attrs["frozenAt"] = DateTimeOffset.UtcNow.ToString("O");
+            ctx.Replace(v.With(attrs: attrs));
+            return new JsonObject { ["id"] = v.Id, ["revision"] = ctx.Model.Revision };
         });
 
         // A view's graphics: a category's line colour, weight, fill, cut hatch, lines by role, or hidden; an element's lines by role.

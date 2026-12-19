@@ -34,6 +34,9 @@ import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LE
 import { keptReference } from '../../viewport/wallReference';
 import architectureProperties from './props/properties.json';
 import wallLayout from './props/wall.json';
+import slabLayout from './props/slab.json';
+import doorLayout from './props/door.json';
+import roofLayout from './props/roof.json';
 
 /** What most of a wall's rows read: its type, its layers as its usage lays them, whether it is straight. */
 function useWall(node: NodeDto) {
@@ -515,4 +518,26 @@ export const WALL_PROPERTIES: PropertyLayoutDef = {
 
 /** For a test: the names the wall's rows draw. */
 export const WALL_ROW_NAMES: readonly string[] = Object.keys(WALL_PROPERTIES.rows);
+
+/** Descriptor layouts extended beyond walls (forum topic 571): slabs, doors/windows, and roofs. */
+export const SLAB_PROPERTIES: PropertyLayoutDef = {
+  classes: ['IfcSlab'],
+  layout: slabLayout,
+  replaces: ['layer'],
+  rows: {},
+};
+
+export const DOOR_PROPERTIES: PropertyLayoutDef = {
+  classes: ['IfcDoor', 'IfcWindow'],
+  layout: doorLayout,
+  replaces: ['layer'],
+  rows: {},
+};
+
+export const ROOF_PROPERTIES: PropertyLayoutDef = {
+  classes: ['IfcRoof'],
+  layout: roofLayout,
+  replaces: ['layer'],
+  rows: {},
+};
 

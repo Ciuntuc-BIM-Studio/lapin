@@ -29,6 +29,7 @@ public sealed record SurfaceFinishSpec(string Name, List<SurfaceLayer> Layers, s
         S("Wall tiles", "walls", ("Tile adhesive", 0.005), ("Ceramic tiles", 0.01)),
         S("Stone cladding 30", "walls", ("Mortar", 0.01), ("Stone", 0.03)),
         S("Paint", "any", ("Paint", 0.001)),
+        S("Paint (0 mm)", "any", ("Paint", 0.0)),
         S("Floor tiles", "floors", ("Tile adhesive", 0.005), ("Ceramic tiles", 0.01)),
         S("Gypsum board ceiling", "ceilings", ("Gypsum board", 0.0125), ("Paint", 0.001)),
     ];
@@ -71,6 +72,8 @@ public static class FinishZones
     public const string SplitClass = "LapinFinishSplit";
     public const string TypeClass = "LapinSurfaceFinishType";
     const double Tol = 1e-6;
+    /// <summary>Visual skin thickness (0.5 mm) used to render 0-thickness paint-only finishes without z-fighting while keeping 0 mm / 0 m³ in schedules (Amânate #25).</summary>
+    public const double PaintSkinThickness = 0.0005;
 
     // ------------------------------------------------------------ the face's own frame
 
@@ -759,23 +762,21 @@ public static class FinishZones
             for (var i = 0; i < layers.Count; i++)
             {
                 var l = layers[i];
-                if (l.Thickness > 0)
+                var t = l.Thickness > 0 ? l.Thickness : PaintSkinThickness;
+                var d0 = d;
+                // From the face outward, d0 to d0 + t; at an outer corner the end leans out with the depth (45°), so two facades close it.
+                var body = SolidBuilder.Transform(unit, p =>
                 {
-                    var (d0, t) = (d, l.Thickness);
-                    // From the face outward, d0 to d0 + t; at an outer corner the end leans out with the depth (45°), so two facades close it.
-                    var body = SolidBuilder.Transform(unit, p =>
-                    {
-                        var w = d0 + f.Depth(p) * t;
-                        var q = f.Map(p);
-                        var shift = f.MitreHigh && q.X > f.U1 - 1e-6 ? w * f.HighK : f.MitreLow && q.X < f.U0 + 1e-6 ? -w * f.LowK : 0;
-                        var down = f.Wrap > 0 && q.Y < f.V0 + 1e-6 ? f.Wrap : 0;
-                        return f.At(new Vec2(q.X + shift, q.Y - down), w);
-                    });
-                    var mat = Materials.Find(m, l.Material)?.Id;
-                    parts.Add(new GeometryPart(l.Material, Materials.ColorOf(m, mat), body, mat, $"finish:{i}"));
-                    volumes[i] += Measure.Volume(body);
-                }
-                d += l.Thickness;
+                    var w = d0 + f.Depth(p) * t;
+                    var q = f.Map(p);
+                    var shift = f.MitreHigh && q.X > f.U1 - 1e-6 ? w * f.HighK : f.MitreLow && q.X < f.U0 + 1e-6 ? -w * f.LowK : 0;
+                    var down = f.Wrap > 0 && q.Y < f.V0 + 1e-6 ? f.Wrap : 0;
+                    return f.At(new Vec2(q.X + shift, q.Y - down), w);
+                });
+                var mat = Materials.Find(m, l.Material)?.Id;
+                parts.Add(new GeometryPart(l.Material, Materials.ColorOf(m, mat), body, mat, $"finish:{i}"));
+                if (l.Thickness > 0) volumes[i] += Measure.Volume(body);
+                d += t;
             }
         }
         var g = new ElementGeometry(parts, Diagnostics: problems.Count > 0 ? problems : null);
@@ -843,20 +844,18 @@ public static class FinishZones
         for (var i = 0; i < layers.Count; i++)
         {
             var l = layers[i];
-            if (l.Thickness > 0)
+            var t = l.Thickness > 0 ? l.Thickness : PaintSkinThickness;
+            var d0 = d;
+            var bodies = strips.Select(x => SolidBuilder.Transform(x.Unit, p =>
             {
-                var (d0, t) = (d, l.Thickness);
-                var bodies = strips.Select(x => SolidBuilder.Transform(x.Unit, p =>
-                {
-                    var w = d0 + p.Z * t;
-                    var shift = f.MitreHigh && p.X > f.U1 - 1e-6 ? w : f.MitreLow && p.X < f.U0 + 1e-6 ? -w : 0;
-                    return arc.Chorded(x.Ua, x.Ub, p.X + shift, p.Y, w);
-                })).ToList();
-                volumes[i] += bodies.Sum(Measure.Volume);
-                var mat = Materials.Find(m, l.Material)?.Id;
-                parts.Add(new GeometryPart(l.Material, Materials.ColorOf(m, mat), OneBody(bodies, booleans), mat, $"finish:{i}"));
-            }
-            d += l.Thickness;
+                var w = d0 + p.Z * t;
+                var shift = f.MitreHigh && p.X > f.U1 - 1e-6 ? w : f.MitreLow && p.X < f.U0 + 1e-6 ? -w : 0;
+                return arc.Chorded(x.Ua, x.Ub, p.X + shift, p.Y, w);
+            })).ToList();
+            if (l.Thickness > 0) volumes[i] += bodies.Sum(Measure.Volume);
+            var mat = Materials.Find(m, l.Material)?.Id;
+            parts.Add(new GeometryPart(l.Material, Materials.ColorOf(m, mat), OneBody(bodies, booleans), mat, $"finish:{i}"));
+            d += t;
         }
         return net;
     }
