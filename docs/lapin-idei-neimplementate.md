@@ -16,7 +16,7 @@
 
 | Punct | Cine lucrează | De când | Ramură / PR |
 |---|---|---|---|
-| *(nimic acum)* | | | |
+| Tabla de idei (ideation board) din PR #278, refăcută ca modulul deschis `ideation` | Claude Code | 19.12.2026 | `feat/ideation-module` |
 
 ---
 
