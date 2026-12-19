@@ -29,7 +29,8 @@ public static partial class SketchConstraints
             if (mine == 0) { stay.Add(c); continue; }
             if (mine < refs.Count) { Report(ctx).Dropped.Add(Dropped(c, "its other shapes stay on the plane")); continue; }
             var kind = (string?)c["kind"] ?? "";
-            if (!rigid && !FrameFree.Contains(kind) && !(kind == "angle" && refs.Count == 2))
+            // An equal spacing along a direction reads the old plane's axes; end to end it does not.
+            if (!rigid && (!FrameFree.Contains(kind) || c["dir"] != null) && !(kind == "angle" && refs.Count == 2))
             {
                 Report(ctx).Dropped.Add(Dropped(c, "it is measured in the old plane's axes"));
                 continue;

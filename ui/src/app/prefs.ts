@@ -89,6 +89,12 @@ export interface Prefs {
   orbitSlowerClose: boolean;
   /** Drawing in a sketch records what the inference found as constraints (decision 520, C2); Ctrl on a click places that point free. */
   constrainWhileDrawing: boolean;
+  /**
+   * Record constraints in plain Draft (decision 3804, plan-unified-modelling.md §4.5): a plan's, section's, elevation's or reference
+   * plane's drafts that are no sketch yet (no constraints, no role, no solid built from them) record what the inference found too.
+   * Off by default (§10 answer 9), so a CAD drawing does not fill with constraints; sketches keep `constrainWhileDrawing`.
+   */
+  recordConstraintsDraft: boolean;
   /** What an opening's "Along the wall" measures (Properties): from the wall's start, the meeting wall's face or its core face, to the opening's start, centre or end. */
   openingAlong: { from: 'start' | 'face' | 'core'; point: 'start' | 'centre' | 'end' };
   /** A click outside the input box takes what is typed in it, as Enter does (forum 155); off: it stays pending, as before. Esc and a right click throw it away. */
@@ -237,7 +243,7 @@ export const DEFAULT_PREFS: Prefs = {
   theme: 'paper', viewportTheme: 'same', lastLight: 'paper', gridMode: 'adaptive', gridStep: 1, gridMajor: 5, gridSnap: true,
   snapModes: [...SNAP_MODES_ON], snapModesKnown: [...SNAP_MODES], polarStep: 45, coords: 'internal',
   profileStandardsHidden: [], profileFavourites: [], newProjectProfileStandards: null, defaultTemplate: null, newProjectMaterialStandard: null,
-  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, lockPlanViews: false, lockPlanOptOut: [], orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true,
+  developerExtras: true, developerChosen: false, pythonPath: null, externalEditor: null, navStyle: DEFAULT_NAV_STYLE, clickAdds: false, dragMoves: false, lockPlanViews: false, lockPlanOptOut: [], orbitSpeed: 0.5, orbitSlowerClose: true, constrainWhileDrawing: true, recordConstraintsDraft: false,
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
@@ -324,6 +330,7 @@ export function readPrefs(stored: unknown): Prefs {
     orbitSpeed: pick(o.orbitSpeed, ORBIT_SPEEDS, d.orbitSpeed),
     orbitSlowerClose: o.orbitSlowerClose !== false,
     constrainWhileDrawing: o.constrainWhileDrawing !== false,
+    recordConstraintsDraft: o.recordConstraintsDraft === true,
     clickOutAccepts: o.clickOutAccepts === true,
     doubleClickEdits: o.doubleClickEdits !== false,
     openPropsOnSelect: o.openPropsOnSelect !== false,

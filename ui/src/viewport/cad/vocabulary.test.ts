@@ -48,7 +48,9 @@ describe('the typed vocabulary', () => {
     const cmds = VOCABULARY.map((e) => e.command);
     expect(new Set(cmds).size).toBe(cmds.length);
     expect(cmds.length).toBeGreaterThanOrEqual(20);
-    for (const e of VOCABULARY) { expect(e.rhino.length).toBeGreaterThan(0); expect(e.prompts.length).toBeGreaterThan(0); }
+    // Rhino keeps no sketch constraints: their words have none (docs/plan-unified-modelling.md §4.1, decision 3804).
+    const noRhino = new Set(['CDIM', 'DRIVING', 'DRIVEN', 'EQ']);
+    for (const e of VOCABULARY) { expect(e.rhino.length > 0 || noRhino.has(e.command), e.command).toBe(true); expect(e.prompts.length).toBeGreaterThan(0); }
   });
 
   it('starts the same command by a Rhino word as by the existing name, in any case', () => {

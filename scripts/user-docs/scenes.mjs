@@ -25776,6 +25776,31 @@ export const scenes = [
       await t.keys('Escape');
       { const now = await constraintsNow(); t.expect(now.length === count, `a line drawn with ⌘/Ctrl held on its points has no constraints (it has ${now.slice(count).map((c) => `${c.kind} ${c.refs.map((r) => r.part).join('/')}`).join(', ')})`); }
       await page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.setState({ ortho: false }));
+
+      // The same tools on the Draft tab (decision 3804, stage U6): a Draft dimension on a drafted shape's corners made driving,
+      // then set to 3 m: the shape follows. Record constraints is off on plain drafting (its own switch).
+      const panel = (await t.cmd('drafting.draw', { viewId: plan, shape: { type: 'polyline', pts: [[0, -3], [2.4, -3], [2.4, -1.8], [0, -1.8]], closed: true } })).ids[0];
+      const measured = (await t.cmd('drafting.addDimension', { viewId: plan, pts: [[0, -3], [2.4, -3]], at: [1.2, -3.6], dir: [1, 0] })).id;
+      t.expect(!!measured, 'a Draft dimension is drawn on the panel\'s corners');
+      await t.ui({ view: 'plan', selection: measured, selected: [measured] });
+      await t.wait(600);
+      await fitSmall();
+      await t.button('Draft', { exact: true });
+      await t.wait(400);
+      t.expect((await page.locator('.band').getByText('Constraints', { exact: true }).count()) > 0, 'the Draft tab has the Constraints group too');
+      t.expect(!(await page.evaluate(async () => (await import('/src/viewport/cad/recordSwitch.ts')).recordsConstraints(null))), 'Record constraints is off on plain drafting');
+      await t.shot('sketch-constraints-draft-ribbon', { of: '.topbar', pad: 0 });
+      await t.tool('studio.makeDriving');
+      await t.until(async () => !(await t.nodes()).some((n) => n.id === measured), 'Make driving turns the Draft dimension into the sketch\'s');
+      const driving = (await constraintsNow()).find((c) => c.kind === 'distanceX' && c.refs.some((r) => r.shape === panel));
+      t.expect(driving && driving.driving && Math.abs(driving.value - 2.4) < 1e-6, 'it drives the panel\'s width at 2.4 m');
+      await t.cmd('studio.makeDriving', { id: driving.id, value: 3 });
+      await t.until(async () => { const p = (await t.nodes()).find((n) => n.id === panel)?.props.shape.pts; return p && Math.abs(p[1][0] - p[0][0] - 3) < 1e-6; }, 'set to 3 m, the panel is 3 m wide');
+      await t.ui({ view: 'plan', selection: null, selected: [] });
+      await page.evaluate(async (id) => (await import('/src/viewport/cad/sketchStore.ts')).useSketch.setState({ selected: [id] }), driving.id);
+      await t.wait(800);
+      t.expect((await page.locator('[data-testid=constraint-driving]').count()) > 0, 'a selected sketch dimension offers Make driven (D)');
+      await t.shot('sketch-constraints-driving', { of: '[data-testid=plan]', pad: 0 });
     },
   },
   {
