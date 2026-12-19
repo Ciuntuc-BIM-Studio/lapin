@@ -1,0 +1,235 @@
+# Inventar idei de funcții și tool-uri neimplementate — Lapin
+
+> [!NOTE]
+> **Actualizat:** 19.12.2026, verificat punct cu punct față de `origin/main` (`7892c1677`): `docs/decisions-pending.md` (DP, până la decizia 3914), `docs/history.md`, planurile `docs/plan-*.md`, `docs/todo.md` și codul din `ui/src` și `engine/src`.
+> **Cum se citește:** punctele **gata până la capăt** au fost mutate în secțiunea A. La cele **parțiale**, textul spune acum doar **ce a rămas** (ce e construit e între paranteze, cu decizia). Cele **negăsite** au rămas neschimbate.
+> **Rezervă:** la câteva puncte marcate „negăsit”, verdictul înseamnă „nu am găsit nicio decizie, doc sau cod”, nu o dovadă că lipsește.
+> **Surse originale:** Forum (`forum.lapinbim.com`), In-App Feedback (`reports.sh`), GitHub Issues (`Ciuntuc-BIM-Studio/lapin`), note locale (`.local/idei-amanate.md`, `.local/triage-2026-12-16.md`, `docs/todo.md`, `docs/plan-*.md`).
+> **Exclus:** modulele premium/private (`lapin-platform`, `lapin-urban`, `lapin-mep`, `lapin-rail`, `lapin-planning`) și bug-urile pure.
+
+---
+
+## A. Implementate până la capăt (scoase din listă)
+
+| Idee | Unde e construită |
+|---|---|
+| Navigare fixă (sticky) în Project Browser `[App #292]` | DP 3111 |
+| Ribbon pin/unpin `[Forum #523]` | DP 3691 |
+| „Back to sheet” / „Stay here” după un viewport `[App #308]` | DP 3690 |
+| Cursoare per tool + hover highlight `[Forum #530]` | DP 3703 (`toolCursor.ts`) |
+| Click-and-drag fără selecție prealabilă `[App #275, #313]` | DP 3707 (`dragMoves`, în vederi 2D) |
+| Corpuri tăietoare (Cutter bodies) `[Amânate #34]` | DP 1233 |
+| Ghost preview pentru „Opening from a shape” `[Forum #528]` | DP 3712 (și 3600) |
+| Structură de lemn pe mai multe straturi (double stud) `[Forum #519]` | DP 3740–3742 |
+| Plafoane cu straturi, fără limita de 100 mm `[App #328]` | DP 3708 |
+| Wipeout dedicat `[App #310]` | DP 3728–3729 |
+| Freehand `[App #311]` | DP 3718 |
+| Poligon regulat `POL` `[Forum #497]` | DP 3681 |
+| Mască pentru mobilier în plan `[Forum #294]` | DP 942 |
+| Eurocoduri S4 (EN 1992/1993/1995, anexe naționale ca profile, grad de utilizare) `[GH #26, #120]` | DP 742, 745, 974, 1064 |
+| Grosime izolație pe trasee MEP `[App #284]` | DP 3710 |
+| Platformă pe teren: selecție prioritară + volume cut/fill `[App #306]` | DP 3350, 84, 726 |
+| Analiză energetică (export gbXML / EnergyPlus IDF) `[Forum #32]` | DP 1440–1441 (funcție de bază, nu extensie) |
+| Linked DXF ca obiect selectabil `[App #274]` | DP 3725 |
+| Documente de referință în CDE + MCP pe Atrium Server | DP 878 (R1–R7, R6b) |
+| MCP bridge pentru modele locale mici (S0–S5) `[Amânate #43]` | DP 2743 |
+| Notebook Python partea 2 (etapele 1–8) `[Amânate #63]` | DP 3500–3507, 3513 |
+| Puncte de referință pe stâlpi structurali `[App #347]` | `structure/columnAnchor.ts` (ancora de inserție, 9 puncte; raportul în sine nu l-am putut lega) |
+
+---
+
+## 1. Interfață (UI/UX), Navigare & Workspace
+
+- **Meniu nativ macOS** — mutarea meniurilor Lapin în bara nativă, ca să nu existe două rânduri. Negăsit în cod (DP 3470 doar a mutat meniurile din aplicație în rândul tab-urilor). `[Forum #573]`
+- **Reordonare drag-and-drop în Project Browser** — ordine manuală pentru vederi, layout-uri și planșe. Negăsit (drag există doar în My tools, harta DXF și ProjectMap). `[Forum #574]` `[App #268]`
+- **Secțiuni de familii pliabile** în panouri. Parțial: DP 3112 pliază grupurile doar în dialogul Furniture types, iar DialogFrame (DP 2550) are grupuri pliabile. **Rămân** celelalte panouri și dialoguri de tip. `[App #293]`
+- **Workspace-uri / pachete de UI partajabile** — parțial: workspace-uri (DP 243, 367) și bara plutitoare cu separatoare, grupuri și tab-uri (DP 3719). **Rămân** mai multe bare cu nume, culori, nume per tool, export/import de pachet UI și partajarea configurațiilor de ribbon, palete și panouri. `[Forum #539, #454, #67]`
+- **Properties panel pe descriptori — etapele rămase** — construit doar pasii 1–2 (pereți, tabel de straturi, registru JSON; DP 3881). **Rămân** celelalte clase, tab „My properties”, tab IFC, catalog unic `propertyId` partajat cu Python/JSON, retragerea „Compact Properties”. `[Forum #571]` `[plan-properties-descriptors.md]`
+- **Bară contextuală dinamică (stil BricsCAD Quad)** — construit: `app.quad`, `Shift+F12`, click-dreapta opțional, furnizori (DP 3151). **Rămân** nivelurile la hover, editorul Quad, seturi de comenzi pe clasă, învățarea pe utilizator, planșele și desenele. `[App #296]` `[Amânate #21]`
+- **Aceeași bară de control în toate vederile** — etapa 1 construită (DP 3873). **Rămân** tragerea cubului și săgețile, ordinea fixă, lista de stiluri, separarea aspectului vederii de nivelurile de performanță. `[Forum #551]` `[Amânate #82]`
+- **Lock view între planuri în Split View** — funcția pe planuri separate e construită (DP 3869). **Rămâne** sincronizarea panoramării și zoom-ului în panourile împărțite. `[Forum #561]` `[Amânate #78]`
+- **Unificarea prompt-urilor, input-ului și istoricului de comenzi** în toate tool-urile. Negăsit (există doar istoricul de prompt pe F2, DP 1591). `[Forum #498]` `[App #247]`
+- **Proprietăți complete ale elementului înainte de plasare** (acum doar tipul, la perete/plafon). Negăsit. `[App #331]`
+- **Opțiuni ZOOM** — construite `All`, `Scale`, `Left`, `Right`, `Dynamic`, `Entity` (DP 3682). **Rămâne** `Cut` (scos din domeniu). `[App #277]`
+- **Gizmo mai bun de rotație a vederii** (pe lângă View Cube). Negăsit: cubul tras și săgețile sunt „propuse” în DP 3873. `[App #278]` `[Forum #469]`
+- **Group Manager extins** — construit: afișare per vedere, tab Groups, linked DXF în aceeași listă (DP 3725). **Rămân** grupurile imbricate (ierarhie) și underlays. `[App #269]`
+- **Layer Visibility Tool interactiv** — construit `LAYERVIS` cu hover și Invisible/Locked/Visible (DP 3717); butoane de layer în bara de stare (DP 2530). **Rămân** starea `Greyed` și straturile Xref/blocuri. `[App #326, #343, #350]`
+- **Suport 3D Mouse (SpaceMouse)** — doar S0 (notă în ghid, DP 870). **Rămâne** S1 WebHID / 6DOF nativ, care așteaptă un tester cu dispozitiv. `[Forum #520, #261]` `[Amânate #14]`
+
+---
+
+## 2. Modelare 3D, Studio, Gizmo & Flux de lucru (BIM + Freeform)
+
+- **Strat unic de modelare (Unified Modelling)** — U1–U5 construite (DP 3813, 3822, 3880, 3901, 3917). **Rămân** U6 (constrângeri pe bara comună), U7 (`Save selection as part` / `Explode part`; nu există `partFromSelection` în cod) și U8. `[Forum #548, #506]` `[Amânate #50]`
+- **Align to faces în 3D** — `element.align` cu plane, unealtă 3D, blocare pe față numită. Doar planificat (DP 1802, `plan-modelling-workflow-421.md` §4). `[Forum #421]` `[Amânate #17]`
+- **Planuri de lucru: blocare plan vertical cu ← / →**. Lăsat la „stage P” (DP 1082), neatins de U2/U3. `[Forum #362]` `[Amânate #20]`
+- **Manipulator Universal (Gizmo 3D extins)** — construit: mutare, rotație pe verticală, scalare și rotație pe solide Studio, World/Local/Plane (DP 3726). **Rămân** inelele-sfert de cerc, `Mirror`, rotație/scalare liberă pentru elemente native. `[Forum #570, #541]` `[App #322]`
+- **Modelare directă 3D + BIM hibrid** — construit: push/pull, regiuni, selecție de față (DP 3220–3222), clasificare și conversie (DP 1193, 1400–1402). **Rămân** fill-urile în 3D (DP 3223) și editarea liberă după conversia în element BIM (doar parțială). `[Forum #569]` `[App #232, #297, #324]`
+- **Suprafețe liber formate: SubD și NURBS** — construit: SubD F1a–F1c și kernel B-spline/NURBS F2a (DP 780, 781). **Rămân** etapele următoare (F1e suprafață de teren, fit pe scanare, arbore de construcție). `[App #324]` `[Amânate #72]` `[plan-studio-freeform.md]`
+- **Studio parametric P2, P4, STEP / FreeCAD** — P0, P1, P3 și C0–C3 construite (DP 520, 633). **Rămân** P2 (legături la model, familii adaptive), P4 (părți imbricate în părți) și X1–X4 (interop STEP / FreeCAD). `[Amânate #54]` `[plan-studio-parametric.md]`
+- **Domuri Studio — etapele 2+** (doar etapa 1, DP 1138). `[Amânate #55]` `[plan-studio-domes.md]`
+- **Array în 3D** — doar etapa 1 (DP 1176–1178). **Rămân** căi în spațiu, helix, gizmo de editare 3D, grip-uri de array. `[Amânate #56]` `[plan-array-sweep-3d.md]`
+- **Parts Editor: selecție sub-părți** — construit: un corp se alege în 3D (DP 3705). **Rămâne** alegerea în plan/secțiune 2D (cere chei din motor). `[App #327]`
+- **Fill-uri / hașuri 2D în 3D** — „descris, nu construit” (DP 3223). `[Amânate #57]` `[plan-direct-3d-modelling.md]`
+- **Profile Manager unic — etapele P2–P7** — construite P1 (DP 3721) și profil custom pentru plintă (parte din P4, DP 3722). **Rămân** P2 profile parametrice, P3 balustrade și cornișe de plafon, P5 tâmplărie și pereți cortină, P6, P7. `[Forum #529, #528]` `[Amânate #33]` `[plan-profile-manager.md]`
+- **Copy / Paste între proiecte (`Ctrl+C` / `Ctrl+V`)** — doar propus (DP 2293); nu există `clip.copy` / `clip.paste`. `[Amânate #16]` `[plan-copy-between-projects.md]`
+- **Hosting unitar (`IHosts`), host-aware snaps, Align & Distribute (EQ), categoria Host** — doar propus (DP 1662). EQ există doar pe lanțuri de cote (DP 3715). `[Forum #413]` `[App #321]` `[Amânate #46]` `[plan-hosting.md]`
+- **Opțiuni de proiectare (Design Options)** — doar propus (DP 1800); nu există `Lapin.Options` în cod. `[Forum #422]` `[Amânate #51]` `[plan-design-options.md]`
+- **Section Box — precizie și îmbunătățiri de flux**. Negăsit (doar corecturi apropiate, DP 3904 și 1059). `[App #335]`
+- **Snap overrides** — construit în plan, secțiune, elevație și desen: `TT`, `FROM`, `M2P`, `.X`/`.Y` (DP 3702). **Rămâne** suportul în 3D. `[Forum #154, #538]`
+- **Actualizarea elementelor în fundal** (fără blocarea UI) — construit doar mesajul care numește operația și elimină repetările (DP 838). **Rămâne** actualizarea care nu blochează. `[App #348, #187]`
+
+---
+
+## 3. Arhitectură (Pereți, Cortină, Tâmplărie, Plafoane, Acoperișuri, Scări, Anvelopă)
+
+### Pereți
+- **Grosime variabilă pe lungime (L3) și perete cu 4 colțuri (L3g)** — L3a–L3e construite (DP 1480–1482). **Rămân** L3f (pereți din releveu), L3g (`faceEnds`, tăieturi libere de capăt), L3h (Archicad); `faceEnds` apare doar în documente. `[Amânate #45]` `[plan-tapered-walls.md]`
+- **Îmbinări complexe de pereți** — pereți de grosimi diferite cap la cap (treaptă în fațadă), nod de trei capete, deschidere simplă cu închidere de tip: „propus, neconstruit” (`plan-wall-joins-near-corners.md` §3; DP 2725 a rezolvat doar colțurile apropiate ca T). `[Amânate #26]`
+- **Stratul unui perete peste fețele lui** — etapa 1 construită (DP 3868, doar pozitiv). **Rămân** îmbinările la colțuri, cantitățile, hașurile. `[Forum #508]` `[Amânate #15]`
+- **Faze diferite (Existent / Nou) pe straturi ale aceluiași tip de perete**. Negăsit. `[Forum #194]`
+- **Parametru reglabil pentru distanța de auto-join la pereți**. Negăsit. `[Forum #213]`
+- **Goluri de ventilație și claustra (Vents & breeze blocks)** — configurator dedicat, arie liberă de ventilare, extrase și IFC. Încă în `docs/todo.md`.
+- **Goluri în pereți curbi** — construit: un gol cu formă taie propriul contur și are previzualizare (DP 3600, 3712). **Rămân** finisajul glafurilor pe pereți curbi și în plan, păstrarea capului ascuțit și a etichetelor la conversia ușă/fereastră → gol. `[docs/todo.md]`
+
+### Pereți cortină
+- **Perete cortină unificat** — U0–U3 construite (DP 1810–1813) și sistemele de cortină pe grile orizontale/înclinate (S0–S4, S6 pe fețe). **Rămân** U4 (preseturi dus-întors cu ferestre/uși), U5 (părți imbricate), U6 (fețe Studio), U7 (plase diagrid / hex / Voronoi; diagrid există doar la domurile Studio). `[Forum #542]` `[Amânate #47]` `[plan-curtain-unified.md]` `[plan-curtain-systems.md]`
+- **Deblocare panou perete cortină — etapele 2–5** — doar etapa 1 (DP 1175) și diviziunile (DP 1320–1323). **Rămân** membri ca elemente proprii, grilă live în 3D, părți în panouri, flux „generează apoi deblochează”. `[Amânate #36]` `[plan-curtain-unlock.md]`
+
+### Uși & Ferestre
+- **Tip fereastră: lățimi separate pentru traversă superioară, inferioară și montanți**. Negăsit. `[App #354]`
+- **Tip fereastră: ochi fix cu cercevea proprie, adâncime configurabilă a șprosurilor**. Negăsit. `[App #357]`
+- **Ferestre cu jaluzele** — S1, desene, cantități și S5 construite (DP 1569, scena `louvre-window`). **Rămân** unghiul propriu al elementului, comutatorul deschis/închis al stilului de vedere, secțiuni de lamele desenate sau din bibliotecă, formule, plasă și bare, recunoașterea ferestrelor cu jaluzele din IFC. `[Amânate #29]` `[plan-louvred-windows.md]`
+- **Style Manager pentru uși și ferestre** — construit: clasificare, simboluri de plan pe LOD, dialogul Styles (DP 943, 957). **Rămân** etapele J1–J7 din `plan-joinery-components.md` (componente, unghiuri de deschidere, profile pe poziție) și reprezentări 2D/3D separate per stil. `[Forum #313]` `[Amânate #59]`
+- **Fișa de tâmplărie: tipurile cu arc desenate drept dreptunghiuri** + bay windows per nivel. Încă în `docs/todo.md`.
+
+### Plafoane, Acoperișuri, Scări, Ascensoare & Anvelopă
+- **Plan de șarpantă și plan de pod** — construit: planul de acoperiș cu etichete de pantă (DP 1100, 1186–1189, 3867), subcategorii V/G (DP 3601), tăiere de acoperiș (DP 1155). **Rămân** planul de șarpantă cu etichete și cote (etapa 2, „propusă”), planul de pod tăiat sub cotă, jgheabul în jurul tăierii și pereții-obraz. `[Amânate #27, #28]` `[plan-roof-drawings.md]` `[plan-roof-cutout.md]`
+- **Export IFC acoperiș: tip și parametri pe fiecare `IfcSlab (ROOF)` de pantă** — împărțirea pe pante și `IfcRoofType` pe `IfcRoof` sunt făcute (DP 889). Punctul rămâne deschis în DP 2865. `[GH #139]`
+- **Scări** — construit: trepte balansate (DP 390), scară rotundă cu stâlp opțional și intrados neted (DP 3706), rampa de la etajul inferior continuu/întrerupt/halftone (DP 3714). **Rămân** regulile flexibile per scară. `[App #281, #323]` `[Forum #501]`
+- **Ascensoare: actualizări de configurare/funcționalitate**. Negăsit, formulare vagă. `[App #337]`
+- **Anvelopă (Shell) — etapele rămase** — construit mult din etapele 3–7 (DP 3743–3747, 3754–3756, 3770, 3785, 3811–3815, 3840–3848; cuțite cu referințe, cote temporare, Lock: DP 3848, 3878). **Rămân** celulele din aranjament planar (DP 3831), solverul de constrângeri (DP 3828, 3830), cuțite poligonale/oblice cu schițatorul (DP 3826, 3834) și S3–S7 din `plan-shell-engine.md`, amânate în DP 3848. `[Amânate #53]`
+- **Clădiri din pământ — S2+** și **berm de pământ + arce rotunde de uși (B1–B5)** — doar S1 (DP 1225) și B0 (DP 1234). `[Amânate #61, #62]` `[plan-earth-buildings.md]` `[plan-earth-berm.md]`
+- **Rute de evacuare — E2–E6** — doar E1 (DP 1870–1876). **Rămân** graful de rute, distanțe, fundături, legături între etaje, export IFC. `[Amânate #39]` `[plan-escape-routes.md]`
+- **Balcon de colț mai flexibil**. Negăsit. `[Forum #193]`
+
+---
+
+## 4. Desenare 2D (Drafting), Adnotări, Cote, Text & Planșe
+
+- **Plan Regions (R1–R5)** — doar propunerea (DP 1661, `plan-plan-regions.md`); nu există `addPlanRegion`. `[Forum #414, #253]` `[Amânate #38]`
+- **Trace & Reference** — construit (16.12): comutator Trace (Alt+T), `view.setUnderlay` cu `viewId` pentru planuri, References B1–B2. **Rămân** referințe pentru secțiuni, elevații și detalii, bara contextuală (etapa 5), B3 și B4. `[Forum #436, #270]` `[Amânate #52]` `[plan-trace-reference.md]`
+- **Elevații pe direcție liberă** — trasate ca o secțiune, în orice unghi. Negăsit. `[App #319]`
+- **Crop poligonal pentru vederi**, cu tip de linie propriu — există crop poligonal pe viewport de planșă și pe detail callout. **Neconfirmat:** crop poligonal al unei vederi de plan sau secțiune cu tip de linie. `[Forum #402]`
+- **Vederi înghețate (Frozen Views)**. Negăsit. `[App #338]`
+- **Salvarea pozițiilor vederilor pe planșe**. Negăsit. `[Forum #211]`
+- **Scope box pentru grile, capete legate, opțiunea „Z”, mâner offset etichetă, dublu-click pe text etichetă, poziții per etaj** — construit doar mutarea tuturor capetelor unei familii cu Shift-drag (DP 3860) și excluderea adnotărilor din underlay (DP 3859). `LapinScopeBox` nu există în cod. `[Forum #421, #362, #540]` `[Amânate #18, #19]`
+- **Cote** — construit: lanțuri D1–D4 (DP 3565–3568, D5a–c pe `r1207/dimseg`), EQ minimal fără constrângere păstrată (DP 3715), cota de înălțime a golului sub linie (DP 338). **Rămân** cotele temporare pe pereți curbi (lungime arc + rază), restul lanțurilor (A–F după D1–D2) și textul de cotă deasupra liniei (doar parțial, DP 601, 1241). `[Forum #415, #518, #399, #229]` `[App #321]` `[Amânate #44]`
+- **Cote temporare la joncțiuni** — construit: rânduri întrerupte la pereții care se întâlnesc, cu lacăt (DP 3713, 3865, 3876). **Rămân** întreruperea pe fața dinspre cameră în unghi ascuțit și decizia privind cota permanentă strict read-only. `[Forum #509]` `[Amânate #85, #87]`
+- **Text bogat (Rich Text)** — T1–T4 construite (DP 2357–2362: runs, paragrafe, liste, simboluri, ștergere formatare). **Rămân** T5 (același editor în etichete, tabele, title blocks), T6 (text asociat, DP 2589), coloane, chenar per latură, fracții stivuite, tab stops, grip de rotație. `[GH #95]` `[Forum #148]` `[Amânate #32]` `[plan-rich-text.md]`
+- **Fonturi SHX (single-stroke)** — etapa 4 din `plan-fonts.md` e „propusă”; nu există cititor SHX (doar `LinFile.cs`). `[Amânate #31]`
+- **Connect / Trim / Extend** — construit `CONNECT` cu Combine (DP 3716); Trim și Extend cu cuvântul Boundary existau. **Rămân** Trim care șterge elementul ce nu intersectează nimic și Extend extins. `[App #320]` `[Forum #279, #235]`
+- **Desenare curbe extinsă** pentru toate elementele bazate pe linii — există metode cu arc pentru pereți, grinzi, fundații continue și linii de separare a încăperilor, iar `IPolylinePieces` acoperă balustrade, MEP, alei și drumuri (DP 634). Nu am verificat toate elementele. `[Forum #293]`
+- **Simboluri** — construit: Edit symbol prin dublu-click / click-dreapta (DP 3110, 3695), constrângeri 2D în foaia simbolului (DP 1374), tabele care se desenează în simboluri (history 656–659). **Rămân** controalele neprintabile clicabile (`plan-backlog-general.md` §11). `[App #291]` `[Forum #145]`
+- **Visibility / Graphics extins** — construit: tab-uri pentru categorii de adnotări și importate (DP 393), tab pentru nori de puncte (DP 396). **Rămân** (din `docs/todo.md`) culoare și hașură pe subcategorie, grosime de linie pe filtre, override în linkuri Custom, link ca underlay, halftone pentru imagini trasate, DXF 3D după categorii. `[Amânate #68]`
+- **Area Plans** — etapele 1–2 (DP 1205) și R1, R3, R4 (DP 1570) construite; blocul cu lista de planșe e practic acoperit de schedule-ul index de planșe (DP 3320). **Rămân** R2 (suprascriere de față per perete, linie de proprietate) și sumarele automate de informații ale clădirii. `[Forum #200]` `[App #300]` `[Amânate #67]`
+- **Disciplină „Coordination”** în proiect/vederi. Negăsit (există un stil de vedere „Coordination” și o coloană de disciplină la numerotarea planșelor, dar nu disciplină de proiect sau de vedere). `[Forum #273]`
+
+---
+
+## 5. Vizualizare, Materiale, Texturi & Randare
+
+- **Basic 3D Texture Mapping** — proiecții `Flat`, `Box`, `Cylinder`, `Sphere`, per material/element, sincronizate cu exporturile. Negăsit (există doar `textureRotation` și un `BoxUv` la exportul de mesh). `[GH #265]`
+- **Origine și rotație a texturii la nivel de strat de perete**. Negăsit. `[GH #266]`
+- **Aliniere textură 3D în „Appearance” după modelul „2D graphics”**. Negăsit. `[GH #245]`
+- **Un singur aspect implicit de tăiere (Cut) pentru materiale noi**. Negăsit. `[Forum #564]`
+- **Afișare implicită „Entire model” în plan** pentru proiecte noi (cere aprobare; inversează decizia 500, care rămâne regula). `[App #288]`
+- **Finisaje de față** — construit pictorul de finisaje (DP 573, 1122) pentru pereți, planșee, stâlpi, grinzi. **Rămân** (din `plan-face-finishes.md`): muchie curbă ca o singură față, muchii pictabile la goluri și deschideri, Paint face pentru acoperișuri, scări și solide Studio, vopsea fără grosime. `[Amânate #25]`
+- **Linii de siluetă — S2–S3** — S0 și S1 construite (DP 1770, 1773). **Rămân** comutatorul și grosimea în stilul de vedere (S2) și ghidul (S3). `[Amânate #30]` `[plan-silhouette-lines.md]`
+- **Billboard-uri cu bibliotecă de componente** — construit: atributul `face`, rotația 3D, dialogul, categoria Billboards, grupurile Plants și Animals (DP 3727). **Rămân** biblioteca de imagini (așteaptă decizia ta) și instanțierea prin shader (amânată). `[App #312]`
+- **Punte de randare (Render Bridge)** — R1–R5 construite (DP 1009, 1090). **Rămân** scriitorul FBX într-o extensie de magazin pentru D5 (F1–F3; nu există în `lapin-extensions`) și sincronizarea live fără clic de reîncărcare. `[Amânate #75]` `[plan-render-bridge.md]`
+- **Blender LiveSync** — „planificat (S6), neconstruit” (`plan-backlog-2026-11-30.md`). `[Forum #319]` `[Amânate #65]`
+- **Instanțiere 3D (puncte rămase)** — construit: etapele 1–5 (DP 166), instanțe ascunse fără cost (DP 2160), mobilier ca copii (DP 2406–2408). **Rămân** (din `plan-instancing.md`): glTF/USD/COLLADA cu instanțiere reală, planul la 1M elemente (62 s), picking BVH la 1M, sacadări la rotire la 1M; barele de armătură ascunse costă încă actualizări de matrice. `[GH #202]` `[Amânate #42]`
+- **LOD — puncte rămase** — oțelul ca linie în 3D, simbolurile de sit după LOD vs scară. Încă în `docs/todo.md`.
+
+---
+
+## 6. Structură, Analiză, Termică & Pachete Naționale
+
+- **Verificări ACI 318-25 și AISC 360-22** — construită etapa 1 (registru de standarde, combinații ASCE 7, grinzi ACI, profile I dublu simetrice și HSS AISC; DP 1179). **Rămân** stâlpi, plăci, pereți și detalii de forfecare ACI; profile U, L, T, secțiuni compuse și zvelte, torsiune și verificări combinate AISC; etapele 2–3 din `plan-aci-aisc.md`. `[GH #190]`
+- **Stâlpi și grinzi înclinate — S2–S8** — doar S1 (DP 3809–3810). **Rămân** capete și plasare în vederi, stâlpi înclinați, armătură, analiză, IFC, grinzi atașate acoperișului. `[Forum #544]` `[Amânate #48]` `[plan-slanted-members.md]`
+- **Membri din linii (ferme și cadre) — M2–M4** — doar M1 (DP 3266). `[Forum #502]` `[Amânate #49]` `[plan-members-from-lines.md]`
+- **Armătură liberă 3D nativă și seturi stil AutoCAD** — construit: `FreeBars.cs` în modulul `rebar` (axă 3D, cârlige, mandrină, seturi după număr și pas, IFC4 `IfcSweptDiskSolid`; DP 1420) și `LapinRebarSet` (DP 730); din planul 928 sunt făcute S1, S4–S6 și o parte din S7. **Rămân** BF3D și restul etapelor, plus decizia limitei open vs premium. `[Forum #175, #23]` `[Amânate #58]`
+- **Verificare condens interstițial (Glaser, EN ISO 13788)** — negăsit nicăieri (docs, engine, ui). Etapa 1: condiție de calcul (θ, p_sat, p, f_Rsi, tabel + grafic în secțiunea Thermal); etapa 2: metoda lunară cu date climatice per proiect. `[GH #262]`
+- **Date de ansamblu — Etapa 2** — etapa 1 (pereți, DP 1670) și etapa 3 (straturi cu punți, EN ISO 6946, DP 1880–1882) construite. **Rămâne** etapa 2: date pentru plăci și acoperișuri, coloane în schedule „Type assemblies”, import IFC `Pset_*Common`, proprietățile ρ, c, μ, sd. `[GH #124]` `[Forum #411]` `[Amânate #22]` `[plan-assembly-data.md]`
+- **Pachete naționale & standarde** — construit: N0–N3 (DP 869), notații P1 (DP 1381), oțeluri P2 (DP 1384), pachete stivuite P3 (DP 1380), combinații explicite P4 (DP 1382), `fyk` din oțel P6 (DP 1385), `RulePackBaseUpgrade`. **Rămân** N4 (foc), N5 (limite U), N7 (pachet suedez), pachetele India (#161), Thailanda faza 2 (#170) și Polonia, colecții în store, P5, P8 și P9 (parțial). `[GH #161, #170, #218]` `[App #339]` `[Forum #342, #261]` `[Amânate #23, #24]`
+
+---
+
+## 7. MEP (Instalații)
+
+- **Tubulaturi și țevi la dimensiune reală în plan (double-line)** cu fitinguri și simboluri ISO 4067 — „rămân de făcut” (spus în DP 3710). `[App #283]`
+- **Marcaje de porturi deschise** — construit: se afișează doar pentru sistemul editat, cu un comutator global (DP 3692). **Rămâne** comutatorul per vedere (ar cere o proprietate de vedere în motor). `[App #285]`
+- **Dimensiune și offset pentru literele de circuit/întrerupător** — există `legLetter` (DP 1504), dar fără setare de mărime sau offset. `[App #267]`
+- **Catalog gata de folosit pentru dispozitive/familii MEP** — există biblioteca parametrică de obiecte sanitare în modulul `furniture`, noduri MEP custom din Parts Editor (DP 2324–2326) și doze de montaj (DP 3255). **Lipsește** un set gata de întrerupătoare și corpuri de iluminat. `[Forum #563]` `[App #341]`
+
+---
+
+## 8. Teren, Sit & Dezvoltare Urbană (Land Development)
+
+- **Parcele multiple pe un singur teren** — terenul are o singură `parcel`; munca pe parcele e în planul premium urban. `[App #346]`
+- **Joncțiuni de alei — J2–J3** — J1 (contur în plan, uniune și racordări) construit (DP 3877). **Rămân** J2 (suprafață și rânduri în 3D) și J3 (borduri, rigole, trotuare). `[Forum #421]` `[Amânate #86]`
+- **Teren din curbe CAD plate — cazuri de margine / insule** — construit: DP 2783, 3441, 3442. Insulele netraversate de linia trasată sunt listate și lăsate nesetate, fără cotă ghicită. **Rămân** cotele din textele de lângă curbe și curbele în mai multe bucăți. `[GH #208]` `[Forum #144]`
+- **Coordonate absolute și relative pentru sit** — există georeferențierea (`GeoRef`, `IfcProjectedCRS`), comutatorul punctelor de coordonate (DP 445) și snap-ul Origin pe punctul de bază/de relevare (DP 3680). **Lipsește** afișarea sau introducerea explicită a coordonatelor absolute/relative. `[Forum #295]`
+
+---
+
+## 9. Mobilier & Tâmplărie (Furniture Design & Woodworking)
+
+- **Panouri rapide și inserare inteligentă de piese** — construit: corp conducător, panouri din fețe, uneltele Vertical/Horizontal/Frontal (DP 3180–3184), îmbinări la orice unghi (DP 3187), fibra pe canvas (DP 3188). **Rămân** (din `plan-studio-furniture-panels.md`): lista de îmbinări per colț, tăieturi și canale, rotația globală a fibrei, alte tipuri de corp conducător (S4), inserarea pe o față (S5), schimbarea (S6) și inserarea într-un corp conducător sau nișă (S7). `[Forum #493]` `[Amânate #35]`
+- **Inserarea componentelor cu puncte de ancorare** — e S5 (și S6) din același plan; niciun cod de puncte de ancorare. `[Forum #492]`
+- **Adaosuri de debitare (Part Cutting Allowances)** — negăsit. `[Forum #494]`
+- **Structură de proiect și BOM pentru mobilier** — există lista de piese pentru lemn (DP 1572, 1573, 2880, 2881: fibră, lungime pe fibră, STEP pe proprietate). **Lipsesc** vederea de structură de proiect și coloanele de cant (woodworking S2). `[Forum #495]`
+- **Bibliotecă de materiale pentru mobilier** (miez, acoperiri, finisaje) — cantul și finisajele pe față sunt woodworking S2, încă planificat. `[Forum #496]`
+- **Creare vederi de desen prin secționarea unei vederi de bază** — negăsit. `[Forum #515]`
+
+---
+
+## 10. Interoperabilitate, Import/Export, Formate & Extensii
+
+- **Podul Revit / Archicad → elemente native** — Archicad prin Tapir live, A0–A4 (DP 882, 955, 975); Revit B0–B5, B7 și acoperișuri (DP 1011–1032), în extensia locală `../lapin-revit`, nepublicată și fără cititor `.rvt` propriu (DP 1095). **Rămân** `.gsm`/`.pln` offline, pereți cortină, balustrade și scări Archicad, publicarea. Antetul `plan-bim-bridge.md` spune încă „nimic construit”. `[Forum #128, #324]` `[Amânate #69, #70]` `[plan-archicad.md]`
+- **Mapping Manager reutilizabil** — „cere o specificație întâi” (`plan-heavy-order.md`, punctul 9). `[App #318]`
+- **Plugin-uri de format (F1b–F4)** — F1 construit (DP 3250, tab-ul Formats). **Rămân** F2 (formate integrate listate), F3, F4, DWG prin plugin și cititorul `.vwx` (cere decizie legală/strategică). `[App #299]` `[Amânate #41, #71]` `[plan-format-plugins.md]`
+- **Experiență de import pentru fișiere mari (S1–S4) și performanță (P1–P5)** — ambele planuri sunt „propuse” (DP 2702, 2723); pe main e doar corectura idle-trim (DP 2700). **Lipsesc** rezumatul importului, linia de cost și „Add more from this file…”. `[Forum #274]` `[Amânate #37, #76]` `[plan-import-experience.md]` `[plan-import-performance.md]`
+- **Extensii instalate din zip — E3–E5** — E1 (DP 3551) și E2 (`Install from file…` cu insigna „Not verified”, DP 3560) construite. **Rămân** E3 (șabloane și documentație), E4 (SDK, DP 3511 încă „propus”), E5 (verificări pe platforme, notarizare/SmartScreen). `[Amânate #40]` `[plan-extension-sideload.md]`
+- **Nori de puncte — puncte rămase** — toate patru încă în `docs/todo.md`: index păstrat lângă proiect, secțiuni desfășurate, export DXF cu felia de nor, snap în schițe 3D Studio.
+- **Scan-to-BIM & Gaussian Splats → elemente native cu AI local** — S0–S5 (DP 1693–2356) și splats G1–G4 (DP 812–832) construite. **Rămân** G5 (export pentru browser, amânat de tine) și obiecte de bibliotecă din etichete de viziune. `[Amânate #73]` `[plan-scan-to-bim.md]` `[plan-gaussian-splats.md]`
+- **BIM Open Schema (`.bos`) comprimat Brotli în web** — încă în `docs/todo.md`; `docs/bos.md` spune că un astfel de fișier e refuzat în browser.
+- **BCF — compatibilitate BIMvision** — listele din `extensions.xsd` sunt construite în BCF 2.1 și 3.0 (DP 3711). **Rămâne** testul efectiv cu BIMvision. `[Forum #500]`
+
+---
+
+## 11. Scripting (Python), MCP, AI Local & Colaborare
+
+- **MCP: execuție batch într-un singur pas de Undo** — motorul are `edit.batch` (un singur Undo, în `catalogue.json`), iar Python îl expune ca `lapin.batch`. **Rămâne** expunerea în `lapin_execute` și în `docs/mcp.md`; nu am testat dacă `lapin_execute` acceptă `edit.batch`. Dry run (`dryRun`, `doc.preview`) e construit. `[App #356]`
+- **MCP bridge pentru modele locale mici — S6** — S0–S5 construite (DP 2743); S6 (embeddings) e „făcut în parte”, oprit implicit (`--embed`). `[Amânate #43]` `[plan-mcp-small-models.md]`
+- **Model AI local (Devstral + LoRA/MLX)** — „nimic construit” (`plan-local-model.md`, DP 3749). `[Amânate #74]`
+- **Multiplayer & motor în browser — etapele rămase** — motorul în browser, etapele 1–4 construite (se livrează în build-ul web); multiplayer are o primă formă (DP 153) și un releu LAN (DP 1115). Nu am stabilit exact ce etape rămân. `[Amânate #77]` `[plan-multiplayer.md]` `[plan-browser-engine.md]`
+- **Legături web — etapele următoare** — doar etapa 1, partea de motor (asociere, origini, roluri, `sites.set`). **Rămân** dialogul Allow/Deny din fereastră, Preferences → Connected sites (nu sunt în `ui/src`), iar linkurile din date inline sunt neconfirmate. `[Amânate #66]` `[plan-web-connect.md]`
+- **Lapin pe Flathub** — „nimic construit” (`plan-flathub.md`, DP 967). **Linux arm64**: pachetele A1–A3 construite (DP 1330: job CI, variantă Docker, fără denoiser); **rămân** testarea pe hardware real, lansarea și etapa Flathub aarch64. `[GH #168]` `[Forum #331]` `[Amânate #64]`
+
+---
+
+## 12. Documentație, Limbi & Altele
+
+- **Ghidul de utilizare în celelalte limbi** — interfața e făcută în suedeză (DP 860), greacă (DP 846), japoneză (DP 3400) și portugheza europeană (DP 2810). Ghidul e tradus în `da`, `de`, `es`, `fr`, `it`, `pl`, `pt`, `lo` cu 42 de pagini fiecare (`lo` 38), față de 69 în engleză și română; **suedeza și greaca nu au ghid deloc**. Rămân cele 27 de pagini lipsă pe limbă. `[Forum #261, #209]` `[Amânate #9]`
+- **Atașare mai multor fișiere / capturi la un raport in-app** (`Report an issue`). Negăsit. `[App #317]`
+
+---
+
+## Rezumat rapid: „Quick wins” vs. „Cele mai cerute”
+
+| Categorie | Ce a rămas |
+|---|---|
+| **Quick wins (ore – 1 zi)** | • `MCP batch` într-un singur Undo: motorul îl are, lipsește expunerea în `lapin_execute` și documentația (`App #356`)<br>• Mai multe capturi per raport in-app (`App #317`)<br>*Gata din lista veche:* Back to sheet, Project Browser sticky, `POL`, Edit symbol la dublu-click, Open-port marks pe sistemul curent. Secțiunile pliabile (`App #293`) sunt făcute doar în dialogul Furniture types. |
+| **Cele mai cerute de utilizatori** | • **Copy/Paste între proiecte** (`Amânate #16`)<br>• **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D** și **Unified Modelling U6–U8** (`Forum #421, #548`)<br>• **Elemente înclinate S2–S8** (`Forum #544`)<br>• **Bara Quad: editor, niveluri la hover** și **Meniu nativ macOS** (`App #296`, `Forum #573`)<br>• **3D Texture Mapping + aliniere per strat** (`GH #245, #265, #266`)<br>• **Condens Glaser** (`GH #262`) |
