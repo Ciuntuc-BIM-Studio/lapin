@@ -76,7 +76,7 @@ public static class ViewStyles
     public static readonly string[] LayerModes = ["all", "noFinishes", "core", "coreLoadBearing"];
     const string LayerModesText = "all, noFinishes, core or coreLoadBearing";
     public static readonly string[] Fields = ["layers", "joins", "overhead", "ifc2d", "voids", "voidSizes", "finishHatch", "floorHatch", "surfaceHatch", "entourage", "entourageFill", "detail",
-        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram", "furnitureMask", "slopeArrows", "silhouetteLines", "silhouetteWeight", "mepOpenPorts"];
+        "minHatchSpacing", "smallScaleCut", "materialGraphicsSet", "wallFinishesPlan", "wallFinishesSection", "floorFinishesPlan", "floorFinishesSection", "beyond", "nearDepth", "halftoneOthers", "vegetation", "diagram", "furnitureMask", "slopeArrows"];
 
     /// <summary>What a section or an elevation draws beyond its cut (decision 721): everything, the near part with the rest in the background, or the cut alone.</summary>
     public static readonly string[] BeyondModes = ["full", "near", "cut"];
@@ -123,7 +123,7 @@ public static class ViewStyles
     public sealed record Style(string Id, string Name, string? Discipline, string Layers, bool Joins, bool Overhead, bool Ifc2d = true, bool Voids = false, bool VoidSizes = true, bool FinishHatch = true, bool SurfaceHatch = true, string Entourage = "outline", string? EntourageFill = null, string? GraphicsSet = null, int Detail = PlanDetail.Lod350,
         bool WallFinishesPlan = true, bool WallFinishesSection = true, bool FloorFinishesPlan = true, bool FloorFinishesSection = true, string? LayersPlan = null, string? LayersSection = null,
         bool FinishElements = true, double MinHatchSpacing = Lapin.Drawing.Hatch.HatchScale.DefaultMinSpacing, SmallScaleCut? SmallScaleCut = null, string? MaterialGraphicsSet = null,
-        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off, bool FurnitureMask = false, bool SlopeArrows = true, bool SilhouetteLines = true, double SilhouetteWeight = 0.35, bool? MepOpenPorts = null)
+        string Beyond = "full", double NearDepth = DefaultNearDepth, bool? HalftoneOthers = null, string Vegetation = "coloured", bool FloorHatch = false, string Diagram = DiagramLook.Off, bool FurnitureMask = false, bool SlopeArrows = true)
     {
         /// <summary>Whether its views draw the diagram look (decision 885): white or pastel.</summary>
         public bool IsDiagram => Diagram is DiagramLook.White or DiagramLook.Pastel;
@@ -146,7 +146,6 @@ public static class ViewStyles
         {
             ["id"] = Id, ["name"] = Name, ["discipline"] = Discipline, ["layers"] = Layers, ["joins"] = Joins, ["overhead"] = Overhead, ["ifc2d"] = Ifc2d,
             ["voids"] = Voids, ["voidSizes"] = VoidSizes, ["finishHatch"] = FinishHatch, ["floorHatch"] = FloorHatch, ["surfaceHatch"] = SurfaceHatch, ["furnitureMask"] = FurnitureMask, ["slopeArrows"] = SlopeArrows,
-            ["silhouetteLines"] = SilhouetteLines, ["silhouetteWeight"] = SilhouetteWeight, ["mepOpenPorts"] = MepOpenPorts,
             ["entourage"] = Entourage, ["entourageFill"] = EntourageFill, ["detail"] = Detail,
             ["wallFinishesPlan"] = WallFinishesPlan, ["wallFinishesSection"] = WallFinishesSection, ["floorFinishesPlan"] = FloorFinishesPlan, ["floorFinishesSection"] = FloorFinishesSection,
             ["minHatchSpacing"] = MinHatchSpacing,
@@ -232,11 +231,7 @@ public static class ViewStyles
             // A style saved before the furniture's plan mask (forum topic 294) masked nothing: off (FurnitureMaskUpgrade writes it so).
             o["furnitureMask"] is JsonValue fmv && fmv.TryGetValue<bool>(out var fm) && fm,
             // A style saved before a roof plan's arrows could be turned off (decision 1188): drawn, as before.
-            On(o["slopeArrows"]),
-            // Silhouette lines S2 (plan-silhouette-lines.md): on by default, 0.35 mm paper weight.
-            On(o["silhouetteLines"]),
-            Json.Number(o["silhouetteWeight"]) is { } sw && sw >= 0.05 && sw <= 2 ? sw : 0.35,
-            Own(o["mepOpenPorts"]));
+            On(o["slopeArrows"]));
 
         internal static string? DiagramMode(JsonNode? n) => (string?)n is { } d && DiagramLook.Modes.Contains(d) ? d : null;
 
@@ -348,9 +343,6 @@ public static class ViewStyles
             Vegetation = (string?)o["vegetation"] is { } vm && VegetationModes.Contains(vm) ? vm : s.Vegetation,
             FurnitureMask = Own(o["furnitureMask"]) ?? s.FurnitureMask,
             SlopeArrows = Own(o["slopeArrows"]) ?? s.SlopeArrows,
-            SilhouetteLines = Own(o["silhouetteLines"]) ?? s.SilhouetteLines,
-            SilhouetteWeight = Json.Number(o["silhouetteWeight"]) is { } sw && sw >= 0.05 && sw <= 2 ? sw : s.SilhouetteWeight,
-            MepOpenPorts = Own(o["mepOpenPorts"]) ?? s.MepOpenPorts,
         };
     }
 
@@ -515,9 +507,6 @@ public static class ViewStyles
         if (a["floorHatch"] is JsonValue flv && flv.TryGetValue<bool>(out var flh)) s = s with { FloorHatch = flh };
         if (a.ContainsKey("furnitureMask")) s = s with { FurnitureMask = Own(a["furnitureMask"]) ?? throw new CommandException("furnitureMask is true or false.") };
         if (a.ContainsKey("slopeArrows")) s = s with { SlopeArrows = Own(a["slopeArrows"]) ?? throw new CommandException("slopeArrows is true or false.") };
-        if (a.ContainsKey("silhouetteLines")) s = s with { SilhouetteLines = Own(a["silhouetteLines"]) ?? throw new CommandException("silhouetteLines is true or false.") };
-        if (a.ContainsKey("silhouetteWeight")) s = s with { SilhouetteWeight = Json.Number(a["silhouetteWeight"]) is { } sw && sw >= 0.05 && sw <= 2 ? sw : throw new CommandException("silhouetteWeight is a pen width between 0.05 and 2 mm.") };
-        if (a.ContainsKey("mepOpenPorts")) s = s with { MepOpenPorts = a["mepOpenPorts"] is null ? null : Own(a["mepOpenPorts"]) ?? throw new CommandException("mepOpenPorts is true, false or null.") };
         if (a.ContainsKey("entourage")) s = s with { Entourage = EntourageMode(a["entourage"]) };
         if (a.ContainsKey("entourageFill")) s = s with { EntourageFill = CheckedFill(a["entourageFill"]) };
         if (a.ContainsKey("detail")) s = s with { Detail = PlanDetail.LodOf(a["detail"]) ?? throw new CommandException(PlanDetail.LodProblem) };
