@@ -107,7 +107,11 @@ public static class PartBodies
                 try { pieces = PartPanels.Pieces(def, b, values, name, r.Corners); }
                 catch (CommandException ex) { r.Problems.Add(ex.Message); continue; }
             else pieces = Pieces(def, b, values, name, r.Corners);
-            if (pieces.Count > 0) Combine(r, b, name, pieces);
+            if (pieces.Count > 0)
+            {
+                ApplyBodyModifiers(pieces, b, values, name, r);
+                Combine(r, b, name, pieces);
+            }
         }
         var k = 0;
         foreach (var f in Objects(def["features"]))
@@ -236,13 +240,26 @@ public static class PartBodies
                 {
                     var rings = new List<IReadOnlyList<Vec2>> { outer };
                     var worlds = new List<Func<Vec2, Vec3>> { World };
-                    foreach (var id in (b["profiles"] as JsonArray ?? []).Select(x => (string?)x))
+                    foreach (var entry in b["profiles"] as JsonArray ?? [])
                     {
+                        if (entry is JsonObject po)
+                        {
+                            var pPlane = (string?)po["plane"] ?? plane;
+                            var (su, sv, _) = Parts.Frame(pPlane);
+                            var so = own + Parts.Offset(po["offset"], values, name);
+                            var pts = (po["points"] as JsonArray ?? []).OfType<JsonArray>()
+                                .Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s profile"), Parts.Eval(p[1], values, $"{name}'s profile"))).ToList();
+                            if (pts.Count < 3) throw new CommandException($"{name}: an inline profile needs at least three corners.");
+                            rings.Add(pts);
+                            worlds.Add(q => so + su * q.X + sv * q.Y);
+                            continue;
+                        }
+                        var id = (string?)entry;
                         var s = PartSketches.Find(def, id) ?? throw new CommandException($"A profile of {name} is gone.");
-                        var (su, sv, _) = Parts.Frame((string?)s["plane"] ?? "xy");
-                        var so = own + Parts.Offset(s["offset"], values, name);
+                        var (su2, sv2, _) = Parts.Frame((string?)s["plane"] ?? "xy");
+                        var so2 = own + Parts.Offset(s["offset"], values, name);
                         rings.Add(PartSketches.Outlines(PartSketches.Solved(s, values), new JsonObject { ["holes"] = AutoHoles }, name)[0].Outer);
-                        worlds.Add(q => so + su * q.X + sv * q.Y);
+                        worlds.Add(q => so2 + su2 * q.X + sv2 * q.Y);
                     }
                     var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]));
                     Corners(0, p => p);
@@ -274,7 +291,10 @@ public static class PartBodies
                             IReadOnlyList<Vec2> r = ring;
                             if (Math.Abs(by) > 1e-12)
                             {
-                                r = Solids.Inset(ring, by) ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
+                                var inset = Solids.Inset(ring, by);
+                                if (inset == null && by > 0 && !hole && Flag(b["taperToApex"]))
+                                    inset = [.. ring.Select(p => new Vec2(mid.X + (p.X - mid.X) * 0.005, mid.Y + (p.Y - mid.Y) * 0.005))];
+                                r = inset ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
                                 if (Polygon2.SignedArea(ring) < 0) r = [.. r.Reverse()];
                             }
                             var a = twist * Math.PI / 180 * (s - start) / depth;
@@ -355,15 +375,95 @@ public static class PartBodies
         return ([(Ring(b["points"]), [.. (b["holes"] as JsonArray ?? []).Select(Ring).Where(h => h.Count >= 3)])], (string?)b["plane"] ?? "xy", off, null);
     }
 
-    /// <summary>What a revolved body turns about, on its sketch: the sketch's own u or v axis, or a line of it.</summary>
+    /// <summary>What a revolved body turns about, on its sketch: the sketch's own u or v axis, an explicit {at, dir} / axisAt+axisDir, or a line of it.</summary>
     static (Vec2 At, Vec2 Dir) Axis(JsonObject? sketch, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
     {
+        Vec2 V2(JsonArray a, string what) => new(Parts.Eval(a[0], values, what), Parts.Eval(a[1], values, what));
+        if (b["axis"] is JsonObject ao && ao["at"] is JsonArray aat && ao["dir"] is JsonArray adir && aat.Count >= 2 && adir.Count >= 2)
+        {
+            var d = V2(adir, $"{name}'s axis");
+            if (d.Length < 1e-9) throw new CommandException($"{name}'s axis has zero length.");
+            return (V2(aat, $"{name}'s axis"), d.Normalized());
+        }
+        if (b["axisAt"] is JsonArray atArr && b["axisDir"] is JsonArray dirArr && atArr.Count >= 2 && dirArr.Count >= 2)
+        {
+            var d = V2(dirArr, $"{name}'s axis");
+            if (d.Length < 1e-9) throw new CommandException($"{name}'s axis has zero length.");
+            return (V2(atArr, $"{name}'s axis"), d.Normalized());
+        }
         var axis = (string?)b["axis"] ?? "v";
         if (axis == "u") return (default, new Vec2(1, 0));
         if (axis == "v") return (default, new Vec2(0, 1));
         if (sketch == null || PartSketches.Solved(sketch, values).FirstOrDefault(s => s.Id == axis).Shape is not Line l || (l.B - l.A).Length < 1e-9)
             throw new CommandException($"{name}'s axis is not a line of its sketch.");
         return (l.A, (l.B - l.A).Normalized());
+    }
+
+    /// <summary>Per-body 3D transform (rotate, scale), smooth marking, and inline steps (array, mirror, deform…) applied before Combine.</summary>
+    static void ApplyBodyModifiers(List<Item> pieces, JsonObject b, IReadOnlyDictionary<string, double> values, string name, Result r)
+    {
+        var own = Parts.Offset(b["offset"], values, name);
+        var origin = b["origin"] is JsonArray oa && oa.Count == 3
+            ? new Vec3(Parts.Eval(oa[0], values, $"{name}'s origin"), Parts.Eval(oa[1], values, $"{name}'s origin"), Parts.Eval(oa[2], values, $"{name}'s origin"))
+            : own;
+
+        if (b["scale"] is { } scNode)
+        {
+            double sx, sy, sz;
+            if (scNode is JsonArray sa && sa.Count == 3)
+            {
+                sx = Parts.Eval(sa[0], values, $"{name}'s scale");
+                sy = Parts.Eval(sa[1], values, $"{name}'s scale");
+                sz = Parts.Eval(sa[2], values, $"{name}'s scale");
+            }
+            else sx = sy = sz = Parts.Eval(scNode, values, $"{name}'s scale");
+            if (Math.Abs(sx) > 1e-9 && Math.Abs(sy) > 1e-9 && Math.Abs(sz) > 1e-9 && (sx != 1 || sy != 1 || sz != 1))
+                foreach (var p in pieces)
+                    p.Solid = SolidBuilder.Transform(p.Solid, v => new Vec3(origin.X + (v.X - origin.X) * sx, origin.Y + (v.Y - origin.Y) * sy, origin.Z + (v.Z - origin.Z) * sz));
+        }
+
+        if (b["rotate"] is JsonArray ra && ra.Count == 3)
+        {
+            var rx = Parts.Eval(ra[0], values, $"{name}'s rotate") * Math.PI / 180;
+            var ry = Parts.Eval(ra[1], values, $"{name}'s rotate") * Math.PI / 180;
+            var rz = Parts.Eval(ra[2], values, $"{name}'s rotate") * Math.PI / 180;
+            if (Math.Abs(rx) > 1e-12 || Math.Abs(ry) > 1e-12 || Math.Abs(rz) > 1e-12)
+            {
+                var (cx, sx) = (Math.Cos(rx), Math.Sin(rx));
+                var (cy, sy) = (Math.Cos(ry), Math.Sin(ry));
+                var (cz, sz) = (Math.Cos(rz), Math.Sin(rz));
+                Vec3 Rot(Vec3 v)
+                {
+                    var d = v - origin;
+                    // X, then Y, then Z
+                    var y1 = d.Y * cx - d.Z * sx; var z1 = d.Y * sx + d.Z * cx; var x1 = d.X;
+                    var x2 = x1 * cy + z1 * sy; var z2 = -x1 * sy + z1 * cy; var y2 = y1;
+                    var x3 = x2 * cz - y2 * sz; var y3 = x2 * sz + y2 * cz; var z3 = z2;
+                    return new Vec3(origin.X + x3, origin.Y + y3, origin.Z + z3);
+                }
+                foreach (var p in pieces) p.Solid = SolidBuilder.Transform(p.Solid, Rot);
+            }
+        }
+
+        if (b["steps"] is JsonArray bodySteps)
+        {
+            var sk = 0;
+            foreach (var f in bodySteps.OfType<JsonObject>())
+            {
+                sk++;
+                if (Features.Off(f) || (f["when"] is { } when && Parts.Eval(when, values, $"{name}'s step {sk} condition") == 0)) continue;
+                var g = Evaluated(f, values, r, $"{name}'s step {sk}");
+                foreach (var p in pieces)
+                {
+                    var (solid, why) = Features.Single(p.Solid, g, new Features.Context(_booleans, p.Inner));
+                    if (solid != null) p.Solid = solid;
+                    else if (why != null) r.Problems.Add($"{name} step {sk} ({Features.Label(g)}): {why}");
+                }
+            }
+        }
+
+        if (Flag(b["smooth"]))
+            foreach (var p in pieces) p.Solid = SmoothBodies.Mark(p.Solid);
     }
 
     // ------------------------------------------------------------ the steps
@@ -424,8 +524,8 @@ public static class PartBodies
         if ((string?)b["mode"] is { } mode && !Modes.Contains(mode)) throw new CommandException($"{name}: a body is {string.Join(", ", Modes)}.");
         bool Sketch(string? id) => sketches.OfType<JsonObject>().Any(s => (string?)s["id"] == id);
         if (b["path"] is JsonObject p && PartPaths.Sketches(p).Any(id => !Sketch(id))) throw new CommandException($"{name}'s path is not a sketch of the part.");
-        foreach (var id in (b["profiles"] as JsonArray ?? []).Select(x => (string?)x))
-            if (!Sketch(id)) throw new CommandException($"{name}: a profile is not a sketch of the part.");
+        foreach (var entry in b["profiles"] as JsonArray ?? [])
+            if (entry is JsonValue && !Sketch((string?)entry)) throw new CommandException($"{name}: a profile is not a sketch of the part.");
         if ((string?)b["of"] is { } of && !all.OfType<JsonObject>().Take(index).Select((x, i) => Parts.BodyName(x, i + 1)).Contains(of, StringComparer.OrdinalIgnoreCase))
             throw new CommandException($"{name} acts on „{of}”, which is not a body before it.");
     }
