@@ -35,7 +35,7 @@ import { cornerStep, wallCorners } from '../../viewport/wallCorners';
 import { endAngleGrips, endJoined } from './wallEndAngle';
 import { askLength } from '../../shell/AskBox';
 import { WallLayers } from './WallLayers';
-import { ARCHITECTURE_PROPERTIES, WALL_PROPERTIES } from './wallRows';
+import { ARCHITECTURE_PROPERTIES, DOOR_PROPERTIES, ROOF_PROPERTIES, SLAB_PROPERTIES, WALL_PROPERTIES } from './wallRows';
 import { asStructural } from './structuralTools';
 import { mirrorLine, wallGhost } from './wallLine';
 import { newWallSection } from './newWallSection';
@@ -1092,7 +1092,7 @@ const architecture: LapinModule = {
   hotbar: [wall, door, window_, slab, roof],
   // The wall's panel built from descriptor files (forum topic 571): props/properties.json says what each property is, props/wall.json where it goes.
   propertyRegistry: ARCHITECTURE_PROPERTIES,
-  propertyLayouts: [WALL_PROPERTIES],
+  propertyLayouts: [WALL_PROPERTIES, SLAB_PROPERTIES, DOOR_PROPERTIES, ROOF_PROPERTIES],
   propertySections: [
     { id: 'wall', label: 'Wall', classes: ['IfcWall'], component: WallLayers },
     { id: 'originalSolids', label: 'Made from solids', classes: ['IfcWall'], shows: hidesSolids, component: OriginalSolidsSection },

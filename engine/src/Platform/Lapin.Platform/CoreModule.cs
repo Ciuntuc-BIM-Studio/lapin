@@ -48,7 +48,7 @@ public sealed class CoreModule : ILapinModule
     static readonly HashSet<string> PlatformClasses =
     [
         IfcClass.Project, IfcClass.Site, IfcClass.Building, IfcClass.BuildingStorey,
-        IfcClass.Material, IfcClass.MaterialLayerSet, IfcClass.MaterialLayerSetUsage, Views.Class, Sheets.Class, Links.Class, StoredBodies.SharedClass, IfcSource.RecordClass, Cde.CdeIssues.Class, Cde.Remarks.Remarks.Class, Cde.References.References.Class, Documents.Documents.Class,
+        IfcClass.Material, IfcClass.MaterialLayerSet, IfcClass.MaterialLayerSetUsage, Views.Class, PlanRegions.Class, ScopeBoxes.Class, Sheets.Class, Links.Class, StoredBodies.SharedClass, IfcSource.RecordClass, Cde.CdeIssues.Class, Cde.Remarks.Remarks.Class, Cde.References.References.Class, Documents.Documents.Class,
     ];
 
     public static bool Owns(string ifcClass) => PlatformClasses.Contains(ifcClass) || ifcClass.StartsWith("IfcRel", StringComparison.Ordinal);
@@ -88,6 +88,8 @@ public sealed class CoreModule : ILapinModule
         // Light fixtures, lamps and glowing materials as lights (docs/plan-render.md, S2).
         Lighting.Lights.Register(r);
         Views.Register(r);
+        PlanRegions.Register(r);
+        ScopeBoxes.Register(r);
         // Tag by Category (decision 1189): the modules' taggers, one call.
         TagByCategory.Register(r);
         // Every module's elements as lines for the temporary dimensions in plan (decision 733).

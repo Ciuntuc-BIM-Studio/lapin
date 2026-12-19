@@ -1,0 +1,17 @@
+{
+  "about": "Roof properties layout from descriptors (forum topic 571).",
+  "object": "Roof",
+  "version": 1,
+  "tabs": {
+    "Design": {
+      "Basic": {
+        "General":  ["type", "layer"],
+        "Geometry": ["thickness", "pitch", "overhang", "@roof"],
+        "Location": ["storey", "baseOffset", "baseElevation", "pinned"]
+      },
+      "Advanced": {
+        "Painted finishes": ["@paintedFinishes"]
+      }
+    }
+  }
+}

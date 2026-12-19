@@ -1,0 +1,17 @@
+{
+  "about": "Door & window properties layout from descriptors (forum topic 571).",
+  "object": "Joinery",
+  "version": 1,
+  "tabs": {
+    "Design": {
+      "Basic": {
+        "General":  ["type", "layer"],
+        "Geometry": ["width", "height", "sillHeight", "@joinery"],
+        "Location": ["storey", "baseOffset", "pinned"]
+      },
+      "Advanced": {
+        "Construction": ["@wallOpening"]
+      }
+    }
+  }
+}

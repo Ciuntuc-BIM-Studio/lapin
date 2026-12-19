@@ -224,3 +224,39 @@ export function shownFor(d: PropertyDescriptor, values: Readonly<Record<string, 
   if (!d.showIf) return true;
   return Object.entries(d.showIf).every(([k, allowed]) => allowed.some((a) => JSON.stringify(a) === JSON.stringify(values[k] ?? null)));
 }
+
+/** One entry in the unified propertyId catalogue (forum topic 571): id, descriptor, and which classes place it. */
+export interface PropertyCatalogueEntry {
+  propertyId: string;
+  descriptor: PropertyDescriptor;
+  classes: string[];
+}
+
+/** Builds a unified catalogue of all registered propertyIds across registries and class layouts. */
+export function propertyCatalogue(
+  registry: PropertyRegistry,
+  layouts: readonly { classes: readonly string[]; layout: ClassLayout }[],
+): PropertyCatalogueEntry[] {
+  const byId = new Map<string, Set<string>>();
+  for (const id of Object.keys(registry)) byId.set(id, new Set());
+  const collect = (node: unknown, classes: readonly string[]) => {
+    if (Array.isArray(node)) {
+      for (const name of node) {
+        if (typeof name === 'string' && !name.startsWith('@') && byId.has(name)) {
+          const set = byId.get(name)!;
+          for (const c of classes) set.add(c);
+        }
+      }
+      return;
+    }
+    if (node && typeof node === 'object') {
+      for (const v of Object.values(node as Record<string, unknown>)) collect(v, classes);
+    }
+  };
+  for (const def of layouts) collect(def.layout.tabs, def.classes);
+  return Object.entries(registry).map(([propertyId, descriptor]) => ({
+    propertyId,
+    descriptor,
+    classes: [...(byId.get(propertyId) ?? [])],
+  }));
+}
