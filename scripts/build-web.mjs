@@ -90,6 +90,8 @@ const INTERPRETED = [
   'Lapin.Garden',
   // Scan to BIM (decision 1691): the deviation from a linked cloud, asked only where a scan is linked.
   'Lapin.Scan',
+  // The ideation board (PR #278 rebuilt): cells, notes and connectors sketched before a shell; asked only on a board.
+  'Lapin.Ideation',
   // The CDE's server remote (HttpRemote, 22 KB): a lazy part until 05.12.2026, but compiled code holds generic instances
   // over its types, and Mono's lookup of another generic instance decodes the entries sharing its hash, so whether a start
   // fetched it changed from build to build with the hash table's layout (0.1.2557's code passed on 03.12 and failed on

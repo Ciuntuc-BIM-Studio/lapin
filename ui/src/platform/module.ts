@@ -734,6 +734,8 @@ export interface LapinModule {
   expandSelection?: (id: string, node: NodeDto | undefined) => readonly string[] | null;
   /** Shown over the active pane's model view (not over a module's own view): a card the selection is dragged from. */
   overlays?: ComponentType[];
+  /** Groups of the project browser's Project tab the module adds (the ideation boards), after the documents, in the Other segment. */
+  browserSections?: ComponentType[];
   /**
    * Drawn over every 3D view's canvas, projected by the camera it is given (the structural analysis' diagrams), or put in its
    * scene (the shells' contours: objects that take no ray, the view asked to draw again after). Nothing in it takes the pointer.

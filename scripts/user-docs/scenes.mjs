@@ -8148,6 +8148,61 @@ export const scenes = [
     },
   },
   {
+    // The ideation board (the open module ideation, PR #278 rebuilt; docs/user/ideation.md): Architecture → Ideation board opens
+    // the board beside the plan; the living room drawn with the Room tool by clicks (its corners, the first again to close); the
+    // kitchen, a bedroom in a T under nothing and a terrace, a decision card and two connectors added as the view's own commands do;
+    // a room selected with its fields; Build shell, the plan with the shell's walls and rooms.
+    id: 'ideation',
+    touches: ['ideation', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const page = t.page;
+      await t.tool('ideation.board');
+      await page.waitForSelector('[data-testid=ideation-view] [data-ideation-board]', { timeout: 30_000 });
+      await t.wait(800);
+      const board = async () => (await t.nodes()).find((n) => n.type === 'LapinIdeation');
+      const cells = async () => (await t.nodes()).filter((n) => n.type === 'LapinIdeationCell');
+      t.expect(Boolean(await board()), 'the tool makes a board when the project has none');
+      // The Room tool: metres to the screen by the frame the board's svg draws with (data-frame: scale, ox, oy).
+      const svg = page.locator('.ideation-svg');
+      const box = await svg.boundingBox();
+      const [scale, ox, oy] = (await svg.getAttribute('data-frame')).split(' ').map(Number);
+      const at = (x, y) => [box.x + ox + scale * x, box.y + oy - scale * y];
+      await page.locator('[data-ideation-tool=cell]').click();
+      for (const [x, y] of [[0, 0], [5, 0], [5, 4], [0, 4], [0, 0]]) { const [px, py] = at(x, y); await page.mouse.click(px, py); await t.wait(150); }
+      await t.until(async () => (await cells()).length === 1, 'the room drawn by its corners');
+      const id = (await board()).id;
+      const living = (await cells())[0].id;
+      await t.cmd('ideation.updateCell', { id: living, name: 'Living', function: 'Living' });
+      const rect = (x1, y1, x2, y2) => [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
+      const kitchen = (await t.cmd('ideation.addCell', { ideationId: id, name: 'Kitchen', function: 'Kitchen', polygon: rect(5, 0, 8, 4) })).id;
+      const bed = (await t.cmd('ideation.addCell', { ideationId: id, name: 'Bedroom', function: 'Bedroom', polygon: rect(0, 4, 4, 7.5), color: '#e3f2dc' })).id;
+      await t.cmd('ideation.addCell', { ideationId: id, name: 'Terrace', function: 'terrace', polygon: rect(4, 4, 8, 7.5), color: '#f1e7d6' });
+      await t.cmd('ideation.addNote', { ideationId: id, kind: 'decision', title: 'Open kitchen', text: 'No wall between the kitchen and the living room', at: [9, 1.5] });
+      await t.cmd('ideation.connect', { fromId: living, toId: bed, kind: 'flow', label: 'Door' });
+      await t.cmd('ideation.connect', { fromId: living, toId: kitchen, kind: 'adjacency' });
+      await page.locator('.ideation-bar button[title="Fit the board"]').click();
+      await t.wait(600);
+      await page.locator('[data-ideation-tool=select]').click();
+      t.expect(await page.locator('.ideation-partition').count() >= 3, 'the rooms that touch share their sides (a T under the bedroom and the terrace)');
+      await t.shot('ideation-board', { of: '[data-testid=ideation-view]', pad: 0 });
+      // A room selected: its fields beside the board.
+      await page.locator(`[data-item="${bed}"] path`).click();
+      await page.waitForSelector('[data-ideation-cell-fields]');
+      await t.shot('ideation-room', { of: '.ideation-side', pad: 0 });
+      // Build shell: the engine's command; the plan of the board's level comes in front with the shell's walls and rooms.
+      await page.locator('[data-ideation-build]').click();
+      await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcSpace').length >= 3, 'Build shell makes the rooms', 120_000);
+      const nodes = await t.nodes();
+      t.expect(nodes.some((n) => n.type === 'LapinShell') && nodes.filter((n) => n.type === 'IfcWall').length >= 4, 'a shell with its walls');
+      await page.evaluate(async () => { const { useUi } = await import('/src/app/store.ts'); const s = useUi.getState(); const model = s.panes.find((p) => p.view !== 'ideation') ?? s.panes[0]; useUi.setState({ panes: [{ ...model, view: 'plan' }], pane: 0, view: 'plan' }); });
+      await page.waitForSelector('.plan-svg', { timeout: 30_000 });
+      await t.wait(800);
+      await t.fit();
+      await t.shot('ideation-shell', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // The building shell (docs/plan-shell-volume.md, stages 3–7; docs/plan-shell-simple.md): a 12 × 9 body over a grid of axes, the new
     // project's storeys; its edit mode with the contextual Shell tab; in Rooms (decision 3847) lines drawn with their references (an
     // axis and an offset, a T stopping at another line), dragged by their offset, detached with Alt and bound to an axis again; areas

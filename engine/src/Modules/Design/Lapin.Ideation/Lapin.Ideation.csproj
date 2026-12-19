@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The ideation board (docs/user/ideation.md; PR #278 rebuilt as an open module): rooms sketched as polygons on a board of
+    their own, with notes and connectors, read as a cell complex (who touches whom, the outline, the partitions) and sent to
+    the architecture module's Shell as its footprint and rooms (rooms first, decisions 3840–3851). A sketching front end of
+    the one Shell, not a second one; its log of authors and decisions is off by default.
+  -->
+  <PropertyGroup>
+    <LapinModuleId>ideation</LapinModuleId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../Model/Lapin.Model/Lapin.Model.csproj" Private="false" />
+    <ProjectReference Include="../../../Platform/Lapin.Platform/Lapin.Platform.csproj" Private="false" />
+    <ProjectReference Include="../../Architecture/Lapin.Architecture/Lapin.Architecture.csproj" Private="false" />
+  </ItemGroup>
+</Project>

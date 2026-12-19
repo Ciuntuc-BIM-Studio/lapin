@@ -71,6 +71,9 @@
   <Folder Name="/src/Modules/Scripting/">
     <Project Path="src/Modules/Scripting/Lapin.Scripting/Lapin.Scripting.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Design/">
+    <Project Path="src/Modules/Design/Lapin.Ideation/Lapin.Ideation.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Roofing/">
     <Project Path="src/Modules/Roofing/Lapin.RoofPanels/Lapin.RoofPanels.csproj" />
   </Folder>
