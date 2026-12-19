@@ -56,7 +56,7 @@ public class DesignRunRibbedSlabTests
         Ribs(t.F, t.Slab);
         var ribbed = Surface(t.F, t.Slab);
         Assert.Equal(RibKeys.OrderBy(k => k), Keys(ribbed).Intersect(RibKeys).OrderBy(k => k));
-        Assert.Empty(Keys(ribbed).Intersect(SolidKeys));
+        Assert.Empty(Keys(ribbed).Intersect(SolidKeys.Take(2)));
         Assert.Equal(0.5, Val(Check(ribbed, "concrete.ribBars"), "s"), 9);
         Assert.Equal(0.1, Val(Check(ribbed, "concrete.ribBars"), "bw"), 9);
         Assert.Equal(0.05, Val(Check(ribbed, "concrete.ribBars"), "hf"), 9);
@@ -272,6 +272,23 @@ public class DesignRunRibbedSlabTests
     }
 
     [Fact]
+    public void A_joist_floors_note_says_its_joists_are_designed_as_plain_reinforced_concrete_ribs_and_a_slab_with_stated_ribs_has_no_such_note()
+    {
+        // Review of the contribution: the rib checks are a reinforced-concrete rib's (6.1 on the T-section, 6.2.2 without links), which does
+        // not suit the prestressed joists of EN 15037 that a beam-and-block floor is often made of. A floor type's ribs say so; a slab whose
+        // owner states ribs of its own says nothing of joists.
+        var stated = Loaded();
+        Ribs(stated.F, stated.Slab);
+        Assert.DoesNotContain(Surface(stated.F, stated.Slab)["notes"]!.AsArray().Select(n => (string)n!), n => n.Contains("EN 15037"));
+
+        var joists = Loaded();
+        var type = joists.F.Model.OfClass(IfcClass.SlabType).Single();
+        joists.F.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type.Id, ["spec"] = BeamBlockSpec.Default.ToJson() });
+        var notes = Surface(joists.F, joists.Slab)["notes"]!.AsArray().Select(n => (string)n!).ToList();
+        Assert.Contains(notes, n => n.Contains("beam-and-block") && n.Contains("plain reinforced-concrete ribs") && n.Contains("prestressed joists (EN 15037)"));
+    }
+
+    [Fact]
     public void The_ribs_design_values_are_the_elements_own_within_their_bounds()
     {
         var t = AnalysisRunTests.Frame6x4();
@@ -284,6 +301,74 @@ public class DesignRunRibbedSlabTests
         t.F.Run("analysis.setDesign", new JsonObject { ["ids"] = Ids(), ["ribSpacing"] = 0.5, ["ribBlocks"] = "yes" });
         Assert.Equal(0.5, (double)((JsonObject)t.F.Model.Get(t.Slab)!.Attrs[DesignSettings.Key]!)["ribSpacing"]!, 9);
         Assert.Throws<CommandException>(() => t.F.Run("analysis.setDesign", new JsonObject { ["ids"] = Ids(), ["ribBlocks"] = "maybe" }));
+    }
+
+    /// <summary>The 6 × 4 m floor with a 400 × 400 column in its middle on its own footing, no beam on it: a flat slab's interior column, where the solid slab is checked for punching.</summary>
+    static AnalysisRunTests.Frame OnAColumn()
+    {
+        var t = Loaded();
+        var type = (string)t.F.Run("structure.createColumnType", new JsonObject
+        {
+            ["name"] = "C40x40", ["section"] = new JsonObject { ["kind"] = "rectangle", ["width"] = 0.4, ["depth"] = 0.4 }, ["material"] = AnalysisRunTests.Concrete,
+        })!["id"]!;
+        t.F.Run("structure.addColumn", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2, ["typeId"] = type });
+        t.F.Run("structure.addPadFooting", new JsonObject { ["storeyId"] = t.Ground, ["x"] = 3, ["y"] = 2 });
+        return t;
+    }
+
+    static List<JsonObject> Rows(JsonObject surface, string keyStart) =>
+        surface["checks"]!.AsArray().Select(c => c!.AsObject()).Where(c => ((string?)c["key"])!.StartsWith(keyStart)).ToList();
+
+    [Fact]
+    public void A_ribbed_slab_on_a_column_keeps_the_columns_punching_row_as_not_verified_instead_of_dropping_it()
+    {
+        // Review of the contribution: the rib path returned before the punching check (6.4), so a ribbed floor on a column lost its row. The
+        // slab does not take punching as a rib (the ribs' bars are not the slab's top mesh at the column), so the row stays, one a column
+        // the solid slab would check, not verified. The corner columns of this floor have beams framing in along both ways, where no
+        // slab row is made either, so only the middle column has one.
+        var t = OnAColumn();
+        var solid = Rows(Surface(t.F, t.Slab), "concrete.punching");
+        var want = Assert.Single(solid);
+        Assert.True((bool)want["done"]!);
+        Ribs(t.F, t.Slab);
+        var ribbed = Surface(t.F, t.Slab);
+        var row = Assert.Single(Rows(ribbed, "concrete.punching"));
+        Assert.Equal((string)want["key"]!, (string)row["key"]!);
+        Assert.Equal((string)want["name"]!, (string)row["name"]!);
+        Assert.EndsWith(" 6.4", (string)row["clause"]!);
+        Assert.False((bool)row["done"]!);
+        Assert.False((bool)row["ok"]!);
+        Assert.Contains("ribbed", (string)row["note"]!);
+        Assert.Contains("not verified", (string)row["note"]!);
+        // The governing row stays one of the ribs' (an unverified row's utilisation is an orientation only and never the one reported).
+        Assert.Contains((string)ribbed["governing"]!["key"]!, RibKeys);
+    }
+
+    [Fact]
+    public void A_ribbed_slab_without_a_column_on_it_has_no_punching_row()
+    {
+        var t = Loaded();
+        Ribs(t.F, t.Slab);
+        Assert.Empty(Rows(Surface(t.F, t.Slab), "concrete.punching"));
+    }
+
+    [Fact]
+    public void A_ribbed_slabs_crack_width_is_a_not_verified_row_where_the_solid_slab_has_one()
+    {
+        // Review of the contribution: the rib path left out the crack width (7.3.4) too. The ribs' crack width is not worked out here, so
+        // where the solid slab shows its row (the quasi-permanent combinations exist) the ribbed one shows it not verified, naming the ribs.
+        var t = Loaded();
+        var solid = Rows(Surface(t.F, t.Slab), "concrete.crack");
+        Assert.Single(solid);
+        Ribs(t.F, t.Slab);
+        var ribbed = Surface(t.F, t.Slab);
+        var row = Assert.Single(Rows(ribbed, "concrete.crack"));
+        Assert.Equal("Crack width", (string)row["name"]!);
+        Assert.Contains("7.3.4", (string)row["clause"]!);
+        Assert.False((bool)row["done"]!);
+        Assert.False((bool)row["ok"]!);
+        Assert.Contains("ribs", (string)row["note"]!);
+        Assert.Contains("not verified", (string)row["note"]!);
     }
 
     [Theory]

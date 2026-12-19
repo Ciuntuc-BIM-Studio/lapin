@@ -55,6 +55,9 @@ public sealed record RibInput(RibSection Section, double AngleDegrees, double Sp
 /// </summary>
 public static class RibbedSlab
 {
+    /// <summary>The share of the principal bars that the secondary reinforcement of a one-way slab is at least (EN 1992-1-1 9.3.1.1(2)).</summary>
+    const double SecondaryShare = 0.2;
+
     /// <summary>The conditions of EN 1992-1-1 5.3.1(6) with the profile's limits, the cross ribs' only when their clear spacing is stated.</summary>
     public static IReadOnlyList<RibCondition> Conditions(RibSection s, double? transverseClear, ConcreteNdp ndp)
     {
@@ -192,7 +195,9 @@ public static class RibbedSlab
         }
         var alongX = Math.Abs(cos) >= Math.Abs(sin);
         // Across the ribs, the flange's mesh at its mid-depth carries the least 9.2.1.1(1) asks of a metre (the JRC lays 6 mm bars at
-        // 200 mm there, page 90); it takes nothing the ribs do not, and sits in the top layer across the ribs.
+        // 200 mm there, page 90) or, where more, the fifth of the ribs' principal bars a metre that 9.3.1.1(2) asks of the secondary
+        // reinforcement of a one-way slab, those of the face that has more; it takes nothing the ribs do not, and sits in the top layer
+        // across the ribs.
         var flangeMin = ConcreteDesign.MinAs(1, s.Flange / 2, c);
         var layers = new[] { new double[n], new double[n], new double[n], new double[n] };
         for (var j = 0; j < n; j++)
@@ -200,7 +205,7 @@ public static class RibbedSlab
             var (lb, lt, ct) = alongX ? (0, 2, 3) : (1, 3, 2);
             layers[lb][j] = bottom[j] / s.Spacing;
             layers[lt][j] = top[j] / s.Spacing;
-            layers[ct][j] = flangeMin;
+            layers[ct][j] = Math.Max(flangeMin, SecondaryShare * Math.Max(bottom[j], top[j]) / s.Spacing);
         }
 
         var checks = new List<Check>();

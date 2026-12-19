@@ -467,4 +467,27 @@ public class Ec2RibbedSlabTests
         Assert.True(row.Values.Single(v => v.Name == "VRd,c").Value > 0);
         Assert.Null(row.Combination);
     }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(90.0)]
+    public void Clause_9_3_1_1_2_the_flanges_mesh_across_the_ribs_is_at_least_a_fifth_of_the_ribs_principal_bars_a_metre(double angle)
+    {
+        // 9.3.1.1(2): secondary transverse reinforcement of at least 20 % of the principal reinforcement in a one-way slab. The rib 500 mm apart,
+        // 120 mm wide under a 50 mm flange, 300 mm deep, C25/30 (the rib of the span test above): a node sagging 30 kN·m a rib needs 279.69 mm²
+        // below, 559.38 mm² a metre of slab, so the mesh across the ribs is 111.88 mm² a metre (the 9.2.1.1 minimum of the flange's mid-depth
+        // is 33.34 mm² a metre). A node with no moment has the minimum bars, 40.65 mm² a rib, a fifth of which (16.26 mm² a metre) is under
+        // the 9.2.1.1 minimum: the mesh is that minimum, 0.26 fctm/fyk × 1000 × 25 = 33.34 mm² a metre (fctm 2.565 MPa).
+        var s = new RibSection(0.5, 0.12, 0.05, 0.30);
+        var along = angle == 0;
+        ShellForces M(double m) => along ? new(0, 0, 0, m, 0, 0, 0, 0) : new(0, 0, 0, 0, m, 0, 0, 0);
+        double Across(double m)
+        {
+            var layers = RibbedSlab.Design(new RibInput(s, angle, 4, "simple", 1.0, 3.0), C25, [0], [0], [], [[M(m)]], [("c", "C")]).Layers;
+            // Layers: x bottom, y bottom, x top, y top; the flange's mesh is the top one across the ribs.
+            return layers[along ? 3 : 2][0] * 1e6;
+        }
+        Assert.Equal(111.88, Across(-60), 1);
+        Assert.Equal(33.34, Across(0), 1);
+    }
 }

@@ -15,6 +15,7 @@ export const RIB_NOTES = [
   'The slab slopes (a roof\'s deck): its shell\'s axes follow the slope, not the plan\'s x and y, so its ribs\' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.',
   'The slab\'s ribs run at 30° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.',
   'A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab\'s of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.',
+  'A beam-and-block floor\'s joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).',
 ];
 
 /** One of each note as the engine writes it (Lapin.Analysis: DerivedLoads, Combinations, ClimateLoads, LoadMapping, AnalysisRun). */

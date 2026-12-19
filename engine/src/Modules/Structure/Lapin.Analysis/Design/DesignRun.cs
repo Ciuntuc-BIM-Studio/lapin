@@ -1101,11 +1101,15 @@ public sealed class DesignRun
             if (ribs != null)
             {
                 var (ribLayers, ribChecks) = RibbedSlab.Design(ribs, c, nodes, idx, supported, nodal, sets.Select(x => (x.Key, x.Name)).ToList());
+                ribChecks.AddRange(RibRowsNotVerified(c, nodes));
                 var ribNotes = new List<string>
                 {
                     "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; "
                     + "the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.",
                 };
+                // A joist floor's ribs come from its type; the checks are a reinforced-concrete rib's, and prestressed joists are another design.
+                if (source?.Ribs != null)
+                    ribNotes.Add("A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).");
                 return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, ribLayers, ribChecks, ribNotes);
             }
             if (ribNote != null) notes.Add(ribNote);
@@ -1161,6 +1165,115 @@ public sealed class DesignRun
     }
 
     /// <summary>
+    /// The rows a ribbed slab leaves out of its design, kept as rows <em>not verified</em> where the solid slab has them (a note alone
+    /// would leave them out of its list): the crack width (7.3.4) wherever the quasi-permanent combinations exist, and the punching
+    /// shear (6.4) of each column that meets the slab and has no beams framing in along two plan ways (where the solid slab makes no row
+    /// either: it is not a flat slab there). They keep the solid slab's keys and names, so a ribbed floor lists what a solid one does.
+    /// </summary>
+    List<Check> RibRowsNotVerified(ConcreteValues c, int[] nodes)
+    {
+        var rows = new List<Check>();
+        var norm = c.Ndp.Norm;
+        if (Run.SlsqShellNodal() is { Count: > 0 })
+            rows.Add(new Check("concrete.crack", "Crack width", $"{norm} 7.3.4, Table 7.1N", 0, [],
+                "The ribs of a ribbed floor are not checked for crack width here (7.3.4 of the rib's T-section is not worked out), so the row is not verified.", false));
+        var ends = ColumnEnds(nodes.ToHashSet());
+        var beams = BeamDirections(ends);
+        var shown = ColumnNames(ends);
+        foreach (var n in ends.Keys.Order())
+        {
+            if (beams.TryGetValue(n, out var framed) && TwoWays(framed)) continue;
+            rows.Add(new Check($"concrete.punching:{Run.Problem.Problem.NodeIds[n]}", $"Punching shear (column {shown[n]})", $"{norm} 6.4", 0, [],
+                "The slab is a ribbed floor: the punching shear at this column is not checked (the ribs' bars are not a slab's top mesh across the column, and the solid zone round it is not read), so the row is not verified.", false));
+        }
+        return rows;
+    }
+
+    /// <summary>
+    /// The column pieces that meet a slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a hard point
+    /// of the shells it meets). Every piece counts, whatever its section: the slab hands the node the difference of their forces, and
+    /// leaving one out would misstate the shear even where the check itself cannot run.
+    /// </summary>
+    Dictionary<int, List<(int Member, int End)>> ColumnEnds(HashSet<int> onSlab)
+    {
+        var sp = Run.Problem;
+        var ends = new Dictionary<int, List<(int Member, int End)>>();
+        for (var k = 0; k < sp.Members.Count && k < sp.Frames.Count; k++)
+        {
+            var f = sp.Frames[k];
+            if (f.Source.Kind != "column") continue;
+            for (var e = 0; e < 2; e++)
+            {
+                if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !onSlab.Contains(node)) continue;
+                if (!ends.TryGetValue(node, out var list)) ends[node] = list = [];
+                list.Add((k, e));
+            }
+        }
+        return ends;
+    }
+
+    /// <summary>
+    /// The piece that carries the slab down from a column's node: the first one that goes down, else the first. Its section is the
+    /// loaded area at the slab (a column above the slab only adds its own load to the difference).
+    /// </summary>
+    int ColumnSupport(int node, List<(int Member, int End)> list)
+    {
+        var sp = Run.Problem;
+        for (var i = 0; i < list.Count; i++)
+        {
+            var f = sp.Frames[list[i].Member];
+            if (sp.Problem.Nodes[node].Z >= (list[i].End == 0 ? f.J : f.I).At.Z) return i;
+        }
+        return 0;
+    }
+
+    /// <summary>
+    /// The beam pieces that frame into a column on a slab: an end on the column's node (a beam under a meshed slab sits on the
+    /// slab's nodes and keeps its own axis below by rigid arms, so its end is still the column's node), with its plan direction
+    /// away from it. Where beams frame in along two plan directions (<see cref="TwoWays"/>) the slab is not a flat slab there: the
+    /// beams carry its load to the column and the control perimeter would cross them, so 6.4 is not checked (the column's reaction
+    /// holds the beams' shear as well, which the slab never hands it). Beams along one direction only (a beam line through the
+    /// column, or a single beam) leave the slab bearing on the column across them: the check stays, on the safe side, with the
+    /// whole reaction, and says so.
+    /// </summary>
+    Dictionary<int, List<(double X, double Y)>> BeamDirections(Dictionary<int, List<(int Member, int End)>> ends)
+    {
+        var sp = Run.Problem;
+        var beamDirs = new Dictionary<int, List<(double X, double Y)>>();
+        for (var k = 0; k < sp.Frames.Count; k++)
+        {
+            var f = sp.Frames[k];
+            if (f.Source.Kind != "beam") continue;
+            for (var e = 0; e < 2; e++)
+            {
+                if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !ends.ContainsKey(node)) continue;
+                var (from, to) = e == 0 ? (f.I.At, f.J.At) : (f.J.At, f.I.At);
+                var (dx, dy) = (to.X - from.X, to.Y - from.Y);
+                var len = Math.Sqrt(dx * dx + dy * dy);
+                if (len < 1e-6) continue;
+                if (!beamDirs.TryGetValue(node, out var dirs)) beamDirs[node] = dirs = [];
+                dirs.Add((dx / len, dy / len));
+            }
+        }
+        return beamDirs;
+    }
+
+    /// <summary>
+    /// Each punching check is keyed by the support node and named after the column's own name (what the element list shows), so every
+    /// interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
+    /// </summary>
+    Dictionary<int, string> ColumnNames(Dictionary<int, List<(int Member, int End)>> ends)
+    {
+        var sp = Run.Problem;
+        var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[ColumnSupport(x.Key, x.Value)].Member].Source.Name);
+        var doubled = nameOf.Values.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        return nameOf.ToDictionary(x => x.Key, x => doubled.Contains(x.Value) ? $"{x.Value} · node {sp.Problem.NodeIds[x.Key]}" : x.Value);
+    }
+
+    /// <summary>Two directions: some pair of the beams more than 30° off parallel.</summary>
+    static bool TwoWays(List<(double X, double Y)> dirs) => dirs.Any(a => dirs.Any(b => Math.Abs(a.X * b.Y - a.Y * b.X) > 0.5));
+
+    /// <summary>
     /// Punching shear (6.4) of a flat slab at its columns: one check each rectangular or circular column — interior, edge or
     /// corner — with the reaction the
     /// slab hands that column in each ultimate combination, the mean effective depth of 6.4.4(1) (from the top bars laid,
@@ -1206,59 +1319,12 @@ public sealed class DesignRun
         if (outline is not { Count: >= 3 } || t - projectDepth <= 1e-6) return;
         var onSlab = nodes.ToHashSet();
         var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
-        // The column pieces that meet this slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a
-        // hard point of the shells it meets). Every piece counts, whatever its section: the slab hands the node the difference of
-        // their forces, and leaving one out would misstate the shear even where the check itself cannot run.
-        var ends = new Dictionary<int, List<(int Member, int End)>>();
-        for (var k = 0; k < sp.Members.Count && k < sp.Frames.Count; k++)
-        {
-            var f = sp.Frames[k];
-            if (f.Source.Kind != "column") continue;
-            for (var e = 0; e < 2; e++)
-            {
-                if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !onSlab.Contains(node)) continue;
-                if (!ends.TryGetValue(node, out var list)) ends[node] = list = [];
-                list.Add((k, e));
-            }
-        }
-        // The piece that carries the slab down from its node: the first one that goes down, else the first. Its section is the
-        // loaded area at the slab (a column above the slab only adds its own load to the difference).
-        int Support(int node, List<(int Member, int End)> list)
-        {
-            for (var i = 0; i < list.Count; i++)
-            {
-                var f = sp.Frames[list[i].Member];
-                if (p.Nodes[node].Z >= (list[i].End == 0 ? f.J : f.I).At.Z) return i;
-            }
-            return 0;
-        }
+        var ends = ColumnEnds(onSlab);
+        int Support(int node, List<(int Member, int End)> list) => ColumnSupport(node, list);
         // A section this check can measure: a rectangle or a circle (6.4.2(1)). Any other is named in the surface's notes, with
         // its kind, rather than passed over in silence.
         var otherSections = new Dictionary<int, (string Name, string Kind)>();
-        // The beam pieces that frame into a column on this slab: an end on the column's node (a beam under a meshed slab sits on the
-        // slab's nodes and keeps its own axis below by rigid arms, so its end is still the column's node), with its plan direction
-        // away from it. Where beams frame in along two plan directions the slab is not a flat slab there: the beams carry its load to
-        // the column and the control perimeter would cross them, so 6.4 is not checked (the column's reaction holds the beams' shear
-        // as well, which the slab never hands it). Beams along one direction only (a beam line through the column, or a single beam)
-        // leave the slab bearing on the column across them: the check stays, on the safe side, with the whole reaction, and says so.
-        var beamDirs = new Dictionary<int, List<(double X, double Y)>>();
-        for (var k = 0; k < sp.Frames.Count; k++)
-        {
-            var f = sp.Frames[k];
-            if (f.Source.Kind != "beam") continue;
-            for (var e = 0; e < 2; e++)
-            {
-                if (!sp.NodeIndex.TryGetValue(e == 0 ? f.I : f.J, out var node) || !ends.ContainsKey(node)) continue;
-                var (from, to) = e == 0 ? (f.I.At, f.J.At) : (f.J.At, f.I.At);
-                var (dx, dy) = (to.X - from.X, to.Y - from.Y);
-                var len = Math.Sqrt(dx * dx + dy * dy);
-                if (len < 1e-6) continue;
-                if (!beamDirs.TryGetValue(node, out var dirs)) beamDirs[node] = dirs = [];
-                dirs.Add((dx / len, dy / len));
-            }
-        }
-        // Two directions: some pair of the beams more than 30° off parallel.
-        static bool TwoWays(List<(double X, double Y)> dirs) => dirs.Any(a => dirs.Any(b => Math.Abs(a.X * b.Y - a.Y * b.X) > 0.5));
+        var beamDirs = BeamDirections(ends);
         // Edge and corner columns whose control perimeter of 6.4.2(4) (Figure 6.15) this check cannot take, each with what stops it.
         var uncovered = new List<(string Name, string Why)>();
         var openings = new List<string>();
@@ -1274,16 +1340,12 @@ public sealed class DesignRun
         // Each column's plan half-size, so the span test can tell a column on the same grid line from one that merely stands nearer.
         var halfSize = ends.ToDictionary(x => x.Key, x => x.Value
             .SelectMany(y => { var s = sp.Frames[y.Member].Source.Section.Shape; return new[] { s.Width, s.Depth }; }).Max() / 2);
-        // Each check is keyed by the support node and named after the column's own name (what the element list shows), so every
-        // interior column of one type keeps its own check and is told apart; two columns that still share a name get the node id.
-        var nameOf = ends.ToDictionary(x => x.Key, x => sp.Frames[x.Value[Support(x.Key, x.Value)].Member].Source.Name);
-        var doubled = nameOf.Values.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        var shownOf = ColumnNames(ends);
         foreach (var n in ends.Keys.Order())
         {
             var list = ends[n];
             var centre = new Vec2(p.Nodes[n].X, p.Nodes[n].Y);
-            var name = nameOf[n];
-            var shown = doubled.Contains(name) ? $"{name} · node {p.NodeIds[n]}" : name;
+            var shown = shownOf[n];
             var frame = sp.Frames[list[Support(n, list)].Member];
             var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180);
             // A section whose loaded area this check cannot measure (neither a rectangle nor a circle) leaves the column out here,

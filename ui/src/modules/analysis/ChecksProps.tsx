@@ -197,6 +197,7 @@ function RibFields({ node }: { node: NodeDto }) {
         </dd>
       </dl>
       <p className="muted small">Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab&apos;s depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type&apos;s, else a solid slab. The cross ribs&apos; clear spacing is optional: empty, that condition is not verified.</p>
+      <p className="muted small">Empty rib span: the outline&apos;s whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).</p>
     </>
   );
 }

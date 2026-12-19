@@ -10357,7 +10357,23 @@ export const scenes = [
       await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) >= 4, 'the slab lists the rib checks in its properties');
       await t.until(async () => (await t.page.locator('[data-testid=rib-values]').count()) > 0, 'the slab\'s properties have the Ribbed slab section');
       t.expect(await t.page.locator('[data-testid=design-own-ribSpacing]').inputValue() === '0.5', 'the rib spacing is the value stated');
-      await tallShot(t, 'analysis-ribbed', '[data-group=analysisChecks]');
+      // A ribbed floor does not check the crack width: its row stays in the list, as not verified.
+      const rows = shown.surfaces[0].checks;
+      t.expect(rows.some((c) => c.key === 'concrete.crack' && c.done === false), 'the crack width is a row that is not verified');
+      // The checks' table needs more than the panel's usual width for its Combination column: widened, as a user would drag its edge.
+      const propsWidth = (width) => t.page.evaluate(async (w) => {
+        const m = await import('/src/app/panels.ts');
+        const was = m.usePanels.getState().propsWidth;
+        if (w) m.setPanelWidth('props', w);
+        return was;
+      }, width);
+      const was = await propsWidth(520);
+      try {
+        await t.until(() => t.page.locator('[data-testid=element-check-lines]').evaluate((e) => e.getBoundingClientRect().right <= e.closest('aside').getBoundingClientRect().right), 'the checks\' table lies inside the panel, its Combination column whole');
+        await tallShot(t, 'analysis-ribbed', '[data-group=analysisChecks]');
+      } finally {
+        await propsWidth(was);
+      }
     },
   },
   {
