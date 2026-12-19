@@ -19514,6 +19514,7 @@ export const LT: Record<string, string> = {
   "menu|Copy": "Kopijuoti",
   "menu|Paste": "Įklijuoti",
   "Use the macOS menu bar for the menus": "Meniu naudoti „macOS“ meniu juostą",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Nepavyko sukurti „macOS“ meniu juostos; „Lapin“ meniu lieka lange. Galite bandyti dar kartą nuostatose.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniu (Failas, Redaguoti, Rodinys…) yra ekrano viršuje esančioje meniu juostoje, o ne lange, todėl darbo sričiai lieka daugiau vietos. Išjunkite, kad jie būtų lange, kaip „Windows“ ir „Linux“.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Quad redaktorius…",

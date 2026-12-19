@@ -47,7 +47,7 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
     /// <summary>Whether the format carries the realistic plants (instanced nodes): glTF's.</summary>
     public bool CarriesPlants => Format is "glb" or "gltf";
 
-    public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "frag", "bos"];
+    public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "stl", "3mf", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
 
     /// <summary>The options a call asks for; <paramref name="services"/>, the product's, to take a format a module registered (<see cref="MeshExportHooks"/>).</summary>
