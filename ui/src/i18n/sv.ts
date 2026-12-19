@@ -19590,6 +19590,30 @@ export const SV: Record<string, string> = {
   "Drag free drops: {0}": "Fri dragning tar bort: {0}",
   "Make driven (D)": "Gör styrd (D)",
   "Make driving (D)": "Gör styrande (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Förinställning",
+  "Node": "Knut",
+  "support|Supports": "Stöd",
+  "support|Fixed": "Fast",
+  "support|Pinned": "Ledad",
+  "Roller (Z)": "Rulle (Z)",
+  "Held": "Hållen",
+  "Free": "Fri",
+  "Spring": "Fjäder",
+  "Overrides": "Ersätter",
+  "DOF": "FF",
+  "Stiffness": "Styvhet",
+  "Node support": "Knutstöd",
+  "Remove support": "Ta bort stöd",
+  "Show the placed and derived supports on the views": "Visa placerade och härledda stöd i vyerna",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Lös: ingen analysknut ligger inom 1 cm från dess ankare; analysen kör inte. Flytta den till en knut eller ta bort den.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: ett annat placerat stöd hamnar på samma knut; analysen kör inte. Ta bort eller flytta ett av dem.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En pelarfot följer sin anslutning: Fast eller Ledad ändrar här bara dess fjädrar; placera ett knutstöd för att låsa en ledad fot.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ett placerat stöd äger knutens sex frihetsgrader i globala axlar; härledda markfjädrar (Winkler, pålar) finns kvar under det. Vägledande: ingenjörens egna.",
+  "Pick an analysis node to place the support on.": "Välj en analysknut att placera stödet på.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Ett stöd som skulle dra lyfts från knuten, fritt där: varje kombination löses igen utan det",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En förinställning skriver de sex fjädrarna: Fast rensar ersättningarna, Ledad frigör rotationerna, Rulle Z håller bara UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -20296,4 +20320,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referensplan borttagna: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Textstorlek i gränssnittet: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} av ${m[2]} hållna`],
 ];

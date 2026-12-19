@@ -19558,6 +19558,30 @@ export const LT: Record<string, string> = {
   "Drag free drops: {0}": "Laisvas tempimas pašalina: {0}",
   "Make driven (D)": "Padaryti valdomu (D)",
   "Make driving (D)": "Padaryti valdančiuoju (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Numatytasis",
+  "Node": "Mazgas",
+  "support|Supports": "Atramos",
+  "support|Fixed": "Įtvirtinta",
+  "support|Pinned": "Šarnyrinė",
+  "Roller (Z)": "Ritinėlis (Z)",
+  "Held": "Laikoma",
+  "Free": "Laisva",
+  "Spring": "Spyruoklė",
+  "Overrides": "Pakeičia",
+  "DOF": "LL",
+  "Stiffness": "Standumas",
+  "Node support": "Mazgo atrama",
+  "Remove support": "Pašalinti atramą",
+  "Show the placed and derived supports on the views": "Rodyti įdėtas ir išvestines atramas vaizduose",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Atjungta: nė vienas analizės mazgas nėra per 1 cm nuo jos tvirtinimo; analizė nevykdoma. Perkelkite ją į mazgą arba pašalinkite.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konfliktas: kita patalpinta atrama patenka į tą patį mazgą; analizė nevykdoma. Pašalinkite arba perkelkite vieną iš jų.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Kolona prie pagrindo seka jos sujungimą: Įtvirtinta ar Šarnyrinė čia keičia tik jos spyruokles; įdėkite mazgo atramą, kad užfiksuotumėte šarnyrinį pagrindą.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Įdėta atrama valdo šešis mazgo laisvės laipsnius pasaulinėse ašyse; išvestinės grunto spyruoklės (Winkler, poliai) lieka po ja. Orientacinis: nurodo inžinierius.",
+  "Pick an analysis node to place the support on.": "Pasirinkite analizės mazgą atramai įdėti.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Atrama, kuri temptų, pakyla nuo mazgo, ten laisva: kiekvienas derinys sprendžiamas iš naujo be jos",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Numatytasis įrašo šešias spyruokles: Įtvirtinta išvalo pakeitimus, Šarnyrinė atleidžia posūkius, Ritinėlis Z laiko tik UZ",
+
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -20212,4 +20236,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Pašalinta atskaitos plokštumų: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Sąsajos teksto dydis: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} iš ${m[2]} laikoma`],
 ];

@@ -13374,6 +13374,30 @@ export const IT: Record<string, string> = {
   "Drag free drops: {0}": "Trascina libero toglie: {0}",
   "Make driven (D)": "Rendi guidata (D)",
   "Make driving (D)": "Rendi guidante (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Preimpostazione",
+  "Node": "Nodo",
+  "support|Supports": "Vincoli",
+  "support|Fixed": "Incastrato",
+  "support|Pinned": "Cerniera",
+  "Roller (Z)": "Rullo (Z)",
+  "Held": "Fissato",
+  "Free": "Libero",
+  "Spring": "Molla",
+  "Overrides": "Sostituisce",
+  "DOF": "GDL",
+  "Stiffness": "Rigidezza",
+  "Node support": "Vincolo di nodo",
+  "Remove support": "Rimuovi vincolo",
+  "Show the placed and derived supports on the views": "Mostra i vincoli posizionati e derivati nelle viste",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Scollegato: nessun nodo di analisi è entro 1 cm dalla sua ancora; l'analisi rifiuta di eseguirsi. Spostalo su un nodo o eliminalo.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflitto: un altro vincolo posizionato si risolve sullo stesso nodo; l'analisi rifiuta di eseguirsi. Elimina o sposta uno dei due.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base del pilastro segue il suo collegamento: Incastrato o Cerniera qui cambia solo le molle; posiziona un vincolo di nodo per bloccare una base a cerniera.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un vincolo posizionato possiede i sei gradi di libertà del nodo negli assi globali; le molle del terreno derivate (Winkler, pali) restano sotto. Indicativo: da dare all'ingegnere.",
+  "Pick an analysis node to place the support on.": "Scegli un nodo di analisi su cui posizionare il vincolo.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un vincolo che tirerebbe si solleva dal nodo, libero lì: ogni combinazione è risolta di nuovo senza di esso",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Una preimpostazione scrive le sei molle: Incastrato cancella le sostituzioni, Cerniera libera le rotazioni, Rullo Z tiene solo UZ",
+
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -14082,4 +14106,6 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Piani di riferimento rimossi: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Dimensione del testo dell’interfaccia: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} di ${m[2]} fissati`],
 ];

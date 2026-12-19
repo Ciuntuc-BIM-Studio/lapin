@@ -19533,6 +19533,30 @@ export const EL: Record<string, string> = {
   "Drag free drops: {0}": "Η ελεύθερη μετακίνηση αφαιρεί: {0}",
   "Make driven (D)": "Κάνε οδηγούμενη (D)",
   "Make driving (D)": "Κάνε οδηγό (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Προεπιλογή",
+  "Node": "Κόμβος",
+  "support|Supports": "Στηρίξεις",
+  "support|Fixed": "Πάκτωση",
+  "support|Pinned": "Άρθρωση",
+  "Roller (Z)": "Κύλιση (Z)",
+  "Held": "Δεσμευμένη",
+  "Free": "Ελεύθερη",
+  "Spring": "Ελατήριο",
+  "Overrides": "Αντικαθιστά",
+  "DOF": "ΒΕ",
+  "Stiffness": "Δυσκαμψία",
+  "Node support": "Στήριξη κόμβου",
+  "Remove support": "Αφαίρεση στήριξης",
+  "Show the placed and derived supports on the views": "Εμφάνιση των τοποθετημένων και παράγωγων στηρίξεων στις όψεις",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Αποσυνδεδεμένη: κανένας κόμβος ανάλυσης δεν βρίσκεται εντός 1 cm από την άγκυρά της· η ανάλυση αρνείται να εκτελεστεί. Μετακινήστε τη σε κόμβο ή διαγράψτε τη.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Σύγκρουση: μια άλλη τοποθετημένη στήριξη καταλήγει στον ίδιο κόμβο· η ανάλυση αρνείται να εκτελεστεί. Διαγράψτε ή μετακινήστε μία από αυτές.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Η βάση υποστυλώματος ακολουθεί τη σύνδεσή της: Πάκτωση ή Άρθρωση εδώ αλλάζει μόνο τα ελατήριά της· τοποθετήστε στήριξη κόμβου για να ασφαλίσετε αρθρωτή βάση.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Μια τοποθετημένη στήριξη κατέχει τους έξι βαθμούς ελευθερίας του κόμβου σε σφαιρικούς άξονες· τα παράγωγα ελατήρια εδάφους (Winkler, πάσσαλοι) παραμένουν από κάτω. Ενδεικτικά: του μηχανικού.",
+  "Pick an analysis node to place the support on.": "Επιλέξτε κόμβο ανάλυσης για να τοποθετήσετε τη στήριξη.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Μια στήριξη που θα εφελκυόταν σηκώνεται από τον κόμβο, ελεύθερη εκεί: κάθε συνδυασμός επιλύεται ξανά χωρίς αυτήν",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Μια προεπιλογή γράφει τα έξι ελατήρια: Πάκτωση καθαρίζει τις αντικαταστάσεις, Άρθρωση ελευθερώνει τις στροφές, Κύλιση Z δεσμεύει μόνο UZ",
+
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -20207,4 +20231,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Μέγεθος κειμένου διεπαφής: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} από ${m[2]} δεσμευμένα`],
 ];

@@ -539,23 +539,25 @@ const MIME: Record<string, string> = { pdf: 'application/pdf', dxf: 'application
 export async function exportFile(method: string, args: Record<string, unknown>, name: string, ext: string): Promise<boolean> {
   let target: SaveTarget | null = null;
   try {
+    // Only an export's warnings (an IFC's restraint the file does not carry) go with the notice; its notes stay in the reply.
+    const done = (fileName: string, warnings?: string[]) => notify(warnings?.length ? `Exported ${fileName}. ${warnings.join(' ')}` : `Exported ${fileName}.`);
     if (isDesktop()) {
       const dialog = await import('@tauri-apps/plugin-dialog');
       const path = await dialog.save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
       if (typeof path !== 'string') return false;
-      await engine.call(method, { ...args, path }, { timeoutMs: LONG_TIMEOUT_MS });
-      notify(`Exported ${path.split(/[\\/]/).pop()}.`);
+      const r = await engine.call<{ warnings?: string[] }>(method, { ...args, path }, { timeoutMs: LONG_TIMEOUT_MS });
+      done(path.split(/[\\/]/).pop()!, r?.warnings);
       return true;
     }
     // Asked before the engine works: the picker needs the click that began the export, which a long export outlives.
     target = await chooseTarget(name, MIME[ext] ?? 'application/octet-stream');
     if (!target) return false;
     // The file's bytes as they are in the reply's frame (`binary`), not as base64 text, which a large export outgrew (report #156).
-    const r = await engine.call<{ data: string | Uint8Array }>(method, { ...args, binary: true }, { timeoutMs: LONG_TIMEOUT_MS });
+    const r = await engine.call<{ data: string | Uint8Array; warnings?: string[] }>(method, { ...args, binary: true }, { timeoutMs: LONG_TIMEOUT_MS });
     const bytes = fileBytes(r?.data);
     if (!bytes) throw new Error('The engine sent back no file.');
     await writeTarget(target, bytes, MIME[ext] ?? 'application/octet-stream');
-    notify(`Exported ${target.name}.`);
+    done(target.name, r?.warnings);
     return true;
   } catch (e) {
     // The browser's save picker made the file when it was chosen: a failed export takes it away again, so no empty file is left behind.
