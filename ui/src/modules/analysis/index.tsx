@@ -1,6 +1,6 @@
 /** Structural analysis: stage S0 (docs/plan-fem.md §8: load cases, loads on a plan, the combinations, the IFC Structural Analysis View) and S1b (§9.6: Run analysis, the results, the diagrams in 3D, the bars' releases). */
 
-import { ArrowDown, ArrowDownToLine, FileUp, ListChecks, Play, Weight } from 'lucide-react';
+import { Anchor, ArrowDown, ArrowDownToLine, FileUp, ListChecks, Play, Weight } from 'lucide-react';
 import type { LapinModule, ToolDef } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
 import { lazyPart } from '../../platform/lazyPart';
@@ -23,6 +23,11 @@ import { ShellContoursPlan } from './ShellContours';
 import { ReleasesSection } from './ReleasesSection';
 import { ChecksProps } from './ChecksProps';
 import { SupportSection } from './SupportSection';
+import { NodeSupportSection } from './NodeSupportSection';
+import { SupportOption } from './SupportOption';
+import { Supports3D, SupportNodesDrawing, SupportNodesPlan } from './SupportOverlays';
+import { nearestSupportNode, pickCandidates, useSupportView, type SupportsDto } from './nodeSupports';
+import { query } from '../../engine/session';
 import { SUPPORT_CLASSES } from './stability';
 import { Utilisation3D } from './Utilisation3D';
 import { UtilisationPlan } from './Utilisation3D';
@@ -36,11 +41,12 @@ const AreaOption = () => <LoadOption kind="area" />;
 const LineOption = () => <LoadOption kind="line" />;
 const PointOption = () => <LoadOption kind="point" />;
 
-/** The value typed in the bar and the case chosen; a message and null when the value does not read. */
+/** The value typed in the bar, the case and the zone chosen; a message and null when the value does not read. */
 function chosen(kind: 'area' | 'line' | 'point') {
   const l = currentLoad(kind);
   if (l.value == null) { notify('Type the load\'s value (more than 0) in the bar first.'); return null; }
-  return { value: l.value, caseId: l.caseId };
+  if (l.also == null) { notify('Type the moving load\'s other positions as dx, dy pairs separated by ;, or leave them empty.'); return null; }
+  return { value: l.value, caseId: l.caseId, zone: l.zone, also: l.also };
 }
 
 const cases: ToolDef = { id: 'analysis.cases', label: 'Load cases…', icon: ListChecks, run: () => useUi.setState({ dialog: 'analysisLoads' }) };
@@ -50,24 +56,34 @@ const runTool: ToolDef = { id: 'analysis.run', label: 'Run analysis', icon: Play
 const area: ToolDef = {
   id: 'analysis.areaLoad', label: 'Area load', icon: ArrowDownToLine, options: AreaOption,
   gesture: { kind: 'polygon' },
-  complete: async ({ points }, ctx) => { const c = chosen('area'); if (c) await ctx.execute('analysis.addAreaLoad', areaLoadArgs(ctx.storeyId, points, c.value, c.caseId)); },
+  complete: async ({ points }, ctx) => { const c = chosen('area'); if (c) await ctx.execute('analysis.addAreaLoad', areaLoadArgs(ctx.storeyId, points, c.value, c.caseId, c.zone)); },
 };
 const line: ToolDef = {
   id: 'analysis.lineLoad', label: 'Line load', icon: Weight, options: LineOption,
   gesture: { kind: 'twoPoints', repeat: true },
-  complete: async ({ points: [a, b] }, ctx) => { const c = chosen('line'); if (c) await ctx.execute('analysis.addLineLoad', lineLoadArgs(ctx.storeyId, a, b, c.value, c.caseId)); },
+  complete: async ({ points: [a, b] }, ctx) => { const c = chosen('line'); if (c) await ctx.execute('analysis.addLineLoad', lineLoadArgs(ctx.storeyId, a, b, c.value, c.caseId, c.zone)); },
 };
 const point: ToolDef = {
   id: 'analysis.pointLoad', label: 'Point load', icon: ArrowDown, options: PointOption,
   gesture: { kind: 'point' },
-  complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId)); },
+  complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId, c.zone, c.also)); },
+};
+const support: ToolDef = {
+  id: 'analysis.support', label: 'Support', icon: Anchor, options: SupportOption,
+  gesture: { kind: 'point' },
+  complete: async (input, ctx) => {
+    const data = await query<SupportsDto>('analysis.supports');
+    const node = data ? nearestSupportNode(pickCandidates(data.nodes, input, ctx.storeyId), input) : null;
+    if (!node) { notify('Pick an analysis node to place the support on.'); return; }
+    await ctx.execute('analysis.placeSupport', { node: node.node, preset: useSupportView.getState().preset });
+  },
 };
 
-/** Create similar on a load: its tool with its value and case (the value as the bar shows it). */
+/** Create similar on a load: its tool with its value, case and zone (the value as the bar shows it). */
 const likeLoad = (kind: 'area' | 'line' | 'point', tool: ToolDef) => (n: NodeDto) => {
   const p = useLoadPrefs.getState();
   const value = typeof n.props.value === 'number' ? String(Math.abs(n.props.value)) : p.values[kind];
-  useLoadPrefs.setState({ values: { ...p.values, [kind]: value }, caseId: typeof n.props.caseId === 'string' ? n.props.caseId : p.caseId });
+  useLoadPrefs.setState({ values: { ...p.values, [kind]: value }, caseId: typeof n.props.caseId === 'string' ? n.props.caseId : p.caseId, zone: typeof n.props.zone === 'string' ? n.props.zone : null });
   activate(tool);
 };
 
@@ -82,18 +98,20 @@ const analysis: LapinModule = {
   tabs: [{
     // The Structure tab's group.
     id: 'structure', label: 'Structure', order: 30, include: ['groups'],
-    groups: [{ label: 'Loads', tools: [cases, loadTools, runTool], small: [importTools] }],
+    groups: [{ label: 'Loads', tools: [cases, loadTools, runTool], small: [importTools] }, { label: 'Supports', tools: [support] }],
   }],
   dialogs: { analysisLoads: LoadsDialog, analysisResults: ResultsDialog },
   similar: { IfcStructuralPlanarAction: likeLoad('area', area), IfcStructuralCurveAction: likeLoad('line', line), IfcStructuralPointAction: likeLoad('point', point) },
   background: AnalysisWatch,
   overlays: [AnalysisCard, ModeCard],
-  overlays3d: [Analysis3D, ShellContours3D, Utilisation3D, Mode3D],
-  planOverlays: [ShellContoursPlan, UtilisationPlan],
+  overlays3d: [Analysis3D, ShellContours3D, Utilisation3D, Mode3D, Supports3D],
+  planOverlays: [ShellContoursPlan, UtilisationPlan, SupportNodesPlan],
+  drawingOverlays: [SupportNodesDrawing],
   propertySections: [
     { id: 'occupancy', label: 'Imposed load', classes: ['IfcSpace'], component: OccupancySection },
     { id: 'analysis', label: 'Analysis', classes: [...BAR_CLASSES], component: ReleasesSection },
     { id: 'analysisSupport', label: 'Analysis support', classes: [...SUPPORT_CLASSES], component: SupportSection },
+    { id: 'analysisNodeSupport', label: 'Node support', classes: ['IfcStructuralPointConnection'], component: NodeSupportSection },
     { id: 'analysisChecks', label: 'Design checks', classes: [...BAR_CLASSES, ...DESIGN_CLASSES], component: ChecksProps },
   ],
 };

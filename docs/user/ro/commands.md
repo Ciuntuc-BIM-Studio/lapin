@@ -81,3 +81,7 @@ Fiecare este un singur pas de anulare, iar formele și solidele își păstreaz�
 ## Comenzile 3D în orice loc
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** și **LOFT** (și cuvintele Rhino **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) cer aceleași lucruri oriunde le rulezi. Locul în care ești hotărăște ce fac: în model un solid Studio, în editorul de piese un corp al piesei, cu **NEW**, **J** (Join, îmbină), **CUT** (tăiere) și **INT** (Intersect, intersectează) drept cuvinte-cheie ([Editorul de piese](studio-parts.md#editorul-de-piese)). Booleenele fac la fel: solide Studio în model, corpurile piesei în editorul de piese. **SWEEP** merge și de-a lungul muchiilor altui element alese în 3D, urmându-l când se schimbă ([Cum faci un solid](studio.md#cum-faci-un-solid)).
+
+## Salvează ca piesă și înapoi
+
+**SAVEPART** (cuvântul Rhino **Block**) face din selecția făcută pe loc o singură piesă plasată; **EXPLODEPART** (**ExplodeBlock**) o dă înapoi ca solide și elemente obișnuite. **EXPLODE**, cu doar piese plasate selectate, face la fel. Ambele sunt descrise în [Salvează ca piesă și explodează piesa](studio-parts.md#salveaza-ca-piesa-si-explodeaza-piesa).

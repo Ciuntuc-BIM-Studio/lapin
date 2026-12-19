@@ -29,6 +29,12 @@ public sealed partial class Session
         public List<(string Cell, int At)> Marks { get; } = [];
         /// <summary>The cell each old id was taken again in.</summary>
         public Dictionary<string, string> ReusedIn { get; } = new(StringComparer.Ordinal);
+        /// <summary>
+        /// The class each entity the run created had when the edit that made it ended: what the next run's creations are paired
+        /// by, so an element made as one class and given another later in the run (a Studio solid made a proxy, then an
+        /// <c>IfcMember</c> by <c>studio.setClass</c>) takes back its own id, not the n-th id of the class it ended as.
+        /// </summary>
+        public Dictionary<string, string> MadeAs { get; } = new(StringComparer.Ordinal);
         public string Current => Marks.Count > 0 ? Marks[^1].Cell : Spec.Cells[0].Id;
     }
 
@@ -128,17 +134,35 @@ public sealed partial class Session
         if (elements.Count > 0) RunIn(edit, "element.delete", new JsonObject { ["ids"] = new JsonArray([.. elements.Select(x => (JsonNode)x)]) });
         var rest = ids.Where(id => edit.Model.Get(id) != null).ToHashSet(StringComparer.Ordinal);
         if (rest.Count == 0) return elements.Count;
-        // Used by anything that stays: in a relationship with it, or named in its attributes.
+        // Used by anything that stays: in a relationship with it, or named in its attributes; and so on, what a kept one uses is
+        // kept too (a type a wall still uses keeps its layer set, which keeps its materials).
         var used = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var id in rest)
-            foreach (var r in edit.Model.RelationsOf(id))
-                if (r.Related.Prepend(r.Relating).Any(x => x != id && !rest.Contains(x))) { used.Add(id); break; }
-        var lookup = rest.Except(used).ToDictionary(x => x, x => x, StringComparer.Ordinal);
-        if (lookup.Count > 0)
-            foreach (var e in _store.AnyOrder)
-                if (!rest.Contains(e.Id) && IdRewrite.Names(e.Attrs, lookup))
-                    foreach (var id in lookup.Keys.ToList())
-                        if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
+        bool Stays(string x) => !rest.Contains(x) || used.Contains(x);
+        void Named(Entity e, Dictionary<string, string> lookup)
+        {
+            if (!IdRewrite.Names(e.Attrs, lookup)) return;
+            foreach (var id in lookup.Keys.ToList())
+                if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
+        }
+        var first = true;
+        for (var before = -1; before != used.Count;)
+        {
+            before = used.Count;
+            foreach (var id in rest.Where(x => !used.Contains(x)).ToList())
+                foreach (var r in edit.Model.RelationsOf(id))
+                    if (r.Related.Prepend(r.Relating).Any(x => x != id && Stays(x))) { used.Add(id); break; }
+            var lookup = rest.Where(x => !used.Contains(x)).ToDictionary(x => x, x => x, StringComparer.Ordinal);
+            if (lookup.Count == 0) break;
+            if (first)
+            {
+                foreach (var e in _store.AnyOrder)
+                    // The cells' own records name everything they made: they do not keep it.
+                    if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(e, lookup);
+                first = false;
+            }
+            foreach (var id in used.ToList())
+                if (edit.Model.Get(id) is { } kept) Named(kept, lookup);
+        }
         var free = rest.Where(id => !used.Contains(id)).ToList();
         if (free.Count > 0) RunIn(edit, "element.delete", new JsonObject { ["ids"] = new JsonArray([.. free.Select(x => (JsonNode)x)]) });
         return elements.Count;
@@ -178,8 +202,11 @@ public sealed partial class Session
     }
 
     /// <summary>After an edit in a cell's run: the old ids its new entities took, noted for the cell running now; the edit's result with them.</summary>
-    JsonNode? AfterReuse(JsonNode? result)
+    JsonNode? AfterReuse(JsonNode? result, Transaction? t = null)
     {
+        if (_cellRun is { } made && t != null)
+            foreach (var c in t.Entities)
+                if (c.Before == null && c.After is { } e) made.MadeAs.TryAdd(c.Id, e.Class);
         if (_history.LastRenamed is not { Count: > 0 } renamed) return result;
         if (_cellRun is { } run) foreach (var old in renamed.Values) run.ReusedIn[old] = run.Current;
         return result == null ? null : IdRewrite.Apply(result.DeepClone(), renamed);
@@ -214,7 +241,7 @@ public sealed partial class Session
             if (ScriptOutputs.Owned(_catalog, _store, after)) continue;
             if (c.Before == null || run.Deleted.Contains(c.Id))
             {
-                created[CellOf(c.Id)].Add(new(c.Id, after.Class, ScriptOutputs.Hash(after)));
+                created[CellOf(c.Id)].Add(new(c.Id, run.MadeAs.GetValueOrDefault(c.Id) ?? after.Class, ScriptOutputs.Hash(after)));
                 continue;
             }
             if (run.Restored.TryGetValue(c.Id, out var restored))

@@ -84,6 +84,17 @@ namespace Lapin.Analysis.Design;
 /// <param name="CotThetaFCompression">The largest cot θf of a compression flange, 6.2.4(4) (2.0 recommended).</param>
 /// <param name="CotThetaFTension">The largest cot θf of a tension flange, 6.2.4(4) (1.25 recommended).</param>
 /// <param name="FootingBarMin">The least bar diameter in a footing, in mm, 9.8.2.1(1) (8 mm recommended; 12 mm in Spain's <c>es</c> profile).</param>
+/// <param name="RibSpacingMax">
+/// The greatest spacing of the ribs of a ribbed or waffle slab, in metres, that 5.3.1(6) lets the slab be taken as a slab and
+/// not as discrete ribs (1.5 recommended, 1500 mm).
+/// </param>
+/// <param name="RibDepthRatio">5.3.1(6): the rib's depth below the flange is at most this times its width (4 recommended).</param>
+/// <param name="RibFlangeFraction">5.3.1(6): the flange is at least this fraction of the clear distance between the ribs (1/10 recommended).</param>
+/// <param name="RibFlangeMin">5.3.1(6): the flange is at least this thick, in metres (0.05 recommended, 50 mm).</param>
+/// <param name="RibFlangeMinBlocks">The least flange, in metres, where permanent blocks lie between the ribs (0.04 recommended, 40 mm; Guía de aplicación del Código Estructural, 5.3.1).</param>
+/// <param name="RibTransverseRatio">5.3.1(6): transverse ribs are at a clear spacing of at most this times the slab's overall depth (10 recommended).</param>
+/// <param name="RibWideFlangeRatio">7.4.2(2): the span/depth limit is reduced where the flange breadth over the rib's breadth is above this (3 recommended).</param>
+/// <param name="RibWideFlangeFactor">7.4.2(2): the factor the limit of such a slab is multiplied by (0.8 recommended).</param>
 public sealed record ConcreteNdp(
     string Name, string Label, string Norm = ConcreteDesign.Norm,
     double Crdc = 0.18, double Vmin = 0.035, double VRdMaxFactor = 0.4,
@@ -102,7 +113,9 @@ public sealed record ConcreteNdp(
     double DeflectionLimit = 250, double BetaLong = 0.5, double Creep = 2.0,
     double SigmaCpK1 = 0.15, double AlphaCt = 1.0,
     double FlangeShearK = 0.4, double CotThetaFCompression = 2.0, double CotThetaFTension = 1.25,
-    double FootingBarMin = 8)
+    double FootingBarMin = 8,
+    double RibSpacingMax = 1.5, double RibDepthRatio = 4, double RibFlangeFraction = 0.1, double RibFlangeMin = 0.05, double RibFlangeMinBlocks = 0.04,
+    double RibTransverseRatio = 10, double RibWideFlangeRatio = 3, double RibWideFlangeFactor = 0.8)
 {
     /// <summary>The project's <c>analysisDesign</c> key that names its profile.</summary>
     public const string Key = "concreteNdp";

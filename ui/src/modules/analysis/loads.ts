@@ -13,6 +13,10 @@ export type Psi = Record<'0' | '1' | '2', number>;
 export interface LoadCaseDto {
   id: string; code: string; name: string; actionType: string; actionSource: string; category?: string | null;
   selfWeight: boolean; derives: string[]; psi?: Psi | null; userLoads: number; total: number; empty: boolean;
+  /** A zoned case's ordered zone names (pattern loading); empty: not zoned. */
+  zoneGroup: string[];
+  /** Where a zoned case leads: en1992 (EN 1992-1-1 5.1.3's arrangements, the default) or all (every arrangement). */
+  zonePatterns?: 'en1992' | 'all';
   /** A wind case's direction (+x, -x, +y, -y), a snow case's drift; a wind case's roof coefficients (min: suction, max: pressure). */
   windDirection?: string | null; roofCpe?: string | null;
 }
@@ -145,9 +149,28 @@ export const combinationName = (c: CombinationDto): string => c.name || c.formul
 /** The arguments of the three load commands, `caseId` left out when none is chosen (the engine then takes Q-A). */
 export interface Pt { x: number; y: number }
 const withCase = (caseId: string | null) => (caseId ? { caseId } : {});
-export const areaLoadArgs = (storeyId: string, points: Pt[], value: number, caseId: string | null) => ({ storeyId, points: points.map((p) => [p.x, p.y]), value, ...withCase(caseId) });
-export const lineLoadArgs = (storeyId: string, a: Pt, b: Pt, value: number, caseId: string | null) => ({ storeyId, a: [a.x, a.y], b: [b.x, b.y], value, ...withCase(caseId) });
-export const pointLoadArgs = (storeyId: string, at: Pt, value: number, caseId: string | null) => ({ storeyId, at: [at.x, at.y], value, ...withCase(caseId) });
+export const areaLoadArgs = (storeyId: string, points: Pt[], value: number, caseId: string | null, zone?: string | null) =>
+  ({ storeyId, points: points.map((p) => [p.x, p.y]), value, ...withCase(caseId), ...(zone ? { zone } : {}) });
+export const lineLoadArgs = (storeyId: string, a: Pt, b: Pt, value: number, caseId: string | null, zone?: string | null) =>
+  ({ storeyId, a: [a.x, a.y], b: [b.x, b.y], value, ...withCase(caseId), ...(zone ? { zone } : {}) });
+export const pointLoadArgs = (storeyId: string, at: Pt, value: number, caseId: string | null, zone?: string | null, also?: Pt[]) =>
+  ({
+    storeyId, at: [at.x, at.y], value, ...withCase(caseId), ...(zone ? { zone } : {}),
+    // A moving load: tried where it is clicked and at each offset from there.
+    ...(also && also.length > 0 ? { moving: true, positions: [[at.x, at.y], ...also.map((o) => [at.x + o.x, at.y + o.y])] } : {}),
+  });
+
+/** A moving load's other positions typed as offsets from the clicked point (m): "dx, dy; dx, dy". [] when empty, null when one does not read. */
+export function parseOffsets(text: string): Pt[] | null {
+  const parts = text.split(';').map((p) => p.trim()).filter(Boolean);
+  const o: Pt[] = [];
+  for (const p of parts) {
+    const xy = p.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (xy.length !== 2 || !xy.every(Number.isFinite)) return null;
+    o.push({ x: xy[0], y: xy[1] });
+  }
+  return o;
+}
 
 /** The psi factors typed (three fields): null when all are empty (the table's default), undefined when one does not read. */
 export function psiFrom(t0: string, t1: string, t2: string): Psi | null | undefined {

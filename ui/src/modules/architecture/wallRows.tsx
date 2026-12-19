@@ -6,8 +6,8 @@
  * shapes). What differs from its type has a dot and a reset to the type's value; what differs from its default, a reset to it.
  */
 
-import { useEffect, useState, type ComponentType } from 'react';
-import { ArrowRightLeft, FlipHorizontal2, Mountain } from 'lucide-react';
+import { Fragment, useEffect, useState, type ComponentType } from 'react';
+import { ArrowRightLeft, Brush, FlipHorizontal2, Mountain } from 'lucide-react';
 import { execute, query, useSession } from '../../engine/session';
 import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wallLength } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
@@ -28,6 +28,8 @@ import { batter, CutSelect, FromSelect, LEAN_CUT_TIP, LEAN_FROM_TIP, LEAN_TIP, l
 import { FACE_ALONG_TIP, FaceSelect, LayerSelect, PLUMB_TIP, TAPER_LAYER_TIP, TAPER_TIP, taperValues, WEDGE_TIP } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
 import { FLOOR_TIP, REVERSE_TIP, THICKNESS_TIP, setLength } from './WallLayers';
+import { LayerTextureFields, LAYER_TEXTURE_TIP } from './LayerTextureFields';
+import { hasPartTextureMap, layerKey } from './layerTexture';
 import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcRise, type ReferenceLength } from './wallReferenceLength';
 import { keptReference } from '../../viewport/wallReference';
 import architectureProperties from './props/properties.json';
@@ -92,6 +94,8 @@ function TypeRow({ node, name, d }: PropRowProps) {
 /** The type's layers as a strip (right face → left face) and, under it, the list as the Wall section had it. */
 function BuildUpRow({ node, name, d }: PropRowProps) {
   const { model, layers, usage, total } = useWall(node);
+  // The layer whose texture in 3D is open (GitHub #266, decision 3935), by its key; before the early return, as hooks must be.
+  const [textureOf, setTextureOf] = useState<string | null>(null);
   if (layers.length === 0) return null;
   // Layers are listed from the face right of the drawn direction; a flipped wall lays them from the left one.
   const shown = usage?.negative ? [...layers].reverse() : layers;
@@ -106,13 +110,23 @@ function BuildUpRow({ node, name, d }: PropRowProps) {
       <div className="layers props-buildup">
         <table>
           <tbody>
-            {shown.map((l, i) => (
-              <tr key={i}>
-                <td><span className="swatch" style={{ background: materialColor(model, l.material) }} />{l.name ?? materialName(model, l.material)}{l.core && <span className="chip">core</span>}</td>
-                <td className="num">{lengthText(l.thickness)}</td>
-              </tr>
-            ))}
-            <tr className="total"><td>Total</td><td className="num">{lengthText(total)}</td></tr>
+            {shown.map((l, i) => {
+              const key = layerKey(i, shown.length, !!usage?.negative);
+              return (
+                <Fragment key={i}>
+                  <tr>
+                    <td><span className="swatch" style={{ background: materialColor(model, l.material) }} />{l.name ?? materialName(model, l.material)}{l.core && <span className="chip">core</span>}</td>
+                    <td className="num">{lengthText(l.thickness)}</td>
+                    <td>{node.editable && (
+                      <button type="button" className={`icon mini${hasPartTextureMap(node, key) ? ' on' : ''}`} data-action="layer-texture" data-layer={key} title={LAYER_TEXTURE_TIP}
+                        aria-label="Texture mapping" aria-pressed={textureOf === key} onClick={() => setTextureOf(textureOf === key ? null : key)}><Brush size={11} /></button>
+                    )}</td>
+                  </tr>
+                  {textureOf === key && <tr><td colSpan={3}><LayerTextureFields node={node} ids={sameKind(node)} layerKey={key} /></td></tr>}
+                </Fragment>
+              );
+            })}
+            <tr className="total"><td>Total</td><td className="num">{lengthText(total)}</td><td /></tr>
           </tbody>
         </table>
       </div>

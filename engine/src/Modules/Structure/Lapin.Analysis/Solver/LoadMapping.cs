@@ -283,12 +283,53 @@ public sealed partial class StructuralProblem
 
         var actions = AnalysisModule.Actions(m, rep);
         var selfCase = rep.SelfWeightCase;
+        var zoneByLoad = rep.UserLoads.Where(l => l.Zone != null).ToDictionary(l => l.Entity.Id, l => l.Zone!);
         foreach (var c in rep.Cases)
         {
-            var mc = new MappedCase(new CaseLoads(c.Id)) { Snow = c.ActionSource == "SNOW_S" || c.Category == Categories.Snow };
-            Cases.Add(mc);
-            if (c.Id == selfCase?.Id)
+            var zones = c.Variable ? rep.Zones(c) : [];
+            // A zoned case's sub-cases: the case itself (its whole-case loads, the self weight) and one per zone; else the case alone.
+            var subs = new Dictionary<string, MappedCase>();
+            MappedCase Sub(string subId)
             {
+                if (subs.TryGetValue(subId, out var had)) return had;
+                var made = new MappedCase(new CaseLoads(subId)) { Snow = c.ActionSource == "SNOW_S" || c.Category == Categories.Snow };
+                subs[subId] = made;
+                Cases.Add(made);
+                return made;
+            }
+            MappedCase For(string? zone) => zones.Count == 0 ? Sub(c.Id) : Sub(zone == null ? c.Id : SubCases.Of(c.Id, zone));
+            var own = actions.Where(a => a.CaseId == c.Id).ToList();
+            // A variable case with a moving point load: one sub-case per listed position (caseId:@1, …), each the whole case with
+            // the moving load at that position; the positions are one action's alternatives, never summed.
+            var moving = c.Variable ? own.FirstOrDefault(a => a.Moving && a.Positions.Count > 0) : null;
+            List<MappedCase> targets = moving == null ? [Sub(c.Id)] : moving.Positions.Select((_, i) => Sub(SubCases.OfPosition(c.Id, i))).ToList();
+            if (c.Id == selfCase?.Id)
+                foreach (var mc in targets)
+                    SelfWeightInto(mc);
+            if (moving != null)
+            {
+                for (var i = 0; i < targets.Count; i++)
+                    foreach (var a in own)
+                        Map(targets[i], ReferenceEquals(a, moving) ? a with { Points = [moving.Positions[i]] } : a);
+                continue;
+            }
+            foreach (var a in own)
+                Map(For(a.Derived ? null : zoneByLoad.GetValueOrDefault(a.Id)), a);
+        }
+
+        void Map(MappedCase target, StructuralActionData a)
+        {
+            var source = a.Derived ? a.SourceId ?? a.Id : a.Id;
+            switch (a.Kind)
+            {
+                case "planar" when a.Points.Count >= 3: Planar(target, a, source); break;
+                case "curve" when a.Points.Count >= 2: Curve(target, a, source); break;
+                case "point": PointLoad(target, a, source); break;
+            }
+        }
+
+        void SelfWeightInto(MappedCase mc)
+        {
                 var down = new Vec3(0, 0, -1);
                 var rods = new Dictionary<string, double>();
                 foreach (var (k, q) in selfWeight)
@@ -323,17 +364,6 @@ public sealed partial class StructuralProblem
                         if (_faces.TryGetValue(w, out var faces)) { foreach (var face in faces) mc.Loads.Surface.Add((face.Shell, down * q)); continue; }
                         mc.WallsOwn += VecMath.NewellNormal(w.Nodes.Select(n => n.At).ToList()).Length * q;
                     }
-            }
-            foreach (var a in actions.Where(a => a.CaseId == c.Id))
-            {
-                var source = a.Derived ? a.SourceId ?? a.Id : a.Id;
-                switch (a.Kind)
-                {
-                    case "planar" when a.Points.Count >= 3: Planar(mc, a, source); break;
-                    case "curve" when a.Points.Count >= 2: Curve(mc, a, source); break;
-                    case "point": PointLoad(mc, a, source); break;
-                }
-            }
         }
     }
 

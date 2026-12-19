@@ -10,10 +10,10 @@
 
 import { setPartEditor } from '../../platform/partEditorBridge';
 import { editPartOfType } from './parts/partEditing';
-import { pulldownTool } from '../../shell/pulldown';
+import { pulldownTool, splitTool as splitButton } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
-  Boxes, PackagePlus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
+  Boxes, PackagePlus, PackageCheck, PackageMinus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
   ClipboardList, MousePointer2, MousePointerClick, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
 } from 'lucide-react';
 import type { Grip, LapinModule, PlaceEntry, RefLine, RibbonGroupDef, ToolDef, ToolInput } from '../../platform/module';
@@ -89,6 +89,8 @@ import { PartsDialog } from './parts/PartsDialog';
 import { BimifyDialog } from './BimifyDialog';
 import { PartMemberSection } from './PartMembersSection';
 import { addToPartRequest } from './partMembersModel';
+import { SavePartDialog } from './SavePartDialog';
+import './savePart';
 import { partOf, isPlacedPart, PartFromSketchDialog, PartSection, placeFamilyTool, startPartFromSketch } from './families/FamilyTools';
 
 /** The thickness and height last used, the next command's defaults. */
@@ -910,6 +912,20 @@ const addToPart: ToolDef = {
   },
 };
 
+/**
+ * Save as part (decision 3805, stage U7; Rhino's Block): the selection made in place becomes one placed part. Part from sketch and
+ * Add to part sit under its arrow (their ids stay, and Part from sketch stays on the Draft tab too); Explode part is the way back.
+ */
+const savePartTool: ToolDef = {
+  id: 'studio.savePart', label: 'Save as part', icon: PackageCheck,
+  tooltip: 'Save the selection as one placed part: solids become bodies, closed drafts bodies or cuts, elements members (SAVEPART)', run: () => void startCommand('SAVEPART'),
+};
+const explodePartTool: ToolDef = {
+  id: 'studio.explodePart', label: 'Explode part', icon: PackageMinus,
+  tooltip: 'Break a placed part into plain Studio solids and elements; the part stays in the project (EXPLODEPART)', run: () => void startCommand('EXPLODEPART'),
+};
+const savePartSplit: ToolDef = splitButton('studio.more.savePart', [savePartTool, partFromSketch, addToPart]);
+
 registerSubDEditMode();
 registerEditMode();
 // Other modules open a part in the Parts editor through the platform (the shell's Edit body, decision 3752).
@@ -979,7 +995,7 @@ const studio: LapinModule = {
           // Domes and panelled shells (decision 1138): the configurator, its place tool, and the cells picked on a dome.
           pulldownTool('studio.more.domes', 'Domes', domeTool.icon, [domeTool, placeDome, pickDomeCells])],
       },
-      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, addToPart, editPartTool, finishPartTool], small: [partFromSketch, partListTool, rotateGrainTool,
+      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, savePartSplit, editPartTool, finishPartTool], small: [explodePartTool, partListTool, rotateGrainTool,
         // Panels from the edited part's driving body (decisions 3182, 3183; forum topics 491, 493).
         pulldownTool('studio.more.panels', 'Panels', panelTools[0].icon, panelTools)] },
       // Free solids made BIM (decision 1193; in-app idea #232).
@@ -1005,7 +1021,7 @@ const studio: LapinModule = {
       },
     ],
   }],
-  dialogs: { parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog, bimify: BimifyDialog },
+  dialogs: { savePart: SavePartDialog, parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog, bimify: BimifyDialog },
   legacyTools: legacyFamilyTools,
   propertySections: [
     { id: 'studioFamily', label: 'Part', classes: SOLID_CLASSES, shows: isPlacedPart, component: PartSection },

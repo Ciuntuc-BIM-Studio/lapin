@@ -9840,6 +9840,62 @@ export const scenes = [
     },
   },
   {
+    // Slanted members S2 (decision 3783): a portal's two raking beams drawn on a section with the Beam tool's command (its two clicks
+    // there are the ends in the model), the bar's Reference line and Under the roof, a selected beam's end height grips in the section.
+    id: 'structure-beam-in-section',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const s = await t.storey();
+      for (const x of [0, 8]) await t.cmd('structure.addColumn', { storeyId: s, x, y: 0 });
+      const section = await t.cmd('view.create', { kind: 'section', start: [-1, -2], end: [9, -2], name: 'Section A' });
+      // The section's x runs from its start (x = −1 in the model), its y is the height: the ridge at x = 4, 1.5 m over the columns' tops.
+      const left = (await t.cmd('structure.addBeam', { viewId: section.id, storeyId: s, a: [1, 3], b: [5, 4.5] })).id;
+      await t.cmd('structure.addBeam', { viewId: section.id, storeyId: s, a: [5, 4.5], b: [9, 3] });
+      const beams = (await t.nodes()).filter((n) => n.type === 'IfcBeam');
+      t.expect(beams.length === 2, 'two beams drawn on the section');
+      const l = beams.find((b) => b.id === left);
+      t.expect(Math.abs((l?.props.start?.[0] ?? 9) - 0) < 1e-6 && Math.abs((l?.props.end?.[0] ?? 0) - 4) < 1e-6, `the left beam runs from x 0 to 4 (${l?.props.start} → ${l?.props.end})`);
+      t.expect(Math.abs((l?.props.topOffsetEnd ?? 0) - 1.5) < 1e-6, `its end 1.5 m over its start (${l?.props.topOffsetEnd})`);
+      await t.ui({ view: 'drawing', drawingViewId: section.id, selection: null, selected: [] });
+      await t.wait(2000);
+      await t.fit();
+      // The left beam selected: its end height grips in the section.
+      await select(t, left);
+      await t.wait(1200);
+      await t.shot('structure-beam-in-section', { of: '[data-testid=drawing]', pad: 0 });
+      // The Beam tool's bar: Reference line and Under the roof.
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('structure.beam');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=beam-insertion]').count() === 1, 'the Beam tool offers a Reference line');
+      t.expect(await t.page.locator('[data-testid=beam-under-roof]').count() === 1, 'the Beam tool offers Under the roof');
+      await t.shot('structure-beam-tool-place', { of: '[data-testid=command-line]', pad: 0 });
+      await t.page.keyboard.press('Escape');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
+    // Slanted members S2: beams placed under a roof (addBeam's Under the roof, structure.beamToPlanes), one resting level on its bearing.
+    id: 'structure-beam-under-roof',
+    touches: ['structure', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      await t.cmd('architecture.addRoof', { storeyId: s, points: [[0, 0], [10, 0], [10, 6], [0, 6]] });
+      // Three raking beams from the eave up towards the ridge, under the roof's underside; the middle one's foot cut level.
+      for (const x of [3, 5, 7]) await t.cmd('structure.addBeam', { storeyId: s, x1: x, y1: 0.6, x2: x, y2: 2.6, under: 'roof', ...(x === 5 ? { startCut: 'level' } : {}) });
+      const beams = (await t.nodes()).filter((n) => n.type === 'IfcBeam');
+      t.expect(beams.length === 3 && beams.every((b) => typeof b.props.topOffsetEnd === 'number' && b.props.topOffsetEnd > b.props.topOffset), 'three beams rising under the roof');
+      t.expect(beams.some((b) => b.props.startCut === 'level'), 'one with a level start');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -1.9, pitch: 0.35, distance: 9, target: { x: 5, y: 1.8, z: 3.6 } }, false));
+      await t.wait(1500);
+      await t.shot('structure-beam-under-roof', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     id: 'structure',
     async run(t) {
       await t.fresh();
@@ -10093,11 +10149,24 @@ export const scenes = [
       await t.until(async () => (await dialog.locator('tbody tr').count()) >= 5, 'the standard cases are listed');
       await t.wait(400);
       await t.shot('loads-cases', { of: '.dialog', pad: 0 });
+      // Pattern loading (EN 1992-1-1 5.1.3): Q-A's zones typed in its row, kept on leaving the field; the arrangements' picker beside them.
+      const before = await t.call('doc.query', { name: 'analysis.loads', args: {} });
+      const qaAt = before.cases.findIndex((c) => c.code === 'Q-A');
+      t.expect(qaAt >= 0, 'Q-A is among the standard cases');
+      const zonesField = dialog.locator('[data-testid=case-zones]').nth(qaAt);
+      await zonesField.fill('L, R');
+      await zonesField.press('Tab');
+      await t.until(async () => ((await t.call('doc.query', { name: 'analysis.loads', args: {} })).cases.find((c) => c.code === 'Q-A')?.zoneGroup ?? []).join(',') === 'L,R', 'Q-A takes the zones L and R');
+      t.expect(await dialog.locator('[data-testid=case-zone-patterns]').count() === 1, 'the zones offer their arrangements');
+      await t.wait(400);
+      await t.shot('loads-zones', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
-      // The Area load tool: a click at each corner of the room, Enter to finish; the value and the case in the command line's bar.
+      // The Area load tool: a click at each corner of the room, Enter to finish; the value, the case and (Q-A being zoned) its zone in the command line's bar.
       await t.tool('analysis.areaLoad');
       t.expect(await t.page.locator('[data-testid=load-value]').count() === 1, 'the Area load tool offers its value');
       await t.page.locator('[data-testid=load-value]').fill('2.5');
+      await t.page.locator('[data-testid=load-case]').selectOption(before.cases[qaAt].id);
+      await t.until(async () => (await t.page.locator('[data-testid=load-zone]').count()) === 1, 'a zoned case offers its zone in the bar');
       await t.ui({ keyPlan: false });
       await t.fit();
       await t.wait(400);
@@ -10109,6 +10178,11 @@ export const scenes = [
       t.expect(qa && qa.userLoads === 1, `one area load in Q-A (${qa?.userLoads})`);
       await t.keys('Escape', 'Escape');
       await t.shot('loads-plan', { of: '[data-testid=plan]', pad: 0 });
+      // A point load can be moving: its other positions typed as offsets in the bar (a case without zones).
+      await t.tool('analysis.pointLoad');
+      await t.page.locator('[data-testid=load-case]').selectOption('');
+      await t.until(async () => (await t.page.locator('[data-testid=load-moving]').count()) === 1, 'the Point load tool offers a moving load\'s positions');
+      await t.keys('Escape', 'Escape');
       // A room's imposed-load category: from its function unless set; the bedroom's chosen.
       await select(t, rooms[1].id);
       await t.wait(500);
@@ -10313,6 +10387,67 @@ export const scenes = [
       await t.wait(500);
       await t.shot('analysis-mechanism', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
+    },
+  },
+  {
+    // A one-way ribbed floor (docs/plan-fem.md §12.3, issue #120): the slab's rib values in its design properties, and the rib checks they bring in place of the solid slab's.
+    id: 'analysis-ribbed',
+    touches: ['core', 'architecture', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const slabType = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const mat = (await t.nodes()).find((n) => n.name === concrete && n.type === 'IfcMaterial');
+      if (mat) await t.cmd('material.setData', { id: mat.id, params: [{ pset: 'Pset_MaterialCommon', name: 'MassDensity', value: 2500 }] });
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (const [x, y] of corners) await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col });
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: beam }); }
+      const slab = (await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slabType })).id;
+      for (const [x, y] of corners) await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
+      await t.wait(600);
+      await t.button('Structure', { exact: true });
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
+      await t.ui({ dialog: null });
+      // 500 mm apart, 100 mm wide ribs under a 50 mm flange, along x: the slab is checked as its ribs.
+      await t.cmd('analysis.setDesign', { ids: [slab], ribSpacing: 0.5, ribWidth: 0.1, ribFlange: 0.05, ribAngle: 0 });
+      // A design value makes the results stale: run again, as the properties say.
+      await t.tool('analysis.run');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the analysis runs again');
+      await t.ui({ dialog: null });
+      const shown = await t.call('doc.query', { name: 'analysis.check', args: { id: slab } });
+      const keys = shown.surfaces[0].checks.map((c) => c.key);
+      t.expect(['concrete.ribConditions', 'concrete.ribBars', 'concrete.ribShear', 'concrete.ribDeflection'].every((k) => keys.includes(k)), `the slab is checked as its ribs (${keys.join(', ')})`);
+      t.expect(!keys.includes('concrete.slabShear'), 'the solid slab\'s shear check is not also made');
+      await select(t, slab);
+      await propsTab(t, 'data');
+      await t.until(async () => (await t.page.locator('[data-testid=element-check-lines] tbody tr').count()) >= 4, 'the slab lists the rib checks in its properties');
+      await t.until(async () => (await t.page.locator('[data-testid=rib-values]').count()) > 0, 'the slab\'s properties have the Ribbed slab section');
+      t.expect(await t.page.locator('[data-testid=design-own-ribSpacing]').inputValue() === '0.5', 'the rib spacing is the value stated');
+      // A ribbed floor does not check the crack width: its row stays in the list, as not verified.
+      const rows = shown.surfaces[0].checks;
+      t.expect(rows.some((c) => c.key === 'concrete.crack' && c.done === false), 'the crack width is a row that is not verified');
+      // The checks' table needs more than the panel's usual width for its Combination column: widened, as a user would drag its edge.
+      const propsWidth = (width) => t.page.evaluate(async (w) => {
+        const m = await import('/src/app/panels.ts');
+        const was = m.usePanels.getState().propsWidth;
+        if (w) m.setPanelWidth('props', w);
+        return was;
+      }, width);
+      const was = await propsWidth(520);
+      try {
+        await t.until(() => t.page.locator('[data-testid=element-check-lines]').evaluate((e) => e.getBoundingClientRect().right <= e.closest('aside').getBoundingClientRect().right), 'the checks\' table lies inside the panel, its Combination column whole');
+        await tallShot(t, 'analysis-ribbed', '[data-group=analysisChecks]');
+      } finally {
+        await propsWidth(was);
+      }
     },
   },
   {
@@ -10583,6 +10718,14 @@ export const scenes = [
       await propsTab(t, 'data');
       t.expect(await t.page.locator('[data-testid=support-section]').count() === 1, 'a footing has its Analysis support in its properties');
       await tallShot(t, 'analysis-support', '[data-testid=support-section]', { height: 1500, pad: 8 });
+      // A node support placed on the footing's node: its preset, its six freedoms and what it overrides.
+      const placed = await t.cmd('analysis.placeSupport', { at: [0, 0, 0], preset: 'pinned' });
+      await t.wait(500);
+      await select(t, placed.id);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      t.expect(await t.page.locator('[data-testid=node-support-section]').count() === 1, 'a placed node support has its properties');
+      await tallShot(t, 'analysis-node-support', '[data-testid=node-support-section]', { height: 1200, pad: 8 });
       // A bar's direction.
       await select(t, beams[0]);
       await t.wait(600);
@@ -12678,7 +12821,7 @@ export const scenes = [
       // View → Display quality (decision 203): the project's, Balanced chosen until it is changed.
       await t.tool('view.displayQuality');
       // Its Precision went to Display precision, the project's (T3 step 4b, decision 2633): a note and a button in its place.
-      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 3, 'a rendering, the resolution and the effects while moving chosen');
+      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 4, 'a rendering, the resolution, the effects while moving and the memory chosen');
       t.expect(await t.page.locator('[data-testid=precision-moved]').count() === 1, 'Precision said to be the project\'s, with a button to it');
       // Resolution while moving (decision 1229): Automatic until it is changed, kept on this computer.
       t.expect(await t.page.locator('[data-testid=dynamic-resolution] input[type=radio]').first().isChecked(), 'the resolution while moving Automatic');
@@ -25739,6 +25882,64 @@ export const scenes = [
       await select(t, heldWall);
       await t.wait(900);
       t.expect(await page.locator('[data-section=part-member]').count() === 1, 'the wall\'s Properties name the part that holds it');
+    },
+  },
+  {
+    // Save as part and Explode part (docs/plan-unified-modelling.md §4.6, stage U7): a bracket modelled in place (a plate, an upright, a
+    // cylinder subtracted from the plate, a hole drafted on a plane of its own) is selected, SAVEPART asks its origin (Enter: the lowest
+    // corner) and the dialog its name; one placed part stands where they were; EXPLODEPART gives the solids back.
+    id: 'save-as-part',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page } = t;
+      // The view's own Fit button (Enter on an idle command line would repeat the last command).
+      // The notice and the command line's history are said in English here (the scene runs in English, the picture is taken in the language): cleared before a picture.
+      const quiet = () => page.evaluate(async () => { (await import('/src/viewport/cad/session.ts')).useCad.setState({ history: [] }); (await import('/src/app/store.ts')).useUi.setState({ notice: null }); });
+      const fit3d = async () => { await page.locator('[data-testid=view-fit]').first().evaluate((el) => el.click()); await t.wait(600); };
+      await t.fresh();
+      const storey = await t.storey();
+      const plane = (await t.cmd('view.create', { kind: 'plane', points: [[0, 0, 0], [1, 0, 0], [0, 1, 0]] })).id;
+      const rect = (x0, y0, x1, y1) => ({ type: 'polyline', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true });
+      const draw = async (view, shape, role) => (await t.cmd('drafting.draw', { viewId: view, shape, ...(role ? { role } : {}) })).ids[0];
+      const plate = (await t.cmd('studio.extrude', { profileId: await draw(plane, rect(0, 0, 1.2, 0.8)), depth: 0.1 })).id;
+      const upright = (await t.cmd('studio.extrude', { profileId: await draw(plane, rect(0, 0, 0.15, 0.8)), depth: 0.7, offset: 0.1 })).id;
+      const bore = (await t.cmd('studio.primitive', { shape: 'cylinder', at: [0.9, 0.4, -0.05], radius: 0.07, height: 0.2, storeyId: storey })).id;
+      await t.cmd('studio.boolean', { target: plate, tools: [bore], op: 'subtract' });
+      // A 0.2 × 0.2 hole drafted on a plane of its own: it will be a cut of the part.
+      const hole = await draw((await t.cmd('view.create', { kind: 'plane', points: [[0, 0, 0], [1, 0, 0], [0, 1, 0]] })).id, rect(0.4, 0.3, 0.6, 0.5), 'hole');
+      const ids = [plate, upright, bore, hole];
+      await t.ui({ view: '3d', keyPlan: false, refPlanes: false, selected: ids, selection: hole });
+      await t.wait(1500);
+      await fit3d();
+      await t.button('Studio', { exact: true });
+      await t.wait(400);
+      // Save as part, from its ribbon button (a split button: Part from sketch and Add to part under its arrow), asks the origin.
+      await t.tool('studio.savePart');
+      await t.wait(600);
+      await t.keys('Enter');
+      const dlg = page.locator('[data-dialog=save-part]');
+      await dlg.waitFor({ timeout: 10_000 });
+      await t.until(async () => (await dlg.locator('[data-item]').count()) >= 4, 'the dialog lists what is selected');
+      t.expect(await dlg.locator('[data-item][data-as=cut]').count() >= 1 && await dlg.locator('[data-item][data-as=body]').count() >= 2, 'the plate and upright become bodies, the bore and the hole cuts');
+      await dlg.locator('[data-field=sp-name]').fill('Bracket');
+      await t.wait(300);
+      await t.shot('save-as-part-dialog', { of: '[data-dialog=save-part]', pad: 0 });
+      await dlg.locator('[data-field=sp-go]').click();
+      await t.until(async () => (await t.nodes()).some((n) => n.props.operation === 'part'), 'one placed part stands in the model');
+      const placed = (await t.nodes()).filter((n) => n.props.operation === 'part');
+      t.expect(placed.length === 1 && placed[0].id === plate, `one placed part, with the plate's GlobalId (found ${placed.map((n) => n.id).join(', ')})`);
+      t.expect((await t.nodes()).every((n) => n.id === plate || ![upright, bore, hole].includes(n.id)), 'the other originals are gone');
+      await t.wait(1500);
+      await fit3d();
+      await quiet();
+      await t.shot('save-as-part-3d', { of: '[data-testid=view3d]', pad: 0 });
+      // The way back: Explode part gives the solids again.
+      await t.tool('studio.explodePart');
+      await t.until(async () => !(await t.nodes()).some((n) => n.props.operation === 'part') && (await t.nodes()).filter((n) => typeof n.props.operation === 'string' && n.props.operation !== 'part').length >= 3, 'the part is plain solids again');
+      await t.wait(1500);
+      await fit3d();
+      await quiet();
+      await t.shot('save-as-part-exploded', { of: '[data-testid=view3d]', pad: 0 });
     },
   },
   {

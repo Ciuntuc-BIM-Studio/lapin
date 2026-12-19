@@ -472,6 +472,42 @@
    ]
   },
   {
+   "command": "SAVEPART",
+   "label": "Save as part",
+   "autocad": [
+    "SAVEPART"
+   ],
+   "rhino": [
+    "Block"
+   ],
+   "where": "the 3D view and plans: Studio solids, closed drafts and elements made one placed part",
+   "prompts": [
+    "Select the solids, closed drafts or elements first",
+    "Specify the part's origin <lowest corner>: click a point, or Enter for the lowest corner",
+    "The dialog asks the name, the IFC class and whether to keep the originals"
+   ],
+   "engine": [
+    "studio.partFromSelection"
+   ]
+  },
+  {
+   "command": "EXPLODEPART",
+   "label": "Explode part",
+   "autocad": [
+    "EXPLODEPART"
+   ],
+   "rhino": [
+    "ExplodeBlock"
+   ],
+   "where": "the 3D view and plans: a placed part back into plain Studio solids and elements (EXPLODE does the same when only placed parts are selected)",
+   "prompts": [
+    "Select the placed parts to explode first"
+   ],
+   "engine": [
+    "studio.explodePart"
+   ]
+  },
+  {
    "command": "EXTRUDE",
    "label": "Extrude",
    "autocad": [

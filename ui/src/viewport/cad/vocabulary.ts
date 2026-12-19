@@ -56,6 +56,12 @@ export const TOOL_ALIASES: Record<string, string> = Object.fromEntries(
  */
 export const solidBoolean: { run: ((op: 'union' | 'subtract' | 'intersect') => boolean) | null } = { run: null };
 
+/**
+ * EXPLODE on placed parts (stage U7: "EXPLODEPART is Explode on a placed part"): EXPLODE works on drafted shapes, and when the
+ * selection is only placed parts Studio answers it with `studio.explodePart`. Studio sets it; it returns true when it took them.
+ */
+export const explodePlacedParts: { run: ((ids: readonly string[]) => boolean) | null } = { run: null };
+
 /** Lines HELP writes for a word (a command's name, an alias, or a Rhino word), or null when the word is unknown. */
 export function helpLines(word: string, names: readonly string[] | undefined): string[] | null {
   const e = entryOfWord(word) ?? (names ? entryOfCommand(names) : undefined);

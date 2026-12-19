@@ -7,6 +7,7 @@ import { formatValue, pickChoices, pickValue, QUANTITIES, type Quantity } from '
 import { ShellPicker } from './ShellContours';
 import { setColour, useChecks } from './useChecks';
 import { UtilisationLegend } from './Utilisation3D';
+import { useSupportView } from './nodeSupports';
 
 const SHORT: Record<Quantity, string> = { N: 'N', Vy: 'Vy', Vz: 'Vz', T: 'T', My: 'My', Mz: 'Mz', deformed: 'Deformed' };
 const TITLE: Record<Quantity, string> = {
@@ -18,6 +19,7 @@ export function AnalysisCard() {
   const view = useUi((s) => s.view);
   const { run, show, stale, pick, quantity, mult, reactions, diagram, running, seismic } = useResults();
   const colour = useChecks((s) => s.colour);
+  const supportShow = useSupportView((s) => s.show);
   if (!run || !show || view === 'sheet' || view === 'schedule') return null;
   const choices = pickChoices(run, seismic);
   const groups = ['Load cases', 'Combinations', 'Envelopes'] as const;
@@ -57,6 +59,7 @@ export function AnalysisCard() {
           </label>
           <UtilisationLegend />
           <label className="row small"><input type="checkbox" checked={reactions} onChange={(e) => setReactions(e.target.checked)} />Reactions</label>
+          <label className="row small" data-i18n-ctx="support" title="Show the placed and derived supports on the views"><input type="checkbox" data-testid="analysis-supports-show" checked={supportShow} onChange={(e) => useSupportView.setState({ show: e.target.checked })} />Supports</label>
           {diagram && <p className="muted small">Largest value <span data-no-i18n>{formatValue(diagram.max * (diagram.unit === 'm' ? 1000 : 1))} {diagram.unit === 'm' ? 'mm' : diagram.unit}</span></p>}
           <div className="row">
             <button type="button" className="btn mini" onClick={() => useUi.setState({ dialog: 'analysisResults' })}>Results…</button>

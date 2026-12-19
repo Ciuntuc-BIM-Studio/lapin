@@ -20,6 +20,18 @@ A case has a **Code**, a **Name**, a **Type** (Permanent, Variable or Accidental
 
 **Add missing cases** makes one imposed-load case for each category the rooms use that has none.
 
+### Pattern loading: zones
+
+A variable action on a continuous beam or slab gives its largest span moments when some spans are loaded and others not. To have Lapin try those arrangements, give the case **Zones** in its row: the zones' names separated by commas, in the order of the spans (for example `L, C, R`; letters, digits, `_` or `-`, eight at most).
+
+![The zones of Q-A and their arrangements in the Cases tab](shots/loads-zones.webp)
+
+Then, while a load tool is on, the bar offers a **Zone** beside the case: choose the span the load lies in, or **Whole case** for a load that is always on.
+
+Where the case leads an ultimate combination, Lapin makes one combination for each arrangement, as EN 1992-1-1 5.1.3 recommends: all zones loaded (it keeps the case's own combination, so switching it off still means the fully loaded one), alternate zones loaded, and each two adjacent zones loaded; the permanent actions stay at γG on every span. With three zones that is five combinations. Choose **All arrangements** beside the zones for every one of them (7 for three zones, 255 for eight): each is solved again under second order or with compression-only supports, so the run grows with them. The notes say which arrangements were made and how many.
+
+Everywhere else the case loads **all its zones**: as an accompanying action, in 6.10a, in the characteristic, frequent and quasi-permanent combinations, in a combination of your own, in the rules' listed combinations and in ASCE 7's. A zone with no load is left out. In the IFC file each zone is a load case of its own (its code `Q-A:L`), so each arrangement's combination names the zones it loads.
+
 ## Placing loads
 
 - **Area load**: click the corners, then press <kbd>Enter</kbd>.
@@ -27,6 +39,8 @@ A case has a **Code**, a **Name**, a **Type** (Permanent, Variable or Accidental
 - **Point load**: click where it acts.
 
 While a tool is on, the command line's bar offers the load's **value** and the **load case** it goes in (by default **Imposed load (Q-A)**). The load goes on the active level.
+
+**A moving load.** A point load that can stand in several places (a vehicle's wheel, a hoist, a heavy machine) is tried at each of them. With **Point load**, type its other positions in **Moving, also at** as offsets in metres from the point you click: `dx, dy` pairs separated by `;` (for example `3, 0; 6, 0` tries it where you click, 3 m and 6 m further along x). Leave it empty for a fixed load. A case holds one moving load, at most 24 positions, and no zones. The positions are alternatives, never added: where the case leads a combination, each position is a combination of its own (`uls/…:@1`, `:@2`, …), as an accompanying action each combination takes one position, a combination of your own or an ASCE 7 one is made once per position, and the case's results are the envelope of its positions. In the IFC file each position is a load case of its own, the load marked as moving with all its positions.
 
 ![An area load of 2.5 kN/m² drawn in the living room](shots/loads-plan.webp)
 

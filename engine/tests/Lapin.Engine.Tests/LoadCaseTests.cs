@@ -215,4 +215,41 @@ public class LoadCaseTests
         Assert.Equal(["occupancy"], qf["derives"]!.AsArray().Select(x => (string)x!));
         Assert.Empty(f.Run("analysis.addMissingCases", [])!["ids"]!.AsArray());
     }
+
+    [Fact]
+    public void A_zones_name_and_a_loads_zone_are_checked()
+    {
+        var f = F();
+        f.Run("analysis.defaultCases", []);
+        var q = IdOf(f, "Q-A");
+        // A zone's name is letters, digits, _ or -, at most 16 characters, each named once.
+        Assert.Throws<CommandException>(() => f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "L") }));
+        Assert.Throws<CommandException>(() => f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("a b") }));
+        Assert.Throws<CommandException>(() => f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("this-zone-name-is-way-too-long") }));
+        // A case without a zone group takes no zone on its loads; a zone not in the group is refused.
+        Assert.Throws<CommandException>(() => f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1, 1), ["value"] = 1, ["caseId"] = q, ["zone"] = "L" }));
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "C", "R") });
+        Assert.Throws<CommandException>(() => f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1, 1), ["value"] = 1, ["caseId"] = q, ["zone"] = "X" }));
+        // A valid zone is accepted and the load carries it.
+        var p = (string)f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1, 1), ["value"] = 1, ["caseId"] = q, ["zone"] = "L" })!["id"]!;
+        Assert.Equal("L", f.Model.Get(p)!.Str("zone"));
+        // Changing the group so a load's zone is stranded is refused.
+        Assert.Throws<CommandException>(() => f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("C", "R") }));
+    }
+
+    [Fact]
+    public void A_loads_zone_is_an_editable_field_set_and_cleared_by_element_update()
+    {
+        var f = F();
+        f.Run("analysis.defaultCases", []);
+        var q = IdOf(f, "Q-A");
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "R") });
+        var p = (string)f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1, 1), ["value"] = 1, ["caseId"] = q })!["id"]!;
+        // The zone is an editable field: assigned afterwards, cleared again, and a zone not in the group refused.
+        f.Run("element.update", new JsonObject { ["id"] = p, ["attrs"] = new JsonObject { ["zone"] = "L" } });
+        Assert.Equal("L", f.Model.Get(p)!.Str("zone"));
+        f.Run("element.update", new JsonObject { ["id"] = p, ["attrs"] = new JsonObject { ["zone"] = null } });
+        Assert.Null(f.Model.Get(p)!.Str("zone"));
+        Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = p, ["attrs"] = new JsonObject { ["zone"] = "X" } }));
+    }
 }

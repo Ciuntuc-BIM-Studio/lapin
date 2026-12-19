@@ -25,6 +25,8 @@ public sealed class StructureModule : ILapinModule
         r.Class(new(IfcClass.ColumnType, "Column type", [new("height", "Height", "length", Min: 0.01)], "#a8a8a8", Kind: "type"));
         // A sloped beam (decision 3778): its end's own top offset (blank: level) and the line of the section the heights give.
         r.Class(new(IfcClass.Beam, "Beam", [new("topOffset", "Top offset", "length"), new(Beams.TopEndKey, "Top offset (end)", "length"), new(Beams.InsertionKey, "Reference line", "choice", Choices: Beams.Insertions),
+            // Its free ends' cuts on a slope (decision 3780, S2): plumb (blank), square to its axis, or level.
+            new(Beams.StartCutKey, "Start cut", "choice", Choices: Beams.EndCuts), new(Beams.EndCutKey, "End cut", "choice", Choices: Beams.EndCuts),
             new(PathCurve.Key, "Arc rise", "length"), priority], "#a8a8a8"));
         r.Class(new(IfcClass.BeamType, "Beam type", [], "#a8a8a8", Kind: "type"));
         r.Class(new(IfcClass.Footing, "Footing", [new("offset", "Offset from level", "length"), new("rotation", "Rotation", "angle"), new(PathCurve.Key, "Arc rise (strip)", "length"), priority], "#a8a8a8"));
@@ -180,6 +182,19 @@ public sealed class StructureModule : ILapinModule
         r.Command("addBeam", "Beam", (ctx, a) =>
         {
             var storey = Place.Storey(ctx, a);
+            // catalogue viewId: a section, an elevation or a reference plane the two points a and b ([x, y] of its drawing) are clicked on, in place of x1..y2: their heights become z1, z2 and the storey the one holding the lower end.
+            if ((string?)a["viewId"] is { } viewId && a["a"] is JsonArray && a["b"] is JsonArray)
+            {
+                var view = Views.Find(ctx.Model, viewId) ?? throw new CommandException("There is no such view.");
+                var (vs, ve, vz1, vz2) = BeamPlacing.FromView(ctx.Query, view, Args.Point(a["a"], "the beam's start"), Args.Point(a["b"], "the beam's end"));
+                a = (JsonObject)a.DeepClone();
+                (a["x1"], a["y1"], a["x2"], a["y2"]) = (vs.X, vs.Y, ve.X, ve.Y);
+                if (vz1 is { } h1 && vz2 is { } h2)
+                {
+                    (a["z1"], a["z2"]) = (h1, h2);
+                    storey = BeamPlacing.StoreyFor(ctx.Model, h1, h2, (string?)a["storeyId"] is { } sid ? ctx.Model.Get(sid) : null);
+                }
+            }
             var (s, e) = (Place.P(a, "x1", "y1"), Place.P(a, "x2", "y2"));
             if ((e - s).Length < 1e-3) throw new CommandException("A beam needs two different points.");
             var type = Place.TypeFor(ctx, a, IfcClass.BeamType, () => Beams.DefaultType(ctx));
@@ -196,6 +211,10 @@ public sealed class StructureModule : ILapinModule
             if (end is { } te && Math.Abs(te - (Json.Number(attrs["topOffset"]) ?? 0)) > 1e-9) attrs[Beams.TopEndKey] = te;
             if ((string?)a["insertion"] is { } ins && ins != "top")
                 attrs[Beams.InsertionKey] = Beams.Insertions.Contains(ins) ? ins : throw new CommandException("A beam's reference line is its top, center or bottom.");
+            // catalogue startCut: how a sloped beam's free start is cut: "plumb" (default), "square" (to its axis) or "level".
+            // catalogue endCut: the same at its end.
+            if (BeamPlacing.Cut(a["startCut"]) is { } sc) attrs[Beams.StartCutKey] = sc;
+            if (BeamPlacing.Cut(a["endCut"]) is { } ec) attrs[Beams.EndCutKey] = ec;
             var b = new Entity(ctx.NewId(), IfcClass.Beam, type.Name, attrs, "BEAM");
             if (Args.Rise(a, s, e) is var rise && rise != 0)
             {
@@ -205,8 +224,45 @@ public sealed class StructureModule : ILapinModule
             ctx.Add(b);
             Spatial.Contain(ctx, storey.Id, b.Id);
             ctx.Relate(IfcClass.RelDefinesByType, type.Id, b.Id);
+            // catalogue under: "roof" (the lowest roof over both ends) or an element's id (a roof, a slab, a beam): both tops set under its underside, once (in place of the heights).
+            // catalogue underOffset: how far under the target's underside the beam's top stands (metres; 0 by default).
+            if ((string?)a["under"] is { Length: > 0 } under)
+            {
+                var placed = ctx.Model.Get(b.Id)!;
+                var (t1, t2, _) = BeamPlacing.Under(ctx.Model, ctx.Services, placed, storey, under == "roof" ? null : under, Json.Number(a["underOffset"]) ?? 0);
+                var fitted = placed.CloneAttrs();
+                fitted["topOffset"] = t1;
+                if (Math.Abs(t2 - t1) > 1e-9) fitted[Beams.TopEndKey] = t2; else fitted.Remove(Beams.TopEndKey);
+                ctx.Replace(placed.With(attrs: fitted));
+            }
             Joins.Auto(ctx, Paths(ctx), b.Id, Style(a["joinStyle"]));
             return new JsonObject { ["id"] = b.Id };
+        });
+
+        // A beam's two tops set under a target once (decision 3783, S2; docs/plan-slanted-members.md §5): a roof's underside, a slab's
+        // soffit, another beam's bottom, at each of its drawn ends, less an offset. Several beams, one step; it does not follow the
+        // target afterwards (a live attachment is S7).
+        r.Command("beamToPlanes", "Beam under a roof", (ctx, a) =>
+        {
+            // catalogue targetId: the roof, slab or beam to set the beams under; left out: the lowest roof over both ends of each.
+            // catalogue offset: how far under the target's underside each beam's top stands (metres; 0 by default).
+            var ids = Args.Ids(a);
+            if (ids.Count == 0) throw new CommandException("Select the beams to set under a roof.");
+            var target = (string?)a["targetId"] is { Length: > 0 } t ? t : null;
+            var offset = Json.Number(a["offset"]) ?? 0;
+            var names = new HashSet<string>();
+            foreach (var id in ids)
+            {
+                var e = ctx.Model.Get(id) is { Class: IfcClass.Beam } x ? x : throw new CommandException("Only beams are set under a roof.");
+                var storey = Spatial.StoreyOf(ctx.Model, e.Id) ?? throw new CommandException($"„{e.Name}” is on no storey.");
+                var (t1, t2, under) = BeamPlacing.Under(ctx.Model, ctx.Services, e, storey, target, offset);
+                names.Add(under.Name);
+                var attrs = e.CloneAttrs();
+                attrs["topOffset"] = t1;
+                if (Math.Abs(t2 - t1) > 1e-9) attrs[Beams.TopEndKey] = t2; else attrs.Remove(Beams.TopEndKey);
+                ctx.Replace(e.With(attrs: attrs));
+            }
+            return new JsonObject { ["under"] = new JsonArray([.. names.Select(n => (JsonNode)n)]) };
         });
 
         // A sloped beam's slope (decision 3783): rise over run (positive rising from start to end), the end's top worked out for each

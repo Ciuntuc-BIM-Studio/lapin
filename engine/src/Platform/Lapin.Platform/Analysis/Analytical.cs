@@ -77,7 +77,19 @@ public sealed record AnalyticalShell(
     /// (docs/plan-fem.md §11.10). <see cref="LoadBearing"/> is false for it.
     /// </summary>
     public bool Unsaid { get; init; }
+    /// <summary>
+    /// A slab built as ribs under a flange (a joist-and-block floor): the numbers its rib checks need (EN 1992-1-1 5.3.1(6)), which the
+    /// owner's own design values on the slab win over one at a time. The slab's weight and stiffness are still its solid core's.
+    /// </summary>
+    public AnalyticalRibs? Ribs { get; init; }
 }
+
+/// <summary>
+/// The ribs of a one-way ribbed slab: their <see cref="Spacing"/> axis to axis, the <see cref="Width"/> of one between the chords,
+/// the <see cref="Flange"/> over them, <see cref="Angle"/> (degrees from +x, 0 to 180) the way they run, and whether
+/// <see cref="PermanentBlocks"/> stay between them.
+/// </summary>
+public sealed record AnalyticalRibs(double Spacing, double Width, double Flange, double Angle, bool PermanentBlocks);
 
 /// <summary>An opening in a wall: its centre on the wall's axis in plan, the axis' direction there, half its width, its bottom and top (absolute).</summary>
 public sealed record AnalyticalOpening(string Id, Vec2 Centre, Vec2 Dir, double HalfWidth, double Bottom, double Top);

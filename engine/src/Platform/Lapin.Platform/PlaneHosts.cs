@@ -56,7 +56,7 @@ public static class PlaneHosts
         public JsonArray ToJson()
         {
             static double R(double v) => Math.Round(v, 9);
-            return new(R(O.X), R(O.Y), R(O.Z), R(X.X), R(X.Y), R(X.Z), R(N.X), R(N.Y), R(N.Z));
+            return new JsonArray(R(O.X), R(O.Y), R(O.Z), R(X.X), R(X.Y), R(X.Z), R(N.X), R(N.Y), R(N.Z));
         }
 
         public static Frame? From(JsonNode? n)

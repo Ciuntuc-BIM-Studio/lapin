@@ -236,11 +236,13 @@ public sealed partial class StructuralProblem
         // A shell wall's foot: its footing's support all along it; where nothing is under it, a line support.
         var slabNodes = _faces.Where(x => x.Key.Source.Kind == "slab").SelectMany(x => x.Value).SelectMany(f => p.Shells[f.Shell].Nodes).ToHashSet();
         var standing = new HashSet<string>();
+        var placedNodes = Model.Nodes.Where(n => n.Placed != null).Select(n => NodeIndex[n]).ToHashSet();
         foreach (var g in _faces.Keys.Where(s => s.Source.Kind == "wall").GroupBy(s => s.Source.SourceId))
         {
             var z0 = g.Min(s => s.Nodes.Min(n => n.At.Z));
             var feet = g.SelectMany(s => s.Nodes).Where(n => n.At.Z <= z0 + AnalyticalModel.Tolerance).Select(n => NodeIndex[n]).Distinct().ToList();
-            var spec = feet.Select(n => p.Held[n]).FirstOrDefault(h => h != null);
+            // A placed support applies at its node only: its own states are not the line hold copied to the wall's other nodes.
+            var spec = feet.Where(x => !placedNodes.Contains(x)).Select(n => p.Held[n]).FirstOrDefault(h => h != null);
             var along = new HashSet<int>(feet);
             foreach (var s in g)
             {

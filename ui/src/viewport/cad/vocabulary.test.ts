@@ -81,6 +81,22 @@ describe('the typed vocabulary', () => {
     is('BooleanUnion', 'UNION'); is('BooleanDifference', 'SUBTRACT'); is('BooleanIntersection', 'INTERSECT');
   });
 
+  it('starts Save as part by SAVEPART or Rhino\'s Block, and Explode part by EXPLODEPART or ExplodeBlock, leaving EXPLODE and X as they were (stage U7)', () => {
+    const is = (word: string, command: string) => expect(findCommand(word)?.names[0], word).toBe(command);
+    is('SAVEPART', 'SAVEPART'); is('Block', 'SAVEPART'); is('block', 'SAVEPART'); is(' BLOCK ', 'SAVEPART');
+    is('EXPLODEPART', 'EXPLODEPART'); is('ExplodeBlock', 'EXPLODEPART'); is('explodeblock', 'EXPLODEPART');
+    // The older meanings are untouched: EXPLODE keeps X (drafts), and no command already carries BLOCK or ExplodeBlock as a word.
+    const declared = declaredNames();
+    expect(declared.find((n) => n[0] === 'EXPLODE')).toEqual(['EXPLODE', 'X']);
+    expect(declared.filter((n) => n.includes('BLOCK') || n.includes('EXPLODEBLOCK')).map((n) => n[0])).toEqual([]);
+    is('Explode', 'EXPLODE');
+    expect(entryOfWord('Block')?.engine).toEqual(['studio.partFromSelection']);
+    expect(entryOfWord('ExplodeBlock')?.engine).toEqual(['studio.explodePart']);
+    // The words clash with no AutoCAD word of another command, and no ribbon shortcut is one of them.
+    const shortcuts = declaredShortcuts();
+    for (const w of ['BLOCK', 'EXPLODEBLOCK', 'SAVEPART', 'EXPLODEPART']) expect(shortcuts.includes(w), w).toBe(false);
+  }, 30_000);
+
   it('gives Push/Pull a word of its own, answered by its ribbon tool', () => {
     expect(TOOL_ALIASES.PUSHPULL).toBe('studio.pushPull');
     expect(TOOL_WORDS.PUSHPULL).toBe('studio.pushPull');

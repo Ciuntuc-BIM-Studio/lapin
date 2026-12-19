@@ -69,8 +69,8 @@ function ModeOption({ id, extra = [] }: { id: string; extra?: readonly DrawMetho
 }
 
 interface ChainSpec extends Omit<ToolDef, 'gesture' | 'complete' | 'options' | 'mode'> {
-  /** The straight piece, from a to b. */
-  line: (a: Vec2, b: Vec2, ctx: ToolContext) => Promise<void> | void;
+  /** The straight piece, from a to b; `input`: the gesture's whole input (its points' heights in 3D, a beam's ends there). */
+  line: (a: Vec2, b: Vec2, ctx: ToolContext, input?: ToolInput) => Promise<void> | void;
   /** The arc, from a to b through p. */
   arc: (a: Vec2, b: Vec2, p: Vec2, ctx: ToolContext) => Promise<void> | void;
   /** What else the tool lets one choose while it is on, beside the Line / Arc choice. */
@@ -109,7 +109,7 @@ export function chainTool(spec: ChainSpec): ToolDef {
       if (extra?.methods.some((x) => x.id === m)) { await extra.complete(m, input, ctx); return; }
       if (m === 'line') {
         const [a, b] = input.points;
-        if (b) await line(a, b, ctx);
+        if (b) await line(a, b, ctx, input);
         return;
       }
       if (m === 'arcCenter' && input.fullCircle && input.points.length >= 2) {
