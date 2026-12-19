@@ -62,7 +62,6 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
             new("skewStart", "Start skewed by (°)", "number", Min: -60, Max: 60), new("skewEnd", "End skewed by (°)", "number", Min: -60, Max: 60),
         ], Tunnels.Color));
         r.Class(new(Plantings.Class, "Planting", [new("density", "Plants per 100 m²", "number", Min: 0.1, Max: 500), new("seed", "Seed", "number", Min: 0, Max: 1e9)], "#5a9440"));
-        SiteExtensions.Register(r);
         r.Class(new(Entourage.Class, "Entourage",
         [
             new("kind", "Kind", "text"), new("rotation", "Rotation (°)", "number"),
