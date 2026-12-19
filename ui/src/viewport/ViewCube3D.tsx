@@ -67,12 +67,16 @@ export function ViewCube3D() {
   // A Flow extra (Preferences → General): off by default, the 3D view as it was.
   const shown = usePrefs((p) => p.viewCube);
 
-  const dragRef = useRef<{ x: number; y: number; az: number; pitch: number; moved: boolean } | null>(null);
+  // Dragging the cube orbits the view (forum topic 551): the camera follows the pointer as the view's own orbit does (drag
+  // right turns the model right, drag down looks more from above); a drag is not a click on the face it ends on.
+  const dragRef = useRef<{ x: number; y: number; az: number; pitch: number } | null>(null);
+  const dragged = useRef(false);
 
   const go = (pose: { azimuth: number; pitch: number }) => {
     playSound('click');
     api?.orbitTo(pose, true);
   };
+  // Turned as the 3D mouse's buttons turn it (spaceNavButtons.ts): left is −90° of azimuth.
   const stepAzimuth = (delta: number) => go({ azimuth: azimuth + delta, pitch });
   const POSES = {
     top: STANDARD.plan, bottom: { azimuth: Math.PI / 2, pitch: Math.PI / 2 - POLE },
@@ -82,7 +86,8 @@ export function ViewCube3D() {
 
   const onCubePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
-    dragRef.current = { x: e.clientX, y: e.clientY, az: azimuth, pitch, moved: false };
+    dragRef.current = { x: e.clientX, y: e.clientY, az: azimuth, pitch };
+    dragged.current = false;
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const onCubePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -90,26 +95,25 @@ export function ViewCube3D() {
     if (!d) return;
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
-    if (!d.moved && Math.hypot(dx, dy) < 4) return;
-    d.moved = true;
-    const nextPitch = Math.max(-Math.PI / 2 + POLE, Math.min(Math.PI / 2 - POLE, d.pitch + dy * 0.012));
+    if (!dragged.current && Math.hypot(dx, dy) < 4) return;
+    dragged.current = true;
+    const nextPitch = Math.max(-Math.PI / 2 + POLE, Math.min(Math.PI / 2 - POLE, d.pitch - dy * 0.012));
     api?.orbitTo({ azimuth: d.az - dx * 0.012, pitch: nextPitch }, false);
   };
   const onCubePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
-    const d = dragRef.current;
     dragRef.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
-    if (d?.moved) e.stopPropagation();
+    if (dragged.current) e.stopPropagation();
   };
 
   if (!shown) return null;
   return (
     <div className="viewcube-host" aria-label="3D view cube" data-testid="viewcube-3d">
       <svg className="viewcube-scene" width={52} height={52} viewBox="0 0 52 52"
-        onPointerDown={onCubePointerDown} onPointerMove={onCubePointerMove} onPointerUp={onCubePointerUp}>
+        onPointerDown={onCubePointerDown} onPointerMove={onCubePointerMove} onPointerUp={onCubePointerUp} onPointerCancel={() => { dragRef.current = null; }}>
         {cubeFaces(azimuth, pitch).map((f) => (
           <g key={f.key} className={`vc-face vc-${f.key}${f.facing ? ' facing' : ''}`} role="button" tabIndex={0}
-            data-face={f.key} aria-label={TITLES[f.key]} onClick={() => { if (!dragRef.current?.moved) go(POSES[f.key]); }}
+            data-face={f.key} aria-label={TITLES[f.key]} onClick={() => { if (!dragged.current) go(POSES[f.key]); }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(POSES[f.key]); } }}>
             <title>{TITLES[f.key]}</title>
             <polygon points={f.points} />
@@ -118,8 +122,8 @@ export function ViewCube3D() {
         ))}
       </svg>
       <div className="viewcube-bar">
-        <button type="button" className="vc-chip" title="Rotate 90° left" aria-label="Rotate 90 degrees left" onClick={() => stepAzimuth(Math.PI / 2)}>↶</button>
-        <button type="button" className="vc-chip" title="Rotate 90° right" aria-label="Rotate 90 degrees right" onClick={() => stepAzimuth(-Math.PI / 2)}>↷</button>
+        <button type="button" className="vc-chip" data-action="viewcube-turn-left" title="Turn the view 90° left" aria-label="Turn the view 90° left" onClick={() => stepAzimuth(-Math.PI / 2)}>↶</button>
+        <button type="button" className="vc-chip" data-action="viewcube-turn-right" title="Turn the view 90° right" aria-label="Turn the view 90° right" onClick={() => stepAzimuth(Math.PI / 2)}>↷</button>
         <button type="button" className="vc-chip" title="Isometric view" onClick={() => go(STANDARD.SW)}>ISO</button>
         <button type="button" className={`vc-chip${ortho ? ' on' : ''}`} title="Toggle perspective / orthographic"
           onClick={() => { playSound('click'); api?.setOrtho(!ortho); }}>{ortho ? 'ORTHO' : 'PERSP'}</button>

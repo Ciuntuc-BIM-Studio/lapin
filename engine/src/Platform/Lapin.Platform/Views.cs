@@ -278,16 +278,14 @@ public static class Views
     /// <summary>The plan direction an elevation looks along.</summary>
     static Vec2 LookOf(Entity view)
     {
-        // Free-direction elevation (in-app report #319): explicit look vector [dx, dy] or angle in degrees.
-        if (Args.TryPoint(view.Attrs["look"]) is { } custom && custom.Length > 1e-9)
-            return custom.Normalized();
-        if (view.NumOrNull("angle") is { } deg && double.IsFinite(deg))
-        {
-            var rad = deg * Math.PI / 180.0;
-            return new Vec2(Math.Cos(rad), Math.Sin(rad));
-        }
+        // An elevation drawn along a line of its own (in-app report #319, view.addFreeElevation): it looks across its line.
+        if (view.Str("direction") == CustomDirection && Args.TryPoint(view.Attrs["lookAlong"]) is { Length: > 1e-9 } along)
+            return along.Normalized();
         return view.Str("direction") switch { "south" => new(0, 1), "east" => new(-1, 0), "west" => new(1, 0), _ => new(0, -1) };
     }
+
+    /// <summary>An elevation that looks along a direction of its own rather than north, south, east or west.</summary>
+    public const string CustomDirection = "custom";
 
     /// <summary>
     /// The plane an elevation's drawing lies on in the model, once it has one (<see cref="FixElevationPlane"/>): standing
@@ -2592,7 +2590,9 @@ public static class Views
             return new JsonObject { ["problems"] = new JsonArray(ViewRanges.Problems(Range(ctx.Model, next)).Select(p => (JsonNode)p).ToArray()) };
         });
 
-        // Free-direction elevation (in-app report #319): elevation defined by arbitrary line start -> end (looks perpendicular left, like a section).
+        // An elevation in any direction (in-app report #319): from a line, as a section is drawn, looking left across it (from its
+        // start to its end), seeing the model as the elevations do. One step. North, south, east or west chosen in its
+        // properties makes it one of those again.
         r.Command("view.addFreeElevation", "Add free elevation", (ctx, a) =>
         {
             var p0 = Args.TryPoint(a["start"]) ?? throw new CommandException("view.addFreeElevation needs start: [x, y].");
@@ -2604,16 +2604,14 @@ public static class Views
             var attrs = new JsonObject
             {
                 ["kind"] = "elevation",
-                ["direction"] = "custom",
-                ["look"] = new JsonArray(Math.Round(look.X, 6), Math.Round(look.Y, 6)),
-                ["start"] = new JsonArray(Math.Round(p0.X, 6), Math.Round(p0.Y, 6)),
-                ["end"] = new JsonArray(Math.Round(p1.X, 6), Math.Round(p1.Y, 6)),
-                ["scale"] = Json.Number(a["scale"]) ?? 100,
+                ["direction"] = CustomDirection,
+                ["lookAlong"] = new JsonArray(Math.Round(look.X, 6), Math.Round(look.Y, 6)),
+                ["scale"] = Json.Number(a["scale"]) is { } sc && sc > 0 ? sc : 100,
             };
             if (Json.Number(a["depth"]) is { } depth && depth > 0) attrs["depth"] = depth;
             var entity = new Entity(ctx.NewId(), Class, name, attrs);
             ctx.Add(entity);
-            return new JsonObject { ["id"] = entity.Id, ["look"] = attrs["look"]!.DeepClone() };
+            return new JsonObject { ["id"] = entity.Id, ["look"] = attrs["lookAlong"]!.DeepClone() };
         });
 
         // A view's graphics: a category's line colour, weight, fill, cut hatch, lines by role, or hidden; an element's lines by role.

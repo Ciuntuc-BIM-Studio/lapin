@@ -72,7 +72,10 @@ public static class FinishZones
     public const string SplitClass = "LapinFinishSplit";
     public const string TypeClass = "LapinSurfaceFinishType";
     const double Tol = 1e-6;
-    /// <summary>Visual skin thickness (0.5 mm) used to render 0-thickness paint-only finishes without z-fighting while keeping 0 mm / 0 m³ in schedules (Amânate #25).</summary>
+    /// <summary>
+    /// The skin a layer with no thickness is drawn with (a paint, docs/plan-face-finishes.md item 5): 0.5 mm, so it shows over the
+    /// face it is on, while the quantities give it 0 mm and 0 m³. It takes no room: the layers after it start where it does.
+    /// </summary>
     public const double PaintSkinThickness = 0.0005;
 
     // ------------------------------------------------------------ the face's own frame
@@ -776,7 +779,7 @@ public static class FinishZones
                 var mat = Materials.Find(m, l.Material)?.Id;
                 parts.Add(new GeometryPart(l.Material, Materials.ColorOf(m, mat), body, mat, $"finish:{i}"));
                 if (l.Thickness > 0) volumes[i] += Measure.Volume(body);
-                d += t;
+                d += l.Thickness;
             }
         }
         var g = new ElementGeometry(parts, Diagnostics: problems.Count > 0 ? problems : null);
@@ -855,7 +858,7 @@ public static class FinishZones
             if (l.Thickness > 0) volumes[i] += bodies.Sum(Measure.Volume);
             var mat = Materials.Find(m, l.Material)?.Id;
             parts.Add(new GeometryPart(l.Material, Materials.ColorOf(m, mat), OneBody(bodies, booleans), mat, $"finish:{i}"));
-            d += t;
+            d += l.Thickness;
         }
         return net;
     }
