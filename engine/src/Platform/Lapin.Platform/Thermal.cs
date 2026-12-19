@@ -438,6 +438,11 @@ public static class Thermal
         r.Query("thermal.settings", (q, _) => new JsonObject
         {
             ["indicative"] = UsesIndicative(q.Model),
+            // The condensation check's design condition (issue #262): the project's over Lapin's indicative one.
+            ["condensation"] = Condensation.ProjectDefault(q.Model) is var (cond, condOwn) ? new JsonObject
+            {
+                ["conditions"] = cond.ToJson(), ["defaults"] = Condensation.Default.ToJson(), ["own"] = condOwn,
+            } : null,
             ["cases"] = new JsonArray([.. Cases.Select(c =>
             {
                 var (rsi, rse, own) = Resistances(q.Model, c.Id);
@@ -445,7 +450,8 @@ public static class Thermal
             })]),
         });
 
-        // {cases?: {id: {rsi, rse} | null}, indicative?}: the project's surface resistances (null: back to Lapin's) and whether indicative λ fill in.
+        // {cases?: {id: {rsi, rse} | null}, indicative?, condensation?: {thetaI?, rhI?, thetaE?, rhE?, rsiSurface?} | null}: the project's surface
+        // resistances (null: back to Lapin's), whether indicative λ fill in, and the condensation check's design condition (its fields merged; null: Lapin's).
         r.Command("thermal.setSettings", "Thermal settings", (ctx, a) =>
         {
             var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
@@ -466,6 +472,15 @@ public static class Thermal
                 if (own.Count > 0) s["cases"] = own;
             }
             else if (a.ContainsKey("cases") && a["cases"] is not null) throw new CommandException("The cases are {id: {rsi, rse}}.");
+            if (a["condensation"] is JsonObject co)
+            {
+                var merged = s[Condensation.Key] as JsonObject ?? [];
+                foreach (var (k, v) in co) if (v is null) merged.Remove(k);
+                foreach (var (k, v) in Condensation.Validate(co)) merged[k] = v?.DeepClone();
+                s.Remove(Condensation.Key);
+                if (merged.Count > 0) s[Condensation.Key] = merged.DeepClone();
+            }
+            else if (a.ContainsKey("condensation")) s.Remove(Condensation.Key);
             if (a["indicative"] is JsonValue iv)
             {
                 if (!iv.TryGetValue<bool>(out var b)) throw new CommandException("Indicative is yes or no.");

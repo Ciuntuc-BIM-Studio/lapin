@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { glaserPaths, interfaceLabel, parseSigned, type CondensationCheck } from './thermal';
 import { caseChoice, fmtLambda, fmtMm, fmtMu, fmtPercent, fmtR, fmtSd, fmtU, fmtWhole, isIndicative, parseResistance, type Thermal, type ThermalLayer } from './thermal';
 
 describe('thermal formatting', () => {
@@ -64,5 +65,39 @@ describe('the case and the layers', () => {
     expect(isIndicative({ source: 'indicative' } as ThermalLayer)).toBe(true);
     expect(isIndicative({ source: 'material' } as ThermalLayer)).toBe(false);
     expect(isIndicative({ source: 'declared' } as ThermalLayer)).toBe(false);
+  });
+});
+
+describe('the Glaser check (issue #262)', () => {
+  const c = {
+    complete: true, pI: 1168, pE: 207,
+    layers: [{ index: 3, name: 'Gypsum board' }, { index: 2, name: 'Mineral wool' }],
+    interfaces: [
+      { position: 0, inside: -1, outside: 3, s: 0, theta: 18.5, pSat: 2124, p: 1168, condenses: false, rate: null },
+      { position: 1, inside: 3, outside: 2, s: 0.5, theta: 10, pSat: 1228, p: 600, condenses: true, rate: 1e-7 },
+      { position: 2, inside: 2, outside: -1, s: 1, theta: -9, pSat: 284, p: 207, condenses: false, rate: null },
+    ],
+  } as unknown as CondensationCheck;
+
+  it('reads typed temperatures with a minus sign of either kind and a decimal comma', () => {
+    expect(parseSigned('−10')).toBe(-10);
+    expect(parseSigned('-2,5')).toBe(-2.5);
+    expect(parseSigned('20')).toBe(20);
+    expect(parseSigned('abc')).toBeNull();
+  });
+
+  it('names an interface by its layers, the surfaces at the ends', () => {
+    expect(interfaceLabel(c, c.interfaces[0])).toBe('Inner surface');
+    expect(interfaceLabel(c, c.interfaces[1])).toBe('Gypsum board | Mineral wool');
+    expect(interfaceLabel(c, c.interfaces[2])).toBe('Outer surface');
+  });
+
+  it('draws p and p_sat over sd, the plane where it condenses', () => {
+    const g = glaserPaths(c, 100, 50);
+    expect(g.top).toBeCloseTo(2124 * 1.05, 6);
+    expect(g.bounds).toEqual([0, 50, 100]);
+    expect(g.p.split(' ')).toHaveLength(3);
+    expect(g.planes).toHaveLength(1);
+    expect(g.planes[0].x).toBe(50);
   });
 });

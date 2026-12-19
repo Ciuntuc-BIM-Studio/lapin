@@ -15629,6 +15629,42 @@ export const scenes = [
     },
   },
   {
+    // Interstitial condensation, Glaser (GitHub #262, EN ISO 13788): a brick wall insulated on the inside without vapour control,
+    // every λ and μ the material's own; the Thermal section's check shows one condensation plane, on the cold face of the wool,
+    // with its rate, the p / p_sat diagram and the interfaces' table; then the design condition in the thermal settings.
+    id: 'thermal-condensation',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = await t.cmd('architecture.createWallType', { name: 'Brick, insulated inside', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Brick', thickness: 0.24, core: true },
+        { material: 'Mineral wool', thickness: 0.08 }, { material: 'Gypsum board', thickness: 0.0125 }] });
+      const id = async (name) => (await t.nodes()).find((n) => n.type === 'IfcMaterial' && n.name === name)?.id;
+      const data = (lambda, mu) => [{ pset: 'Pset_MaterialThermal', name: 'ThermalConductivity', value: lambda },
+        { pset: 'Pset_MaterialHygroscopic', name: 'UpperVaporResistanceFactor', value: mu }];
+      for (const [name, lambda, mu] of [['Render', 0.87, 15], ['Brick', 0.8, 10], ['Mineral wool', 0.04, 1], ['Gypsum board', 0.25, 10]])
+        await t.cmd('material.setData', { id: await id(name), params: data(lambda, mu) });
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 8, y2: 0, typeId: type.id })).id;
+      await t.fit();
+      await select(t, wall);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      const check = t.page.locator('[data-testid=condensation-check]');
+      t.expect(await check.count() === 1, 'the Thermal section has the Glaser check');
+      t.expect(await check.locator('[data-testid=condensation-rate]').count() === 1, 'the wall insulated inside condenses, and the rate is given');
+      t.expect(await check.locator('[data-plane=true]').count() === 1, 'one condensation plane is marked in the diagram');
+      t.expect(await check.locator('tr[data-condenses=true]').count() === 1, 'and in the interfaces\' table');
+      await check.scrollIntoViewIfNeeded();
+      await t.shot('thermal-condensation', { of: '[data-testid=condensation-check]', pad: 8 });
+      await t.tool('manage.thermalSettings');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=condensation-settings]').count() === 1, 'the thermal settings hold the design condition');
+      await t.page.locator('[data-testid=thermal-settings] button[title="Close"]').first().click();
+      await t.wait(300);
+    },
+  },
+  {
     // The build-up tag (docs/plan-buildup-tags.md, stage 2): a facade wall drawn east to west (its exterior, its first layer's
     // side, to the north), its materials described with their λ; the default build-up tag placed by TAG above it, a second
     // tag type with a leader per layer beside its end; then the tag type's editor in Drafting standards → Tags with its preview.
