@@ -314,6 +314,51 @@ Una parte può contenere **elementi nativi**: muri, solai, arredi, apparecchiatu
 
 **Limiti.** I giunti con muri esterni alla parte non vengono conservati quando la parte viene ricostruita. Non si possono aggiungere un elemento proveniente da un file, un solido Studio, un’apertura di un muro (scegli il suo muro, che la porta con sé) né una parte posizionata.
 
+## Salva come componente e Scomponi componente
+
+Non devi per forza partire dall’Editor delle parti. Modella sul posto, con solidi, schizzi ed elementi, poi **salva ciò che hai fatto come parte**: una staffa disegnata come una piastra, un montante e un foro diventa una parte posizionata che puoi posizionare di nuovo, modificare tramite i suoi parametri e inserire negli abachi.
+
+1. Seleziona ciò che compone la parte: solidi Studio (con le booleane attive che li tagliano), tracciati chiusi ed elementi nativi.
+2. Premi **Studio → Parti → Salva come componente**, scegli **Salva come componente…** nel menu del tasto destro, oppure digita **SAVEPART** (**Block** di Rhino).
+3. Lapin chiede l’**origine** della parte: fai clic su un punto, oppure premi <kbd>Invio</kbd> per l’angolo più basso della selezione, alla quota del suo livello. Gli assi della parte sono quelli del modello.
+4. La finestra **Salva come componente** chiede il **nome** e la **classe IFC** (quella del primo solido), ed elenca tutto ciò che è selezionato con ciò che diventa. **Mantieni gli originali** li lascia dove sono e posiziona la parte sopra di essi. Premi **Salva come componente**.
+
+![La finestra Salva come componente: il nome Bracket, la sua classe, e una piastra, un montante, un taglio e un foro elencati con ciò che ciascuno diventa](shots/save-as-part-dialog.webp)
+
+Una parte posizionata sta dove stava la selezione, ed è selezionata. L’intera operazione è **un solo passo di annullamento**.
+
+![La staffa come parte posizionata: un solo oggetto nel modello, selezionato](shots/save-as-part-3d.webp)
+
+**Che cosa diventa che cosa.**
+
+- Un **solido Studio** diventa un **corpo** della parte. Un’estrusione o una rivoluzione mantiene la sua ricetta: il suo schizzo viene copiato nella parte con i suoi vincoli, con la sua profondità o il suo angolo e i suoi passaggi (raccordi, svuotamenti); un parallelepipedo e un cilindro diventano lo schizzo estruso che sono. Lapin conserva una ricetta solo quando la parte risulta con il volume del solido, entro 1 mm³. Una **booleana attiva** diventa l’**Unisci**, il **Taglia** o l’**Interseca** della parte sul corpo su cui agiva.
+- Un **tracciato chiuso** con il ruolo **Foro** diventa un corpo che taglia. Ogni altro tracciato chiuso diventa un corpo spinto di 0,5 m.
+- Un **elemento nativo** (un muro, un solaio, un arredo) diventa un **membro** della parte, come con Aggiungi al componente; una porta o una finestra arriva con il suo muro. Quote e testi sono esclusi.
+- Ogni altro solido (una mesh, un SubD, uno sweep, un loft, una sfera, un solido disegnato su un piano inclinato) viene conservato come **corpo fisso** dei suoi triangoli: mantiene la sua forma, ma nessun parametro lo guida. Lapin li nomina al termine.
+
+**GlobalId.** La parte posizionata prende **il GlobalId del primo solido** (quello che gli altri tagliano o uniscono), così resta lo stesso oggetto per gli abachi e l’IFC. I membri mantengono i loro. Gli altri solidi spariscono, come le forme unite con Aggiungi. Con **Mantieni gli originali** la parte ne riceve uno nuovo.
+
+**Rifiutato, nominando l’elemento.** Una parte posizionata (aprila invece nell’Editor delle parti), un elemento su un piano diverso dal resto, una booleana con qualcosa che non è selezionato, un tracciato aperto, una porta senza il suo muro: Lapin dice quale e non cambia nulla.
+
+**Componente da schizzo** e **Aggiungi al componente** restano, per abitudine e per gli script: sulla barra stanno sotto la freccia di **Salva come componente**, e **Componente da schizzo** è ancora nella scheda Disegno.
+
+### Scomponi componente
+
+**Studio → Parti → Scomponi componente** (oppure **EXPLODEPART**, **ExplodeBlock** di Rhino, o <kbd>EXPLODE</kbd> con selezionate soltanto parti posizionate) restituisce la parte come oggetti semplici: i suoi corpi diventano **solidi Studio** con i loro schizzi su piani di riferimento dove la parte li aveva, e i suoi membri diventano elementi ordinari. La parte stessa resta nel progetto (**Studio → Parti…**), pronta per essere posizionata di nuovo. È **un solo passo di annullamento**.
+
+![La parte scomposta: la piastra, il montante, il taglio e il foro sono di nuovo solidi, ciascuno selezionato](shots/save-as-part-exploded.webp)
+
+## Modellazione scultorea e output CNC
+
+L’**Editor delle parti** include un gruppo di strumenti **Scultura e CNC** per parti ornamentali e pronte per il CNC:
+
+- **Braid**: genera corde ritorte a più fili, trecce piatte o intrecci tubolari da cesto lungo qualsiasi curva 3D o schizzo, con passo, ampiezza, profilo e verso (S/Z) guidati da formule.
+- **Carve**: fa scorrere un profilo di fresa a V, a punta sferica, a candela piana o di sgorbia con profondità variabile (entrata e uscita graduali) per scolpire scanalature e ornamenti, più, a scelta, rilievi d’angolo 2.5D CNC dogbone/T-bone sugli schizzi estrusi.
+- **Relief**: trasforma qualsiasi mappa di altezze PNG (8 o 16 bit) in un bassorilievo piano o cilindrico a tenuta stagna, con dissolvenza dei bordi e levigatura. Quando è installata un’estensione per mappe di profondità (`@lapin/sdk` `addDepthProvider`), un pulsante **Generate depth map** trasforma una fotografia in una mappa di altezze, in locale.
+- **Deform** (`Bend`, `Twist`, `Taper`) e **Flow** (`Flow along curve`): deformano o avvolgono qualsiasi corpo scultoreo lungo una curva mantenendone la tenuta stagna.
+- **Trace**: traccia contorni chiusi da un PNG di riferimento direttamente in uno schizzo modificabile della parte.
+- **CNC**: controlla sottosquadri verticali a 3 assi (`-Z`), spigoli interni stretti, pareti sottili e sfrido del grezzo; esporta **STL** binari, **3MF** (millimetri, Z verso l’alto, origine G54) e **mappe di altezze PNG a 16 bit**; divide le parti troppo grandi in **tasselli della misura del piano con fori per spine di allineamento**; oppure **seziona** un solido in strati di lamiera 2.5D come **DXF** nidificato.
+
 ## Dove andare dopo
 
 La pagina Studio spiega come modellare solidi, e la pagina Famiglie come funzionano il gestore delle Parti, il posizionamento e Crea parte da schizzo. Gli schizzi in una parte si tengono con **vincoli** e quote: vedi [Vincoli di schizzo](sketch-constraints.md).

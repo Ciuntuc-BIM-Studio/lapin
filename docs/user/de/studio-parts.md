@@ -318,6 +318,51 @@ Ein Bauteil kann **native Elemente** enthalten: Wände, Decken, Möbel, TGA-Ger�
 
 **Grenzen.** Wandanschlüsse an Wände außerhalb des Bauteils bleiben beim Neuaufbau des Bauteils nicht erhalten. Ein aus einer Datei stammendes Element, ein Studio-Körper, eine Wandöffnung (wählen Sie deren Wand, die sie mitbringt) oder ein platziertes Bauteil lässt sich nicht hinzufügen.
 
+## Als Bauteil speichern und Bauteil auflösen
+
+Sie müssen nicht im Bauteileditor beginnen. Modellieren Sie direkt im Modell mit Körpern, Skizzen und Elementen und **speichern Sie das Ergebnis dann als Bauteil**: Ein Winkel, gezeichnet als Platte, Steg und Loch, wird zu einem platzierten Bauteil, das Sie erneut platzieren, über seine Parameter ändern und in Bauteillisten aufführen können.
+
+1. Wählen Sie, was das Bauteil bilden soll: Studio-Körper (mit den Live-Booleschen Operationen, die sie ausschneiden), geschlossene Entwürfe und native Elemente.
+2. Drücken Sie **Studio → Bauteile → Als Bauteil speichern**, wählen Sie im Rechtsklickmenü **Als Bauteil speichern…** oder geben Sie **SAVEPART** ein (Rhinos **Block**).
+3. Lapin fragt nach dem **Ursprung** des Bauteils: Klicken Sie einen Punkt an oder drücken Sie <kbd>Enter</kbd> für die tiefste Ecke der Auswahl, auf der Höhe ihres Geschosses. Die Achsen des Bauteils sind die des Modells.
+4. Der Dialog **Als Bauteil speichern** fragt nach dem **Namen** und der **IFC-Klasse** (der des ersten Körpers) und listet alles Ausgewählte mit auf, was daraus wird. **Originale behalten** lässt sie an ihrem Platz und setzt das Bauteil darüber. Drücken Sie **Als Bauteil speichern**.
+
+![Der Dialog Als Bauteil speichern: der Name Winkel, seine Klasse, und eine Platte, ein Steg, ein Ausschnitt und ein Loch, jeweils mit dem, was daraus wird](shots/save-as-part-dialog.webp)
+
+Ein platziertes Bauteil steht dort, wo die Auswahl war, und ist ausgewählt. Der ganze Vorgang ist **ein Rückgängig-Schritt**.
+
+![Der Winkel als platziertes Bauteil: ein Objekt im Modell, ausgewählt](shots/save-as-part-3d.webp)
+
+**Was wozu wird.**
+
+- Ein **Studio-Körper** wird zu einem **Körper** des Bauteils. Eine Extrusion oder Rotation behält ihr Rezept: Ihre Skizze wird mit ihren Zwangsbedingungen, ihrer Tiefe oder ihrem Winkel und ihren Schritten (Verrundungen, Aushöhlungen) ins Bauteil kopiert; ein Quader und ein Zylinder werden zur extrudierten Skizze, die sie sind. Lapin behält ein Rezept nur, wenn das Bauteil das Volumen des Körpers auf 1 mm³ genau erreicht. Eine **Live-Boolesche Operation** wird zum **Vereinigen**, **Ausschneiden** oder **Schneiden** des Körpers, auf den sie wirkte.
+- Ein **geschlossener Entwurf** mit der Rolle **Loch** wird zu einem Körper, der ausschneidet. Jeder andere geschlossene Entwurf wird zu einem um 0,5 m gedrückten Körper.
+- Ein **natives Element** (eine Wand, eine Decke, ein Möbel) wird zu einem **Mitglied** des Bauteils, wie bei Zum Bauteil hinzufügen; eine Tür oder ein Fenster kommt mit seiner Wand. Bemaßungen und Texte bleiben außen vor.
+- Jeder andere Körper (ein Netz, ein SubD, ein Sweep, ein Loft, eine Kugel, ein auf einer geneigten Ebene skizzierter Körper) bleibt als **fester Körper** aus seinen Dreiecken erhalten: Er behält seine Form, aber kein Parameter steuert ihn. Lapin nennt diese, wenn es fertig ist.
+
+**GlobalIds.** Das platzierte Bauteil übernimmt **die GlobalId des ersten Körpers** (des Körpers, den die anderen ausschneiden oder vereinigen), bleibt also für Bauteillisten und IFC dasselbe Objekt. Mitglieder behalten ihre. Die übrigen Körper sind verschwunden, wie durch Hinzufügen zusammengeführte Formen. Mit **Originale behalten** erhält das Bauteil eine neue.
+
+**Abgelehnt, mit Nennung des Elements.** Ein platziertes Bauteil (öffnen Sie es stattdessen im Bauteileditor), ein Element auf einem anderen Geschoss als die übrigen, eine Boolesche Operation mit etwas Nichtgewähltem, ein offener Entwurf, eine Tür ohne ihre Wand: Lapin sagt, was es ist, und ändert nichts.
+
+**Bauteil aus Skizze** und **Zum Bauteil hinzufügen** bleiben für Gewohnheit und Skripte erhalten: In der Multifunktionsleiste liegen sie unter dem Pfeil von **Als Bauteil speichern**, und **Bauteil aus Skizze** ist weiterhin im Reiter Zeichnen.
+
+### Bauteil auflösen
+
+**Studio → Bauteile → Bauteil auflösen** (oder **EXPLODEPART**, Rhinos **ExplodeBlock**, oder <kbd>EXPLODE</kbd>, wenn nur platzierte Bauteile ausgewählt sind) gibt das Bauteil als einfache Dinge zurück: Seine Körper werden zu **Studio-Körpern**, deren Skizzen auf Referenzebenen liegen, wo das Bauteil sie hatte, und seine Mitglieder werden zu gewöhnlichen Elementen. Das Bauteil selbst bleibt im Projekt (**Studio → Bauteile…**), bereit zum erneuten Platzieren. Es ist **ein Rückgängig-Schritt**.
+
+![Das aufgelöste Bauteil: Platte, Steg, Ausschnitt und Loch sind wieder Körper, jeweils ausgewählt](shots/save-as-part-exploded.webp)
+
+## Skulpturales Modellieren und CNC-Ausgabe
+
+Der **Bauteileditor** enthält die Werkzeuggruppe **Skulptural & CNC** für ornamentale und CNC-taugliche Bauteile:
+
+- **Braid**: erzeugt mehrsträngige verdrillte Seile, flache Zöpfe oder röhrenförmige Korbgeflechte entlang einer beliebigen 3D-Kurve oder Skizze, mit formelgesteuerter Steigung, Amplitude, Profil und Drehrichtung (S/Z).
+- **Carve**: führt ein V-Fräser-, Kugelfräser-, Schaftfräser- oder Hohleisenprofil mit variabler Tiefe (sanftes Ein- und Auslaufen) entlang und schnitzt so Kehlen und Ornamente, dazu optional 2,5D-CNC-Eckenfreistiche (Dogbone/T-Bone) an extrudierten Skizzen.
+- **Relief**: verwandelt jede PNG-Höhenkarte (8 oder 16 Bit) in ein wasserdichtes planares oder zylindrisches Flachrelief mit Randausblendung und Glättung. Ist eine Tiefenkarten-Erweiterung installiert (`@lapin/sdk` `addDepthProvider`), wandelt eine Schaltfläche **Generate depth map** ein Foto lokal in eine Höhenkarte um.
+- **Deform** (`Bend`, `Twist`, `Taper`) und **Flow** (`Flow along curve`): verformen oder wickeln jeden skulpturalen Körper entlang einer Kurve und erhalten dabei die Wasserdichtheit.
+- **Trace**: überträgt geschlossene Konturen aus einem PNG-Referenzbild direkt in eine bearbeitbare Bauteilskizze.
+- **CNC**: prüft 3-Achs-Hinterschneidungen in vertikaler Richtung (`-Z`), enge Innenecken, dünne Wände und Materialverschnitt; exportiert binäre **STL**, **3MF** (Millimeter, Z nach oben, Ursprung G54) und **16-Bit-PNG-Höhenkarten**; teilt zu große Bauteile in plattengroße **Kacheln mit Passstiftlöchern** oder **schneidet** einen Körper als verschachteltes **DXF** in 2,5D-Plattenlagen.
+
 ## Wie es weitergeht
 
 Die Seite Studio erklärt, wie man Körper modelliert, und die Seite Familien, wie der Bauteile-Manager, das Platzieren und Bauteil aus Skizze erstellen funktionieren. Skizzen in einem Bauteil werden mit **Zwangsbedingungen** und Bemaßungen gehalten: siehe [Skizzen-Zwangsbedingungen](sketch-constraints.md).

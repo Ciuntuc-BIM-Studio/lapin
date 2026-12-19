@@ -81,3 +81,7 @@ Każde z tych działań jest jednym krokiem cofania, a kształty i bryły zachow
 ## Polecenia 3D w każdym miejscu
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** i **LOFT** (oraz z Rhino **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) pytają o to samo niezależnie od tego, gdzie je uruchomisz. Miejsce uruchomienia decyduje o tym, co tworzą: w modelu bryłę Studio, a w Edytorze części bryłę części, ze słowami kluczowymi **NEW**, **J** (Join), **CUT** i **INT** (Intersect) ([Edytor części](studio-parts.md#the-parts-editor)). Operacje boolowskie działają tak samo: w modelu na bryłach Studio, w Edytorze części na bryłach części. **SWEEP** biegnie również wzdłuż krawędzi innego elementu klikniętych w 3D, podążając za nim przy jego zmianie ([Tworzenie bryły](studio.md#making-a-solid)).
+
+## Zapisz jako część i z powrotem
+
+**SAVEPART** (z Rhino **Block**) zamienia zaznaczenie, wykonane na miejscu, w jedną wstawioną część; **EXPLODEPART** (**ExplodeBlock**) zwraca je jako zwykłe bryły i elementy. **EXPLODE** z zaznaczonymi wyłącznie wstawionymi częściami robi to samo. Oba opisano w [Zapisz jako część i Rozbij część](studio-parts.md#zapisz-jako-czesc-i-rozbij-czesc).

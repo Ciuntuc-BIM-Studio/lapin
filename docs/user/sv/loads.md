@@ -20,6 +20,18 @@ Ett lastfall har en **Kod**, ett **Namn**, en **Typ** (Permanent, Variabel eller
 
 **Lägg till saknade fall** skapar ett lastfall för nyttig last för varje kategori som rummen använder men som saknar lastfall.
 
+### Mönsterlast: zoner
+
+En variabel last på en kontinuerlig balk eller platta ger sina största fältmoment när vissa spann är belastade och andra inte. För att Lapin ska pröva de uppställningarna, ge fallet **Zoner** i sin rad: zonernas namn avgränsade med kommatecken, i spännens ordning (till exempel `L, C, R`; bokstäver, siffror, `_` eller `-`, högst åtta).
+
+![Zonerna för Q-A och deras uppställningar i fliken Fall](shots/loads-zones.webp)
+
+När ett lastverktyg är aktivt erbjuder fältet sedan en **Zon** bredvid fallet: välj det spann lasten ligger i, eller **Hela fallet** för en last som alltid är på.
+
+Där fallet leder en kombination i brottgränsen gör Lapin en kombination för varje uppställning, som EN 1992-1-1 5.1.3 rekommenderar: alla zoner belastade (den behåller fallets egen kombination, så att stänga av den fortfarande betyder den fullt belastade), varannan zon belastad, och varje två intilliggande zoner belastade; de permanenta lasterna förblir på γG i varje spann. Med tre zoner blir det fem kombinationer. Välj **Alla uppställningar** bredvid zonerna för varenda en (7 för tre zoner, 255 för åtta): var och en löses om vid andra ordningen eller med stöd som endast tar tryck, så körningen växer med dem. Anmärkningarna säger vilka uppställningar som gjordes och hur många.
+
+I alla andra fall belastar fallet **alla sina zoner**: som medföljande last, i 6.10a, i de karakteristiska, frekventa och kvasipermanenta kombinationerna, i en egen kombination, i reglernas listade kombinationer och i ASCE 7:s. En zon utan last utelämnas. I IFC-filen är varje zon ett eget lastfall (dess kod `Q-A:L`), så varje uppställnings kombination namnger de zoner den belastar.
+
 ## Placera laster
 
 - **Ytlast**: klicka på hörnen och tryck sedan på <kbd>Enter</kbd>.
@@ -27,6 +39,8 @@ Ett lastfall har en **Kod**, ett **Namn**, en **Typ** (Permanent, Variabel eller
 - **Punktlast**: klicka där den verkar.
 
 När ett verktyg är aktivt visar kommandoradens fält lastens **värde** och det **lastfall** den läggs i (som standard **Nyttig last (Q-A)**). Lasten placeras på det aktiva våningsplanet.
+
+**En rörlig last.** En punktlast som kan stå på flera ställen (ett fordons hjul, en lyft, en tung maskin) prövas på vart och ett av dem. Med **Punktlast**, skriv dess andra lägen i **Rörlig, även vid** som förskjutningar i meter från punkten du klickar på: par `dx, dy` avgränsade med `;` (till exempel `3, 0; 6, 0` prövar den där du klickar, samt 3 m och 6 m längre fram längs x). Lämna fältet tomt för en fast last. Ett fall innehåller en rörlig last, högst 24 lägen och inga zoner. Lägena är alternativ, aldrig adderade: där fallet leder en kombination blir varje läge en egen kombination (`uls/…:@1`, `:@2`, …), som medföljande last tar varje kombination ett läge, en egen kombination eller en från ASCE 7 görs en gång per läge, och fallets resultat är enveloppen av dess lägen. I IFC-filen är varje läge ett eget lastfall, med lasten markerad som rörlig med alla sina lägen.
 
 ![En ytlast på 2,5 kN/m² ritad i vardagsrummet](shots/loads-plan.webp)
 

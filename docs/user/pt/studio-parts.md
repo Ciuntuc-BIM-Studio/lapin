@@ -318,6 +318,51 @@ Uma peça pode conter **elementos nativos**: paredes, lajes, mobiliário, equipa
 
 **Limites.** Uniões com paredes fora da peça não são mantidas quando a peça é reconstruída. Um elemento vindo de um arquivo, um sólido do Studio, uma abertura de parede (escolha a parede dela, que a traz junto) ou uma peça colocada não pode ser adicionado.
 
+## Salvar como peça e Decompor peça
+
+Você não precisa começar no Editor de peças. Modele no lugar, com sólidos, esboços e elementos, e depois **salve o que fez como peça**: um suporte desenhado como uma chapa, uma haste e um furo vira uma única peça colocada que você pode colocar de novo, alterar pelos seus parâmetros e listar em tabelas.
+
+1. Selecione o que compõe a peça: sólidos do Studio (com as booleanas ativas que os cortam), traçados fechados e elementos nativos.
+2. Pressione **Studio → Peças → Salvar como peça**, escolha **Salvar como peça…** no menu de clique direito, ou digite **SAVEPART** (**Block** do Rhino).
+3. O Lapin pede a **origem** da peça: clique em um ponto, ou pressione <kbd>Enter</kbd> para usar o canto mais baixo da seleção, no nível do seu pavimento. Os eixos da peça são os do modelo.
+4. A caixa de diálogo **Salvar como peça** pergunta o **nome** e a **classe IFC** (a do primeiro sólido) e lista tudo o que foi selecionado com o que cada item se torna. **Manter os originais** os deixa onde estão e coloca a peça por cima. Pressione **Salvar como peça**.
+
+![A caixa de diálogo Salvar como peça: o nome Bracket, a sua classe, e uma chapa, uma haste, um corte e um furo listados com o que cada um se torna](shots/save-as-part-dialog.webp)
+
+Uma única peça colocada fica onde a seleção estava, e está selecionada. O passo inteiro é **um único passo de desfazer**.
+
+![O suporte como uma peça colocada: um único objeto no modelo, selecionado](shots/save-as-part-3d.webp)
+
+**O que vira o quê.**
+
+- Um **sólido do Studio** vira um **corpo** da peça. Uma extrusão ou uma revolução mantém a sua receita: o seu esboço é copiado para a peça com as suas restrições, com a sua profundidade ou ângulo e os seus passos (arredondamentos, cascas); uma caixa e um cilindro viram o esboço extrudado que são. O Lapin só mantém uma receita quando a peça resulta com o volume do sólido, dentro de 1 mm³. Uma **booleana ativa** vira **Unir**, **Cortar** ou **Interseccionar** da peça, sobre o corpo em que atuava.
+- Um **traçado fechado** com a função **Furo** vira um corpo que corta. Qualquer outro traçado fechado vira um corpo empurrado 0,5 m.
+- Um **elemento nativo** (uma parede, uma laje, mobiliário) vira um **membro** da peça, como em Adicionar à peça; uma porta ou janela vem com a sua parede. Cotas e textos ficam de fora.
+- Qualquer outro sólido (uma malha, um SubD, uma varredura, um loft, uma esfera, um sólido esboçado em um plano inclinado) é mantido como um **corpo fixo** dos seus triângulos: mantém a sua forma, mas nenhum parâmetro o comanda. O Lapin os nomeia quando termina.
+
+**GlobalIds.** A peça colocada recebe **o GlobalId do primeiro sólido** (o sólido que os outros cortam ou unem), portanto continua sendo o mesmo objeto para tabelas e IFC. Os membros mantêm os seus. Os outros sólidos desaparecem, como as formas reunidas por Adicionar. Com **Manter os originais**, a peça recebe um novo.
+
+**Recusado, com o nome do elemento.** Uma peça colocada (abra-a no Editor de peças), um elemento em outro pavimento que o restante, uma booleana com algo que não está selecionado, um traçado aberto, uma porta sem a sua parede: o Lapin diz qual e não altera nada.
+
+**Peça a partir de esboço** e **Adicionar à peça** continuam, por hábito e para scripts: na faixa de opções ficam sob a seta de **Salvar como peça**, e **Peça a partir de esboço** continua na guia Desenho.
+
+### Decompor peça
+
+**Studio → Peças → Decompor peça** (ou **EXPLODEPART**, **ExplodeBlock** do Rhino, ou <kbd>EXPLODE</kbd> com apenas peças colocadas selecionadas) devolve a peça como coisas simples: os seus corpos viram **sólidos do Studio** com os seus esboços em planos de referência onde a peça os tinha, e os seus membros viram elementos comuns. A própria peça continua no projeto (**Studio → Peças…**), pronta para ser colocada de novo. É **um único passo de desfazer**.
+
+![A peça decomposta: a chapa, a haste, o corte e o furo são sólidos de novo, cada um selecionado](shots/save-as-part-exploded.webp)
+
+## Modelagem escultural e saída CNC
+
+O **Editor de peças** inclui um grupo de ferramentas **Sculptural & CNC** para peças ornamentais e prontas para CNC:
+
+- **Braid**: gera cordas torcidas de vários fios, tranças planas ou tecidos tubulares de cestaria ao longo de qualquer curva 3D ou esboço, com passo, amplitude, perfil e sentido (S/Z) comandados por fórmulas.
+- **Carve**: percorre um perfil de fresa em V, ponta esférica, fresa reta ou goiva com profundidade variável (entrada e saída suaves em rampa) para entalhar caneluras e ornamentos, além de alívios de canto opcionais tipo dogbone/T-bone 2,5D em esboços extrudados.
+- **Relief**: transforma qualquer mapa de altura PNG (8 ou 16 bits) em um baixo-relevo plano ou cilíndrico estanque, com atenuação de borda e suavização. Quando uma extensão de mapa de profundidade está instalada (`@lapin/sdk` `addDepthProvider`), um botão **Generate depth map** transforma uma fotografia em um mapa de altura localmente.
+- **Deform** (`Bend`, `Twist`, `Taper`) e **Flow** (`Flow along curve`): deformam ou envolvem qualquer corpo escultural ao longo de uma curva, preservando a estanqueidade.
+- **Trace**: traça contornos fechados a partir de um PNG de referência diretamente em um esboço editável da peça.
+- **CNC**: verifica rebaixos verticais de 3 eixos (`-Z`), cantos internos fechados, paredes finas e desperdício de material; exporta **STL** binário, **3MF** (milímetros, Z para cima, origem G54) e **mapas de altura PNG de 16 bits**; divide peças grandes demais em **ladrilhos do tamanho da mesa com furos de pino de alinhamento**; ou **fatia** um sólido em camadas de chapa 2,5D como um **DXF** aninhado.
+
 ## Para onde ir em seguida
 
 A página Studio explica como modelar sólidos, e a página Famílias explica como funcionam o gerenciador de Peças, o posicionamento e Criar peça a partir de esboço. Os esboços em uma peça são mantidos com **restrições** e cotas: veja [Restrições de esboço](sketch-constraints.md).

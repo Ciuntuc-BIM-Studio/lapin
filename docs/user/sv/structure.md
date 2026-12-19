@@ -29,13 +29,29 @@ En balk kan luta: ge dess ände en egen ovankant. Lutande betongbalkar under tak
 - **Pelare**: en lutande balk stannar mot ytan på en pelare den möter vid sin egen höjd där, precis som en vågrät balk gör.
 - **Mängderna** tar den **verkliga längden** längs lutningen: en balk som är 6 m lång i plan och stiger 1,5 m är 6,185 m lång, och dess volym är tvärsnittet gånger den längden.
 - **IFC**: balken är en IfcBeam vars axel löper i rummet (en 3D-linje genom dess två ändar) och vars kropp är dess profil svept längs lutningen och lodrätt kapad i ändarna; dess slutöverkant följer med i dess `Lapin_Intent`-uppsättning, så Lapin läser tillbaka den som samma lutande balk.
-- Ännu inte: en **böjd** balk kan inte luta (den förblir vågrät på startens höjd, och Egenskaper säger varför), och en stålbalks ändkapningar, avsmalning och hål byggs inte på en lutande balk. Att placera balkar i sektioner och fasader, under ett tak, samt lutande pelare kommer härnäst.
+- Ännu inte: en **böjd** balk kan inte luta (den förblir vågrät på startens höjd, och Egenskaper säger varför), och en stålbalks avsmalning byggs inte på en lutande balk (dess ståländar och hål byggs). Lutande pelare, och en balk som följer sitt tak när taket ändras, kommer härnäst.
 
 ![Två lutande balkar som möts vid en nock mellan två pelare](shots/structure-sloped-beam-3d.webp)
 
 ![En lutande balks Lutning i Egenskaper](shots/structure-sloped-beam-properties.webp)
 
 ![Balkverktygets Slutöverkant och Lutning](shots/structure-sloped-beam-tool.webp)
+
+### Balkar i sektioner, fasader och 3D
+
+- **På en sektion, en fasad eller ett referensplan** ritar verktyget **Balk** där du klickar: dess två klick är balkens ändar i modellen, på sina höjder, så en portals balk eller en vindsbalk som lutar ritas så som den ses. Balken hamnar på den nivå som håller dess nedre ände (en överkant på en nivå hör till nivån under). **Referenslinje** i verktygets list anger vilken linje av balken dina klick ger: dess **Överkant**, dess **Centrum** eller dess **Underkant** (rita den till exempel längs dess undersida, under ett lutande innertak). Snappa till det vyn visar: en pelares topp, en annan balks ände, ett taks undersida.
+- **I 3D-vyn** får en ände du snappar till något utanför nivån den höjden (en pelares översta hörn, en balks ände, ett takhörn); en ände som klickas på nivån tar listens **Överkantsförskjutning** eller **Slutöverkant**, som i en plan.
+- **Under taket**: markera det i verktygets list så hamnar varje balk du placerar under taket ovanför den: båda dess ovankanter på takets undersida vid ändarna (den lägsta tvärs över dess bredd, så ingen kant sticker upp), minus förskjutningen som skrivs bredvid. För balkar som redan är ritade gör motorns `structure.beamToPlanes` detsamma för en markering, under taket ovanför dem eller under ett tak, en platta eller en balk du namnger, i ett ångrasteg. Det görs en gång: om taket ändras senare stannar balken där den är.
+- **Dra ändarnas höjder**: markera en rak balk och dra greppet i endera änden uppåt eller nedåt, i 3D eller i en sektion eller fasad som ser den på längden; varje dragning är ett ångrasteg.
+- **Ändkapningar**: i **Egenskaper** anger **Startsnitt** och **Slutsnitt** hur en lutande balks fria ände kapas: **lod** (tomt, det vanliga: en lodrät yta), **vinkelrätt** mot balken, eller **plan** (en vågrät yta, balken vilande på ett upplag på den höjden, eller under en plan platta vid dess överkant). Snittet går genom ändens punkt på referenslinjen. En sammanfogad ände behåller fogens snitt, och en ände som stannar mot en pelares yta stannar där; en plan ände på en så svag lutning att den skulle löpa mer än halva balken förbi sin punkt kapas lodrätt, och Egenskaper säger varför. Mängderna följer: längden är balkens centrumlinje mellan dess två ändytor, så volymen är fortfarande dess tvärsnitt gånger dess längd.
+- **Konvertera till…** på en sektion eller en fasad (rita linjerna med **Rita**, markera dem, **Konvertera till… → Balkar**): varje rak bit blir en balk mellan sina två ändar, lutande när de skiljer sig i höjd; **Linje ritad** anger vilken linje av balken linjerna är, och en bit som är brantare än **Brantaste stycket som blir en balk (°)** (60° som standard) lämnas som ritad.
+- **Stålbalkar**: en lutande balk med stålprofil får sina ståländar (snitt, förlängning, urtag) och hål längs sin lutning.
+
+![Två lutande balkar i en portal ritade på en sektion, en markerad med sina greppar för ändhöjd](shots/structure-beam-in-section.webp)
+
+![Balkverktygets Referenslinje och Under taket](shots/structure-beam-tool-place.webp)
+
+![Balkar placerade under ett tak i 3D, en med plan ände](shots/structure-beam-under-roof.webp)
 
 ## Fackverk och ramar från linjer
 

@@ -81,3 +81,7 @@ Jeder Vorgang ist ein Rückgängig-Schritt, und Formen wie Körper behalten ihre
 ## 3D-Befehle überall
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** und **LOFT** (und Rhinos **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) stellen überall dieselben Fragen. Wo Sie sich befinden, entscheidet, was sie erzeugen: im Modell einen Studio-Körper, im Bauteileditor einen Körper des Bauteils, mit **NEW**, **J** (Join), **CUT** und **INT** (Intersect) als Schlüsselwörtern ([Der Bauteileditor](studio-parts.md#the-parts-editor)). Die booleschen Operationen verhalten sich genauso: Studio-Körper im Modell, Körper des Bauteils im Bauteileditor. **SWEEP** läuft auch entlang von Kanten eines anderen in 3D angeklickten Elements und folgt ihm, wenn es sich ändert ([Einen Körper erzeugen](studio.md#making-a-solid)).
+
+## Als Bauteil speichern und zurück
+
+**SAVEPART** (Rhinos **Block**) macht die Auswahl, direkt im Modell erstellt, zu einem platzierten Bauteil; **EXPLODEPART** (**ExplodeBlock**) gibt es als einfache Körper und Elemente zurück. **EXPLODE** mit ausschließlich platzierten Bauteilen in der Auswahl tut dasselbe. Beides ist beschrieben unter [Als Bauteil speichern und Bauteil auflösen](studio-parts.md#als-bauteil-speichern-und-bauteil-auflosen).

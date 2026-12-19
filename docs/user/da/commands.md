@@ -81,3 +81,7 @@ Hver handling er ét fortrydelsestrin, og former og legemer beholder deres ident
 ## 3D-kommandoer alle steder
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** og **LOFT** (og Rhinos **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) spørger om det samme, uanset hvor du kører dem. Hvor du befinder dig, afgør, hvad de laver: i modellen et Studio-legeme, i Delredigeringen et legeme i delen, med **NEW**, **J** (Join), **CUT** og **INT** (Intersect) som nøgleord ([Delredigeringen](studio-parts.md#the-parts-editor)). De booleske kommandoer gør det samme: Studio-legemer i modellen, delens legemer i Delredigeringen. **SWEEP** kører også langs kanter på et andet element klikket i 3D og følger det, når det ændrer sig ([At lave et legeme](studio.md#making-a-solid)).
+
+## Gem som del og tilbage
+
+**SAVEPART** (Rhinos **Block**) gør markeringen, lavet på stedet, til én placeret del; **EXPLODEPART** (**ExplodeBlock**) giver den tilbage som almindelige legemer og elementer. **EXPLODE** med kun placerede dele markeret gør det samme. Begge er beskrevet i [Gem som del og Opdel del](studio-parts.md#gem-som-del-og-opdel-del).

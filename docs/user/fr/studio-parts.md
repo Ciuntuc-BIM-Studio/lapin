@@ -318,6 +318,51 @@ Une pièce peut contenir des **éléments natifs** : murs, dalles, mobilier, éq
 
 **Limites.** Les jonctions avec des murs extérieurs à la pièce ne sont pas conservées lors de la reconstruction de la pièce. Un élément issu d’un fichier, un solide Studio, une ouverture d’un mur (choisissez son mur, qui l’amène avec lui) ou une pièce placée ne peuvent pas être ajoutés.
 
+## Enregistrer comme pièce et Décomposer la pièce
+
+Vous n’avez pas besoin de commencer dans l’Éditeur de pièces. Modélisez sur place, avec des solides, des esquisses et des éléments, puis **enregistrez ce que vous avez fait comme pièce** : un support dessiné comme une plaque, un montant et un trou devient une seule pièce placée que vous pouvez poser de nouveau, modifier par ses paramètres et inscrire dans les nomenclatures.
+
+1. Sélectionnez ce qui compose la pièce : des solides Studio (avec les booléennes dynamiques qui les découpent), des tracés fermés et des éléments natifs.
+2. Appuyez sur **Studio → Pièces → Enregistrer comme pièce**, choisissez **Enregistrer comme pièce…** dans le menu contextuel, ou tapez **SAVEPART** (**Block** de Rhino).
+3. Lapin demande l’**origine** de la pièce : cliquez sur un point, ou appuyez sur <kbd>Entrée</kbd> pour le coin le plus bas de la sélection, au niveau de son étage. Les axes de la pièce sont ceux du modèle.
+4. La boîte de dialogue **Enregistrer comme pièce** demande le **nom** et la **classe IFC** (celle du premier solide), et liste tout ce qui est sélectionné avec ce que cela devient. **Garder les originaux** les laisse où ils sont et place la pièce par-dessus. Appuyez sur **Enregistrer comme pièce**.
+
+![La boîte de dialogue Enregistrer comme pièce : le nom Support, sa classe, et une plaque, un montant, une découpe et un trou listés avec ce que chacun devient](shots/save-as-part-dialog.webp)
+
+Une pièce placée se tient là où se trouvait la sélection, et elle est sélectionnée. L’ensemble est **une seule étape d’annulation**.
+
+![Le support comme pièce placée : un seul objet dans le modèle, sélectionné](shots/save-as-part-3d.webp)
+
+**Ce qui devient quoi.**
+
+- Un **solide Studio** devient un **corps** de la pièce. Une extrusion ou une révolution garde sa recette : son esquisse est copiée dans la pièce avec ses contraintes, avec sa profondeur ou son angle et ses étapes (congés, coques) ; un parallélépipède et un cylindre deviennent l’esquisse extrudée qu’ils sont. Lapin ne garde une recette que si la pièce obtient le volume du solide, à 1 mm³ près. Une **booléenne dynamique** devient l’**union**, la **découpe** ou l’**intersection** du corps sur lequel elle agissait.
+- Un **tracé fermé** avec le rôle **Trou** devient un corps qui découpe. Tout autre tracé fermé devient un corps poussé de 0,5 m.
+- Un **élément natif** (un mur, une dalle, un meuble) devient un **membre** de la pièce, comme avec Ajouter à la pièce ; une porte ou une fenêtre vient avec son mur. Les cotes et les textes sont laissés de côté.
+- Tout autre solide (un maillage, un SubD, un balayage, un lissage, une sphère, un solide esquissé sur un plan incliné) est conservé comme **corps fixe** de ses triangles : il garde sa forme, mais aucun paramètre ne le pilote. Lapin les nomme une fois l’opération terminée.
+
+**GlobalIds.** La pièce placée prend **le GlobalId du premier solide** (celui que les autres découpent ou unissent), de sorte qu’elle reste le même objet pour les nomenclatures et l’IFC. Les membres gardent le leur. Les autres solides disparaissent, comme les formes fusionnées par Ajouter. Avec **Garder les originaux**, la pièce en reçoit un nouveau.
+
+**Refusé, avec le nom de l’élément.** Une pièce placée (ouvrez-la plutôt dans l’Éditeur de pièces), un élément sur un autre étage que les autres, une booléenne avec quelque chose de non sélectionné, un tracé ouvert, une porte sans son mur : Lapin dit lequel et ne change rien.
+
+**Pièce depuis une esquisse** et **Ajouter à la pièce** restent, par habitude et pour les scripts : dans le ruban, ils se trouvent sous la flèche de **Enregistrer comme pièce**, et **Pièce depuis une esquisse** est toujours dans l’onglet Dessin.
+
+### Décomposer la pièce
+
+**Studio → Pièces → Décomposer la pièce** (ou **EXPLODEPART**, **ExplodeBlock** de Rhino, ou <kbd>EXPLODE</kbd> avec uniquement des pièces placées sélectionnées) rend la pièce sous forme d’éléments simples : ses corps deviennent des **solides Studio** avec leurs esquisses sur des plans de référence là où la pièce en avait, et ses membres deviennent des éléments ordinaires. La pièce elle-même reste dans le projet (**Studio → Pièces…**), prête à être placée de nouveau. C’est **une seule étape d’annulation**.
+
+![La pièce décomposée : la plaque, le montant, la découpe et le trou sont de nouveau des solides, chacun sélectionné](shots/save-as-part-exploded.webp)
+
+## Modélisation sculpturale et sortie CNC
+
+L’**Éditeur de pièces** comprend un groupe d’outils **Sculptural et CNC** pour les pièces ornementales et prêtes pour la CNC :
+
+- **Braid** : génère des cordes torsadées à plusieurs brins, des tresses plates ou des tissages tubulaires de panier le long de toute courbe 3D ou esquisse, avec pas, amplitude, profil et sens (S/Z) pilotés par formule.
+- **Carve** : balaie un profil de fraise en V, à bout sphérique, de fraise droite ou de gouge avec une profondeur variable (entrée et sortie progressives) pour sculpter des cannelures et des ornements, avec en option des dégagements d’angle 2,5D de type dogbone/T-bone CNC sur les esquisses extrudées.
+- **Relief** : transforme toute carte de hauteur PNG (8 ou 16 bits) en bas-relief plan ou cylindrique étanche, avec fondu des bords et lissage. Lorsqu’une extension de carte de profondeur est installée (`@lapin/sdk` `addDepthProvider`), un bouton **Generate depth map** transforme localement une photographie en carte de hauteur.
+- **Deform** (`Bend`, `Twist`, `Taper`) et **Flow** (`Flow along curve`) : déforment ou enroulent tout corps sculptural le long d’une courbe tout en préservant l’étanchéité.
+- **Trace** : trace des contours fermés à partir d’un PNG de référence directement en une esquisse de pièce modifiable.
+- **CNC** : vérifie les contre-dépouilles verticales (`-Z`) à 3 axes, les angles intérieurs serrés, les parois minces et les chutes de matière ; exporte du **STL** binaire, du **3MF** (millimètres, Z vers le haut, origine G54) et des **cartes de hauteur PNG 16 bits** ; découpe les pièces trop grandes en **dalles à la taille du plateau avec trous de goujons d’alignement** ; ou **tranche** un solide en couches de feuilles 2,5D sous forme de **DXF** imbriqué.
+
 ## Aller plus loin
 
 La page Studio explique comment modeler des solides, et la page Familles comment fonctionnent le gestionnaire de pièces, la pose et Créer une pièce depuis une esquisse. Les esquisses d’une pièce sont maintenues par des **contraintes** et des cotes : voir [Contraintes d’esquisse](sketch-constraints.md).

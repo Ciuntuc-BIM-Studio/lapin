@@ -318,6 +318,51 @@ En del kan indeholde **native elementer**: vægge, dæk, møbler, installationsu
 
 **Begrænsninger.** Samlinger til vægge uden for delen bevares ikke, når delen bygges om. Et element fra en fil, et Studio-legeme, en vægåbning (vælg dens væg, som bringer den med) eller en placeret del kan ikke tilføjes.
 
+## Gem som del og Opdel del
+
+Du behøver ikke starte i Dele-editoren. Modellér på stedet med legemer, skitser og elementer, og **gem det, du har lavet, som en del**: et beslag tegnet som en plade, en støtte og et hul bliver til én placeret del, som du kan placere igen, ændre med dens parametre og tage med i skemaer.
+
+1. Markér det, der udgør delen: Studio-legemer (med de levende booleske operationer, der skærer dem), lukkede tegninger og native elementer.
+2. Tryk på **Studio → Dele → Gem som del**, vælg **Gem som del…** i højreklikmenuen, eller skriv **SAVEPART** (Rhinos **Block**).
+3. Lapin spørger om delens **origo**: klik på et punkt, eller tryk <kbd>Enter</kbd> for markeringens laveste hjørne, i dens etages niveau. Delens akser er modellens.
+4. Dialogen **Gem som del** spørger om **navn** og **IFC-klasse** (det første legemes) og viser alt markeret med det, det bliver til. **Behold originalerne** lader dem blive, hvor de er, og placerer delen oven på dem. Tryk på **Gem som del**.
+
+![Dialogen Gem som del: navnet Beslag, dens klasse og en plade, en støtte, en udskæring og et hul vist med det, hver bliver til](shots/save-as-part-dialog.webp)
+
+Én placeret del står, hvor markeringen var, og er markeret. Hele trinnet er **ét fortrydelsestrin**.
+
+![Beslaget som en placeret del: ét objekt i modellen, markeret](shots/save-as-part-3d.webp)
+
+**Hvad bliver til hvad.**
+
+- Et **Studio-legeme** bliver til et **legeme** i delen. En ekstrudering eller en omdrejning beholder sin opskrift: dens skitse kopieres ind i delen med sine bindinger, med dybde eller vinkel og sine trin (afrundinger, skaller); en kasse og en cylinder bliver til den ekstruderede skitse, de er. Lapin beholder kun en opskrift, når delen får legemets volumen, inden for 1 mm³. En **levende boolesk operation** bliver til delens **Join**, **Cut** eller **Intersect** af det legeme, den virkede på.
+- En **lukket tegning** med rollen **Hul** bliver til et legeme, der skærer. Enhver anden lukket tegning bliver til et legeme skubbet 0,5 m.
+- Et **nativt element** (en væg, et dæk, et møbel) bliver til et **medlem** af delen, som med Føj til del; en dør eller et vindue kommer med sin væg. Mål og tekster udelades.
+- Ethvert andet legeme (et mesh, en SubD, en sweep, en loft, en kugle, et legeme skitseret på et skråt plan) beholdes som et **fast legeme** af sine trekanter: det beholder sin form, men ingen parameter styrer det. Lapin nævner dem, når det er færdigt.
+
+**GlobalIds.** Den placerede del får **det første legemes GlobalId** (det legeme, de andre skærer eller samler med), så den forbliver det samme objekt i skemaer og IFC. Medlemmer beholder deres. De andre legemer er væk, som former sammenlagt med Føj er det. Med **Behold originalerne** får delen et nyt.
+
+**Afvist, med navn på elementet.** En placeret del (åbn den i Dele-editoren i stedet), et element på en anden etage end resten, en boolesk operation med noget, der ikke er markeret, en åben tegning, en dør uden sin væg: Lapin siger hvilket og ændrer intet.
+
+**Del fra skitse** og **Føj til del** består, af vane og til scripts: på båndet står de under pilen på **Gem som del**, og **Del fra skitse** er stadig på fanen Tegning.
+
+### Opdel del
+
+**Studio → Dele → Opdel del** (eller **EXPLODEPART**, Rhinos **ExplodeBlock**, eller <kbd>EXPLODE</kbd> med kun placerede dele markeret) giver delen tilbage som almindelige ting: dens legemer bliver til **Studio-legemer** med deres skitser på referenceplaner, hvor delen havde dem, og dens medlemmer bliver til almindelige elementer. Selve delen bliver i projektet (**Studio → Dele…**), klar til at blive placeret igen. Det er **ét fortrydelsestrin**.
+
+![Delen opdelt: pladen, støtten, udskæringen og hullet er legemer igen, hver markeret](shots/save-as-part-exploded.webp)
+
+## Skulpturel modellering og CNC-output
+
+**Dele-editoren** har en værktøjsgruppe **Sculptural & CNC** til ornamentale og CNC-klare dele:
+
+- **Fletning** (Braid): laver snoede reb med flere tråde, flade fletninger eller rørformede kurvfletninger langs en vilkårlig 3D-kurve eller skitse, med stigning, amplitude, profil og drejning (S/Z) styret af formler.
+- **Udskæring** (Carve): fører en V-bit-, kugleende-, flad fræser- eller huljernsprofil med variabel dybde (blød indløbs- og udløbsrampe) for at skære riller og ornamenter, plus valgfri 2,5D CNC-hjørneaflastninger (dogbone/T-bone) på ekstruderede skitser.
+- **Relief**: gør et vilkårligt PNG-højdekort (8 eller 16 bit) til et vandtæt plant eller cylindrisk basrelief med kantudtoning og udjævning. Når en dybdekort-udvidelse er installeret (`@lapin/sdk` `addDepthProvider`), gør en knap **Generate depth map** et fotografi til et højdekort lokalt.
+- **Deform** (`Bend`, `Twist`, `Taper`) og **Flow** (`Flow along curve`): deformerer eller vikler et vilkårligt skulpturelt legeme langs en kurve og bevarer vandtætheden.
+- **Trace**: tegner lukkede konturer op fra en PNG-reference direkte til en redigerbar delskitse.
+- **CNC**: kontrollerer 3-akset lodret (`-Z`) underskæring, snævre indvendige hjørner, tynde vægge og råemnespild; eksporterer binær **STL**, **3MF** (millimeter, Z op, G54-origo) og **16-bit PNG-højdekort**; opdeler for store dele i **fliser i sengestørrelse med justeringshuller til tappe**; eller **skærer** et legeme i 2,5D-pladelag som en indlejret **DXF**.
+
 ## Hvor du går hen herfra
 
 Siden Studio fortæller, hvordan man modellerer legemer, og siden Familier hvordan Dele-håndtering, placering og Lav del ud fra skitse fungerer. Skitser i en del holdes sammen med **bindinger** og mål: se [Skitsebindinger](sketch-constraints.md).

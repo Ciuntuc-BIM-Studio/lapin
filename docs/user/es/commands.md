@@ -81,3 +81,7 @@ Cada operación es un único paso de deshacer, y las formas y sólidos conservan
 ## Comandos 3D en cualquier lugar
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** y **LOFT** (y las palabras de Rhino **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) piden lo mismo dondequiera que los ejecute. El lugar donde se encuentre decide qué crean: en el modelo un sólido de Studio, y en el editor de piezas un cuerpo de la pieza, con **NEW**, **J** (Unir), **CUT** e **INT** (Intersecar) como palabras clave ([El editor de piezas](studio-parts.md#the-parts-editor)). Las booleanas actúan igual: sólidos de Studio en el modelo, cuerpos de la pieza en el editor de piezas. **SWEEP** también recorre las aristas de otro elemento en las que haga clic en 3D, siguiéndolo cuando cambia ([Crear un sólido](studio.md#making-a-solid)).
+
+## Guardar como pieza y volver atrás
+
+**SAVEPART** (el **Block** de Rhino) convierte la selección, hecha en su sitio, en una única parte colocada; **EXPLODEPART** (**ExplodeBlock**) la devuelve como sólidos y elementos simples. **EXPLODE** con solo partes colocadas seleccionadas hace lo mismo. Ambos se describen en [Guardar como pieza y Descomponer pieza](studio-parts.md#guardar-como-pieza-y-descomponer-pieza).

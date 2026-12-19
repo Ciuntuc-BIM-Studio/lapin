@@ -81,3 +81,7 @@ Chacune de ces opérations forme une seule étape d’annulation, et les formes 
 ## Commandes 3D partout
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** et **LOFT** (ainsi que **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft** de Rhino) posent les mêmes questions quel que soit l’endroit d’où vous les lancez. L’endroit où vous êtes décide de ce qu’elles créent : dans le modèle un solide Studio, dans l’éditeur de pièces un corps de la pièce, avec **NEW**, **J** (Join), **CUT** et **INT** (Intersect) comme mots-clés ([L’éditeur de pièces](studio-parts.md#the-parts-editor)). Les booléennes font de même : des solides Studio dans le modèle, les corps de la pièce dans l’éditeur de pièces. **SWEEP** suit aussi les arêtes d’un autre élément cliquées en 3D, en le suivant lorsqu’il change ([Créer un solide](studio.md#making-a-solid)).
+
+## Enregistrer comme pièce, et retour
+
+**SAVEPART** (**Block** de Rhino) fait de la sélection, modélisée sur place, une seule pièce placée ; **EXPLODEPART** (**ExplodeBlock**) la rend sous forme de solides et d’éléments simples. **EXPLODE** avec uniquement des pièces placées sélectionnées fait de même. Les deux sont décrits dans [Enregistrer comme pièce et Décomposer la pièce](studio-parts.md#enregistrer-comme-piece-et-decomposer-la-piece).

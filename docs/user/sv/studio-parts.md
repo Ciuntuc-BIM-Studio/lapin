@@ -318,6 +318,51 @@ En del kan innehålla **nativa element**: väggar, plattor, möbler, installatio
 
 **Begränsningar.** Möten med väggar utanför delen behålls inte när delen byggs om. Ett element som kom från en fil, en Studio-solid, en väggöppning (välj dess vägg, som tar den med sig) eller en placerad del kan inte läggas till.
 
+## Spara som del och spräng del
+
+Du behöver inte börja i Deleditorn. Modellera på plats, med solider, skisser och element, och **spara sedan det du gjort som en del**: ett fäste ritat som en platta, en stolpe och ett hål blir en enda placerad del som du kan placera igen, ändra med dess parametrar och ta med i förteckningar.
+
+1. Markera det som utgör delen: Studio-solider (med de levande booleska operationerna som skär dem), slutna skisser och nativa element.
+2. Tryck på **Studio → Delar → Spara som del**, välj **Spara som del…** i högerklicksmenyn, eller skriv **SAVEPART** (Rhinos **Block**).
+3. Lapin frågar efter delens **origo**: klicka på en punkt, eller tryck på <kbd>Enter</kbd> för markeringens lägsta hörn, på dess våningsplans nivå. Delens axlar är modellens.
+4. Dialogrutan **Spara som del** frågar efter **namn** och **IFC-klass** (den första solidens), och listar allt markerat med vad det blir. **Behåll originalen** lämnar dem där de är och placerar delen över dem. Tryck på **Spara som del**.
+
+![Dialogrutan Spara som del: namnet Fäste, dess klass, och en platta, en stolpe, ett snitt och ett hål listade med vad var och en blir](shots/save-as-part-dialog.webp)
+
+En placerad del står där markeringen var, och den är markerad. Hela steget är **ett ångrasteg**.
+
+![Fästet som en placerad del: ett objekt i modellen, markerat](shots/save-as-part-3d.webp)
+
+**Vad som blir vad.**
+
+- En **Studio-solid** blir en **kropp** i delen. En extrusion eller en rotation behåller sitt recept: dess skiss kopieras in i delen med sina tvång, med sitt djup eller sin vinkel och sina steg (rundningar, urholkningar); en låda och en cylinder blir den extruderade skiss de är. Lapin behåller ett recept bara när delen får solidens volym, inom 1 mm³. En **levande boolesk operation** blir delens **Förena**, **Skär** eller **Skärning** av den kropp den verkade på.
+- En **sluten skiss** med rollen **Hål** blir en kropp som skär. Varje annan sluten skiss blir en kropp som skjuts 0,5 m.
+- Ett **nativt element** (en vägg, en platta, en möbel) blir en **medlem** i delen, som med Lägg till i del; en dörr eller ett fönster följer med sin vägg. Mått och texter utelämnas.
+- Varje annan solid (ett nät, en SubD, en svepning, en loft, en sfär, en solid skissad på ett lutande plan) behålls som en **fast kropp** av sina trianglar: den behåller sin form, men ingen parameter styr den. Lapin namnger dessa när det är klart.
+
+**GlobalId.** Den placerade delen tar **den första solidens GlobalId** (den solid de andra skär eller fogar), så den förblir samma objekt för förteckningar och IFC. Medlemmar behåller sina. De andra soliderna försvinner, som former som slagits samman med Lägg till. Med **Behåll originalen** får delen ett nytt.
+
+**Avvisas, med elementets namn.** En placerad del (öppna den i Deleditorn i stället), ett element på ett annat våningsplan än de övriga, en boolesk operation med något som inte är markerat, en öppen skiss, en dörr utan sin vägg: Lapin säger vilket och ändrar ingenting.
+
+**Del från skiss** och **Lägg till i del** finns kvar, av gammal vana och för skript: i menyfliksområdet ligger de under pilen på **Spara som del**, och **Del från skiss** finns fortfarande på fliken Rita.
+
+### Spräng del
+
+**Studio → Delar → Spräng del** (eller **EXPLODEPART**, Rhinos **ExplodeBlock**, eller <kbd>EXPLODE</kbd> med enbart placerade delar markerade) ger tillbaka delen som vanliga saker: dess kroppar blir **Studio-solider** med sina skisser på referensplan där delen hade dem, och dess medlemmar blir vanliga element. Själva delen finns kvar i projektet (**Studio → Delar…**), redo att placeras igen. Det är **ett ångrasteg**.
+
+![Delen sprängd: plattan, stolpen, snittet och hålet är solider igen, var och en markerad](shots/save-as-part-exploded.webp)
+
+## Skulpturell modellering och CNC-utdata
+
+**Deleditorn** har en verktygsgrupp **Skulptur och CNC** för ornamentala och CNC-klara delar:
+
+- **Fläta**: skapar flersträngade tvinnade rep, platta flätor eller rörformade korgflätningar längs vilken 3D-kurva eller skiss som helst, med formelstyrd stigning, amplitud, profil och vridriktning (S/Z).
+- **Snida**: för en V-fräs, kulfräs, planfräs eller en holkjärnsprofil med varierande djup (mjuk inramp / utramp) för att snida räfflor och ornament, samt som tillval 2.5D CNC-hörnavlastningar (dogbone/T-bone) på extruderade skisser.
+- **Relief**: gör vilken PNG-höjdkarta som helst (8 eller 16 bitar) till en vattentät plan eller cylindrisk basrelief med kanttoning och utjämning. När ett tillägg för djupkartor är installerat (`@lapin/sdk` `addDepthProvider`) gör en knapp **Skapa djupkarta** ett fotografi till en höjdkarta lokalt.
+- **Deformera** (`Bend`, `Twist`, `Taper`) och **Flöde** (`Flow along curve`): deformerar eller lindar vilken skulpturell kropp som helst längs en kurva med bibehållen vattentäthet.
+- **Spåra**: spårar slutna konturer från en PNG-referens direkt till en redigerbar delskiss.
+- **CNC**: kontrollerar underskärningar i 3-axlig lodrät riktning (`-Z`), snäva innerhörn, tunna väggar och ämnesspill; exporterar binär **STL**, **3MF** (millimeter, Z uppåt, G54-origo) och **16-bitars PNG-höjdkartor**; delar upp för stora delar i **plattor med hål för styrstift** i bordets storlek; eller **skivar** en solid i 2.5D-arklager som en nästlad **DXF**.
+
 ## Vart du går härnäst
 
 Sidan Studio berättar hur du modellerar solider, och sidan Familjer hur Delhanteraren, placering och Skapa del från skiss fungerar. Skisser i en del hålls samman med **tvång** och mått: se [Skisstvång](sketch-constraints.md).

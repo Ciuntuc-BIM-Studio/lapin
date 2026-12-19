@@ -81,3 +81,7 @@ Varje åtgärd är ett ångrasteg, och formerna och soliderna behåller sin iden
 ## 3D-kommandon på varje plats
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** och **LOFT** (och Rhinos **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) frågar om samma sak var du än kör dem. Var du befinner dig avgör vad de skapar: i modellen en Studio-solid, i Deleditorn en kropp i delen, med **NEW**, **J** (Join), **CUT** och **INT** (Intersect) som nyckelord ([Deleditorn](studio-parts.md#the-parts-editor)). De booleska operationerna gör samma sak: Studio-solider i modellen, delens kroppar i Deleditorn. **SWEEP** körs också längs kanter på ett annat element som klickas i 3D och följer det när det ändras ([Skapa en solid](studio.md#making-a-solid)).
+
+## Spara som del och tillbaka
+
+**SAVEPART** (Rhinos **Block**) gör markeringen, skapad på plats, till en enda placerad del; **EXPLODEPART** (**ExplodeBlock**) ger tillbaka den som vanliga solider och element. **EXPLODE** med enbart placerade delar markerade gör detsamma. Båda beskrivs i [Spara som del och spräng del](studio-parts.md#spara-som-del-och-sprang-del).

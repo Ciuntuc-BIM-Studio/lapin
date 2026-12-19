@@ -81,3 +81,7 @@ Ciascuna operazione è un passo di annullamento, e forme e solidi mantengono la 
 ## Comandi 3D in ogni luogo
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** e **LOFT** (e **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft** di Rhino) chiedono le stesse cose ovunque li esegui. Dove ti trovi decide cosa creano: nel modello un solido Studio, nell’Editor delle parti un corpo della parte, con **NEW**, **J** (Join), **CUT** e **INT** (Intersect) come parole chiave ([L’Editor delle parti](studio-parts.md#the-parts-editor)). Le Booleane fanno lo stesso: solidi Studio nel modello, i corpi della parte nell’Editor delle parti. **SWEEP** corre anche lungo gli spigoli di un altro elemento su cui fai clic in 3D, seguendolo quando cambia ([Creare un solido](studio.md#making-a-solid)).
+
+## Salva come componente e ritorno
+
+**SAVEPART** (**Block** di Rhino) trasforma la selezione, fatta sul posto, in un unico componente posizionato; **EXPLODEPART** (**ExplodeBlock**) la restituisce come solidi ed elementi semplici. **EXPLODE** con selezionati soltanto componenti posizionati fa lo stesso. Entrambi sono descritti in [Salva come componente e Scomponi componente](studio-parts.md#salva-come-componente-e-scomponi-componente).

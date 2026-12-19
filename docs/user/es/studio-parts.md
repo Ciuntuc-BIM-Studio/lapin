@@ -318,6 +318,51 @@ Una parte puede contener **elementos nativos**: muros, losas, mobiliario, equipo
 
 **Límites.** Las uniones con muros exteriores a la parte no se conservan cuando la parte se reconstruye. No se pueden añadir elementos procedentes de un archivo, un sólido de Studio, un hueco de un muro (elija su muro, que lo trae consigo) ni otra parte colocada.
 
+## Guardar como pieza y Descomponer pieza
+
+No tiene que empezar en el Editor de partes. Modele en su sitio, con sólidos, bocetos y elementos, y después **guarde lo que ha hecho como una parte**: una escuadra dibujada como una placa, un montante y un agujero se convierte en una sola parte colocada que puede volver a colocar, cambiar mediante sus parámetros e incluir en tablas.
+
+1. Seleccione lo que forma la parte: sólidos de Studio (con las booleanas vivas que los cortan), trazados cerrados y elementos nativos.
+2. Pulse **Studio → Partes → Guardar como pieza**, elija **Guardar como pieza…** en el menú de clic derecho, o escriba **SAVEPART** (el **Block** de Rhino).
+3. Lapin pide el **origen** de la parte: haga clic en un punto, o pulse <kbd>Enter</kbd> para la esquina más baja de la selección, a la cota de su planta. Los ejes de la parte son los del modelo.
+4. El cuadro de diálogo **Guardar como pieza** pide el **nombre** y la **clase IFC** (la del primer sólido), y enumera todo lo seleccionado con lo que será. **Conservar los originales** los deja donde están y coloca la parte encima. Pulse **Guardar como pieza**.
+
+![El cuadro Guardar como pieza: el nombre Escuadra, su clase, y una placa, un montante, un corte y un agujero enumerados con lo que será cada uno](shots/save-as-part-dialog.webp)
+
+Una parte colocada queda donde estaba la selección, y queda seleccionada. Todo el paso es **un único paso de deshacer**.
+
+![La escuadra como parte colocada: un solo objeto en el modelo, seleccionado](shots/save-as-part-3d.webp)
+
+**Qué se convierte en qué.**
+
+- Un **sólido de Studio** se convierte en un **cuerpo** de la parte. Una extrusión o una revolución conserva su receta: su boceto se copia en la parte con sus restricciones, con su profundidad o ángulo y sus pasos (empalmes, vaciados); una caja y un cilindro pasan a ser el boceto extruido que son. Lapin conserva una receta solo cuando la parte resulta con el volumen del sólido, con una tolerancia de 1 mm³. Una **booleana viva** se convierte en el **Unir**, **Cortar** o **Intersecar** de la parte sobre el cuerpo en el que actuaba.
+- Un **trazado cerrado** con el papel **Hueco** se convierte en un cuerpo que corta. Cualquier otro trazado cerrado se convierte en un cuerpo empujado 0,5 m.
+- Un **elemento nativo** (un muro, un forjado, mobiliario) se convierte en un **miembro** de la parte, como con Añadir a parte; una puerta o ventana viene con su muro. Las cotas y los textos se dejan fuera.
+- Cualquier otro sólido (una malla, un SubD, un barrido, una solevación, una esfera, un sólido dibujado en un plano inclinado) se conserva como un **cuerpo fijo** de sus triángulos: conserva su forma, pero ningún parámetro lo gobierna. Lapin los nombra al terminar.
+
+**GlobalId.** La parte colocada toma **el GlobalId del primer sólido** (el sólido que los demás cortan o unen), de modo que sigue siendo el mismo objeto para las tablas e IFC. Los miembros conservan los suyos. Los demás sólidos desaparecen, como las formas fusionadas con Añadir. Con **Conservar los originales** la parte recibe uno nuevo.
+
+**Rechazos, con el nombre del elemento.** Una parte colocada (ábrala mejor en el Editor de partes), un elemento en otra planta distinta de la del resto, una booleana con algo no seleccionado, un trazado abierto, una puerta sin su muro: Lapin dice cuál y no cambia nada.
+
+**Crear parte desde boceto** y **Añadir a parte** se mantienen, por costumbre y para los scripts: en la cinta están bajo la flecha de **Guardar como pieza**, y **Crear parte desde boceto** sigue en la pestaña Dibujo.
+
+### Descomponer pieza
+
+**Studio → Partes → Descomponer pieza** (o **EXPLODEPART**, el **ExplodeBlock** de Rhino, o <kbd>EXPLODE</kbd> con solo partes colocadas seleccionadas) devuelve la parte como cosas simples: sus cuerpos pasan a ser **sólidos de Studio** con sus bocetos en planos de referencia donde la parte los tenía, y sus miembros pasan a ser elementos ordinarios. La parte en sí sigue en el proyecto (**Studio → Partes…**), lista para colocarla de nuevo. Es **un único paso de deshacer**.
+
+![La parte descompuesta: la placa, el montante, el corte y el agujero vuelven a ser sólidos, cada uno seleccionado](shots/save-as-part-exploded.webp)
+
+## Modelado escultórico y salida CNC
+
+El **Editor de partes** incluye un grupo de herramientas **Escultórico y CNC** para partes ornamentales y listas para CNC:
+
+- **Trenzado**: genera cuerdas retorcidas de varios cabos, trenzas planas o tejidos tubulares de cesta a lo largo de cualquier curva 3D o boceto, con paso, amplitud, perfil y sentido (S/Z) regidos por fórmulas.
+- **Tallado**: barre un perfil de fresa en V, de punta esférica, plana o de gubia con profundidad variable (rampa suave de entrada y salida) para tallar acanaladuras y ornamentos, además de alivios de esquina opcionales 2.5D tipo dogbone/T-bone CNC en bocetos extruidos.
+- **Bajorrelieve**: convierte cualquier mapa de alturas PNG (de 8 o 16 bits) en un bajorrelieve plano o cilíndrico estanco, con desvanecimiento de borde y suavizado. Cuando hay instalada una extensión de mapa de profundidad (`@lapin/sdk` `addDepthProvider`), un botón **Generar mapa de profundidad** convierte una fotografía en un mapa de alturas de forma local.
+- **Deformar** (`Bend`, `Twist`, `Taper`) y **Flujo** (`Flow along curve`): deforman o adaptan cualquier cuerpo escultórico a lo largo de una curva conservando la estanqueidad.
+- **Calco**: traza contornos cerrados a partir de un PNG de referencia directamente en un boceto editable de la parte.
+- **CNC**: comprueba los socavones verticales (`-Z`) de 3 ejes, las esquinas interiores cerradas, los muros delgados y el desperdicio de material; exporta **STL** binario, **3MF** (milímetros, Z hacia arriba, origen G54) y **mapas de alturas PNG de 16 bits**; divide las partes demasiado grandes en **teselas del tamaño de la mesa con agujeros de pasador de alineación**; o **corta** un sólido en capas de lámina 2.5D como un **DXF** anidado.
+
 ## Adónde ir después
 
 La página Studio explica cómo modelar sólidos, y la página Familias cómo funcionan el gestor de Partes, la colocación y Crear parte desde boceto. Los bocetos de una parte se sujetan mediante **restricciones** y cotas: véase [Restricciones de boceto](sketch-constraints.md).

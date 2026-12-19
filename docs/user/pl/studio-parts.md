@@ -318,6 +318,51 @@ Część może zawierać **natywne elementy**: ściany, płyty, meble, urządzen
 
 **Ograniczenia.** Połączenia ze ścianami spoza części nie są zachowywane przy przebudowie części. Nie można dodać elementu pochodzącego z pliku, bryły Studio, otworu ściany (wybierz jego ścianę, która go ze sobą zabierze) ani wstawionej części.
 
+## Zapisz jako część i Rozbij część
+
+Nie musisz zaczynać w Edytorze części. Modeluj na miejscu, bryłami, szkicami i elementami, a potem **zapisz to, co powstało, jako część**: wspornik narysowany jako płyta, słup i otwór staje się jedną wstawioną częścią, którą można wstawić ponownie, zmieniać jej parametrami i ująć w zestawieniu.
+
+1. Zaznacz to, z czego składa się część: bryły Studio (razem z żywymi operacjami logicznymi, które je tną), zamknięte rysunki i natywne elementy.
+2. Naciśnij **Studio → Części → Zapisz jako część**, wybierz **Zapisz jako część…** w menu prawego przycisku albo wpisz **SAVEPART** (z Rhino **Block**).
+3. Lapin pyta o **początek** części: kliknij punkt albo naciśnij <kbd>Enter</kbd>, aby wziąć najniższy narożnik zaznaczenia, na poziomie jego kondygnacji. Osie części są osiami modelu.
+4. Okno **Zapisz jako część** pyta o **nazwę** i **klasę IFC** (pierwszej bryły) oraz wymienia wszystko, co zaznaczono, wraz z tym, czym się to staje. **Zachowaj oryginały** zostawia je tam, gdzie są, i umieszcza część nad nimi. Naciśnij **Zapisz jako część**.
+
+![Okno Zapisz jako część: nazwa Wspornik, jego klasa oraz płyta, słup, wycięcie i otwór wymienione z tym, czym się stają](shots/save-as-part-dialog.webp)
+
+Jedna wstawiona część stoi tam, gdzie było zaznaczenie, i jest zaznaczona. Cały krok to **jeden krok cofania**.
+
+![Wspornik jako wstawiona część: jeden obiekt w modelu, zaznaczony](shots/save-as-part-3d.webp)
+
+**Co czym się staje.**
+
+- **Bryła Studio** staje się **bryłą** części. Wyciągnięcie lub obrót zachowuje swój przepis: jego szkic jest kopiowany do części razem z więzami, z głębokością lub kątem i jego krokami (zaokrąglenia, wydrążenia); prostopadłościan i walec stają się wyciągniętym szkicem, którym są. Lapin zachowuje przepis tylko wtedy, gdy część wychodzi z objętością bryły, z dokładnością do 1 mm³. **Żywa operacja logiczna** staje się operacją **Połącz**, **Wytnij** lub **Część wspólna** na bryle, na którą działała.
+- **Zamknięty rysunek** z rolą **Otwór** staje się bryłą, która wycina. Każdy inny zamknięty rysunek staje się bryłą wyciągniętą o 0,5 m.
+- **Natywny element** (ściana, płyta, mebel) staje się **członem** części, tak jak przy Dodaj do części; drzwi lub okno przychodzą ze swoją ścianą. Wymiary i teksty są pomijane.
+- Każda inna bryła (siatka, SubD, przeciągnięcie, loft, kula, bryła naszkicowana na pochyłej płaszczyźnie) zostaje jako **bryła stała** ze swoich trójkątów: zachowuje kształt, ale żaden parametr jej nie steruje. Lapin wymienia je z nazwy po zakończeniu.
+
+**GlobalId.** Wstawiona część przejmuje **GlobalId pierwszej bryły** (bryły, którą pozostałe tną lub z którą się łączą), więc pozostaje tym samym obiektem dla zestawień i IFC. Człony zachowują swoje. Pozostałe bryły znikają, tak jak kształty scalone przez Dodaj. Przy **Zachowaj oryginały** część dostaje nowy GlobalId.
+
+**Odmowa z nazwą elementu.** Wstawiona część (otwórz ją zamiast tego w Edytorze części), element na innej kondygnacji niż pozostałe, operacja logiczna z czymś niezaznaczonym, otwarty rysunek, drzwi bez ściany: Lapin mówi, który, i niczego nie zmienia.
+
+**Część ze szkicu** i **Dodaj do części** pozostają, z przyzwyczajenia i dla skryptów: na wstążce znajdują się pod strzałką przy **Zapisz jako część**, a **Część ze szkicu** nadal jest na karcie Rysunek.
+
+### Rozbij część
+
+**Studio → Części → Rozbij część** (albo **EXPLODEPART**, z Rhino **ExplodeBlock**, albo <kbd>EXPLODE</kbd> z zaznaczonymi wyłącznie wstawionymi częściami) zwraca część jako zwykłe rzeczy: jej bryły stają się **bryłami Studio** ze szkicami na płaszczyznach odniesienia tam, gdzie część je miała, a jej człony zwykłymi elementami. Sama część pozostaje w projekcie (**Studio → Części…**), gotowa do ponownego wstawienia. To **jeden krok cofania**.
+
+![Rozbita część: płyta, słup, wycięcie i otwór znów są bryłami, każda zaznaczona](shots/save-as-part-exploded.webp)
+
+## Modelowanie rzeźbiarskie i wyjście CNC
+
+**Edytor części** zawiera grupę narzędzi **Rzeźba i CNC** do części ozdobnych i gotowych dla CNC:
+
+- **Splot**: tworzy wielożyłowe skręcone liny, płaskie sploty lub rurowe plecionki koszykowe wzdłuż dowolnej krzywej 3D lub szkicu, ze skokiem, amplitudą, profilem i kierunkiem (S/Z) sterowanymi formułami.
+- **Rzeźbienie**: przeciąga profil frezu V, kulistego, walcowego lub dłuta o zmiennej głębokości (płynne wejście i wyjście), aby rzeźbić żłobki i ornamenty, a także, opcjonalnie, narożne podcięcia 2.5D CNC typu dogbone/T-bone na wyciągniętych szkicach.
+- **Płaskorzeźba**: zamienia dowolną mapę wysokości PNG (8- lub 16-bitową) w szczelną płaską lub walcową płaskorzeźbę z zanikiem przy brzegu i wygładzaniem. Gdy zainstalowane jest rozszerzenie map głębi (`@lapin/sdk` `addDepthProvider`), przycisk **Utwórz mapę głębi** zamienia fotografię w mapę wysokości lokalnie.
+- **Deformuj** (`Bend`, `Twist`, `Taper`) i **Przepływ** (`Flow along curve`): deformują lub owijają dowolną bryłę rzeźbiarską wzdłuż krzywej z zachowaniem szczelności.
+- **Kalka**: zamienia zamknięte kontury z referencyjnego PNG bezpośrednio w edytowalny szkic części.
+- **CNC**: sprawdza podcięcia 3-osiowe pionowe (`-Z`), ciasne narożniki wewnętrzne, cienkie ścianki i odpad półfabrykatu; eksportuje binarne **STL**, **3MF** (milimetry, Z w górę, początek G54) i **16-bitowe mapy wysokości PNG**; dzieli zbyt duże części na **kafle wielkości stołu z otworami na kołki ustalające**; albo **tnie** bryłę na warstwy arkuszowe 2.5D jako zagnieżdżony **DXF**.
+
 ## Dokąd dalej
 
 Strona Studio opisuje modelowanie brył, a strona Rodziny działanie menedżera części, wstawianie oraz Tworzenie części ze szkicu. Szkice w części są utrzymywane za pomocą **więzów** i wymiarów: zob. [Więzy szkicu](sketch-constraints.md).
