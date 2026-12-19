@@ -286,6 +286,22 @@ public class DesignOptionTests
     }
 
     [Fact]
+    public void An_option_s_wall_leaves_the_main_model_s_floor_whole()
+    {
+        var f = F();
+        f.Wall(0, 0, 12, 0); f.Wall(12, 0, 12, 8); f.Wall(12, 8, 0, 8); f.Wall(0, 8, 0, 0);
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = new JsonArray(new JsonArray(0, 0), new JsonArray(12, 0), new JsonArray(12, 8), new JsonArray(0, 8)) })!["id"]!;
+        int Faces() => f.Session.Geometry(slab)!.Parts.Sum(p => p.Solid.Faces.Length);
+        var before = Faces();
+        var (_, _, b) = Set(f);
+        f.Run("options.setActive", new JsonObject { ["optionId"] = b });
+        f.Wall(4.5, 0, 4.5, 8);
+        f.Run("options.setActive", new JsonObject { ["optionId"] = null });
+        // The wall's layers reaching down into a floor (and so the floor's seen lines along its faces) only in its own option.
+        Assert.Equal(before, Faces());
+    }
+
+    [Fact]
     public void Clash_skips_A_against_B()
     {
         ILapinModule[] use = [new ArchitectureModule(), new ClashModule(), new OptionsModule()];
