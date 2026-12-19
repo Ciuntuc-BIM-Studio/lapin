@@ -16,11 +16,11 @@ Le dessin est toujours **en direct**. Les vues sont des vues du modèle comme le
 
 ## Créer un dessin
 
-Sélectionnez **un** élément, puis faites un clic droit dessus et choisissez **Créer un dessin…**, ou cliquez sur **Plan de fabrication** dans l’onglet **Annoter**. Si rien n’est sélectionné, ou si plusieurs éléments le sont, Lapin vous demande d’en sélectionner un seul.
+Sélectionnez **un** élément, puis faites un clic droit dessus et choisissez **Créer le plan…**, ou cliquez sur **Plan d'atelier** dans l’onglet **Annoter**. Si rien n’est sélectionné, ou si plusieurs éléments le sont, Lapin vous demande d’en sélectionner un seul.
 
 ![La boîte de dialogue Créer un dessin : la pièce avec une case à cocher sur chaque face, les coupes, les choix et la feuille en direct](shots/shop-drawing-dialog.webp)
 
-À gauche se trouve l’élément lui-même, dessiné par le moteur en vue isométrique avec ses axes : **X** en rouge, **Y** en vert, **Z** en bleu. Chacune de ses six faces porte une case à cocher : **Face**, **Arrière**, **Dessus**, **Dessous**, **Gauche** et **Droite**. Cochez une face pour placer la vue de cette face sur la feuille. La case **Iso** ajoute la vue isométrique.
+À gauche se trouve l’élément lui-même, dessiné par le moteur en vue isométrique avec ses axes : **X** en rouge, **Y** en vert, **Z** en bleu. Chacune de ses six faces porte une case à cocher : **Face**, **Arrière**, **Dessus**, **Dessous**, **Gauche** et **Droite**. Cochez une face pour placer la vue de cette face sur la feuille. La case **Isométrique** ajoute la vue isométrique.
 
 En dessous, les **Coupes** sont des coupes parallèles aux faces. Chaque axe dispose d’un bouton **Ajouter**, et chaque coupe ajoutée possède un curseur le long de cet axe, d’une extrémité à l’autre de la pièce, avec sa position en millimètres depuis l’origine de la pièce. Ajoutez-en autant que nécessaire ; la croix en bout de ligne en retire une.
 
@@ -30,8 +30,8 @@ En dessous, les **Coupes** sont des coupes parallèles aux faces. Chaque axe dis
 - **Échelle** : **Auto**, ou de 1:1 à 1:100.
 - **Format** : **Auto**, ou de A4 à A0. Avec **Auto**, Lapin prend le plus petit format sur lequel les vues tiennent.
 - **Projection** : **ISO E (premier dièdre)** est la méthode européenne : la vue de dessus est dessinée **sous** la vue de face, la vue de gauche à sa droite. **Troisième dièdre** place chaque vue du côté d’où on la regarde. La projection du projet est le choix de départ.
-- **Cotes** : **Hors-tout** donne la longueur, la largeur et la hauteur de la pièce sur les vues ; **Aucune** les omet.
-- **Axes** : **Axes propres de l’élément** (l’usage habituel pour une pièce) ou **Le SCU du projet** : X le long de l’axe X du SCU en plan, Z vers le haut, la boîte autour de l’élément selon ces axes. Sans SCU défini, ce sont les axes propres du plan.
+- **Cotes** : **Total** donne la longueur, la largeur et la hauteur de la pièce sur les vues ; **Aucune** les omet.
+- **Axes** : **Les axes propres de l'élément** (l’usage habituel pour une pièce) ou **Le SCU du projet** : X le long de l’axe X du SCU en plan, Z vers le haut, la boîte autour de l’élément selon ces axes. Sans SCU défini, ce sont les axes propres du plan.
 - **Privilégier** : lorsque les deux ne peuvent être tenus ensemble, si c’est le format de papier ou l’échelle choisie qui l’emporte.
 
 L’**aperçu** sous les choix est la véritable feuille, composée par le moteur à chaque modification. Dessous s’affichent le format et l’échelle retenus. Si les vues ne tiennent pas, un avertissement l’indique : choisissez un format plus grand ou une échelle plus petite.
@@ -48,21 +48,21 @@ Les vues sont des vues ordinaires sur une feuille ordinaire : déplacez-les, cha
 
 ### Tourner une vue
 
-Une vue de la pièce (pas l’isométrique) peut être tournée sur le papier, par exemple pour dresser une longue barre à la verticale. Ouvrez la vue et cliquez sur la flèche de rotation dans sa barre, ou faites un clic droit sur la vue sur la feuille, puis choisissez **Tourner la vue de 90° sens antihoraire**, **Tourner la vue de 90° sens horaire**, **Tourner la vue de 180°** ou **Tourner la vue d’un angle…** ; **Vue non tournée** la remet droite. Lorsque la vue est ouverte, la commande **PLAN** demande aussi l’angle. La vue tourne à l’écran, sur la feuille, dans le PDF et dans le DXF, avec ses cotes, et la feuille est remise en page autour d’elle. La rotation est conservée lors de la mise à jour du dessin.
+Une vue de la pièce (pas l’isométrique) peut être tournée sur le papier, par exemple pour dresser une longue barre à la verticale. Ouvrez la vue et cliquez sur la flèche de rotation dans sa barre, ou faites un clic droit sur la vue sur la feuille, puis choisissez **Tourner la vue de 90° dans le sens antihoraire**, **Tourner la vue de 90° dans le sens horaire**, **Tourner la vue de 180°** ou **Tourner la vue d'un angle…** ; **Vue non tournée** la remet droite. Lorsque la vue est ouverte, la commande **PLAN** demande aussi l’angle. La vue tourne à l’écran, sur la feuille, dans le PDF et dans le DXF, avec ses cotes, et la feuille est remise en page autour d’elle. La rotation est conservée lors de la mise à jour du dessin.
 
 ### Repères de coupe
 
-Les coupes créées par un dessin ne sont repérées que dans les vues propres de ce dessin, jamais sur les plans du projet. Pour en afficher une ailleurs, sélectionnez-la et réglez **Repère visible dans** sur **toutes** dans ses propriétés.
+Les coupes créées par un dessin ne sont repérées que dans les vues propres de ce dessin, jamais sur les plans du projet. Pour en afficher une ailleurs, sélectionnez-la et réglez **Repère affiché dans** sur **toutes** dans ses propriétés.
 
 ## Barres en acier : perçages, grugeages et extrémités coupées
 
 Une barre en acier (une barre, ou une poutre ou un poteau en acier) est dessinée selon la règle **Barre acier** : ses vues de face et de dessus, une vue isométrique et ses **usinages** cotés. Une platine en acier est dessinée selon la règle **Platine acier** : sa face et son chant.
 
 - Les **perçages** vus de face sont cotés en files : une chaîne depuis l’extrémité de la barre passant par le premier et le dernier trou de chaque file jusqu’à l’autre extrémité, une file à pas égal écrite **4×80 = 320** ; au-dessus, les **cotes cumulées** de chaque trou depuis le début de la barre ; à gauche, la position en travers des rangées de trous ; près de chaque file, le nombre et le diamètre (**5× Ø22**).
-- Un **grugeage** (une extrémité entaillée) reçoit sa longueur et sa profondeur, et **Coupes aux entailles** ajoute une coupe au milieu de chacun d’eux.
+- Un **grugeage** (une extrémité entaillée) reçoit sa longueur et sa profondeur, et **Coupes aux grugeages** ajoute une coupe au milieu de chacun d’eux.
 - Une extrémité **coupée de biais** affiche son angle dans la vue qui la voit : autour du côté depuis la vue de face, autour de la verticale depuis le dessus.
 
-Choisissez **Cotes → Usinages (perçages, entailles)** pour n’importe quel élément ; l’option simple **Hors-tout** ne donne que la longueur et la hauteur. Les perçages d’une platine et ceux d’une pièce Studio sont lus directement depuis son corps.
+Choisissez **Cotes → Usinages (perçages, entailles)** pour n’importe quel élément ; l’option simple **Total** ne donne que la longueur et la hauteur. Les perçages d’une platine et ceux d’une pièce Studio sont lus directement depuis son corps.
 
 Les perçages se font en file avec la commande `steel.addHoles` (abscisse, nombre, pas, diamètre, à travers l’âme ou une aile), depuis Python ou l’assistant ; les perçages d’un fichier SDNF arrivent avec leurs barres.
 
@@ -72,7 +72,7 @@ Les cotes sont recalculées à chaque tracé de la vue, elles suivent donc la ba
 
 Des pièces identiques partagent un **repère** (P12, C3, PL4…) et le dessin indique combien il y en a. Deux pièces sont identiques lorsqu’elles ont la même géométrie dans leurs propres axes, au demi-millimètre près, le même matériau et la même finition, quelle que soit leur orientation dans le bâtiment : une copie tournée ou déplacée, ou une barre tracée depuis son autre extrémité, reste la même pièce. Une **image miroir** ne l’est pas : elle reçoit son propre repère.
 
-**Annoter → Numéroter les pièces** numérote les pièces métalliques du projet et toute pièce ayant un plan de fabrication ; **Créer un dessin…** numérote sa pièce d’elle-même. Le numéro de la feuille est le repère, son nom est le type et le repère de la pièce, et le tableau de données indique le repère et la **quantité**. Les étiquettes, les nomenclatures et les filtres les lisent via les champs `{mark}` et `{qty}`.
+**Annoter → Numéroter les pièces** numérote les pièces métalliques du projet et toute pièce ayant un plan de fabrication ; **Créer le plan…** numérote sa pièce d’elle-même. Le numéro de la feuille est le repère, son nom est le type et le repère de la pièce, et le tableau de données indique le repère et la **quantité**. Les étiquettes, les nomenclatures et les filtres les lisent via les champs `{mark}` et `{qty}`.
 
 Une fois attribués, les repères ne bougent plus, comme les identifiants des pièces :
 
@@ -87,6 +87,6 @@ La face avant d’une pièce est déterminée à partir de la pièce ; pour la t
 
 ## Le refaire
 
-Ouvrez **Créer un dessin…** sur le même élément et le bouton affiche **Mettre à jour**. La mise à jour conserve la feuille et ses vues, ainsi que vos propres modifications dessus (une vue renommée, une ligne ou une note dessinée sur une vue, des éléments masqués dedans) ; les vues sont de nouveau mises en page sur la feuille. Un seul **Annuler** supprime tout le dessin : la feuille, ses vues et le dessin lui-même.
+Ouvrez **Créer le plan…** sur le même élément et le bouton affiche **Mettre à jour**. La mise à jour conserve la feuille et ses vues, ainsi que vos propres modifications dessus (une vue renommée, une ligne ou une note dessinée sur une vue, des éléments masqués dedans) ; les vues sont de nouveau mises en page sur la feuille. Un seul **Annuler** supprime tout le dessin : la feuille, ses vues et le dessin lui-même.
 
 > Les plans d’assemblages avec leur liste de pièces, ainsi que la génération de toutes les pièces du projet en une fois, arriveront dans une version ultérieure.

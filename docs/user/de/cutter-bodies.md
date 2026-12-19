@@ -63,9 +63,9 @@ Fügen Sie beliebig viele Einlegeböden hinzu: Jeder bohrt seine eigenen Löcher
 
 ## Der Abschnitt Schneidekörper in den Eigenschaften
 
-Jeder Studio-Körper und jedes platzierte Bauteil besitzt einen Abschnitt **Schneidekörper**:
+Jeder Studio-Körper und jedes platzierte Bauteil besitzt einen Abschnitt **Schneidkörper**:
 
-- **Zum Schneidekörper machen** / **Schneidet seine Baugruppe**: Das gesamte Objekt wird zu einem Schneidekörper oder hört auf, einer zu sein. Bei einem Bauteil, dessen eigene Körper Schneidekörper sind, steht *Die Schneidekörper seines Bauteils schneiden seine Baugruppe*.
+- **Zum Schneidkörper machen** / **Schneidet seine Baugruppe**: Das gesamte Objekt wird zu einem Schneidekörper oder hört auf, einer zu sein. Bei einem Bauteil, dessen eigene Körper Schneidekörper sind, steht *Die Schneidekörper seines Bauteils schneiden seine Baugruppe*.
 - **Baugruppe**: die Gruppe, in der es schneidet, und wie viele Teile die Gruppe enthält.
 - **Schneidet**: was es aktuell schneidet. **Geschnitten von**: bei einem geschnittenen Teil seine Schneidekörper, jeweils mit einer Schaltfläche zum Auswählen.
 - **Nur**: die Teile der Baugruppe, die es schneiden darf. Ist nichts angehakt, schneidet es alles, was es erreicht.
@@ -75,11 +75,11 @@ Jeder Studio-Körper und jedes platzierte Bauteil besitzt einen Abschnitt **Schn
 
 ## Eigene Schneidekörper
 
-Im **Bauteileditor** kann jeder Körper ein Schneidekörper sein. Wählen Sie beim Extrudieren, Rotieren, Sweepen oder Loften **Operation: Schneidekörper (schneidet die Baugruppe)**. Der Browser kennzeichnet ihn als *Schneidekörper*, und das eigene Volumen des Bauteils zählt ihn nicht mit. Bearbeitungsschritte wirken auf ihn wie auf jeden anderen Körper. Lapins Lochreihen sind ein einzelner Kreis, der als Schneidekörper extrudiert und dann an der Seitenwand nach oben, zur gegenüberliegenden Seitenwand und zur hinteren Reihe angeordnet wird.
+Im **Bauteil-Editor** kann jeder Körper ein Schneidekörper sein. Wählen Sie beim Extrudieren, Rotieren, Sweepen oder Loften **Operation: Schneidekörper (schneidet die Baugruppe)**. Der Browser kennzeichnet ihn als *Schneidekörper*, und das eigene Volumen des Bauteils zählt ihn nicht mit. Bearbeitungsschritte wirken auf ihn wie auf jeden anderen Körper. Lapins Lochreihen sind ein einzelner Kreis, der als Schneidekörper extrudiert und dann an der Seitenwand nach oben, zur gegenüberliegenden Seitenwand und zur hinteren Reihe angeordnet wird.
 
 Damit ein Einsatz seinem Korpus folgt, öffnen Sie das Menü **⋯** eines Parameters und aktivieren Sie **Folgt der Baugruppe**. Geben Sie dem Parameter denselben Schlüssel wie dem Parameter des Korpus (W, D, H, T). Steht das platzierte Bauteil in einer Gruppe, übernimmt es diesen Wert vom ersten platzierten Bauteil der Gruppe, das selbst nichts folgt. Ein am platzierten Bauteil direkt eingegebener Wert hat weiterhin Vorrang.
 
-Auch gewöhnliche Studio-Körper funktionieren so. Zeichnen Sie einen Zylinder, gruppieren Sie ihn mit den Platten, die er bohren soll, und haken Sie **Zum Schneidekörper machen** an.
+Auch gewöhnliche Studio-Körper funktionieren so. Zeichnen Sie einen Zylinder, gruppieren Sie ihn mit den Platten, die er bohren soll, und haken Sie **Zum Schneidkörper machen** an.
 
 ## In IFC
 

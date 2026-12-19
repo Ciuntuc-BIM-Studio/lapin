@@ -24,9 +24,9 @@ Przeciągnij dokument (albo kilka, przytrzymując Ctrl lub Cmd) na folder, aby g
 
 ## Dokument
 
-Formularz dokumentu przechowuje tytuł, typ, wystawcę, numer, datę, ważność, fazy, rolę i folder oraz dodatkowe pola jego typu. Pliki można przeglądać (PDF strona po stronie, obraz bezpośrednio w oknie), zapisać jako kopię, odłączyć od dokumentu lub dopisać kolejne. Plik IFC (lub .ifczip) udostępnia przycisk **Otwórz jako łącze**: otwiera się w projekcie jako łącze tylko do odczytu, tak jak Plik → Podłącz IFC…. Plik, którego projekt nie przechowuje lokalnie (przekraczający limit rozmiaru, na serwerze), jest najpierw pobierany z serwera.
+Formularz dokumentu przechowuje tytuł, typ, wystawcę, numer, datę, ważność, fazy, rolę i folder oraz dodatkowe pola jego typu. Pliki można przeglądać (PDF strona po stronie, obraz bezpośrednio w oknie), zapisać jako kopię, odłączyć od dokumentu lub dopisać kolejne. Plik IFC (lub .ifczip) udostępnia przycisk **Otwórz jako powiązanie**: otwiera się w projekcie jako łącze tylko do odczytu, tak jak Plik → Podłącz IFC…. Plik, którego projekt nie przechowuje lokalnie (przekraczający limit rozmiaru, na serwerze), jest najpierw pobierany z serwera.
 
-**Podpowiedz** odczytuje tekst pliku i proponuje numer, datę, wystawcę, typ i ważność, każdą wartość wraz ze słowami, z których ją odczytano. Zaznaczasz to, co się zgadza, i zatwierdzasz; nic nie jest zapisywane bez Ciebie. Skan nie ma warstwy tekstowej, więc nie daje podpowiedzi. Na karcie **Dokumenty** serwera CDE **Podpowiedz** pyta serwer, który czyta tekst pliku według tych samych reguł (zbyt stary serwer poinformuje o tym). Ważność wynikająca wyłącznie ze standardowego okresu dla danego typu jest oznaczona jako *orientacyjna*: liczą się daty wpisane na dokumencie.
+**Zaproponuj** odczytuje tekst pliku i proponuje numer, datę, wystawcę, typ i ważność, każdą wartość wraz ze słowami, z których ją odczytano. Zaznaczasz to, co się zgadza, i zatwierdzasz; nic nie jest zapisywane bez Ciebie. Skan nie ma warstwy tekstowej, więc nie daje podpowiedzi. Na karcie **Dokumenty** serwera CDE **Zaproponuj** pyta serwer, który czyta tekst pliku według tych samych reguł (zbyt stary serwer poinformuje o tym). Ważność wynikająca wyłącznie ze standardowego okresu dla danego typu jest oznaczona jako *orientacyjna*: liczą się daty wpisane na dokumencie.
 
 ![Podpowiedź wraz ze słowami, z których odczytano każdą wartość](shots/reference-suggest.webp)
 
@@ -34,7 +34,7 @@ Nic nie znika bez śladu. **Zastąpiony przez…** łączy dokument z jego nowsz
 
 ## Lista kontrolna decyzji
 
-Dokument typu *Decyzja o warunkach zabudowy* ma kartę **Lista kontrolna**: wymagane przez nią pozwolenia i opracowania. Zaznacz je z listy albo wpisz własne. Połącz każdą pozycję z dokumentem, który na nią odpowiada, albo naciśnij **Poproś**, aby utworzyć zamówiony dokument i od razu go połączyć. Każda pozycja ma stan *brakujący*, *zamówiony*, *otrzymany* lub *wygasły*, a podsumowanie mówi, ile nadal brakuje.
+Dokument typu *Decyzja o warunkach zabudowy* ma kartę **Lista kontrolna**: wymagane przez nią pozwolenia i opracowania. Zaznacz je z listy albo wpisz własne. Połącz każdą pozycję z dokumentem, który na nią odpowiada, albo naciśnij **Zamów**, aby utworzyć zamówiony dokument i od razu go połączyć. Każda pozycja ma stan *brakujący*, *zamówiony*, *otrzymany* lub *wygasły*, a podsumowanie mówi, ile nadal brakuje.
 
 ![Lista kontrolna: jedno pozwolenie otrzymane, jedno zamówione, jedno brakujące](shots/reference-checklist.webp)
 
@@ -56,7 +56,7 @@ Otrzymany dokument po dacie *ważny do* jest **wygasły**; dokument, którego wa
 
 ## Skanuj folder
 
-W aplikacji desktopowej, gdy projekt ma folder, **Skanuj folder** wyświetla pliki z jego podfolderu `Reference/`, których nie ma w rejestrze, wraz z folderem i typem sugerowanym przez ich ścieżkę, aby można je było dodać. Wykazuje także kopie z rejestru, których tam brakuje albo które leżą w innym folderze. Źródłem prawdy jest rejestr: plik znikający z dysku to ostrzeżenie, nigdy automatyczne usunięcie.
+W aplikacji desktopowej, gdy projekt ma folder, **Przeskanuj folder** wyświetla pliki z jego podfolderu `Reference/`, których nie ma w rejestrze, wraz z folderem i typem sugerowanym przez ich ścieżkę, aby można je było dodać. Wykazuje także kopie z rejestru, których tam brakuje albo które leżą w innym folderze. Źródłem prawdy jest rejestr: plik znikający z dysku to ostrzeżenie, nigdy automatyczne usunięcie.
 
 ## W dokumentach tekstowych
 
@@ -80,7 +80,7 @@ Plik przekraczający limit rozmiaru nie znajduje się w pliku projektu. Jest wte
 
 ## Z serwerem
 
-W projekcie przechowywanym na serwerze CDE dokumenty są trzymane także tam, a **źródłem prawdy jest serwer**. **Synchronizuj uwagi i dokumenty** (Plik → Współpraca → Współpraca…) pobiera dokumenty z serwera do projektu i wysyła Twoje; **Zapisz na serwerze** oraz **Pobierz najnowsze** robią to samo razem z wydaniami. Dokumenty są dopasowywane po swoim identyfikatorze i scalane pole po polu: gdy dwie osoby zmieniły to samo pole, zostaje wartość ostatniego zapisującego, a Lapin podaje, ile zmian spotkało się ze zmianą kogoś innego. Zmiany innych osób są wymienione imiennie.
+W projekcie przechowywanym na serwerze CDE dokumenty są trzymane także tam, a **źródłem prawdy jest serwer**. **Synchronizuj problemy i dokumenty** (Plik → Współpraca → Współpraca…) pobiera dokumenty z serwera do projektu i wysyła Twoje; **Zapisz na serwerze** oraz **Pobierz najnowsze** robią to samo razem z wydaniami. Dokumenty są dopasowywane po swoim identyfikatorze i scalane pole po polu: gdy dwie osoby zmieniły to samo pole, zostaje wartość ostatniego zapisującego, a Lapin podaje, ile zmian spotkało się ze zmianą kogoś innego. Zmiany innych osób są wymienione imiennie.
 
 - Plik przekraczający limit rozmiaru zostaje na serwerze, a nie w Twoim pliku projektu. Jest pobierany, gdy go otwierasz, przeglądasz lub zapisujesz jako kopię.
 - Usuwanie podlega rolom: przeglądający czytają, edytorzy dodają i zmieniają dokumenty dodane przez siebie, właściciele zmieniają dowolny dokument, usuwają dokumenty oraz edytują foldery i typy. Zmiana odrzucona przez serwer (Twoja rola na nią nie pozwala) wraca do poprzedniego stanu, a Lapin wyjaśnia dlaczego.

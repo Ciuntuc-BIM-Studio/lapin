@@ -63,23 +63,23 @@ Dodaj tyle półek, ile chcesz: każda nawierca własne otwory. Aby przenieść 
 
 ## Sekcja Bryła tnąca we Właściwościach
 
-Każda bryła Studio i wstawiona część ma sekcję **Bryła tnąca**:
+Każda bryła Studio i wstawiona część ma sekcję **Korpus tnący**:
 
-- **Uczyń bryłą tnącą** / **Tnie swój zespół**: cały obiekt staje się bryłą tnącą lub przestaje nią być. Część, której bryły są bryłami tnącymi, wyświetla *Bryły tnące tej części tną jej zespół*.
+- **Zrób z niego korpus tnący** / **Tnie swój zespół**: cały obiekt staje się bryłą tnącą lub przestaje nią być. Część, której bryły są bryłami tnącymi, wyświetla *Bryły tnące tej części tną jej zespół*.
 - **Zespół**: grupa, w której tnie, oraz ile części ma ta grupa.
-- **Tnie**: co tnie teraz. **Cięta przez**: na przeciętej części jej bryły tnące, każda z przyciskiem do jej zaznaczenia.
+- **Tnie**: co tnie teraz. **Cięty przez**: na przeciętej części jej bryły tnące, każda z przyciskiem do jej zaznaczenia.
 - **Tylko**: części zespołu, które może ciąć. Gdy nic nie jest zaznaczone, tnie wszystko, do czego sięga.
-- **Bryły o nazwie**: słowo, które muszą mieć w swojej nazwie, nazwie swojej części, nazwie materiału lub klasie bryły cięte przez nią. Otwory pod podpórki z Lapin tną wyłącznie bryły o nazwie *side*.
+- **Korpusy o nazwie**: słowo, które muszą mieć w swojej nazwie, nazwie swojej części, nazwie materiału lub klasie bryły cięte przez nią. Otwory pod podpórki z Lapin tną wyłącznie bryły o nazwie *side*.
 - **Podąża za**: wartości, które wstawka przejmuje ze swojego korpusu.
 - **Wstaw do**: korpusy, do których ta wstawka może trafić.
 
 ## Własne bryły tnące
 
-W **Edytorze części** dowolna bryła może być bryłą tnącą. Wybierz **Operacja: Bryła tnąca (tnie zespół)** podczas wyciągania, obrotu, przeciągania lub loftu. Przeglądarka oznacza ją jako *Bryła tnąca*, a własna objętość części jej nie zlicza. Kroki działają na niej jak na każdej bryle. Otwory pod podpórki z Lapin to pojedynczy okrąg wyciągnięty jako bryła tnąca, a następnie powielony w szyku w górę boku, na drugi bok i do tylnego rzędu.
+W **Edytor części** dowolna bryła może być bryłą tnącą. Wybierz **Operacja: Bryła tnąca (tnie zespół)** podczas wyciągania, obrotu, przeciągania lub loftu. Przeglądarka oznacza ją jako *Bryła tnąca*, a własna objętość części jej nie zlicza. Kroki działają na niej jak na każdej bryle. Otwory pod podpórki z Lapin to pojedynczy okrąg wyciągnięty jako bryła tnąca, a następnie powielony w szyku w górę boku, na drugi bok i do tylnego rzędu.
 
 Aby wstawka podążała za swoim korpusem, otwórz menu **⋯** parametru i włącz **Podąża za zespołem**. Nadaj parametrowi ten sam klucz co parametrowi korpusu (W, D, H, T). Gdy wstawiona część stoi w grupie, pobiera tę wartość z pierwszej wstawionej części grupy, która sama za niczym nie podąża. Wartość wpisana bezpośrednio na wstawionej części nadal ma pierwszeństwo.
 
-Zwykłe bryły Studio też działają. Narysuj walec, zgrupuj go z płytami, które ma nawiercać, i zaznacz **Uczyń bryłą tnącą**.
+Zwykłe bryły Studio też działają. Narysuj walec, zgrupuj go z płytami, które ma nawiercać, i zaznacz **Zrób z niego korpus tnący**.
 
 ## W IFC
 

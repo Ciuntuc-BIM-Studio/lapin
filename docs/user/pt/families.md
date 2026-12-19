@@ -18,15 +18,15 @@ Uma peça é um objeto que você define uma vez e posiciona quantas vezes precis
 
 - **Nova** inicia uma caixa com os parâmetros W, H e D, pronta para editar.
 - **Nome**: digite um novo nome e pressione Enter. **Classe IFC** define como o objeto é exportado: Building element proxy (padrão), Furnishing element, Column, Beam, Member, Plate, Slab, Wall, Flow terminal e outras. O restante da definição é mantido.
-- **Abrir no Editor de peças** fecha a caixa de diálogo, muda para 3D e abre a peça no Editor de peças, onde os seus esboços, corpos, passos, parâmetros e elementos são editados. Quando a peça ainda não tem objeto algum, ela é editada em um objeto temporário que desaparece quando o editor fecha; nada fica no modelo.
-- **Posicionar em planta**, **Exportar…**, **Guardar neste computador** e **Excluir** ficam abaixo; a exclusão é recusada enquanto existirem objetos da peça no projeto.
+- **Abrir no editor de peças** fecha a caixa de diálogo, muda para 3D e abre a peça no Editor de peças, onde os seus esboços, corpos, passos, parâmetros e elementos são editados. Quando a peça ainda não tem objeto algum, ela é editada em um objeto temporário que desaparece quando o editor fecha; nada fica no modelo.
+- **Colocar na planta**, **Exportar…**, **Guardar neste computador** e **Excluir** ficam abaixo; a exclusão é recusada enquanto existirem objetos da peça no projeto.
 - **Importar…** lê um arquivo `.lapinpart` ou um arquivo `.lapinfamily` antigo através da pré-visualização de importação.
 
 Os parâmetros, os corpos e as suas fórmulas já não são editados em uma tabela aqui: eles ficam no navegador e em Parâmetros do Editor de peças (veja Peças). Uma célula continua a ser um número ou uma fórmula dos parâmetros, como `W - 0.04`, `H / 2` ou `2 * T`, e a condição **Criado quando** de um corpo continua a desativá-lo (`HasShelf`, ou uma comparação como `W > 1.2`).
 
 ## Posicionar objetos
 
-**Studio → Peça** posiciona um objeto: escolha a peça na barra e clique na planta. **R** gira-a um quarto de volta, **M** espelha-a, e os botões da barra fazem o mesmo. Um fantasma do objeto, desenhado em linhas, segue o cursor na planta, girado e espelhado conforme a barra indica e com a largura definida pelos valores na barra. A barra também tem um campo por parâmetro: digite um valor para o próximo objeto ou deixe-o vazio para usar o da própria peça. **Editar…** abre a peça no gerenciador. **Posicionar em planta** no gerenciador inicia a mesma ferramenta.
+**Studio → Peça** posiciona um objeto: escolha a peça na barra e clique na planta. **R** gira-a um quarto de volta, **M** espelha-a, e os botões da barra fazem o mesmo. Um fantasma do objeto, desenhado em linhas, segue o cursor na planta, girado e espelhado conforme a barra indica e com a largura definida pelos valores na barra. A barra também tem um campo por parâmetro: digite um valor para o próximo objeto ou deixe-o vazio para usar o da própria peça. **Editar…** abre a peça no gerenciador. **Colocar na planta** no gerenciador inicia a mesma ferramenta.
 
 ![O fantasma da mesa no cursor, girado um quarto de volta](shots/part-place-ghost.webp)
 
@@ -46,7 +46,7 @@ Uma peça não pode ser excluída enquanto existirem objetos dela no projeto: ex
 
 ## Criar peça a partir de esboço
 
-Desenhe contornos fechados em uma planta, um corte ou uma elevação com as ferramentas de Desenho (polilinhas fechadas, retângulos e círculos), selecione-os e escolha **Criar peça a partir de esboço…**, no grupo **Peça** da guia Desenho ou com o botão direito. A caixa de diálogo pede o **nome**, a **profundidade** e a **classe IFC**. Os contornos de uma planta ficam deitados e os de um corte ou elevação ficam em pé. Com **Largura, altura e profundidade como parâmetros** ativado, a peça recebe os parâmetros `W`, `H` e `D`, e os cantos direito e superior do contorno acompanham `W` e `H`, para que ela estique. O desenho 2D permanece onde estava. A nova peça fica selecionada no gerenciador; **Abrir no Editor de peças** abre o seu esboço, desenhado a partir do seu contorno e já restringido.
+Desenhe contornos fechados em uma planta, um corte ou uma elevação com as ferramentas de Desenho (polilinhas fechadas, retângulos e círculos), selecione-os e escolha **Criar peça a partir de esboço…**, no grupo **Peça** da guia Desenho ou com o botão direito. A caixa de diálogo pede o **nome**, a **profundidade** e a **classe IFC**. Os contornos de uma planta ficam deitados e os de um corte ou elevação ficam em pé. Com **Largura, altura e profundidade como parâmetros** ativado, a peça recebe os parâmetros `W`, `H` e `D`, e os cantos direito e superior do contorno acompanham `W` e `H`, para que ela estique. O desenho 2D permanece onde estava. A nova peça fica selecionada no gerenciador; **Abrir no editor de peças** abre o seu esboço, desenhado a partir do seu contorno e já restringido.
 
 ![Criar peça a partir de esboço: o seu nome, profundidade e classe IFC](shots/part-from-sketch.webp)
 

@@ -72,7 +72,7 @@ Lapin incluye patrones a tamaño real: ladrillo cara vista en tres formatos (240
 
 ### Origen del sombreado
 
-Un patrón a tamaño real empieza sus hiladas en la base del elemento, de modo que los ladrillos de un muro continúan en el siguiente. Para empezarlos en otro lugar, seleccione el elemento: **Origen del sombreado** en el panel de propiedades (su pestaña **2D / Vista**) admite dos longitudes, a lo largo del elemento y hacia arriba desde su base, y **automático** es la base.
+Un patrón a tamaño real empieza sus hiladas en la base del elemento, de modo que los ladrillos de un muro continúan en el siguiente. Para empezarlos en otro lugar, seleccione el elemento: **Origen de la trama** en el panel de propiedades (su pestaña **2D / Vista**) admite dos longitudes, a lo largo del elemento y hacia arriba desde su base, y **automático** es la base.
 
 ![La fila Origen del sombreado en el panel de propiedades](shots/hatch-origin-panel.webp)
 
@@ -94,10 +94,10 @@ Un plano a 1:200 no debe verse como uno a 1:20. **Por escala**, en la parte infe
 
 Para toda una vista, **Corte a escala pequeña** en **Ajustes de vista** (y cada estilo en **Estilos de vista**) elige cómo se dibujan los elementos cortados a partir de una escala (**desde 1:**, 1:200 por defecto):
 
-- **Según material**: no cambia nada.
+- **Como el material**: no cambia nada.
 - **Sólido**: cada elemento es una única área de un solo color.
 - **Solo contorno**: sin sombreado, sin relleno, el contorno del elemento.
-- **Solo núcleo**: la capa del núcleo rellena, las demás capas vacías, todas las líneas conservadas.
+- **Solo el núcleo**: la capa del núcleo rellena, las demás capas vacías, todas las líneas conservadas.
 
 ![Los ajustes de vista: separación mínima de sombreado, corte a escala pequeña y conjunto de gráficos de materiales](shots/view-material-graphics.webp)
 
@@ -109,14 +109,14 @@ Una norma es una lista de reglas, cada una de las cuales busca coincidencias en 
 
 ![Las normas: la propia de Lapin y cuatro normativas](shots/material-standards.webp)
 
-- **Integradas:** *Lapin* (1.2, el aspecto predeterminado, que también lee nombres en italiano y evita que los apoyos de asfalto y elastómero nombrados en italiano, español, francés, alemán, portugués o polaco se dibujen como membrana o como hormigón; 1.0 es la que conservan los proyectos creados antes del 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* y *BS 8888 / BS 1192*. Las normativas están dibujadas por Lapin a partir de sus principios generales y marcadas como **Orientativa**: compruébelas frente a la norma que deban seguir sus planos. Nunca se elige una norma por usted según su idioma o país.
+- **Integradas:** *Lapin* (1.2, el aspecto predeterminado, que también lee nombres en italiano y evita que los apoyos de asfalto y elastómero nombrados en italiano, español, francés, alemán, portugués o polaco se dibujen como membrana o como hormigón; 1.0 es la que conservan los proyectos creados antes del 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* y *BS 8888 / BS 1192*. Las normativas están dibujadas por Lapin a partir de sus principios generales y marcadas como **Orientativo**: compruébelas frente a la norma que deban seguir sus planos. Nunca se elige una norma por usted según su idioma o país.
 - **Elegir en un proyecto nuevo:** **Norma de materiales** en la pantalla de inicio, y en **Preferencias → Idioma y proyectos nuevos → Proyectos nuevos** para cada proyecto nuevo. Un proyecto creado antes se dibuja como lo hacía.
 
 ![Elegir la norma en la pantalla de inicio](shots/material-standard-start.webp)
 
 ![En Preferencias](shots/preferences-material-standard.webp)
 
-- **Aplicar…** muestra una vista previa: para cada material, el aspecto en corte, planta y alzado antes y después. Sin **Sobrescribir gráficos definidos a mano**, un material con gráficos propios los conserva y la norma solo los da a los materiales que no tienen ninguno. **Mostrar solo lo que cambia** oculta el resto. Un solo paso de deshacer lo deshace todo.
+- **Aplicar…** muestra una vista previa: para cada material, el aspecto en corte, planta y alzado antes y después. Sin **Sobrescribir los gráficos fijados a mano**, un material con gráficos propios los conserva y la norma solo los da a los materiales que no tienen ninguno. **Mostrar solo lo que cambia** oculta el resto. Un solo paso de deshacer lo deshace todo.
 
 ![Aplicar una norma, con su vista previa](shots/material-standard-apply.webp)
 
@@ -129,7 +129,7 @@ Una norma es una lista de reglas, cada una de las cuales busca coincidencias en 
 ![Guardar los gráficos del proyecto como norma](shots/material-standard-from-project.webp)
 
 - **Exportar** e **Importar…** mueven una norma como archivo; el archivo **.lapinstandards** la lleva junto con las demás normas de la oficina.
-- **Desde la tienda**: busque en el catálogo por país y normativa; **Vista previa** dibuja su hoja de referencia, **Instalar** la guarda en este ordenador, **Actualizar** toma una versión más reciente (el proyecto no cambia hasta que la use), **Usarla** la trae al proyecto y abre la vista previa. **Publicar en la tienda…** en el editor de una norma guarda los archivos y abre la página de autor.
+- **De la tienda**: busque en el catálogo por país y normativa; **Vista previa** dibuja su hoja de referencia, **Instalar** la guarda en este ordenador, **Actualizar** toma una versión más reciente (el proyecto no cambia hasta que la use), **Usarla** la trae al proyecto y abre la vista previa. **Publicar en la tienda…** en el editor de una norma guarda los archivos y abre la página de autor.
 
 ![La pestaña de la tienda](shots/material-standard-store.webp)
 
@@ -147,13 +147,13 @@ En **Visibilidad / Gráficos**, despliegue una categoría (un muro) para ver sus
 
 ![Las subcategorías de un muro con sus gráficos](shots/vg-subcategory-graphics.webp)
 
-En la pestaña **Filtros**, un filtro también fija **Sombreado de corte**, **Relleno de corte**, **Color de sombreado**, **Tramado medio de sombreado**, **Línea de corte** y, para alzados, **Sombreado de superficie** y **Relleno de superficie**. El primer filtro de la lista que afecta a un elemento aplica cada campo.
+En la pestaña **Filtros**, un filtro también fija **Sombreado de corte**, **Relleno de corte**, **Color de sombreado**, **Semitono del sombreado**, **Línea de corte** y, para alzados, **Sombreado de superficie** y **Relleno de superficie**. El primer filtro de la lista que afecta a un elemento aplica cada campo.
 
 ![Un filtro que cambia sombreado y relleno](shots/vg-filter-hatch.webp)
 
 Gana el más fuerte: el propio del elemento, los filtros de la vista, la subcategoría, el conjunto de gráficos de la vista, el corte a escala pequeña, la capa del tipo de muro o de losa (sus [plumas por escala](walls.md#wall-types)), el escalón del material, el material y, por último, la norma.
 
-Para cambiar el sombreado de un solo elemento en una sola vista (la escala del sombreado de una zapata corrida, el sombreado quitado de un alzado), selecciónelo y use **Gráficos en esta vista…** (clic derecho, o Propiedades → **Gráficos en vista**): es el nivel más fuerte de todos. Consulte [Gráficos en esta vista](views.md#graphics-in-this-view).
+Para cambiar el sombreado de un solo elemento en una sola vista (la escala del sombreado de una zapata corrida, el sombreado quitado de un alzado), selecciónelo y use **Gráficos en esta vista…** (clic derecho, o Propiedades → **Gráficos en la vista**): es el nivel más fuerte de todos. Consulte [Gráficos en esta vista](views.md#graphics-in-this-view).
 
 ## Patrones de sombreado
 

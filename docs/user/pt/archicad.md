@@ -4,7 +4,7 @@ order: 128
 summary: Traga o modelo de um Archicad em execução para o Lapin através do complemento gratuito Tapir, como elementos nativos onde o Lapin reconstrói os próprios corpos do Archicad e como referências para o restante, e envie o IFC do Archicad para o servidor Atrium do seu projeto.
 ---
 
-**Arquivo → Colaborar → Archicad: Receber…** traz ao vivo para o projeto os elementos de um Archicad em execução no mesmo computador, sem arquivo IFC no meio. **Obter últimas do Archicad** traz então apenas o que mudou no Archicad desde então, e a barra de status mostra quando mudou. **Archicad: Enviar ao Atrium…** faz o Archicad salvar um IFC e o coloca no servidor do projeto como um modelo de referência. Ambos estão disponíveis no aplicativo desktop, não no Lapin para o navegador, e ambos precisam que o Archicad esteja em execução. **Arquivo → Importar → Peça de biblioteca do Archicad…** não precisa do Archicad: ele lê peças de biblioteca (`.gsm`) e transforma as suas portas, janelas, pilares e vigas em tipos do projeto ([Peças de biblioteca](#peças-de-biblioteca)).
+**Arquivo → Colaborar → Archicad: Receber…** traz ao vivo para o projeto os elementos de um Archicad em execução no mesmo computador, sem arquivo IFC no meio. **Obter o mais recente do Archicad** traz então apenas o que mudou no Archicad desde então, e a barra de status mostra quando mudou. **Archicad: Enviar para o Atrium…** faz o Archicad salvar um IFC e o coloca no servidor do projeto como um modelo de referência. Ambos estão disponíveis no aplicativo desktop, não no Lapin para o navegador, e ambos precisam que o Archicad esteja em execução. **Arquivo → Importar → Peça de biblioteca do Archicad…** não precisa do Archicad: ele lê peças de biblioteca (`.gsm`) e transforma as suas portas, janelas, pilares e vigas em tipos do projeto ([Peças de biblioteca](#peças-de-biblioteca)).
 
 ## Configuração
 
@@ -20,12 +20,12 @@ Um Archicad sem o Tapir, ou com uma versão muito antiga, aparece na lista com o
 
 Escolha o Archicad, e a caixa de diálogo lê o modelo e informa o que um recebimento faria: os elementos por tipo, os pavimentos, quantos seriam adicionados, atualizados ou removidos, e o que fica de fora. Depois escolha:
 
-- **Pavimentos**: **Criar os pavimentos faltantes** (padrão) cria um pavimento no Lapin para cada pavimento do Archicad que falta no projeto e coloca cada elemento no seu; **Apenas os pavimentos do projeto** coloca tudo nos pavimentos que o projeto já possui.
-- **Origem**: **Origem do projeto do Archicad** (padrão) ou **Ponto de levantamento do Archicad**, onde começam as coordenadas.
-- **Reconhecer elementos** (ativado por padrão): paredes (inclusive curvas e inclinadas), lajes, coberturas, pilares, vigas, aberturas e zonas tornam-se elementos nativos do Lapin quando coincidem com o próprio corpo 3D do Archicad dentro de 1 mm ou 0,5 %; o restante entra como referências. Desative para receber tudo como referências.
-- **Georreferenciar o projeto a partir da localização do Archicad** (ativado por padrão): veja [Georreferenciamento](#georreferenciamento).
-- **Desenhar o 2D do Archicad na planta de cada pavimento** (ativado por padrão): veja [O desenho 2D](#o-desenho-2d).
-- **Receber como uma cópia**, mostrado apenas quando o próprio modelo do Archicad foi enviado deste projeto: os elementos entram com ids próprios, ao lado dos elementos já presentes aqui, que nunca são alterados.
+- **Pavimentos**: **Criar os pavimentos em falta** (padrão) cria um pavimento no Lapin para cada pavimento do Archicad que falta no projeto e coloca cada elemento no seu; **Só os pavimentos do projeto** coloca tudo nos pavimentos que o projeto já possui.
+- **Origem**: **A origem do projeto do Archicad** (padrão) ou **O ponto topográfico do Archicad**, onde começam as coordenadas.
+- **Reconhecer os elementos** (ativado por padrão): paredes (inclusive curvas e inclinadas), lajes, coberturas, pilares, vigas, aberturas e zonas tornam-se elementos nativos do Lapin quando coincidem com o próprio corpo 3D do Archicad dentro de 1 mm ou 0,5 %; o restante entra como referências. Desative para receber tudo como referências.
+- **Georreferenciar o projeto pela localização do Archicad** (ativado por padrão): veja [Georreferenciamento](#georreferenciamento).
+- **Desenhar o 2D do Archicad na planta de cada piso** (ativado por padrão): veja [O desenho 2D](#o-desenho-2d).
+- **Receber como cópia**, mostrado apenas quando o próprio modelo do Archicad foi enviado deste projeto: os elementos entram com ids próprios, ao lado dos elementos já presentes aqui, que nunca são alterados.
 
 **Receber** executa em um único passo de desfazer, com barra de progresso e botão Cancelar. O relatório informa quantos elementos entraram como nativos e quantos como referências, o que foi adicionado, atualizado, mantido sem alteração e removido, quais pavimentos foram criados e por que alguns elementos permaneceram como referências (por exemplo, uma parede que o Lapin não conseguiu reconstruir dentro da tolerância).
 
@@ -36,7 +36,7 @@ Para guardar o modelo recebido no servidor: receba-o e depois clique em **Arquiv
 Um recebimento também lê as **Informações do Projeto** do Archicad (Arquivo → Informações → Informações do Projeto…) e as coloca nas informações do projeto do Lapin (**Gerenciar → Informações do projeto…**), no mesmo passo de desfazer:
 
 - Um campo **vazio** do projeto é preenchido: o nome do projeto a partir de *Project Name*, o número a partir de *Project Number* (senão *Project Code*, senão *Project ID*), a fase a partir de *Project Status* quando for uma das fases do Lapin (DTAC, PT…; caso contrário vira o nome da fase), o cliente e o seu endereço, o endereço do terreno (o endereço completo, senão os seus campos de logradouro, cidade, estado/condado, CEP e país unidos), o projetista (*Company* do Archicad) com o seu endereço, número de registro, telefone e e-mail, o coordenador do projeto (o contato da empresa) e quem desenhou (*CAD Technician*).
-- Um campo que o projeto **já possui** com outro valor **nunca é sobrescrito**. O relatório o lista com ambos os valores (No Lapin, No Archicad); marque os que deseja adotar e clique em **Adotar os valores marcados** (mais um passo de desfazer).
+- Um campo que o projeto **já possui** com outro valor **nunca é sobrescrito**. O relatório o lista com ambos os valores (No Lapin, No Archicad); marque os que deseja adotar e clique em **Usar os valores marcados** (mais um passo de desfazer).
 - O que o Archicad informa e que não cabe em nenhum campo (descrição do projeto, palavras-chave, nome do terreno, autotextos personalizados…) é guardado à parte, somente leitura: Informações do projeto o mostra em **Do Archicad**. Ele é substituído a cada recebimento.
 
 Antes de receber, a caixa de diálogo diz quantos campos o Archicad preencheria e quantos diferem. Se o Archicad estiver com uma caixa de diálogo aberta (por exemplo, a própria caixa Informações do Projeto), o Archicad não responde até que ela seja fechada: o Lapin informa que o Archicad está ocupado e qual caixa está aberta; feche-a e tente novamente.
@@ -51,7 +51,7 @@ Quando o projeto ainda não tem georreferenciamento (**Gerenciar → Localizaç�
 - Caso contrário, a **latitude e a longitude** do Archicad posicionam o ponto base do projeto.
 - O **padrão intacto** do Archicad nunca é adotado: um projeto novo do Archicad começa em Budapeste (longitude 19,05477, latitude 47,5597) com o ponto de levantamento na origem e sem sistema de coordenadas, o que não diz nada sobre o seu modelo.
 
-Um projeto já georreferenciado mantém a sua própria localização. A caixa de diálogo informa antes do recebimento o que faria com a localização do Archicad; desmarque **Georreferenciar o projeto a partir da localização do Archicad** para deixar a localização do projeto intacta. **Origem: Ponto de levantamento do Archicad** move o modelo para o ponto de levantamento apenas quando ele não está girado; quando estiver girado, receba pela origem do projeto (a localização do projeto passa então a carregar o giro).
+Um projeto já georreferenciado mantém a sua própria localização. A caixa de diálogo informa antes do recebimento o que faria com a localização do Archicad; desmarque **Georreferenciar o projeto pela localização do Archicad** para deixar a localização do projeto intacta. **Origem: Ponto de levantamento do Archicad** move o modelo para o ponto de levantamento apenas quando ele não está girado; quando estiver girado, receba pela origem do projeto (a localização do projeto passa então a carregar o giro).
 
 ### O que se torna nativo
 
@@ -76,7 +76,7 @@ Os elementos mantêm **os próprios ids IFC do Archicad** como seus GlobalIds, p
 
 ### O desenho 2D
 
-Com **Desenhar o 2D do Archicad na planta de cada pavimento** marcado, os elementos 2D do Archicad tornam-se desenhos próprios do Lapin na planta do seu pavimento, editáveis como qualquer elemento desenhado no Lapin:
+Com **Desenhar o 2D do Archicad na planta de cada piso** marcado, os elementos 2D do Archicad tornam-se desenhos próprios do Lapin na planta do seu pavimento, editáveis como qualquer elemento desenhado no Lapin:
 
 | Archicad | Lapin |
 |---|---|
@@ -98,15 +98,15 @@ Enquanto o projeto está vinculado a um modelo do Archicad e a janela está vis�
 
 ## Enviar ao Atrium
 
-**Archicad: Enviar ao Atrium…** exige que o projeto esteja conectado a um servidor e que você esteja conectado a ele (**Arquivo → Colaborar…**). Escolha o Archicad e:
+**Archicad: Enviar para o Atrium…** exige que o projeto esteja conectado a um servidor e que você esteja conectado a ele (**Arquivo → Colaborar…**). Escolha o Archicad e:
 
-- o **tradutor IFC**, um dos do próprio Archicad (o feito para pré-visualizações é oferecido primeiro);
+- o **Tradutor IFC**, um dos do próprio Archicad (o feito para pré-visualizações é oferecido primeiro);
 - o **título** do modelo (o nome do projeto no Archicad por padrão);
 - a **pasta** no servidor, por padrão a pasta dos modelos de referência;
 - a **disciplina**, se desejar uma;
 - o **nome do arquivo**.
 
-O Lapin faz o Archicad salvar o IFC com o tradutor, coloca o arquivo no armazenamento do projeto no servidor, cria ali o seu documento de referência (um modelo, recebido) e atualiza o registro de documentos de referência do projeto. Com **Também propor as informações do projeto** (ativado por padrão), as Informações do Projeto do Archicad vão para o servidor como uma **proposta** para as informações do projeto: um proprietário a aplica, no todo ou em parte, em **Publicação → Informações do projeto** ([Servidor CDE](cde-server.md#project-information)); nada no servidor muda até lá. Quando o Archicad não traz nada que falte ao servidor, nada é proposto. A caixa de diálogo informa cada etapa e, ao final, onde está o modelo. Uma cópia do Archicad que não consegue salvar (uma cópia demo ou educacional pode recusar; a demo do Archicad 29 salvou IFC quando testada) exibe a própria mensagem do Archicad, e a caixa oferece o outro caminho: receber o modelo e depois **Arquivo → Colaborar → Salvar no servidor**.
+O Lapin faz o Archicad salvar o IFC com o tradutor, coloca o arquivo no armazenamento do projeto no servidor, cria ali o seu documento de referência (um modelo, recebido) e atualiza o registro de documentos de referência do projeto. Com **Propor também as informações do projeto** (ativado por padrão), as Informações do Projeto do Archicad vão para o servidor como uma **proposta** para as informações do projeto: um proprietário a aplica, no todo ou em parte, em **Publicação → Informações do projeto** ([Servidor CDE](cde-server.md#informacoes-do-projeto)); nada no servidor muda até lá. Quando o Archicad não traz nada que falte ao servidor, nada é proposto. A caixa de diálogo informa cada etapa e, ao final, onde está o modelo. Uma cópia do Archicad que não consegue salvar (uma cópia demo ou educacional pode recusar; a demo do Archicad 29 salvou IFC quando testada) exibe a própria mensagem do Archicad, e a caixa oferece o outro caminho: receber o modelo e depois **Arquivo → Colaborar → Salvar no servidor**.
 
 ## Peças de biblioteca
 
@@ -118,7 +118,7 @@ O Lapin faz o Archicad salvar o IFC com o tradutor, coloca o arquivo no armazena
 
 ![A caixa de diálogo Peças de biblioteca do Archicad: uma janela, uma porta, um pilar e uma viga que viram tipos do Lapin, uma cadeira listada com o motivo, e as fórmulas da janela na linguagem do Lapin](shots/archicad-library-parts.webp)
 
-Clique em uma peça para ver as suas fórmulas: os parâmetros que os seus scripts master e de parâmetros calculam (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), cada um na linguagem de fórmulas do Lapin quando pode ser expresso com segurança (aritmética, comparações, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), senão o seu GDL com o motivo (lê uma variável global do Archicad como `WALL_THICKNESS`, consulta o Archicad com `REQUEST`, executa em um laço ou sub-rotina, ou define o parâmetro apenas sob uma condição). **Adicionar peças de biblioteca…** adiciona mais; **Carregar nos tipos do projeto** cria todos os tipos que o Lapin consegue, em um único passo de desfazer. Cada tipo recebe os parâmetros visíveis da peça (nomeados como no GDL; um texto com lista de valores vira uma escolha) com as suas fórmulas, de modo que alterar a largura do marco de um tipo de janela feito a partir de uma peça altera o seu vão livre como no Archicad. Parâmetros ocultos, números de atributos do Archicad (superfícies, canetas, tramas, tipos de linha) e matrizes ficam de fora, contabilizados na caixa de diálogo.
+Clique em uma peça para ver as suas fórmulas: os parâmetros que os seus scripts master e de parâmetros calculam (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), cada um na linguagem de fórmulas do Lapin quando pode ser expresso com segurança (aritmética, comparações, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), senão o seu GDL com o motivo (lê uma variável global do Archicad como `WALL_THICKNESS`, consulta o Archicad com `REQUEST`, executa em um laço ou sub-rotina, ou define o parâmetro apenas sob uma condição). **Adicionar objetos de biblioteca…** adiciona mais; **Carregar nos tipos do projeto** cria todos os tipos que o Lapin consegue, em um único passo de desfazer. Cada tipo recebe os parâmetros visíveis da peça (nomeados como no GDL; um texto com lista de valores vira uma escolha) com as suas fórmulas, de modo que alterar a largura do marco de um tipo de janela feito a partir de uma peça altera o seu vão livre como no Archicad. Parâmetros ocultos, números de atributos do Archicad (superfícies, canetas, tramas, tipos de linha) e matrizes ficam de fora, contabilizados na caixa de diálogo.
 
 **O mapa de nomes.** Uma peça de biblioteca pertence ao seu fabricante: a profundidade do marco da Graphisoft é `gs_frame_thk`, a de outro fabricante pode ser `FrameDepth`. O Lapin lê as peças através de um mapa de nomes, um arquivo JSON com os nomes que cada campo pode ter, já trazendo a biblioteca padrão da Graphisoft embutida. **Mapa de nomes…** escolhe um mapa seu, lido antes do mapa do Lapin:
 

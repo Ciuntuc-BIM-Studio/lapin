@@ -21,10 +21,10 @@ Si una instancia de Archicad no tiene Tapir o usa una versión demasiado antigua
 Elija la instancia de Archicad; el cuadro de diálogo lee su modelo e indica qué haría la recepción: los elementos por tipo, las plantas, cuántos se añadirían, actualizarían o eliminarían, y qué queda fuera. A continuación elija:
 
 - **Plantas**: **Crear las plantas que faltan** (opción predeterminada) crea una planta de Lapin por cada planta de Archicad que falte en el proyecto y coloca cada elemento en la suya; **Solo las plantas del proyecto** coloca todo en las plantas que ya existen en el proyecto.
-- **Origen**: **Origen del proyecto de Archicad** (predeterminado) o **Punto topográfico de Archicad**, donde comienzan las coordenadas.
-- **Reconocer elementos** (activado por defecto): los muros (también los curvos e inclinados), forjados, cubiertas, pilares, vigas, huecos y zonas se convierten en elementos nativos de Lapin cuando coinciden con el cuerpo 3D propio de Archicad dentro de 1 mm o un 0,5 %; el resto entra como referencias. Desactívelo para recibirlo todo como referencias.
-- **Georreferenciar el proyecto desde la ubicación de Archicad** (activado por defecto): véase [Georreferenciación](#georreferenciación).
-- **Dibujar el 2D de Archicad en la planta de cada piso** (activado por defecto): véase [El dibujo 2D](#el-dibujo-2d).
+- **Origen**: **El origen del proyecto de Archicad** (predeterminado) o **El punto topográfico de Archicad**, donde comienzan las coordenadas.
+- **Reconocer los elementos** (activado por defecto): los muros (también los curvos e inclinados), forjados, cubiertas, pilares, vigas, huecos y zonas se convierten en elementos nativos de Lapin cuando coinciden con el cuerpo 3D propio de Archicad dentro de 1 mm o un 0,5 %; el resto entra como referencias. Desactívelo para recibirlo todo como referencias.
+- **Georreferenciar el proyecto con la ubicación de Archicad** (activado por defecto): véase [Georreferenciación](#georreferenciación).
+- **Dibujar el 2D de Archicad en la planta de cada nivel** (activado por defecto): véase [El dibujo 2D](#el-dibujo-2d).
 - **Recibir como copia**, que solo se muestra cuando el propio modelo de Archicad fue enviado desde este proyecto: los elementos entran con sus propios identificadores, junto a los elementos ya presentes aquí, que nunca se modifican.
 
 **Recibir** se ejecuta como un único paso de deshacer, mostrando su progreso y un botón Cancelar. El informe indica cuántos elementos entraron como nativos y cuántos como referencias, qué se añadió, actualizó, permaneció sin cambios o se eliminó, qué plantas se crearon y por qué algunos elementos se quedaron como referencias (por ejemplo, un muro que Lapin no pudo reconstruir dentro de la tolerancia).
@@ -51,7 +51,7 @@ Cuando el proyecto aún no tiene georreferencia (**Gestionar → Ubicación**), 
 - En caso contrario, la **latitud y longitud** de Archicad sitúan el punto base del proyecto.
 - El **valor predeterminado intacto** de Archicad nunca se toma: un proyecto nuevo de Archicad se sitúa en Budapest (longitud 19.05477, latitud 47.5597) con su punto topográfico en el origen y sin sistema de coordenadas, lo cual no dice nada sobre su modelo.
 
-Un proyecto ya georreferenciado conserva su propia ubicación. Antes de recibir, el cuadro de diálogo indica qué haría con la ubicación de Archicad; desmarque **Georreferenciar el proyecto desde la ubicación de Archicad** para dejar la ubicación del proyecto intacta. **Origen: Punto topográfico de Archicad** traslada el modelo al punto topográfico solo cuando este no está girado; si está girado, reciba desde el origen del proyecto (la ubicación del proyecto recogerá entonces el giro).
+Un proyecto ya georreferenciado conserva su propia ubicación. Antes de recibir, el cuadro de diálogo indica qué haría con la ubicación de Archicad; desmarque **Georreferenciar el proyecto con la ubicación de Archicad** para dejar la ubicación del proyecto intacta. **Origen: Punto topográfico de Archicad** traslada el modelo al punto topográfico solo cuando este no está girado; si está girado, reciba desde el origen del proyecto (la ubicación del proyecto recogerá entonces el giro).
 
 ### Qué se convierte en nativo
 
@@ -76,7 +76,7 @@ Los elementos conservan **los propios ID IFC de Archicad** como sus GlobalId, de
 
 ### El dibujo 2D
 
-Con **Dibujar el 2D de Archicad en la planta de cada piso** marcado, los elementos 2D de Archicad pasan a ser dibujo propio de Lapin en la planta de su piso, editables como cualquier dibujo hecho en Lapin:
+Con **Dibujar el 2D de Archicad en la planta de cada nivel** marcado, los elementos 2D de Archicad pasan a ser dibujo propio de Lapin en la planta de su piso, editables como cualquier dibujo hecho en Lapin:
 
 | Archicad | Lapin |
 |---|---|
@@ -100,13 +100,13 @@ Mientras el proyecto está vinculado a un modelo de Archicad y la ventana está 
 
 **Archicad: Enviar a Atrium…** requiere que el proyecto esté conectado a un servidor y que haya iniciado sesión en él (**Archivo → Colaborar…**). Elija la instancia de Archicad y:
 
-- el **traductor IFC**, uno de los propios de Archicad (el destinado a vistas previas se ofrece primero);
+- el **Traductor IFC**, uno de los propios de Archicad (el destinado a vistas previas se ofrece primero);
 - el **título** del modelo (por defecto, el nombre del proyecto de Archicad);
 - la **carpeta** en el servidor, por defecto la carpeta de modelos de referencia;
 - la **disciplina**, si desea indicar una;
 - el **nombre de archivo**.
 
-Lapin hace que Archicad guarde el IFC con el traductor, coloca el archivo en el almacén del proyecto en el servidor, crea allí su documento de referencia (un modelo, recibido) y actualiza el registro de documentos de referencia del proyecto. Con **Proponer también la información del proyecto** (activado por defecto), la Información del proyecto de Archicad pasa entonces al servidor como una **propuesta** para la información del proyecto: un propietario la aplica, total o parcialmente, en **Publishing → Project information** ([Servidor CDE](cde-server.md#project-information)); nada cambia en el servidor hasta ese momento. Si Archicad no aporta nada que falte en el servidor, no se propone nada. El cuadro de diálogo detalla cada paso y, al final, dónde ha quedado el modelo. Una copia de Archicad que no pueda guardar (una copia demo o educativa puede rechazarlo; la demo de Archicad 29 sí guardó IFC al probarlo) muestra el mensaje propio de Archicad, y el cuadro ofrece la otra vía: recibir el modelo y después **Archivo → Colaborar → Guardar en el servidor**.
+Lapin hace que Archicad guarde el IFC con el traductor, coloca el archivo en el almacén del proyecto en el servidor, crea allí su documento de referencia (un modelo, recibido) y actualiza el registro de documentos de referencia del proyecto. Con **Proponer también la información del proyecto** (activado por defecto), la Información del proyecto de Archicad pasa entonces al servidor como una **propuesta** para la información del proyecto: un propietario la aplica, total o parcialmente, en **Publishing → Project information** ([Servidor CDE](cde-server.md#informacion-del-proyecto)); nada cambia en el servidor hasta ese momento. Si Archicad no aporta nada que falte en el servidor, no se propone nada. El cuadro de diálogo detalla cada paso y, al final, dónde ha quedado el modelo. Una copia de Archicad que no pueda guardar (una copia demo o educativa puede rechazarlo; la demo de Archicad 29 sí guardó IFC al probarlo) muestra el mensaje propio de Archicad, y el cuadro ofrece la otra vía: recibir el modelo y después **Archivo → Colaborar → Guardar en el servidor**.
 
 ## Objetos de biblioteca
 

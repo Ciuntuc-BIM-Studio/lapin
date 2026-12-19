@@ -15,9 +15,9 @@ Uma classificação atribui a cada elemento um código de um sistema adotado pel
 A guia **Sistemas** lista as classificações do projeto, cada uma com o seu número de itens e quantos elementos e tipos a utilizam.
 
 1. **Novo** cria um sistema vazio. Dê um nome a ele e preencha a **Fonte** (a quem pertence: o publicador, o escritório) e a **Edição**.
-2. **Importar itens da tabela…** lê um arquivo CSV ou Excel, ou células coladas: um código, um título e o código do item pai. Veja *Importar tabela…* para saber como as colunas são correspondidas, pré-visualizadas e importadas.
-3. A árvore mostra os itens; **Localizar um código ou título** faz a busca nela.
-4. **Classificar elementos a partir da tabela…** atribui códigos a vários elementos de uma vez: uma tabela de elementos (por GlobalId, marca ou nome) e os seus códigos neste sistema.
+2. **Importar itens de tabela…** lê um arquivo CSV ou Excel, ou células coladas: um código, um título e o código do item pai. Veja *Importar tabela…* para saber como as colunas são correspondidas, pré-visualizadas e importadas.
+3. A árvore mostra os itens; **Procure um código ou um título** faz a busca nela.
+4. **Classificar elementos a partir de tabela…** atribui códigos a vários elementos de uma vez: uma tabela de elementos (por GlobalId, marca ou nome) e os seus códigos neste sistema.
 5. **Exportar CSV…** grava o sistema de volta como um CSV que o Lapin lê novamente. **Excluir** remove um sistema com os seus códigos (ele pergunta antes, informando quantos elementos e tipos perderão os seus).
 
 ## Códigos em elementos e tipos

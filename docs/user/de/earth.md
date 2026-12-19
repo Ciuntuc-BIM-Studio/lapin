@@ -42,10 +42,10 @@ Jeder Nachweis liest die Schnittgrößen jeder Wand an ihrem Fuß, in halber Hö
 - **Bemessungswert der Festigkeit** f_d nach dem von Ihnen gewählten **Sicherheitsformat**: **Teilsicherheitsbeiwerte** f / γM (γM standardmäßig 2,0: Lapins runder Richtwert, kein Normwert), **Tragfähigkeitsabminderung** φ · f (φ für Druck, Schub und Biegung: Ihre Werte, keine Vorgabe), **Zulässige Spannungen** f / FS (FS Ihr Wert, keine Vorgabe; liest die charakteristischen Kombinationen). Ohne seinen Beiwert prüft ein Format nichts und meldet dies.
 - **Druck am Kopf und am Fuß**: Ein Querschnitt ohne Zugfestigkeit trägt N bei einer Ausmitte e nur über die Breite t − 2e, daher N_Rd = Φ · f_d · l · t mit Φ = 1 − 2e/t, e = m/n + ea (ea standardmäßig t/30). Dies ist der klassische Spannungsblock eines zugfreien Werkstoffs (Heymans Analyse des Mauerwerks).
 - **Druck mit Schlankheit in halber Höhe**, nach dem von Ihnen gewählten **Φ-Verfahren**: **Elastisches Knicken (wie Mauerwerk)**, die Abminderung, die Lapins Mauerwerksnachweise verwenden, analog auf Lehm angewandt; **Vereinfacht**: Φ = a − b (h_ef/t)², mit Ihren Werten a und b; **Ihre k-Tabelle**: Φ = k(h_ef/t, e/t), Ihre Tabelle, interpoliert. h_ef = ρ h, ρ standardmäßig 1 (die lichte Höhe).
-- **Gleiten** in der Wandebene: Coulombsches Reibungsgesetz in einer Lagerfuge oder Schüttlage, τ = c + μσ über die überdrückte Länge (die volle Länge, solange e ≤ l/6, sonst 3(l/2 − e)); V_Rd = Faktor · τ · t · l_c. **Horizontalsperre am Fuß** setzt dort μ = 0 an; **Schubbegrenzung** begrenzt τ.
+- **Schiebetür** in der Wandebene: Coulombsches Reibungsgesetz in einer Lagerfuge oder Schüttlage, τ = c + μσ über die überdrückte Länge (die volle Länge, solange e ≤ l/6, sonst 3(l/2 − e)); V_Rd = Faktor · τ · t · l_c. **Horizontalsperre am Fuß** setzt dort μ = 0 an; **Schubbegrenzung** begrenzt τ.
 - **Biegung in der Wandebene** mit N: die Druckzone als rechteckiger Block von α f_d (α standardmäßig 0,85, Lapins Wert), x = N/(α f_d t), M_Rd = N (l − x)/2.
-- **Biegung aus der Wandebene**, je Meter: derselbe Block über die Wanddicke, m_Rd = n (t − x)/2. **Geprüftes ft berücksichtigen** addiert Naviers elastisches m_Rd = f_t,d t²/6 + n t/6, und der größere Wert wird angesetzt.
-- **Teilflächenpressung unter einem Stab**, der auf der Wand aufliegt (ein Balken, ein Sturz, ein Deckenbalken): σ = F/(b a) ≤ f_d, mit der gesamten Endkraft, b der Breite des Stabs und a der Auflagerlänge (standardmäßig die Wanddicke).
+- **Biegung aus der Wandebene**, je Meter: derselbe Block über die Wanddicke, m_Rd = n (t − x)/2. **Geprüftes ft ansetzen** addiert Naviers elastisches m_Rd = f_t,d t²/6 + n t/6, und der größere Wert wird angesetzt.
+- **Auflagerpressung unter einem Stab**, der auf der Wand aufliegt (ein Balken, ein Sturz, ein Deckenbalken): σ = F/(b a) ≤ f_d, mit der gesamten Endkraft, b der Breite des Stabs und a der Auflagerlänge (standardmäßig die Wanddicke).
 
 ## Die konstruktiven Regeln
 
@@ -55,17 +55,17 @@ Bei jeder Abfrage am Modell gemessen, jeweils gegen den Grenzwert, den Sie unter
 
 - **Dicke**: die des tragenden Kerns.
 - **Schlankheit h/t**: h ist die Wandhöhe abzüglich ihrer Ringankerzone.
-- **Ungehaltene Länge L/t**: der längste Abschnitt zwischen Wänden, die sie aussteifen (unter 60° oder mehr anschließen und mindestens die **Länge der aussteifenden Wand** erreichen); die Regel nennt sie namentlich.
+- **Unausgesteifte Länge L/t**: der längste Abschnitt zwischen Wänden, die sie aussteifen (unter 60° oder mehr anschließen und mindestens die **Länge der aussteifenden Wand** erreichen); die Regel nennt sie namentlich.
 - **Geschosse** mit Lehmwänden und die **Wandhöhe**.
 - **Öffnungen**: die breiteste, ihre Summe bezogen auf die Wandlänge, der kleinste Abstand zu einer Ecke, der schmalste Pfeiler zwischen zwei Öffnungen.
 - **Wanddichte je Richtung**: die Grundrissfläche der Lehmwände (L · t) entlang X und entlang Y (±30°) bezogen auf die Geschossflächen.
-- **Ringanker**: eine Ringankerzone am oberen Rand des Wandtyps oder ein Balken entlang ihres oberen Rands; **Ein Ringanker ist erforderlich** macht daraus eine Regel.
+- **Ringbalken**: eine Ringankerzone am oberen Rand des Wandtyps oder ein Balken entlang ihres oberen Rands; **Ein Ringbalken ist erforderlich** macht daraus eine Regel.
 - **Sockelhöhe**: die unteren Schichten des Typs aus einem Material, das kein Lehm ist (eine Betonsockelzone).
 
-Eine Lehmwand auf einem Betonsockel unter einem Ringanker ist ein gewöhnlicher geschichteter Wandtyp: **Richtwert-Wandtypen hinzufügen** fügt vier Richtwert-Typen hinzu: Stampflehm 450 auf Betonsockel, Adobe 400 + Lehmputz 2 × 20, Cob 500, CSEB 300 + Kalkputz.
+Eine Lehmwand auf einem Betonsockel unter einem Ringanker ist ein gewöhnlicher geschichteter Wandtyp: **Richt-Wandtypen hinzufügen** fügt vier Richtwert-Typen hinzu: Stampflehm 450 auf Betonsockel, Adobe 400 + Lehmputz 2 × 20, Cob 500, CSEB 300 + Kalkputz.
 
 ## Eigenschaften der Wand und Bauteilliste
 
-Eine ausgewählte Lehmwand zeigt **Lehmnachweise (experimentell)** in ihren Eigenschaften: ihre Regeln, ihre Nachweise und den Hinweis. Eine Bauteilliste der Art **Lehmwände (experimentell)** bringt die Tabelle auf einen Plan und in das PDF, mit dem Hinweis in ihrer letzten Zeile.
+Eine ausgewählte Lehmwand zeigt **Lehm-Nachweise (experimentell)** in ihren Eigenschaften: ihre Regeln, ihre Nachweise und den Hinweis. Eine Bauteilliste der Art **Lehmwände (experimentell)** bringt die Tabelle auf einen Plan und in das PDF, mit dem Hinweis in ihrer letzten Zeile.
 
 All dies wird bei jeder Abfrage aus dem Modell abgeleitet, niemals gespeichert. Jede Änderung der Lehmwerte ist ein einzelner Rückgängig-Schritt (`earth.setProject`); ein Gast einer geteilten Sitzung mit Bearbeitungsrecht darf sie ebenfalls ändern.

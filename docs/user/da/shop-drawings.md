@@ -20,7 +20,7 @@ Markér **ét** element, højreklik derefter på det og vælg **Lav tegning…**
 
 ![Dialogen Lav tegning: delen med afkrydsningsfelt på hver flade, snittene, valgene og det levende ark](shots/shop-drawing-dialog.webp)
 
-Til venstre ses selve elementet, tegnet af motoren i iso med sine akser: **X** rød, **Y** grøn, **Z** blå. Hver af dets seks flader har et afkrydsningsfelt: **Forfra**, **Bagfra**, **Oppefra**, **Nedefra**, **Venstre** og **Højre**. Sæt flueben ved en flade for at lægge visningen af den flade på arket. Feltet **Iso** tilføjer iso-visningen.
+Til venstre ses selve elementet, tegnet af motoren i iso med sine akser: **X** rød, **Y** grøn, **Z** blå. Hver af dets seks flader har et afkrydsningsfelt: **Forfra**, **Bagfra**, **Oppefra**, **Nedefra**, **Venstre** og **Højre**. Sæt flueben ved en flade for at lægge visningen af den flade på arket. Feltet **Isometri** tilføjer iso-visningen.
 
 Derunder er **Snit** snit parallelt med fladerne. Hver akse har en knap **Tilføj**, og hvert snit, du tilføjer, har en skyder langs den akse, fra den ene ende af delen til den anden, med sin placering i millimeter fra delens origo. Tilføj så mange, du har brug for; krydset for enden af en række fjerner ét.
 
@@ -30,7 +30,7 @@ Til højre vælger du, hvordan arket laves:
 - **Skala**: **Auto**, eller 1:1 til 1:100.
 - **Papir**: **Auto**, eller A4 til A0. Med **Auto** vælger Lapin det mindste papir, visningerne kan være på.
 - **Projektion**: **ISO E (første kvadrant)** er den europæiske metode: oppefra-visningen tegnes **under** forfra-visningen, venstre-visningen til højre for den. **Tredje kvadrant** lægger hver visning på den side, den ses fra. Projektets projektion er startvalget.
-- **Mål**: **Overordnede** giver delens længde, bredde og højde på visningerne; **Ingen** udelader dem.
+- **Mål**: **Samlet** giver delens længde, bredde og højde på visningerne; **Ingen** udelader dem.
 - **Akser**: **Elementets egne akser** (den sædvanlige metode for en del) eller **Projektets UCS**: X langs UCS'ens X-akse i plan, Z opad, boksen rundt om elementet i de akser. Når ingen UCS er sat, er det planens egne akser.
 - **Foretræk**: når begge dele ikke kan holdes, om det er papiret eller skalaen, du valgte, der vinder.
 
@@ -48,7 +48,7 @@ Visningerne er almindelige visninger på et almindeligt ark: flyt dem, ændr der
 
 ### Drej en visning
 
-En visning af delen (ikke iso) kan drejes på papiret, for eksempel for at stille en lang stang opret. Åbn visningen og klik på drejepilen i dens bjælke, eller højreklik på visningen på arket, og vælg **Drej visning 90° mod uret**, **Drej visning 90° med uret**, **Drej visning 180°** eller **Drej visning med en vinkel…**; **Visning ikke drejet** sætter den tilbage. Med visningen åben beder kommandoen **PLAN** også om vinklen. Visningen drejer på skærmen, på arket, i PDF'en og i DXF'en, dens mål følger med, og arket sættes op på ny omkring den. Drejningen bevares, når du opdaterer tegningen.
+En visning af delen (ikke iso) kan drejes på papiret, for eksempel for at stille en lang stang opret. Åbn visningen og klik på drejepilen i dens bjælke, eller højreklik på visningen på arket, og vælg **Drej visningen 90° mod uret**, **Drej visningen 90° med uret**, **Drej visningen 180°** eller **Drej visningen en vinkel…**; **Visning ikke drejet** sætter den tilbage. Med visningen åben beder kommandoen **PLAN** også om vinklen. Visningen drejer på skærmen, på arket, i PDF'en og i DXF'en, dens mål følger med, og arket sættes op på ny omkring den. Drejningen bevares, når du opdaterer tegningen.
 
 ### Snitmarkører
 
@@ -59,10 +59,10 @@ De snit, en tegning laver, markeres kun i tegningens egne visninger, aldrig på 
 En stålstang (en stang, eller en stålbjælke eller søjle) tegnes efter reglen **Stålstang**: forfra- og oppefra-visningen, en iso samt dens **detaljer** målsat. En stålplade tegnes efter reglen **Stålplade**: dens flade og dens kant.
 
 - **Huller** set lige på målsættes i rækker: en kæde fra stangens ende gennem det første og sidste hul i hver række til den anden ende, hvor en række med ens deling skrives **4×80 = 320**; over den står **koordinaterne** for hvert hul fra stangens start; til venstre hvor rækkerne af huller ligger på tværs af stangen; ved hver række dens antal og diameter (**5× Ø22**).
-- En **udklinkning** (en ende skåret ind) får sin længde og dybde, og **Snit ved udklinkningerne** tilføjer et snit gennem midten af hver af dem.
+- En **udklinkning** (en ende skåret ind) får sin længde og dybde, og **Snit gennem udskæringerne** tilføjer et snit gennem midten af hver af dem.
 - En ende, der **ikke er skåret vinkelret**, viser sin vinkel i den visning, der ser den: om siden set forfra, om op-aksen set oppefra.
 
-Vælg **Mål → Detaljer (huller, udklinkninger)** for ethvert element; den enkle **Overordnede** giver kun længde og højde. En plades og en Studio-dels huller findes ud fra dens krop.
+Vælg **Mål → Detaljer (huller, udklinkninger)** for ethvert element; den enkle **Samlet** giver kun længde og højde. En plades og en Studio-dels huller findes ud fra dens krop.
 
 Huller bores i en række med kommandoen `steel.addHoles` (station, antal, deling, diameter, gennem krop eller flange), fra Python eller assistenten; en SDNF-fils huller kommer ind sammen med deres stænger.
 

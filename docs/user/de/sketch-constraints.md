@@ -34,7 +34,7 @@ Lässt sich die zweite Wahl auf mehrere Arten deuten (zwei Formen treffen sich a
 
 Die Eingabe eines Befehls funktioniert ebenso: `CNHORIZONTAL`, `CNFIX`, `CDIM`… stehen im Tooltip jedes Werkzeugs.
 
-Die Gruppe enthält außerdem **Treibend machen**, **Getrieben machen**, **EQ** und **Zwangsbedingungen aufzeichnen** (weiter unten). Sie funktionieren in gleicher Weise für Zeichnungen eines Grundrisses, eines Schnitts, einer Ansicht oder einer Referenzebene, für eine Skizze auf einer Fläche in 3D und in der Skizze eines Bauteils:
+Die Gruppe enthält außerdem **Treibend machen**, **Getrieben machen**, **EQ** und **Bedingungen aufzeichnen** (weiter unten). Sie funktionieren in gleicher Weise für Zeichnungen eines Grundrisses, eines Schnitts, einer Ansicht oder einer Referenzebene, für eine Skizze auf einer Fläche in 3D und in der Skizze eines Bauteils:
 
 | Wo | Zwangsbedingungen | Treibende Bemaßungen | Formeln | EQ | Fixieren |
 |---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Wählen Sie eine Skizzenbemaßung aus und klicken Sie auf **Getrieben machen** (
 
 ## EQ in einer Skizze
 
-**EQ** auf einer Zeichnungsmaßkette, deren sämtliche Punkte auf gezeichneten Punkten sitzen (im Rechtsklickmenü **EQ: gleichmäßig verteilen**, die Schaltfläche **EQ** oder `EQ` bei ausgewählter Maßkette), verteilt die Punkte gleichmäßig, während ihre Enden bleiben, und hält sie so: Die Skizze erhält für jeweils drei aufeinanderfolgende Punkte, gemessen entlang der Kette, eine Gleich-Zwangsbedingung, und jede spätere Bearbeitung behält die Teilung bei. **EQ: Werte anzeigen** blendet die Werte wieder ein. Auf einer Maßkette an Wänden oder anderen Elementen teilt EQ sie einmalig auf, wie bisher. Ist keine Maßkette ausgewählt, startet **EQ** das Gleich-Werkzeug: zwei Linien oder zwei Kreise bzw. Bögen mit gleicher Länge oder gleichem Radius.
+**EQ** auf einer Zeichnungsmaßkette, deren sämtliche Punkte auf gezeichneten Punkten sitzen (im Rechtsklickmenü **EQ: gleich verteilen**, die Schaltfläche **EQ** oder `EQ` bei ausgewählter Maßkette), verteilt die Punkte gleichmäßig, während ihre Enden bleiben, und hält sie so: Die Skizze erhält für jeweils drei aufeinanderfolgende Punkte, gemessen entlang der Kette, eine Gleich-Zwangsbedingung, und jede spätere Bearbeitung behält die Teilung bei. **EQ: Werte anzeigen** blendet die Werte wieder ein. Auf einer Maßkette an Wänden oder anderen Elementen teilt EQ sie einmalig auf, wie bisher. Ist keine Maßkette ausgewählt, startet **EQ** das Gleich-Werkzeug: zwei Linien oder zwei Kreise bzw. Bögen mit gleicher Länge oder gleichem Radius.
 
 ## Bemaßungen
 
@@ -90,7 +90,7 @@ Eine Plakette am unteren Rand der Ansicht sagt, was der Solver ermittelt hat, so
 - **N Freiheitsgrade**: Die Skizze kann sich noch auf N Arten bewegen oder ändern. Ihre noch beweglichen Formen sind blau, und ihre freien Punkte tragen einen blauen Punkt.
 - **Vollständig bestimmt**: Nichts bewegt sich mehr. Die Formen werden in dunkler Linienfarbe gezeichnet.
 - **Widersprüchliche Zwangsbedingungen**: Zwei Regeln können nicht gleichzeitig gelten. Die beteiligten Formen und Symbole sind rot, und die zuletzt versuchte Zwangsbedingung wurde mit einer Meldung abgelehnt, die sie benennt.
-- **Redundante Zwangsbedingungen**: Eine Regel, die eine andere bereits erfüllt; ihr Symbol ist bernsteinfarben. Sie schadet nicht und kann gelöscht werden.
+- **Überflüssige Zwangsbedingungen**: Eine Regel, die eine andere bereits erfüllt; ihr Symbol ist bernsteinfarben. Sie schadet nicht und kann gelöscht werden.
 
 ![Die Skizze nach Horizontal und Vertikal: vier Freiheitsgrade bleiben übrig, die freien Formen sind blau](shots/sketch-constraints-free.webp)
 
@@ -116,7 +116,7 @@ Ziehen Sie einen Punkt einer mit Zwangsbedingungen belegten Form an seinem Griff
 
 ## Zwangsbedingungen beim Zeichnen
 
-In einer Skizze (einer Ansicht, deren Formen einen Studio-Körper bauen, einer Ansicht, die bereits Zwangsbedingungen hat, der Skizze eines Bauteils oder beim Zeichnen mit einer Rolle wie *Profil*) wird das, was die Erkennung beim Klicken findet, standardmäßig als Zwangsbedingung gespeichert. Beim gewöhnlichen Zeichnen (ein Grundriss, ein Schnitt oder eine Ansicht, die noch keine Skizze ist) ist dies standardmäßig aus, damit sich eine CAD-Zeichnung nicht mit Zwangsbedingungen füllt: Schalten Sie **Zwangsbedingungen aufzeichnen** (in der Gruppe Zwangsbedingungen oder über den Schalter **CNSTR** in der Befehlszeile) ein, um sie auch dort festzuhalten. Der Schalter gilt je nach der Ansicht, in der Sie zeichnen: Skizze und gewöhnliches Zeichnen sind getrennt. Gespeichert wird:
+In einer Skizze (einer Ansicht, deren Formen einen Studio-Körper bauen, einer Ansicht, die bereits Zwangsbedingungen hat, der Skizze eines Bauteils oder beim Zeichnen mit einer Rolle wie *Profil*) wird das, was die Erkennung beim Klicken findet, standardmäßig als Zwangsbedingung gespeichert. Beim gewöhnlichen Zeichnen (ein Grundriss, ein Schnitt oder eine Ansicht, die noch keine Skizze ist) ist dies standardmäßig aus, damit sich eine CAD-Zeichnung nicht mit Zwangsbedingungen füllt: Schalten Sie **Bedingungen aufzeichnen** (in der Gruppe Zwangsbedingungen oder über den Schalter **CNSTR** in der Befehlszeile) ein, um sie auch dort festzuhalten. Der Schalter gilt je nach der Ansicht, in der Sie zeichnen: Skizze und gewöhnliches Zeichnen sind getrennt. Gespeichert wird:
 
 - ein **Endpunkt**- oder **Mittelpunkt**-Fang macht den Punkt koinzident mit ihm; ein **Mittelpunkt-auf-Kante**-Fang macht ihn zum Mittelpunkt dieser Kante; **Auf Kante**, **Quadrant** und **Schnittpunkt** legen den Punkt auf das Objekt; **Senkrecht** legt ihn auf die Kante und stellt die Seite rechtwinklig dazu;
 - eine entlang der **Ortho**- oder einer **Polaren** Linie gezeichnete Seite wird horizontal oder vertikal;

@@ -18,12 +18,12 @@ Un archivo que no sea IDS 1.0 se rechaza, indicando cada problema y su línea: u
 
 Haga clic en **Ejecutar la comprobación**. Cada especificación de cada archivo muestra:
 
-- **Aprobada**, **Fallida** u **Omitida** (escrita para una versión de IFC distinta a la del modelo);
+- **Cumple**, **Falla** u **Omitida** (escrita para una versión de IFC distinta a la del modelo);
 - a cuántos elementos se aplica y cuántos pasan la comprobación. Una especificación *obligatoria* (*required*) falla cuando no hay nada en el modelo a lo que se aplique; una *prohibida* (*prohibited*) falla cuando hay algún elemento.
 
 ![IDS: las especificaciones con su resultado, con una fallida abierta](shots/ids-results.webp)
 
-Haga clic en una especificación para abrirla: su descripción, sus instrucciones, sus requisitos y cada fallo, con el elemento, lo que tiene y lo que necesita (por ejemplo *no Office_Data.Code — Office_Data.Code*). Haga clic en un fallo para seleccionar el elemento y verlo en 3D; **Seleccionar los elementos fallidos** los selecciona todos. En un modelo grande se listan los primeros fallos; **Más** muestra el resto.
+Haga clic en una especificación para abrirla: su descripción, sus instrucciones, sus requisitos y cada fallo, con el elemento, lo que tiene y lo que necesita (por ejemplo *no Office_Data.Code — Office_Data.Code*). Haga clic en un fallo para seleccionar el elemento y verlo en 3D; **Seleccionar los elementos que fallan** los selecciona todos. En un modelo grande se listan los primeros fallos; **Más** muestra el resto.
 
 La comprobación lee los valores tal como indica IDS: textos exactamente, números en metros, metros cuadrados y metros cúbicos sean cuales sean las unidades del modelo, con una tolerancia de una millonésima; **true** y **false** para sí y no. No modifica nada en el modelo.
 
@@ -35,13 +35,13 @@ La comprobación lee los valores tal como indica IDS: textos exactamente, númer
 
 ## Antes de que una emisión vaya al servidor CDE
 
-Cuando el proyecto tiene archivos IDS, **Gestionar → Emitir… → En el servidor CDE** los ejecuta antes de **Enviar para aprobación** y lista lo que falla. Con el ajuste del proyecto activado (**Una especificación fallida detiene el envío**, en Gestionar → IDS…), el envío espera hasta que se corrijan los fallos o hasta que marque **Enviar a pesar de los fallos IDS** y escriba el motivo: la nota acompaña al envío, para que el aprobador la lea. Lo mismo se aplica a **Crear la etiqueta de emisión ahora**. **Ejecutar antes de Enviar para aprobación** desactiva la comprobación para el proyecto.
+Cuando el proyecto tiene archivos IDS, **Gestionar → Emitir… → En el servidor CDE** los ejecuta antes de **Enviar para aprobación** y lista lo que falla. Con el ajuste del proyecto activado (**Una especificación fallida detiene el envío**, en Gestionar → IDS…), el envío espera hasta que se corrijan los fallos o hasta que marque **Enviar a pesar de los fallos de IDS** y escriba el motivo: la nota acompaña al envío, para que el aprobador la lea. Lo mismo se aplica a **Crear ahora la etiqueta de emisión**. **Ejecutar antes de Enviar para aprobación** desactiva la comprobación para el proyecto.
 
 En **Archivo → Colaborar → Colaborar… → Publicación**, la pestaña **IDS** es el mismo panel.
 
 ## Archivos IDS en el servidor CDE
 
-Un servidor CDE puede guardar archivos IDS propios para un proyecto y comprobar frente a ellos el modelo de cada envío, teniendo en cuenta la aprobación lo que encuentre: consulte [IDS en el servidor](cde-server.md#ids-on-the-server). **Comprobar en el servidor**, en Gestionar → Emitir… → En el servidor CDE, los ejecuta sobre el guardado recién hecho antes de enviarlo. Los archivos guardados en el proyecto (este panel) y los del servidor son independientes, y solo se copian entre sí cuando usted lo solicita: **Traer archivos IDS del servidor a este proyecto** (en este panel, para editores y propietarios, cuando el servidor del proyecto ofrece IDS) lista los archivos del servidor, cada uno como **Nuevo**, **Igual** o **Cambiado** (un archivo con ese nombre aquí pero con otro contenido); marque los que quiera y haga clic en **Copiar los archivos marcados**. Sustituir uno cambiado pide confirmación primero, y todos entran como un solo paso de deshacer. En sentido contrario, los propietarios usan **Poner los archivos IDS de este proyecto en el servidor** en Publicación → IDS en el servidor.
+Un servidor CDE puede guardar archivos IDS propios para un proyecto y comprobar frente a ellos el modelo de cada envío, teniendo en cuenta la aprobación lo que encuentre: consulte [IDS en el servidor](cde-server.md#ids-en-el-servidor). **Comprobar en el servidor**, en Gestionar → Emitir… → En el servidor CDE, los ejecuta sobre el guardado recién hecho antes de enviarlo. Los archivos guardados en el proyecto (este panel) y los del servidor son independientes, y solo se copian entre sí cuando usted lo solicita: **Traer los archivos IDS del servidor a este proyecto** (en este panel, para editores y propietarios, cuando el servidor del proyecto ofrece IDS) lista los archivos del servidor, cada uno como **Nuevo**, **Igual** o **Cambiado** (un archivo con ese nombre aquí pero con otro contenido); marque los que quiera y haga clic en **Copiar los archivos marcados**. Sustituir uno cambiado pide confirmación primero, y todos entran como un solo paso de deshacer. En sentido contrario, los propietarios usan **Poner los archivos IDS de este proyecto en el servidor** en Publicación → IDS en el servidor.
 
 ## Qué no comprueba IDS 1.0
 

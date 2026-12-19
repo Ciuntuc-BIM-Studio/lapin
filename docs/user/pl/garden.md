@@ -14,11 +14,11 @@ Grupa **Ogród** na karcie **Zagospodarowanie** pozwala narysować na działce o
 
 - **Grządka ogrodowa** (GD): jej obrys, obsiany rzędami w poprzek wybraną uprawą.
 - **Rząd uprawy** (GW): ścieżka z jedną uprawą wzdłuż niej, w jednym lub kilku rzędach obok siebie.
-- **Pole uprawne** (GF): obrys obsiany uprawą polową (kukurydzą, ziemniakami, pszenicą).
+- **Działka polowa** (GF): obrys obsiany uprawą polową (kukurydzą, ziemniakami, pszenicą).
 
 Gdy narzędzie jest włączone, panel Właściwości pokazuje uprawę, którą sieje. Grządka jest obsiewana rzędami wzdłuż jej najdłuższego boku albo w zadanym kierunku (**Kierunek rzędów**), z odsunięciem o pół rozstawy od krawędzi, mieszcząc tyle roślin, ile zmieści się przy rozstawie rośliny w rzędzie i między rzędami.
 
-Grządkę można podzielić na **strefy** ułożone obok siebie: każda strefa ma swoją uprawę, swój udział w szerokości grządki oraz własną rozstawę albo rozstawę swojej uprawy. **Podniesienie** unosi grządkę podwyższoną i rysuje pod roślinami warstwę ziemi. **Data sadzenia** wyznacza termin pierwszego zbioru (data plus liczba dni do zbioru danej uprawy). **Ziarno losowania** to wariant rozmieszczenia na grządce: ta sama wartość zawsze rozkłada rośliny identycznie, a inna lekko przesuwa pojedyncze rośliny, nigdy nie zmieniając ich liczby.
+Grządkę można podzielić na **strefy** ułożone obok siebie: każda strefa ma swoją uprawę, swój udział w szerokości grządki oraz własną rozstawę albo rozstawę swojej uprawy. **Podniesiony o** unosi grządkę podwyższoną i rysuje pod roślinami warstwę ziemi. **Data sadzenia** wyznacza termin pierwszego zbioru (data plus liczba dni do zbioru danej uprawy). **Ziarno losowania** to wariant rozmieszczenia na grządce: ta sama wartość zawsze rozkłada rośliny identycznie, a inna lekko przesuwa pojedyncze rośliny, nigdy nie zmieniając ich liczby.
 
 ![Strefy grządki, jej rośliny oraz termin pierwszego zbioru](shots/garden-bed-properties.webp)
 
@@ -26,7 +26,7 @@ Rośliny stoją na terenie (zob. [Teren i jego dane](site.md)), a jeśli go nie 
 
 ## Co jest liczone
 
-Nic nie jest zapisywane na stałe: liczba roślin i powierzchnia każdej uprawy, rzędy i ich długość oraz termin pierwszego zbioru są obliczane za każdym razem, gdy są potrzebne. Pokazują się we Właściwościach, w ilościach (`Lapin_GardenQuantities`) oraz w **Zestawieniu ogrodu** (Realizacja → Zestawienia…): po jednym wierszu na grządkę i uprawę wraz z sumami.
+Nic nie jest zapisywane na stałe: liczba roślin i powierzchnia każdej uprawy, rzędy i ich długość oraz termin pierwszego zbioru są obliczane za każdym razem, gdy są potrzebne. Pokazują się we Właściwościach, w ilościach (`Lapin_GardenQuantities`) oraz w **Kalendarz ogrodu** (Realizacja → Zestawienia…): po jednym wierszu na grządkę i uprawę wraz z sumami.
 
 ## Biblioteka upraw
 
@@ -34,7 +34,7 @@ Nic nie jest zapisywane na stałe: liczba roślin i powierzchnia każdej uprawy,
 
 ![Biblioteka upraw](shots/garden-crop-library.webp)
 
-Wartości pochodzą z własnej orientacyjnej tabeli Lapin, zaokrąglonej na podstawie ogólnej praktyki ogrodniczej. Zmień dowolną uprawę i kliknij **Zapisz w tym projekcie**: projekt zachowuje własną kopię, z której korzystają jego grządki; **Przywróć wartości Lapin** wraca do domyślnych wartości Lapin. Dodawaj własne uprawy oraz używaj **Eksportuj…** lub **Importuj…**, aby przenosić uprawy projektu między projektami jako plik.
+Wartości pochodzą z własnej orientacyjnej tabeli Lapin, zaokrąglonej na podstawie ogólnej praktyki ogrodniczej. Zmień dowolną uprawę i kliknij **Zapisz w tym projekcie**: projekt zachowuje własną kopię, z której korzystają jego grządki; **Wróć do wartości Lapina** wraca do domyślnych wartości Lapin. Dodawaj własne uprawy oraz używaj **Eksportuj…** lub **Importuj…**, aby przenosić uprawy projektu między projektami jako plik.
 
 ## Tunele foliowe i szklarnie
 
@@ -64,4 +64,4 @@ Grządka to `IfcGeographicElement` (VEGETATION), podobnie jak nasadzenia. Szklar
 
 ## Rozszerzenie Ogród
 
-Ogród był początkowo udostępniany jako rozszerzenie *Garden and small farm (experimental)*. Teraz Lapin ma je wbudowane: projekty utworzone z użyciem rozszerzenia otwierają się bez zmian, a samo rozszerzenie, jeśli jest zainstalowane, pozostaje wyłączone przy starcie (w **Rozszerzeniach** widać dlaczego). Odinstaluj je w tym oknie.
+Ogród był początkowo udostępniany jako rozszerzenie *Garden and small farm (experimental)*. Teraz Lapin ma je wbudowane: projekty utworzone z użyciem rozszerzenia otwierają się bez zmian, a samo rozszerzenie, jeśli jest zainstalowane, pozostaje wyłączone przy starcie (w **Rozszerzenia** widać dlaczego). Odinstaluj je w tym oknie.

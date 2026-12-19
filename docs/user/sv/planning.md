@@ -25,23 +25,23 @@ Ett projekt har en tidplan. Den skapas första gången du lägger till en aktivi
 
 ![Generera tidplan: mallarna, fliken Start och förhandsgranskningen](shots/planning-generate.webp)
 
-**Konstruktion → Generera tidplan…** (finns även i Gantt-schemats verktygsfält) skapar en komplett tidplan från modellen: en aktivitet för varje arbetsmoment, och för varje våningsplan där momentet går plan för plan, där varje aktivitet redan innehåller sina element. Till vänster finns **mallarna**: **Betongstomme**, **Bärande murverk**, **Stålhall** och **Trästomme**. Lapin markerar den som modellen efterfrågar som *föreslagen*: en stålhall när modellen har en sådan, en trästomme när väggarna är regelstomme, bärande murverk när den saknar pelare, annars en betongstomme. Ovanför dem finns projektets egna stilar (**Spara som stil…** sparar den specifikation du ställt in, för detta projekt och nästa du skapar från det).
+**Konstruktion → Generera tidplan…** (finns även i Gantt-schemats verktygsfält) skapar en komplett tidplan från modellen: en aktivitet för varje arbetsmoment, och för varje våningsplan där momentet går plan för plan, där varje aktivitet redan innehåller sina element. Till vänster finns **mallarna**: **Betongstomme**, **Bärande murverk**, **Stålhall** och **Träregelstomme**. Lapin markerar den som modellen efterfrågar som *föreslagen*: en stålhall när modellen har en sådan, en trästomme när väggarna är regelstomme, bärande murverk när den saknar pelare, annars en betongstomme. Ovanför dem finns projektets egna stilar (**Spara som stil…** sparar den specifikation du ställt in, för detta projekt och nästa du skapar från det).
 
 Till höger finns **förhandsgranskningen**: de aktiviteter generatorn skulle skapa, som staplar, var och en med den mängd som bestämde tiden, och under dem antalen:
 
-- **Länkade element**: de element som aktiviteterna tar med av alla dem som behöver en aktivitet. Det är den viktigaste siffran här. När några lämnas utanför markerar **Visa element utan aktivitet** dem i vyn, och **Ett steg för dem** lägger till ett steg som tar med deras typer.
-- **Varaktigheter från normer** och **Varaktigheter enligt standard (ingen norm)**: hur många aktiviteter som tidsattes av en norm och hur många som tog sitt stegs dagar.
-- **Formar och ställningar på sina värdars aktiviteter** (nedan).
+- **Länkade element**: de element som aktiviteterna tar med av alla dem som behöver en aktivitet. Det är den viktigaste siffran här. När några lämnas utanför markerar **Visa elementen utan aktivitet** dem i vyn, och **Ett steg för dem** lägger till ett steg som tar med deras typer.
+- **Varaktigheter från normer** och **Varaktigheter som standard (ingen norm)**: hur många aktiviteter som tidsattes av en norm och hur många som tog sitt stegs dagar.
+- **Formsättning och ställningar på sina värdars aktiviteter** (nedan).
 
 **Tillämpa** skriver tidplanen i ett enda ångra-steg. Skärmen delas då: modellen ovanför, Gantt-schemat nedanför.
 
 ### Fliken Start
 
 - **Start**: tidplanens första dag.
-- **Dela upp per våningsplan**: en aktivitet per våningsplan för de steg som går våning för våning (stomme, murverk, ytskikt); kryssa ur för en aktivitet per steg.
-- **Rivning först**: de element som faserna river läggs i en **Rivnings**-aktivitet före alla andra (dess IFC-sort DEMOLITION). Befintliga element som står kvar hör inte till någon aktivitet.
+- **Dela efter våning**: en aktivitet per våningsplan för de steg som går våning för våning (stomme, murverk, ytskikt); kryssa ur för en aktivitet per steg.
+- **Rivning först**: de element som faserna river läggs i en **Rivning**-aktivitet före alla andra (dess IFC-sort DEMOLITION). Befintliga element som står kvar hör inte till någon aktivitet.
 - **Form** och **Ställning**: om dessa tillfälliga element följer sina värdars aktiviteter (nedan).
-- **Behåll aktiviteter skapade för hand**: när tidplanen genereras på nytt (nedan).
+- **Behåll aktiviteter gjorda för hand**: när tidplanen genereras på nytt (nedan).
 
 ### Fliken Sekvens
 
@@ -61,7 +61,7 @@ En aktivitets varaktighet kommer från dess elements mängd (från mängdavtagni
 
 *varaktighet = mängd × mantimmar per enhet ÷ (arbetslag × timmar per dag)*, i hela arbetsdagar. Till exempel blir 4,5 m³ murverk vid 4 mantimmar per kubikmeter, med ett arbetslag om 2 som arbetar 8 timmar, 18 ÷ 16 = 1,125, alltså 2 dagar.
 
-Normerna är dina egna. Lapin skickar inte med någon normbok. **Importera normer…** läser in din tabell från en CSV- eller XLSX-fil: en kolumn för koden, en för texten, en för enheten (m3, mc, m2, mp, m, ml, buc, pcs, kg, t…), en för mantimmar per enhet (eller en produktivitet i enheter per timme), och valfritt en för arbetslaget. Rubrikerna får vara på engelska eller rumänska. **Mall (CSV)** sparar kolumnerna med några rader ungefärliga värden skrivna av Lapin, var och en markerad som *vägledande*. **Använd Lapins vägledande värden** lägger in de raderna i projektet för att prova generatorn; dialogrutan varnar då för att varaktigheterna kommer från vägledande värden, inte från en norm.
+Normerna är dina egna. Lapin skickar inte med någon normbok. **Importera normer…** läser in din tabell från en CSV- eller XLSX-fil: en kolumn för koden, en för texten, en för enheten (m3, mc, m2, mp, m, ml, buc, pcs, kg, t…), en för mantimmar per enhet (eller en produktivitet i enheter per timme), och valfritt en för arbetslaget. Rubrikerna får vara på engelska eller rumänska. **Mall (CSV)** sparar kolumnerna med några rader ungefärliga värden skrivna av Lapin, var och en markerad som *vägledande*. **Använd Lapins riktvärden** lägger in de raderna i projektet för att prova generatorn; dialogrutan varnar då för att varaktigheterna kommer från vägledande värden, inte från en norm.
 
 Under normerna väljer varje steg sin **Norm**, sitt **Arbetslag** (0: normens eget) och sina **Dagar**, som används när ingen norm tidsätter det. Fliken Kalender visar den kalender varaktigheterna räknas i; dess timmar per dag delar mantimmarna.
 
@@ -69,9 +69,9 @@ Under normerna väljer varje steg sin **Norm**, sitt **Arbetslag** (0: normens e
 
 Öppna generatorn igen och klicka på **Tillämpa**: tidplanen skapas på nytt över samma aktiviteter, så att deras ID:n bevaras. Det du har ändrat för hand finns kvar:
 
-- en genererad aktivitet du redigerat (dess namn, varaktighet, datum, regel, del) är **Behåll som redigerad**, ikryssad i dess Egenskaper; kryssa ur den för att återskapa den från sitt steg;
+- en genererad aktivitet du redigerat (dess namn, varaktighet, datum, regel, del) är **Behållen som redigerad**, ikryssad i dess Egenskaper; kryssa ur den för att återskapa den från sitt steg;
 - de element du lagt till i en aktivitet eller tagit bort för hand stannar kvar som dess undantag;
-- de aktiviteter och kopplingar du skapat själv ligger kvar; kryssa ur **Behåll aktiviteter skapade för hand** för att bara behålla de genererade.
+- de aktiviteter och kopplingar du skapat själv ligger kvar; kryssa ur **Behåll aktiviteter gjorda för hand** för att bara behålla de genererade.
 
 ![En genererad aktivitet: dess varaktighet utifrån mängd och norm](shots/planning-generated.webp)
 
@@ -81,22 +81,22 @@ I Egenskaper anger en genererad aktivitet var dess varaktighet kom ifrån: mäng
 
 ### Formar och ställningar
 
-En form eller en ställning från **Byggplats** har ingen egen aktivitet: den följer aktiviteterna för det den betjänar. En form sätts upp när dess bjälklag, balk eller vägg börjar byggas, och rivs när de dagar som angetts på dess typ har gått efter att den är färdig (**Riven efter**, i arbetsdagar: 21 för bjälklag och balkar, 7 för väggar, pelare och fundament om inte typen anger annat). En ställning står från den första aktiviteten på dess väggar till den sista, inklusive deras ytskikt. Markera en sådan så visar dess Egenskaper när den är **På plats** och vilka aktiviteter den **Följer**.
+En form eller en ställning från **Markarbeten** har ingen egen aktivitet: den följer aktiviteterna för det den betjänar. En form sätts upp när dess bjälklag, balk eller vägg börjar byggas, och rivs när de dagar som angetts på dess typ har gått efter att den är färdig (**Riven efter**, i arbetsdagar: 21 för bjälklag och balkar, 7 för väggar, pelare och fundament om inte typen anger annat). En ställning står från den första aktiviteten på dess väggar till den sista, inklusive deras ytskikt. Markera en sådan så visar dess Egenskaper när den är **På plats** och vilka aktiviteter den **Följer**.
 
-Andra tillfälliga arbeten som byggs och tas bort inom en enda fas, utan något de står vid (en fass betongsuggor, skyltar, flaggvakter), planeras som vilket element som helst: en aktivitets regel tar med dem (efter klass, efter **Faser** eller **Riven i**), **Generera tidplan…** placerar ut dem, och **Element utan aktivitet** listar de som ännu saknar aktivitet.
+Andra tillfälliga arbeten som byggs och tas bort inom en enda fas, utan något de står vid (en fass betongsuggor, skyltar, flaggvakter), planeras som vilket element som helst: en aktivitets regel tar med dem (efter klass, efter **Faser** eller **Rivd i**), **Generera tidplan…** placerar ut dem, och **Element utan aktivitet** listar de som ännu saknar aktivitet.
 
 ## Gantt-schemat
 
 ![Gantt-schemat under 3D-vyn, en aktivitet markerad](shots/planning-gantt.webp)
 
-Till vänster finns aktivitetstabellen: radnummer, **WBS**-kod, namn, **Varaktighet** i arbetsdagar, **Start** och **Slut**, **Föregångare** samt totalt **Glapp**. Till höger är varje aktivitet en stapel på tidsskalan:
+Till vänster finns aktivitetstabellen: radnummer, **WBS**-kod, namn, **Varaktighet** i arbetsdagar, **Start** och **Slut**, **Föregångare** samt totalt **Slack**. Till höger är varje aktivitet en stapel på tidsskalan:
 
 - en **aktivitet** är en blå stapel, röd när den ligger på den kritiska linjen;
 - en **sammanfattningsaktivitet** (en aktivitet med underordnade aktiviteter) är en mörk klammer från sin första aktivitets start till sin sista aktivitets slut;
 - en **milstolpe** är en romb;
 - en **insatsaktivitet** är en tunn linje med ett märke i varje ände (se nedan).
 
-Arbetsfria dagar är skuggade och dagens datum är en streckad linje. **Dagar**, **Veckor**, **Månader** och **Kvartal** ändrar skalan, liksom <kbd>Ctrl</kbd> + mushjulet. Knappen med fyra hörn visar hela tidplanen och **I dag** rullar till dagens datum. **Kritisk linje** slår på och av den röda färgen. Pilen bredvid en sammanfattningsaktivitets namn fäller ihop och vecklar ut aktiviteterna under den.
+Arbetsfria dagar är skuggade och dagens datum är en streckad linje. **Dagar**, **Veckor**, **Månader** och **Kvartal** ändrar skalan, liksom <kbd>Ctrl</kbd> + mushjulet. Knappen med fyra hörn visar hela tidplanen och **Idag** rullar till dagens datum. **Kritisk linje** slår på och av den röda färgen. Pilen bredvid en sammanfattningsaktivitets namn fäller ihop och vecklar ut aktiviteterna under den.
 
 Gantt-schemat är en vy precis som de andra: det har en flik, och på skrivbordet kan det öppnas i ett eget fönster för en andra skärm.
 
@@ -126,10 +126,10 @@ Varje ändring är ett ångra-steg.
 
 Markera en aktivitet så visar Egenskaper den: dess namn, dess IFC-sort, dess varaktighet, om den är en milstolpe, dess datum samt:
 
-- **Villkor**: **Så snart som möjligt** (standard), **Så sent som möjligt**, **Börja tidigast** ett datum eller **Måste börja den** ett datum. En aktivitet som måste börja innan dess föregångare slutar tar bort glapp från dem. Deras glapp blir då negativt och de blir kritiska. En aktivitet **så sent som möjligt** flyttas så sent som det som följer efter och projektets slut tillåter: utan något efter sig, till sina sena datum; före andra aktiviteter, fram till deras start. Dess fria glapp förbrukas då (0) och föregångarnas växer, men totalt glapp, projektets slut och den kritiska linjen förblir oförändrade. Använd det för arbete du vill ha utfört just in time, som en leverans eller en tillfällig konstruktion.
+- **Villkor**: **Så tidigt som möjligt** (standard), **Så sent som möjligt**, **Start tidigast** ett datum eller **Måste starta den** ett datum. En aktivitet som måste börja innan dess föregångare slutar tar bort glapp från dem. Deras glapp blir då negativt och de blir kritiska. En aktivitet **så sent som möjligt** flyttas så sent som det som följer efter och projektets slut tillåter: utan något efter sig, till sina sena datum; före andra aktiviteter, fram till deras start. Dess fria glapp förbrukas då (0) och föregångarnas växer, men totalt glapp, projektets slut och den kritiska linjen förblir oförändrade. Använd det för arbete du vill ha utfört just in time, som en leverans eller en tillfällig konstruktion.
 - **Insatsaktivitet**: se nedan.
-- **Våta arbeten**: betong, avjämningsmassa, puts. En våt aktivitet arbetar inte under kalenderns vinteruppehåll när uppehållet är påslaget.
-- **Totalt glapp** och **Fritt glapp**: hur många arbetsdagar aktiviteten kan försenas utan att flytta slutet, respektive utan att flytta det som följer efter den. **Sen start** och **Sent slut** är de senaste datumen som bevarar slutet.
+- **Våtarbeten**: betong, avjämningsmassa, puts. En våt aktivitet arbetar inte under kalenderns vinteruppehåll när uppehållet är påslaget.
+- **Total slack** och **Fri slack**: hur många arbetsdagar aktiviteten kan försenas utan att flytta slutet, respektive utan att flytta det som följer efter den. **Sen start** och **Sent slut** är de senaste datumen som bevarar slutet.
 - **Föregångare**: varje ingående länk, med typ och fördröjning att ändra eller ta bort. **Efterföljare** listar det som följer efter aktiviteten.
 
 ## Insatsaktiviteter
@@ -152,17 +152,17 @@ Kontor namnger egenskaper på sitt eget sätt, och tidplanen följer med. Övera
 
 ![En aktivitets regel med villkor på ett fält](shots/planning-rule-fields.webp)
 
-Under **Element** i Egenskaper, under **Hitta dem med en regel**, lägger **Villkor** till regler i den redigerare som Snabbval och vyfilter använder (se [Snabbval](interface.md#quick-select)): ett fält, en operator (är, innehåller, börjar med, är större än, är mellan, är ett av, har ett värde…) och ett värde, föreslaget utifrån vad modellen innehåller. Alla villkor måste vara uppfyllda, tillsammans med sorter, våningsplan och övriga. Det är regeln som sparas, inte elementen: en vägg som ritas senare med det fältet ansluter sig själv till aktiviteten.
+Under **Element** i Egenskaper, under **Hitta dem med en regel**, lägger **Villkor** till regler i den redigerare som Snabbval och vyfilter använder (se [Snabbval](interface.md#snabbmarkering)): ett fält, en operator (är, innehåller, börjar med, är större än, är mellan, är ett av, har ett värde…) och ett värde, föreslaget utifrån vad modellen innehåller. Alla villkor måste vara uppfyllda, tillsammans med sorter, våningsplan och övriga. Det är regeln som sparas, inte elementen: en vägg som ritas senare med det fältet ansluter sig själv till aktiviteten.
 
 ### Dela upp ett genererat steg efter ett fält
 
-I **Generera tidplan…** öppnar pennan på ett steg **Endast elementen med** (samma villkor), **Dela upp efter** (upp till fyra fält, i ordning), **Varaktighet från fält** och **Mängd från fält**. Ett steg uppdelat efter *Sector* skapar en aktivitet för varje sektor (*Masonry · Sector A*, *Masonry · Sector B*, och *no Sector* för väggarna utan sektor), under en sammanfattningsaktivitet; sektorerna på ett våningsplan arbetar parallellt. När schemat genereras på nytt behåller varje värde sin aktivitet.
+I **Generera tidplan…** öppnar pennan på ett steg **Bara elementen med** (samma villkor), **Dela upp efter** (upp till fyra fält, i ordning), **Varaktighet från fält** och **Mängd från fält**. Ett steg uppdelat efter *Sector* skapar en aktivitet för varje sektor (*Masonry · Sector A*, *Masonry · Sector B*, och *no Sector* för väggarna utan sektor), under en sammanfattningsaktivitet; sektorerna på ett våningsplan arbetar parallellt. När schemat genereras på nytt behåller varje värde sin aktivitet.
 
-**Varaktighet från fält** tar de dagar varje element bär på (ett fält eller en formel som `= Firma.Volum * 2`), summerat och avrundat uppåt. **Mängd från fält** ersätter det inbyggda måttet under stegets norm. Båda kan även ställas in på en aktivitet i Egenskaper, med dess **Norm** och **Arbetslag**. Varaktigheten sparas på aktiviteten: efter att modellen ändrats räknar **Räkna om tid från fält** (i Gantt-schemats verktygsfält eller under fliken Konstruktion) ut varje sådan aktivitet på nytt.
+**Varaktighet från fält** tar de dagar varje element bär på (ett fält eller en formel som `= Firma.Volum * 2`), summerat och avrundat uppåt. **Mängd från fält** ersätter det inbyggda måttet under stegets norm. Båda kan även ställas in på en aktivitet i Egenskaper, med dess **Norm** och **Arbetslag**. Varaktigheten sparas på aktiviteten: efter att modellen ändrats räknar **Tidsätt om från fält** (i Gantt-schemats verktygsfält eller under fliken Konstruktion) ut varje sådan aktivitet på nytt.
 
 ### Gantt-schemat efter fält
 
-**Visa…** i Gantt-schemats verktygsfält:
+**Visning…** i Gantt-schemats verktygsfält:
 
 - **Färglägg efter** ett fält färgar staplarna efter värde, med en förklaring under verktygsfältet. Varje värdes färg kan ändras; aktiviteter vars element har olika värden blir grå, och kritiska staplar behåller en röd kontur.
 - **Gruppera efter** ett fält grupperar raderna under en rubrik för varje värde, som du kan fälla ihop. Endast de aktiviteter som utför arbetet listas; fönstret ändras, medan ett ritningsblad behåller WBS-ordningen.
@@ -184,7 +184,7 @@ En aktivitet innehåller element ur modellen så att tidplanen vet vad som byggs
 
 ![En aktivitets element i Egenskaper](shots/planning-task-elements.webp)
 
-Under **Element** i Egenskaper kryssar du i **Hitta dem med en regel** och väljer vad aktiviteten tar med, på samma sätt som i en förtecknings filter: **Sorter**, **Våningsplan**, **Typer**, **Material**, **Grupper** och **Faser**, där varje värde visar hur många element som har det. Alla villkor du anger måste gälla; ett som lämnas tomt släpper igenom allt. Det är regeln som sparas, inte elementen: en vägg som ritas i morgon på bottenvåningen ansluter sig själv till aktiviteten "Murverk bottenvåning". **Regel från markeringen** skapar en regel utifrån de markerade elementens sorter och våningsplan.
+Under **Element** i Egenskaper kryssar du i **Hitta dem med en regel** och väljer vad aktiviteten tar med, på samma sätt som i en förtecknings filter: **Slag**, **Våningar**, **Typer**, **Material**, **Grupper** och **Faser**, där varje värde visar hur många element som har det. Alla villkor du anger måste gälla; ett som lämnas tomt släpper igenom allt. Det är regeln som sparas, inte elementen: en vägg som ritas i morgon på bottenvåningen ansluter sig själv till aktiviteten "Murverk bottenvåning". **Regel från markeringen** skapar en regel utifrån de markerade elementens sorter och våningsplan.
 
 ### Produkter och platser
 
@@ -194,7 +194,7 @@ En regel kan också ange **produkter** och **platser**. En produkt är en kod i 
 
 **Del** anger vad aktiviteten tar av varje element: **hela elementen**, deras **stomme** (det bärande skiktet), deras **ytskikt** (alla skikt utom stommen), skikten av ett material, eller de som tillhör en materialkategori (Ytskikt, Isolering…). Så byggs en flerskiktsvägg i en Murverksaktivitet (dess stomme) och putsas i en Putsaktivitet (dess ytskikt). Ett element utan skikt är sin egen stomme och har inga ytskikt.
 
-Ett tak byggs också i skikt: dess stomme (underlagstaket på ett platt tak, ett valv eller ett tak utan takstolar; takstolarna eller sparrarna på ett regelbyggt) är dess stomme, medan dess taktäckning (inklusive takkupornas tak) och läkt är dess ytskikt. En aktivitet **Takstomme** (stomme) och en aktivitet **Taktäckning** (ytskikt) tar var sin del, en regel efter material hittar takplattan efter dess betong, och simuleringen samt en vy vid ett visst datum visar täckningen först när den är lagd. Generatorns mallar bygger ett tak i dessa två steg, vart och ett tidsatt efter sin egen dels area, och stuprören i ett eget steg (**Hängrännor och stuprör**); en stålhalls **Taktäckning** förblir ett enda steg.
+Ett tak byggs också i skikt: dess stomme (underlagstaket på ett platt tak, ett valv eller ett tak utan takstolar; takstolarna eller sparrarna på ett regelbyggt) är dess stomme, medan dess taktäckning (inklusive takkupornas tak) och läkt är dess ytskikt. En aktivitet **Takstomme** (stomme) och en aktivitet **Takbeläggning** (ytskikt) tar var sin del, en regel efter material hittar takplattan efter dess betong, och simuleringen samt en vy vid ett visst datum visar täckningen först när den är lagd. Generatorns mallar bygger ett tak i dessa två steg, vart och ett tidsatt efter sin egen dels area, och stuprören i ett eget steg (**Hängrännor och stuprör**); en stålhalls **Takbeklädnad** förblir ett enda steg.
 
 ### För hand
 
@@ -232,7 +232,7 @@ En flerskiktsvägg som byggs i en aktivitet och putsas i en annan växer fram i 
 
 ![Spelaren överst i Gantt-schemat](shots/planning-simulation-bar.webp)
 
-- **Spela** (▶) stegar igenom dagarna i vald hastighet (1 till 60 dagar per sekund) fram till slutet; **Paus** stoppar den.
+- **Spela upp** (▶) stegar igenom dagarna i vald hastighet (1 till 60 dagar per sekund) fram till slutet; **Paus** stoppar den.
 - Pilarna på varje sida stegar bakåt eller framåt **en dag** eller **en vecka**.
 - Dra i skjutreglaget, skriv ett datum eller klicka och dra på Gantt-schemats tidsskala: bandet över diagrammet och modellen följer med.
 - Bredvid datumet: de aktiviteter som pågår den dagen.
@@ -321,7 +321,7 @@ En resurs är ett **arbetslag** (arbetare), en **maskin** (en kran, en betongpum
 2. I **Resurser…** anger du enheterna och klickar sedan på **+ markerade aktiviteter** på resursens rad. En resurs som läggs på en sammanfattningsaktivitet går ut till varje aktivitet under den.
 3. För form är **Kvar efter** det antal arbetsdagar en formsats stannar på plats efter sin aktivitet, tills den rivs.
 
-**Form från byggplats** skapar en formresurs från de formar du lagt ut i Byggplats: en sats per form, hållen av den aktivitet som gjuter dess värd tills den rivs. Ange hur många satser du har och resursutjämna sedan.
+**Form från platsarbeten** skapar en formresurs från de formar du lagt ut i Byggplats: en sats per form, hållen av den aktivitet som gjuter dess värd tills den rivs. Ange hur många satser du har och resursutjämna sedan.
 
 Tabellen visar varje resurs toppbelastning och de dagar då det råder brist. En aktivitets resurser visas också i Egenskaper.
 
@@ -335,7 +335,7 @@ Tabellen visar varje resurs toppbelastning och de dagar då det råder brist. En
 
 ![Samma arbetslag efter resursutjämning](shots/planning-histogram-levelled.webp)
 
-En aktivitet som flyttats behåller sin start som en utjämningsstart. Dess länkar kan fortfarande skjuta den framåt. **Rensa resursutjämning** sätter tillbaka aktiviteterna. Om en aktivitet kräver mer av en resurs än vad som finns totalt flyttas den inte: den placeras enbart efter sina länkar, och meddelandet namnger den. Resursutjämning är ett enda steg, så Ångra tar tillbaka den.
+En aktivitet som flyttats behåller sin start som en utjämningsstart. Dess länkar kan fortfarande skjuta den framåt. **Rensa utjämning** sätter tillbaka aktiviteterna. Om en aktivitet kräver mer av en resurs än vad som finns totalt flyttas den inte: den placeras enbart efter sina länkar, och meddelandet namnger den. Resursutjämning är ett enda steg, så Ångra tar tillbaka den.
 
 ## Aktiviteternas kostnad
 
@@ -343,7 +343,7 @@ En aktivitet som flyttats behåller sin start som en utjämningsstart. Dess län
 
 Med en kalkyl (**Konstruktion → Kalkyl…**) får Gantt-schemat en **Kostnad**-kolumn: varje aktivitets andel av kalkylen, från de rader som prissätter dess element (en sammanfattnings är dess aktiviteters). Verktygsfältet visar **budgeten** (kalkylens direkta kostnader) och kostnaden **hittills** (varje aktivitets kostnad multiplicerad med dess % färdig); Egenskaper visar en aktivitets kostnad och den färdiga delen. **Konstruktion → Kostnad över tid** ritar S-kurvan och månadstabellen (se [Kostnadskalkyl](cost.md)).
 
-Tidplanen ger också kalkylen den tid varje element är på plats: från starten av den första aktivitet som tar med det till slutet av den sista. En post inställd på **× Varaktighet** (eller prissatt i en tidsenhet, *m × lună*, *buc/zi*, *oră*) multiplicerar sin mängd med den, i månader, arbetsdagar, kalenderdagar eller arbetstimmar enligt kalendern nedan, omräknat varje gång en aktivitet eller kalendern ändras. Ett element utan aktivitet behåller sin mängd och dess kalkylrad anger det (se [Poster prissatta efter tid på plats](cost.md#articles-priced-by-the-time-on-site)).
+Tidplanen ger också kalkylen den tid varje element är på plats: från starten av den första aktivitet som tar med det till slutet av den sista. En post inställd på **× Varaktighet** (eller prissatt i en tidsenhet, *m × lună*, *buc/zi*, *oră*) multiplicerar sin mängd med den, i månader, arbetsdagar, kalenderdagar eller arbetstimmar enligt kalendern nedan, omräknat varje gång en aktivitet eller kalendern ändras. Ett element utan aktivitet behåller sin mängd och dess kalkylrad anger det (se [Poster prissatta efter tid på plats](cost.md#artiklar-prissatta-efter-tiden-pa-byggarbetsplatsen)).
 
 ## Kalendern
 

@@ -37,7 +37,7 @@ Przycisk **Ustawienia…** na etykiecie (lub Widok → **Ustawienia renderingu**
 - **Głębia ostrości**: bliższe i dalsze plany rozmywają się jak przez obiektyw aparatu. Kliknij **Wskaż w widoku** i kliknij miejsce, które ma być ostre; **przysłona** określa, jak mocno rozmywa się reszta (f/1.4 mocno, f/16 prawie wcale).
 - **Ekspozycja** i **Balans bieli**: ustawienia widoku (Widok → **Jakość wyświetlania**) albo własne dla tego obrazu.
 
-- **Plik**: **PNG, 8 bit**, **PNG, 16 bit** (subtelniejsze przejścia tonalne do późniejszej korekcji) lub **JPEG** (mniejszy rozmiar).
+- **Plik**: **PNG, 8 bitów**, **PNG, 16 bitów** (subtelniejsze przejścia tonalne do późniejszej korekcji) lub **JPEG** (mniejszy rozmiar).
 
 **Zapisz obraz…** renderuje obraz w wybranym rozmiarze i go zapisuje. Podczas renderowania widok pokazuje postęp powstawania obrazu, a okno informuje o zaawansowaniu (**Zatrzymaj** przerywa proces).
 
@@ -49,7 +49,7 @@ Rozmiar, format pliku, głębia ostrości, ekspozycja i balans bieli tworzą **z
 
 **Co znajduje się w pliku.** Każdy obraz niesie informację o tym, czym jest: projekt, widok, data i godzina, słońce (dzień i godzina, azymut i wysokość) oraz rozmiar i liczba próbek. PNG przechowuje te dane jako bloki tekstowe, a JPEG jako komentarz; wyświetli je każdy program graficzny pokazujący informacje tekstowe pliku.
 
-**Kolejka renderingu.** Widok → **Kolejka renderingu** (albo **Kolejka renderingu…** w oknie Rendering) zawiera listę widoków 3D projektu. Zaznacz widoki do wyrenderowania i nadaj każdemu własny **rozmiar** (1080p, 4K, 8K lub własny), **jakość** (robocza 64 próbki, normalna 256, wysoka 1024) i **plik**. **Renderuj** otwiera kolejno każdy widok i zapisuje jego obraz o nazwie złożonej z projektu, widoku i rozmiaru we wskazanym folderze (przeglądarka pobiera pliki). Czas pokazany przy każdym widoku jest szacowany na podstawie ostatniego obrazu wyrenderowanego na tym komputerze; przed pierwszym renderingiem — na podstawie szybkości współczesnego laptopa.
+**Kolejka renderingu.** Widok → **Kolejka renderowania** (albo **Kolejka renderowania…** w oknie Rendering) zawiera listę widoków 3D projektu. Zaznacz widoki do wyrenderowania i nadaj każdemu własny **rozmiar** (1080p, 4K, 8K lub własny), **jakość** (robocza 64 próbki, normalna 256, wysoka 1024) i **plik**. **Renderuj** otwiera kolejno każdy widok i zapisuje jego obraz o nazwie złożonej z projektu, widoku i rozmiaru we wskazanym folderze (przeglądarka pobiera pliki). Czas pokazany przy każdym widoku jest szacowany na podstawie ostatniego obrazu wyrenderowanego na tym komputerze; przed pierwszym renderingiem — na podstawie szybkości współczesnego laptopa.
 
 ![Kolejka renderingu](shots/render-queue.webp)
 
@@ -61,13 +61,13 @@ Lista kolejki (zaznaczone widoki, ich rozmiary, jakości i pliki) jest przechowy
 
 Widok → **Panorama i wideo**, karta **Panorama**. Lapin renderuje widok 3D sześciokrotnie z miejsca, w którym stoi kamera 3D (cztery boki, góra i dół, po 90° każdy) i łączy je w jeden obraz 360° o wymiarach 4096 × 2048 lub 8192 × 4096, ze środkiem obrazu skierowanym tam, gdzie patrzy kamera. Plik (JPEG lub PNG) zawiera metadane sfery fotograficznej (GPano), których wymagają przeglądarki takie jak Facebook, Zdjęcia Google, Windows i gogle VR, aby pokazać go jako sferę do rozglądania się.
 
-Pole **Wykonane przez** określa sposób renderowania każdej ściany sześcianu: **Śledzenie ścieżek** (ten sam silnik co w widoku Rendering, z wybraną liczbą próbek i odszumianiem z Ustawień renderingu; ściany są renderowane w częściach jak duży obraz statyczny, więc możliwe jest 8K) albo **Podgląd na żywo** (widok tak, jak rysuje go okno — znacznie szybszy; jego ściany mają rozmiar okna).
+Pole **Wykonana przez** określa sposób renderowania każdej ściany sześcianu: **Śledzenie ścieżek** (ten sam silnik co w widoku Rendering, z wybraną liczbą próbek i odszumianiem z Ustawień renderingu; ściany są renderowane w częściach jak duży obraz statyczny, więc możliwe jest 8K) albo **Widok na żywo** (widok tak, jak rysuje go okno — znacznie szybszy; jego ściany mają rozmiar okna).
 
 ## Wideo
 
-Karta **Wideo** renderuje po jednym obrazie na klatkę i zapisuje je jako **MP4 (H.264)** kodowane własnym koderem przeglądarki albo — gdy przeglądarka go nie ma — jako ponumerowane obrazy PNG (okno o tym informuje). To, co się porusza, wybiera się w sekcji **Ruch**:
+Karta **Wideo** renderuje po jednym obrazie na klatkę i zapisuje je jako **MP4 (H.264)** kodowane własnym koderem przeglądarki albo — gdy przeglądarka go nie ma — jako ponumerowane obrazy PNG (okno o tym informuje). To, co się porusza, wybiera się w sekcji **Co się porusza**:
 
-- **Ścieżka kamery.** Ustaw widok 3D tam, gdzie zaczyna się film, i naciśnij **Dodaj klatkę kluczową z widoku**; przesuń widok, dodaj kolejną klatkę kluczową i tak dalej. Każda klatka kluczowa ma swój czas w sekundach. Kamera przelatuje gładką ścieżką (krzywą Catmull-Rom) przez klatki kluczowe, mijając każdą w jej czasie, a jej pole widzenia podąża razem z nią. Ikona kamery obok klatki kluczowej przenosi do niej widok. Klatki kluczowe są przechowywane na tym komputerze dla każdego widoku 3D.
+- **Ścieżka kamery.** Ustaw widok 3D tam, gdzie zaczyna się film, i naciśnij **Dodaj klucz z widoku**; przesuń widok, dodaj kolejną klatkę kluczową i tak dalej. Każda klatka kluczowa ma swój czas w sekundach. Kamera przelatuje gładką ścieżką (krzywą Catmull-Rom) przez klatki kluczowe, mijając każdą w jej czasie, a jej pole widzenia podąża razem z nią. Ikona kamery obok klatki kluczowej przenosi do niej widok. Klatki kluczowe są przechowywane na tym komputerze dla każdego widoku 3D.
 - **Poklatkowy ruch słońca.** Kamera pozostaje nieruchoma, a słońce przesuwa się od jednego dnia i godziny do drugich (tego samego dnia od rana do wieczora albo w kolejnych dniach pory roku o tej samej godzinie) w zadanym czasie w sekundach.
 
 Wybierz rozmiar (720p, 1080p, 4K), liczbę klatek na sekundę oraz — dla śledzenia ścieżek — liczbę próbek na klatkę; okno pokazuje liczbę klatek i szacowany czas. **Zatrzymaj** przerywa nagrywanie wideo i niczego nie zapisuje. Każda wykonana lub nieudana panorama i wideo trafia na listę w [Kolejce renderingu](#still-images).

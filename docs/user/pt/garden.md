@@ -6,19 +6,19 @@ summary: Experimental. Canteiros de jardim, fileiras de cultivo e talhões plant
 
 > **Experimental.** Uma primeira etapa de um plano maior (calendário, sol e solo, vizinhas, água, produtividade): os seus valores e comportamento irão mudar. Cada valor de cultura e de estufa é **indicativo**: verifique-o para o seu local, variedade e fornecedor, e altere-o. Uma estufa aqui **não é um dimensionamento estrutural**: verifique a estrutura, a ancoragem e a cobertura para o vento e a neve do seu local. Oferecido gratuitamente e sem finalidade comercial.
 
-O grupo **Jardim** da guia **Implantação** desenha um jardim ou uma pequena propriedade agrícola no terreno: canteiros, fileiras e talhões semeados com culturas, e túneis plásticos e estufas sobre eles. O Lapin conta as plantas, as áreas e a primeira colheita, bem como os arcos, o filme plástico, os painéis e as estacas das estufas, a cada consulta, a partir do que está desenhado.
+O grupo **Horta** da guia **Implantação** desenha um jardim ou uma pequena propriedade agrícola no terreno: canteiros, fileiras e talhões semeados com culturas, e túneis plásticos e estufas sobre eles. O Lapin conta as plantas, as áreas e a primeira colheita, bem como os arcos, o filme plástico, os painéis e as estacas das estufas, a cada consulta, a partir do que está desenhado.
 
 ![Um jardim: canteiros em zonas, uma fileira de tomates, um talhão de milho e um túnel plástico preenchido com canteiros](shots/garden-plan.webp)
 
 ## Canteiros, fileiras e talhões
 
-- **Canteiro de jardim** (GD): o seu contorno, plantado em fileiras ao longo dele com a cultura escolhida.
-- **Fileira de cultivo** (GW): um traçado, uma cultura ao longo dele, uma ou mais fileiras lado a lado.
-- **Talhão agrícola** (GF): um contorno semeado com uma cultura extensiva (milho, batata, trigo).
+- **Canteiro de horta** (GD): o seu contorno, plantado em fileiras ao longo dele com a cultura escolhida.
+- **Fileira de cultura** (GW): um traçado, uma cultura ao longo dele, uma ou mais fileiras lado a lado.
+- **Talhão** (GF): um contorno semeado com uma cultura extensiva (milho, batata, trigo).
 
 Enquanto uma ferramenta está ativa, Propriedades mostra a cultura que ela planta. Um canteiro é plantado em fileiras ao longo da sua aresta mais comprida, ou na direção que você indicar (**Direção das fileiras**), a meio espaçamento das suas bordas, com quantas plantas couberem segundo o espaçamento da cultura na fileira e entre fileiras.
 
-Um canteiro pode ser dividido em **zonas** lado a lado: cada zona com uma cultura, a sua fração da largura do canteiro e o seu próprio espaçamento ou o da cultura. **Elevado por** levanta um canteiro elevado, com a terra desenhada sob as plantas. **Data de plantio** dá a primeira colheita (a data mais os dias da cultura). **Semente** é a variante de posicionamento do canteiro: a mesma semente gera sempre o canteiro do mesmo jeito; outra desloca ligeiramente as plantas, nunca a sua contagem.
+Um canteiro pode ser dividido em **zonas** lado a lado: cada zona com uma cultura, a sua fração da largura do canteiro e o seu próprio espaçamento ou o da cultura. **Elevado em** levanta um canteiro elevado, com a terra desenhada sob as plantas. **Data de plantio** dá a primeira colheita (a data mais os dias da cultura). **Semente** é a variante de posicionamento do canteiro: a mesma semente gera sempre o canteiro do mesmo jeito; outra desloca ligeiramente as plantas, nunca a sua contagem.
 
 ![As zonas de um canteiro, as suas plantas e a sua primeira colheita](shots/garden-bed-properties.webp)
 
@@ -26,7 +26,7 @@ As plantas apoiam-se no terreno (veja [O terreno e os seus dados](site.md)), ou 
 
 ## O que é contado
 
-Nada é armazenado: as plantas e a área de cada cultura, as fileiras e o seu comprimento, e a primeira colheita são calculados sempre que solicitados. Aparecem em Propriedades, nos quantitativos (`Lapin_GardenQuantities`) e na **Tabela de jardim** (Execução → Tabelas…): uma linha por canteiro e cultura, com os totais.
+Nada é armazenado: as plantas e a área de cada cultura, as fileiras e o seu comprimento, e a primeira colheita são calculados sempre que solicitados. Aparecem em Propriedades, nos quantitativos (`Lapin_GardenQuantities`) e na **Calendário da horta** (Execução → Tabelas…): uma linha por canteiro e cultura, com os totais.
 
 ## A biblioteca de culturas
 
@@ -50,7 +50,7 @@ Um canteiro cujo centro está sob uma estufa fica **protegido**. **Preencher com
 
 ![Os quantitativos de um túnel plástico](shots/garden-greenhouse-properties.webp)
 
-O que uma estufa mede, de forma indicativa: os seus arcos ou pórticos, as barras por função e perfil com o seu comprimento e peso, o filme plástico (a largura sobre o arco com a sobra de enterramento, o rolo a encomendar, a área com sobreposições e topos) ou os painéis em que cada face é cortada e as chapas de onde vêm, as portas, aberturas de ventilação e estacas, a área coberta, o volume de ar e os canteiros sob ela. Em Propriedades, em `Lapin_GreenhouseQuantities`, e nas tabelas **Tabela de estufas** e **Barras de estufas**.
+O que uma estufa mede, de forma indicativa: os seus arcos ou pórticos, as barras por função e perfil com o seu comprimento e peso, o filme plástico (a largura sobre o arco com a sobra de enterramento, o rolo a encomendar, a área com sobreposições e topos) ou os painéis em que cada face é cortada e as chapas de onde vêm, as portas, aberturas de ventilação e estacas, a área coberta, o volume de ar e os canteiros sob ela. Em Propriedades, em `Lapin_GreenhouseQuantities`, e nas tabelas **Tabela de estufas** e **Barras da estufa**.
 
 ## Em 3D
 

@@ -63,23 +63,23 @@ Ajoutez autant de tablettes que vous voulez : chacune perce ses propres trous. P
 
 ## La section Volume de découpe dans Propriétés
 
-Chaque solide Studio et chaque pièce placée possède une section **Volume de découpe** :
+Chaque solide Studio et chaque pièce placée possède une section **Corps de coupe** :
 
-- **Transformer en volume de découpe** / **Découpe son assemblage** : l’objet entier devient un volume de découpe, ou cesse d’en être un. Une pièce dont les corps sont des volumes de découpe indique *Les volumes de découpe de sa pièce découpent son assemblage*.
+- **En faire un corps de coupe** / **Coupe son assemblage** : l’objet entier devient un volume de découpe, ou cesse d’en être un. Une pièce dont les corps sont des volumes de découpe indique *Les volumes de découpe de sa pièce découpent son assemblage*.
 - **Assemblage** : le groupe dans lequel il découpe, et le nombre de pièces que contient le groupe.
-- **Découpe** : ce qu’il découpe actuellement. **Découpé par** : sur une pièce découpée, ses volumes de découpe, chacun avec un bouton pour le sélectionner.
-- **Uniquement** : les pièces de l’assemblage qu’il est autorisé à découper. Si rien n’est coché, il découpe tout ce qu’il atteint.
+- **Découpe** : ce qu’il découpe actuellement. **Coupé par** : sur une pièce découpée, ses volumes de découpe, chacun avec un bouton pour le sélectionner.
+- **Seulement** : les pièces de l’assemblage qu’il est autorisé à découper. Si rien n’est coché, il découpe tout ce qu’il atteint.
 - **Corps nommés** : un mot que les corps qu’il découpe doivent contenir dans leur nom, le nom de leur pièce, le nom de leur matériau ou leur classe. Les trous de taquets de Lapin ne découpent que les corps nommés *side*.
 - **Suit** : les valeurs qu’un insert reprend de son caisson.
 - **Insérer dans** : les caissons dans lesquels cet insert peut entrer.
 
 ## Vos propres volumes de découpe
 
-Dans l’**éditeur de pièces**, n’importe quel corps peut être un volume de découpe. Choisissez **Opération : Volume de découpe (découpe l’assemblage)** lorsque vous l’extrudez, le faites tourner par révolution, le balayez ou le lissez. Le navigateur le marque *Volume de découpe*, et le volume propre de la pièce ne le compte pas. Les étapes fonctionnent dessus comme sur n’importe quel corps. Les trous de taquets de Lapin sont un simple cercle extrudé comme volume de découpe, puis répété en réseau le long de la joue, de l’autre côté et pour la rangée arrière.
+Dans l’**Éditeur de pièces**, n’importe quel corps peut être un volume de découpe. Choisissez **Opération : Volume de découpe (découpe l’assemblage)** lorsque vous l’extrudez, le faites tourner par révolution, le balayez ou le lissez. Le navigateur le marque *Volume de découpe*, et le volume propre de la pièce ne le compte pas. Les étapes fonctionnent dessus comme sur n’importe quel corps. Les trous de taquets de Lapin sont un simple cercle extrudé comme volume de découpe, puis répété en réseau le long de la joue, de l’autre côté et pour la rangée arrière.
 
 Pour qu’un insert suive son caisson, ouvrez le menu **⋯** d’un paramètre et activez **Suit l’assemblage**. Donnez au paramètre la même clé que le paramètre du caisson (W, D, H, T). Lorsque la pièce placée se trouve dans un groupe, elle reprend cette valeur de la première pièce placée du groupe qui ne suit rien elle-même. Une valeur saisie directement sur la pièce placée garde toujours la priorité.
 
-Les solides Studio ordinaires fonctionnent également. Dessinez un cylindre, groupez-le avec les panneaux qu’il doit percer, et cochez **Transformer en volume de découpe**.
+Les solides Studio ordinaires fonctionnent également. Dessinez un cylindre, groupez-le avec les panneaux qu’il doit percer, et cochez **En faire un corps de coupe**.
 
 ## En IFC
 

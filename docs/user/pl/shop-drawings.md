@@ -20,7 +20,7 @@ Zaznacz **jeden** element, następnie kliknij go prawym przyciskiem i wybierz **
 
 ![Okno dialogowe Utwórz rysunek: część z polem wyboru na każdej ścianie, przekroje, ustawienia i arkusz na żywo](shots/shop-drawing-dialog.webp)
 
-Po lewej znajduje się sam element, narysowany przez silnik w izometrii z jego osiami: **X** czerwona, **Y** zielona, **Z** niebieska. Każda z sześciu ścian ma pole wyboru: **Przód**, **Tył**, **Góra**, **Dół**, **Lewo** i **Prawo**. Zaznacz ścianę, aby umieścić widok z tej strony na arkuszu. Pole **Izo** dodaje widok izometryczny.
+Po lewej znajduje się sam element, narysowany przez silnik w izometrii z jego osiami: **X** czerwona, **Y** zielona, **Z** niebieska. Każda z sześciu ścian ma pole wyboru: **Przód**, **Tył**, **Góra**, **Dół**, **Lewo** i **Prawo**. Zaznacz ścianę, aby umieścić widok z tej strony na arkuszu. Pole **Izometria** dodaje widok izometryczny.
 
 Pod nim **Przekroje** to cięcia równoległe do ścian. Każda oś ma przycisk **Dodaj**, a każdy dodany przekrój ma suwak wzdłuż tej osi, od jednego końca części do drugiego, z położeniem w milimetrach od początku części. Dodaj ich tyle, ile potrzebujesz; krzyżyk na końcu wiersza usuwa przekrój.
 
@@ -29,8 +29,8 @@ Po prawej wybierasz, jak powstaje arkusz:
 - **Reguła**: zestaw widoków, wymiarów i przekrojów, od którego zaczyna dany rodzaj elementu. Reguła jego rodzaju jest pierwsza; inna reguła ponownie wypełnia pola wyboru.
 - **Skala**: **Auto** albo od 1:1 do 1:100.
 - **Papier**: **Auto** albo od A4 do A0. Przy **Auto** Lapin dobiera najmniejszy format, na którym mieszczą się widoki.
-- **Rzutowanie**: **ISO E (pierwszego kąta)** to sposób europejski: widok z góry jest rysowany **pod** widokiem z przodu, widok z lewej po jego prawej stronie. **Trzeciego kąta** umieszcza każdy widok po tej stronie, z której jest widziany. Wyjściowym wyborem jest rzutowanie projektu.
-- **Wymiary**: **Gabarytowe** podaje długość, szerokość i wysokość części na widokach; **Brak** je pomija.
+- **Rzutowanie**: **ISO E (pierwszy kwadrant)** to sposób europejski: widok z góry jest rysowany **pod** widokiem z przodu, widok z lewej po jego prawej stronie. **Trzeci kwadrant** umieszcza każdy widok po tej stronie, z której jest widziany. Wyjściowym wyborem jest rzutowanie projektu.
+- **Wymiary**: **Całość** podaje długość, szerokość i wysokość części na widokach; **Brak** je pomija.
 - **Osie**: **Własne osie elementu** (zwykły sposób dla części) albo **LUW projektu**: X wzdłuż osi X LUW na rzucie, Z w górę, ramka wokół elementu w tych osiach. Bez ustawionego LUW są to osie samego rzutu.
 - **Preferuj**: gdy nie da się zachować obu naraz — czy wygrywa wybrany papier, czy skala.
 
@@ -48,21 +48,21 @@ Widoki są zwykłymi widokami na zwykłym arkuszu: przesuwaj je, zmieniaj ich sk
 
 ### Obracanie widoku
 
-Widok części (nie izometryczny) można obrócić na papierze, na przykład aby ustawić długi pręt pionowo. Otwórz widok i kliknij strzałkę obrotu na jego pasku, albo kliknij widok prawym przyciskiem na arkuszu i wybierz **Obróć widok o 90° w lewo**, **Obróć widok o 90° w prawo**, **Obróć widok o 180°** lub **Obróć widok o kąt…**; **Widok nieobrócony** przywraca go. Przy otwartym widoku polecenie **PLAN** również pyta o kąt. Widok obraca się na ekranie, na arkuszu, w PDF i w DXF, razem ze swoimi wymiarami, a arkusz układa się wokół niego na nowo. Obrót jest zachowywany przy aktualizacji rysunku.
+Widok części (nie izometryczny) można obrócić na papierze, na przykład aby ustawić długi pręt pionowo. Otwórz widok i kliknij strzałkę obrotu na jego pasku, albo kliknij widok prawym przyciskiem na arkuszu i wybierz **Obróć widok o 90° przeciwnie do ruchu wskazówek zegara**, **Obróć widok o 90° zgodnie z ruchem wskazówek zegara**, **Obróć widok o 180°** lub **Obróć widok o kąt…**; **Widok nieobrócony** przywraca go. Przy otwartym widoku polecenie **PLAN** również pyta o kąt. Widok obraca się na ekranie, na arkuszu, w PDF i w DXF, razem ze swoimi wymiarami, a arkusz układa się wokół niego na nowo. Obrót jest zachowywany przy aktualizacji rysunku.
 
 ### Znaczniki przekrojów
 
-Przekroje tworzone przez rysunek są oznaczane tylko na widokach samego rysunku, nigdy na rzutach projektu. Aby pokazać któryś gdzie indziej, zaznacz go i ustaw **Znacznik pokazywany w** na **wszystkie** w jego właściwościach.
+Przekroje tworzone przez rysunek są oznaczane tylko na widokach samego rysunku, nigdy na rzutach projektu. Aby pokazać któryś gdzie indziej, zaznacz go i ustaw **Znacznik pokazany w** na **wszystkie** w jego właściwościach.
 
 ## Pręty stalowe: otwory, podcięcia i cięte końce
 
 Pręt stalowy (pręt albo belka lub słup stalowy) rysowany jest według reguły **Pręt stalowy**: jego widok z przodu i z góry, izometria oraz zwymiarowane **cechy**. Blacha stalowa rysowana jest według reguły **Blacha stalowa**: jej lico i krawędź.
 
 - **Otwory** widziane na wprost wymiarowane są w rzędach: łańcuch od końca pręta przez pierwszy i ostatni otwór każdego rzędu do drugiego końca, rząd o równym rozstawie zapisany jako **4×80 = 320**; nad nim **rzędne** każdego otworu od początku pręta; po lewej położenie rzędów otworów w poprzek pręta; przy każdym rzędzie liczba i średnica (**5× Ø22**).
-- **Podcięcie** (koniec wycięty na półce) dostaje swoją długość i głębokość, a **Przekroje w podcięciach** dodaje przekrój przez środek każdego z nich.
+- **Podcięcie** (koniec wycięty na półce) dostaje swoją długość i głębokość, a **Przekroje przez podcięcia** dodaje przekrój przez środek każdego z nich.
 - Koniec **ucięty ukośnie** pokazuje swój kąt na widoku, który go widzi: wokół boku z przodu, wokół pionu z góry.
 
-Wybierz **Wymiary → Cechy (otwory, podcięcia)** dla dowolnego elementu; zwykłe **Gabarytowe** podaje tylko długość i wysokość. Otwory blachy i części Studio odnajdywane są z jej bryły.
+Wybierz **Wymiary → Cechy (otwory, podcięcia)** dla dowolnego elementu; zwykłe **Całość** podaje tylko długość i wysokość. Otwory blachy i części Studio odnajdywane są z jej bryły.
 
 Otwory wierci się w rzędzie poleceniem `steel.addHoles` (położenie wzdłuż, liczba, rozstaw, średnica, przez środnik lub półkę), z Pythona lub przez asystenta; otwory z pliku SDNF wchodzą razem ze swoimi prętami.
 

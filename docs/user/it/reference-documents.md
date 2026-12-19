@@ -40,7 +40,7 @@ Un documento di tipo *Certificato di urbanistica* ha una scheda **Lista di contr
 
 L’elenco fornito con Lapin è indicativo. Le norme e i periodi di validità sono di tua responsabilità: Lapin non dichiara mai un termine legale.
 
-L’elenco proposto è quello proprio del progetto: **Cartelle e tipi → Lista di controllo** lo modifica. Rinomina una voce, assegnale la cartella in cui va il documento richiesto per essa, ordina l’elenco, togli voci, aggiungi le tue (**Nuova voce**) e **Salva lista di controllo**. **Lista indicativa** riprende l’elenco di Lapin. Un certificato conserva le voci che ha spuntato qualunque cosa diventi l’elenco. Su un server CDE l’elenco è quello del server, modificato allo stesso modo dai suoi proprietari.
+L’elenco proposto è quello proprio del progetto: **Cartelle e tipi → Lista di controllo** lo modifica. Rinomina una voce, assegnale la cartella in cui va il documento richiesto per essa, ordina l’elenco, togli voci, aggiungi le tue (**Nuova voce**) e **Salva la lista di controllo**. **Elenco indicativo** riprende l’elenco di Lapin. Un certificato conserva le voci che ha spuntato qualunque cosa diventi l’elenco. Su un server CDE l’elenco è quello del server, modificato allo stesso modo dai suoi proprietari.
 
 ![La lista di controllo proposta, in Cartelle e tipi](shots/reference-checklist-offered.webp)
 
@@ -56,7 +56,7 @@ Un documento ricevuto oltre la sua data *valido fino al* è **scaduto**; uno che
 
 ## Esamina cartella
 
-Sul desktop, quando il progetto ha una cartella, **Esamina cartella** elenca i file nella sua `Reference/` che il registro non contiene, con la cartella e il tipo suggeriti dal percorso, così puoi aggiungerli. Elenca anche le copie del registro che mancano lì o che si trovano in un’altra cartella. Il registro fa fede: un file sparito dal disco è un avviso, mai un’eliminazione.
+Sul desktop, quando il progetto ha una cartella, **Scansiona la cartella** elenca i file nella sua `Reference/` che il registro non contiene, con la cartella e il tipo suggeriti dal percorso, così puoi aggiungerli. Elenca anche le copie del registro che mancano lì o che si trovano in un’altra cartella. Il registro fa fede: un file sparito dal disco è un avviso, mai un’eliminazione.
 
 ## Nei documenti scritti
 
@@ -72,7 +72,7 @@ Il certificato letto da questi è l’ultimo certificato ricevuto ancora valido.
 
 ## Inviarli con un’emissione
 
-**Gestisci → Emetti…** contiene **Includi documenti di riferimento**. Spunta i documenti uno per uno, oppure una cartella per spuntare i documenti al suo interno e nelle sue sottocartelle (un documento richiesto non ha file e non può partire; una cartella non prende quelli sostituiti o ritirati). I loro file partono con l’emissione come copie con il loro nome (un secondo file con lo stesso nome riceve un numero; la finestra elenca i nomi che avranno i file, segnando quelli numerati), elencati nella lettera di trasmissione (tipo `REF`, con numero e titolo del documento) e nel manifest con il loro SHA-256. Su un server CDE sono file dell’emissione, non documenti del registro.
+**Gestisci → Emetti…** contiene **Includi i documenti di riferimento**. Spunta i documenti uno per uno, oppure una cartella per spuntare i documenti al suo interno e nelle sue sottocartelle (un documento richiesto non ha file e non può partire; una cartella non prende quelli sostituiti o ritirati). I loro file partono con l’emissione come copie con il loro nome (un secondo file con lo stesso nome riceve un numero; la finestra elenca i nomi che avranno i file, segnando quelli numerati), elencati nella lettera di trasmissione (tipo `REF`, con numero e titolo del documento) e nel manifest con il loro SHA-256. Su un server CDE sono file dell’emissione, non documenti del registro.
 
 ![Emissione: il certificato e la cartella delle autorizzazioni spuntati](shots/issue-references.webp)
 
@@ -80,7 +80,7 @@ Un file oltre il limite di dimensione non è nel file di progetto. Viene prima s
 
 ## Con un server
 
-Su un progetto conservato su un server CDE, anche i documenti sono conservati lì, e il **server fa fede**. **Sincronizza osservazioni e documenti** (File → Collabora → Collabora…) porta i documenti del server nel progetto e invia i tuoi; **Salva sul server** e **Ottieni l’ultima versione** fanno lo stesso insieme alle osservazioni. I documenti vengono abbinati tramite il loro id e uniti campo per campo: quando due persone hanno modificato lo stesso campo, resta il valore di chi ha scritto per ultimo, e Lapin indica quante modifiche hanno incontrato quelle di qualcun altro. Ciò che gli altri hanno modificato è indicato per nome.
+Su un progetto conservato su un server CDE, anche i documenti sono conservati lì, e il **server fa fede**. **Sincronizza i problemi e i documenti** (File → Collabora → Collabora…) porta i documenti del server nel progetto e invia i tuoi; **Salva sul server** e **Ottieni l’ultima versione** fanno lo stesso insieme alle osservazioni. I documenti vengono abbinati tramite il loro id e uniti campo per campo: quando due persone hanno modificato lo stesso campo, resta il valore di chi ha scritto per ultimo, e Lapin indica quante modifiche hanno incontrato quelle di qualcun altro. Ciò che gli altri hanno modificato è indicato per nome.
 
 - Un file oltre il limite di dimensione resta sul server e non nel tuo file di progetto. Viene scaricato quando lo apri, lo vedi in anteprima o ne salvi una copia.
 - L’eliminazione segue i ruoli: i visualizzatori leggono, gli editor aggiungono e modificano i documenti che hanno aggiunto, i proprietari modificano qualsiasi documento, ne eliminano uno e modificano cartelle e tipi. Una modifica rifiutata dal server (il tuo ruolo non la consente) torna com’era e Lapin spiega perché.

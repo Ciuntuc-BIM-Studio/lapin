@@ -61,13 +61,13 @@ Køens liste (de afkrydsede visninger, deres størrelser, kvaliteter og filer) g
 
 Vis → **Panorama og video**, fanen **Panorama**. Lapin renderer 3D-visningen seks gange fra der, hvor 3D-kameraet står (de fire sider, toppen og bunden, hver 90°), og sætter dem sammen til ét 360°-billede, 4096 × 2048 eller 8192 × 4096, med midten af billedet i den retning kameraet ser. Filen (en JPEG eller en PNG) bærer de foto-sfære-metadata (GPano), som fremvisere som Facebook, Google Fotos, Windows og VR-briller skal bruge for at vise det som en sfære, man kan se sig omkring i.
 
-**Lavet af** vælger, hvordan hver side renderes: **Path tracing** (samme renderer som Render-visningen med de prøver du vælger og støjreduktionen fra Renderindstillinger; siderne renderes i stykker ligesom et stort stillbillede, så 8K er muligt) eller **Livevisningen** (visningen som vinduet tegner den, langt hurtigere; dens sider bliver lige så store som vinduet).
+**Udført ved** vælger, hvordan hver side renderes: **Stisporing** (samme renderer som Render-visningen med de prøver du vælger og støjreduktionen fra Renderindstillinger; siderne renderes i stykker ligesom et stort stillbillede, så 8K er muligt) eller **Livevisningen** (visningen som vinduet tegner den, langt hurtigere; dens sider bliver lige så store som vinduet).
 
 ## Video
 
-Fanen **Video** renderer ét billede pr. frame og skriver dem som en **MP4 (H.264)** kodet af browserens egen koder, eller, hvor browseren ingen har, som nummererede PNG-billeder (dialogen oplyser det). Hvad der bevæger sig, vælges under **Bevægelse**:
+Fanen **Video** renderer ét billede pr. frame og skriver dem som en **MP4 (H.264)** kodet af browserens egen koder, eller, hvor browseren ingen har, som nummererede PNG-billeder (dialogen oplyser det). Hvad der bevæger sig, vælges under **Det der bevæger sig**:
 
-- **Kamerabane.** Sæt 3D-visningen der, hvor videoen begynder, og tryk på **Tilføj nøglepunkt fra visning**; flyt visningen, tilføj næste nøglepunkt, og så videre. Hvert nøglepunkt har sin tid i sekunder. Kameraet flyver en blød bane (en Catmull-Rom-kurve) gennem nøglepunkterne, passerer gennem hvert til dets tid, og synsfeltet følger også med. Kameraikonet ud for et nøglepunkt fører visningen hen til det. Nøglepunkterne gemmes på denne computer for hver 3D-visning.
+- **Kamerabane.** Sæt 3D-visningen der, hvor videoen begynder, og tryk på **Tilføj en nøgle fra visningen**; flyt visningen, tilføj næste nøglepunkt, og så videre. Hvert nøglepunkt har sin tid i sekunder. Kameraet flyver en blød bane (en Catmull-Rom-kurve) gennem nøglepunkterne, passerer gennem hvert til dets tid, og synsfeltet følger også med. Kameraikonet ud for et nøglepunkt fører visningen hen til det. Nøglepunkterne gemmes på denne computer for hver 3D-visning.
 - **Solforløb (time-lapse).** Kameraet bliver stående, hvor det er, og solen løber fra én dag og time til en anden (den samme dag fra morgen til aften, eller dagene på en årstid på samme klokkeslæt) over de sekunder, du angiver.
 
 Vælg størrelsen (720p, 1080p, 4K), billeder pr. sekund og, for path tracing, prøver pr. billede; dialogen viser antallet af billeder og en omtrentlig tid. **Stop** afbryder videoen og skriver intet. Hvert panorama og hver video, der er lavet eller fejlet, står opført i [Renderkøen](#still-images).

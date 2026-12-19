@@ -14,7 +14,7 @@ Ställningar och formsättning är **temporära**: de byggs upp och rivs i fasen
 
 ## Byggnadsställning
 
-- **Ställning på väggar** (<kbd>WS</kbd>): markera väggarna (Shift-klicka för flera), och tryck sedan på den. Ställningen går runt deras ytterytor, på sin typs avstånd från väggen, upp till väggarnas överkant. Den sluter sina hörn själv. Flytta en vägg eller gör den högre, så följer ställningen med.
+- **Byggnadsställning på väggar** (<kbd>WS</kbd>): markera väggarna (Shift-klicka för flera), och tryck sedan på den. Ställningen går runt deras ytterytor, på sin typs avstånd från väggen, upp till väggarnas överkant. Den sluter sina hörn själv. Flytta en vägg eller gör den högre, så följer ställningen med.
 - **Ställning** (<kbd>FS</kbd>): rita dess linje i plan längs fasaden, och tryck på Enter för att slutföra. Ställningen står till vänster om linjen. Välj den andra sidan i dess egenskaper.
 
 Varje rak sträcka delas in i typens facklängder, med så få fack som når dess slut. Bomlagen klättrar tills det översta planet ligger inom räckhåll för arbetets överkant. Skyddsräcket står ovanför det översta planet. Fötterna står på terrängen, på bottenskruvar. Om marken faller mer än bottenskruvarna tar upp anger Lapin det.
@@ -58,7 +58,7 @@ Det som står mot en yta utelämnas: en annan vägg, en pelare. Ett bjälklag gj
 
 **Formplan** skapar en plan av det aktiva våningsplanet i fasen Utförande, skuren en meter ovanför bjälklaget, **sedd underifrån**: en undertaksplan. Stämpen skärs. Formsättningen ovanför dem ritas så som du skulle se den när du tittar uppåt: primär- och sekundärbalkarna, plywooden och kanterna. Den ligger på samma sätt som planen ligger, så att de två stämmer överens.
 
-**Formplan ovanifrån** skapar samma plan sedd ovanifrån, med formsättningen ritad streckad över snittet. Vilken plan som helst kan växlas mellan de två i sina egenskaper (**Sedd från**) eller i **Vyområde**.
+**Formplan uppifrån** skapar samma plan sedd ovanifrån, med formsättningen ritad streckad över snittet. Vilken plan som helst kan växlas mellan de två i sina egenskaper (**Sedd från**) eller i **Vyintervall**.
 
 ![Bottenvåningens formplan](shots/formwork-plan.webp)
 
@@ -69,7 +69,7 @@ Varje ställning och formsättning listar sina mängder i sina egenskaper:
 - ställningens area, fack, bomlag, spiror, plan och förankringar;
 - formsättningens kontaktyta per sida, stämp per storlek och balkar per kataloglängd.
 
-**Formförteckning** och **Ställningsförteckning** lägger till sina tabeller i projektutforskaren, under Förteckningar, att lägga på ett ritningsblad eller exportera.
+**Formsättningsförteckning** och **Ställningsförteckning** lägger till sina tabeller i projektutforskaren, under Förteckningar, att lägga på ett ritningsblad eller exportera.
 
 Formförteckningen avslutas med en rad per typ:
 

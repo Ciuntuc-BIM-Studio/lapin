@@ -22,11 +22,11 @@ Det du lämnar oangivet kommer från materialets standard och därefter från de
 
 ## Skraffering
 
-- **Mönster**, **Skala** och **Vinkel**. **Justering**: *Med elementet* (i en plan vrider sig skrafferingen med varje vägg: en vägg i 30° får sina 45°-linjer i 75°, sina skift längs väggen, och skiktens skrafferingar fortsätter från ett skikt till nästa), *Fast mot vyn* (skrafferingen behåller sin vinkel på ritningsbladet oavsett väggens vinkel och fortsätter från ett element till nästa) eller *Varje skikt* (den börjar vid varje band längs dess längsta kant). Med *Varje skikt* väljer **Börja på** var tvärs över skiktet den börjar: bandets **Längsta kant** (som tidigare), **Utsida** (sidan mot elementets första skikt: en väggs utsida, ett bjälklags eller taks ovansida) eller **Insida**. Mönstret läggs då från den sidan in i skiktet, så ett blockmönster i verklig storlek vars skift är lika högt som skiktet är tjockt fyller det exakt, ett skift per skikt, i både planer och sektioner. Ett skikt utan grannskikt i vyn (en enskiktsvägg) börjar på sin längsta kant. **Vinkel** vrider det ytterligare. Ett projekt skapat sedan november 2026 justeras med elementet om inget annat anges på materialet; ett projekt sparat före dess behåller sina skrafferingar fasta mot vyn, så som det ritade dem, tills du ställer in ett material på *Med elementet*. Bjälklag, pelare och allt i en sektion saknar riktning i vyn och ritas som *Med elementet* på samma sätt som *Fast mot vyn*; en böjd väggs skraffering följer dess korda.
+- **Mönster**, **Skala** och **Vinkel**. **Justera**: *Med elementet* (i en plan vrider sig skrafferingen med varje vägg: en vägg i 30° får sina 45°-linjer i 75°, sina skift längs väggen, och skiktens skrafferingar fortsätter från ett skikt till nästa), *Fast mot vyn* (skrafferingen behåller sin vinkel på ritningsbladet oavsett väggens vinkel och fortsätter från ett element till nästa) eller *Varje skikt* (den börjar vid varje band längs dess längsta kant). Med *Varje skikt* väljer **Börja på** var tvärs över skiktet den börjar: bandets **Längsta kant** (som tidigare), **Utsida** (sidan mot elementets första skikt: en väggs utsida, ett bjälklags eller taks ovansida) eller **Insida**. Mönstret läggs då från den sidan in i skiktet, så ett blockmönster i verklig storlek vars skift är lika högt som skiktet är tjockt fyller det exakt, ett skift per skikt, i både planer och sektioner. Ett skikt utan grannskikt i vyn (en enskiktsvägg) börjar på sin längsta kant. **Vinkel** vrider det ytterligare. Ett projekt skapat sedan november 2026 justeras med elementet om inget annat anges på materialet; ett projekt sparat före dess behåller sina skrafferingar fasta mot vyn, så som det ritade dem, tills du ställer in ett material på *Med elementet*. Bjälklag, pelare och allt i en sektion saknar riktning i vyn och ritas som *Med elementet* på samma sätt som *Fast mot vyn*; en böjd väggs skraffering följer dess korda.
 - **Isolering** (mönstret BATT) är mineralullens vågsymbol: en kedja av droppformade slingor, den ena med sitt runda huvud mot skiktets ena sida, nästa mot den andra. Huvudena på respektive sida vidrör varandra, och varje slinga har två raka sidor som löper tvärs över skiktet till en spets där två huvuden på motsatt sida möts, så att sidorna bildar en sicksack av parallella par. Huvudena är 0,4 av skiktets bredd och slingbredden anpassas så att ett helt antal slingor fyller skiktet från ände till ände, utan halv slinga i någondera änden. Endast hela slingor ritas. Där två väggars skikt av samma isolering och tjocklek möts i ett hörn (gerade eller stumma, från en svag böjning till ett skarpt 45°-hörn) löper isoleringen vidare runt hörnet i ett stycke: varje väggs kedja går fram till innerhörnet och slingorna svänger runt det, med spetsarna runt innerhörnet och huvudena mot ytterkanterna och varje slingas sidor parallella med grannarnas. Vid rät vinkel blir det en slinga på diagonalen vars huvud fyller ytterhörnet. Där ett skikt skärs av en öppning, slutar fritt, möter en annan vägg i ett T-möte eller möter ett skikt med annan tjocklek eller ett skarpare hörn slutar kedjan på en hel slinga så nära änden som en får plats. I en plan löper den längs varje väggs egen axel, i valfri vinkel och runt en böjd vägg (huvudena följer bågen), mellan skiktets sidor oavsett hur dess ändar är skurna. Det första huvudet ligger mot skiktets vänstra sida sett från väggens startpunkt (på ett fristående band mot ovansidan, eller vänstersidan när det löper uppåt på sidan); en skrafferings-**vinkel** på 180 placerar det på den andra sidan (i ett hörn avgör svängen vilken sida huvudena ligger mot), och skrafferings-**skalan** gör slingorna bredare (upp till 1,15) eller smalare (ner till 0,5). I IFC skrivs den som närmaste linjeskraffering med namnet BATT, vilket Lapin läser tillbaka.
 - **Övriga isoleringsmönster** kan väljas i skrafferingslistan (inget tilldelas utifrån materialnamnet; mineralull behåller BATT, och EPS, XPS och PIR behåller RIGID): FOAMBOARD (ett rutnät av cirklar), REFLECTIVE (rader av sicksack), BLANKET (ett tätt rombgaller), FIBERGLASS (rader av fjäll), BLOWNIN (en vaxkaka), RIGIDFOAM (rundade kvadrater med små romber i hörnen), ACOUSTIC (sammanflätade rader av spetsiga ovaler), RIGIDFIBER (band av linjer som korsar varandra i flacka vinklar) och COTTONFIBER (ett galler av långa linser). Deras skala styr storleken, som för alla skrafferingar. FOAMBOARD:s cirklar och RIGIDFOAM:s kvadrater och romber ritas hela eller inte alls där ett skikt slutar, aldrig skurna mitt itu.
 - **Färg**: automatisk använder kategorins färg.
-- **Linjebredd, mm**: skrafferingslinjernas bredd på papper, ur ISO-serien (0,13, 0,18, 0,25, 0,35, 0,5, 0,7, 1,0) eller valfritt värde från 0,05 till 5. Den gäller före **Penna**.
+- **Vikt, mm**: skrafferingslinjernas bredd på papper, ur ISO-serien (0,13, 0,18, 0,25, 0,35, 0,5, 0,7, 1,0) eller valfritt värde från 0,05 till 5. Den gäller före **Penna**.
 - **Linjetyp**: heldragen, streckad, prickad eller en egen; **standard** tar bort materialets egen linjetyp igen.
 - **Opacitet** och **Halvton**: skrafferingen som en ljusare ton, som bakgrund.
 
@@ -39,7 +39,7 @@ Det du lämnar oangivet kommer från materialets standard och därefter från de
 ## Bakgrund, kontur och skiljelinjer
 
 - **Fyllning**: *ingen*, *materialfärg* eller en egen färg, med dess **opacitet**. En fyllning utan skraffering blir en enfärgad ton.
-- **Andra mönster**: en skraffering under den första, med egen skala, vinkel, färg och linjebredd, på samma sätt som Revits bakgrunds- och förgrundsmönster.
+- **Andra mönstret**: en skraffering under den första, med egen skala, vinkel, färg och linjebredd, på samma sätt som Revits bakgrunds- och förgrundsmönster.
 - **Snittkontur** och **Skiljelinjer**: färg, linjebredd och linjetyp för linjen runt ett skuret element och för linjen mellan två skikt. Där två material möts och båda anger en linjebredd vinner den tjockare.
 
 ![Snittkontur och skiljelinjer](shots/material-graphics-lines.webp)
@@ -56,7 +56,7 @@ Kryssa i rutorna bredvid flera material så går **ändringar till alla** på en
 
 ![Kopiera grafik från ett annat material](shots/material-copy-graphics.webp)
 
-Samma redigerare öppnas bredvid ett skikts skrafferingsruta i **Väggtyper** och **Bjälklagstyper**, så att du kan ändra ett material direkt där du väljer det.
+Samma redigerare öppnas bredvid ett skikts skrafferingsruta i **Väggtyper** och **Golvtyper**, så att du kan ändra ett material direkt där du väljer det.
 
 ![Grafikredigeraren bredvid ett skikts ruta](shots/layer-swatch-graphics.webp)
 
@@ -64,7 +64,7 @@ Samma redigerare öppnas bredvid ett skikts skrafferingsruta i **Väggtyper** oc
 
 Ett mönster anges i **pappersmillimeter** (*Ritning*: samma avstånd vid varje skala, som för ett snitt i en sektion) eller i **verkliga** millimeter (*Verklig storlek*: ett tegelskift är 63 mm högt vid 1:20, 1:50 och 1:100, så det blir finare ju mindre skalan är). **Enheter** i materialets grafik väljer detta; *mönstrets egna* följer mönstret. I verklig storlek är **Skala** 1 objektets verkliga storlek och 2 dubbelt så stort.
 
-En skraffering som ska behålla sin proportion i ritningen när vyns skala ändras (inställd vid 1:50, samma mönster på objektet vid 1:100 och 1:10) är alltså i **Verklig storlek**; ett **Ritnings**-mönster behåller i stället sitt utseende på papperet, samma avstånd i millimeter i varje skala. En skraffering som du ritar själv (**Rita → Skraffering**) har samma **Enheter** i sina egenskaper: om du byter enhet behåller den sitt utseende i vyns skala (skala 1 i ritningsenheter vid 1:50 blir 50 i verklig storlek), och därefter följer den skalan enligt ditt val.
+En skraffering som ska behålla sin proportion i ritningen när vyns skala ändras (inställd vid 1:50, samma mönster på objektet vid 1:100 och 1:10) är alltså i **Verklig storlek**; ett **Ritning**-mönster behåller i stället sitt utseende på papperet, samma avstånd i millimeter i varje skala. En skraffering som du ritar själv (**Rita → Skraffering**) har samma **Enheter** i sina egenskaper: om du byter enhet behåller den sitt utseende i vyns skala (skala 1 i ritningsenheter vid 1:50 blir 50 i verklig storlek), och därefter följer den skalan enligt ditt val.
 
 Lapin levereras med mönster i verklig storlek: fasadtegel i tre format (240 × 63, 240 × 71 och 215 × 65), block, plattor på 300 och 600 mm, brädor, sten, takpannor och stående falsat plåttak. Nya projekts fasader och golvbeläggningar hämtar dem utifrån materialnamnen; projekt skapade före behåller de ritningsskrafferingar de hade.
 
@@ -80,13 +80,13 @@ I en plan, en elevation eller en sektion visar ett markerat element också ett *
 
 Origot flyttar också snittskrafferingen i en plan: längs en väggs axel när skrafferingen följer elementet, och när skrafferingen är *Fast mot vyn* utgår den från den punkt handtaget visar (längs axeln och åt vänster för en vägg eller balk, åt höger och uppåt från det nedre vänstra hörnet för en pelare eller ett bjälklag), så att ett eget mönster linjerar med elementet i stället för ritningens origo. I en sektion, och för ett bjälklag eller en pelare i en plan, gäller samma sak för en skraffering *Med elementet*, som läggs utifrån vyn där: varje skikt i elementet flyttar med origot, även dina egna mönster. En skraffering på *Varje skikt* flyttar längs skiktet från origot och stannar kvar på sin egen kant eller sida tvärs över det. Utan angivet origo ritas skrafferingen som tidigare.
 
-Ett rum har också ett origo för sin golvbeläggnings skraffering i plan: åt höger och uppåt från konturens nedre vänstra hörn, med **Vid hörnet** för att börja plattorna i dess hörn (se [Rum](rooms.md#room-finishes)).
+Ett rum har också ett origo för sin golvbeläggnings skraffering i plan: åt höger och uppåt från konturens nedre vänstra hörn, med **I hörnet** för att börja plattorna i dess hörn (se [Rum](rooms.md#rumsytskikt)).
 
 ![Handtaget för skrafferingens origo på en markerad vägg](shots/hatch-origin-grip.webp)
 
 ## Efter skala
 
-En ritning i 1:200 ska inte se ut som en i 1:20. **Efter skala** längst ned i grafiken innehåller steg; varje steg är ett intervall (*från 1:*, *till 1:*) och de fält det ändrar. Det första steget som täcker vyns skala vinner och ändrar endast de fält det anger. **Förenkla i små skalor** lägger till två steg (enfärgad grå fyllning från 1:100, solid från 1:200) att redigera. Ögat på ett steg visar förhandsgranskningen i den skalan. För att styra linjerna i stommen och beklädnaden i en väggtyp var för sig, oavsett deras material, har ett skikt i typen sina egna **Pennor efter skala** i [Väggtyper](walls.md#wall-types).
+En ritning i 1:200 ska inte se ut som en i 1:20. **Efter skala** längst ned i grafiken innehåller steg; varje steg är ett intervall (*från 1:*, *till 1:*) och de fält det ändrar. Det första steget som täcker vyns skala vinner och ändrar endast de fält det anger. **Förenkla i små skalor** lägger till två steg (enfärgad grå fyllning från 1:100, solid från 1:200) att redigera. Ögat på ett steg visar förhandsgranskningen i den skalan. För att styra linjerna i stommen och beklädnaden i en väggtyp var för sig, oavsett deras material, har ett skikt i typen sina egna **Pennor per skala** i [Väggtyper](walls.md#vaggtyper).
 
 ![Steg efter skala](shots/material-graphics-steps.webp)
 
@@ -95,9 +95,9 @@ En ritning i 1:200 ska inte se ut som en i 1:20. **Efter skala** längst ned i g
 För en hel vy väljer **Snitt i liten skala** i **Vyinställningar** (och varje stil i **Vystilar**) hur skurna element ritas från en viss skala (**från 1:**, standard 1:200):
 
 - **Som material**: inget ändras.
-- **Solid**: varje element som en enda yta i en färg.
+- **Massiv**: varje element som en enda yta i en färg.
 - **Endast kontur**: ingen skraffering, ingen fyllning, bara elementets kontur.
-- **Endast stomme**: stomskiktet fyllt, övriga skikt tomma, alla linjer behållna.
+- **Endast kärna**: stomskiktet fyllt, övriga skikt tomma, alla linjer behållna.
 
 ![Vyinställningarna: minsta skrafferingsavstånd, snitt i liten skala och materialgrafikuppsättning](shots/view-material-graphics.webp)
 
@@ -116,7 +116,7 @@ En standard är en lista med regler där varje regel matchar materialnamn (på f
 
 ![I Inställningar](shots/preferences-material-standard.webp)
 
-- **Tillämpa…** visar en förhandsgranskning: för varje material utseendet i snitt, plan och elevation före och efter. Utan **Skriv över grafik inställd för hand** behåller ett material med egen grafik den, och standarden ger bara grafik till de material som saknar det. **Visa bara det som ändras** döljer resten. Ett enda ångra-steg återställer allt.
+- **Tillämpa…** visar en förhandsgranskning: för varje material utseendet i snitt, plan och elevation före och efter. Utan **Skriv över grafik som angetts för hand** behåller ett material med egen grafik den, och standarden ger bara grafik till de material som saknar det. **Visa bara det som ändras** döljer resten. Ett enda ångra-steg återställer allt.
 
 ![Tillämpa en standard, med förhandsgranskning](shots/material-standard-apply.webp)
 
@@ -129,7 +129,7 @@ En standard är en lista med regler där varje regel matchar materialnamn (på f
 ![Spara projektets grafik som en standard](shots/material-standard-from-project.webp)
 
 - **Exportera** och **Importera…** flyttar en standard som en fil; filen **.lapinstandards** bär den tillsammans med kontorets övriga standarder.
-- **Från butiken**: sök i katalogen efter land och norm; **Förhandsgranska** ritar dess referensblad, **Installera** sparar den på den här datorn, **Uppdatera** hämtar en nyare version (projektet ändras inte förrän du använder den), **Använd** tar in den i projektet och öppnar förhandsgranskningen. **Publicera till butiken…** i en standards redigerare sparar filerna och öppnar författarsidan.
+- **Från butiken**: sök i katalogen efter land och norm; **Förhandsvisning** ritar dess referensblad, **Installera** sparar den på den här datorn, **Uppdatera** hämtar en nyare version (projektet ändras inte förrän du använder den), **Använd** tar in den i projektet och öppnar förhandsgranskningen. **Publicera till butiken…** i en standards redigerare sparar filerna och öppnar författarsidan.
 
 ![Fliken Butik](shots/material-standard-store.webp)
 
@@ -143,25 +143,25 @@ Varje post matchar ett material, ett namnuttryck eller en kategori och ger grafi
 
 ## Underkategorier och filter i Synlighet / Grafik
 
-I **Synlighet / Grafik** kan du fälla ut en kategori (t.ex. en vägg) för att se dess **underkategorier**: stomme, ytskikt, isolering, tätskikt och övriga skikt. Var och en har **Linjefärg**, **Linjebredd**, **Fyllning**, **Snittskraffering** och **Halvton**, så att en vy kan rita ytskikten utan skraffering eller isoleringen ljusare.
+I **Synlighet / Grafik** kan du fälla ut en kategori (t.ex. en vägg) för att se dess **underkategorier**: stomme, ytskikt, isolering, tätskikt och övriga skikt. Var och en har **Linjefärg**, **Linjetjocklek**, **Fyllning**, **Snittskraffering** och **Halvton**, så att en vy kan rita ytskikten utan skraffering eller isoleringen ljusare.
 
 ![En väggs underkategorier med deras grafik](shots/vg-subcategory-graphics.webp)
 
-På fliken **Filter** kan ett filter också ange **Snittskraffering**, **Snittfyllning**, **Skrafferingsfärg**, **Skraffering i halvton**, **Snittlinje** och, för elevationer, **Ytskraffering** och **Ytfyllning**. Det första filtret i listan som träffar ett element ger varje fält.
+På fliken **Filter** kan ett filter också ange **Snittskraffering**, **Snittfyllning**, **Skraffering, färg**, **Skrafferingens halvton**, **Snittlinje** och, för elevationer, **Ytskraffering** och **Ytfyllning**. Det första filtret i listan som träffar ett element ger varje fält.
 
 ![Ett filter som ändrar skraffering och fyllning](shots/vg-filter-hatch.webp)
 
-Det starkaste vinner: elementets egen grafik, vyns filter, underkategorin, vyns grafikuppsättning, snitt i liten skala, vägg- eller bjälklagstypens skikt (dess [pennor efter skala](walls.md#wall-types)), materialets steg, materialet och sist standarden.
+Det starkaste vinner: elementets egen grafik, vyns filter, underkategorin, vyns grafikuppsättning, snitt i liten skala, vägg- eller bjälklagstypens skikt (dess [pennor efter skala](walls.md#vaggtyper)), materialets steg, materialet och sist standarden.
 
-För att ändra ett enskilt elements skraffering i en enda vy (en grundmurs skrafferingsskala, borttagen skraffering på en elevation), markera det och använd **Grafik i den här vyn…** (högerklick eller Egenskaper → **Grafik i vyn**): det är den starkaste nivån av alla. Se [Grafik i den här vyn](views.md#graphics-in-this-view).
+För att ändra ett enskilt elements skraffering i en enda vy (en grundmurs skrafferingsskala, borttagen skraffering på en elevation), markera det och använd **Grafik i den här vyn…** (högerklick eller Egenskaper → **Grafik i vyn**): det är den starkaste nivån av alla. Se [Grafik i den här vyn](views.md#grafik-i-denna-vy).
 
 ## Skrafferingsmönster
 
-**Hantera → Skrafferingsmönster** listar de inbyggda mönstren, **Detta projekts** egna och **Mina mönster**. Förutom **Importera .pat** och **Exportera .pat** kan **Nytt mönster** skapa ett mönster från dess siffror: en linjefamilj består av **Vinkel**, **Origo** (x, y), **Delta** (x, y: förskjutningen till nästa linje) och **Streck** (**+ Streck**, **+ Mellanrum**, **+ Punkt**); **Lägg till en familj** lägger till korsande linjer. Förhandsgranskningen och det verkliga avståndet visas medan du skriver, och **Enheter** och **Skala** anger hur det läggs ut. **Skapa mönster** sparar det; om du byter namn på ett mönster följer det med till varje material, standard, uppsättning och filter som nämner det. Ett mönster som används tas inte bort utan att fråga först.
+**Hantera → Skrafferingsmönster** listar de inbyggda mönstren, **Det här projektet** egna och **Mina mönster**. Förutom **Importera .pat** och **Exportera .pat** kan **Nytt mönster** skapa ett mönster från dess siffror: en linjefamilj består av **Vinkel**, **Origo** (x, y), **Delta** (x, y: förskjutningen till nästa linje) och **Streck** (**+ Streck**, **+ Mellanrum**, **+ Punkt**); **Lägg till en familj** lägger till korsande linjer. Förhandsgranskningen och det verkliga avståndet visas medan du skriver, och **Enheter** och **Skala** anger hur det läggs ut. **Skapa mönster** sparar det; om du byter namn på ett mönster följer det med till varje material, standard, uppsättning och filter som nämner det. Ett mönster som används tas inte bort utan att fråga först.
 
 ![Ett mönster skapat från sina siffror](shots/hatch-patterns-family.webp)
 
-Klicka på ett mönsters namn för att öppna det. **Detta projekts** egna mönster redigeras direkt på plats: ändra vinkel, origo, delta och streck, namn, beskrivning eller enheter och klicka på **Spara**. De inbyggda mönstren är fasta (deras fält är nedtonade); för att ändra ett sådant använder du det som utgångspunkt för ditt eget:
+Klicka på ett mönsters namn för att öppna det. **Det här projektet** egna mönster redigeras direkt på plats: ändra vinkel, origo, delta och streck, namn, beskrivning eller enheter och klicka på **Spara**. De inbyggda mönstren är fasta (deras fält är nedtonade); för att ändra ett sådant använder du det som utgångspunkt för ditt eget:
 
 - **Duplicera** (valfritt mönster med linjer eller en ruta, inbyggt eller eget) öppnar ett nytt mönster som börjar som en kopia av det, med namnet *NAMN-KOPIA*; ändra det och klicka på **Skapa mönster**. Inget sparas före det.
 - **Nytt mönster → Börja från** gör samma sak från listan: välj det mönster du vill utgå från, eller *Tomt* för en linje i 45°.

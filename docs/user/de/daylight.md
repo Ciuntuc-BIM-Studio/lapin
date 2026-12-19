@@ -25,7 +25,7 @@ Wählen Sie anschließend:
 
 - **Berechnet**: **Sonnenstunden** (Stunden direkter Besonnung), **Tageslichtquotient** (% des Außenlichts bei bedecktem Himmel) oder **Beleuchtungsstärke** (Lux bei klarem Himmel, mit Sonne).
 - **Räume**: jeden Raum des Projekts, jeden Raum eines Geschosses oder die ausgewählten Räume. **Flächen von → Auswahl verwenden** fügt die Flächen der ausgewählten Elemente hinzu (nach oben oder zur Seite gerichtet; nach unten gerichtete Flächen werden ausgelassen).
-- **Tag** und **Uhrzeiten** (Sonnenstunden und Beleuchtungsstärke), mit einer Schrittweite von 5, 10 oder 15 Minuten; jeder Abtastpunkt liegt in der Mitte seines Schritts. Sonnenstunden können auch einen Zeitraum von Tagen annehmen (**bis**, **alle** n Tage): Jede Zelle zeigt dann den Mittelwert der Stunden pro Tag.
+- **Tag** und **Stunden** (Sonnenstunden und Beleuchtungsstärke), mit einer Schrittweite von 5, 10 oder 15 Minuten; jeder Abtastpunkt liegt in der Mitte seines Schritts. Sonnenstunden können auch einen Zeitraum von Tagen annehmen (**bis**, **alle** n Tage): Jede Zelle zeigt dann den Mittelwert der Stunden pro Tag.
 - **Raster**: 100, 250, 500 oder 1000 mm. Ein Raster beginnt am Projektursprung, sodass die Raster benachbarter Räume aneinander anschließen. Eine Studie umfasst höchstens 80.000 Zellen.
 - **Glas blockiert die Sonne** (Sonnenstunden): standardmäßig aus, sodass die Sonne durch die Fenster in einen Raum fällt.
 - **Strahlen** je Zelle (128, 256 oder 512) und die **Reflexionsgrade** des Raums (Decke 0,7, Wände 0,5, Boden 0,2 als Vorgabe) für den Tageslichtquotienten und die Beleuchtungsstärke.
@@ -49,7 +49,7 @@ Eine Studie wird in den Grundrissen des Geschosses ihrer Räume auf dem Boden je
 
 ![Sonnenstunden zur Wintersonnenwende im Grundriss](shots/daylight-plan.webp)
 
-Die Bauteilliste **Tageslicht nach Raum** listet jeden Raum der zuletzt ausgeführten Studie auf (oder der in der Bauteilliste benannten Studie): dieselben Zahlen wie im Dialog. **CSV** schreibt jede Zelle: ihre Nummer, ihren Raum oder ihr Element, ihre Koordinaten, ihre Normale, ihren Wert und, bei einem Zielwert, ob sie besteht.
+Die Bauteilliste **Tageslicht je Raum** listet jeden Raum der zuletzt ausgeführten Studie auf (oder der in der Bauteilliste benannten Studie): dieselben Zahlen wie im Dialog. **CSV** schreibt jede Zelle: ihre Nummer, ihren Raum oder ihr Element, ihre Koordinaten, ihre Normale, ihren Wert und, bei einem Zielwert, ob sie besteht.
 
 ## Wie gerechnet wird
 
@@ -57,4 +57,4 @@ Die Bauteilliste **Tageslicht nach Raum** listet jeden Raum der zuletzt ausgefü
 - **Tageslichtquotient**: Die Strahlen der Zelle verteilen sich über ihre Himmelshälfte (kosinusgewichtet) unter dem CIE-Standard-Bedeckten-Himmel, dessen Leuchtdichte vom Horizont zum Zenit gemäß (1 + 2 sin α) / 3 zunimmt. Ein Strahl, der den Himmel erreicht, addiert die Leuchtdichte seines Himmelsausschnitts; einer, der den Boden unterhalb des Horizonts trifft, addiert das Bodenlicht (Reflexionsgrad 0,2); einer, der eine Außenfläche trifft, addiert deren Licht (Reflexionsgrad 0,2). Glas auf dem Weg multipliziert mit seinem Lichttransmissionsgrad. Strahlen, die innerhalb des eigenen Raums der Zelle enden, übernimmt der **innenreflektierte Anteil**, berechnet für den gesamten Raum nach der BRE-Split-Flux-Formel: IRC = τ W / (A (1 − R)) × (39 Rfw + 5 Rcw), mit W der verglasten Fläche, A allen Raumoberflächen, R deren mittlerem Reflexionsgrad, Rfw dem des Bodens und der unteren Wandhälfte, Rcw dem der Decke und der oberen Wandhälfte und τ dem Transmissionsgrad der Verglasung.
 - **Beleuchtungsstärke**: dieselben Strahlen unter dem klaren CIE-Himmel jedes Zeit-Abtastpunkts, skaliert auf das diffuse Licht des klaren Himmels, zuzüglich der direkten Sonne durch Glas und des vom Raumboden reflektierten Sonnenlichts (nach derselben Split-Flux-Regel). Der Wert einer Zelle ist ihr Mittelwert über die Tageslichtstunden.
 
-Der **Lichttransmissionsgrad** eines Materials ist der eigene Kennwert seines Glases: Stellen Sie unter **Materialien** **Lichtdurchlässigkeit (VLT)** nach den Herstellerangaben ein. Ohne Angabe entnimmt Lapin ihn dem Erscheinungsbild des Materials (Klarglas: 0,70).
+Der **Lichttransmissionsgrad** eines Materials ist der eigene Kennwert seines Glases: Stellen Sie unter **Materialien** **Lichttransmissionsgrad (VLT)** nach den Herstellerangaben ein. Ohne Angabe entnimmt Lapin ihn dem Erscheinungsbild des Materials (Klarglas: 0,70).

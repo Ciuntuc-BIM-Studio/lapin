@@ -14,7 +14,7 @@ Klasyfikacja nadaje każdemu elementowi kod z systemu używanego przez twoje biu
 
 Karta **Systemy** wymienia klasyfikacje projektu, każdą wraz z liczbą jej pozycji oraz tym, ile elementów i typów z niej korzysta.
 
-1. **Nowy** tworzy pusty system. Nazwij go i uzupełnij jego **Źródło** (czyje jest: wydawca, biuro) oraz **Wydanie**.
+1. **Nowy** tworzy pusty system. Nazwij go i uzupełnij jego **Źródło** (czyje jest: wydawca, biuro) oraz **Edycja**.
 2. **Importuj pozycje z tabeli…** wczytuje plik CSV lub Excel albo wklejone komórki: kod, tytuł i kod pozycji nadrzędnej. Zobacz *Importuj tabelę…*, jak dopasowywać kolumny, oglądać podgląd i importować.
 3. Drzewo pokazuje pozycje; **Znajdź kod lub tytuł** je przeszukuje.
 4. **Klasyfikuj elementy z tabeli…** nadaje kody wielu elementom naraz: tabela elementów (według GlobalId, oznaczenia lub nazwy) oraz ich kodów w tym systemie.
@@ -44,7 +44,7 @@ Klasyfikacje wychodzą do IFC tak, jak przechowuje je sam standard IFC: każdy s
 
 Karta **Parametry współdzielone** przechowuje definicje parametrów projektu, dzięki czemu parametr oznacza wszędzie to samo: etykiety, zestawienia i typy odnajdują go po nazwie.
 
-Definicja ma **Nazwę**, **Rodzaj** (tekst, liczba, długość, powierzchnia, kąt, wartość logiczna lub wybór), **Zestaw właściwości**, do którego trafia w IFC (puste: `Lapin_Parameters`; własny zestaw nigdy nie zaczyna się od `Pset_`, który IFC rezerwuje dla siebie), **Wybory** dla parametru wyboru (rozdzielone przecinkami) oraz **Opis**. **Nowy** otwiera formularz, **Dodaj** lub **Zapisz** go zachowuje, a kliknięcie nazwy go edytuje. Usunięcie definicji pozostawia parametry już istniejące na elementach bez zmian.
+Definicja ma **Nazwę**, **Rodzaj** (tekst, liczba, długość, powierzchnia, kąt, wartość logiczna lub wybór), **Zestaw właściwości**, do którego trafia w IFC (puste: `Lapin_Parameters`; własny zestaw nigdy nie zaczyna się od `Pset_`, który IFC rezerwuje dla siebie), **Opcje** dla parametru wyboru (rozdzielone przecinkami) oraz **Opis**. **Nowy** otwiera formularz, **Dodaj** lub **Zapisz** go zachowuje, a kliknięcie nazwy go edytuje. Usunięcie definicji pozostawia parametry już istniejące na elementach bez zmian.
 
 Parametr dodany we Właściwościach o nazwie definicji przyjmuje jej rodzaj i jej zestaw. **Eksportuj .lapinparams…** i **Importuj .lapinparams…** przenoszą definicje do innego projektu.
 

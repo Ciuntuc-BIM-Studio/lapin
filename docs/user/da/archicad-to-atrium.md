@@ -6,7 +6,7 @@ summary: Send den model, der er åben i Archicad, til dit CDE-projekt som et ref
 
 Hvis tegnestuen tegner i Archicad og opbevarer sine dokumenter på en CDE-server (Atrium Server, f.eks. cde.lapinbim.com), kan et lille script gemme den åbne model som en IFC-fil og tilføje den til et projekt som et **referencedokument af typen Model**, fra terminalen og med Lapin lukket. Scriptet ligger i `scripts/archicad-to-atrium.mjs` i Lapins repository. Det kræver kun Node 22 og intet andet (ingen pakker).
 
-Med Lapin åben er den anden vej **Filer → Archicad → Modtag…** og derefter **Gem til server**; denne side er til det tilfælde, hvor du kun vil have filen ind i CDE'en.
+Med Lapin åben er den anden vej **Filer → Archicad → Modtag…** og derefter **Gem på serveren**; denne side er til det tilfælde, hvor du kun vil have filen ind i CDE'en.
 
 ## Opsætning, én gang
 

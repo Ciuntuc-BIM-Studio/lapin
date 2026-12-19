@@ -11,9 +11,9 @@ Un tableur est souvent l’endroit où se trouvent déjà les données : les cha
 La même boîte de dialogue s’ouvre, déjà positionnée sur son tableau, depuis l’endroit où vont ces données :
 
 - **Importer des valeurs de propriétés…**, à côté d’**Importer un tableau…**, et dans **Nomenclatures…** au pied de la boîte de dialogue.
-- **Importer des données de matériaux…**, à côté d’eux, et **Importer des données…** dans **Gérer → Matériaux** ([Matériaux](materials.md)).
+- **Importer les données des matériaux…**, à côté d’eux, et **Importer des données…** dans **Gérer → Matériaux** ([Matériaux](materials.md)).
 - **Importer des charges…** et **Importer des cas de charge…** dans le groupe **Charges** de l’onglet **Structure**, et dans la boîte de dialogue **Charges** ([Charges](loads.md)).
-- **Importer des postes depuis un tableau…** et **Classifier des éléments depuis un tableau…** dans **Gérer → Paramètres du projet… → Classifications…**, pour le système de classification que vous y avez choisi.
+- **Importer des éléments depuis un tableau…** et **Classer des éléments depuis un tableau…** dans **Gérer → Paramètres du projet… → Classifications…**, pour le système de classification que vous y avez choisi.
 
 ## Les étapes
 
@@ -49,7 +49,7 @@ Une ligne par charge. **Valeur** est la seule colonne obligatoire.
 | **Points du contour** | Les sommets d’une charge surfacique, écrits *x y; x y; …* dans une seule cellule. |
 | **Valeur**, **Unité** | L’intensité, avec son unité dans la cellule (*4.5 kN/m*), dans l’en-tête ou dans la colonne **Unité**. Une valeur négative agit en sens inverse. |
 | **Direction** | La direction dans laquelle agit la charge : vers le bas (si vide), vers le haut, +x, −x, +y ou −y. |
-| **Hauteur au-dessus du niveau** | La hauteur de la charge au-dessus du plancher. |
+| **Hauteur au-dessus de l’étage** | La hauteur de la charge au-dessus du plancher. |
 
 ![Charges depuis un tableur : l’unité écrite sur chaque ligne, et une charge ponctuelle sans position laissée de côté](shots/tables-loads.webp)
 
@@ -65,11 +65,11 @@ Les valeurs importées sont celles qu’affichent les [Propriétés](interface.m
 
 ### Données de matériaux
 
-Renseigne ou modifie les données des matériaux du projet, telles que les contient leur onglet **Données**. **Matériau** retrouve chacun par son nom (sans tenir compte de la casse ni des espaces), ou **Id du matériau** par son identifiant ; **Description** et **Catégorie** lui reviennent, et toute autre colonne est un paramètre : *Jeu.Nom* pour un jeu de propriétés (*Pset_MaterialThermal.ThermalConductivity*), un en-tête nu pour les données propres du matériau, une unité entre parenthèses convertie (*E (GPa)*). **Lignes sans matériau correspondant** indique si ces lignes sont ignorées ou créent de nouveaux matériaux. L’aperçu compte les lignes associées, créées et ignorées et précise où va chaque colonne. **Exporter les données…** dans **Gérer → Matériaux** écrit le même tableau prêt à remplir ([Matériaux](materials.md)).
+Renseigne ou modifie les données des matériaux du projet, telles que les contient leur onglet **Données**. **Matériau** retrouve chacun par son nom (sans tenir compte de la casse ni des espaces), ou **Id du matériau** par son identifiant ; **Description** et **Catégorie** lui reviennent, et toute autre colonne est un paramètre : *Jeu.Nom* pour un jeu de propriétés (*Pset_MaterialThermal.ThermalConductivity*), un en-tête nu pour les données propres du matériau, une unité entre parenthèses convertie (*E (GPa)*). **Lignes sans tel matériau** indique si ces lignes sont ignorées ou créent de nouveaux matériaux. L’aperçu compte les lignes associées, créées et ignorées et précise où va chaque colonne. **Exporter les données…** dans **Gérer → Matériaux** écrit le même tableau prêt à remplir ([Matériaux](materials.md)).
 
 ### Postes et codes de classification
 
-**Importer des postes depuis un tableau…** (dans **Gérer → Paramètres du projet… → Classifications…**) importe le tableau d’un système : un **Code** et un **Intitulé**, un **Code parent** pour bâtir l’arborescence, et la **Classification** lorsque le fichier en contient plusieurs. **Classifier des éléments depuis un tableau…** pose ces codes sur les éléments : un **Élément** (GlobalId, repère ou nom ; le nom d’un type aussi), son **Code** et la **Classification**. Lorsque la colonne manque, le système choisi dans la boîte de dialogue est utilisé.
+**Importer des éléments depuis un tableau…** (dans **Gérer → Paramètres du projet… → Classifications…**) importe le tableau d’un système : un **Code** et un **Intitulé**, un **Code parent** pour bâtir l’arborescence, et la **Classification** lorsque le fichier en contient plusieurs. **Classer des éléments depuis un tableau…** pose ces codes sur les éléments : un **Élément** (GlobalId, repère ou nom ; le nom d’un type aussi), son **Code** et la **Classification**. Lorsque la colonne manque, le système choisi dans la boîte de dialogue est utilisé.
 
 ## Lorsqu’un élément ne se lit pas
 

@@ -6,7 +6,7 @@ summary: Senden Sie das in Archicad geöffnete Modell mit einem Befehl als Refer
 
 Wenn Ihr Büro in Archicad zeichnet und seine Dokumente auf einem CDE-Server (Atrium Server, etwa cde.lapinbim.com) ablegt, kann ein kleines Skript das geöffnete Modell als IFC-Datei speichern und einem Projekt als **Referenzdokument vom Typ Modell** hinzufügen – vom Terminal aus, ohne dass Lapin geöffnet ist. Das Skript ist `scripts/archicad-to-atrium.mjs` im Repository von Lapin. Es benötigt Node 22 und sonst nichts (keine zusätzlichen Pakete).
 
-Bei geöffnetem Lapin ist der andere Weg **Datei → Zusammenarbeiten → Archicad: Empfangen…**, gefolgt von **Auf Server speichern**; diese Seite beschreibt den Fall, dass die Datei lediglich ins CDE gelangen soll.
+Bei geöffnetem Lapin ist der andere Weg **Datei → Zusammenarbeiten → Archicad: Empfangen…**, gefolgt von **Auf dem Server speichern**; diese Seite beschreibt den Fall, dass die Datei lediglich ins CDE gelangen soll.
 
 ## Einmalig einrichten
 

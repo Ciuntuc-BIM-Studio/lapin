@@ -41,10 +41,10 @@ Cada comprobación lee los esfuerzos de cada muro en su pie, a media altura y en
 
 - **Resistencia de cálculo** f_d según el **formato de seguridad** que elija: **Coeficientes parciales** f / γM (γM 2,0 por defecto: valor redondo orientativo de Lapin, no de una norma), **Reducción de capacidad** φ · f (φ en compresión, cortante y flexión: suyos, sin valor por defecto), **Tensiones admisibles** f / FS (FS suyo, sin valor por defecto; lee las combinaciones características). Sin su coeficiente, un formato no comprueba nada y lo indica.
 - **Compresión en coronación y pie**: una sección que no resiste tracción soporta N con una excentricidad e únicamente sobre el ancho t − 2e, por lo que N_Rd = Φ · f_d · l · t con Φ = 1 − 2e/t, e = m/n + ea (ea = t/30 por defecto). Es el bloque de tensiones clásico de un material sin tracción (análisis de fábrica de Heyman).
-- **Compresión con esbeltez a media altura**, según el **método Φ** que elija: **Pandeo elástico (como fábrica)**, la reducción que usan las comprobaciones de fábrica de Lapin, aplicada a la tierra por analogía; **Simplificado**: Φ = a − b (h_ef/t)², con sus a y b; **Su tabla k**: Φ = k(h_ef/t, e/t), su propia tabla, interpolada. h_ef = ρ h, ρ 1 por defecto (la altura libre).
-- **Deslizamiento** en el plano del muro: ley de rozamiento de Coulomb en una junta o tongada, τ = c + μσ sobre la longitud comprimida (toda la longitud mientras e ≤ l/6, en caso contrario 3(l/2 − e)); V_Rd = factor · τ · t · l_c. **Lámina impermeable en el pie** toma ahí μ = 0; **Tope de cortante** limita τ.
+- **Compresión con esbeltez a media altura**, según el **Método Φ** que elija: **Pandeo elástico (como fábrica)**, la reducción que usan las comprobaciones de fábrica de Lapin, aplicada a la tierra por analogía; **Simplificado**: Φ = a − b (h_ef/t)², con sus a y b; **Tu tabla k**: Φ = k(h_ef/t, e/t), su propia tabla, interpolada. h_ef = ρ h, ρ 1 por defecto (la altura libre).
+- **Corredera** en el plano del muro: ley de rozamiento de Coulomb en una junta o tongada, τ = c + μσ sobre la longitud comprimida (toda la longitud mientras e ≤ l/6, en caso contrario 3(l/2 − e)); V_Rd = factor · τ · t · l_c. **Lámina impermeable en el pie** toma ahí μ = 0; **Tope de cortante** limita τ.
 - **Flexión en el plano del muro** con N: la zona comprimida como un bloque rectangular de α f_d (α 0,85 por defecto, de Lapin), x = N/(α f_d t), M_Rd = N (l − x)/2.
-- **Flexión fuera del plano del muro**, por metro: el mismo bloque en el espesor, m_Rd = n (t − x)/2. **Permitir que cuente una ft ensayada** añade la fórmula elástica de Navier m_Rd = f_t,d t²/6 + n t/6, y se toma la mayor.
+- **Flexión fuera del plano del muro**, por metro: el mismo bloque en el espesor, m_Rd = n (t − x)/2. **Contar con un ft ensayado** añade la fórmula elástica de Navier m_Rd = f_t,d t²/6 + n t/6, y se toma la mayor.
 - **Aplastamiento bajo una barra** apoyada en el muro (una viga, un dintel, una vigueta): σ = F/(b a) ≤ f_d, con toda la fuerza del extremo, b el ancho de la barra y a la longitud de entrega (el espesor del muro por defecto).
 
 ## Las reglas prescriptivas
@@ -56,11 +56,11 @@ Medidas sobre el modelo en cada consulta, cada una frente al límite que indique
 - **Espesor**: el del núcleo.
 - **Esbeltez h/t**: h es la altura del muro menos su zona de zuncho de coronación.
 - **Longitud sin arriostrar L/t**: el tramo más largo entre muros que lo arriostran (que acometen a 60° o más, con al menos la **Longitud de muro de arriostramiento**); la regla los nombra.
-- **Plantas** con muros de tierra y **Altura de muro**.
+- **Plantas** con muros de tierra y **Altura del muro**.
 - **Huecos**: el más ancho, su suma respecto a la longitud del muro, la distancia mínima a una esquina y el machón más estrecho entre dos huecos.
 - **Densidad de muros por dirección**: el área en planta de los muros de tierra (L · t) según X y según Y (±30°) dividida por la superficie de los forjados de la planta.
-- **Zuncho de coronación**: una zona de zuncho en la parte superior del tipo de muro, o una viga a lo largo de su coronación; **Se requiere zuncho de coronación** lo convierte en regla.
-- **Altura de zócalo**: las zonas inferiores del tipo de un material que no sea tierra (una zona de zócalo de hormigón).
+- **Viga collar**: una zona de zuncho en la parte superior del tipo de muro, o una viga a lo largo de su coronación; **Se requiere viga collar** lo convierte en regla.
+- **Altura del zócalo**: las zonas inferiores del tipo de un material que no sea tierra (una zona de zócalo de hormigón).
 
 Un muro de tierra sobre un zócalo de hormigón bajo un zuncho de coronación es un tipo de muro por zonas corriente: **Añadir los tipos de muro orientativos** añade cuatro, orientativos: Tapial 450 sobre zócalo de hormigón, Adobe 400 + revoco de tierra 2 × 20, Cob 500, CSEB 300 + revoco de cal.
 

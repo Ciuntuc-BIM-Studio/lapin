@@ -14,11 +14,11 @@ Gruppen **Have** på fanen **Grund** tegner en have eller et lille brug på grun
 
 - **Havebed** (GD): dets omrids, sået i rækker på tværs med den valgte afgrøde.
 - **Afgrøderække** (GW): en sti, én afgrøde langs den, én eller flere rækker side om side.
-- **Marklod** (GF): et omrids sået med en markafgrøde (majs, kartofler, hvede).
+- **Markparcel** (GF): et omrids sået med en markafgrøde (majs, kartofler, hvede).
 
 Mens et værktøj er aktivt, viser Egenskaber den afgrøde, det sår. Et bed sås i rækker langs sin længste kant eller i den retning, du angiver (**Rækkernes retning**), en halv afstand inde fra kanterne, med så mange planter, der er plads til med afgrødens afstand i rækken og mellem rækkerne.
 
-Et bed kan deles op i **zoner** side om side: hver zone én afgrøde, dens andel af bedets bredde og dens egen afstand eller afgrødens. **Hævet med** løfter et højbed, så jorden tegnes under planterne. **Såningsdato** giver den første høst (datoen plus afgrødens antal dage). **Frø** er bedets placeringsvariant: samme frø lader altid bedet vokse på samme måde, et andet flytter planterne lidt, aldrig deres antal.
+Et bed kan deles op i **zoner** side om side: hver zone én afgrøde, dens andel af bedets bredde og dens egen afstand eller afgrødens. **Hævet med** løfter et højbed, så jorden tegnes under planterne. **Plantedato** giver den første høst (datoen plus afgrødens antal dage). **Frø** er bedets placeringsvariant: samme frø lader altid bedet vokse på samme måde, et andet flytter planterne lidt, aldrig deres antal.
 
 ![Et beds zoner, planter og første høst](shots/garden-bed-properties.webp)
 
@@ -26,7 +26,7 @@ Planterne står på terrænet (se [Grunden og dens data](site.md)), ellers på e
 
 ## Hvad der tælles
 
-Intet gemmes: hver afgrødes planter og areal, rækkerne og deres længde samt den første høst beregnes, hver gang de efterspørges. De vises i Egenskaber, i mængderne (`Lapin_GardenQuantities`) og i **Haveskemaet** (Udførelse → Skemaer…): én række pr. bed og afgrøde, med totalerne.
+Intet gemmes: hver afgrødes planter og areal, rækkerne og deres længde samt den første høst beregnes, hver gang de efterspørges. De vises i Egenskaber, i mængderne (`Lapin_GardenQuantities`) og i **Havekalender** (Udførelse → Skemaer…): én række pr. bed og afgrøde, med totalerne.
 
 ## Afgrødebiblioteket
 
@@ -50,7 +50,7 @@ Et bed, hvis midte ligger under et drivhus, er **beskyttet**. **Fyld med bede** 
 
 ![En folietunnels mængder](shots/garden-greenhouse-properties.webp)
 
-Hvad et drivhus måler, vejledende: dets bøjler eller rammer, stængerne efter rolle og profil med deres længde og vægt, folien (dens bredde hen over buen med nedgravning, den rulle, der skal bestilles, dens areal med overlæg og gavle) eller de plader, hver flade skæres i, og de ark, de kommer fra, døre, luftvinduer og spyd, det overdækkede areal, luftvolumenet og bedene under det. I Egenskaber, i `Lapin_GreenhouseQuantities` og i **Drivhusskema** og **Drivhusstænger**.
+Hvad et drivhus måler, vejledende: dets bøjler eller rammer, stængerne efter rolle og profil med deres længde og vægt, folien (dens bredde hen over buen med nedgravning, den rulle, der skal bestilles, dens areal med overlæg og gavle) eller de plader, hver flade skæres i, og de ark, de kommer fra, døre, luftvinduer og spyd, det overdækkede areal, luftvolumenet og bedene under det. I Egenskaber, i `Lapin_GreenhouseQuantities` og i **Drivhusliste** og **Drivhusets profiler**.
 
 ## I 3D
 

@@ -4,7 +4,7 @@ order: 128
 summary: Porta in Lapin il modello di un Archicad in esecuzione tramite il componente aggiuntivo gratuito Tapir, come elementi nativi dove Lapin ricostruisce i corpi di Archicad e come riferimenti per il resto, e invia l’IFC di Archicad al server Atrium del progetto.
 ---
 
-**File → Collabora → Archicad: Ricevi…** porta nel progetto gli elementi di un Archicad in esecuzione sullo stesso computer, dal vivo, senza passare per un file IFC. **Scarica le ultime modifiche da Archicad** porta poi solo ciò che è cambiato in Archicad da allora, e la barra di stato indica quando è cambiato. **Archicad: Invia ad Atrium…** fa salvare un IFC ad Archicad e lo carica sul server del progetto come modello di riferimento. Entrambi sono nell’app desktop, non in Lapin per il browser, ed entrambi richiedono che Archicad sia in esecuzione. **File → Importa → Parte di libreria Archicad…** non richiede Archicad: legge parti di libreria (`.gsm`) e trasforma porte, finestre, pilastri e travi nei tipi del progetto ([Parti di libreria](#parti-di-libreria)).
+**File → Collabora → Archicad: Ricevi…** porta nel progetto gli elementi di un Archicad in esecuzione sullo stesso computer, dal vivo, senza passare per un file IFC. **Ottieni l'ultima versione da Archicad** porta poi solo ciò che è cambiato in Archicad da allora, e la barra di stato indica quando è cambiato. **Archicad: Invia ad Atrium…** fa salvare un IFC ad Archicad e lo carica sul server del progetto come modello di riferimento. Entrambi sono nell’app desktop, non in Lapin per il browser, ed entrambi richiedono che Archicad sia in esecuzione. **File → Importa → Parte di libreria Archicad…** non richiede Archicad: legge parti di libreria (`.gsm`) e trasforma porte, finestre, pilastri e travi nei tipi del progetto ([Parti di libreria](#parti-di-libreria)).
 
 ## Configurazione
 
@@ -21,10 +21,10 @@ Un Archicad senza Tapir, o con una versione troppo vecchia, viene elencato con l
 Scegli l’istanza di Archicad: la finestra ne legge il modello e mostra cosa farebbe la ricezione: gli elementi per tipo, i piani, quanti verrebbero aggiunti, aggiornati o rimossi e cosa verrebbe escluso. Poi scegli:
 
 - **Piani**: **Crea i piani mancanti** (predefinito) crea un piano di Lapin per ogni piano di Archicad assente nel progetto e mette ciascun elemento sul proprio; **Solo i piani del progetto** colloca tutto sui piani che il progetto già possiede.
-- **Origine**: **Origine del progetto di Archicad** (predefinito) oppure **Punto di rilievo di Archicad**, da cui partono le coordinate.
-- **Riconosci elementi** (attivo per impostazione predefinita): muri (anche curvi e inclinati), solai, tetti, pilastri, travi, aperture e zone diventano elementi nativi di Lapin quando corrispondono al corpo 3D di Archicad entro 1 mm o lo 0,5 %; il resto entra come riferimenti. Disattivalo per ricevere tutto come riferimenti.
-- **Georeferenzia il progetto dalla posizione di Archicad** (attivo per impostazione predefinita): vedi [Georeferenziazione](#georeferenziazione).
-- **Disegna il 2D di Archicad sulla pianta di ciascun piano** (attivo per impostazione predefinita): vedi [Il disegno 2D](#il-disegno-2d).
+- **Origine**: **L'origine del progetto di Archicad** (predefinito) oppure **Il punto di rilievo di Archicad**, da cui partono le coordinate.
+- **Riconosci gli elementi** (attivo per impostazione predefinita): muri (anche curvi e inclinati), solai, tetti, pilastri, travi, aperture e zone diventano elementi nativi di Lapin quando corrispondono al corpo 3D di Archicad entro 1 mm o lo 0,5 %; il resto entra come riferimenti. Disattivalo per ricevere tutto come riferimenti.
+- **Georeferenzia il progetto con la posizione di Archicad** (attivo per impostazione predefinita): vedi [Georeferenziazione](#georeferenziazione).
+- **Disegna il 2D di Archicad sulla pianta di ogni piano** (attivo per impostazione predefinita): vedi [Il disegno 2D](#il-disegno-2d).
 - **Ricevi come copia**, mostrato solo quando il modello Archicad è stato inviato da questo stesso progetto: gli elementi entrano con ID propri, accanto agli elementi già presenti qui, che non vengono mai toccati.
 
 **Ricevi** viene eseguito come un unico passo di annullamento, con l’avanzamento e un pulsante Annulla. Il rapporto indica quanti elementi sono entrati come nativi e quanti come riferimenti, cosa è stato aggiunto, aggiornato, lasciato invariato e rimosso, quali piani sono stati creati e perché alcuni elementi sono rimasti riferimenti (per esempio, un muro che Lapin non è riuscito a ricostruire entro la tolleranza).
@@ -36,7 +36,7 @@ Per conservare sul server il modello ricevuto: ricevilo, poi **File → Collabor
 La ricezione legge anche le **Informazioni progetto** di Archicad (Archivio → Info → Informazioni progetto…) e le inserisce nelle informazioni sul progetto di Lapin (**Gestisci → Informazioni sul progetto…**), nello stesso passo di annullamento:
 
 - Un campo **vuoto** del progetto viene compilato: il nome del progetto da *Project Name*, il numero da *Project Number* (altrimenti *Project Code*, altrimenti *Project ID*), la fase da *Project Status* quando corrisponde a una delle fasi di Lapin (DTAC, PT…; altrimenti diventa il nome della fase), il committente e il suo indirizzo, l’indirizzo del sito (l’indirizzo completo, oppure le sue righe, città, provincia/contea, CAP e paese uniti), il progettista (*Company* di Archicad) con indirizzo, numero di registrazione, telefono ed e-mail, il responsabile del progetto (il contatto dell’azienda) e chi ha disegnato (*CAD Technician*).
-- Un campo che il progetto **possiede già** con un altro valore non viene **mai sovrascritto**. Il rapporto lo elenca con entrambi i valori (In Lapin, In Archicad); spunta quelli da acquisire e fai clic su **Acquisisci i valori spuntati** (un ulteriore passo di annullamento).
+- Un campo che il progetto **possiede già** con un altro valore non viene **mai sovrascritto**. Il rapporto lo elenca con entrambi i valori (In Lapin, In Archicad); spunta quelli da acquisire e fai clic su **Prendi i valori selezionati** (un ulteriore passo di annullamento).
 - Ciò che Archicad dichiara e che nessun campo accoglie (descrizione del progetto, parole chiave, nome del sito, testi automatici personalizzati…) è conservato a parte, in sola lettura: Informazioni sul progetto lo mostra sotto **Da Archicad**. Viene sostituito a ogni ricezione.
 
 Prima di ricevere, la finestra indica quanti campi compilerebbe Archicad e quanti differiscono. Se Archicad ha una finestra di dialogo aperta (per esempio la finestra Informazioni progetto), Archicad non risponde finché non viene chiusa: Lapin segnala che Archicad è occupato e indica quale finestra è aperta; chiudila e riprova.
@@ -51,7 +51,7 @@ Quando il progetto non ha ancora una georeferenziazione (**Gestisci → Posizion
 - Altrimenti, **latitudine e longitudine** di Archicad posizionano il punto base del progetto.
 - Il valore **predefinito mai modificato** di Archicad non viene mai acquisito: un nuovo progetto Archicad si trova a Budapest (longitudine 19.05477, latitudine 47.5597) con il punto di rilievo all’origine e nessun sistema di coordinate, che non dice nulla del tuo modello.
 
-Un progetto già georeferenziato mantiene la propria posizione. Prima della ricezione la finestra dice cosa farebbe con la posizione di Archicad; togli la spunta a **Georeferenzia il progetto dalla posizione di Archicad** per lasciare invariata la posizione del progetto. **Origine: Punto di rilievo di Archicad** sposta il modello sul punto di rilievo solo quando questo non è ruotato; se è ruotato, ricevi dall’origine del progetto (la posizione del progetto conserva poi la rotazione).
+Un progetto già georeferenziato mantiene la propria posizione. Prima della ricezione la finestra dice cosa farebbe con la posizione di Archicad; togli la spunta a **Georeferenzia il progetto con la posizione di Archicad** per lasciare invariata la posizione del progetto. **Origine: Punto di rilievo di Archicad** sposta il modello sul punto di rilievo solo quando questo non è ruotato; se è ruotato, ricevi dall’origine del progetto (la posizione del progetto conserva poi la rotazione).
 
 ### Cosa diventa nativo
 
@@ -76,7 +76,7 @@ Gli elementi conservano gli **ID IFC di Archicad** come propri GlobalId, quindi 
 
 ### Il disegno 2D
 
-Con **Disegna il 2D di Archicad sulla pianta di ciascun piano** spuntato, gli elementi 2D di Archicad diventano disegni di Lapin sulla pianta del rispettivo piano, modificabili come qualsiasi cosa disegnata in Lapin:
+Con **Disegna il 2D di Archicad sulla pianta di ogni piano** spuntato, gli elementi 2D di Archicad diventano disegni di Lapin sulla pianta del rispettivo piano, modificabili come qualsiasi cosa disegnata in Lapin:
 
 | Archicad | Lapin |
 |---|---|
@@ -100,13 +100,13 @@ Mentre il progetto è collegato a un modello Archicad e la finestra è visibile,
 
 **Archicad: Invia ad Atrium…** richiede che il progetto sia collegato a un server e che tu abbia effettuato l’accesso (**File → Collabora…**). Scegli l’istanza di Archicad e:
 
-- il **traduttore IFC**, uno di quelli di Archicad (quello predisposto per le anteprime viene proposto per primo);
+- il **Traduttore IFC**, uno di quelli di Archicad (quello predisposto per le anteprime viene proposto per primo);
 - il **titolo** del modello (per impostazione predefinita il nome del progetto Archicad);
 - la **cartella** sul server, per impostazione predefinita la cartella dei modelli di riferimento;
 - la **disciplina**, se ne vuoi una;
 - il **nome del file**.
 
-Lapin fa salvare l’IFC ad Archicad con il traduttore, carica il file nell’archivio del progetto sul server, ne crea il documento di riferimento (un modello, ricevuto) e aggiorna il registro dei documenti di riferimento del progetto. Con **Proponi anche le informazioni sul progetto** (attivo per impostazione predefinita), le Informazioni progetto di Archicad vanno poi al server come **proposta** per le informazioni del progetto: un proprietario la applica, in parte o per intero, in **Pubblicazione → Informazioni sul progetto** ([Server CDE](cde-server.md#project-information)); fino ad allora sul server non cambia nulla. Quando Archicad non fornisce nulla che manchi al server, non viene proposto nulla. La finestra segnala ogni passaggio e, alla fine, dove si trova il modello. Una copia di Archicad che non può salvare (una copia demo o educational può rifiutarsi; la demo di Archicad 29 ha salvato l’IFC quando è stata provata) mostra il messaggio stesso di Archicad, e la finestra propone l’altra strada: ricevi il modello, poi **File → Collabora → Salva sul server**.
+Lapin fa salvare l’IFC ad Archicad con il traduttore, carica il file nell’archivio del progetto sul server, ne crea il documento di riferimento (un modello, ricevuto) e aggiorna il registro dei documenti di riferimento del progetto. Con **Proponi anche le informazioni sul progetto** (attivo per impostazione predefinita), le Informazioni progetto di Archicad vanno poi al server come **proposta** per le informazioni del progetto: un proprietario la applica, in parte o per intero, in **Pubblicazione → Informazioni sul progetto** ([Server CDE](cde-server.md#informazioni-sul-progetto)); fino ad allora sul server non cambia nulla. Quando Archicad non fornisce nulla che manchi al server, non viene proposto nulla. La finestra segnala ogni passaggio e, alla fine, dove si trova il modello. Una copia di Archicad che non può salvare (una copia demo o educational può rifiutarsi; la demo di Archicad 29 ha salvato l’IFC quando è stata provata) mostra il messaggio stesso di Archicad, e la finestra propone l’altra strada: ricevi il modello, poi **File → Collabora → Salva sul server**.
 
 ## Parti di libreria
 
@@ -118,7 +118,7 @@ Lapin fa salvare l’IFC ad Archicad con il traduttore, carica il file nell’ar
 
 ![La finestra Parti di libreria Archicad: una finestra, una porta, un pilastro e una trave che diventano tipi di Lapin, una sedia elencata con il motivo e le formule della finestra nel linguaggio di Lapin](shots/archicad-library-parts.webp)
 
-Fai clic su una parte per vederne le formule: i parametri che i suoi script master e dei parametri calcolano (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), ciascuno nel linguaggio delle formule di Lapin quando può essere espresso in modo sicuro (aritmetica, confronti, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), altrimenti il suo GDL con il motivo (legge una variabile globale di Archicad come `WALL_THICKNESS`, interroga Archicad con `REQUEST`, gira in un ciclo o una subroutine, oppure imposta il parametro solo sotto una condizione). **Aggiungi parti di libreria…** ne aggiunge altre; **Carica nei tipi del progetto** crea tutti i tipi che Lapin riesce a ricavare, in un unico passo di annullamento. Ogni tipo ha i parametri visibili della parte (nominati come in GDL; un testo con un elenco di valori diventa una scelta) con le relative formule, quindi cambiare la larghezza del telaio di un tipo di finestra ricavato da una parte aggiorna la luce netta come in Archicad. I parametri nascosti, i numeri di attributo di Archicad (superfici, penne, retini, tipi di linea) e gli array restano fuori e vengono contati nella finestra.
+Fai clic su una parte per vederne le formule: i parametri che i suoi script master e dei parametri calcolano (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), ciascuno nel linguaggio delle formule di Lapin quando può essere espresso in modo sicuro (aritmetica, confronti, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), altrimenti il suo GDL con il motivo (legge una variabile globale di Archicad come `WALL_THICKNESS`, interroga Archicad con `REQUEST`, gira in un ciclo o una subroutine, oppure imposta il parametro solo sotto una condizione). **Aggiungi oggetti di libreria…** ne aggiunge altre; **Carica nei tipi del progetto** crea tutti i tipi che Lapin riesce a ricavare, in un unico passo di annullamento. Ogni tipo ha i parametri visibili della parte (nominati come in GDL; un testo con un elenco di valori diventa una scelta) con le relative formule, quindi cambiare la larghezza del telaio di un tipo di finestra ricavato da una parte aggiorna la luce netta come in Archicad. I parametri nascosti, i numeri di attributo di Archicad (superfici, penne, retini, tipi di linea) e gli array restano fuori e vengono contati nella finestra.
 
 **La mappa dei nomi.** Una parte di libreria appartiene al suo autore: la profondità del telaio di Graphisoft è `gs_frame_thk`, quella di un altro produttore può essere `FrameDepth`. Lapin legge le parti attraverso una mappa dei nomi, un file JSON con i nomi che ogni campo può avere; la libreria standard di Graphisoft è incorporata. **Mappa dei nomi…** sceglie una tua mappa, letta prima di quella di Lapin:
 

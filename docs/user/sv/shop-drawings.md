@@ -16,11 +16,11 @@ Ritningen är alltid **levande**. Vyerna är vyer av modellen som alla andra, s�
 
 ## Skapa en ritning
 
-Markera **ett** element, högerklicka sedan på det och välj **Skapa ritning…**, eller klicka på **Tillverkningsritning** på fliken **Anteckna**. Om ingenting är markerat, eller fler än ett element, ber Lapin dig markera ett enda.
+Markera **ett** element, högerklicka sedan på det och välj **Skapa ritning…**, eller klicka på **Verkstadsritning** på fliken **Annotera**. Om ingenting är markerat, eller fler än ett element, ber Lapin dig markera ett enda.
 
 ![Dialogrutan Skapa ritning: delen med en kryssruta på varje sida, sektionerna, valen och det levande ritningsbladet](shots/shop-drawing-dialog.webp)
 
-Till vänster finns själva elementet, ritat av motorn i isometrisk vy med sina axlar: **X** röd, **Y** grön, **Z** blå. Var och en av dess sex sidor har en kryssruta: **Framifrån**, **Bakifrån**, **Ovanifrån**, **Underifrån**, **Vänster** och **Höger**. Bocka för en sida för att lägga vyn av den sidan på ritningsbladet. Rutan **Iso** lägger till den isometriska vyn.
+Till vänster finns själva elementet, ritat av motorn i isometrisk vy med sina axlar: **X** röd, **Y** grön, **Z** blå. Var och en av dess sex sidor har en kryssruta: **Framifrån**, **Tillbaka**, **Överkant**, **Underkant**, **Vänster** och **Höger**. Bocka för en sida för att lägga vyn av den sidan på ritningsbladet. Rutan **Iso** lägger till den isometriska vyn.
 
 Under den är **Sektioner** snitt parallella med sidorna. Varje axel har knappen **Lägg till**, och varje sektion du lägger till har ett skjutreglage längs den axeln, från ena änden av delen till den andra, med sitt läge i millimeter från delens origo. Lägg till så många du behöver; krysset i slutet av en rad tar bort en.
 
@@ -30,7 +30,7 @@ Till höger väljer du hur ritningsbladet skapas:
 - **Skala**: **Auto**, eller 1:1 till 1:100.
 - **Papper**: **Auto**, eller A4 till A0. Med **Auto** tar Lapin det minsta papper som vyerna får plats på.
 - **Projektion**: **ISO E (första vinkeln)** är det europeiska sättet: vyn ovanifrån ritas **under** vyn framifrån, vänstervy till höger om den. **Tredje vinkeln** lägger varje vy på den sida den ses från. Projektets projektion är utgångsvalet.
-- **Mått**: **Yttermått** ger delens längd, bredd och höjd på vyerna; **Inga** utelämnar dem.
+- **Mått**: **Totalt** ger delens längd, bredd och höjd på vyerna; **Ingen** utelämnar dem.
 - **Axlar**: **Elementets egna axlar** (det vanliga sättet för en del) eller **Projektets UCS**: X längs UCS:s X-axel i plan, Z uppåt, rutan runt elementet i de axlarna. Utan något UCS inställt är det planens egna axlar.
 - **Föredra**: när båda inte kan behållas, om det papper eller den skala du valde ska vinna.
 
@@ -48,11 +48,11 @@ Vyerna är vanliga vyer på ett vanligt ritningsblad: flytta dem, ändra deras s
 
 ### Vrid en vy
 
-En vy av delen (inte den isometriska) kan vridas på pappret, till exempel för att ställa en lång stång upprätt. Öppna vyn och klicka på vridningspilen i dess list, eller högerklicka på vyn på ritningsbladet, och välj **Vrid vy 90° moturs**, **Vrid vy 90° medurs**, **Vrid vy 180°** eller **Vrid vy i vinkel…**; **Vy ej vriden** sätter tillbaka den. Med vyn öppen frågar även kommandot **PLAN** efter vinkeln. Vyn vrids på skärmen, på ritningsbladet, i PDF:en och DXF:en, dess mått följer med, och ritningsbladet läggs ut på nytt runt den. Vridningen behålls när du uppdaterar ritningen.
+En vy av delen (inte den isometriska) kan vridas på pappret, till exempel för att ställa en lång stång upprätt. Öppna vyn och klicka på vridningspilen i dess list, eller högerklicka på vyn på ritningsbladet, och välj **Vrid vyn 90° moturs**, **Vrid vyn 90° medurs**, **Vrid vyn 180°** eller **Vrid vyn en vinkel…**; **Vyn inte vriden** sätter tillbaka den. Med vyn öppen frågar även kommandot **PLAN** efter vinkeln. Vyn vrids på skärmen, på ritningsbladet, i PDF:en och DXF:en, dess mått följer med, och ritningsbladet läggs ut på nytt runt den. Vridningen behålls när du uppdaterar ritningen.
 
 ### Sektionsmarkeringar
 
-De sektioner en ritning skapar markeras bara i ritningens egna vyer, aldrig på projektets planer. För att visa en någon annanstans markerar du den och sätter **Markering visas i** till **alla** i dess egenskaper.
+De sektioner en ritning skapar markeras bara i ritningens egna vyer, aldrig på projektets planer. För att visa en någon annanstans markerar du den och sätter **Markör visad i** till **alla** i dess egenskaper.
 
 ## Stålstänger: hål, urtag och kapade ändar
 
@@ -62,7 +62,7 @@ En stålstång (en stång, eller en stålbalk eller stålpelare) ritas enligt re
 - Ett **urtag** (en ände utskuren tillbaka) får sin längd och sitt djup, och **Sektioner vid urtagen** lägger till ett snitt genom mitten av varje.
 - En ände **kapad vinkelrätt eller snett** visar sin vinkel i den vy som ser den: kring sidan framifrån, kring uppåt ovanifrån.
 
-Välj **Mått → Detaljer (hål, urtag)** för vilket element som helst; vanliga **Yttermått** ger bara längden och höjden. En plåts hål och en Studio-dels hål hämtas från dess kropp.
+Välj **Mått → Detaljer (hål, urtag)** för vilket element som helst; vanliga **Totalt** ger bara längden och höjden. En plåts hål och en Studio-dels hål hämtas från dess kropp.
 
 Hål borras i en rad med kommandot `steel.addHoles` (läge, antal, delning, diameter, genom livet eller en fläns), från Python eller assistenten; en SDNF-fils hål kommer in med sina stänger.
 

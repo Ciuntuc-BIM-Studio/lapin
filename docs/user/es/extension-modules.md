@@ -21,7 +21,7 @@ Los módulos funcionan **únicamente en la aplicación de escritorio**. Lapin en
 Abra **Archivo → Extensiones…**, busque el módulo en **Explorar** y haga clic en él. Sus detalles indican, además del autor, la licencia y las versiones de Lapin con las que funciona:
 
 - que *un módulo de extensión ejecuta código con todo lo que usted puede hacer en este ordenador*, que Lapin Extensions ha revisado su código fuente y lo ha firmado, y que es solo para escritorio;
-- **Pide permiso para**: qué hace con ese acceso, según declara su autor (modificar el proyecto abierto, acceder a internet…);
+- **Pide**: qué hace con ese acceso, según declara su autor (modificar el proyecto abierto, acceder a internet…);
 - qué contiene, cuando el autor lo enumera.
 
 Su página en la tienda, [store.lapinbim.com](https://store.lapinbim.com), dice lo mismo con más detalle: los módulos de Lapin que necesita (una edición sin ellos no puede cargarlo), el commit del código fuente desde el que se compila su paquete, el texto de su licencia y su **acuerdo de licencia**. Descargar el archivo allí pide aceptar primero ese acuerdo; no necesita descargar el archivo manualmente, Lapin lo descarga por usted.

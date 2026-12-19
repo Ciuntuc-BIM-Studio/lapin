@@ -11,7 +11,7 @@ Avec Lapin ouvert, l’autre méthode passe par **Fichier → Collaborer → Arc
 ## Configuration initiale (une seule fois)
 
 1. **Installez Tapir** dans Archicad : téléchargez l’extension correspondant à votre version d’Archicad depuis [la page des versions de Tapir](https://github.com/ENZYME-APD/tapir-archicad-automation/releases) (licence MIT), placez-la dans le dossier des extensions d’Archicad et redémarrez Archicad. Le script nécessite **Tapir 2.0 ou plus récent** ; il le signale si la version est plus ancienne.
-2. **Créez un jeton d’accès** dans le CDE : connectez-vous au serveur, ouvrez **Access tokens**, puis **New token**, donnez-lui un nom, la portée **read+write** et une date d’expiration, puis copiez-le lorsqu’il s’affiche (il n’est affiché qu’une seule fois).
+2. **Créez un jeton d’accès** dans le CDE : connectez-vous au serveur, ouvrez **Jetons d'accès**, puis **New token**, donnez-lui un nom, la portée **read+write** et une date d’expiration, puis copiez-le lorsqu’il s’affiche (il n’est affiché qu’une seule fois).
 3. **Placez le jeton dans votre environnement**, jamais en ligne de commande, dans un projet ou dans une conversation :
 
    ```sh

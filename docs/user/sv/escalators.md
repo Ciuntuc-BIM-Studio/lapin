@@ -41,7 +41,7 @@ Planen för det nedre våningsplanet ritar stegen upp till planens snitthöjd, e
 
 ![En rulltrappas egenskaper: stil, våningsplan, profil och mått](shots/escalator-properties.webp)
 
-Markera den för att ändra stil, nedre våningsplan och det våningsplan den stiger till (eller **Inget: egen stighöjd**, med stighöjden angiven i dess fält). Dess längdprofil ritas ovanför måtten: stighöjd, totallängd och totalbredd, lutning, steg- eller lamellbredd, kapacitet i personer per timme (EN 115-1:s tabell, riktvärde) samt antalet steg i lutningen. Vad EN 115-1 kräver står under profilen: 35° endast upp till en stighöjd på 6 m och 0,5 m/s, tre horisontella steg över 0,5 m/s eller en stighöjd på 6 m, högst 0,75 m/s, och ett lutande rullband över 6° högst 0,5 m/s.
+Markera den för att ändra stil, nedre våningsplan och det våningsplan den stiger till (eller **Ingen: egen höjdskillnad**, med stighöjden angiven i dess fält). Dess längdprofil ritas ovanför måtten: stighöjd, totallängd och totalbredd, lutning, steg- eller lamellbredd, kapacitet i personer per timme (EN 115-1:s tabell, riktvärde) samt antalet steg i lutningen. Vad EN 115-1 kräver står under profilen: 35° endast upp till en stighöjd på 6 m och 0,5 m/s, tre horisontella steg över 0,5 m/s eller en stighöjd på 6 m, högst 0,75 m/s, och ett lutande rullband över 6° högst 0,5 m/s.
 
 Därefter följer fälten: lutning, steg- eller lamellbredd, horisontella steg vid varje plan, riktning (upp eller ner), räcke, handledarhöjd, fackverksdjup, gropdjup, egen stighöjd, längd för horisontellt rullband samt hastighet. Dra i den nedre ändens grepp för att flytta den och i greppet längs med den för att vrida den.
 

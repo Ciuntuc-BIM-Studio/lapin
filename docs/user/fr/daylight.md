@@ -23,7 +23,7 @@ Ces valeurs sont les points de départ des préréglages, indiqués à titre ind
 
 Choisissez ensuite :
 
-- **Calcule** : **Heures d’ensoleillement** (heures de soleil direct), **Facteur de lumière du jour** (% de la lumière extérieure sous un ciel couvert) ou **Éclairement** (lux sous un ciel clair, avec le soleil).
+- **Calcule** : **Heures d'ensoleillement** (heures de soleil direct), **Facteur de lumière du jour** (% de la lumière extérieure sous un ciel couvert) ou **Éclairement** (lux sous un ciel clair, avec le soleil).
 - **Pièces** : toutes les pièces du projet, toutes les pièces d’un niveau, ou les pièces sélectionnées. **Faces de → Utiliser la sélection** ajoute les faces des éléments sélectionnés (tournées vers le haut ou sur le côté ; les faces tournées vers le bas sont écartées).
 - **Jour** et **Heures** (heures d’ensoleillement et éclairement), avec un pas de 5, 10 ou 15 minutes ; chaque échantillon se situe au milieu de son pas. Les heures d’ensoleillement acceptent aussi une plage de jours (**au**, **tous les** n jours) : chaque cellule affiche alors la moyenne d’heures par jour.
 - **Grille** : 100, 250, 500 ou 1000 mm. La grille part de l’origine du projet, afin que les grilles de pièces voisines s’alignent. Une étude comporte au plus 80 000 cellules.
@@ -49,11 +49,11 @@ Une étude est dessinée sur les plans du niveau de ses pièces, sur le sol de c
 
 ![Heures d’ensoleillement au solstice d’hiver, sur le plan](shots/daylight-plan.webp)
 
-La nomenclature **Éclairage naturel par pièce** liste chaque pièce de la dernière étude calculée (ou de l’étude nommée dans la nomenclature) : les mêmes valeurs que dans la boîte de dialogue. **CSV** écrit chaque cellule : son numéro, sa pièce ou son élément, ses coordonnées, sa normale, sa valeur et, avec un objectif, si elle réussit.
+La nomenclature **Lumière du jour par pièce** liste chaque pièce de la dernière étude calculée (ou de l’étude nommée dans la nomenclature) : les mêmes valeurs que dans la boîte de dialogue. **CSV** écrit chaque cellule : son numéro, sa pièce ou son élément, ses coordonnées, sa normale, sa valeur et, avec un objectif, si elle réussit.
 
 ## Comment c’est calculé
 
-- **Heures d’ensoleillement** : pour chaque pas de temps, un rayon de la cellule vers le soleil (jusqu’à 1500 m), compté lorsque le soleil est au-dessus de l’horizon, ne rase pas la face de la cellule et n’est pas obstrué.
+- **Heures d'ensoleillement** : pour chaque pas de temps, un rayon de la cellule vers le soleil (jusqu’à 1500 m), compté lorsque le soleil est au-dessus de l’horizon, ne rase pas la face de la cellule et n’est pas obstrué.
 - **Facteur de lumière du jour** : les rayons de la cellule se répartissent sur son hémisphère de ciel (pondérés par le cosinus) sous le ciel couvert normalisé CIE, dont la luminance croît de l’horizon au zénith selon (1 + 2 sin α) / 3. Un rayon qui atteint le ciel ajoute la luminance de sa zone ; un rayon qui atteint le sol sous l’horizon ajoute la lumière du sol (réflexion 0,2) ; un rayon qui rencontre une surface extérieure ajoute sa lumière (réflexion 0,2). Le verre sur le trajet multiplie par sa transmission lumineuse. Les rayons qui s’arrêtent à l’intérieur de la pièce même de la cellule sont pris en compte par la **composante réfléchie interne**, calculée pour toute la pièce selon la formule split-flux du BRE : IRC = τ W / (A (1 − R)) × (39 Rfw + 5 Rcw), avec W la surface vitrée, A l’ensemble des surfaces de la pièce, R leur facteur de réflexion moyen, Rfw celui du sol et de la moitié inférieure des murs, Rcw celui du plafond et de la moitié supérieure des murs, et τ la transmission lumineuse du vitrage.
 - **Éclairement** : les mêmes rayons sous le ciel clair CIE de chaque pas de temps, mis à l’échelle de la lumière diffuse du ciel clair, plus le soleil direct à travers le verre et le soleil réfléchi sur le sol de la pièce (selon la même règle split-flux). La valeur d’une cellule est sa moyenne sur les heures de jour.
 

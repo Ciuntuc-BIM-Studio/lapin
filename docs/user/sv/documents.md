@@ -96,7 +96,7 @@ En formel beräknar ett värde från modellens data där den står i texten: en 
 
 - **Namn** är fältens nycklar, så som **Infoga → Fält…** visar dem (`areas.built`, `project.name`, `counts.doors`); inuti en upprepning även dess posts (`room.area`, `storey.name`). Ett värde som *120,50 m²* läses som sitt tal, 120.5.
 - **En samling över alla sina poster** läggs inuti en funktion: `sum(rooms.area)`, `average(rooms.area)`, `max(storeys.height)`, `count(rooms)`.
-- **Funktionerna** är desamma som i alla Lapin-formler: `round`, `min`, `max`, `abs`, `if`, `sum`, `average`, `count`, textfunktionerna `upper`, `lower`, `concat`… [Parametrar beräknade med formler](interface.md#parameters-worked-out-by-formulas) listar dem.
+- **Funktionerna** är desamma som i alla Lapin-formler: `round`, `min`, `max`, `abs`, `if`, `sum`, `average`, `count`, textfunktionerna `upper`, `lower`, `concat`… [Parametrar beräknade med formler](interface.md#parametrar-beraknade-med-formler) listar dem.
 - **Formatet** efter strecket skriver talet med dokumentets decimaltecken: `0.00` ger *1,42* i ett rumänskt eller svenskt dokument och *1.42* i ett engelskt; `#,##0` grupperar tusentalen. Utan format har ett beräknat tal upp till tre decimaler, och ett fälts eget värde skrivs ut som det är.
 
 **Infoga → Formel…** föreslår, medan du skriver, de fält, samlingar och funktioner som passar, och visar formelns aktuella värde; **Infoga** sätter in den vid markören. I texten är en formel en violett bricka med sitt värde; klicka på den för att ändra den i inställningarna till höger.
@@ -111,18 +111,18 @@ En formel som inte kan beräknas – ett fält som fortfarande är tomt, ett nam
 
 ## Referensdokument i ett dokument
 
-Ett dokument läser de handlingar som projektet har tagit emot (se [Referensdokument](reference-documents.md#in-written-documents)): fälten `{{ref.cu.number}}`, `{{ref.cu.date}}`, `{{ref.cu.issuer}}` och liknande för varje typ, upprepningarna över *Referensdokument* och över *Stadsplaneringsintygets checklista*, samt två tabeller. **Infoga → Tabell från projektet…** erbjuder **Tillstånd och godkännanden** och **Referensdokument**; den senares inställningar har **Typ**, **Mapp** (med sina undermappar) och **Status** (som standard de dokument som varken är ersatta eller återkallade).
+Ett dokument läser de handlingar som projektet har tagit emot (se [Referensdokument](reference-documents.md#i-skriftliga-dokument)): fälten `{{ref.cu.number}}`, `{{ref.cu.date}}`, `{{ref.cu.issuer}}` och liknande för varje typ, upprepningarna över *Referensdokument* och över *Stadsplaneringsintygets checklista*, samt två tabeller. **Infoga → Tabell från projektet…** erbjuder **Tillstånd och godkännanden** och **Referensdokument**; den senares inställningar har **Typ**, **Mapp** (med sina undermappar) och **Status** (som standard de dokument som varken är ersatta eller återkallade).
 
 ## Anteckningsboksresultat i ett dokument
 
-En [resultatcell](python.md#result-cells) i en anteckningsbok sparad i projektet – värden med sina enheter, tabeller, anteckningar, diagram, bilder av vyer – kan visas i ett dokument. **Infoga → Anteckningsboksresultat…** listar varje resultat som projektet behåller: dess anteckningsbok och id, cellen som skrev det, när, och en varningssymbol på det som är inaktuellt. Ett resultat från en anteckningsbok som inte sparats någonstans (i din mapp, eller en ny) behålls bara för sessionen, så det listas nedtonat: spara anteckningsboken i projektet först.
+En [resultatcell](python.md#resultatceller) i en anteckningsbok sparad i projektet – värden med sina enheter, tabeller, anteckningar, diagram, bilder av vyer – kan visas i ett dokument. **Infoga → Anteckningsboksresultat…** listar varje resultat som projektet behåller: dess anteckningsbok och id, cellen som skrev det, när, och en varningssymbol på det som är inaktuellt. Ett resultat från en anteckningsbok som inte sparats någonstans (i din mapp, eller en ny) behålls bara för sessionen, så det listas nedtonat: spara anteckningsboken i projektet först.
 
 - Dokumentet visar resultatet **som det sparades**: dess värden med sina enheter (en längd i meter så som dokumentet skriver längder) och dokumentets decimaltecken, dess tabeller som dokumentets tabeller med sin summarad, dess anteckningar som dokumentets text, dess diagram och bilder av vyer som bilder, och en rad under som anger vilken cell som gjorde det, när och med vilket Lapin.
 - I dess inställningar: **Resultat**, **Vad den visar** (värden, tabeller, diagram, bilder av vyer, Markdown-text) och **Ursprungsrad**.
 - Ett resultat vars cells kod eller modellen har ändrats sedan det skapades visas med märket **inaktuellt** och listas i **Att komplettera**; ett som projektet inte längre behåller markeras som ett tomt fält. Ingetdera märket skrivs ut i DOCX, ODT eller PDF, och exporten anger hur många som återstår.
 - **Uppdatera** (på blocket och i dess inställningar) öppnar anteckningsboken och kör cellen som skriver resultatet, och frågar först om du litar på skriptet precis som för alla projektskript. Ett dokument kör aldrig Python av sig självt.
 - I en mall kan ett resultatblock stå inuti en upprepning eller ett villkor som vilket annat block som helst; det visar samma resultat i varje post.
-- En hel anteckningsbok kan bli ett dokument: **Skapa ett dokument** i anteckningsboken ([En beräkningsanteckning](python.md#a-calculation-note)). Ett sådant dokument görs om från sin anteckningsbok därifrån, så **Uppdatera från mall** gäller inte för det.
+- En hel anteckningsbok kan bli ett dokument: **Skapa ett dokument** i anteckningsboken ([En beräkningsanteckning](python.md#en-berakningshandling)). Ett sådant dokument görs om från sin anteckningsbok därifrån, så **Uppdatera från mall** gäller inte för det.
 
 ## Mallar
 

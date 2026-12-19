@@ -13,12 +13,12 @@ Die Gruppe **Garten** der Registerkarte **Gelände** zeichnet einen Garten oder 
 ## Beete, Reihen und Felder
 
 - **Gartenbeet** (GD): sein Umriss, quer dazu in Reihen eingesät mit der gewählten Kultur.
-- **Kulturreihe** (GW): ein Pfad, eine Kultur entlang ihm, eine oder mehrere Reihen nebeneinander.
+- **Pflanzreihe** (GW): ein Pfad, eine Kultur entlang ihm, eine oder mehrere Reihen nebeneinander.
 - **Feldparzelle** (GF): ein Umriss, eingesät mit einer Feldfrucht (Mais, Kartoffeln, Weizen).
 
 Solange ein Werkzeug aktiv ist, zeigen die Eigenschaften die Kultur, die es sät. Ein Beet wird in Reihen entlang seiner längsten Kante eingesät oder in der von Ihnen angegebenen Richtung (**Reihenrichtung**), um einen halben Abstand von seinen Rändern eingerückt, mit so vielen Pflanzen, wie bei dem Reihen- und Pflanzenabstand der Kultur hineinpassen.
 
-Ein Beet kann nebeneinander in **Zonen** geteilt werden: jede Zone eine Kultur, ihr Anteil an der Beetbreite und ihr eigener Abstand oder der ihrer Kultur. **Erhöht um** hebt ein Hochbeet an, seine Erde wird unter den Pflanzen gezeichnet. **Pflanzdatum** ergibt die erste Ernte (das Datum plus die Kulturdauer in Tagen). **Startwert (Seed)** ist die Platzierungsvariante des Beets: Derselbe Startwert lässt das Beet immer gleich wachsen, ein anderer verschiebt die Pflanzen leicht, niemals aber ihre Anzahl.
+Ein Beet kann nebeneinander in **Zonen** geteilt werden: jede Zone eine Kultur, ihr Anteil an der Beetbreite und ihr eigener Abstand oder der ihrer Kultur. **Angehoben um** hebt ein Hochbeet an, seine Erde wird unter den Pflanzen gezeichnet. **Pflanzdatum** ergibt die erste Ernte (das Datum plus die Kulturdauer in Tagen). **Startwert (Seed)** ist die Platzierungsvariante des Beets: Derselbe Startwert lässt das Beet immer gleich wachsen, ein anderer verschiebt die Pflanzen leicht, niemals aber ihre Anzahl.
 
 ![Die Zonen eines Beets, seine Pflanzen und seine erste Ernte](shots/garden-bed-properties.webp)
 
@@ -26,11 +26,11 @@ Die Pflanzen stehen auf dem Gelände (siehe [Das Gelände und seine Daten](site.
 
 ## Was gezählt wird
 
-Nichts wird gespeichert: die Pflanzen und die Fläche jeder Kultur, die Reihen und ihre Länge sowie die erste Ernte werden bei jeder Abfrage neu berechnet. Sie erscheinen in den Eigenschaften, in den Mengen (`Lapin_GardenQuantities`) und in der **Gartenliste** (Ausführung → Bauteillisten…): eine Zeile je Beet und Kultur, samt Summen.
+Nichts wird gespeichert: die Pflanzen und die Fläche jeder Kultur, die Reihen und ihre Länge sowie die erste Ernte werden bei jeder Abfrage neu berechnet. Sie erscheinen in den Eigenschaften, in den Mengen (`Lapin_GardenQuantities`) und in der **Gartenkalender** (Ausführung → Bauteillisten…): eine Zeile je Beet und Kultur, samt Summen.
 
 ## Die Kulturenbibliothek
 
-**Kulturenbibliothek** führt etwa vierundsiebzig in Rumänien verbreitete Kulturen auf: Gemüse (Mais, Kartoffeln, Tomaten, Paprika, Gurken, Bohnen, Zwiebeln, Knoblauch, Kohl, Möhren, Petersilie, Dill, Salat, Zucchini, Kürbisse, Sonnenblumen…), Feldfrüchte, Kräuter, Blumen (Studentenblumen, Ringelblumen, Zinnien, Petunien, Rosen, Tulpen, Lavendel…) und Erdbeeren, jeweils mit englischem, rumänischem und lateinischem Namen, Pflanzenfamilie, Höhe, Breite, Pflanzabstand, Tagen bis zur Ernte, Sonnen-, Frost- und Boden-pH-Ansprüchen.
+**Kulturbibliothek** führt etwa vierundsiebzig in Rumänien verbreitete Kulturen auf: Gemüse (Mais, Kartoffeln, Tomaten, Paprika, Gurken, Bohnen, Zwiebeln, Knoblauch, Kohl, Möhren, Petersilie, Dill, Salat, Zucchini, Kürbisse, Sonnenblumen…), Feldfrüchte, Kräuter, Blumen (Studentenblumen, Ringelblumen, Zinnien, Petunien, Rosen, Tulpen, Lavendel…) und Erdbeeren, jeweils mit englischem, rumänischem und lateinischem Namen, Pflanzenfamilie, Höhe, Breite, Pflanzabstand, Tagen bis zur Ernte, Sonnen-, Frost- und Boden-pH-Ansprüchen.
 
 ![Die Kulturenbibliothek](shots/garden-crop-library.webp)
 

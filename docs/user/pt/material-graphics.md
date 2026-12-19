@@ -96,8 +96,8 @@ Para uma vista inteira, **Corte em escala pequena** em **Configurações da vist
 
 - **Como o material**: nada muda.
 - **Sólido**: cada elemento como uma única área em uma cor.
-- **Apenas contorno**: sem hachura, sem preenchimento, apenas o contorno do elemento.
-- **Apenas núcleo**: a camada do núcleo preenchida, as demais camadas vazias, todas as linhas mantidas.
+- **Só contorno**: sem hachura, sem preenchimento, apenas o contorno do elemento.
+- **Só o núcleo**: a camada do núcleo preenchida, as demais camadas vazias, todas as linhas mantidas.
 
 ![As configurações da vista: espaçamento mínimo de hachura, corte em escala pequena e conjunto de gráficos de materiais](shots/view-material-graphics.webp)
 
@@ -116,7 +116,7 @@ Um padrão é uma lista de regras, cada uma associando nomes de materiais (em v�
 
 ![Em Preferências](shots/preferences-material-standard.webp)
 
-- **Aplicar…** mostra uma pré-visualização: para cada material, a aparência em seção, planta e elevação antes e depois. Sem **Sobrescrever gráficos definidos manualmente**, um material com gráficos próprios mantém-nos e o padrão atribui apenas aos materiais que não têm nenhum. **Mostrar apenas o que muda** oculta o restante. Um passo de desfazer desfaz tudo.
+- **Aplicar…** mostra uma pré-visualização: para cada material, a aparência em seção, planta e elevação antes e depois. Sem **Sobrescrever os gráficos definidos à mão**, um material com gráficos próprios mantém-nos e o padrão atribui apenas aos materiais que não têm nenhum. **Mostrar apenas o que muda** oculta o restante. Um passo de desfazer desfaz tudo.
 
 ![Aplicando um padrão, com a sua pré-visualização](shots/material-standard-apply.webp)
 

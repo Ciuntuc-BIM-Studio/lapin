@@ -33,15 +33,15 @@ Stilarna ligger till vänster. En stil fyller i alla fält, och du kan sedan än
 
 Till höger finns tre flikar:
 
-- **Korg och last**: drivningen (lina, maskinrumslös, hydraulisk, villahiss), märklast och antal personer, hastighet, tillgänglighetstyp (EN 81-70 typ 1, 2 eller 3), korgens bredd, djup och höjd, glaskorgväggar, brandhiss, utrymningshiss. **Last och personer från korgen** ställer in den minsta märklast som EN 81-20 ger för korgens area, samt antalet personer den rymmer.
-- **Dörrar och stannplan**: en entré eller två (genomgående korg), dörrens bredd och höjd, centralöppnande eller sidoöppnande samt antal dörrblad (två eller tre blad skjuts in bakom varandra), översta stannplanet och vilka våningsplan hissen stannar på. Ett våningsplan som hissen passerar utan att stanna behåller schaktväggen sluten och har ingen schaktdörr.
+- **Korg och last**: drivningen (lina, maskinrumslös, hydraulisk, villahiss), märklast och antal personer, hastighet, tillgänglighetstyp (EN 81-70 typ 1, 2 eller 3), korgens bredd, djup och höjd, glaskorgväggar, brandhiss, utrymningshiss. **Last och personer utifrån korgen** ställer in den minsta märklast som EN 81-20 ger för korgens area, samt antalet personer den rymmer.
+- **Dörrar och stopp**: en entré eller två (genomgående korg), dörrens bredd och höjd, centralöppnande eller sidoöppnande samt antal dörrblad (två eller tre blad skjuts in bakom varandra), översta stannplanet och vilka våningsplan hissen stannar på. Ett våningsplan som hissen passerar utan att stanna behåller schaktväggen sluten och har ingen schaktdörr.
 - **Schakt**: sida för motvikten (eller för en hydraulisk hisskolv), schaktgropen under det nedersta stannplanet och topphöjden över det översta (båda följer drivningen och hastigheten tills du anger egna mått), maskinrummet (upptill för linhiss, bredvid schaktet nertill för hydraulisk hiss, inget i övriga fall), schaktväggarna (en väggtyp i projektet eller betong med en tjocklek du anger), glasschakt, samt rotation.
 
 ![Sektionen genom korgen, från schaktgropen till maskinrummet](shots/elevator-section.webp)
 
 Förhandsvisningen visar planen vid det nedersta stannplanet och, på de andra flikarna, en sektion genom korgen med varje stannplan (betjänade stannplan i rött, passerade streckade). Under den visas vad EN 81 säger: en korg som är större än dess märklast tillåter, fler personer än lasten eller arean medger, en tillgänglig korg eller dörr som är för liten, eller en hydraulisk hiss med en lyfthöjd över cirka 18 m. Nedanför står schaktets fria och yttre mått, korgens area jämfört med vad lasten tillåter, stannplanen, lyfthöjden och de bjälklag schaktet öppnar.
 
-**Verkställ** ändrar hissen i ett ångringssteg. **Spara som stil…** sparar den som en stil i projektet; **Uppdatera stil** sparar om den så att alla hissar av den stilen följer med. En projektstil kan byta namn eller tas bort (dess hissar behåller sitt utseende).
+**Tillämpa** ändrar hissen i ett ångringssteg. **Spara som stil…** sparar den som en stil i projektet; **Uppdatera stil** sparar om den så att alla hissar av den stilen följer med. En projektstil kan byta namn eller tas bort (dess hissar behåller sitt utseende).
 
 ## En rund vakuumhiss
 
@@ -58,7 +58,7 @@ För ett småhus är en **vakuumhiss** ett transparent rör med en kabin som lyf
 Värdena är riktvärden: tillverkarens data och EN 81-41 avgör. I konfiguratorn:
 
 - **Korg och last**: rörets ytterdiameter (knapparna Ø 750, Ø 933 och Ø 1300, eller valfritt mått du anger), kabinens diameter (120 mm mindre än röret tills du anger ett eget mått), kabinens höjd, rör i polykarbonat eller glas, samt färger på röret och kabinen.
-- **Dörrar och stannplan**: schaktdörrarna (böjd skjutdörr, slagdörr eller ingen vid öppet stannplan), deras bredd, höjd och karm, kabinens dörr (böjd skjutdörr eller ingen), samt vinkeln dörrarna vetter åt (0° framåt, 90° åt höger). Varje stannplan som betjänas har en egen lista bredvid sig: **Som dörrarna**, eller en egen vinkel, så att en dörr kan vetta mot ett annat rum på varje våningsplan.
+- **Dörrar och stopp**: schaktdörrarna (böjd skjutdörr, slagdörr eller ingen vid öppet stannplan), deras bredd, höjd och karm, kabinens dörr (böjd skjutdörr eller ingen), samt vinkeln dörrarna vetter åt (0° framåt, 90° åt höger). Varje stannplan som betjänas har en egen lista bredvid sig: **Som dörrarna**, eller en egen vinkel, så att en dörr kan vetta mot ett annat rum på varje våningsplan.
 - **Rör och stomme**: stommens pelare (antal och storlek; två står bredvid den nedersta dörren, de övriga runt röret, och en pelare som skulle hamna i en annan våningsskaktdörr utelämnas), stommens färg, ringbalken i varje bjälklag som passeras, toppenheten upptill och bottenringen den står på.
 
 Röret står på sin bottenring på det nedersta våningsplanet och öppnar ett runt hål i varje bjälklag ovanför, där ringbalken fyller ut öppningen; när toppenheten når upp i nästa bjälklag öppnas även det bjälklaget. I plan skärs röret och pelarna, kabinen visas som en cirkel med kryss, en skjutdörr visar sitt dörrblad och streckat vart den skjuts, och en slagdörr visar sitt öppna dörrblad med slagbåge.

@@ -14,10 +14,10 @@ Fliken **3D-utseende** anger hur materialet ser ut i 3D och i de renderingsprogr
 
 ![Ett materials utseende med förhandsgranskning i realtid](shots/material-appearance.webp)
 
-- **Färg** och **Textur**: en ritad textur (tegel, träplankor, plattor…) eller en egen bild. Pilen bredvid färgen öppnar färgrutorna: senaste färger, projektets palett och dina egna, med **Lägg till färgerna från använda material** (se [Färgrutor](interface.md#colour-swatches)). **B** och **H** anger hur stor en ruta ligger på modellen i meter; **Rotation** vrider den; **Texturprojektion** anger hur den läggs på (se [Texturprojektion och justering](#texturprojektion-och-justering)).
-- **Ytfinhet (Råhet)**: 0 är en spegel, 1 är krita. **Metallisk**: 1 för obehandlad metall (eloxerad aluminium, stål, krom), 0 för allt målat eller pulverlackerat, trä och sten.
+- **Färg** och **Textur**: en ritad textur (tegel, träplankor, plattor…) eller en egen bild. Pilen bredvid färgen öppnar färgrutorna: senaste färger, projektets palett och dina egna, med **Lägg till färgerna från material som används** (se [Färgrutor](interface.md#fargrutor)). **B** och **H** anger hur stor en ruta ligger på modellen i meter; **Rotation** vrider den; **Texturprojektion** anger hur den läggs på (se [Texturprojektion och justering](#texturprojektion-och-justering)).
+- **Råhet**: 0 är en spegel, 1 är krita. **Metallisk karaktär**: 1 för obehandlad metall (eloxerad aluminium, stål, krom), 0 för allt målat eller pulverlackerat, trä och sten.
 - **Transparens**: hur mycket som lyser igenom. Vid 100 % syns varken ytorna eller deras kanter i 3D (en luftspalt mellan två tegelskal). **Glas (transmission)** och **Brytningsindex (IOR)** (1,52 för glas) får glas att bryta ljus i en renderare.
-- **Självlysande** ger ifrån sig ljus, som en lampskärm eller diffusor.
+- **Lyser** ger ifrån sig ljus, som en lampskärm eller diffusor.
 
 Sfären visar resultatet direkt. Det du inte ställer in hämtas från namnet: ett material som heter *glass* är genomskinligt, *steel* är metalliskt, *parquet* och *laminate* är träplankor. **Utseende från namnet** tar bort dina värden igen.
 
@@ -47,11 +47,11 @@ Fliken **Data** innehåller det materialet uppger om sig själv. Du skriver det 
 ![Ett materials data: dess beskrivning, parametrar, hur det mäts och katalogtjocklekar](shots/material-data.webp)
 
 - **Beskrivning**: föreskriftstexten, på flera rader (*Mineralullsskivor, λ = 0,035 W/mK, fästa med plugg*). En uppbyggnadsetikett skriver denna i stället för namnet.
-- **Parametrar**: ett namn, en typ och ett värde, precis som på element. **Lägg till en vanlig…** erbjuder **Värmekonduktivitet λ**, **Ånggenomgångsmotstånd μ**, **Densitet** och **Specifik värmekapacitet c**, som exporteras till IFC under sina standardnamn (*Pset_MaterialThermal.ThermalConductivity*, *Pset_MaterialHygroscopic.UpperVaporResistanceFactor*, *Pset_MaterialCommon.MassDensity*, *Pset_MaterialThermal.SpecificHeatCapacity*, i SI-enheter), samt **Brandteknisk klass** och **Tryckhållfasthet**, som förblir dina egna. Dina egna parametrar exporteras till IFC som *Lapin_Material*.
+- **Parametrar**: ett namn, en typ och ett värde, precis som på element. **Lägg till en vanlig…** erbjuder **Värmeledningsförmåga λ**, **Ångmotstånd μ**, **Densitet** och **Specifik värmekapacitet c**, som exporteras till IFC under sina standardnamn (*Pset_MaterialThermal.ThermalConductivity*, *Pset_MaterialHygroscopic.UpperVaporResistanceFactor*, *Pset_MaterialCommon.MassDensity*, *Pset_MaterialThermal.SpecificHeatCapacity*, i SI-enheter), samt **Brandklass** och **Tryckhållfasthet**, som förblir dina egna. Dina egna parametrar exporteras till IFC som *Lapin_Material*.
 - **Mäts efter** anger hur **Konstruktion → Mängdavtagning** (per material) och kalkylen räknar det: **area** (m², en rad per tjocklek: skivor, isolering, tätskikt), **volym** (m³: betong, makadam, avjämning), **massa** (kg, utifrån dess densitet) eller **antal** (stycken av en skiva i den storlek du anger). Om fältet lämnas tomt mäts det på samma sätt som sina element.
-- **Katalogtjocklekar (mm)**: de tjocklekar som tillverkaren erbjuder, till exempel *50, 80, 100, 150, 200, 240*. Skikttabellerna i **Väggtyper** och **Bjälklagstyper** föreslår dem bredvid tjockleken (du kan fortfarande skriva en annan), och ett skikt med en annan tjocklek markeras med en varningssymbol.
+- **Katalogtjocklekar (mm)**: de tjocklekar som tillverkaren erbjuder, till exempel *50, 80, 100, 150, 200, 240*. Skikttabellerna i **Väggtyper** och **Golvtyper** föreslår dem bredvid tjockleken (du kan fortfarande skriva en annan), och ett skikt med en annan tjocklek markeras med en varningssymbol.
 
-**Värmekonduktivitet λ** är det värde Lapin använder för värmemotstånd och U-värde för väggar, bjälklag och tak; ett material utan detta värde hämtas från namnet, markerat som vägledande, eller lämnar U-värdet ofullständigt (se [Värmemotstånd och U-värde](walls.md#thermal-resistance-and-u-value)).
+**Värmeledningsförmåga λ** är det värde Lapin använder för värmemotstånd och U-värde för väggar, bjälklag och tak; ett material utan detta värde hämtas från namnet, markerat som vägledande, eller lämnar U-värdet ofullständigt (se [Värmemotstånd och U-värde](walls.md#varmemotstand-och-u-varde)).
 
 IFC-exporten skriver beskrivningen som materialets Description och parametrarna som dess property sets; en import läser tillbaka dem, även från ett annat programs fil.
 
@@ -62,7 +62,7 @@ När uppgifterna finns i en leverantörs blad eller ditt kontors kalkylblad beh�
 ![Materialdata från ett kalkylblad: matchade rader, kolumnernas mål, förhandsgranskning rad för rad](shots/material-import-data.webp)
 
 - **Rader** hittar sitt material via **Id** när filen har ett sådant, annars via **namn**, oavsett skiftläge och mellanslag (*eps 100  f* är *EPS 100 F*). En fil med en Id-kolumn och ett ändrat namn byter namn på materialet.
-- **Rader utan motsvarande material** hoppas över som standard; välj **Skapa** för att lägga till dem som nya material.
+- **Rader utan sådant material** hoppas över som standard; välj **Skapa** för att lägga till dem som nya material.
 - **Kolumner** är parametrar utifrån sina rubriker. *Pset_MaterialThermal.ThermalConductivity* går till det standard-property setet (endast dess egna egenskapsnamn, i SI-enheter); varje annat *Set.Namn* går till en egen uppsättning; en ensam rubrik är en av materialets egna parametrar. De vanliga hittas genom sina namn och symboler, på samma sätt som **Lägg till en vanlig…** lägger in dem: *λ*, *Thermal conductivity*, *Density*, *ρ*, *μ*, *E*, *Young's modulus*, *fck*, *fy*, *Reaction to fire*.
 - **Enheter** inom parentes efter en rubrik räknas om till den enhet värdet lagras i: *E (GPa)* går in i **Elasticitetsmodul** i MPa, *λ (mW/(m·K))* till W/(m·K), *Density (t/m³)* till kg/m³, *Pset_MaterialMechanical.YoungModulus (MPa)* till pascal. En enhet skriven direkt i cellen (*31 GPa*) går före rubrikens.
 - En **tom cell** lämnar värdet som det var; materialets övriga parametrar ligger kvar.
@@ -94,19 +94,19 @@ Twinmotion, Lumion, Enscape, Blender och andra renderare byter material efter na
 
 ![Ett hus med mörkgrå karmar och blått glas](shots/materials-render-3d.webp)
 
-IFC-exporten namnger också varje materials ytstil efter det, med dess transparens och hur det reflekterar ljus. Dörrar och fönster bär även sina material del för del: en materialuppsättning med namnen **Frame**, **Sash**, **Glazing**, **Panel**, **Board** och **Hardware**, på varje dörr och fönster samt på dess typ, så att en visare eller renderare som läser IFC hittar karmens metall och glaset per del. Att importera en sådan fil (från Lapin, eller från ett annat program som skriver IFC4:s **Lining**, **Framing** och **Glazing**) ger dörr- och fönstertyperna dessa material igen.
+IFC-exporten namnger också varje materials ytstil efter det, med dess transparens och hur det reflekterar ljus. Dörrar och fönster bär även sina material del för del: en materialuppsättning med namnen **Ram**, **Öppningsbar båge**, **Glazing**, **Fyllning**, **Skiva** och **Beslag**, på varje dörr och fönster samt på dess typ, så att en visare eller renderare som läser IFC hittar karmens metall och glaset per del. Att importera en sådan fil (från Lapin, eller från ett annat program som skriver IFC4:s **Foder**, **Stomme** och **Glazing**) ger dörr- och fönstertyperna dessa material igen.
 
 En IFC-fil från ett annat program tar med sig sitt genomskinliga glas: transparensen i ett materials ytstil, eller i stilen på en kropp, blir materialets **Transparens** (en kropps stil ger sin del ett material namngivet efter stilen). Själva den importerade filen ändras aldrig.
 
 ## Vad ett material ställer in
 
-Skrafferingsfärg, linjebredd, linjetyp, opacitet och halvton, bakgrund och andra mönster, snittkontur, mönster i verklig storlek, steg efter skala och materialstandarder beskrivs i [Materialgrafik](material-graphics.md). Ett skikt i en väggtyp kan ritas med egna linjer före materialets, efter skala: **Pennor efter skala** i [Väggtyper](walls.md#wall-types). Listan nedan sammanfattar vad ett material ställer in.
+Skrafferingsfärg, linjebredd, linjetyp, opacitet och halvton, bakgrund och andra mönster, snittkontur, mönster i verklig storlek, steg efter skala och materialstandarder beskrivs i [Materialgrafik](material-graphics.md). Ett skikt i en väggtyp kan ritas med egna linjer före materialets, efter skala: **Pennor per skala** i [Väggtyper](walls.md#vaggtyper). Listan nedan sammanfattar vad ett material ställer in.
 
-- **Färg (3D)** och de ytor som ritas på det i 3D. Lapin gissar dem utifrån namnet, till exempel ett tegels skift eller plattors rutnät. **Ändar** och **Ovansida och undersida** kan se annorlunda ut än ytorna.
+- **Färg (3D)** och de ytor som ritas på det i 3D. Lapin gissar dem utifrån namnet, till exempel ett tegels skift eller plattors rutnät. **Ändar** och **Överkant och underkant** kan se annorlunda ut än ytorna.
 - **Skraffering** för varje ställe där det ritas: skuret i en sektion, skuret i en plan och sett i en elevation. Var och en har sin skala, vinkel, justering, fyllning och penna. En **SOLID**-skraffering fyller i med sin fyllningsfärg (**Fyllning → färg…**, till exempel gult för isolering), i planer, sektioner, ritningsblad och 3D-snittet; utan fyllning blir den svart. Tills du anger en annan tar ett snitt det mönster namnet antyder, på samma sätt som Revits standardmaterial: tegel, murverk och sten 45°-linjer (MASONRY), betongblock och lättbetong ett diagonalt kryssmönster (BLOCK), betong, platsgjuten eller armerad, prickad (CONCRETE), cellplastisolering (EPS, XPS, PIR) ett fint kvadratnät (RIGID), mineralull BATT, gips och puts en finprickning (GYPSUM), sand en tät prickning (SAND), trä WOOD, plywood, OSB och KL-trä WOODCROSS, stål STEEL, jord EARTH, grus GRAVEL, plattor TILES; glas, luft, färg, tätskikt och alla andra namn inget. Tegelskift hör till en elevation. Projekt skapade tidigare behåller de skrafferingar de hade. En elevation eller sektion skrafferar de ytor den ser med elevationsskrafferingen där inget närmare döljer dem (Vyer, Ytskrafferingar); tills du anger en egen föreslår namnet en (tegel BRICK, sten STONE, trä BOARDS, plåtbeklädnad VERTICAL), aldrig isoleringens BATT.
 - **Kategori**, till exempel ytskikt, isolering eller stomme. Vystilarna använder den för att utelämna ytskikten i en konstruktionsvy.
 - **Ritas som**: det som projektets materialstandard ritar det som, oavsett vilket språk namnet är skrivet på. Som standard (*efter sitt namn*) läser standarden namnet på engelska eller rumänska, och sedan version 1.2 av Lapins standard även på italienska. Ett namn den inte känner igen, eller ett som feltolkas (ett italienskt *Conglomerato bituminoso* är asfalt, inte det tätskikt som *bituminoso* skulle antyda), ritas som den sort du väljer: betong, armerad betong, murverk, block, sten, stål, trä, isolering, tätskikt, glas, puts, plattor, sand, grus, jord, asfalt, elastomer eller ingenting. Materialets egen grafik kommer fortfarande först.
-- **Tätskikt** ritar ett tunt skikt som en streckad linje i stället för ett band.
+- **Membran** ritar ett tunt skikt som en streckad linje i stället för ett band.
 - **Rita fogar.** Som standard fortsätter ett material från ett element till nästa utan linje, som två väggar i linje, puts över två våningar eller en böjd vägg som mjukt övergår i en rak (där två ytor möts tangentiellt; ett hörn, även ett litet mellan två raka väggar, behåller sin linje). Kryssa i den för att rita fogen. När det element det fortsätter in i är dolt i 3D-vyn (dess våning bortvald, elementet dolt, snittboxen tar bort det) fortsätter inget där längre, så linjen ritas: en vägg över en dold våning behåller sin nederkant. Ritningsblad och deras PDF följer samma regel som 3D-vyn, även en 3D-vy placerad på ett ritningsblad och sedd i vinkel. En böjd yta visar sin kontur där den vänder bort från dig, i 3D-vyn liksom på ritningarna (linjen flyttar sig när du roterar vyn).
 
   ![En böjd vägg som mjukt övergår i en rak: ingen linje där de möts](shots/tangent-seam.webp)
@@ -124,13 +124,13 @@ Klicka på en bild för att lägga den uppsättningen på materialet. I ett enda
 - dess **ocklusionskarta** (skuggan i fogar och fördjupningar);
 - dess höjdkarta, bevarad som **bumpkarta**.
 
-De läggs i uppsättningens verkliga storlek: teglet är 2,4 × 1,2 m per ruta, så tegelstenarna blir lika stora som verkliga tegelstenar. **Ytfinhet (Råhet)** nedan ställs in på 1, eftersom den multiplicerar råhetskartan.
+De läggs i uppsättningens verkliga storlek: teglet är 2,4 × 1,2 m per ruta, så tegelstenarna blir lika stora som verkliga tegelstenar. **Råhet** nedan ställs in på 1, eftersom den multiplicerar råhetskartan.
 
 ![Material → 3D-utseende: texturuppsättningarna, Rött tegel valt](shots/texture-sets.webp)
 
 Uppsättningens bilder kopieras in i projektet, några hundra kilobyte vardera. Projektet ser sedan likadant ut på en annan dator och i webbläsaren, och 3D-exporterna samt IFC bär med sig dem. Två material med samma uppsättning delar en enda kopia. **Ta bort kartorna** tar bort alla fem kartorna, och materialets färg och ritade textur visas igen.
 
-Kartorna syns i vyerna **Medium** och **Realistisk** (Vy → Visningskvalitet). Vyn **Ritning** behåller sitt platta utseende: färgbilden och reliefen, utan råheten och skuggan. Se [Realistisk, med solen](views.md#realistic-with-the-sun) för en tegelvägg i lågt solljus.
+Kartorna syns i vyerna **Medium** och **Realistisk** (Vy → Visningskvalitet). Vyn **Ritning** behåller sitt platta utseende: färgbilden och reliefen, utan råheten och skuggan. Se [Realistisk, med solen](views.md#realistisk-med-solen) för en tegelvägg i lågt solljus.
 
 ## Egen bild på ett material
 
@@ -151,14 +151,14 @@ Bilder större än 2048 pixlar förminskas till den storleken när du importerar
 
 ### Trädekorer och fiberriktning
 
-En skivas fiberriktning (se [Fiberriktning, detaljtyp och detaljlistan](studio-parts.md#grain-part-type-and-the-part-list)) avgör åt vilket håll en träbild ligger på den. Lapins regel är enkel: **i ett materials egen bild löper fiberriktningen från vänster till höger**, längs bildens bredd. Om din bild har sin fiberriktning uppifrån och ner ska du ange det i stället för att vrida bilden: ställ in **Fiberriktning i bilden** (bredvid **Rotation**, som visas så snart materialet har en egen bild) på **Lodrät (uppifrån och ner)**.
+En skivas fiberriktning (se [Fiberriktning, detaljtyp och detaljlistan](studio-parts.md#fiberriktning-deltyp-och-stycklistan)) avgör åt vilket håll en träbild ligger på den. Lapins regel är enkel: **i ett materials egen bild löper fiberriktningen från vänster till höger**, längs bildens bredd. Om din bild har sin fiberriktning uppifrån och ner ska du ange det i stället för att vrida bilden: ställ in **Fiberriktning i bilden** (bredvid **Rotation**, som visas så snart materialet har en egen bild) på **Lodrät (uppifrån och ned)**.
 
 Vad detta innebär när du skapar ett material från en tillverkares dekor (en melaminskiva från Egger, Kronospan eller liknande):
 
-- Dekorbilder från tillverkarna är oftast inskanningar av skivan med fibrerna längs bildens långsida. Titta på din bild: om den är bred med fibrerna från vänster till höger lämnar du **Fiberriktning i bilden** på **Vågrät**; om den är hög med fibrerna uppåt väljer du **Lodrät**. Du behöver inte rotera filerna i ett bildprogram, och alla behöver inte ligga åt samma håll: varje material anger hur dess egen bild löper.
+- Dekorbilder från tillverkarna är oftast inskanningar av skivan med fibrerna längs bildens långsida. Titta på din bild: om den är bred med fibrerna från vänster till höger lämnar du **Fiberriktning i bilden** på **Horisontell**; om den är hög med fibrerna uppåt väljer du **Vertikal**. Du behöver inte rotera filerna i ett bildprogram, och alla behöver inte ligga åt samma håll: varje material anger hur dess egen bild löper.
 - Ange **B** och **H** till den verkliga storlek bilden visar (tillverkarens mått för skanningen), så att ådringsmönstret upprepas i rätt skala.
 - Lämna **Rotation** på 0 för dekorer. Rotation vrider bilden överallt, även på väggar och på skivor utan angiven fiberriktning; **Fiberriktning i bilden** talar bara om för Lapin åt vilket håll träet löper i bilden.
-- På en skiva vars fiberriktning är angiven (i dess avsnitt **Skiva**, i Detaljredigeraren, eller vriden med **Rotera fiberriktning**) läggs bilden så att dess fiberriktning följer skivans fiberriktning: uppåt på en lucka med lodrät fiberriktning, tvärs över den med vågrät. På en skiva utan angiven fiberriktning, på konfiguratorns skåpinredning och på alla andra element läggs bilden som förut, längs modellens axlar.
+- På en skiva vars fiberriktning är angiven (i dess avsnitt **Skiva**, i Detaljredigeraren, eller vriden med **Vrid fiberriktning**) läggs bilden så att dess fiberriktning följer skivans fiberriktning: uppåt på en lucka med lodrät fiberriktning, tvärs över den med vågrät. På en skiva utan angiven fiberriktning, på konfiguratorns skåpinredning och på alla andra element läggs bilden som förut, längs modellens axlar.
 - Bilden gäller bara utseendet. Detaljlistan, kapmåtten (längd längs fibrerna × bredd) och STEP-skivorna för nesting hämtas alltid från skivans fiberriktning, aldrig från bilden, så ett CNC-program får samma fiberriktning oavsett hur bilden skannades.
 
 ## Normal-, bump-, råhets- och ocklusionskartor
@@ -167,7 +167,7 @@ Under den egna bilden kan ett material ta emot fyra kartor, var och en en egen P
 
 - **Normalkarta**: den lila-blå bild som renderare och textursajter ger med ett material (tangent space, grönt uppåt, som glTF läser den). Ytorna skuggas som om de hade dess relief: ett tegels murbruksfogar, ett träslags ådring, en stens grovhet.
 - **Bumpkarta**: en gråskalebild där vitt är högt och svart lågt. Ytorna skuggas som upphöjda där den är ljus.
-- **Råhetskarta**: en gråskalebild där vitt är matt/strävt och svart är blankt. **Ytfinhet (Råhet)** multiplicerar den, som glTF gör: vid 1 tas bilden som den är.
+- **Skrovlighetskarta**: en gråskalebild där vitt är matt/strävt och svart är blankt. **Råhet** multiplicerar den, som glTF gör: vid 1 tas bilden som den är.
 - **Ocklusionskarta**: en gråskalebild där vitt är öppet och svart är instängt. Omgivningsljuset når de mörka delarna i mindre grad, som i en fog mellan tegelstenar.
 
 Klicka på **Importera bild…** bredvid en av dem och välj filen. Alla läggs på modellen precis som den egna bilden, med **B** × **H** och vridna med **Rotation**; en första karta på ett material utan storlek ger det en bredd på 1 m och höjd efter bildens proportioner. **Styrka** anger hur kraftigt normal- och bumpkartan syns (1 som bilden anger, 0 platt, upp till 10) och hur mycket ocklusionskartan mörkar ner (0 till 1). Förhandsgranskningssfären och 3D-vyn visar dem, och papperskorgsknappen tar bort en karta. Råhets- och ocklusionskartorna syns bara i vyerna Medium och Realistisk.
@@ -184,6 +184,6 @@ I exporterna:
 
 **Importera .pat** läser in en AutoCAD-fil med skrafferingsmönster. Varje mönster i den läggs till i projektet, redo att väljas som ett materials skraffering.
 
-Lapin sparar även filen under **Mina mönster** på din dator. I vilket annat projekt som helst tar **Lägg till i detta projekt** in dessa mönster igen. Ett projekt behåller de mönster det använder, så det öppnas likadant på en annan dator.
+Lapin sparar även filen under **Mina mönster** på din dator. I vilket annat projekt som helst tar **Lägg till i det här projektet** in dessa mönster igen. Ett projekt behåller de mönster det använder, så det öppnas likadant på en annan dator.
 
 ![Mina mönster: de .pat-filer du importerat, sparade för varje projekt](shots/my-patterns.webp)

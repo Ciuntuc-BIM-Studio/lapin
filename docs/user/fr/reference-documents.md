@@ -24,7 +24,7 @@ Glissez un document (ou plusieurs, en maintenant Ctrl ou Cmd) sur un dossier pou
 
 ## Le document
 
-Sa fiche contient le titre, le type, l’émetteur, le numéro, la date, la validité, les phases, le rôle et le dossier, ainsi que les champs supplémentaires de son type. Ses fichiers peuvent être prévisualisés (un PDF page par page, une image directement), enregistrés comme copie, retirés du document ou complétés. Un IFC (ou un .ifczip) propose **Ouvrir en lien** : il s’ouvre dans le projet en lien en lecture seule, comme Fichier → Lier un IFC…. Un fichier que le projet ne conserve pas (au-dessus de la taille limite, sur un serveur) est d’abord récupéré depuis le serveur.
+Sa fiche contient le titre, le type, l’émetteur, le numéro, la date, la validité, les phases, le rôle et le dossier, ainsi que les champs supplémentaires de son type. Ses fichiers peuvent être prévisualisés (un PDF page par page, une image directement), enregistrés comme copie, retirés du document ou complétés. Un IFC (ou un .ifczip) propose **Ouvrir comme lien** : il s’ouvre dans le projet en lien en lecture seule, comme Fichier → Lier un IFC…. Un fichier que le projet ne conserve pas (au-dessus de la taille limite, sur un serveur) est d’abord récupéré depuis le serveur.
 
 **Suggérer** lit le texte du fichier et propose le numéro, la date, l’émetteur, le type et la validité, chacun avec les mots dont il a été tiré. Vous cochez ce qui est exact et vous l’appliquez ; rien n’est écrit sans vous. Un scan ne contient pas de texte et ne reçoit aucune suggestion. Dans l’onglet **Documents** d’un serveur CDE, **Suggérer** interroge le serveur, qui lit le texte du fichier selon les mêmes règles (un serveur trop ancien pour cela le signale). Une validité qui ne vient que de la durée habituelle du type est marquée *indicative* : ce sont les dates écrites sur le document qui comptent.
 
@@ -40,7 +40,7 @@ Un document du type *Certificat d’urbanisme* comporte un onglet **Liste de con
 
 La liste fournie avec Lapin est indicative. Les normes et les durées de validité vous appartiennent : Lapin ne prétend jamais fixer un délai légal.
 
-La liste proposée est celle du projet : **Dossiers et types → Liste de contrôle** la modifie. Renommez un élément, attribuez-lui le dossier dans lequel ira un document demandé pour lui, ordonnez la liste, retirez-en des éléments, ajoutez les vôtres (**Nouvel élément**), puis **Enregistrer la liste de contrôle**. **Liste indicative** reprend la liste de Lapin. Un certificat conserve les éléments qu’il a cochés quoi que devienne la liste. Sur un serveur CDE, la liste est celle du serveur, modifiée de la même manière par ses propriétaires.
+La liste proposée est celle du projet : **Dossiers et types → Liste de contrôle** la modifie. Renommez un élément, attribuez-lui le dossier dans lequel ira un document demandé pour lui, ordonnez la liste, retirez-en des éléments, ajoutez les vôtres (**Nouveau point**), puis **Enregistrer la liste de contrôle**. **Liste indicative** reprend la liste de Lapin. Un certificat conserve les éléments qu’il a cochés quoi que devienne la liste. Sur un serveur CDE, la liste est celle du serveur, modifiée de la même manière par ses propriétaires.
 
 ![La liste de contrôle proposée, dans Dossiers et types](shots/reference-checklist-offered.webp)
 
@@ -80,7 +80,7 @@ Un fichier au-dessus de la taille limite ne se trouve pas dans le fichier du pro
 
 ## Avec un serveur
 
-Sur un projet conservé sur un serveur CDE, les documents y sont conservés aussi, et **le serveur fait foi**. **Synchroniser les remarques et documents** (Fichier → Collaborer → Collaborer…) importe les documents du serveur dans le projet et envoie les vôtres ; **Enregistrer sur le serveur** et **Récupérer la dernière version** font de même avec les émissions. Les documents sont appariés par leur identifiant et fusionnés champ par champ : lorsque deux personnes ont modifié le même champ, la valeur de la dernière écriture reste, et Lapin indique combien de modifications ont rencontré celle d’un autre utilisateur. Ce que les autres ont modifié est indiqué par nom.
+Sur un projet conservé sur un serveur CDE, les documents y sont conservés aussi, et **le serveur fait foi**. **Synchroniser les problèmes et les documents** (Fichier → Collaborer → Collaborer…) importe les documents du serveur dans le projet et envoie les vôtres ; **Enregistrer sur le serveur** et **Récupérer la dernière version** font de même avec les émissions. Les documents sont appariés par leur identifiant et fusionnés champ par champ : lorsque deux personnes ont modifié le même champ, la valeur de la dernière écriture reste, et Lapin indique combien de modifications ont rencontré celle d’un autre utilisateur. Ce que les autres ont modifié est indiqué par nom.
 
 - Un fichier au-dessus de la taille limite reste sur le serveur et pas dans votre fichier de projet. Il est récupéré lorsque vous l’ouvrez, le prévisualisez ou en enregistrez une copie.
 - La suppression suit les rôles : les lecteurs consultent, les éditeurs ajoutent et modifient les documents qu’ils ont ajoutés, les propriétaires modifient n’importe quel document, en suppriment et modifient les dossiers et types. Une modification que le serveur refuse (votre rôle ne le permet pas) revient à son état précédent, et Lapin explique pourquoi.

@@ -13,12 +13,12 @@ Det fungerer to steder:
 
 ## At tegne rummene
 
-**Arkitektur → Rumdisponering** dæmper planen og sætter disponeringens knapper i stedet for Egenskaber; **Færdig** (eller <kbd>Esc</kbd>) forlader den. **Ny disponering** starter med tre fag gange to (akser A–D, 1–3), et lille hus' rumprogram og stueetagen som ét rum at skære op. Hver handling er ét trin, som **Fortryd** tager tilbage.
+**Arkitektur → Rumdisponering** dæmper planen og sætter disponeringens knapper i stedet for Egenskaber; **Færdig** (eller <kbd>Esc</kbd>) forlader den. **Ny rumplan** starter med tre fag gange to (akser A–D, 1–3), et lille hus' rumprogram og stueetagen som ét rum at skære op. Hver handling er ét trin, som **Fortryd** tager tilbage.
 
 ![Værktøjet Rumdisponering: et to-etagers hus på sine akser, programmet og kravene ved siden af](shots/space-layout-tool.webp)
 
 - **Skær**: tegn en linje tværs over et rum. Den fanger nærmeste akse eller 10 cm-modulet og opdeler rummet; den mindste del bliver til det rum, der er valgt i programmet (vælg *Køkken*, og skær det derefter af stuen), eller et nyt rum.
-- **Ordn**: træk en linje mellem to rum for at flytte den (det ene vokser, det andet skrumper, og den stopper, hvor et tredje rum begynder); træk et rum hen på et andet af lignende størrelse for at bytte dem; klik på et rum for at markere det.
+- **Arranger**: træk en linje mellem to rum for at flytte den (det ene vokser, det andet skrumper, og den stopper, hvor et tredje rum begynder); træk et rum hen på et andet af lignende størrelse for at bytte dem; klik på et rum for at markere det.
 - **Mal** og **Visk ud**: pensl kvadrater på 0,30 til 1,20 m ind i det valgte rum eller ud af alle rum, til L- og T-former.
 - **Placér**: den kvadratiske knap ved siden af en programlinje placerer dens blok, tilpasset til dens målareal, på de ledige celler, hvor du klikker; dens sider fanger en akse eller et rums linje tæt ved. En terrasse ved huset placeres på denne måde.
 - **Lås**: hængelåsen holder et rum, hvor det er: ingen handling flytter det, og det gør Justér heller ikke.
@@ -53,7 +53,7 @@ Listen rummer `need`-linjerne fra disponeringens tekst (et køkken åbent mod st
 
 **Justér** retter en grov tegning til. Den flytter linjerne hen imod hvert rums mål for nettoarealet, mens den bevarer, hvem der rører hvem: vægge på akser bliver på deres akser, de andre linjer går til 10 cm-trin, rum bevarer en fornuftig mindstebredde og proportion samt en dørbredde på deres væg mod gangen, og låste rum bliver liggende. Forslaget tegnes stiplet orange hen over din disponering, med de linjer, der flytter sig, tykkere, sammen med det, der ikke kunne opfyldes og hvorfor. **Acceptér** skriver det ind i disponeringen; **Kassér** lader den være, som den var.
 
-Justér sigter også mod de **krav**, som flytning af linjer kan opfylde: en dørs 0,90 m mellem to rum (`need wc door hall`), en mindstebredde (læst på hver del af et L-formet rum, så et smalt ben også gøres bredere), et arealinterval, en proportion, en fælles side holdt lang nok til brug, en facadeside, et rum holdt over det nedenunder; samt mod hvert rums mål inden for 10 % og Lapins vejledende minimumskrav. Under forslaget står der, hvor mange krav der fejler som tegnet og med forslaget, hvilke det retter, og for hvert, det ikke kan opfylde, hvorfor: **Kræver et andet snit** (to rum, der ikke må røre hinanden, eller skal og ikke gør, et rum uden side på den ønskede facade: flytning af linjer bevarer, hvem der rører hvem, så skær igen eller flyt en blok), **Kræver en anden rolle på en side** (en `edge`-linje giver den), eller **Holdt tilbage af de øvrige krav**. Et krav, der er opfyldt som tegnet, brydes aldrig af forslaget.
+Justér sigter også mod de **krav**, som flytning af linjer kan opfylde: en dørs 0,90 m mellem to rum (`need wc door hall`), en mindstebredde (læst på hver del af et L-formet rum, så et smalt ben også gøres bredere), et arealinterval, en proportion, en fælles side holdt lang nok til brug, en facadeside, et rum holdt over det nedenunder; samt mod hvert rums mål inden for 10 % og Lapins vejledende minimumskrav. Under forslaget står der, hvor mange krav der fejler som tegnet og med forslaget, hvilke det retter, og for hvert, det ikke kan opfylde, hvorfor: **Kræver et andet snit** (to rum, der ikke må røre hinanden, eller skal og ikke gør, et rum uden side på den ønskede facade: flytning af linjer bevarer, hvem der rører hvem, så skær igen eller flyt en blok), **Kræver en anden rolle på en side** (en `edge`-linje giver den), eller **Holdt tilbage af de andre krav**. Et krav, der er opfyldt som tegnet, brydes aldrig af forslaget.
 
 ![Justérs forslag hen over stueetagen: linjen mellem køkken og stue flyttet hen imod deres mål](shots/space-layout-adjust.webp)
 

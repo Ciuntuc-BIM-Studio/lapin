@@ -30,7 +30,7 @@ Dets formular rummer titel, type, udsteder, nummer, dato, gyldighed, faser, roll
 
 ![Foreslå, med de ord hver værdi blev læst fra](shots/reference-suggest.webp)
 
-Intet slettes uden videre. **Erstattet af…** knytter et dokument til et nyere; **Tilbagetræk…** spørger hvorfor og gemmer historikken. **Slet…** er til en fil tilføjet ved en fejl.
+Intet slettes uden videre. **Erstattet af…** knytter et dokument til et nyere; **Træk tilbage…** spørger hvorfor og gemmer historikken. **Slet…** er til en fil tilføjet ved en fejl.
 
 ## Attestens tjekliste
 
@@ -40,7 +40,7 @@ Et dokument af typen *Byplanattest* (*Urbanism certificate*) har en fane **Tjekl
 
 Listen, der følger med Lapin, er vejledende. Normerne og gyldighedsperioderne er dine: Lapin påstår aldrig en lovbestemt frist.
 
-Den tilbudte liste er projektets egen: **Mapper og typer → Tjekliste** redigerer den. Omdøb et punkt, giv det den mappe, et dokument anmodet for det lægges i, sortér listen, fjern punkter fra den, tilføj dine egne (**Nyt punkt**), og **Gem tjekliste**. **Vejledende liste** henter Lapins liste igen. En attest beholder de punkter, den har afkrydset, uanset hvad listen bliver til. På en CDE-server er listen serverens og redigeres på samme måde af dens ejere.
+Den tilbudte liste er projektets egen: **Mapper og typer → Tjekliste** redigerer den. Omdøb et punkt, giv det den mappe, et dokument anmodet for det lægges i, sortér listen, fjern punkter fra den, tilføj dine egne (**Nyt punkt**), og **Gem tjeklisten**. **Vejledende liste** henter Lapins liste igen. En attest beholder de punkter, den har afkrydset, uanset hvad listen bliver til. På en CDE-server er listen serverens og redigeres på samme måde af dens ejere.
 
 ![Den tilbudte tjekliste under Mapper og typer](shots/reference-checklist-offered.webp)
 
@@ -56,7 +56,7 @@ Et modtaget dokument efter sin *gyldig indtil*-dato er **udløbet**; ét, der ud
 
 ## Gennemsøg mappe
 
-På desktoppen, når projektet har en mappe, lister **Gennemsøg mappe** de filer i dens `Reference/`, som registret ikke rummer, med den mappe og type deres sti peger på, klar til at tilføje. Den oplister også registrets kopier, der mangler dér eller ligger i en anden mappe. Registret er sandheden: en fil væk fra disken er en advarsel, aldrig en sletning.
+På desktoppen, når projektet har en mappe, lister **Scan mappe** de filer i dens `Reference/`, som registret ikke rummer, med den mappe og type deres sti peger på, klar til at tilføje. Den oplister også registrets kopier, der mangler dér eller ligger i en anden mappe. Registret er sandheden: en fil væk fra disken er en advarsel, aldrig en sletning.
 
 ## I skriftlige dokumenter
 
@@ -80,7 +80,7 @@ En fil over størrelsesgrænsen ligger ikke i projektfilen. Den hentes fra proje
 
 ## Med en server
 
-På et projekt på en CDE-server opbevares dokumenterne også dér, og **serveren er sandheden**. **Synkronisér emner og dokumenter** (Filer → Samarbejd → Samarbejd…) henter serverens dokumenter ind i projektet og sender dine; **Gem på server** og **Hent seneste** gør det samme sammen med emnerne. Dokumenter matches efter deres id og flettes felt for felt: når to personer har ændret det samme felt, bliver den seneste skribents værdi stående, og Lapin siger, hvor mange rettelser der mødte en andens. Det, andre har ændret, nævnes ved navn.
+På et projekt på en CDE-server opbevares dokumenterne også dér, og **serveren er sandheden**. **Synkroniser problemer og dokumenter** (Filer → Samarbejd → Samarbejd…) henter serverens dokumenter ind i projektet og sender dine; **Gem på serveren** og **Hent seneste** gør det samme sammen med emnerne. Dokumenter matches efter deres id og flettes felt for felt: når to personer har ændret det samme felt, bliver den seneste skribents værdi stående, og Lapin siger, hvor mange rettelser der mødte en andens. Det, andre har ændret, nævnes ved navn.
 
 - En fil over størrelsesgrænsen bliver på serveren og ikke i din projektfil. Den hentes, når du åbner den, forhåndsviser den eller gemmer en kopi.
 - Sletning følger rollerne: læsere læser, redaktører tilføjer og ændrer de dokumenter de selv har tilføjet, ejere ændrer ethvert dokument, sletter ét og redigerer mapper og typer. En ændring, serveren afviser (din rolle tillader den ikke), kommer tilbage, som den var, og Lapin fortæller hvorfor.

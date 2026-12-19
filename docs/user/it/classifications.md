@@ -16,8 +16,8 @@ La scheda **Sistemi** elenca le classificazioni del progetto, ciascuna con il nu
 
 1. **Nuovo** crea un sistema vuoto. Dagli un nome e compila la sua **Fonte** (a chi appartiene: l’editore, lo studio) e la sua **Edizione**.
 2. **Importa voci da tabella…** legge un file CSV o Excel, oppure celle incollate: un codice, un titolo e il codice del padre. Vedi *Importa tabella…* per come le colonne vengono abbinate, viste in anteprima e importate.
-3. L’albero mostra le voci; **Trova un codice o un titolo** esegue una ricerca al suo interno.
-4. **Classifica elementi da tabella…** assegna i codici a molti elementi in una volta: una tabella di elementi (per GlobalId, sigla o nome) e dei relativi codici in questo sistema.
+3. L’albero mostra le voci; **Cerca un codice o un titolo** esegue una ricerca al suo interno.
+4. **Classifica gli elementi da tabella…** assegna i codici a molti elementi in una volta: una tabella di elementi (per GlobalId, sigla o nome) e dei relativi codici in questo sistema.
 5. **Esporta CSV…** scrive il sistema indietro come CSV che Lapin rilegge. **Elimina** rimuove un sistema con i suoi codici (chiede conferma, indicando quanti elementi e tipi perdono i propri).
 
 ## Codici su elementi e tipi
@@ -44,7 +44,7 @@ Le classificazioni escono in IFC così come le conserva IFC stesso: ciascun sist
 
 La scheda **Parametri condivisi** conserva le definizioni dei parametri del progetto, così che un parametro significhi la stessa cosa ovunque: etichette, abachi e tipi lo riconoscono dal nome.
 
-Una definizione ha un **Nome**, un **Tipo** (testo, numero, lunghezza, area, angolo, booleano o scelta), l’**Insieme di proprietà** in cui va in IFC (vuoto: `Lapin_Parameters`; un tuo insieme non inizia mai con `Pset_`, che IFC riserva ai propri), le **Scelte** per un parametro di scelta (separate da virgole) e una **Descrizione**. **Nuovo** apre il modulo, **Aggiungi** o **Salva** lo conserva, e un clic su un nome lo modifica. Rimuovere una definizione lascia invariati i parametri già presenti sugli elementi.
+Una definizione ha un **Nome**, un **Tipo** (testo, numero, lunghezza, area, angolo, booleano o scelta), l’**Set di proprietà** in cui va in IFC (vuoto: `Lapin_Parameters`; un tuo insieme non inizia mai con `Pset_`, che IFC riserva ai propri), le **Scelte** per un parametro di scelta (separate da virgole) e una **Descrizione**. **Nuovo** apre il modulo, **Aggiungi** o **Salva** lo conserva, e un clic su un nome lo modifica. Rimuovere una definizione lascia invariati i parametri già presenti sugli elementi.
 
 Un parametro che aggiungi nelle Proprietà con il nome di una definizione ne prende il tipo e l’insieme. **Esporta .lapinparams…** e **Importa .lapinparams…** portano le definizioni in un altro progetto.
 

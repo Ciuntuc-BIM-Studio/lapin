@@ -34,7 +34,7 @@ Priserna är dina: Lapin levererar ingen katalog med priser eller normer. **Kons
 
 Valfritt är även: **Källa (leverantör)**, en **Länk** till dess sida och datumet då **Pris kontrollerat den**, som sparas med varje rad.
 
-**Mall** sparar en CSV-fil med kolumnerna och några rader av Lapins egna ungefärliga värden, märkta *vägledande*: fyll i den med dina priser och importera den. Under **Mallar** lägger **Lägg till i projektet** in en färdig lista i projektet: **Lapins vägledande priser** (de där ungefärliga värdena, för att prova kalkylen innan du har dina egna) och de listor utgåvans moduler för med sig, såsom **Bilka – Dedeman (vägledande, 24.11.2026)** för [takpaneler](roof-panels.md#what-it-costs), varje rad med sin källa och sitt datum. En mall läggs bara till när du ber om det, och är märkt *vägledande*: ersätt dess priser innan du skickar en kalkyl till någon.
+**Mall** sparar en CSV-fil med kolumnerna och några rader av Lapins egna ungefärliga värden, märkta *vägledande*: fyll i den med dina priser och importera den. Under **Mallar** lägger **Lägg till i projektet** in en färdig lista i projektet: **Lapins vägledande priser** (de där ungefärliga värdena, för att prova kalkylen innan du har dina egna) och de listor utgåvans moduler för med sig, såsom **Bilka – Dedeman (vägledande, 24.11.2026)** för [takpaneler](roof-panels.md#vad-det-kostar), varje rad med sin källa och sitt datum. En mall läggs bara till när du ber om det, och är märkt *vägledande*: ersätt dess priser innan du skickar en kalkyl till någon.
 
 ## Artiklar på typer, regler på material
 
@@ -45,7 +45,7 @@ En kalkylrad kommer från en **artikel**: en kod från din prislista. Det finns 
 - **På en typ.** Varje element av typen prissätts efter den. Artikeln anger vad den mäter: hela elementet eller en del av det (en skiktad typs **kärna**, eller dess **ytskikt**), och med vilket mått (efter prisets enhet, eller netto- eller bruttovolym, netto- eller bruttoarea, längd, antal, vikt). Den kan också lägga till en faktor och spillet (%).
 - **På ett material (en regel).** Varje skikt av det materialet, oavsett typ, prissätts efter den: en enda regel för kalkputsen prissätter putsen på alla dina väggar.
 
-En Studio-del är också en typ. Dess parametrar märkta **Mät som** i delens Parametrar (Längd, Antal, Area, Volym) läses i första hand av en artikel med det måttet på hela delen: en staketdel med L = 20 m, prissatt per meter, ger 20 m (se [Delar](studio-parts.md#a-parts-values-in-schedules-filters-and-the-estimate)).
+En Studio-del är också en typ. Dess parametrar märkta **Mäts som** i delens Parametrar (Längd, Antal, Area, Volym) läses i första hand av en artikel med det måttet på hela delen: en staketdel med L = 20 m, prissatt per meter, ger 20 m (se [Delar](studio-parts.md#a-parts-values-in-schedules-filters-and-the-estimate)).
 
 Typens artikel går före. Ett skikt som typens artiklar redan mäter prissätts inte igen av en regel. En artikel på hela elementet prissätter hela det, så reglerna står åt sidan. För en skiktad vägg ger du typen en artikel på dess **kärna** (murverket efter volym) och regler för dess ytskikt (putsen efter area). Väggen prissätts då skikt för skikt: murverket under **Väggar**, putsen under **Ytskikt och isolering**.
 
@@ -57,14 +57,14 @@ Faserna räknas: ett element som fanns före arbetena (skapat i en *befintlig* f
 
 ### Artiklar prissatta efter tiden på byggarbetsplatsen
 
-Etablerings- och säkerhetsposter hyrs ofta efter den tid de står på arbetsplatsen: ett staket per meter och månad (*m × månad*), en skylt per styck och dag, en kran per timme. Kolumnen **× Varaktighet** i Koppla artiklar multiplicerar en artikels mängd (ett antal, en längd, en area…) med hur länge dess element finns på arbetsplatsen, hämtat från arbetstidplanen (se [Planering](planning.md#the-cost-of-the-tasks)):
+Etablerings- och säkerhetsposter hyrs ofta efter den tid de står på arbetsplatsen: ett staket per meter och månad (*m × månad*), en skylt per styck och dag, en kran per timme. Kolumnen **× Varaktighet** i Koppla artiklar multiplicerar en artikels mängd (ett antal, en längd, en area…) med hur länge dess element finns på arbetsplatsen, hämtat från arbetstidplanen (se [Planering](planning.md#aktiviteternas-kostnad)):
 
 - **Efter prisets enhet** (standard): tiden i prisets enhet, om den har någon. *m × lună*, *m x month*, *cad × mese* är en längd eller ett antal gånger månader; *buc/zi* kalenderdagar; *buc/zi lucrătoare* arbetsdagar; *oră* eller *h* timmar. En enhet utan tid multipliceras inte, precis som tidigare.
 - **Ingen varaktighet**: enhetens tid lämnas utanför, en ren mängd.
-- **Månader på arbetsplatsen**: hela kalendermånader från starten, resten som en andel av sin månad (1 mars till 31 maj är 3 månader).
-- **Arbetsdagar på arbetsplatsen**: arbetsdagarna i projektets kalender (dess veckodagar, helgdagar och undantag).
-- **Kalenderdagar på arbetsplatsen**: varje dag, båda ändar räknade.
-- **Arbetstimmar på arbetsplatsen**: arbetsdagarna gånger kalenderns timmar per dag.
+- **Månader på bygget**: hela kalendermånader från starten, resten som en andel av sin månad (1 mars till 31 maj är 3 månader).
+- **Arbetsdagar på bygget**: arbetsdagarna i projektets kalender (dess veckodagar, helgdagar och undantag).
+- **Kalenderdagar på bygget**: varje dag, båda ändar räknade.
+- **Arbetstimmar på bygget**: arbetsdagarna gånger kalenderns timmar per dag.
 
 Ett element finns på arbetsplatsen från starten av den första aktiviteten som tar emot det till slutet av den sista (aktiviteter tar element efter sin regel eller manuellt, se [Planering](planning.md#the-models-elements-in-the-tasks)). Det räknas om varje gång kalkylen visas: flytta en aktivitet eller ändra kalendern, så följer mängden med. Ett 20 m staket i en aktivitet på tre månader, prissatt *m × lună*, ger 60.
 
@@ -122,7 +122,7 @@ Med en arbetstidplan i projektet (fliken **Konstruktion**) läggs kalkylen ut p�
 
 **Konstruktion → Kostnad över tid** öppnas under vyn:
 
-- **S-kurvan**: den planerade ackumulerade kostnaden över tidplanen, **baslinjens** (streckad) när en sådan är sparad, samt **utfört arbete** (tjock) fram till statusdatumet: varje aktivitets kostnad gånger dess % klart, fördelad från dess faktiska start;
+- **S-kurva**: den planerade ackumulerade kostnaden över tidplanen, **baslinjens** (streckad) när en sådan är sparad, samt **utfört arbete** (tjock) fram till statusdatumet: varje aktivitets kostnad gånger dess % klart, fördelad från dess faktiska start;
 - månadsstaplarna, mot den högra skalan: planerat och utfört;
 - ovanför den, **budget vid färdigställande** (kalkylens direkta kostnader), **kostnad hittills** och vad som är **ej tidplanerat**, om något: rader vars element ingen aktivitet bygger (klicka på den för att öppna kalkylen);
 - under den, **månadstabellen**: varje kapitels kostnad per månad, vad som är ej tidplanerat och dess summa.
@@ -141,4 +141,4 @@ Månatliga betalningsunderlag (*situații de lucrări*), intjänat värde och fl
 
 **Arkiv → Exportera → Exportera IFC, Fragments eller BOS…** skriver kalkylen som ett **IfcCostSchedule**: dess kapitel och rader som **IfcCostItem**, varje rads mängd och dess á-priser som fyra **IfcCostValue** (Material, Arbetskraft, Utrustning, Transport), de element varje rad mäter tilldelade den (**IfcRelAssignsToControl**), och valutan som projektets **IfcMonetaryUnit**. En tidsberoende post bär sitt pris enhet i `Lapin_CostItem` (*Per*) och sin aktivitet som radens aktivitet, så när den läses in igen fortsätter den att följa tidplanen. Importerad behåller en kalkyl raderna så som filen har dem, med samma summor. Kryssa i **Rader från modellen** för att lägga till de rader din modell ger.
 
-Med en arbetstidplan tilldelas varje rad också till de aktiviteter där den utförs (**IfcRelAssignsToControl** till deras **IfcTask**). Importerad behåller raderna sina aktiviteter, så S-kurvan kommer tillbaka likadan. En rad prissatt efter tiden på arbetsplatsen bär sitt **Time** och **Duration** i **Lapin_CostItem**.
+Med en arbetstidplan tilldelas varje rad också till de aktiviteter där den utförs (**IfcRelAssignsToControl** till deras **IfcTask**). Importerad behåller raderna sina aktiviteter, så S-kurvan kommer tillbaka likadan. En rad prissatt efter tiden på arbetsplatsen bär sitt **Tid** och **Varaktighet** i **Lapin_CostItem**.

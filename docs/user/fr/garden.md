@@ -12,13 +12,13 @@ Le groupe **Jardin** de l’onglet **Site** dessine un jardin ou une petite ferm
 
 ## Planches, rangs et champs
 
-- **Planche de culture** (GD) : son contour, semé en rangs en travers avec la culture choisie.
+- **Planche de jardin** (GD) : son contour, semé en rangs en travers avec la culture choisie.
 - **Rang de culture** (GW) : un tracé, une culture le long de celui-ci, un ou plusieurs rangs côte à côte.
-- **Parcelle cultivée** (GF) : un contour semé d’une grande culture (maïs, pommes de terre, blé).
+- **Parcelle** (GF) : un contour semé d’une grande culture (maïs, pommes de terre, blé).
 
 Tant qu’un outil est actif, Propriétés affiche la culture qu’il sème. Une planche est semée en rangs le long de son côté le plus long, ou dans la direction que vous indiquez (**Direction des rangs**), à un demi-espacement de ses bords, avec autant de plants qu’il en tient selon l’espacement sur le rang et entre les rangs de la culture.
 
-Une planche peut être divisée en **zones** côte à côte : chaque zone reçoit une culture, sa part de la largeur de la planche, et son propre espacement ou celui de sa culture. **Surélevée de** rehausse une planche surélevée, sa terre étant dessinée sous les plants. **Date de plantation** donne la première récolte (la date plus le nombre de jours de la culture). **Graine** est la variante de placement de la planche : la même graine fait toujours pousser la planche de la même façon, une autre déplace légèrement les plants, jamais leur nombre.
+Une planche peut être divisée en **zones** côte à côte : chaque zone reçoit une culture, sa part de la largeur de la planche, et son propre espacement ou celui de sa culture. **Surélevé de** rehausse une planche surélevée, sa terre étant dessinée sous les plants. **Date de plantation** donne la première récolte (la date plus le nombre de jours de la culture). **Graine** est la variante de placement de la planche : la même graine fait toujours pousser la planche de la même façon, une autre déplace légèrement les plants, jamais leur nombre.
 
 ![Les zones d’une planche, ses plants et sa première récolte](shots/garden-bed-properties.webp)
 
@@ -26,7 +26,7 @@ Les plants reposent sur le terrain (voir [Le site et ses données](site.md)), ou
 
 ## Ce qui est compté
 
-Rien n’est stocké : les plants et la surface de chaque culture, les rangs et leur longueur, ainsi que la première récolte sont calculés à chaque demande. Ils s’affichent dans Propriétés, dans les quantités (`Lapin_GardenQuantities`), et dans la **Nomenclature du jardin** (Exécution → Nomenclatures…) : une ligne par planche et par culture, avec les totaux.
+Rien n’est stocké : les plants et la surface de chaque culture, les rangs et leur longueur, ainsi que la première récolte sont calculés à chaque demande. Ils s’affichent dans Propriétés, dans les quantités (`Lapin_GardenQuantities`), et dans la **Calendrier du jardin** (Exécution → Nomenclatures…) : une ligne par planche et par culture, avec les totaux.
 
 ## La bibliothèque de cultures
 
@@ -40,7 +40,7 @@ Ces valeurs constituent le tableau indicatif propre à Lapin, arrondi d’après
 
 **Serre** (GH) dessine une serre tunnel ou une serre du type choisi : deux points le long d’un grand côté, puis un troisième sur le côté où elle s’étend (sa largeur). Le dos d’une serre adossée est le côté tracé en premier. Tant que l’outil est actif, Propriétés affiche le type qu’il dessine et l’aperçu du moteur.
 
-Quatre formes : une serre tunnel à arceau circulaire (un demi-cercle, ou une demi-ellipse lorsque sa hauteur sous faîtage ne vaut pas la moitié de sa largeur), une serre tunnel à arceau gothique (ogival), une serre à deux pans et une serre adossée. **Types de serres** ouvre le configurateur : les six types de Lapin (un tunnel de 6 × 20 m à 1,5 m, un elliptique de 4 × 10 m, un gothique de 8 × 30 m, une serre en polycarbonate de 3 × 4 m, une serre en verre et bois de 3,2 × 6 m, une serre adossée de 2 × 4 m) et ceux du projet, avec l’aperçu du moteur en plan, en coupe et en 3D.
+Quatre formes : une serre tunnel à arceau circulaire (un demi-cercle, ou une demi-ellipse lorsque sa hauteur sous faîtage ne vaut pas la moitié de sa largeur), une serre tunnel à arceau gothique (ogival), une serre à deux pans et une serre adossée. **Types de serre** ouvre le configurateur : les six types de Lapin (un tunnel de 6 × 20 m à 1,5 m, un elliptique de 4 × 10 m, un gothique de 8 × 30 m, une serre en polycarbonate de 3 × 4 m, une serre en verre et bois de 3,2 × 6 m, une serre adossée de 2 × 4 m) et ceux du projet, avec l’aperçu du moteur en plan, en coupe et en 3D.
 
 ![Le configurateur de serres](shots/garden-greenhouse-types.webp)
 
@@ -50,7 +50,7 @@ Une planche dont le centre se trouve sous une serre est **protégée**. **Rempli
 
 ![Les quantités d’une serre tunnel](shots/garden-greenhouse-properties.webp)
 
-Ce qu’une serre mesure, à titre indicatif : ses arceaux ou portiques, les barres par rôle et par profilé avec leur longueur et leur masse, le film (sa largeur développée sur l’arceau avec l’enfouissement, le rouleau à commander, sa surface avec les recouvrements et les pignons) ou les panneaux dans lesquels chaque face est découpée et les plaques dont ils proviennent, les portes, ouvrants et piquets, la surface couverte, le volume d’air et les planches dessous. Dans Propriétés, dans `Lapin_GreenhouseQuantities`, et dans la **Nomenclature des serres** et **Barres de serres**.
+Ce qu’une serre mesure, à titre indicatif : ses arceaux ou portiques, les barres par rôle et par profilé avec leur longueur et leur masse, le film (sa largeur développée sur l’arceau avec l’enfouissement, le rouleau à commander, sa surface avec les recouvrements et les pignons) ou les panneaux dans lesquels chaque face est découpée et les plaques dont ils proviennent, les portes, ouvrants et piquets, la surface couverte, le volume d’air et les planches dessous. Dans Propriétés, dans `Lapin_GreenhouseQuantities`, et dans la **Nomenclature des serres** et **Éléments de la serre**.
 
 ## En 3D
 

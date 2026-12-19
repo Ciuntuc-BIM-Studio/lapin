@@ -98,7 +98,7 @@ Pour l’utiliser depuis n’importe quel dossier :
 3. Ouvrez Lapin avec un nouveau projet (**Fichier → Nouveau**) et, facultativement, connectez-le comme ci-dessus pour que Claude puisse aussi lire la maquette via MCP.
 4. Dans Claude Code, donnez-lui le dessin et demandez : *« modélise cette maison dans Lapin à partir de ce plan »*, *« fă casa din planul ăsta »*. Le skill démarre de lui-même sur des mots tels que plan, dessin, croquis, shell ; vous pouvez aussi l’appeler par son nom, `/plan-to-shell`.
 
-Le notebook qu’il écrit est enregistré dans vos scripts (panneau Script → **Les miens**) : changez une valeur dans sa première cellule puis **Tout exécuter**, et la maison suit avec les mêmes identifiants. Double-cliquez sur la maison pour la modifier dans le mode d’édition du shell ; **Décomposer** en fait des éléments ordinaires. Le skill nécessite un Lapin assez récent pour disposer d’**Ajouter un étage au-dessus** dans le shell ; avec une version plus ancienne, il l’indique.
+Le notebook qu’il écrit est enregistré dans vos scripts (panneau Script → **Les miens**) : changez une valeur dans sa première cellule puis **Tout exécuter**, et la maison suit avec les mêmes identifiants. Double-cliquez sur la maison pour la modifier dans le mode d’édition du shell ; **Décomposer** en fait des éléments ordinaires. Le skill nécessite un Lapin assez récent pour disposer d’**Ajouter un niveau au-dessus** dans le shell ; avec une version plus ancienne, il l’indique.
 
 ## Plusieurs Lapin ouverts
 

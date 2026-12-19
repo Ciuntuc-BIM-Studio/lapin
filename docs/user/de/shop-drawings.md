@@ -16,7 +16,7 @@ Die Zeichnung ist immer **live**. Die Ansichten sind Ansichten des Modells wie j
 
 ## Eine Zeichnung erstellen
 
-Wählen Sie **ein** Element aus, klicken Sie es mit der rechten Maustaste an und wählen Sie **Zeichnung erstellen…**, oder klicken Sie im Reiter **Beschriften** auf **Werkstattzeichnung**. Ist nichts oder mehr als ein Element ausgewählt, bittet Lapin Sie, genau eines auszuwählen.
+Wählen Sie **ein** Element aus, klicken Sie es mit der rechten Maustaste an und wählen Sie **Zeichnung erstellen…**, oder klicken Sie im Reiter **Werkstattzeichnung** auf **Werkstattzeichnung**. Ist nichts oder mehr als ein Element ausgewählt, bittet Lapin Sie, genau eines auszuwählen.
 
 ![Der Dialog Zeichnung erstellen: das Bauteil mit einem Kontrollkästchen auf jeder Fläche, die Schnitte, die Optionen und der Live-Plan](shots/shop-drawing-dialog.webp)
 
@@ -29,9 +29,9 @@ Rechts legen Sie fest, wie der Plan aufgebaut wird:
 - **Regel**: der Satz aus Ansichten, Bemaßungen und Schnitten, von dem die Art des Elements ausgeht. Die Regel seiner Art steht an erster Stelle; eine andere Regel füllt die Kästchen neu.
 - **Maßstab**: **Auto**, oder 1:1 bis 1:100.
 - **Papier**: **Auto**, oder A4 bis A0. Bei **Auto** wählt Lapin das kleinste Papierformat, auf das die Ansichten passen.
-- **Projektion**: **ISO E (Erstwinkelprojektion)** ist die europäische Darstellung: Die Draufsicht steht **unter** der Vorderansicht, die Ansicht von links rechts daneben. Die **Drittwinkelprojektion** setzt jede Ansicht auf die Seite, von der aus man blickt. Die Projektion des Projekts ist die Voreinstellung.
+- **Projektion**: **ISO E (europäische Projektion)** ist die europäische Darstellung: Die Draufsicht steht **unter** der Vorderansicht, die Ansicht von links rechts daneben. Die **Dritte Projektion** setzt jede Ansicht auf die Seite, von der aus man blickt. Die Projektion des Projekts ist die Voreinstellung.
 - **Bemaßungen**: **Gesamt** gibt Länge, Breite und Höhe des Bauteils an den Ansichten an; **Keine** lässt sie weg.
-- **Achsen**: **Eigene Achsen des Elements** (der übliche Weg für ein Bauteil) oder **Das BKS des Projekts**: X entlang der X-Achse des BKS im Grundriss, Z nach oben, der Rahmen um das Element in diesen Achsen. Ist kein BKS festgelegt, sind das die eigenen Achsen des Grundrisses.
+- **Achsen**: **Die eigenen Achsen des Elements** (der übliche Weg für ein Bauteil) oder **Das BKS des Projekts**: X entlang der X-Achse des BKS im Grundriss, Z nach oben, der Rahmen um das Element in diesen Achsen. Ist kein BKS festgelegt, sind das die eigenen Achsen des Grundrisses.
 - **Bevorzugen**: Wenn sich beides nicht zugleich einhalten lässt, ob das gewählte Papierformat oder der Maßstab Vorrang hat.
 
 Die **Vorschau** unter den Optionen ist der echte Plan, vom Kern bei jeder Änderung neu zusammengestellt. Darunter lesen Sie ab, welches Papierformat und welchen Maßstab er gewählt hat. Passen die Ansichten nicht darauf, weist eine Warnung darauf hin: Wählen Sie ein größeres Papier oder einen kleineren Maßstab.
@@ -48,18 +48,18 @@ Die Ansichten sind gewöhnliche Ansichten auf einem gewöhnlichen Plan: Verschie
 
 ### Eine Ansicht drehen
 
-Eine Ansicht des Bauteils (nicht die Isometrie) lässt sich auf dem Papier drehen, etwa um einen langen Stab aufrecht zu stellen. Öffnen Sie die Ansicht und klicken Sie auf den Drehpfeil in ihrer Leiste, oder klicken Sie auf dem Plan mit der rechten Maustaste auf die Ansicht und wählen Sie **Ansicht 90° gegen den Uhrzeigersinn drehen**, **Ansicht 90° im Uhrzeigersinn drehen**, **Ansicht um 180° drehen** oder **Ansicht um Winkel drehen…**; **Ansicht nicht gedreht** dreht sie zurück. Bei geöffneter Ansicht fragt auch der Befehl **PLAN** nach dem Winkel. Die Ansicht dreht sich auf dem Bildschirm, auf dem Plan, im PDF und im DXF samt ihren Bemaßungen, und der Plan wird darum neu angeordnet. Die Drehung bleibt beim Aktualisieren der Zeichnung erhalten.
+Eine Ansicht des Bauteils (nicht die Isometrie) lässt sich auf dem Papier drehen, etwa um einen langen Stab aufrecht zu stellen. Öffnen Sie die Ansicht und klicken Sie auf den Drehpfeil in ihrer Leiste, oder klicken Sie auf dem Plan mit der rechten Maustaste auf die Ansicht und wählen Sie **Ansicht um 90° gegen den Uhrzeigersinn drehen**, **Ansicht um 90° im Uhrzeigersinn drehen**, **Ansicht um 180° drehen** oder **Ansicht um einen Winkel drehen…**; **Ansicht nicht gedreht** dreht sie zurück. Bei geöffneter Ansicht fragt auch der Befehl **PLAN** nach dem Winkel. Die Ansicht dreht sich auf dem Bildschirm, auf dem Plan, im PDF und im DXF samt ihren Bemaßungen, und der Plan wird darum neu angeordnet. Die Drehung bleibt beim Aktualisieren der Zeichnung erhalten.
 
 ### Schnittmarkierungen
 
-Die von einer Zeichnung erzeugten Schnitte werden nur in den eigenen Ansichten der Zeichnung markiert, niemals in den Grundrissen des Projekts. Um einen Schnitt anderswo anzuzeigen, wählen Sie ihn aus und stellen Sie in seinen Eigenschaften **Markierung anzeigen in** auf **alle**.
+Die von einer Zeichnung erzeugten Schnitte werden nur in den eigenen Ansichten der Zeichnung markiert, niemals in den Grundrissen des Projekts. Um einen Schnitt anderswo anzuzeigen, wählen Sie ihn aus und stellen Sie in seinen Eigenschaften **Markierung gezeigt in** auf **alle**.
 
 ## Stahlstäbe: Löcher, Ausklinkungen und schräge Enden
 
 Ein Stahlstab (ein Stab oder ein Stahlträger bzw. eine Stahlstütze) wird nach der Regel **Stahlstab** gezeichnet: Vorder- und Draufsicht, eine Isometrie und seine **Bearbeitungen** bemaßt. Ein Stahlblech wird nach der Regel **Stahlblech** gezeichnet: seine Fläche und seine Kante.
 
 - **Löcher**, die frontal gesehen werden, werden in Gruppen bemaßt: eine Maßkette vom Stabende über das erste und letzte Loch jeder Gruppe bis zum anderen Ende, eine Gruppe gleicher Teilung als **4×80 = 320** geschrieben; darüber die **Ordinaten** jedes Lochs vom Stabanfang aus; links die Lage der Lochreihen quer über den Stab; neben jeder Gruppe deren Anzahl und Durchmesser (**5× Ø22**).
-- Eine **Ausklinkung** (ein abgesetztes Ende) erhält ihre Länge und Tiefe, und **Schnitte an den Ausklinkungen** fügt einen Schnitt durch die Mitte jeder Ausklinkung hinzu.
+- Eine **Ausklinkung** (ein abgesetztes Ende) erhält ihre Länge und Tiefe, und **Schnitte durch die Ausklinkungen** fügt einen Schnitt durch die Mitte jeder Ausklinkung hinzu.
 - Ein **schräg geschnittenes Ende** zeigt seinen Winkel in der Ansicht, die ihn sieht: um die Seite in der Vorderansicht, um die Hochachse in der Draufsicht.
 
 Wählen Sie **Bemaßungen → Bearbeitungen (Löcher, Ausklinkungen)** für ein beliebiges Element; das einfache **Gesamt** gibt nur Länge und Höhe an. Die Löcher eines Blechs und eines Studio-Bauteils werden aus seinem Körper ermittelt.

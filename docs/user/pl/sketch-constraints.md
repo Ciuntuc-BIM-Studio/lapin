@@ -34,7 +34,7 @@ Jeśli drugie wskazanie można zinterpretować na więcej niż jeden sposób (dw
 
 Wpisywanie poleceń również działa: `CNHORIZONTAL`, `CNFIX`, `CDIM`… znajdują się w podpowiedzi każdego narzędzia.
 
-Grupa ma także narzędzia **Uczyń sterującym**, **Uczyń sterowanym**, **EQ** oraz **Zapisuj więzy** (poniżej). Działają tak samo na rysunkach rzutu, przekroju, elewacji lub płaszczyzny odniesienia, na szkicu na ścianie w 3D oraz w szkicu części:
+Grupa ma także narzędzia **Ustaw jako sterujący**, **Ustaw jako sterowany**, **EQ** oraz **Zapisuj więzy** (poniżej). Działają tak samo na rysunkach rzutu, przekroju, elewacji lub płaszczyzny odniesienia, na szkicu na ścianie w 3D oraz w szkicu części:
 
 | Gdzie | Więzy | Wymiary sterujące | Formuły | EQ | Unieruchom |
 |---|---|---|---|---|---|
@@ -47,15 +47,15 @@ Grupa ma także narzędzia **Uczyń sterującym**, **Uczyń sterowanym**, **EQ**
 
 ## Wymiar rysunkowy, który steruje
 
-Wymiar narysowany narzędziami karty Rysunek (`DIMLINEAR`, `DIMALIGNED`), którego oba końce trzymają się narysowanych punktów (końców linii, narożników polilinii), można zamienić w wymiar szkicu: zaznacz go i naciśnij **Uczyń sterującym** (także w menu prawego przycisku albo wpisz `DRIVING` i go wskaż). Staje się sterującym wymiarem szkicu o mierzonej wartości, narysowanym tam, gdzie stał (poziome i pionowe pozostają poziome i pionowe); kliknij dwukrotnie jego wartość, aby ją zmienić, a kształt podąży za nią. Wymiar na ścianie lub innym elemencie pozostaje wymiarem elementu.
+Wymiar narysowany narzędziami karty Rysunek (`DIMLINEAR`, `DIMALIGNED`), którego oba końce trzymają się narysowanych punktów (końców linii, narożników polilinii), można zamienić w wymiar szkicu: zaznacz go i naciśnij **Ustaw jako sterujący** (także w menu prawego przycisku albo wpisz `DRIVING` i go wskaż). Staje się sterującym wymiarem szkicu o mierzonej wartości, narysowanym tam, gdzie stał (poziome i pionowe pozostają poziome i pionowe); kliknij dwukrotnie jego wartość, aby ją zmienić, a kształt podąży za nią. Wymiar na ścianie lub innym elemencie pozostaje wymiarem elementu.
 
-Zaznacz wymiar szkicu i naciśnij **Uczyń sterowanym** (albo **D**, albo znacznik **D** obok niego): ten, który powstał z wymiaru rysunkowego, znów staje się tym wymiarem, mierzącym ten sam obiekt co przedtem; każdy inny staje się odniesieniem, pokazywanym w nawiasach. **D** na wymiarze sterowanym przywraca mu rolę sterującą o mierzonej wartości. Każde przełączenie jest jednym krokiem cofania.
+Zaznacz wymiar szkicu i naciśnij **Ustaw jako sterowany** (albo **D**, albo znacznik **D** obok niego): ten, który powstał z wymiaru rysunkowego, znów staje się tym wymiarem, mierzącym ten sam obiekt co przedtem; każdy inny staje się odniesieniem, pokazywanym w nawiasach. **D** na wymiarze sterowanym przywraca mu rolę sterującą o mierzonej wartości. Każde przełączenie jest jednym krokiem cofania.
 
 ![Wymiar rysunkowy zamieniony na sterujący, ustawiony na 3 m](shots/sketch-constraints-driving.webp)
 
 ## EQ w szkicu
 
-**EQ** na łańcuchu wymiarowym karty Rysunek, którego każdy punkt trzyma się narysowanych punktów (prawy przycisk **EQ: rozłóż równo**, przycisk **EQ** albo `EQ` przy zaznaczonym łańcuchu), rozmieszcza jego punkty w równych odstępach z zachowaniem końców i utrzymuje je tak na stałe: szkic dostaje więz Równy na każdych trzech kolejnych punktach mierzonych wzdłuż łańcucha, a każda późniejsza edycja zachowuje ten podział. **EQ: pokaż wartości** zdejmuje go. Na łańcuchu trzymającym się ścian lub innych elementów EQ rozmieszcza je jednorazowo, jak dawniej. Bez zaznaczonego łańcucha **EQ** jest narzędziem Równy: dwie linie albo dwa okręgi lub łuki o tej samej długości lub promieniu.
+**EQ** na łańcuchu wymiarowym karty Rysunek, którego każdy punkt trzyma się narysowanych punktów (prawy przycisk **EQ: rozstaw równo**, przycisk **EQ** albo `EQ` przy zaznaczonym łańcuchu), rozmieszcza jego punkty w równych odstępach z zachowaniem końców i utrzymuje je tak na stałe: szkic dostaje więz Równy na każdych trzech kolejnych punktach mierzonych wzdłuż łańcucha, a każda późniejsza edycja zachowuje ten podział. **EQ: pokaż wartości** zdejmuje go. Na łańcuchu trzymającym się ścian lub innych elementów EQ rozmieszcza je jednorazowo, jak dawniej. Bez zaznaczonego łańcucha **EQ** jest narzędziem Równy: dwie linie albo dwa okręgi lub łuki o tej samej długości lub promieniu.
 
 ## Wymiary
 
@@ -88,7 +88,7 @@ Każdy inny więz ma mały symbol obok tego, co utrzymuje: **H**, **V**, **∥**
 Znacznik u dołu widoku informuje, co znalazł solwer, gdy widok ma więzy lub włączone jest narzędzie więzów:
 
 - **N stopni swobody**: szkic nadal może poruszać się lub zmieniać na N sposobów. Jego kształty, które mogą się jeszcze poruszać, są niebieskie, a ich swobodne punkty mają niebieską kropkę.
-- **W pełni powiązany**: nic się nie rusza. Kształty rysowane są tuszem.
+- **W pełni określony**: nic się nie rusza. Kształty rysowane są tuszem.
 - **Sprzeczne więzy**: dwie reguły nie mogą być jednocześnie spełnione. Związane z nimi kształty i symbole są czerwone, a ostatni próbowany więz został odrzucony komunikatem wymieniającym je z nazwy.
 - **Nadmiarowe więzy**: reguła, którą inna już wymusza; jej symbol jest bursztynowy. Nie szkodzi i można ją usunąć.
 
@@ -120,7 +120,7 @@ W szkicu (widoku, którego kształty budują bryłę Studio, widoku mającego ju
 
 - przyciągnięcie **punkt końcowy** lub **środek** czyni punkt wspólnym z nim; przyciągnięcie **punkt środkowy** czyni go środkiem tej krawędzi; **na krawędzi**, **kwadrant** i **przecięcie** umieszczają punkt na obiekcie; **prostopadle** umieszcza go na krawędzi i czyni bok prostopadłym do niej;
 - bok narysowany wzdłuż linii **orto** lub **biegunowej** jest poziomy lub pionowy;
-- linia narysowana blisko innej narysowanej linii, w kierunku w granicach kilku stopni od niej, blokuje się do niej i pokazuje podpowiedź **Równoległy**: oba boki stają się równoległe. Linia zaczęta na łuku lub okręgu i poprowadzona wzdłuż jego stycznej albo kończąca się tam, gdzie właśnie by go dotknęła, pokazuje podpowiedź **Styczny** i staje się do niego styczna (koniec do końca, gdy zaczyna się na końcu łuku). Żadna z nich nie jest proponowana przy włączonym orto;
+- linia narysowana blisko innej narysowanej linii, w kierunku w granicach kilku stopni od niej, blokuje się do niej i pokazuje podpowiedź **Równolegle**: oba boki stają się równoległe. Linia zaczęta na łuku lub okręgu i poprowadzona wzdłuż jego stycznej albo kończąca się tam, gdzie właśnie by go dotknęła, pokazuje podpowiedź **Styczność** i staje się do niego styczna (koniec do końca, gdy zaczyna się na końcu łuku). Żadna z nich nie jest proponowana przy włączonym orto;
 - wpisana długość lub kąt stają się wymiarem sterującym; wpisany promień — promieniem; prostokąt wpisany jako `@width,height` zachowuje oba wymiary jako odległości sterujące;
 - **Łuk → Styczny** (albo Enter przy pierwszym monicie) prowadzi dalej od końca ostatniej narysowanej przez ciebie linii lub łuku: wskazujesz tylko punkt końcowy, kierunek styczny wyjścia jest pokazywany, a połączenie staje się wspólne i styczne koniec do końca;
 - reguła, którą solwer odrzuca podczas rysowania, zostaje pominięta zamiast samego rysunku, a powiadomienie podaje która i dlaczego (*2 constraints left out: horizontal — …*);

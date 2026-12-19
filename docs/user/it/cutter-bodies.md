@@ -65,7 +65,7 @@ Aggiungi quanti ripiani vuoi: ciascuno pratica i propri fori. Per spostare in un
 
 Ogni solido Studio e ogni parte posizionata ha una sezione **Corpo di taglio**:
 
-- **Rendi corpo di taglio** / **Taglia il suo assemblaggio**: l’intero oggetto diventa un corpo di taglio, oppure smette di esserlo. Una parte i cui corpi sono corpi di taglio mostra *I corpi di taglio della parte tagliano il suo assemblaggio*.
+- **Rendilo corpo di taglio** / **Taglia il suo assieme**: l’intero oggetto diventa un corpo di taglio, oppure smette di esserlo. Una parte i cui corpi sono corpi di taglio mostra *I corpi di taglio della parte tagliano il suo assemblaggio*.
 - **Assemblaggio**: il gruppo in cui taglia, e quante parti contiene il gruppo.
 - **Taglia**: cosa taglia ora. **Tagliato da**: su una parte tagliata, i suoi corpi di taglio, ciascuno con un pulsante per selezionarlo.
 - **Solo**: le parti dell’assemblaggio che può tagliare. Senza nulla spuntato, taglia tutto ciò che raggiunge.
@@ -75,11 +75,11 @@ Ogni solido Studio e ogni parte posizionata ha una sezione **Corpo di taglio**:
 
 ## I tuoi corpi di taglio
 
-Nell’**Editor delle parti**, qualsiasi corpo può essere un corpo di taglio. Scegli **Operazione: Corpo di taglio (taglia l’assemblaggio)** quando lo estrudi, lo fai ruotare, lo sviluppi con sweep o loft. Il browser lo contrassegna *Corpo di taglio*, e il volume proprio della parte non lo conta. I passi funzionano su di esso come su qualsiasi corpo. I fori per reggipiani di Lapin sono un singolo cerchio estruso come corpo di taglio, poi ripetuto in serie lungo il fianco, sull’altro fianco e sulla fila posteriore.
+Nell’**Editor dei componenti**, qualsiasi corpo può essere un corpo di taglio. Scegli **Operazione: Corpo di taglio (taglia l’assemblaggio)** quando lo estrudi, lo fai ruotare, lo sviluppi con sweep o loft. Il browser lo contrassegna *Corpo di taglio*, e il volume proprio della parte non lo conta. I passi funzionano su di esso come su qualsiasi corpo. I fori per reggipiani di Lapin sono un singolo cerchio estruso come corpo di taglio, poi ripetuto in serie lungo il fianco, sull’altro fianco e sulla fila posteriore.
 
 Per far sì che un inserto segua la propria cassa, apri il menu **⋯** di un parametro e attiva **Segue l’assemblaggio**. Dai al parametro la stessa chiave del parametro della cassa (W, D, H, T). Quando la parte posizionata si trova in un gruppo, prende quel valore dalla prima parte posizionata del gruppo che non segue nulla a sua volta. Un valore che digiti sulla parte posizionata prevale comunque.
 
-Funzionano anche i normali solidi Studio. Disegna un cilindro, raggruppalo con i pannelli che deve forare e spunta **Rendi corpo di taglio**.
+Funzionano anche i normali solidi Studio. Disegna un cilindro, raggruppalo con i pannelli che deve forare e spunta **Rendilo corpo di taglio**.
 
 ## In IFC
 

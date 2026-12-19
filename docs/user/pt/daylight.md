@@ -49,7 +49,7 @@ Um estudo é desenhado nas plantas do pavimento dos seus ambientes, no piso de c
 
 ![Horas de sol no solstício de inverno, na planta](shots/daylight-plan.webp)
 
-A tabela **Iluminação natural por ambiente** lista cada ambiente do último estudo executado (ou do estudo indicado na tabela): os mesmos valores da caixa de diálogo. **CSV** grava cada célula: o seu número, ambiente ou elemento, coordenadas, normal, valor e, com uma meta, se é aprovada.
+A tabela **Luz natural por divisão** lista cada ambiente do último estudo executado (ou do estudo indicado na tabela): os mesmos valores da caixa de diálogo. **CSV** grava cada célula: o seu número, ambiente ou elemento, coordenadas, normal, valor e, com uma meta, se é aprovada.
 
 ## Como é calculado
 

@@ -39,7 +39,7 @@ Tryb edycji działa jak w Blenderze: edytujesz model abstrakcyjny (schemat), a d
 
 **Dokładne odległości:** zaznaczony bok pokazuje swoje **wymiary tymczasowe** do najbliższej osi lub linii z każdej strony. Kliknij wartość i wpisz odległość: bok przesunie się dokładnie tam.
 
-**Parametry:** wpisz nową *Szerokość* lub *Głębokość*; Twoje zmiany podążą za nią. **Edytuj bryłę…** otwiera bryłę w **Edytorze części** Studio (jej szkic, więzy, kroki i parametry). Bryła przechowywana wewnątrz powłoki staje się najpierw częścią projektu (*Shell 1 body*), w jednym kroku cofania; *Zakończ część* wraca do powłoki, odczytanej ponownie z części.
+**Parametry:** wpisz nową *Szerokość* lub *Głębokość*; Twoje zmiany podążą za nią. **Edytuj bryłę…** otwiera bryłę w **Edytor części** Studio (jej szkic, więzy, kroki i parametry). Bryła przechowywana wewnątrz powłoki staje się najpierw częścią projektu (*Shell 1 body*), w jednym kroku cofania; *Zakończ część* wraca do powłoki, odczytanej ponownie z części.
 
 ![Bryła powłoki w Edytorze części: w pełni powiązany szkic i jej parametry](shots/shell-body-part.webp)
 
@@ -71,7 +71,7 @@ Kondygnacja pokazywana jest jako **pomieszczenia**: kolorowe obszary z nazwą, p
 
 ![Pomieszczenia nazwane i połączone: salon na dwóch obszarach, każde pomieszczenie z powierzchnią i celem, obszar jeszcze nienazwany zakreskowany, sprawdzone wymagania](shots/shell-rooms.webp)
 
-**Ściany między pomieszczeniami.** Kliknięcie linii między dwoma pomieszczeniami (albo pomieszczeniem i zewnętrzem) otwiera małe menu: **Ściana**, **Otwarte (brak ściany)**, **Przeszklona** (ściana osłonowa) i **Balustrada**. Przytrzymaj <kbd>Shift</kbd>, aby nadać wybór całej granicy między dwoma pomieszczeniami. *Ściana* to ściana, którą wylicza Lapin: ściana zewnętrzna na obrysie, konstrukcyjna na osi, działowa gdzie indziej; *Rodzaj ściany* w menu pozwala wybrać ją samodzielnie. Granica z własnym wyborem jest rysowana w swoim stylu z kropką pośrodku.
+**Ściany między pomieszczeniami.** Kliknięcie linii między dwoma pomieszczeniami (albo pomieszczeniem i zewnętrzem) otwiera małe menu: **Ściana**, **Otwarte (bez ściany)**, **Przeszklona** (ściana osłonowa) i **Balustrada**. Przytrzymaj <kbd>Shift</kbd>, aby nadać wybór całej granicy między dwoma pomieszczeniami. *Ściana* to ściana, którą wylicza Lapin: ściana zewnętrzna na obrysie, konstrukcyjna na osi, działowa gdzie indziej; *Rodzaj ściany* w menu pozwala wybrać ją samodzielnie. Granica z własnym wyborem jest rysowana w swoim stylu z kropką pośrodku.
 
 ![Menu granicy na pierwszym piętrze: fragment przeszklony, a z Shift cała granica między dwoma pomieszczeniami](shots/shell-roles.webp)
 
@@ -97,8 +97,8 @@ Gdy pomieszczenie ma komórki, budowanie rozmieszcza jego drzwi i okna według f
 
 Pod krokami, zawsze widoczne, **sprawdzenia** pokazują ✓ lub ✗ po każdej zmianie: wymagania wyrażone zdaniami (*Kuchnia obok Salonu*), docelową powierzchnię każdego pomieszczenia (netto, z tolerancją 10 %), schody w jednym miejscu na każdej kondygnacji, orientacyjne minima Lapin, gdy pomieszczenie ich nie osiąga, nienazwane jeszcze obszary kondygnacji oraz — na poddaszu — powierzchnie według wysokości w świetle.
 
-- **Dodaj wymaganie…** wybiera dwa pomieszczenia i ich relację: obok, otwarte na, oddzielone od, z drzwiami do, nad albo zwrócone w stronę świata. Znak × przy wymaganiu usuwa je. W sekcji **Zaawansowane** wymagania mają postać wierszy tekstowych [układu przestrzennego](space-layout.md#requirements) (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, szerokość, powierzchnia).
-- **Ulepsz** proponuje lepsze położenie dla linii narysowanych swobodnie i tych z odsunięciem, zbliżając je do powierzchni docelowych, szerokości i proporcji pomieszczeń (linie na osi, o wartości z notatnika oraz boki obrysu pozostają na miejscu). Linie, które by się przesunęły, są wymienione i narysowane przerywaną zieloną linią; *Akceptuj* je zatwierdza, *Odrzuć* je porzuca.
+- **Dodaj wymaganie…** wybiera dwa pomieszczenia i ich relację: obok, otwarte na, oddzielone od, z drzwiami do, nad albo zwrócone w stronę świata. Znak × przy wymaganiu usuwa je. W sekcji **Zaawansowane** wymagania mają postać wierszy tekstowych [układu przestrzennego](space-layout.md#wymagania) (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, szerokość, powierzchnia).
+- **Popraw** proponuje lepsze położenie dla linii narysowanych swobodnie i tych z odsunięciem, zbliżając je do powierzchni docelowych, szerokości i proporcji pomieszczeń (linie na osi, o wartości z notatnika oraz boki obrysu pozostają na miejscu). Linie, które by się przesunęły, są wymienione i narysowane przerywaną zieloną linią; *Akceptuj* je zatwierdza, *Odrzuć* je porzuca.
 
 ## Poddasza, dachy i podwójne wysokości
 

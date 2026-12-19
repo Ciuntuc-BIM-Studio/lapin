@@ -11,7 +11,7 @@ Con Lapin abierto, la otra vía es **Archivo → Archicad → Recibir…** y des
 ## Configuración inicial
 
 1. **Instale Tapir** en Archicad: descargue el complemento para su versión de Archicad desde la [página de versiones de Tapir](https://github.com/ENZYME-APD/tapir-archicad-automation/releases) (licencia MIT), colóquelo en la carpeta de complementos de Archicad y reinicie Archicad. El script necesita **Tapir 2.0 o posterior**; le avisará si es una versión anterior.
-2. **Cree un token de acceso** en el CDE: inicie sesión en el servidor, abra **Access tokens**, pulse **New token**, dele un nombre, el alcance **read+write** y una fecha de caducidad, y cópielo cuando se muestre (solo se muestra una vez).
+2. **Cree un token de acceso** en el CDE: inicie sesión en el servidor, abra **Tokens de acceso**, pulse **New token**, dele un nombre, el alcance **read+write** y una fecha de caducidad, y cópielo cuando se muestre (solo se muestra una vez).
 3. **Guarde el token en su entorno**, nunca en la línea de comandos, en un proyecto ni en un chat:
 
    ```sh

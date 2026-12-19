@@ -20,7 +20,7 @@ Med ett projekt öppet trycker du på **Tillbaka till** *(dess namn)*, den förs
 
 **Börja från** ger ett nytt projekt förberett för sitt ändamål: **Enplanshus** (grundläggning och bottenvåning), **Tvåplanshus** (samt en övervåning), **Flerbostadshus** (bottenvåning och fyra våningsplan), **Hall eller stomme** (en våning 6 m hög, i arbetsytan Konstruktion och armering), **Endast ritning** (en våning, i arbetsytan 2D-ritning) och **Börja från en IFC** (ett nytt projekt och sedan IFC-filen som ska importeras). Varje val väljer även sin arbetsyta; våningarna kan döpas om, läggas till eller tas bort senare som i vilket projekt som helst.
 
-**Ny från mall…** startar från en egen projektmall: de typer, material, enheter, stilar, våningar och ritblad som du ställt in en gång, utan några element. Dina mallar listas också under **Börja från**, och den som väljs i **Arkiv → Inställningar…** är den som **Nytt projekt** startar från. Se [Filer, versioner och återställning](files.md#project-templates).
+**Ny från mall…** startar från en egen projektmall: de typer, material, enheter, stilar, våningar och ritblad som du ställt in en gång, utan några element. Dina mallar listas också under **Börja från**, och den som väljs i **Arkiv → Inställningar…** är den som **Nytt projekt** startar från. Se [Filer, versioner och återställning](files.md#projektmallar).
 
 ![Startskärmen](shots/start-screen.webp)
 
@@ -50,7 +50,7 @@ Vill du ha mer plats för ritningen? **Vy → Gränssnitt…** väljer ett mer k
 
 ## Enheter
 
-Lapin arbetar i millimeter om du inte väljer annat. För att ändra enheterna, öppna **Hantera → Ritningsstandarder → Projekt → Enheter**, eller klicka på **Enheter** i statusraden längst ner i fönstret. Du kan välja millimeter, centimeter, meter, fot och tum eller tum. **Arearundning** på samma flik avrundar rumsareor till 0,1, 0,5 eller 1 m² ([Rum](rooms.md#area-rounding)).
+Lapin arbetar i millimeter om du inte väljer annat. För att ändra enheterna, öppna **Hantera → Ritningsstandarder → Projekt → Enheter**, eller klicka på **Enheter** i statusraden längst ner i fönstret. Du kan välja millimeter, centimeter, meter, fot och tum eller tum. **Arearundning** på samma flik avrundar rumsareor till 0,1, 0,5 eller 1 m² ([Rum](rooms.md#areaavrundning)).
 
 ![Ritningsstandarder, fliken Projekt: projektets enheter](shots/standards-project.webp)
 
@@ -65,7 +65,7 @@ I millimeter, centimeter och meter sparas och visas längder ner till en tiondel
 I fot och tum eller tum följer resten av projektet också med:
 
 - **Skalor** skrivs så som arkitekter och ingenjörer skriver dem i fot: **1/4" = 1'-0"** (vilket är 1:48), **1/8" = 1'-0"**, **3/16" = 1'-0"** och resten från 1/16" till 3", samt **1" = 10'-0"** till **1" = 100'-0"**. Vyns skalväljare erbjuder dessa, och det gör även nya vyer, utsnitt, ritningshuvuden (`{scale}`), vytexter på ritblad och skalstockar, som mäter i fot. En skala sparas som ett tal (1/4" = 1'-0" är 1:48), så ritbladet och PDF:en skriver ut exakt den skala du valde. En skala utanför dessa skrivs 1:n, och du kan alltid skriva in en i valfritt skrivsätt: `1/4"`, `1/4" = 1'-0"`, `1" = 20'` eller `1:50`. Dina egna **Standardskalor** kan blanda båda.
-- **Areor** visas i kvadratfot (ft²) och **volymer** i kubikfot (ft³): rumsstämplar, rumsförteckningen, mängdavtagningen, Mängder i egenskapspanelen, mätverktyget och areorna för ritade former. **Arearundning** avrundar då till 0,1, 0,5 eller 1 ft².
+- **Ytor** visas i kvadratfot (ft²) och **volymer** i kubikfot (ft³): rumsstämplar, rumsförteckningen, mängdavtagningen, Mängder i egenskapspanelen, mätverktyget och areorna för ritade former. **Arearundning** avrundar då till 0,1, 0,5 eller 1 ft².
 - **Areaenhet** och **Volymenhet**, på samma flik **Enheter**, åsidosätter detta när ditt kontor arbetar annorlunda: kvadratmeter i ett projekt i fot, eller **kubikyard (yd³)** för betong. Lämnade på **som längdenheten** följer de enheterna ovan.
 
 Modellen, mängderna och IFC-filen behåller meter, kvadratmeter och kubikmeter (IFC kräver SI), så inget konverteras två gånger. Ett metriskt projekt visar exakt det som det visade förut. Fält i förteckningar kan också visa en kolumn i ft, in, ft², yd², ac, ft³, yd³, gal eller lb.

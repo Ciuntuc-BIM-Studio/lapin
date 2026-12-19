@@ -88,8 +88,8 @@ Cada outra restrição tem um pequeno glifo perto do que ela prende: **H**, **V*
 Um selo na parte inferior da vista diz o que o solucionador encontrou, enquanto a vista tiver restrições ou uma ferramenta de restrição estiver ativa:
 
 - **N graus de liberdade**: o esboço ainda pode se mover ou mudar de N maneiras. As suas formas que ainda podem se mover ficam azuis, e os seus pontos livres têm um ponto azul.
-- **Totalmente restringido**: nada se move. As formas são desenhadas em tinta.
-- **Restrições conflitantes**: duas regras não podem valer ao mesmo tempo. As formas e os glifos envolvidos ficam vermelhos, e a última restrição que você tentou foi recusada com uma mensagem nomeando-os.
+- **Totalmente restrito**: nada se move. As formas são desenhadas em tinta.
+- **Restrições em conflito**: duas regras não podem valer ao mesmo tempo. As formas e os glifos envolvidos ficam vermelhos, e a última restrição que você tentou foi recusada com uma mensagem nomeando-os.
 - **Restrições redundantes**: uma regra que outra já torna verdadeira; o seu glifo fica âmbar. Ela não faz mal e pode ser excluída.
 
 ![O esboço após Horizontal e Vertical: restam quatro graus de liberdade, e as suas formas livres estão azuis](shots/sketch-constraints-free.webp)

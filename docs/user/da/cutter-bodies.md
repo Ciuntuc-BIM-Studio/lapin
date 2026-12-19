@@ -59,27 +59,27 @@ En indsats er en del med et skærelegeme, eller en del der følger et korpus. De
 1. Tryk i Biblioteket på **Placér** på **Flytbar hylde** (eller **Huller til hyldebærere**).
 2. Klik **inde i** skabets omrids på planen. Hylden overtager skabets placering, drejning og mål, bliver medlem af dets gruppe og borer sine huller. Et klik uden for ethvert skab placerer den for sig selv, og Lapin giver dig besked.
 
-Tilføj så mange hylder du vil: hver enkelt borer sine egne huller. For at flytte en hylde, der allerede er placeret, over i et andet skab skal du bruge **Indsæt i** i dens Egenskaber.
+Tilføj så mange hylder du vil: hver enkelt borer sine egne huller. For at flytte en hylde, der allerede er placeret, over i et andet skab skal du bruge **Sæt ind i** i dens Egenskaber.
 
 ## Sektionen Skærelegeme i Egenskaber
 
 Hvert Studio-legeme og hver placeret del har en sektion **Skærelegeme**:
 
-- **Gør til skærelegeme** / **Skærer sin samling**: hele objektet bliver et skærelegeme eller holder op med at være det. En del, hvis legemer er skærelegemer, siger *Delens skærelegemer skærer dens samling*.
+- **Gør det til skærelegeme** / **Skærer sin samling**: hele objektet bliver et skærelegeme eller holder op med at være det. En del, hvis legemer er skærelegemer, siger *Delens skærelegemer skærer dens samling*.
 - **Samling**: den gruppe, det skærer i, og hvor mange dele gruppen har.
 - **Skærer**: hvad det skærer nu. **Skåret af**: på en skåret del, dens skærelegemer, hver med en knap til at markere det.
 - **Kun**: de dele i samlingen, som det må skære. Uden noget afkrydset skærer det alt, hvad det når.
-- **Legemer benævnt**: et ord, som de legemer, det skærer, skal have i deres navn, deres dels navn, deres materiales navn eller deres klasse. Lapins huller til hyldebærere skærer kun de legemer, der hedder *side*.
+- **Legemer ved navn**: et ord, som de legemer, det skærer, skal have i deres navn, deres dels navn, deres materiales navn eller deres klasse. Lapins huller til hyldebærere skærer kun de legemer, der hedder *side*.
 - **Følger**: de værdier, en indsats tager fra sit korpus.
-- **Indsæt i**: de korpusser, denne indsats kan gå ind i.
+- **Sæt ind i**: de korpusser, denne indsats kan gå ind i.
 
 ## Dine egne skærelegemer
 
-I **Delredigeringen** kan ethvert legeme være et skærelegeme. Vælg **Operation: Skærelegeme (skærer samlingen)**, når du ekstruderer, drejer, sweeper eller lofter det. Browseren markerer det som *Skærelegeme*, og delens eget volumen tæller det ikke med. Trin virker på det som på ethvert legeme. Lapins huller til hyldebærere er en enkelt cirkel ekstruderet som et skærelegeme og derefter gentaget i række op ad siden, over på den anden side og til den bageste række.
+I **Deleditor** kan ethvert legeme være et skærelegeme. Vælg **Operation: Skærelegeme (skærer samlingen)**, når du ekstruderer, drejer, sweeper eller lofter det. Browseren markerer det som *Skærelegeme*, og delens eget volumen tæller det ikke med. Trin virker på det som på ethvert legeme. Lapins huller til hyldebærere er en enkelt cirkel ekstruderet som et skærelegeme og derefter gentaget i række op ad siden, over på den anden side og til den bageste række.
 
 For at få en indsats til at følge sit korpus skal du åbne en parameters **⋯**-menu og slå **Følger samlingen** til. Giv parameteren samme nøgle som korpussets parameter (W, D, H, T). Når den placerede del står i en gruppe, henter den værdien fra den første placerede del i gruppen, som ikke selv følger noget. En værdi, du skriver direkte på den placerede del, vinder stadig.
 
-Almindelige Studio-legemer virker også. Tegn en cylinder, gruppér den med de plader, den skal bore i, og sæt flueben ved **Gør til skærelegeme**.
+Almindelige Studio-legemer virker også. Tegn en cylinder, gruppér den med de plader, den skal bore i, og sæt flueben ved **Gør det til skærelegeme**.
 
 ## I IFC
 

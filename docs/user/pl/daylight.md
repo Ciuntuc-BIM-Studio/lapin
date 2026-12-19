@@ -12,7 +12,7 @@ Podane wartości są **orientacyjnymi wartościami projektowymi**, przydatnymi d
 
 ## Tworzenie analizy
 
-Wybierz ustawienie wstępne w **Nowa analiza…**; każde z nich wypełnia to, co ma być liczone, dzień oraz wartość docelową — wszystko możesz później zmienić:
+Wybierz ustawienie wstępne w **Nowe badanie…**; każde z nich wypełnia to, co ma być liczone, dzień oraz wartość docelową — wszystko możesz później zmienić:
 
 - **Rozporządzenie MS 119/2014, art. 3**: co najmniej 1½ godziny słońca w pomieszczeniach mieszkalnych w dniu przesilenia zimowego;
 - **SR EN 17037, nasłonecznienie (minimum)**: 1,5 godziny w wybranym dniu między 1 lutego a 21 marca;
@@ -27,7 +27,7 @@ Następnie wybierz:
 - **Pomieszczenia**: wszystkie pomieszczenia w projekcie, wszystkie pomieszczenia danej kondygnacji albo wybrane pomieszczenia. **Powierzchnie z → Użyj zaznaczenia** dodaje powierzchnie zaznaczonych elementów (skierowane w górę lub na boki; powierzchnie skierowane w dół są pomijane).
 - **Dzień** oraz **Godziny** (dla godzin nasłonecznienia i natężenia oświetlenia), z krokiem co 5, 10 lub 15 minut; każda próbka przypada na środek swojego kroku. Godziny nasłonecznienia mogą także obejmować zakres dni (**do**, **co** n dni): każda komórka pokazuje wtedy średnią liczbę godzin dziennie.
 - **Siatka**: 100, 250, 500 lub 1000 mm. Siatka zaczyna się w początku układu projektu, dzięki czemu siatki sąsiednich pomieszczeń pokrywają się ze sobą. Analiza mieści najwyżej 80 000 komórek.
-- **Szkło blokuje słońce** (godziny nasłonecznienia): domyślnie wyłączone, aby słońce docierało do pomieszczenia przez okna.
+- **Szkło zasłania słońce** (godziny nasłonecznienia): domyślnie wyłączone, aby słońce docierało do pomieszczenia przez okna.
 - **Promienie** na komórkę (128, 256 lub 512) oraz **Współczynniki odbicia** pomieszczenia (domyślnie sufit 0,7, ściany 0,5, podłoga 0,2) dla współczynnika światła dziennego i natężenia oświetlenia.
 - **Wartość docelowa**: komórka spełnia warunek, gdy osiąga zadaną wartość (komórka natężenia oświetlenia — przez wskazany przez Ciebie ułamek godzin dziennych); pomieszczenie spełnia warunek, gdy spełnia go wskazany przez Ciebie udział jego powierzchni (0: dowolne miejsce w pomieszczeniu).
 
@@ -57,4 +57,4 @@ Zestawienie **Światło dzienne według pomieszczeń** wymienia każde pomieszcz
 - **Współczynnik światła dziennego**: promienie komórki rozchodzą się po jej półkuli nieba (ważone cosinusem) przy standardowym zachmurzonym niebie CIE, którego luminancja rośnie od horyzontu ku zenitowi zgodnie ze wzorem (1 + 2 sin α) / 3. Promień docierający do nieba dodaje jasność swojego fragmentu; promień trafiający w grunt poniżej horyzontu dodaje światło odbite od gruntu (współczynnik odbicia 0,2); promień napotykający powierzchnię zewnętrzną dodaje jej światło (współczynnik odbicia 0,2). Szkło na drodze mnoży wartość przez swoją przepuszczalność światła widzialnego. Promienie kończące się wewnątrz własnego pomieszczenia komórki są ujęte w **składowej odbitej wewnętrznie** obliczanej dla całego pomieszczenia według wzoru split-flux BRE: IRC = τ W / (A (1 − R)) × (39 Rfw + 5 Rcw), gdzie W to powierzchnia przeszkleń, A to wszystkie powierzchnie pomieszczenia, R ich średni współczynnik odbicia, Rfw współczynnik odbicia podłogi i dolnej połowy ścian, Rcw sufitu i górnej połowy ścian, a τ przepuszczalność przeszklenia.
 - **Natężenie oświetlenia**: te same promienie przy bezchmurnym niebie CIE dla każdej próbki czasu, przeskalowane do światła rozproszonego bezchmurnego nieba, powiększone o bezpośrednie światło słoneczne przez szkło oraz światło słoneczne odbite od podłogi pomieszczenia (według tej samej reguły split-flux). Wartość komórki jest jej średnią z godzin dziennych.
 
-**Przepuszczalność światła widzialnego** materiału to parametr własny jego szkła: w **Materiałach** wpisz **Przepuszczalność światła (VLT)** na podstawie danych producenta. Bez niej Lapin przyjmuje wartość z wyglądu materiału (szkło bezbarwne: 0,70).
+**Przepuszczalność światła widzialnego** materiału to parametr własny jego szkła: w **Materiałach** wpisz **Współczynnik przepuszczania światła (VLT)** na podstawie danych producenta. Bez niej Lapin przyjmuje wartość z wyglądu materiału (szkło bezbarwne: 0,70).

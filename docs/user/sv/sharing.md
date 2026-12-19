@@ -53,7 +53,7 @@ De andra öppnar Lapin på en dator i samma nätverk: **Arkiv → Samarbeta → 
 - Allt annat är som via reläet: redigerare och betraktare, var och en ångrar sina egna redigeringar, en gäst kan inte nå värdens filer, och paketen är **totalsträckskrypterade** med inbjudans nyckel. Det är därför de färdas som de är över det lokala nätverket: den som lyssnar på nätverket kan inte läsa någonting.
 - Lapin öppnar porten bara medan du delar, och stänger den när du trycker på **Sluta dela**.
 - **macOS** frågar första gången om Lapin (dess motor, *Lapin.Host*) får ta emot inkommande anslutningar: tryck på **Tillåt**. Det kan också fråga om Lapin får hitta enheter i ditt lokala nätverk: tillåt det också (även på gästernas datorer). Ångrat dig: Systeminställningar → Nätverk → Brandvägg → Alternativ, samt Systeminställningar → Integritet och säkerhet → Lokalt nätverk.
-- **Windows** frågar samma sak via Windows Defender-brandväggen: bocka för **Privata nätverk** och tryck på **Tillåt åtkomst**. Om ingen kan ansluta, kontrollera att nätverket är inställt som privat, inte offentligt.
+- **Fönster** frågar samma sak via Windows Defender-brandväggen: bocka för **Privata nätverk** och tryck på **Tillåt åtkomst**. Om ingen kan ansluta, kontrollera att nätverket är inställt som privat, inte offentligt.
 - Gäster ansluter från Lapins skrivbordsapp. En webbläsare på Lapins webbplats kan inte nå en adress på ett lokalt nätverk (en säker sida får inte öppna en okrypterad anslutning), så en webbläsargäst behöver ett relä.
 
 ## Mellan kontor
@@ -61,8 +61,8 @@ De andra öppnar Lapin på en dator i samma nätverk: **Arkiv → Samarbeta → 
 Över internet möts värden och gästerna vid ett relä.
 
 - **Lapins relä** är standard: inget att ställa in.
-- **Eget relä**: ett kontor kan köra Lapins reläprogram (*Lapin.Relay*, i Lapins källkod) på en egen server som båda kontoren når, bakom HTTPS, och ange dess adress i **Arkiv → Inställningar… → Delning → Eget relä** (till exempel `wss://relay.firm.ro/relay`). Varje Dela session… via ett relä går då genom det; gästerna behöver inte ställa in något, inbjudan anger det. Lämna fältet tomt för att återgå till Lapins. (Miljövariabeln `LAPIN_RELAY` används, om den är satt, bara när fältet är tomt.)
-- När reläet inte kan nås anger Dela session… det och erbjuder **På det här lokala nätverket** och **Eget relä…**.
+- **Ditt eget relä**: ett kontor kan köra Lapins reläprogram (*Lapin.Relay*, i Lapins källkod) på en egen server som båda kontoren når, bakom HTTPS, och ange dess adress i **Arkiv → Inställningar… → Delning → Eget relä** (till exempel `wss://relay.firm.ro/relay`). Varje Dela session… via ett relä går då genom det; gästerna behöver inte ställa in något, inbjudan anger det. Lämna fältet tomt för att återgå till Lapins. (Miljövariabeln `LAPIN_RELAY` används, om den är satt, bara när fältet är tomt.)
+- När reläet inte kan nås anger Dela session… det och erbjuder **På det här lokala nätverket** och **Ditt eget relä…**.
 
 ![Inställningar → Bibliotek och delning](shots/prefs-sharing.webp)
 

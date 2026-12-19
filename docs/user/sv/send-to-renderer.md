@@ -7,10 +7,10 @@ summary: Håll en Twinmotion- eller D5 Render-scen i takt med modellen: Lapin sk
 **Arkiv → Exportera → Skicka till renderare…** skriver modellen till en enda fil som ett renderingsprogram läser, och håller den filen uppdaterad. Varje gång du sparar projektet skriver Lapin filen igen på samma plats under samma namn. I renderingsprogrammet trycker du på en knapp för att läsa in den på nytt, så stannar det du har ställt in där (material, växter, människor, belysning) kvar.
 
 - **Twinmotion** läser en GLB-fil. Det fungerar med Lapin som det är.
-- **D5 Render** läser en FBX-fil, som Lapin skriver genom det kostnadsfria **FBX-tillägget**. Utan det är D5 gråmarkerat i dialogrutan; **Installera från butik** öppnar tillägget i Arkiv → Tillägg…, och sedan skickar du till D5 igen.
-- **Annat (GLB)** skriver samma GLB för alla andra program som läser in en fil på nytt (Blender, en webbvisare).
+- **D5 Render** läser en FBX-fil, som Lapin skriver genom det kostnadsfria **FBX-tillägget**. Utan det är D5 gråmarkerat i dialogrutan; **Installera från butiken** öppnar tillägget i Arkiv → Tillägg…, och sedan skickar du till D5 igen.
+- **Annan (GLB)** skriver samma GLB för alla andra program som läser in en fil på nytt (Blender, en webbvisare).
 
-Skicka till renderare fungerar endast i skrivbordsappen: webbläsaren har ingen fil den kan hålla uppdaterad. I webbläsaren använder du **Exportera 3D…** i stället (se [Import och export](import-export.md#3d-models)).
+Skicka till renderare fungerar endast i skrivbordsappen: webbläsaren har ingen fil den kan hålla uppdaterad. I webbläsaren använder du **Exportera 3D…** i stället (se [Import och export](import-export.md#3d-modeller)).
 
 ![Skicka till renderare, med Twinmotion valt](shots/send-to-renderer.webp)
 
@@ -19,11 +19,11 @@ Skicka till renderare fungerar endast i skrivbordsappen: webbläsaren har ingen 
 1. Spara projektet en gång, så att filen har en mapp att läggas i. Som standard hamnar den bredvid projektet, som *House.render.glb* för *House.lapin*; **Välj…** lägger den någon annanstans.
 2. Välj **Renderare**.
 3. Välj **Vy**: **hela modellen**, eller en sparad 3D-vy, vilket skickar det som den vyn visar. Med faser väljer du **Fas** för att skicka byggnaden så som den står vid fasens slut. **Origo** är projektets baspunkt om du inte väljer annat, så att modellen stannar på plats i renderingsprogrammet när mätpunkten (survey point) flyttas.
-4. **Inkludera**: **modellens ljus** (panelljus blir spotlights, och dialogrutan anger det), **vykamerorna** (en per sparad 3D-vy, namngiven efter den) samt **solen**, vid den dag och det klockslag som den främsta 3D-vyn har (**Vy → Sol och skuggor**).
+4. **Ta med**: **modellens ljus** (panelljus blir spotlights, och dialogrutan anger det), **vykamerorna** (en per sparad 3D-vy, namngiven efter den) samt **solen**, vid den dag och det klockslag som den främsta 3D-vyn har (**Vy → Sol och skuggor**).
 5. **Växter**: **Lapins realistiska växter** (standard) eller **Enkla kroppar (att ersätta i renderaren)**; se [Den realistiska modellen](#the-realistic-model) nedan.
 6. Lämna **Håll uppdaterad (skriv om vid sparning)** ikryssad och klicka på **Skicka**.
 
-Första gången importerar du filen i renderingsprogrammet så som du importerar vilken modell som helst. Därefter, varje gång du sparar i Lapin, trycker du på **Reimport** i Twinmotion eller **Reload** i D5. Lapin ber aldrig renderingsprogrammet att läsa in filen av sig självt: ingetdera programmet låter ett annat program göra det utan ett eget insticksprogram.
+Första gången importerar du filen i renderingsprogrammet så som du importerar vilken modell som helst. Därefter, varje gång du sparar i Lapin, trycker du på **Reimport** i Twinmotion eller **Läs in igen** i D5. Lapin ber aldrig renderingsprogrammet att läsa in filen av sig självt: ingetdera programmet låter ett annat program göra det utan ett eget insticksprogram.
 
 Att skicka till en renderare som redan har en länk redigerar den länken: filen stannar där den är, och **Uppdatera och skriv** skriver den genast igen med de nya alternativen. För att skicka en andra kopia någon annanstans klickar du på **Ny länk…** bredvid filen.
 
@@ -47,7 +47,7 @@ Twinmotion och D5 känner igen det du ställt in genom objektets namn, materiale
 
 - **Objekten behåller sina namn.** Varje element namnges efter sitt namn och GlobalId första gången det skrivs, och behåller det namnet även om du byter namn på det i Lapin.
 - **Materialen behåller sina namn.** Ett material behåller det namn det hade första gången filen skrevs, även när du byter namn på det i Lapin, så att renderingsprogrammet inte förlorar det du ställt in på det. Ett nytt material kommer in under sitt eget namn. För att ändå ge filen de nya namnen väljer du **Byt namn på material i renderaren…** på länkens status (nedan): renderingsprogrammet ser då varje omdöpt material som ett nytt, utan det du ställt in på det där. Ångra tar tillbaka namnbytet.
-- **Trädet förblir likadant**: projektet, byggnaden, en grupp per våningsplan, elementen. Ett element som flyttas till ett annat våningsplan byter plats i trädet, och Twinmotion återställer det du ändrat på det objektet. Efter en sådan skrivning visar länkens status en varning, med elementen namngivna i verktygstipset. Om du ofta flyttar element mellan våningsplan bockar du för **Platt (inga våningsplan)**: varje element ligger då rakt under byggnaden, och en flytt mellan våningsplan ändrar ingenting i trädet.
+- **Trädet förblir likadant**: projektet, byggnaden, en grupp per våningsplan, elementen. Ett element som flyttas till ett annat våningsplan byter plats i trädet, och Twinmotion återställer det du ändrat på det objektet. Efter en sådan skrivning visar länkens status en varning, med elementen namngivna i verktygstipset. Om du ofta flyttar element mellan våningsplan bockar du för **Platt (utan våningar)**: varje element ligger då rakt under byggnaden, och en flytt mellan våningsplan ändrar ingenting i trädet.
 
 Materialen lämnar Lapin kompletta (färg, texturer, strävhet, metalliskhet, glas), så ett material som renderingsprogrammet återställer ser ändå rätt ut.
 

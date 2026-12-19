@@ -6,7 +6,7 @@ summary: Envie o modelo aberto no Archicad para o seu projeto no CDE como um doc
 
 Se o seu escritório projeta no Archicad e mantém os seus documentos em um servidor CDE (Atrium Server, como cde.lapinbim.com), um pequeno script pode salvar o modelo aberto como um arquivo IFC e adicioná-lo a um projeto como um **documento de referência do tipo Modelo**, direto do terminal, com o Lapin fechado. O script é `scripts/archicad-to-atrium.mjs` no repositório do Lapin. Ele precisa apenas do Node 22 e nada mais (nenhum pacote adicional).
 
-Com o Lapin aberto, o outro caminho é **Arquivo → Archicad → Receber…**, depois **Salvar no servidor**; esta página trata do caso em que você quer apenas colocar o arquivo no CDE.
+Com o Lapin aberto, o outro caminho é **Arquivo → Archicad → Receber…**, depois **Guardar no servidor**; esta página trata do caso em que você quer apenas colocar o arquivo no CDE.
 
 ## Configuração inicial (uma vez)
 

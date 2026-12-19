@@ -8,16 +8,16 @@ summary: Stålstänger med konfigurerbara ändar — förlängda eller indragna,
 
 ![Fliken Stål](shots/ribbon-steel.webp)
 
-- **Ramhall…**: en hel stålhall utifrån några få mått i hallkonfiguratorn (nedan).
+- **Portalramshall…**: en hel stålhall utifrån några få mått i hallkonfiguratorn (nedan).
 - **Pelare**: en pelare i stommen, placerad med ett klick på våningsplanet, av en stålprofil: en **HEB 200** som standard, ur den inbyggda EN-katalogen (dess pelartyp skapas första gången och återanvänds). Ändra profilen i Egenskaper eller i **Konstruktion → Konstruktionstyper**; Konstruktionsflikens eget Pelare-verktyg placerar projektets aktuella pelartyp som tidigare.
 - **Stång** (SM): en stålstång mellan två punkter, på våningsplanets ovansida med profilens ovansida längs axeln, som en balk. Typen väljs i Egenskaper före första klicket, eller från fliken **Bibliotek**, där varje ståltyp ritas med sitt tvärsnitt.
 - **Fackverksbalk**: en lätt fackverksbalk mellan två punkter, av en fackverksbalkstyp (nedan).
-- **Omvandla till stång**: de markerade ritade konturerna görs till stänger (nedan).
-- **Gera** och **Passa in**: två stänger förenade i sina ändar (nedan).
+- **Konvertera till stång**: de markerade ritade konturerna görs till stänger (nedan).
+- **Gering** och **Anpassa**: två stänger förenade i sina ändar (nedan).
 - **Ståltyper**: projektets stångtyper, samt nya typer.
-- **Hitta förband**, **Förankringsplan**, **Ramsektion**, **Stålstänger** och **Ståldelar**: förband, ritningar och förteckningar (nedan).
+- **Hitta anslutningar**, **Ankarplan**, **Stomelevation**, **Stålstänger** och **Ståldelar**: förband, ritningar och förteckningar (nedan).
 
-En stång är en IfcMember: dess axel kan löpa fritt i rummet (ett stag, en takbalk, en stolpe), dess tvärsnitt hämtas från dess typ, den kan vridas kring sin axel (**Vridning**) och axeln kan gå genom tvärsnittets centrum, ovankant eller underkant (**Insättningspunkt**). Stommens balkar och pelare av stålprofil tar samma ändar.
+En stång är en IfcMember: dess axel kan löpa fritt i rummet (ett stag, en takbalk, en stolpe), dess tvärsnitt hämtas från dess typ, den kan vridas kring sin axel (**Vridning**) och axeln kan gå genom tvärsnittets centrum, ovankant eller underkant (**Placeringspunkt**). Stommens balkar och pelare av stålprofil tar samma ändar.
 
 ## Ändar
 
@@ -26,10 +26,10 @@ Markera en stång, eller en rak balk eller pelare av en stålprofil: avsnittet *
 ![En stångs ändar i Egenskaper](shots/steel-ends.webp)
 
 - **Förlängning**: hur långt änden når förbi sin punkt; negativt värde drar in den (ett montagemellanrum).
-- **Kapning**: **Vinkelrätt mot axeln**; **Med plan**, vriden från rät vinkel **I plan** (kring tvärsnittets uppåtriktning) och **I elevation** (kring dess sida), i grader; **Gera** med en annan stång, i det plan som halverar vinkeln mellan dem; **Passa in mot stång**, mot sidan av den andra stången den möter (en pelares fläns, eller dess livsida när pelaren är vriden).
-- **Urtag**: flänsarna urtagna vid **Ovankant** och/eller **Underkant**, med **Urtagslängd** inåt från änden och **Urtagsdjup** från tvärsnittets kant, som när en balk ansluter mot en huvudbalk.
+- **Snitt**: **Vinkelrätt mot axeln**; **Med ett plan**, vriden från rät vinkel **I plan** (kring tvärsnittets uppåtriktning) och **I fasad** (kring dess sida), i grader; **Gering** med en annan stång, i det plan som halverar vinkeln mellan dem; **Anpassa till en stång**, mot sidan av den andra stången den möter (en pelares fläns, eller dess livsida när pelaren är vriden).
+- **Urtag**: flänsarna urtagna vid **Överkant** och/eller **Underkant**, med **Urtagslängd** inåt från änden och **Urtagsdjup** från tvärsnittets kant, som när en balk ansluter mot en huvudbalk.
 
-En gering och en inpassning namnger den andra stången: flytta den så följer änden med; radera den så blir änden rät igen och talar om det. **Gera** på fliken gerar de två markerade stängerna i hörnet där de möts; **Passa in** passar in den först markerade mot den andra.
+En gering och en inpassning namnger den andra stången: flytta den så följer änden med; radera den så blir änden rät igen och talar om det. **Gering** på fliken gerar de två markerade stängerna i hörnet där de möts; **Anpassa** passar in den först markerade mot den andra.
 
 ## Avsmalnande stänger
 
@@ -45,7 +45,7 @@ Vad som ännu inte är exakt:
 
 ## Från en skiss till en stång
 
-Rita stångens kontur som en sluten polylinje eller en rektangel (**Rita**) och välj sedan **Stål → Omvandla till stång** med en eller flera konturer markerade. Det öppnar **Rita → Omvandla till…** på *Stålstänger från konturer* ([Omvandla ritning till element](drafting.md#converting-drafting-to-elements)), som visar vad varje kontur skapar, eller varför den inte är ett band, innan du trycker på **Omvandla**; där kan du också välja en stångtyp att prova först, eller behålla ritningen. I ett enda steg läses varje kontur av och ersätts av en stång:
+Rita stångens kontur som en sluten polylinje eller en rektangel (**Rita**) och välj sedan **Stål → Omvandla till stång** med en eller flera konturer markerade. Det öppnar **Rita → Omvandla till…** på *Stålstänger från konturer* ([Omvandla ritning till element](drafting.md#konvertera-ritningsobjekt-till-element)), som visar vad varje kontur skapar, eller varför den inte är ett band, innan du trycker på **Konvertera**; där kan du också välja en stångtyp att prova först, eller behålla ritningen. I ett enda steg läses varje kontur av och ersätts av en stång:
 
 ![Två konturer skissade i planen](shots/steel-sketch.webp)
 
@@ -74,9 +74,9 @@ Hålprofiler är ihåliga inuti, i 3D-vyn, sektionerna och mängderna. De kallfo
 
 ![Hallkonfiguratorn](shots/steel-hall.webp)
 
-- **Stilar**: katalogens typhallar (**Hall 20 m**, **Hall 30 m**, ett pulpettak **Skärmtak 10 m**) och projektets egna. En vald stil fyller i alla fält; varje fält kan sedan ändras. **Spara som stil…** sparar hallen så som den är inställd som en stil i projektet; **Uppdatera stil** sparar om den till sin stil, och varje hall av den stilen följer efter.
-- **Ram**: **Spännvidden** (pelaraxel till pelaraxel), **Facken**, från ram till ram, i projektets enhet (lika långa som `5 × 6000`, eller varje fack listat: `6000, 6000, 7500`; en längd kan bära sin egen enhet, `6m`, och ett tal utan enhet under en meter läses som meter, så `5 × 6` betyder fortfarande fem 6 m-fack), hallens **Längd** (skriven behåller den antalet fack och gör dem lika), **Takfotshöjden** (takbalkarnas ovankant över pelarens utsida), **Tak** (sadeltak eller pulpettak) och dess **Lutning**, **Pelarnas** och **Takbalkarnas** profiler. För avsmalnande ramar gör **Pelarhöjd vid fot** rampelarna lägre vid foten än vad deras profil är upptill, med den yttre flänsen lodrät, så att väggreglarna håller linjen. **Takbalkshöjd vid nock** (på ett pulpettak, **vid höga änden**) får takbalkarna att smalna av från profilens höjd vid takfoten, med övre flänsen rak under takåsarna. Lämnas de tomma behåller pelare och takbalkar sin profil längs hela längden; gavelstolparna och gavelbalkarna smalnar aldrig av ([Avsmalnande stänger](#tapered-members)).
-- **Vouter**: **Vout vid takfot** och **Vout vid nock**, var och en med sin **Längd** längs takbalken från pelarens yta (eller nocken) och sitt **Djup** under takbalken där, samt hur den **Tillverkas**: **kapad ur takbalkens profil** (en I-profil snedkapad längs livet, där ena halvan svetsas under takbalken: takbalkens eget liv och fläns) eller **svetsad av plåtar** (en **Livplåt** och en **Flänsplåt** med sin egen tjocklek, och flänsens bredd).
+- **Stilar**: katalogens typhallar (**Hall 20 m**, **Hall 30 m**, ett pulpettak **Pulpettak 10 m**) och projektets egna. En vald stil fyller i alla fält; varje fält kan sedan ändras. **Spara som stil…** sparar hallen så som den är inställd som en stil i projektet; **Uppdatera stil** sparar om den till sin stil, och varje hall av den stilen följer efter.
+- **Ram**: **Spännvidd** (pelaraxel till pelaraxel), **Fack**, från ram till ram, i projektets enhet (lika långa som `5 × 6000`, eller varje fack listat: `6000, 6000, 7500`; en längd kan bära sin egen enhet, `6m`, och ett tal utan enhet under en meter läses som meter, så `5 × 6` betyder fortfarande fem 6 m-fack), hallens **Längd** (skriven behåller den antalet fack och gör dem lika), **Takfotshöjd** (takbalkarnas ovankant över pelarens utsida), **Tak** (sadeltak eller pulpettak) och dess **Lutning**, **Pelare** och **Sparrar** profiler. För avsmalnande ramar gör **Pelarhöjd vid fot** rampelarna lägre vid foten än vad deras profil är upptill, med den yttre flänsen lodrät, så att väggreglarna håller linjen. **Takbalkshöjd vid nock** (på ett pulpettak, **vid höga änden**) får takbalkarna att smalna av från profilens höjd vid takfoten, med övre flänsen rak under takåsarna. Lämnas de tomma behåller pelare och takbalkar sin profil längs hela längden; gavelstolparna och gavelbalkarna smalnar aldrig av ([Avsmalnande stänger](#tapered-members)).
+- **Voter**: **Voter vid takfoten** och **Vot vid nocken**, var och en med sin **Längd** längs takbalken från pelarens yta (eller nocken) och sitt **Djup** under takbalken där, samt hur den **Gjord**: **kapad ur takbalkens profil** (en I-profil snedkapad längs livet, där ena halvan svetsas under takbalken: takbalkens eget liv och fläns) eller **svetsad av plåtar** (en **Livplåt** och en **Flänsplåt** med sin egen tjocklek, och flänsens bredd).
 
 ![Vouter svetsade av plåtar](shots/steel-hall-haunches.webp)
 
@@ -84,31 +84,31 @@ Hålprofiler är ihåliga inuti, i 3D-vyn, sektionerna och mängderna. De kallfo
 
 ![De avsmalnande ramarna i 3D](shots/steel-taper-3d.webp)
 
-- **Gavlar**: **gavelstolpar under en enkel takbalk** (hörnstolpar och stolpar på **Stolpavståndet**, med sin styva axel tvärs gavelväggen, under en lättare takbalk som löper ut till väggarnas ytterlinje, med stolparna inpassade mot dess undersida), eller **en vanlig ram** i vardera änden.
+- **Gavlar**: **gavelstolpar under en enkel takbalk** (hörnstolpar och stolpar på **Stolpavstånd**, med sin styva axel tvärs gavelväggen, under en lättare takbalk som löper ut till väggarnas ytterlinje, med stolparna inpassade mot dess undersida), eller **en vanlig ram** i vardera änden.
 
 ![En gavel med stolpar](shots/steel-hall-gable.webp)
 
-- **Sekundärstål**: takåsar, väggreglar, vindstag, takfotsbalk och trycksträvor (nedan).
+- **Sekundärt stål**: takåsar, väggreglar, vindstag, takfotsbalk och trycksträvor (nedan).
 - **Placering**: var axel A och axel 1 korsas, samt spännviddens riktning i plan (**Vridning**); förhandsvisningen visar hallens axelnät uppifrån.
 
 **Skapa hall** skapar den i ett enda steg, som ett ångrasteg tar tillbaka: ett eget **axelnät** (axlarna 1, 2… vid ramarna, A och B vid pelarna), och vid varje ram två **pelare** (stommens pelare av stålprofil, med livet i ramens plan och ovankanten kapad längs takets lutning) samt två **takbalkar** gerade vid nocken (en, från den låga pelaren till den höga, på ett pulpettak): stålstänger inpassade mot pelarnas ytor, med sina vouter. Hallen står på det aktuella våningsplanet; takfoten och nocken är höjder på dess ramar, inte nya våningsplan. Sammanställningen anger ramarna, höjderna och stålet per sort: pelare, takbalkar, vouter, gavelstolpar, totalt och per m² golvyta.
 
 ![Hallen i 3D](shots/steel-hall-3d.webp)
 
-Hallen förblir redigerbar. Markera en av dess stänger: dess avsnitt **Stål** visar dess hall och **Redigera hall…**, som öppnar konfiguratorn på den; **Verkställ** bygger om hallen över samma stänger, som behåller sin identitet (en stång som inte längre behövs tas bort, en ny läggs till). En takbalks vouter listas också där, var och en ändrad för sig (dess typ, längd, djup, plåtar): en vout som ställts in så förblir som den är när hallen byggs om; **×** tar bort den.
+Hallen förblir redigerbar. Markera en av dess stänger: dess avsnitt **Stål** visar dess hall och **Redigera hall…**, som öppnar konfiguratorn på den; **Tillämpa** bygger om hallen över samma stänger, som behåller sin identitet (en stång som inte längre behövs tas bort, en ny läggs till). En takbalks vouter listas också där, var och en ändrad för sig (dess typ, längd, djup, plåtar): en vout som ställts in så förblir som den är när hallen byggs om; **×** tar bort den.
 
 ![En takbalks vouter i Egenskaper](shots/steel-hall-props.webp)
 
 ## Förband
 
-En halls ramar kommer med sina **förband** (Stål → Ramhall…, fliken **Knutar**): en **pelarfot** under varje pelare och gavelstolpe, ett **takfotsförband** där varje takbalk möter sin pelare, ett **nockförband** där två takbalkar möts, och en livplåt under takbalken över varje gavelstolpe. Varje förband är ett eget element som känner till stängerna det förenar; dess plåtar, bultar och förankringsbultar skapas utifrån dess parametrar och stängerna så som de ser ut, så att de följer med när hallen ändras.
+En halls ramar kommer med sina **förband** (Stål → Ramhall…, fliken **Noder**): en **pelarfot** under varje pelare och gavelstolpe, ett **takfotsförband** där varje takbalk möter sin pelare, ett **nockförband** där två takbalkar möts, och en livplåt under takbalken över varje gavelstolpe. Varje förband är ett eget element som känner till stängerna det förenar; dess plåtar, bultar och förankringsbultar skapas utifrån dess parametrar och stängerna så som de ser ut, så att de följer med när hallen ändras.
 
 ![Fliken Knutar](shots/steel-nodes-hall.webp)
 
-- **Förband**: på eller av för hela hallen.
-- **Pelarfötter**: **ledad** (en fotplåt, två förankringsbultar på vardera sidan om livet eller fyra innanför flänsarna) eller **fast inspänd** (en längre, tjockare plåt, fyra till åtta förankringsbultar utanför flänsarna, livavstyvningar i livets plan). **Förankringsbultarna** är **raka**, **bockade (krok)** eller **med ankarbricka** vid foten; **Antal förankringsbultar** och **Förankringslängd** (under betongens ovankant) väljs efter profilen om de lämnas tomma. När en grundplatta i stommen står under pelaren går förankringsbultarna ner i den (och stannar 50 mm över dess underkant); annars går de sin längd ner under undergjutningen.
-- **Takfotsförband**: en förlängd ändplåt på takbalken bultad mot pelarens fläns: dess **Plåttjocklek**, **Bultdiameter** och **Bultkvalitet**, hur långt den sticker upp **Ovanför takbalken** (en skruvrads placering där), samt **Pelaravstyvningar** i linje med takbalkens övre fläns och dess vouts fläns.
-- **Nockförband**: de två takbalkarnas ändplåtar bultade samman i geringen, med sina vouter.
+- **Anslutningar**: på eller av för hela hallen.
+- **Pelarfötter**: **ledad** (en fotplåt, två förankringsbultar på vardera sidan om livet eller fyra innanför flänsarna) eller **fast inspänd** (en längre, tjockare plåt, fyra till åtta förankringsbultar utanför flänsarna, livavstyvningar i livets plan). **Ankare** är **raka**, **bockade (krok)** eller **med ankarbricka** vid foten; **Antal ankare** och **Förankringslängd** (under betongens ovankant) väljs efter profilen om de lämnas tomma. När en grundplatta i stommen står under pelaren går förankringsbultarna ner i den (och stannar 50 mm över dess underkant); annars går de sin längd ner under undergjutningen.
+- **Takfotsanslutning**: en förlängd ändplåt på takbalken bultad mot pelarens fläns: dess **Plåttjocklek**, **Bultdiameter** och **Bultklass**, hur långt den sticker upp **Ovanför sparren** (en skruvrads placering där), samt **Pelarstyvor** i linje med takbalkens övre fläns och dess vouts fläns.
+- **Nockanslutning**: de två takbalkarnas ändplåtar bultade samman i geringen, med sina vouter.
 
 Det som lämnas tomt väljs utifrån profilerna: M16 till M27-bultar efter höjden på den bultade stången, en plåt lika tjock som sina bultar, kant- och delningsavstånd utifrån hålen. Ett förband drar in ändarna på sina stänger med det som hamnar mellan dem (en takbalk med sin ändplåt, en pelare med sin fotplåt, en gavelstolpe med ett 20 mm spelrum) genom stängernas egna ändregler.
 
@@ -124,15 +124,15 @@ Stänger ritade för hand får sina förband via **Stål → Hitta förband**: e
 
 ## Sekundärstål
 
-En hall kommer med sitt **sekundärstål** (Stål → Ramhall…, fliken **Sekundärstål**), som byggs med den och på nytt när den ändras, där varje stång behåller sin identitet:
+En hall kommer med sitt **sekundärstål** (Stål → Ramhall…, fliken **Sekundärt stål**), som byggs med den och på nytt när den ändras, där varje stång behåller sin identitet:
 
 ![Fliken Sekundärstål](shots/steel-secondary-hall.webp)
 
-- **Sekundärstål**: på eller av för hela hallen.
-- **Takåsar**: deras **Profil** (kallformade Z, C och Σ, U-profil eller lätt I-profil), **Takåsavstånd** längs takfallet, hur långt de löper **Förbi gavlarna**, och deras **Längder**: **en per fack** (ram till ram) eller **kontinuerlig** (hallens längd). De står på takbalkarnas ovankant, med livet vinkelrätt mot taket, från 150 mm innanför pelarnas yta till 200 mm före nocken, i så många rader som avståndet kräver.
-- **Väggreglar**: deras **Profil** och **Väggregelavstånd**, från **Första regel vid** upp till under takfoten, en per fack på pelarnas yttersida, med livet horisontellt och skänklarna nedåt; på gavlarna från stolpe till stolpe (eller pelare till pelare i en gavelram), så högt upp som takbalken ovanför dem tillåter. En **Takfotsbalk** tar överkanten av långväggarna (med sin egen **Profil**), med reglarna ett regelavstånd under den.
-- **Vindstag**: de **Fack med vindstag** (deras nummer, från det första), stagens **Profil** (rundstål från Ø16 till Ø30, vinkelprofiler eller rör), och var: **I taket** (ett X i takets plan, under takbalkarnas övre fläns, i fält ungefär lika långa som facket) och **I långväggarna** (ett X i väggarnas plan genom pelarnas axlar, från första väggregelns höjd upp till under vouten).
-- **Trycksträvor (gaffelstag)**: från varannan takås och väggregel ner till takbalkens undre fläns och pelarens inre fläns, på endera sidan, fria från vouterna.
+- **Sekundärt stål**: på eller av för hela hallen.
+- **Åsar**: deras **Profil** (kallformade Z, C och Σ, U-profil eller lätt I-profil), **Åsavstånd** längs takfallet, hur långt de löper **Förbi gavlarna**, och deras **Längder**: **en per fack** (ram till ram) eller **kontinuerlig** (hallens längd). De står på takbalkarnas ovankant, med livet vinkelrätt mot taket, från 150 mm innanför pelarnas yta till 200 mm före nocken, i så många rader som avståndet kräver.
+- **Sidoreglar**: deras **Profil** och **Regelavstånd**, från **Första regeln vid** upp till under takfoten, en per fack på pelarnas yttersida, med livet horisontellt och skänklarna nedåt; på gavlarna från stolpe till stolpe (eller pelare till pelare i en gavelram), så högt upp som takbalken ovanför dem tillåter. En **Takfotsbalk** tar överkanten av långväggarna (med sin egen **Profil**), med reglarna ett regelavstånd under den.
+- **Stabilisering**: de **Förstyvade fack** (deras nummer, från det första), stagens **Profil** (rundstål från Ø16 till Ø30, vinkelprofiler eller rör), och var: **I taket** (ett X i takets plan, under takbalkarnas övre fläns, i fält ungefär lika långa som facket) och **I långväggarna** (ett X i väggarnas plan genom pelarnas axlar, från första väggregelns höjd upp till under vouten).
+- **Hängstag**: från varannan takås och väggregel ner till takbalkens undre fläns och pelarens inre fläns, på endera sidan, fria från vouterna.
 
 ![Sekundärstålet i 3D](shots/steel-secondary-3d.webp)
 
@@ -144,7 +144,7 @@ Varje takås och väggregel vilar på en **vinkelkonsol** på varje takbalk, pel
 
 ## Förteckningar och ritningar
 
-**Stål → Stålstänger** skapar listan över projektets stål: stängerna, samt balkarna och pelarna av stålprofil, per hall (de utan hall sist), varje **Littera** för stänger av samma slag med lika profil, längd och ändkapningar (C pelare, R takbalkar, GP gavelstolpar, P takåsar, SR väggreglar, EB takfotsbalkar, B vindstag, FB trycksträvor, M övriga stänger, BM balkar), numrerade från den tyngsta profilen och den längsta. En rad anger **Profil**, **Längd**, **Startkapning** och **Slutkapning** (hur långt ändens plan vrids från rät vinkel, samt ett urtag: kaplistans vinklar), **Antal**, vikt per meter, **Styck** och totalt, samt yta att **Måla**; en summa under varje hall, och en för allt. **Ståldelar** listar förbandens plåtar, bultar, förankringsbultar och svetsar, samt konsoler och knutplåtar.
+**Stål → Stålstänger** skapar listan över projektets stål: stängerna, samt balkarna och pelarna av stålprofil, per hall (de utan hall sist), varje **Märkning** för stänger av samma slag med lika profil, längd och ändkapningar (C pelare, R takbalkar, GP gavelstolpar, P takåsar, SR väggreglar, EB takfotsbalkar, B vindstag, FB trycksträvor, M övriga stänger, BM balkar), numrerade från den tyngsta profilen och den längsta. En rad anger **Profil**, **Längd**, **Startsnitt** och **Slutsnitt** (hur långt ändens plan vrids från rät vinkel, samt ett urtag: kaplistans vinklar), **Antal**, vikt per meter, **Varje** och totalt, samt yta att **Måla**; en summa under varje hall, och en för allt. **Ståldelar** listar förbandens plåtar, bultar, förankringsbultar och svetsar, samt konsoler och knutplåtar.
 
 ![Förteckningen Stålstänger](shots/steel-members.webp)
 
@@ -169,19 +169,19 @@ En fackverksbalks **typ** innehåller dess regler, och egenskapspanelen redigera
 - **upplagsändarna**: **upplagshöjd** och **upplagslängd**;
 - **liven**: **stång** (rundstål), **vinkel** (vinkelstål) eller **linjer** (liven ritade enbart som sina axlar, utan kropp, så som fackverksfamiljer ritas i Revit), deras dimension och tjocklek, sicksackmönstrets **fältlängd** och om det har **vertikaler**.
 
-**Ny typ från förval** i verktygets egenskaper skapar en typ från ett förval: **OWJ 300**, **OWJ 400** (standard), **OWJ 500** eller **OWJ 600**. Förvalen är Lapins egna runda dimensioner och **vägledande**: dina egna normer och tillverkarens tabeller avgör dimensionerna. Markera en fackverksbalk så visar dess avsnitt dess typ, höjd, flänsar (exempelvis *2L 40×40×4*) och liv; **Ange typ** ändrar typen på det som är markerat. Dra i dess två ändar i plan för att flytta dem; en längdändring ritar liven på nytt enligt typens mönster.
+**Ny typ från en förinställning** i verktygets egenskaper skapar en typ från ett förval: **OWJ 300**, **OWJ 400** (standard), **OWJ 500** eller **OWJ 600**. Förvalen är Lapins egna runda dimensioner och **vägledande**: dina egna normer och tillverkarens tabeller avgör dimensionerna. Markera en fackverksbalk så visar dess avsnitt dess typ, höjd, flänsar (exempelvis *2L 40×40×4*) och liv; **Ange typ** ändrar typen på det som är markerat. Dra i dess två ändar i plan för att flytta dem; en längdändring ritar liven på nytt enligt typens mönster.
 
 I plan ritas en fackverksbalk som en **enkel linje längs sin axel med typens namn över mitten**, så som sådana balkar ritas på en konstruktionsplan; i 3D har den sina flänsar, upplag och liv. Dess mängder anger längd, nettovolym och nettovikt (**Qto_BeamBaseQuantities**) samt höjd, antal livstänger och livlängd (**Lapin_JoistQuantities**).
 
 ### Fackverksbalkar från andra program
 
-En **Speckle**-mottagning och en **IFC**-import av en fackverksbalk uppbyggd av trianglar gör om en *K-Series* eller *LH-Series Bar Joist* från Revit (eller valfri balk vars familj, typ eller namn säger joist, eller en typ namngiven som *16K2* eller *18LH04*) till en nativ fackverksbalk när dess kropp består av två par raka flänsar av vinkelstål. Liven är de linjer Revit skickade bredvid den, bevarade så som de kom (balkens avsnitt säger **Liv så som den importerade filen ritade dem**; **Återskapa liv** ersätter dem med typens eget mönster). Som för varje igenkänt element måste den nativa fackverksbalken stämma med den mottagna kroppen inom 1 mm eller 0,5 %; en balk som avviker mer förblir en referens. Se [Ta emot från Speckle](import-export.md#receiving-from-speckle).
+En **Speckle**-mottagning och en **IFC**-import av en fackverksbalk uppbyggd av trianglar gör om en *K-Series* eller *LH-Series Bar Joist* från Revit (eller valfri balk vars familj, typ eller namn säger joist, eller en typ namngiven som *16K2* eller *18LH04*) till en nativ fackverksbalk när dess kropp består av två par raka flänsar av vinkelstål. Liven är de linjer Revit skickade bredvid den, bevarade så som de kom (balkens avsnitt säger **Diagonaler som den importerade filen ritade dem**; **Generera om diagonaler** ersätter dem med typens eget mönster). Som för varje igenkänt element måste den nativa fackverksbalken stämma med den mottagna kroppen inom 1 mm eller 0,5 %; en balk som avviker mer förblir en referens. Se [Ta emot från Speckle](import-export.md#ta-emot-fran-speckle).
 
 ## IFC och mängder
 
 En stång exporteras som en **IfcMember** med sin **IfcMemberType**. Dess kropp skrivs ut så som andra program skriver stål (Tekla, Advance Steel, Revit): dess tvärsnitt **extruderat** (IfcExtrudedAreaSolid), **beskuret** av ändarnas plan (IfcBooleanClippingResult med IfcHalfSpaceSolid), och varje urtag som ett **IfcOpeningElement** som tar bort det. En stålbalk eller stålpelare med ändar skrivs på samma sätt. En avsmalnande stång skrivs som en **avsmalnande extrudering** (IfcExtrudedAreaSolidTapered): dess tvärsnitt vid start och dess tvärsnitt vid slut, vart och ett med sin höjd, med slutprofilen förskjuten så att den raka sidan förblir rak. Dess avsmalning lagras också i `Lapin_Intent`, så Lapin läser in den igen som samma avsmalnande stång, och Lapin läser andra programs avsmalnande extruderingar med deras verkliga form. Varje stångs mängder anger dess längd mellan kapningarna, tvärsnittsarea, volym och nettovikt (7850 kg/m³).
 
-En hall exporteras som ett **IfcBuildingSystem** (LOADBEARING) som dess stänger och förband tillhör: dess takåsar **IfcMember** PURLIN, dess vindstag och trycksträvor BRACE, dess väggreglar och takfotsbalk USERDEFINED (**Side rail**, **Eaves beam**); dess specifikation som egenskapsuppsättningen `Lapin_SteelHall`, med sitt eget **IfcGrid**. En takbalk med vouter är en **IfcElementAssembly** av takbalken och dess vouter: en vout kapad ur profilen är en **IfcMember**, en svetsad av plåtar två **IfcPlate**, var och en svept (IfcExtrudedAreaSolid). Vouterna utelämnas ur takbalkens egna mängder; konfiguratorns sammanställning väger dem.
+En hall exporteras som ett **IfcBuildingSystem** (LOADBEARING) som dess stänger och förband tillhör: dess takåsar **IfcMember** PURLIN, dess vindstag och trycksträvor BRACE, dess väggreglar och takfotsbalk USERDEFINED (**Sidobräda**, **Takfotsbalk**); dess specifikation som egenskapsuppsättningen `Lapin_SteelHall`, med sitt eget **IfcGrid**. En takbalk med vouter är en **IfcElementAssembly** av takbalken och dess vouter: en vout kapad ur profilen är en **IfcMember**, en svetsad av plåtar två **IfcPlate**, var och en svept (IfcExtrudedAreaSolid). Vouterna utelämnas ur takbalkens egna mängder; konfiguratorns sammanställning väger dem.
 
 Ett förband exporteras som en **IfcElementAssembly** av sina plåtar (**IfcPlate**), bultar (**IfcMechanicalFastener** BOLT), förankringsbultar (ANCHORBOLT) och ankarbrickor (**IfcDiscreteAccessory** ANCHORPLATE), var och en med sin storlek och kvalitet i `Lapin_SteelPart`; det realiserar förbindelsen mellan stängerna det förenar (**IfcRelConnectsWithRealizingElements**; en pelarfot mellan grundplattan och dess pelare). Svetsarna sparas som data, inte som kroppar.
 

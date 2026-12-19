@@ -49,7 +49,7 @@ Uno studio viene disegnato sulle piante del piano dei suoi locali, sul pavimento
 
 ![Ore di sole al solstizio d'inverno, sulla pianta](shots/daylight-plan.webp)
 
-L'abaco **Illuminazione naturale per locale** elenca ciascun locale dell'ultimo studio eseguito (o dello studio indicato nell'abaco): gli stessi valori della finestra. **CSV** esporta ogni cella: numero, locale o elemento, coordinate, normale, valore e, in presenza di un obiettivo, se lo supera.
+L'abaco **Luce diurna per locale** elenca ciascun locale dell'ultimo studio eseguito (o dello studio indicato nell'abaco): gli stessi valori della finestra. **CSV** esporta ogni cella: numero, locale o elemento, coordinate, normale, valore e, in presenza di un obiettivo, se lo supera.
 
 ## Come viene calcolato
 

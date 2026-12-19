@@ -98,7 +98,7 @@ För att använda den från valfri mapp:
 3. Öppna Lapin med ett nytt projekt (**Arkiv → Nytt**), och anslut det eventuellt enligt ovan så att Claude även kan läsa modellen via MCP.
 4. I Claude Code ger du den ritningen och ber: *"model this house in Lapin from this plan"*, *"fă casa din planul ăsta"*. Denna skill startar av sig själv på ord som plan, drawing, sketch, shell; du kan också anropa den vid namn, `/plan-to-shell`.
 
-Anteckningsboken den skriver sparas i dina skript (Skriptpanelen → **Mina**): ändra en siffra i dess första cell och kör **Kör alla**, så följer huset med samma ID:n. Dubbelklicka på huset för att ändra det i skalets redigeringsläge; **Explodera** gör vanliga element av det. Denna skill kräver ett Lapin som är tillräckligt nytt för att ha **Lägg till våning ovanför** i skalet; med en äldre version säger den till om det.
+Anteckningsboken den skriver sparas i dina skript (Skriptpanelen → **Mina**): ändra en siffra i dess första cell och kör **Kör alla**, så följer huset med samma ID:n. Dubbelklicka på huset för att ändra det i skalets redigeringsläge; **Spräng** gör vanliga element av det. Denna skill kräver ett Lapin som är tillräckligt nytt för att ha **Lägg till våning ovanpå** i skalet; med en äldre version säger den till om det.
 
 ## Flera Lapin öppna
 
@@ -116,4 +116,4 @@ I en `mcpServers`-inställning lägger du till `"env": { "LAPIN_PROJECT": "House
 - En agent kan göra misstag. Titta på vad den gjorde och ångra de steg du inte vill ha.
 - Detta är separat från **CDE-serverns MCP-adress**, som låter en AI-klient nå ett projekts dokument och ärenden på Atrium Server utan att Lapin är öppet. Den konfigureras i [Arbeta på en CDE-server](cde-server.md).
 
-För en Python-anteckningsbok i stället för en agent, se [Jupyter-anteckningsböcker](python.md#jupyter-notebooks): samma Lapin kan styras av båda samtidigt.
+För en Python-anteckningsbok i stället för en agent, se [Jupyter-anteckningsböcker](python.md#jupyter-anteckningsbocker): samma Lapin kan styras av båda samtidigt.

@@ -4,7 +4,7 @@ order: 127
 summary: Fråga en lokal AI-modell om ditt projekt, få korta rapporter och låt den föreslå egenskapsvärden som du godkänner. Endast skrivbordsappen.
 ---
 
-**Assistenten** svarar på frågor om det öppna projektet med dina egna ord: hur många väggar varje våning har och hur långa de är, vilka dörrar som är bredare än 1 m, vilka som fortfarande saknar brandklass. Den skapar korta rapporter som tabeller som du kan exportera, och den kan **föreslå** egenskapsvärden (en brandklass, en status, dina egna parametrar) som du granskar och tillämpar.
+**Assistent** svarar på frågor om det öppna projektet med dina egna ord: hur många väggar varje våning har och hur långa de är, vilka dörrar som är bredare än 1 m, vilka som fortfarande saknar brandklass. Den skapar korta rapporter som tabeller som du kan exportera, och den kan **föreslå** egenskapsvärden (en brandklass, en status, dina egna parametrar) som du granskar och tillämpar.
 
 Den kör en språkmodell **på din egen dator**, via [Ollama](https://ollama.com). Inget om ditt projekt lämnar datorn, och inget skickas till oss eller någon annan.
 
@@ -37,9 +37,9 @@ En lokal modell kan missförstå en fråga. Läs svaret och kontrollera de före
    ```
 
    På en dator med mindre minne fungerar även **gemma4:12b**, men långsammare.
-3. Öppna **Assistenten** i Lapin: fliken **Assistent** bredvid **Egenskaper** till höger, **Visa → Assistent**, eller <kbd>Ctrl</kbd>+<kbd>K</kbd> och skriv *Assistent*.
+3. Öppna **Assistent** i Lapin: fliken **Assistent** bredvid **Egenskaper** till höger, **Visa → Assistent**, eller <kbd>Ctrl</kbd>+<kbd>K</kbd> och skriv *Assistent*.
 
-Lapin hittar Ollama på `http://127.0.0.1:11434` och väljer den bästa modellen du har. Kugghjulsknappen längst upp i panelen visar **Ollama-adressen**, vilken **modell** som används, den valfria **Vision-modellen** för [bildledtrådar](#vision-hints) och om Ollama körs. Endast en Ollama-instans på den här datorn accepteras.
+Lapin hittar Ollama på `http://127.0.0.1:11434` och väljer den bästa modellen du har. Kugghjulsknappen längst upp i panelen visar **Ollama-adress**, vilken **modell** som används, den valfria **Bildmodell** för [bildledtrådar](#vision-hints) och om Ollama körs. Endast en Ollama-instans på den här datorn accepteras.
 
 ## Fråga
 
@@ -47,7 +47,7 @@ Skriv en fråga och tryck på <kbd>Enter</kbd> (<kbd>Shift</kbd>+<kbd>Enter</kbd
 
 ![Assistenten: en rapport per våning och ett förslag på brandklass för en dörr, som väntar på godkännande](shots/assistant.webp)
 
-Medan den arbetar visar panelen varje steg på en rad, till exempel *Listed 12 of 12 · IfcDoor* eller *Computed 2 group(s) over 40 element(s)*. Håll muspekaren över ett steg för att se exakt vad den frågade efter. **Stopp** avslutar svaret; **Ny chatt** börjar om.
+Medan den arbetar visar panelen varje steg på en rad, till exempel *Listed 12 of 12 · IfcDoor* eller *Computed 2 group(s) over 40 element(s)*. Håll muspekaren över ett steg för att se exakt vad den frågade efter. **Stoppa** avslutar svaret; **Ny chatt** börjar om.
 
 Listor och summor visas även som **tabeller** under svaret. Nedladdningsknappen på en tabell sparar den som en CSV-fil, för ett kalkylprogram.
 
@@ -72,7 +72,7 @@ Reglerna som assistenten följer (och Lapin kontrollerar): en IFC-standarduppsä
 
 ## Upptäck från en skanning
 
-Med ett punktmoln länkat (Hantera → Länkar) har assistenten även skanningsverktygen: samma identifiering som **Hantera → Skanning → Upptäck från skanning…** ([Upptäck väggar, bjälklag, dörrar och fönster från en skanning](import-export.md#detect-walls-slabs-doors-and-windows-from-a-scan)), fast i en konversation. Fråga till exempel:
+Med ett punktmoln länkat (Hantera → Länkar) har assistenten även skanningsverktygen: samma identifiering som **Hantera → Skanning → Upptäck från skanning…** ([Upptäck väggar, bjälklag, dörrar och fönster från en skanning](import-export.md#hitta-vaggar-bjalklag-dorrar-och-fonster-fran-en-skanning)), fast i en konversation. Fråga till exempel:
 
 - *Upptäck väggar, bjälklag, dörrar och fönster på denna våning från skanningen.*
 - *Bara det här rummet* (markera rummet först), eller *bara inuti sektionsboxen*.
@@ -83,6 +83,6 @@ Därefter föreslår den elementen. De visas under **Föreslagna ändringar** so
 
 ### Bildledtrådar
 
-Om du väljer en **Vision-modell** i inställningarna (en modell med bildseende i Ollama, såsom `gemma3:12b` eller `qwen2.5vl:7b`; **Ingen** som standard) kan assistenten även **titta** på kandidater: Lapin ritar bilder av dem från skanningen och vision-modellen säger vad varje bild liknar (en dörr, ett fönster, ett skåp, en öppen spis, en pelare eller pilaster, möbler…), med sin säkerhetsgrad. Fråga *titta på dörren och fönstret* eller *vad är hålet i golvhöjd?*. Det den säger är en ledtråd, som även visas bredvid kandidaten i **Skanningskandidater**: assistenten berättar vad bilderna tyder på och frågar innan den avvisar eller ändrar något, och måtten kommer fortfarande enbart från skanningen. Bilderna skickas till Ollama på den här datorn och ingen annanstans; varje granskning tar några sekunder per kandidat. Se [Bildledtrådar](import-export.md#vision-hints-optional).
+Om du väljer en **Bildmodell** i inställningarna (en modell med bildseende i Ollama, såsom `gemma3:12b` eller `qwen2.5vl:7b`; **Ingen** som standard) kan assistenten även **titta** på kandidater: Lapin ritar bilder av dem från skanningen och vision-modellen säger vad varje bild liknar (en dörr, ett fönster, ett skåp, en öppen spis, en pelare eller pilaster, möbler…), med sin säkerhetsgrad. Fråga *titta på dörren och fönstret* eller *vad är hålet i golvhöjd?*. Det den säger är en ledtråd, som även visas bredvid kandidaten i **Skanningskandidater**: assistenten berättar vad bilderna tyder på och frågar innan den avvisar eller ändrar något, och måtten kommer fortfarande enbart från skanningen. Bilderna skickas till Ollama på den här datorn och ingen annanstans; varje granskning tar några sekunder per kandidat. Se [Bildledtrådar](import-export.md#synhjalp-valfritt).
 
 ![Assistentens inställningar: chattmodellen och vision-modellen](shots/scan-vision-settings.webp)

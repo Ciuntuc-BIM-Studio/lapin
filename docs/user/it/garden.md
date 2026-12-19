@@ -12,13 +12,13 @@ Il gruppo **Orto** della scheda **Sito** disegna un orto o una piccola azienda a
 
 ## Aiuole, filari e appezzamenti
 
-- **Aiuola da orto** (GD): il suo contorno, seminato a file trasversali con la coltura scelta.
-- **Filare** (GW): un percorso, una coltura lungo di esso, una o più file affiancate.
+- **Aiuola dell’orto** (GD): il suo contorno, seminato a file trasversali con la coltura scelta.
+- **Fila di coltura** (GW): un percorso, una coltura lungo di esso, una o più file affiancate.
 - **Appezzamento** (GF): un contorno seminato con una coltura da pieno campo (mais, patate, frumento).
 
 Mentre uno strumento è attivo, Proprietà mostra la coltura che semina. Un'aiuola viene seminata a file lungo il lato più lungo, oppure nella direzione indicata (**Direzione delle file**), rientrando dai bordi di mezzo interfila, con tante piante quante ne entrano secondo la spaziatura sulla fila e tra le file della coltura.
 
-Un'aiuola può essere divisa in **zone** affiancate: ogni zona ha una coltura, la propria quota di larghezza dell'aiuola e una spaziatura propria o della coltura. **Rialzata di** solleva un'aiuola rialzata, disegnandone il terriccio sotto le piante. **Data di semina** determina il primo raccolto (la data più i giorni della coltura). **Seme** è la variante di disposizione dell'aiuola: lo stesso seme genera sempre l'aiuola nello stesso modo, un altro sposta leggermente le piante senza mai cambiarne il numero.
+Un'aiuola può essere divisa in **zone** affiancate: ogni zona ha una coltura, la propria quota di larghezza dell'aiuola e una spaziatura propria o della coltura. **Sollevato di** solleva un'aiuola rialzata, disegnandone il terriccio sotto le piante. **Data di impianto** determina il primo raccolto (la data più i giorni della coltura). **Seme** è la variante di disposizione dell'aiuola: lo stesso seme genera sempre l'aiuola nello stesso modo, un altro sposta leggermente le piante senza mai cambiarne il numero.
 
 ![Le zone di un'aiuola, le sue piante e il suo primo raccolto](shots/garden-bed-properties.webp)
 
@@ -26,7 +26,7 @@ Le piante poggiano sul terreno (vedi [Il sito e i suoi dati](site.md)), altrimen
 
 ## Che cosa viene conteggiato
 
-Nulla viene salvato: piante e superficie di ogni coltura, file e loro lunghezza, e il primo raccolto vengono calcolati ogni volta che vengono richiesti. Compaiono in Proprietà, nelle quantità (`Lapin_GardenQuantities`) e nell'**Abaco dell'orto** (Esecuzione → Abachi…): una riga per aiuola e coltura, con i totali.
+Nulla viene salvato: piante e superficie di ogni coltura, file e loro lunghezza, e il primo raccolto vengono calcolati ogni volta che vengono richiesti. Compaiono in Proprietà, nelle quantità (`Lapin_GardenQuantities`) e nell'**Calendario dell’orto** (Esecuzione → Abachi…): una riga per aiuola e coltura, con i totali.
 
 ## La libreria delle colture
 
@@ -46,11 +46,11 @@ Quattro tipologie: tunnel ad arco tondo (semicerchio, o semiellisse quando l'alt
 
 Un tipo definisce larghezza, lunghezza e altezza, piedritti o pareti laterali, passo degli archi o dei telai, profili (tubo tondo o rettangolare, legno), arcarecci e campate controventate, copertura (film in polietilene a uno o due strati, lastre di policarbonato o vetri), porte su ciascuna testata, aperture laterali arrotolabili e sportelli di aerazione, e ancoraggio (picchetti infissi nel terreno, profilo di base su picchetti, cordolo continuo in calcestruzzo). La serra disegnata conserva la propria lunghezza e larghezza; le maniglie ne spostano le estremità e i lati, e **Ruota** o **Rotazione** la ruotano.
 
-Un'aiuola il cui centro cade sotto una serra è **protetta**. **Riempi con aiuole** dispone le aiuole lungo la serra con i camminamenti tra di esse, in un solo passaggio.
+Un'aiuola il cui centro cade sotto una serra è **protetta**. **Riempi di aiuole** dispone le aiuole lungo la serra con i camminamenti tra di esse, in un solo passaggio.
 
 ![Le quantità di un tunnel](shots/garden-greenhouse-properties.webp)
 
-Che cosa misura una serra, in modo indicativo: archi o telai, aste per ruolo e profilo con lunghezza e peso, film (sviluppo sull'arco compreso l'interramento, rotolo da ordinare, superficie con sormonti e testate) oppure i pannelli in cui ogni falda è tagliata e le lastre da cui provengono, porte, sportelli e picchetti, area coperta, volume d'aria e aiuole sottostanti. In Proprietà, in `Lapin_GreenhouseQuantities`, nell'**Abaco delle serre** e in **Aste delle serre**.
+Che cosa misura una serra, in modo indicativo: archi o telai, aste per ruolo e profilo con lunghezza e peso, film (sviluppo sull'arco compreso l'interramento, rotolo da ordinare, superficie con sormonti e testate) oppure i pannelli in cui ogni falda è tagliata e le lastre da cui provengono, porte, sportelli e picchetti, area coperta, volume d'aria e aiuole sottostanti. In Proprietà, in `Lapin_GreenhouseQuantities`, nell'**Abaco delle serre** e in **Aste della serra**.
 
 ## In 3D
 

@@ -16,7 +16,7 @@ Der Reiter **Systeme** listet die Klassifizierungen des Projekts auf, jeweils mi
 
 1. **Neu** legt ein leeres System an. Geben Sie ihm einen Namen und tragen Sie seine **Quelle** (von wem es stammt: Herausgeber, Büro) sowie seine **Ausgabe** ein.
 2. **Einträge aus Tabelle importieren…** liest eine CSV- oder Excel-Datei oder eingefügte Zellen ein: einen Code, einen Titel und den Code des übergeordneten Eintrags. Siehe *Tabelle importieren…* dazu, wie Spalten zugeordnet, in der Vorschau geprüft und importiert werden.
-3. Der Baum zeigt die Einträge; **Code oder Titel suchen** durchsucht ihn.
+3. Der Baum zeigt die Einträge; **Einen Code oder einen Titel suchen** durchsucht ihn.
 4. **Elemente aus Tabelle klassifizieren…** vergibt Codes an viele Elemente auf einmal: eine Tabelle von Elementen (über GlobalId, Kennzeichen oder Name) und deren Codes in diesem System.
 5. **CSV exportieren…** schreibt das System wieder als CSV, die Lapin erneut einlesen kann. **Löschen** entfernt ein System samt seinen Codes (es fragt nach und nennt, wie viele Elemente und Typen ihre Codes verlieren).
 
@@ -44,8 +44,8 @@ Klassifizierungen gehen so in IFC hinaus, wie IFC selbst sie speichert: jedes Sy
 
 Der Reiter **Gemeinsame Parameter** bewahrt die Parameterdefinitionen des Projekts auf, damit ein Parameter überall dasselbe bedeutet: Beschriftungen, Bauteillisten und Typen finden ihn über seinen Namen.
 
-Eine Definition hat einen **Namen**, eine **Art** (Text, Zahl, Länge, Fläche, Winkel, Wahrheitswert oder Auswahl), den **Eigenschaftssatz**, in den er in IFC gelangt (leer: `Lapin_Parameters`; ein eigener Satz beginnt niemals mit `Pset_`, das IFC für sich reserviert), seine **Auswahlwerte** bei einem Auswahlparameter (durch Kommas getrennt) sowie eine **Beschreibung**. **Neu** öffnet das Formular, **Hinzufügen** oder **Speichern** übernimmt es, und ein Klick auf einen Namen bearbeitet ihn. Das Entfernen einer Definition lässt bereits vorhandene Parameter an Elementen unverändert.
+Eine Definition hat einen **Namen**, eine **Art** (Text, Zahl, Länge, Fläche, Winkel, Wahrheitswert oder Auswahl), den **Eigenschaftssatz**, in den er in IFC gelangt (leer: `Lapin_Parameters`; ein eigener Satz beginnt niemals mit `Pset_`, das IFC für sich reserviert), seine **Auswahlmöglichkeiten** bei einem Auswahlparameter (durch Kommas getrennt) sowie eine **Beschreibung**. **Neu** öffnet das Formular, **Hinzufügen** oder **Speichern** übernimmt es, und ein Klick auf einen Namen bearbeitet ihn. Das Entfernen einer Definition lässt bereits vorhandene Parameter an Elementen unverändert.
 
-Ein Parameter, den Sie in den Eigenschaften mit dem Namen einer Definition hinzufügen, übernimmt deren Art und Eigenschaftssatz. **Exportieren .lapinparams…** und **Importieren .lapinparams…** übertragen die Definitionen in ein anderes Projekt.
+Ein Parameter, den Sie in den Eigenschaften mit dem Namen einer Definition hinzufügen, übernimmt deren Art und Eigenschaftssatz. **.lapinparams exportieren…** und **.lapinparams importieren…** übertragen die Definitionen in ein anderes Projekt.
 
 ![Gemeinsame Parameter](shots/classifications-params.webp)

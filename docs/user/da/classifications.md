@@ -44,7 +44,7 @@ Klassifikationer kommer med ud i IFC, sådan som IFC selv gemmer dem: hvert syst
 
 Fanen **Delte parametre** gemmer projektets parameterdefinitioner, så en parameter betyder det samme overalt: mærker, skemaer og typer finder den ved dens navn.
 
-En definition har et **Navn**, en **Type** (tekst, tal, længde, areal, vinkel, boolesk eller valg), det **Egenskabssæt**, den sendes til i IFC (tomt: `Lapin_Parameters`; et sæt af dine egne må aldrig starte med `Pset_`, som IFC forbeholder sine egne), dens **Valgmuligheder** for en valgparameter (adskilt af kommaer) samt en **Beskrivelse**. **Ny** åbner formularen, **Tilføj** eller **Gem** beholder den, og et klik på et navn redigerer den. Hvis du fjerner en definition, forbliver de parametre, der allerede er sat på elementer, som de er.
+En definition har et **Navn**, en **Type** (tekst, tal, længde, areal, vinkel, boolesk eller valg), det **Egenskabssæt**, den sendes til i IFC (tomt: `Lapin_Parameters`; et sæt af dine egne må aldrig starte med `Pset_`, som IFC forbeholder sine egne), dens **Valg** for en valgparameter (adskilt af kommaer) samt en **Beskrivelse**. **Ny** åbner formularen, **Tilføj** eller **Gem** beholder den, og et klik på et navn redigerer den. Hvis du fjerner en definition, forbliver de parametre, der allerede er sat på elementer, som de er.
 
 En parameter, du tilføjer i Egenskaber med samme navn som en definition, overtager dens type og dens sæt. **Eksportér .lapinparams…** og **Importér .lapinparams…** fører definitionerne med over i et andet projekt.
 

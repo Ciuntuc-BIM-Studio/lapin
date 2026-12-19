@@ -34,7 +34,7 @@ Se la seconda selezione può essere interpretata in più modi (due forme si inco
 
 Funziona anche digitare un comando: `CNHORIZONTAL`, `CNFIX`, `CDIM`… compaiono nel suggerimento di ciascuno strumento.
 
-Il gruppo contiene anche **Rendi guida**, **Rendi guidata**, **EQ** e **Registra vincoli** (sotto). Funzionano allo stesso modo sui disegni di una pianta, di una sezione, di un prospetto o di un piano di riferimento, su uno schizzo su una faccia in 3D e nello schizzo di una parte:
+Il gruppo contiene anche **Rendi guidante**, **Rendi guidata**, **EQ** e **Registra vincoli** (sotto). Funzionano allo stesso modo sui disegni di una pianta, di una sezione, di un prospetto o di un piano di riferimento, su uno schizzo su una faccia in 3D e nello schizzo di una parte:
 
 | Dove | Vincoli | Quote guida | Formule | EQ | Fisso |
 |---|---|---|---|---|---|
@@ -47,7 +47,7 @@ Il gruppo contiene anche **Rendi guida**, **Rendi guidata**, **EQ** e **Registra
 
 ## Una quota di Disegno che guida
 
-Una quota disegnata con gli strumenti di Disegno (`DIMLINEAR`, `DIMALIGNED`) le cui due estremità poggiano su punti disegnati (gli estremi di una linea, gli angoli di una polilinea) può diventare una quota dello schizzo: selezionala e premi **Rendi guida** (anche nel menu contestuale, oppure digita `DRIVING` e selezionala). Diventa la quota guida dello schizzo con il valore che misura, disegnata dove si trovava (quelle orizzontali e verticali restano orizzontali e verticali); fai doppio clic sul suo valore per cambiarlo, e la forma segue. Una quota su un muro o un altro elemento resta dell’elemento.
+Una quota disegnata con gli strumenti di Disegno (`DIMLINEAR`, `DIMALIGNED`) le cui due estremità poggiano su punti disegnati (gli estremi di una linea, gli angoli di una polilinea) può diventare una quota dello schizzo: selezionala e premi **Rendi guidante** (anche nel menu contestuale, oppure digita `DRIVING` e selezionala). Diventa la quota guida dello schizzo con il valore che misura, disegnata dove si trovava (quelle orizzontali e verticali restano orizzontali e verticali); fai doppio clic sul suo valore per cambiarlo, e la forma segue. Una quota su un muro o un altro elemento resta dell’elemento.
 
 Seleziona una quota dello schizzo e premi **Rendi guidata** (oppure **D**, o il badge **D** accanto ad essa): una che proviene da una quota di Disegno torna quella quota, misurando lo stesso oggetto di prima; qualsiasi altra diventa un riferimento, mostrato tra parentesi. **D** su una guidata la rende di nuovo guida a ciò che misura. Ciascuna è un solo passo di annullamento.
 
@@ -55,7 +55,7 @@ Seleziona una quota dello schizzo e premi **Rendi guidata** (oppure **D**, o il 
 
 ## EQ in uno schizzo
 
-**EQ** su una catena di quote di Disegno il cui ogni punto poggia su punti disegnati (il clic destro **EQ: spazia equamente**, il pulsante **EQ** o `EQ` con la catena selezionata) distanzia equamente i suoi punti, mantenendone ferme le estremità, e li mantiene così: lo schizzo riceve un vincolo Uguale su ogni tre punti consecutivi, misurato lungo la catena, e ogni modifica successiva conserva la spaziatura. **EQ: mostra i valori** li toglie. Su una catena appoggiata su muri o altri elementi, EQ li spazia una volta sola, come prima. Senza nessuna catena selezionata, **EQ** è lo strumento Uguale: due linee, o due cerchi o archi, mantenuti della stessa lunghezza o raggio.
+**EQ** su una catena di quote di Disegno il cui ogni punto poggia su punti disegnati (il clic destro **EQ: spazia in modo uguale**, il pulsante **EQ** o `EQ` con la catena selezionata) distanzia equamente i suoi punti, mantenendone ferme le estremità, e li mantiene così: lo schizzo riceve un vincolo Uguale su ogni tre punti consecutivi, misurato lungo la catena, e ogni modifica successiva conserva la spaziatura. **EQ: mostra i valori** li toglie. Su una catena appoggiata su muri o altri elementi, EQ li spazia una volta sola, come prima. Senza nessuna catena selezionata, **EQ** è lo strumento Uguale: due linee, o due cerchi o archi, mantenuti della stessa lunghezza o raggio.
 
 ## Quote
 

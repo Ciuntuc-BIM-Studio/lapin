@@ -34,7 +34,7 @@ Om det andra valet kan tolkas på fler än ett sätt (två former möts i ett h�
 
 Att skriva ett kommando fungerar också: `CNHORIZONTAL`, `CNFIX`, `CDIM`… står i varje verktygs verktygstips.
 
-Gruppen har också **Gör styrande**, **Gör styrd**, **EQ** och **Spela in begränsningar** (nedan). De fungerar på samma sätt på en plans, en sektions, en fasads eller ett referensplans ritningar, på en skiss på en yta i 3D och i en dels skiss:
+Gruppen har också **Gör styrande**, **Gör styrd**, **EQ** och **Spela in villkor** (nedan). De fungerar på samma sätt på en plans, en sektions, en fasads eller ett referensplans ritningar, på en skiss på en yta i 3D och i en dels skiss:
 
 | Var | Begränsningar | Styrande mått | Formler | EQ | Lås |
 |---|---|---|---|---|---|
@@ -49,13 +49,13 @@ Gruppen har också **Gör styrande**, **Gör styrd**, **EQ** och **Spela in begr
 
 Ett mått ritat med Ritas verktyg (`DIMLINEAR`, `DIMALIGNED`) vars båda ändar håller fast i ritade punkter (en linjes ändar, en polylinjes hörn) kan göras till ett mått i skissen: markera det och tryck på **Gör styrande** (finns även i högerklicksmenyn, eller skriv `DRIVING` och välj det). Det blir skissens styrande mått med det värde det mäter, ritat där det stod (horisontella och vertikala förblir horisontella och vertikala); dubbelklicka på dess värde för att ändra det, så följer formen med. Ett mått på en vägg eller ett annat element förblir elementets.
 
-Markera ett skissmått och tryck på **Gör styrt** (eller **D**, eller **D**-brickan bredvid det): ett som kom från ett ritmått blir det måttet igen, mätande, samma objekt som förr; vilket annat som helst blir en referens, visad inom parentes. **D** på ett styrt mått gör det styrande igen med det värde det mäter. Vart och ett är ett ångringssteg.
+Markera ett skissmått och tryck på **Gör styrd** (eller **D**, eller **D**-brickan bredvid det): ett som kom från ett ritmått blir det måttet igen, mätande, samma objekt som förr; vilket annat som helst blir en referens, visad inom parentes. **D** på ett styrt mått gör det styrande igen med det värde det mäter. Vart och ett är ett ångringssteg.
 
 ![Ett ritmått gjort styrande, satt till 3 m](shots/sketch-constraints-driving.webp)
 
 ## EQ i en skiss
 
-**EQ** på en måttkedja från Rita vars alla punkter håller fast i ritade punkter (högerklicksmenyns **EQ: fördela jämnt**, knappen **EQ** eller `EQ` med kedjan markerad) fördelar dess punkter jämnt, med ändarna kvar på plats, och håller dem så: skissen får en Lika-begränsning på varje tre punkter i rad, mätt längs kedjan, och varje senare redigering behåller delningen. **EQ: visa värdena** tar bort dem. På en kedja som håller fast i väggar eller andra element fördelar EQ dem en gång, som förr. Utan någon kedja markerad är **EQ** verktyget Lika: två linjer, eller två cirklar eller bågar, som hålls till samma längd eller radie.
+**EQ** på en måttkedja från Rita vars alla punkter håller fast i ritade punkter (högerklicksmenyns **EQ: fördela lika**, knappen **EQ** eller `EQ` med kedjan markerad) fördelar dess punkter jämnt, med ändarna kvar på plats, och håller dem så: skissen får en Lika-begränsning på varje tre punkter i rad, mätt längs kedjan, och varje senare redigering behåller delningen. **EQ: visa värdena** tar bort dem. På en kedja som håller fast i väggar eller andra element fördelar EQ dem en gång, som förr. Utan någon kedja markerad är **EQ** verktyget Lika: två linjer, eller två cirklar eller bågar, som hålls till samma längd eller radie.
 
 ## Mått
 
@@ -75,7 +75,7 @@ Ett mått ritas som ett ritmått, med sitt värde. Ett **styrt** mått står ino
 
 Varje annan begränsning har en liten symbol nära det den håller: **H**, **V**, **∥**, **⊥**, ett hänglås för låst, samt tecken för sammanfallande, punkt på objekt, tangent och symmetrisk. Symboler som står tillsammans sprider ut sig som en solfjäder så att ingen döljer en annan.
 
-- Klicka på en symbol eller ett mått för att markera den (Shift lägger till); **Delete** tar bort markeringen, som ett ångringssteg.
+- Klicka på en symbol eller ett mått för att markera den (Shift lägger till); **Ta bort** tar bort markeringen, som ett ångringssteg.
 - **Dubbelklicka** på ett mått för att redigera dess värde på plats, i fältet som öppnas: ett tal eller `=formel`. Ett styrt mått blir styrande när du ger det ett värde, om inte det skulle överbestämma skissen.
 - **Dra** ett mått i dess värde eller dess linje för att placera det: det följer markören och stannar där du släpper, som ett ångringssteg. Ett mått som du inte placerat står utanför sina former, på sidan bort från dem. Ett placerat mått behåller sin plats i förhållande till det som det mäter, och flyttas, vrids och speglas med sina former.
 - Ett mått du placerat kan gå tillbaka: markera det och tryck på **A**, eller klicka på den lilla **A**-knappen bredvid dess värde (*Automatisk placering*); det står utanför sina former igen, som ett ångringssteg.
@@ -88,7 +88,7 @@ Varje annan begränsning har en liten symbol nära det den håller: **H**, **V**
 En bricka längst ner i vyn talar om vad lösaren fann, medan vyn har begränsningar eller ett begränsningsverktyg är på:
 
 - **N frihetsgrader**: skissen kan fortfarande flyttas eller ändras på N sätt. Dess former som fortfarande kan röra sig är blå, och deras fria punkter har en blå prick.
-- **Fullt bestämd**: ingenting rör sig. Formerna ritas i bläck.
+- **Helt begränsad**: ingenting rör sig. Formerna ritas i bläck.
 - **Motstridiga begränsningar**: två regler kan inte gälla samtidigt. De inblandade formerna och symbolerna är röda, och den sista begränsning du försökte med nekades med ett meddelande som namnger dem.
 - **Överflödiga begränsningar**: en regel som en annan redan gör sann; dess symbol är bärnstensgul. Den gör ingen skada och kan tas bort.
 
@@ -116,7 +116,7 @@ Dra en punkt på en begränsad form med dess grepp: resten av skissen följer re
 
 ## Begränsningar medan du ritar
 
-I en skiss (en vy vars former bygger en Studio-solid, en vy som redan har begränsningar, en dels skiss, eller när du ritar med en roll såsom *profil*) sparas det som härledningen hittar när du klickar som begränsningar, på som standard. På vanlig ritning (en plan, en sektion eller en fasad som ännu inte är en skiss) är det av som standard, så att en CAD-ritning inte fylls med begränsningar: slå på **Spela in begränsningar** (i gruppen Begränsningar, eller växeln **CNSTR** på kommandoraden) för att spara dem där också. Växeln läses för den vy du ritar i: en skiss och vanlig ritning är åtskilda. Det som sparas:
+I en skiss (en vy vars former bygger en Studio-solid, en vy som redan har begränsningar, en dels skiss, eller när du ritar med en roll såsom *profil*) sparas det som härledningen hittar när du klickar som begränsningar, på som standard. På vanlig ritning (en plan, en sektion eller en fasad som ännu inte är en skiss) är det av som standard, så att en CAD-ritning inte fylls med begränsningar: slå på **Spela in villkor** (i gruppen Begränsningar, eller växeln **CNSTR** på kommandoraden) för att spara dem där också. Växeln läses för den vy du ritar i: en skiss och vanlig ritning är åtskilda. Det som sparas:
 
 - ett **ändpunkt**- eller **centrum**-snäpp gör punkten sammanfallande med den; ett **mittpunkt**-snäpp gör den till mittpunkten på den kanten; **på kant**, **kvadrant** och **skärningspunkt** sätter punkten på objektet; **vinkelrät** sätter den på kanten och gör sidan vinkelrät mot den;
 - en sida dragen längs **orto**- eller en **polär** linje är horisontell eller vertikal;

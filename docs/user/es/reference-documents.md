@@ -40,7 +40,7 @@ Un documento del tipo *Certificado de urbanismo* tiene una pestaña **Lista de c
 
 La lista incluida con Lapin es orientativa. Las normas y los plazos de validez son responsabilidad suya: Lapin nunca afirma un plazo legal.
 
-La lista ofrecida es la propia del proyecto: **Carpetas y tipos → Lista de comprobación** la edita. Renombre un elemento, asígnele la carpeta a la que irá un documento solicitado para él, ordene la lista, quite elementos, añada los suyos (**Nuevo elemento**) y haga clic en **Guardar lista de comprobación**. **Lista orientativa** vuelve a tomar la lista de Lapin. Un certificado conserva los elementos que marcó pase lo que pase con la lista. En un servidor CDE la lista es la del servidor, editada del mismo modo por sus propietarios.
+La lista ofrecida es la propia del proyecto: **Carpetas y tipos → Lista de comprobación** la edita. Renombre un elemento, asígnele la carpeta a la que irá un documento solicitado para él, ordene la lista, quite elementos, añada los suyos (**Nuevo punto**) y haga clic en **Guardar la lista de comprobación**. **Lista orientativa** vuelve a tomar la lista de Lapin. Un certificado conserva los elementos que marcó pase lo que pase con la lista. En un servidor CDE la lista es la del servidor, editada del mismo modo por sus propietarios.
 
 ![La lista de comprobación ofrecida, en Carpetas y tipos](shots/reference-checklist-offered.webp)
 
@@ -56,7 +56,7 @@ Un documento recibido cuya fecha *válido hasta* haya pasado está **caducado**;
 
 ## Escanear carpeta
 
-En el escritorio, cuando el proyecto tiene una carpeta, **Escanear carpeta** lista los archivos en su `Reference/` que el registro no contiene, con la carpeta y el tipo que sugiere su ruta, para que los añada. También lista las copias del registro que faltan allí o que están en otra carpeta. El registro manda: un archivo desaparecido del disco es un aviso, nunca una eliminación.
+En el escritorio, cuando el proyecto tiene una carpeta, **Explorar carpeta** lista los archivos en su `Reference/` que el registro no contiene, con la carpeta y el tipo que sugiere su ruta, para que los añada. También lista las copias del registro que faltan allí o que están en otra carpeta. El registro manda: un archivo desaparecido del disco es un aviso, nunca una eliminación.
 
 ## En documentos escritos
 

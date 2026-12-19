@@ -30,7 +30,7 @@ Une plaque avec une rainure et un trou, dont la longueur de rainure est un param
 
 4. **Terminer l’esquisse** avec **Esc** (ou **Terminer l’esquisse** sur sa barre). Vous revenez dans l’éditeur.
 
-5. **Extruder.** Cliquez sur **Extrusion**, tapez une profondeur (`50 mm`, ou une formule telle que `=Slot / 8`) et cliquez sur **Ajouter**. Le cercle à l’intérieur du contour devient un **trou** : laissez **Trous depuis les contours intérieurs** activé. La plaque constitue maintenant la pièce, supprimez donc la boîte de départ (le corps directeur) avec le **×** sur sa ligne dans le navigateur (une pièce garde au moins un corps).
+5. **Extruder.** Cliquez sur **Extrusion**, tapez une profondeur (`50 mm`, ou une formule telle que `=Slot / 8`) et cliquez sur **Ajouter**. Le cercle à l’intérieur du contour devient un **trou** : laissez **Trous issus des contours intérieurs** activé. La plaque constitue maintenant la pièce, supprimez donc la boîte de départ (le corps directeur) avec le **×** sur sa ligne dans le navigateur (une pièce garde au moins un corps).
 
    ![Le formulaire Extrusion : l’esquisse, Nouveau, la profondeur](shots/parts-editor-extrude.webp)
 
@@ -112,7 +112,7 @@ Le bouton **Faire une pièce** sur la carte d’un solide SubD (page Studio) fai
 
 ## L’Éditeur de pièces
 
-Sélectionnez un solide Studio ou une pièce placée en 3D et faites l’une de ces actions : appuyez sur **Tab**, **double-cliquez** dessus, ou utilisez **Éditeur de pièces** dans **Studio → Pièces** ou dans ses Propriétés. **Nouvelle pièce** et **Ouvrir dans l’Éditeur de pièces** dans la Bibliothèque l’ouvrent aussi, sans objet sélectionné.
+Sélectionnez un solide Studio ou une pièce placée en 3D et faites l’une de ces actions : appuyez sur **Tab**, **double-cliquez** dessus, ou utilisez **Éditeur de pièces** dans **Studio → Pièces** ou dans ses Propriétés. **Nouvelle pièce** et **Ouvrir dans l’éditeur de pièces** dans la Bibliothèque l’ouvrent aussi, sans objet sélectionné.
 
 ![Une table dans le modèle, sélectionnée](shots/studio-part-model.webp)
 
@@ -129,7 +129,7 @@ Le reste du modèle s’estompe et ne peut être sélectionné, mais vous pouvez
 | Outil | Ce qu’il fait |
 |---|---|
 | **Esquisse** | Une esquisse sur un plan de l’origine de la pièce, avec un décalage facultatif (une longueur ou `=formule`). |
-| **Extrusion**, **Révolution**, **Balayage**, **Lissage** | Un corps à partir d’une esquisse : sur une profondeur (ou des deux côtés), autour d’un axe selon un angle, le long d’une esquisse de trajectoire, ou à travers plusieurs esquisses. Chacun dispose de **Opération** : **Nouveau**, **Unir** (l’unir au corps précédent ou à celui que vous choisissez), **Couper** (le soustraire) ou **Intersecter** (ne garder que ce qu’il partage avec lui). **Trous depuis les contours intérieurs** transforme tout contour fermé à l’intérieur du contour du corps en trou, y compris s’il est tracé plus tard. Un corps peut avoir son propre **Matériau**. |
+| **Extrusion**, **Révolution**, **Balayage**, **Lissage** | Un corps à partir d’une esquisse : sur une profondeur (ou des deux côtés), autour d’un axe selon un angle, le long d’une esquisse de trajectoire, ou à travers plusieurs esquisses. Chacun dispose de **Opération** : **Nouveau**, **Unir** (l’unir au corps précédent ou à celui que vous choisissez), **Couper** (le soustraire) ou **Intersecter** (ne garder que ce qu’il partage avec lui). **Trous issus des contours intérieurs** transforme tout contour fermé à l’intérieur du contour du corps en trou, y compris s’il est tracé plus tard. Un corps peut avoir son propre **Matériau**. |
 | **Congé**, **Chanfrein**, **Pousser/Tirer**, **Coque**, **Symétrie**, **Réseau** | Les outils 3D de Studio. Dans l’Éditeur de pièces, ce qu’ils créent est une **étape de la pièce**, si bien que chaque exemplaire de la pièce le possède et suit les paramètres. |
 | **Panneau depuis une face**, **Panneau vertical**, **Panneau horizontal**, **Panneau frontal** | Des panneaux créés depuis les faces du corps directeur : voir [Panneaux depuis un corps directeur](#panneaux-depuis-un-corps-directeur). |
 
@@ -157,7 +157,7 @@ Chaque ligne comporte un **Nom** (le libellé et, à côté, la clé utilisée d
 - **Valeur** est la valeur propre à la pièce, dont part chaque exemplaire. Tapez un nombre (une longueur dans l’unité du projet, ou avec unité : `1600`, `1.6m`).
 - **Formule** rend le paramètre **dérivé** : tapez une formule des autres paramètres (`W / 2`) et la valeur est recalculée à chaque demande, jamais stockée. Videz la formule pour la retirer.
 - `Slot = 400` tapé dans une cote d’esquisse crée le paramètre et y lie la cote, comme dans les étapes ci-dessus.
-- Le menu **⋯** d’une ligne ouvre le reste : **Exemplaire** (chaque objet peut avoir sa propre valeur) ou type (la valeur de la pièce pour tous), **Publié** (affiché dans les Propriétés de l’objet dans le modèle), **Mesurer comme** (ci-dessous), la clé, le libellé, la description, le groupe, le minimum et le maximum, le genre et l’unité, **Monter**, **Descendre** et **Supprimer**. Le moteur refuse de **Supprimer** tant qu’une formule ou une cote utilise encore le paramètre, et indique où.
+- Le menu **⋯** d’une ligne ouvre le reste : **Exemplaire** (chaque objet peut avoir sa propre valeur) ou type (la valeur de la pièce pour tous), **Publiées** (affiché dans les Propriétés de l’objet dans le modèle), **Mesuré comme** (ci-dessous), la clé, le libellé, la description, le groupe, le minimum et le maximum, le genre et l’unité, **Monter**, **Descendre** et **Supprimer**. Le moteur refuse de **Supprimer** tant qu’une formule ou une cote utilise encore le paramètre, et indique où.
 - **+ Paramètre** en ajoute un du type à côté : longueur, nombre, angle, oui/non, texte ou nombre entier. La **classe IFC** au-dessus des lignes indique ce qu’est la pièce en IFC ; la modifier s’applique aussi aux objets déjà placés.
 
 **Les valeurs d’un seul objet** ne s’éditent pas ici : sélectionnez l’objet dans le modèle et réglez-les dans Propriétés (section suivante). Lorsque l’objet en cours d’édition possède une valeur propre, sa ligne affiche *ici* et la valeur, avec un × pour qu’il suive de nouveau la pièce.
@@ -183,7 +183,7 @@ De retour dans le modèle, les Propriétés d’une pièce placée n’affichent
 
 Les **paramètres publiés** d’une pièce placée, y compris les dérivés, sont des champs de l’élément, nommés par leurs clés : une colonne **L** d’une nomenclature liste la longueur de chaque pièce placée, **N** son nombre dérivé de poteaux, une colonne de formule `= L * N` les calcule, une règle de filtre *L est supérieur à 10* retient les plus longues, et une étiquette ou un texte dynamique écrit `{L}` (dans l’unité du projet). Ils sont calculés à chaque demande depuis la pièce et les valeurs propres de l’objet, de sorte qu’une nomenclature suit aussitôt une valeur modifiée ; rien n’est stocké sur l’élément. Dans le sélecteur de champs, ils figurent parmi **Ses paramètres**, dans le jeu `Lapin_PartParameters` (`Lapin_PartParameters.L` désigne l’un d’eux lorsqu’un autre champ porte le même nom). Un paramètre non publié n’est pas un champ.
 
-Un paramètre marqué **Mesurer comme** dans le menu de sa ligne est aussi une **quantité** de la pièce placée, dans le jeu propre à Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` dans une nomenclature, le groupe des quantités dans le sélecteur de champs). Les articles du devis sur la pièce (**Chantier → Associer des articles…**, la pièce est un type comme un autre) le lisent en premier : une pièce de clôture dont le paramètre **L** est marqué Longueur, chiffrée par un article au mètre, coûte 20 m pour une clôture de L = 20 m, et non son volume ; un nombre entier **N** marqué Nombre, chiffré à la pièce, donne N pièces par exemplaire placé. Un article selon une mesure que la pièce n’a pas marquée lit le corps de la pièce comme avant (son volume, sa surface). L’export IFC écrit les paramètres marqués dans le jeu de quantités `Lapin_PartQuantities` de l’élément, à côté de ses quantités de base.
+Un paramètre marqué **Mesuré comme** dans le menu de sa ligne est aussi une **quantité** de la pièce placée, dans le jeu propre à Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` dans une nomenclature, le groupe des quantités dans le sélecteur de champs). Les articles du devis sur la pièce (**Chantier → Associer des articles…**, la pièce est un type comme un autre) le lisent en premier : une pièce de clôture dont le paramètre **L** est marqué Longueur, chiffrée par un article au mètre, coûte 20 m pour une clôture de L = 20 m, et non son volume ; un nombre entier **N** marqué Nombre, chiffré à la pièce, donne N pièces par exemplaire placé. Un article selon une mesure que la pièce n’a pas marquée lit le corps de la pièce comme avant (son volume, sa surface). L’export IFC écrit les paramètres marqués dans le jeu de quantités `Lapin_PartQuantities` de l’élément, à côté de ses quantités de base.
 
 
 ## Les pièces de la Bibliothèque
@@ -193,7 +193,7 @@ L’onglet **Bibliothèque** du navigateur (anciennement Catalogue) liste les pi
 ![Les pièces de la Bibliothèque : les pièces du projet sous forme de cartes](shots/parts-library.webp)
 
 - **Nouvelle pièce** en crée une et l’ouvre dans l’Éditeur de pièces.
-- Sur une carte : **Placer** (ou un clic sur la carte) la met en main pour la poser, **Ouvrir dans l’Éditeur de pièces** l’édite, **Dupliquer** en fait une copie à modifier, et **Enregistrer dans la bibliothèque** la conserve sur cet ordinateur sous forme de fichier `.lapinpart`.
+- Sur une carte : **Placer** (ou un clic sur la carte) la met en main pour la poser, **Ouvrir dans l’éditeur de pièces** l’édite, **Dupliquer** en fait une copie à modifier, et **Enregistrer dans la bibliothèque** la conserve sur cet ordinateur sous forme de fichier `.lapinpart`.
 - Sous **Depuis les bibliothèques**, les pièces conservées (et celles des dossiers d’agence et des extensions) ont la même image et un bouton **Placer** : la pièce est ajoutée au projet et mise en main aussitôt.
 
 Une pièce que personne n’a placée s’édite sur un **objet temporaire**, qui disparaît à la fermeture de l’éditeur ; la pièce reste.
@@ -202,10 +202,10 @@ Une pièce que personne n’a placée s’édite sur un **objet temporaire**, qu
 
 Les corps d’une pièce sont ses **panneaux** lorsque vous fabriquez du mobilier : les côtés, le fond, le dessus et le dos d’un caisson. Chaque panneau possède un **fil** et un **type de pièce**, et la fiche de débit les compte.
 
-- **Fil** : le sens dans lequel court le fil du bois sur le panneau. **Selon le côté le plus long** est ce que porte chaque panneau tant que vous ne réglez rien d’autre. **Vertical** monte sur un panneau dressé et va d’avant en arrière sur un panneau couché (une tablette, un dessus) ; **Horizontal** court en travers sur un panneau dressé et en travers du meuble sur un panneau couché ; une **Direction tracée** est un triplet de nombres dans les axes propres de la pièce (x, y, z), projeté sur la face de chaque panneau.
+- **Fil du bois** : le sens dans lequel court le fil du bois sur le panneau. **Le long du côté le plus long** est ce que porte chaque panneau tant que vous ne réglez rien d’autre. **Vertical** monte sur un panneau dressé et va d’avant en arrière sur un panneau couché (une tablette, un dessus) ; **Horizontal** court en travers sur un panneau dressé et en travers du meuble sur un panneau couché ; une **Direction dessinée** est un triplet de nombres dans les axes propres de la pièce (x, y, z), projeté sur la face de chaque panneau.
 - **Type de pièce** : un mot désignant ce qu’est le panneau (Côté de caisson, Tablette, Dos, Porte, Façade de tiroir…). Lapin en suggère quelques-uns ; tout mot de votre choix est conservé.
 
-Réglez-les pour un panneau dans l’Éditeur de pièces : le formulaire du corps comporte **Fil** et **Type de pièce**, si bien que chaque exemplaire placé de la pièce les possède. Réglez-les pour une pièce placée (ou tout solide Studio) dans sa section **Panneau** des Propriétés : son fil s’applique alors à tous ses panneaux et prévaut sur celui de la pièce. La section liste aussi ses panneaux tels que Lapin les mesure, longueur dans le sens du fil × largeur × épaisseur. Un panneau dont le fil est défini affiche en 3D la texture de son matériau orientée selon ce fil ; un panneau sans fil défini est dessiné comme avant.
+Réglez-les pour un panneau dans l’Éditeur de pièces : le formulaire du corps comporte **Fil du bois** et **Type de pièce**, si bien que chaque exemplaire placé de la pièce les possède. Réglez-les pour une pièce placée (ou tout solide Studio) dans sa section **Panneau** des Propriétés : son fil s’applique alors à tous ses panneaux et prévaut sur celui de la pièce. La section liste aussi ses panneaux tels que Lapin les mesure, longueur dans le sens du fil × largeur × épaisseur. Un panneau dont le fil est défini affiche en 3D la texture de son matériau orientée selon ce fil ; un panneau sans fil défini est dessiné comme avant.
 
 ![La section Panneau d’un caisson de meuble : son fil vertical, son type de pièce, ses cinq panneaux mesurés](shots/woodworking-board.webp)
 
@@ -214,7 +214,7 @@ Réglez-les pour un panneau dans l’Éditeur de pièces : le formulaire du corp
 **Studio → Pièces → Tourner le fil** (aussi **Intérieur → Panneaux → Tourner le fil**, ou tapez **GRAIN** sur la ligne de commande) tourne le fil d’un panneau de 90° en un clic :
 
 1. Lancez l’outil et passez sur un panneau dans la vue 3D. Sa face s’allume avec une flèche le long de son fil actuel, et près du curseur ce qu’en fera un clic (*Côté gauche : Côté le plus long → Horizontal*).
-2. Cliquez. Le fil tourne d’un quart de tour : **Vertical** devient **Horizontal** et inversement ; **Selon le côté le plus long** devient la direction perpendiculaire ; une direction tracée tourne à angle droit sur la face du panneau. La texture en 3D suit aussitôt, et la fiche de débit mesure la nouvelle longueur et la nouvelle largeur du panneau à son prochain affichage.
+2. Cliquez. Le fil tourne d’un quart de tour : **Vertical** devient **Horizontal** et inversement ; **Le long du côté le plus long** devient la direction perpendiculaire ; une direction tracée tourne à angle droit sur la face du panneau. La texture en 3D suit aussitôt, et la fiche de débit mesure la nouvelle longueur et la nouvelle largeur du panneau à son prochain affichage.
 3. Cliquez sur d’autres panneaux, ou de nouveau sur le même. Chaque clic est une seule étape d’annulation. **Esc** quitte l’outil.
 
 Sur une pièce placée comportant plusieurs panneaux (un caisson, un ensemble), seul le panneau cliqué tourne : les autres gardent leur fil. Pour tourner de nombreux panneaux d’un coup, sélectionnez-les d’abord et cliquez sur l’un d’eux, ou sélectionnez-les et tapez **GRAIN** : chaque panneau de chaque pièce sélectionnée tourne. Choisir un fil dans la section **Panneau** le règle de nouveau pour toute la pièce et remplace les rotations faites panneau par panneau.
@@ -254,11 +254,11 @@ Modifiez un panneau avec le crayon sur sa ligne dans le navigateur :
 
 - **Épaisseur**, et comment il se **Place** : à l’intérieur de la face, centré dessus ou à l’extérieur (une porte).
 - **Décalage** : de combien il se tient en retrait depuis sa face (`10 mm` pour un dos rentré ; négatif sort vers l’extérieur).
-- **S’arrête à** : les panneaux sur lesquels il vient buter. Pour inverser un assemblage, décochez le côté ici et cochez ce panneau dans le formulaire du côté. Quel que soit l’angle, l’extrémité s’appuie sur la face de l’autre panneau sur toute l’épaisseur, et le panneau filant ferme l’angle, même sur un angle incliné ou rentrant (concave).
-- **Onglet avec** : les panneaux qu’il rencontre en onglet : les deux sont coupés sur le plan bissecteur entre eux, à n’importe quel angle et avec des épaisseurs différentes. Cocher cette option règle l’onglet sur les deux panneaux à la fois (en une seule étape d’annulation) et supprime leur assemblage à plat.
-- **Bords en retrait** : gauche, droit, avant, arrière, bas, haut, chacun une longueur ou `=formule` (une tablette en retrait de `20 mm` par rapport à l’avant).
-- **Actif** : désactivé, le panneau est omis de la pièce, de ses listes et de l’IFC ; **Créé si** accepte une formule des paramètres (`HasShelf`), de sorte qu’une même pièce peut faire un caisson ou un bloc-tiroirs.
-- **Fil le long de** : le bord du panneau le long duquel court son fil (son bord gauche, droit, avant, arrière, bas ou haut). Il reste sur ce bord quand les dimensions de la pièce changent, la texture bois le suit, et la fiche de débit mesure la longueur du panneau le long de ce bord. Dans la colonne **Fil** de la fiche de débit, le panneau indique *Selon son bord bas* (ou le bord choisi). Vide : le fil tel que réglé sur n’importe quel panneau (Tourner le fil, la section **Panneau**).
+- **S'arrête contre** : les panneaux sur lesquels il vient buter. Pour inverser un assemblage, décochez le côté ici et cochez ce panneau dans le formulaire du côté. Quel que soit l’angle, l’extrémité s’appuie sur la face de l’autre panneau sur toute l’épaisseur, et le panneau filant ferme l’angle, même sur un angle incliné ou rentrant (concave).
+- **D’onglet avec** : les panneaux qu’il rencontre en onglet : les deux sont coupés sur le plan bissecteur entre eux, à n’importe quel angle et avec des épaisseurs différentes. Cocher cette option règle l’onglet sur les deux panneaux à la fois (en une seule étape d’annulation) et supprime leur assemblage à plat.
+- **Chants en retrait** : gauche, droit, avant, arrière, bas, haut, chacun une longueur ou `=formule` (une tablette en retrait de `20 mm` par rapport à l’avant).
+- **Actif** : désactivé, le panneau est omis de la pièce, de ses listes et de l’IFC ; **Créé quand** accepte une formule des paramètres (`HasShelf`), de sorte qu’une même pièce peut faire un caisson ou un bloc-tiroirs.
+- **Fil le long du** : le bord du panneau le long duquel court son fil (son bord gauche, droit, avant, arrière, bas ou haut). Il reste sur ce bord quand les dimensions de la pièce changent, la texture bois le suit, et la fiche de débit mesure la longueur du panneau le long de ce bord. Dans la colonne **Fil du bois** de la fiche de débit, le panneau indique *Selon son bord bas* (ou le bord choisi). Vide : le fil tel que réglé sur n’importe quel panneau (Tourner le fil, la section **Panneau**).
 - **Matériau** et le nom. Le type de pièce se règle comme sur n’importe quel panneau.
 
 **Fil du panneau** (avec les outils de panneaux) choisit le bord du fil en 3D : passez sur un panneau d’une pièce placée, une épaisse flèche ambre sur un contour sombre longe le bord le plus proche du curseur, dessinée par-dessus tout pour rester lisible sur n’importe quelle couleur de panneau ; cliquez pour orienter le fil le long de ce bord. Chaque clic est une seule étape d’annulation ; **Esc** quitte l’outil.
@@ -308,7 +308,7 @@ Une pièce peut contenir des **éléments natifs** : murs, dalles, mobilier, éq
 
 **Éléments dans le navigateur.** Le navigateur comporte une section **Éléments** listant chaque élément avec sa classe. **Sélectionner** le sélectionne, et **Libérer** le détache : il reste dans cet exemplaire comme élément ordinaire et disparaît des autres exemplaires.
 
-**Pilotages.** Un attribut d’un élément peut suivre une formule des paramètres de la pièce : choisissez l’attribut (`length` ou `height` d’un mur, par exemple), tapez la formule (`W`, `H / 2`) et cliquez sur **Définir** ; la corbeille l’arrête. Avec `length = W`, le mur est aussi long que le banc est large, dans chaque exemplaire, quelle que soit sa largeur. Une valeur pilotée suit sa formule.
+**Pilotages.** Un attribut d’un élément peut suivre une formule des paramètres de la pièce : choisissez l’attribut (`length` ou `height` d’un mur, par exemple), tapez la formule (`W`, `H / 2`) et cliquez sur **Jeu** ; la corbeille l’arrête. Avec `length = W`, le mur est aussi long que le banc est large, dans chaque exemplaire, quelle que soit sa largeur. Une valeur pilotée suit sa formule.
 
 ![Le navigateur : le mur sous Éléments, sa longueur pilotée par W](shots/part-members-tree.webp)
 
@@ -323,7 +323,7 @@ Une pièce peut contenir des **éléments natifs** : murs, dalles, mobilier, éq
 Vous n’avez pas besoin de commencer dans l’Éditeur de pièces. Modélisez sur place, avec des solides, des esquisses et des éléments, puis **enregistrez ce que vous avez fait comme pièce** : un support dessiné comme une plaque, un montant et un trou devient une seule pièce placée que vous pouvez poser de nouveau, modifier par ses paramètres et inscrire dans les nomenclatures.
 
 1. Sélectionnez ce qui compose la pièce : des solides Studio (avec les booléennes dynamiques qui les découpent), des tracés fermés et des éléments natifs.
-2. Appuyez sur **Studio → Pièces → Enregistrer comme pièce**, choisissez **Enregistrer comme pièce…** dans le menu contextuel, ou tapez **SAVEPART** (**Block** de Rhino).
+2. Appuyez sur **Studio → Pièces → Enregistrer comme pièce**, choisissez **Enregistrer comme pièce…** dans le menu contextuel, ou tapez **SAVEPART** (**Bloc** de Rhino).
 3. Lapin demande l’**origine** de la pièce : cliquez sur un point, ou appuyez sur <kbd>Entrée</kbd> pour le coin le plus bas de la sélection, au niveau de son étage. Les axes de la pièce sont ceux du modèle.
 4. La boîte de dialogue **Enregistrer comme pièce** demande le **nom** et la **classe IFC** (celle du premier solide), et liste tout ce qui est sélectionné avec ce que cela devient. **Garder les originaux** les laisse où ils sont et place la pièce par-dessus. Appuyez sur **Enregistrer comme pièce**.
 
@@ -356,11 +356,11 @@ Une pièce placée se tient là où se trouvait la sélection, et elle est séle
 
 L’**Éditeur de pièces** comprend un groupe d’outils **Sculptural et CNC** pour les pièces ornementales et prêtes pour la CNC :
 
-- **Braid** : génère des cordes torsadées à plusieurs brins, des tresses plates ou des tissages tubulaires de panier le long de toute courbe 3D ou esquisse, avec pas, amplitude, profil et sens (S/Z) pilotés par formule.
-- **Carve** : balaie un profil de fraise en V, à bout sphérique, de fraise droite ou de gouge avec une profondeur variable (entrée et sortie progressives) pour sculpter des cannelures et des ornements, avec en option des dégagements d’angle 2,5D de type dogbone/T-bone CNC sur les esquisses extrudées.
-- **Relief** : transforme toute carte de hauteur PNG (8 ou 16 bits) en bas-relief plan ou cylindrique étanche, avec fondu des bords et lissage. Lorsqu’une extension de carte de profondeur est installée (`@lapin/sdk` `addDepthProvider`), un bouton **Generate depth map** transforme localement une photographie en carte de hauteur.
-- **Deform** (`Bend`, `Twist`, `Taper`) et **Flow** (`Flow along curve`) : déforment ou enroulent tout corps sculptural le long d’une courbe tout en préservant l’étanchéité.
-- **Trace** : trace des contours fermés à partir d’un PNG de référence directement en une esquisse de pièce modifiable.
+- **Tresse** : génère des cordes torsadées à plusieurs brins, des tresses plates ou des tissages tubulaires de panier le long de toute courbe 3D ou esquisse, avec pas, amplitude, profil et sens (S/Z) pilotés par formule.
+- **Sculpter** : balaie un profil de fraise en V, à bout sphérique, de fraise droite ou de gouge avec une profondeur variable (entrée et sortie progressives) pour sculpter des cannelures et des ornements, avec en option des dégagements d’angle 2,5D de type dogbone/T-bone CNC sur les esquisses extrudées.
+- **Bas-relief** : transforme toute carte de hauteur PNG (8 ou 16 bits) en bas-relief plan ou cylindrique étanche, avec fondu des bords et lissage. Lorsqu’une extension de carte de profondeur est installée (`@lapin/sdk` `addDepthProvider`), un bouton **Generate depth map** transforme localement une photographie en carte de hauteur.
+- **Déformer** (`Bend`, `Twist`, `Taper`) et **Flow** (`Flow along curve`) : déforment ou enroulent tout corps sculptural le long d’une courbe tout en préservant l’étanchéité.
+- **Calque** : trace des contours fermés à partir d’un PNG de référence directement en une esquisse de pièce modifiable.
 - **CNC** : vérifie les contre-dépouilles verticales (`-Z`) à 3 axes, les angles intérieurs serrés, les parois minces et les chutes de matière ; exporte du **STL** binaire, du **3MF** (millimètres, Z vers le haut, origine G54) et des **cartes de hauteur PNG 16 bits** ; découpe les pièces trop grandes en **dalles à la taille du plateau avec trous de goujons d’alignement** ; ou **tranche** un solide en couches de feuilles 2,5D sous forme de **DXF** imbriqué.
 
 ## Aller plus loin

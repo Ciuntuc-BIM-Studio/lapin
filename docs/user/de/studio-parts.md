@@ -8,7 +8,7 @@ summary: Der Bauteile-Editor erstellt ein Bauteil aus Skizzen und Körpern, die 
 
 ## Was ein Bauteil ist
 
-Ein **Bauteil** ist ein Studio-Objekt mit einer Definition dahinter: Skizzen, die daraus erzeugten Körper, die darauf angewendeten Schritte (Verrundungen, Schalen…) und **Parameter**, die all das steuern. Ein Bauteil wird so oft wie nötig platziert, und jedes Objekt behält seine eigenen Parameterwerte. Revit nennt es eine Familie und Inventor ein Bauteil mit iParts; hier ist es ein einziges Konzept, bearbeitet im **Bauteile-Editor**.
+Ein **Bauteil** ist ein Studio-Objekt mit einer Definition dahinter: Skizzen, die daraus erzeugten Körper, die darauf angewendeten Schritte (Verrundungen, Schalen…) und **Parameter**, die all das steuern. Ein Bauteil wird so oft wie nötig platziert, und jedes Objekt behält seine eigenen Parameterwerte. Revit nennt es eine Familie und Inventor ein Bauteil mit iParts; hier ist es ein einziges Konzept, bearbeitet im **Bauteil-Editor**.
 
 **Familien sind Bauteile.** Ein mit Familien gespeichertes Projekt öffnet dieselben Objekte als Bauteile, mit denselben Namen, Werten und IDs. **Studio → Bauteile…** verwaltet sie (die Seite Familien beschreibt dies).
 
@@ -30,7 +30,7 @@ Eine Platte mit einem Langloch und einem Loch, deren Langlochlänge ein Paramete
 
 4. **Die Skizze beenden** mit **Esc** (oder **Skizze beenden** in ihrer Leiste). Sie sind zurück im Editor.
 
-5. **Extrudieren.** Drücken Sie **Extrusion**, geben Sie eine Tiefe ein (`50 mm`, oder eine Formel wie `=Slot / 8`) und drücken Sie **Hinzufügen**. Der Kreis im Umriss wird zu einem **Loch**: Lassen Sie **Löcher aus inneren Umrissen** eingeschaltet. Die Platte ist nun das Bauteil, entfernen Sie also den Startquader (den Steuerkörper) über das **×** in seiner Zeile im Browser (ein Bauteil behält mindestens einen Körper).
+5. **Extrudieren.** Drücken Sie **Extrusion**, geben Sie eine Tiefe ein (`50 mm`, oder eine Formel wie `=Slot / 8`) und drücken Sie **Hinzufügen**. Der Kreis im Umriss wird zu einem **Loch**: Lassen Sie **Löcher aus inneren Konturen** eingeschaltet. Die Platte ist nun das Bauteil, entfernen Sie also den Startquader (den Steuerkörper) über das **×** in seiner Zeile im Browser (ein Bauteil behält mindestens einen Körper).
 
    ![Das Formular Extrusion: die Skizze, Neu, die Tiefe](shots/parts-editor-extrude.webp)
 
@@ -44,7 +44,7 @@ Eine Platte mit einem Langloch und einem Loch, deren Langlochlänge ein Paramete
 
    ![Parameter: Slot und ein daraus abgeleiteter Parameter](shots/studio-part-params-formula.webp)
 
-8. **Fertig.** Drücken Sie **Bauteil fertigstellen** (oder Tab oder Esc). Das Bauteil liegt in der Bibliothek und ist bereit zum Platzieren.
+8. **Fertig.** Drücken Sie **Bauteil beenden** (oder Tab oder Esc). Das Bauteil liegt in der Bibliothek und ist bereit zum Platzieren.
 
 ## Besondere Formen
 
@@ -85,7 +85,7 @@ Ein Kreis, der ansteigt, mit einem runden Handlauf entlang dieses Pfads.
 
 1. Skizzieren Sie auf der oberen Ebene einen Kreis für den Pfad und in einer weiteren Skizze auf der vorderen Ebene einen kleinen Kreis dort, wo der Pfad beginnt (der Querschnitt des Handlaufs).
 2. Drücken Sie **Sweep**, wählen Sie den kleinen Kreis als **Skizze** und den großen als **Pfadskizze**.
-3. Geben Sie unter **Mehr** als **Steigung** `=H` ein (wie weit der Pfad ansteigt) und als **Umdrehungen** `3`. Ein ansteigender Kreis wird zu einer Wendel. **Drehung** verdreht den Querschnitt entlang des Pfads, und **Größe am Ende** macht ihn zum Ende hin größer oder kleiner. **Pfad: Punkte im Raum** nimmt statt einer Skizze einen durch Punkte vorgegebenen Pfad.
+3. Geben Sie unter **Mehr** als **Steigung** `=H` ein (wie weit der Pfad ansteigt) und als **Umdrehungen** `3`. Ein ansteigender Kreis wird zu einer Wendel. **Verdrehen** verdreht den Querschnitt entlang des Pfads, und **Größe am Ende** macht ihn zum Ende hin größer oder kleiner. **Pfad: Punkte im Raum** nimmt statt einer Skizze einen durch Punkte vorgegebenen Pfad.
 
    ![Sweep mit Steigung und Umdrehungen unter Mehr](shots/parts-shapes-spiral-form.webp)
 
@@ -112,7 +112,7 @@ Die Schaltfläche **Bauteil erstellen** auf der Karte eines SubD-Körpers (Seite
 
 ## Der Bauteile-Editor
 
-Wählen Sie in 3D einen Studio-Körper oder ein platziertes Bauteil aus und tun Sie eines davon: Drücken Sie **Tab**, **doppelklicken** Sie darauf oder verwenden Sie **Bauteile-Editor** unter **Studio → Teile** oder in seinen Eigenschaften. **Neues Bauteil** und **Im Bauteile-Editor öffnen** in der Bibliothek öffnen ihn ebenfalls, ohne dass ein Objekt ausgewählt ist.
+Wählen Sie in 3D einen Studio-Körper oder ein platziertes Bauteil aus und tun Sie eines davon: Drücken Sie **Tab**, **doppelklicken** Sie darauf oder verwenden Sie **Bauteil-Editor** unter **Studio → Teile** oder in seinen Eigenschaften. **Neues Bauteil** und **Im Bauteil-Editor öffnen** in der Bibliothek öffnen ihn ebenfalls, ohne dass ein Objekt ausgewählt ist.
 
 ![Ein Tisch im Modell, ausgewählt](shots/studio-part-model.webp)
 
@@ -120,18 +120,18 @@ Wählen Sie in 3D einen Studio-Körper oder ein platziertes Bauteil aus und tun 
 
 - Der **Browser** nimmt links den Platz des Projektbrowsers ein (nächster Abschnitt).
 - **Parameter** nehmen rechts den Platz der Eigenschaften ein: **Name | Wert | Formel**, wie die Familientypen in Revit.
-- Die **Leiste** über der 3D-Ansicht enthält den Namen des Bauteils (dort umzubenennen), **Modell anzeigen**, **In Bibliothek speichern** und **Bauteil fertigstellen**, und darunter die Werkzeuge.
+- Die **Leiste** über der 3D-Ansicht enthält den Namen des Bauteils (dort umzubenennen), **Modell zeigen**, **In Bibliothek speichern** und **Bauteil beenden**, und darunter die Werkzeuge.
 
-Der Rest des Modells wird abgeblendet und lässt sich nicht auswählen, Sie können jedoch daran fangen; **Modell anzeigen** schaltet es ganz ab (bei einem aus der Bibliothek geöffneten Bauteil ist es standardmäßig aus). Jede Änderung ist ein Rückgängig-Schritt. Zum Verlassen drücken Sie **Bauteil fertigstellen**, **Tab** oder **Esc**. Tab tut nichts Besonderes, solange ein Textfeld den Fokus hat, ein Dialog geöffnet ist oder ein Werkzeug läuft.
+Der Rest des Modells wird abgeblendet und lässt sich nicht auswählen, Sie können jedoch daran fangen; **Modell zeigen** schaltet es ganz ab (bei einem aus der Bibliothek geöffneten Bauteil ist es standardmäßig aus). Jede Änderung ist ein Rückgängig-Schritt. Zum Verlassen drücken Sie **Bauteil beenden**, **Tab** oder **Esc**. Tab tut nichts Besonderes, solange ein Textfeld den Fokus hat, ein Dialog geöffnet ist oder ein Werkzeug läuft.
 
 ### Die Werkzeuge
 
 | Werkzeug | Was es tut |
 |---|---|
 | **Skizze** | Eine Skizze auf einer Ebene des Bauteilursprungs, mit optionalem Versatz (eine Länge oder `=formula`). |
-| **Extrusion**, **Rotation**, **Sweep**, **Loft** | Ein Körper aus einer Skizze: entlang einer Tiefe (oder in beide Richtungen), um eine Achse um einen Winkel, entlang einer Pfadskizze oder durch mehrere Skizzen. Jedes hat **Operation**: **Neu**, **Vereinigen** (mit dem vorherigen Körper oder einem gewählten verschmelzen), **Ausschneiden** (davon abziehen) oder **Schneiden** (nur die Schnittmenge behalten). **Löcher aus inneren Umrissen** macht jeden geschlossenen Umriss innerhalb des eigenen Umrisses zu einem Loch, auch später gezeichnete. Ein Körper kann sein eigenes **Material** haben. |
+| **Extrusion**, **Rotation**, **Sweep**, **Loft** | Ein Körper aus einer Skizze: entlang einer Tiefe (oder in beide Richtungen), um eine Achse um einen Winkel, entlang einer Pfadskizze oder durch mehrere Skizzen. Jedes hat **Operation**: **Neu**, **Vereinigen** (mit dem vorherigen Körper oder einem gewählten verschmelzen), **Ausschneiden** (davon abziehen) oder **Schneiden** (nur die Schnittmenge behalten). **Löcher aus inneren Konturen** macht jeden geschlossenen Umriss innerhalb des eigenen Umrisses zu einem Loch, auch später gezeichnete. Ein Körper kann sein eigenes **Material** haben. |
 | **Verrundung**, **Fase**, **Drücken/Ziehen**, **Schale**, **Spiegeln**, **Reihe** | Die 3D-Werkzeuge von Studio. Im Bauteile-Editor ist das, was sie erzeugen, ein **Schritt des Bauteils**, sodass jedes Objekt des Bauteils ihn hat und er den Parametern folgt. |
-| **Paneel aus Fläche**, **Vertikales Paneel**, **Horizontales Paneel**, **Frontales Paneel** | Paneele aus den Flächen des Steuerkörpers: siehe [Paneele aus einem Steuerkörper](#paneele-aus-einem-steuerkörper). |
+| **Platte aus Fläche**, **Vertikale Platte**, **Horizontale Platte**, **Frontplatte** | Paneele aus den Flächen des Steuerkörpers: siehe [Paneele aus einem Steuerkörper](#paneele-aus-einem-steuerkörper). |
 
 Tiefe, Winkel und Versätze akzeptieren einen Wert in der Einheit des Projekts oder eine Formel der Parameter.
 
@@ -157,7 +157,7 @@ Jede Zeile hat einen **Namen** (die Bezeichnung und daneben den in Formeln verwe
 - **Wert** ist der eigene Wert des Bauteils, von dem jedes Objekt ausgeht. Geben Sie eine Zahl ein (eine Länge in der Einheit des Projekts, oder mit Einheit: `1600`, `1.6m`).
 - **Formel** macht den Parameter **abgeleitet**: Geben Sie eine Formel der anderen Parameter ein (`W / 2`), und der Wert wird bei jeder Abfrage berechnet und niemals gespeichert. Leeren Sie die Formel, um sie zu entfernen.
 - `Slot = 400`, eingegeben in einer Bemaßung der Skizze, legt den Parameter an und bindet die Bemaßung daran, wie in den Schritten oben.
-- Das Menü **⋯** einer Zeile öffnet das Übrige: **Exemplar** (jedes Objekt kann seinen eigenen Wert haben) oder Typ (der Wert des Bauteils für alle), **Veröffentlicht** (in den Eigenschaften des Objekts im Modell angezeigt), **Messen als** (unten), Schlüssel, Bezeichnung, Beschreibung, Gruppe, Minimum und Maximum, Art und Einheit, **Nach oben**, **Nach unten** und **Löschen**. Der Kern lehnt **Löschen** ab, solange eine Formel oder Bemaßung den Parameter noch verwendet, und nennt die Stelle.
+- Das Menü **⋯** einer Zeile öffnet das Übrige: **Exemplar** (jedes Objekt kann seinen eigenen Wert haben) oder Typ (der Wert des Bauteils für alle), **Veröffentlicht** (in den Eigenschaften des Objekts im Modell angezeigt), **Gemessen als** (unten), Schlüssel, Bezeichnung, Beschreibung, Gruppe, Minimum und Maximum, Art und Einheit, **Nach oben**, **Nach unten** und **Löschen**. Der Kern lehnt **Löschen** ab, solange eine Formel oder Bemaßung den Parameter noch verwendet, und nennt die Stelle.
 - **+ Parameter** fügt einen Parameter der daneben gewählten Art hinzu: Länge, Zahl, Winkel, Ja/Nein, Text oder Ganzzahl. Die **IFC-Klasse** über den Zeilen bestimmt, was das Bauteil in IFC ist; eine Änderung wirkt sich auch auf bereits platzierte Objekte aus.
 
 **Die Werte eines einzelnen Objekts** werden nicht hier bearbeitet: Wählen Sie das Objekt im Modell aus und setzen Sie sie in den Eigenschaften (nächster Abschnitt). Hat das bearbeitete Objekt einen eigenen Wert, steht in seiner Zeile *hier* und der Wert, mit einem ×, um ihn wieder dem Bauteil folgen zu lassen.
@@ -177,13 +177,13 @@ Eine **Größe** ist ein benannter Satz von Werten (Revits Familientypen, Invent
 
 ## Im Modell: die veröffentlichten Parameter
 
-Zurück im Modell zeigen die Eigenschaften eines platzierten Bauteils **nur seine veröffentlichten Parameter**. Ein Exemplarparameter ist ein für dieses Objekt bearbeitbares Feld (ein leeres Feld übernimmt den Wert des Bauteils); ein Typparameter ist schreibgeschützt mit der Plakette *Typ*; ein abgeleiteter Parameter ist schreibgeschützt mit der Plakette *Formel* und zeigt beim Überfahren mit der Maus seine Formel. **Bauteile-Editor (Tab)** im Abschnitt **Bauteil** am Kopf der Eigenschaften wechselt in den Editor, in dem alles Übrige eingerichtet wird. Sind mehrere Objekte eines Bauteils ausgewählt, wird ein Wert auf alle angewendet. Besitzt das Bauteil Größen, wählt dort ein Auswahlfeld **Größe** eine für das Objekt.
+Zurück im Modell zeigen die Eigenschaften eines platzierten Bauteils **nur seine veröffentlichten Parameter**. Ein Exemplarparameter ist ein für dieses Objekt bearbeitbares Feld (ein leeres Feld übernimmt den Wert des Bauteils); ein Typparameter ist schreibgeschützt mit der Plakette *Typ*; ein abgeleiteter Parameter ist schreibgeschützt mit der Plakette *Formel* und zeigt beim Überfahren mit der Maus seine Formel. **Bauteil-Editor (Tab)** im Abschnitt **Bauteil** am Kopf der Eigenschaften wechselt in den Editor, in dem alles Übrige eingerichtet wird. Sind mehrere Objekte eines Bauteils ausgewählt, wird ein Wert auf alle angewendet. Besitzt das Bauteil Größen, wählt dort ein Auswahlfeld **Größe** eine für das Objekt.
 
 ## Die Werte eines Bauteils in Bauteillisten, Filtern und der Kostenberechnung
 
 Die **veröffentlichten Parameter** eines platzierten Bauteils, einschließlich der abgeleiteten, sind Felder des Elements, benannt nach ihren Schlüsseln: Eine Spalte **L** einer Bauteilliste führt die Länge jedes platzierten Bauteils auf, **N** die abgeleitete Anzahl von Pfosten, eine Formelspalte `= L * N` berechnet sie, eine Filterregel *L ist größer als 10* wählt die längeren aus, und ein Etikett oder Live-Text schreibt `{L}` (in der Projekteinheit). Sie werden bei jeder Abfrage aus dem Bauteil und den eigenen Werten des Objekts berechnet, sodass eine Bauteilliste einer geänderten Eingabe sofort folgt; am Element wird nichts gespeichert. In der Feldauswahl stehen sie unter **Seine Parameter**, in der Gruppe `Lapin_PartParameters` (`Lapin_PartParameters.L` benennt eines eindeutig, wenn ein anderes Feld denselben Namen hat). Ein nicht veröffentlichter Parameter ist kein Feld.
 
-Ein Parameter, der in seinem Zeilenmenü unter **Messen als** markiert ist, ist zugleich eine **Menge** des platzierten Bauteils in Lapins eigener Gruppe `Lapin_PartQuantities` (`Lapin_PartQuantities.L` in einer Bauteilliste, in der Mengengruppe der Feldauswahl). Die Positionen der Kostenberechnung auf dem Bauteil (**Ausführung → Positionen zuordnen…**, das Bauteil ist ein Typ wie jeder andere) lesen diese zuerst: Ein Zaunbauteil, dessen **L** als Länge markiert ist und mit einer Position in Metern bepreist wird, rechnet bei einem Zaun mit L = 20 m mit 20 m ab, nicht mit seinem Volumen; eine Ganzzahl **N**, als Anzahl markiert und nach Stück bepreist, liefert N Stück pro platziertem Bauteil. Eine Position nach einer Messgröße, die das Bauteil nicht markiert hat, liest wie gewohnt den Körper des Bauteils (sein Volumen, seine Oberfläche). Der IFC-Export schreibt die markierten Parameter neben den Basismengen als `Lapin_PartQuantities`-Mengensatz des Elements.
+Ein Parameter, der in seinem Zeilenmenü unter **Gemessen als** markiert ist, ist zugleich eine **Menge** des platzierten Bauteils in Lapins eigener Gruppe `Lapin_PartQuantities` (`Lapin_PartQuantities.L` in einer Bauteilliste, in der Mengengruppe der Feldauswahl). Die Positionen der Kostenberechnung auf dem Bauteil (**Ausführung → Positionen zuordnen…**, das Bauteil ist ein Typ wie jeder andere) lesen diese zuerst: Ein Zaunbauteil, dessen **L** als Länge markiert ist und mit einer Position in Metern bepreist wird, rechnet bei einem Zaun mit L = 20 m mit 20 m ab, nicht mit seinem Volumen; eine Ganzzahl **N**, als Anzahl markiert und nach Stück bepreist, liefert N Stück pro platziertem Bauteil. Eine Position nach einer Messgröße, die das Bauteil nicht markiert hat, liest wie gewohnt den Körper des Bauteils (sein Volumen, seine Oberfläche). Der IFC-Export schreibt die markierten Parameter neben den Basismengen als `Lapin_PartQuantities`-Mengensatz des Elements.
 
 
 ## Die Bauteile der Bibliothek
@@ -193,7 +193,7 @@ Der Reiter **Bibliothek** des Browsers (früher Katalog) listet die Bauteile unt
 ![Die Bauteile der Bibliothek: die Bauteile des Projekts als Karten](shots/parts-library.webp)
 
 - **Neues Bauteil** erstellt eines und öffnet es im Bauteile-Editor.
-- Auf einer Karte: **Platzieren** (auch ein Klick auf die Karte) nimmt es zum Platzieren an den Mauszeiger, **Im Bauteile-Editor öffnen** bearbeitet es, **Duplizieren** erstellt eine Kopie zum Ändern, und **In Bibliothek speichern** sichert es auf diesem Computer als `.lapinpart`-Datei.
+- Auf einer Karte: **Platzieren** (auch ein Klick auf die Karte) nimmt es zum Platzieren an den Mauszeiger, **Im Bauteil-Editor öffnen** bearbeitet es, **Duplizieren** erstellt eine Kopie zum Ändern, und **In Bibliothek speichern** sichert es auf diesem Computer als `.lapinpart`-Datei.
 - Unter **Aus den Bibliotheken** haben die gespeicherten Bauteile (sowie die der Firmenordner und Erweiterungen) dasselbe Bild und eine Schaltfläche **Platzieren**: Das Bauteil wird dem Projekt hinzugefügt und sofort an den Mauszeiger genommen.
 
 Ein Bauteil, das noch niemand platziert hat, wird an einem **temporären Objekt** bearbeitet, das beim Schließen des Editors verschwindet; das Bauteil bleibt.
@@ -202,10 +202,10 @@ Ein Bauteil, das noch niemand platziert hat, wird an einem **temporären Objekt*
 
 Die Körper eines Bauteils sind beim Möbelbau seine **Platten**: Seiten, Boden, Oberboden und Rückwand eines Korpus. Jede Platte hat einen **Faserverlauf** und eine **Teileart**, und die Stückliste zählt sie.
 
-- **Faserverlauf**: in welche Richtung die Holzmaserung auf der Platte läuft. **Längs der längsten Seite** gilt für jede Platte, bis Sie etwas anderes einstellen. **Vertikal** läuft an einer stehenden Platte nach oben und an einer liegenden (einem Fachboden, einer Deckplatte) von vorn nach hinten; **Horizontal** läuft über eine stehende Platte hinweg und bei einer liegenden quer zum Schrank; eine **Gezeichnete Richtung** besteht aus drei Zahlen in den eigenen Achsen des Bauteils (x, y, z), projiziert auf jede Plattenfläche.
-- **Teileart**: ein Begriff dafür, was die Platte ist (Korpusseite, Fachboden, Rückwand, Tür, Schubladenfront…). Lapin schlägt einige vor; jeder eigene Begriff wird übernommen.
+- **Faserrichtung**: in welche Richtung die Holzmaserung auf der Platte läuft. **Entlang der längsten Seite** gilt für jede Platte, bis Sie etwas anderes einstellen. **Vertikal** läuft an einer stehenden Platte nach oben und an einer liegenden (einem Fachboden, einer Deckplatte) von vorn nach hinten; **Horizontal** läuft über eine stehende Platte hinweg und bei einer liegenden quer zum Schrank; eine **Gezeichnete Richtung** besteht aus drei Zahlen in den eigenen Achsen des Bauteils (x, y, z), projiziert auf jede Plattenfläche.
+- **Teiletyp**: ein Begriff dafür, was die Platte ist (Korpusseite, Fachboden, Rückwand, Tür, Schubladenfront…). Lapin schlägt einige vor; jeder eigene Begriff wird übernommen.
 
-Legen Sie sie für eine einzelne Platte im Bauteile-Editor fest: Das Formular des Körpers enthält **Faserverlauf** und **Teileart**, sodass jede platzierte Kopie des Bauteils sie übernimmt. Legen Sie sie für ein platziertes Bauteil (oder jeden Studio-Körper) in dessen Abschnitt **Platte** in den Eigenschaften fest: Der Faserverlauf dort gilt für alle seine Platten und hat Vorrang vor dem des Bauteils. Der Abschnitt listet außerdem seine Platten so auf, wie Lapin sie misst: Länge entlang der Faser × Breite × Dicke. Eine Platte mit festgelegtem Faserverlauf zeigt in 3D die Textur ihres Materials entlang der Faser ausgerichtet; eine Platte ohne Faserverlauf wird wie bisher gezeichnet.
+Legen Sie sie für eine einzelne Platte im Bauteile-Editor fest: Das Formular des Körpers enthält **Faserrichtung** und **Teiletyp**, sodass jede platzierte Kopie des Bauteils sie übernimmt. Legen Sie sie für ein platziertes Bauteil (oder jeden Studio-Körper) in dessen Abschnitt **Platte** in den Eigenschaften fest: Der Faserverlauf dort gilt für alle seine Platten und hat Vorrang vor dem des Bauteils. Der Abschnitt listet außerdem seine Platten so auf, wie Lapin sie misst: Länge entlang der Faser × Breite × Dicke. Eine Platte mit festgelegtem Faserverlauf zeigt in 3D die Textur ihres Materials entlang der Faser ausgerichtet; eine Platte ohne Faserverlauf wird wie bisher gezeichnet.
 
 ![Der Abschnitt Platte eines Schrankkorpus: vertikaler Faserverlauf, Teileart, seine fünf gemessenen Platten](shots/woodworking-board.webp)
 
@@ -214,7 +214,7 @@ Legen Sie sie für eine einzelne Platte im Bauteile-Editor fest: Das Formular de
 **Studio → Teile → Faser drehen** (auch **Innenausbau → Platten → Faser drehen**, oder geben Sie **GRAIN** in der Befehlszeile ein) dreht den Faserverlauf einer Platte mit einem Klick um 90°:
 
 1. Starten Sie das Werkzeug und fahren Sie in der 3D-Ansicht über eine Platte. Ihre Fläche leuchtet mit einem Pfeil entlang des aktuellen Faserverlaufs auf, und neben dem Cursor steht, was ein Klick daraus macht (*Linke Seite: Längste Seite → Horizontal*).
-2. Klicken Sie. Der Faserverlauf dreht sich um ein Viertel: **Vertikal** wird **Horizontal** und umgekehrt; **Längs der längsten Seite** wird zur Richtung quer dazu; eine gezeichnete Richtung dreht sich auf der Plattenfläche um 90°. Die Textur in 3D folgt sofort, und die Stückliste misst bei der nächsten Anzeige die neue Länge und Breite der Platte.
+2. Klicken Sie. Der Faserverlauf dreht sich um ein Viertel: **Vertikal** wird **Horizontal** und umgekehrt; **Entlang der längsten Seite** wird zur Richtung quer dazu; eine gezeichnete Richtung dreht sich auf der Plattenfläche um 90°. Die Textur in 3D folgt sofort, und die Stückliste misst bei der nächsten Anzeige die neue Länge und Breite der Platte.
 3. Klicken Sie weitere Platten oder dieselbe erneut an. Jeder Klick ist ein Rückgängig-Schritt. **Esc** verlässt das Werkzeug.
 
 Bei einem platzierten Bauteil mit mehreren Platten (einem Korpus, einem Bausatz) dreht sich nur die angeklickte Platte: Die übrigen behalten ihren Faserverlauf. Um viele Platten auf einmal zu drehen, wählen Sie sie zuerst aus und klicken eine davon an, oder wählen Sie sie aus und geben **GRAIN** ein: Jede Platte jedes ausgewählten Bauteils dreht sich. Die Wahl eines Faserverlaufs im Abschnitt **Platte** setzt ihn wieder für das ganze Bauteil und ersetzt die einzeln vorgenommenen Drehungen.
@@ -231,7 +231,7 @@ Um die Platten an ein CNC-Programm zu übergeben, exportieren Sie sie als STEP n
 
 ## Paneele aus einem Steuerkörper
 
-Möbel lassen sich schneller um ein Volumen herum aufbauen als Platte für Platte. Ein **Steuerkörper** ist dieses Volumen: eine Referenz, um die das Bauteil herum gebaut wird, niemals ein eigener Körper des Bauteils. Er hat kein Material, kein Volumen, keine Mengen, kein IFC und keinen Platz in der Stückliste; er wird als blauer Umriss gezeichnet (ebenfalls blau, solange sein Bauteil ausgewählt ist), mit einem **nach oben zeigenden Dreieck auf seiner Vorderseite**, sodass Sie stets sehen, welche Seite vorn ist (−Y des Bauteils) und wo oben ist. Der Quader eines neuen Bauteils ist sein Steuerkörper; um irgendeinen Körper dazu zu machen oder den Quader wieder in einen Volumenkörper zu verwandeln, ändern Sie seine **Operation** auf **Steuerkörper (Referenz)** oder zurück auf **Neu**.
+Möbel lassen sich schneller um ein Volumen herum aufbauen als Platte für Platte. Ein **Steuerkörper** ist dieses Volumen: eine Referenz, um die das Bauteil herum gebaut wird, niemals ein eigener Körper des Bauteils. Er hat kein Material, kein Volumen, keine Mengen, kein IFC und keinen Platz in der Stückliste; er wird als blauer Umriss gezeichnet (ebenfalls blau, solange sein Bauteil ausgewählt ist), mit einem **nach oben zeigenden Dreieck auf seiner Vorderseite**, sodass Sie stets sehen, welche Seite vorn ist (−Y des Bauteils) und wo oben ist. Der Quader eines neuen Bauteils ist sein Steuerkörper; um irgendeinen Körper dazu zu machen oder den Quader wieder in einen Volumenkörper zu verwandeln, ändern Sie seine **Operation** auf **Leitkörper (Referenz)** oder zurück auf **Neu**.
 
 ![Ein neues Korpus-Bauteil im Bauteile-Editor: sein Steuerquader in Blau, das Dreieck auf seiner Vorderseite](shots/studio-panels-driving.webp)
 
@@ -239,10 +239,10 @@ Aus seinen Flächen entstehen **Paneele**. Die Paneelwerkzeuge stehen am Ende de
 
 | Werkzeug | Was Sie anklicken, dann was Sie einstellen |
 |---|---|
-| **Paneel aus Fläche** | Eine beliebige Fläche des Steuerkörpers. Das Paneel wird als gestrichelter Umriss darauf angezeigt; ziehen oder geben Sie seine **Dicke** ein: positiv geht nach innen, negativ steht außerhalb der Fläche. **Mittig** auf der Plakette zentriert es auf der Fläche. |
-| **Vertikales Paneel** | Die linke oder rechte Fläche des Steuerkörpers. Die Ebene wandert beim Ziehen nach innen; geben Sie den **Versatz** ein (`300`) und drücken Sie Enter: Dort steht eine Mittelwand. |
-| **Horizontales Paneel** | Seine untere oder obere Fläche: ein Fachboden, mit dem Versatz nach oben oder unten. |
-| **Frontales Paneel** | Seine vordere oder hintere Fläche: eine Rückwand oder eine zurückgesetzte Front. |
+| **Platte aus Fläche** | Eine beliebige Fläche des Steuerkörpers. Das Paneel wird als gestrichelter Umriss darauf angezeigt; ziehen oder geben Sie seine **Dicke** ein: positiv geht nach innen, negativ steht außerhalb der Fläche. **Zentriert** auf der Plakette zentriert es auf der Fläche. |
+| **Vertikale Platte** | Die linke oder rechte Fläche des Steuerkörpers. Die Ebene wandert beim Ziehen nach innen; geben Sie den **Versatz** ein (`300`) und drücken Sie Enter: Dort steht eine Mittelwand. |
+| **Horizontale Platte** | Seine untere oder obere Fläche: ein Fachboden, mit dem Versatz nach oben oder unten. |
+| **Frontplatte** | Seine vordere oder hintere Fläche: eine Rückwand oder eine zurückgesetzte Front. |
 
 Sie klicken durch den blauen Umriss hindurch: Lapin findet die Fläche des Steuerkörpers unter dem Cursor, auch hinter bereits erstellten Paneelen. Vertikale, horizontale und frontale Paneele sind 18 mm dick, oder so dick wie der Parameter **T** (oder **Thickness**) des Bauteils, sofern es einen hat.
 
@@ -254,14 +254,14 @@ Ein Paneel **endet an den zuvor erstellten Paneelen**, auf die es trifft: Erstel
 
 - **Dicke** und wie es **steht**: innerhalb der Fläche, mittig darauf oder außerhalb (eine Tür).
 - **Versatz**: wie weit es von seiner Fläche nach innen gerückt ist (`10 mm` für eine eingerückte Rückwand; negativ geht nach außen).
-- **Endet an**: die Paneele, an die es stumpf anstößt. Um einen Stoß umzukehren, haken Sie die Seite hier ab und haken dieses Paneel im Formular der Seite an. Bei jedem Winkel liegt das Ende über die volle Dicke auf der Fläche des anderen Paneels, und das durchlaufende Paneel schließt die Ecke, auch an einer schrägen oder inneren (konkaven) Ecke.
-- **Gehrung mit**: die Paneele, mit denen es auf Gehrung stößt: Beide werden auf der Winkelhalbierenden dazwischen geschnitten, bei jedem Winkel und auch bei unterschiedlichen Dicken. Das Anhaken setzt die Gehrung auf beiden Paneelen gleichzeitig (ein Rückgängig-Schritt) und hebt ihren stumpfen Stoß auf.
-- **Kanten eingerückt**: links, rechts, vorn, hinten, unten, oben, jeweils eine Länge oder `=formula` (ein Fachboden `20 mm` von vorn eingerückt).
-- **Aktiv**: ausgeschaltet, bleibt das Paneel aus dem Bauteil, seinen Listen und IFC heraus; **Erstellt wenn** akzeptiert eine Formel der Parameter (`HasShelf`), sodass ein Bauteil wahlweise ein Schrank oder ein Schubkasten sein kann.
-- **Faser entlang**: die Kante des Paneels, entlang der seine Maserung verläuft (seine linke, rechte, vordere, hintere, untere oder obere Kante). Sie bleibt an dieser Kante, wenn sich die Maße des Bauteils ändern, die Holztextur folgt ihr, und die Stückliste misst die Länge des Paneels entlang dieser Kante. In der Spalte **Faserverlauf** der Stückliste steht beim Paneel *Entlang seiner Unterkante* (oder welche Kante Sie gewählt haben). Leer: der Faserverlauf wie bei jeder Platte festgelegt (Faser drehen, Abschnitt **Platte**).
+- **Stößt an**: die Paneele, an die es stumpf anstößt. Um einen Stoß umzukehren, haken Sie die Seite hier ab und haken dieses Paneel im Formular der Seite an. Bei jedem Winkel liegt das Ende über die volle Dicke auf der Fläche des anderen Paneels, und das durchlaufende Paneel schließt die Ecke, auch an einer schrägen oder inneren (konkaven) Ecke.
+- **Auf Gehrung mit**: die Paneele, mit denen es auf Gehrung stößt: Beide werden auf der Winkelhalbierenden dazwischen geschnitten, bei jedem Winkel und auch bei unterschiedlichen Dicken. Das Anhaken setzt die Gehrung auf beiden Paneelen gleichzeitig (ein Rückgängig-Schritt) und hebt ihren stumpfen Stoß auf.
+- **Eingerückte Kanten**: links, rechts, vorn, hinten, unten, oben, jeweils eine Länge oder `=formula` (ein Fachboden `20 mm` von vorn eingerückt).
+- **Aktiv**: ausgeschaltet, bleibt das Paneel aus dem Bauteil, seinen Listen und IFC heraus; **Erzeugt, wenn** akzeptiert eine Formel der Parameter (`HasShelf`), sodass ein Bauteil wahlweise ein Schrank oder ein Schubkasten sein kann.
+- **Maserung entlang**: die Kante des Paneels, entlang der seine Maserung verläuft (seine linke, rechte, vordere, hintere, untere oder obere Kante). Sie bleibt an dieser Kante, wenn sich die Maße des Bauteils ändern, die Holztextur folgt ihr, und die Stückliste misst die Länge des Paneels entlang dieser Kante. In der Spalte **Faserrichtung** der Stückliste steht beim Paneel *Entlang seiner Unterkante* (oder welche Kante Sie gewählt haben). Leer: der Faserverlauf wie bei jeder Platte festgelegt (Faser drehen, Abschnitt **Platte**).
 - **Material** und Name. Die Teileart wird wie bei jeder Platte festgelegt.
 
-**Paneelfaser** (bei den Paneelwerkzeugen) wählt die Kante des Faserverlaufs in 3D: Fahren Sie über ein Paneel eines platzierten Bauteils; ein dicker bernsteinfarbener Pfeil mit dunklem Rand läuft entlang der Kante, die dem Cursor am nächsten liegt, über allem anderen gezeichnet, sodass er auf jeder Paneelfarbe sichtbar bleibt; klicken Sie, damit die Faser entlang dieser Kante läuft. Jeder Klick ist ein Rückgängig-Schritt; **Esc** verlässt das Werkzeug.
+**Plattenmaserung** (bei den Paneelwerkzeugen) wählt die Kante des Faserverlaufs in 3D: Fahren Sie über ein Paneel eines platzierten Bauteils; ein dicker bernsteinfarbener Pfeil mit dunklem Rand läuft entlang der Kante, die dem Cursor am nächsten liegt, über allem anderen gezeichnet, sodass er auf jeder Paneelfarbe sichtbar bleibt; klicken Sie, damit die Faser entlang dieser Kante läuft. Jeder Klick ist ein Rückgängig-Schritt; **Esc** verlässt das Werkzeug.
 
 ![Das Formular eines Paneels: Dicke, Versatz, die Paneele, an denen es endet, und seine eingerückten Kanten](shots/studio-panels-form.webp)
 
@@ -270,7 +270,7 @@ Jede Zahl kann eine Formel sein, und jedes Paneel wird aus dem Steuerkörper neu
 ## Bauteil bestimmen: eigene Skizzen eines Bauteils
 
 
-Ein Bauteil, dessen Körper als Ecken geschrieben sind (`[W, D]`, `[W - L, L]`…), lässt sich in eines mit **eigenen Skizzen** umwandeln. Drücken Sie im Browser unter Körper auf **Bauteil bestimmen**. Der Umriss jedes Körpers wird zu einer Skizze auf seiner Ebene, jede Ecke gehalten durch horizontale und vertikale Bemaßungen mit denselben Formeln, sodass das Bauteil exakt dieselbe Form und dasselbe Volumen behält. Der Browser führt dann diese Skizzen samt ihren verbleibenden Freiheitsgraden auf, und die Schaltfläche verschwindet. Das ist ein Rückgängig-Schritt.
+Ein Bauteil, dessen Körper als Ecken geschrieben sind (`[W, D]`, `[W - L, L]`…), lässt sich in eines mit **eigenen Skizzen** umwandeln. Drücken Sie im Browser unter Körper auf **Bauteil bemaßen**. Der Umriss jedes Körpers wird zu einer Skizze auf seiner Ebene, jede Ecke gehalten durch horizontale und vertikale Bemaßungen mit denselben Formeln, sodass das Bauteil exakt dieselbe Form und dasselbe Volumen behält. Der Browser führt dann diese Skizzen samt ihren verbleibenden Freiheitsgraden auf, und die Schaltfläche verschwindet. Das ist ein Rückgängig-Schritt.
 
 ![Der Browser nach Bauteil bestimmen: die Skizzen des Bauteils, jede vollständig bestimmt](shots/studio-part-constrained.webp)
 
@@ -304,11 +304,11 @@ Ein Bauteil kann **native Elemente** enthalten: Wände, Decken, Möbel, TGA-Ger�
 
 ![Eine Bank mit einer Wand dahinter, das zweite Objekt gedreht und breiter](shots/part-members-3d.webp)
 
-**Bearbeiten.** Öffnen Sie den Bauteile-Editor (**Tab**), und die Elemente lassen sich dort mit jedem Befehl auswählen und bearbeiten: Ändern Sie die Wanddicke, verschieben Sie sie, geben Sie ihr einen Typ. Die Änderung wird in das Bauteil zurückgeschrieben und erreicht jedes platzierte Bauteil. Außerhalb des Editors wählt ein Klick auf ein Element eines Bauteils das Bauteil aus; seine Eigenschaften nennen das übergeordnete Bauteil samt **Bauteile-Editor**.
+**Bearbeiten.** Öffnen Sie den Bauteile-Editor (**Tab**), und die Elemente lassen sich dort mit jedem Befehl auswählen und bearbeiten: Ändern Sie die Wanddicke, verschieben Sie sie, geben Sie ihr einen Typ. Die Änderung wird in das Bauteil zurückgeschrieben und erreicht jedes platzierte Bauteil. Außerhalb des Editors wählt ein Klick auf ein Element eines Bauteils das Bauteil aus; seine Eigenschaften nennen das übergeordnete Bauteil samt **Bauteil-Editor**.
 
 **Elemente im Browser.** Der Browser hat einen Abschnitt **Elemente**, der jedes Element mit seiner Klasse aufführt. **Auswählen** wählt es aus, und **Freigeben** löst es: Es bleibt in diesem Objekt als gewöhnliches Element und entfällt in den anderen Objekten.
 
-**Steuerungen.** Ein Attribut eines Elements kann einer Formel der Bauteilparameter folgen: Wählen Sie das Attribut (etwa `length` oder `height` einer Wand), tippen Sie die Formel ein (`W`, `H / 2`) und drücken Sie **Setzen**; die Papierkorb-Schaltfläche beendet die Steuerung. Mit `length = W` ist die Wand bei jedem Objekt genau so lang, wie die Bank breit ist, gleich welche Breite es hat. Ein gesteuerter Wert folgt seiner Formel.
+**Steuerungen.** Ein Attribut eines Elements kann einer Formel der Bauteilparameter folgen: Wählen Sie das Attribut (etwa `length` oder `height` einer Wand), tippen Sie die Formel ein (`W`, `H / 2`) und drücken Sie **Satz**; die Papierkorb-Schaltfläche beendet die Steuerung. Mit `length = W` ist die Wand bei jedem Objekt genau so lang, wie die Bank breit ist, gleich welche Breite es hat. Ein gesteuerter Wert folgt seiner Formel.
 
 ![Der Browser: die Wand unter Elemente, ihre Länge gesteuert durch W](shots/part-members-tree.webp)
 
@@ -354,12 +354,12 @@ Ein platziertes Bauteil steht dort, wo die Auswahl war, und ist ausgewählt. Der
 
 ## Skulpturales Modellieren und CNC-Ausgabe
 
-Der **Bauteileditor** enthält die Werkzeuggruppe **Skulptural & CNC** für ornamentale und CNC-taugliche Bauteile:
+Der **Bauteil-Editor** enthält die Werkzeuggruppe **Skulptural & CNC** für ornamentale und CNC-taugliche Bauteile:
 
-- **Braid**: erzeugt mehrsträngige verdrillte Seile, flache Zöpfe oder röhrenförmige Korbgeflechte entlang einer beliebigen 3D-Kurve oder Skizze, mit formelgesteuerter Steigung, Amplitude, Profil und Drehrichtung (S/Z).
-- **Carve**: führt ein V-Fräser-, Kugelfräser-, Schaftfräser- oder Hohleisenprofil mit variabler Tiefe (sanftes Ein- und Auslaufen) entlang und schnitzt so Kehlen und Ornamente, dazu optional 2,5D-CNC-Eckenfreistiche (Dogbone/T-Bone) an extrudierten Skizzen.
+- **Geflecht**: erzeugt mehrsträngige verdrillte Seile, flache Zöpfe oder röhrenförmige Korbgeflechte entlang einer beliebigen 3D-Kurve oder Skizze, mit formelgesteuerter Steigung, Amplitude, Profil und Drehrichtung (S/Z).
+- **Schnitzen**: führt ein V-Fräser-, Kugelfräser-, Schaftfräser- oder Hohleisenprofil mit variabler Tiefe (sanftes Ein- und Auslaufen) entlang und schnitzt so Kehlen und Ornamente, dazu optional 2,5D-CNC-Eckenfreistiche (Dogbone/T-Bone) an extrudierten Skizzen.
 - **Relief**: verwandelt jede PNG-Höhenkarte (8 oder 16 Bit) in ein wasserdichtes planares oder zylindrisches Flachrelief mit Randausblendung und Glättung. Ist eine Tiefenkarten-Erweiterung installiert (`@lapin/sdk` `addDepthProvider`), wandelt eine Schaltfläche **Generate depth map** ein Foto lokal in eine Höhenkarte um.
-- **Deform** (`Bend`, `Twist`, `Taper`) und **Flow** (`Flow along curve`): verformen oder wickeln jeden skulpturalen Körper entlang einer Kurve und erhalten dabei die Wasserdichtheit.
+- **Verformen** (`Bend`, `Twist`, `Taper`) und **Flow** (`Flow along curve`): verformen oder wickeln jeden skulpturalen Körper entlang einer Kurve und erhalten dabei die Wasserdichtheit.
 - **Trace**: überträgt geschlossene Konturen aus einem PNG-Referenzbild direkt in eine bearbeitbare Bauteilskizze.
 - **CNC**: prüft 3-Achs-Hinterschneidungen in vertikaler Richtung (`-Z`), enge Innenecken, dünne Wände und Materialverschnitt; exportiert binäre **STL**, **3MF** (Millimeter, Z nach oben, Ursprung G54) und **16-Bit-PNG-Höhenkarten**; teilt zu große Bauteile in plattengroße **Kacheln mit Passstiftlöchern** oder **schneidet** einen Körper als verschachteltes **DXF** in 2,5D-Plattenlagen.
 

@@ -9,17 +9,17 @@ En rumsdisponering (space layout) är ett hus plan innan någon vägg existerar:
 Den fungerar på två ställen:
 
 - **Arkitektur → Rumsdisponering** (<kbd>SY</kbd>) i en planvy, för att rita med musen;
-- en **disponeringscell** i Python-anteckningsboken, där samma ritning ligger under sin text, bredvid beräkningar och kod (se [Python-skript](python.md#space-layout-cells)).
+- en **disponeringscell** i Python-anteckningsboken, där samma ritning ligger under sin text, bredvid beräkningar och kod (se [Python-skript](python.md#rumsplaneringsceller)).
 
 ## Rita rummen
 
-**Arkitektur → Rumsdisponering** bleker ner planen och sätter disponeringens reglage i stället för Egenskaper; **Klar** (eller <kbd>Esc</kbd>) lämnar den. **Ny disponering** börjar från tre fack gånger två (axlarna A–D, 1–3), ett litet hus rumsprogram och bottenvåningen som ett enda rum att skära upp. Varje gest är ett steg som **Ångra** tar tillbaka.
+**Arkitektur → Rumsdisponering** bleker ner planen och sätter disponeringens reglage i stället för Egenskaper; **Klar** (eller <kbd>Esc</kbd>) lämnar den. **Ny rumsplanering** börjar från tre fack gånger två (axlarna A–D, 1–3), ett litet hus rumsprogram och bottenvåningen som ett enda rum att skära upp. Varje gest är ett steg som **Ångra** tar tillbaka.
 
 ![Rumsdisponeringsverktyget: ett tvåvåningshus på sina axlar, programmet och kraven bredvid](shots/space-layout-tool.webp)
 
 - **Skär**: rita en linje tvärs över ett rum. Den snäpper till närmaste axel eller till 10 cm-modulen och delar rummet; den mindre delen blir det rum som valts i programmet (välj *Kök*, skär sedan loss det från vardagsrummet) eller ett nytt rum.
-- **Ordna**: dra en linje mellan två rum för att flytta den (det ena växer, det andra krymper, och den stannar där ett tredje rum börjar); dra ett rum till ett annat av liknande storlek för att byta plats på dem; klicka på ett rum för att markera det.
-- **Måla** och **Sudda**: pensla kvadrater på 0,30 till 1,20 m in i det markerade rummet eller ut ur varje rum, för L- och T-former.
+- **Arrangera**: dra en linje mellan två rum för att flytta den (det ena växer, det andra krymper, och den stannar där ett tredje rum börjar); dra ett rum till ett annat av liknande storlek för att byta plats på dem; klicka på ett rum för att markera det.
+- **Måla** och **Radera**: pensla kvadrater på 0,30 till 1,20 m in i det markerade rummet eller ut ur varje rum, för L- och T-former.
 - **Placera**: den fyrkantiga knappen bredvid en programpost placerar dess block, anpassat efter dess målarea, på de fria celler där du klickar; dess sidor snäpper till en axel eller en rumslinje i närheten. En terrass bredvid huset placeras på det här sättet.
 - **Lås**: hänglåset håller kvar ett rum där det är: ingen gest flyttar det, och inte heller Justera.
 - **Våningar**: en flik per våning; **+ Våning** lägger till en ovanpå med trappan där den är och resten som ett enda rum att skära. Våningen under visas som en streckad skugga, för att stapla badrum och väggar. Trappan är ett enda block genom varje våning: flyttad på en våning flyttas den på alla.
@@ -47,13 +47,13 @@ Under programmet listar **Krav** vad planen måste uppfylla, ✓ uppfyllt eller 
 
 ![Ett krav under pekaren: badrummet på övervåningen ovanför duschrummet nedanför](shots/space-layout-checks.webp)
 
-Listan innehåller `need`-raderna i disponeringens text (ett kök öppet mot vardagsrummet, ett sovrum med dörr mot hallen, vardagsrummet mot söder, badrummet ovanför det nedanför, en minsta bredd, ett areaintervall: se [Python-skript](python.md#requirements-what-the-layout-must-meet)), varje rums målarea (uppfylld inom 10 %, räknad **netto**, innanför väggarna), trappan på samma plats på varje våning samt, märkta *vägledande*, de mått som ett rum understiger enligt Lapins egna grova minimivärden: dessa är bara varningar, aldrig en norm. När disponeringen har `brief`-rader (en anteckningsboks prompt skriver dem: se [nedan](#the-brief-checked)) börjar listan med briefens kontroller, märkta *brief*.
+Listan innehåller `need`-raderna i disponeringens text (ett kök öppet mot vardagsrummet, ett sovrum med dörr mot hallen, vardagsrummet mot söder, badrummet ovanför det nedanför, en minsta bredd, ett areaintervall: se [Python-skript](python.md#krav-vad-planlosningen-maste-uppfylla)), varje rums målarea (uppfylld inom 10 %, räknad **netto**, innanför väggarna), trappan på samma plats på varje våning samt, märkta *vägledande*, de mått som ett rum understiger enligt Lapins egna grova minimivärden: dessa är bara varningar, aldrig en norm. När disponeringen har `brief`-rader (en anteckningsboks prompt skriver dem: se [nedan](#the-brief-checked)) börjar listan med briefens kontroller, märkta *brief*.
 
 ## Justera
 
 **Justera** rätar upp en grov ritning. Det flyttar linjerna mot varje rums mål-nettoarea, samtidigt som det behåller vem som rör vid vem: väggar på axlar stannar på sina axlar, de andra linjerna går till 10 cm-steg, rum behåller en rimlig minsta bredd och proportion samt en dörrbredd på sin vägg mot hallen, och låsta rum stannar på plats. Förslaget ritas streckat i orange över din disponering, med de linjer som flyttas tjockare, tillsammans med det som inte kunde uppfyllas och varför. **Godkänn** skriver in det i disponeringen; **Förkasta** lämnar den som den var.
 
-Justera siktar också mot de **krav** som flyttande av linjer kan uppfylla: en dörrs 0,90 m mellan två rum (`need wc door hall`), en minsta bredd (avläst på varje del av ett L-format rum, så att en smal skänkel breddas också), ett areaintervall, en proportion, en gemensam sida hållen tillräckligt lång för att användas, en fasadsida, ett rum hållet ovanför det nedanför; samt mot varje rums mål inom 10 % och Lapins vägledande minimivärden. Under förslaget anges hur många krav som brister som ritat och med förslaget, vilka det åtgärdar och, för vart och ett det inte kan uppfylla, varför: **Kräver ett annat snitt** (två rum som inte borde röra vid varandra, eller borde och inte gör det, ett rum utan sida mot den begärda fasaden: att flytta linjer behåller vem som rör vid vem, så skär på nytt eller flytta ett block), **Kräver en annan roll på en sida** (en `edge`-rad ger den), eller **Hålls tillbaka av övriga krav**. Ett krav som uppfylls som ritat bryts aldrig av förslaget.
+Justera siktar också mot de **krav** som flyttande av linjer kan uppfylla: en dörrs 0,90 m mellan två rum (`need wc door hall`), en minsta bredd (avläst på varje del av ett L-format rum, så att en smal skänkel breddas också), ett areaintervall, en proportion, en gemensam sida hållen tillräckligt lång för att användas, en fasadsida, ett rum hållet ovanför det nedanför; samt mot varje rums mål inom 10 % och Lapins vägledande minimivärden. Under förslaget anges hur många krav som brister som ritat och med förslaget, vilka det åtgärdar och, för vart och ett det inte kan uppfylla, varför: **Kräver ett annat snitt** (två rum som inte borde röra vid varandra, eller borde och inte gör det, ett rum utan sida mot den begärda fasaden: att flytta linjer behåller vem som rör vid vem, så skär på nytt eller flytta ett block), **Kräver en annan roll på en sida** (en `edge`-rad ger den), eller **Hålls tillbaka av de andra kraven**. Ett krav som uppfylls som ritat bryts aldrig av förslaget.
 
 ![Justeras förslag över bottenvåningen: linjen mellan köket och vardagsrummet flyttad mot deras mål](shots/space-layout-adjust.webp)
 
@@ -65,8 +65,8 @@ Justera siktar också mot de **krav** som flyttande av linjer kan uppfylla: en d
 - ett bjälklag på varje våning på ytterväggens kontur, med trappans öppning;
 - rummen innanför sina väggar, med sina namn och funktioner;
 - trappan i sitt block, från sin våning till nästa: rak i ett långt, smalt block, en U-trappa annars;
-- dörrarna och fönstren efter varje rums funktion, så som rummets [egna dörrar och fönster](rooms.md#doors-and-windows-from-the-room): ett sovrum en dörr mot hallen och fönster på sina ytterväggar tills de når en åttondel av dess golv, ett vardagsrum fönster på sina fasader, ett badrum en smal dörr och ett litet högt fönster, hallen entrén;
-- uterum (en terrass, en loggia, en balkong, en veranda) som [uterum](rooms.md#outdoor-spaces), med eget bjälklag och ett bröstningsvärn eller räcke på sina öppna sidor;
+- dörrarna och fönstren efter varje rums funktion, så som rummets [egna dörrar och fönster](rooms.md#dorrar-och-fonster-fran-rummet): ett sovrum en dörr mot hallen och fönster på sina ytterväggar tills de når en åttondel av dess golv, ett vardagsrum fönster på sina fasader, ett badrum en smal dörr och ett litet högt fönster, hallen entrén;
+- uterum (en terrass, en loggia, en balkong, en veranda) som [uterum](rooms.md#uteutrymmen), med eget bjälklag och ett bröstningsvärn eller räcke på sina öppna sidor;
 - taket, valt bredvid Bygg (*Inget tak*, valmat, sadeltak, pulpettak eller platt), på översta våningens kontur.
 
 ![Det byggda huset: väggar, bjälklag, rum, dörrar, fönster, trappan och terrassen](shots/space-layout-built.webp)
@@ -75,7 +75,7 @@ Justera siktar också mot de **krav** som flyttande av linjer kan uppfylla: en d
 
 ![Samma hus i 3D, under sitt valmade tak](shots/space-layout-3d.webp)
 
-Andelar, höjder och uppbyggnader som bygget använder är vägledande: kontrollera dem mot din egen norm. Från en anteckningsbok tar bygget regler (väggtyper och tjocklekar, vilket rum som får vilken dörr eller fönster, entréns sida, trappans form, terrassens räcke och fall, takets lutning och taksprång): se [Python-skript](python.md#space-layout-cells).
+Andelar, höjder och uppbyggnader som bygget använder är vägledande: kontrollera dem mot din egen norm. Från en anteckningsbok tar bygget regler (väggtyper och tjocklekar, vilket rum som får vilken dörr eller fönster, entréns sida, trappans form, terrassens räcke och fall, takets lutning och taksprång): se [Python-skript](python.md#rumsplaneringsceller).
 
 ## I en anteckningsbok: från en brief till ett hus
 

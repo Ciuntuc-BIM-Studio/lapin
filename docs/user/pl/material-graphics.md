@@ -64,7 +64,7 @@ Ten sam edytor otwiera się obok próbki kreskowania warstwy w **Typy ścian** i
 
 Wzór podaje się w milimetrach **na papierze** (*Kreślarski*: ten sam rozstaw w każdej skali, jak w cięciu na przekroju) albo w milimetrach **rzeczywistych** (*Rozmiar rzeczywisty*: warstwa cegły ma 63 mm wysokości w skali 1:20, 1:50 i 1:100, więc wraz ze zmniejszaniem skali staje się drobniejsza). Wybiera to pole **Jednostki** w grafice materiału; *własne wzoru* podąża za wzorem. W rozmiarze rzeczywistym **Skala** 1 oznacza rzeczywisty wymiar obiektu, a 2 — dwukrotnie większy.
 
-Dzięki temu kreskowanie, które ma zachować proporcję do rysunku przy zmianie skali widoku (ustawione dla 1:50 ma ten sam układ na obiekcie w 1:100 i 1:10), jest wzorem w **Rozmiarze rzeczywistym**; wzór **Kreślarski** zachowuje wygląd na papierze — ten sam rozstaw w milimetrach w każdej skali. Wzór, który sam narysujesz (**Rysuj → Kreskowanie**), ma takie samo pole **Jednostki** we właściwościach: zmiana jednostki zachowuje wygląd w skali bieżącego widoku (skala 1 w jednostkach kreślarskich przy 1:50 staje się skalą 50 w rozmiarze rzeczywistym), a od tego momentu podąża za skalą zgodnie z nowym wyborem.
+Dzięki temu kreskowanie, które ma zachować proporcję do rysunku przy zmianie skali widoku (ustawione dla 1:50 ma ten sam układ na obiekcie w 1:100 i 1:10), jest wzorem w **Rzeczywisty rozmiar**; wzór **Kreślarski** zachowuje wygląd na papierze — ten sam rozstaw w milimetrach w każdej skali. Wzór, który sam narysujesz (**Rysuj → Kreskowanie**), ma takie samo pole **Jednostki** we właściwościach: zmiana jednostki zachowuje wygląd w skali bieżącego widoku (skala 1 w jednostkach kreślarskich przy 1:50 staje się skalą 50 w rozmiarze rzeczywistym), a od tego momentu podąża za skalą zgodnie z nowym wyborem.
 
 Lapin zawiera wbudowane wzory w rozmiarze rzeczywistym: cegłę licową w trzech formatach (240 × 63, 240 × 71 i 215 × 65), bloczki, płytki 300 i 600 mm, deski, kamień, dachówki oraz dach na rąbek stojący. Elewacje i posadzki w nowym projekcie przyjmują je na podstawie nazw materiałów; starszy projekt zachowuje dotychczasowe kreskowania kreślarskie.
 
@@ -92,11 +92,11 @@ Rysunek w skali 1:200 nie powinien wyglądać tak jak rysunek w 1:20. Sekcja **W
 
 ### Cięcie w małej skali
 
-Dla całego widoku ustawienie **Cięcie w małej skali** w **Ustawienia widoku** (i w każdym stylu w **Style widoków**) określa, jak rysowane są przecięte elementy począwszy od danej skali (**od 1:**, domyślnie 1:200):
+Dla całego widoku ustawienie **Przekrój w małej skali** w **Ustawienia widoku** (i w każdym stylu w **Style widoków**) określa, jak rysowane są przecięte elementy począwszy od danej skali (**od 1:**, domyślnie 1:200):
 
 - **Jak materiał**: nic się nie zmienia.
 - **Jednolite**: każdy element jako jeden obszar w jednym kolorze.
-- **Tylko obrys**: bez kreskowania, bez wypełnienia — sam obrys elementu.
+- **Tylko kontur**: bez kreskowania, bez wypełnienia — sam obrys elementu.
 - **Tylko rdzeń**: warstwa rdzenia wypełniona, pozostałe warstwy puste, wszystkie linie zachowane.
 
 ![Ustawienia widoku: minimalny odstęp kreskowania, cięcie w małej skali i zestaw grafiki materiałów](shots/view-material-graphics.webp)
@@ -109,14 +109,14 @@ Standard to lista reguł, z których każda dopasowuje nazwy materiałów (w kil
 
 ![Standardy: własny standard Lapin oraz cztery normy](shots/material-standards.webp)
 
-- **Wbudowane:** *Lapin* (1.2 — domyślny wygląd, który rozpoznaje też nazwy włoskie oraz zapobiega rysowaniu asfaltu i łożysk elastomerowych nazwanych po włosku, hiszpańsku, francusku, niemiecku, portugalsku lub polsku jako membrany lub betonu; wersję 1.0 zachowują projekty utworzone przed 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* i *BS 8888 / BS 1192*. Normy zostały opracowane przez Lapin na podstawie ich ogólnych zasad i oznaczone jako **Orientacyjne**: sprawdź je z normą, którą muszą spełniać Twoje rysunki. Standard nigdy nie jest wybierany automatycznie na podstawie Twojego języka ani kraju.
+- **Wbudowane:** *Lapin* (1.2 — domyślny wygląd, który rozpoznaje też nazwy włoskie oraz zapobiega rysowaniu asfaltu i łożysk elastomerowych nazwanych po włosku, hiszpańsku, francusku, niemiecku, portugalsku lub polsku jako membrany lub betonu; wersję 1.0 zachowują projekty utworzone przed 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* i *BS 8888 / BS 1192*. Normy zostały opracowane przez Lapin na podstawie ich ogólnych zasad i oznaczone jako **Orientacyjny**: sprawdź je z normą, którą muszą spełniać Twoje rysunki. Standard nigdy nie jest wybierany automatycznie na podstawie Twojego języka ani kraju.
 - **Wybór w nowym projekcie:** **Standard materiałów** na ekranie startowym oraz w **Preferencje → Język i nowe projekty → Nowe projekty** dla każdego nowego projektu. Projekt utworzony wcześniej zachowuje dotychczasowy sposób rysowania.
 
 ![Wybór standardu na ekranie startowym](shots/material-standard-start.webp)
 
 ![W Preferencjach](shots/preferences-material-standard.webp)
 
-- **Zastosuj…** wyświetla podgląd: dla każdego materiału wygląd przekroju, rzutu i elewacji przed i po. Bez opcji **Nadpisz grafikę ustawioną ręcznie** materiał z własną grafiką ją zachowuje, a standard uzupełnia tylko materiały bez własnej grafiki. **Pokaż tylko zmiany** ukrywa pozostałe. Jeden krok cofania cofa wszystko.
+- **Zastosuj…** wyświetla podgląd: dla każdego materiału wygląd przekroju, rzutu i elewacji przed i po. Bez opcji **Zastąp grafikę ustawioną ręcznie** materiał z własną grafiką ją zachowuje, a standard uzupełnia tylko materiały bez własnej grafiki. **Pokaż tylko to, co się zmienia** ukrywa pozostałe. Jeden krok cofania cofa wszystko.
 
 ![Zastosowanie standardu wraz z podglądem](shots/material-standard-apply.webp)
 
@@ -147,7 +147,7 @@ W oknie **Widoczność / Grafika** rozwiń kategorię (na przykład ścianę), a
 
 ![Podkategorie ściany z ich grafiką](shots/vg-subcategory-graphics.webp)
 
-Na karcie **Filtry** filtr ustawia także **Kreskowanie cięcia**, **Wypełnienie cięcia**, **Kolor kreskowania**, **Półton kreskowania**, **Linię cięcia**, a dla elewacji — **Kreskowanie powierzchni** i **Wypełnienie powierzchni**. Pierwszy filtr na liście obejmujący element nadaje każde z tych pól.
+Na karcie **Filtry** filtr ustawia także **Kreskowanie cięcia**, **Wypełnienie cięcia**, **Kolor kreskowania**, **Kreskowanie wyszarzone**, **Linia cięcia**, a dla elewacji — **Kreskowanie powierzchni** i **Wypełnienie powierzchni**. Pierwszy filtr na liście obejmujący element nadaje każde z tych pól.
 
 ![Filtr zmieniający kreskowanie i wypełnienie](shots/vg-filter-hatch.webp)
 

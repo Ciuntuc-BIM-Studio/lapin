@@ -13,7 +13,7 @@ Funziona in due posti:
 
 ## Disegnare i locali
 
-**Architettura → Schema degli spazi** attenua la pianta e mette i controlli dello schema al posto di Proprietà; **Fatto** (oppure <kbd>Esc</kbd>) ne esce. **Nuovo schema** parte da tre campate per due (assi A–D, 1–3), dal programma di una piccola casa e dal piano terra come unico locale da dividere. Ogni gesto è un passo che **Annulla** riporta indietro.
+**Architettura → Schema degli spazi** attenua la pianta e mette i controlli dello schema al posto di Proprietà; **Fatto** (oppure <kbd>Esc</kbd>) ne esce. **Nuova distribuzione** parte da tre campate per due (assi A–D, 1–3), dal programma di una piccola casa e dal piano terra come unico locale da dividere. Ogni gesto è un passo che **Annulla** riporta indietro.
 
 ![Lo strumento Schema degli spazi: una casa a due piani sui suoi assi, il programma e i requisiti accanto](shots/space-layout-tool.webp)
 
@@ -51,9 +51,9 @@ L’elenco contiene le righe `need` del testo dello schema (una cucina aperta su
 
 ## Adatta
 
-**Adatta** raddrizza un disegno approssimativo. Sposta le linee verso la superficie netta obiettivo di ciascun locale, mantenendo chi confina con chi: i muri sugli assi restano sui loro assi, le altre linee vanno su passi di 10 cm, i locali mantengono una larghezza minima sensata, una proporzione e la larghezza di una porta sul muro con l’atrio, i locali bloccati restano fermi. La proposta è disegnata in arancione tratteggiato sopra il tuo schema, con le linee che si spostano più spesse, indicando ciò che non è stato possibile soddisfare e perché. **Accetta** la scrive nello schema; **Scarta** lo lascia com’era.
+**Regola** raddrizza un disegno approssimativo. Sposta le linee verso la superficie netta obiettivo di ciascun locale, mantenendo chi confina con chi: i muri sugli assi restano sui loro assi, le altre linee vanno su passi di 10 cm, i locali mantengono una larghezza minima sensata, una proporzione e la larghezza di una porta sul muro con l’atrio, i locali bloccati restano fermi. La proposta è disegnata in arancione tratteggiato sopra il tuo schema, con le linee che si spostano più spesse, indicando ciò che non è stato possibile soddisfare e perché. **Accetta** la scrive nello schema; **Scarta** lo lascia com’era.
 
-Adatta punta anche ai **requisiti** che lo spostamento delle linee può soddisfare: i 0,90 m di una porta tra due locali (`need wc door hall`), una larghezza minima (letta su ogni parte di un locale a L, così viene allargato anche un braccio stretto), un intervallo di superficie, una proporzione, un lato condiviso mantenuto abbastanza lungo da essere utilizzabile, un lato di facciata, un locale mantenuto sopra quello sottostante; e l’obiettivo di ogni locale entro il 10 % nonché i minimi indicativi di Lapin. Sotto la proposta indica quanti requisiti falliscono così come disegnati e con la proposta, quali sistema e, per ciascuno che non riesce a soddisfare, perché: **Richiede un taglio diverso** (due locali che non dovrebbero toccarsi, o che dovrebbero e non lo fanno, un locale senza alcun lato sulla facciata richiesta: spostare le linee mantiene chi tocca chi, quindi taglia di nuovo o sposta un blocco), **Richiede un altro ruolo su un lato** (una riga `edge` lo fornisce), oppure **Trattenuto dagli altri requisiti**. Un requisito soddisfatto così come disegnato non viene mai rotto dalla proposta.
+Adatta punta anche ai **requisiti** che lo spostamento delle linee può soddisfare: i 0,90 m di una porta tra due locali (`need wc door hall`), una larghezza minima (letta su ogni parte di un locale a L, così viene allargato anche un braccio stretto), un intervallo di superficie, una proporzione, un lato condiviso mantenuto abbastanza lungo da essere utilizzabile, un lato di facciata, un locale mantenuto sopra quello sottostante; e l’obiettivo di ogni locale entro il 10 % nonché i minimi indicativi di Lapin. Sotto la proposta indica quanti requisiti falliscono così come disegnati e con la proposta, quali sistema e, per ciascuno che non riesce a soddisfare, perché: **Richiede un altro taglio** (due locali che non dovrebbero toccarsi, o che dovrebbero e non lo fanno, un locale senza alcun lato sulla facciata richiesta: spostare le linee mantiene chi tocca chi, quindi taglia di nuovo o sposta un blocco), **Richiede un altro ruolo su un lato** (una riga `edge` lo fornisce), oppure **Trattenuto dagli altri requisiti**. Un requisito soddisfatto così come disegnato non viene mai rotto dalla proposta.
 
 ![La proposta di Adatta sopra il piano terra: la linea tra cucina e soggiorno spostata verso i rispettivi obiettivi](shots/space-layout-adjust.webp)
 
@@ -84,7 +84,7 @@ Il notebook di esempio `python/examples/house_p1e.py` compie l’intero percorso
 1. una cella di **calcolo** con le campate degli assi, l’altezza di piano e gli spessori dei muri;
 2. una cella **prompt** con il tema progettuale; **Genera** chiede a un modello locale Ollama una cella layout e una cella che la costruisce (`gemma4:12b` ha scritto gli schemi migliori nelle nostre prove);
 3. la cella **layout**: il programma, i requisiti e l’albero dei tagli di ciascun piano, disegnato sotto di essa con gli stessi strumenti dello strumento in pianta;
-4. **Adatta**, nella cella o da codice;
+4. **Regola**, nella cella o da codice;
 5. la **costruzione** con le sue regole;
 6. una cella **risultato** con le superfici nette rispetto agli obiettivi, la finestratura di ogni locale e i requisiti, conservata con il progetto.
 

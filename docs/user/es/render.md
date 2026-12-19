@@ -37,7 +37,7 @@ Lo que tiene una imagen renderizada que no tiene la vista en vivo:
 - **Profundidad de campo**: lo cercano y lo lejano se desenfocan, como a través del objetivo de una cámara. **Elegir en la vista** y haga clic en lo que debe quedar nítido; la **apertura** regula cuánto se desenfoca el resto (f/1.4 mucho, f/16 apenas).
 - **Exposición** y **Balance de blancos**: los de la vista (Vista → **Calidad de visualización**), o los propios de la imagen.
 
-- **Archivo**: **PNG, 8 bit**, **PNG, 16 bit** (degradados más finos, para etalonar después) o **JPEG** (más ligero).
+- **Archivo**: **PNG, 8 bits**, **PNG, 16 bits** (degradados más finos, para etalonar después) o **JPEG** (más ligero).
 
 **Guardar imagen…** renderiza la imagen a su tamaño y la guarda. Mientras renderiza, la vista muestra cómo va avanzando y el cuadro indica cuánto falta (**Detener** lo cancela).
 
@@ -61,11 +61,11 @@ La lista de la cola (las vistas marcadas, sus tamaños, calidades y archivos) se
 
 Vista → **Panorama y vídeo**, pestaña **Panorama**. Lapin renderiza la vista 3D seis veces desde donde está la cámara 3D (los cuatro lados, arriba y abajo, cada uno de 90°) y los une en una sola imagen de 360°, de 4096 × 2048 u 8192 × 4096, con el centro de la imagen hacia donde mira la cámara. El archivo (un JPEG o un PNG) lleva los metadatos de fotoesfera (GPano) que necesitan visores como Facebook, Google Photos, Windows y los cascos de realidad virtual para mostrarla como una esfera en la que mirar alrededor.
 
-**Hecho mediante** elige cómo se renderiza cada cara: **Trazado de rayos** (el mismo renderizador que la vista Render, con las muestras que elija y la eliminación de ruido de los ajustes de render; las caras se renderizan por partes como una imagen fija grande, así que 8K es posible) o **La vista en vivo** (la vista tal como la dibuja la ventana, mucho más rápida; sus caras tienen el tamaño de la ventana).
+**Hecha** elige cómo se renderiza cada cara: **Trazado de caminos** (el mismo renderizador que la vista Render, con las muestras que elija y la eliminación de ruido de los ajustes de render; las caras se renderizan por partes como una imagen fija grande, así que 8K es posible) o **La vista en vivo** (la vista tal como la dibuja la ventana, mucho más rápida; sus caras tienen el tamaño de la ventana).
 
 ## Vídeo
 
-La pestaña **Vídeo** renderiza una imagen por fotograma y las escribe como un **MP4 (H.264)**, codificado por el propio codificador del navegador o, cuando el navegador no dispone de uno, como imágenes PNG numeradas (el cuadro lo indica). Qué se mueve se elige en **Movimientos**:
+La pestaña **Vídeo** renderiza una imagen por fotograma y las escribe como un **MP4 (H.264)**, codificado por el propio codificador del navegador o, cuando el navegador no dispone de uno, como imágenes PNG numeradas (el cuadro lo indica). Qué se mueve se elige en **Lo que se mueve**:
 
 - **Recorrido de cámara.** Coloque la vista 3D donde empieza el vídeo y pulse **Añadir una clave desde la vista**; mueva la vista, añada la clave siguiente y así sucesivamente. Cada clave tiene su tiempo en segundos. La cámara vuela por una trayectoria suave (una curva Catmull-Rom) a través de las claves, pasando por cada una en su instante, y su campo de visión también la sigue. El icono de cámara junto a una clave lleva la vista a ella. Las claves se guardan en este ordenador para cada vista 3D.
 - **Timelapse del sol.** La cámara permanece quieta y el sol avanza de un día y una hora a otros (el mismo día de la mañana a la tarde, o los días de una estación a la misma hora), durante los segundos que indique.

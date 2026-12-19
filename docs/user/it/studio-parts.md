@@ -8,7 +8,7 @@ summary: L’Editor delle parti crea una parte da schizzi e corpi guidati da par
 
 ## Che cos’è una parte
 
-Una **parte** è un oggetto di Studio con una definizione alle spalle: schizzi, i corpi ricavati da essi, i passi eseguiti su di essi (raccordi, gusci…) e i **parametri** che guidano tutto. Una parte viene posizionata quante volte serve, e ciascun oggetto conserva i propri valori dei parametri. Revit la chiama famiglia e Inventor una parte con iPart; qui è un’unica cosa, modificata nell’**Editor delle parti**.
+Una **parte** è un oggetto di Studio con una definizione alle spalle: schizzi, i corpi ricavati da essi, i passi eseguiti su di essi (raccordi, gusci…) e i **parametri** che guidano tutto. Una parte viene posizionata quante volte serve, e ciascun oggetto conserva i propri valori dei parametri. Revit la chiama famiglia e Inventor una parte con iPart; qui è un’unica cosa, modificata nell’**Editor dei componenti**.
 
 **Le famiglie sono parti.** Un progetto salvato con famiglie si apre con gli stessi oggetti come parti, con gli stessi nomi, valori e ID. **Studio → Parti…** le gestisce (la pagina Famiglie lo descrive).
 
@@ -16,7 +16,7 @@ Una **parte** è un oggetto di Studio con una definizione alle spalle: schizzi, 
 
 Una piastra con un’asola e un foro, la cui lunghezza dell’asola è un parametro.
 
-1. **Inizia.** Nel browser di progetto apri **Libreria**, scegli **Parti** e premi **Nuova parte**. L’Editor delle parti si apre sulla nuova parte. La parte inizia come parallelepipedo con i parametri **W** (larghezza), **D** (profondità) e **H** (altezza); il parallelepipedo è il suo corpo guida, un riferimento blu da cui ricavare pannelli (vedi [Pannelli da un corpo guida](#pannelli-da-un-corpo-guida)). Nulla viene posizionato nel modello: la parte viene modificata su un oggetto temporaneo che sparisce quando termini.
+1. **Inizia.** Nel browser di progetto apri **Libreria**, scegli **Parti** e premi **Nuovo componente**. L’Editor delle parti si apre sulla nuova parte. La parte inizia come parallelepipedo con i parametri **W** (larghezza), **D** (profondità) e **H** (altezza); il parallelepipedo è il suo corpo guida, un riferimento blu da cui ricavare pannelli (vedi [Pannelli da un corpo guida](#pannelli-da-un-corpo-guida)). Nulla viene posizionato nel modello: la parte viene modificata su un oggetto temporaneo che sparisce quando termini.
 
    ![L’Editor delle parti su una nuova parte: il browser a sinistra, i Parametri a destra, gli strumenti sopra la vista](shots/parts-editor-empty.webp)
 
@@ -30,7 +30,7 @@ Una piastra con un’asola e un foro, la cui lunghezza dell’asola è un parame
 
 4. **Termina lo schizzo** con **Esc** (o **Termina schizzo** sulla sua barra). Sei di nuovo nell’editor.
 
-5. **Estrudi.** Premi **Estrudi**, digita una profondità (`50 mm`, oppure una formula come `=Slot / 8`) e premi **Aggiungi**. Il cerchio dentro il contorno diventa un **foro**: lascia attiva **Fori da contorni interni**. Ora la piastra è la parte, quindi rimuovi il parallelepipedo iniziale (il corpo guida) con la **×** sulla sua riga nel browser (una parte mantiene almeno un corpo).
+5. **Estrudi.** Premi **Estrudi**, digita una profondità (`50 mm`, oppure una formula come `=Slot / 8`) e premi **Aggiungi**. Il cerchio dentro il contorno diventa un **foro**: lascia attiva **Fori dai contorni interni**. Ora la piastra è la parte, quindi rimuovi il parallelepipedo iniziale (il corpo guida) con la **×** sulla sua riga nel browser (una parte mantiene almeno un corpo).
 
    ![Il modulo Estrudi: lo schizzo, Nuovo, la profondità](shots/parts-editor-extrude.webp)
 
@@ -44,7 +44,7 @@ Una piastra con un’asola e un foro, la cui lunghezza dell’asola è un parame
 
    ![Parametri: Slot e un parametro calcolato a partire da esso](shots/studio-part-params-formula.webp)
 
-8. **Termina.** Premi **Termina parte** (oppure Tab o Esc). La parte è nella Libreria, pronta da posizionare.
+8. **Termina.** Premi **Termina componente** (oppure Tab o Esc). La parte è nella Libreria, pronta da posizionare.
 
 ## Forme speciali
 
@@ -112,7 +112,7 @@ Il pulsante **Crea una parte** sulla scheda di un solido SubD (pagina Studio) fa
 
 ## L’Editor delle parti
 
-Seleziona un solido Studio o una parte posizionata in 3D e fai una di queste azioni: premi **Tab**, fai **doppio clic** su di esso, oppure usa **Editor delle parti** in **Studio → Parti** o nelle sue Proprietà. Anche **Nuova parte** e **Apri nell’Editor delle parti** nella Libreria lo aprono, senza alcun oggetto selezionato.
+Seleziona un solido Studio o una parte posizionata in 3D e fai una di queste azioni: premi **Tab**, fai **doppio clic** su di esso, oppure usa **Editor dei componenti** in **Studio → Parti** o nelle sue Proprietà. Anche **Nuovo componente** e **Apri nell’editor dei componenti** nella Libreria lo aprono, senza alcun oggetto selezionato.
 
 ![Un tavolo nel modello, selezionato](shots/studio-part-model.webp)
 
@@ -120,18 +120,18 @@ Seleziona un solido Studio o una parte posizionata in 3D e fai una di queste azi
 
 - Il **browser** prende il posto del browser di progetto a sinistra (sezione successiva).
 - I **Parametri** prendono il posto delle proprietà a destra: **Nome | Valore | Formula**, come i Tipi di famiglia di Revit.
-- La **barra** sopra la vista 3D contiene il nome della parte (rinominala lì), **Mostra modello**, **Salva nella libreria** e **Termina parte**, e sotto di essi gli strumenti.
+- La **barra** sopra la vista 3D contiene il nome della parte (rinominala lì), **Mostra modello**, **Salva nella libreria** e **Termina componente**, e sotto di essi gli strumenti.
 
-Il resto del modello si attenua e non può essere selezionato, ma puoi agganciarvici lo snap; **Mostra modello** lo spegne del tutto (parte spento per una parte aperta dalla Libreria). Ogni modifica è un solo passo di annullamento. Per uscire, premi **Termina parte**, **Tab** o **Esc**. Tab non fa nulla di speciale mentre un campo di testo ha il focus, mentre è aperta una finestra di dialogo o mentre è in corso uno strumento.
+Il resto del modello si attenua e non può essere selezionato, ma puoi agganciarvici lo snap; **Mostra modello** lo spegne del tutto (parte spento per una parte aperta dalla Libreria). Ogni modifica è un solo passo di annullamento. Per uscire, premi **Termina componente**, **Tab** o **Esc**. Tab non fa nulla di speciale mentre un campo di testo ha il focus, mentre è aperta una finestra di dialogo o mentre è in corso uno strumento.
 
 ### Gli strumenti
 
 | Strumento | Cosa fa |
 |---|---|
 | **Schizzo** | Uno schizzo su un piano dell’origine della parte, con un offset facoltativo (una lunghezza o `=formula`). |
-| **Estrudi**, **Rivoluzione**, **Sweep**, **Loft** | Un corpo da uno schizzo: lungo una profondità (o in entrambi i versi), attorno a un asse di un angolo, lungo uno schizzo percorso o attraverso più schizzi. Ciascuno ha **Operazione**: **Nuovo**, **Unisci** (uniscilo al corpo precedente o a quello scelto), **Taglia** (sottrailo da essi) o **Interseca** (mantieni solo ciò che condivide con esso). **Fori da contorni interni** trasforma ogni contorno chiuso dentro quello del corpo in un foro, anche uno disegnato in seguito. Un corpo può avere il proprio **Materiale**. |
+| **Estrudi**, **Rivoluzione**, **Sweep**, **Loft** | Un corpo da uno schizzo: lungo una profondità (o in entrambi i versi), attorno a un asse di un angolo, lungo uno schizzo percorso o attraverso più schizzi. Ciascuno ha **Operazione**: **Nuovo**, **Unisci** (uniscilo al corpo precedente o a quello scelto), **Taglia** (sottrailo da essi) o **Interseca** (mantieni solo ciò che condivide con esso). **Fori dai contorni interni** trasforma ogni contorno chiuso dentro quello del corpo in un foro, anche uno disegnato in seguito. Un corpo può avere il proprio **Materiale**. |
 | **Raccorda**, **Smussa**, **Spingi/Tira**, **Guscio**, **Specchia**, **Serie** | Gli strumenti 3D di Studio. Nell’Editor delle parti ciò che fanno diventa un **passo della parte**, così ogni oggetto della parte ce l’ha e segue i parametri. |
-| **Pannello da faccia**, **Pannello verticale**, **Pannello orizzontale**, **Pannello frontale** | Pannelli creati dalle facce del corpo guida: vedi [Pannelli da un corpo guida](#pannelli-da-un-corpo-guida). |
+| **Pannello da una faccia**, **Pannello verticale**, **Pannello orizzontale**, **Pannello frontale** | Pannelli creati dalle facce del corpo guida: vedi [Pannelli da un corpo guida](#pannelli-da-un-corpo-guida). |
 
 Profondità, angolo e offset accettano un valore nell’unità del progetto o una formula dei parametri.
 
@@ -157,7 +157,7 @@ Ogni riga ha un **Nome** (l’etichetta e, accanto, la chiave usata nelle formul
 - **Valore** è il valore proprio della parte, da cui parte ogni oggetto. Digita un numero (una lunghezza nell’unità del progetto, oppure con un’unità: `1600`, `1.6m`).
 - **Formula** rende il parametro **derivato**: digita una formula degli altri parametri (`W / 2`) e il valore viene calcolato a ogni richiesta, mai memorizzato. Svuota la formula per toglierla.
 - `Slot = 400` digitato nella quota di uno schizzo crea il parametro e vi collega la quota, come nei passi sopra.
-- Il menu **⋯** di una riga apre il resto: **Istanza** (ogni oggetto può avere un proprio valore) o tipo (il valore della parte per tutti), **Pubblicato** (mostrato nelle Proprietà dell’oggetto nel modello), **Misura come** (sotto), la chiave, l’etichetta, la descrizione, il gruppo, il minimo e il massimo, il tipo e l’unità, **Sposta su**, **Sposta giù** ed **Elimina**. Il motore rifiuta un **Elimina** finché una formula o una quota usa ancora il parametro, e indica dove.
+- Il menu **⋯** di una riga apre il resto: **Istanza** (ogni oggetto può avere un proprio valore) o tipo (il valore della parte per tutti), **Pubblicate** (mostrato nelle Proprietà dell’oggetto nel modello), **Misurato come** (sotto), la chiave, l’etichetta, la descrizione, il gruppo, il minimo e il massimo, il tipo e l’unità, **Sposta su**, **Sposta giù** ed **Elimina**. Il motore rifiuta un **Elimina** finché una formula o una quota usa ancora il parametro, e indica dove.
 - **+ Parametro** ne aggiunge uno del tipo accanto: lunghezza, numero, angolo, sì/no, testo o numero intero. La **classe IFC** sopra le righe è ciò che la parte è in IFC; cambiarla raggiunge anche gli oggetti già posizionati.
 
 **I valori di un singolo oggetto** non si modificano qui: seleziona l’oggetto nel modello e impostali in Proprietà (sezione successiva). Quando l’oggetto in modifica ha un proprio valore, la sua riga indica *qui* e il valore, con una × per farlo tornare a seguire la parte.
@@ -170,19 +170,19 @@ Una **taglia** è un insieme nominato di valori (i tipi di famiglia di Revit, le
 
 **Flex** (l’interruttore in cima ai Parametri) ti lascia provare dei valori senza modificare la parte. Finché è attivo, cambiare un valore chiede soltanto al motore un’**anteprima**: la parte con quei valori viene disegnata come una **sagoma** tratteggiata sopra la parte in 3D, con il suo **volume** sotto la tabella. Un valore che non produce una parte (una profondità non positiva, una formula che fallisce) mostra il motivo del motore al posto della sagoma.
 
-**Mantieni** rende i valori provati i nuovi predefiniti della parte, in un solo passo di annullamento. **Ripristina** li dimentica; spegnere Flex fa lo stesso.
+**Mantieni** rende i valori provati i nuovi predefiniti della parte, in un solo passo di annullamento. **Rimetti** li dimentica; spegnere Flex fa lo stesso.
 
 ![Flex: Larghezza cambiata a 2 m, la sagoma disegnata tratteggiata sopra il tavolo, il volume sotto la tabella](shots/studio-part-flex.webp)
 
 ## Nel modello: i parametri pubblicati
 
-Tornati nel modello, le Proprietà di una parte posizionata mostrano **soltanto i suoi parametri pubblicati**. Un parametro di istanza è un campo modificabile per questo oggetto (un campo vuoto prende il valore della parte); un parametro di tipo è in sola lettura, con un badge *tipo*; uno derivato è in sola lettura con un badge *formula* e la sua formula al passaggio del mouse. **Editor delle parti (Tab)**, nella sezione **Parte** in cima alle Proprietà, entra nell’editor, dove si imposta il resto. Con più oggetti di una parte selezionati, un valore viene impostato su tutti. Se la parte ha delle taglie, un selettore **Taglia** lì ne sceglie una per l’oggetto.
+Tornati nel modello, le Proprietà di una parte posizionata mostrano **soltanto i suoi parametri pubblicati**. Un parametro di istanza è un campo modificabile per questo oggetto (un campo vuoto prende il valore della parte); un parametro di tipo è in sola lettura, con un badge *tipo*; uno derivato è in sola lettura con un badge *formula* e la sua formula al passaggio del mouse. **Editor dei componenti (Tab)**, nella sezione **Parte** in cima alle Proprietà, entra nell’editor, dove si imposta il resto. Con più oggetti di una parte selezionati, un valore viene impostato su tutti. Se la parte ha delle taglie, un selettore **Taglia** lì ne sceglie una per l’oggetto.
 
 ## I valori di una parte negli abachi, nei filtri e nel computo
 
 I **parametri pubblicati** di una parte posizionata, anche quelli derivati, sono campi dell’elemento, chiamati con le rispettive chiavi: la colonna **L** di un abaco di campi elenca la lunghezza di ogni parte posizionata, **N** il conteggio derivato dei suoi montanti, una colonna formula `= L * N` li calcola, la regola di un filtro *L è maggiore di 10* prende quelli più lunghi, e un’etichetta o un testo vivo scrive `{L}` (nell’unità del progetto). Vengono calcolati a ogni richiesta dalla parte e dai valori propri dell’oggetto, quindi un abaco segue subito un valore che cambi; nulla è memorizzato sull’elemento. Nel selettore dei campi stanno tra **I suoi parametri**, nel set `Lapin_PartParameters` (`Lapin_PartParameters.L` ne nomina uno quando un altro campo ha lo stesso nome). Un parametro non pubblicato non è un campo.
 
-Un parametro contrassegnato **Misura come** nel menu della sua riga è anche una **quantità** della parte posizionata, nel set proprio di Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` in un abaco, il gruppo delle quantità nel selettore dei campi). Gli articoli del computo sulla parte (**Esecuzione → Associa articoli…**, la parte è un tipo come qualsiasi altro) lo leggono per primi: una parte recinzione la cui **L** è contrassegnata Lunghezza, prezzata con un articolo al metro, costa 20 m per una recinzione di L = 20 m, non il suo volume; un numero intero **N** contrassegnato Conteggio, prezzato al pezzo, dà N pezzi per ogni parte posizionata. Un articolo su una misura che la parte non ha contrassegnato legge il corpo della parte come prima (il suo volume, la sua superficie). L’esportazione IFC scrive i parametri contrassegnati come set di quantità `Lapin_PartQuantities` dell’elemento, accanto alle sue quantità di base.
+Un parametro contrassegnato **Misurato come** nel menu della sua riga è anche una **quantità** della parte posizionata, nel set proprio di Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` in un abaco, il gruppo delle quantità nel selettore dei campi). Gli articoli del computo sulla parte (**Esecuzione → Associa articoli…**, la parte è un tipo come qualsiasi altro) lo leggono per primi: una parte recinzione la cui **L** è contrassegnata Lunghezza, prezzata con un articolo al metro, costa 20 m per una recinzione di L = 20 m, non il suo volume; un numero intero **N** contrassegnato Conteggio, prezzato al pezzo, dà N pezzi per ogni parte posizionata. Un articolo su una misura che la parte non ha contrassegnato legge il corpo della parte come prima (il suo volume, la sua superficie). L’esportazione IFC scrive i parametri contrassegnati come set di quantità `Lapin_PartQuantities` dell’elemento, accanto alle sue quantità di base.
 
 ## Le parti della Libreria
 
@@ -190,8 +190,8 @@ La scheda **Libreria** del browser (prima si chiamava Catalogo) elenca le parti 
 
 ![Le parti della Libreria: le parti del progetto come schede](shots/parts-library.webp)
 
-- **Nuova parte** ne crea una e la apre nell’Editor delle parti.
-- Su una scheda: **Posiziona** (anche un clic sulla scheda) la mette in mano per posizionarla, **Apri nell’Editor delle parti** la modifica, **Duplica** ne fa una copia da modificare e **Salva nella libreria** la conserva su questo computer come file `.lapinpart`.
+- **Nuovo componente** ne crea una e la apre nell’Editor delle parti.
+- Su una scheda: **Posiziona** (anche un clic sulla scheda) la mette in mano per posizionarla, **Apri nell’editor dei componenti** la modifica, **Duplica** ne fa una copia da modificare e **Salva nella libreria** la conserva su questo computer come file `.lapinpart`.
 - Sotto **Dalle librerie**, le parti conservate (e quelle delle cartelle dello studio e delle estensioni) hanno la stessa immagine e un pulsante **Posiziona**: la parte viene aggiunta al progetto e messa subito in mano.
 
 Una parte che nessuno ha posizionato viene modificata su un **oggetto temporaneo**, che sparisce alla chiusura dell’editor; la parte resta.
@@ -200,10 +200,10 @@ Una parte che nessuno ha posizionato viene modificata su un **oggetto temporaneo
 
 I corpi di una parte sono i suoi **pannelli** (*boards*) quando realizzi mobili: i fianchi, il fondo, il cielo e lo schienale di una cassa. Ogni pannello ha una **vena** e un **tipo di componente**, e la distinta dei pezzi li conteggia.
 
-- **Vena**: in quale direzione corre la vena del legno sul pannello. **Lungo il lato più lungo** è ciò che ogni pannello ha finché non imposti altro. **Verticale** sale lungo un pannello verticale e va dal davanti al dietro su uno orizzontale (un ripiano, un top); **Orizzontale** corre trasversalmente su un pannello verticale e da un lato all’altro del mobile su uno orizzontale; una **Direzione tracciata** sono tre numeri negli assi propri della parte (x, y, z), stesi sulla faccia di ciascun pannello.
-- **Tipo di componente**: un termine per indicare cos’è il pannello (Fianco cassa, Ripiano, Schienale, Anta, Frontale cassetto…). Lapin ne suggerisce alcuni; qualsiasi termine tuo viene conservato.
+- **Venatura**: in quale direzione corre la vena del legno sul pannello. **Lungo il lato più lungo** è ciò che ogni pannello ha finché non imposti altro. **Verticale** sale lungo un pannello verticale e va dal davanti al dietro su uno orizzontale (un ripiano, un top); **Orizzontale** corre trasversalmente su un pannello verticale e da un lato all’altro del mobile su uno orizzontale; una **Direzione disegnata** sono tre numeri negli assi propri della parte (x, y, z), stesi sulla faccia di ciascun pannello.
+- **Tipo di pezzo**: un termine per indicare cos’è il pannello (Fianco cassa, Ripiano, Schienale, Anta, Frontale cassetto…). Lapin ne suggerisce alcuni; qualsiasi termine tuo viene conservato.
 
-Impostali per un singolo pannello nell’Editor delle parti: il modulo del corpo contiene **Vena** e **Tipo di componente**, così ogni copia posizionata della parte li possiede. Impostali per una parte posizionata (o per qualsiasi solido Studio) nella sua sezione **Pannello** in Proprietà: la sua vena lì vale per tutti i suoi pannelli e prevale su quella della parte. La sezione elenca anche i suoi pannelli così come li misura Lapin: lunghezza lungo la vena × larghezza × spessore. Un pannello con una vena impostata mostra la texture del proprio materiale stesa lungo di essa in 3D; un pannello senza viene disegnato come sempre.
+Impostali per un singolo pannello nell’Editor delle parti: il modulo del corpo contiene **Venatura** e **Tipo di pezzo**, così ogni copia posizionata della parte li possiede. Impostali per una parte posizionata (o per qualsiasi solido Studio) nella sua sezione **Pannello** in Proprietà: la sua vena lì vale per tutti i suoi pannelli e prevale su quella della parte. La sezione elenca anche i suoi pannelli così come li misura Lapin: lunghezza lungo la vena × larghezza × spessore. Un pannello con una vena impostata mostra la texture del proprio materiale stesa lungo di essa in 3D; un pannello senza viene disegnato come sempre.
 
 ![La sezione Pannello di una cassa di mobile: la sua vena verticale, il suo tipo di componente, i suoi cinque pannelli misurati](shots/woodworking-board.webp)
 
@@ -237,7 +237,7 @@ I mobili si costruiscono più velocemente attorno a un volume che pannello per p
 
 | Strumento | Su cosa fai clic, poi cosa imposti |
 |---|---|
-| **Pannello da faccia** | Qualsiasi faccia del corpo guida. Il pannello viene mostrato in anteprima su di essa come contorno tratteggiato; trascina o digita il suo **spessore**: positivo va verso l’interno, negativo sporge fuori dalla faccia. **Centrato** nel riquadro lo centra sulla faccia. |
+| **Pannello da una faccia** | Qualsiasi faccia del corpo guida. Il pannello viene mostrato in anteprima su di essa come contorno tratteggiato; trascina o digita il suo **spessore**: positivo va verso l’interno, negativo sporge fuori dalla faccia. **Centrato** nel riquadro lo centra sulla faccia. |
 | **Pannello verticale** | La faccia sinistra o destra del corpo guida. Il piano si sposta verso l’interno mentre trascini; digita lo **spostamento** (`300`) e premi Invio: lì sorge un divisorio. |
 | **Pannello orizzontale** | La sua faccia inferiore o superiore: un ripiano, lo spostamento verso l’alto o verso il basso da essa. |
 | **Pannello frontale** | La sua faccia anteriore o posteriore: uno schienale o un frontale rientrato. |
@@ -251,15 +251,15 @@ Un pannello **si ferma sui pannelli creati prima di lui** che incontra: fai prim
 Modifica un pannello con la matita sulla sua riga nel browser:
 
 - **Spessore**, e come **Sta**: all’interno della faccia, centrato su di essa o all’esterno (un’anta).
-- **Spostamento**: quanto rientra dalla sua faccia (`10 mm` per uno schienale rientrato; negativo esce).
-- **Si ferma a**: i pannelli contro cui si attesta. Per invertire una giunzione, togli la spunta al fianco qui e spunta questo pannello nel modulo del fianco. A qualsiasi angolo l’estremità poggia sulla faccia dell’altro pannello per l’intero spessore, e il pannello che passa oltre chiude l’angolo, anche su uno spigolo inclinato o interno (concavo).
-- **A quartabuono con**: i pannelli che incontra a 45° (a quartabuono): entrambi vengono tagliati sul piano a metà tra di essi, a qualsiasi angolo e con spessori diversi. Spuntarlo imposta il quartabuono su entrambi i pannelli in una volta (un solo passo di annullamento) e toglie il loro giunto di testa.
-- **Bordi rientrati**: sinistro, destro, anteriore, posteriore, inferiore, superiore, ciascuno una lunghezza o `=formula` (un ripiano rientrato di `20 mm` dal fronte).
+- **Scostamento**: quanto rientra dalla sua faccia (`10 mm` per uno schienale rientrato; negativo esce).
+- **Si ferma su**: i pannelli contro cui si attesta. Per invertire una giunzione, togli la spunta al fianco qui e spunta questo pannello nel modulo del fianco. A qualsiasi angolo l’estremità poggia sulla faccia dell’altro pannello per l’intero spessore, e il pannello che passa oltre chiude l’angolo, anche su uno spigolo inclinato o interno (concavo).
+- **A 45° con**: i pannelli che incontra a 45° (a quartabuono): entrambi vengono tagliati sul piano a metà tra di essi, a qualsiasi angolo e con spessori diversi. Spuntarlo imposta il quartabuono su entrambi i pannelli in una volta (un solo passo di annullamento) e toglie il loro giunto di testa.
+- **Bordi arretrati**: sinistro, destro, anteriore, posteriore, inferiore, superiore, ciascuno una lunghezza o `=formula` (un ripiano rientrato di `20 mm` dal fronte).
 - **Attivo**: spento, il pannello viene escluso dalla parte, dalle sue distinte e da IFC; **Creato quando** accetta una formula dei parametri (`HasShelf`), così una sola parte può essere un mobiletto o una cassettiera.
-- **Vena lungo**: lo spigolo del pannello lungo cui corre la vena (il suo spigolo sinistro, destro, anteriore, posteriore, inferiore o superiore). Resta su quello spigolo quando le dimensioni della parte cambiano, la texture del legno lo segue e la distinta dei pezzi misura lì la lunghezza del pannello. Nella colonna **Vena** della distinta dei pezzi il pannello riporta *Lungo il suo spigolo inferiore* (o qualunque spigolo tu abbia scelto). Vuoto: la vena impostata su un pannello qualsiasi (Ruota vena, la sezione **Pannello**).
+- **Venatura lungo**: lo spigolo del pannello lungo cui corre la vena (il suo spigolo sinistro, destro, anteriore, posteriore, inferiore o superiore). Resta su quello spigolo quando le dimensioni della parte cambiano, la texture del legno lo segue e la distinta dei pezzi misura lì la lunghezza del pannello. Nella colonna **Venatura** della distinta dei pezzi il pannello riporta *Lungo il suo spigolo inferiore* (o qualunque spigolo tu abbia scelto). Vuoto: la vena impostata su un pannello qualsiasi (Ruota vena, la sezione **Pannello**).
 - **Materiale** e il nome. Il tipo di componente si imposta come su qualsiasi pannello.
 
-**Vena pannello** (insieme agli strumenti dei pannelli) sceglie in 3D lo spigolo della vena: passa sopra un pannello di una parte posizionata, una spessa freccia ambra con bordo scuro corre lungo lo spigolo più vicino al cursore, disegnata sopra tutto così si vede su qualsiasi colore del pannello; fai clic per far correre la vena lungo di esso. Ogni clic è un solo passo di annullamento; **Esc** esce dallo strumento.
+**Venatura del pannello** (insieme agli strumenti dei pannelli) sceglie in 3D lo spigolo della vena: passa sopra un pannello di una parte posizionata, una spessa freccia ambra con bordo scuro corre lungo lo spigolo più vicino al cursore, disegnata sopra tutto così si vede su qualsiasi colore del pannello; fai clic per far correre la vena lungo di esso. Ogni clic è un solo passo di annullamento; **Esc** esce dallo strumento.
 
 ![Il modulo di un pannello: spessore, spostamento, i pannelli a cui si ferma e i bordi rientrati](shots/studio-panels-form.webp)
 
@@ -267,7 +267,7 @@ Ogni numero può essere una formula, e ogni pannello viene ricalcolato a partire
 
 ## Vincola parte: gli schizzi propri di una parte
 
-Una parte i cui corpi sono scritti come vertici (`[W, D]`, `[W - L, L]`…) può essere trasformata in una con **schizzi propri**. Nel browser, premi **Vincola parte** sotto Corpi. Il contorno di ciascun corpo diventa uno schizzo sul proprio piano, ogni vertice tenuto da quote orizzontali e verticali che portano le stesse formule, così la parte conserva esattamente la forma e il volume che aveva. Il browser elenca quindi quegli schizzi, indicando quanto è libero ciascuno, e il pulsante scompare. È un solo passo di annullamento.
+Una parte i cui corpi sono scritti come vertici (`[W, D]`, `[W - L, L]`…) può essere trasformata in una con **schizzi propri**. Nel browser, premi **Vincola il componente** sotto Corpi. Il contorno di ciascun corpo diventa uno schizzo sul proprio piano, ogni vertice tenuto da quote orizzontali e verticali che portano le stesse formule, così la parte conserva esattamente la forma e il volume che aveva. Il browser elenca quindi quegli schizzi, indicando quanto è libero ciascuno, e il pulsante scompare. È un solo passo di annullamento.
 
 ![Il browser dopo Vincola parte: gli schizzi della parte, ciascuno completamente vincolato](shots/studio-part-constrained.webp)
 
@@ -300,9 +300,9 @@ Una parte può contenere **elementi nativi**: muri, solai, arredi, apparecchiatu
 
 ![Una panca con un muro dietro, il secondo oggetto ruotato e più largo](shots/part-members-3d.webp)
 
-**Modifica.** Apri l’Editor delle parti (**Tab**) e gli elementi possono essere selezionati e modificati lì, con qualsiasi comando: cambia lo spessore del muro, spostalo, dagli un tipo. La modifica viene salvata nella parte e raggiunge ogni parte posizionata. Fuori dall’editor, un clic su un elemento di una parte seleziona la parte; le sue Proprietà dicono quale parte lo contiene, con **Editor delle parti**.
+**Modifica.** Apri l’Editor delle parti (**Tab**) e gli elementi possono essere selezionati e modificati lì, con qualsiasi comando: cambia lo spessore del muro, spostalo, dagli un tipo. La modifica viene salvata nella parte e raggiunge ogni parte posizionata. Fuori dall’editor, un clic su un elemento di una parte seleziona la parte; le sue Proprietà dicono quale parte lo contiene, con **Editor dei componenti**.
 
-**Elementi nel browser.** Il browser ha una sezione **Elementi** che elenca ogni elemento con la sua classe. **Seleziona** lo seleziona e **Lascia andare** lo libera: resta in questo oggetto come elemento normale e scompare dagli altri oggetti.
+**Elementi nel browser.** Il browser ha una sezione **Elementi** che elenca ogni elemento con la sua classe. **Seleziona** lo seleziona e **Rilascia** lo libera: resta in questo oggetto come elemento normale e scompare dagli altri oggetti.
 
 **Guida.** Un attributo di un elemento può seguire una formula dei parametri della parte: scegli l’attributo (per esempio `length` o `height` di un muro), digita la formula (`W`, `H / 2`) e premi **Imposta**; il pulsante cestino la interrompe. Con `length = W` il muro è lungo quanto è larga la panca, in ogni oggetto, qualunque sia la sua larghezza. Un valore guidato segue la sua formula.
 
@@ -319,7 +319,7 @@ Una parte può contenere **elementi nativi**: muri, solai, arredi, apparecchiatu
 Non devi per forza partire dall’Editor delle parti. Modella sul posto, con solidi, schizzi ed elementi, poi **salva ciò che hai fatto come parte**: una staffa disegnata come una piastra, un montante e un foro diventa una parte posizionata che puoi posizionare di nuovo, modificare tramite i suoi parametri e inserire negli abachi.
 
 1. Seleziona ciò che compone la parte: solidi Studio (con le booleane attive che li tagliano), tracciati chiusi ed elementi nativi.
-2. Premi **Studio → Parti → Salva come componente**, scegli **Salva come componente…** nel menu del tasto destro, oppure digita **SAVEPART** (**Block** di Rhino).
+2. Premi **Studio → Parti → Salva come componente**, scegli **Salva come componente…** nel menu del tasto destro, oppure digita **SAVEPART** (**Blocco** di Rhino).
 3. Lapin chiede l’**origine** della parte: fai clic su un punto, oppure premi <kbd>Invio</kbd> per l’angolo più basso della selezione, alla quota del suo livello. Gli assi della parte sono quelli del modello.
 4. La finestra **Salva come componente** chiede il **nome** e la **classe IFC** (quella del primo solido), ed elenca tutto ciò che è selezionato con ciò che diventa. **Mantieni gli originali** li lascia dove sono e posiziona la parte sopra di essi. Premi **Salva come componente**.
 
@@ -350,13 +350,13 @@ Una parte posizionata sta dove stava la selezione, ed è selezionata. L’intera
 
 ## Modellazione scultorea e output CNC
 
-L’**Editor delle parti** include un gruppo di strumenti **Scultura e CNC** per parti ornamentali e pronte per il CNC:
+L’**Editor dei componenti** include un gruppo di strumenti **Scultura e CNC** per parti ornamentali e pronte per il CNC:
 
-- **Braid**: genera corde ritorte a più fili, trecce piatte o intrecci tubolari da cesto lungo qualsiasi curva 3D o schizzo, con passo, ampiezza, profilo e verso (S/Z) guidati da formule.
-- **Carve**: fa scorrere un profilo di fresa a V, a punta sferica, a candela piana o di sgorbia con profondità variabile (entrata e uscita graduali) per scolpire scanalature e ornamenti, più, a scelta, rilievi d’angolo 2.5D CNC dogbone/T-bone sugli schizzi estrusi.
-- **Relief**: trasforma qualsiasi mappa di altezze PNG (8 o 16 bit) in un bassorilievo piano o cilindrico a tenuta stagna, con dissolvenza dei bordi e levigatura. Quando è installata un’estensione per mappe di profondità (`@lapin/sdk` `addDepthProvider`), un pulsante **Generate depth map** trasforma una fotografia in una mappa di altezze, in locale.
-- **Deform** (`Bend`, `Twist`, `Taper`) e **Flow** (`Flow along curve`): deformano o avvolgono qualsiasi corpo scultoreo lungo una curva mantenendone la tenuta stagna.
-- **Trace**: traccia contorni chiusi da un PNG di riferimento direttamente in uno schizzo modificabile della parte.
+- **Treccia**: genera corde ritorte a più fili, trecce piatte o intrecci tubolari da cesto lungo qualsiasi curva 3D o schizzo, con passo, ampiezza, profilo e verso (S/Z) guidati da formule.
+- **Intaglio**: fa scorrere un profilo di fresa a V, a punta sferica, a candela piana o di sgorbia con profondità variabile (entrata e uscita graduali) per scolpire scanalature e ornamenti, più, a scelta, rilievi d’angolo 2.5D CNC dogbone/T-bone sugli schizzi estrusi.
+- **Bassorilievo**: trasforma qualsiasi mappa di altezze PNG (8 o 16 bit) in un bassorilievo piano o cilindrico a tenuta stagna, con dissolvenza dei bordi e levigatura. Quando è installata un’estensione per mappe di profondità (`@lapin/sdk` `addDepthProvider`), un pulsante **Generate depth map** trasforma una fotografia in una mappa di altezze, in locale.
+- **Deforma** (`Bend`, `Twist`, `Taper`) e **Flow** (`Flow along curve`): deformano o avvolgono qualsiasi corpo scultoreo lungo una curva mantenendone la tenuta stagna.
+- **Ricalco**: traccia contorni chiusi da un PNG di riferimento direttamente in uno schizzo modificabile della parte.
 - **CNC**: controlla sottosquadri verticali a 3 assi (`-Z`), spigoli interni stretti, pareti sottili e sfrido del grezzo; esporta **STL** binari, **3MF** (millimetri, Z verso l’alto, origine G54) e **mappe di altezze PNG a 16 bit**; divide le parti troppo grandi in **tasselli della misura del piano con fori per spine di allineamento**; oppure **seziona** un solido in strati di lamiera 2.5D come **DXF** nidificato.
 
 ## Dove andare dopo

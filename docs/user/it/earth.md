@@ -22,7 +22,7 @@ La scheda **Materiali** della finestra elenca i materiali in terra e i loro valo
 
 - **Tecnica**: terra battuta, adobe, cob, blocchi di terra compressa (CSEB), terra alleggerita, graticcio e terra, intonaco in terra. Le ultime tre non sono portanti.
 - **fc**: resistenza a compressione (MPa), caratteristica o da prova; **ft**: resistenza a trazione per flessione (0 o vuoto: nessuna trazione); **c** e **μ**: coesione e attrito sui letti di posa o sugli strati di costipamento; **E** (MPa); **densità** (kg/m³).
-- **Stabilizzante** (nessuno, cemento, calce, altro), **Testato**, e le classi di resistenza e di applicazione come da te denominate.
+- **Stabilizzante** (nessuno, cemento, calce, altro), **Provato**, e le classi di resistenza e di applicazione come da te denominate.
 - **Valori indicativi** compila fc e densità della tecnica dalla ricerca pubblica: terra battuta fc 0,9 MPa (Bui & Morel 2014: 0,9–1,35 MPa), densità 1900 kg/m³ (Gerard et al. 2015: 1732–2020 kg/m³); adobe 0,77 MPa (Varum et al.: muretti 0,77–1,57 MPa); cob 1,45 MPa e 1676 kg/m³ (tesi di Plymouth, non verificati); CSEB 1,5 MPa (Auroville Earth Institute, umido, non verificato). I tuoi valori prevalgono sempre.
 
 Se non ha un proprio modulo E, il modulo del materiale è **K_E · fc**, con K_E pari a 150 per impostazione predefinita (il rapporto E/fc della terra battuta di Bui & Morel 2014, indicativo; **Valori della terra → K_E**). ν vale 0,22 (Bui & Morel 2014). Ogni modifica è un solo passo di annullamento (`earth.setMaterial`).
@@ -31,7 +31,7 @@ Se non ha un proprio modulo E, il modulo del materiale è **K_E · fc**, con K_E
 
 I muri in terra sono analizzati come gusci, al pari dei muri in muratura: elastici lineari, isotropi, con il modulo E del materiale. La terra non porta trazione; i gusci elastici non la modellano, e ne tengono conto le verifiche qui sotto. Il basso modulo E della terra rende i muri deformabili, così i solai più rigidi che vi poggiano attirano una quota maggiore del carico: le note dell'esecuzione lo segnalano. Un muro che non dichiara la propria funzione portante viene assunto come portante quando è in terra, come per la muratura.
 
-Le **Verifiche** dell'analisi elencano i muri in terra nella tabella dei muri, e **Colora il modello per utilizzo** li colora, con l'avviso sotto la legenda:
+Le **Verifiche** dell'analisi elencano i muri in terra nella tabella dei muri, e **Colora il modello per sfruttamento** li colora, con l'avviso sotto la legenda:
 
 ![Muri in terra colorati per utilizzo](shots/earth-utilisation.webp)
 
@@ -41,11 +41,11 @@ Ogni verifica legge le sollecitazioni di ciascun muro al piede, a metà altezza 
 
 - **Resistenza di progetto** f_d secondo il **formato di sicurezza** scelto: **Fattori parziali** f / γM (γM pari a 2,0 per impostazione predefinita: valore tondo indicativo di Lapin, non normativo), **Riduzione di capacità** φ · f (φ a compressione, taglio e flessione: tuoi, nessun predefinito), **Tensioni ammissibili** f / FS (FS tuo, nessun predefinito; legge le combinazioni caratteristiche). Senza il proprio fattore, un formato non verifica nulla e lo dichiara.
 - **Compressione in testa e al piede**: una sezione non reagente a trazione porta N con eccentricità e solo sulla larghezza t − 2e, quindi N_Rd = Φ · f_d · l · t con Φ = 1 − 2e/t, e = m/n + ea (ea = t/30 per impostazione predefinita). È il blocco di tensioni classico di un materiale non resistente a trazione (analisi di Heyman per la muratura).
-- **Compressione con snellezza a metà altezza**, secondo il **metodo Φ** scelto: **Instabilità elastica (come muratura)**, la riduzione usata dalle verifiche di muratura di Lapin, applicata alla terra per analogia; **Semplificato**: Φ = a − b (h_ef/t)², con i tuoi a e b; **La tua tabella k**: Φ = k(h_ef/t, e/t), la tua tabella, interpolata. h_ef = ρ h, con ρ pari a 1 per impostazione predefinita (l'altezza libera).
-- **Scorrimento** nel piano del muro: legge di attrito di Coulomb su un letto o uno strato di battitura, τ = c + μσ sulla lunghezza compressa (l'intera lunghezza finché e ≤ l/6, altrimenti 3(l/2 − e)); V_Rd = fattore · τ · t · l_c. **Guaina impermeabile al piede** assume lì μ = 0; **Limite di taglio** limita τ.
+- **Compressione con snellezza a metà altezza**, secondo il **Metodo Φ** scelto: **Instabilità elastica (come la muratura)**, la riduzione usata dalle verifiche di muratura di Lapin, applicata alla terra per analogia; **Semplificato**: Φ = a − b (h_ef/t)², con i tuoi a e b; **La tua tabella k**: Φ = k(h_ef/t, e/t), la tua tabella, interpolata. h_ef = ρ h, con ρ pari a 1 per impostazione predefinita (l'altezza libera).
+- **Scorrevole** nel piano del muro: legge di attrito di Coulomb su un letto o uno strato di battitura, τ = c + μσ sulla lunghezza compressa (l'intera lunghezza finché e ≤ l/6, altrimenti 3(l/2 − e)); V_Rd = fattore · τ · t · l_c. **Guaina impermeabile al piede** assume lì μ = 0; **Limite di taglio** limita τ.
 - **Flessione nel piano del muro** con N: la zona compressa è un blocco rettangolare di α f_d (α pari a 0,85 per impostazione predefinita, di Lapin), x = N/(α f_d t), M_Rd = N (l − x)/2.
-- **Flessione fuori dal piano del muro**, per metro: lo stesso blocco lungo lo spessore, m_Rd = n (t − x)/2. **Consenti il contributo di ft testata** aggiunge il momento elastico di Navier m_Rd = f_t,d t²/6 + n t/6, e si prende il maggiore.
-- **Schiacciamento sotto un'asta** che poggia sul muro (una trave, un architrave, un travetto): σ = F/(b a) ≤ f_d, con l'intera reazione d'estremità, b la larghezza dell'asta e a la lunghezza di appoggio (lo spessore del muro per impostazione predefinita).
+- **Flessione fuori dal piano del muro**, per metro: lo stesso blocco lungo lo spessore, m_Rd = n (t − x)/2. **Considera un ft provato** aggiunge il momento elastico di Navier m_Rd = f_t,d t²/6 + n t/6, e si prende il maggiore.
+- **Appoggio sotto un’asta** che poggia sul muro (una trave, un architrave, un travetto): σ = F/(b a) ≤ f_d, con l'intera reazione d'estremità, b la larghezza dell'asta e a la lunghezza di appoggio (lo spessore del muro per impostazione predefinita).
 
 ## Le regole prescrittive
 
@@ -55,10 +55,10 @@ Misurate sul modello a ogni richiesta, ciascuna rispetto al limite impostato in 
 
 - **Spessore**: quello del nucleo.
 - **Snellezza h/t**: h è l'altezza del muro meno la fascia di cordolo.
-- **Lunghezza libera L/t**: il tratto più lungo tra muri di controvento (che lo incontrano a 60° o più, almeno pari alla **Lunghezza del muro di controvento**); la regola li nomina.
+- **Lunghezza non controventata L/t**: il tratto più lungo tra muri di controvento (che lo incontrano a 60° o più, almeno pari alla **Lunghezza del muro di controvento**); la regola li nomina.
 - **Piani** con muri in terra, e **Altezza del muro**.
 - **Aperture**: la più larga, la loro somma sulla lunghezza del muro, la distanza minima da un angolo, il maschio murario più stretto tra due aperture.
-- **Densità muraria per direzione**: l'area in pianta dei muri in terra (L · t) lungo X e lungo Y (±30°) rispetto ai solai del piano.
+- **Densità di muri per direzione**: l'area in pianta dei muri in terra (L · t) lungo X e lungo Y (±30°) rispetto ai solai del piano.
 - **Cordolo**: una fascia di cordolo in sommità al tipo di muro, oppure una trave lungo la sua sommità; **È richiesto un cordolo** lo rende una regola.
 - **Altezza dello zoccolo**: le fasce inferiori del tipo di muro di un materiale diverso dalla terra (una fascia di zoccolo in calcestruzzo).
 

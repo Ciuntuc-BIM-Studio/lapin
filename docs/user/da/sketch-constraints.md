@@ -89,8 +89,8 @@ En brik nederst i visningen siger, hvad løseren har fundet, mens visningen har 
 
 - **N frihedsgrader**: skitsen kan stadig flyttes eller ændres på N måder. De former, der stadig kan flyttes, er blå, og deres frie punkter har en blå prik.
 - **Fuldt bundet**: intet flytter sig. Formerne tegnes med blæk.
-- **Modstridende bindinger**: to regler kan ikke begge gælde. De involverede former og symboler er røde, og den sidste binding, du prøvede, blev afvist med en besked, der nævner dem.
-- **Overflødige bindinger**: en regel, som en anden allerede gør sand; dens symbol er gult. Den gør ingen skade og kan slettes.
+- **Modstridende bånd**: to regler kan ikke begge gælde. De involverede former og symboler er røde, og den sidste binding, du prøvede, blev afvist med en besked, der nævner dem.
+- **Overflødige bånd**: en regel, som en anden allerede gør sand; dens symbol er gult. Den gør ingen skade og kan slettes.
 
 ![Skitsen efter Vandret og Lodret: fire frihedsgrader tilbage, og dens frie former er blå](shots/sketch-constraints-free.webp)
 

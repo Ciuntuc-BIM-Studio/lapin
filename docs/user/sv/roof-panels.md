@@ -8,7 +8,7 @@ summary: Lägg plåtpannor eller falsade takpaneler på ett taks fall: vad som s
 
 Ett tak kan täckas med en plåtpanna eller en falsad takprofil (Bilka Balcanic, Bilka Clasic 35, Bilka Retro Panel följer med Lapin; deras data är tillverkarnas publicerade mått, vägledande: kontrollera dem med tillverkaren före beställning). Lapin lägger ut panelerna på varje fall av sig självt, utifrån taket som det är: ändra taket så följer panelerna med.
 
-Markera ett lutande tak och öppna **Paneler** i egenskapspanelen:
+Markera ett lutande tak och öppna **Fyllningar** i egenskapspanelen:
 
 - **Profil.** Den profil som taket täcks med; **ingen** behåller taktäckningen som ett enda skikt, precis som förut.
 - **Färg.** De färger profilen tillverkas i (en profil som bara finns i en färg visar den).
@@ -17,15 +17,15 @@ Markera ett lutande tak och öppna **Paneler** i egenskapspanelen:
 - **Underlag.** För en profil som bärs upp på fler än ett sätt (Retro Panel): **Brädor 150 mm** (150 mm breda, 50 mm isär, tillverkarens nuvarande anvisning) eller **Läkt** (den äldre anvisningens, 300 mm isär, 350 mm på fall över 25°).
 - **Underlagsinfästning.** Hur läkten och ströläkten fästs i takstolarna: **Spik** 4 × 100 mm (standard) eller **Skruv** 6 × 100 mm.
 
-Varje ändring är ett ångrasteg. Under dem visar avsnittet **Att köpa** (panelerna per längd och antal), **Lagda paneler**, **Återanvända spillbitar** (ränndalsbitar kapade ur det som valmbitarna lämnar kvar av sina paneler, inte köpta), **Köpt plåt (m²)** (varje panel köpt till sin nominella längd gånger hela sin bredd, så som paneler prissätts), **Tillbehör och underlag** (varje rad i mängdlistan nedan, med mängd och enhet), **Kostnad** (den vägledande delsumman när en prislista väl prissätter raderna, se [Vad det kostar](#what-it-costs); fram till dess en ledtråd och **Prislistor…**) samt **Varningar**: ett fall under profilens minsta lutning, ett tak utan takstolar (dess ströläkt uppskattas).
+Varje ändring är ett ångrasteg. Under dem visar avsnittet **Att köpa** (panelerna per längd och antal), **Lagda paneler**, **Återanvända kapavfall** (ränndalsbitar kapade ur det som valmbitarna lämnar kvar av sina paneler, inte köpta), **Köpt plåt (m²)** (varje panel köpt till sin nominella längd gånger hela sin bredd, så som paneler prissätts), **Tillbehör och underlag** (varje rad i mängdlistan nedan, med mängd och enhet), **Kostnad** (den vägledande delsumman när en prislista väl prissätter raderna, se [Vad det kostar](#what-it-costs); fram till dess en ledtråd och **Prislistor…**) samt **Varningar**: ett fall under profilens minsta lutning, ett tak utan takstolar (dess ströläkt uppskattas).
 
 ![Ett taks avsnitt Paneler: Bilka Balcanic, panelerna att köpa och återanvända spillbitar](shots/roof-panels-section.webp)
 
 ## Panelindelning
 
-**Panelindelning…** (i avsnittet Paneler, eller **Arkitektur → Takpaneler → Panelindelning…** med ett tak markerat) visar indelningen: taket **I plan** eller **Utlagt plant** (varje takfall i verklig storlek), varje panel färglagd efter sin längd, de återanvända spillbitarna i **orange** med en streckad linje från den panel de kapas ur, och kanterna färglagda efter slag (takfot, vindskiva, nock, valm, ränndal). Peka på en panel för att läsa dess kod (takfall, kolumn, rad: A03-07-01), dess längd och varifrån den kapas.
+**Panelindelning…** (i avsnittet Paneler, eller **Arkitektur → Takpaneler → Panelindelning…** med ett tak markerat) visar indelningen: taket **I plan** eller **Lagd plan** (varje takfall i verklig storlek), varje panel färglagd efter sin längd, de återanvända spillbitarna i **orange** med en streckad linje från den panel de kapas ur, och kanterna färglagda efter slag (takfot, vindskiva, nock, valm, ränndal). Peka på en panel för att läsa dess kod (takfall, kolumn, rad: A03-07-01), dess längd och varifrån den kapas.
 
-Bredvid ritningen: **Att köpa** (längder, stycken, meter), takarean, täckningen och köpt plåt, **Per takfall** (lutning, area, paneler, köpta, återanvända, plåt), **Kanter** (hur många, hur långa, hur många tillbehörsbitar av profilens tillbehörslängd), mängdlistans tabeller (nedan) och **Spillbitar** (varje bit med sin givare och hur långt upp på givarpanelen den kapas).
+Bredvid ritningen: **Att köpa** (längder, stycken, meter), takarean, täckningen och köpt plåt, **Per takplan** (lutning, area, paneler, köpta, återanvända, plåt), **Kanter** (hur många, hur långa, hur många tillbehörsbitar av profilens tillbehörslängd), mängdlistans tabeller (nedan) och **Kapavfall** (varje bit med sin givare och hur långt upp på givarpanelen den kapas).
 
 För att jämföra väljer du en annan **Profil** i dialogrutan: indelningen visar den medan taket behåller sin egen; **Använd denna profil** ger den till taket (ett ångrasteg).
 
@@ -39,9 +39,9 @@ Indelningen räknar vad panelerna i övrigt behöver, enligt profilens data, på
 
 - **Beslag och tillbehör.** Längs varje kant bitar av profilens tillbehörslängd (2 m) överlappade enligt profilen: nock- och valmpannor, valmändlock där en valm möter takfoten, nocktätningsrullar, nockändlock vid gavlarna, takfots-, vindskive- och övre kantbeslag, ränndalsplåtar och deras skumtätningar, sido- och övre vägganslutningsbeslag, brytningsbeslag, snörasskydd längs takets egna snörasskydd, samt en intäckningssats för varje takfönster. En falsad profil (Retro Panel) har sina egna: vinklade nockbeslag, nockstöd, skarvstycken, butyltejp, ränndalsklämmor. Nockknutar, ränndalshuvuden och ränndalsklämmor tillverkas av plan plåt (se **Plan plåt** nedan).
 - **Fästdon.** Pannans överlappsskruv där varje sidoöverlapp korsar modulen och dess fästskruv (tio per m² täckning, längs takfot, nock, valmar, vindskivor, vägganslutningar och snörasskydd); en falsad panels platt-skalliga skruv på varje bräda en panel korsar och beslagens tätade skruvar; samt underlagets spik eller skruv, en där en läkt korsar en takstol och längs ströläkten. Vart och ett med 10 % reserv, i sin förpackning.
-- **Läkt och underlagspapp.** Läkten tvärs över varje fall enligt profilens modul (den första vid takfoten, den andra 380 mm upp, sedan var 350:e mm; Retro Panels brädor var 200:e mm), deras längd i reglar; ströläkten längs takets egna takstolar, i sin verkliga längd; underlagspappen över varje fall med sina 100 mm överlapp och 8 % för kapning, i rullar, samt tejpen längs dess överlapp. Varje falls läkt, rader och pappöverlapp finns i **Läkt och underlagspapp per takfall**. De räknas men ritas inte: 3D-vyn visar takets uppbyggnad som förut.
+- **Läkt och underlagspapp.** Läkten tvärs över varje fall enligt profilens modul (den första vid takfoten, den andra 380 mm upp, sedan var 350:e mm; Retro Panels brädor var 200:e mm), deras längd i reglar; ströläkten längs takets egna takstolar, i sin verkliga längd; underlagspappen över varje fall med sina 100 mm överlapp och 8 % för kapning, i rullar, samt tejpen längs dess överlapp. Varje falls läkt, rader och pappöverlapp finns i **Läkt och duk per takplan**. De räknas men ritas inte: 3D-vyn visar takets uppbyggnad som förut.
 
-En kolumn anger vad den beräknas från under **Behov** (löpmeter, arean, fästdonen). Siffrorna motsvarar appen Panotaj Bilkas på samma tak; de är budgetmängder, vägledande: bekräfta dem mot tillverkarens monteringsanvisning.
+En kolumn anger vad den beräknas från under **Behövs** (löpmeter, arean, fästdonen). Siffrorna motsvarar appen Panotaj Bilkas på samma tak; de är budgetmängder, vägledande: bekräfta dem mot tillverkarens monteringsanvisning.
 
 ![Mängdlistan i Panelindelning: tillbehör, fästdon, läkt och underlagspapp](shots/roof-panels-takeoff.webp)
 
@@ -53,13 +53,13 @@ Indelningen dimensionerar takets hängrännor och stuprör på samma sätt som a
 - **Minsta antal stuprör på ett fall**: det största av ett, ett per 10 m av dess hängränna, och dess flöde (dess area gånger regnintensiteten) dividerat med ett stuprörs kapacitet (1,5 l/s för 125/90, 3,0 l/s för 150/100, vägledande).
 - **Systemet.** **Auto** väljer 150/100 när taket avvattnar mer än 100 m² eller regnet är kraftigare än 0,05 l/s·m², annars 125/90; eller välj ett själv.
 
-I takets avsnitt **Paneler**, under **Takavvattning**:
+I takets avsnitt **Fyllningar**, under **Takavvattning**:
 
 1. **System**: Auto (det anger vilket det väljer), 125/90 eller 150/100.
 2. **Stuprör**: lämna tomt för Auto (det minsta antalet), eller skriv in antalet att räkna med.
 3. **Regn (l/s·m²)**: 0,05 för en kalkyl; kontrollera lokalt värde.
 
-Avsnittet visar **Minst beräknade**, **Räknade stuprör** och de **I modellen**, samt kontrollen: *Inom beräkningen*, *Annat system än det rekommenderade* eller *Under minst beräknat*. En ändring av systemet, stuprören eller regnet ställer också om takets hängrännor och stuprör till systemets dimensioner (125 eller 150 mm, 90 eller 100 mm), i samma ångrasteg, så att modellen ritar det som beräkningen räknar. När takets hängrännor avviker (efter en ändring av taket) gör **Dimensionera hängrännorna efter systemet** om det. Modellens stuprör står kvar där de är: om den har färre än beräkningen räknar meddelas det; lägg till stuprör på hängrännorna (**Stuprör**) eller gör dem redigerbara.
+Avsnittet visar **Uppskattat minimum**, **Räknade stuprör** och de **I modellen**, samt kontrollen: *Inom beräkningen*, *Annat system än det rekommenderade* eller *Under minst beräknat*. En ändring av systemet, stuprören eller regnet ställer också om takets hängrännor och stuprör till systemets dimensioner (125 eller 150 mm, 90 eller 100 mm), i samma ångrasteg, så att modellen ritar det som beräkningen räknar. När takets hängrännor avviker (efter en ändring av taket) gör **Anpassa hängrännorna till systemet** om det. Modellens stuprör står kvar där de är: om den har färre än beräkningen räknar meddelas det; lägg till stuprör på hängrännorna (**Stuprör**) eller gör dem redigerbara.
 
 ![Avsnittet Panelers takavvattning: Auto, minsta antal, antalet, modellens stuprör](shots/roof-panels-drainage-section.webp)
 
@@ -86,7 +86,7 @@ Lapin har inga egna priser: de kommer från dina prislistor (se [Kostnad](cost.m
 
 För att prova med verkliga priser lägger du till listan **Bilka – Dedeman (indicative, 24.11.2026)**: i **Panelindelning** öppnar du fliken **Kostnad** och klickar på **Lägg till mallen Bilka – Dedeman**, eller **Konstruktion → Prislistor… → Mallar → Lägg till i projektet**. Den innehåller de offentliga priser som lästes av den 24.11.2026, främst hos Dedeman, varje rad med sin källa (butiken och dess produktkod), sin sida och dagen den lästes av. Den är markerad *vägledande* och läggs bara till när du ber om det: ett projekt får den aldrig av sig självt.
 
-Fliken **Kostnad** listar varje rad per grupp (paneler, beslag och tillbehör, fästdon, läkt och underlagspapp) med dess **Mängd** och **Enhet**, det **Pris** som den första listan som har dess kod ger den, **Beloppet** (mängden gånger priset, avrundat till ban) och **Källan** (klicka på den för att öppna butikens sida). En rad som ingen lista prissätter visar **Begär offert**. **Delsumma för prissatta rader** summerar enbart de som har ett pris. Skilda från dem: **Skarvar mellan nockpannor** (ett arbetsmoment, deras material finns i pannorna) och det som är **Kapat ur plan plåt** (nockknutar, Retro Panels valmändlock och ränndalsklämmor, udda hängrännehörn: köps inte in; de plana plåtar de kapas ur gör det). Takavvattningen har sin egen grupp. Arbete och transport ingår inte. Avsnittet Paneler visar samma delsumma.
+Fliken **Kostnad** listar varje rad per grupp (paneler, beslag och tillbehör, fästdon, läkt och underlagspapp) med dess **Mängd** och **Enhet**, det **Pris** som den första listan som har dess kod ger den, **Belopp** (mängden gånger priset, avrundat till ban) och **Källa** (klicka på den för att öppna butikens sida). En rad som ingen lista prissätter visar **Offereras**. **Delsumma för raderna med pris** summerar enbart de som har ett pris. Skilda från dem: **Skarvar mellan nockpannor** (ett arbetsmoment, deras material finns i pannorna) och det som är **Skuret ur plan plåt** (nockknutar, Retro Panels valmändlock och ränndalsklämmor, udda hängrännehörn: köps inte in; de plana plåtar de kapas ur gör det). Takavvattningen har sin egen grupp. Arbete och transport ingår inte. Avsnittet Paneler visar samma delsumma.
 
 Ändra profil, färg, nockpannor eller fästdon så följer tabellen med direkt: Clasic 35 kostar lika mycket i RAL 7016 och 8017, Retro Panel har sitt eget pris, Balcanic ett pris för varje lagerlängd. Siffrorna motsvarar appen Panotaj Bilkas blad *Deviz RON* på samma tak.
 
@@ -98,19 +98,19 @@ Samma rader når **kalkylen** (**Konstruktion → Kalkyl**) under kapitlet **Tak
 
 ## Egna profiler
 
-Lapins profiler förblir oförändrade i varje projekt. För att ändra en (annat överlapp, de längder din leverantör lagerför, en färg, ett tillbehör) gör du en kopia av den i projektet: **Profiler…** i avsnittet Paneler, eller **Arkitektur → Takpaneler → Panelprofiler…**, listar **Lapins** profiler (skrivskyddade) och **Detta projekts**.
+Lapins profiler förblir oförändrade i varje projekt. För att ändra en (annat överlapp, de längder din leverantör lagerför, en färg, ett tillbehör) gör du en kopia av den i projektet: **Profiler…** i avsnittet Paneler, eller **Arkitektur → Takpaneler → Panelprofiler…**, listar **Lapins** profiler (skrivskyddade) och **Det här projektets**.
 
 - **Duplicera för att redigera** på en av Lapins profiler skapar en kopia i projektet (Bilka Balcanic (copy)). Kopian behåller originalets artikelkoder (de koder som din prislista prissätter), så tills du ändrar den lägger, räknar och prissätter den precis som originalet.
-- Redigeraren visar plåtens mått ett i taget: namn och id, tillverkare, hel och effektiv bredd, lutningsöverlapp, modul, skarvar (på modulen, en pannas; förskjutna, en falsad panels), minsta lutningar, spalt vid ränndalar, om valmspill återanvänds, vågorna, beslagslängden, artikelkoden; **Säljs** i lagerlängder (inskrivna: 1180, 2230, 2930) eller måttbeställda (kortaste, de regelbundna längdernas start och steg, längsta); **Färgerna** (en kod, ett namn, den färg vyerna visar). Tillbehör, underlag, fästdon, nockpannor och plan plåt ligger nedanför som JSON, i formatet för Lapins egna profiler. **Spara** är ett ångrasteg; de tak som använder profilen följer med.
-- Ett tak väljer en av projektets profiler under **Profil** (under **Detta projekts**), precis som det väljer en av Lapins.
+- Redigeraren visar plåtens mått ett i taget: namn och id, tillverkare, hel och effektiv bredd, lutningsöverlapp, modul, skarvar (på modulen, en pannas; förskjutna, en falsad panels), minsta lutningar, spalt vid ränndalar, om valmspill återanvänds, vågorna, beslagslängden, artikelkoden; **Säljs** i lagerlängder (inskrivna: 1180, 2230, 2930) eller måttbeställda (kortaste, de regelbundna längdernas start och steg, längsta); **Färger** (en kod, ett namn, den färg vyerna visar). Tillbehör, underlag, fästdon, nockpannor och plan plåt ligger nedanför som JSON, i formatet för Lapins egna profiler. **Spara** är ett ångrasteg; de tak som använder profilen följer med.
+- Ett tak väljer en av projektets profiler under **Profil** (under **Det här projektets**), precis som det väljer en av Lapins.
 - **Ta bort** nekas så länge ett tak använder profilen: välj en annan profil för det först.
-- **Exportera…** skriver projektets profiler till en **.lapinpanels**-fil, företagets profilbibliotek; **Importera…** tar in en i ett annat projekt via importförhandsgranskningen: en profil som projektet saknar läggs till, en med samma id uppdateras (dess tak följer med), behålls bredvid eller hoppas över, efter ditt val. Med en företagsmapp angiven i **Inställningar → Bibliotek och delning** listas dess .lapinpanels-filer i dialogrutan, och **Spara till företagsmapp…** skriver projektets filer dit.
+- **Exportera…** skriver projektets profiler till en **.lapinpanels**-fil, företagets profilbibliotek; **Importera…** tar in en i ett annat projekt via importförhandsgranskningen: en profil som projektet saknar läggs till, en med samma id uppdateras (dess tak följer med), behålls bredvid eller hoppas över, efter ditt val. Med en företagsmapp angiven i **Inställningar → Bibliotek och delning** listas dess .lapinpanels-filer i dialogrutan, och **Spara i företagsmapp…** skriver projektets filer dit.
 
 ![Takpanelprofiler: en kopia av Bilka Balcanic i projektet, öppen i redigeraren](shots/roof-panel-profiles.webp)
 
 ## Ett fall utan paneler, en låst fas
 
-I **Panelindelning…** ställer tabellen **Per takfall** in två undantag för varje fall, vart och ett ett ångrasteg:
+I **Panelindelning…** ställer tabellen **Per takplan** in två undantag för varje fall, vart och ett ett ångrasteg:
 
 - Rutan före fallets kod (**Lagd**), avmarkerad: fallet lämnas utan paneler (en annan taktäckning där, ett glasat fall, en del som görs senare). Dess paneler försvinner från indelningen, mängderna, mängdlistan (dess andel av läkt, ströläkt, underlagspapp och fästdon, dess takfots- och vindskivebeslag), kostnaden och IFC-panelerna; fallet behåller takets ordinarie taktäckning i 3D och i IFC (en takplatta). De kanter det delar med ett fall som har paneler (en nock, en valm) behåller sina beslag. Takavvattningen avvattnar det fortfarande: hängrännorna tar emot regnet oavsett vad som täcker taket. Avsnittet Paneler namnger fallen utan paneler; ritningen skrafferar dem.
 - **Fas** (mm): var fallets kolumner börjar längs sin takfot, från fallets hörn, modulo den effektiva bredden. Tomt väljer indelningen den fas som kräver minst inköp (och kan välja en annan när taket ändras); nålen låser den som den valde, eller skriv in en (för att linjera skarvarna med en takkupa, en nockventil eller fallet bredvid). En fas som lämnar en remsa vid takfoten smalare än 22 cm läggs ändå, med en varning. Krysset lämnar tillbaka fasen till indelningen.
@@ -157,4 +157,4 @@ Panelerna på varje takfall utgör en **IfcGroup** uppkallad efter fallet (A01, 
 
 **Arkitektur → Takpaneler → Takpaneler** skapar förteckningen **Takpaneler**, en fältförteckning över varje taks paneler: tak, profil, färg, längd, köpt eller kapad ur spillbit, stycken, total längd och köpt plåt, med en summarad. Precis som vilken fältförteckning som helst kan den ändras, sorteras och exporteras. Varje panel är en del av sitt tak, så en **del**-etikett skriver dess kod och längd.
 
-**Arkitektur → Takpaneler → Takpaneltillbehör** skapar förteckningen **Takpaneltillbehör**: en rad för varje tak och varje rad i dess mängdlista (grupp, post, mängd, enhet och vad den beräknas från).
+**Arkitektur → Takpaneler → Takpaneltillbehör** skapar förteckningen **Takpanelernas tillbehör**: en rad för varje tak och varje rad i dess mängdlista (grupp, post, mängd, enhet och vad den beräknas från).

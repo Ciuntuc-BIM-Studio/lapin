@@ -6,7 +6,7 @@ summary: Experimentell. Väggar av stampjord, adobe, lerhalm (cob) och komprimer
 
 > **Experimentell.** Riktvärden och allmänna metoder; ersätter inte projektering av en behörig konstruktör; Ciuntuc BIM Studio tar inget ansvar för resultaten.
 
-**Jordväggar…** i gruppen **Jord (experimentell)** på fliken **Konstruktion** öppnar projektets jordväggar: var och en med sina föreskrivna regler, mätta på modellen, och sina konstruktionskontroller, beräknade utifrån [strukturanalysen](analysis.md).
+**Lerväggar…** i gruppen **Lera (experimentell)** på fliken **Konstruktion** öppnar projektets jordväggar: var och en med sina föreskrivna regler, mätta på modellen, och sina konstruktionskontroller, beräknade utifrån [strukturanalysen](analysis.md).
 
 ![Dialogrutan Jordväggar](shots/earth-walls.webp)
 
@@ -22,8 +22,8 @@ Fliken **Material** i dialogrutan listar jordmaterialen och deras värden, vart 
 
 - **Teknik**: stampjord, adobe, lerhalm (cob), komprimerade jordblock (CSEB), lättjord, lerklining, lerputs. De tre sista är inte bärande.
 - **fc**: tryckhållfasthet (MPa), karakteristisk eller provad; **ft**: böjdraghållfasthet (0 eller tomt: ingen draghållfasthet); **c** och **μ**: kohesion och friktion i fogar eller stampade skikt; **E** (MPa); **densitet** (kg/m³).
-- **Stabiliseringsmedel** (inget, cement, kalk, annat), **Provat**, samt hållfasthets- och användningsklasser så som du namnger dem.
-- **Riktvärden** fyller i teknikens fc och densitet från publicerad forskning: stampjord fc 0,9 MPa (Bui & Morel 2014: 0,9–1,35 MPa), densitet 1900 kg/m³ (Gerard et al. 2015: 1732–2020 kg/m³); adobe 0,77 MPa (Varum et al.: murkroppar 0,77–1,57 MPa); cob 1,45 MPa och 1676 kg/m³ (Plymouth-avhandlingar, overifierade); CSEB 1,5 MPa (Auroville Earth Institute, våt, overifierad). Dina egna värden gäller alltid i första hand.
+- **Stabilisator** (inget, cement, kalk, annat), **Provad**, samt hållfasthets- och användningsklasser så som du namnger dem.
+- **Vägledande värden** fyller i teknikens fc och densitet från publicerad forskning: stampjord fc 0,9 MPa (Bui & Morel 2014: 0,9–1,35 MPa), densitet 1900 kg/m³ (Gerard et al. 2015: 1732–2020 kg/m³); adobe 0,77 MPa (Varum et al.: murkroppar 0,77–1,57 MPa); cob 1,45 MPa och 1676 kg/m³ (Plymouth-avhandlingar, overifierade); CSEB 1,5 MPa (Auroville Earth Institute, våt, overifierad). Dina egna värden gäller alltid i första hand.
 
 Utan ett eget E är materialets E lika med **K_E · fc**, där K_E är 150 som standard (Bui & Morel 2014:s E/fc för stampjord, riktvärde; **Jordvärden → K_E**). ν är 0,22 (Bui & Morel 2014). Varje ändring är ett ångringssteg (`earth.setMaterial`).
 
@@ -42,10 +42,10 @@ Varje kontroll läser krafterna i varje vägg vid dess fot, halva höjd och öve
 - **Dimensionerande hållfasthet** f_d enligt det **säkerhetsformat** du väljer: **Partialkoefficienter** f / γM (γM 2,0 som standard: Lapins avrundade riktvärde, inte från en norm), **Kapacitetsreduktion** φ · f (φ för tryck, skjuvning och böjning: ditt eget värde, inget standardvärde), **Tillåten spänning** f / FS (FS ditt eget värde, inget standardvärde; läser de karakteristiska kombinationerna). Utan sin faktor kontrollerar ett format ingenting och anger det.
 - **Tryck vid överkant och fot**: ett tvärsnitt utan draghållfasthet bär N med excentriciteten e endast över bredden t − 2e, så N_Rd = Φ · f_d · l · t med Φ = 1 − 2e/t, e = m/n + ea (ea = t/30 som standard). Detta är lärobokens spänningsblock för ett material utan draghållfasthet (Heymans murverksanalys).
 - **Tryck med slankhet vid halva höjden**, enligt den **Φ-metod** du väljer: **Elastisk knäckning (som murverk)**, den reduktion som Lapins murverkskontroller använder, tillämpad på jord genom analogi; **Förenklad**: Φ = a − b (h_ef/t)², med dina värden på a och b; **Din k-tabell**: Φ = k(h_ef/t, e/t), din tabell, interpolerad. h_ef = ρ h, med ρ = 1 som standard (den fria höjden).
-- **Glidning** i väggens plan: Coulombs friktionslag i en fog eller ett skikt, τ = c + μσ över den tryckta längden (hela längden så länge e ≤ l/6, annars 3(l/2 − e)); V_Rd = faktor · τ · t · l_c. **Fuktisoleringsmembran vid foten** sätter μ = 0 där; **Skjuvspänningstak** begränsar τ.
+- **Skjut** i väggens plan: Coulombs friktionslag i en fog eller ett skikt, τ = c + μσ över den tryckta längden (hela längden så länge e ≤ l/6, annars 3(l/2 − e)); V_Rd = faktor · τ · t · l_c. **Fuktisoleringsmembran vid foten** sätter μ = 0 där; **Skjuvspänningstak** begränsar τ.
 - **Böjning i väggens plan** med N: den tryckta zonen är ett rektangulärt block med α f_d (α 0,85 som standard, Lapins värde), x = N/(α f_d t), M_Rd = N (l − x)/2.
-- **Böjning vinkelrätt mot väggens plan**, per meter: samma block över tjockleken, m_Rd = n (t − x)/2. **Låt ett provat ft räknas** lägger till Naviers elastiska m_Rd = f_t,d t²/6 + n t/6, och det största värdet tas.
-- **Upplagstryck under en stång** som vilar på väggen (en balk, en överliggare, en bjälke): σ = F/(b a) ≤ f_d, med ändens hela kraft, b stångens bredd och a upplagslängden (väggens tjocklek som standard).
+- **Böjning ut ur väggens plan**, per meter: samma block över tjockleken, m_Rd = n (t − x)/2. **Räkna med ett provat ft** lägger till Naviers elastiska m_Rd = f_t,d t²/6 + n t/6, och det största värdet tas.
+- **Upplag under en stång** som vilar på väggen (en balk, en överliggare, en bjälke): σ = F/(b a) ≤ f_d, med ändens hela kraft, b stångens bredd och a upplagslängden (väggens tjocklek som standard).
 
 ## De föreskrivna reglerna
 
@@ -55,17 +55,17 @@ Mäts på modellen vid varje förfrågan, var och en mot den gräns du anger i *
 
 - **Tjocklek**: kärnans.
 - **Slankhet h/t**: h är väggens höjd minus dess krönbalkszon.
-- **Ostödd längd L/t**: den längsta sträckan mellan väggar som stagar den (som ansluter i 60° eller mer och är minst **Stagande vägglängd**); regeln namnger dem.
-- **Våningsplan** med jordväggar och **Vägghöjd**.
+- **Ostagad längd L/t**: den längsta sträckan mellan väggar som stagar den (som ansluter i 60° eller mer och är minst **Stagande vägglängd**); regeln namnger dem.
+- **Våningar** med jordväggar och **Vägghöjd**.
 - **Öppningar**: den bredaste, deras summa över väggens längd, det minsta avståndet till ett hörn och den smalaste pelaren mellan två öppningar.
 - **Väggtäthet per riktning**: jordväggarnas planarea (L · t) längs X och längs Y (±30°) delad med våningsplanets golvarea.
-- **Krönbalk**: en krönbalkszon överst i väggtypen eller en balk längs dess överkant; **Krönbalk krävs** gör det till en regel.
+- **Ringbalk**: en krönbalkszon överst i väggtypen eller en balk längs dess överkant; **En ringbalk krävs** gör det till en regel.
 - **Sockelhöjd**: väggtypens understa zoner av ett material som inte är jord (en betongsockelzon).
 
-En jordvägg på en betongsockel under en krönbalk är en vanlig zonindelad väggtyp: **Lägg till riktväggstyperna** lägger till fyra stycken som riktvärden: Stampjord 450 på betongsockel, Adobe 400 + lerputs 2 × 20, Cob 500, CSEB 300 + kalkputs.
+En jordvägg på en betongsockel under en krönbalk är en vanlig zonindelad väggtyp: **Lägg till de vägledande väggtyperna** lägger till fyra stycken som riktvärden: Stampjord 450 på betongsockel, Adobe 400 + lerputs 2 × 20, Cob 500, CSEB 300 + kalkputs.
 
 ## Väggens egenskaper och förteckningen
 
-En markerad jordvägg visar **Jordkontroller (experimentell)** i sina egenskaper: sina regler, sina kontroller och anmärkningen. En förteckning av typen **Jordväggar (experimentell)** lägger tabellen på en ritning och i PDF:en, med anmärkningen i sin sista rad.
+En markerad jordvägg visar **Lerkontroller (experimentell)** i sina egenskaper: sina regler, sina kontroller och anmärkningen. En förteckning av typen **Lerväggar (experimentell)** lägger tabellen på en ritning och i PDF:en, med anmärkningen i sin sista rad.
 
 Allt detta beräknas från modellen vid varje förfrågan och lagras aldrig. Varje ändring av jordvärdena är ett ångringssteg (`earth.setProject`); en gäst i en delad session som har redigeringsrätt kan också ändra dem.

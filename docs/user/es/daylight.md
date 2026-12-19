@@ -49,7 +49,7 @@ Un estudio se dibuja en las plantas del nivel de sus habitaciones, sobre el suel
 
 ![Horas de sol en el solsticio de invierno, en planta](shots/daylight-plan.webp)
 
-La tabla **Iluminación natural por habitación** enumera cada habitación del último estudio ejecutado (o del estudio indicado en la tabla): las mismas cifras que el diálogo. **CSV** exporta cada celda: su número, habitación o elemento, coordenadas, normal, valor y, si hay objetivo, si cumple.
+La tabla **Luz natural por estancia** enumera cada habitación del último estudio ejecutado (o del estudio indicado en la tabla): las mismas cifras que el diálogo. **CSV** exporta cada celda: su número, habitación o elemento, coordenadas, normal, valor y, si hay objetivo, si cumple.
 
 ## Cómo se calcula
 

@@ -13,7 +13,7 @@ summary: Hitta var modellens element korsar varandra eller kommer för nära: s�
 Ett **kollisionstest** jämför två **sökmängder**: mängd A mot mängd B, eller en mängd mot sig själv. Ett projekt börjar med tre mängder (Bärverk, Installationer, Arkitektur) och tre hårda tester: Bärverk × Installationer, Installationer × Installationer och Arkitektur × Installationer.
 
 - **Hårda** tester hittar element som korsar varandra. Deras **tolerans** (5 mm som standard) bortser från så grunda intrång, så att ett ytskikt som ligger 3 mm in i en vägg inte rapporteras.
-- **Frigångstester** hittar element som ligger närmare varandra än ett angivet avstånd (50 mm som standard), liksom korsningar.
+- **Spelrum** hittar element som ligger närmare varandra än ett angivet avstånd (50 mm som standard), liksom korsningar.
 
 Vissa par testas aldrig, eftersom de är avsedda att mötas: en vägg och dörren eller fönstret som fyller dess öppning, delarna i samma sammanställning, väggar som möts i ett hörn samt element som är fästa vid varandra (en balk placerad på en pelare, en vägg ansluten till ett tak).
 
@@ -33,7 +33,7 @@ Klicka på en kollision för att se den i 3D. Lapin markerar de två elementen, 
 
 ## Sökmängder
 
-**Sökmängder** innehåller reglerna som väljer ut en mängds element. De skrivs i den editor som Snabbval och vyfiltren använder (se [Snabbval](interface.md#quick-select)). En regel läser ett fält hos elementet (dess klass, fördefinierad typ, typ, våning, material, namn, länkad fil, kategori, grupp, faser, valfri parameter som text eller valfritt projektfält) med en operator: är, är inte, innehåller, innehåller inte, börjar med, är mindre än, är högst, är större än, är minst, ligger mellan (vilkendera änden kan lämnas tom), är en av, är ingen av, har ett värde, saknar värde. Tal läses som folk skriver dem: ”600 mm” är 600. **Lägg till en grupp** nästlar egna regler, alla eller någon av dem, som ytterligare en regel.
+**Sökmängder** innehåller reglerna som väljer ut en mängds element. De skrivs i den editor som Snabbval och vyfiltren använder (se [Snabbval](interface.md#snabbmarkering)). En regel läser ett fält hos elementet (dess klass, fördefinierad typ, typ, våning, material, namn, länkad fil, kategori, grupp, faser, valfri parameter som text eller valfritt projektfält) med en operator: är, är inte, innehåller, innehåller inte, börjar med, är mindre än, är högst, är större än, är minst, ligger mellan (vilkendera änden kan lämnas tom), är en av, är ingen av, har ett värde, saknar värde. Tal läses som folk skriver dem: ”600 mm” är 600. **Lägg till en grupp** nästlar egna regler, alla eller någon av dem, som ytterligare en regel.
 
 En mängd tar med de element som uppfyller någon regel, eller varje regel. En ”inte”-regel tar alltid bort element, och en mängd utan någon regel som lägger till element innehåller allt. Antalet bredvid mängden visar hur många element reglerna tar med medan du skriver.
 
@@ -45,7 +45,7 @@ Listan grupperar sina kollisioner **efter våning**, **efter element** (det elem
 
 ![Kollisioner grupperade efter element](shots/clash-groups.webp)
 
-De här grupperna beräknas när du ber om det, och en ny körning grupperar om dem. För att behålla dem med en egen status sparar **Spara grupper** de visade grupperna (efter våning, element eller klass) med testet; eller markera några kollisioner och använd **Gruppera** för att spara dem som en grupp. Visade som **Sparade grupper** har varje grupprad sin egen **status** (Ny, Aktiv, Granskad, Godkänd, Åtgärdad), vem som har den och anteckningar, och dess namn kan ändras. Sätter du en grupps status sätts varje kollision i den; ändras en enskild kollision behåller gruppen sin status och visar *blandad*. En körning behåller grupperna: en grupp vars alla kollisioner är åtgärdade blir åtgärdad, och en åtgärdad grupp öppnas igen (Aktiv) när en av dess kollisioner hittas på nytt. **Upplös grupp** tar ut de markerade kollisionerna ur sina grupper, och knappen på en grupprad löser upp gruppen; kollisionerna finns kvar. En kollision ligger i högst en sparad grupp.
+De här grupperna beräknas när du ber om det, och en ny körning grupperar om dem. För att behålla dem med en egen status sparar **Spara grupper** de visade grupperna (efter våning, element eller klass) med testet; eller markera några kollisioner och använd **Grupp** för att spara dem som en grupp. Visade som **Sparade grupper** har varje grupprad sin egen **status** (Ny, Aktiv, Granskad, Godkänd, Åtgärdad), vem som har den och anteckningar, och dess namn kan ändras. Sätter du en grupps status sätts varje kollision i den; ändras en enskild kollision behåller gruppen sin status och visar *blandad*. En körning behåller grupperna: en grupp vars alla kollisioner är åtgärdade blir åtgärdad, och en åtgärdad grupp öppnas igen (Aktiv) när en av dess kollisioner hittas på nytt. **Upplös grupp** tar ut de markerade kollisionerna ur sina grupper, och knappen på en grupprad löser upp gruppen; kollisionerna finns kvar. En kollision ligger i högst en sparad grupp.
 
 ![Sparade kollisionsgrupper, var och en med sin egen status](shots/clash-kept-groups.webp)
 

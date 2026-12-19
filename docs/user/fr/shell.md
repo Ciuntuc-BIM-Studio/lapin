@@ -97,7 +97,7 @@ Dès qu’une pièce a des cellules, la construction place ses portes et fenêtr
 
 Sous les étapes, toujours affichées, les **vérifications** indiquent ✓ ou ✗ après chaque modification : les exigences exprimées en phrases (*Cuisine à côté du Séjour*), la surface cible de chaque pièce (nette, à 10 % près), l’escalier au même endroit sur tous les niveaux, les minimums indicatifs de Lapin lorsqu’une pièce est en dessous, les zones du niveau pas encore nommées et, sous combles, ses surfaces par hauteur libre.
 
-- **Ajouter une exigence…** choisit deux pièces et leur relation : à côté de, ouverte sur, séparée de, avec une porte vers, au-dessus de, ou orientée vers un point cardinal. Le × à côté d’une exigence la supprime. Sous **Avancé**, les exigences reprennent les lignes texte de l’[implantation des espaces](space-layout.md#requirements) (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, une largeur, une surface).
+- **Ajouter une exigence…** choisit deux pièces et leur relation : à côté de, ouverte sur, séparée de, avec une porte vers, au-dessus de, ou orientée vers un point cardinal. Le × à côté d’une exigence la supprime. Sous **Avancé**, les exigences reprennent les lignes texte de l’[implantation des espaces](space-layout.md#exigences) (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, une largeur, une surface).
 - **Améliorer** propose de meilleurs emplacements pour les lignes tracées librement et celles avec un décalage, afin d’approcher les cibles, largeurs et proportions des pièces (les lignes sur un axe, sur une valeur de notebook et les côtés de l’emprise restent fixes). Les lignes qui bougeraient sont listées et dessinées en vert en tirets ; *Accepter* les conserve, *Rejeter* les abandonne.
 
 ## Combles, toits et doubles hauteurs

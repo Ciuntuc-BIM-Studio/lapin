@@ -12,7 +12,7 @@ Tallene er **vejledende beregningstal**, gode til at sammenligne løsninger tidl
 
 ## Opret et studie
 
-Vælg en forudindstilling under **Nyt studie…**; hver udfylder, hvad der beregnes, dagen og et mål, som du alt sammen kan ændre:
+Vælg en forudindstilling under **Ny studie…**; hver udfylder, hvad der beregnes, dagen og et mål, som du alt sammen kan ændre:
 
 - **Bekendtgørelse MS 119/2014, art. 3**: mindst 1½ times sol i beboelsesrummene ved vintersolhverv;
 - **SR EN 17037, sollysindfald (minimum)**: 1,5 timer på en dag mellem 1. februar og 21. marts;
@@ -23,12 +23,12 @@ Disse værdier er forudindstillingernes udgangspunkter og er markeret som vejled
 
 Vælg derefter:
 
-- **Beregner**: **Soltimer** (timer med direkte sol), **Dagslysfaktor** (% af udelyset under en overskyet himmel) eller **Belysningsstyrke** (lux under en klar himmel, med solen).
+- **Beregner**: **Solskinstimer** (timer med direkte sol), **Dagslysfaktor** (% af udelyset under en overskyet himmel) eller **Belysningsstyrke** (lux under en klar himmel, med solen).
 - **Rum**: alle projektets rum, alle rum på en etage eller de valgte rum. **Flader på → Brug markeringen** tilføjer fladerne på de markerede elementer (vendt opad eller til siden; flader vendt nedad udelades).
 - **Dag** og **Timer** (soltimer og belysningsstyrke), med et trin på 5, 10 eller 15 minutter; hver måling ligger midt i sit trin. Soltimer kan også bruge et interval af dage (**til**, **hver** n dage): hver celle viser derefter gennemsnitlige timer pr. dag.
 - **Net**: 100, 250, 500 eller 1000 mm. Et net starter i projektets origo, så nettene i naborum flugter. Et studie har højst 80.000 celler.
 - **Glas blokerer solen** (soltimer): slået fra som standard, så solen når ind i rummet gennem vinduerne.
-- **Stråler** pr. celle (128, 256 eller 512) og rummets **Refleksioner** (loft 0,7, vægge 0,5, gulv 0,2 som standard) for dagslysfaktor og belysningsstyrke.
+- **Stråler** pr. celle (128, 256 eller 512) og rummets **Refleksionsfaktorer** (loft 0,7, vægge 0,5, gulv 0,2 som standard) for dagslysfaktor og belysningsstyrke.
 - **Mål**: en celle består, når den når værdien (en belysningsstyrkecelle i den andel af dagslystimerne, du angiver); et rum består, når den andel af dets areal, du angiver, består (0: hvor som helst i rummet).
 
 Solen er projektets egen: Administrer → **Placering** fastsætter stedet, og dets tidszone og sommertid følger med (uden sted bruges Bukarest).
@@ -53,7 +53,7 @@ Skemaet **Dagslys pr. rum** opfører hvert rum i det sidst kørte studie (eller 
 
 ## Sådan beregnes det
 
-- **Soltimer**: for hver tidsprøve sendes én stråle fra cellen mod solen (op til 1500 m), som tælles med, når solen er over horisonten, ikke stryger langs cellens flade og ikke er blokeret.
+- **Solskinstimer**: for hver tidsprøve sendes én stråle fra cellen mod solen (op til 1500 m), som tælles med, når solen er over horisonten, ikke stryger langs cellens flade og ikke er blokeret.
 - **Dagslysfaktor**: cellens stråler spredes over dens halvdel af himlen (cosinusvægtet) under CIE-standardens overskyede himmel, hvis luminans stiger fra horisonten til zenit som (1 + 2 sin α) / 3. En stråle, der når himlen, bidrager med sit felts lysstyrke; en, der rammer jorden under horisonten, bidrager med jordens lys (refleksion 0,2); en, der møder en udvendig flade, bidrager med dens lys (refleksion 0,2). Glas undervejs ganger med sin synlige transmittans. Stråler, der ender inde i cellens eget rum, overlades til den **indvendigt reflekterede komponent**, beregnet for hele rummet med BRE's split-flux-formel: IRC = τ W / (A (1 − R)) × (39 Rfw + 5 Rcw), hvor W er glasarealet, A alle rummets overflader, R deres gennemsnitlige refleksion, Rfw gulvets og den nedre væghalvdels refleksion, Rcw loftets og den øvre væghalvdels refleksion, og τ er glassets transmittans.
 - **Belysningsstyrke**: de samme stråler under CIE's klare himmel for hver tidsprøve, skaleret til den klare himmels diffuse lys, plus den direkte sol gennem glas og solen reflekteret fra rummets gulv (efter samme split-flux-regel). En celles værdi er dens gennemsnit over dagslystimerne.
 

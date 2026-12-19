@@ -30,7 +30,7 @@ Dess formulär rymmer titel, typ, utfärdare, nummer, datum, giltighet, skeden, 
 
 ![Föreslå, med de ord som varje värde lästes från](shots/reference-suggest.webp)
 
-Inget tas bort rakt av. **Ersatt av…** länkar ett dokument till dess nyare version; **Återkalla…** frågar varför och behåller anteckningen. **Ta bort…** är till för en fil som lagts till av misstag.
+Inget tas bort rakt av. **Ersatt av…** länkar ett dokument till dess nyare version; **Dra tillbaka…** frågar varför och behåller anteckningen. **Radera…** är till för en fil som lagts till av misstag.
 
 ## Intygets checklista
 
@@ -40,7 +40,7 @@ Ett dokument av typen *Stadsplaneringsintyg* har fliken **Checklista**: de tills
 
 Listan som följer med Lapin är vägledande. Normerna och giltighetstiderna är dina: Lapin hävdar aldrig någon lagstadgad tid.
 
-Den lista som erbjuds är projektets egen: **Mappar och typer → Checklista** redigerar den. Byt namn på en punkt, ge den den mapp som ett dokument som begärs för den ska hamna i, sortera listan, ta bort punkter, lägg till egna (**Ny punkt**) och **Spara checklista**. **Vägledande lista** tar tillbaka Lapins lista igen. Ett intyg behåller de punkter det kryssat i oavsett vad listan blir. På en CDE-server är listan serverns, och redigeras på samma sätt av dess ägare.
+Den lista som erbjuds är projektets egen: **Mappar och typer → Checklista** redigerar den. Byt namn på en punkt, ge den den mapp som ett dokument som begärs för den ska hamna i, sortera listan, ta bort punkter, lägg till egna (**Ny punkt**) och **Spara checklistan**. **Vägledande lista** tar tillbaka Lapins lista igen. Ett intyg behåller de punkter det kryssat i oavsett vad listan blir. På en CDE-server är listan serverns, och redigeras på samma sätt av dess ägare.
 
 ![Den erbjudna checklistan, i Mappar och typer](shots/reference-checklist-offered.webp)
 
@@ -60,7 +60,7 @@ På skrivbordet, när projektet har en mapp, listar **Skanna mappen** de filer i
 
 ## I skriftliga dokument
 
-Dokumenten läser registret (se [Dokument](documents.md#reference-documents-in-a-document)):
+Dokumenten läser registret (se [Dokument](documents.md#referensdokument-i-ett-dokument)):
 
 - **Fält** `{{ref.<type>.number}}`, `.date`, `.issuer`, `.validUntil` och `.title` ger det senaste mottagna dokumentet av en typ som fortfarande är giltigt (enligt sitt eget datum): `{{ref.cu.number}}` är stadsplaneringsintygets nummer. Utgångna, ersatta, återkallade och begärda dokument läses aldrig. `{{ref.<type>.count}}` talar om hur många giltiga det finns. Datum skrivs på dokumentets språk.
 - **Upprepa över** *Referensdokument* (`{{reference.title}}`, `.number`, `.issuer`, `.date`, `.status`, `.folderPath`, `.pages`, typens extra fält…) och över *Stadsplaneringsintygets checklista* (`{{check.label}}`, `.stateText`, samt nummer, datum och utfärdare för det dokument som uppfyller den).
@@ -72,7 +72,7 @@ Det intyg som dessa läser är det senaste mottagna intyget som fortfarande är 
 
 ## Skicka med dem vid en leverans
 
-**Hantera → Leverans…** har **Inkludera referensdokument**. Kryssa i dokument ett och ett, eller en mapp för att kryssa i dokumenten i den och i dess undermappar (ett begärt dokument har ingen fil och kan inte följa med; en mapp tar inte med ersatta eller återkallade). Deras filer följer med leveransen som kopior under sina egna namn (en andra fil med samma namn får ett nummer; dialogrutan listar de namn filerna kommer att få, med numrerade markerade), listade i följesedeln (slag `REF`, med dokumentets nummer och titel) och i manifestet med sin SHA-256. På en CDE-server är de filer i leveransen, inte dokument i registret.
+**Hantera → Leverans…** har **Ta med referensdokument**. Kryssa i dokument ett och ett, eller en mapp för att kryssa i dokumenten i den och i dess undermappar (ett begärt dokument har ingen fil och kan inte följa med; en mapp tar inte med ersatta eller återkallade). Deras filer följer med leveransen som kopior under sina egna namn (en andra fil med samma namn får ett nummer; dialogrutan listar de namn filerna kommer att få, med numrerade markerade), listade i följesedeln (slag `REF`, med dokumentets nummer och titel) och i manifestet med sin SHA-256. På en CDE-server är de filer i leveransen, inte dokument i registret.
 
 ![Leverans: intyget och tillståndsmappen ikryssade](shots/issue-references.webp)
 
@@ -80,7 +80,7 @@ En fil över storleksgränsen finns inte i projektfilen. Den hämtas från proje
 
 ## Med en server
 
-I ett projekt som hålls på en CDE-server sparas dokumenten där också, och **servern är sanningen**. **Synkronisera ärenden och dokument** (Arkiv → Samarbeta → Samarbeta…) hämtar serverns dokument till projektet och skickar dina; **Spara till server** och **Hämta senaste** gör samma sak tillsammans med ärendena. Dokument matchas på sitt id och slås samman fält för fält: när två personer ändrat samma fält behålls den som skrev sist, och Lapin talar om hur många ändringar som mötte någon annans. Det som andra ändrade anges med namn.
+I ett projekt som hålls på en CDE-server sparas dokumenten där också, och **servern är sanningen**. **Synka ärenden och dokument** (Arkiv → Samarbeta → Samarbeta…) hämtar serverns dokument till projektet och skickar dina; **Spara på server** och **Hämta senaste** gör samma sak tillsammans med ärendena. Dokument matchas på sitt id och slås samman fält för fält: när två personer ändrat samma fält behålls den som skrev sist, och Lapin talar om hur många ändringar som mötte någon annans. Det som andra ändrade anges med namn.
 
 - En fil över storleksgränsen stannar på servern och inte i din projektfil. Den hämtas när du öppnar den, förhandsgranskar den eller sparar en kopia.
 - Borttagning följer rollerna: läsare läser, redigerare lägger till och ändrar dokument de själva lagt till, ägare ändrar alla dokument, tar bort dokument och redigerar mappar och typer. En ändring som servern nekar (din roll tillåter den inte) går tillbaka som den var, och Lapin talar om varför.

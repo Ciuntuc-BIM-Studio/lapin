@@ -16,11 +16,11 @@ Il disegno è sempre **dal vivo**. Le viste sono viste del modello come qualsias
 
 ## Creare un disegno
 
-Seleziona **un solo** elemento, poi fai clic destro su di esso e scegli **Crea disegno…**, oppure fai clic su **Disegno di officina** nella scheda **Annota**. Se non c’è nulla di selezionato, o più di un elemento, Lapin ti chiede di selezionarne uno solo.
+Seleziona **un solo** elemento, poi fai clic destro su di esso e scegli **Crea disegno…**, oppure fai clic su **Disegno costruttivo** nella scheda **Annota**. Se non c’è nulla di selezionato, o più di un elemento, Lapin ti chiede di selezionarne uno solo.
 
 ![La finestra Crea disegno: la parte con una casella su ogni faccia, le sezioni, le scelte e la tavola dal vivo](shots/shop-drawing-dialog.webp)
 
-A sinistra c’è l’elemento stesso, disegnato dal motore in assonometria con i suoi assi: **X** rosso, **Y** verde, **Z** blu. Ciascuna delle sue sei facce ha una casella di spunta: **Fronte**, **Retro**, **Alto**, **Basso**, **Sinistra** e **Destra**. Spunta una faccia per mettere la vista di quella faccia sulla tavola. La casella **Iso** aggiunge la vista assonometrica.
+A sinistra c’è l’elemento stesso, disegnato dal motore in assonometria con i suoi assi: **X** rosso, **Y** verde, **Z** blu. Ciascuna delle sue sei facce ha una casella di spunta: **Fronte**, **Retro**, **Alto**, **Basso**, **Sinistra** e **Destra**. Spunta una faccia per mettere la vista di quella faccia sulla tavola. La casella **Isometrica** aggiunge la vista assonometrica.
 
 Sotto di essa, le **Sezioni** sono tagli paralleli alle facce. Ogni asse ha un pulsante **Aggiungi**, e ogni sezione aggiunta ha un cursore lungo quell’asse, da un’estremità all’altra della parte, con la sua posizione in millimetri dall’origine della parte. Aggiungine quante ne servono; la croce in fondo a una riga ne rimuove una.
 
@@ -30,8 +30,8 @@ A destra scegli come è fatta la tavola:
 - **Scala**: **Auto**, oppure da 1:1 a 1:100.
 - **Carta**: **Auto**, oppure da A4 ad A0. Con **Auto** Lapin sceglie il formato più piccolo in cui entrano le viste.
 - **Proiezione**: **ISO E (primo diedro)** è il metodo europeo: la vista dall’alto è disegnata **sotto** la vista frontale, la vista da sinistra alla sua destra. **Terzo diedro** mette ogni vista dal lato da cui è guardata. La proiezione del progetto è la scelta iniziale.
-- **Quote**: **Ingombro** mette lunghezza, larghezza e altezza della parte sulle viste; **Nessuna** le omette.
-- **Assi**: **Assi propri dell’elemento** (il modo abituale per una parte) oppure **UCS del progetto**: X lungo l’asse X dell’UCS in pianta, Z verso l’alto, il parallelepipedo attorno all’elemento in quegli assi. Senza UCS impostato, si usano gli assi stessi della pianta.
+- **Quote**: **Totale** mette lunghezza, larghezza e altezza della parte sulle viste; **Nessuna** le omette.
+- **Assi**: **Gli assi propri dell'elemento** (il modo abituale per una parte) oppure **L'UCS del progetto**: X lungo l’asse X dell’UCS in pianta, Z verso l’alto, il parallelepipedo attorno all’elemento in quegli assi. Senza UCS impostato, si usano gli assi stessi della pianta.
 - **Preferisci**: quando non è possibile mantenere entrambi, se vince il formato carta o la scala che hai scelto.
 
 L’**anteprima** sotto le scelte è la tavola reale, impaginata dal motore ogni volta che cambi qualcosa. Sotto di essa leggi il formato carta e la scala adottati. Se le viste non entrano, un avviso lo segnala: scegli una carta più grande o una scala più piccola.
@@ -48,7 +48,7 @@ Le viste sono viste ordinarie su una tavola ordinaria: spostale, cambiane la sca
 
 ### Ruotare una vista
 
-Una vista della parte (non l’assonometria) può essere ruotata sul foglio, per esempio per disporre in verticale un’asta lunga. Apri la vista e fai clic sulla freccia di rotazione nella sua barra, oppure fai clic destro sulla vista sulla tavola e scegli **Ruota vista di 90° in senso antiorario**, **Ruota vista di 90° in senso orario**, **Ruota vista di 180°** o **Ruota vista di un angolo…**; **Vista non ruotata** la rimette a posto. Con la vista aperta, anche il comando **PLAN** chiede l’angolo. La vista ruota sullo schermo, sulla tavola, nel PDF e nel DXF, con le sue quote insieme a essa, e la tavola viene reimpaginata attorno. La rotazione viene mantenuta quando aggiorni il disegno.
+Una vista della parte (non l’assonometria) può essere ruotata sul foglio, per esempio per disporre in verticale un’asta lunga. Apri la vista e fai clic sulla freccia di rotazione nella sua barra, oppure fai clic destro sulla vista sulla tavola e scegli **Ruota la vista di 90° in senso antiorario**, **Ruota la vista di 90° in senso orario**, **Ruota la vista di 180°** o **Ruota la vista di un angolo…**; **Vista non ruotata** la rimette a posto. Con la vista aperta, anche il comando **PLAN** chiede l’angolo. La vista ruota sullo schermo, sulla tavola, nel PDF e nel DXF, con le sue quote insieme a essa, e la tavola viene reimpaginata attorno. La rotazione viene mantenuta quando aggiorni il disegno.
 
 ### Simboli di sezione
 
@@ -62,7 +62,7 @@ Un’asta in acciaio (un’asta, o una trave o un pilastro in acciaio) è disegn
 - Un **intaglio** (un’estremità scantonata) riceve lunghezza e profondità, e **Sezioni agli intagli** aggiunge una sezione al centro di ciascuno.
 - Un’estremità **non tagliata a squadra** mostra il proprio angolo nella vista che la vede: attorno al lato dalla vista frontale, attorno alla verticale dall’alto.
 
-Scegli **Quote → Lavorazioni (fori, intagli)** per qualsiasi elemento; il semplice **Ingombro** dà solo la lunghezza e l’altezza. I fori di una piastra e quelli di una parte Studio vengono ricavati dal suo corpo.
+Scegli **Quote → Lavorazioni (fori, intagli)** per qualsiasi elemento; il semplice **Totale** dà solo la lunghezza e l’altezza. I fori di una piastra e quelli di una parte Studio vengono ricavati dal suo corpo.
 
 I fori si eseguono in serie con il comando `steel.addHoles` (progressiva, numero, passo, diametro, attraverso l’anima o un’ala), da Python o dall’assistente; i fori di un file SDNF entrano con le rispettive aste.
 

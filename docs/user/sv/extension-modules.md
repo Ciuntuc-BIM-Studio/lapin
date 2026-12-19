@@ -21,7 +21,7 @@ Moduler körs **endast i datorappen**. Lapin i webbläsaren visar dem i kataloge
 Öppna **Arkiv → Tillägg…**, leta upp modulen under **Bläddra** och klicka på den. Dess uppgifter anger, förutom upphovsperson, licens och vilka Lapin-versioner den fungerar med:
 
 - att *en tilläggsmodul kör kod med allt som du kan göra på den här datorn*, att Lapin Extensions har granskat dess källkod och signerat den, och att den endast fungerar i datorappen;
-- **Den begär att**: vad den gör med den åtkomsten, så som upphovspersonen deklarerar det (ändra det öppna projektet, nå internet…);
+- **Det ber om att få**: vad den gör med den åtkomsten, så som upphovspersonen deklarerar det (ändra det öppna projektet, nå internet…);
 - vad den innehåller, när upphovspersonen listar det.
 
 Dess sida på webben, [store.lapinbim.com](https://store.lapinbim.com), beskriver samma sak utförligare, vilka moduler i Lapin den kräver (en utgåva utan dem kan inte läsa in den), källkodskommittet som paketet byggts från, licenstexten och dess **licensavtal**. Om du laddar ner filen där ombeds du godkänna det avtalet först; du behöver dock inte filen, Lapin laddar ner den åt dig.

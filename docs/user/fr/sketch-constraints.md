@@ -88,7 +88,7 @@ Chaque autre contrainte porte un petit glyphe près de ce qu’elle maintient : 
 Une pastille en bas de la vue indique ce qu’a trouvé le solveur, tant que la vue contient des contraintes ou qu’un outil de contrainte est actif :
 
 - **N degrés de liberté** : l’esquisse peut encore bouger ou changer de N façons. Les formes qui peuvent encore bouger sont bleues, et leurs points libres portent un point bleu.
-- **Entièrement contrainte** : rien ne bouge. Les formes sont tracées à l’encre.
+- **Entièrement contraint** : rien ne bouge. Les formes sont tracées à l’encre.
 - **Contraintes en conflit** : deux règles ne peuvent être vraies en même temps. Les formes et glyphes concernés sont rouges, et la dernière contrainte tentée a été refusée avec un message qui les nomme.
 - **Contraintes redondantes** : une règle qu’une autre rend déjà vraie ; son glyphe est ambre. Elle ne gêne pas et peut être supprimée.
 

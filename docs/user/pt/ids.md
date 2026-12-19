@@ -18,30 +18,30 @@ Um arquivo que não seja IDS 1.0 é recusado, indicando cada problema e a sua li
 
 Clique em **Executar a verificação**. Cada especificação de cada arquivo mostra:
 
-- **Aprovada**, **Reprovada** ou **Ignorada** (escrita para uma versão IFC diferente da do modelo);
+- **Passa**, **Falha** ou **Ignorada** (escrita para uma versão IFC diferente da do modelo);
 - a quantos elementos ela se aplica e quantos passam. Uma especificação *obrigatória* falha quando nada no modelo corresponde ao que ela se aplica; uma *proibida* falha quando qualquer elemento corresponde.
 
 ![IDS: as especificações com o seu resultado, uma reprovada aberta](shots/ids-results.webp)
 
-Clique em uma especificação para abri-la: a sua descrição, as suas instruções, os seus requisitos e cada falha, com o elemento, o que ele tem e o que é exigido (por exemplo *sem Office_Data.Code — Office_Data.Code*). Clique em uma falha para selecionar o elemento e vê-lo em 3D; **Selecionar os elementos reprovados** seleciona todos eles. Um modelo grande lista as primeiras falhas; **Mais** traz o restante.
+Clique em uma especificação para abri-la: a sua descrição, as suas instruções, os seus requisitos e cada falha, com o elemento, o que ele tem e o que é exigido (por exemplo *sem Office_Data.Code — Office_Data.Code*). Clique em uma falha para selecionar o elemento e vê-lo em 3D; **Selecionar os elementos que falham** seleciona todos eles. Um modelo grande lista as primeiras falhas; **Mais** traz o restante.
 
 A verificação lê os valores conforme o IDS determina: textos exatamente, números em metros, metros quadrados e metros cúbicos quaisquer que sejam as unidades usadas pelo modelo, dentro de um milionésimo; **true** e **false** para sim e não. Ela não altera nada no modelo.
 
 ## Observações e o relatório
 
-**Criar observações** cria uma observação (um tópico BCF) para cada especificação reprovada, com os seus elementos reprovados selecionados e as falhas na sua descrição, em um único passo de desfazer. Executar a verificação novamente e criar as observações de novo atualiza as mesmas observações em vez de adicionar outras. Em um projeto mantido em um servidor CDE, as observações vão para o servidor com **Sincronizar observações**, imediatamente quando você está conectado.
+**Criar observações** cria uma observação (um tópico BCF) para cada especificação reprovada, com os seus elementos reprovados selecionados e as falhas na sua descrição, em um único passo de desfazer. Executar a verificação novamente e criar as observações de novo atualiza as mesmas observações em vez de adicionar outras. Em um projeto mantido em um servidor CDE, as observações vão para o servidor com **Sincronizar problemas**, imediatamente quando você está conectado.
 
 **Relatório (XLSX)** grava uma pasta de trabalho: um resumo, cada especificação e cada falha com o seu GlobalId.
 
 ## Antes de enviar uma emissão ao servidor CDE
 
-Quando o projeto possui arquivos IDS, **Gerenciar → Emitir… → No servidor CDE** os executa antes de **Enviar para aprovação** e lista o que falha. Com a configuração do projeto ativada (**Uma especificação reprovada impede o envio**, em Gerenciar → IDS…), o envio aguarda até que as falhas sejam corrigidas, ou até que você marque **Enviar mesmo com as falhas IDS** e escreva o motivo: a nota acompanha o envio para que o aprovador a leia. O mesmo se aplica a **Criar a etiqueta de emissão agora**. **Executar antes de Enviar para aprovação** desativa a verificação para o projeto.
+Quando o projeto possui arquivos IDS, **Gerenciar → Emitir… → No servidor CDE** os executa antes de **Submeter para aprovação** e lista o que falha. Com a configuração do projeto ativada (**Uma especificação reprovada impede o envio**, em Gerenciar → IDS…), o envio aguarda até que as falhas sejam corrigidas, ou até que você marque **Submeter apesar das falhas do IDS** e escreva o motivo: a nota acompanha o envio para que o aprovador a leia. O mesmo se aplica a **Criar já a etiqueta de emissão**. **Executar antes de Enviar para aprovação** desativa a verificação para o projeto.
 
 Em **Arquivo → Colaborar → Colaborar… → Publicação**, a aba **IDS** é o mesmo painel.
 
 ## Arquivos IDS no servidor CDE
 
-Um servidor CDE pode guardar arquivos IDS próprios para um projeto e verificar o modelo de cada envio em relação a eles, com a aprovação contabilizando o que ele encontra: veja [IDS no servidor](cde-server.md#ids-on-the-server). **Verificar no servidor**, em Gerenciar → Emitir… → No servidor CDE, executa-os no commit recém-salvo antes de você enviar. Os arquivos guardados no projeto (este painel) e os que estão no servidor são separados, e copiados entre si apenas quando você solicita: **Trazer arquivos IDS do servidor para este projeto** (neste painel, para editores e proprietários, quando o servidor do projeto oferece IDS) lista os arquivos do servidor, cada um como **Novo**, **Igual** ou **Alterado** (um arquivo com esse nome aqui com outro conteúdo); marque os que deseja e clique em **Copiar os arquivos marcados**. A substituição de um arquivo alterado é confirmada antes, e todos entram como um único passo de desfazer. No sentido inverso, proprietários usam **Enviar os arquivos IDS deste projeto para o servidor** em Publicação → IDS no servidor.
+Um servidor CDE pode guardar arquivos IDS próprios para um projeto e verificar o modelo de cada envio em relação a eles, com a aprovação contabilizando o que ele encontra: veja [IDS no servidor](cde-server.md#ids-no-servidor). **Verificar no servidor**, em Gerenciar → Emitir… → No servidor CDE, executa-os no commit recém-salvo antes de você enviar. Os arquivos guardados no projeto (este painel) e os que estão no servidor são separados, e copiados entre si apenas quando você solicita: **Trazer os ficheiros IDS do servidor para este projeto** (neste painel, para editores e proprietários, quando o servidor do projeto oferece IDS) lista os arquivos do servidor, cada um como **Novo**, **Igual** ou **Alterado** (um arquivo com esse nome aqui com outro conteúdo); marque os que deseja e clique em **Copiar os ficheiros marcados**. A substituição de um arquivo alterado é confirmada antes, e todos entram como um único passo de desfazer. No sentido inverso, proprietários usam **Colocar os ficheiros IDS deste projeto no servidor** em Publicação → IDS no servidor.
 
 ## O que o IDS 1.0 não verifica
 

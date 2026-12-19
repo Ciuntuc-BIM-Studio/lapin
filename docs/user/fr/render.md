@@ -49,7 +49,7 @@ La taille, le fichier, la profondeur de champ, l’exposition et la balance des 
 
 **Ce que contient le fichier.** Chaque image porte sa fiche d’identité : le projet, la vue, la date et l’heure, le soleil (son jour et son heure, son azimut et sa hauteur) ainsi que la taille et les échantillons. Un PNG les conserve en blocs texte, un JPEG en commentaire ; tout logiciel d’image qui affiche le texte d’un fichier les montre.
 
-**La file d’attente de rendu.** Vue → **File d’attente de rendu** (ou **File d’attente de rendu…** dans la boîte de dialogue Rendu) liste les vues 3D du projet. Cochez celles à rendre et attribuez à chacune sa propre **taille** (1080p, 4K, 8K ou la vôtre), **qualité** (brouillon 64 échantillons, normal 256, élevé 1024) et **fichier**. **Rendu** place chaque vue devant, l’une après l’autre, et enregistre son image, nommée d’après le projet, la vue et la taille, dans le dossier de votre choix (le navigateur les télécharge). Le temps indiqué à côté de chaque vue est estimé d’après la dernière image rendue par cet ordinateur ; avant la première, d’après la vitesse d’un ordinateur portable récent.
+**La file d’attente de rendu.** Vue → **File de rendu** (ou **File de rendu…** dans la boîte de dialogue Rendu) liste les vues 3D du projet. Cochez celles à rendre et attribuez à chacune sa propre **taille** (1080p, 4K, 8K ou la vôtre), **qualité** (brouillon 64 échantillons, normal 256, élevé 1024) et **fichier**. **Rendu** place chaque vue devant, l’une après l’autre, et enregistre son image, nommée d’après le projet, la vue et la taille, dans le dossier de votre choix (le navigateur les télécharge). Le temps indiqué à côté de chaque vue est estimé d’après la dernière image rendue par cet ordinateur ; avant la première, d’après la vitesse d’un ordinateur portable récent.
 
 ![La File d’attente de rendu](shots/render-queue.webp)
 
@@ -61,11 +61,11 @@ La liste de la file (les vues cochées, leurs tailles, qualités et fichiers) es
 
 Vue → **Panorama et vidéo**, onglet **Panorama**. Lapin rend la vue 3D six fois depuis l’endroit où se trouve la caméra 3D (les quatre côtés, le haut et le bas, chacun à 90°) et les assemble en une image à 360°, de 4096 × 2048 ou 8192 × 4096, avec le milieu de l’image dans la direction où regarde la caméra. Le fichier (un JPEG ou un PNG) porte les métadonnées photo-sphère (GPano) dont les visionneuses telles que Facebook, Google Photos, Windows et les casques VR ont besoin pour l’afficher comme une sphère dans laquelle regarder autour de soi.
 
-**Réalisé par** choisit comment chaque face est rendue : **Path tracing** (le même moteur que la vue Rendu, avec les échantillons choisis et le débruitage des Paramètres de rendu ; les faces sont rendues par morceaux comme une grande image fixe, ce qui permet le 8K) ou **La vue en direct** (la vue telle que la fenêtre la dessine, beaucoup plus rapide ; ses faces ont la taille de la fenêtre).
+**Réalisée en** choisit comment chaque face est rendue : **Lancer de chemins** (le même moteur que la vue Rendu, avec les échantillons choisis et le débruitage des Paramètres de rendu ; les faces sont rendues par morceaux comme une grande image fixe, ce qui permet le 8K) ou **La vue en direct** (la vue telle que la fenêtre la dessine, beaucoup plus rapide ; ses faces ont la taille de la fenêtre).
 
 ## Vidéo
 
-L’onglet **Vidéo** rend une image par vue et les écrit en **MP4 (H.264)**, encodé par l’encodeur propre du navigateur, ou, lorsque le navigateur n’en a pas, en images PNG numérotées (le dialogue l’indique). Ce qui bouge est choisi sous **Déplacements** :
+L’onglet **Vidéo** rend une image par vue et les écrit en **MP4 (H.264)**, encodé par l’encodeur propre du navigateur, ou, lorsque le navigateur n’en a pas, en images PNG numérotées (le dialogue l’indique). Ce qui bouge est choisi sous **Ce qui bouge** :
 
 - **Trajectoire de caméra.** Placez la vue 3D là où la vidéo commence et appuyez sur **Ajouter une clé depuis la vue** ; déplacez la vue, ajoutez la clé suivante, et ainsi de suite. Chaque clé a son temps en secondes. La caméra suit une trajectoire fluide (une courbe de Catmull-Rom) à travers les clés, en passant par chacune à son instant, et son champ de vision suit également. L’icône caméra à côté d’une clé place la vue dessus. Les clés sont conservées sur cet ordinateur pour chaque vue 3D.
 - **Accéléré du soleil.** La caméra reste où elle est et le soleil court d’un jour et d’une heure à un autre (le même jour du matin au soir, ou les jours d’une saison à la même heure), sur le nombre de secondes que vous indiquez.

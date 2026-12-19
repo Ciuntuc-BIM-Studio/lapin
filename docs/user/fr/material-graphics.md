@@ -80,7 +80,7 @@ En plan, en élévation ou en coupe, un élément sélectionné affiche égaleme
 
 L’origine déplace aussi la hachure de coupe en plan : le long de l’axe d’un mur lorsque sa hachure suit l’élément, et, lorsque la hachure est *Fixée à la vue*, à partir du point que montre la poignée (le long de l’axe et à sa gauche pour un mur ou une poutre, vers la droite et vers le haut depuis le coin le plus bas à gauche pour un poteau ou une dalle), afin qu’un motif personnalisé s’aligne sur l’élément plutôt que sur l’origine du dessin. En coupe, et pour une dalle ou un poteau en plan, il en va de même pour une hachure *Avec l’élément*, qui est posée depuis la vue à cet endroit : chaque couche de l’élément bouge avec l’origine, vos propres motifs aussi. Une hachure sur *Chaque couche* se déplace le long de la couche depuis l’origine et reste sur son propre bord ou sa propre face en travers. Sans origine, la hachure est dessinée comme auparavant.
 
-Une pièce en possède une aussi, pour la hachure en plan de son revêtement de sol : vers la droite et vers le haut depuis le coin le plus bas à gauche de son contour, avec **Dans le coin** pour démarrer le carrelage à son angle (voir [Pièces](rooms.md#room-finishes)).
+Une pièce en possède une aussi, pour la hachure en plan de son revêtement de sol : vers la droite et vers le haut depuis le coin le plus bas à gauche de son contour, avec **Au coin** pour démarrer le carrelage à son angle (voir [Pièces](rooms.md#room-finishes)).
 
 ![La poignée d’origine des hachures sur un mur sélectionné](shots/hatch-origin-grip.webp)
 
@@ -92,9 +92,9 @@ Un dessin au 1:200 ne doit pas ressembler à un dessin au 1:20. **Par échelle**
 
 ### Coupe à petite échelle
 
-Pour toute une vue, **Coupe à petite échelle** dans **Paramètres de la vue** (et pour chaque style dans **Styles de vue**) choisit comment se dessinent les éléments coupés à partir d’une échelle (**à partir de 1:**, 1:200 par défaut) :
+Pour toute une vue, **Coupe aux petites échelles** dans **Paramètres de la vue** (et pour chaque style dans **Styles de vue**) choisit comment se dessinent les éléments coupés à partir d’une échelle (**à partir de 1:**, 1:200 par défaut) :
 
-- **Selon le matériau** : rien ne change.
+- **Comme le matériau** : rien ne change.
 - **Plein** : chaque élément est une zone unique d’une seule couleur.
 - **Contour seul** : ni hachure, ni remplissage, seulement le contour de l’élément.
 - **Noyau seul** : la couche porteuse remplie, les autres couches vides, tous les traits conservés.
@@ -110,13 +110,13 @@ Un standard est une liste de règles, chacune associant des noms de matériaux (
 ![Les standards : celui propre à Lapin et quatre normes](shots/material-standards.webp)
 
 - **Intégrés :** *Lapin* (1.2, l’aspect par défaut, qui lit aussi les noms italiens et évite que l’asphalte et les appuis en élastomère nommés en italien, espagnol, français, allemand, portugais ou polonais ne soient dessinés comme une membrane ou comme du béton ; 1.0 est ce que gardent les projets créés avant le 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* et *BS 8888 / BS 1192*. Les normes sont établies par Lapin d’après leurs principes généraux et marquées **Indicatif** : vérifiez-les par rapport à la norme que vos plans doivent suivre. Aucun standard n’est jamais choisi pour vous selon votre langue ou votre pays.
-- **Choisir à la création d’un projet :** **Standard de matériaux** sur l’écran d’accueil, et dans **Préférences → Langue et nouveaux projets → Nouveaux projets** pour tout nouveau projet. Un projet créé auparavant continue de dessiner comme avant.
+- **Choisir à la création d’un projet :** **Norme de matériaux** sur l’écran d’accueil, et dans **Préférences → Langue et nouveaux projets → Nouveaux projets** pour tout nouveau projet. Un projet créé auparavant continue de dessiner comme avant.
 
 ![Choisir le standard sur l’écran d’accueil](shots/material-standard-start.webp)
 
 ![Dans Préférences](shots/preferences-material-standard.webp)
 
-- **Appliquer…** montre un aperçu : pour chaque matériau, l’aspect en coupe, en plan et en élévation avant et après. Sans **Écraser le graphisme réglé à la main**, un matériau doté de son propre graphisme le conserve et le standard ne renseigne que les matériaux qui n’en ont pas. **Afficher seulement ce qui change** masque le reste. Une seule étape d’annulation annule le tout.
+- **Appliquer…** montre un aperçu : pour chaque matériau, l’aspect en coupe, en plan et en élévation avant et après. Sans **Écraser les graphismes réglés à la main**, un matériau doté de son propre graphisme le conserve et le standard ne renseigne que les matériaux qui n’en ont pas. **Afficher seulement ce qui change** masque le reste. Une seule étape d’annulation annule le tout.
 
 ![Appliquer un standard, avec son aperçu](shots/material-standard-apply.webp)
 
@@ -139,7 +139,7 @@ Un **jeu graphique de matériaux** définit comment les matériaux se dessinent 
 
 ![Les jeux graphiques des matériaux](shots/material-graphics-sets.webp)
 
-Chaque entrée cible un matériau, une expression de nom ou une catégorie et attribue un graphisme pour les trois sortes de vues ; l’entrée la plus particulière l’emporte. Un style de vue désigne son jeu (**Graphisme des matériaux** dans **Styles de vue**), et une vue peut en désigner un autre ou *aucun* (**Paramètres de la vue**). Les styles Structure et MEP des nouveaux projets utilisent *Structure* et *MEP*.
+Chaque entrée cible un matériau, une expression de nom ou une catégorie et attribue un graphisme pour les trois sortes de vues ; l’entrée la plus particulière l’emporte. Un style de vue désigne son jeu (**Graphismes des matériaux** dans **Styles de vue**), et une vue peut en désigner un autre ou *aucun* (**Paramètres de la vue**). Les styles Structure et MEP des nouveaux projets utilisent *Structure* et *MEP*.
 
 ## Sous-catégories et filtres dans Visibilité / Graphismes
 
@@ -147,13 +147,13 @@ Dans **Visibilité / Graphismes**, dépliez une catégorie (un mur) pour voir se
 
 ![Les sous-catégories d’un mur avec leur graphisme](shots/vg-subcategory-graphics.webp)
 
-Dans l’onglet **Filtres**, un filtre définit aussi **Hachure de coupe**, **Remplissage de coupe**, **Couleur de hachure**, **Hachure en demi-teinte**, **Ligne de coupe** et, pour les élévations, **Hachure de surface** et **Remplissage de surface**. Le premier filtre de la liste qui prend un élément fixe chaque champ.
+Dans l’onglet **Filtres**, un filtre définit aussi **Hachure de coupe**, **Remplissage de coupe**, **Couleur de hachure**, **Demi-teinte de hachure**, **Ligne de coupe** et, pour les élévations, **Hachure de surface** et **Remplissage de surface**. Le premier filtre de la liste qui prend un élément fixe chaque champ.
 
 ![Un filtre qui modifie hachure et remplissage](shots/vg-filter-hatch.webp)
 
 Le plus fort l’emporte : celui propre à l’élément, les filtres de la vue, la sous-catégorie, le jeu graphique de la vue, la coupe à petite échelle, la couche du type de mur ou de dalle (ses [plumes par échelle](walls.md#wall-types)), le palier du matériau, le matériau, puis le standard.
 
-Pour modifier la hachure d’un seul élément dans une seule vue (l’échelle de hachure d’une semelle filante, les hachures d’une élévation supprimées), sélectionnez-le et utilisez **Graphisme dans cette vue…** (clic droit, ou Propriétés → **Graphisme dans la vue**) : c’est le niveau le plus prioritaire de tous. Voir [Graphisme dans cette vue](views.md#graphics-in-this-view).
+Pour modifier la hachure d’un seul élément dans une seule vue (l’échelle de hachure d’une semelle filante, les hachures d’une élévation supprimées), sélectionnez-le et utilisez **Graphismes dans cette vue…** (clic droit, ou Propriétés → **Graphismes dans la vue**) : c’est le niveau le plus prioritaire de tous. Voir [Graphisme dans cette vue](views.md#graphics-in-this-view).
 
 ## Motifs de hachures
 

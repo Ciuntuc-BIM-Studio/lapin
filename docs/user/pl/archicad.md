@@ -4,7 +4,7 @@ order: 128
 summary: Przenieś model z działającego Archicada do Lapin przez darmowy dodatek Tapir jako natywne elementy tam, gdzie Lapin odtwarza własne bryły Archicada, a jako odnośniki w pozostałych przypadkach, oraz wyślij plik IFC z Archicada na serwer Atrium swojego projektu.
 ---
 
-**Plik → Współpraca → Archicad: Pobierz…** pobiera do projektu elementy z Archicada działającego na tym samym komputerze, na żywo, bez pośredniego pliku IFC. **Pobierz najnowsze z Archicada** pobiera następnie wyłącznie to, co zmieniło się w Archicadzie od tamtego czasu, a pasek stanu informuje, kiedy nastąpiła zmiana. **Archicad: Wyślij do Atrium…** zleca Archicadowi zapisanie pliku IFC i umieszcza go na serwerze projektu jako model referencyjny. Oba polecenia znajdują się w aplikacji desktopowej, nie w Lapin w przeglądarce, i oba wymagają uruchomionego Archicada. **Plik → Importuj → Element biblioteczny Archicada…** nie wymaga Archicada: wczytuje elementy biblioteczne (`.gsm`) i zamienia ich drzwi, okna, słupy oraz belki na typy projektu ([Elementy biblioteczne](#library-parts)).
+**Plik → Współpraca → Archicad: Pobierz…** pobiera do projektu elementy z Archicada działającego na tym samym komputerze, na żywo, bez pośredniego pliku IFC. **Pobierz najnowszą wersję z Archicada** pobiera następnie wyłącznie to, co zmieniło się w Archicadzie od tamtego czasu, a pasek stanu informuje, kiedy nastąpiła zmiana. **Archicad: Wyślij do Atrium…** zleca Archicadowi zapisanie pliku IFC i umieszcza go na serwerze projektu jako model referencyjny. Oba polecenia znajdują się w aplikacji desktopowej, nie w Lapin w przeglądarce, i oba wymagają uruchomionego Archicada. **Plik → Importuj → Element biblioteczny Archicada…** nie wymaga Archicada: wczytuje elementy biblioteczne (`.gsm`) i zamienia ich drzwi, okna, słupy oraz belki na typy projektu ([Elementy biblioteczne](#library-parts)).
 
 ## Konfiguracja
 
@@ -21,13 +21,13 @@ Archicad bez dodatku Tapir lub ze zbyt starą wersją pojawia się na liście z 
 Wybierz Archicada, a okno dialogowe odczyta jego model i wskaże, co zrobi pobranie: elementy według typu, kondygnacje, ile zostanie dodanych, zaktualizowanych lub usuniętych oraz co zostanie pominięte. Następnie wybierz:
 
 - **Kondygnacje**: **Utwórz brakujące kondygnacje** (domyślnie) tworzy kondygnację w Lapin dla każdej kondygnacji Archicada, której brakuje w projekcie, i umieszcza na niej każdy jej element; **Tylko kondygnacje projektu** umieszcza wszystko na kondygnacjach, które projekt już ma.
-- **Punkt początkowy**: **Punkt początkowy projektu Archicada** (domyślnie) lub **Punkt pomiarowy Archicada**, od którego zaczynają się współrzędne.
-- **Rozpoznawaj elementy** (domyślnie włączone): ściany (również łukowe i pochylone), stropy, dachy, słupy, belki, otwory i strefy stają się natywnymi elementami Lapin tam, gdzie odpowiadają własnej bryle 3D Archicada z dokładnością do 1 mm lub 0,5%; reszta trafia jako odnośniki. Wyłącz tę opcję, aby pobrać wszystko jako odnośniki.
-- **Georeferencjonuj projekt z lokalizacji Archicada** (domyślnie włączone): zobacz [Georeferencja](#georeferencing).
-- **Rysuj elementy 2D Archicada na rzucie każdej kondygnacji** (domyślnie włączone): zobacz [Rysunek 2D](#the-2d-drawing).
-- **Pobierz jako kopię**, pokazywane tylko wtedy, gdy model Archicada został wcześniej wysłany z tego projektu: elementy trafiają z własnymi identyfikatorami, obok elementów już tu istniejących, które nigdy nie są naruszane.
+- **Punkt początkowy**: **Początek układu projektu Archicada** (domyślnie) lub **Punkt geodezyjny Archicada**, od którego zaczynają się współrzędne.
+- **Rozpoznaj elementy** (domyślnie włączone): ściany (również łukowe i pochylone), stropy, dachy, słupy, belki, otwory i strefy stają się natywnymi elementami Lapin tam, gdzie odpowiadają własnej bryle 3D Archicada z dokładnością do 1 mm lub 0,5%; reszta trafia jako odnośniki. Wyłącz tę opcję, aby pobrać wszystko jako odnośniki.
+- **Georeferencjonuj projekt według lokalizacji z Archicada** (domyślnie włączone): zobacz [Georeferencja](#georeferencing).
+- **Rysuj 2D z Archicada na rzucie każdej kondygnacji** (domyślnie włączone): zobacz [Rysunek 2D](#the-2d-drawing).
+- **Odbierz jako kopię**, pokazywane tylko wtedy, gdy model Archicada został wcześniej wysłany z tego projektu: elementy trafiają z własnymi identyfikatorami, obok elementów już tu istniejących, które nigdy nie są naruszane.
 
-**Pobierz** działa jako jeden krok cofania, z paskiem postępu i przyciskiem Anuluj. Raport podaje, ile elementów trafiło jako natywne, a ile jako odnośniki, co zostało dodane, zaktualizowane, niezmienione i usunięte, jakie kondygnacje utworzono oraz dlaczego elementy pozostały odnośnikami (na przykład ściana, której Lapin nie mógł odbudować w granicach tolerancji).
+**Odbierz** działa jako jeden krok cofania, z paskiem postępu i przyciskiem Anuluj. Raport podaje, ile elementów trafiło jako natywne, a ile jako odnośniki, co zostało dodane, zaktualizowane, niezmienione i usunięte, jakie kondygnacje utworzono oraz dlaczego elementy pozostały odnośnikami (na przykład ściana, której Lapin nie mógł odbudować w granicach tolerancji).
 
 Aby zachować pobrany model na serwerze: pobierz go, a następnie wybierz **Plik → Współpraca → Zapisz na serwerze**.
 
@@ -36,8 +36,8 @@ Aby zachować pobrany model na serwerze: pobierz go, a następnie wybierz **Plik
 Pobieranie odczytuje również **Informacje o projekcie** Archicada (Plik → Info → Informacje o projekcie…) i wpisuje je do informacji o projekcie Lapin (**Zarządzaj → Informacje o projekcie…**), w tym samym kroku cofania:
 
 - **Puste** pole projektu jest uzupełniane: nazwa projektu z *Nazwy projektu* (*Project Name*), numer z *Numeru projektu* (*Project Number*, inaczej *Project Code*, inaczej *Project ID*), faza ze *Statusu projektu* (*Project Status*), gdy jest jedną z faz Lapin (DTAC, PT…; w przeciwnym razie jest to nazwa fazy), inwestor i jego adres, adres działki (pełny adres, inaczej połączone wiersze adresu, miasto, powiat/województwo, kod pocztowy i kraj), projektant (*Firma* w Archicadzie) z adresem, numerem rejestracyjnym, telefonem i e-mailem, kierownik projektu (osoba kontaktowa firmy) oraz kto rysował (*Technik CAD*).
-- Pole, w którym projekt **ma już** inną wartość, **nigdy nie jest nadpisywane**. Raport wypisuje je z obiema wartościami (W Lapin, W Archicadzie); zaznacz te, które chcesz przyjąć, i kliknij **Przejmij zaznaczone wartości** (kolejny krok cofania).
-- To, co podaje Archicad, a czego żadne pole nie przejmuje (opis projektu, słowa kluczowe, nazwa działki, własne autoteksty…), jest przechowywane osobno, tylko do odczytu: Informacje o projekcie pokazują to w sekcji **Z Archicada**. Zastępowane jest przy każdym pobraniu.
+- Pole, w którym projekt **ma już** inną wartość, **nigdy nie jest nadpisywane**. Raport wypisuje je z obiema wartościami (W Lapin, W Archicadzie); zaznacz te, które chcesz przyjąć, i kliknij **Weź zaznaczone wartości** (kolejny krok cofania).
+- To, co podaje Archicad, a czego żadne pole nie przejmuje (opis projektu, słowa kluczowe, nazwa działki, własne autoteksty…), jest przechowywane osobno, tylko do odczytu: Informacje o projekcie pokazują to w sekcji **Z Archicad**. Zastępowane jest przy każdym pobraniu.
 
 Przed pobraniem okno dialogowe informuje, ile pól Archicad by wypełnił i ile się różni. Jeśli Archicad ma otwarte okno dialogowe (na przykład okno Informacji o projekcie), Archicad nie odpowiada, dopóki nie zostanie ono zamknięte: Lapin informuje, że Archicad jest zajęty i które okno dialogowe jest otwarte; zamknij je i spróbuj ponownie.
 
@@ -51,7 +51,7 @@ Gdy projekt nie ma jeszcze georeferencji (**Zarządzaj → Lokalizacja**), pobie
 - W przeciwnym razie **szerokość i długość geograficzna** Archicada ustawiają punkt bazowy projektu.
 - **Nietknięta wartość domyślna** Archicada nigdy nie jest przejmowana: nowy projekt Archicada stoi w Budapeszcie (długość 19.05477, szerokość 47.5597) z punktem pomiarowym w początku układu i bez układu współrzędnych, co nic nie mówi o twoim modelu.
 
-Projekt mający już georeferencję zachowuje własną. Przed pobraniem okno dialogowe informuje, co zrobi z lokalizacją Archicada; odznacz **Georeferencjonuj projekt z lokalizacji Archicada**, aby zostawić lokalizację projektu bez zmian. **Punkt początkowy: Punkt pomiarowy Archicada** przesuwa model do punktu pomiarowego tylko wtedy, gdy nie jest on obrócony; przy obróconym punkcie pobieraj z początku projektu (obrót przenosi wtedy lokalizacja projektu).
+Projekt mający już georeferencję zachowuje własną. Przed pobraniem okno dialogowe informuje, co zrobi z lokalizacją Archicada; odznacz **Georeferencjonuj projekt według lokalizacji z Archicada**, aby zostawić lokalizację projektu bez zmian. **Punkt początkowy: Punkt pomiarowy Archicada** przesuwa model do punktu pomiarowego tylko wtedy, gdy nie jest on obrócony; przy obróconym punkcie pobieraj z początku projektu (obrót przenosi wtedy lokalizacja projektu).
 
 ### Co staje się elementem natywnym
 
@@ -76,7 +76,7 @@ Elementy zachowują **własne identyfikatory IFC Archicada** jako swoje GlobalId
 
 ### Rysunek 2D
 
-Gdy zaznaczone jest **Rysuj elementy 2D Archicada na rzucie każdej kondygnacji**, elementy 2D Archicada stają się własnym rysunkiem 2D Lapin na rzucie swojej kondygnacji, edytowalnym jak wszystko narysowane w Lapin:
+Gdy zaznaczone jest **Rysuj 2D z Archicada na rzucie każdej kondygnacji**, elementy 2D Archicada stają się własnym rysunkiem 2D Lapin na rzucie swojej kondygnacji, edytowalnym jak wszystko narysowane w Lapin:
 
 | Archicad | Lapin |
 |---|---|
@@ -100,13 +100,13 @@ Gdy projekt jest powiązany z modelem Archicada, a okno jest widoczne, pasek sta
 
 **Archicad: Wyślij do Atrium…** wymaga połączenia projektu z serwerem i zalogowania się do niego (**Plik → Współpraca…**). Wybierz Archicada oraz:
 
-- **translator IFC**, jeden z translatorów Archicada (ten przygotowany do podglądów proponowany jest jako pierwszy);
+- **Translator IFC**, jeden z translatorów Archicada (ten przygotowany do podglądów proponowany jest jako pierwszy);
 - **tytuł** modelu (domyślnie nazwa projektu Archicada);
 - **folder** na serwerze, domyślnie folder modeli referencyjnych;
 - **branżę**, jeśli chcesz ją wskazać;
 - **nazwę pliku**.
 
-Lapin zleca Archicadowi zapisanie pliku IFC tym translatorem, umieszcza plik w magazynie projektu na serwerze, tworzy tam jego dokument referencyjny (model, odebrany) i aktualizuje rejestr dokumentów referencyjnych projektu. Przy włączonej opcji **Zaproponuj również informacje o projekcie** (domyślnie włączonej) Informacje o projekcie z Archicada trafiają na serwer jako **propozycja** dla informacji o projekcie: właściciel stosuje ją w części lub w całości w **Publikowanie → Informacje o projekcie** ([Serwer CDE](cde-server.md#project-information)); do tego czasu nic na serwerze się nie zmienia. Gdy Archicad nie podaje niczego, czego brakuje na serwerze, nic nie jest proponowane. Okno dialogowe opisuje każdy krok, a na końcu podaje, gdzie znajduje się model. Kopia Archicada, która nie może zapisywać (kopia demo lub edukacyjna może odmówić; wersja demo Archicada 29 zapisała IFC podczas naszych testów), wyświetla własny komunikat Archicada, a okno dialogowe proponuje drugą drogę: pobierz model, a potem wybierz **Plik → Współpraca → Zapisz na serwerze**.
+Lapin zleca Archicadowi zapisanie pliku IFC tym translatorem, umieszcza plik w magazynie projektu na serwerze, tworzy tam jego dokument referencyjny (model, odebrany) i aktualizuje rejestr dokumentów referencyjnych projektu. Przy włączonej opcji **Zaproponuj także informacje o projekcie** (domyślnie włączonej) Informacje o projekcie z Archicada trafiają na serwer jako **propozycja** dla informacji o projekcie: właściciel stosuje ją w części lub w całości w **Publikowanie → Informacje o projekcie** ([Serwer CDE](cde-server.md#informacje-o-projekcie)); do tego czasu nic na serwerze się nie zmienia. Gdy Archicad nie podaje niczego, czego brakuje na serwerze, nic nie jest proponowane. Okno dialogowe opisuje każdy krok, a na końcu podaje, gdzie znajduje się model. Kopia Archicada, która nie może zapisywać (kopia demo lub edukacyjna może odmówić; wersja demo Archicada 29 zapisała IFC podczas naszych testów), wyświetla własny komunikat Archicada, a okno dialogowe proponuje drugą drogę: pobierz model, a potem wybierz **Plik → Współpraca → Zapisz na serwerze**.
 
 ## Elementy biblioteczne
 
@@ -118,7 +118,7 @@ Lapin zleca Archicadowi zapisanie pliku IFC tym translatorem, umieszcza plik w m
 
 ![Okno Elementy biblioteczne Archicada: okno, drzwi, słup i belka stające się typami Lapin, krzesło wymienione z powodem oraz formuły okna w języku Lapin](shots/archicad-library-parts.webp)
 
-Kliknij element, aby zobaczyć jego formuły: parametry, które wyliczają jego skrypty główny i parametrów (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), każdy w języku formuł Lapin, gdy da się to zapisać bezpiecznie (arytmetyka, porównania, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), w przeciwnym razie jego GDL wraz z powodem (odczytuje zmienną globalną Archicada taką jak `WALL_THICKNESS`, odpytuje Archicada przez `REQUEST`, działa w pętli lub podprogramie albo ustawia parametr tylko pod warunkiem). **Dodaj elementy biblioteczne…** dodaje kolejne; **Wczytaj do typów projektu** tworzy w jednym kroku cofania każdy typ, który Lapin potrafi utworzyć. Każdy typ otrzymuje widoczne parametry elementu (nazwane tak jak w GDL; tekst z listą wartości staje się wyborem) wraz z jego formułami, więc zmiana szerokości ościeżnicy typu okna utworzonego z elementu zmienia jego światło otworu tak jak w Archicadzie. Parametry ukryte, numery atrybutów Archicada (powierzchnie, pióra, wypełnienia, typy linii) i tablice pozostają na zewnątrz i są zliczane w oknie dialogowym.
+Kliknij element, aby zobaczyć jego formuły: parametry, które wyliczają jego skrypty główny i parametrów (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), każdy w języku formuł Lapin, gdy da się to zapisać bezpiecznie (arytmetyka, porównania, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), w przeciwnym razie jego GDL wraz z powodem (odczytuje zmienną globalną Archicada taką jak `WALL_THICKNESS`, odpytuje Archicada przez `REQUEST`, działa w pętli lub podprogramie albo ustawia parametr tylko pod warunkiem). **Dodaj obiekty biblioteczne…** dodaje kolejne; **Wczytaj do typów projektu** tworzy w jednym kroku cofania każdy typ, który Lapin potrafi utworzyć. Każdy typ otrzymuje widoczne parametry elementu (nazwane tak jak w GDL; tekst z listą wartości staje się wyborem) wraz z jego formułami, więc zmiana szerokości ościeżnicy typu okna utworzonego z elementu zmienia jego światło otworu tak jak w Archicadzie. Parametry ukryte, numery atrybutów Archicada (powierzchnie, pióra, wypełnienia, typy linii) i tablice pozostają na zewnątrz i są zliczane w oknie dialogowym.
 
 **Mapa nazw.** Element biblioteczny zależy od swojego twórcy: głębokość ościeżnicy Graphisoftu to `gs_frame_thk`, u innego producenta może być `FrameDepth`. Lapin odczytuje elementy przez mapę nazw, plik JSON z nazwami, jakie może mieć każde pole, z wbudowaną standardową biblioteką Graphisoftu. **Mapa nazw…** wybiera własną mapę, wczytywaną przed mapą Lapin:
 

@@ -72,7 +72,7 @@ Lapin include motivi a dimensione reale: mattoni faccia a vista in tre formati (
 
 ### Origine del retino
 
-Un motivo a dimensione reale inizia i suoi corsi alla base dell’elemento, così i mattoni di un muro proseguono in quello successivo. Per farli iniziare altrove, seleziona l’elemento: **Origine del retino** nel pannello delle proprietà (la sua scheda **2D / Vista**) accetta due lunghezze, lungo l’elemento e verso l’alto dalla sua base, e **automatica** è la base.
+Un motivo a dimensione reale inizia i suoi corsi alla base dell’elemento, così i mattoni di un muro proseguono in quello successivo. Per farli iniziare altrove, seleziona l’elemento: **Origine del tratteggio** nel pannello delle proprietà (la sua scheda **2D / Vista**) accetta due lunghezze, lungo l’elemento e verso l’alto dalla sua base, e **automatica** è la base.
 
 ![La riga Origine del retino nel pannello delle proprietà](shots/hatch-origin-panel.webp)
 
@@ -80,7 +80,7 @@ In una pianta, in un prospetto o in una sezione, un elemento selezionato mostra 
 
 L’origine sposta anche il retino di taglio in pianta: lungo l’asse di un muro quando il suo retino corre con l’elemento e, quando il retino è *Fisso alla vista*, dal punto mostrato dalla maniglia (lungo l’asse e alla sua sinistra per un muro o una trave, a destra e in alto dall’angolo più in basso a sinistra per un pilastro o un solaio), così un motivo personalizzato si allinea con l’elemento anziché con l’origine del disegno. In una sezione, e per un solaio o un pilastro in pianta, lo stesso vale per un retino *Con l’elemento*, che lì è posato dalla vista: ogni strato dell’elemento si sposta con l’origine, anche i tuoi motivi. Un retino su *Ogni strato* si sposta lungo lo strato a partire dall’origine e resta sul proprio bordo o faccia attraverso lo strato. Senza un’origine il retino viene disegnato come prima.
 
-Anche un locale ne ha una, per il retino della finitura del pavimento in pianta: a destra e in alto dall’angolo più in basso a sinistra del suo contorno, con **All’angolo** per far iniziare le piastrelle al suo angolo (vedi [Locali](rooms.md#room-finishes)).
+Anche un locale ne ha una, per il retino della finitura del pavimento in pianta: a destra e in alto dall’angolo più in basso a sinistra del suo contorno, con **All'angolo** per far iniziare le piastrelle al suo angolo (vedi [Locali](rooms.md#room-finishes)).
 
 ![La maniglia dell’origine del retino su un muro selezionato](shots/hatch-origin-grip.webp)
 
@@ -92,7 +92,7 @@ Un disegno a 1:200 non deve avere lo stesso aspetto di uno a 1:20. **Per scala**
 
 ### Taglio a scala ridotta
 
-Per un’intera vista, **Taglio a scala ridotta** in **Impostazioni vista** (e in ogni stile in **Stili di vista**) sceglie come si disegnano gli elementi tagliati a partire da una scala (**da 1:**, predefinito 1:200):
+Per un’intera vista, **Taglio a scala piccola** in **Impostazioni vista** (e in ogni stile in **Stili di vista**) sceglie come si disegnano gli elementi tagliati a partire da una scala (**da 1:**, predefinito 1:200):
 
 - **Come il materiale**: non cambia nulla.
 - **Pieno**: ogni elemento è un’unica area in un solo colore.
@@ -109,7 +109,7 @@ Uno standard è un elenco di regole, ciascuna delle quali abbina nomi di materia
 
 ![Gli standard: quello di Lapin e quattro norme](shots/material-standards.webp)
 
-- **Integrati:** *Lapin* (1.2, l’aspetto predefinito, che legge anche i nomi italiani ed evita che asfalto e appoggi in elastomeri denominati in italiano, spagnolo, francese, tedesco, portoghese o polacco vengano disegnati come una membrana o come calcestruzzo; 1.0 è ciò che mantengono i progetti creati prima del 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* e *BS 8888 / BS 1192*. Le norme sono ricavate da Lapin dai loro principi generali e contrassegnate come **Indicative**: controllale rispetto alla norma che i tuoi disegni devono rispettare. Uno standard non viene mai scelto automaticamente in base alla tua lingua o al tuo paese.
+- **Integrati:** *Lapin* (1.2, l’aspetto predefinito, che legge anche i nomi italiani ed evita che asfalto e appoggi in elastomeri denominati in italiano, spagnolo, francese, tedesco, portoghese o polacco vengano disegnati come una membrana o come calcestruzzo; 1.0 è ciò che mantengono i progetti creati prima del 18.11.2026), *ISO 128-50*, *DIN 1356*, *România (SR ISO 128-50)* e *BS 8888 / BS 1192*. Le norme sono ricavate da Lapin dai loro principi generali e contrassegnate come **Indicativo**: controllale rispetto alla norma che i tuoi disegni devono rispettare. Uno standard non viene mai scelto automaticamente in base alla tua lingua o al tuo paese.
 - **Scegli a un nuovo progetto:** **Standard dei materiali** nella schermata iniziale e in **Preferenze → Lingua e nuovi progetti → Nuovi progetti** per ogni nuovo progetto. Un progetto creato prima disegna come faceva.
 
 ![Scelta dello standard nella schermata iniziale](shots/material-standard-start.webp)
@@ -129,7 +129,7 @@ Uno standard è un elenco di regole, ciascuna delle quali abbina nomi di materia
 ![Salvataggio della grafica del progetto come standard](shots/material-standard-from-project.webp)
 
 - **Esporta** e **Importa…** trasferiscono uno standard come file; il file **.lapinstandards** lo porta con gli altri standard dello studio.
-- **Dallo store**: cerca nel catalogo per paese e norma; **Anteprima** disegna la sua tavola di riferimento, **Installa** lo conserva su questo computer, **Aggiorna** prende una versione più recente (il progetto non cambia finché non lo usi), **Usalo** lo porta nel progetto e apre l’anteprima. **Pubblica nello store…** nell’editor di uno standard salva i file e apre la pagina autore.
+- **Dal negozio**: cerca nel catalogo per paese e norma; **Anteprima** disegna la sua tavola di riferimento, **Installa** lo conserva su questo computer, **Aggiorna** prende una versione più recente (il progetto non cambia finché non lo usi), **Usalo** lo porta nel progetto e apre l’anteprima. **Pubblica nello store…** nell’editor di uno standard salva i file e apre la pagina autore.
 
 ![La scheda dello store](shots/material-standard-store.webp)
 
@@ -147,7 +147,7 @@ In **Visibilità / Grafica**, apri una categoria (un muro) per vederne le **sott
 
 ![Le sottocategorie di un muro con la loro grafica](shots/vg-subcategory-graphics.webp)
 
-Nella scheda **Filtri**, un filtro imposta anche **Retino di taglio**, **Campitura di taglio**, **Colore retino**, **Mezzitoni retino**, **Linea di taglio** e, per i prospetti, **Retino di superficie** e **Campitura di superficie**. Il primo filtro nell’elenco che seleziona un elemento assegna ciascun campo.
+Nella scheda **Filtri**, un filtro imposta anche **Retino di taglio**, **Riempimento di taglio**, **Colore retino**, **Mezzitoni del retino**, **Linea di taglio** e, per i prospetti, **Retino di superficie** e **Riempimento di superficie**. Il primo filtro nell’elenco che seleziona un elemento assegna ciascun campo.
 
 ![Un filtro che modifica retino e campitura](shots/vg-filter-hatch.webp)
 

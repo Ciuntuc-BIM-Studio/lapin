@@ -8,7 +8,7 @@ summary: Edytor części tworzy część ze szkiców i brył sterowanych nazwany
 
 ## Czym jest część
 
-**Część** to obiekt Studio z definicją pod spodem: szkicami, utworzonymi z nich bryłami, wykonanymi na nich krokami (zaokrąglenia, skorupy…) oraz **parametrami**, które sterują tym wszystkim. Część wstawia się tyle razy, ile potrzebujesz, a każdy obiekt zachowuje własne wartości parametrów. Revit nazywa to rodziną, a Inventor częścią z iParts; tutaj jest to jedna rzecz, edytowana w **Edytorze części**.
+**Część** to obiekt Studio z definicją pod spodem: szkicami, utworzonymi z nich bryłami, wykonanymi na nich krokami (zaokrąglenia, skorupy…) oraz **parametrami**, które sterują tym wszystkim. Część wstawia się tyle razy, ile potrzebujesz, a każdy obiekt zachowuje własne wartości parametrów. Revit nazywa to rodziną, a Inventor częścią z iParts; tutaj jest to jedna rzecz, edytowana w **Edytor części**.
 
 **Rodziny to części.** Projekt zapisany z rodzinami otwiera się z tymi samymi obiektami jako częściami, o tych samych nazwach, wartościach i identyfikatorach. **Studio → Części…** zarządza nimi (opisuje to strona Rodziny).
 
@@ -30,7 +30,7 @@ Blacha ze szczeliną i otworem, której długość szczeliny jest parametrem.
 
 4. **Zakończ szkic** klawiszem **Esc** (albo **Zakończ szkic** na pasku). Wracasz do edytora.
 
-5. **Wyciągnij.** Naciśnij **Wyciągnij**, wpisz głębokość (`50 mm` albo formułę taką jak `=Slot / 8`) i naciśnij **Dodaj**. Okrąg wewnątrz obrysu staje się **otworem**: pozostaw włączoną opcję **Otwory z obrysów wewnętrznych**. Blacha jest teraz częścią, więc usuń początkowy prostopadłościan (bryłę prowadzącą) przyciskiem **×** w jego wierszu w przeglądarce (część zachowuje co najmniej jedną bryłę).
+5. **Wyciągnij.** Naciśnij **Wyciągnij**, wpisz głębokość (`50 mm` albo formułę taką jak `=Slot / 8`) i naciśnij **Dodaj**. Okrąg wewnątrz obrysu staje się **otworem**: pozostaw włączoną opcję **Otwory z konturów wewnętrznych**. Blacha jest teraz częścią, więc usuń początkowy prostopadłościan (bryłę prowadzącą) przyciskiem **×** w jego wierszu w przeglądarce (część zachowuje co najmniej jedną bryłę).
 
    ![Formularz Wyciągnij: szkic, Nowy, głębokość](shots/parts-editor-extrude.webp)
 
@@ -112,7 +112,7 @@ Przycisk **Utwórz część** na karcie bryły SubD (strona Studio) robi to samo
 
 ## Edytor części
 
-Zaznacz bryłę Studio albo wstawioną część w 3D i zrób jedną z tych rzeczy: naciśnij **Tab**, **kliknij ją dwukrotnie**, albo użyj **Edytor części** w **Studio → Części** czy w jej Właściwościach. **Nowa część** i **Otwórz w Edytorze części** w Bibliotece także go otwierają, bez wybranego obiektu.
+Zaznacz bryłę Studio albo wstawioną część w 3D i zrób jedną z tych rzeczy: naciśnij **Tab**, **kliknij ją dwukrotnie**, albo użyj **Edytor części** w **Studio → Części** czy w jej Właściwościach. **Nowa część** i **Otwórz w edytorze części** w Bibliotece także go otwierają, bez wybranego obiektu.
 
 ![Stół w modelu, zaznaczony](shots/studio-part-model.webp)
 
@@ -120,7 +120,7 @@ Zaznacz bryłę Studio albo wstawioną część w 3D i zrób jedną z tych rzecz
 
 - **Przeglądarka** zajmuje miejsce przeglądarki projektu po lewej (następna sekcja).
 - **Parametry** zajmują miejsce Właściwości po prawej: **Nazwa | Wartość | Formuła**, jak Typy rodziny w Revicie.
-- **Pasek** nad widokiem 3D zawiera nazwę części (zmień ją tam), **Pokaż model**, **Zapisz do biblioteki** i **Zakończ część**, a pod nimi narzędzia.
+- **Pasek** nad widokiem 3D zawiera nazwę części (zmień ją tam), **Pokaż model**, **Zapisz w bibliotece** i **Zakończ część**, a pod nimi narzędzia.
 
 Reszta modelu blednie i nie można jej zaznaczać, ale możesz do niej przyciągać; **Pokaż model** wyłącza ją całkowicie (dla części otwartej z Biblioteki jest domyślnie wyłączone). Każda zmiana jest jednym krokiem cofania. Aby wyjść, naciśnij **Zakończ część**, **Tab** albo **Esc**. Tab nie robi nic specjalnego, gdy fokus ma pole tekstowe, gdy otwarte jest okno dialogowe albo gdy działa narzędzie.
 
@@ -129,9 +129,9 @@ Reszta modelu blednie i nie można jej zaznaczać, ale możesz do niej przyciąg
 | Narzędzie | Co robi |
 |---|---|
 | **Szkic** | Szkic na płaszczyźnie początku układu części, z opcjonalnym odsunięciem (długość lub `=formula`). |
-| **Wyciągnij**, **Obrót**, **Przeciągnięcie**, **Loft** | Bryła ze szkicu: na głębokość (albo w obie strony), wokół osi o kąt, wzdłuż szkicu ścieżki albo przez kilka szkiców. Każde ma opcję **Operacja**: **Nowy**, **Połącz** (połącz z bryłą przed nią albo wybraną przez ciebie), **Wytnij** (odejmij od nich) lub **Część wspólna** (zachowaj tylko to, co z nią wspólne). **Otwory z obrysów wewnętrznych** zamienia każdy zamknięty obrys wewnątrz obrysu bryły w otwór, także narysowany później. Bryła może mieć własny **Materiał**. |
+| **Wyciągnij**, **Obrót**, **Przeciągnięcie**, **Loft** | Bryła ze szkicu: na głębokość (albo w obie strony), wokół osi o kąt, wzdłuż szkicu ścieżki albo przez kilka szkiców. Każde ma opcję **Operacja**: **Nowy**, **Połącz** (połącz z bryłą przed nią albo wybraną przez ciebie), **Wytnij** (odejmij od nich) lub **Część wspólna** (zachowaj tylko to, co z nią wspólne). **Otwory z konturów wewnętrznych** zamienia każdy zamknięty obrys wewnątrz obrysu bryły w otwór, także narysowany później. Bryła może mieć własny **Materiał**. |
 | **Zaokrąglij**, **Fazuj**, **Wypchnij/Wciągnij**, **Skorupa**, **Lustro**, **Szyk** | Narzędzia 3D Studio. W Edytorze części to, co tworzą, jest **krokiem części**, więc każdy obiekt części to ma i podąża to za parametrami. |
-| **Panel ze ściany**, **Panel pionowy**, **Panel poziomy**, **Panel przedni** | Panele tworzone ze ścian bryły prowadzącej: zob. [Panele z bryły prowadzącej](#panele-z-bryły-prowadzącej). |
+| **Płyta z powierzchni**, **Płyta pionowa**, **Płyta pozioma**, **Płyta czołowa** | Panele tworzone ze ścian bryły prowadzącej: zob. [Panele z bryły prowadzącej](#panele-z-bryły-prowadzącej). |
 
 Głębokość, kąt i odsunięcia przyjmują wartość w jednostce projektu albo formułę parametrów.
 
@@ -152,12 +152,12 @@ Głębokość, kąt i odsunięcia przyjmują wartość w jednostce projektu albo
 
 ![Parametry: grupy, wartość, parametr pochodny z formułą](shots/studio-part-params.webp)
 
-Każdy wiersz ma **Nazwę** (etykieta oraz obok niej klucz używany w formułach), **Wartość** i **Formułę**.
+Każdy wiersz ma **Nazwę** (etykieta oraz obok niej klucz używany w formułach), **Wartość** i **Formuła**.
 
 - **Wartość** to własna wartość części, od której zaczyna każdy obiekt. Wpisz liczbę (długość w jednostce projektu albo z jednostką: `1600`, `1.6m`).
 - **Formuła** czyni parametr **pochodnym**: wpisz formułę z innych parametrów (`W / 2`), a wartość wyliczana jest przy każdym zapytaniu i nigdy nie jest zapisywana na stałe. Wyczyść formułę, aby ją usunąć.
 - `Slot = 400` wpisane w wymiarze szkicu tworzy parametr i wiąże z nim wymiar, jak w krokach wyżej.
-- Menu **⋯** wiersza otwiera resztę ustawień: **Egzemplarz** (każdy obiekt może mieć własną wartość) lub typ (wartość części dla wszystkich), **Opublikowany** (pokazywany we Właściwościach obiektu w modelu), **Mierz jako** (niżej), klucz, etykieta, opis, grupa, minimum i maksimum, rodzaj i jednostka, **Przesuń w górę**, **Przesuń w dół** i **Usuń**. Silnik odrzuca **Usuń**, dopóki jakaś formuła lub wymiar nadal używa parametru, i wskazuje gdzie.
+- Menu **⋯** wiersza otwiera resztę ustawień: **Egzemplarz** (każdy obiekt może mieć własną wartość) lub typ (wartość części dla wszystkich), **Opublikowane** (pokazywany we Właściwościach obiektu w modelu), **Mierzony jako** (niżej), klucz, etykieta, opis, grupa, minimum i maksimum, rodzaj i jednostka, **Przesuń w górę**, **Przesuń w dół** i **Usuń**. Silnik odrzuca **Usuń**, dopóki jakaś formuła lub wymiar nadal używa parametru, i wskazuje gdzie.
 - **+ Parametr** dodaje parametr wybranego obok rodzaju: długość, liczba, kąt, tak/nie, tekst lub liczba całkowita. **Klasa IFC** nad wierszami określa, czym część jest w IFC; jej zmiana obejmuje też obiekty już wstawione.
 
 **Wartości jednego obiektu** nie edytuje się tutaj: zaznacz obiekt w modelu i ustaw je we Właściwościach (następna sekcja). Gdy edytowany obiekt ma własną wartość, jego wiersz mówi *tutaj* i podaje wartość, z przyciskiem ×, aby znów podążał za częścią.
@@ -170,7 +170,7 @@ Każdy wiersz ma **Nazwę** (etykieta oraz obok niej klucz używany w formułach
 
 **Flex** (przełącznik na górze Parametrów) pozwala wypróbować wartości bez zmieniania części. Gdy jest włączony, zmiana wartości prosi silnik wyłącznie o **podgląd**: część o tych wartościach rysowana jest jako przerywany **duch** nad częścią w 3D, z jej **objętością** pod tabelą. Wartość, która nie daje poprawnej części (niedodatnia głębokość, błędna formuła), pokazuje powód z silnika zamiast ducha.
 
-**Zachowaj** zapisuje testowane wartości jako nowe wartości domyślne części, w jednym kroku cofania. **Przywróć** o nich zapomina; wyłączenie Flex robi to samo.
+**Zachowaj** zapisuje testowane wartości jako nowe wartości domyślne części, w jednym kroku cofania. **Cofnij** o nich zapomina; wyłączenie Flex robi to samo.
 
 ![Flex: Szerokość zmieniona na 2 m, duch narysowany przerywanie nad stołem, objętość pod tabelą](shots/studio-part-flex.webp)
 
@@ -183,7 +183,7 @@ Po powrocie do modelu Właściwości wstawionej części pokazują **tylko jej o
 
 **Opublikowane parametry** wstawionej części — także pochodne — są polami elementu nazwanymi ich kluczami: kolumna **L** w zestawieniu pól wymienia długość każdej wstawionej części, **N** jej wyliczaną liczbę słupków, kolumna formuły `= L * N` wylicza je razem, reguła filtra *L is greater than 10* wybiera dłuższe, a etykieta lub tekst na żywo wpisuje `{L}` (w jednostce projektu). Wyliczane są przy każdym zapytaniu z części i własnych wartości obiektu, więc zestawienie od razu podąża za zmienioną wartością; nic nie jest zapisywane na elemencie. W oknie wyboru pól znajdują się wśród **Jego parametry**, w zestawie `Lapin_PartParameters` (`Lapin_PartParameters.L` wskazuje konkretny, gdy inne pole ma tę samą nazwę). Nieopublikowany parametr nie jest polem.
 
-Parametr oznaczony w menu swojego wiersza jako **Mierz jako** jest także **ilością** wstawionej części, we własnym zestawie Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` w zestawieniu, grupa ilości w oknie wyboru pól). Pozycje kosztorysu przypisane do części (**Realizacja → Przypisz pozycje…**, część jest typem jak każdy inny) odczytują ją w pierwszej kolejności: część ogrodzenia, której **L** jest oznaczone jako Długość, wyceniona pozycją w metrach, kosztuje 20 m dla ogrodzenia o L = 20 m, a nie według jego objętości; liczba całkowita **N** oznaczona jako Liczba, wyceniona od sztuki, daje N sztuk na wstawioną część. Pozycja według miary, której część nie oznaczyła, odczytuje bryłę części jak dotąd (jej objętość, powierzchnię). Eksport IFC zapisuje oznaczone parametry jako zestaw ilości elementu `Lapin_PartQuantities`, obok jego ilości bazowych.
+Parametr oznaczony w menu swojego wiersza jako **Mierzony jako** jest także **ilością** wstawionej części, we własnym zestawie Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` w zestawieniu, grupa ilości w oknie wyboru pól). Pozycje kosztorysu przypisane do części (**Realizacja → Przypisz pozycje…**, część jest typem jak każdy inny) odczytują ją w pierwszej kolejności: część ogrodzenia, której **L** jest oznaczone jako Długość, wyceniona pozycją w metrach, kosztuje 20 m dla ogrodzenia o L = 20 m, a nie według jego objętości; liczba całkowita **N** oznaczona jako Liczba, wyceniona od sztuki, daje N sztuk na wstawioną część. Pozycja według miary, której część nie oznaczyła, odczytuje bryłę części jak dotąd (jej objętość, powierzchnię). Eksport IFC zapisuje oznaczone parametry jako zestaw ilości elementu `Lapin_PartQuantities`, obok jego ilości bazowych.
 
 
 ## Części w Bibliotece
@@ -193,7 +193,7 @@ Karta **Biblioteka** w przeglądarce (dawniej Katalog) wymienia części pod prz
 ![Części w Bibliotece: części projektu jako karty](shots/parts-library.webp)
 
 - **Nowa część** tworzy część i otwiera ją w Edytorze części.
-- Na karcie: **Wstaw** (także kliknięcie karty) bierze ją do ręki do wstawienia, **Otwórz w Edytorze części** ją edytuje, **Duplikuj** tworzy kopię do zmian, a **Zapisz do biblioteki** zapisuje ją na tym komputerze jako plik `.lapinpart`.
+- Na karcie: **Wstaw** (także kliknięcie karty) bierze ją do ręki do wstawienia, **Otwórz w edytorze części** ją edytuje, **Duplikuj** tworzy kopię do zmian, a **Zapisz w bibliotece** zapisuje ją na tym komputerze jako plik `.lapinpart`.
 - W sekcji **Z bibliotek** zapisane części (oraz te z folderów biura i z rozszerzeń) mają ten sam obrazek i przycisk **Wstaw**: część zostaje dodana do projektu i od razu wzięta do ręki.
 
 Część, której nikt nie wstawił, edytowana jest na **tymczasowym obiekcie**, który znika po zamknięciu edytora; sama część zostaje.
@@ -203,9 +203,9 @@ Część, której nikt nie wstawił, edytowana jest na **tymczasowym obiekcie**,
 Gdy tworzysz meble, bryłami części są jej **płyty**: boki korpusu, dno, wierzch i plecy. Każda płyta ma swoje **usłojenie** i **rodzaj elementu**, a lista formatek je zlicza.
 
 - **Usłojenie**: kierunek biegu słojów drewna na płycie. **Wzdłuż najdłuższego boku** ma domyślnie każda płyta, dopóki nie ustawisz inaczej. **Pionowo** biegnie w górę na płycie stojącej i od przodu do tyłu na leżącej (półka, wierzch); **Poziomo** biegnie w poprzek płyty stojącej i w poprzek szafki na leżącej; **Narysowany kierunek** to trzy liczby we własnych osiach części (x, y, z), rzutowane na lico każdej płyty.
-- **Rodzaj elementu**: określenie tego, czym jest płyta (Bok korpusu, Półka, Plecy, Front drzwi, Front szuflady…). Lapin podpowiada kilka; każde własne określenie zostaje zachowane.
+- **Typ elementu**: określenie tego, czym jest płyta (Bok korpusu, Półka, Plecy, Front drzwi, Front szuflady…). Lapin podpowiada kilka; każde własne określenie zostaje zachowane.
 
-Ustaw je dla jednej płyty w Edytorze części: formularz bryły ma pola **Usłojenie** i **Rodzaj elementu**, więc każdy wstawiony egzemplarz części je dziedziczy. Ustaw je dla wstawionej części (albo dowolnej bryły Studio) w sekcji **Płyta** we Właściwościach: ustawione tam usłojenie obejmuje wszystkie jej płyty i ma pierwszeństwo przed ustawieniem części. Sekcja wymienia też jej płyty tak, jak mierzy je Lapin: długość wzdłuż usłojenia × szerokość × grubość. Płyta z ustawionym usłojeniem pokazuje w 3D teksturę materiału ułożoną wzdłuż niego; płyta bez niego rysowana jest tak jak zawsze.
+Ustaw je dla jednej płyty w Edytorze części: formularz bryły ma pola **Usłojenie** i **Typ elementu**, więc każdy wstawiony egzemplarz części je dziedziczy. Ustaw je dla wstawionej części (albo dowolnej bryły Studio) w sekcji **Płyta** we Właściwościach: ustawione tam usłojenie obejmuje wszystkie jej płyty i ma pierwszeństwo przed ustawieniem części. Sekcja wymienia też jej płyty tak, jak mierzy je Lapin: długość wzdłuż usłojenia × szerokość × grubość. Płyta z ustawionym usłojeniem pokazuje w 3D teksturę materiału ułożoną wzdłuż niego; płyta bez niego rysowana jest tak jak zawsze.
 
 ![Sekcja Płyta korpusu szafki: usłojenie pionowe, rodzaj elementu, pięć zmierzonych płyt](shots/woodworking-board.webp)
 
@@ -239,10 +239,10 @@ Z jej ścian powstają **panele**. Narzędzia paneli znajdują się na końcu pa
 
 | Narzędzie | Co klikasz, a potem co ustawiasz |
 |---|---|
-| **Panel ze ściany** | Dowolną ścianę bryły prowadzącej. Podgląd panelu pojawia się na niej jako przerywany obrys; przeciągnij lub wpisz **grubość**: dodatnia idzie do środka, ujemna wystaje na zewnątrz ściany. Przycisk **Wyśrodkowany** na pasku centruje go na ścianie. |
-| **Panel pionowy** | Lewą lub prawą ścianę bryły prowadzącej. Płaszczyzna przesuwa się od niej do środka podczas przeciągania; wpisz **przesunięcie** (`300`) i naciśnij Enter: w tym miejscu staje przegroda. |
-| **Panel poziomy** | Jej dolną lub górną ścianę: półka, przesunięcie w górę lub w dół od niej. |
-| **Panel przedni** | Jej przednią lub tylną ścianę: cofnięte plecy albo front. |
+| **Płyta z powierzchni** | Dowolną ścianę bryły prowadzącej. Podgląd panelu pojawia się na niej jako przerywany obrys; przeciągnij lub wpisz **grubość**: dodatnia idzie do środka, ujemna wystaje na zewnątrz ściany. Przycisk **Wyśrodkowana** na pasku centruje go na ścianie. |
+| **Płyta pionowa** | Lewą lub prawą ścianę bryły prowadzącej. Płaszczyzna przesuwa się od niej do środka podczas przeciągania; wpisz **przesunięcie** (`300`) i naciśnij Enter: w tym miejscu staje przegroda. |
+| **Płyta pozioma** | Jej dolną lub górną ścianę: półka, przesunięcie w górę lub w dół od niej. |
+| **Płyta czołowa** | Jej przednią lub tylną ścianę: cofnięte plecy albo front. |
 
 Klikasz przez niebieski obrys: Lapin znajduje pod kursorem ścianę bryły prowadzącej, nawet za utworzonymi już panelami. Panele pionowe, poziome i przednie mają 18 mm grubości albo tyle, ile wynosi parametr **T** (lub **Thickness**) części, jeśli taki ma.
 
@@ -254,10 +254,10 @@ Zmień panel ołówkiem w jego wierszu w przeglądarce:
 
 - **Grubość** oraz to, jak **Stoi**: wewnątrz ściany, wyśrodkowany na niej czy na zewnątrz (drzwi).
 - **Przesunięcie**: jak daleko od swojej ściany stoi (`10 mm` dla cofniętych pleców; ujemne wychodzi na zewnątrz).
-- **Zatrzymuje się na**: panele, do których dochodzi na styk. Aby odwrócić połączenie, odznacz tutaj bok i zaznacz ten panel w formularzu boku. Pod dowolnym kątem koniec leży na ścianie drugiego panelu na całej grubości, a panel przechodzący dalej zamyka narożnik — także w narożniku ukośnym lub wewnętrznym (wklęsłym).
-- **Na ukos z**: panele, z którymi schodzi się na ukos: oba są cięte płaszczyzną w połowie między nimi, pod dowolnym kątem i przy różnych grubościach. Zaznaczenie ustawia ucios na obu panelach naraz (jeden krok cofania) i zdejmuje ich połączenie na styk.
-- **Krawędzie cofnięte**: lewa, prawa, przednia, tylna, dolna, górna — każda jako długość lub `=formula` (półka cofnięta o `20 mm` od przodu).
-- **Aktywny**: wyłączony pomija panel w części, zestawieniach i IFC; **Tworzony gdy** przyjmuje formułę z parametrów (`HasShelf`), więc jedna część może być szafką albo skrzynką szuflady.
+- **Kończy się na**: panele, do których dochodzi na styk. Aby odwrócić połączenie, odznacz tutaj bok i zaznacz ten panel w formularzu boku. Pod dowolnym kątem koniec leży na ścianie drugiego panelu na całej grubości, a panel przechodzący dalej zamyka narożnik — także w narożniku ukośnym lub wewnętrznym (wklęsłym).
+- **Na ucios z**: panele, z którymi schodzi się na ukos: oba są cięte płaszczyzną w połowie między nimi, pod dowolnym kątem i przy różnych grubościach. Zaznaczenie ustawia ucios na obu panelach naraz (jeden krok cofania) i zdejmuje ich połączenie na styk.
+- **Cofnięte krawędzie**: lewa, prawa, przednia, tylna, dolna, górna — każda jako długość lub `=formula` (półka cofnięta o `20 mm` od przodu).
+- **Aktywny**: wyłączony pomija panel w części, zestawieniach i IFC; **Tworzona, gdy** przyjmuje formułę z parametrów (`HasShelf`), więc jedna część może być szafką albo skrzynką szuflady.
 - **Usłojenie wzdłuż**: krawędź panelu, wzdłuż której biegnie jego usłojenie (lewa, prawa, przednia, tylna, dolna lub górna krawędź). Pozostaje na tej krawędzi, gdy zmieniają się wymiary części, tekstura drewna podąża za nią, a lista formatek mierzy wzdłuż niej długość panelu. W kolumnie **Usłojenie** listy formatek panel ma opis *Wzdłuż dolnej krawędzi* (lub wybranej przez ciebie krawędzi). Puste: usłojenie ustawione jak na dowolnej płycie (Obróć usłojenie, sekcja **Płyta**).
 - **Materiał** i nazwa. Rodzaj elementu ustawia się tak jak na każdej płycie.
 
@@ -270,7 +270,7 @@ Każda liczba może być formułą, a każdy panel jest wyliczany na nowo z bry�
 ## Powiąż część: własne szkice części
 
 
-Część, której bryły zapisane są jako narożniki (`[W, D]`, `[W - L, L]`…), można zamienić w część z **jej własnymi szkicami**. W przeglądarce naciśnij **Powiąż część** pod Bryłami. Obrys każdej bryły staje się szkicem na swojej płaszczyźnie, a każdy narożnik jest utrzymywany poziomymi i pionowymi wymiarami przenoszącymi te same formuły, dzięki czemu część zachowuje dokładnie ten sam kształt i objętość co dotąd. Przeglądarka wymienia wtedy te szkice wraz z liczbą stopni swobody każdego z nich, a przycisk znika. Jest to jeden krok cofania.
+Część, której bryły zapisane są jako narożniki (`[W, D]`, `[W - L, L]`…), można zamienić w część z **jej własnymi szkicami**. W przeglądarce naciśnij **Zwiąż część więzami** pod Bryłami. Obrys każdej bryły staje się szkicem na swojej płaszczyźnie, a każdy narożnik jest utrzymywany poziomymi i pionowymi wymiarami przenoszącymi te same formuły, dzięki czemu część zachowuje dokładnie ten sam kształt i objętość co dotąd. Przeglądarka wymienia wtedy te szkice wraz z liczbą stopni swobody każdego z nich, a przycisk znika. Jest to jeden krok cofania.
 
 ![Przeglądarka po Powiąż część: szkice części, każdy w pełni powiązany](shots/studio-part-constrained.webp)
 
@@ -306,7 +306,7 @@ Część może zawierać **natywne elementy**: ściany, płyty, meble, urządzen
 
 **Edycja.** Otwórz Edytor części (**Tab**), a elementy można tam wskazywać i edytować dowolnym poleceniem: zmień grubość ściany, przesuń ją, nadaj jej typ. Zmiana zostaje zapisana z powrotem w części i dociera do każdej wstawionej części. Poza edytorem kliknięcie elementu części zaznacza część; jej Właściwości podają, która część go zawiera, wraz z przyciskiem **Edytor części**.
 
-**Elementy w przeglądarce.** Przeglądarka ma sekcję **Elementy** wymieniającą każdy element z jego klasą. **Zaznacz** wybiera go, a **Uwolnij** odłącza go: zostaje w tym obiekcie jako zwykły element i znika z pozostałych obiektów.
+**Elementy w przeglądarce.** Przeglądarka ma sekcję **Elementy** wymieniającą każdy element z jego klasą. **Zaznacz** wybiera go, a **Puść** odłącza go: zostaje w tym obiekcie jako zwykły element i znika z pozostałych obiektów.
 
 **Sterowanie.** Atrybut elementu może podążać za formułą z parametrów części: wybierz atrybut (na przykład `length` lub `height` ściany), wpisz formułę (`W`, `H / 2`) i naciśnij **Ustaw**; przycisk kosza je wyłącza. Przy `length = W` ściana jest tak długa, jak szeroka jest ławka, w każdym obiekcie, niezależnie od jego szerokości. Sterowana wartość podąża za swoją formułą.
 
@@ -323,7 +323,7 @@ Część może zawierać **natywne elementy**: ściany, płyty, meble, urządzen
 Nie musisz zaczynać w Edytorze części. Modeluj na miejscu, bryłami, szkicami i elementami, a potem **zapisz to, co powstało, jako część**: wspornik narysowany jako płyta, słup i otwór staje się jedną wstawioną częścią, którą można wstawić ponownie, zmieniać jej parametrami i ująć w zestawieniu.
 
 1. Zaznacz to, z czego składa się część: bryły Studio (razem z żywymi operacjami logicznymi, które je tną), zamknięte rysunki i natywne elementy.
-2. Naciśnij **Studio → Części → Zapisz jako część**, wybierz **Zapisz jako część…** w menu prawego przycisku albo wpisz **SAVEPART** (z Rhino **Block**).
+2. Naciśnij **Studio → Części → Zapisz jako część**, wybierz **Zapisz jako część…** w menu prawego przycisku albo wpisz **SAVEPART** (z Rhino **Blok**).
 3. Lapin pyta o **początek** części: kliknij punkt albo naciśnij <kbd>Enter</kbd>, aby wziąć najniższy narożnik zaznaczenia, na poziomie jego kondygnacji. Osie części są osiami modelu.
 4. Okno **Zapisz jako część** pyta o **nazwę** i **klasę IFC** (pierwszej bryły) oraz wymienia wszystko, co zaznaczono, wraz z tym, czym się to staje. **Zachowaj oryginały** zostawia je tam, gdzie są, i umieszcza część nad nimi. Naciśnij **Zapisz jako część**.
 

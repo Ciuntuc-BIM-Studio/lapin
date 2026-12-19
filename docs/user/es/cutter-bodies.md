@@ -63,9 +63,9 @@ Añada tantas baldas como quiera: cada una taladra sus propios orificios. Para p
 
 ## La sección Cortador en Propiedades
 
-Todo sólido de Studio y toda pieza colocada tiene una sección **Cortador**:
+Todo sólido de Studio y toda pieza colocada tiene una sección **Cuerpo de corte**:
 
-- **Convertir en cortador** / **Corta su conjunto**: el objeto entero pasa a ser cortador o deja de serlo. Una pieza cuyos cuerpos son cortadores indica *Los cuerpos cortadores de su pieza cortan su conjunto*.
+- **Convertir en cuerpo de corte** / **Corta su conjunto**: el objeto entero pasa a ser cortador o deja de serlo. Una pieza cuyos cuerpos son cortadores indica *Los cuerpos cortadores de su pieza cortan su conjunto*.
 - **Conjunto**: el grupo en el que corta y cuántas piezas tiene el grupo.
 - **Corta**: lo que corta ahora. **Cortado por**: en una pieza cortada, sus cortadores, cada uno con un botón para seleccionarlo.
 - **Solo**: las piezas del conjunto que puede cortar. Sin nada marcado, corta todo lo que alcanza.
@@ -79,7 +79,7 @@ En el **Editor de piezas**, cualquier cuerpo puede ser un cortador. Elija **Oper
 
 Para hacer que un inserto siga a su casco, abra el menú **⋯** de un parámetro y active **Sigue al conjunto**. Dele al parámetro la misma clave que la del parámetro del casco (W, D, H, T). Cuando la pieza colocada está dentro de un grupo, toma ese valor de la primera pieza colocada del grupo que no sigue a nada. Un valor que usted escriba directamente en la pieza colocada prevalece.
 
-Los sólidos ordinarios de Studio también sirven. Dibuje un cilindro, agrúpelo con los tableros que debe taladrar y marque **Convertir en cortador**.
+Los sólidos ordinarios de Studio también sirven. Dibuje un cilindro, agrúpelo con los tableros que debe taladrar y marque **Convertir en cuerpo de corte**.
 
 ## En IFC
 

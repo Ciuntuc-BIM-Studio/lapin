@@ -30,7 +30,7 @@ Uma chapa com um rasgo e um furo, cujo comprimento do rasgo é um parâmetro.
 
 4. **Concluir o esboço** com **Esc** (ou **Concluir esboço** na sua barra). Você está de volta ao editor.
 
-5. **Extrudar.** Pressione **Extrudar**, digite uma profundidade (`50 mm`, ou uma fórmula como `=Slot / 8`) e pressione **Adicionar**. O círculo dentro do contorno torna-se um **furo**: deixe **Furos a partir de contornos internos** ativado. A chapa é a peça agora, portanto remova a caixa inicial (o corpo guia) com o **×** na linha dela no navegador (uma peça mantém pelo menos um corpo).
+5. **Extrudar.** Pressione **Extrudar**, digite uma profundidade (`50 mm`, ou uma fórmula como `=Slot / 8`) e pressione **Adicionar**. O círculo dentro do contorno torna-se um **furo**: deixe **Furos dos contornos internos** ativado. A chapa é a peça agora, portanto remova a caixa inicial (o corpo guia) com o **×** na linha dela no navegador (uma peça mantém pelo menos um corpo).
 
    ![O formulário de Extrusão: o esboço, Novo, a profundidade](shots/parts-editor-extrude.webp)
 
@@ -44,7 +44,7 @@ Uma chapa com um rasgo e um furo, cujo comprimento do rasgo é um parâmetro.
 
    ![Parâmetros: Slot, e um parâmetro calculado a partir dele](shots/studio-part-params-formula.webp)
 
-8. **Concluir.** Pressione **Concluir peça** (ou Tab, ou Esc). A peça está na Biblioteca, pronta para ser colocada.
+8. **Concluir.** Pressione **Terminar peça** (ou Tab, ou Esc). A peça está na Biblioteca, pronta para ser colocada.
 
 ## Formas especiais
 
@@ -112,7 +112,7 @@ O botão **Criar uma peça** no cartão de um sólido SubD (página Studio) faz 
 
 ## O Editor de peças
 
-Selecione um sólido do Studio ou uma peça colocada em 3D e faça uma destas ações: pressione **Tab**, dê um **clique duplo** nele, ou use **Editor de peças** em **Studio → Partes** ou nas suas Propriedades. **Nova peça** e **Abrir no Editor de peças** na Biblioteca também o abrem, sem nenhum objeto escolhido.
+Selecione um sólido do Studio ou uma peça colocada em 3D e faça uma destas ações: pressione **Tab**, dê um **clique duplo** nele, ou use **Editor de peças** em **Studio → Partes** ou nas suas Propriedades. **Nova peça** e **Abrir no editor de peças** na Biblioteca também o abrem, sem nenhum objeto escolhido.
 
 ![Uma mesa no modelo, selecionada](shots/studio-part-model.webp)
 
@@ -120,18 +120,18 @@ Selecione um sólido do Studio ou uma peça colocada em 3D e faça uma destas a�
 
 - O **navegador** assume o lugar do navegador de projeto à esquerda (próxima seção).
 - **Parâmetros** assumem o lugar das propriedades à direita: **Nome | Valor | Fórmula**, como os Tipos de Família do Revit.
-- A **barra** sobre a vista 3D traz o nome da peça (renomeie-a ali), **Mostrar modelo**, **Salvar na biblioteca** e **Concluir peça** e, abaixo deles, as ferramentas.
+- A **barra** sobre a vista 3D traz o nome da peça (renomeie-a ali), **Mostrar modelo**, **Salvar na biblioteca** e **Terminar peça** e, abaixo deles, as ferramentas.
 
-O restante do modelo esmaece e não pode ser selecionado, mas você pode fazer snap nele; **Mostrar modelo** o desliga por completo (começa desligado para uma peça aberta a partir da Biblioteca). Cada alteração é um único passo de desfazer. Para sair, pressione **Concluir peça**, **Tab** ou **Esc**. Tab não faz nada de especial enquanto um campo de texto tem o foco, enquanto uma caixa de diálogo está aberta ou enquanto uma ferramenta está em execução.
+O restante do modelo esmaece e não pode ser selecionado, mas você pode fazer snap nele; **Mostrar modelo** o desliga por completo (começa desligado para uma peça aberta a partir da Biblioteca). Cada alteração é um único passo de desfazer. Para sair, pressione **Terminar peça**, **Tab** ou **Esc**. Tab não faz nada de especial enquanto um campo de texto tem o foco, enquanto uma caixa de diálogo está aberta ou enquanto uma ferramenta está em execução.
 
 ### As ferramentas
 
 | Ferramenta | O que faz |
 |---|---|
 | **Esboço** | Um esboço em um plano da origem da peça, com um deslocamento opcional (um comprimento ou `=formula`). |
-| **Extrudar**, **Revolucionar**, **Varredura**, **Loft** | Um corpo a partir de um esboço: ao longo de uma profundidade (ou nos dois sentidos), em torno de um eixo por um ângulo, ao longo de um esboço de caminho ou através de vários esboços. Cada um tem **Operação**: **Novo**, **Unir** (juntá-lo ao corpo anterior, ou ao que você escolher), **Cortar** (subtraí-lo deles) ou **Interseccionar** (manter apenas o que compartilha com ele). **Furos a partir de contornos internos** transforma todo contorno fechado dentro do contorno do corpo em um furo, mesmo um desenhado depois. Um corpo pode ter o seu próprio **Material**. |
+| **Extrudar**, **Revolucionar**, **Varredura**, **Loft** | Um corpo a partir de um esboço: ao longo de uma profundidade (ou nos dois sentidos), em torno de um eixo por um ângulo, ao longo de um esboço de caminho ou através de vários esboços. Cada um tem **Operação**: **Novo**, **Unir** (juntá-lo ao corpo anterior, ou ao que você escolher), **Cortar** (subtraí-lo deles) ou **Interseccionar** (manter apenas o que compartilha com ele). **Furos dos contornos internos** transforma todo contorno fechado dentro do contorno do corpo em um furo, mesmo um desenhado depois. Um corpo pode ter o seu próprio **Material**. |
 | **Concordância**, **Chanfro**, **Empurrar/Puxar**, **Casca**, **Espelhar**, **Matriz** | As ferramentas 3D do Studio. No Editor de peças o que elas fazem é uma **etapa da peça**, portanto cada objeto da peça a tem e ela acompanha os parâmetros. |
-| **Painel da face**, **Painel vertical**, **Painel horizontal**, **Painel frontal** | Painéis feitos a partir das faces do corpo guia: veja [Painéis a partir de um corpo guia](#painéis-a-partir-de-um-corpo-guia). |
+| **Painel a partir de uma face**, **Painel vertical**, **Painel horizontal**, **Painel frontal** | Painéis feitos a partir das faces do corpo guia: veja [Painéis a partir de um corpo guia](#painéis-a-partir-de-um-corpo-guia). |
 
 Profundidade, ângulo e deslocamentos aceitam um valor na unidade do projeto ou uma fórmula dos parâmetros.
 
@@ -157,7 +157,7 @@ Cada linha tem um **Nome** (o rótulo e, ao lado, a chave usada nas fórmulas), 
 - **Valor** é o valor próprio da peça, do qual todo objeto parte. Digite um número (um comprimento na unidade do projeto, ou com uma unidade: `1600`, `1.6m`).
 - **Fórmula** torna o parâmetro **derivado**: digite uma fórmula dos outros parâmetros (`W / 2`) e o valor é calculado toda vez que é pedido, nunca armazenado. Esvazie a fórmula para removê-la.
 - `Slot = 400` digitado na cota de um esboço cria o parâmetro e vincula a cota a ele, como nos passos acima.
-- O menu **⋯** de uma linha abre o restante: **Instância** (cada objeto pode ter o seu próprio valor) ou tipo (o valor da peça para todos), **Publicado** (exibido nas Propriedades do objeto no modelo), **Medir como** (abaixo), a chave, o rótulo, a descrição, o grupo, mínimo e máximo, tipo e unidade, **Mover para cima**, **Mover para baixo** e **Excluir**. O motor recusa **Excluir** enquanto uma fórmula ou uma cota ainda usar o parâmetro, e indica onde.
+- O menu **⋯** de uma linha abre o restante: **Instância** (cada objeto pode ter o seu próprio valor) ou tipo (o valor da peça para todos), **Publicadas** (exibido nas Propriedades do objeto no modelo), **Medido como** (abaixo), a chave, o rótulo, a descrição, o grupo, mínimo e máximo, tipo e unidade, **Mover para cima**, **Mover para baixo** e **Excluir**. O motor recusa **Excluir** enquanto uma fórmula ou uma cota ainda usar o parâmetro, e indica onde.
 - **+ Parâmetro** adiciona um do tipo ao lado: comprimento, número, ângulo, sim/não, texto ou número inteiro. A **classe IFC** acima das linhas é o que a peça é no IFC; alterá-la alcança os objetos já colocados.
 
 **Os valores de um objeto** não são editados aqui: selecione o objeto no modelo e defina-os em Propriedades (próxima seção). Quando o objeto que está sendo editado tem um valor próprio, a linha dele diz *aqui* e o valor, com um × para deixá-lo acompanhar a peça novamente.
@@ -170,7 +170,7 @@ Um **tamanho** é um conjunto nomeado de valores (os tipos de família do Revit,
 
 **Flex** (a chave no topo de Parâmetros) permite testar valores sem alterar a peça. Enquanto está ligada, alterar um valor apenas pede ao motor uma **pré-visualização**: a peça com aqueles valores é desenhada como um **fantasma** tracejado sobre a peça em 3D, com o seu **volume** abaixo da tabela. Um valor que não gera uma peça (uma profundidade não positiva, uma fórmula que falha) mostra o motivo do motor em vez de um fantasma.
 
-**Manter** torna os valores testados os novos padrões da peça, em um único passo de desfazer. **Voltar** os descarta; desligar Flex faz o mesmo.
+**Manter** torna os valores testados os novos padrões da peça, em um único passo de desfazer. **Desfazer** os descarta; desligar Flex faz o mesmo.
 
 ![Flex: Largura alterada para 2 m, o fantasma desenhado tracejado sobre a mesa, o volume abaixo da tabela](shots/studio-part-flex.webp)
 
@@ -183,7 +183,7 @@ De volta ao modelo, as Propriedades de uma peça colocada mostram **apenas os se
 
 Os **parâmetros publicados** de uma peça colocada, inclusive os derivados, são campos do elemento, nomeados pelas suas chaves: uma coluna **L** de uma tabela de campos lista o comprimento de cada peça colocada, **N** a sua contagem derivada de montantes, uma coluna de fórmula `= L * N` os calcula, uma regra de filtro *L é maior que 10* pega os maiores, e um identificador ou texto ao vivo escreve `{L}` (na unidade do projeto). Eles são calculados toda vez que são pedidos a partir da peça e dos valores próprios do objeto, portanto uma tabela acompanha imediatamente qualquer valor que você alterar; nada é armazenado no elemento. No seletor de campos eles ficam em **Os seus parâmetros**, no conjunto `Lapin_PartParameters` (`Lapin_PartParameters.L` identifica um quando outro campo tem o mesmo nome). Um parâmetro não publicado não é um campo.
 
-Um parâmetro marcado com **Medir como** no menu da sua linha também é um **quantitativo** da peça colocada, no conjunto próprio do Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` em uma tabela, o grupo de quantitativos no seletor de campos). Os artigos do orçamento na peça (**Execução → Mapear artigos…**, a peça é um tipo como qualquer outro) leem esse campo primeiro: uma peça de cerca cujo **L** esteja marcado como Comprimento, precificada por um artigo em metros, custa 20 m para uma cerca de L = 20 m, não pelo seu volume; um número inteiro **N** marcado como Contagem, precificado por unidade, dá N unidades por peça colocada. Um artigo por uma medida que a peça não marcou lê o corpo da peça como antes (o seu volume, a sua superfície). A exportação IFC grava os parâmetros marcados como o conjunto de quantidades `Lapin_PartQuantities` do elemento, ao lado das suas quantidades base.
+Um parâmetro marcado com **Medido como** no menu da sua linha também é um **quantitativo** da peça colocada, no conjunto próprio do Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` em uma tabela, o grupo de quantitativos no seletor de campos). Os artigos do orçamento na peça (**Execução → Mapear artigos…**, a peça é um tipo como qualquer outro) leem esse campo primeiro: uma peça de cerca cujo **L** esteja marcado como Comprimento, precificada por um artigo em metros, custa 20 m para uma cerca de L = 20 m, não pelo seu volume; um número inteiro **N** marcado como Contagem, precificado por unidade, dá N unidades por peça colocada. Um artigo por uma medida que a peça não marcou lê o corpo da peça como antes (o seu volume, a sua superfície). A exportação IFC grava os parâmetros marcados como o conjunto de quantidades `Lapin_PartQuantities` do elemento, ao lado das suas quantidades base.
 
 
 ## As peças da Biblioteca
@@ -193,7 +193,7 @@ A guia **Biblioteca** do navegador (antes chamada Catálogo) lista as peças sob
 ![As peças da Biblioteca: as peças do projeto como cartões](shots/parts-library.webp)
 
 - **Nova peça** cria uma e a abre no Editor de peças.
-- Em um cartão: **Colocar** (também um clique no cartão) a coloca na mão para posicionar, **Abrir no Editor de peças** a edita, **Duplicar** cria uma cópia para alterar, e **Salvar na biblioteca** a guarda neste computador como um arquivo `.lapinpart`.
+- Em um cartão: **Colocar** (também um clique no cartão) a coloca na mão para posicionar, **Abrir no editor de peças** a edita, **Duplicar** cria uma cópia para alterar, e **Salvar na biblioteca** a guarda neste computador como um arquivo `.lapinpart`.
 - Em **Das bibliotecas**, as peças guardadas (e as das pastas do escritório e de extensões) têm a mesma imagem e um botão **Colocar**: a peça é adicionada ao projeto e colocada na mão imediatamente.
 
 Uma peça que ninguém colocou é editada em um **objeto temporário**, que desaparece quando o editor fecha; a peça permanece.
@@ -202,7 +202,7 @@ Uma peça que ninguém colocou é editada em um **objeto temporário**, que desa
 
 Os corpos de uma peça são as suas **chapas** (tábuas/painéis) quando você faz mobiliário: os lados, o fundo, o topo e o fundo traseiro de um módulo. Cada chapa tem um **veio** e um **tipo de peça**, e a lista de peças os conta.
 
-- **Veio**: em que direção corre o veio da madeira na chapa. **Ao longo do lado maior** é o que toda chapa tem até você definir outra coisa. **Vertical** corre para cima em uma chapa em pé e de frente para trás em uma deitada (uma prateleira, um tampo); **Horizontal** corre através de uma chapa em pé e através do armário em uma deitada; uma **Direção desenhada** são três números nos próprios eixos da peça (x, y, z), aplicados sobre a face de cada chapa.
+- **Veio**: em que direção corre o veio da madeira na chapa. **Ao longo do lado mais longo** é o que toda chapa tem até você definir outra coisa. **Vertical** corre para cima em uma chapa em pé e de frente para trás em uma deitada (uma prateleira, um tampo); **Horizontal** corre através de uma chapa em pé e através do armário em uma deitada; uma **Direção desenhada** são três números nos próprios eixos da peça (x, y, z), aplicados sobre a face de cada chapa.
 - **Tipo de peça**: uma palavra para o que a chapa é (Lateral do módulo, Prateleira, Fundo, Porta, Frente de gaveta…). O Lapin sugere algumas; qualquer palavra sua é mantida.
 
 Defina-os para uma chapa no Editor de peças: o formulário do corpo tem **Veio** e **Tipo de peça**, de modo que toda cópia colocada da peça os recebe. Defina-os para uma peça colocada (ou qualquer sólido do Studio) na sua seção **Chapa** em Propriedades: o veio ali vale para todas as suas chapas e prevalece sobre o da peça. A seção também lista as suas chapas conforme o Lapin as mede, comprimento ao longo do veio × largura × espessura. Uma chapa com um veio definido mostra a textura do seu material aplicada ao longo dele em 3D; uma chapa sem veio é desenhada como sempre foi.
@@ -214,7 +214,7 @@ Defina-os para uma chapa no Editor de peças: o formulário do corpo tem **Veio*
 **Studio → Partes → Girar veio** (também **Interiores → Chapas → Girar veio**, ou digite **GRAIN** na linha de comando) gira o veio de uma chapa em 90° com um clique:
 
 1. Inicie a ferramenta e passe sobre uma chapa na vista 3D. A face dela se ilumina com uma seta ao longo do veio atual e, ao lado do cursor, o que um clique faz com ela (*Lado esquerdo: Lado maior → Horizontal*).
-2. Clique. O veio gira um quarto de volta: **Vertical** vira **Horizontal** e vice-versa; **Ao longo do lado maior** vira a direção perpendicular a ele; uma direção desenhada gira 90° sobre a face da chapa. A textura em 3D acompanha na hora, e a lista de peças mede o novo comprimento e a nova largura da chapa na próxima vez em que for exibida.
+2. Clique. O veio gira um quarto de volta: **Vertical** vira **Horizontal** e vice-versa; **Ao longo do lado mais longo** vira a direção perpendicular a ele; uma direção desenhada gira 90° sobre a face da chapa. A textura em 3D acompanha na hora, e a lista de peças mede o novo comprimento e a nova largura da chapa na próxima vez em que for exibida.
 3. Clique em mais chapas, ou na mesma novamente. Cada clique é um único passo de desfazer. **Esc** sai da ferramenta.
 
 Em uma peça colocada com várias chapas (um módulo, um conjunto), apenas a chapa em que você clicar gira: as outras mantêm o seu veio. Para girar muitas chapas de uma vez, selecione-as primeiro e clique em uma delas, ou selecione-as e digite **GRAIN**: toda chapa de toda peça selecionada gira. Escolher um veio na seção **Chapa** o define novamente para a peça inteira e substitui as rotações feitas chapa a chapa.
@@ -231,7 +231,7 @@ Para enviar as chapas para um programa CNC, exporte-as como STEP por propriedade
 
 ## Painéis a partir de um corpo guia
 
-Mobiliário é mais rápido de construir em torno de um volume do que chapa por chapa. Um **corpo guia** é esse volume: uma referência em torno da qual a peça é construída, nunca um corpo da própria peça. Ele não tem material, volume, quantitativos, IFC nem lugar na lista de peças; é desenhado como um contorno azul (azul também enquanto a peça estiver selecionada), com um **triângulo na sua face frontal apontando para cima** para que você sempre veja qual lado é a frente (o −Y da peça) e qual lado é para cima. A caixa de uma nova peça é o seu corpo guia; para tornar qualquer corpo um corpo guia, ou para tornar a caixa um sólido novamente, altere a sua **Operação** para **Corpo guia (referência)** ou de volta para **Novo**.
+Mobiliário é mais rápido de construir em torno de um volume do que chapa por chapa. Um **corpo guia** é esse volume: uma referência em torno da qual a peça é construída, nunca um corpo da própria peça. Ele não tem material, volume, quantitativos, IFC nem lugar na lista de peças; é desenhado como um contorno azul (azul também enquanto a peça estiver selecionada), com um **triângulo na sua face frontal apontando para cima** para que você sempre veja qual lado é a frente (o −Y da peça) e qual lado é para cima. A caixa de uma nova peça é o seu corpo guia; para tornar qualquer corpo um corpo guia, ou para tornar a caixa um sólido novamente, altere a sua **Operação** para **Corpo diretor (referência)** ou de volta para **Novo**.
 
 ![Uma nova peça de módulo no Editor de peças: a sua caixa guia em azul, o triângulo na sua frente](shots/studio-panels-driving.webp)
 
@@ -239,7 +239,7 @@ As suas faces são de onde vêm os **painéis**. As ferramentas de painel ficam 
 
 | Ferramenta | No que você clica e depois o que define |
 |---|---|
-| **Painel da face** | Qualquer face do corpo guia. O painel é pré-visualizado como um contorno tracejado sobre ela; arraste ou digite a sua **espessura**: positivo vai para dentro, negativo fica fora da face. O seletor **Centrado** no selo o centraliza na face. |
+| **Painel a partir de uma face** | Qualquer face do corpo guia. O painel é pré-visualizado como um contorno tracejado sobre ela; arraste ou digite a sua **espessura**: positivo vai para dentro, negativo fica fora da face. O seletor **Centrado** no selo o centraliza na face. |
 | **Painel vertical** | A face esquerda ou direita do corpo guia. O plano se move para dentro a partir dela conforme você arrasta; digite o **deslocamento** (`300`) e pressione Enter: uma divisória fica ali. |
 | **Painel horizontal** | A face inferior ou superior: uma prateleira, com o deslocamento para cima ou para baixo a partir dela. |
 | **Painel frontal** | A face frontal ou traseira: um fundo ou uma frente recuada. |
@@ -254,11 +254,11 @@ Altere um painel com o lápis na linha dele no navegador:
 
 - **Espessura**, e como ele **Fica**: dentro da face, centrado nela ou fora dela (uma porta).
 - **Deslocamento**: o quanto fica recuado a partir da sua face (`10 mm` para um fundo recuado; negativo vai para fora).
-- **Para em**: os painéis nos quais ele encosta de topo. Para inverter uma junta, desmarque a lateral aqui e marque este painel no formulário da lateral. Em qualquer ângulo, a extremidade apoia-se na face do outro painel em toda a espessura, e o painel que passa direto fecha o canto, também em um canto inclinado ou interno (côncavo).
-- **Meia-esquadria com**: os painéis com que se encontra em meia-esquadria: ambos são cortados no plano a meio caminho entre eles, em qualquer ângulo e com espessuras diferentes. Marcar isso define a meia-esquadria em ambos os painéis de uma só vez (um único passo de desfazer) e remove a junta de topo deles.
-- **Bordas recuadas**: esquerda, direita, frente, trás, baixo, cima, cada uma sendo um comprimento ou `=formula` (uma prateleira recuada `20 mm` da frente).
+- **Encosta em**: os painéis nos quais ele encosta de topo. Para inverter uma junta, desmarque a lateral aqui e marque este painel no formulário da lateral. Em qualquer ângulo, a extremidade apoia-se na face do outro painel em toda a espessura, e o painel que passa direto fecha o canto, também em um canto inclinado ou interno (côncavo).
+- **Em meia-esquadria com**: os painéis com que se encontra em meia-esquadria: ambos são cortados no plano a meio caminho entre eles, em qualquer ângulo e com espessuras diferentes. Marcar isso define a meia-esquadria em ambos os painéis de uma só vez (um único passo de desfazer) e remove a junta de topo deles.
+- **Arestas recuadas**: esquerda, direita, frente, trás, baixo, cima, cada uma sendo um comprimento ou `=formula` (uma prateleira recuada `20 mm` da frente).
 - **Ativo**: desligado, o painel fica fora da peça, das suas listas e do IFC; **Criado quando** aceita uma fórmula dos parâmetros (`HasShelf`), para que uma mesma peça possa ser um armário ou uma caixa de gaveta.
-- **Veio ao longo de**: a borda do painel ao longo da qual o veio corre (a sua borda esquerda, direita, frontal, traseira, inferior ou superior). Ele permanece nessa borda quando os tamanhos da peça mudam, a textura da madeira o acompanha, e a lista de peças mede o comprimento do painel ao longo dela. Na coluna **Veio** da lista de peças, o painel lê-se *Ao longo da sua borda inferior* (ou a borda que você escolheu). Vazio: o veio conforme definido em qualquer chapa (Girar veio, a seção **Chapa**).
+- **Veio ao longo do**: a borda do painel ao longo da qual o veio corre (a sua borda esquerda, direita, frontal, traseira, inferior ou superior). Ele permanece nessa borda quando os tamanhos da peça mudam, a textura da madeira o acompanha, e a lista de peças mede o comprimento do painel ao longo dela. Na coluna **Veio** da lista de peças, o painel lê-se *Ao longo da sua borda inferior* (ou a borda que você escolheu). Vazio: o veio conforme definido em qualquer chapa (Girar veio, a seção **Chapa**).
 - **Material** e o nome. O tipo de peça é definido como em qualquer chapa.
 
 **Veio do painel** (junto às ferramentas de painel) escolhe a borda do veio em 3D: passe sobre um painel de uma peça colocada, e uma seta âmbar grossa com contorno escuro corre ao longo da borda mais próxima do cursor, desenhada sobre tudo para aparecer em qualquer cor de painel; clique para fazer o veio correr ao longo dela. Cada clique é um único passo de desfazer; **Esc** sai da ferramenta.
@@ -270,7 +270,7 @@ Todo número pode ser uma fórmula, e todo painel é recalculado a partir do cor
 ## Restringir peça: os esboços próprios de uma peça
 
 
-Uma peça cujos corpos são escritos como cantos (`[W, D]`, `[W - L, L]`…) pode ser convertida em uma com **esboços próprios**. No navegador, pressione **Restringir peça** abaixo de Corpos. O contorno de cada corpo vira um esboço no seu plano, com cada canto preso por cotas horizontais e verticais que carregam as mesmas fórmulas, de modo que a peça mantém exatamente a forma e o volume que tinha. O navegador passa então a listar esses esboços, indicando o quão livre está cada um, e o botão desaparece. É um único passo de desfazer.
+Uma peça cujos corpos são escritos como cantos (`[W, D]`, `[W - L, L]`…) pode ser convertida em uma com **esboços próprios**. No navegador, pressione **Restringir a peça** abaixo de Corpos. O contorno de cada corpo vira um esboço no seu plano, com cada canto preso por cotas horizontais e verticais que carregam as mesmas fórmulas, de modo que a peça mantém exatamente a forma e o volume que tinha. O navegador passa então a listar esses esboços, indicando o quão livre está cada um, e o botão desaparece. É um único passo de desfazer.
 
 ![O navegador após Restringir peça: os esboços da peça, cada um totalmente restringido](shots/studio-part-constrained.webp)
 
@@ -308,7 +308,7 @@ Uma peça pode conter **elementos nativos**: paredes, lajes, mobiliário, equipa
 
 **Elementos no navegador.** O navegador tem uma seção **Elementos** listando cada elemento com a sua classe. **Selecionar** o seleciona, e **Soltar** o libera: ele permanece neste objeto como um elemento comum e sai dos outros objetos.
 
-**Conduções.** Um atributo de um elemento pode acompanhar uma fórmula dos parâmetros da peça: escolha o atributo (`length` ou `height` de uma parede, por exemplo), digite a fórmula (`W`, `H / 2`) e pressione **Definir**; o botão da lixeira interrompe isso. Com `length = W`, a parede fica tão comprida quanto o banco é largo, em cada objeto, qualquer que seja a sua largura. Um valor conduzido acompanha a sua fórmula.
+**Conduções.** Um atributo de um elemento pode acompanhar uma fórmula dos parâmetros da peça: escolha o atributo (`length` ou `height` de uma parede, por exemplo), digite a fórmula (`W`, `H / 2`) e pressione **Conjunto**; o botão da lixeira interrompe isso. Com `length = W`, a parede fica tão comprida quanto o banco é largo, em cada objeto, qualquer que seja a sua largura. Um valor conduzido acompanha a sua fórmula.
 
 ![O navegador: a parede sob Elementos, o seu comprimento conduzido por W](shots/part-members-tree.webp)
 
@@ -323,7 +323,7 @@ Uma peça pode conter **elementos nativos**: paredes, lajes, mobiliário, equipa
 Você não precisa começar no Editor de peças. Modele no lugar, com sólidos, esboços e elementos, e depois **salve o que fez como peça**: um suporte desenhado como uma chapa, uma haste e um furo vira uma única peça colocada que você pode colocar de novo, alterar pelos seus parâmetros e listar em tabelas.
 
 1. Selecione o que compõe a peça: sólidos do Studio (com as booleanas ativas que os cortam), traçados fechados e elementos nativos.
-2. Pressione **Studio → Peças → Salvar como peça**, escolha **Salvar como peça…** no menu de clique direito, ou digite **SAVEPART** (**Block** do Rhino).
+2. Pressione **Studio → Peças → Salvar como peça**, escolha **Salvar como peça…** no menu de clique direito, ou digite **SAVEPART** (**Bloco** do Rhino).
 3. O Lapin pede a **origem** da peça: clique em um ponto, ou pressione <kbd>Enter</kbd> para usar o canto mais baixo da seleção, no nível do seu pavimento. Os eixos da peça são os do modelo.
 4. A caixa de diálogo **Salvar como peça** pergunta o **nome** e a **classe IFC** (a do primeiro sólido) e lista tudo o que foi selecionado com o que cada item se torna. **Manter os originais** os deixa onde estão e coloca a peça por cima. Pressione **Salvar como peça**.
 
@@ -356,11 +356,11 @@ Uma única peça colocada fica onde a seleção estava, e está selecionada. O p
 
 O **Editor de peças** inclui um grupo de ferramentas **Sculptural & CNC** para peças ornamentais e prontas para CNC:
 
-- **Braid**: gera cordas torcidas de vários fios, tranças planas ou tecidos tubulares de cestaria ao longo de qualquer curva 3D ou esboço, com passo, amplitude, perfil e sentido (S/Z) comandados por fórmulas.
-- **Carve**: percorre um perfil de fresa em V, ponta esférica, fresa reta ou goiva com profundidade variável (entrada e saída suaves em rampa) para entalhar caneluras e ornamentos, além de alívios de canto opcionais tipo dogbone/T-bone 2,5D em esboços extrudados.
-- **Relief**: transforma qualquer mapa de altura PNG (8 ou 16 bits) em um baixo-relevo plano ou cilíndrico estanque, com atenuação de borda e suavização. Quando uma extensão de mapa de profundidade está instalada (`@lapin/sdk` `addDepthProvider`), um botão **Generate depth map** transforma uma fotografia em um mapa de altura localmente.
-- **Deform** (`Bend`, `Twist`, `Taper`) e **Flow** (`Flow along curve`): deformam ou envolvem qualquer corpo escultural ao longo de uma curva, preservando a estanqueidade.
-- **Trace**: traça contornos fechados a partir de um PNG de referência diretamente em um esboço editável da peça.
+- **Trança**: gera cordas torcidas de vários fios, tranças planas ou tecidos tubulares de cestaria ao longo de qualquer curva 3D ou esboço, com passo, amplitude, perfil e sentido (S/Z) comandados por fórmulas.
+- **Entalhe**: percorre um perfil de fresa em V, ponta esférica, fresa reta ou goiva com profundidade variável (entrada e saída suaves em rampa) para entalhar caneluras e ornamentos, além de alívios de canto opcionais tipo dogbone/T-bone 2,5D em esboços extrudados.
+- **Baixo-relevo**: transforma qualquer mapa de altura PNG (8 ou 16 bits) em um baixo-relevo plano ou cilíndrico estanque, com atenuação de borda e suavização. Quando uma extensão de mapa de profundidade está instalada (`@lapin/sdk` `addDepthProvider`), um botão **Generate depth map** transforma uma fotografia em um mapa de altura localmente.
+- **Deformar** (`Bend`, `Twist`, `Taper`) e **Flow** (`Flow along curve`): deformam ou envolvem qualquer corpo escultural ao longo de uma curva, preservando a estanqueidade.
+- **Decalque**: traça contornos fechados a partir de um PNG de referência diretamente em um esboço editável da peça.
 - **CNC**: verifica rebaixos verticais de 3 eixos (`-Z`), cantos internos fechados, paredes finas e desperdício de material; exporta **STL** binário, **3MF** (milímetros, Z para cima, origem G54) e **mapas de altura PNG de 16 bits**; divide peças grandes demais em **ladrilhos do tamanho da mesa com furos de pino de alinhamento**; ou **fatia** um sólido em camadas de chapa 2,5D como um **DXF** aninhado.
 
 ## Para onde ir em seguida

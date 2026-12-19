@@ -18,7 +18,7 @@ Gruppen **Trädgård** på fliken **Tomt** ritar en trädgård eller ett småbru
 
 Medan ett verktyg är aktivt visar Egenskaper den gröda det sår. En bädd sås i rader längs sin längsta kant, eller i den riktning du anger (**Radernas riktning**), ett halvt radavstånd in från kanterna, med så många plantor som får plats med grödans avstånd i raden och mellan raderna.
 
-En bädd kan delas in i **zoner** sida vid sida: varje zon med sin gröda, sin andel av bäddens bredd och sitt eget avstånd eller grödans avstånd. **Upphöjd med** lyfter en upphöjd bädd (odlingslåda) så att jorden ritas under plantorna. **Planteringsdatum** ger den första skörden (datumet plus grödans dagar). **Frö** är bäddens placeringsvariant: samma frö odlar alltid bädden på samma sätt, medan ett annat flyttar plantorna en aning, dock aldrig antalet.
+En bädd kan delas in i **zoner** sida vid sida: varje zon med sin gröda, sin andel av bäddens bredd och sitt eget avstånd eller grödans avstånd. **Höjd med** lyfter en upphöjd bädd (odlingslåda) så att jorden ritas under plantorna. **Planteringsdatum** ger den första skörden (datumet plus grödans dagar). **Frö** är bäddens placeringsvariant: samma frö odlar alltid bädden på samma sätt, medan ett annat flyttar plantorna en aning, dock aldrig antalet.
 
 ![En bädds zoner, dess plantor och dess första skörd](shots/garden-bed-properties.webp)
 
@@ -34,7 +34,7 @@ Inget lagras i förväg: plantorna och arean för varje gröda, raderna och dera
 
 ![Grödbiblioteket](shots/garden-crop-library.webp)
 
-Värdena är Lapins egen vägledande tabell, avrundad från allmän trädgårdspraxis. Ändra en gröda och klicka på **Spara i det här projektet**: projektet behåller sin egen kopia, som dess bäddar sedan använder; **Tillbaka till Lapins värden** hämtar tillbaka Lapins värden. Lägg till egna grödor och **Exportera…** eller **Importera…** projektets grödor som en fil för att föra över dem till ett annat projekt.
+Värdena är Lapins egen vägledande tabell, avrundad från allmän trädgårdspraxis. Ändra en gröda och klicka på **Spara i detta projekt**: projektet behåller sin egen kopia, som dess bäddar sedan använder; **Tillbaka till Lapins värden** hämtar tillbaka Lapins värden. Lägg till egna grödor och **Exportera…** eller **Importera…** projektets grödor som en fil för att föra över dem till ett annat projekt.
 
 ## Plasttunnlar och växthus
 
@@ -50,7 +50,7 @@ En bädd vars mitt ligger under ett växthus är **skyddad**. **Fyll med bäddar
 
 ![En plasttunnels mängder](shots/garden-greenhouse-properties.webp)
 
-Det som ett växthus mäter, vägledande: dess bågar eller ramar, delarna per roll och profil med längd och vikt, folien (dess bredd över bågen inklusive nedgrävning, rullen som ska beställas, dess area med överlapp och gavlar) eller skivorna varje yta kapas i och de standardark de kommer från, dörrar, ventiler och spett, täckt area, luftvolym samt bäddarna under det. I Egenskaper, i `Lapin_GreenhouseQuantities`, samt i **Växthusförteckning** och **Växthusdelar**.
+Det som ett växthus mäter, vägledande: dess bågar eller ramar, delarna per roll och profil med längd och vikt, folien (dess bredd över bågen inklusive nedgrävning, rullen som ska beställas, dess area med överlapp och gavlar) eller skivorna varje yta kapas i och de standardark de kommer från, dörrar, ventiler och spett, täckt area, luftvolym samt bäddarna under det. I Egenskaper, i `Lapin_GreenhouseQuantities`, samt i **Växthusförteckning** och **Växthusets stänger**.
 
 ## I 3D
 

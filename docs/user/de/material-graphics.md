@@ -94,9 +94,9 @@ Eine Zeichnung im Maßstab 1:200 darf nicht aussehen wie eine in 1:20. **Nach Ma
 
 Für eine ganze Ansicht legt **Schnitt bei kleinem Maßstab** in den **Ansichtseinstellungen** (und jeder Stil unter **Ansichtsstile**) fest, wie geschnittene Elemente ab einem Maßstab gezeichnet werden (**ab 1:**, Standard 1:200):
 
-- **Wie Material**: nichts ändert sich.
+- **Wie das Material**: nichts ändert sich.
 - **Vollflächig**: jedes Element als eine einzige Fläche in einer Farbe.
-- **Nur Umriss**: keine Schraffur, keine Füllung, nur der Umriss des Elements.
+- **Nur Kontur**: keine Schraffur, keine Füllung, nur der Umriss des Elements.
 - **Nur Kern**: die Kernschicht gefüllt, die übrigen Schichten leer, alle Linien beibehalten.
 
 ![Die Ansichtseinstellungen: minimaler Schraffurabstand, Schnitt bei kleinem Maßstab und Materialgrafik-Set](shots/view-material-graphics.webp)
@@ -116,7 +116,7 @@ Ein Standard ist eine Liste von Regeln, von denen jede auf Materialnamen (in meh
 
 ![In den Einstellungen](shots/preferences-material-standard.webp)
 
-- **Anwenden…** zeigt eine Vorschau: für jedes Material das Aussehen im Schnitt, im Grundriss und in der Ansicht vorher und nachher. Ohne **Von Hand gesetzte Grafik überschreiben** behält ein Material mit eigener Grafik diese bei, und der Standard versorgt nur die Materialien ohne eigene Grafik. **Nur Änderungen anzeigen** blendet den Rest aus. Ein einziger Rückgängig-Schritt macht alles rückgängig.
+- **Anwenden…** zeigt eine Vorschau: für jedes Material das Aussehen im Schnitt, im Grundriss und in der Ansicht vorher und nachher. Ohne **Von Hand eingestellte Grafik überschreiben** behält ein Material mit eigener Grafik diese bei, und der Standard versorgt nur die Materialien ohne eigene Grafik. **Nur Änderungen zeigen** blendet den Rest aus. Ein einziger Rückgängig-Schritt macht alles rückgängig.
 
 ![Anwenden eines Standards mit Vorschau](shots/material-standard-apply.webp)
 
@@ -147,17 +147,17 @@ Klappen Sie in **Sichtbarkeit / Grafik** eine Kategorie (eine Wand) auf, um ihre
 
 ![Die Unterkategorien einer Wand mit ihrer Grafik](shots/vg-subcategory-graphics.webp)
 
-Auf der Registerkarte **Filter** setzt ein Filter ebenfalls **Schnittschraffur**, **Schnittfüllung**, **Schraffurfarbe**, **Schraffur-Halbton**, **Schnittlinie** und für Ansichten **Oberflächenschraffur** und **Oberflächenfüllung**. Der erste Filter in der Liste, der ein Element erfasst, liefert jedes Feld.
+Auf der Registerkarte **Filter** setzt ein Filter ebenfalls **Schnittschraffur**, **Schnittfüllung**, **Schraffurfarbe**, **Schraffur halbtonig**, **Schnittlinie** und für Ansichten **Oberflächenschraffur** und **Oberflächenfüllung**. Der erste Filter in der Liste, der ein Element erfasst, liefert jedes Feld.
 
 ![Ein Filter, der Schraffur und Füllung ändert](shots/vg-filter-hatch.webp)
 
 Die stärkste Stufe gewinnt: die eigene des Elements, die Filter der Ansicht, die Unterkategorie, das Grafikset der Ansicht, der Schnitt bei kleinem Maßstab, die Schicht des Wand- oder Deckentyps (ihre [Stifte nach Maßstab](walls.md#wall-types)), die Stufe des Materials, das Material und schließlich der Standard.
 
-Um die Schraffur eines einzelnen Elements nur in einer Ansicht zu ändern (den Schraffurmaßstab eines Streifenfundaments, das Entfernen einer Ansichtsschraffur), wählen Sie es aus und verwenden **Grafik in dieser Ansicht…** (Rechtsklick oder Eigenschaften → **Grafik in Ansicht**): Das ist die stärkste Stufe überhaupt. Siehe [Grafik in dieser Ansicht](views.md#graphics-in-this-view).
+Um die Schraffur eines einzelnen Elements nur in einer Ansicht zu ändern (den Schraffurmaßstab eines Streifenfundaments, das Entfernen einer Ansichtsschraffur), wählen Sie es aus und verwenden **Grafiken in dieser Ansicht…** (Rechtsklick oder Eigenschaften → **Grafiken in der Ansicht**): Das ist die stärkste Stufe überhaupt. Siehe [Grafik in dieser Ansicht](views.md#graphics-in-this-view).
 
 ## Schraffurmuster
 
-**Verwalten → Schraffurmuster** listet die mitgelieferten Muster, die Muster **Dieses Projekts** und **Meine Muster** auf. Neben **.pat importieren** und **.pat exportieren** erstellt **Neues Muster** eines aus Zahlen: Eine Linienschar besteht aus einem **Winkel**, einem **Ursprung** (x, y), einem **Delta** (x, y: der Versatz der nächsten Linie) und **Strichen** (**+ Strich**, **+ Lücke**, **+ Punkt**); **Schar hinzufügen** kreuzt eine weitere. Die Vorschau und der tatsächliche Abstand aktualisieren sich beim Tippen, und **Einheiten** sowie **Maßstab** legen fest, wie es verlegt wird. **Muster erstellen** speichert es; beim Umbenennen eines Musters folgen alle Materialien, Standards, Sets und Filter, die es nennen. Ein verwendetes Muster wird nicht ohne Rückfrage gelöscht.
+**Verwalten → Schraffurmuster** listet die mitgelieferten Muster, die Muster **Dieses Projekts** und **Meine Muster** auf. Neben **.pat importieren** und **.pat exportieren** erstellt **Neues Muster** eines aus Zahlen: Eine Linienschar besteht aus einem **Winkel**, einem **Ursprung** (x, y), einem **Delta** (x, y: der Versatz der nächsten Linie) und **Striche** (**+ Strich**, **+ Lücke**, **+ Punkt**); **Familie hinzufügen** kreuzt eine weitere. Die Vorschau und der tatsächliche Abstand aktualisieren sich beim Tippen, und **Einheiten** sowie **Maßstab** legen fest, wie es verlegt wird. **Muster erstellen** speichert es; beim Umbenennen eines Musters folgen alle Materialien, Standards, Sets und Filter, die es nennen. Ein verwendetes Muster wird nicht ohne Rückfrage gelöscht.
 
 ![Ein aus Zahlen erstelltes Muster](shots/hatch-patterns-family.webp)
 

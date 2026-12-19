@@ -31,7 +31,7 @@ Sem um E próprio, o E do material é **K_E · fc**, com K_E igual a 150 por pad
 
 As paredes de terra são analisadas como cascas, tal como as paredes de alvenaria: linear-elásticas, isotrópicas, com o E do material. A terra não resiste à tração; as cascas elásticas não modelam isso, e as verificações abaixo consideram esse comportamento. O baixo E da terra torna as paredes mais deformáveis, de modo que lajes mais rígidas sobre elas atraem mais carga: as notas da execução indicam isso. Uma parede que nada diz sobre a sua função é tomada como portante quando é de terra, como na alvenaria.
 
-As **Verificações** da análise listam as paredes de terra na tabela das paredes, e **Colorir o modelo por utilização** colore-as, com o aviso sob a legenda:
+As **Verificações** da análise listam as paredes de terra na tabela das paredes, e **Colorir o modelo por aproveitamento** colore-as, com o aviso sob a legenda:
 
 ![Paredes de terra coloridas por utilização](shots/earth-utilisation.webp)
 
@@ -41,10 +41,10 @@ Cada verificação lê os esforços de cada parede no seu pé, a meia altura e n
 
 - **Resistência de cálculo** f_d pelo **formato de segurança** que escolher: **Coeficientes parciais** f / γM (γM 2,0 por padrão: valor redondo indicativo do Lapin, não de uma norma), **Redução da capacidade** φ · f (φ à compressão, corte e flexão: os seus valores, sem padrão), **Tensão admissível** f / FS (FS definido por você, sem padrão; lê as combinações características). Sem o seu coeficiente, um formato não verifica nada e avisa disso.
 - **Compressão no topo e no pé**: uma seção que não resiste à tração suporta N com excentricidade e apenas na largura t − 2e, logo N_Rd = Φ · f_d · l · t com Φ = 1 − 2e/t, e = m/n + ea (ea = t/30 por padrão). Este é o bloco de tensões clássico de um material sem tração (a análise de alvenaria de Heyman).
-- **Compressão com esbeltez a meia altura**, pelo **método de Φ** que escolher: **Flambagem elástica (como alvenaria)**, a redução que as verificações de alvenaria do Lapin usam, aplicada à terra por analogia; **Simplificado**: Φ = a − b (h_ef/t)², com os seus valores de a e b; **A sua tabela k**: Φ = k(h_ef/t, e/t), a sua tabela, interpolada. h_ef = ρ h, com ρ igual a 1 por padrão (a altura livre).
-- **Deslizamento** no plano da parede: lei de atrito de Coulomb em uma junta ou camada, τ = c + μσ sobre o comprimento comprimido (todo o comprimento enquanto e ≤ l/6, caso contrário 3(l/2 − e)); V_Rd = factor · τ · t · l_c. **Barreira capilar no pé** toma μ = 0 nesse ponto; **Limite de corte** limita τ.
+- **Compressão com esbeltez a meia altura**, pelo **Método Φ** que escolher: **Encurvadura elástica (como alvenaria)**, a redução que as verificações de alvenaria do Lapin usam, aplicada à terra por analogia; **Simplificado**: Φ = a − b (h_ef/t)², com os seus valores de a e b; **Sua tabela k**: Φ = k(h_ef/t, e/t), a sua tabela, interpolada. h_ef = ρ h, com ρ igual a 1 por padrão (a altura livre).
+- **De correr** no plano da parede: lei de atrito de Coulomb em uma junta ou camada, τ = c + μσ sobre o comprimento comprimido (todo o comprimento enquanto e ≤ l/6, caso contrário 3(l/2 − e)); V_Rd = factor · τ · t · l_c. **Barreira capilar no pé** toma μ = 0 nesse ponto; **Limite de corte** limita τ.
 - **Flexão no plano da parede** com N: a zona comprimida é um bloco retangular de α f_d (α 0,85 por padrão, do Lapin), x = N/(α f_d t), M_Rd = N (l − x)/2.
-- **Flexão fora do plano da parede**, por metro: o mesmo bloco ao longo da espessura, m_Rd = n (t − x)/2. **Permitir que um ft ensaiado conte** soma o valor elástico de Navier m_Rd = f_t,d t²/6 + n t/6, adotando-se o maior.
+- **Flexão fora do plano da parede**, por metro: o mesmo bloco ao longo da espessura, m_Rd = n (t − x)/2. **Considerar um ft ensaiado** soma o valor elástico de Navier m_Rd = f_t,d t²/6 + n t/6, adotando-se o maior.
 - **Apoio sob uma barra** apoiada na parede (uma viga, uma verga, um barrote): σ = F/(b a) ≤ f_d, com toda a força da extremidade, b a largura da barra e a o comprimento de apoio (a espessura da parede por padrão).
 
 ## As regras prescritivas
@@ -54,13 +54,13 @@ Medidas no modelo a cada consulta, cada uma face ao limite que definir em **Valo
 ![Os valores de terra](shots/earth-values.webp)
 
 - **Espessura**: a do núcleo.
-- **Esbeltez h/t**: h a altura da parede menos a sua zona de cinta de amarração.
-- **Comprimento livre L/t**: o trecho mais longo entre paredes que a contraventam (encontrando-a a 60° ou mais, com pelo menos o **Comprimento da parede de contraventamento**); a regra nomeia-as.
+- **Esbelteza h/t**: h a altura da parede menos a sua zona de cinta de amarração.
+- **Comprimento não travado L/t**: o trecho mais longo entre paredes que a contraventam (encontrando-a a 60° ou mais, com pelo menos o **Comprimento da parede de contraventamento**); a regra nomeia-as.
 - **Pavimentos** com paredes de terra, e a **Altura da parede**.
 - **Aberturas**: a mais larga, a soma delas ao longo do comprimento da parede, a menor distância a um canto, o pano mais estreito entre duas.
 - **Densidade de paredes por direção**: a área em planta das paredes de terra (L · t) segundo X e segundo Y (±30°) sobre a área dos pisos do pavimento.
-- **Cinta de amarração**: uma zona de cinta no topo do tipo da parede, ou uma viga ao longo do seu topo; **É obrigatória uma cinta de amarração** transforma-a em regra.
-- **Altura do embasamento**: as zonas inferiores do tipo feitas de um material que não é terra (uma zona de embasamento em concreto).
+- **Cinta de amarração**: uma zona de cinta no topo do tipo da parede, ou uma viga ao longo do seu topo; **É exigida cinta de amarração** transforma-a em regra.
+- **Altura do rodapé**: as zonas inferiores do tipo feitas de um material que não é terra (uma zona de embasamento em concreto).
 
 Uma parede de terra sobre um embasamento em concreto sob uma cinta de amarração é um tipo de parede comum por zonas: **Adicionar os tipos de parede indicativos** adiciona quatro, indicativos: Taipa de pilão 450 sobre embasamento de concreto, Adobe 400 + reboco de terra 2 × 20, Cob 500, CSEB 300 + reboco de cal.
 

@@ -65,10 +65,10 @@ Adicione quantas prateleiras quiser: cada uma perfura os próprios furos. Para m
 
 Todo sólido do Studio e toda peça colocada têm uma seção **Corpo de corte**:
 
-- **Tornar um corpo de corte** / **Corta o seu conjunto**: o objeto inteiro passa a ser um corpo de corte, ou deixa de ser. Uma peça cujos corpos são de corte diz *Os corpos de corte desta peça cortam o seu conjunto*.
+- **Tornar corpo de corte** / **Corta o seu conjunto**: o objeto inteiro passa a ser um corpo de corte, ou deixa de ser. Uma peça cujos corpos são de corte diz *Os corpos de corte desta peça cortam o seu conjunto*.
 - **Conjunto**: o grupo em que ela corta e quantas peças o grupo tem.
 - **Corta**: o que ela corta agora. **Cortado por**: em uma peça cortada, os seus corpos de corte, cada um com um botão para selecioná-lo.
-- **Somente**: as peças do conjunto que ele pode cortar. Sem nada marcado, corta tudo o que alcançar.
+- **Só**: as peças do conjunto que ele pode cortar. Sem nada marcado, corta tudo o que alcançar.
 - **Corpos chamados**: uma palavra que os corpos cortados precisam ter no nome, no nome da peça, no nome do material ou na classe. Os furos de pino do Lapin cortam apenas os corpos chamados *side*.
 - **Acompanha**: os valores que uma peça de inserção recebe da sua caixa.
 - **Inserir em**: as caixas em que esta peça de inserção pode entrar.
@@ -79,7 +79,7 @@ No **Editor de peças**, qualquer corpo pode ser um corpo de corte. Escolha **Op
 
 Para fazer uma peça de inserção acompanhar a sua caixa, abra o menu **⋯** de um parâmetro e ative **Acompanha o conjunto**. Dê ao parâmetro a mesma chave do parâmetro da caixa (W, D, H, T). Quando a peça colocada está em um grupo, ela pega esse valor da primeira peça colocada do grupo que não acompanha nada. Um valor que você digitar na peça colocada continua prevalecendo.
 
-Sólidos comuns do Studio também funcionam. Desenhe um cilindro, agrupe-o com os painéis que ele deve furar e marque **Tornar um corpo de corte**.
+Sólidos comuns do Studio também funcionam. Desenhe um cilindro, agrupe-o com os painéis que ele deve furar e marque **Tornar corpo de corte**.
 
 ## No IFC
 

@@ -6,7 +6,7 @@ summary: Skicka modellen som är öppen i Archicad till ditt CDE-projekt som ref
 
 Om kontoret ritar i Archicad och lagrar sina dokument på en CDE-server (Atrium Server, till exempel cde.lapinbim.com) kan ett litet skript spara den öppna modellen som en IFC-fil och lägga till den i ett projekt som ett **referensdokument av typen Model**, direkt från terminalen och med Lapin stängt. Skriptet heter `scripts/archicad-to-atrium.mjs` i Lapins kodarkiv. Det kräver Node 22 och inget annat (inga paket).
 
-Med Lapin öppet är den andra vägen **Arkiv → Archicad → Ta emot…** och sedan **Spara till server**; den här sidan gäller fallet då du bara vill ha in filen i CDE:n.
+Med Lapin öppet är den andra vägen **Arkiv → Archicad → Ta emot…** och sedan **Spara på server**; den här sidan gäller fallet då du bara vill ha in filen i CDE:n.
 
 ## Engångsinställning
 

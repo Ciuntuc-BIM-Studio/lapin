@@ -21,11 +21,11 @@ En Archicad uden Tapir eller med en for gammel version vises med det, der er gal
 Vælg Archicad-instansen, så læser dialogen dens model og fortæller, hvad en modtagelse vil gøre: elementerne efter type, etagerne, hvor mange der vil blive tilføjet, opdateret eller fjernet, og hvad der udelades. Vælg derefter:
 
 - **Etager**: **Opret de manglende etager** (standard) opretter en Lapin-etage for hver Archicad-etage, projektet mangler, og lægger hvert element på sin egen; **Kun projektets etager** lægger alt på de etager, projektet allerede har.
-- **Origo**: **Archicads projektorigo** (standard) eller **Archicads målepunkt (Survey Point)**, hvor koordinaterne starter.
-- **Genkend elementer** (slået til som standard): vægge (også buede og skrå), dæk, tage, søjler, bjælker, åbninger og zoner bliver til native Lapin-elementer, hvor de matcher Archicads eget 3D-legeme inden for 1 mm eller 0,5 %; resten kommer ind som referencer. Slå den fra for at modtage alt som referencer.
-- **Georeferér projektet fra Archicads placering** (slået til som standard): se [Georeferering](#georeferencing).
+- **Origo**: **Archicads projektorigo** (standard) eller **Archicads opmålingspunkt**, hvor koordinaterne starter.
+- **Genkend elementerne** (slået til som standard): vægge (også buede og skrå), dæk, tage, søjler, bjælker, åbninger og zoner bliver til native Lapin-elementer, hvor de matcher Archicads eget 3D-legeme inden for 1 mm eller 0,5 %; resten kommer ind som referencer. Slå den fra for at modtage alt som referencer.
+- **Georeferer projektet efter Archicads placering** (slået til som standard): se [Georeferering](#georeferencing).
 - **Tegn Archicads 2D på hver etages plan** (slået til som standard): se [2D-tegningen](#the-2d-drawing).
-- **Modtag som kopi**, som kun vises, når Archicad-modellen selv er sendt fra dette projekt: elementerne kommer ind med deres egne id'er ved siden af de elementer, der allerede er her, som aldrig røres.
+- **Modtag som en kopi**, som kun vises, når Archicad-modellen selv er sendt fra dette projekt: elementerne kommer ind med deres egne id'er ved siden af de elementer, der allerede er her, som aldrig røres.
 
 **Modtag** kører som ét fortrydelsestrin, med sin statuslinje og en Annullér-knap. Rapporten fortæller, hvor mange elementer der kom ind som native og hvor mange som referencer, hvad der blev tilføjet, opdateret, uændret og fjernet, hvilke etager der blev oprettet, og hvorfor elementer forblev referencer (f.eks. en væg, Lapin ikke kunne genskabe inden for tolerancen).
 
@@ -36,7 +36,7 @@ For at beholde den modtagne model på serveren: modtag den, og vælg derefter **
 En modtagelse læser også Archicads **Project Info** (File → Info → Project Info…) og lægger den i Lapins projektinformation (**Manage → Projektinformation…**) i samme fortrydelsestrin:
 
 - Et **tomt** felt i projektet udfyldes: projektets navn fra *Project Name*, dets nummer fra *Project Number* (ellers *Project Code*, ellers *Project ID*), fasen fra *Project Status*, når den er en af Lapins faser (DTAC, PT…; ellers er det fasenavnet), bygherren og dennes adresse, grundens adresse (den fulde adresse, ellers dens linjer, by, amt/region, postnummer og land sat sammen), rådgiveren (Archicads *Company*) med adresse, registreringsnummer, telefon og e-mail, projektlederen (firmaets kontaktperson) og hvem der tegnede det (*CAD Technician*).
-- Et felt, projektet **allerede har** med en anden værdi, **overskrives aldrig**. Rapporten lister det med begge værdier (I Lapin, I Archicad); sæt flueben ved dem, der skal overtages, og klik på **Overtag de markerede værdier** (ét fortrydelsestrin mere).
+- Et felt, projektet **allerede har** med en anden værdi, **overskrives aldrig**. Rapporten lister det med begge værdier (I Lapin, I Archicad); sæt flueben ved dem, der skal overtages, og klik på **Tag de afkrydsede værdier** (ét fortrydelsestrin mere).
 - Det, Archicad angiver, som intet felt optager (projektets beskrivelse, nøgleord, grundens navn, egne autotekster…), opbevares separat og skrivebeskyttet: Projektinformation viser det under **Fra Archicad**. Det erstattes ved hver modtagelse.
 
 Før du modtager, siger dialogen, hvor mange felter Archicad vil udfylde, og hvor mange der afviger. Hvis Archicad har en dialog åben (for eksempel dialogen Project Info), svarer Archicad ikke, før den lukkes: Lapin siger, at Archicad er optaget, og hvilken dialog der er åben; luk den og prøv igen.
@@ -51,7 +51,7 @@ Når projektet endnu ikke har en georeferering (**Manage → Placering**), overt
 - Ellers placerer Archicads **længde- og breddegrad** projektets basispunkt.
 - Archicads **urørte standard** overtages aldrig: et nyt Archicad-projekt står i Budapest (længdegrad 19,05477, breddegrad 47,5597) med sit Survey Point i origo og intet koordinatsystem, hvilket intet siger om din model.
 
-Et projekt, der allerede er georefereret, beholder sin egen placering. Dialogen siger før modtagelsen, hvad den vil gøre med Archicads placering; fjern fluebenet ved **Georeferér projektet fra Archicads placering** for at lade projektets placering være i fred. **Origo: Archicads målepunkt (Survey Point)** flytter kun modellen til Survey Point, når det ikke er drejet; ved et drejet Survey Point skal du modtage fra projektorigo (projektets placering bærer så drejningen).
+Et projekt, der allerede er georefereret, beholder sin egen placering. Dialogen siger før modtagelsen, hvad den vil gøre med Archicads placering; fjern fluebenet ved **Georeferer projektet efter Archicads placering** for at lade projektets placering være i fred. **Origo: Archicads målepunkt (Survey Point)** flytter kun modellen til Survey Point, når det ikke er drejet; ved et drejet Survey Point skal du modtage fra projektorigo (projektets placering bærer så drejningen).
 
 ### Hvad der bliver nativt
 
@@ -100,13 +100,13 @@ Mens projektet er koblet til en Archicad-model og vinduet er synligt, spørger s
 
 **Archicad: Send til Atrium…** kræver, at projektet er forbundet til en server, og at du er logget ind på den (**Filer → Samarbejd…**). Vælg Archicad-instansen og:
 
-- **IFC-oversætteren**, en af Archicads egne (den, der er lavet til forhåndsvisning, foreslås først);
+- **IFC-oversætter**, en af Archicads egne (den, der er lavet til forhåndsvisning, foreslås først);
 - modellens **titel** (som standard Archicad-projektets navn);
 - **mappen** på serveren, som standard referencemodellernes mappe;
 - **disciplinen**, hvis du vil angive en;
 - **filnavnet**.
 
-Lapin får Archicad til at gemme IFC'en med oversætteren, lægger filen i projektets lager på serveren, opretter dens referencedokument dér (en model, modtaget) og opdaterer projektets register over referencedokumenter. Med **Foreslå også projektinformationen** (slået til som standard) sendes Archicads Project Info derefter til serveren som et **forslag** til projektets information: en ejer anvender det, helt eller delvist, under **Udgivelse → Projektinformation** ([CDE-server](cde-server.md#project-information)); intet på serveren ændres før da. Når Archicad ikke angiver noget, som serveren mangler, foreslås intet. Dialogen fortæller hvert trin og til sidst, hvor modellen ligger. En udgave af Archicad, der ikke kan gemme (en demo- eller uddannelsesudgave kan afvise; Archicad 29's demo gemte dog IFC, da dette blev testet), giver Archicads egen fejlmeddelelse, og dialogen tilbyder den anden vej: modtag modellen, og vælg derefter **Filer → Samarbejd → Gem til server**.
+Lapin får Archicad til at gemme IFC'en med oversætteren, lægger filen i projektets lager på serveren, opretter dens referencedokument dér (en model, modtaget) og opdaterer projektets register over referencedokumenter. Med **Foreslå også projektoplysningerne** (slået til som standard) sendes Archicads Project Info derefter til serveren som et **forslag** til projektets information: en ejer anvender det, helt eller delvist, under **Udgivelse → Projektinformation** ([CDE-server](cde-server.md#projektinformation)); intet på serveren ændres før da. Når Archicad ikke angiver noget, som serveren mangler, foreslås intet. Dialogen fortæller hvert trin og til sidst, hvor modellen ligger. En udgave af Archicad, der ikke kan gemme (en demo- eller uddannelsesudgave kan afvise; Archicad 29's demo gemte dog IFC, da dette blev testet), giver Archicads egen fejlmeddelelse, og dialogen tilbyder den anden vej: modtag modellen, og vælg derefter **Filer → Samarbejd → Gem til server**.
 
 ## Biblioteksobjekter
 
@@ -120,7 +120,7 @@ Lapin får Archicad til at gemme IFC'en med oversætteren, lægger filen i proje
 
 Klik på et objekt for at se dets formler: de parametre, som dets master- og parameterscripts beregner (`PARAMETERS clearWidth = A - 2 * gs_frame_width`), hver udtrykt i Lapins formelsprog, når det kan siges sikkert (aritmetik, sammenligninger, `AND`, `OR`, `NOT`, `IF … THEN … ELSE … ENDIF`, `SIN`, `COS`, `SQRT`, `MIN`, `MAX`, `INT`, `ROUND_INT`…), ellers dets GDL med grunden (det læser en Archicad-global som `WALL_THICKNESS`, spørger Archicad med `REQUEST`, kører i en løkke eller en subrutine eller sætter kun parameteren under en betingelse). **Tilføj biblioteksobjekter…** tilføjer flere; **Indlæs i projektets typer** opretter alle de typer, Lapin kan, i ét fortrydelsestrin. Hver type har objektets synlige parametre (navngivet som i GDL; en tekst med en liste af værdier bliver til en valgliste) med sine formler, så hvis du ændrer karmens bredde på en vinduestype lavet fra et objekt, flytter lysningsbredden sig ligesom i Archicad. Skjulte parametre, Archicads attributnumre (overflader, penne, fills, linjetyper) og arrays udelades og tælles op i dialogen.
 
-**Navnetabellen.** Et biblioteksobjekt tilhører sin producent: Graphisofts karmdybde hedder `gs_frame_thk`, en anden producents hedder måske `FrameDepth`. Lapin læser objekterne gennem en navnetabel, en JSON-fil over de navne, hvert felt kan have, hvor Graphisofts standardbibliotek er indbygget. **Navnetabel…** vælger en tabel af din egen, som læses før Lapins:
+**Navnetabellen.** Et biblioteksobjekt tilhører sin producent: Graphisofts karmdybde hedder `gs_frame_thk`, en anden producents hedder måske `FrameDepth`. Lapin læser objekterne gennem en navnetabel, en JSON-fil over de navne, hvert felt kan have, hvor Graphisofts standardbibliotek er indbygget. **Navnetilknytning…** vælger en tabel af din egen, som læses før Lapins:
 
 ```json
 { "format": "lapin-archicad-name-map", "version": 1,

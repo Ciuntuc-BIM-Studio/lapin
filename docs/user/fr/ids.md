@@ -18,7 +18,7 @@ Un fichier qui n’est pas au format IDS 1.0 est refusé, avec chaque problème 
 
 Cliquez sur **Lancer la vérification**. Chaque spécification de chaque fichier affiche :
 
-- **Conforme**, **Non conforme** ou **Ignorée** (écrite pour une autre version IFC que celle de la maquette) ;
+- **Réussie**, **Échec** ou **Ignorée** (écrite pour une autre version IFC que celle de la maquette) ;
 - le nombre d’éléments auxquels elle s’applique et combien sont conformes. Une spécification *requise* échoue lorsque rien dans la maquette ne correspond à ce à quoi elle s’applique ; une spécification *interdite* échoue dès qu’un élément y correspond.
 
 ![IDS : les spécifications avec leur résultat, une spécification en échec ouverte](shots/ids-results.webp)
@@ -29,19 +29,19 @@ La vérification lit les valeurs comme le demande l’IDS : les textes à l’id
 
 ## Remarques et rapport
 
-**Créer des remarques** crée une remarque (un sujet BCF) pour chaque spécification en échec, avec ses éléments en échec sélectionnés et les échecs dans sa description, en une seule étape d’annulation. Relancer la vérification puis recréer les remarques met à jour les mêmes remarques au lieu d’en ajouter de nouvelles. Sur un projet conservé sur un serveur CDE, les remarques partent sur le serveur avec **Synchroniser les remarques**, aussitôt lorsque vous êtes connecté.
+**Créer des remarques** crée une remarque (un sujet BCF) pour chaque spécification en échec, avec ses éléments en échec sélectionnés et les échecs dans sa description, en une seule étape d’annulation. Relancer la vérification puis recréer les remarques met à jour les mêmes remarques au lieu d’en ajouter de nouvelles. Sur un projet conservé sur un serveur CDE, les remarques partent sur le serveur avec **Synchroniser les problèmes**, aussitôt lorsque vous êtes connecté.
 
 **Rapport (XLSX)** génère un classeur : un résumé, chaque spécification, chaque échec avec son GlobalId.
 
 ## Avant qu’une émission parte sur le serveur CDE
 
-Lorsque le projet contient des fichiers IDS, **Gérer → Émettre… → Sur le serveur CDE** les exécute avant **Soumettre pour approbation** et liste ce qui échoue. Lorsque le réglage du projet est activé (**Une spécification en échec bloque la soumission**, dans Gérer → IDS…), la soumission attend que les échecs soient corrigés, ou que vous cochiez **Soumettre malgré les échecs IDS** et écriviez pourquoi : la note accompagne la soumission, afin que l’approbateur la lise. Il en va de même pour **Créer la version d’émission maintenant**. **Exécuter avant Soumettre pour approbation** désactive la vérification pour le projet.
+Lorsque le projet contient des fichiers IDS, **Gérer → Émettre… → Sur le serveur CDE** les exécute avant **Soumettre à l’approbation** et liste ce qui échoue. Lorsque le réglage du projet est activé (**Une spécification en échec bloque la soumission**, dans Gérer → IDS…), la soumission attend que les échecs soient corrigés, ou que vous cochiez **Soumettre malgré les échecs IDS** et écriviez pourquoi : la note accompagne la soumission, afin que l’approbateur la lise. Il en va de même pour **Créer l’étiquette d’émission maintenant**. **Exécuter avant Soumettre pour approbation** désactive la vérification pour le projet.
 
 Dans **Fichier → Collaborer → Collaborer… → Publication**, l’onglet **IDS** est le même panneau.
 
 ## Fichiers IDS sur le serveur CDE
 
-Un serveur CDE peut contenir ses propres fichiers IDS pour un projet et vérifier la maquette de chaque soumission par rapport à ceux-ci, l’approbation tenant compte de ce qu’elle trouve : voir [IDS sur le serveur](cde-server.md#ids-on-the-server). **Vérifier sur le serveur**, dans Gérer → Émettre… → Sur le serveur CDE, les exécute sur le commit qui vient d’être enregistré avant que vous ne soumettiez. Les fichiers conservés dans le projet (ce panneau) et ceux du serveur sont distincts, et ne sont copiés de l’un à l’autre que lorsque vous le demandez : **Importer les fichiers IDS du serveur dans ce projet** (dans ce panneau, pour les éditeurs et les propriétaires, lorsque le serveur du projet propose l’IDS) liste les fichiers du serveur, chacun **Nouveau**, **Identique** ou **Modifié** (un fichier de ce nom présent ici avec un autre contenu) ; cochez ceux que vous voulez et cliquez sur **Copier les fichiers cochés**. Le remplacement d’un fichier modifié demande d’abord confirmation, et tous arrivent en une seule étape d’annulation. Dans l’autre sens, les propriétaires utilisent **Placer les fichiers IDS de ce projet sur le serveur** dans Publication → IDS sur le serveur.
+Un serveur CDE peut contenir ses propres fichiers IDS pour un projet et vérifier la maquette de chaque soumission par rapport à ceux-ci, l’approbation tenant compte de ce qu’elle trouve : voir [IDS sur le serveur](cde-server.md#ids-sur-le-serveur). **Vérifier sur le serveur**, dans Gérer → Émettre… → Sur le serveur CDE, les exécute sur le commit qui vient d’être enregistré avant que vous ne soumettiez. Les fichiers conservés dans le projet (ce panneau) et ceux du serveur sont distincts, et ne sont copiés de l’un à l’autre que lorsque vous le demandez : **Apporter les fichiers IDS du serveur dans ce projet** (dans ce panneau, pour les éditeurs et les propriétaires, lorsque le serveur du projet propose l’IDS) liste les fichiers du serveur, chacun **Nouveau**, **Identique** ou **Modifié** (un fichier de ce nom présent ici avec un autre contenu) ; cochez ceux que vous voulez et cliquez sur **Copier les fichiers cochés**. Le remplacement d’un fichier modifié demande d’abord confirmation, et tous arrivent en une seule étape d’annulation. Dans l’autre sens, les propriétaires utilisent **Mettre les fichiers IDS de ce projet sur le serveur** dans Publication → IDS sur le serveur.
 
 ## Ce que l’IDS 1.0 ne vérifie pas
 

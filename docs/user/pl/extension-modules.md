@@ -37,7 +37,7 @@ Po ponownym uruchomieniu narzędzia modułu znajdują się tam, gdzie umieścił
 
 ## Zainstalowane: włączanie, wyłączanie, aktualizacja, odinstalowanie
 
-Każdy moduł w **Zainstalowanych** pokazuje oznaczenie **Uruchamia kod z pełnym dostępem**, przełącznik **Włączone** oraz wynik bieżącego uruchomienia. Każda zmiana wchodzi w życie przy następnym uruchomieniu, a przycisk **Uruchom ponownie teraz** pojawia się od razu, gdy jakaś zmiana oczekuje:
+Każdy moduł w **Zainstalowane** pokazuje oznaczenie **Uruchamia kod z pełnym dostępem**, przełącznik **Włączone** oraz wynik bieżącego uruchomienia. Każda zmiana wchodzi w życie przy następnym uruchomieniu, a przycisk **Uruchom ponownie teraz** pojawia się od razu, gdy jakaś zmiana oczekuje:
 
 - wyłączony przełącznik **Włączone**: *Wyłączy się po ponownym uruchomieniu Lapin.*, a potem *Wyłączone.* Moduł pozostaje zainstalowany, ale nie jest wczytywany. Włącz go z powrotem w ten sam sposób.
 - **Aktualizuj**, gdy katalog ma nowszą wersję: nowa wersja jest pobierana i sprawdzana obok działającej (*Nowa wersja wczyta się po ponownym uruchomieniu Lapin:* z jej numerem); stara jest usuwana przy kolejnym uruchomieniu.
@@ -60,6 +60,6 @@ Gdy część interfejsu modułu nie może działać (wymaga nowszego Lapina lub 
 
 Wersja wycofana przez Lapin Extensions po publikacji nie jest już oferowana w katalogu i Lapin jej nie zainstaluje. Lapin pobiera listę wycofanych wersji razem z katalogiem, sprawdza podpis Lapin Extensions i przechowuje ją na tym komputerze, więc działa także w trybie offline. Wycofany moduł rozszerzenia pokazuje *Wycofane przez Lapin Extensions; zostanie wyłączony po ponownym uruchomieniu Lapin:* z powodem, a od kolejnego uruchomienia *Wycofane przez Lapin Extensions:* (nie jest już wczytywany). Wycofany pakiet zawartości pozostaje zainstalowany i informuje o tym wraz z powodem.
 
-Jeśli otworzysz projekt zawierający dane rozszerzenia, którego nie masz zainstalowanego (lub masz je wyłączone), Lapin informuje o tym jednorazowo: *Ten projekt korzysta z … (rozszerzenie), które nie jest zainstalowane. Jego dane są zachowane i nienaruszone.* Dane te pozostają w projekcie i są zapisywane w niezmienionej postaci; **Otwórz Rozszerzenia** przenosi do katalogu (lub do **Zainstalowanych**, gdy rozszerzenie zostało tylko wyłączone), aby je zainstalować lub włączyć. Zamknij powiadomienie przyciskiem ✕.
+Jeśli otworzysz projekt zawierający dane rozszerzenia, którego nie masz zainstalowanego (lub masz je wyłączone), Lapin informuje o tym jednorazowo: *Ten projekt korzysta z … (rozszerzenie), które nie jest zainstalowane. Jego dane są zachowane i nienaruszone.* Dane te pozostają w projekcie i są zapisywane w niezmienionej postaci; **Otwórz Rozszerzenia** przenosi do katalogu (lub do **Zainstalowane**, gdy rozszerzenie zostało tylko wyłączone), aby je zainstalować lub włączyć. Zamknij powiadomienie przyciskiem ✕.
 
 Zobacz także [Rozszerzenia](extensions.md) — opis katalogu, pakietów zawartości, skryptów oraz płatnych rozszerzeń.

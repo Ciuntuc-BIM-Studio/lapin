@@ -32,7 +32,7 @@ Lapin merkt sich auf diesem Computer, wie Sie die Spalten einer Tabelle zugeordn
 
 ### Zuordnungen in einer Datei
 
-**Zuordnung exportieren…** speichert die Zuordnung als `.lapinmapping`-Datei, und **Zuordnung importieren…** wendet eine auf die Tabelle im Dialog an. Sie ordnet nach Überschrift zu, nicht nach Spaltennummer, sodass die Datei eines Kollegen mit denselben Überschriften in anderer Reihenfolge genauso zugeordnet wird wie Ihre, und nur die gefundenen Überschriften werden zugeordnet. Eine `.lapinmapping`-Datei speichert auch die Layerzuordnung von **Layer konvertieren…** ([Zeichnen](drafting.md)); eine für eine andere Tabelle erstellte Zuordnung wird mit einem entsprechenden Hinweis abgelehnt.
+**Zuordnung exportieren…** speichert die Zuordnung als `.lapinmapping`-Datei, und **Zuordnung importieren…** wendet eine auf die Tabelle im Dialog an. Sie ordnet nach Überschrift zu, nicht nach Spaltennummer, sodass die Datei eines Kollegen mit denselben Überschriften in anderer Reihenfolge genauso zugeordnet wird wie Ihre, und nur die gefundenen Überschriften werden zugeordnet. Eine `.lapinmapping`-Datei speichert auch die Layerzuordnung von **Layer umwandeln…** ([Zeichnen](drafting.md)); eine für eine andere Tabelle erstellte Zuordnung wird mit einem entsprechenden Hinweis abgelehnt.
 
 ## Die Tabellen
 
@@ -46,7 +46,7 @@ Eine Zeile pro Last. **Wert** ist die einzige Pflichtspalte.
 | **Lastfall** | Der Fall nach Code oder Name. Ein im Projekt noch nicht vorhandener Fall wird einmalig für die gesamte Tabelle angelegt, als ständig, veränderlich oder außergewöhnlich gemäß **Einwirkung des Falls** (veränderlich, wenn die Spalte fehlt). |
 | **Geschoss** | Nach Namen. Ohne diese Spalte legt **Geschoss für jede Zeile** es fest. |
 | **x**, **y**, **x1**, **y1**, **x2**, **y2** | Die Lage einer Punktlast oder die beiden Enden einer Linienlast, standardmäßig in Metern. |
-| **Umrisspunkte** | Die Ecken einer Flächenlast, geschrieben als *x y; x y; …* in einer Zelle. |
+| **Konturpunkte** | Die Ecken einer Flächenlast, geschrieben als *x y; x y; …* in einer Zelle. |
 | **Wert**, **Einheit** | Die Größe, mit ihrer Einheit in der Zelle (*4.5 kN/m*), in der Überschrift oder in der Spalte **Einheit**. Ein negativer Wert wirkt in die Gegenrichtung. |
 | **Richtung** | Die Wirkungsrichtung der Last: nach unten (wenn leer), nach oben, +x, −x, +y oder −y. |
 | **Höhe über dem Geschoss** | Die Höhe der Last über der Geschossdecke. |
@@ -65,7 +65,7 @@ Die importierten Werte sind diejenigen, die die [Eigenschaften](interface.md) an
 
 ### Materialdaten
 
-Füllt oder ändert die Daten der Materialien des Projekts, wie sie deren Reiter **Daten** führt. **Material** findet jedes Material über den Namen (Groß-/Kleinschreibung und Leerzeichen ausgenommen), oder **Material-ID** über seine ID; **Beschreibung** und **Kategorie** gehören dazu, und jede weitere Spalte ist ein Parameter: *Set.Name* für einen Eigenschaftssatz (*Pset_MaterialThermal.ThermalConductivity*), eine einfache Überschrift für einen eigenen Parameter des Materials, eine Einheit in Klammern umgerechnet (*E (GPa)*). **Zeilen ohne passendes Material** bestimmt, ob diese Zeilen übersprungen werden oder neue Materialien anlegen. Die Vorschau zählt die zugeordneten, neuen und übersprungenen Zeilen und zeigt, wohin jede Spalte geht. **Daten exportieren…** unter **Verwalten → Materialien** schreibt dieselbe Tabelle zum Ausfüllen ([Materialien](materials.md)).
+Füllt oder ändert die Daten der Materialien des Projekts, wie sie deren Reiter **Daten** führt. **Material** findet jedes Material über den Namen (Groß-/Kleinschreibung und Leerzeichen ausgenommen), oder **Material-ID** über seine ID; **Beschreibung** und **Kategorie** gehören dazu, und jede weitere Spalte ist ein Parameter: *Set.Name* für einen Eigenschaftssatz (*Pset_MaterialThermal.ThermalConductivity*), eine einfache Überschrift für einen eigenen Parameter des Materials, eine Einheit in Klammern umgerechnet (*E (GPa)*). **Zeilen ohne solches Material** bestimmt, ob diese Zeilen übersprungen werden oder neue Materialien anlegen. Die Vorschau zählt die zugeordneten, neuen und übersprungenen Zeilen und zeigt, wohin jede Spalte geht. **Daten exportieren…** unter **Verwalten → Materialien** schreibt dieselbe Tabelle zum Ausfüllen ([Materialien](materials.md)).
 
 ### Klassifikationselemente und Codes
 

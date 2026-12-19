@@ -8,7 +8,7 @@ summary: El Editor de partes crea una parte a partir de bocetos y cuerpos regido
 
 ## Qué es una parte
 
-Una **parte** es un objeto de Studio con una definición detrás: bocetos, los cuerpos dibujados a partir de ellos, los pasos aplicados a ellos (empalmes, vaciados…) y **parámetros** que lo dirigen todo. Una parte se coloca tantas veces como haga falta, y cada objeto conserva sus propios valores de parámetros. Revit lo llama familia e Inventor una pieza con iParts; aquí es una única entidad, editada en el **Editor de partes**.
+Una **parte** es un objeto de Studio con una definición detrás: bocetos, los cuerpos dibujados a partir de ellos, los pasos aplicados a ellos (empalmes, vaciados…) y **parámetros** que lo dirigen todo. Una parte se coloca tantas veces como haga falta, y cada objeto conserva sus propios valores de parámetros. Revit lo llama familia e Inventor una pieza con iParts; aquí es una única entidad, editada en el **Editor de piezas**.
 
 **Las familias son partes.** Un proyecto guardado con familias se abre con los mismos objetos como partes, con los mismos nombres, valores e identificadores. **Studio → Partes…** las gestiona (la página Familias lo describe).
 
@@ -16,7 +16,7 @@ Una **parte** es un objeto de Studio con una definición detrás: bocetos, los c
 
 Una placa con un rebaje ranurado y un taladro, cuya longitud de ranura es un parámetro.
 
-1. **Empezar.** En el explorador del proyecto abra **Biblioteca**, elija **Partes** y pulse **Nueva parte**. Se abre el Editor de partes sobre la parte nueva. La parte empieza como una caja con los parámetros **W** (ancho), **D** (profundidad) y **H** (altura); la caja es su cuerpo director, una referencia azul a partir de la cual crear paneles (véase [Paneles desde un cuerpo director](#paneles-desde-un-cuerpo-director)). No se coloca nada en su modelo: la parte se edita sobre un objeto temporal que desaparece al terminar.
+1. **Empezar.** En el explorador del proyecto abra **Biblioteca**, elija **Partes** y pulse **Nueva pieza**. Se abre el Editor de partes sobre la parte nueva. La parte empieza como una caja con los parámetros **W** (ancho), **D** (profundidad) y **H** (altura); la caja es su cuerpo director, una referencia azul a partir de la cual crear paneles (véase [Paneles desde un cuerpo director](#paneles-desde-un-cuerpo-director)). No se coloca nada en su modelo: la parte se edita sobre un objeto temporal que desaparece al terminar.
 
    ![El Editor de partes sobre una parte nueva: el explorador a la izquierda, Parámetros a la derecha, las herramientas sobre la vista](shots/parts-editor-empty.webp)
 
@@ -30,7 +30,7 @@ Una placa con un rebaje ranurado y un taladro, cuya longitud de ranura es un par
 
 4. **Terminar el boceto** con **Esc** (o **Terminar boceto** en su barra). Vuelve al editor.
 
-5. **Extruir.** Pulse **Extruir**, escriba una profundidad (`50 mm`, o una fórmula como `=Slot / 8`) y pulse **Añadir**. El círculo dentro del contorno se convierte en un **hueco**: deje activado **Huecos desde contornos interiores**. Ahora la placa es la parte, así que retire la caja inicial (el cuerpo director) con la **×** de su fila en el explorador (una parte conserva al menos un cuerpo).
+5. **Extruir.** Pulse **Extruir**, escriba una profundidad (`50 mm`, o una fórmula como `=Slot / 8`) y pulse **Añadir**. El círculo dentro del contorno se convierte en un **hueco**: deje activado **Huecos de los contornos interiores**. Ahora la placa es la parte, así que retire la caja inicial (el cuerpo director) con la **×** de su fila en el explorador (una parte conserva al menos un cuerpo).
 
    ![El formulario Extruir: el boceto, Nuevo, la profundidad](shots/parts-editor-extrude.webp)
 
@@ -44,7 +44,7 @@ Una placa con un rebaje ranurado y un taladro, cuya longitud de ranura es un par
 
    ![Parámetros: Slot, y un parámetro calculado a partir de él](shots/studio-part-params-formula.webp)
 
-8. **Terminar.** Pulse **Finalizar parte** (o Tab, o Esc). La parte queda en la Biblioteca, lista para colocar.
+8. **Terminar.** Pulse **Terminar pieza** (o Tab, o Esc). La parte queda en la Biblioteca, lista para colocar.
 
 ## Formas especiales
 
@@ -112,7 +112,7 @@ El botón **Crear parte** en la tarjeta de un sólido SubD (página Studio) hace
 
 ## El Editor de partes
 
-Seleccione un sólido de Studio o una parte colocada en 3D y haga una de estas cosas: pulse **Tab**, haga **doble clic** sobre él, o use **Editor de partes** en **Studio → Partes** o en sus Propiedades. **Nueva parte** y **Abrir en el Editor de partes** en la Biblioteca también lo abren, sin ningún objeto elegido.
+Seleccione un sólido de Studio o una parte colocada en 3D y haga una de estas cosas: pulse **Tab**, haga **doble clic** sobre él, o use **Editor de piezas** en **Studio → Partes** o en sus Propiedades. **Nueva pieza** y **Abrir en el editor de piezas** en la Biblioteca también lo abren, sin ningún objeto elegido.
 
 ![Una mesa en el modelo, seleccionada](shots/studio-part-model.webp)
 
@@ -120,18 +120,18 @@ Seleccione un sólido de Studio o una parte colocada en 3D y haga una de estas c
 
 - El **explorador** ocupa el lugar del explorador del proyecto a la izquierda (sección siguiente).
 - **Parámetros** ocupa el lugar de las propiedades a la derecha: **Nombre | Valor | Fórmula**, como los Tipos de familia de Revit.
-- La **barra** sobre la vista 3D tiene el nombre de la parte (cámbielo allí), **Mostrar modelo**, **Guardar en biblioteca** y **Finalizar parte**, y debajo las herramientas.
+- La **barra** sobre la vista 3D tiene el nombre de la parte (cámbielo allí), **Mostrar modelo**, **Guardar en la biblioteca** y **Terminar pieza**, y debajo las herramientas.
 
-El resto del modelo se atenúa y no se puede seleccionar, pero puede ajustarse a él con referencias; **Mostrar modelo** lo oculta del todo (empieza desactivado para una parte abierta desde la Biblioteca). Cada cambio es un único paso de deshacer. Para salir, pulse **Finalizar parte**, **Tab** o **Esc**. Tab no hace nada especial mientras un campo de texto tiene el foco, mientras hay un diálogo abierto o mientras hay una herramienta en curso.
+El resto del modelo se atenúa y no se puede seleccionar, pero puede ajustarse a él con referencias; **Mostrar modelo** lo oculta del todo (empieza desactivado para una parte abierta desde la Biblioteca). Cada cambio es un único paso de deshacer. Para salir, pulse **Terminar pieza**, **Tab** o **Esc**. Tab no hace nada especial mientras un campo de texto tiene el foco, mientras hay un diálogo abierto o mientras hay una herramienta en curso.
 
 ### Las herramientas
 
 | Herramienta | Qué hace |
 |---|---|
 | **Boceto** | Un boceto en un plano del origen de la parte, con un desfase opcional (una longitud o `=fórmula`). |
-| **Extruir**, **Revolución**, **Barrido**, **Solevación** | Un cuerpo a partir de un boceto: a lo largo de una profundidad (o en ambos sentidos), alrededor de un eje un ángulo, a lo largo de un boceto de trayectoria o pasando por varios bocetos. Cada uno tiene **Operación**: **Nuevo**, **Unir** (unirlo con el cuerpo anterior, o con el que elija), **Cortar** (restarlo de ellos) o **Intersecar** (conservar solo lo que comparte con él). **Huecos desde contornos interiores** convierte en hueco cada contorno cerrado dentro del propio del cuerpo, incluso uno dibujado después. Un cuerpo puede tener su propio **Material**. |
+| **Extruir**, **Revolución**, **Barrido**, **Solevación** | Un cuerpo a partir de un boceto: a lo largo de una profundidad (o en ambos sentidos), alrededor de un eje un ángulo, a lo largo de un boceto de trayectoria o pasando por varios bocetos. Cada uno tiene **Operación**: **Nuevo**, **Unir** (unirlo con el cuerpo anterior, o con el que elija), **Cortar** (restarlo de ellos) o **Intersecar** (conservar solo lo que comparte con él). **Huecos de los contornos interiores** convierte en hueco cada contorno cerrado dentro del propio del cuerpo, incluso uno dibujado después. Un cuerpo puede tener su propio **Material**. |
 | **Empalme**, **Chaflán**, **Empujar/Tirar**, **Vaciado**, **Simetría**, **Matriz** | Las herramientas 3D de Studio. En el Editor de partes lo que crean es un **paso de la parte**, de modo que todos los objetos de la parte lo tienen y sigue los parámetros. |
-| **Panel desde cara**, **Panel vertical**, **Panel horizontal**, **Panel frontal** | Paneles creados a partir de las caras del cuerpo director: véase [Paneles desde un cuerpo director](#paneles-desde-un-cuerpo-director). |
+| **Panel desde una cara**, **Panel vertical**, **Panel horizontal**, **Panel frontal** | Paneles creados a partir de las caras del cuerpo director: véase [Paneles desde un cuerpo director](#paneles-desde-un-cuerpo-director). |
 
 La profundidad, el ángulo y los desfases admiten un valor en la unidad del proyecto o una fórmula de los parámetros.
 
@@ -157,7 +157,7 @@ Cada fila tiene un **Nombre** (la etiqueta y, al lado, la clave usada en las fó
 - **Valor** es el valor propio de la parte, del que parte cada objeto. Escriba un número (una longitud en la unidad del proyecto, o con una unidad: `1600`, `1.6m`).
 - **Fórmula** hace que el parámetro sea **derivado**: escriba una fórmula de los demás parámetros (`W / 2`) y el valor se calcula cada vez que se consulta, sin almacenarse nunca. Vacíe la fórmula para quitarla.
 - Escribir `Slot = 400` en la cota de un boceto crea el parámetro y liga la cota a él, como en los pasos anteriores.
-- El menú **⋯** de una fila abre el resto: **Ejemplar** (cada objeto puede tener su propio valor) o tipo (el valor de la parte para todos), **Publicado** (visible en las Propiedades del objeto en el modelo), **Medir como** (más abajo), la clave, etiqueta, descripción, grupo, mínimo y máximo, clase y unidad, **Subir**, **Bajar** y **Eliminar**. El motor rechaza **Eliminar** mientras una fórmula o una cota siga usando el parámetro, e indica dónde.
+- El menú **⋯** de una fila abre el resto: **Ejemplar** (cada objeto puede tener su propio valor) o tipo (el valor de la parte para todos), **Publicadas** (visible en las Propiedades del objeto en el modelo), **Medido como** (más abajo), la clave, etiqueta, descripción, grupo, mínimo y máximo, clase y unidad, **Subir**, **Bajar** y **Eliminar**. El motor rechaza **Eliminar** mientras una fórmula o una cota siga usando el parámetro, e indica dónde.
 - **+ Parámetro** añade uno del tipo de al lado: longitud, número, ángulo, sí/no, texto o número entero. La **Clase IFC** sobre las filas es lo que es la parte en IFC; cambiarla afecta a los objetos ya colocados.
 
 **Los valores de un objeto concreto** no se editan aquí: seleccione el objeto en el modelo y ajústelos en Propiedades (sección siguiente). Cuando el objeto que está editando tiene un valor propio, su fila indica *aquí* y el valor, con una × para que vuelva a seguir a la parte.
@@ -170,20 +170,20 @@ Un **tamaño** es un conjunto con nombre de valores (los tipos de familia de Rev
 
 **Probar** (el conmutador en la parte superior de Parámetros) le permite ensayar valores sin cambiar la parte. Mientras está activado, cambiar un valor solo pide al motor una **vista previa**: la parte con esos valores se dibuja como un **fantasma** discontinuo sobre la parte en 3D, con su **volumen** bajo la tabla. Un valor que no da una parte válida (una profundidad no positiva, una fórmula que falla) muestra el motivo del motor en lugar de un fantasma.
 
-**Conservar** convierte los valores probados en los nuevos valores predeterminados de la parte, en un solo paso de deshacer. **Restaurar** los descarta; desactivar Probar hace lo mismo.
+**Conservar** convierte los valores probados en los nuevos valores predeterminados de la parte, en un solo paso de deshacer. **Deshacer** los descarta; desactivar Probar hace lo mismo.
 
 ![Probar: Ancho cambiado a 2 m, el fantasma dibujado en trazo discontinuo sobre la mesa y el volumen bajo la tabla](shots/studio-part-flex.webp)
 
 
 ## En el modelo: los parámetros publicados
 
-De vuelta en el modelo, las Propiedades de una parte colocada muestran **solo sus parámetros publicados**. Un parámetro de ejemplar es un campo editable para este objeto (un campo vacío toma el valor de la parte); un parámetro de tipo es de solo lectura, con una insignia *tipo*; uno derivado es de solo lectura con una insignia *fórmula* y su fórmula al pasar el cursor. **Editor de partes (Tab)**, en la sección **Parte** al principio de Propiedades, entra en el editor, donde se configura todo lo demás. Con varios objetos de una parte seleccionados, un valor se aplica a todos ellos. Si la parte tiene tamaños, un selector **Tamaño** allí elige uno para el objeto.
+De vuelta en el modelo, las Propiedades de una parte colocada muestran **solo sus parámetros publicados**. Un parámetro de ejemplar es un campo editable para este objeto (un campo vacío toma el valor de la parte); un parámetro de tipo es de solo lectura, con una insignia *tipo*; uno derivado es de solo lectura con una insignia *fórmula* y su fórmula al pasar el cursor. **Editor de piezas (Tab)**, en la sección **Parte** al principio de Propiedades, entra en el editor, donde se configura todo lo demás. Con varios objetos de una parte seleccionados, un valor se aplica a todos ellos. Si la parte tiene tamaños, un selector **Tamaño** allí elige uno para el objeto.
 
 ## Los valores de una parte en tablas, filtros y el presupuesto
 
 Los **parámetros publicados** de una parte colocada, incluidos los derivados, son campos del elemento con el nombre de sus claves: la columna **L** de una tabla de campos lista la longitud de cada parte colocada, **N** su número derivado de postes, una columna de fórmula `= L * N` los calcula, una regla de filtro *L es mayor que 10* selecciona las más largas y una etiqueta o texto en vivo escribe `{L}` (en la unidad del proyecto). Se calculan cada vez que se consultan a partir de la parte y de los valores propios del objeto, de modo que una tabla sigue al instante cualquier valor que cambie; no se almacena nada en el elemento. En el selector de campos figuran entre **Sus parámetros**, en el conjunto `Lapin_PartParameters` (`Lapin_PartParameters.L` identifica uno cuando otro campo tiene el mismo nombre). Un parámetro no publicado no es un campo.
 
-Un parámetro marcado como **Medir como** en el menú de su fila es también una **cantidad** de la parte colocada, en el conjunto propio de Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` en una tabla, el grupo de cantidades en el selector de campos). Los artículos del presupuesto sobre la parte (**Ejecución → Asignar artículos…**, la parte es un tipo como cualquier otro) lo leen primero: una parte de valla cuyo **L** está marcado como Longitud, valorada con un artículo en metros, cuesta 20 m para una valla de L = 20 m, no su volumen; un número entero **N** marcado como Recuento, valorado por unidad, da N unidades por parte colocada. Un artículo según una medida que la parte no haya marcado lee el cuerpo de la parte como antes (su volumen, su superficie). La exportación IFC escribe los parámetros marcados como el conjunto de cantidades `Lapin_PartQuantities` del elemento, junto a sus cantidades base.
+Un parámetro marcado como **Medido como** en el menú de su fila es también una **cantidad** de la parte colocada, en el conjunto propio de Lapin `Lapin_PartQuantities` (`Lapin_PartQuantities.L` en una tabla, el grupo de cantidades en el selector de campos). Los artículos del presupuesto sobre la parte (**Ejecución → Asignar artículos…**, la parte es un tipo como cualquier otro) lo leen primero: una parte de valla cuyo **L** está marcado como Longitud, valorada con un artículo en metros, cuesta 20 m para una valla de L = 20 m, no su volumen; un número entero **N** marcado como Recuento, valorado por unidad, da N unidades por parte colocada. Un artículo según una medida que la parte no haya marcado lee el cuerpo de la parte como antes (su volumen, su superficie). La exportación IFC escribe los parámetros marcados como el conjunto de cantidades `Lapin_PartQuantities` del elemento, junto a sus cantidades base.
 
 
 ## Las partes de la Biblioteca
@@ -192,8 +192,8 @@ La pestaña **Biblioteca** del explorador (antes se llamaba Catálogo) lista las
 
 ![Las partes de la Biblioteca: las partes del proyecto en tarjetas](shots/parts-library.webp)
 
-- **Nueva parte** crea una y la abre en el Editor de partes.
-- En una tarjeta: **Colocar** (también un clic en la tarjeta) la pone en la mano para colocarla, **Abrir en el Editor de partes** la edita, **Duplicar** hace una copia para modificarla y **Guardar en biblioteca** la guarda en este ordenador como archivo `.lapinpart`.
+- **Nueva pieza** crea una y la abre en el Editor de partes.
+- En una tarjeta: **Colocar** (también un clic en la tarjeta) la pone en la mano para colocarla, **Abrir en el editor de piezas** la edita, **Duplicar** hace una copia para modificarla y **Guardar en la biblioteca** la guarda en este ordenador como archivo `.lapinpart`.
 - En **De las bibliotecas**, las partes guardadas (y las de las carpetas de empresa y de extensiones) tienen la misma imagen y un botón **Colocar**: la parte se añade al proyecto y pasa a la mano de inmediato.
 
 Una parte que nadie ha colocado se edita sobre un **objeto temporal**, que desaparece al cerrar el editor; la parte permanece.
@@ -239,7 +239,7 @@ De sus caras salen los **paneles**. Las herramientas de paneles están al final 
 
 | Herramienta | En qué hace clic, y qué define después |
 |---|---|
-| **Panel desde cara** | Cualquier cara del cuerpo director. El panel se previsualiza como un contorno discontinuo sobre ella; arrastre o escriba su **espesor**: positivo entra hacia dentro, negativo sobresale fuera de la cara. **Centrado** en la pastilla lo centra sobre la cara. |
+| **Panel desde una cara** | Cualquier cara del cuerpo director. El panel se previsualiza como un contorno discontinuo sobre ella; arrastre o escriba su **espesor**: positivo entra hacia dentro, negativo sobresale fuera de la cara. **Centrado** en la pastilla lo centra sobre la cara. |
 | **Panel vertical** | La cara izquierda o derecha del cuerpo director. El plano se desplaza hacia dentro desde ella al arrastrar; escriba el **desplazamiento** (`300`) y pulse Intro: allí queda un divisor. |
 | **Panel horizontal** | Su cara inferior o superior: un estante, el desplazamiento hacia arriba o abajo desde ella. |
 | **Panel frontal** | Su cara frontal o trasera: una trasera o un frente retranqueado. |
@@ -254,14 +254,14 @@ Modifique un panel con el lápiz de su fila en el explorador:
 
 - **Espesor**, y cómo se **Sitúa**: dentro de la cara, centrado en ella o fuera de ella (una puerta).
 - **Desplazamiento**: cuánto entra desde su cara (`10 mm` para una trasera retranqueada; negativo sale hacia fuera).
-- **Se detiene en**: los paneles contra los que hace tope. Para invertir una unión, desmarque aquí el costado y marque este panel en el formulario del costado. Con cualquier ángulo, el extremo apoya sobre la cara del otro panel en todo el espesor, y el panel que pasa de largo cierra la esquina, también en una esquina inclinada o interior (cóncava).
-- **Inglete con**: los paneles con los que se encuentra a inglete: ambos se cortan por el plano intermedio entre ellos, con cualquier ángulo y distintos espesores. Al marcarlo se activa el inglete en ambos paneles a la vez (un solo paso de deshacer) y se desactiva su unión a tope.
-- **Bordes retranqueados**: izquierdo, derecho, frontal, trasero, inferior, superior, cada uno una longitud o `=fórmula` (un estante `20 mm` retrasado desde el frente).
+- **Topa con**: los paneles contra los que hace tope. Para invertir una unión, desmarque aquí el costado y marque este panel en el formulario del costado. Con cualquier ángulo, el extremo apoya sobre la cara del otro panel en todo el espesor, y el panel que pasa de largo cierra la esquina, también en una esquina inclinada o interior (cóncava).
+- **A inglete con**: los paneles con los que se encuentra a inglete: ambos se cortan por el plano intermedio entre ellos, con cualquier ángulo y distintos espesores. Al marcarlo se activa el inglete en ambos paneles a la vez (un solo paso de deshacer) y se desactiva su unión a tope.
+- **Cantos retranqueados**: izquierdo, derecho, frontal, trasero, inferior, superior, cada uno una longitud o `=fórmula` (un estante `20 mm` retrasado desde el frente).
 - **Activo**: desactivado, el panel queda fuera de la parte, sus listas e IFC; **Se crea cuando** admite una fórmula de los parámetros (`HasShelf`), de modo que una misma parte puede ser un armario o una caja de cajón.
-- **Veta según**: el borde del panel a lo largo del cual corre la veta (su borde izquierdo, derecho, frontal, trasero, inferior o superior). Permanece en ese borde cuando cambian las medidas de la parte, la textura de madera lo sigue y la lista de despiece mide el largo del panel según él. En la columna **Veta** de la lista de despiece, el panel indica *Según su borde inferior* (o el borde que haya elegido). Vacío: la veta tal como se ajusta en cualquier tablero (Girar veta, sección **Tablero**).
+- **Veta a lo largo de**: el borde del panel a lo largo del cual corre la veta (su borde izquierdo, derecho, frontal, trasero, inferior o superior). Permanece en ese borde cuando cambian las medidas de la parte, la textura de madera lo sigue y la lista de despiece mide el largo del panel según él. En la columna **Veta** de la lista de despiece, el panel indica *Según su borde inferior* (o el borde que haya elegido). Vacío: la veta tal como se ajusta en cualquier tablero (Girar veta, sección **Tablero**).
 - **Material** y nombre. El tipo de pieza se configura como en cualquier tablero.
 
-**Veta de panel** (con las herramientas de paneles) elige el borde de la veta en 3D: pase el cursor sobre un panel de una parte colocada, una flecha ámbar gruesa con borde oscuro recorre el borde más cercano al cursor, dibujada por encima de todo para que se vea sobre cualquier color de panel; haga clic para que la veta corra según él. Cada clic es un único paso de deshacer; **Esc** sale de la herramienta.
+**Veta del panel** (con las herramientas de paneles) elige el borde de la veta en 3D: pase el cursor sobre un panel de una parte colocada, una flecha ámbar gruesa con borde oscuro recorre el borde más cercano al cursor, dibujada por encima de todo para que se vea sobre cualquier color de panel; haga clic para que la veta corra según él. Cada clic es un único paso de deshacer; **Esc** sale de la herramienta.
 
 ![El formulario de un panel: su espesor, desplazamiento, los paneles en los que se detiene y sus bordes retranqueados](shots/studio-panels-form.webp)
 
@@ -270,7 +270,7 @@ Cada número puede ser una fórmula y cada panel vuelve a calcularse desde el cu
 ## Restringir parte: los bocetos propios de una parte
 
 
-Una parte cuyos cuerpos están escritos como esquinas (`[W, D]`, `[W - L, L]`…) puede convertirse en una con **bocetos propios**. En el explorador, pulse **Restringir parte** bajo Cuerpos. El contorno de cada cuerpo pasa a ser un boceto en su plano, con cada esquina sujeta por cotas horizontales y verticales que llevan las mismas fórmulas, de modo que la parte conserva exactamente la forma y el volumen que tenía. El explorador pasa a listar esos bocetos, indicando cuánta libertad tiene cada uno, y el botón desaparece. Es un único paso de deshacer.
+Una parte cuyos cuerpos están escritos como esquinas (`[W, D]`, `[W - L, L]`…) puede convertirse en una con **bocetos propios**. En el explorador, pulse **Restringir pieza** bajo Cuerpos. El contorno de cada cuerpo pasa a ser un boceto en su plano, con cada esquina sujeta por cotas horizontales y verticales que llevan las mismas fórmulas, de modo que la parte conserva exactamente la forma y el volumen que tenía. El explorador pasa a listar esos bocetos, indicando cuánta libertad tiene cada uno, y el botón desaparece. Es un único paso de deshacer.
 
 ![El explorador tras Restringir parte: los bocetos de la parte, cada uno totalmente restringido](shots/studio-part-constrained.webp)
 
@@ -304,7 +304,7 @@ Una parte puede contener **elementos nativos**: muros, losas, mobiliario, equipo
 
 ![Un banco con un muro detrás, el segundo objeto girado y más ancho](shots/part-members-3d.webp)
 
-**Edición.** Abra el Editor de partes (**Tab**) y los elementos pueden seleccionarse y editarse allí, con cualquier comando: cambie el espesor del muro, muévalo, asígnele un tipo. El cambio se guarda de vuelta en la parte y llega a todas las partes colocadas. Fuera del editor, un clic en un elemento de una parte selecciona la parte; sus Propiedades indican qué parte lo contiene, con **Editor de partes**.
+**Edición.** Abra el Editor de partes (**Tab**) y los elementos pueden seleccionarse y editarse allí, con cualquier comando: cambie el espesor del muro, muévalo, asígnele un tipo. El cambio se guarda de vuelta en la parte y llega a todas las partes colocadas. Fuera del editor, un clic en un elemento de una parte selecciona la parte; sus Propiedades indican qué parte lo contiene, con **Editor de piezas**.
 
 **Elementos en el explorador.** El explorador tiene una sección **Elementos** que lista cada elemento con su clase. **Seleccionar** lo elige y **Soltar** lo libera: queda en este objeto como elemento normal y desaparece de los demás objetos.
 
@@ -323,7 +323,7 @@ Una parte puede contener **elementos nativos**: muros, losas, mobiliario, equipo
 No tiene que empezar en el Editor de partes. Modele en su sitio, con sólidos, bocetos y elementos, y después **guarde lo que ha hecho como una parte**: una escuadra dibujada como una placa, un montante y un agujero se convierte en una sola parte colocada que puede volver a colocar, cambiar mediante sus parámetros e incluir en tablas.
 
 1. Seleccione lo que forma la parte: sólidos de Studio (con las booleanas vivas que los cortan), trazados cerrados y elementos nativos.
-2. Pulse **Studio → Partes → Guardar como pieza**, elija **Guardar como pieza…** en el menú de clic derecho, o escriba **SAVEPART** (el **Block** de Rhino).
+2. Pulse **Studio → Partes → Guardar como pieza**, elija **Guardar como pieza…** en el menú de clic derecho, o escriba **SAVEPART** (el **Bloque** de Rhino).
 3. Lapin pide el **origen** de la parte: haga clic en un punto, o pulse <kbd>Enter</kbd> para la esquina más baja de la selección, a la cota de su planta. Los ejes de la parte son los del modelo.
 4. El cuadro de diálogo **Guardar como pieza** pide el **nombre** y la **clase IFC** (la del primer sólido), y enumera todo lo seleccionado con lo que será. **Conservar los originales** los deja donde están y coloca la parte encima. Pulse **Guardar como pieza**.
 
@@ -344,7 +344,7 @@ Una parte colocada queda donde estaba la selección, y queda seleccionada. Todo 
 
 **Rechazos, con el nombre del elemento.** Una parte colocada (ábrala mejor en el Editor de partes), un elemento en otra planta distinta de la del resto, una booleana con algo no seleccionado, un trazado abierto, una puerta sin su muro: Lapin dice cuál y no cambia nada.
 
-**Crear parte desde boceto** y **Añadir a parte** se mantienen, por costumbre y para los scripts: en la cinta están bajo la flecha de **Guardar como pieza**, y **Crear parte desde boceto** sigue en la pestaña Dibujo.
+**Crear parte desde boceto** y **Añadir a la pieza** se mantienen, por costumbre y para los scripts: en la cinta están bajo la flecha de **Guardar como pieza**, y **Crear parte desde boceto** sigue en la pestaña Dibujo.
 
 ### Descomponer pieza
 
@@ -354,7 +354,7 @@ Una parte colocada queda donde estaba la selección, y queda seleccionada. Todo 
 
 ## Modelado escultórico y salida CNC
 
-El **Editor de partes** incluye un grupo de herramientas **Escultórico y CNC** para partes ornamentales y listas para CNC:
+El **Editor de piezas** incluye un grupo de herramientas **Escultórico y CNC** para partes ornamentales y listas para CNC:
 
 - **Trenzado**: genera cuerdas retorcidas de varios cabos, trenzas planas o tejidos tubulares de cesta a lo largo de cualquier curva 3D o boceto, con paso, amplitud, perfil y sentido (S/Z) regidos por fórmulas.
 - **Tallado**: barre un perfil de fresa en V, de punta esférica, plana o de gubia con profundidad variable (rampa suave de entrada y salida) para tallar acanaladuras y ornamentos, además de alivios de esquina opcionales 2.5D tipo dogbone/T-bone CNC en bocetos extruidos.

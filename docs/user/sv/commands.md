@@ -6,7 +6,7 @@ summary: En enda uppsättning rit- och modelleringskommandon som skrivs med Auto
 
 ## En enda uppsättning kommandon
 
-Att rita i Lapin är en enda uppsättning kommandon, oavsett om du ritar en plan, skissar på en yta i 3D eller definierar en del. **Rita** och **Studio** startar samma kommandon: **Linje** på fliken Rita, **Linje** på fliken Studio, <kbd>L</kbd>, **LINE** och Rhinos **Line** är samma sak. Rita med knapparna, eller skriv ett ord på kommandoraden och tryck <kbd>Enter</kbd>.
+Att rita i Lapin är en enda uppsättning kommandon, oavsett om du ritar en plan, skissar på en yta i 3D eller definierar en del. **Rita** och **Studio** startar samma kommandon: **Linje** på fliken Rita, **Linje** på fliken Studio, <kbd>L</kbd>, **LINE** och Rhinos **Linje** är samma sak. Rita med knapparna, eller skriv ett ord på kommandoraden och tryck <kbd>Enter</kbd>.
 
 Rhinos namn är **alias** vid sidan av AutoCADs: de ersätter aldrig ett ord du redan skriver. <kbd>L</kbd> är fortfarande Linje och <kbd>A</kbd> är fortfarande Båge, och de ord du själv har gett dina kommandon (**Arkiv → Inställningar → Kortkommandon**) behålls. Tabellen nedan listar varje kommando med dess ord; skriv vilket som helst av dem, med stora eller små bokstäver.
 
@@ -24,8 +24,8 @@ Skriv **HELP** och tryck <kbd>Enter</kbd>: den frågar efter vilket kommando, oc
 
 Gruppen **Rita** på fliken **Studio** startar kommandona ovan:
 
-- **Linje**, **Rektangel**, **Cirkel**, **Förskjutning** och **Polylinje**, **3-punktsbåge** samt **Trimma**, **Förläng** och **Avrundning** under **Skissredigeringar**, i vyn framför dig: i en plan, en sektion eller en fasad är de fliken Ritas kommandon som ritar i den vyn; på ett arbetsplan i 3D ritar de på det.
-- **Direktinmatning**, en knapp bredvid dem, växlar mellan att rita dem på SketchUps sätt och som CAD-kommando ([nedan](#direct-input)). Påslagen i 3D-vyn ritar knapparna Linje, Rektangel, Cirkel och Förskjutning direkt på ytan under markören, som i SketchUp ([Skissa i 3D](studio.md#sketching-in-3d)).
+- **Linje**, **Rektangel**, **Cirkel**, **Förskjutning** och **Polylinje**, **3-punktsbåge** samt **Beskär**, **Förläng** och **Rundning** under **Skissredigeringar**, i vyn framför dig: i en plan, en sektion eller en fasad är de fliken Ritas kommandon som ritar i den vyn; på ett arbetsplan i 3D ritar de på det.
+- **Direktinmatning**, en knapp bredvid dem, växlar mellan att rita dem på SketchUps sätt och som CAD-kommando ([nedan](#direct-input)). Påslagen i 3D-vyn ritar knapparna Linje, Rektangel, Cirkel och Förskjutning direkt på ytan under markören, som i SketchUp ([Skissa i 3D](studio.md#skissa-i-3d)).
 - Deras tangenter, <kbd>KL</kbd>, <kbd>KR</kbd>, <kbd>KC</kbd>, <kbd>KA</kbd> och <kbd>KO</kbd>, förblir som de var.
 
 ## Direktinmatning
@@ -54,7 +54,7 @@ I 3D-vyn ritar ett kommando på ett **arbetsplan**, och en bricka längst upp vi
 
 - **Auto**, som Rhinos automatiska konstruktionsplan och SketchUps ytor: utan ett angivet plan väljer kommandots första punkt planet. Över en plan yta på modellen namnger brickan redan ytans plan (*Vägg 1, södra ytan*); klicka, så ritas linjen, rektangeln eller cirkeln på den ytan. I tom rymd är det den aktiva våningens nivå. Det valda planet ligger kvar för det kommandot och de efterföljande; <kbd>Esc</kbd> utan aktivt kommando återgår till auto. Håll <kbd>Shift</kbd> vid det första klicket för att behålla planet som användes före.
 - En ytas plan skapas en gång. Att välja samma yta igen (med autoplanet, **Välj en yta** i brickan, Studios **Plan på yta** eller **Skissa på yta**) hittar det plan som redan ligger där i stället för att skapa ett nytt.
-- **CPLANE** (Rhinos ord, eller **WP**) anger planet med sina nyckelord: **Face** (klicka på en plan yta), **3Point** (origo, en punkt på x-axeln, en punkt på planet), **View** (vinkelrätt mot kameran i 3D; i en plan, en sektion eller en fasad, vyns eget plan), **Elevation** (planet som en fasad ritas på: Nord, Syd, Öst eller Väst), **Offset** (parallellt med det plan man ritar på nu, på ett avstånd), **World** (**Top**: våningens nivå; **Front** och **Right**: genom origo), **Named** (ett referensplan i projektet, med sitt namn eller nummer i listan), **Previous** och **Auto** (<kbd>Enter</kbd>). Ett namngivet plan ligger kvar tills du klickar på **×** i brickan. **Titta på planet** vrider vyn vinkelrätt mot det, **Öppna i 2D** öppnar det som en vy. I en plan eller en sektion öppnar CPLANE planet det skapar. **UCS** behåller sin betydelse i planer.
+- **CPLANE** (Rhinos ord, eller **WP**) anger planet med sina nyckelord: **Yta** (klicka på en plan yta), **3Point** (origo, en punkt på x-axeln, en punkt på planet), **Vy** (vinkelrätt mot kameran i 3D; i en plan, en sektion eller en fasad, vyns eget plan), **Elevation** (planet som en fasad ritas på: Nord, Syd, Öst eller Väst), **Förskjut** (parallellt med det plan man ritar på nu, på ett avstånd), **Värld** (**Överkant**: våningens nivå; **Front** och **Höger**: genom origo), **Namngivet** (ett referensplan i projektet, med sitt namn eller nummer i listan), **Previous** och **Auto** (<kbd>Enter</kbd>). Ett namngivet plan ligger kvar tills du klickar på **×** i brickan. **Titta på planet** vrider vyn vinkelrätt mot det, **Öppna i 2D** öppnar det som en vy. I en plan eller en sektion öppnar CPLANE planet det skapar. **UCS** behåller sin betydelse i planer.
 - Studio → **Arbetsplan** har **Arbetsplan (CPLANE)** vid sidan av de andra sätten att skapa ett plan.
 
 ![Det automatiska arbetsplanet: första punkten på väggens yta tog dess plan, och brickan namnger det](shots/commands-work-plane.webp)
@@ -72,7 +72,7 @@ Det som ritas på ett referensplan följer med det: flytta eller vrid planet (de
 Egenskaper visar det på en rad, för en ritad form, en solid, ett plan och ett element knutet till en axel eller ett plan: **Värd** *Tegelvägg 285, södra ytan* (planet det är ritat på), med två knappar.
 
 - **Släpp** (kommandot **DISSOCIATE**, eller **LetGo**): det stannar exakt där det är och slutar följa. Former och solider hamnar på ett eget fritt plan (som inte listas bland referensplanen); en solid tar med sig hela sin skiss, även sina hål. Ett plan som släpps slutar följa sin yta; ett element kopplas loss.
-- **Fäst på…** (kommandot **REHOST**, eller **HostOn**): klicka på en plan yta i 3D-vyn, eller skriv ett referensplans namn eller nummer. Det som ligger på det planet (inom 1 mm, vridet mindre än 0,1°) fästs på det och följer det från och med då. Längre bort anger Lapin avståndet och lämnar det; skriv **P** (**Project**) vid uppmaningen först så flyttas det till planet längs dess normal.
+- **Fäst på…** (kommandot **REHOST**, eller **HostOn**): klicka på en plan yta i 3D-vyn, eller skriv ett referensplans namn eller nummer. Det som ligger på det planet (inom 1 mm, vridet mindre än 0,1°) fästs på det och följer det från och med då. Längre bort anger Lapin avståndet och lämnar det; skriv **P** (**Projekt**) vid uppmaningen först så flyttas det till planet längs dess normal.
 
 Varje åtgärd är ett ångrasteg, och formerna och soliderna behåller sin identitet (sina GlobalId). Projekt som sparats före den här versionen behåller sina plan som de var: ett ytplan som skapades då förblir fritt tills du fäster det.
 
@@ -80,7 +80,7 @@ Varje åtgärd är ett ångrasteg, och formerna och soliderna behåller sin iden
 
 ## 3D-kommandon på varje plats
 
-**EXTRUDE**, **REVOLVE**, **SWEEP** och **LOFT** (och Rhinos **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) frågar om samma sak var du än kör dem. Var du befinner dig avgör vad de skapar: i modellen en Studio-solid, i Deleditorn en kropp i delen, med **NEW**, **J** (Join), **CUT** och **INT** (Intersect) som nyckelord ([Deleditorn](studio-parts.md#the-parts-editor)). De booleska operationerna gör samma sak: Studio-solider i modellen, delens kroppar i Deleditorn. **SWEEP** körs också längs kanter på ett annat element som klickas i 3D och följer det när det ändras ([Skapa en solid](studio.md#making-a-solid)).
+**EXTRUDE**, **REVOLVE**, **SWEEP** och **LOFT** (och Rhinos **ExtrudeCrv**, **Rotationsforma**, **Sweep1**, **Loft**) frågar om samma sak var du än kör dem. Var du befinner dig avgör vad de skapar: i modellen en Studio-solid, i Deleditorn en kropp i delen, med **NEW**, **J** (Join), **CUT** och **INT** (Intersect) som nyckelord ([Deleditorn](studio-parts.md#deleditorn)). De booleska operationerna gör samma sak: Studio-solider i modellen, delens kroppar i Deleditorn. **SWEEP** körs också längs kanter på ett annat element som klickas i 3D och följer det när det ändras ([Skapa en solid](studio.md#skapa-en-solid)).
 
 ## Spara som del och tillbaka
 

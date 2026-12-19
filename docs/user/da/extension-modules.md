@@ -21,7 +21,7 @@ Moduler kører **kun i skrivebordsprogrammet**. Lapin i browseren viser dem i ka
 Åbn **Filer → Udvidelser…**, find modulet under **Gennemse**, og klik på det. Dets detaljer oplyser, ud over forfatteren, licensen og de Lapin-versioner, det virker med:
 
 - at *et udvidelsesmodul kører kode med alt, hvad du kan gøre på denne computer*, at Lapin Extensions har gennemgået dets kildekode og signeret det, og at det kun er til skrivebordet;
-- **Det beder om**: hvad det gør med den adgang, som forfatteren angiver det (ændre det åbne projekt, gå på internettet…);
+- **Det beder om at**: hvad det gør med den adgang, som forfatteren angiver det (ændre det åbne projekt, gå på internettet…);
 - hvad det indeholder, når forfatteren oplister det.
 
 Dets side i butikken, [store.lapinbim.com](https://store.lapinbim.com), siger det samme med flere ord: hvilke moduler i Lapin det kræver (en udgave uden dem kan ikke indlæse det), det kildekode-commit, pakken er bygget fra, dens licenstekst og dens **licensaftale**. Henter du filen der, bliver du bedt om at acceptere aftalen først; du behøver ikke filen, Lapin henter den for dig.

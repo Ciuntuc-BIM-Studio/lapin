@@ -8,7 +8,7 @@ summary: Dele-editoren laver en del ud fra skitser og legemer styret af navngivn
 
 ## Hvad en del er
 
-En **del** er et Studio-objekt med en definition bag sig: skitser, legemerne trukket ud fra dem, de trin der er udført på dem (afrundinger, skaller…) og **parametre**, der styrer det hele. En del placeres så mange gange, du har brug for, og hvert objekt beholder sine egne parameterværdier. Revit kalder det en familie og Inventor en part med iParts; her er det én ting, der redigeres i **Dele-editoren**.
+En **del** er et Studio-objekt med en definition bag sig: skitser, legemerne trukket ud fra dem, de trin der er udført på dem (afrundinger, skaller…) og **parametre**, der styrer det hele. En del placeres så mange gange, du har brug for, og hvert objekt beholder sine egne parameterværdier. Revit kalder det en familie og Inventor en part med iParts; her er det én ting, der redigeres i **Deleditor**.
 
 **Familier er dele.** Et projekt gemt med familier åbner med de samme objekter som dele, med samme navne, værdier og id'er. **Studio → Dele…** styrer dem (siden Familier beskriver det).
 
@@ -30,7 +30,7 @@ En plade med et aflangt hul (en not) og et rundt hul, hvor notens længde er en 
 
 4. **Afslut skitsen** med **Esc** (eller **Afslut skitse** på dens bjælke). Du er tilbage i editoren.
 
-5. **Ekstrudér.** Tryk på **Ekstrudér**, skriv en dybde (`50 mm`, eller en formel som `=Slot / 8`) og tryk på **Tilføj**. Cirklen inde i omridset bliver et **hul**: lad **Huller fra indre omrids** være slået til. Pladen er delen nu, så fjern startkassen (det styrende legeme) med **×** på dens række i browseren (en del beholder mindst ét legeme).
+5. **Ekstrudér.** Tryk på **Ekstrudér**, skriv en dybde (`50 mm`, eller en formel som `=Slot / 8`) og tryk på **Tilføj**. Cirklen inde i omridset bliver et **hul**: lad **Huller fra indre konturer** være slået til. Pladen er delen nu, så fjern startkassen (det styrende legeme) med **×** på dens række i browseren (en del beholder mindst ét legeme).
 
    ![Formularen Ekstrudér: skitsen, Ny, dybden](shots/parts-editor-extrude.webp)
 
@@ -112,7 +112,7 @@ Knappen **Lav en del** på kortet for et SubD-legeme (siden Studio) gør det sam
 
 ## Dele-editoren
 
-Markér et Studio-legeme eller en placeret del i 3D og gør én af disse ting: tryk på **Tab**, **dobbeltklik** på den, eller brug **Dele-editor** under **Studio → Dele** eller i dens Egenskaber. **Ny del** og **Åbn i Dele-editor** i Biblioteket åbner den også, uden noget objekt valgt.
+Markér et Studio-legeme eller en placeret del i 3D og gør én af disse ting: tryk på **Tab**, **dobbeltklik** på den, eller brug **Deleditor** under **Studio → Dele** eller i dens Egenskaber. **Ny del** og **Åbn i Deleditoren** i Biblioteket åbner den også, uden noget objekt valgt.
 
 ![Et bord i modellen, markeret](shots/studio-part-model.webp)
 
@@ -129,7 +129,7 @@ Resten af modellen dæmpes og kan ikke markeres, men du kan fange til den; **Vis
 | Værktøj | Hvad det gør |
 |---|---|
 | **Skitse** | En skitse på et plan i delens origo, med en valgfri forskydning (en længde eller `=formel`). |
-| **Ekstrudér**, **Drej**, **Sweep**, **Overgangsform** | Et legeme ud fra en skitse: langs en dybde (eller begge veje), omkring en akse med en vinkel, langs en stiskitse eller gennem flere skitser. Hver har **Handling**: **Ny**, **Foren** (samle det med legemet før det, eller det du vælger), **Skær** (trække det fra dem) eller **Fællesmængde** (beholde kun det, det deler med det). **Huller fra indre omrids** gør hvert lukket omrids inde i legemets eget til et hul, også ét tegnet senere. Et legeme kan have sit eget **Materiale**. |
+| **Ekstrudér**, **Drej**, **Sweep**, **Overgangsform** | Et legeme ud fra en skitse: langs en dybde (eller begge veje), omkring en akse med en vinkel, langs en stiskitse eller gennem flere skitser. Hver har **Handling**: **Ny**, **Foren** (samle det med legemet før det, eller det du vælger), **Skær** (trække det fra dem) eller **Fællesmængde** (beholde kun det, det deler med det). **Huller fra indre konturer** gør hvert lukket omrids inde i legemets eget til et hul, også ét tegnet senere. Et legeme kan have sit eget **Materiale**. |
 | **Afrund kant**, **Affas kant**, **Skub/Træk**, **Skal**, **Spejl**, **Række** | Studios 3D-værktøjer. I Dele-editoren bliver det, de laver, et **trin i delen**, så hvert objekt af delen har det, og det følger parametrene. |
 | **Plade fra flade**, **Lodret plade**, **Vandret plade**, **Frontplade** | Plader lavet ud fra fladerne på det styrende legeme: se [Plader fra et styrende legeme](#plader-fra-et-styrende-legeme). |
 
@@ -157,7 +157,7 @@ Hver række har et **Navn** (etiketten og, ved siden af den, nøglen brugt i for
 - **Værdi** er delens egen værdi, som hvert objekt starter med. Skriv et tal (en længde i projektets enhed, eller med en enhed: `1600`, `1.6m`).
 - **Formel** gør parameteren **afledt**: skriv en formel af de andre parametre (`W / 2`), og værdien beregnes ved hver forespørgsel og gemmes aldrig. Tøm formlen for at fjerne den.
 - `Slot = 400` indtastet i et skitses mål opretter parameteren og binder målet til den, som i trinene ovenfor.
-- Menuen **⋯** på en række åbner resten: **Instans** (hvert objekt kan have sin egen værdi) eller type (delens værdi for alle), **Offentliggjort** (vises i objektets Egenskaber i modellen), **Mål som** (nedenfor), nøglen, etiketten, beskrivelsen, gruppen, minimum og maksimum, art og enhed, **Flyt op**, **Flyt ned** og **Slet**. Motoren afviser en **Slet**, så længe en formel eller et mål stadig bruger parameteren, og siger hvor.
+- Menuen **⋯** på en række åbner resten: **Instans** (hvert objekt kan have sin egen værdi) eller type (delens værdi for alle), **Publiceret** (vises i objektets Egenskaber i modellen), **Måles som** (nedenfor), nøglen, etiketten, beskrivelsen, gruppen, minimum og maksimum, art og enhed, **Flyt op**, **Flyt ned** og **Slet**. Motoren afviser en **Slet**, så længe en formel eller et mål stadig bruger parameteren, og siger hvor.
 - **+ Parameter** tilføjer én af den art, der står ved siden af: længde, tal, vinkel, ja/nej, tekst eller heltal. **IFC-klasse** over rækkerne er, hvad delen er i IFC; en ændring når også de objekter, der allerede er placeret.
 
 **Et enkelt objekts værdier** redigeres ikke her: markér objektet i modellen, og indstil dem i Egenskaber (næste afsnit). Når det objekt, der redigeres, har en egen værdi, viser dets række *her* og værdien, med et × til at lade det følge delen igen.
@@ -177,13 +177,13 @@ En **størrelse** er et navngivet sæt værdier (Revits family types, Inventors 
 
 ## I modellen: de offentliggjorte parametre
 
-Tilbage i modellen viser en placeret dels Egenskaber **kun dens offentliggjorte parametre**. En instansparameter er et felt, der kan redigeres for dette objekt (et tomt felt er delens værdi); en typeparameter er skrivebeskyttet med et *type*-mærke; en afledt er skrivebeskyttet med et *formel*-mærke og sin formel, når du holder musen over den. **Dele-editor (Tab)**, i sektionen **Del** øverst i Egenskaber, går ind i editoren, hvor resten sættes op. Med flere objekter af en del markeret sættes en værdi på dem alle. Hvis delen har størrelser, vælger en **Størrelse**-liste der én for objektet.
+Tilbage i modellen viser en placeret dels Egenskaber **kun dens offentliggjorte parametre**. En instansparameter er et felt, der kan redigeres for dette objekt (et tomt felt er delens værdi); en typeparameter er skrivebeskyttet med et *type*-mærke; en afledt er skrivebeskyttet med et *formel*-mærke og sin formel, når du holder musen over den. **Deleditor (Tab)**, i sektionen **Del** øverst i Egenskaber, går ind i editoren, hvor resten sættes op. Med flere objekter af en del markeret sættes en værdi på dem alle. Hvis delen har størrelser, vælger en **Størrelse**-liste der én for objektet.
 
 ## En dels værdier i skemaer, filtre og overslaget
 
-En placeret dels **offentliggjorte parametre**, også de afledte, er felter på elementet, navngivet med deres nøgler: en kolonne **L** i et feltskema lister hver placeret dels længde, **N** dens afledte antal stolper, en formelkolonne `= L * N` regner dem ud, en filterregel *L er større end 10* tager de længere, og et mærke eller en levende tekst skriver `{L}` (i projektets enhed). De beregnes ved hver forespørgsel ud fra delen og objektets egne værdier, så et skema straks følger en værdi, du ændrer; intet gemmes på elementet. I feltvælgeren findes de under **Dens parametre**, i sættet `Lapin_PartParameters` (`Lapin_PartParameters.L` navngiver én, når et andet felt har samme navn). En ikke-offentliggjort parameter er ikke et felt.
+En placeret dels **offentliggjorte parametre**, også de afledte, er felter på elementet, navngivet med deres nøgler: en kolonne **L** i et feltskema lister hver placeret dels længde, **N** dens afledte antal stolper, en formelkolonne `= L * N` regner dem ud, en filterregel *L er større end 10* tager de længere, og et mærke eller en levende tekst skriver `{L}` (i projektets enhed). De beregnes ved hver forespørgsel ud fra delen og objektets egne værdier, så et skema straks følger en værdi, du ændrer; intet gemmes på elementet. I feltvælgeren findes de under **Dets parametre**, i sættet `Lapin_PartParameters` (`Lapin_PartParameters.L` navngiver én, når et andet felt har samme navn). En ikke-offentliggjort parameter er ikke et felt.
 
-En parameter mærket **Mål som** i sin rækkemenu er også en **mængde** på den placerede del, i Lapins eget sæt `Lapin_PartQuantities` (`Lapin_PartQuantities.L` i et skema, mængdernes gruppe i feltvælgeren). Overslagets artikler på delen (**Udførelse → Knyt artikler…**, delen er en type som enhver anden) læser den først: en hegn-del, hvis **L** er mærket Længde, prissat efter en artikel i meter, koster 20 m for et hegn med L = 20 m, ikke efter sit volumen; et heltal **N** mærket Antal, prissat pr. stk., giver N stykker pr. placeret del. En artikel efter en måling, som delen ikke har mærket, læser delens legeme som før (dets volumen, dets overflade). IFC-eksporten skriver de mærkede parametre som elementets mængdesæt `Lapin_PartQuantities`, ved siden af dets basismængder.
+En parameter mærket **Måles som** i sin rækkemenu er også en **mængde** på den placerede del, i Lapins eget sæt `Lapin_PartQuantities` (`Lapin_PartQuantities.L` i et skema, mængdernes gruppe i feltvælgeren). Overslagets artikler på delen (**Udførelse → Knyt artikler…**, delen er en type som enhver anden) læser den først: en hegn-del, hvis **L** er mærket Længde, prissat efter en artikel i meter, koster 20 m for et hegn med L = 20 m, ikke efter sit volumen; et heltal **N** mærket Antal, prissat pr. stk., giver N stykker pr. placeret del. En artikel efter en måling, som delen ikke har mærket, læser delens legeme som før (dets volumen, dets overflade). IFC-eksporten skriver de mærkede parametre som elementets mængdesæt `Lapin_PartQuantities`, ved siden af dets basismængder.
 
 
 ## Bibliotekets dele
@@ -193,7 +193,7 @@ Browserens fane **Bibliotek** (den hed Katalog før) viser delene under brikken 
 ![Bibliotekets dele: projektets dele som kort](shots/parts-library.webp)
 
 - **Ny del** laver én og åbner den i Dele-editoren.
-- På et kort: **Placér** (også et klik på kortet) lægger den klar til at blive placeret, **Åbn i Dele-editor** redigerer den, **Duplikér** laver en kopi til at ændre, og **Gem i bibliotek** gemmer den på denne computer som en `.lapinpart`-fil.
+- På et kort: **Placér** (også et klik på kortet) lægger den klar til at blive placeret, **Åbn i Deleditoren** redigerer den, **Duplikér** laver en kopi til at ændre, og **Gem i bibliotek** gemmer den på denne computer som en `.lapinpart`-fil.
 - Under **Fra bibliotekerne** har de gemte dele (og dem fra firmaets mapper og udvidelser) det samme billede og en knap **Placér**: delen føjes til projektet og lægges klar med det samme.
 
 En del, ingen har placeret, redigeres på et **midlertidigt objekt**, som forsvinder, når editoren lukker; delen bliver.
@@ -202,10 +202,10 @@ En del, ingen har placeret, redigeres på et **midlertidigt objekt**, som forsvi
 
 En dels legemer er dens **plader** (brædder), når du laver møbler: et korpus' sider, bund, top og bagklædning. Hver plade har en **fiberretning** og en **deltype**, og styklisten tæller dem.
 
-- **Fiberretning**: hvilken vej træets årer løber på pladen. **Langs den længste side** er, hvad enhver plade har, indtil du vælger andet. **Lodret** løber opad på en stående plade og forfra-bagtil på en liggende (en hylde, en topplade); **Vandret** løber på tværs af en stående plade og på tværs af skabet på en liggende; en **Tegnet retning** er tre tal i delens egne akser (x, y, z), lagt på hver plades flade.
+- **Årretning**: hvilken vej træets årer løber på pladen. **Langs den længste side** er, hvad enhver plade har, indtil du vælger andet. **Lodret** løber opad på en stående plade og forfra-bagtil på en liggende (en hylde, en topplade); **Vandret** løber på tværs af en stående plade og på tværs af skabet på en liggende; en **Tegnet retning** er tre tal i delens egne akser (x, y, z), lagt på hver plades flade.
 - **Deltype**: et ord for, hvad pladen er (Sidelåge/Side, Hylde, Bagklædning, Låge, Skuffefront…). Lapin foreslår nogle; ethvert eget ord bevares.
 
-Sæt dem for én plade i Dele-editoren: legemets formular har **Fiberretning** og **Deltype**, så hver placeret kopi af delen har dem. Sæt dem for en placeret del (eller et vilkårligt Studio-legeme) i dens sektion **Plade** i Egenskaber: dens fiberretning der gælder for alle dens plader og vinder over delens. Sektionen lister også dens plader, som Lapin måler dem: længde langs fiberretningen × bredde × tykkelse. En plade med en valgt fiberretning viser sit materiales tekstur lagt langs den i 3D; en plade uden tegnes som altid.
+Sæt dem for én plade i Dele-editoren: legemets formular har **Årretning** og **Deltype**, så hver placeret kopi af delen har dem. Sæt dem for en placeret del (eller et vilkårligt Studio-legeme) i dens sektion **Plade** i Egenskaber: dens fiberretning der gælder for alle dens plader og vinder over delens. Sektionen lister også dens plader, som Lapin måler dem: længde langs fiberretningen × bredde × tykkelse. En plade med en valgt fiberretning viser sit materiales tekstur lagt langs den i 3D; en plade uden tegnes som altid.
 
 ![Sektionen Plade for et skabskorpus: dets fiberretning lodret, dets deltype, dets fem plader målt](shots/woodworking-board.webp)
 
@@ -231,7 +231,7 @@ For at sende pladerne til et CNC-program eksporteres de som STEP efter egenskab:
 
 ## Plader fra et styrende legeme
 
-Møbler er hurtigere at bygge omkring et volumen end plade for plade. Et **styrende legeme** er det volumen: en reference, delen bygges omkring, aldrig et legeme i selve delen. Det har intet materiale, volumen, mængder, IFC eller plads i styklisten; det tegnes som et blåt omrids (blåt også mens dets del er markeret), med en **trekant på forsiden, der peger opad**, så du altid ser, hvilken side der er forsiden (delens −Y), og hvilken vej der er op. En ny dels kasse er dens styrende legeme; for at gøre et vilkårligt legeme til et, eller gøre kassen til et fast legeme igen, ændres dets **Handling** til **Styrende legeme (reference)** eller tilbage til **Ny**.
+Møbler er hurtigere at bygge omkring et volumen end plade for plade. Et **styrende legeme** er det volumen: en reference, delen bygges omkring, aldrig et legeme i selve delen. Det har intet materiale, volumen, mængder, IFC eller plads i styklisten; det tegnes som et blåt omrids (blåt også mens dets del er markeret), med en **trekant på forsiden, der peger opad**, så du altid ser, hvilken side der er forsiden (delens −Y), og hvilken vej der er op. En ny dels kasse er dens styrende legeme; for at gøre et vilkårligt legeme til et, eller gøre kassen til et fast legeme igen, ændres dets **Handling** til **Styrelegeme (reference)** eller tilbage til **Ny**.
 
 ![En ny korpusdel i Dele-editoren: dens styrende kasse i blåt, trekanten på dens forside](shots/studio-panels-driving.webp)
 
@@ -254,14 +254,14 @@ En plade **stopper ved de plader, der er lavet før den**, som den møder: lav s
 
 - **Tykkelse**, og hvordan den **Står**: inden i fladen, centreret på den eller uden for den (en låge).
 - **Forskydning**: hvor langt inde fra sin flade den står (`10 mm` for en indfældet bagklædning; negativ går ud).
-- **Stopper ved**: de plader, den støder op til. For at vende en samling fjerner du fluebenet ved siden her og sætter flueben ved denne plade i sidens formular. Ved enhver vinkel ligger enden an mod den anden plades flade gennem hele tykkelsen, og den plade, der løber forbi, lukker hjørnet — også ved et skråt eller et indadgående (konkavt) hjørne.
+- **Støder op til**: de plader, den støder op til. For at vende en samling fjerner du fluebenet ved siden her og sætter flueben ved denne plade i sidens formular. Ved enhver vinkel ligger enden an mod den anden plades flade gennem hele tykkelsen, og den plade, der løber forbi, lukker hjørnet — også ved et skråt eller et indadgående (konkavt) hjørne.
 - **Gering med**: de plader, den møder i gering: begge skæres i planet midt imellem dem, i enhver vinkel og med forskellige tykkelser. Sætter du flueben her, sættes geringen på begge plader på én gang (ét fortryd-trin) og fjerner deres stødning.
-- **Kanter trukket tilbage**: venstre, højre, for, bag, bund, top, hver en længde eller `=formel` (en hylde `20 mm` tilbage fra fronten).
-- **Aktiv**: slået fra udelades pladen af delen, dens lister og IFC; **Lavet når** tager en formel af parametrene (`HasShelf`), så én del kan være et skab eller en skuffekasse.
-- **Fiberretning langs**: den kant af pladen, dens fiberretning løber langs (dens venstre, højre, for-, bag-, bund- eller topkant). Den bliver på den kant, når delens mål ændres, træteksturen følger den, og styklisten måler pladens længde langs den. I styklisterens kolonne **Fiberretning** står pladen som *Langs bundkanten* (eller hvilken kant du valgte). Tom: fiberretningen som sat på enhver plade (Drej fiberretning, sektionen **Plade**).
+- **Indrykkede kanter**: venstre, højre, for, bag, bund, top, hver en længde eller `=formel` (en hylde `20 mm` tilbage fra fronten).
+- **Aktiv**: slået fra udelades pladen af delen, dens lister og IFC; **Laves når** tager en formel af parametrene (`HasShelf`), så én del kan være et skab eller en skuffekasse.
+- **Årer langs**: den kant af pladen, dens fiberretning løber langs (dens venstre, højre, for-, bag-, bund- eller topkant). Den bliver på den kant, når delens mål ændres, træteksturen følger den, og styklisten måler pladens længde langs den. I styklisterens kolonne **Årretning** står pladen som *Langs bundkanten* (eller hvilken kant du valgte). Tom: fiberretningen som sat på enhver plade (Drej fiberretning, sektionen **Plade**).
 - **Materiale** og navnet. Deltypen sættes som på enhver plade.
 
-**Pladefiberretning** (blandt pladeværktøjerne) vælger fiberretningens kant i 3D: før musen hen over en plade på en placeret del, så løber en tyk gul pil med mørk kant langs den kant nærmest markøren, tegnet oven på alt, så den ses på enhver pladefarve; klik for at lade fiberretningen løbe langs den. Hvert klik er ét fortryd-trin; **Esc** forlader værktøjet.
+**Panelets årer** (blandt pladeværktøjerne) vælger fiberretningens kant i 3D: før musen hen over en plade på en placeret del, så løber en tyk gul pil med mørk kant langs den kant nærmest markøren, tegnet oven på alt, så den ses på enhver pladefarve; klik for at lade fiberretningen løbe langs den. Hvert klik er ét fortryd-trin; **Esc** forlader værktøjet.
 
 ![En plades formular: dens tykkelse, forskydning, pladerne den stopper ved og dens kanter trukket tilbage](shots/studio-panels-form.webp)
 
@@ -270,7 +270,7 @@ Hvert tal kan være en formel, og hver plade beregnes på ny ud fra det styrende
 ## Bind del: en dels egne skitser
 
 
-En del, hvis legemer er skrevet som hjørner (`[W, D]`, `[W - L, L]`…), kan omdannes til én med **egne skitser**. I browseren trykker du på **Bind del** under Legemer. Hvert legemes omrids bliver til en skitse på sit plan, med hvert hjørne holdt af vandrette og lodrette mål, der bærer de samme formler, så delen beholder præcis den form og det volumen, den havde. Browseren lister derefter disse skitser med, hvor fri hver enkelt er, og knappen forsvinder. Det er ét fortryd-trin.
+En del, hvis legemer er skrevet som hjørner (`[W, D]`, `[W - L, L]`…), kan omdannes til én med **egne skitser**. I browseren trykker du på **Begræns delen** under Legemer. Hvert legemes omrids bliver til en skitse på sit plan, med hvert hjørne holdt af vandrette og lodrette mål, der bærer de samme formler, så delen beholder præcis den form og det volumen, den havde. Browseren lister derefter disse skitser med, hvor fri hver enkelt er, og knappen forsvinder. Det er ét fortryd-trin.
 
 ![Browseren efter Bind del: delens skitser, hver fuldt bundet](shots/studio-part-constrained.webp)
 
@@ -287,7 +287,7 @@ En dels skitse åbner på det **samme skitselærred som enhver anden skitse i La
 ![En dels skitse på skitselærredet: kameraet vinkelret på dens plan, formerne, symbolerne og bjælken](shots/studio-part-sketch.webp)
 
 - **Tegn og redigér** med Tegnings kommandoer: **Linje**, **Polylinje**, **Spline**, **Rektangel**, **Cirkel**, **Bue**, **Ellipse**, **Forskyd**, **Trim**, **Forlæng**, **Afrunding**, **Affasning**, **Visk ud**, samt Flyt, Kopiér, Rotér, Spejl. Et punkt placeret på et eksisterende forbliver **sammenfaldende** med det (hold Ctrl nede for at placere det frit). En dels skitse tager linjer, polylinjer, splines, cirkler, buer og ellipser: en skravering, en tekst eller en hjælpelinje afvises, når du afslutter.
-- **Bindinger**: de samme værktøjer som i en plans skitse. Dobbeltklik på et mål for at ændre dets værdi, eller skriv `=` og en formel af parametrene (`=W - 2*L`), eller `Navn = værdi` for at oprette en parameter. Se [Skitsebindinger](sketch-constraints.md).
+- **Geometriske bånd**: de samme værktøjer som i en plans skitse. Dobbeltklik på et mål for at ændre dets værdi, eller skriv `=` og en formel af parametrene (`=W - 2*L`), eller `Navn = værdi` for at oprette en parameter. Se [Skitsebindinger](sketch-constraints.md).
 - **Åbn i 2D** viser den samme skitse fladt; **Tilbage til 3D** vender tilbage.
 
 ![En linje tegnet med Tegnings Linje på delens skitse](shots/studio-part-sketch-line.webp)
@@ -304,11 +304,11 @@ En del kan indeholde **native elementer**: vægge, dæk, møbler, installationsu
 
 ![En bænk med en væg bag sig, det andet objekt drejet og bredere](shots/part-members-3d.webp)
 
-**Redigering.** Åbn Dele-editoren (**Tab**), og elementerne kan vælges og redigeres der med enhver kommando: ændr væggens tykkelse, flyt den, giv den en type. Ændringen skrives tilbage til delen og når ud til alle placerede dele. Uden for editoren vælger et klik på et elements del selve delen; dens Egenskaber siger, hvilken del der indeholder den, med **Dele-editor**.
+**Redigering.** Åbn Dele-editoren (**Tab**), og elementerne kan vælges og redigeres der med enhver kommando: ændr væggens tykkelse, flyt den, giv den en type. Ændringen skrives tilbage til delen og når ud til alle placerede dele. Uden for editoren vælger et klik på et elements del selve delen; dens Egenskaber siger, hvilken del der indeholder den, med **Deleditor**.
 
 **Elementer i browseren.** Browseren har en sektion **Elementer**, der lister hvert element med dets klasse. **Markér** vælger det, og **Slip** frigør det: det forbliver i dette objekt som et almindeligt element og forsvinder fra de andre objekter.
 
-**Styrer.** Et elements attribut kan følge en formel af delens parametre: vælg attributten (for eksempel en vægs `length` eller `height`), skriv formlen (`W`, `H / 2`) og tryk på **Indstil**; skraldespandsknappen stopper den. Med `length = W` er væggen lige så lang, som bænken er bred, i hvert objekt, uanset dets bredde. En styret værdi følger sin formel.
+**Styrer.** Et elements attribut kan følge en formel af delens parametre: vælg attributten (for eksempel en vægs `length` eller `height`), skriv formlen (`W`, `H / 2`) og tryk på **Sæt**; skraldespandsknappen stopper den. Med `length = W` er væggen lige så lang, som bænken er bred, i hvert objekt, uanset dets bredde. En styret værdi følger sin formel.
 
 ![Browseren: væggen under Elementer, dens længde styret af W](shots/part-members-tree.webp)
 
@@ -323,7 +323,7 @@ En del kan indeholde **native elementer**: vægge, dæk, møbler, installationsu
 Du behøver ikke starte i Dele-editoren. Modellér på stedet med legemer, skitser og elementer, og **gem det, du har lavet, som en del**: et beslag tegnet som en plade, en støtte og et hul bliver til én placeret del, som du kan placere igen, ændre med dens parametre og tage med i skemaer.
 
 1. Markér det, der udgør delen: Studio-legemer (med de levende booleske operationer, der skærer dem), lukkede tegninger og native elementer.
-2. Tryk på **Studio → Dele → Gem som del**, vælg **Gem som del…** i højreklikmenuen, eller skriv **SAVEPART** (Rhinos **Block**).
+2. Tryk på **Studio → Dele → Gem som del**, vælg **Gem som del…** i højreklikmenuen, eller skriv **SAVEPART** (Rhinos **Blok**).
 3. Lapin spørger om delens **origo**: klik på et punkt, eller tryk <kbd>Enter</kbd> for markeringens laveste hjørne, i dens etages niveau. Delens akser er modellens.
 4. Dialogen **Gem som del** spørger om **navn** og **IFC-klasse** (det første legemes) og viser alt markeret med det, det bliver til. **Behold originalerne** lader dem blive, hvor de er, og placerer delen oven på dem. Tryk på **Gem som del**.
 
@@ -354,12 +354,12 @@ Du behøver ikke starte i Dele-editoren. Modellér på stedet med legemer, skits
 
 ## Skulpturel modellering og CNC-output
 
-**Dele-editoren** har en værktøjsgruppe **Sculptural & CNC** til ornamentale og CNC-klare dele:
+**Deleditor** har en værktøjsgruppe **Sculptural & CNC** til ornamentale og CNC-klare dele:
 
 - **Fletning** (Braid): laver snoede reb med flere tråde, flade fletninger eller rørformede kurvfletninger langs en vilkårlig 3D-kurve eller skitse, med stigning, amplitude, profil og drejning (S/Z) styret af formler.
 - **Udskæring** (Carve): fører en V-bit-, kugleende-, flad fræser- eller huljernsprofil med variabel dybde (blød indløbs- og udløbsrampe) for at skære riller og ornamenter, plus valgfri 2,5D CNC-hjørneaflastninger (dogbone/T-bone) på ekstruderede skitser.
 - **Relief**: gør et vilkårligt PNG-højdekort (8 eller 16 bit) til et vandtæt plant eller cylindrisk basrelief med kantudtoning og udjævning. Når en dybdekort-udvidelse er installeret (`@lapin/sdk` `addDepthProvider`), gør en knap **Generate depth map** et fotografi til et højdekort lokalt.
-- **Deform** (`Bend`, `Twist`, `Taper`) og **Flow** (`Flow along curve`): deformerer eller vikler et vilkårligt skulpturelt legeme langs en kurve og bevarer vandtætheden.
+- **Deformér** (`Bend`, `Twist`, `Taper`) og **Flow** (`Flow along curve`): deformerer eller vikler et vilkårligt skulpturelt legeme langs en kurve og bevarer vandtætheden.
 - **Trace**: tegner lukkede konturer op fra en PNG-reference direkte til en redigerbar delskitse.
 - **CNC**: kontrollerer 3-akset lodret (`-Z`) underskæring, snævre indvendige hjørner, tynde vægge og råemnespild; eksporterer binær **STL**, **3MF** (millimeter, Z op, G54-origo) og **16-bit PNG-højdekort**; opdeler for store dele i **fliser i sengestørrelse med justeringshuller til tappe**; eller **skærer** et legeme i 2,5D-pladelag som en indlejret **DXF**.
 

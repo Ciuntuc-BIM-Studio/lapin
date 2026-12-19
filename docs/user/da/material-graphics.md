@@ -64,7 +64,7 @@ Den samme editor åbner ved siden af et lags skraveringsprøve i **Vægtyper** o
 
 Et mønster er i **papir**millimeter (*Tegning*: samme afstand i enhver målestok, som til et snits skæring) eller i **virkelige** millimeter (*Virkelig størrelse*: et murstensskifte er 63 mm højt i 1:20, 1:50 og 1:100, så det bliver finere, jo mindre målestokken bliver). **Enheder** i materialets grafik vælger; *mønstrets egen* følger mønsteret. I virkelig størrelse er **Skala** 1 den virkelige genstands størrelse, 2 dobbelt så stor.
 
-Så en skravering, der skal beholde sin proportion i forhold til tegningen, når visningens målestok ændres (indstillet i 1:50, det samme mønster på objektet i 1:100 og 1:10), er i **Virkelig størrelse**; en **Tegning**-skravering beholder i stedet sit udseende på papiret, med samme afstand i millimeter i enhver målestok. En skravering, du selv tegner (**Tegn → Skravering**), har de samme **Enheder** i sine egenskaber: vælger du en anden, ser den ud, som den gør i sin visnings målestok (skala 1 i tegningsenheder ved 1:50 bliver 50 i virkelig størrelse), og derfra følger den målestokken, som du har valgt.
+Så en skravering, der skal beholde sin proportion i forhold til tegningen, når visningens målestok ændres (indstillet i 1:50, det samme mønster på objektet i 1:100 og 1:10), er i **Reel størrelse**; en **Tegning**-skravering beholder i stedet sit udseende på papiret, med samme afstand i millimeter i enhver målestok. En skravering, du selv tegner (**Tegn → Skravering**), har de samme **Enheder** i sine egenskaber: vælger du en anden, ser den ud, som den gør i sin visnings målestok (skala 1 i tegningsenheder ved 1:50 bliver 50 i virkelig størrelse), og derfra følger den målestokken, som du har valgt.
 
 Lapin leveres med mønstre i virkelig størrelse: facadesten i tre formater (240 × 63, 240 × 71 og 215 × 65), blokke, fliser på 300 og 600 mm, brædder, natursten, tagsten og et stående fals-metaltag. Et nyt projekts facader og gulvbelægninger tager dem ud fra materialernes navne; et projekt oprettet før beholder de tegningsskraveringer, det havde.
 
@@ -72,7 +72,7 @@ Lapin leveres med mønstre i virkelig størrelse: facadesten i tre formater (240
 
 ### Skraveringsudgangspunkt
 
-Et mønster i virkelig størrelse starter sine skifter ved elementets bund, så murstenene på én væg løber videre ind i den næste. For at starte dem et andet sted vælges elementet: **Skraveringsudgangspunkt** i egenskabspanelet (dets fane **2D / Visning**) tager to længder, langs elementet og op fra dets bund, og **automatisk** er bunden.
+Et mønster i virkelig størrelse starter sine skifter ved elementets bund, så murstenene på én væg løber videre ind i den næste. For at starte dem et andet sted vælges elementet: **Skraveringens udgangspunkt** i egenskabspanelet (dets fane **2D / Visning**) tager to længder, langs elementet og op fra dets bund, og **automatisk** er bunden.
 
 ![Rækken Skraveringsudgangspunkt i egenskabspanelet](shots/hatch-origin-panel.webp)
 
@@ -80,7 +80,7 @@ I en plan, en facade eller et snit viser et valgt element også et **udgangspunk
 
 Udgangspunktet flytter også snitskraveringen i en plan: langs en vægs akse, når dens skravering løber med elementet, og, når skraveringen er *Fast i visningen*, fra det punkt grebet viser (langs aksen og til venstre for den for en væg eller bjælke, til højre og op fra nederste venstre hjørne for en søjle eller et dæk), så et eget mønster flugter med elementet i stedet for tegningens nulpunkt. I et snit, og for et dæk eller en søjle i en plan, gælder det samme for en skravering *Med elementet*, som lægges ud fra visningen dér: hvert lag i elementet flyttes med udgangspunktet, også dine egne mønstre. En skravering på *Hvert lag* flyttes langs laget fra udgangspunktet og bliver på sin egen kant eller flade på tværs af det. Uden et udgangspunkt tegnes skraveringen som før.
 
-Et rum har også et, til sin gulvbelægnings skravering i plan: til højre og op fra det nederste venstre hjørne af sit omrids, med **Ved hjørnet** til at starte fliserne ved dets hjørne (se [Rum](rooms.md#room-finishes)).
+Et rum har også et, til sin gulvbelægnings skravering i plan: til højre og op fra det nederste venstre hjørne af sit omrids, med **I hjørnet** til at starte fliserne ved dets hjørne (se [Rum](rooms.md#room-finishes)).
 
 ![Udgangspunktgrebet for skravering på en valgt væg](shots/hatch-origin-grip.webp)
 
@@ -92,12 +92,12 @@ En tegning i 1:200 bør ikke se ud som én i 1:20. **Efter målestok** nederst i
 
 ### Snit i lille målestok
 
-For en hel visning vælger **Snit i lille målestok** i **Visningsindstillinger** (og hver stil i **Visningsstile**), hvad skårne elementer tegner fra en bestemt målestok (**fra 1:**, standard 1:200):
+For en hel visning vælger **Snit ved lille målestok** i **Visningsindstillinger** (og hver stil i **Visningsstile**), hvad skårne elementer tegner fra en bestemt målestok (**fra 1:**, standard 1:200):
 
-- **Som materiale**: intet ændres.
+- **Som materialet**: intet ændres.
 - **Massiv**: hvert element som ét område i én farve.
 - **Kun kontur**: ingen skravering, ingen udfyldning, kun elementets kontur.
-- **Kun kerne**: kernelaget udfyldt, de øvrige lag tomme, alle linjer beholdt.
+- **Kun kernen**: kernelaget udfyldt, de øvrige lag tomme, alle linjer beholdt.
 
 ![Visningsindstillinger: min. skraveringsafstand, snit i lille målestok og materialegrafiksæt](shots/view-material-graphics.webp)
 
@@ -147,7 +147,7 @@ Under **Synlighed / Grafik** kan du folde en kategori (en væg) ud for at se den
 
 ![En vægs underkategorier med deres grafik](shots/vg-subcategory-graphics.webp)
 
-På fanen **Filtre** sætter et filter også **Snitskravering**, **Snitudfyldning**, **Skraveringsfarve**, **Skraveringshalvtone**, **Snitlinje** og, for facader, **Overfladeskravering** og **Overfladeudfyldning**. Det første filter på listen, der rammer et element, giver hvert felt.
+På fanen **Filtre** sætter et filter også **Snitskravering**, **Snitfyldning**, **Skraveringsfarve**, **Skravering halvtone**, **Snitlinje** og, for facader, **Overfladeskravering** og **Overfladefyld**. Det første filter på listen, der rammer et element, giver hvert felt.
 
 ![Et filter, der ændrer skravering og udfyldning](shots/vg-filter-hatch.webp)
 
@@ -157,7 +157,7 @@ For kun at ændre ét elements skravering i én visning (et stribefundaments skr
 
 ## Skraveringsmønstre
 
-**Administrer → Skraveringsmønstre** viser de indbyggede mønstre, **Dette projekts** egne og **Mine mønstre**. Ud over **Importér .pat** og **Eksportér .pat** opretter **Nyt mønster** ét ud fra dets tal: en linjefamilie består af en **Vinkel**, et **Udgangspunkt** (x, y), et **Delta** (x, y: forskydningen til næste linje) og **Stiplinger** (**+ Streg**, **+ Mellemrum**, **+ Prik**); **Tilføj en familie** krydser en anden henover. Forhåndsvisningen og den virkelige afstand vises, mens du skriver, og **Enheder** samt **Skala** siger, hvordan det lægges ud. **Opret mønster** gemmer det; omdøbes et mønster, følger navnet med ind i hvert materiale, hver standard, hvert sæt og hvert filter, der nævner det. Et mønster i brug slettes ikke uden at spørge.
+**Administrer → Skraveringsmønstre** viser de indbyggede mønstre, **Dette projekts** egne og **Mine mønstre**. Ud over **Importér .pat** og **Eksportér .pat** opretter **Nyt mønster** ét ud fra dets tal: en linjefamilie består af en **Vinkel**, et **Udgangspunkt** (x, y), et **Delta** (x, y: forskydningen til næste linje) og **Streger** (**+ Streg**, **+ Mellemrum**, **+ Prik**); **Tilføj en familie** krydser en anden henover. Forhåndsvisningen og den virkelige afstand vises, mens du skriver, og **Enheder** samt **Skala** siger, hvordan det lægges ud. **Opret mønster** gemmer det; omdøbes et mønster, følger navnet med ind i hvert materiale, hver standard, hvert sæt og hvert filter, der nævner det. Et mønster i brug slettes ikke uden at spørge.
 
 ![Et mønster lavet ud fra dets tal](shots/hatch-patterns-family.webp)
 
@@ -172,7 +172,7 @@ Klik på et mønsters navn for at åbne det. **Dette projekts** egne mønstre re
 
 ### Gem som skraveringsmønster
 
-Tegn mønsteret med linjer, polylinjer, buer og cirkler i en hvilken som helst visning (et murstensforbandt, en flisefuge), markér dem og vælg **Tegn → Udfyldning → Gem som skraveringsmønster** (eller skriv **SAVEHATCH**). Klik på to hjørner til cellen (eller <kbd>Enter</kbd> for tegningens ydre ramme), navngiv det derefter, og vælg enhederne **Tegning** eller **Virkelig størrelse**.
+Tegn mønsteret med linjer, polylinjer, buer og cirkler i en hvilken som helst visning (et murstensforbandt, en flisefuge), markér dem og vælg **Tegn → Udfyldning → Gem som skraveringsmønster** (eller skriv **SAVEHATCH**). Klik på to hjørner til cellen (eller <kbd>Enter</kbd> for tegningens ydre ramme), navngiv det derefter, og vælg enhederne **Tegning** eller **Reel størrelse**.
 
 ![Gem tegnede linjer som et mønster](shots/save-hatch.webp)
 

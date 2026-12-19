@@ -66,7 +66,7 @@ Lägg till så många hyllor du vill: var och en borrar sina egna hål. För att
 Varje Studio-solid och placerad del har ett avsnitt **Skärkropp**:
 
 - **Gör till skärkropp** / **Skär sin sammanställning**: hela objektet blir en skärkropp, eller slutar vara en. En del vars kroppar är skärkroppar visar *Delens skärkroppar skär dess sammanställning*.
-- **Sammanställning**: gruppen den skär i, och hur många delar gruppen har.
+- **Sammansättning**: gruppen den skär i, och hur många delar gruppen har.
 - **Skär**: vad den skär nu. **Skuren av**: på en skuren del, dess skärkroppar, var och en med en knapp för att markera den.
 - **Endast**: de delar i sammanställningen den får skära. Utan något ikryssat skär den allt den når.
 - **Kroppar med namn**: ett ord som de kroppar den skär måste ha i sitt namn, sin dels namn, sitt materials namn eller sin klass. Lapins tapphål skär bara kroppar som heter *side*.
@@ -75,7 +75,7 @@ Varje Studio-solid och placerad del har ett avsnitt **Skärkropp**:
 
 ## Egna skärkroppar
 
-I **Deleditorn** kan vilken kropp som helst vara en skärkropp. Välj **Operation: Skärkropp (skär sammanställningen)** när du extruderar, roterar, sveper eller gör en övergång på den. Bläddraren märker den *Skärkropp*, och delens egen volym räknar inte med den. Steg fungerar på den som på vilken kropp som helst. Lapins tapphål är en enda cirkel extruderad som skärkropp, sedan upprepad längs sidan, över till andra sidan och till den bakre raden.
+I **Deleditor** kan vilken kropp som helst vara en skärkropp. Välj **Operation: Skärkropp (skär sammanställningen)** när du extruderar, roterar, sveper eller gör en övergång på den. Bläddraren märker den *Skärkropp*, och delens egen volym räknar inte med den. Steg fungerar på den som på vilken kropp som helst. Lapins tapphål är en enda cirkel extruderad som skärkropp, sedan upprepad längs sidan, över till andra sidan och till den bakre raden.
 
 För att få en insats att följa sin stomme öppnar du en parameters **⋯**-meny och slår på **Följer sammanställningen**. Ge parametern samma nyckel som stommens parameter (W, D, H, T). När den placerade delen står i en grupp tar den det värdet från den första placerade delen i gruppen som själv inte följer något. Ett värde du skriver direkt på den placerade delen vinner fortfarande.
 

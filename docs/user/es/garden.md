@@ -6,15 +6,15 @@ summary: Experimental. Bancales de huerto, hileras de cultivo y parcelas agríco
 
 > **Experimental.** Primera etapa de un plan más amplio (calendario, sol y suelo, vecindad, riego, rendimiento): sus valores y comportamiento cambiarán. Todos los valores de cultivos e invernaderos son **orientativos**: compruébelos para su lugar, variedad y proveedor, y modifíquelos. Un invernadero aquí **no es un cálculo estructural**: compruebe su estructura, anclaje y cubierta frente al viento y la nieve de su emplazamiento. Ofrecido de forma gratuita y sin fines comerciales.
 
-El grupo **Jardín** de la pestaña **Emplazamiento** dibuja un jardín, huerto o pequeña granja sobre el terreno: bancales, hileras y parcelas sembrados con cultivos, e invernaderos túnel e invernaderos sobre ellos. Lapin cuenta las plantas, las superficies y la primera cosecha, así como los arcos, láminas, paneles y estacas de los invernaderos, en cada consulta, a partir de lo dibujado.
+El grupo **Huerto** de la pestaña **Emplazamiento** dibuja un jardín, huerto o pequeña granja sobre el terreno: bancales, hileras y parcelas sembrados con cultivos, e invernaderos túnel e invernaderos sobre ellos. Lapin cuenta las plantas, las superficies y la primera cosecha, así como los arcos, láminas, paneles y estacas de los invernaderos, en cada consulta, a partir de lo dibujado.
 
 ![Un huerto: bancales en zonas, una hilera de tomates, una parcela de maíz y un invernadero túnel lleno de bancales](shots/garden-plan.webp)
 
 ## Bancales, hileras y parcelas
 
-- **Bancal** (GD): su contorno, sembrado en hileras transversales con el cultivo elegido.
+- **Bancal de huerto** (GD): su contorno, sembrado en hileras transversales con el cultivo elegido.
 - **Hilera de cultivo** (GW): un trazado, un cultivo a lo largo de él, una o más hileras paralelas.
-- **Parcela de cultivo** (GF): un contorno sembrado con un cultivo extensivo (maíz, patatas, trigo).
+- **Parcela** (GF): un contorno sembrado con un cultivo extensivo (maíz, patatas, trigo).
 
 Mientras una herramienta está activa, Propiedades muestra el cultivo que siembra. Un bancal se siembra en hileras paralelas a su lado más largo, o en la dirección que indique (**Dirección de las hileras**), a medio espaciado hacia dentro de sus bordes, con tantas plantas como quepan según el marco de plantación del cultivo en la hilera y entre hileras.
 
@@ -26,7 +26,7 @@ Las plantas se apoyan sobre el terreno (véase [El emplazamiento y sus datos](si
 
 ## Qué se contabiliza
 
-No se almacena nada: las plantas y la superficie de cada cultivo, las hileras y su longitud, y la primera cosecha se calculan cada vez que se consultan. Aparecen en Propiedades, en las mediciones (`Lapin_GardenQuantities`) y en la **Tabla de jardín** (Ejecución → Tablas…): una fila por bancal y cultivo, con los totales.
+No se almacena nada: las plantas y la superficie de cada cultivo, las hileras y su longitud, y la primera cosecha se calculan cada vez que se consultan. Aparecen en Propiedades, en las mediciones (`Lapin_GardenQuantities`) y en la **Calendario del huerto** (Ejecución → Tablas…): una fila por bancal y cultivo, con los totales.
 
 ## La biblioteca de cultivos
 
@@ -50,7 +50,7 @@ Un bancal cuyo centro queda bajo un invernadero está **protegido**. **Llenar co
 
 ![Las mediciones de un invernadero túnel](shots/garden-greenhouse-properties.webp)
 
-Qué mide un invernadero, de forma orientativa: sus arcos o pórticos, las barras por función y perfil con su longitud y peso, la lámina (su desarrollo sobre el arco con el enterrado, el rollo a pedir, su área con solapes y testeros) o los paneles en que se despieza cada cara y las placas de las que proceden, las puertas, ventilaciones y piquetas, la superficie cubierta, el volumen de aire y los bancales que hay debajo. En Propiedades, en `Lapin_GreenhouseQuantities`, y en la **Tabla de invernaderos** y **Barras de invernaderos**.
+Qué mide un invernadero, de forma orientativa: sus arcos o pórticos, las barras por función y perfil con su longitud y peso, la lámina (su desarrollo sobre el arco con el enterrado, el rollo a pedir, su área con solapes y testeros) o los paneles en que se despieza cada cara y las placas de las que proceden, las puertas, ventilaciones y piquetas, la superficie cubierta, el volumen de aire y los bancales que hay debajo. En Propiedades, en `Lapin_GreenhouseQuantities`, y en la **Tabla de invernaderos** y **Elementos del invernadero**.
 
 ## En 3D
 

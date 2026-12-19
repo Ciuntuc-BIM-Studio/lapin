@@ -18,29 +18,29 @@ O registro funciona no aplicativo desktop e no navegador, com servidor ou sem se
 
 **Solte arquivos em qualquer lugar da janela**, ou use **Adicionar arquivos…**. Cada arquivo vira um documento, na pasta que você está vendo (ou na pasta do seu tipo). Um arquivo já pertencente a outro documento é adicionado mesmo assim, e a janela avisa. Um arquivo acima do limite de tamanho não é guardado no arquivo do projeto (apenas a sua impressão digital é): a janela indica qual.
 
-**Nova solicitação** cria um documento que você pediu e ainda não recebeu, sem arquivo. Quando o arquivo chegar, anexe-o e o documento torna-se *Recebido*.
+**Novo pedido** cria um documento que você pediu e ainda não recebeu, sem arquivo. Quando o arquivo chegar, anexe-o e o documento torna-se *Recebido*.
 
 Arraste um documento (ou vários, segurando Ctrl ou Cmd) para uma pasta para movê-lo. Quando o projeto tem uma pasta (Gerenciar → Configurações do projeto… → Pasta do projeto), o arquivo de cada documento também é copiado para `Reference/` lá dentro, nas mesmas pastas, e move-se com o documento.
 
 ## O documento
 
-O seu formulário guarda título, tipo, emissor, número, data, validade, fases, função e pasta, além dos campos extras do seu tipo. Os seus arquivos podem ser pré-visualizados (um PDF página por página, uma imagem na própria janela), salvos como cópia, retirados do documento ou acrescentados. Um IFC (ou um .ifczip) oferece **Abrir como vínculo**: abre no projeto como vínculo somente leitura, como Arquivo → Vincular IFC…. Um arquivo que o projeto não guarda (acima do limite de tamanho, em um servidor) é buscado do servidor primeiro.
+O seu formulário guarda título, tipo, emissor, número, data, validade, fases, função e pasta, além dos campos extras do seu tipo. Os seus arquivos podem ser pré-visualizados (um PDF página por página, uma imagem na própria janela), salvos como cópia, retirados do documento ou acrescentados. Um IFC (ou um .ifczip) oferece **Abrir como ligação**: abre no projeto como vínculo somente leitura, como Arquivo → Vincular IFC…. Um arquivo que o projeto não guarda (acima do limite de tamanho, em um servidor) é buscado do servidor primeiro.
 
 **Sugerir** lê o texto do arquivo e propõe o número, a data, o emissor, o tipo e a validade, cada um com as palavras de onde foi lido. Você marca o que está certo e aplica; nada é gravado sem você. Uma digitalização não tem texto e não recebe sugestão. Na aba **Documentos** de um servidor CDE, **Sugerir** consulta o servidor, que lê o texto do arquivo pelas mesmas regras (um servidor antigo demais para isso avisa). Uma validade que vem apenas do prazo habitual do tipo é marcada como *indicativa*: as datas escritas no documento são o que vale.
 
 ![Sugerir, com as palavras de onde cada valor foi lido](shots/reference-suggest.webp)
 
-Nada é excluído de imediato. **Substituído por…** vincula um documento ao seu mais novo; **Retirar…** pergunta o motivo e mantém o registro. **Excluir…** serve para um arquivo adicionado por engano.
+Nada é excluído de imediato. **Substituído por…** vincula um documento ao seu mais novo; **Retirar…** pergunta o motivo e mantém o registro. **Eliminar…** serve para um arquivo adicionado por engano.
 
 ## A lista de verificação da certidão
 
-Um documento do tipo *Certidão de urbanismo* tem uma aba **Lista de verificação**: as licenças e os estudos que ela exige. Marque-os da lista, ou digite os seus. Vincule cada item ao documento que o atende, ou pressione **Solicitar** para criar um documento solicitado e vinculá-lo. Cada item fica *em falta*, *solicitado*, *recebido* ou *vencido*, e o resumo informa quantos ainda faltam.
+Um documento do tipo *Certidão de urbanismo* tem uma aba **Lista de verificação**: as licenças e os estudos que ela exige. Marque-os da lista, ou digite os seus. Vincule cada item ao documento que o atende, ou pressione **Pedir** para criar um documento solicitado e vinculá-lo. Cada item fica *em falta*, *solicitado*, *recebido* ou *vencido*, e o resumo informa quantos ainda faltam.
 
 ![A lista de verificação: uma licença recebida, uma solicitada, uma em falta](shots/reference-checklist.webp)
 
 A lista que acompanha o Lapin é indicativa. As normas e os prazos de validade são seus: o Lapin nunca afirma um prazo legal.
 
-A lista oferecida é a do próprio projeto: **Pastas e tipos → Lista de verificação** edita-a. Renomeie um item, dê-lhe a pasta para onde vai um documento solicitado para ele, ordene a lista, retire itens dela, adicione os seus (**Novo item**) e clique em **Salvar lista de verificação**. **Lista indicativa** retoma a lista do Lapin. Uma certidão mantém os itens que marcou, qualquer que seja o estado futuro da lista. Em um servidor CDE, a lista é a do servidor, editada da mesma forma pelos seus proprietários.
+A lista oferecida é a do próprio projeto: **Pastas e tipos → Lista de verificação** edita-a. Renomeie um item, dê-lhe a pasta para onde vai um documento solicitado para ele, ordene a lista, retire itens dela, adicione os seus (**Novo item**) e clique em **Salvar a lista de verificação**. **Lista indicativa** retoma a lista do Lapin. Uma certidão mantém os itens que marcou, qualquer que seja o estado futuro da lista. Em um servidor CDE, a lista é a do servidor, editada da mesma forma pelos seus proprietários.
 
 ![A lista de verificação oferecida, em Pastas e tipos](shots/reference-checklist-offered.webp)
 
@@ -56,7 +56,7 @@ Um documento recebido que passou da data *válido até* está **vencido**; um qu
 
 ## Examinar pasta
 
-No desktop, quando o projeto tem uma pasta, **Examinar pasta** lista os arquivos em `Reference/` que o registro não possui, com a pasta e o tipo que o seu caminho sugere, para que você os adicione. Lista também as cópias do registro que estão faltando lá ou que se encontram em outra pasta. O registro é a verdade: um arquivo desaparecido do disco é um aviso, nunca uma exclusão.
+No desktop, quando o projeto tem uma pasta, **Analisar a pasta** lista os arquivos em `Reference/` que o registro não possui, com a pasta e o tipo que o seu caminho sugere, para que você os adicione. Lista também as cópias do registro que estão faltando lá ou que se encontram em outra pasta. O registro é a verdade: um arquivo desaparecido do disco é um aviso, nunca uma exclusão.
 
 ## Nos documentos escritos
 
@@ -80,7 +80,7 @@ Um arquivo acima do limite de tamanho não está no arquivo do projeto. Ele é b
 
 ## Com um servidor
 
-Em um projeto mantido em um servidor CDE, os documentos também ficam guardados lá, e o **servidor é a verdade**. **Sincronizar observações e documentos** (Arquivo → Colaborar → Colaborar…) traz os documentos do servidor para o projeto e envia os seus; **Salvar no servidor** e **Obter mais recente** fazem o mesmo junto com as emissões. Os documentos são associados pelo seu id e mesclados campo a campo: quando duas pessoas alteraram o mesmo campo, o valor de quem gravou por último permanece, e o Lapin informa quantas edições coincidiram com as de outra pessoa. O que outros alteraram é informado pelo nome.
+Em um projeto mantido em um servidor CDE, os documentos também ficam guardados lá, e o **servidor é a verdade**. **Sincronizar problemas e documentos** (Arquivo → Colaborar → Colaborar…) traz os documentos do servidor para o projeto e envia os seus; **Guardar no servidor** e **Obter mais recente** fazem o mesmo junto com as emissões. Os documentos são associados pelo seu id e mesclados campo a campo: quando duas pessoas alteraram o mesmo campo, o valor de quem gravou por último permanece, e o Lapin informa quantas edições coincidiram com as de outra pessoa. O que outros alteraram é informado pelo nome.
 
 - Um arquivo acima do limite de tamanho permanece no servidor e não no arquivo do projeto. Ele é buscado quando você o abre, pré-visualiza ou salva uma cópia.
 - A exclusão segue os papéis: leitores leem, editores adicionam e alteram os documentos que adicionaram, proprietários alteram qualquer documento, excluem e editam as pastas e os tipos. Uma alteração recusada pelo servidor (o seu papel não a permite) volta a ser como estava, e o Lapin informa o motivo.

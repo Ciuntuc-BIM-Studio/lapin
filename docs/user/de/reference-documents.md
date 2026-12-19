@@ -18,7 +18,7 @@ Links befindet sich der **Ordnerbaum** mit einer Anzahl je Ordner. Die beiden Or
 
 **Ziehen Sie Dateien an eine beliebige Stelle im Fenster** oder nutzen Sie **Dateien hinzufügen…**. Jede Datei wird zu einem Dokument im aktuell betrachteten Ordner (oder im Ordner ihres Typs). Eine Datei, die bereits zu einem anderen Dokument gehört, wird trotzdem hinzugefügt, und das Fenster weist darauf hin. Eine Datei oberhalb der Größenbeschränkung wird nicht in der Projektdatei gespeichert (nur ihr Fingerabdruck): Das Fenster nennt sie.
 
-**Neue Anfrage** legt ein Dokument an, das Sie angefordert, aber noch nicht erhalten haben, ohne Datei. Sobald die Datei eintrifft, hängen Sie sie an, und das Dokument wird *Erhalten*.
+**Neue Anforderung** legt ein Dokument an, das Sie angefordert, aber noch nicht erhalten haben, ohne Datei. Sobald die Datei eintrifft, hängen Sie sie an, und das Dokument wird *Erhalten*.
 
 Ziehen Sie ein Dokument (oder mehrere bei gedrückter Strg- bzw. Cmd-Taste) auf einen Ordner, um es zu verschieben. Wenn das Projekt einen Ordner hat (Verwalten → Projekteinstellungen… → Projektordner), wird die Datei jedes Dokuments auch in `Reference/` dort in denselben Ordnern abgelegt und wandert mit dem Dokument mit.
 
@@ -40,7 +40,7 @@ Ein Dokument vom Typ *Städtebauzertifikat* (Urbanism certificate) besitzt einen
 
 Die mit Lapin mitgelieferte Liste ist ein Richtwert. Die Vorschriften und Gültigkeitsfristen liegen bei Ihnen: Lapin beansprucht niemals eine rechtliche Frist.
 
-Die angebotene Liste ist die eigene des Projekts: **Ordner und Typen → Checkliste** bearbeitet sie. Benennen Sie einen Punkt um, weisen Sie ihm den Ordner zu, in den ein für ihn angefordertes Dokument kommt, ordnen Sie die Liste, nehmen Sie Punkte heraus, fügen Sie eigene hinzu (**Neuer Punkt**) und klicken Sie auf **Checkliste speichern**. **Richtwertliste** übernimmt wieder Lapins Liste. Ein Zertifikat behält die angehakten Punkte unabhängig davon, wie die Liste später geändert wird. Auf einem CDE-Server gehört die Liste dem Server und wird auf dieselbe Weise von dessen Eigentümern bearbeitet.
+Die angebotene Liste ist die eigene des Projekts: **Ordner und Typen → Checkliste** bearbeitet sie. Benennen Sie einen Punkt um, weisen Sie ihm den Ordner zu, in den ein für ihn angefordertes Dokument kommt, ordnen Sie die Liste, nehmen Sie Punkte heraus, fügen Sie eigene hinzu (**Neuer Punkt**) und klicken Sie auf **Checkliste speichern**. **Richtwert-Liste** übernimmt wieder Lapins Liste. Ein Zertifikat behält die angehakten Punkte unabhängig davon, wie die Liste später geändert wird. Auf einem CDE-Server gehört die Liste dem Server und wird auf dieselbe Weise von dessen Eigentümern bearbeitet.
 
 ![Die angebotene Checkliste unter Ordner und Typen](shots/reference-checklist-offered.webp)
 
@@ -72,7 +72,7 @@ Das hierbei gelesene Zertifikat ist das neueste erhaltene und noch gültige Zert
 
 ## Mit einer Ausgabe mitsenden
 
-**Verwalten → Ausgabe…** enthält **Referenzdokumente einschließen**. Haken Sie Dokumente einzeln an oder einen Ordner, um die Dokumente darin und in seinen Unterordnern anzuhaken (ein angefordertes Dokument hat keine Datei und kann nicht mitgehen; ein Ordner nimmt keine ersetzten oder zurückgezogenen mit). Ihre Dateien gehen als Kopien unter ihren eigenen Namen mit der Ausgabe mit (eine zweite Datei gleichen Namens erhält eine Nummer; der Dialog listet die Dateinamen auf, wie sie geschrieben werden, nummerierte sind markiert), werden im Übergabeschreiben (Typ `REF`, mit Nummer und Titel des Dokuments) sowie im Manifest mit ihrem SHA-256 aufgeführt. Auf einem CDE-Server sind es Dateien der Ausgabe, keine Dokumente des Registers.
+**Verwalten → Ausgabe…** enthält **Referenzdokumente beilegen**. Haken Sie Dokumente einzeln an oder einen Ordner, um die Dokumente darin und in seinen Unterordnern anzuhaken (ein angefordertes Dokument hat keine Datei und kann nicht mitgehen; ein Ordner nimmt keine ersetzten oder zurückgezogenen mit). Ihre Dateien gehen als Kopien unter ihren eigenen Namen mit der Ausgabe mit (eine zweite Datei gleichen Namens erhält eine Nummer; der Dialog listet die Dateinamen auf, wie sie geschrieben werden, nummerierte sind markiert), werden im Übergabeschreiben (Typ `REF`, mit Nummer und Titel des Dokuments) sowie im Manifest mit ihrem SHA-256 aufgeführt. Auf einem CDE-Server sind es Dateien der Ausgabe, keine Dokumente des Registers.
 
 ![Ausgabe: das Zertifikat und der Ordner der Genehmigungen angehakt](shots/issue-references.webp)
 
@@ -80,7 +80,7 @@ Eine Datei oberhalb der Größenbeschränkung liegt nicht in der Projektdatei. S
 
 ## Mit einem Server
 
-Bei einem Projekt auf einem CDE-Server werden die Dokumente ebenfalls dort gespeichert, und der **Server ist maßgeblich**. **Themen und Dokumente synchronisieren** (Datei → Zusammenarbeiten → Zusammenarbeiten…) holt die Dokumente des Servers ins Projekt und sendet Ihre; **Auf Server speichern** und **Neueste Version holen** tun dasselbe zusammen mit den Themen. Dokumente werden über ihre ID abgeglichen und Feld für Feld zusammengeführt: Haben zwei Personen dasselbe Feld geändert, bleibt der Wert der letzten Änderung erhalten, und Lapin nennt die Anzahl der Änderungen, die auf die eines anderen getroffen sind. Was andere geändert haben, wird namentlich genannt.
+Bei einem Projekt auf einem CDE-Server werden die Dokumente ebenfalls dort gespeichert, und der **Server ist maßgeblich**. **Probleme und Dokumente synchronisieren** (Datei → Zusammenarbeiten → Zusammenarbeiten…) holt die Dokumente des Servers ins Projekt und sendet Ihre; **Auf dem Server speichern** und **Neueste Version holen** tun dasselbe zusammen mit den Themen. Dokumente werden über ihre ID abgeglichen und Feld für Feld zusammengeführt: Haben zwei Personen dasselbe Feld geändert, bleibt der Wert der letzten Änderung erhalten, und Lapin nennt die Anzahl der Änderungen, die auf die eines anderen getroffen sind. Was andere geändert haben, wird namentlich genannt.
 
 - Eine Datei oberhalb der Größenbeschränkung bleibt auf dem Server und nicht in Ihrer Projektdatei. Sie wird geholt, wenn Sie sie öffnen, in der Vorschau ansehen oder eine Kopie speichern.
 - Das Löschen richtet sich nach den Rollen: Betrachter lesen, Bearbeiter fügen Dokumente hinzu und ändern die von ihnen hinzugefügten, Eigentümer ändern jedes Dokument, löschen Dokumente und bearbeiten Ordner und Typen. Eine vom Server abgewiesene Änderung (Ihre Rolle erlaubt sie nicht) wird zurückgesetzt und Lapin nennt den Grund.

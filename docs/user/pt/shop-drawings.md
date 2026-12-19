@@ -20,7 +20,7 @@ Selecione **um** elemento, clique com o botão direito nele e escolha **Criar de
 
 ![A caixa de diálogo Criar desenho: a peça com uma caixa de seleção em cada face, os cortes, as opções e a prancha ao vivo](shots/shop-drawing-dialog.webp)
 
-À esquerda está o próprio elemento, desenhado pelo motor em isométrica com os seus eixos: **X** vermelho, **Y** verde, **Z** azul. Cada uma das suas seis faces tem uma caixa de seleção: **Frontal**, **Posterior**, **Superior**, **Inferior**, **Esquerda** e **Direita**. Marque uma face para colocar a vista dessa face na prancha. A caixa **Iso** adiciona a vista isométrica.
+À esquerda está o próprio elemento, desenhado pelo motor em isométrica com os seus eixos: **X** vermelho, **Y** verde, **Z** azul. Cada uma das suas seis faces tem uma caixa de seleção: **Frontal**, **Posterior**, **Superior**, **Inferior**, **Esquerda** e **Direita**. Marque uma face para colocar a vista dessa face na prancha. A caixa **Isométrica** adiciona a vista isométrica.
 
 Abaixo dela, **Cortes** são seções paralelas às faces. Cada eixo tem um botão **Adicionar**, e cada corte que você adiciona tem um controle deslizante ao longo desse eixo, de uma ponta à outra da peça, com a sua posição em milímetros a partir da origem da peça. Adicione quantos precisar; o × no fim de uma linha remove um corte.
 
@@ -30,8 +30,8 @@ Abaixo dela, **Cortes** são seções paralelas às faces. Cada eixo tem um bot�
 - **Escala**: **Auto**, ou de 1:1 a 1:100.
 - **Papel**: **Auto**, ou de A4 a A0. Com **Auto**, o Lapin escolhe o menor papel em que as vistas cabem.
 - **Projeção**: **ISO E (primeiro diedro)** é o método europeu: a vista superior é desenhada **abaixo** da vista frontal, e a vista esquerda à sua direita. **Terceiro diedro** coloca cada vista do lado de onde ela é vista. A projeção do projeto é a escolha inicial.
-- **Cotas**: **Gerais** coloca o comprimento, a largura e a altura da peça nas vistas; **Nenhuma** as deixa de fora.
-- **Eixos**: **Os próprios eixos do elemento** (o modo habitual para uma peça) ou **O UCS do projeto**: X ao longo do eixo X do UCS em planta, Z para cima, com a caixa em volta do elemento nesses eixos. Sem UCS definido, são os próprios eixos da planta.
+- **Cotas**: **Total** coloca o comprimento, a largura e a altura da peça nas vistas; **Nenhuma** as deixa de fora.
+- **Eixos**: **Os eixos próprios do elemento** (o modo habitual para uma peça) ou **O SCU do projeto**: X ao longo do eixo X do UCS em planta, Z para cima, com a caixa em volta do elemento nesses eixos. Sem UCS definido, são os próprios eixos da planta.
 - **Preferir**: quando ambos não puderem ser mantidos, se vence o papel ou a escala que você escolheu.
 
 A **pré-visualização** abaixo das opções é a prancha real, composta pelo motor cada vez que você muda alguma coisa. Abaixo dela você lê o papel e a escala que ela adotou. Se as vistas não couberem, um aviso indica isso: escolha um papel maior ou uma escala menor.
@@ -48,11 +48,11 @@ As vistas são vistas comuns em uma prancha comum: mova-as, mude a escala delas,
 
 ### Girar uma vista
 
-Uma vista da peça (não a isométrica) pode ser girada no papel, por exemplo para deixar uma barra comprida na vertical. Abra a vista e clique na seta de rotação na sua barra, ou clique com o botão direito na vista na prancha, e escolha **Girar vista 90° no sentido anti-horário**, **Girar vista 90° no sentido horário**, **Girar vista 180°** ou **Girar vista por um ângulo…**; **Vista não girada** a devolve ao normal. Com a vista aberta, o comando **PLAN** também pede o ângulo. A vista gira na tela, na prancha, no PDF e no DXF, levando as suas cotas junto, e a prancha é reorganizada em volta dela. A rotação é mantida quando você atualiza o desenho.
+Uma vista da peça (não a isométrica) pode ser girada no papel, por exemplo para deixar uma barra comprida na vertical. Abra a vista e clique na seta de rotação na sua barra, ou clique com o botão direito na vista na prancha, e escolha **Rodar a vista 90° no sentido anti-horário**, **Rodar a vista 90° no sentido horário**, **Rodar a vista 180°** ou **Rodar a vista por um ângulo…**; **Vista não rodada** a devolve ao normal. Com a vista aberta, o comando **PLAN** também pede o ângulo. A vista gira na tela, na prancha, no PDF e no DXF, levando as suas cotas junto, e a prancha é reorganizada em volta dela. A rotação é mantida quando você atualiza o desenho.
 
 ### Marcadores de corte
 
-Os cortes que um desenho cria são marcados apenas nas vistas do próprio desenho, nunca nas plantas do projeto. Para mostrar um em outro lugar, selecione-o e defina **Marcador visível em** como **todas** nas suas propriedades.
+Os cortes que um desenho cria são marcados apenas nas vistas do próprio desenho, nunca nas plantas do projeto. Para mostrar um em outro lugar, selecione-o e defina **Marca mostrada em** como **todas** nas suas propriedades.
 
 ## Barras de aço: furos, recortes e extremidades cortadas
 
@@ -62,7 +62,7 @@ Uma barra de aço (uma barra, ou uma viga ou pilar de aço) é desenhada pela re
 - Um **recorte** (uma extremidade entalhada) recebe o seu comprimento e a sua profundidade, e **Cortes nos entalhes** adiciona uma seção passando pelo meio de cada um.
 - Uma extremidade **cortada fora de esquadro** mostra o seu ângulo na vista que o enxerga: em torno do lado na vista frontal, em torno da vertical na vista superior.
 
-Escolha **Cotas → Características (furos, entalhes)** para qualquer elemento; a opção simples **Gerais** dá apenas o comprimento e a altura. Os furos de uma chapa e os de uma peça do Studio são encontrados a partir do seu corpo.
+Escolha **Cotas → Características (furos, entalhes)** para qualquer elemento; a opção simples **Total** dá apenas o comprimento e a altura. Os furos de uma chapa e os de uma peça do Studio são encontrados a partir do seu corpo.
 
 Os furos são feitos em sequência com o comando `steel.addHoles` (posição, quantidade, passo, diâmetro, através da alma ou de uma aba), a partir do Python ou do assistente; os furos de um arquivo SDNF entram junto com as suas barras.
 

@@ -14,7 +14,7 @@ Om Fråga mig inte har något svar skickar **Skicka frågan** den till oss. Vi b
 
 ## Menyerna i översta raden
 
-Menyerna i början av flikraden innehåller **Arkiv**, **Redigera** (ångra och gör om, markera och sök, ta bort, Inställningar), **Projekt** (projektinformation och inställningar, nivåer, plats, standarder, material, profiler, länkar, versioner, faser, kontroll, Spara som mall…) och **Verktyg** (Kommandon…, panelerna Skript och Grafer, Mina verktyg, Snabbverktyg, Tillägg…, Gränssnitt…, Kortkommandon…). De består av kommandon som redan finns och visar sina tangenter: [Menyerna Redigera, Projekt och Verktyg](interface.md#the-edit-project-and-tools-menus) listar dem.
+Menyerna i början av flikraden innehåller **Arkiv**, **Redigera** (ångra och gör om, markera och sök, ta bort, Inställningar), **Projekt** (projektinformation och inställningar, nivåer, plats, standarder, material, profiler, länkar, versioner, faser, kontroll, Spara som mall…) och **Verktyg** (Kommandon…, panelerna Skript och Grafer, Mina verktyg, Snabbverktyg, Tillägg…, Gränssnitt…, Kortkommandon…). De består av kommandon som redan finns och visar sina tangenter: [Menyerna Redigera, Projekt och Verktyg](interface.md#menyerna-redigera-projekt-och-verktyg) listar dem.
 
 ## Hjälpmenyn
 
@@ -46,7 +46,7 @@ Knappen **?** bredvid Fråga mig öppnar hjälpmenyn:
 
 ## Svar på dina rapporter
 
-En rapport är anonym om du inte ber om ett svar. För att få ett bockar du i **Jag vill ha ett svar** i rapportformuläret. Du kan lägga till ett **Smeknamn (valfritt)** så att vi vet hur vi ska hälsa på dig.
+En rapport är anonym om du inte ber om ett svar. För att få ett bockar du i **Jag vill ha svar** i rapportformuläret. Du kan lägga till ett **Smeknamn (valfritt)** så att vi vet hur vi ska hälsa på dig.
 
 ![Rapportformuläret med begäran om svar](shots/report-reply.webp)
 
@@ -55,7 +55,7 @@ En rapport är anonym om du inte ber om ett svar. För att få ett bockar du i *
 - **Läsa svar.** När ett svar kommer in visas en siffra på **?**-knappen och en avisering talar om det. **? → Meddelanden…** listar dina rapporter med varsin konversation. Skriv ditt svar under en konversation och klicka på **Skicka**. Att svara på en stängd rapport öppnar den igen. När svar är aktiverat kontrollerar appen om det kommit nya när den startar och var 15:e minut.
 - **Inställningar**, längst ner i Meddelanden:
   - **Smeknamn**: ändra namnet som visas på dina rapporter.
-  - **Stoppa svar**: appen slutar kontrollera. Din nyckel behålls, så **Starta svar igen** tar tillbaka dem.
+  - **Sluta ta emot svar**: appen slutar kontrollera. Din nyckel behålls, så **Börja ta emot svar igen** tar tillbaka dem.
   - **Glöm mig…**: tar bort ditt smeknamn och din nyckel från alla dina rapporter på vår server, och raderar nyckeln från den här datorn. Rapporterna och deras meddelanden finns kvar utan namn kopplat till dem, och du kan inte längre läsa eller svara på dem.
   - **Använd på en annan enhet**: **Visa min kod** visar din nyckel som en kod att kopiera. På den andra datorn klistrar du in den under **En kod från en annan enhet** och klickar på **Använd den här koden**. Den som har koden kan läsa och svara på dina meddelanden, så förvara den som ett lösenord.
 

@@ -16,13 +16,13 @@ L’onglet **Systèmes** liste les classifications du projet, chacune avec son n
 
 1. **Nouveau** crée un système vide. Nommez-le et renseignez sa **Source** (à qui il appartient : l’éditeur, l’agence) ainsi que son **Édition**.
 2. **Importer des éléments depuis un tableau…** lit un fichier CSV ou Excel, ou des cellules collées : un code, un intitulé et le code du parent. Voir *Importer un tableau…* pour la correspondance des colonnes, l’aperçu et l’import.
-3. L’arborescence affiche les postes ; **Rechercher un code ou un intitulé** permet d’y filtrer.
-4. **Classifier des éléments depuis un tableau…** attribue des codes à de nombreux éléments à la fois : un tableau d’éléments (par GlobalId, repère ou nom) et leurs codes dans ce système.
+3. L’arborescence affiche les postes ; **Chercher un code ou un titre** permet d’y filtrer.
+4. **Classer des éléments depuis un tableau…** attribue des codes à de nombreux éléments à la fois : un tableau d’éléments (par GlobalId, repère ou nom) et leurs codes dans ce système.
 5. **Exporter CSV…** réécrit le système dans un fichier CSV que Lapin sait relire. **Supprimer** supprime un système avec ses codes (une confirmation s’affiche en indiquant combien d’éléments et de types perdent les leurs).
 
 ## Codes sur les éléments et les types
 
-Sélectionnez un élément : **Propriétés → Classification** propose **Classifier…**. Choisissez un système, recherchez le code dans son arborescence et cliquez dessus. Chaque système n’attribue qu’un seul code à un élément ; le **×** à côté retire le code. Plusieurs éléments sélectionnés d’un même genre le reçoivent ensemble.
+Sélectionnez un élément : **Propriétés → Classification** propose **Classer…**. Choisissez un système, recherchez le code dans son arborescence et cliquez dessus. Chaque système n’attribue qu’un seul code à un élément ; le **×** à côté retire le code. Plusieurs éléments sélectionnés d’un même genre le reçoivent ensemble.
 
 Le code d’un type appartient au type : les éléments de ce type le portent, sauf s’ils ont un code qui leur est propre.
 

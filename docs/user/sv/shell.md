@@ -97,7 +97,7 @@ När ett rum väl har celler placerar bygget ut dess dörrar och fönster efter 
 
 Under stegen visar **kontrollerna**, alltid synliga, ✓ eller ✗ efter varje ändring: kraven, uttryckta som meningar (*Kök intill Vardagsrum*), varje rums målyta (netto, inom 10 %), trappan på samma plats på varje våning, Lapins vägledande minimimått när ett rum saknar dem, de ytor på våningen som ännu inte namngivits, och på en vind dess ytor efter fri höjd.
 
-- **Lägg till ett krav…** väljer två rum och hur de förhåller sig till varandra: intill, öppet mot, skilt från, har dörr till, ovanför, eller vetter mot ett väderstreck. Krysset × bredvid ett krav tar bort det. Under **Avancerat** är kraven [rumsplaneringens](space-layout.md#requirements) textrader (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, en bredd, en area).
+- **Lägg till ett krav…** väljer två rum och hur de förhåller sig till varandra: intill, öppet mot, skilt från, har dörr till, ovanför, eller vetter mot ett väderstreck. Krysset × bredvid ett krav tar bort det. Under **Avancerat** är kraven [rumsplaneringens](space-layout.md#krav) textrader (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, en bredd, en area).
 - **Förbättra** föreslår bättre lägen för de linjer som ritats fritt och de med en förskjutning, mot rummens målytor, bredder och proportioner (en linje på en axel, vid ett anteckningsboksvärde samt konturens sidor ligger kvar). De linjer som skulle flyttas listas och ritas streckade i grönt; *Acceptera* behåller dem, *Kassera* slänger dem.
 
 ## Vindar, tak och dubbelhöjder

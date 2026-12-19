@@ -14,11 +14,11 @@ Lapin kan inte skicka med varenda stålprofil som används i världen, så progr
 
 - **Favoriter**: stjärnan bredvid en profils namn sparar den under **Favoriter**, överst i listan över bibliotek, för dig i alla projekt.
 - **Materialfamilj** och **kategori** begränsar listan (stål, aluminium, trä, PVC…; varmvalsad, limträ, snickeri, enligt bibliotekets uppgifter).
-- **Användningsområden**: vad en profil är avsedd för, valfritt antal (balk, vertikalpost, ledstång, bottenskena, golvsockel, lådskena…). En väljare för ett användningsområde listar profilerna som flaggats för det först, under **Flaggad för detta ändamål**, därefter de utan flaggor vars sort passar; **Visa alla** lägger till resten. Flaggor är ett filter, inte en regel: valfri profil kan ändå väljas. Du flaggar en profil som kopierats till projektet (ett ångra-steg) eller en i ett bibliotek som finns på den här datorn; en 2D-profil tar dem under **Även för**, bredvid sitt eget användningsområde. Flaggor ändrar ingen geometri: en kopia du flaggat tillhör fortfarande sitt bibliotek.
+- **Användningar**: vad en profil är avsedd för, valfritt antal (balk, vertikalpost, ledstång, bottenskena, golvsockel, lådskena…). En väljare för ett användningsområde listar profilerna som flaggats för det först, under **Markerade för denna användning**, därefter de utan flaggor vars sort passar; **Visa alla** lägger till resten. Flaggor är ett filter, inte en regel: valfri profil kan ändå väljas. Du flaggar en profil som kopierats till projektet (ett ångra-steg) eller en i ett bibliotek som finns på den här datorn; en 2D-profil tar dem under **Även för**, bredvid sitt eget användningsområde. Flaggor ändrar ingen geometri: en kopia du flaggat tillhör fortfarande sitt bibliotek.
 
 ## Biblioteken
 
-- **Inbyggt**: *EN-stål (Lapin)*: IPE, HEA, HEB, HEM, UPN, UPE, liksidiga och oliksidiga vinkelstål, varmformade SHS, RHS och CHS i vanliga dimensioner samt generiska kallformade C-, Z- och Σ-profiler. Endast standardmått; alla egenskaper beräknas av Lapin.
+- **Inbyggda**: *EN-stål (Lapin)*: IPE, HEA, HEB, HEM, UPN, UPE, liksidiga och oliksidiga vinkelstål, varmformade SHS, RHS och CHS i vanliga dimensioner samt generiska kallformade C-, Z- och Σ-profiler. Endast standardmått; alla egenskaper beräknas av Lapin.
 - **På den här datorn**: de bibliotek du importerar, tillgängliga för alla projekt. Webbläsarversionen sparar dem också, i den webbläsaren.
 - **Företagsmappar**: i skrivbordsappen, valfritt antal lokala, nätverks- eller synkroniserade mappar med `.lapinprofiles`-filer (**Lägg till en mapp…**; samma lista finns under **Inställningar → Bibliotek och delning**, där även alla andra bibliotek läser sina filer från företagets mappar). En mapp är skrivskyddad om du inte kryssar i **skrivbar**; då skriver sparknappen bredvid det valda biblioteket dit för dina kollegor.
 - **I projektet**: bara de profiler som projektet använder kopieras in i det, med sitt biblioteks namn, så att filen öppnas likadant överallt.
@@ -33,7 +33,7 @@ Väljarna listar projektets egna profiler först, därefter varje standard under
 
 ![Väljaren grupperad efter standard, med sina knappar](shots/profile-picker-standards.webp)
 
-Ett projekt sparar bara de profiler dess typer använder, aldrig ett helt bibliotek, så ett bibliotek du har tynger inte projektfilen. Vilka standarder ett projekt erbjuder väljer det självt: **Standarder i detta projekt** under biblioteken bockar av de standarder dess väljare visar; de profiler som redan finns i projektet ligger kvar. **Arkiv → Inställningar → Språk och nya projekt** väljer vilka standarder ett nytt projekt börjar med (alla standarder, om du inte väljer).
+Ett projekt sparar bara de profiler dess typer använder, aldrig ett helt bibliotek, så ett bibliotek du har tynger inte projektfilen. Vilka standarder ett projekt erbjuder väljer det självt: **Standarder i det här projektet** under biblioteken bockar av de standarder dess väljare visar; de profiler som redan finns i projektet ligger kvar. **Arkiv → Inställningar → Språk och nya projekt** väljer vilka standarder ett nytt projekt börjar med (alla standarder, om du inte väljer).
 
 ![De standarder ett projekt erbjuder](shots/profile-project-standards.webp)
 
@@ -89,7 +89,7 @@ Profilen kopieras in i projektet och typen behåller den. Kropparna är lätta m
 
 ![En stålbalk och pelare i en 3D-vy vid LOD 400: hålkälar ritade](shots/profile-real-section.webp)
 
-På andra ställen ger profilen det som det verktyget kan använda: vägglister, spår och grundmurar tar dess utsida som en 2D-profil (**Från ett profilbibliotek…** i deras lista), och utfackningsväggars vertikal- och horisontalposter samt dörr- och fönsterkarmar och bågar tar dess verkliga kontur, inklusive hål, längs varje del, med dess bredd och djup; profilens x pekar tvärs över delen (mot glaset på en karm eller båge) och dess y ut ur byggnaden. **Slät** tar bort konturen och behåller storleken.
+På andra ställen ger profilen det som det verktyget kan använda: vägglister, spår och grundmurar tar dess utsida som en 2D-profil (**Från ett profilbibliotek…** i deras lista), och utfackningsväggars vertikal- och horisontalposter samt dörr- och fönsterkarmar och bågar tar dess verkliga kontur, inklusive hål, längs varje del, med dess bredd och djup; profilens x pekar tvärs över delen (mot glaset på en karm eller båge) och dess y ut ur byggnaden. **Enkel** tar bort konturen och behåller storleken.
 
 ![Utfackningsväggars vertikal- och horisontalposter från en aluminiumprofil](shots/profile-real-mullions.webp)
 

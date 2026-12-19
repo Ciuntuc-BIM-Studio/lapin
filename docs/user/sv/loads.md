@@ -110,7 +110,7 @@ Fliken **Kombinationer** listar kombinationerna av lastfallen enligt standardens
 
 Avsnittet **Faktorer** högst upp anger de partialkoefficienter γ och kombinationsfaktorer ψ som kombinationerna använder. Du ansvarar själv för att kontrollera dem: de uppsättningar Lapin levereras med är vägledande.
 
-- **Uppsättning faktorer.** Ett nytt projekt använder **CR 0-2012 (Rumänien)**; ett projekt skapat före denna inställning behåller **EN 1990 bilaga A1, rekommenderade**, så att dess kombinationer inte ändras. De två skiljer sig åt i ψ: CR 0-2012 har snö på 0,7, 0,5, 0,4, vind på 0,7, 0,2, 0 och tak (kategori H) med ψ0 0,7, medan EN har 0,5, 0,2, 0 för snö, 0,6, 0,2, 0 för vind och 0 för tak. Listan innehåller även de uppsättningar som finns i det regelpaket som används (Hantera → Projektinställningar… → Regler…, dess flik Laster): en uppsättning för ditt land, med egna γ, ψ, uttryck och ξ. Ett paket kan också ändra Lapins två; med Lapins eget paket, eller en oförändrad kopia, ger de exakt samma kombinationer som tidigare. Ett projekt som anger en uppsättning som saknas i det aktiva paketet använder EN:s värden, och anteckningarna anger detta.
+- **Uppsättning faktorer.** Ett nytt projekt använder **CR 0-2012 (Rumänien)**; ett projekt skapat före denna inställning behåller **EN 1990 bilaga A1, rekommenderad**, så att dess kombinationer inte ändras. De två skiljer sig åt i ψ: CR 0-2012 har snö på 0,7, 0,5, 0,4, vind på 0,7, 0,2, 0 och tak (kategori H) med ψ0 0,7, medan EN har 0,5, 0,2, 0 för snö, 0,6, 0,2, 0 för vind och 0 för tak. Listan innehåller även de uppsättningar som finns i det regelpaket som används (Hantera → Projektinställningar… → Regler…, dess flik Laster): en uppsättning för ditt land, med egna γ, ψ, uttryck och ξ. Ett paket kan också ändra Lapins två; med Lapins eget paket, eller en oförändrad kopia, ger de exakt samma kombinationer som tidigare. Ett projekt som anger en uppsättning som saknas i det aktiva paketet använder EN:s värden, och anteckningarna anger detta.
 - **Spanien.** **CTE DB SE (Spanien)** använder partialkoefficienterna och ψ ur Código Técnico de la Edificación, Documento Básico SE, tabell 4.1 och 4.2: γG,inf 0,80, ψ1 för vind 0,5 samt jord- och vattentryck med egna faktorer på permanenta lastfall av dessa slag. Detta väljs separat från betongens nationella val (NDP); [Analys](analysis.md) anger vad som ingår och vad som utelämnas.
 - **Säkerhetsklass.** Visas när uppsättningen anger γd efter säkerhetsklass: välj projektets klass, så multipliceras de ogynnsamma lasterna i brottgränskombinationerna med γd (permanenta laster med γG,sup, variabla med γQ, i 6.10 eller 6.10a och 6.10b); gynnsamma permanenta laster vid vindlyft behåller γG,inf, och bruksgränskombinationerna ändras inte. **Ingen (γd 1)** lämnar faktorerna som de är. När uppsättningen anger ψ för snö efter s0,k väljer platsens s0,k (Snö och vind) rätt värde, och anteckningarna anger vilket.
 - **γG,sup, γG,inf, γQ.** Varje fält visar det gällande värdet. Skriv in ditt eget så markeras det med **Återställ**, som återgår till uppsättningens värde.
@@ -129,11 +129,11 @@ Kryssrutan **På** i början av en rad slår av eller på en kombination. En avs
 
 **Lägg till en kombination** tar ett namn, en **typ** och en faktor för varje lastfall; ett tomt fält lämnar ute lastfallet. Typen styr var kombinationen används:
 
-- **Brottgräns (ULS)** och **Olyckslast**: brottgränsenveloppen och kontrollerna (en olyckskombination kontrolleras med det varaktiga dimensioneringstillståndets γM, på den säkra sidan).
+- **Brottgräns (ULS)** och **Olycka**: brottgränsenveloppen och kontrollerna (en olyckskombination kontrolleras med det varaktiga dimensioneringstillståndets γM, på den säkra sidan).
 - **Karakteristisk**, **Frekvent** och **Kvasipermanent (SLS)**: bruksgränsenveloppen; den karakteristiska används även för nedböjningskontroller.
 - **Seismisk (med AEd)**: dess faktorer ± AEd, i de seismiska och brottgränsenvelopperna, så snart de seismiska parametrarna är angivna.
 
-På raden kan du byta namn på den, ändra dess typ, redigera dess faktorer (pennan) eller ta bort den. Om ett lastfall den hänvisar till tas bort visar raden **Nämner ett lastfall som saknas**, och kombinationen utelämnas ur resultaten tills du anger dess faktorer på nytt.
+På raden kan du byta namn på den, ändra dess typ, redigera dess faktorer (pennan) eller ta bort den. Om ett lastfall den hänvisar till tas bort visar raden **Pekar på ett lastfall som inte finns längre**, och kombinationen utelämnas ur resultaten tills du anger dess faktorer på nytt.
 
 ## Laster från ett kalkylblad
 
@@ -145,4 +145,4 @@ På raden kan du byta namn på den, ändra dess typ, redigera dess faktorer (pen
 
 ## I IFC-filen
 
-**Exportera IFC, Fragments eller BOS…** har alternativet **Vy för konstruktionsanalys (analytisk modell och laster)**: filen innehåller då den analytiska modellen av bärande väggar, bjälklag, pelare och balkar tillsammans med lastfallen, lasterna och kombinationerna som en IFC Structural Analysis View. Se [Import och export](import-export.md).
+**Exportera IFC, Fragments eller BOS…** har alternativet **Strukturanalysvy (analysmodell och laster)**: filen innehåller då den analytiska modellen av bärande väggar, bjälklag, pelare och balkar tillsammans med lastfallen, lasterna och kombinationerna som en IFC Structural Analysis View. Se [Import och export](import-export.md).

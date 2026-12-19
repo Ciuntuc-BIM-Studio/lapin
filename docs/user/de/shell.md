@@ -97,7 +97,7 @@ Sobald ein Raum Zellen hat, platziert der Aufbau seine Türen und Fenster nach F
 
 Unter den Schritten immer sichtbar melden die **Prüfungen** nach jeder Änderung ✓ oder ✗: die Anforderungen in Sätzen formuliert (*Küche neben Wohnzimmer*), die Zielfläche jedes Raums (netto, innerhalb von 10 %), die Treppe an derselben Stelle auf jedem Geschoss, Lapins Richtwerte für Mindestmaße, wenn ein Raum sie unterschreitet, die noch unbenannten Bereiche des Geschosses sowie bei einem Dachgeschoss die Flächen nach lichter Höhe.
 
-- **Anforderung hinzufügen…** wählt zwei Räume und deren Beziehung: neben, offen zu, getrennt von, hat Tür zu, über oder zeigt in eine Himmelsrichtung. Das × neben einer Anforderung entfernt sie. Unter **Erweitert** stehen die Anforderungen als Textzeilen wie in der [Raumaufteilung](space-layout.md#requirements) (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, eine Breite, eine Fläche).
+- **Anforderung hinzufügen…** wählt zwei Räume und deren Beziehung: neben, offen zu, getrennt von, hat Tür zu, über oder zeigt in eine Himmelsrichtung. Das × neben einer Anforderung entfernt sie. Unter **Erweitert** stehen die Anforderungen als Textzeilen wie in der [Raumaufteilung](space-layout.md#anforderungen) (`kitchen ~ living`, `bed1 facade S`, `bath over bath`, eine Breite, eine Fläche).
 - **Verbessern** schlägt günstigere Lagen für frei gezogene Linien und Linien mit Versatz vor, ausgerichtet auf Zielflächen, Breiten und Proportionen der Räume (Linien auf einer Achse, auf einem Notebook-Wert sowie die Seiten des Umrisses bleiben unverändert). Die zu verschiebenden Linien werden aufgelistet und grün gestrichelt gezeichnet; *Übernehmen* behält sie, *Verwerfen* verwirft sie.
 
 ## Dachgeschosse, Dächer und Doppelhöhen
