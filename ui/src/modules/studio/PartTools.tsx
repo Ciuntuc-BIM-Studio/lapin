@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { ArrowUpDown, Box, FlipHorizontal2, Grid3x3, Layers2, Octagon, PackageOpen, PenTool, RefreshCcw, Spline, SquareRoundCorner, Waypoints } from 'lucide-react';
+import { ArrowUpDown, Box, Cpu, FlipHorizontal2, Grid3x3, Image, Layers2, Mountain, Octagon, PackageOpen, PenTool, RefreshCcw, ScanLine, Scissors, Spline, SquareRoundCorner, Waves, Waypoints, Wind } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { notify } from '../../app/store';
 import { activate, findTool } from '../../platform/modules';
@@ -13,13 +13,14 @@ import { useUi } from '../../app/store';
 import { AddBodyForm } from './PartBodyForm';
 import { AddFreeForm } from './PartFreeForm';
 import { AddSketch } from './PartSketchTree';
+import { SculpturalForm, type SculpturalPick } from './PartSculpturalForms';
 import type { SolidOp } from './partsEditorModel';
 import type { PartTree } from './partTreeModel';
 import { panelTools } from './panelTools';
 
-type Pick = 'sketch' | 'free' | SolidOp;
+type Pick = 'sketch' | 'free' | SolidOp | SculpturalPick;
 
-interface ToolButton { id: string; label: string; icon: LucideIcon; kind: 'sketch' | 'solid' | 'free' | 'tool'; op?: SolidOp; tool?: string }
+interface ToolButton { id: string; label: string; icon: LucideIcon; kind: 'sketch' | 'solid' | 'free' | 'sculpt' | 'tool'; op?: SolidOp; sculpt?: SculpturalPick; tool?: string }
 
 /** The tools of the strip in Inventor's order, separated into the groups the bar draws apart. */
 export const PART_TOOLS: ToolButton[][] = [
@@ -36,6 +37,16 @@ export const PART_TOOLS: ToolButton[][] = [
   ],
   // Panels from the driving body (decisions 3182, 3183).
   panelTools.map((t) => ({ id: t.id.replace('studio.', ''), label: t.label, icon: t.icon as LucideIcon, kind: 'tool' as const, tool: t.id })),
+  // Sculptural & CNC tools (docs/plan-parts-sculptural.md S1–S8).
+  [
+    { id: 'braid', label: 'Braid', icon: Waves, kind: 'sculpt', sculpt: 'braid' },
+    { id: 'carve', label: 'Carve', icon: Scissors, kind: 'sculpt', sculpt: 'carve' },
+    { id: 'relief', label: 'Relief', icon: Mountain, kind: 'sculpt', sculpt: 'relief' },
+    { id: 'deform', label: 'Deform', icon: Wind, kind: 'sculpt', sculpt: 'deform' },
+    { id: 'flow', label: 'Flow', icon: ScanLine, kind: 'sculpt', sculpt: 'flow' },
+    { id: 'trace', label: 'Trace', icon: Image, kind: 'sculpt', sculpt: 'trace' },
+    { id: 'cnc', label: 'CNC', icon: Cpu, kind: 'sculpt', sculpt: 'cnc' },
+  ],
 ];
 
 export function PartTools({ tree }: { tree: PartTree }) {
@@ -44,6 +55,7 @@ export function PartTools({ tree }: { tree: PartTree }) {
   const press = (b: ToolButton) => {
     if (b.kind === 'sketch') setOpen((o) => (o === 'sketch' ? null : 'sketch'));
     else if (b.kind === 'free') setOpen((o) => (o === 'free' ? null : 'free'));
+    else if (b.kind === 'sculpt') setOpen((o) => (o === b.sculpt ? null : b.sculpt!));
     else if (b.kind === 'solid') setOpen((o) => (o === b.op ? null : b.op!));
     else {
       const tool = findTool(b.tool!);
@@ -58,7 +70,7 @@ export function PartTools({ tree }: { tree: PartTree }) {
         {PART_TOOLS.map((group, i) => (
           <span className="part-tool-group" key={i}>
             {group.map((b) => {
-              const on = b.kind === 'sketch' ? open === 'sketch' : b.kind === 'free' ? open === 'free' : b.kind === 'solid' ? open === b.op : toolOn === b.tool;
+              const on = b.kind === 'sketch' ? open === 'sketch' : b.kind === 'free' ? open === 'free' : b.kind === 'sculpt' ? open === b.sculpt : b.kind === 'solid' ? open === b.op : toolOn === b.tool;
               return (
                 <button type="button" key={b.id} className={`icon part-tool${on ? ' on' : ''}`} data-part-tool={b.id} aria-pressed={on} aria-label={b.label} title={b.label} onClick={() => press(b)}><b.icon size={17} /><span>{b.label}</span></button>
               );
@@ -68,7 +80,7 @@ export function PartTools({ tree }: { tree: PartTree }) {
       </div>
       {open && (
         <div className="part-tool-form">
-          {open === 'sketch' ? <AddSketch partId={tree.id} onDone={() => setOpen(null)} /> : open === 'free' ? <AddFreeForm tree={tree} onDone={() => setOpen(null)} /> : <AddBodyForm key={open} tree={tree} op={open} onDone={() => setOpen(null)} />}
+          {open === 'sketch' ? <AddSketch partId={tree.id} onDone={() => setOpen(null)} /> : open === 'free' ? <AddFreeForm tree={tree} onDone={() => setOpen(null)} /> : (open === 'braid' || open === 'carve' || open === 'relief' || open === 'deform' || open === 'flow' || open === 'trace' || open === 'cnc') ? <SculpturalForm key={open} tree={tree} kind={open} onDone={() => setOpen(null)} /> : <AddBodyForm key={open} tree={tree} op={open} onDone={() => setOpen(null)} />}
         </div>
       )}
     </div>

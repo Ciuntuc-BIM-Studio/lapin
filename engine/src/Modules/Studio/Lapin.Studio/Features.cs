@@ -26,7 +26,7 @@ namespace Lapin.Studio;
 /// </summary>
 public static class Features
 {
-    public static readonly string[] Ops = ["pushPull", "chamfer", "fillet", "shell", "slice", "array", "move", "rotate", "mirror", "scale"];
+    public static readonly string[] Ops = ["pushPull", "chamfer", "fillet", "shell", "slice", "array", "move", "rotate", "mirror", "scale", "deform", "flow"];
 
     /// <summary>What the steps may need: the booleans, and the inner body of a shell (the operation again, its profile inset).</summary>
     public sealed record Context(ISolidBooleans? Booleans, Func<JsonObject, (Solid? Inner, string? Problem)>? ShellInner = null);
@@ -48,6 +48,8 @@ public static class Features
             "rotate" => $"Rotate {N(Json.Number(f["angle"]))}°",
             "mirror" => "Mirror",
             "scale" => $"Scale × {N(Json.Number(f["factor"]))}",
+            "deform" => $"{((string?)f["kind"] ?? "bend") switch { "twist" => "Twist", "taper" => "Taper", _ => "Bend" }} {N(Json.Number(f["angle"]) ?? Json.Number(f["scaleX"]))}",
+            "flow" => "Flow along curve",
             var x => x ?? "Step",
         };
     }
@@ -244,6 +246,36 @@ public static class Features
                 if (!(k > 1e-6)) return (null, "a scale needs a factor more than 0.");
                 if (Math.Abs(k - 1) < 1e-12) return (null, null);
                 return (SolidBuilder.Transform(cur, Scaling(P(f["centre"]) ?? Vec3.Zero, P(f["axis"]), k)), null);
+            }
+            case "deform":
+            {
+                var kind = ((string?)f["kind"] ?? "bend").ToLowerInvariant();
+                var axis = P(f["axis"]) is { } ax && ax.Length > 1e-9 ? ax.Normalized() : Vec3.UnitZ;
+                var origin = P(f["centre"]);
+                var startT = Json.Number(f["startT"]) ?? 0;
+                var endT = Json.Number(f["endT"]) ?? 1;
+                if (kind == "twist")
+                    return (Deform.Twist(cur, axis, Json.Number(f["angle"]) ?? 90, origin, startT, endT), null);
+                if (kind == "taper")
+                    return (Deform.Taper(cur, axis, Json.Number(f["scaleX"]) ?? 0.5, Json.Number(f["scaleY"]) ?? Json.Number(f["scaleX"]) ?? 0.5, origin, startT, endT), null);
+                var bendDir = P(f["bendDir"]) is { } bd && bd.Length > 1e-9 ? bd.Normalized() : new Vec3(1, 0, 0);
+                return (Deform.Bend(cur, axis, bendDir, Json.Number(f["angle"]) ?? 45, origin), null);
+            }
+            case "flow":
+            {
+                var b0 = P(f["baseStart"]) ?? Vec3.Zero;
+                var b1 = P(f["baseEnd"]) ?? new Vec3(0, 0, 0.3);
+                var pts = new List<Vec3>();
+                foreach (var item in (f["targetPoints"] as JsonArray)?.OfType<JsonArray>() ?? [])
+                    if (P(item) is { } pt) pts.Add(pt);
+                if (pts.Count < 2) return (null, "flow needs at least 2 target curve points.");
+                var stretch = f["stretch"] is not JsonValue sv || !sv.TryGetValue<bool>(out var sb) || sb;
+                var repeat = Math.Clamp((int)Math.Round(Json.Number(f["repeat"]) ?? 1), 1, 64);
+                var pieces = GeometryFlow.AlongCurve(cur, b0, b1, pts, stretch, repeat);
+                if (pieces.Count == 0) return (null, "flow produced no geometry.");
+                if (pieces.Count == 1) return (pieces[0], null);
+                if (c.Booleans != null && c.Booleans.Union(pieces, cur.Tag) is { } merged) return (merged, null);
+                return (pieces[0], null);
             }
         }
         return (null, $"„{(string?)f["op"]}” is not a step Studio knows.");

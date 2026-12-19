@@ -318,6 +318,17 @@ A part can hold **native elements**: walls, slabs, furniture, MEP equipment and 
 
 **Limits.** Joins to walls outside the part are not kept when the part is rebuilt. An element that came from a file, a Studio solid, an opening of a wall (choose its wall, which brings it) or a placed part cannot be added.
 
+## Sculptural modelling & CNC output
+
+The **Parts editor** includes a **Sculptural & CNC** tool group for ornamental and CNC-ready parts:
+
+- **Braid**: generates multi-strand twisted ropes, flat braids, or tubular basket weaves along any 3D curve or sketch, with formula-driven pitch, amplitude, profile and hand (S/Z).
+- **Carve**: sweeps a V-bit, ball-nose, flat endmill or gouge profile with variable depth (smooth ramp-in / ramp-out) to carve flutes and ornaments, plus optional 2.5D CNC dogbone/T-bone corner reliefs on extruded sketches.
+- **Relief**: turns any PNG heightmap (8-bit or 16-bit) into a watertight planar or cylindrical bas-relief with border fade and smoothing. When a depth-map extension is installed (`@lapin/sdk` `addDepthProvider`), a **Generate depth map** button turns a photograph into a heightmap locally.
+- **Deform** (`Bend`, `Twist`, `Taper`) and **Flow** (`Flow along curve`): deform or wrap any sculptural body along a curve while preserving watertightness.
+- **Trace**: traces closed contours from a reference PNG directly into an editable part sketch.
+- **CNC**: checks 3-axis vertical (`-Z`) undercuts, tight internal corners, thin walls and stock waste; exports binary **STL**, **3MF** (millimetres, Z-up, G54 origin) and **16-bit PNG heightmaps**; splits oversized parts into bed-sized **tiles with alignment pin holes**; or **slices** a solid into 2.5D sheet layers as a nested **DXF**.
+
 ## Where to go next
 
 The Studio page tells how to model solids, and the Families page how the Parts manager, placing and Make part from sketch work. Sketches in a part are held with **constraints** and dimensions: see [Sketch constraints](sketch-constraints.md).

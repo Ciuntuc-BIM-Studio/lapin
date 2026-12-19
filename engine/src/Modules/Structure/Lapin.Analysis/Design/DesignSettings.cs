@@ -45,8 +45,18 @@ public static class DesignSettings
         new("gammaM2", 1, 1.5, true, false, "the steel's partial factor γM2 (net sections, connections)"),
         new("timberInst", 100, 1000, true, true, "the timber's instantaneous deflection limit, the span over it"),
         new("timberFin", 100, 1000, true, true, "the timber's final deflection limit, the span over it"),
+        // A one-way ribbed slab's ribs (EN 1992-1-1 5.3.1(6); docs/plan-fem.md §12.3): a slab's own, never the project's.
+        new("ribSpacing", 0.1, 3, false, true, "the ribs' axis-to-axis spacing of a ribbed slab (m)"),
+        new("ribWidth", 0.02, 1, false, true, "the ribs' width between their chords (m)"),
+        new("ribFlange", 0.02, 0.5, false, true, "the thickness of the flange over the ribs (m)"),
+        new("ribAngle", 0, 180, false, true, "the direction the ribs run in the plan, degrees from +x"),
+        new("ribSpan", 0.5, 50, false, true, "the ribs' span (m; none: the slab's extent along them)"),
+        new("ribTransverse", 0.1, 50, false, true, "the clear spacing of the cross ribs (m; none: not stated)"),
     ];
     public static readonly string[] Systems = ["simple", "end", "interior", "cantilever", "flat"];
+    /// <summary>Whether permanent blocks lie between a ribbed slab's ribs (the flange may then be 40 mm, 5.3.1(6)): no by default.</summary>
+    public static readonly string[] RibBlocks = ["no", "yes"];
+    public const string RibBlocksKey = "ribBlocks";
     /// <summary>The steel members' interaction factors (6.3.3): EN 1993-1-1 Annex A (method 1, the Romanian annex's, the default) or Annex B (method 2).</summary>
     public static readonly string[] SteelMethods = ["A", "B"];
     /// <summary>The snow's load duration for timber's kmod (EN 1995-1-1 Table 2.2: medium or short term, as the site's climate says; short by default).</summary>
@@ -79,6 +89,7 @@ public static class DesignSettings
     [
         new("system", () => Systems, $"The system is one of {string.Join(", ", Systems)}."),
         new("bucklingLengths", () => BucklingLengths, "The buckling lengths are k (the user's k·L) or alpha (from αcr)."),
+        new(RibBlocksKey, () => RibBlocks, "Permanent blocks between the ribs are yes or no."),
     ];
 
     /// <summary>A choice a project (or an element) may name: its key, its choices (read when asked, the first the default), and what a wrong one must be.</summary>

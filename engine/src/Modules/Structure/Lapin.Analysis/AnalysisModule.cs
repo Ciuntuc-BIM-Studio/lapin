@@ -45,6 +45,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             new("kind", "Kind", "choice", Choices: UserCombinations.Kinds),
         ], "#c2410c", Kind: "resource"));
         UserLoads.Register(r);
+        NodeSupports.Register(r);
         r.Service<INewProject>(new CombinationSettings.NewProject());
         // The loads of a rule pack (docs/plan-national-packs.md N1): the factor sets and the imposed loads as data.
         r.Service<IRuleSection>(LoadRuleSection.Instance);

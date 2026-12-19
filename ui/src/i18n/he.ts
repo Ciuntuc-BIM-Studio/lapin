@@ -280,6 +280,23 @@ export const HE: Record<string, string> = {
   "Menus instead of the ribbon": "תפריטים במקום הסרט",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "מסתיר את הלשוניות והכלים של הסרט: כל כלי נמצא בתפריטים. חלון ← תפריטים במקום הסרט מחזיר את הסרט.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "קובץ, עריכה, תצוגה, תכנון, תיעוד… כתפריטים מעל הרצועה.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "תקרת צלעות (חד-כיוונית)",
+  "Rib axis spacing (m)": "מרווח בין צירי הצלעות (m)",
+  "Rib width (m)": "רוחב הצלע (m)",
+  "Flange thickness (m)": "עובי האוגן (m)",
+  "Rib angle (°)": "זווית הצלעות (°)",
+  "Rib span (m)": "מפתח הצלעות (m)",
+  "Cross ribs' clear spacing (m)": "מרווח נקי בין צלעות רוחביות (m)",
+  "Blocks between the ribs": "בלוקים בין הצלעות",
+  "Permanent blocks": "בלוקים קבועים",
+  "No permanent blocks": "ללא בלוקים קבועים",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "מרווח, רוחב ואוגן יחד הופכים את זה לתקרת צלעות חד-כיוונית, הנבדקת כמו הצלעות שלה: הרוחב חייב להיות קטן מהמרווח והאוגן דק מעובי הלוח, והצלעות חייבות לרוץ לאורך x או לאורך y (0°, 90° או 180°). רצפת קורות ובלוקים נותנת אותם בעצמה; ערך כאן גובר. ריק: של סוג הרצפה, אחרת לוח מלא. המרווח הנקי בין הצלעות הרוחביות הוא אופציונלי: כשהוא ריק, תנאי זה אינו נבדק.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "מפתח הצלעות ריק: כל אורך המתאר לאורך הצלעות. מערכת המפתח ריקה: נשענת חופשית, K = 1.0 (טבלה 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "הלוח מציין חלק מנתוני הצלעות שלו אך לא את שלושתם (מרווח, רוחב ואוגן), ולכן הוא נבדק כלוח מלא (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "הלוח משופע (מצע גג): צירי הקליפה שלו עוקבים אחר השיפוע ולא אחר x ו-y של התוכנית, ולכן הכוחות, המפתחים והזיון של הצלעות נקראים רק עבור לוחות אופקיים, והוא נבדק כלוח מלא.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "תקרת צלעות חד-כיוונית (EN 1992-1-1 5.3.1(6)): משקלה וקשיחותה בניתוח הם של הלוח המלא בעוביו הכולל, ולכן המומנטים שלה למטר נקראים לאורך הצלעות ונלקחים לצלע אחת; רוחב הסדקים (7.3.4) בצלעות, הגזירה שלהן בין גוף הצלע לאוגן (6.2.4) והאזורים המלאים בתמיכות אינם נבדקים כאן, וגם לא הניקוב (6.4) של העמודים שלה.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "קורות של רצפת קורות ובלוקים מתוכננות כצלעות בטון מזוין רגילות: זה אינו מתאים לקורות מתוחות מראש (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "הגובה והעובי הם של הפרופיל: u החוצה מפני הקיר, v למעלה מהרצפה, נקודת ההכנסה על הפנים בגובה הרצפה. שינוי הפרופיל (ניהול ← פרופילים) משנה את כל הפאנלים מהסוג.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19682,6 +19699,30 @@ export const HE: Record<string, string> = {
   "Drag free drops: {0}": "גרירה חופשית מסירה: {0}",
   "Make driven (D)": "הפוך למונעת (D)",
   "Make driving (D)": "הפוך למניעה (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "הגדרה מראש",
+  "Node": "צומת",
+  "support|Supports": "תמיכות",
+  "support|Fixed": "קבוע",
+  "support|Pinned": "מפרק",
+  "Roller (Z)": "גלגלת (Z)",
+  "Held": "נעול",
+  "Free": "חופשי",
+  "Spring": "קפיץ",
+  "Overrides": "מחליף",
+  "DOF": "דרגות חופש",
+  "Stiffness": "קשיחות",
+  "Node support": "תמיכת צומת",
+  "Remove support": "הסר תמיכה",
+  "Show the placed and derived supports on the views": "הצג תמיכות מונחות ונגזרות בתצוגות",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "מנותק: אף צומת ניתוח אינו במרחק 1 ס״מ מהעוגן שלו; הניתוח אינו פועל. העבר אותה לצומת או מחק אותה.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "קונפליקט: מנח אחר שהוצב נפתר לאותו צומת; הניתוח אינו פועל. מחק או העבר אחד מהם.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "בסיס עמוד הולך לפי החיבור שלו: קבוע או מפרק כאן משנה רק את הקפצים; הנח תמיכת צומת כדי לקבע בסיס מפרק.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "תמיכה מונחת מחזיקה בשש דרגות החופש של הצומת בצירים הגלובליים; קפצי הקרקע הנגזרים (Winkler, כלונסאות) נשארים מתחתיה. אינדיקטיבי: הערכים של המהנדס.",
+  "Pick an analysis node to place the support on.": "בחר צומת ניתוח להנחת התמיכה.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "תמיכה שהייתה נמשכת מתרוממת מהצומת, חופשית שם: כל קומבינציה נפתרת מחדש בלעדיה",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "הגדרה מראש כותבת את ששת הקפצים: קבוע מנקה את ההחלפות, מפרק משחרר את הסיבובים, גלגלת Z נעילה רק UZ",
+
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -19718,6 +19759,9 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `הסוג „${m[1]}” שלו קובע את המחלקה: שנו אותה בסוג`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `נכתב שוב כפי שהוא עצמו (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `צלעות הלוח אינן יוצרות חתך (הרוחב ${m[1]} mm חייב להיות קטן מהמרווח ${m[2]} mm והאוגן ${m[3]} mm קטן מהעובי הכולל ${m[4]} mm), ולכן הוא נבדק כלוח מלא.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `הלוח דק מדי לזיון הצלעות שלו: מוטות הלוח בעובי ${m[1]} mm נמצאים במרחק ${m[2]} mm מפן (כיסוי, חישוק וחצי מוט), ולכן לצלע אין זרוע מנוף ביניהם (6.1), והוא נבדק כלוח מלא.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `צלעות הלוח רצות בזווית ${m[1]}° והזיון שלו מדווח לאורך x ולאורך y: רק צלעות לאורך x או לאורך y (0°, 90° או 180°) נבדקות כצלעות, ולכן הוא נבדק כלוח מלא.`],
   [/^Node (.+) found\.$/, (m) => `נמצא Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `נמצא Node ${m[1]}, נדרשת גרסה 22 ומעלה.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -20386,4 +20430,6 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `מישורי ייחוס שהוסרו: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `גודל טקסט הממשק: ${m[1]}%`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} מתוך ${m[2]} נעולים`],
 ];

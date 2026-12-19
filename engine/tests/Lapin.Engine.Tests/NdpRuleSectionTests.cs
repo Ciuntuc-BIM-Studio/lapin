@@ -72,6 +72,53 @@ public class NdpRuleSectionTests
     }
 
     [Fact]
+    public void A_pack_s_profile_gives_the_ribbed_slab_limits_of_5_3_1_6_and_7_4_2_2_and_the_rest_stay_recommended()
+    {
+        // Issue #120 (ribbed, waffle and joist floors): the limits that let a ribbed slab be taken as a slab are the profile's, as a
+        // national annex or an office may state them, and a profile that names none of them has the clause's own.
+        var f = LoadCaseTests.F();
+        var pack = (string)f.Run("rules.create", new JsonObject { ["from"] = RulePacks.Builtin, ["name"] = "Office", ["activate"] = true })!["id"]!;
+        f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(
+                new JsonObject
+                {
+                    ["name"] = "ribs", ["values"] = new JsonObject
+                    {
+                        ["ribSpacingMax"] = 1.2, ["ribDepthRatio"] = 3, ["ribFlangeFraction"] = 0.12, ["ribFlangeMin"] = 0.06, ["ribFlangeMinBlocks"] = 0.045,
+                        ["ribTransverseRatio"] = 8, ["ribWideFlangeRatio"] = 4, ["ribWideFlangeFactor"] = 0.7,
+                    },
+                },
+                new JsonObject { ["name"] = "plain", ["values"] = new JsonObject { ["crdc"] = 0.12 } }),
+        });
+        var p = ConcreteNdp.Of(f.Session.Reader.Model, "ribs");
+        Assert.Equal(1.2, p.RibSpacingMax, 9);
+        Assert.Equal(3, p.RibDepthRatio, 9);
+        Assert.Equal(0.12, p.RibFlangeFraction, 9);
+        Assert.Equal(0.06, p.RibFlangeMin, 9);
+        Assert.Equal(0.045, p.RibFlangeMinBlocks, 9);
+        Assert.Equal(8, p.RibTransverseRatio, 9);
+        Assert.Equal(4, p.RibWideFlangeRatio, 9);
+        Assert.Equal(0.7, p.RibWideFlangeFactor, 9);
+        var plain = ConcreteNdp.Of(f.Session.Reader.Model, "plain");
+        Assert.Equal(ConcreteNdp.RecommendedProfile.RibSpacingMax, plain.RibSpacingMax);
+        Assert.Equal(ConcreteNdp.RecommendedProfile.RibWideFlangeFactor, plain.RibWideFlangeFactor);
+        // Each is bounded: a factor over 1 would raise the span/depth limit past the clause's own.
+        var e = Assert.Throws<CommandException>(() => f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(new JsonObject { ["name"] = "ribs", ["values"] = new JsonObject { ["ribWideFlangeFactor"] = 1.3 } }),
+        }));
+        Assert.Contains("between 0.5 and 1", e.Message);
+        Assert.Throws<CommandException>(() => f.Run("rules.update", new JsonObject
+        {
+            ["id"] = pack, ["section"] = "concreteNdps",
+            ["values"] = Profiles(new JsonObject { ["name"] = "ribs", ["values"] = new JsonObject { ["ribSpacingMax"] = 9 } }),
+        }));
+    }
+
+    [Fact]
     public void A_profile_of_the_project_s_own_is_a_name_it_may_choose_and_supplies_the_concrete_checks()
     {
         var t = AnalysisRunTests.Frame6x4();
