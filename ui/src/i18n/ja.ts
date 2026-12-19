@@ -1259,7 +1259,7 @@ export const JA: Record<string, string> = {
   "Show the performance status in the 3D view": "3Dビューにパフォーマンス状況を表示",
   "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "このコンピュータに保存される。フレームはオンの間だけ計測されるため、オフなら負荷はかからない。ログにはグラフィックス、表示設定、件数、フレーム時間が含まれ、お客様やプロジェクトの情報は含まれない。",
   "Export performance log": "パフォーマンスログを書き出し",
-  "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a：このWebViewはGPUタイマー（EXT_disjoint_timer_query_webgl2）を提供していません。",
+  "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "n/a：このWebViewはGPUタイマー（EXT_disjoint_timer_query_webgl2）を提供していません。", "The graphics chip's time from the first to the last command of a frame (EXT_disjoint_timer_query_webgl2), the time it waits for the commands included. When the frame has many draw calls (ANGLE translates each of them first), it reads close to CPU ms; it is the chip's own work only when it is well below CPU ms.": "フレームの最初のコマンドから最後のコマンドまでのグラフィックチップの時間 (EXT_disjoint_timer_query_webgl2) で、コマンドを待つ時間も含みます。フレームの描画呼び出しが多いとき (ANGLE はそれぞれを先に変換します) は CPU ms に近い値になり、CPU ms を大きく下回るときだけがチップ自身の処理時間です。",
   "Performance log saved.": "パフォーマンスログを保存しました。",
   // The library dialogs in the dialog frame (T2 step 5, decisions 2690-2692).
   "Find a part": "部品を検索",

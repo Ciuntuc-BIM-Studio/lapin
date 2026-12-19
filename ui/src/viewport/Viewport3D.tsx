@@ -140,7 +140,7 @@ import { openCrop, startCalibrate } from '../modules/core/cloudCalibrate';
 import { cloudAt } from './scene3d';
 import { cloudSpecs, isCloudLink, setCloudStatus, setSplatsDrawn, type ViewCloud } from './pointClouds';
 import { copyArrays, displayQualityOf, levelFor, pixelsPerMetre, type DisplayQuality, type LodCamera } from './lod';
-import { inWorld, placedPoints, pooled } from '../engine/instances';
+import { drawnAsCopy, inWorld, placedPoints, pooled } from '../engine/instances';
 import { refBox, refSource } from '../engine/partRefs';
 import { copyBox, copyOf, copyShown, isCopy, placeCopy, releaseMesh, sharedGeometry } from './copies3d';
 import { hideBody, isPlanting, VegetationLayer } from './vegetation3d';
@@ -1455,6 +1455,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       (window as unknown as { __lapinScene?: THREE.Scene }).__lapinScene = s;
       // The render guard (scripts/render-guard.mjs) draws the view again after switching the merge or the levels.
       (window as unknown as { __lapinRedraw?: () => void }).__lapinRedraw = () => invalidate.current();
+      // The renderer, for the probes that count a frame's draws by object (perf-3d-view.mjs PERF_PROBE).
+      (window as unknown as { __lapinRenderer?: THREE.WebGLRenderer }).__lapinRenderer = renderer;
     }
     merged.current = mergedLayer;
     // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
@@ -3343,18 +3345,18 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       invalidate.current();
       return;
     }
-    // An element's item as the view draws it: a copy of a shared mesh (decision 2407) as copies3d keeps it, else its own in the
-    // layers mode and level of development.
-    const liveItem = (whole: RenderItem): RenderItem | null => (isCopy(whole) ? copyShown(whole, meshes, layers) : shownIn(fineShown(whole, fineBodies.on), layers));
+    // An element's item as the view draws it: a copy of a shared mesh (decision 2407) as copies3d keeps it (a reference too few
+    // share to be pooled among them: engine/instances.ts POOL_FROM), else its own in the layers mode and level of development.
+    const liveItem = (whole: RenderItem): RenderItem | null => (drawnAsCopy(whole, render) ? copyShown(whole, meshes, layers) : shownIn(fineShown(whole, fineBodies.on), layers));
     for (const [id, entry] of live) {
       const now = render.get(id);
-      if (now && !pooled(now) && liveItem(now) === entry.item) continue;
+      if (now && !pooled(now, render) && liveItem(now) === entry.item) continue;
       s.remove(entry.object);
       dispose(entry.object);
       live.delete(id);
     }
     for (const [id, whole] of render) {
-      if (live.has(id) || pooled(whole)) continue;
+      if (live.has(id) || pooled(whole, render)) continue;
       const item = liveItem(whole);
       if (!item) continue;
       const object = meshOf(item);
@@ -3447,7 +3449,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const sources: JointSource[] = [];
     for (const whole of jointItems) {
       if (!live.has(whole.nodeId) || hidden(whole.nodeId)) continue;
-      const parts = isCopy(whole) ? meshes.get(whole.instance!.mesh)?.parts : whole.parts;
+      const parts = drawnAsCopy(whole, render) ? meshes.get(whole.instance!.mesh)?.parts : whole.parts;
       const partLooks = looksNow[whole.nodeId]?.parts;
       sources.push({
         joints: whole.joints!,

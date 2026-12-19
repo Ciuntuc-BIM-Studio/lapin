@@ -1254,7 +1254,7 @@ export const HE: Record<string, string> = {
   "Show the performance status in the 3D view": "הצג את מצב הביצועים בתצוגת ה-3D",
   "Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.": "נשמר במחשב זה. הפריימים נמדדים רק כשהאפשרות פעילה, ולכן כשהיא כבויה היא לא עולה דבר. היומן כולל את הגרפיקה, הגדרות התצוגה, ספירות וזמני פריימים: שום דבר עליך או על הפרויקט שלך.",
   "Export performance log": "ייצא יומן ביצועים",
-  "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "לא זמין: ה-webview הזה אינו מציע את מד הזמן של ה-GPU (EXT_disjoint_timer_query_webgl2).",
+  "n/a: this webview does not offer the GPU timer (EXT_disjoint_timer_query_webgl2).": "לא זמין: ה-webview הזה אינו מציע את מד הזמן של ה-GPU (EXT_disjoint_timer_query_webgl2).", "The graphics chip's time from the first to the last command of a frame (EXT_disjoint_timer_query_webgl2), the time it waits for the commands included. When the frame has many draw calls (ANGLE translates each of them first), it reads close to CPU ms; it is the chip's own work only when it is well below CPU ms.": "הזמן של שבב הגרפיקה מהפקודה הראשונה עד האחרונה של פריים (EXT_disjoint_timer_query_webgl2), כולל הזמן שבו הוא ממתין לפקודות. כשיש בפריים קריאות ציור רבות (ANGLE מתרגם כל אחת מהן תחילה), הוא קרוב ל-CPU ms; הוא העבודה של השבב עצמו רק כשהוא נמוך בהרבה מ-CPU ms.",
   "Performance log saved.": "יומן הביצועים נשמר.",
   "Find a part": "חפש חלק",
   "No part matches.": "אין חלק מתאים.",

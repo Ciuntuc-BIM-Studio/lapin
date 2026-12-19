@@ -111,7 +111,8 @@ export interface RenderJoint { part: number; by: string[]; edges: Float32Array }
  * A shared mesh's placement: 12 numbers, the images of X, Y and Z and of the origin (p ↦ O + X·x + Y·y + Z·z). `element`: drawn
  * as an element of its own (picked, lit, carried, given looks as any other; its objects the mesh's, shared by every copy), the
  * merged drawing instancing the copies (decision 2407: furniture of one type); otherwise the instance layer draws it
- * (instancing.ts: an IFC file's shared shapes, a placed Studio part).
+ * (instancing.ts: an IFC file's shared shapes, a placed Studio part) once POOL_FROM references share its mesh, and the view draws
+ * fewer as copies too (engine/instances.ts `drawnAsCopy`, forum topic 391).
  */
 export interface RenderInstance {
   mesh: string; matrix: Float32Array; element?: boolean | null;
