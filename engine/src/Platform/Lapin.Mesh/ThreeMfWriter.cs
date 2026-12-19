@@ -28,6 +28,8 @@ public static class ThreeMfWriter
 
     public static byte[] Write(MeshScene scene)
     {
+        // A survey-origin export keeps positions relative to the survey point; the root adds the real coordinates back.
+        var (rx, ry, rz) = scene.RootOffset;
         var sb = new StringBuilder();
         sb.Append("""<?xml version="1.0" encoding="UTF-8"?>""").Append('\n');
         sb.Append("""<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">""").Append('\n');
@@ -70,9 +72,9 @@ public static class ThreeMfWriter
                     var pos = e.Parts[pi].Positions;
                     for (var i = 0; i + 2 < pos.Length; i += 3)
                     {
-                        sb.Append("          <vertex x=\"").Append(Fmt(pos[i] * 1000.0))
-                          .Append("\" y=\"").Append(Fmt(pos[i + 1] * 1000.0))
-                          .Append("\" z=\"").Append(Fmt(pos[i + 2] * 1000.0)).Append("\"/>\n");
+                        sb.Append("          <vertex x=\"").Append(Fmt((pos[i] + rx) * 1000.0))
+                          .Append("\" y=\"").Append(Fmt((pos[i + 1] + ry) * 1000.0))
+                          .Append("\" z=\"").Append(Fmt((pos[i + 2] + rz) * 1000.0)).Append("\"/>\n");
                         vCount++;
                     }
                 }
@@ -106,13 +108,7 @@ public static class ThreeMfWriter
     /// <summary>Export named solids (in metres) as a 3MF package in millimetres, Z-up.</summary>
     public static byte[] FromSolids(IReadOnlyList<(string Name, Solid Solid)> solids, string origin = "corner", string title = "Lapin Part")
     {
-        var shift = Vec3.Zero;
-        if (origin is "corner" or "centre" && Measure.Bounds(solids.Select(s => s.Solid)) is { } b)
-        {
-            shift = origin == "centre"
-                ? new Vec3(-0.5 * (b.Min.X + b.Max.X), -0.5 * (b.Min.Y + b.Max.Y), -b.Min.Z)
-                : new Vec3(-b.Min.X, -b.Min.Y, -b.Min.Z);
-        }
+        var shift = CncCheck.OriginShift(solids.Select(s => s.Solid), origin);
 
         var sb = new StringBuilder();
         sb.Append("""<?xml version="1.0" encoding="UTF-8"?>""").Append('\n');

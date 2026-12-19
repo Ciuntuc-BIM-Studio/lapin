@@ -23,4 +23,24 @@ describe('sculpturalProviders SDK hooks', () => {
     off3d();
     expect(imageTo3DProviders().some((p) => p.id === 'test-3d')).toBe(false);
   });
+
+  it('an unregister callback removes only its own registration', () => {
+    const first = { id: 'dup', name: 'First', estimateDepth: async () => ({ pngBase64: '', width: 1, height: 1 }) };
+    const second = { id: 'dup', name: 'Second', estimateDepth: async () => ({ pngBase64: '', width: 1, height: 1 }) };
+    const offFirst = addDepthProvider(first);
+    const offSecond = addDepthProvider(second);
+    offFirst();
+    expect(depthProviders().find((p) => p.id === 'dup')?.name).toBe('Second');
+    offSecond();
+    expect(depthProviders().some((p) => p.id === 'dup')).toBe(false);
+
+    // The same provider object registered twice: the first callback leaves the second registration.
+    const mesh = { id: 'twice', name: 'Twice', generateMesh: async () => ({ stlBase64: '' }) };
+    const offA = addImageTo3DProvider(mesh);
+    const offB = addImageTo3DProvider(mesh);
+    offA();
+    expect(imageTo3DProviders().some((p) => p.id === 'twice')).toBe(true);
+    offB();
+    expect(imageTo3DProviders().some((p) => p.id === 'twice')).toBe(false);
+  });
 });

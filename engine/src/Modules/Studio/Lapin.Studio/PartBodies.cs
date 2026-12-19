@@ -34,9 +34,22 @@ public static class PartBodies
     public const string AutoHoles = "auto";
 
     /// <summary>The numbers of a step that may be formulas.</summary>
-    internal static readonly string[] StepNumbers = ["distance", "radius", "thickness", "count", "rows", "levels", "angle", "scaleX", "scaleY", "startT", "endT", "repeat"];
+    internal static readonly string[] StepNumbers = ["distance", "radius", "thickness", "count", "rows", "levels", "angle", "scaleX", "scaleY", "startT", "endT", "repeat", "uRepeat", "vRepeat", "heightScale"];
     /// <summary>The points and directions of a step, each number of them maybe a formula.</summary>
-    internal static readonly string[] StepVectors = ["point", "normal", "a", "b", "centre", "axis", "step", "rowStep", "levelStep", "by", "bendDir", "baseStart", "baseEnd"];
+    internal static readonly string[] StepVectors = ["point", "normal", "a", "b", "centre", "axis", "step", "rowStep", "levelStep", "by", "bendDir", "baseStart", "baseEnd", "rectOrigin", "rectU", "rectV"];
+
+    /// <summary>The point lists of a step (a flow's guide; a surface flow's grid, rows of points), each number maybe a formula.</summary>
+    internal static readonly string[] StepPointLists = ["targetPoints", "targetGrid"];
+
+    /// <summary>The points of a step's point list, a grid's rows flattened.</summary>
+    internal static IEnumerable<JsonArray> PointsOf(JsonNode? n)
+    {
+        foreach (var item in (n as JsonArray ?? []).OfType<JsonArray>())
+        {
+            if (item.Count > 0 && item[0] is JsonArray) foreach (var p in item.OfType<JsonArray>()) yield return p;
+            else yield return item;
+        }
+    }
 
     static ISolidBooleans? _booleans;
 
@@ -48,6 +61,9 @@ public static class PartBodies
     internal sealed class Item(string name, string? material, Solid solid, Func<JsonObject, (Solid? Inner, string? Problem)>? inner)
     {
         public string Name { get; } = name;
+        /// <summary>The body definition a piece comes from when one definition makes several (a braid's unmerged strands):
+        /// a step or an operation naming the definition reaches every piece.</summary>
+        public string? Group { get; init; }
         /// <summary>A cutter body (<see cref="Cutter"/>): steps may work on it, the part's own bodies never take it in.</summary>
         public bool IsCutter { get; init; }
         /// <summary>A driving body (<see cref="Driving"/>): a reference, drawn as a ghost in the editor, never a body of the part.</summary>
@@ -62,7 +78,12 @@ public static class PartBodies
     internal sealed record Result(List<Item> Items, List<string> Problems, List<PartAnchors.Corner> Corners, Dictionary<string, string> Hosts)
     {
         /// <summary>The bodies a name stands for now: its own, or the one it was joined to.</summary>
-        public IEnumerable<Item> Of(string? name) => name == null ? Items : Items.Where(i => i.Name.Equals(Hosts.GetValueOrDefault(name, name), StringComparison.OrdinalIgnoreCase));
+        public IEnumerable<Item> Of(string? name)
+        {
+            if (name == null) return Items;
+            var target = Hosts.GetValueOrDefault(name, name);
+            return Items.Where(i => i.Name.Equals(target, StringComparison.OrdinalIgnoreCase) || (i.Group?.Equals(target, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
 
         /// <summary>The part's own bodies a name stands for (a cut or a join never takes a cutter in).</summary>
         public IEnumerable<Item> Own(string? name) => Of(name).Where(i => !i.IsCutter && !i.IsDriving);
@@ -105,13 +126,13 @@ public static class PartBodies
         // A cutter is kept apart, as it is: the assembly's other parts take it away (Cutters), the part itself never does.
         if (mode == Cutter)
         {
-            r.Items.AddRange(pieces.Select(p => new Item(p.Name, p.Material, p.Solid, p.Inner) { IsCutter = true }));
+            r.Items.AddRange(pieces.Select(p => new Item(p.Name, p.Material, p.Solid, p.Inner) { IsCutter = true, Group = p.Group }));
             return;
         }
         // A driving body is kept apart too: a reference the panels are made from, never a body of the part.
         if (mode == Driving)
         {
-            r.Items.AddRange(pieces.Select(p => new Item(p.Name, p.Material, p.Solid, p.Inner) { IsDriving = true }));
+            r.Items.AddRange(pieces.Select(p => new Item(p.Name, p.Material, p.Solid, p.Inner) { IsDriving = true, Group = p.Group }));
             return;
         }
         if (mode != "new" && _booleans == null)
@@ -231,7 +252,10 @@ public static class PartBodies
                     var depth = Parts.Eval(b["depth"], values, $"{name}'s depth");
                     if (Math.Abs(depth) < 1e-6) continue;
                     var dogboneR = Number("dogboneRadius");
-                    var effOuter = dogboneR > 1e-5 ? Carve.AddDogbones(outer, dogboneR, (string?)b["dogboneStyle"] ?? "dogbone") : outer;
+                    var dogStyle = (string?)b["dogboneStyle"] ?? "dogbone";
+                    // CNC corner relief on the outline and on every cutout ring (its material outside it).
+                    var effOuter = dogboneR > 1e-5 ? Carve.AddDogbones(outer, dogboneR, dogStyle) : outer;
+                    var effHoles = dogboneR > 1e-5 ? holes.Select(h => Carve.AddDogbones(h, dogboneR, dogStyle, materialInside: false)).ToList() : holes;
                     var start = Flag(b["symmetric"]) ? -depth / 2 : 0;
                     Solid? Prismatic(IReadOnlyList<Vec2> ring, IEnumerable<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
                         Prism.Extrude([.. W(ring).Select(p => p + n * s0)], [.. inner.Select(h => (IReadOnlyList<Vec3>)W(h).Select(p => p + n * s0).ToList())], n * (s1 - s0), "part");
@@ -287,7 +311,7 @@ public static class PartBodies
                         }));
                         break;
                     }
-                    if (Prismatic(effOuter, holes, start, start + depth) is not { } solid) continue;
+                    if (Prismatic(effOuter, effHoles, start, start + depth) is not { } solid) continue;
                     Corners(0, p => p + n * start);
                     Corners(1, p => p + n * (start + depth));
                     o.Add(new(name, material, solid, f =>
@@ -349,6 +373,11 @@ public static class PartBodies
         foreach (var key in StepNumbers) if (o[key] != null) o[key] = Parts.Eval(o[key], values, what);
         foreach (var key in StepVectors)
             if (o[key] is JsonArray v) o[key] = new JsonArray([.. v.Select(x => (JsonNode)Parts.Eval(x, values, what))]);
+        foreach (var key in StepPointLists)
+            if (o[key] is JsonArray list)
+                o[key] = new JsonArray([.. list.Select(item => item is JsonArray row && row.Count > 0 && row[0] is JsonArray
+                    ? (JsonNode)new JsonArray([.. row.OfType<JsonArray>().Select(p => (JsonNode)new JsonArray([.. p.Select(x => (JsonNode)Parts.Eval(x, values, what))]))])
+                    : item is JsonArray p ? new JsonArray([.. p.Select(x => (JsonNode)Parts.Eval(x, values, what))]) : item?.DeepClone())]);
         if (r != null && o["anchors"] is JsonObject anchors) PartAnchors.Put(o, anchors, r);
         o.Remove("anchors");
         return o;

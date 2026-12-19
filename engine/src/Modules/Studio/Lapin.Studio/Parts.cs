@@ -209,6 +209,14 @@ public static class Parts
                 PartSubD.Check(bo, BodyName(bo, bodies.Count));
                 continue;
             }
+            // A braid, carve or relief has no outline of its own: its own inputs are checked, then the part is built below.
+            if (PartSculptural.IsSculpturalOp(bo))
+            {
+                bodies.Add((JsonNode)bo.DeepClone());
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                PartSculptural.Check(bo, BodyName(bo, bodies.Count));
+                continue;
+            }
             var plane = (string?)bo["plane"] ?? "xy";
             if (!Planes.Contains(plane)) throw new CommandException($"A body's plane is {string.Join(", ", Planes)}.");
             if (bo["points"] is not JsonArray { Count: >= 3 } pts || pts.Any(p => p is not JsonArray { Count: 2 })) throw new CommandException("A body's outline has three corners at least, each [x, y].");
