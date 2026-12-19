@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { caseCategoryKeys, factorSetOptions } from './loads';
-import { addCombinationArgs, boundedOrNull, factorsPayload, factorTexts, groupCombinations, isUltimate, areaLoadArgs, combinationName, formatFactor, formatKn, imposedArgs, lineLoadArgs, parsePositive, pointLoadArgs, psiFrom, regionArgs, regionSummary, snowArgs, windArgs } from './loads';
+import { addCombinationArgs, boundedOrNull, factorsPayload, factorTexts, groupCombinations, isUltimate, areaLoadArgs, combinationName, formatFactor, formatKn, imposedArgs, lineLoadArgs, parseOffsets, parsePositive, pointLoadArgs, psiFrom, regionArgs, regionSummary, snowArgs, windArgs } from './loads';
 
 describe('structural load helpers', () => {
   it('reads typed values', () => {
@@ -24,6 +24,11 @@ describe('structural load helpers', () => {
     expect(areaLoadArgs('s', [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }], 2, null)).toEqual({ storeyId: 's', points: [[0, 0], [1, 0], [1, 1]], value: 2 });
     expect(lineLoadArgs('s', { x: 0, y: 0 }, { x: 3, y: 0 }, 5, 'c')).toEqual({ storeyId: 's', a: [0, 0], b: [3, 0], value: 5, caseId: 'c' });
     expect(pointLoadArgs('s', { x: 1, y: 2 }, 10, null)).toEqual({ storeyId: 's', at: [1, 2], value: 10 });
+    // A moving load: the clicked point and each offset from it.
+    expect(pointLoadArgs('s', { x: 1, y: 2 }, 10, 'c', null, [{ x: 3, y: 0 }, { x: 6, y: 0 }])).toEqual({ storeyId: 's', at: [1, 2], value: 10, caseId: 'c', moving: true, positions: [[1, 2], [4, 2], [7, 2]] });
+    expect(parseOffsets('')).toEqual([]);
+    expect(parseOffsets('3, 0; 6 0')).toEqual([{ x: 3, y: 0 }, { x: 6, y: 0 }]);
+    expect(parseOffsets('3; 6, 0')).toBeNull();
     // A zone rides along only when one is chosen.
     expect(areaLoadArgs('s', [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }], 2, 'c', 'L')).toEqual({ storeyId: 's', points: [[0, 0], [1, 0], [1, 1]], value: 2, caseId: 'c', zone: 'L' });
     expect(lineLoadArgs('s', { x: 0, y: 0 }, { x: 3, y: 0 }, 5, 'c', null)).toEqual({ storeyId: 's', a: [0, 0], b: [3, 0], value: 5, caseId: 'c' });

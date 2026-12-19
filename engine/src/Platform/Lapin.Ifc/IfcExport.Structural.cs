@@ -257,6 +257,19 @@ public static partial class IfcExport
                             var load = f.Add("IFCSTRUCTURALLOADSINGLEFORCE", Null, R(force.X), R(force.Y), R(force.Z), Null, Null, Null);
                             action = f.Add("IFCSTRUCTURALPOINTACTION", gid, Null, S(a.Name), Null, Null, shared, Shape("Vertex", f.Add("IFCVERTEXPOINT", P3(a.Points[0]))), load,
                                 E("GLOBAL_COORDS"), Null);
+                            // A moving load's position: the mark and every listed position (world metres) in Lapin_Intent, so the
+                            // action reads back as one moving load rather than as separate point loads.
+                            if (a.Moving && a.Positions.Count > 0)
+                            {
+                                var listed = string.Join("; ", a.Positions.Select(p => string.Join(" ", new[] { p.X, p.Y, p.Z }.Select(v => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)))));
+                                var intent = f.Add("IFCPROPERTYSET", Gid(gid, IntentSetName), Null, S(IntentSetName), Null, L(new[]
+                                {
+                                    Single("MovingLoad", Typed("IFCBOOLEAN", True)),
+                                    Single("MovingPositions", Typed("IFCTEXT", S(listed))),
+                                    Single("MovingPosition", Typed("IFCINTEGER", (Enumerable.Range(0, a.Positions.Count).FirstOrDefault(k => (a.Positions[k] - a.Points[0]).Length < 1e-9) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture))),
+                                }));
+                                Define(action, intent, Gid(gid, IntentSetName + "-rel"));
+                            }
                             break;
                         }
                         default: continue;

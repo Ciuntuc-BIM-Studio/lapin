@@ -97,7 +97,10 @@ public sealed class SeismicRun
         var rep = Static.Report;
         for (var ci = 0; ci < Static.Solution!.Cases.Count; ci++)
         {
-            var c = rep.Cases.FirstOrDefault(x => x.Id == SubCases.Parent(Static.Solution.Cases[ci].Id));
+            var sid = Static.Solution.Cases[ci].Id;
+            // A moving load's positions are one action's alternatives: its ψ2 mass counts once, at the first listed position.
+            if (SubCases.Part(sid) is { } part && part.StartsWith(SubCases.PositionMark) && part != SubCases.Position(0)) continue;
+            var c = rep.Cases.FirstOrDefault(x => x.Id == SubCases.Parent(sid));
             if (c == null || rep.Empty(c)) continue;
             double f;
             if (c.Permanent) f = 1;

@@ -19455,6 +19455,10 @@ export const TH: Record<string, string> = {
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "แรเงา", "Shaded with edges": "แรเงาพร้อมขอบ", "Wireframe": "โครงลวด", "The 3D view is back to shaded.": "มุมมอง 3D กลับเป็นแบบแรเงาแล้ว.", "The 3D view is back to wireframe.": "มุมมอง 3D กลับเป็นแบบโครงลวดแล้ว.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "การแสดงผล: รูปแบบภาพ, เอกซเรย์, หมอก, คุณภาพการแสดงผล, ท้องฟ้าและทิวทัศน์, ดวงอาทิตย์",
   "Whole case": "ทั้งกรณี",
+  "Moving, also at": "เคลื่อนที่ และที่",
+  "A moving load: the other positions it is tried at, as offsets in metres from the point you click (dx, dy each, separated by ;). Empty: a fixed load": "น้ำหนักบรรทุกเคลื่อนที่: ตำแหน่งอื่นที่ทดลองวาง เป็นระยะเลื่อนเป็นเมตรจากจุดที่คลิก (dx, dy แต่ละค่า คั่นด้วย ;) ว่าง: น้ำหนักบรรทุกคงที่",
+  "Type the moving load's other positions as dx, dy pairs separated by ;, or leave them empty.": "พิมพ์ตำแหน่งอื่นของน้ำหนักบรรทุกเคลื่อนที่เป็นคู่ dx, dy คั่นด้วย ; หรือเว้นว่างไว้.",
+  "Moving load positions": "ตำแหน่งของน้ำหนักบรรทุกเคลื่อนที่",
   "All arrangements": "ทุกรูปแบบการจัด",
   "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "เมื่อกรณีเป็นน้ำหนักบรรทุกหลักของการรวมสภาวะขีดสุด: รูปแบบการจัดของ EN 1992-1-1 5.1.3 (ทั้งหมด, เว้นโซน และติดกัน) หรือทุกรูปแบบการจัด",
   "The zone of the case's group the load lies in; whole case: not pattern-loaded": "โซนของกลุ่มกรณีที่โหลดอยู่; ทั้งกรณี: ไม่แยกตามโซน",
@@ -19943,6 +19947,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} วัสดุไม่มีความหนาแน่น จึงไม่นับรวมในงานผิวพื้นและผนังกั้นห้อง: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} ห้องในประเภท ${m[2]} ไม่อยู่ในกรณีใดเลย: analysis.addMissingCases จะสร้าง Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” ไม่มีรายการใด: จึงไม่นับรวมในการรวมน้ำหนักบรรทุก.`],
+  [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `ตำแหน่งของน้ำหนักบรรทุกจุดเคลื่อนที่เป็นทางเลือก: แต่ละการรวมเลือกหนึ่งตำแหน่ง (${m[1]} การรวม).`],
   [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” ถูกจัดน้ำหนักบรรทุกตามโซน (${m[2]}) เมื่อเป็นน้ำหนักบรรทุกหลักของการรวมสภาวะขีดสุด (${m[3] === 'every arrangement' ? 'ทุกรูปแบบการจัด' : 'EN 1992-1-1 5.1.3: ทุกโซน, โซนเว้นโซน, ครั้งละสองโซนติดกัน'}): ${m[4]} ${m[4] === '1' ? 'การรวม' : 'การรวม'} ส่วนอื่นทุกโซนรับน้ำหนักบรรทุก (ร่วม, 6.10a, สภาวะใช้งาน).`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” มีโซน (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'การรวมของ ASCE 7' : 'การรวมที่ระบุในกฎ'} รับน้ำหนักบรรทุกทุกโซน; การจัดน้ำหนักบรรทุกตามโซนทำเฉพาะการรวมของ EN 1990 เท่านั้น.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” เป็นการกระทำแบบอุบัติเหตุ: ยังไม่สร้างการรวมน้ำหนักบรรทุกแบบอุบัติเหตุ.`],

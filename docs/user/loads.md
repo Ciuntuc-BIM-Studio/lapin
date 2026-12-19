@@ -40,6 +40,8 @@ Everywhere else the case loads **all its zones**: as an accompanying action, in 
 
 While a tool is on, the command line's bar offers the load's **value** and the **load case** it goes in (by default **Imposed load (Q-A)**). The load goes on the active level.
 
+**A moving load.** A point load that can stand in several places (a vehicle's wheel, a hoist, a heavy machine) is tried at each of them. With **Point load**, type its other positions in **Moving, also at** as offsets in metres from the point you click: `dx, dy` pairs separated by `;` (for example `3, 0; 6, 0` tries it where you click, 3 m and 6 m further along x). Leave it empty for a fixed load. A case holds one moving load, at most 24 positions, and no zones. The positions are alternatives, never added: where the case leads a combination, each position is a combination of its own (`uls/…:@1`, `:@2`, …), as an accompanying action each combination takes one position, a combination of your own or an ASCE 7 one is made once per position, and the case's results are the envelope of its positions. In the IFC file each position is a load case of its own, the load marked as moving with all its positions.
+
 ![An area load of 2.5 kN/m² drawn in the living room](shots/loads-plan.webp)
 
 ## What Lapin works out for you

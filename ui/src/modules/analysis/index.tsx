@@ -40,7 +40,8 @@ const PointOption = () => <LoadOption kind="point" />;
 function chosen(kind: 'area' | 'line' | 'point') {
   const l = currentLoad(kind);
   if (l.value == null) { notify('Type the load\'s value (more than 0) in the bar first.'); return null; }
-  return { value: l.value, caseId: l.caseId, zone: l.zone };
+  if (l.also == null) { notify('Type the moving load\'s other positions as dx, dy pairs separated by ;, or leave them empty.'); return null; }
+  return { value: l.value, caseId: l.caseId, zone: l.zone, also: l.also };
 }
 
 const cases: ToolDef = { id: 'analysis.cases', label: 'Load cases…', icon: ListChecks, run: () => useUi.setState({ dialog: 'analysisLoads' }) };
@@ -60,7 +61,7 @@ const line: ToolDef = {
 const point: ToolDef = {
   id: 'analysis.pointLoad', label: 'Point load', icon: ArrowDown, options: PointOption,
   gesture: { kind: 'point' },
-  complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId, c.zone)); },
+  complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId, c.zone, c.also)); },
 };
 
 /** Create similar on a load: its tool with its value, case and zone (the value as the bar shows it). */
