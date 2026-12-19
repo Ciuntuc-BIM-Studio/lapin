@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Копировать выделенное",
+  "Paste": "Вставить",
+  "Paste in place": "Вставить на место",
+  "Copied: Ctrl+V pastes it here or in another project.": "Скопировано: Ctrl+V вставляет здесь или в другом проекте.",
+  "Copied for this window: the system clipboard could not be written.": "Скопировано для этого окна: не удалось записать в системный буфер обмена.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Нечего вставлять: выберите элементы и сначала нажмите Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Пропущено: в этой редакции Lapin нет модуля для",
+  "Insertion point (Enter: where it was)": "Точка вставки (Enter: где было)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Вставка: щёлкните, куда идёт базовая точка · Enter вставляет туда, где было · Esc отменяет",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Головка в начале",
   "Head at the end": "Головка в конце",

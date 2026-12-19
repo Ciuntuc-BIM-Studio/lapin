@@ -7,6 +7,7 @@ import { useCad } from '../viewport/cad/session';
 const cmd = (id: string, defaults: string[], same?: string): CommandDef => ({ id, label: id, category: 'test', defaults, same, run: () => undefined });
 const COMMANDS = [
   cmd('app.undo', ['Ctrl+Z']), cmd('app.redo', ['Ctrl+Y', 'Ctrl+Shift+Z']), cmd('app.new', ['Ctrl+N']), cmd('app.open', ['Ctrl+O']),
+  cmd('app.copy', ['Ctrl+C']), cmd('app.paste', ['Ctrl+V']), cmd('app.pasteInPlace', ['Ctrl+Shift+V']),
   cmd('app.save', ['Ctrl+S']), cmd('app.saveAs', ['Ctrl+Shift+S']), cmd('app.delete', ['Delete', 'Backspace']),
   cmd('app.ortho', ['F8']), cmd('app.zoomIn', ['Plus', '=']), cmd('app.zoomOut', ['-']), cmd('app.zoomSelection', ['Shift+Z']),
   ...Array.from({ length: 9 }, (_, i) => cmd(`hotbar.${i + 1}`, [String(i + 1)])),
@@ -25,6 +26,16 @@ const state = (more: Partial<KeySnapshot> = {}): KeySnapshot => ({
 });
 
 describe('keyIntent', () => {
+  it('Ctrl+C copies elements only when some are selected, else it is the browser\'s text copy; a field keeps both keys (forum topic 435)', () => {
+    const c = press('c', { ctrlKey: true, code: 'KeyC' });
+    expect(keyIntent(c, state({ selected: ['w1'] }))).toEqual({ kind: 'command', id: 'app.copy' });
+    expect(keyIntent(c, state())).toBeNull();
+    expect(keyIntent({ ...c, inField: true }, state({ selected: ['w1'] }))).toBeNull();
+    expect(keyIntent(press('v', { ctrlKey: true, code: 'KeyV' }), state())).toEqual({ kind: 'command', id: 'app.paste' });
+    expect(keyIntent(press('V', { ctrlKey: true, shiftKey: true, code: 'KeyV' }), state())).toEqual({ kind: 'command', id: 'app.pasteInPlace' });
+    expect(keyIntent(press('v', { ctrlKey: true, code: 'KeyV', inField: true }), state())).toBeNull();
+  });
+
   it('Backspace takes a point back while a tool has points placed and nothing is typed (issue 206)', () => {
     const drawing = (more: Partial<KeySnapshot> = {}) => state({ tool: 'architecture.wall', chainBack: true, ...more });
     expect(keyIntent(press('Backspace'), drawing())).toEqual({ kind: 'chainBack' });

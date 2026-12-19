@@ -1,6 +1,16 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "คัดลอกสิ่งที่เลือก",
+  "Paste": "วาง",
+  "Paste in place": "วางที่ตำแหน่งเดิม",
+  "Copied: Ctrl+V pastes it here or in another project.": "คัดลอกแล้ว: Ctrl+V วางที่นี่หรือในโครงการอื่น.",
+  "Copied for this window: the system clipboard could not be written.": "คัดลอกสำหรับหน้าต่างนี้: ไม่สามารถเขียนคลิปบอร์ดของระบบได้.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "ไม่มีอะไรให้วาง: เลือกองค์ประกอบแล้วกด Ctrl+C ก่อน.",
+  "Left out: this edition of Lapin has no module for": "ถูกละไว้: Lapin รุ่นนี้ไม่มีโมดูลสำหรับ",
+  "Insertion point (Enter: where it was)": "จุดแทรก (Enter: ที่ตำแหน่งเดิม)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "วาง: คลิกตำแหน่งของจุดฐาน · Enter วางที่ตำแหน่งเดิม · Esc ยกเลิก",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "หัวที่จุดเริ่ม",
   "Head at the end": "หัวที่จุดปลาย",

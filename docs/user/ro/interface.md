@@ -397,7 +397,7 @@ O paletă poate fi umplută și dintr-un fișier: o carte de culori (`.acb`, a l
 
 ![Meniul Edit](shots/menu-edit.webp)
 
-- **Edit**: Undo și Redo (cu numele pasului), Undo history… și Redo history…, Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo și Redo (cu numele pasului), Undo history… și Redo history…, Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) și Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, Prompt history al liniei de comandă (<kbd>F2</kbd>) și Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (unde ediția le are), Check și Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), panourile Script și Graphs (unde ediția le are), Customize My tools, Quick tools, Extensions…, Interface… și Keyboard shortcuts….
 

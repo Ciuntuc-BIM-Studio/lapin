@@ -18821,6 +18821,34 @@ export const scenes = [
     },
   },
   {
+    // Copy and paste between projects (forum topic 435, docs/plan-copy-between-projects.md): the house's walls copied with Ctrl+C, a new
+    // project, Ctrl+V: the copied walls' outline on the cursor from their base point, a click puts them there, one undo step.
+    id: 'clip-paste',
+    touches: ['core', 'architecture'],
+    async run(t) {
+      await t.page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      const ids = Object.values(walls);
+      await t.ui({ selected: ids, selection: ids[0] });
+      await t.keys('ControlOrMeta+c');
+      await t.wait(800);
+      const text = await t.page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+      t.expect(text.startsWith('{"format":"lapin-clip"'), 'Ctrl+C put a Lapin clip on the system clipboard');
+      await t.fresh();
+      await t.keys('ControlOrMeta+v');
+      await t.wait(600);
+      const [px, py] = await t.planPoint(3, 2);
+      await t.page.mouse.move(px, py, { steps: 8 });
+      await t.wait(400);
+      await t.shot('clip-paste');
+      await t.page.mouse.click(px, py);
+      await t.wait(1200);
+      const pasted = (await t.nodes()).filter((n) => n.type === 'IfcWall').length;
+      t.expect(pasted === ids.length, `the ${ids.length} walls are pasted into the new project (${pasted})`);
+    },
+  },
+  {
     // Project templates (issues #9 and #20, decision 470): File → Save as template…, then File → New from template… starts a project
     // with the house's types and no element. The template is deleted at the end, so the next scenes' start screen and New stay Lapin's.
     id: 'project-templates',

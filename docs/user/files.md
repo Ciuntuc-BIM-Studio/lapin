@@ -1,7 +1,7 @@
 ---
 title: Files, versions and recovery
 order: 120
-summary: Save and open projects, start new ones from your own templates, get back unsaved work after a crash, and keep versions inside the project file.
+summary: Save and open projects, start new ones from your own templates, copy and paste elements from one project to another, get back unsaved work after a crash, and keep versions inside the project file.
 ---
 
 <!-- video files -->
@@ -57,6 +57,19 @@ Versions live inside the project's file, and the parts a version shares with the
 - restore it, as one step you can undo;
 - export it or open it separately;
 - delete it.
+
+## Copy and paste, between projects too
+
+Select elements and press <kbd>Ctrl</kbd> <kbd>C</kbd> (or **Edit → Copy the selection**), open another project, in this window or another, and press <kbd>Ctrl</kbd> <kbd>V</kbd> (**Edit → Paste**). The outline of what you copied follows the cursor from its base point, its lowest corner in plan: click where it goes, or press <kbd>Enter</kbd> to put it where it was. <kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>V</kbd> (**Edit → Paste in place**) puts it at its own coordinates at once. The paste is one step you can undo.
+
+![Paste: the copied walls on the cursor in another project](shots/clip-paste.webp)
+
+- **What comes.** The elements you selected with what they host (openings, doors, windows), their parts, a room's finishes, and the tags and dimensions that name only copied elements. Their types, layer sets, materials, profiles and the text and dimension styles of copied texts come too.
+- **What the project has already.** A material of the same name is the project's own. A type the same as one of the project's is that one; a type of the same name that differs comes in as "Name (2)". A text or dimension style of the same name is the project's.
+- **Which storey.** From another project, each element goes onto the storey of the same name when the project has one, else onto the active storey, at the same height over it. Within the same project it goes onto the active storey, so you can copy a room and paste it on the floor above. Drafted shapes go onto that storey's plan, or onto the active view when they were drawn on a section, an elevation or a sheet.
+- **What does not come.** The storeys themselves, a link to an element you did not copy (a wall's join to a wall left behind), schedules, phase plans and cost rules. Every copy has a new GlobalId. An element whose module your edition of Lapin does not have is left out, and Lapin names what it left out.
+
+The copy goes to the system clipboard as text, so it crosses windows of the desktop app and browser tabs. With nothing selected, or in a text field, <kbd>Ctrl</kbd> <kbd>C</kbd> and <kbd>Ctrl</kbd> <kbd>V</kbd> copy and paste text as always. If the browser does not let Lapin read the clipboard, a paste in the same window still takes what you copied last there.
 
 ## Undo
 

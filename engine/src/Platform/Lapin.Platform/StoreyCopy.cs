@@ -297,7 +297,7 @@ public static class StoreyCopy
     }
 
     /// <summary>Whether an annotation follows the elements copied: it names one of them, and every placed element it names is copied.</summary>
-    static bool Follows(IModelView m, Entity n, IReadOnlySet<string> copied)
+    internal static bool Follows(IModelView m, Entity n, IReadOnlySet<string> copied)
     {
         if (n.Str("viewId") == null) return false;
         var named = new List<string>();

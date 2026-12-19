@@ -1,6 +1,16 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Copiază selecția",
+  "Paste": "Lipește",
+  "Paste in place": "Lipește pe loc",
+  "Copied: Ctrl+V pastes it here or in another project.": "Copiat: Ctrl+V îl lipește aici sau în alt proiect.",
+  "Copied for this window: the system clipboard could not be written.": "Copiat pentru această fereastră: clipboardul sistemului nu a putut fi scris.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Nimic de lipit: selectează elemente și apasă întâi Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Lăsate deoparte: această ediție Lapin nu are modul pentru",
+  "Insertion point (Enter: where it was)": "Punct de inserare (Enter: unde era)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Lipire: dă clic unde merge punctul de bază · Enter îl lipește unde era · Esc renunță",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Capul la început",
   "Head at the end": "Capul la sfârșit",

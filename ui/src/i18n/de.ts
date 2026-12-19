@@ -3,6 +3,16 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Auswahl kopieren",
+  "Paste": "Einfügen",
+  "Paste in place": "An Originalposition einfügen",
+  "Copied: Ctrl+V pastes it here or in another project.": "Kopiert: Strg+V fügt es hier oder in einem anderen Projekt ein.",
+  "Copied for this window: the system clipboard could not be written.": "Für dieses Fenster kopiert: die Zwischenablage des Systems konnte nicht beschrieben werden.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Nichts einzufügen: Elemente auswählen und zuerst Strg+C drücken.",
+  "Left out: this edition of Lapin has no module for": "Ausgelassen: diese Lapin-Edition hat kein Modul für",
+  "Insertion point (Enter: where it was)": "Einfügepunkt (Enter: wo es war)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Einfügen: klicken, wo der Basispunkt hinkommt · Enter fügt es dort ein, wo es war · Esc bricht ab",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Kopf am Anfang",
   "Head at the end": "Kopf am Ende",

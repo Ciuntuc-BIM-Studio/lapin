@@ -200,6 +200,8 @@ export function keyIntent(e: KeyPress, s: KeySnapshot): KeyIntent | null {
   }
   // The nudge's arrows (and their Ctrl and Shift forms) are the nudge's only while it is ready: else the key is nobody's here.
   if (isNudgeCommand(bound)) return s.nudge && !e.inWidget && !e.composing && !e.altKey ? { kind: 'command', id: bound! } : null;
+  // Ctrl+C copies elements only when some are selected (forum topic 435); with none it is the browser's own text copy.
+  if (bound === 'app.copy') return s.selected.length && !s.buffer ? { kind: 'command', id: bound } : null;
   // Chords with Ctrl, Alt or Cmd, and the function keys: whatever is typed.
   if (mod || /^(Shift\+)?F\d+$/.test(chord)) return bound ? { kind: 'command', id: bound } : null;
   // The command line's key: it takes all typing (and gives it back), whatever is typed.

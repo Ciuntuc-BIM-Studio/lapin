@@ -1,6 +1,16 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Kopiera markeringen",
+  "Paste": "Klistra in",
+  "Paste in place": "Klistra in på plats",
+  "Copied: Ctrl+V pastes it here or in another project.": "Kopierat: Ctrl+V klistrar in det här eller i ett annat projekt.",
+  "Copied for this window: the system clipboard could not be written.": "Kopierat för det här fönstret: systemets urklipp kunde inte skrivas.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Inget att klistra in: markera element och tryck först Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Utelämnat: den här utgåvan av Lapin har ingen modul för",
+  "Insertion point (Enter: where it was)": "Infogningspunkt (Enter: där det var)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Klistra in: klicka där baspunkten ska vara · Enter klistrar in det där det var · Esc avbryter",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Huvud vid början",
   "Head at the end": "Huvud vid slutet",

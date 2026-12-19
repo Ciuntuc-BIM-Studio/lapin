@@ -11,6 +11,16 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Kopijuoti pasirinkimą",
+  "Paste": "Įklijuoti",
+  "Paste in place": "Įklijuoti vietoje",
+  "Copied: Ctrl+V pastes it here or in another project.": "Nukopijuota: Ctrl+V įklijuoja čia arba kitame projekte.",
+  "Copied for this window: the system clipboard could not be written.": "Nukopijuota šiam langui: nepavyko įrašyti į sistemos iškarpinę.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Nėra ką įklijuoti: pasirinkite elementus ir pirmiau paspauskite Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Praleista: šiame Lapin leidime nėra modulio, skirto",
+  "Insertion point (Enter: where it was)": "Įterpimo taškas (Enter: ten, kur buvo)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Įklijavimas: spustelėkite, kur eina bazinis taškas · Enter įklijuoja ten, kur buvo · Esc atšaukia",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Galvutė pradžioje",
   "Head at the end": "Galvutė pabaigoje",

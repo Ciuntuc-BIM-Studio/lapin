@@ -12,6 +12,16 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "選択をコピー",
+  "Paste": "貼り付け",
+  "Paste in place": "同じ位置に貼り付け",
+  "Copied: Ctrl+V pastes it here or in another project.": "コピーしました: Ctrl+V でここか別のプロジェクトに貼り付けます。",
+  "Copied for this window: the system clipboard could not be written.": "このウィンドウ用にコピーしました: システムのクリップボードに書き込めませんでした。",
+  "Nothing to paste: select elements and press Ctrl+C first.": "貼り付けるものがありません: 要素を選択して先に Ctrl+C を押してください。",
+  "Left out: this edition of Lapin has no module for": "除外: この Lapin エディションにはモジュールがありません:",
+  "Insertion point (Enter: where it was)": "挿入点 (Enter: 元の位置)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "貼り付け: 基点を置く場所をクリック · Enter で元の位置に貼り付け · Esc で取り消し",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "始点に断面ヘッド",
   "Head at the end": "終点に断面ヘッド",
