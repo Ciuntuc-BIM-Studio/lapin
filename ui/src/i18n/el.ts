@@ -19414,6 +19414,11 @@ export const EL: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Πώς τελειώνει ο οδηγός στο σημείο που δείχνει· κενό: όπως λέει το στυλ κειμένου του (Διαχείριση → Πρότυπα σχεδίασης → Κείμενο)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Σκιασμένο", "Shaded with edges": "Σκιασμένο με ακμές", "Wireframe": "Σκελετός", "The 3D view is back to shaded.": "Η τρισδιάστατη προβολή επέστρεψε σε σκιασμένο.", "The 3D view is back to wireframe.": "Η τρισδιάστατη προβολή επέστρεψε σε σκελετό.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Εμφάνιση: οπτικό στυλ, ακτίνες Χ, ομίχλη, ποιότητα εμφάνισης, ουρανός και τοπίο, ο ήλιος",
+  "Whole case": "Ολόκληρη η περίπτωση",
+  "All arrangements": "Όλες οι διατάξεις",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Όπου η περίπτωση είναι κύρια σε συνδυασμό ΟΚΑ: οι διατάξεις του EN 1992-1-1 5.1.3 (όλες, εναλλάξ και γειτονικές ζώνες) ή κάθε διάταξη",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Η ζώνη της ομάδας της περίπτωσης στην οποία βρίσκεται το φορτίο· ολόκληρη η περίπτωση: χωρίς ζωνική φόρτιση",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Οι ζώνες μιας περίπτωσης με ζωνική φόρτιση, χωρισμένες με κόμματα, π.χ. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Η κλάση IFC με την οποία γράφονται τα στοιχεία του (ο τύπος τους ως …Type)· το στοιχείο κρατά τον ρόλο του στο Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Η κλάση IFC με την οποία γράφεται· κρατά τον ρόλο, τις θύρες και το GlobalId του στο Lapin",
@@ -19533,6 +19538,30 @@ export const EL: Record<string, string> = {
   "Drag free drops: {0}": "Η ελεύθερη μετακίνηση αφαιρεί: {0}",
   "Make driven (D)": "Κάνε οδηγούμενη (D)",
   "Make driving (D)": "Κάνε οδηγό (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Προεπιλογή",
+  "Node": "Κόμβος",
+  "support|Supports": "Στηρίξεις",
+  "support|Fixed": "Πάκτωση",
+  "support|Pinned": "Άρθρωση",
+  "Roller (Z)": "Κύλιση (Z)",
+  "Held": "Δεσμευμένη",
+  "Free": "Ελεύθερη",
+  "Spring": "Ελατήριο",
+  "Overrides": "Αντικαθιστά",
+  "DOF": "ΒΕ",
+  "Stiffness": "Δυσκαμψία",
+  "Node support": "Στήριξη κόμβου",
+  "Remove support": "Αφαίρεση στήριξης",
+  "Show the placed and derived supports on the views": "Εμφάνιση των τοποθετημένων και παράγωγων στηρίξεων στις όψεις",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Αποσυνδεδεμένη: κανένας κόμβος ανάλυσης δεν βρίσκεται εντός 1 cm από την άγκυρά της· η ανάλυση αρνείται να εκτελεστεί. Μετακινήστε τη σε κόμβο ή διαγράψτε τη.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Σύγκρουση: μια άλλη τοποθετημένη στήριξη καταλήγει στον ίδιο κόμβο· η ανάλυση αρνείται να εκτελεστεί. Διαγράψτε ή μετακινήστε μία από αυτές.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Η βάση υποστυλώματος ακολουθεί τη σύνδεσή της: Πάκτωση ή Άρθρωση εδώ αλλάζει μόνο τα ελατήριά της· τοποθετήστε στήριξη κόμβου για να ασφαλίσετε αρθρωτή βάση.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Μια τοποθετημένη στήριξη κατέχει τους έξι βαθμούς ελευθερίας του κόμβου σε σφαιρικούς άξονες· τα παράγωγα ελατήρια εδάφους (Winkler, πάσσαλοι) παραμένουν από κάτω. Ενδεικτικά: του μηχανικού.",
+  "Pick an analysis node to place the support on.": "Επιλέξτε κόμβο ανάλυσης για να τοποθετήσετε τη στήριξη.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Μια στήριξη που θα εφελκυόταν σηκώνεται από τον κόμβο, ελεύθερη εκεί: κάθε συνδυασμός επιλύεται ξανά χωρίς αυτήν",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Μια προεπιλογή γράφει τα έξι ελατήρια: Πάκτωση καθαρίζει τις αντικαταστάσεις, Άρθρωση ελευθερώνει τις στροφές, Κύλιση Z δεσμεύει μόνο UZ",
+
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Κάτω από τη στέγη",
   "Beam under a roof": "Δοκός κάτω από στέγη",
@@ -19891,6 +19920,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} υλικά χωρίς πυκνότητα, παραλείφθηκαν από τα φινιρίσματα των πλακών και τα χωρίσματα: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} χώροι κατηγορίας ${m[2]} δεν ανήκουν σε καμία φόρτιση: το analysis.addMissingCases δημιουργεί το Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `Το „${m[1]}” δεν περιέχει τίποτα: παραλείπεται από τους συνδυασμούς.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `Το „${m[1]}” φορτίζεται κατά ζώνες ${m[2]} όπου είναι κύρια δράση σε συνδυασμό ΟΚΑ (${m[3] === 'every arrangement' ? 'κάθε διάταξη' : 'EN 1992-1-1 5.1.3: όλες οι ζώνες, εναλλάξ ζώνες, ανά δύο γειτονικές ζώνες'}): ${m[4]} ${m[4] === '1' ? 'συνδυασμός' : 'συνδυασμοί'}. Αλλού φορτίζονται όλες οι ζώνες του (συνοδευτική, 6.10a, ΟΚΛ).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `Το „${m[1]}” έχει ζώνες (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'οι συνδυασμοί του ASCE 7' : 'οι συνδυασμοί της λίστας των κανόνων'} τις φορτίζουν όλες· η φόρτιση κατά ζώνες γίνεται μόνο για τους συνδυασμούς του EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `Το „${m[1]}” είναι τυχηματική δράση: ο τυχηματικός συνδυασμός δεν δημιουργείται ακόμη.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `Το „${m[1]}” δεν έχει κατηγορία: οι συντελεστές ψ του είναι της κατηγορίας A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Οι διατάξεις του χιονιού και οι διευθύνσεις του ανέμου είναι εναλλακτικές: κάθε συνδυασμός παίρνει μία από αυτές (${m[1]} συνδυασμοί).`],
@@ -20217,4 +20248,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Επίπεδα αναφοράς που αφαιρέθηκαν: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Μέγεθος κειμένου διεπαφής: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} από ${m[2]} δεσμευμένα`],
 ];

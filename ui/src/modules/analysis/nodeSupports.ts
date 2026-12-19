@@ -1,0 +1,226 @@
+/** Placed node supports: presets, six degrees of freedom, the query cache shared by the views and the properties, and the picks. */
+
+import { useEffect } from 'react';
+import { create } from 'zustand';
+import { query, useSession } from '../../engine/session';
+import type { ToolInput } from '../../platform/module';
+
+export type DofState = 'held' | 'free' | 'spring';
+export type SupportPreset = 'fixed' | 'pinned' | 'roller' | 'custom';
+
+export const DOF_NAMES = ['UX', 'UY', 'UZ', 'RX', 'RY', 'RZ'] as const;
+export const DOF_UNITS = ['kN/m', 'kN/m', 'kN/m', 'kN·m/rad', 'kN·m/rad', 'kN·m/rad'] as const;
+export const SUPPORT_PRESETS: { id: SupportPreset; label: string }[] = [
+  { id: 'fixed', label: 'Fixed' },
+  { id: 'pinned', label: 'Pinned' },
+  { id: 'roller', label: 'Roller (Z)' },
+  { id: 'custom', label: 'Custom' },
+];
+export const DOF_STATES: { id: DofState; label: string }[] = [
+  { id: 'held', label: 'Held' },
+  { id: 'free', label: 'Free' },
+  { id: 'spring', label: 'Spring' },
+];
+export const SUPPORT_COLOUR = '#0b7285';
+export const DERIVED_COLOUR = '#6b7280';
+
+export function presetStates(preset: SupportPreset): DofState[] {
+  switch (preset) {
+    case 'fixed': return ['held', 'held', 'held', 'held', 'held', 'held'];
+    case 'pinned': return ['held', 'held', 'held', 'free', 'free', 'free'];
+    case 'roller': return ['free', 'free', 'held', 'free', 'free', 'free'];
+    default: return ['free', 'free', 'free', 'free', 'free', 'free'];
+  }
+}
+export const presetSprings = (): (number | null)[] => [null, null, null, null, null, null];
+
+export function kindOf(dofs: readonly string[], springs: readonly (number | null)[]): SupportPreset {
+  if (dofs.some((s, i) => s === 'spring' && springs[i] != null)) return 'custom';
+  if (dofs.every((s) => s === 'held')) return 'fixed';
+  if (dofs.join() === 'held,held,held,free,free,free') return 'pinned';
+  if (dofs.join() === 'free,free,held,free,free,free') return 'roller';
+  return 'custom';
+}
+/** The engine's kind (fixed, pinned, roller, custom) as the preset the picker shows. */
+export const presetOfKind = (kind: string | null | undefined): SupportPreset =>
+  kind === 'fixed' ? 'fixed' : kind === 'pinned' ? 'pinned' : kind === 'roller' || kind === 'rollerZ' ? 'roller' : 'custom';
+
+export const heldCount = (dofs: readonly string[]): number => dofs.filter((s) => s === 'held').length;
+
+export function cleanSprings(dofs: readonly string[], springs: readonly (number | null)[]): (number | null)[] {
+  return dofs.map((s, i) => (s === 'spring' && typeof springs[i] === 'number' && Number.isFinite(springs[i]) ? springs[i]! : null));
+}
+
+/** Change one degree of freedom's state; Spring starts at 1000 kN/m (or kN·m/rad) until edited. */
+export function withDofState(dofs: readonly string[], springs: readonly (number | null)[], index: number, state: DofState): { dofs: DofState[]; springs: (number | null)[] } {
+  const nextDofs = dofs.map((s, i) => (i === index ? state : s === 'held' || s === 'free' || s === 'spring' ? s : 'held')) as DofState[];
+  const nextSprings = springs.slice();
+  if (state === 'spring') { if (nextSprings[index] == null) nextSprings[index] = 1000; }
+  else nextSprings[index] = null;
+  return { dofs: nextDofs, springs: cleanSprings(nextDofs, nextSprings) };
+}
+
+export function parseStiffness(text: string): number | null | undefined {
+  const t = text.trim().replace(',', '.');
+  if (t === '') return null;
+  const v = Number(t);
+  return Number.isFinite(v) && v > 0 && v <= 1e12 ? v : undefined;
+}
+
+export interface PlacedSupportDto {
+  id: string; name: string; at: number[]; hostId: string | null; hostName: string | null;
+  node: string | null; nodeAt: number[] | null; detached: boolean; conflict?: boolean; overrides: string | null;
+  kind: string; held: number; dofs: DofState[]; springs: (number | null)[]; compressionOnly: boolean;
+  storeyId?: string | null;
+}
+export interface DerivedSupportDto {
+  node: string; at: number[]; storeyId: string | null; kind: string; source: string | null; name: string; hostId: string | null;
+}
+export interface SupportNodeDto { node: string; at: number[]; storeyId: string | null; placed: string | null }
+export interface SupportsDto { supports: PlacedSupportDto[]; derived: DerivedSupportDto[]; nodes: SupportNodeDto[] }
+
+/**
+ * The placed support's state read straight from its entity's props, before analysis.supports answers: the entity is an
+ * IfcStructuralPointConnection and its `appliedCondition` is IfcBoundaryNodeCondition's six values, `translational` and
+ * `rotational` (X, Y, Z), each true (held), false (free) or the spring's stiffness.
+ */
+export function ownSupport(props: Record<string, unknown>): { dofs: DofState[]; springs: (number | null)[]; compressionOnly: boolean } {
+  const c = props.appliedCondition as { translational?: unknown; rotational?: unknown } | null | undefined;
+  const raw = [...(Array.isArray(c?.translational) ? c.translational : []), ...(Array.isArray(c?.rotational) ? c.rotational : [])];
+  const dofs = DOF_NAMES.map((_, i): DofState => raw[i] === false ? 'free' : typeof raw[i] === 'number' ? 'spring' : 'held');
+  const springs = dofs.map((s, i) => (s === 'spring' && Number.isFinite(raw[i]) ? raw[i] as number : null));
+  return { dofs, springs, compressionOnly: props.compressionOnly === true };
+}
+
+/** The Supports visibility toggle, the tool's preset and the shared query. */
+interface SupportView { show: boolean; preset: SupportPreset; setShow: (show: boolean) => void; setPreset: (preset: SupportPreset) => void }
+export const useSupportView = create<SupportView>((set) => ({
+  show: true, preset: 'pinned', setShow: (show) => set({ show }), setPreset: (preset) => set({ preset }),
+}));
+
+interface SupportCache { data: SupportsDto | null; at: unknown }
+export const useSupportsCache = create<SupportCache>(() => ({ data: null, at: null }));
+let inflight: { at: unknown; promise: Promise<void> } | null = null;
+
+export function refreshSupports(at?: unknown): Promise<void> {
+  const nodes = at ?? useSession.getState().nodes;
+  const s = useSupportsCache.getState();
+  if (s.at === nodes && s.data) return Promise.resolve();
+  if (inflight?.at === nodes) return inflight.promise;
+  const run = query<SupportsDto>('analysis.supports').then((data) => {
+    if (useSession.getState().nodes === nodes) useSupportsCache.setState({ data, at: nodes });
+  }).catch(() => { /* a failed query leaves the last answer; the next model change asks again */ }).finally(() => {
+    if (inflight?.at === nodes) inflight = null;
+  });
+  inflight = { at: nodes, promise: run };
+  return run;
+}
+
+/** Cached supports are valid only for the model revision they were queried for. */
+export function freshSupports(data: SupportsDto | null, at: unknown, nodes: unknown): SupportsDto | null {
+  return data && at === nodes ? data : null;
+}
+
+/** analysis.supports for the model's revision, asked once for every overlay and section that shows it. */
+export function useSupportsData(enabled = true): SupportsDto | null {
+  const nodes = useSession((s) => s.nodes);
+  const data = useSupportsCache((s) => freshSupports(s.data, s.at, nodes));
+  useEffect(() => { if (enabled) void refreshSupports(nodes); }, [enabled, nodes]);
+  return enabled ? data : null;
+}
+
+/** The plan overlay's storey rule: a node without a storey shows in every plan. */
+export const visibleOnStorey = (storeyId: string | null | undefined, viewStoreyId: string | null | undefined): boolean =>
+  !viewStoreyId || !storeyId || storeyId === viewStoreyId;
+
+/** Plan picks only see the active storey's nodes; 3D, section and elevation picks see every node. */
+export function pickCandidates(nodes: readonly SupportNodeDto[], input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, storeyId: string | null | undefined): readonly SupportNodeDto[] {
+  const plan = !input.frame && input.heights == null;
+  return plan ? nodes.filter((n) => visibleOnStorey(n.storeyId, storeyId)) : nodes;
+}
+
+export interface FrameClip { from: number; to: number | null }
+export interface ViewFrameLike { origin: number[]; right: number[]; up: number[]; dir?: number[]; depth?: number; clip?: FrameClip | null; x0?: number; x1?: number }
+
+function along(at: readonly number[], origin: readonly number[], axis: readonly number[]): number {
+  return (at[0]! - origin[0]!) * (axis[0] ?? 0)
+    + (at[1]! - origin[1]!) * (axis[1] ?? 0)
+    + (at[2]! - origin[2]!) * (axis[2] ?? 0);
+}
+
+function inClip(depth: number, clip: FrameClip | null | undefined, fallbackDepth?: number | null): boolean {
+  if (clip) return depth >= clip.from - 1e-6 && (clip.to == null || depth <= clip.to + 1e-6);
+  if (fallbackDepth != null) return depth >= -1e-6 && depth <= fallbackDepth + 1e-6;
+  return true;
+}
+
+/** Whether a point lies in a section's or elevation's visible interval along the frame's dir (none: unlimited). */
+export function inFrameDepth(at: readonly number[], frame: ViewFrameLike): boolean {
+  if (!frame.dir || (frame.clip == null && frame.depth == null)) return true;
+  return inClip(along(at, frame.origin, frame.dir), frame.clip, frame.depth);
+}
+
+export interface DrawingFrameLike extends ViewFrameLike {
+  origin: number[]; right: number[]; up: number[]; dir: number[]; x0: number; x1: number; clip?: FrameClip | null;
+}
+export interface DrawingFrameData {
+  frame?: ViewFrameLike; clip?: FrameClip; depth?: number; frames?: DrawingFrameLike[];
+}
+
+/**
+ * A model point shown on a drawing (section, elevation or developed section): its view coordinates when it falls in the
+ * frame's visible depth clip, or null when it lies beyond it or off a developed piece. A section's clip is its depth
+ * behind the cut; an elevation's is its bounds along its view direction.
+ */
+export function drawingPointsOf(drawing: DrawingFrameData | null | undefined, at: readonly number[]): { x: number; y: number }[] {
+  if (!drawing) return [];
+  if (drawing.frames?.length) {
+    const hits: { x: number; y: number }[] = [];
+    for (const f of drawing.frames) {
+      if (!inClip(along(at, f.origin, f.dir), f.clip === null ? undefined : f.clip ?? drawing.clip, drawing.depth)) continue;
+      const x = f.x0 + along(at, f.origin, f.right);
+      if (x < f.x0 - 1e-6 || x > f.x1 + 1e-6) continue;
+      hits.push({ x, y: along(at, f.origin, f.up) });
+    }
+    return hits;
+  }
+  const f = drawing.frame;
+  if (!f?.dir) return [];
+  if (!inClip(along(at, f.origin, f.dir), f.clip ?? drawing.clip, f.depth ?? drawing.depth)) return [];
+  return [{ x: along(at, f.origin, f.right), y: along(at, f.origin, f.up) }];
+}
+
+/** The point shown on a drawing: the first matching developed piece when a node appears on several. */
+export function drawingPointOf(drawing: DrawingFrameData | null | undefined, at: readonly number[]): { x: number; y: number } | null {
+  return drawingPointsOf(drawing, at)[0] ?? null;
+}
+
+/** The nearest analysis node to a picked point (in a plan: plan distance; in a section or elevation: projected on its plane; in 3D: all three). */
+export function nearestSupportNode(nodes: readonly SupportNodeDto[], input: Pick<ToolInput, 'points' | 'heights' | 'frame'>, reach = 0.5): SupportNodeDto | null {
+  const p = input.points[0];
+  if (!p) return null;
+  let best: { n: SupportNodeDto; d: number; z: number } | null = null;
+  for (const n of nodes) {
+    const at = n.at;
+    let d: number;
+    if (input.frame) {
+      if (!inFrameDepth(at, input.frame)) continue;
+      const o = input.frame.origin, r = input.frame.right, u = input.frame.up;
+      const d3 = [at[0]! - o[0]!, at[1]! - o[1]!, at[2]! - o[2]!];
+      const px = d3[0]! * r[0]! + d3[1]! * r[1]! + d3[2]! * r[2]!;
+      if ((input.frame.x0 != null && px < input.frame.x0 - 1e-6) || (input.frame.x1 != null && px > input.frame.x1 + 1e-6)) continue;
+      const py = d3[0]! * u[0]! + d3[1]! * u[1]! + d3[2]! * u[2]!;
+      d = Math.hypot(px - p.x, py - p.y);
+    } else if (input.heights?.[0] != null) {
+      d = Math.hypot(at[0]! - p.x, at[1]! - p.y, at[2]! - input.heights[0]);
+    } else {
+      d = Math.hypot(at[0]! - p.x, at[1]! - p.y);
+    }
+    if (d > reach) continue;
+    if (!best || d < best.d - 1e-9 || (Math.abs(d - best.d) <= 1e-9 && at[2]! < best.z)) best = { n, d, z: at[2]! };
+  }
+  return best?.n ?? null;
+}
+
+/** Screen position of a support glyph: a resolved node when there is one, else its anchor. */
+export const supportAt = (s: Pick<PlacedSupportDto, 'at' | 'nodeAt'>): number[] => s.nodeAt ?? s.at;

@@ -10149,11 +10149,24 @@ export const scenes = [
       await t.until(async () => (await dialog.locator('tbody tr').count()) >= 5, 'the standard cases are listed');
       await t.wait(400);
       await t.shot('loads-cases', { of: '.dialog', pad: 0 });
+      // Pattern loading (EN 1992-1-1 5.1.3): Q-A's zones typed in its row, kept on leaving the field; the arrangements' picker beside them.
+      const before = await t.call('doc.query', { name: 'analysis.loads', args: {} });
+      const qaAt = before.cases.findIndex((c) => c.code === 'Q-A');
+      t.expect(qaAt >= 0, 'Q-A is among the standard cases');
+      const zonesField = dialog.locator('[data-testid=case-zones]').nth(qaAt);
+      await zonesField.fill('L, R');
+      await zonesField.press('Tab');
+      await t.until(async () => ((await t.call('doc.query', { name: 'analysis.loads', args: {} })).cases.find((c) => c.code === 'Q-A')?.zoneGroup ?? []).join(',') === 'L,R', 'Q-A takes the zones L and R');
+      t.expect(await dialog.locator('[data-testid=case-zone-patterns]').count() === 1, 'the zones offer their arrangements');
+      await t.wait(400);
+      await t.shot('loads-zones', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
-      // The Area load tool: a click at each corner of the room, Enter to finish; the value and the case in the command line's bar.
+      // The Area load tool: a click at each corner of the room, Enter to finish; the value, the case and (Q-A being zoned) its zone in the command line's bar.
       await t.tool('analysis.areaLoad');
       t.expect(await t.page.locator('[data-testid=load-value]').count() === 1, 'the Area load tool offers its value');
       await t.page.locator('[data-testid=load-value]').fill('2.5');
+      await t.page.locator('[data-testid=load-case]').selectOption(before.cases[qaAt].id);
+      await t.until(async () => (await t.page.locator('[data-testid=load-zone]').count()) === 1, 'a zoned case offers its zone in the bar');
       await t.ui({ keyPlan: false });
       await t.fit();
       await t.wait(400);
@@ -10700,6 +10713,14 @@ export const scenes = [
       await propsTab(t, 'data');
       t.expect(await t.page.locator('[data-testid=support-section]').count() === 1, 'a footing has its Analysis support in its properties');
       await tallShot(t, 'analysis-support', '[data-testid=support-section]', { height: 1500, pad: 8 });
+      // A node support placed on the footing's node: its preset, its six freedoms and what it overrides.
+      const placed = await t.cmd('analysis.placeSupport', { at: [0, 0, 0], preset: 'pinned' });
+      await t.wait(500);
+      await select(t, placed.id);
+      await t.wait(800);
+      await propsTab(t, 'data');
+      t.expect(await t.page.locator('[data-testid=node-support-section]').count() === 1, 'a placed node support has its properties');
+      await tallShot(t, 'analysis-node-support', '[data-testid=node-support-section]', { height: 1200, pad: 8 });
       // A bar's direction.
       await select(t, beams[0]);
       await t.wait(600);

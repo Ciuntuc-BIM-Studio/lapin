@@ -13256,6 +13256,11 @@ export const FR: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Comment la ligne de repère se termine au point qu'elle montre ; vide : comme le dit son style de texte (Gérer → Normes de dessin → Texte)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Ombré", "Shaded with edges": "Ombré avec arêtes", "Wireframe": "Fil de fer", "The 3D view is back to shaded.": "La vue 3D revient à l'ombré.", "The 3D view is back to wireframe.": "La vue 3D revient au fil de fer.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Affichage : style visuel, rayons X, brouillard, qualité d'affichage, ciel et paysage, le soleil",
+  "Whole case": "Cas entier",
+  "All arrangements": "Toutes les dispositions",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Là où le cas est dominant dans une combinaison ELU : les dispositions de l'EN 1992-1-1 5.1.3 (toutes, une sur deux et voisines) ou toutes les dispositions",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "La zone du groupe du cas où se trouve la charge ; cas entier : pas de charge par zones",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Les zones d'un cas à charge par zones, séparées par des virgules, p. ex. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "La classe IFC sous laquelle ses éléments sont écrits (leur type en …Type) ; l'élément garde son rôle dans Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "La classe IFC sous laquelle il est écrit ; il garde son rôle, ses ports et son GlobalId dans Lapin",
@@ -13375,6 +13380,30 @@ export const FR: Record<string, string> = {
   "Drag free drops: {0}": "Glisser librement retire : {0}",
   "Make driven (D)": "Rendre pilotée (D)",
   "Make driving (D)": "Rendre pilotante (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Préréglage",
+  "Node": "Nœud",
+  "support|Supports": "Appuis",
+  "support|Fixed": "Encastré",
+  "support|Pinned": "Articulé",
+  "Roller (Z)": "Rouleau (Z)",
+  "Held": "Bloqué",
+  "Free": "Libre",
+  "Spring": "Ressort",
+  "Overrides": "Remplace",
+  "DOF": "DDL",
+  "Stiffness": "Raideur",
+  "Node support": "Appui de nœud",
+  "Remove support": "Supprimer l'appui",
+  "Show the placed and derived supports on the views": "Afficher les appuis placés et dérivés dans les vues",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Détaché : aucun nœud d'analyse n'est à 1 cm de son ancre ; l'analyse refuse de s'exécuter. Déplacez-le sur un nœud ou supprimez-le.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflit : un autre appui placé se résout sur le même nœud ; l'analyse refuse de s'exécuter. Supprimez ou déplacez l'un des deux.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "La base d'un poteau suit son assemblage : Encastré ou Articulé ici ne change que ses ressorts ; placez un appui de nœud pour fixer une base articulée.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un appui placé possède les six degrés de liberté du nœud dans les axes globaux ; les ressorts de sol dérivés (Winkler, pieux) restent dessous. Indicatif : à donner par l'ingénieur.",
+  "Pick an analysis node to place the support on.": "Choisissez un nœud d'analyse pour y placer l'appui.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un appui qui tirerait se lève du nœud, libre là : chaque combinaison est résolue de nouveau sans lui",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Un préréglage écrit les six ressorts : Encastré efface les remplacements, Articulé libère les rotations, Rouleau Z ne bloque que UZ",
+
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Sous la toiture",
   "Beam under a roof": "Poutre sous une toiture",
@@ -13756,6 +13785,8 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} matériaux sans masse volumique, laissés hors des finitions des planchers et des cloisons : ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} locaux de catégorie ${m[2]} ne sont dans aucun cas : analysis.addMissingCases crée Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `« ${m[1]} » ne contient rien : laissé hors des combinaisons.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `« ${m[1]} » est chargé par zones (${m[2]}) là où il est l'action dominante d'une combinaison ELU (${m[3] === 'every arrangement' ? 'toutes les dispositions' : 'EN 1992-1-1 5.1.3 : toutes les zones, une zone sur deux, deux zones voisines à la fois'}) : ${m[4]} ${m[4] === '1' ? 'combinaison' : 'combinaisons'}. Ailleurs toutes ses zones sont chargées (d'accompagnement, 6.10a, ELS).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `« ${m[1]} » a des zones (${m[2]}) : ${m[3] === 'ASCE 7\'s combinations' ? 'les combinaisons de l\'ASCE 7' : 'les combinaisons listées des règles'} les chargent toutes ; le chargement par zones n'est fait que pour les combinaisons propres de l'EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `« ${m[1]} » est une action accidentelle : la combinaison accidentelle n'est pas encore faite.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `« ${m[1]} » n'a pas de catégorie : ses ψ sont ceux de la catégorie A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Les dispositions de la neige et les directions du vent sont des alternatives : chaque combinaison en prend une (${m[1]} combinaisons).`],
@@ -14094,4 +14125,6 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Plans de référence supprimés : ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Taille du texte de l’interface : ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} sur ${m[2]} bloqués`],
 ];

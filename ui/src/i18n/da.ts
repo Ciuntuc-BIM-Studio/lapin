@@ -13289,6 +13289,11 @@ export const DA: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hvordan henvisningslinjen ender ved det punkt, den viser; tom: som dens tekststil siger (Administrer → Tegningsstandarder → Tekst)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skygget", "Shaded with edges": "Skygget med kanter", "Wireframe": "Trådmodel", "The 3D view is back to shaded.": "3D-visningen er tilbage til skygget.", "The 3D view is back to wireframe.": "3D-visningen er tilbage til trådmodel.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuel stil, røntgen, tåge, visningskvalitet, himmel og landskab, solen",
+  "Whole case": "Hele tilfældet",
+  "All arrangements": "Alle opstillinger",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Hvor lasttilfældet er dominerende i en brudkombination: EN 1992-1-1 5.1.3's opstillinger (alle, hver anden og nabozoner) eller alle opstillinger",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zonen i tilfældets gruppe, hvor lasten ligger; hele tilfældet: ingen zonelast",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonerne i et tilfælde med zonelast, adskilt af kommaer, f.eks. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "IFC-klassen, som dens elementer skrives som (deres type som …Type); elementet beholder sin rolle i Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "IFC-klassen, det skrives som; det beholder sin rolle, sine porte og sit GlobalId i Lapin",
@@ -13408,6 +13413,30 @@ export const DA: Record<string, string> = {
   "Drag free drops: {0}": "Frit træk fjerner: {0}",
   "Make driven (D)": "Gør styret (D)",
   "Make driving (D)": "Gør styrende (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Forudindstilling",
+  "Node": "Knude",
+  "support|Supports": "Understøtninger",
+  "support|Fixed": "Fast",
+  "support|Pinned": "Leddet",
+  "Roller (Z)": "Rulle (Z)",
+  "Held": "Holdt",
+  "Free": "Fri",
+  "Spring": "Fjeder",
+  "Overrides": "Overskriver",
+  "DOF": "FF",
+  "Stiffness": "Stivhed",
+  "Node support": "Knudeunderstøtning",
+  "Remove support": "Fjern understøtning",
+  "Show the placed and derived supports on the views": "Vis de placerede og afledte understøtninger i visningerne",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Løsnet: ingen analyseuden ligger inden for 1 cm af dens anker; analysen kører ikke. Flyt den til en knude eller slet den.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: en anden placeret understøtning falder på samme knude; analysen kører ikke. Slet eller flyt en af dem.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En søjlefod følger sin samling: Fast eller Leddet ændrer her kun dens fjedre; placer en knudeunderstøtning for at fastholde en leddet fod.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "En placeret understøtning ejer knudens seks frihedsgrader i globale akser; afledte jordfjedre (Winkler, pæle) bliver under den. Vejledende: ingeniørens egne.",
+  "Pick an analysis node to place the support on.": "Vælg en analyseuden at placere understøtningen på.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "En understøtning, der ville trække, løfter fra knuden, fri der: hver kombination løses igen uden den",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En forudindstilling skriver de seks fjedre: Fast sletter overskrivningerne, Leddet frigør drejningerne, Rulle Z holder kun UZ",
+
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Under taget",
   "Beam under a roof": "Bjælke under et tag",
@@ -13789,6 +13818,8 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} materialer uden densitet, udeladt af dækkenes overflader og skillevæggene: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} rum i kategori ${m[2]} er ikke i noget tilfælde: analysis.addMissingCases laver Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `»${m[1]}« rummer intet: udeladt af kombinationerne.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `»${m[1]}« belastes zonevis over zonerne ${m[2]}, hvor den er dominerende i en brudkombination (${m[3] === 'every arrangement' ? 'alle opstillinger' : 'EN 1992-1-1 5.1.3: alle zoner, hver anden zone, to nabozoner ad gangen'}): ${m[4]} ${m[4] === '1' ? 'kombination' : 'kombinationer'}. Ellers er alle dens zoner belastet (ledsagende, 6.10a, anvendelse).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `»${m[1]}« har zoner (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7\'s kombinationer' : 'reglernes listede kombinationer'} belaster dem alle; zonevis belastning laves kun for EN 1990's egne kombinationer.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `»${m[1]}« er en ulykkespåvirkning: ulykkeskombinationen laves endnu ikke.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `»${m[1]}« har ingen kategori: dens ψ er kategori A's (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Snefordelingerne og vindretningerne er alternativer: hver kombination tager én af dem (${m[1]} kombinationer).`],
@@ -14127,4 +14158,6 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referenceplaner fjernet: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Tekststørrelse i grænsefladen: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} af ${m[2]} holdt`],
 ];

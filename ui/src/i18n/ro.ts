@@ -13248,6 +13248,11 @@ export const RO: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Cum se termină indicatorul în punctul arătat; gol: cum spune stilul de text (Gestionare → Standarde de desen → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Umbrit", "Shaded with edges": "Umbrit cu muchii", "Wireframe": "Schelet", "The 3D view is back to shaded.": "Vederea 3D e înapoi la umbrit.", "The 3D view is back to wireframe.": "Vederea 3D e înapoi la schelet.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Afișare: stil vizual, raze X, ceață, calitatea afișării, cer și peisaj, soarele",
+  "Whole case": "Întreg cazul",
+  "All arrangements": "Toate așezările",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Unde cazul conduce o combinație ultimă: așezările din SR EN 1992-1-1 5.1.3 (toate, zone alternate și vecine) sau toate așezările",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zona din grupul cazului în care stă încărcarea; întreg cazul: fără încărcare pe zone",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonele unui caz cu încărcare pe zone, separate prin virgulă, de ex. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Clasa IFC în care sunt scrise elementele lui (tipul lor ca …Type); elementul își păstrează rolul în Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Clasa IFC în care e scris; își păstrează rolul, porturile și GlobalId-ul în Lapin",
@@ -13367,6 +13372,30 @@ export const RO: Record<string, string> = {
   "Drag free drops: {0}": "Tragerea liberă renunță la: {0}",
   "Make driven (D)": "Fă condusă (D)",
   "Make driving (D)": "Fă conducătoare (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Presetare",
+  "Node": "Nod",
+  "support|Supports": "Reazeme",
+  "support|Fixed": "Încastrat",
+  "support|Pinned": "Articulat",
+  "Roller (Z)": "Rolă (Z)",
+  "Held": "Ținut",
+  "Free": "Liber",
+  "Spring": "Arc",
+  "Overrides": "Suprascrie",
+  "DOF": "GL",
+  "Stiffness": "Rigiditate",
+  "Node support": "Reazem de nod",
+  "Remove support": "Elimină reazemul",
+  "Show the placed and derived supports on the views": "Arată reazemele plasate și derivate în vederi",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Desprins: niciun nod de analiză nu se află la 1 cm de ancora lui; analiza refuză să ruleze. Mută-l pe un nod sau șterge-l.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflict: un alt reazem amplasat ajunge pe același nod; analiza refuză să ruleze. Șterge sau mută unul dintre ele.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Baza stâlpului urmează legătura lui: Încastrat sau Articulat aici schimbă doar arcurile; plasează un reazem de nod ca să fixezi o bază articulată.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Un reazem plasat deține cele șase grade de libertate ale nodului în axele globale; arcurile de la teren derivate (Winkler, piloți) rămân sub el. Indicativ: ale inginerului de dat.",
+  "Pick an analysis node to place the support on.": "Alege un nod de analiză pe care să plasezi reazemul.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un reazem care ar trage se ridică de pe nod, liber acolo: fiecare combinație se rezolvă din nou fără el",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "O presetare scrie cele șase arcuri: Încastrat șterge suprascrierile, Articulat eliberează turele, Rolă Z lasă ținut doar UZ",
+
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Sub acoperiș",
   "Beam under a roof": "Grindă sub acoperiș",
@@ -13746,6 +13775,8 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} materiale fără densitate, lăsate în afara finisajelor planșeelor și a pereților despărțitori: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} încăperi de categoria ${m[2]} nu sunt în niciun caz: analysis.addMissingCases face Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” nu are nimic: lăsat în afara combinațiilor.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” e încărcat pe zonele ${m[2]} acolo unde conduce o combinație ultimă (${m[3] === 'every arrangement' ? 'toate așezările' : 'SR EN 1992-1-1 5.1.3: toate zonele, zone alternate, câte două zone vecine'}): ${m[4]} ${m[4] === '1' ? 'combinație' : 'combinații'}. În rest toate zonele lui sunt încărcate (însoțitoare, 6.10a, stări limită de serviciu).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” are zone (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'combinațiile ASCE 7' : 'combinațiile listate de reguli'} le încarcă pe toate; încărcarea pe zone se face doar pentru combinațiile proprii EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” e o acțiune accidentală: combinația accidentală nu se face încă.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” nu are categorie: ψ ai lui sunt ai categoriei A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Dispunerile zăpezii și direcțiile vântului sunt alternative: fiecare combinație ia una dintre ele (${m[1]} combinații).`],
@@ -14084,4 +14115,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Planuri de referință șterse: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Mărimea textului interfeței: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} din ${m[2]} ținute`],
 ];

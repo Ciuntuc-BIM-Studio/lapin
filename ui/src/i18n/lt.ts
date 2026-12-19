@@ -19439,6 +19439,11 @@ export const LT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Kaip išnašos linija baigiasi taške, kurį rodo; tuščia: kaip nurodo jos teksto stilius (Valdymas → Braižymo standartai → Tekstas)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Šešėliuotas", "Shaded with edges": "Šešėliuotas su briaunomis", "Wireframe": "Karkasas", "The 3D view is back to shaded.": "3D vaizdas grįžo į šešėliuotą.", "The 3D view is back to wireframe.": "3D vaizdas grįžo į karkasą.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Rodymas: vaizdo stilius, rentgenas, rūkas, rodymo kokybė, dangus ir kraštovaizdis, saulė",
+  "Whole case": "Visas atvejis",
+  "All arrangements": "Visi išdėstymai",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Kur atvejis yra pagrindinis ribinio būvio derinyje: EN 1992-1-1 5.1.3 išdėstymai (visos, kas antra ir gretimos zonos) arba visi išdėstymai",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Atvejo grupės zona, kurioje yra apkrova; visas atvejis: be zoninės apkrovos",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zoninės apkrovos atvejo zonos, atskirtos kableliais, pvz., L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "IFC klasė, kuria rašomi jo elementai (jų tipas kaip …Type); elementas išlaiko savo vaidmenį Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "IFC klasė, kuria jis rašomas; jis išlaiko vaidmenį, prievadus ir GlobalId Lapin",
@@ -19558,6 +19563,30 @@ export const LT: Record<string, string> = {
   "Drag free drops: {0}": "Laisvas tempimas pašalina: {0}",
   "Make driven (D)": "Padaryti valdomu (D)",
   "Make driving (D)": "Padaryti valdančiuoju (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Numatytasis",
+  "Node": "Mazgas",
+  "support|Supports": "Atramos",
+  "support|Fixed": "Įtvirtinta",
+  "support|Pinned": "Šarnyrinė",
+  "Roller (Z)": "Ritinėlis (Z)",
+  "Held": "Laikoma",
+  "Free": "Laisva",
+  "Spring": "Spyruoklė",
+  "Overrides": "Pakeičia",
+  "DOF": "LL",
+  "Stiffness": "Standumas",
+  "Node support": "Mazgo atrama",
+  "Remove support": "Pašalinti atramą",
+  "Show the placed and derived supports on the views": "Rodyti įdėtas ir išvestines atramas vaizduose",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Atjungta: nė vienas analizės mazgas nėra per 1 cm nuo jos tvirtinimo; analizė nevykdoma. Perkelkite ją į mazgą arba pašalinkite.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konfliktas: kita patalpinta atrama patenka į tą patį mazgą; analizė nevykdoma. Pašalinkite arba perkelkite vieną iš jų.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Kolona prie pagrindo seka jos sujungimą: Įtvirtinta ar Šarnyrinė čia keičia tik jos spyruokles; įdėkite mazgo atramą, kad užfiksuotumėte šarnyrinį pagrindą.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Įdėta atrama valdo šešis mazgo laisvės laipsnius pasaulinėse ašyse; išvestinės grunto spyruoklės (Winkler, poliai) lieka po ja. Orientacinis: nurodo inžinierius.",
+  "Pick an analysis node to place the support on.": "Pasirinkite analizės mazgą atramai įdėti.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Atrama, kuri temptų, pakyla nuo mazgo, ten laisva: kiekvienas derinys sprendžiamas iš naujo be jos",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Numatytasis įrašo šešias spyruokles: Įtvirtinta išvalo pakeitimus, Šarnyrinė atleidžia posūkius, Ritinėlis Z laiko tik UZ",
+
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Po stogu",
   "Beam under a roof": "Sija po stogu",
@@ -19909,6 +19938,8 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `Medžiagų be tankio: ${m[1]}; neįtrauktos į perdangų apdailą ir pertvaras: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `Kategorijos ${m[2]} patalpų, nesančių jokiame atvejyje: ${m[1]}; analysis.addMissingCases sukuria Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}“ nieko neturi: neįtraukiamas į derinius.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}“ apkraunamas zonomis (${m[2]}), kur jis yra pagrindinis ribinio būvio derinio poveikis (${m[3] === 'every arrangement' ? 'visi išdėstymai' : 'EN 1992-1-1 5.1.3: visos zonos, kas antra zona, po dvi gretimas zonas'}): ${m[4]} ${m[4] === '1' ? 'derinys' : 'deriniai'}. Kitur apkraunamos visos jo zonos (lydintis, 6.10a, tinkamumo būvis).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}“ turi zonas (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 deriniai' : 'taisyklių išvardyti deriniai'} apkrauna jas visas; apkrovimas zonomis daromas tik EN 1990 deriniams.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}“ yra avarinis poveikis: avarinis derinys kol kas nesudaromas.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}“ neturi kategorijos: jo ψ yra A kategorijos (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Sniego išdėstymai ir vėjo kryptys yra alternatyvos: kiekvienas derinys ima vieną iš jų (derinių: ${m[1]}).`],
@@ -20222,4 +20253,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Pašalinta atskaitos plokštumų: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Sąsajos teksto dydis: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} iš ${m[2]} laikoma`],
 ];

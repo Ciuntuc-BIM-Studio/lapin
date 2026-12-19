@@ -19804,6 +19804,11 @@ export const JA: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引出線が指す点での端の形。空欄: 文字スタイルの設定どおり (管理 → 作図標準 → 文字)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "シェーディング", "Shaded with edges": "エッジ付きシェーディング", "Wireframe": "ワイヤーフレーム", "The 3D view is back to shaded.": "3D ビューをシェーディングに戻しました。", "The 3D view is back to wireframe.": "3D ビューをワイヤーフレームに戻しました。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "表示: ビジュアルスタイル、X 線、霧、表示品質、空と風景、太陽",
+  "Whole case": "ケース全体",
+  "All arrangements": "すべての配置",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "ケースが終局限界状態の組み合わせで主たる作用となる場合：EN 1992-1-1 5.1.3 の配置（全部、交互、隣接）またはすべての配置",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "荷重があるケースグループのゾーン；ケース全体：ゾーン分割なし",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "ゾーン分割荷重ケースのゾーン。カンマ区切り。例：L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "その要素が書き出される IFC クラス（そのタイプは …Type）。要素は Lapin での役割を保ちます",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "書き出される IFC クラス。Lapin での役割、ポート、GlobalId は保たれます",
@@ -19923,6 +19928,30 @@ export const JA: Record<string, string> = {
   "Drag free drops: {0}": "自由ドラッグで外す：{0}",
   "Make driven (D)": "従属にする (D)",
   "Make driving (D)": "駆動にする (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "プリセット",
+  "Node": "節点",
+  "support|Supports": "支点",
+  "support|Fixed": "固定",
+  "support|Pinned": "ピン",
+  "Roller (Z)": "ローラー (Z)",
+  "Held": "拘束",
+  "Free": "自由",
+  "Spring": "ばね",
+  "Overrides": "置き換え",
+  "DOF": "自由度",
+  "Stiffness": "剛性",
+  "Node support": "節点支点",
+  "Remove support": "支点を削除",
+  "Show the placed and derived supports on the views": "配置した支点と派生支点をビューに表示",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "切断: アンカーから 1 cm 以内に解析節点がありません。解析は実行されません。節点上へ移動するか削除してください。",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "競合: 別の配置された支点が同じ節点に解決されます。解析は実行されません。どちらかを削除または移動してください。",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚は接合に従います。ここで固定またはピンを選んでもばねだけが変わります。ピン柱脚を固定するには節点支点を配置してください。",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "配置した支点はグローバル軸で節点の 6 自由度を持ちます。派生した地盤ばね（Winkler、杭）はその下に残ります。目安: 値は技術者が与えます。",
+  "Pick an analysis node to place the support on.": "支点を配置する解析節点を選択してください。",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "引張になる支点は節点から浮き上がり、そこで自由になります。各組み合わせはそれを除いて再解析されます",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "プリセットは 6 つのばねを書き込みます。固定は置き換えを消去し、ピンは回転を解放し、ローラー Z は UZ のみ拘束します",
+
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "屋根の下",
   "Beam under a roof": "屋根の下の梁",
@@ -20300,6 +20329,8 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} 件の材料に密度がないため、床の仕上げと間仕切りから除外されます：${m[2]}。`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `カテゴリ ${m[2]} の部屋 ${m[1]} 件がどのケースにも含まれていません：analysis.addMissingCases が Q-${m[3]} を作成します。`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” は何も含まれていません：組み合わせから除外されます。`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” は終局限界状態の組み合わせで主たる作用となる場合、ゾーン ${m[2]} ごとに載荷されます（${m[3] === 'every arrangement' ? 'すべての配置' : 'EN 1992-1-1 5.1.3：全ゾーン、交互のゾーン、隣接する2ゾーンずつ'}）：${m[4]} ${m[4] === '1' ? '組み合わせ' : '組み合わせ'}。それ以外ではすべてのゾーンが載荷されます（従たる作用、6.10a、使用限界状態）。`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” にはゾーン（${m[2]}）があります：${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 の組み合わせ' : 'ルールに記載された組み合わせ'}はすべてを載荷します。ゾーン載荷は EN 1990 の組み合わせでのみ行われます。`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” は偶発作用です：偶発組み合わせはまだ作成されません。`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” にはカテゴリがありません：ψ にはカテゴリ A の値（0.7、0.5、0.3）を使用します。`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `積雪の配置と風向は択一です：各組み合わせはそのうち 1 つを使用します（${m[1]} 組み合わせ）。`],
@@ -20637,4 +20668,6 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `削除した参照平面：${m[1]}。`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `インターフェースの文字サイズ: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[2]} のうち ${m[1]} 拘束`],
 ];

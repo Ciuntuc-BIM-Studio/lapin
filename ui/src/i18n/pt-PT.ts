@@ -13337,6 +13337,11 @@ export const PT_PT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Símbolo de extremidade da linha de chamada no ponto indicado. Em branco: conforme o estilo de texto (Gerir → Normas de desenho → Texto).",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Sombreado", "Shaded with edges": "Sombreado com arestas", "Wireframe": "Modelo de arame", "The 3D view is back to shaded.": "A vista 3D regressou ao modo sombreado.", "The 3D view is back to wireframe.": "A vista 3D regressou ao modo de modelo de arame.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visualização: estilo visual, raios X, nevoeiro, qualidade de visualização, céu, paisagem e sol",
+  "Whole case": "Caso inteiro",
+  "All arrangements": "Todas as disposições",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Onde o caso é a ação de base de uma combinação ELU: as disposições da EN 1992-1-1 5.1.3 (todas, alternadas e adjacentes) ou todas as disposições",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "A zona do grupo do caso em que está a carga; caso inteiro: sem carga por zonas",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "As zonas de um caso com carga por zonas, separadas por vírgulas, ex. L, C, R",
   // Additional reference catalogue phrases and trimmed lookup aliases.
   "Truss from lines": "Asna a partir de linhas",
   "Replace frame lines": "Substituir linhas da estrutura",
@@ -13535,6 +13540,30 @@ export const PT_PT: Record<string, string> = {
   "Drag free drops: {0}": "Arrastar livre retira: {0}",
   "Make driven (D)": "Tornar conduzida (D)",
   "Make driving (D)": "Tornar condutora (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Predefinição",
+  "Node": "Nó",
+  "support|Supports": "Apoios",
+  "support|Fixed": "Encastrado",
+  "support|Pinned": "Articulado",
+  "Roller (Z)": "Rolo (Z)",
+  "Held": "Preso",
+  "Free": "Livre",
+  "Spring": "Mola",
+  "Overrides": "Substitui",
+  "DOF": "GL",
+  "Stiffness": "Rigidez",
+  "Node support": "Apoio de nó",
+  "Remove support": "Remover apoio",
+  "Show the placed and derived supports on the views": "Mostrar os apoios colocados e derivados nas vistas",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Desligado: nenhum nó de análise está a 1 cm da sua âncora; a análise recusa executar. Mova-o para um nó ou elimine-o.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Conflito: outro apoio colocado resolve-se no mesmo nó; a análise recusa executar. Elimine ou mova um deles.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "A base do pilar segue a sua ligação: Encastrado ou Articulado aqui só altera as suas molas; coloque um apoio de nó para fixar uma base articulada.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Um apoio colocado é dono dos seis graus de liberdade do nó nos eixos globais; as molas do terreno derivadas (Winkler, estacas) ficam por baixo. Indicativo: valores do engenheiro.",
+  "Pick an analysis node to place the support on.": "Escolha um nó de análise para colocar o apoio.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Um apoio que puxaria levanta do nó, livre ali: cada combinação é resolvida de novo sem ele",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Uma predefinição escreve as seis molas: Encastrado limpa as substituições, Articulado liberta as rotações, Rolo Z mantém só UZ",
+
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Sob a cobertura",
   "Beam under a roof": "Viga sob uma cobertura",
@@ -13911,6 +13940,8 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `Materiais sem massa volúmica excluídos do cálculo dos acabamentos das lajes e das divisórias (${m[1]}): ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `Compartimentos sem caso de carga: ${m[1]}. Categoria: ${m[2]}. O comando analysis.addMissingCases cria Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `O caso «${m[1]}» está vazio e foi excluído das combinações.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `“${m[1]}” é carregado por zonas (${m[2]}) onde é a ação de base de uma combinação ELU (${m[3] === 'every arrangement' ? 'todas as disposições' : 'EN 1992-1-1 5.1.3: todas as zonas, zonas alternadas, cada duas zonas adjacentes'}): ${m[4]} ${m[4] === '1' ? 'combinação' : 'combinações'}. No resto todas as suas zonas estão carregadas (acompanhante, 6.10a, ELS).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `“${m[1]}” tem zonas (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'as combinações da ASCE 7' : 'as combinações listadas das regras'} carregam-nas todas; o carregamento por zonas só é feito nas combinações próprias da EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `«${m[1]}» é uma acção acidental. A combinação acidental ainda não é gerada.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `«${m[1]}» não tem categoria definida. Aplicam-se os coeficientes ψ da categoria A (0,7, 0,5 e 0,3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Cada combinação considera apenas uma das distribuições de neve e uma das direcções do vento. Número de combinações: ${m[1]}.`],
@@ -14252,4 +14283,6 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   [/^Scanned from one side only: the (exterior|interior|\+x|-x|\+y|-y) face is (\d+) % covered, the (exterior|interior|\+x|-x|\+y|-y) face (\d+) %\.$/, (m) => { const n: Record<string, string> = { "exterior": "face exterior", "interior": "face interior", "+x": "face +X", "-x": "face −X", "+y": "face +Y", "-y": "face −Y" }; return `Digitalização de um só lado. Cobertura da ${n[m[1]!]}: ${m[2]} %. Cobertura da ${n[m[3]!]}: ${m[4]} %.`; }],
   [/^(.+): (\d+) plies of ([\d.]+) mm \(([\d.]+) mm\) do not fit in the ([\d.]+) mm core; laid as (\d+)\. Pick a narrower header section or fewer plies\.$/, (m) => `${m[1]}: as ${m[2]} peças de ${m[3]} mm (${m[4]} mm) não cabem no núcleo de ${m[5]} mm. Foram colocadas ${m[6]}. Escolha uma secção de verga mais estreita ou reduza o número de peças.`],
   [/^(.+): the ([\d.]+) mm header is wider than the ([\d.]+) mm core\. Pick a narrower header section\.$/, (m) => `${m[1]}: a largura da verga (${m[2]} mm) excede a do núcleo (${m[3]} mm). Escolha uma secção de verga mais estreita.`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} de ${m[2]} presos`],
 ];

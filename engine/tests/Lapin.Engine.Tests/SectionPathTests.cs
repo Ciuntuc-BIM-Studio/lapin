@@ -84,6 +84,37 @@ public sealed class SectionPathTests
     }
 
     [Fact]
+    public void A_section_with_no_depth_keeps_its_near_cut_and_only_the_far_limit_is_open()
+    {
+        var f = F();
+        f.Wall(2, -1, 2, 3);
+        var plain = Section(f, new JsonObject { ["start"] = new JsonArray(0, 1), ["end"] = new JsonArray(4, 1) });
+        var json = Views.Drawing(f.Session.Reader, f.Model.Get(plain)!);
+        Assert.Null(json["depth"]);
+        Assert.Equal(0, (int)json["clip"]!["from"]!);
+        Assert.True(json["clip"]!.AsObject().ContainsKey("to"));
+        Assert.Null(json["clip"]!["to"]);
+
+        var shallow = Section(f, new JsonObject { ["start"] = new JsonArray(0, 1), ["end"] = new JsonArray(4, 1), ["depth"] = 4 });
+        var finite = Views.Drawing(f.Session.Reader, f.Model.Get(shallow)!);
+        Assert.Equal(4, (double)finite["depth"]!);
+        Assert.Equal(4, (double)finite["clip"]!["to"]!);
+
+        var developed = Section(f, new JsonObject
+        {
+            ["pts"] = new JsonArray(new JsonArray(0, 1), new JsonArray(4, 1), new JsonArray(4, 7), new JsonArray(10, 7)),
+            ["jogged"] = "developed",
+        });
+        var frames = Views.Drawing(f.Session.Reader, f.Model.Get(developed)!)["frames"]!.AsArray();
+        Assert.Equal(3, frames.Count);
+        Assert.All(frames, fr => {
+            Assert.Equal(0, (int)fr!["clip"]!["from"]!);
+            Assert.True(fr["clip"]!.AsObject().ContainsKey("to"));
+            Assert.Null(fr["clip"]!["to"]);
+        });
+    }
+
+    [Fact]
     public void The_plan_marks_a_jogged_section_along_its_whole_line_with_a_jog_line_in_a_developed_section()
     {
         var f = F();
