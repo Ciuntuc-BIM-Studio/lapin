@@ -81,3 +81,7 @@ Each is one undo step, and the shapes and solids keep their identity (their Glob
 ## 3D commands in every place
 
 **EXTRUDE**, **REVOLVE**, **SWEEP** and **LOFT** (and Rhino's **ExtrudeCrv**, **Revolve**, **Sweep1**, **Loft**) ask the same wherever you run them. Where you are decides what they make: in the model a Studio solid, in the Parts editor a body of the part, with **NEW**, **J** (Join), **CUT** and **INT** (Intersect) as keywords ([The Parts editor](studio-parts.md#the-parts-editor)). The Booleans do the same: Studio solids in the model, the part's bodies in the Parts editor. **SWEEP** also runs along edges of another element clicked in 3D, following it when it changes ([Making a solid](studio.md#making-a-solid)).
+
+## Save as part and back
+
+**SAVEPART** (Rhino's **Block**) makes the selection, made in place, one placed part; **EXPLODEPART** (**ExplodeBlock**) gives it back as plain solids and elements. **EXPLODE** with only placed parts selected does the same. Both are described in [Save as part and Explode part](studio-parts.md#save-as-part-and-explode-part).

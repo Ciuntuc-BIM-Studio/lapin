@@ -6,8 +6,8 @@ import { execute } from '../../engine/session';
 import { selectionWith } from '../../shell/params';
 import { useAnalysis } from './hooks';
 import {
-  formatSoilRange, formatStiffness, ownCompressionOnly, ownSprings, ownWinkler, parseSpring, parseWinkler, SPRING_LABELS, SPRING_UNITS, SUPPORT_CLASSES, supportKind, withSpring,
-  type SupportOptionsDto,
+  FIXITY_PRESETS, fixityPreset, fixitySprings, formatSoilRange, formatStiffness, ownCompressionOnly, ownSprings, ownWinkler, parseSpring, parseWinkler, SPRING_LABELS, SPRING_UNITS, SUPPORT_CLASSES, supportKind, withSpring,
+  type FixityPreset, type SupportOptionsDto,
 } from './stability';
 
 /** A number typed in a field: written when it reads and differs, else put back. */
@@ -40,10 +40,26 @@ export function SupportSection({ node }: { node: NodeDto }) {
   const kind = supportKind(node.type);
   const set = (args: Record<string, unknown>) => void execute('analysis.setSupport', { ids, ...args });
   const mine = opt && opt.id === node.id ? opt : null;
+  const [customPicked, setCustomPicked] = useState(false);
+  const preset: FixityPreset = customPicked ? 'custom' : fixityPreset(springs);
+  const changePreset = (p: FixityPreset) => {
+    if (p === 'custom') { setCustomPicked(true); return; }
+    setCustomPicked(false);
+    set({ springs: fixitySprings(p) });
+  };
   return (
-    <div data-testid="support-section">
+    <div data-testid="support-section" data-i18n-ctx="support">
       {kind !== 'slab' && (
         <>
+          <label className="row small" title="A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held">
+            <span style={{ minWidth: 52 }}>Preset</span>
+            <select aria-label="Preset" data-testid="support-preset" value={preset} onChange={(e) => changePreset(e.target.value as FixityPreset)}>
+              {FIXITY_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+          </label>
+          {kind === 'base' && (
+            <p className="muted small" data-testid="support-base-note">A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.</p>
+          )}
           <span className="eyebrow">Springs</span>
           <div className="support-springs" data-testid="support-springs">
             {SPRING_LABELS.map((l, i) => (

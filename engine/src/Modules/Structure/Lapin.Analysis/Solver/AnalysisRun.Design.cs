@@ -98,7 +98,7 @@ public sealed partial class AnalysisRun
                 foreach (var (ci, k) in Underlying(terms))
                 {
                     if (Math.Abs(k) < 1e-12) continue;
-                    var c = Report.Cases.First(x => x.Id == Solution!.Cases[ci].Id);
+                    var c = Report.Cases.First(x => x.Id == SubCases.Parent(Solution!.Cases[ci].Id));
                     shortest = Math.Max(shortest, Array.IndexOf(Durations, DurationOf(c, SnowDuration)));
                 }
                 durations.Add(Durations[shortest]);
@@ -141,7 +141,7 @@ public sealed partial class AnalysisRun
         double? o = null;
         foreach (var (ci, k) in Underlying(terms))
         {
-            if (!(k > 1e-12) || !Report.Cases.First(x => x.Id == Solution!.Cases[ci].Id).Permanent) continue;
+            if (!(k > 1e-12) || !Report.Cases.First(x => x.Id == SubCases.Parent(Solution!.Cases[ci].Id)).Permanent) continue;
             o = Math.Max(o ?? 0, k);
         }
         return o;
@@ -255,26 +255,26 @@ public sealed partial class AnalysisRun
 
     /// <summary>
     /// A member's deflection (m, square to its axis from the chord between its ends) at 21 points in each case, by the case's
-    /// id: what timber's final deflection combines with kdef (§12.4).
+    /// id, as its two local components (v, w): what timber's final deflection combines with kdef (§12.4), summed as vectors
+    /// over a combination's cases before the magnitude is taken.
     /// </summary>
-    public Dictionary<string, double[]> MemberCaseDeflections(int member)
+    public Dictionary<string, (double[] V, double[] W)> MemberCaseDeflections(int member)
     {
         var l = Problem.Members[member].L;
-        var o = new Dictionary<string, double[]>();
+        var o = new Dictionary<string, (double[] V, double[] W)>();
         for (var ci = 0; ci < Solution!.Cases.Count; ci++)
         {
             var els = Solution.Cases[ci].Elements;
             var ends = MemberEnds(member, els);
-            var w = new double[21];
+            var (sv, sw) = (new double[21], new double[21]);
             for (var i = 0; i <= 20; i++)
             {
                 var x = l * i / 20;
                 var (_, v, ww) = MemberDeflection(member, els, x);
                 var t = x / l;
-                var (rv, rw) = (v - (ends[1] + (ends[7] - ends[1]) * t), ww - (ends[2] + (ends[8] - ends[2]) * t));
-                w[i] = Math.Sqrt(rv * rv + rw * rw) * (Math.Abs(rw) >= Math.Abs(rv) ? Math.Sign(rw) : Math.Sign(rv));
+                (sv[i], sw[i]) = (v - (ends[1] + (ends[7] - ends[1]) * t), ww - (ends[2] + (ends[8] - ends[2]) * t));
             }
-            o[Solution.Cases[ci].Id] = w;
+            o[Solution.Cases[ci].Id] = (sv, sw);
         }
         return o;
     }

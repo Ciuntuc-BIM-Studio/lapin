@@ -59,6 +59,21 @@ public sealed class LoadsReport
     /// <summary>Whether a case holds anything: the self weight of a member, a derived load or a user's.</summary>
     public bool Empty(LoadCase c) => !UserLoads.Any(l => l.CaseId == c.Id) && !Derived.Any(d => d.CaseId == c.Id);
 
+    /// <summary>The zones of a case's group that hold a tagged load, in the group's order; empty when the case is not zoned.</summary>
+    public IReadOnlyList<string> Zones(LoadCase c) =>
+        c.ZoneGroup.Where(z => UserLoads.Any(l => l.CaseId == c.Id && l.Zone == z)).ToList();
+
+    /// <summary>Whether a case holds loads outside its zones (a whole-case user load or a derived load), which stay in the case itself.</summary>
+    public bool WholeCase(LoadCase c) =>
+        UserLoads.Any(l => l.CaseId == c.Id && l.Zone == null) || Derived.Any(d => d.CaseId == c.Id);
+
+    /// <summary>The moving point loads of a case, each with its listed positions.</summary>
+    public IReadOnlyList<UserLoad> MovingPointLoads(LoadCase c) =>
+        UserLoads.Where(l => l.CaseId == c.Id && l.Kind == Lapin.Analysis.UserLoads.Point && l.Moving && l.Positions.Count > 0).ToList();
+
+    /// <summary>The listed positions of a case's moving point load (one per case at most); empty when it has none, or when the case is not variable.</summary>
+    public IReadOnlyList<Vec2> MovingPositions(LoadCase c) => c.Variable && MovingPointLoads(c) is [var l, ..] ? l.Positions : [];
+
     static string N(double v) => Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
 
     public static LoadsReport Compute(IQueryContext q, AnalyticalOptions? options = null)

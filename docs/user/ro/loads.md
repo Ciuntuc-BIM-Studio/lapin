@@ -20,6 +20,18 @@ Un caz are un **Cod**, un **Nume**, un **Tip** (Permanentă, Variabilă sau Acci
 
 **Adaugă cazurile lipsă** face un caz de încărcare utilă pentru fiecare categorie folosită de încăperi care nu are unul.
 
+### Încărcarea pe zone (alternanță)
+
+O acțiune variabilă pe o grindă sau o placă continuă dă cele mai mari momente în câmp când unele deschideri sunt încărcate și altele nu. Ca Lapin să încerce aceste așezări, dă cazului **Zone** în rândul lui: numele zonelor separate prin virgulă, în ordinea deschiderilor (de exemplu `L, C, R`; litere, cifre, `_` sau `-`, cel mult opt).
+
+![Zonele lui Q-A și așezările lor în fila Cazuri](shots/loads-zones.webp)
+
+Apoi, cât timp o unealtă de încărcare e pornită, bara oferă o **Zonă** lângă caz: alege deschiderea în care stă încărcarea sau **Întreg cazul** pentru o încărcare mereu prezentă.
+
+Acolo unde cazul conduce o combinație la starea limită ultimă, Lapin face câte o combinație pentru fiecare așezare, cum recomandă SR EN 1992-1-1 5.1.3: toate zonele încărcate (păstrează combinația proprie a cazului, așa că oprirea ei înseamnă tot cea încărcată complet), zonele alternate încărcate și fiecare două zone vecine încărcate; acțiunile permanente rămân cu γG pe toate deschiderile. Cu trei zone sunt cinci combinații. Alege **Toate așezările** lângă zone pentru fiecare dintre ele (7 pentru trei zone, 255 pentru opt): fiecare se rezolvă din nou în ordinul doi sau cu reazeme doar la compresiune, așa că rularea crește cu ele. Notele spun ce așezări s-au făcut și câte.
+
+În rest, cazul încarcă **toate zonele lui**: ca acțiune însoțitoare, în 6.10a, în combinațiile caracteristice, frecvente și cvasipermanente, într-o combinație a ta, în combinațiile listate de reguli și în cele ASCE 7. O zonă fără încărcare e lăsată deoparte. În fișierul IFC fiecare zonă e un caz de încărcare separat (codul lui `Q-A:L`), așa că fiecare combinație a unei așezări numește zonele pe care le încarcă.
+
 ## Așezarea încărcărilor
 
 - **Încărcare pe suprafață**: dă clic pe colțuri, apoi apasă <kbd>Enter</kbd>.
@@ -27,6 +39,8 @@ Un caz are un **Cod**, un **Nume**, un **Tip** (Permanentă, Variabilă sau Acci
 - **Încărcare punctuală**: dă clic unde acționează.
 
 Cât timp o unealtă e pornită, bara liniei de comandă oferă **valoarea** încărcării și **cazul de încărcare** în care intră (implicit **Încărcare utilă (Q-A)**). Încărcarea intră pe nivelul activ.
+
+**O încărcare mobilă.** O încărcare punctuală care poate sta în mai multe locuri (roata unui vehicul, un palan, o mașină grea) e încercată în fiecare dintre ele. Cu **Încărcare punctuală**, scrie celelalte poziții în **Mobilă, și la** ca deplasări în metri față de punctul pe care dai clic: perechi `dx, dy` separate prin `;` (de exemplu `3, 0; 6, 0` o încearcă unde dai clic, la 3 m și la 6 m mai departe pe x). Lasă câmpul gol pentru o încărcare fixă. Un caz are cel mult o încărcare mobilă, cel mult 24 de poziții, și nu are zone. Pozițiile sunt alternative, niciodată adunate: acolo unde cazul conduce o combinație, fiecare poziție e o combinație separată (`uls/…:@1`, `:@2`, …), ca acțiune însoțitoare fiecare combinație ia o poziție, o combinație a ta sau una ASCE 7 se face o dată pentru fiecare poziție, iar rezultatele cazului sunt înfășurătoarea pozițiilor lui. În fișierul IFC fiecare poziție e un caz de încărcare separat, iar încărcarea e marcată ca mobilă, cu toate pozițiile ei.
 
 ![O încărcare pe suprafață de 2,5 kN/m² desenată în living](shots/loads-plan.webp)
 

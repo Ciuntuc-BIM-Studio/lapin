@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Lapin.Geometry;
 using Lapin.Model;
 
@@ -17,6 +18,8 @@ public sealed class ANode(int index, Vec3 at)
     public AnalyticalSupport? Support { get; set; }
     /// <summary>The footing (a pad or strip) it stands in, kept when a connection's support replaces it as <see cref="Support"/>: the footing still carries the node's reaction.</summary>
     public AnalyticalSupport? Footing { get; set; }
+    /// <summary>The support placed on this node (overrides the physical support's six degrees of freedom; ground springs stay).</summary>
+    public PlacedSupport? Placed { get; set; }
 }
 
 /// <summary>
@@ -86,6 +89,8 @@ public sealed class AnalyticalModel
     public List<AnalyticalLink> Links { get; } = [];
     /// <summary>The roofs framed in bars, with their planes (an analysis lays their area loads on their members plane by plane).</summary>
     public List<AnalyticalRoof> Roofs { get; } = [];
+    /// <summary>The explicit node supports in the model, resolved against the analysed nodes (Node null: detached).</summary>
+    public List<PlacedSupport> PlacedSupports { get; } = [];
 
     sealed class Bar(AnalyticalFrame src)
     {
@@ -1017,9 +1022,10 @@ public sealed class AnalyticalModel
         }
 
         ApplySupports(supports, options);
+        ApplyPlacedSupports(m, options);
         AssignStoreys(m);
         NameNodes();
-        FindFree();
+        FindFree(m);
     }
 
     readonly Dictionary<AFrame, Bar> _barOf = [];
@@ -1127,10 +1133,111 @@ public sealed class AnalyticalModel
     }
 
     /// <summary>
+    /// The placed node supports: resolved to a retained node within <see cref="Tolerance"/> of the anchor. A support whose host
+    /// is still in scope resolves only to a node of that host, so an export that leaves the host out cannot move its restraint
+    /// onto another node within 1 cm; a host, storey or kind outside the options marks it <see cref="PlacedSupport.OutOfScope"/>.
+    /// A placed support owns the node's six degrees of freedom; the physical support stays on the node for its ground springs,
+    /// named as overridden. Two in-scope supports resolving to one node are both left unapplied and marked
+    /// <see cref="PlacedSupport.Conflict"/>; one in scope that finds no node stays detached. In both cases the analysis refuses
+    /// to run rather than drop or overwrite a support.
+    /// </summary>
+    void ApplyPlacedSupports(IModelView m, AnalyticalOptions options)
+    {
+        bool Touches(ANode n, string host) => Frames.Any(f => (f.I == n || f.J == n) && f.Source.SourceId == host)
+            || Shells.Any(s => s.Nodes.Contains(n) && s.Source.SourceId == host);
+        bool HostOutside(string host) => !options.Keeps(host)
+            || (m.Get(host) is { } hostEntity && !options.On(Spatial.StoreyOf(m, hostEntity.Id)?.Id))
+            || LeftOut.Any(l => l.SourceId == host && (l.Reason == "left out of the export" || l.Reason.EndsWith(" not chosen")));
+        var placed = options.Takes(AnalyticalKinds.Supports)
+            ? PlacedSupport.All(m).Where(p => options.Keeps(p.Id)).OrderBy(x => x.Id, StringComparer.Ordinal).ToList()
+            : [];
+        var used = new HashSet<ANode>();
+        foreach (var f in Frames) { used.Add(f.I); used.Add(f.J); }
+        foreach (var s in Shells) used.UnionWith(s.Nodes);
+        var resolved = placed.Select(p =>
+        {
+            if (p.HostId is { } h && HostOutside(h)) return (Support: p, Node: (ANode?)null, OutOfScope: true);
+            var near = Nodes.Where(n => used.Contains(n) && (n.At - p.At).Length <= Tolerance + 1e-9).ToList();
+            var node = p.HostId is { } host
+                ? near.Where(n => Touches(n, host)).OrderBy(n => (n.At - p.At).Length).FirstOrDefault()
+                : near.OrderBy(n => (n.At - p.At).Length).FirstOrDefault();
+            return (Support: p, Node: node, OutOfScope: false);
+        }).ToList();
+        foreach (var item in resolved) item.Support.OutOfScope = item.OutOfScope;
+        foreach (var group in resolved.Where(x => x.Node != null).GroupBy(x => x.Node!))
+        {
+            if (group.Count() > 1)
+            {
+                foreach (var item in group) { item.Support.Node = group.Key; item.Support.Conflict = true; }
+                continue;
+            }
+            var (p, node) = (group.Single().Support, group.Key);
+            p.Node = node;
+            p.Overrides = node.Support?.Name;
+            node.Restraints = p.Spec.Restraints;
+            node.RestraintKind = p.Spec.Kind;
+            node.RestraintSource = $"placed support „{p.Name}”";
+            node.Placed = p;
+            if (p.Spec.Restraints.Any(x => x) || p.Spec.Springs.Any(x => x is > 0)) FreeBases.Remove(node);
+        }
+        foreach (var item in resolved.Where(x => x.OutOfScope || x.Node == null)) { item.Support.Node = null; item.Support.Overrides = null; }
+        PlacedSupports.AddRange(placed);
+    }
+
+    /// <summary>
+    /// Whether a node is effectively held: a held degree of freedom, or a positive spring (the placed support's own, a
+    /// physical support's springs, or ground springs kept under a placed support). A Custom support with six free degrees of
+    /// freedom restrains nothing, so releases, cantilevers and unsupported parts ignore it.
+    /// </summary>
+    public bool Bears(ANode n, IModelView m)
+    {
+        if (n.Restraints is { } r && r.Any(x => x)) return true;
+        if (n.Placed is { } p && p.Spec.Springs.Any(x => x is > 0)) return true;
+        if (n.Support is { } sup)
+        {
+            if (sup.Piles is { Count: > 0 } piles && piles.Any(x => x.Kz > 0)) return true;
+            if (SupportStiffness(m.Get(sup.SourceId)) is { } st)
+            {
+                if (st.Winkler is > 0) return true;
+                // The physical support's own springs give way to the placed support's six degrees of freedom.
+                if (n.Placed == null && st.Springs) return true;
+            }
+        }
+        // A slab on the ground keeps its Winkler bed under a placed support.
+        return OnWinklerSlab(m).Contains(n);
+    }
+
+    HashSet<ANode>? _onWinklerSlab;
+
+    /// <summary>The nodes of the slabs on Winkler's bed, found once (Bears is asked for every node and every bar end: no search of every shell each time).</summary>
+    HashSet<ANode> OnWinklerSlab(IModelView m)
+    {
+        if (_onWinklerSlab != null) return _onWinklerSlab;
+        var bedded = new Dictionary<string, bool>();
+        var set = new HashSet<ANode>();
+        foreach (var s in Shells)
+        {
+            if (s.Source.Kind != "slab") continue;
+            if (!bedded.TryGetValue(s.Source.SourceId, out var on))
+                bedded[s.Source.SourceId] = on = SupportStiffness(m.Get(s.Source.SourceId)) is { Winkler: > 0 };
+            if (on) set.UnionWith(s.Nodes);
+        }
+        return _onWinklerSlab = set;
+    }
+
+    static (double? Winkler, bool Springs)? SupportStiffness(Entity? e)
+    {
+        if (e?.Attrs["analysisSupport"] is not JsonObject o) return null;
+        var winkler = Json.Number(o["winkler"]) is { } k && double.IsFinite(k) && k > 0 ? k : (double?)null;
+        var springs = o["springs"] is JsonArray a && a.Take(6).Any(x => Json.Number(x) is { } v && double.IsFinite(v) && v > 0);
+        return winkler == null && !springs ? null : (winkler, springs);
+    }
+
+    /// <summary>
     /// The bar ends nothing else meets, each a cantilever's tip unless a member it is not joined to passes within reach (then
     /// an end Lapin could not connect); and the parts of the model no support holds.
     /// </summary>
-    void FindFree()
+    void FindFree(IModelView m)
     {
         var uses = new Dictionary<ANode, int>();
         foreach (var f in Frames) { uses[f.I] = uses.GetValueOrDefault(f.I) + 1; uses[f.J] = uses.GetValueOrDefault(f.J) + 1; }
@@ -1140,7 +1247,7 @@ public sealed class AnalyticalModel
         foreach (var f in Frames.Where(f => f.Piece > 0))
             foreach (var (n, off) in new[] { (f.I, f.OffI), (f.J, f.OffJ) })
             {
-                if (uses[n] != 1 || n.Restraints != null || FreeBases.Contains(n)) continue;
+                if (uses[n] != 1 || Bears(n, m) || FreeBases.Contains(n)) continue;
                 var bar = _barOf[f];
                 // The nodes of the bar's pieces and of the crossings it is tied to: a member it bears on is joined to it.
                 var mine = piecesOf[bar].SelectMany(x => new[] { x.I, x.J })
@@ -1152,7 +1259,7 @@ public sealed class AnalyticalModel
                 FreeEnds.Add(new FreeEnd(f, n, near == null, near));
             }
         // Parts no support holds: the members and shells joined by their nodes.
-        if (!Nodes.Any(n => n.Restraints != null)) return;
+        if (!Nodes.Any(n => Bears(n, m))) return;
         var parent = Nodes.ToDictionary(n => n, n => n);
         ANode Find(ANode x)
         {
@@ -1162,7 +1269,7 @@ public sealed class AnalyticalModel
         void Union(ANode a, ANode b) { var (ra, rb) = (Find(a), Find(b)); if (ra != rb) parent[ra] = rb; }
         foreach (var f in Frames) Union(f.I, f.J);
         foreach (var s in Shells) for (var i = 1; i < s.Nodes.Count; i++) Union(s.Nodes[0], s.Nodes[i]);
-        var held = Nodes.Where(n => n.Restraints != null).Select(Find).ToHashSet();
+        var held = Nodes.Where(n => Bears(n, m)).Select(Find).ToHashSet();
         var parts = Frames.Select(f => (Root: Find(f.I), Name: f.Source.Name)).Concat(Shells.Select(s => (Root: Find(s.Nodes[0]), Name: s.Source.Name)))
             .Where(x => !held.Contains(x.Root)).GroupBy(x => x.Root);
         foreach (var g in parts) Floating.Add(g.Select(x => x.Name).Distinct().ToList());

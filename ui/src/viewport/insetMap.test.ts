@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Grip, MarkDto } from '../platform/module';
-import { drawsThroughInsets, insetUnder, mapShape, mapper, PLACES_INSETS, throughInset, viaOf, type Via } from './insetMap';
+import { drawsThroughInsets, insetFrameOf, insetUnder, mapShape, mapper, PLACES_INSETS, throughInset, viaOf, type Via } from './insetMap';
 
 // A section inset in a plan at (20, 0), its middle (0, 1.5) there, five times its size (1:20 in a 1:100 plan).
 const via: Via = { inset: 'ins', host: 'plan:s1', source: 'sec', at: [20, 0], centre: [0, 1.5], factor: 5 };
@@ -21,6 +21,32 @@ describe('inset views (decision 576)', () => {
     expect(u?.map({ x: 25, y: 5 })).toEqual({ x: 1, y: 2.5 });
     expect(insetUnder(marks, [{ x: 20, y: 0 }, { x: 30, y: 0 }])).toBeNull();
     expect(insetUnder(marks, [])).toBeNull();
+  });
+
+  it('carries the source view context (kind, storey, frame, clip and pieces) through an inset mark', () => {
+    const frame = { origin: [0, 0, 0], right: [1, 0, 0], up: [0, 0, 1], dir: [0, 1, 0], clip: { from: 0, to: 3 } };
+    const piece = { origin: [4, 0, 0], right: [0, 1, 0], up: [0, 0, 1], dir: [-1, 0, 0], x0: 4, x1: 9, clip: { from: 0, to: 2 } };
+    const sectionMark: MarkDto = {
+      id: 'ins', segments: [],
+      data: { source: 'sec', at: via.at, centre: via.centre, factor: 5, bounds: [15, -10, 25, 10], kind: 'section', storeyId: 'g', depth: 3, frame, clip: frame.clip, frames: [piece] },
+    };
+    const hit = insetUnder([sectionMark], [{ x: 20, y: 0 }])!;
+    expect(hit.kind).toBe('section');
+    expect(hit.storeyId).toBe('g');
+    expect(hit.frame?.dir).toEqual([0, 1, 0]);
+    expect(hit.clip).toEqual({ from: 0, to: 3 });
+    expect(hit.depth).toBe(3);
+    expect(hit.frames).toHaveLength(1);
+    const at = insetFrameOf(hit, { x: 6, y: 0 })!;
+    expect(at.right).toEqual([0, 1, 0]);
+    expect(at.clip).toEqual({ from: 0, to: 2 });
+    expect(at.depth).toBe(3);
+
+    const planMark: MarkDto = { id: 'ins2', segments: [], data: { source: 'plan:u', at: via.at, centre: via.centre, factor: 5, bounds: [15, -10, 25, 10], kind: 'plan', storeyId: 'u' } };
+    const planHit = insetUnder([planMark], [{ x: 20, y: 0 }])!;
+    expect(planHit.kind).toBe('plan');
+    expect(planHit.storeyId).toBe('u');
+    expect(insetFrameOf(planHit, { x: 0, y: 0 })).toBeNull();
   });
 
   it('reads the mapping a mark came by, only when it is whole', () => {

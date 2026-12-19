@@ -17,7 +17,7 @@ Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = pow
   iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
   constraints, with elements dissociated on the fly.
 
-The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3901); U5 built 18.12.2026 (decisions 3803, 3917); U6 built 19.12.2026 (decisions 3804, 3955); U7–U8 not built.**
+The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3901); U5 built 18.12.2026 (decisions 3803, 3917); U6 built 19.12.2026 (decisions 3804, 3955); U7 built 19.12.2026 (decisions 3805, 3982); U8 not built.**
 
 ## 1. The capability
 
@@ -463,3 +463,42 @@ Interface only; no engine change.
 - **Vocabulary**: CDIM, DRIVING, DRIVEN and EQ in `vocabulary.json` (Rhino keeps no sketch constraints: no Rhino words), in the catalogue's `words` and the Commands page. 22 strings in 19 languages.
 - **No upgrade**: every new field is optional, plain Draft and Studio's and parts' sketches solve as before (the sketch, part and dimension suites pass unchanged).
 - **Left:** a string of three points or more made driving segment by segment, EQ's constraints left behind when the string is deleted (they stay the sketch's), the Roles picker on the shared bar in the user's words (the command line's role list is there already), Drag free for whole-shape moves (only point grips take Alt), Python's `sketch.make_driving`.
+
+## 17. U7 as built (19.12.2026, decision 3982)
+
+- **Save as part** (`Lapin.Studio/StudioModule.SavePart.cs`): `studio.partFromSelection {ids, name?, ifcClass?, origin?: [x, y] | [x, y, z], rotation?, keep?, depth?}`, one undo step. Each Studio solid becomes a body in the order its booleans need (a target before its tools).
+  - An extrusion or a revolution (not an Up to) has its profile, its holes and its axis copied into a sketch of the part (shapes `p1`, `p2`…) on the part plane its own lies on: `xy`, `xz` or `yz`, with the offset along it. A sketch on a sloping plane, or upright across the part's axes, has no such plane.
+  - The depth keeps its sign along the part plane's normal; symmetric and taper are kept.
+  - Constraints come when the sketch only moves. Those measured along its axes when it turns, and those from its origin (`fix`, a point's distanceX/Y), are left out and said.
+  - A box or a cylinder becomes a rectangle or a circle sketch of its own.
+  - Its steps become the part's steps `on` that body, their points and directions moved into the part's frame.
+  - Every recipe is built once and kept only when it gives the solid's own volume (steps done, booleans not) within 1 mm³; once more without constraints; else the solid is a fixed body.
+- **Fixed bodies** (`PartMesh.cs`): `{name, op: "mesh", mesh: {parts}}`, the triangles in the part's frame, in StoredBodies' format. A mesh, a sweep, a loft, Follow Me, a sphere, a cone or a solid on a sloping plane is kept so. It joins, cuts, intersects and takes steps like any body; no parameter moves it. Its volume comes back within a few parts in a million (a merged face that is not quite flat is two triangles again).
+- **Booleans** among the chosen solids become `mode` Cut, Join or Intersect with `of` the target's body. A tool of two targets is one body per target. A void with no target chosen cuts everything before it. A boolean with anything not chosen is refused, naming both.
+- **Drafts**: those a chosen solid is made from come with it. A closed one with the role Hole becomes a Cut through the chosen bodies along its plane's normal, a hair past each side. Any other closed one becomes a body pushed by `depth` (0.5 m), its inner outlines holes. An open one, or the sketch of a solid not chosen, is refused. Construction lines and view annotations are left where they are.
+- **Elements** become members (`PartMembers.Add` after the part is placed: ids kept). A door, a window or an opening whose wall is chosen comes with it. `PartMembers.Refusal` names the rest. Everything stands on one storey.
+- **Origin and axes**: the point given, else the selection's lowest corner (x, y) at its storey's level. `rotation` turns the part's x about the vertical. The placed part takes the first body's solid's GlobalId and the originals go, solids and their sketches, unless `keep`. The class is the one given, else the first solid's as it goes to IFC.
+- `studio.savePartInfo {ids, …}` returns the name, class, storey, origin and what each item becomes (`body`, `cut`, `member`), or `{refused}`.
+- **Explode part**: `studio.explodePart {id | ids}`, one undo step.
+  - The members become plain elements where they stand (`PartMembers.Detach`); the definition is untouched.
+  - Each extrusion or revolution body of a sketch (one piece, not mirrored) is drafted on a new reference plane where the part puts its sketch, *<part>, <sketch>*, one per sketch. It is made a Studio solid with the same numbers (`Create`).
+  - Every other body becomes a body solid of its piece's triangles.
+  - Cut becomes Subtract with the tool a void, Join becomes Union, Intersect becomes Intersection, on the solids of `of` (or, for a cut, every solid before it).
+  - The part's steps go on the solids of their body, their anchors put where the values put them. The placed part's own steps go on all.
+  - Cutter and driving bodies are left out and said. The first solid takes the placed part's GlobalId, and the part type stays.
+- **Interface**:
+  - SAVEPART (Rhino `Block`) asks "Specify the part's origin <lowest corner>" (a click, or Enter), then opens the **Save as part** dialog (`SavePartDialog.tsx`: name, IFC class, Keep the originals, the items and what each becomes, the refusal).
+  - EXPLODEPART (Rhino `ExplodeBlock`) explodes the selected placed parts. EXPLODE/X does so too when only placed parts are selected (drafts unchanged).
+  - Studio → Parts: **Save as part** is a pulldown (`studio.more.savePart`: Save as part, Part from sketch, Add to part; every old id works), plus **Explode part**.
+  - The right-click menu offers both. 20 strings in 19 languages.
+- **Guide**: `studio-parts.md` (and `ro/`) has a section "Save as part and Explode part"; `commands.md` lists the words. The scene `save-as-part` makes a bracket and saves it through the button and the dialog, then explodes it.
+- **Catalogue**: the two commands and the query; no new `AllowedRemote` entry (every `doc.execute` command is an editing guest's).
+- **No upgrade**: `mesh` bodies are new; parts and solids made before build as they did.
+- **Left**:
+  - the part's axes from the active work plane (the command takes `rotation`, the dialog does not pass it yet);
+  - a depth field in the dialog;
+  - a dimension named `W = …` made the part's parameter;
+  - a mirrored placed part exploded into body solids only;
+  - a sweep or a loft kept as its recipe (the part has the operations, but their paths and profiles lie on other views);
+  - Python's `part.from_selection`.
+

@@ -29,13 +29,29 @@ O grindă poate fi înclinată: dă-i capătului o față de sus a lui. Grinzile
 - **Stâlpi**: o grindă înclinată se oprește la fața unui stâlp pe care îl întâlnește la înălțimea ei de acolo, ca o grindă orizontală.
 - **Cantitățile** iau **lungimea reală** pe pantă: o grindă de 6 m în plan care urcă 1,5 m are 6,185 m, iar volumul ei e secțiunea înmulțită cu lungimea aceasta.
 - **IFC**: grinda e un IfcBeam cu axa în spațiu (o linie 3D prin cele două capete) și corpul profilului extrudat pe pantă și tăiat vertical la capete; fața de sus a capătului merge în setul `Lapin_Intent`, așa că Lapin o citește înapoi ca aceeași grindă înclinată.
-- Încă nu: o grindă **curbă** nu poate fi înclinată (rămâne orizontală la înălțimea începutului, iar Proprietățile spun de ce), iar tăieturile de capăt, variația de înălțime și găurile unei grinzi metalice nu se construiesc pe o grindă înclinată. Plasarea grinzilor în secțiuni și fațade, sub acoperiș, și stâlpii înclinați urmează.
+- Încă nu: o grindă **curbă** nu poate fi înclinată (rămâne orizontală la înălțimea începutului, iar Proprietățile spun de ce), iar variația de înălțime a unei grinzi metalice nu se construiește pe o grindă înclinată (capetele metalice și găurile da). Stâlpii înclinați și o grindă care urmează acoperișul când acesta se schimbă urmează.
 
 ![Două grinzi înclinate care se întâlnesc la coamă între doi stâlpi](shots/structure-sloped-beam-3d.webp)
 
 ![Panta unei grinzi înclinate în Proprietăți](shots/structure-sloped-beam-properties.webp)
 
 ![Sus la capăt și Panta în unealta Grindă](shots/structure-sloped-beam-tool.webp)
+
+### Grinzi în secțiuni, fațade și 3D
+
+- **Pe o secțiune, o fațadă sau un plan de referință** unealta **Grindă** desenează unde dai clic: cele două clicuri sunt capetele grinzii în model, la cotele lor, așa că grinda unui portal sau grinda înclinată a unei mansarde se desenează cum se vede. Grinda merge pe nivelul care îi ține capătul de jos (o față de sus aflată pe un nivel ține de nivelul de sub el). **Linie de referință** din bara uneltei spune ce linie a grinzii dau clicurile: **Sus**, **Centru** sau **Jos** (de pildă o desenezi după intrados, sub un tavan înclinat). Prinde-te de ce arată vederea: partea de sus a unui stâlp, capătul altei grinzi, fața de dedesubt a unui acoperiș.
+- **În vederea 3D** un capăt prins de ceva aflat în afara nivelului (colțul de sus al unui stâlp, capătul unei grinzi, colțul unui acoperiș) ia cota aceea; un capăt dat cu clic pe nivel ia **Decalaj sus** sau **Sus la capăt** din bară, ca în plan.
+- **Sub acoperiș**: bifează-l în bara uneltei și fiecare grindă pusă trece sub acoperișul de deasupra ei: ambele fețe de sus pe fața de dedesubt a acoperișului la capete (cea mai joasă pe lățimea grinzii, ca nicio muchie să nu iasă prin el), minus decalajul scris lângă. Pentru grinzi deja desenate, comanda `structure.beamToPlanes` a motorului face la fel pentru o selecție, sub acoperișul de deasupra lor sau sub un acoperiș, o placă ori o grindă pe care o numești, într-un singur pas de anulare. Se face o singură dată: dacă acoperișul se schimbă apoi, grinda rămâne unde e.
+- **Trage cotele capetelor**: selectează o grindă dreaptă și trage în sus sau în jos mânerul de la oricare capăt, în 3D sau într-o secțiune ori fațadă care o vede în lung; fiecare tragere e un pas de anulare.
+- **Tăieturile capetelor**: în **Proprietăți**, **Tăietura la început** și **Tăietura la capăt** spun cum e tăiat capătul liber al unei grinzi înclinate: **vertical** (gol, obișnuit: o față verticală), **în echer** cu grinda sau **orizontal** (o față orizontală: grinda stă pe un reazem la cota aceea, sau sub o placă orizontală la partea ei de sus). Tăietura trece prin punctul capătului de pe linia de referință. Un capăt îmbinat păstrează tăietura îmbinării, iar un capăt oprit la fața unui stâlp se oprește acolo; un capăt orizontal pe o pantă atât de mică încât ar trece de punctul lui cu mai mult de jumătate din grindă e tăiat vertical, iar Proprietățile spun de ce. Cantitățile urmează: lungimea e axa centrală a grinzii între cele două fețe de capăt, deci volumul rămâne secțiunea înmulțită cu lungimea.
+- **Convertește în…** pe o secțiune sau o fațadă (desenează liniile cu **Desen**, selectează-le, **Convertește în… → Grinzi**): fiecare bucată dreaptă devine o grindă între cele două capete ale ei, înclinată când au cote diferite; **Linia desenată** spune ce linie a grinzii sunt liniile, iar o bucată mai abruptă decât **Bucata cea mai abruptă făcută grindă** (60° implicit) rămâne cum e desenată.
+- **Grinzi metalice**: o grindă înclinată cu profil metalic își ia capetele metalice (tăietură, prelungire, decupare) și găurile pe pantă.
+
+![Cele două grinzi înclinate ale unui portal desenate pe o secțiune, una selectată cu mânerele cotelor capetelor](shots/structure-beam-in-section.webp)
+
+![Linie de referință și Sub acoperiș în unealta Grindă](shots/structure-beam-tool-place.webp)
+
+![Grinzi puse sub un acoperiș în 3D, una cu un capăt orizontal](shots/structure-beam-under-roof.webp)
 
 ## Ferme și cadre din linii
 

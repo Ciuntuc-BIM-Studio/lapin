@@ -318,6 +318,40 @@ A part can hold **native elements**: walls, slabs, furniture, MEP equipment and 
 
 **Limits.** Joins to walls outside the part are not kept when the part is rebuilt. An element that came from a file, a Studio solid, an opening of a wall (choose its wall, which brings it) or a placed part cannot be added.
 
+## Save as part and Explode part
+
+You do not have to start in the Parts editor. Model in place, with solids, sketches and elements, then **save what you made as a part**: a bracket drawn as a plate, an upright and a hole becomes one placed part that you can place again, change by its parameters and schedule.
+
+1. Select what makes the part: Studio solids (with the live booleans that cut them), closed drafts, and native elements.
+2. Press **Studio → Parts → Save as part**, choose **Save as part…** in the right-click menu, or type **SAVEPART** (Rhino's **Block**).
+3. Lapin asks for the part's **origin**: click a point, or press <kbd>Enter</kbd> for the lowest corner of the selection, at its storey's level. The part's axes are the model's.
+4. The **Save as part** dialog asks the **name** and the **IFC class** (the first solid's), and lists everything selected with what it becomes. **Keep the originals** leaves them where they are and places the part over them. Press **Save as part**.
+
+![The Save as part dialog: the name Bracket, its class, and a plate, an upright, a cut and a hole listed with what each becomes](shots/save-as-part-dialog.webp)
+
+One placed part stands where the selection was, and it is selected. The whole step is **one undo step**.
+
+![The bracket as a placed part: one object in the model, selected](shots/save-as-part-3d.webp)
+
+**What becomes what.**
+
+- A **Studio solid** becomes a **body** of the part. An extrusion or a revolution keeps its recipe: its sketch is copied into the part with its constraints, with its depth or angle and its steps (fillets, shells); a box and a cylinder become the extruded sketch they are. Lapin keeps a recipe only when the part comes out with the solid's volume, within 1 mm³. A **live boolean** becomes the part's **Join**, **Cut** or **Intersect** of the body it acted on.
+- A **closed draft** with the role **Hole** becomes a body that cuts. Any other closed draft becomes a body pushed 0.5 m.
+- A **native element** (a wall, a slab, furniture) becomes a **member** of the part, as with Add to part; a door or window comes with its wall. Dimensions and texts are left out.
+- Any other solid (a mesh, a SubD, a sweep, a loft, a sphere, a solid sketched on a sloping plane) is kept as a **fixed body** of its triangles: it keeps its shape, but no parameter drives it. Lapin names these when it is done.
+
+**GlobalIds.** The placed part takes **the first solid's GlobalId** (the solid the others cut or join), so it stays the same object for schedules and IFC. Members keep theirs. The other solids are gone, as shapes merged by Add are. With **Keep the originals** the part gets a new one.
+
+**Refused, naming the element.** A placed part (open it in the Parts editor instead), an element on another storey than the rest, a boolean with something not selected, an open draft, a door without its wall: Lapin says which and changes nothing.
+
+**Part from sketch** and **Add to part** stay, for habit and scripts: on the ribbon they sit under the arrow of **Save as part**, and **Part from sketch** is still on the Draft tab.
+
+### Explode part
+
+**Studio → Parts → Explode part** (or **EXPLODEPART**, Rhino's **ExplodeBlock**, or <kbd>EXPLODE</kbd> with only placed parts selected) gives the part back as plain things: its bodies become **Studio solids** with their sketches on reference planes where the part had them, and its members become ordinary elements. The part itself stays in the project (**Studio → Parts…**), ready to place again. It is **one undo step**.
+
+![The part exploded: the plate, the upright, the cut and the hole are solids again, each selected](shots/save-as-part-exploded.webp)
+
 ## Sculptural modelling & CNC output
 
 The **Parts editor** includes a **Sculptural & CNC** tool group for ornamental and CNC-ready parts:
