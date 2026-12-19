@@ -432,7 +432,8 @@ public static class Parts
             // Built before the host gave its booleans (cuts and steps left out): built again once they are there.
             var by = PartBodies.HasBooleans ? canonical : canonical + "|plain";
             if (cache.By.TryGetValue(by, out var hit)) return hit;
-            cache.Hash ??= Hex(def.ToJsonString());
+            // In the keys' order a load gives them: a project opened again keeps its parts' shared bodies' keys.
+            cache.Hash ??= Hex(CanonicalJson.Text(def));
             var frozen = new Dictionary<string, double>(values, StringComparer.OrdinalIgnoreCase);
             var set = new BodySet($"part:{partId}:{Hex(cache.Hash + "|" + canonical)}", () =>
             {

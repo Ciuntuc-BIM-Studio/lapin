@@ -143,6 +143,21 @@ public sealed class PartEditorTests
     }
 
     [Fact]
+    public void A_part_placed_before_any_part_command_ran_still_joins_and_intersects_its_bodies()
+    {
+        // As in a project just opened: the booleans PartBodies remembers are not there until some part command ran.
+        var f = F();
+        var part = (string)f.Run("studio.createPart", O(("name", "Half"), ("def", O(("bodies", J(
+            O(("name", "Body"), ("plane", "xy"), ("points", J(J(0, 0), J(1, 0), J(1, 1), J(0, 1))), ("depth", 1)),
+            O(("name", "Keep"), ("plane", "xy"), ("points", J(J(0, 0), J(0.5, 0), J(0.5, 1), J(0, 1))), ("depth", 1), ("mode", "intersect"))))))))!["id"]!;
+        var field = typeof(PartBodies).GetField("_booleans", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var was = field.GetValue(null);
+        field.SetValue(null, null);
+        try { Assert.Equal(0.5, Volume(f, Place(f, part)), 6); }
+        finally { field.SetValue(null, was); }
+    }
+
+    [Fact]
     public void A_placed_part_takes_a_size_and_its_own_values_go_over_it()
     {
         var f = F();

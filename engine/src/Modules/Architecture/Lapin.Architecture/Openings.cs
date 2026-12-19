@@ -982,7 +982,7 @@ public static class Openings
         {
             S(p.Name); S(p.Color); S(p.Key); S(p.Material);
             // The material as it is (its name and every field): any change to it is a new body, and the same material in two sessions the same key.
-            S(p.Material is { } id && m.Get(id) is { } mat ? mat.Name + "|" + mat.Attrs.ToJsonString() : null);
+            S(p.Material is { } id && m.Get(id) is { } mat ? mat.Name + "|" + CanonicalJson.Text(mat.Attrs) : null);
             S(string.Join(",", ViewStyles.HiddenBy(m, fill.Id, p, bands) ?? []));
             L((p.Smooth ? 1 : 0) | (p.LodKeepsEdges ? 2 : 0));
             var s = p.Solid;

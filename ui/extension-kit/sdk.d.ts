@@ -69,6 +69,21 @@ declare module '@lapin/sdk' {
   export type PlantCatalogue = import('../src/viewport/plantCatalogues').PlantCatalogue;
   export type CatalogueSpecies = import('../src/viewport/plantCatalogues').CatalogueSpecies;
   export type CatalogueQuery = import('../src/viewport/plantCatalogues').CatalogueQuery;
+  // 1.6 (navigation hooks)
+  export const addNavigationProvider: Sdk['addNavigationProvider'];
+  export const claimNavigation: Sdk['claimNavigation'];
+  export const navigationActions: Sdk['navigationActions'];
+  export const runNavigationAction: Sdk['runNavigationAction'];
+  export type NavigationProvider = import('../src/viewport/navProviders').NavigationProvider;
+  export type ViewNavigator = import('../src/viewport/navProviders').ViewNavigator;
+  export type NavView = import('../src/viewport/navProviders').NavView;
+  export type NavViewChange = import('../src/viewport/navProviders').NavViewChange;
+  export type FlatNavigator = import('../src/viewport/navProviders').FlatNavigator;
+  export type FlatView = import('../src/viewport/navProviders').FlatView;
+  export type AnyNavigator = import('../src/viewport/navProviders').AnyNavigator;
+  export type NavigationAction = import('../src/viewport/navProviders').NavigationAction;
+  export type Vec3 = import('../src/viewport/navProviders').Vec3;
+  export type Box6 = import('../src/viewport/navProviders').Box6;
   // 1.6 (sculptural parts AI hooks)
   export const addDepthProvider: Sdk['addDepthProvider'];
   export const depthProviders: Sdk['depthProviders'];

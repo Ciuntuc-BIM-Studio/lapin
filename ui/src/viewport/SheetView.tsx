@@ -53,6 +53,7 @@ import { boxShape, insertedNode, movedNode, removedNode, shapeOf, sideMiddles, t
 import { titleArgs, titleTurn, titleTurnGrip } from './viewportTitle';
 import { turnItems } from './elementViewTurn';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
+import { useFlatNavigator } from './useViewNavigator';
 
 interface Vp {
   id: string; viewId: string; x0: number; y0: number; x1: number; y1: number; scale: number; content: boolean; page: number; pages: number; width?: number; warnings: string[];
@@ -246,6 +247,18 @@ export function SheetView() {
     previous: () => { const p = popHistory<Zoom>(key); if (!p) return false; setZ(p); return true; },
   };
   useZoomHost(paneActive, host);
+  // A navigation provider's device (useViewNavigator.ts, SDK 1.6) pans and zooms the sheet: its paper in millimetres, y up as the
+  // navigator counts it (the sheet's own runs down), not as steps of the zoom history.
+  useFlatNavigator(paneActive, ref, {
+    unitsToMeters: 0.001,
+    get: () => (z && size.w > 0 && size.h > 0 ? { cx: (size.w / 2 - z.ox) / z.k, cy: -(size.h / 2 - z.oy) / z.k, scale: z.k, w: size.w, h: size.h } : null),
+    set: (nv) => {
+      const k = Math.max(0.02, Math.min(200, nv.scale));
+      setZ({ k, ox: size.w / 2 - nv.cx * k, oy: size.h / 2 + nv.cy * k });
+      return { cx: nv.cx, cy: nv.cy, scale: k };
+    },
+    bounds: () => (d ? [0, -d.h, d.w, 0] : null),
+  });
   const middleTwice = useRef(middleDouble());
   const wheelBurst = useRef(0);
   const toScreen = useLeanCallback((p: { x: number; y: number }) => ({ x: p.x * v.k + v.ox, y: p.y * v.k + v.oy }), [v.k, v.ox, v.oy]);

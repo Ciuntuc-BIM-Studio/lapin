@@ -3,7 +3,7 @@
 Asked on 25.11.2026 in forum topic 261 (Slawomir: has any work been done on integrating 3Dconnexion devices such as the SpaceMouse). Follows decision 219 (31.10.2026, a tester's report), which analysed the wheel emulation.
 
 **Order: 6 of 6** (angle lock, structural usage, level datums, leaning walls, national packs, 3D mouse). Only S0 now; S1 waits for a confirmed tester.
-**Status: S0 done (26.11.2026); S1 waiting for a tester with a device; S2 and S3 proposed.**
+**Status: S0 done (26.11.2026); S1 built and tried with a SpaceMouse Enterprise in Chrome on Windows (17.12.2026, decision 3990); navigation hooks for extensions in SDK 1.6 (decision 3991); S2 and S3 proposed.**
 
 ## What exists today
 
@@ -39,7 +39,7 @@ Pure unit tests on synthetic descriptors and reports (parsing, dead zone, pose d
 | Stage | Content | Effort |
 |---|---|---|
 | S0 | **Done 26.11.2026.** A guide note on mapping 3DxWare buttons to Lapin's shortcuts; the forum question below is drafted, not posted | S |
-| S1 | WebHID source plus the mapping, settings, buttons. Web only, plus a WebView2 trial. Only once a tester with a device confirms Chrome or Edge on Windows (about 1–2 days, Sonnet). **Waiting for a tester.** | M |
+| S1 | WebHID source plus the mapping, settings, buttons. Web only, plus a WebView2 trial. **Built 17.12.2026** (Chrome on Windows with a SpaceMouse Enterprise; the WebView2 trial is still to do). | M |
 | S2 | `hidapi` in Tauri for every desktop OS (macOS exclusive open, the udev rule in the .deb), spacenavd on Linux | M |
 | S3 | Walk mode, the Studio editors, orbit about the selection | S |
 
@@ -65,6 +65,27 @@ The user accepted every recommendation:
 3. Accept the Linux udev rule in the .deb, in S2. **Yes.**
 4. The default orbit pivot is the point under the cursor. **Yes.**
 5. A 3Dconnexion-SDK plugin outside the repo: no, unless the HID route fails on macOS. **Yes.**
+
+## S1, built (17.12.2026)
+
+A contributor with a SpaceMouse Enterprise built and tried it in Chrome on Windows, with 3DxWare running.
+
+- `ui/src/viewport/spaceNav.ts`: the device read through its HID report descriptor (Generic Desktop multi-axis controller, axes X…Rz, the Button page; vendor ids 0x046d and 0x256f), asked for once with the browser's chooser and opened again by itself. The 3D view only: twist turns round the vertical, tilt forward and back looks up and down, both about the point under the cursor; push and pull zoom, sideways and up and down pan. Speed (0.25×–4×), each axis turned round, one axis at a time (the strongest). The driver's emulated wheel is ignored for a moment after the device moved, so zoom is not doubled.
+- `ui/src/viewport/spaceNavButtons.ts`: the view actions a button can take (the fits, plan or isometric, the six standard views and four isometric corners, turning 90°, perspective or orthographic, one axis at a time, Escape) and every command. Button 1 is Fit and button 2 plan or isometric by default.
+- `ui/src/shell/SpaceNavPrefs.tsx`: Preferences → Mouse and navigation → 3D mouse (connect, speed, turn round, one axis at a time, the live axes, Assign a button…). Strings in every language.
+- What 3DxWare keeps: while the driver runs it takes most of the device's buttons (its menu, its own commands) and passes on only a few as keys. Giving them nothing in the driver's settings for Chrome, or quitting the driver, lets Lapin see them; that is said in Preferences and in the guide.
+- Plans, sections and sheets are not moved by Lapin's own reading yet (a provider can, below). The desktop app (WebView2) is not tried.
+- Tests: `spaceNav.test.ts` (the descriptor, axes and buttons, an Enterprise's many buttons, the older split reports, the dead zone, the motion, one axis at a time).
+
+## Navigation hooks for extensions (SDK 1.6, 17.12.2026)
+
+Option C stays out of the repo, as the user answered (5). What the repo gains is a vendor-neutral hook, so that an extension outside it, under its own licence, can drive the views from a device through its maker's driver (a 3D mouse's SDK, a game pad, a tracker). Nothing in Lapin names a maker or a library.
+
+- `ui/src/viewport/navProviders.ts`: `addNavigationProvider({ id, attach })`. The view in the active pane offers its navigator (`useViewNavigator.ts`): the 3D view's camera as plain numbers (matrix, perspective, field of view, the model's and the selection's extents, a ray hit test, the pointer) that the provider can set back; a plan, section, elevation, drafting view or sheet its centre, scale and extents, to pan and zoom. `attach` is called when a view is offered, and what it returns when another pane becomes active.
+- `claimNavigation(id, on)`: while a provider has the device, Lapin's own WebHID reading leaves the motion and the buttons to it, so nothing moves twice.
+- `navigationActions()` / `runNavigationAction(id)`: the view actions above and every command, with their labels in the interface's language, groups and ribbon icons, for the device's buttons.
+- Tests: `navProviders.test.ts`.
+- The desktop app's content security policy (`desktop/src-tauri/tauri.conf.json` `connect-src`) blocked a driver an extension reaches on a local HTTPS address; `connect-src` now takes `https:` beside `wss:` (decision 3992). A narrower answer, an extension declaring the local addresses it needs and the user approving them at install, can replace it later.
 
 ## S0, done (26.11.2026)
 

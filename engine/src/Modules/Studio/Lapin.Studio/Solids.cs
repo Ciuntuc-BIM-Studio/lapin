@@ -621,6 +621,23 @@ public static class Solids
     /// <summary>The profile (3D: its outline and holes) turned about an axis by an angle (degrees; 360 closes it).</summary>
     public static Solid? Revolve(IReadOnlyList<Vec3> outer, IReadOnlyList<IReadOnlyList<Vec3>> holes, Vec3 axisAt, Vec3 axisDir, double angleDeg, int steps = 0)
     {
+        // A pure function of its numbers: the same profile, axis, angle and steps make the same body (decision 3993).
+        var h = new MadeMemo.Hasher(1);
+        h.Add(outer);
+        h.Add((ulong)holes.Count);
+        foreach (var hole in holes) h.Add(hole);
+        h.Add(axisAt);
+        h.Add(axisDir);
+        h.Add(angleDeg);
+        h.Add((ulong)(long)steps);
+        return Made.Get(h, () => RevolveOnce(outer, holes, axisAt, axisDir, angleDeg, steps));
+    }
+
+    /// <summary>The bodies <see cref="Revolve"/> made, by their numbers (64 MB).</summary>
+    public static readonly MadeMemo Made = new(64L << 20);
+
+    static Solid? RevolveOnce(IReadOnlyList<Vec3> outer, IReadOnlyList<IReadOnlyList<Vec3>> holes, Vec3 axisAt, Vec3 axisDir, double angleDeg, int steps)
+    {
         var d = axisDir.Normalized();
         var full = Math.Abs(Math.Abs(angleDeg) - 360) < 1e-6;
         var angle = Math.Clamp(angleDeg, -360, 360) * Math.PI / 180;

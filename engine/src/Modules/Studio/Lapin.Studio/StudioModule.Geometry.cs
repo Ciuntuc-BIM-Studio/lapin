@@ -112,6 +112,9 @@ public sealed partial class StudioModule
     {
         if (services?.Get<ISolidBooleans>() is { } b) _booleans = b;
         var booleans = services?.Get<ISolidBooleans>() ?? _booleans;
+        // The part's own joins, cuts and intersections need the booleans too: a project opened before any part command
+        // ran built its parts without them (a basket capital came out as its bell alone).
+        PartBodies.Use(services);
         var (parts, problems, shared) = Parts.BuildShared(e, m);
         if (parts.Count > 0 && e.Attrs["features"] is JsonArray { Count: > 0 } features)
         {

@@ -109,7 +109,8 @@ public class BooleanCacheTests
         Session.SeamMemoOn = on;
         Flush.Indexed = on;
         StepMemo.On = on;
-        if (on == false) StepMemo.Clear();
+        MadeMemo.On = on;
+        if (on == false) { StepMemo.Clear(); Solids.Made.Clear(); Flush.Moved.Clear(); }
         ((ManifoldBooleans)f.Session.Catalog.Get<ISolidBooleans>()!).Memo.On = on;
         f.Session.Tuning = on ? SessionTuning.Default : SessionTuning.Reference;
     }
@@ -220,5 +221,32 @@ public class BooleanCacheTests
     {
         var ring = Enumerable.Range(0, 400).Select(i => new Vec3(5 * k * Math.Cos(i * Math.PI / 200), 5 * k * Math.Sin(i * Math.PI / 200), z)).ToList();
         return Prism.Extrude(ring, [], new Vec3(0, 0, 3), "t")!;
+    }
+
+    [Fact]
+    public void A_revolution_and_a_tool_made_proud_are_taken_back_as_they_were_made()
+    {
+        // A profile with an arc's chords turned half a turn: the same numbers, the same body (decision 3993).
+        var profile = Enumerable.Range(0, 40).Select(i => new Vec3(3 + 0.5 * Math.Cos(i * Math.PI / 20), 0, 2 + 0.5 * Math.Sin(i * Math.PI / 20))).ToList();
+        MadeMemo.On = false;
+        var plain = Solids.Revolve(profile, [], Vec3.Zero, new Vec3(0, 0, 1), 180)!;
+        MadeMemo.On = true;
+        var first = Solids.Revolve([.. profile], [], Vec3.Zero, new Vec3(0, 0, 1), 180)!;
+        var again = Solids.Revolve([.. profile], [], Vec3.Zero, new Vec3(0, 0, 1), 180)!;
+        Assert.Equal(SolidHash.Of(plain), SolidHash.Of(first));
+        Assert.Same(first, again);
+        // Another angle is another body.
+        Assert.NotEqual(SolidHash.Of(first), SolidHash.Of(Solids.Revolve(profile, [], Vec3.Zero, new Vec3(0, 0, 1), 179)!));
+        // A tool made proud of a host, twice, and without the memo: the same vertices; a tool that does not move comes back itself.
+        var host = Tessellated(0, 1);
+        MadeMemo.On = false;
+        var proudPlain = Flush.Proud(Tessellated(0, 1), host);
+        MadeMemo.On = true;
+        var proud1 = Flush.Proud(Tessellated(0, 1), host);
+        var proud2 = Flush.Proud(Tessellated(0, 1), host);
+        Assert.Equal(proudPlain.Vertices, proud1.Vertices);
+        Assert.Equal(proud1.Vertices, proud2.Vertices);
+        var apart = Tessellated(10, 1);
+        Assert.Same(apart, Flush.Proud(apart, host));
     }
 }
