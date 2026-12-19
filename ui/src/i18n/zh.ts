@@ -13471,6 +13471,35 @@ export const ZH: Record<string, string> = {
   "Line drawn (section, elevation)": "绘制的线（剖面、立面）",
   "Steepest piece made a beam (°)": "转为梁的最陡段（°）",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "每段直线或圆弧上放一根梁；在剖面或立面中，在该段两端之间倾斜。",
+
+  // Plan regions (decision 1661).
+  "Plan region": "平面分区",
+  "Plan regions": "平面分区",
+  "Plan region from shape": "由图形生成平面分区",
+  "Plan region from room": "由房间生成平面分区",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "此平面图的一部分,以自己的视图范围绘制(夹层、错层、嵌入坡地的部分)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "此平面图的一部分,以自己的视图范围绘制(夹层、错层、嵌入坡地的部分):平面图上所绘封闭图形的轮廓",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "此平面图的一部分,以自己的视图范围绘制(夹层、错层、嵌入坡地的部分):房间的轮廓,直到其周围的墙",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "平面分区绘制在平面图上:请打开楼层平面图或镜像天花平面图。",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "分区取走轮廓后,所绘图形即被删除(在同一步骤中)",
+  "Remove the shape": "移除图形",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "分区从房间向外延伸多远:周围的墙也按分区的高度绘制,还是仅房间",
+  "to the walls' outer faces": "至墙的外表面",
+  "to the walls' centres": "至墙的中心线",
+  "the room's inside": "房间内侧",
+  "Drag: move the region": "拖动:移动分区",
+  "The region's own cut plane, over its plan's level": "分区自己的剖切面,位于其平面图标高之上",
+  "Range back to the default": "范围恢复为默认",
+  "Print plan regions": "打印平面分区",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "此平面图的分区轮廓(视图 → 平面分区)打印在其图纸、PDF 和 DXF 上;关闭时,仅在屏幕上显示",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "平面分区绘制在平面图上(楼层平面图或镜像天花平面图)。",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "总平面图从上方查看整个模型:它没有可供分区更改的视图范围。",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "该点周围没有封闭图形:请在封闭多段线、矩形或圆内单击。",
+  "There is no room there: click inside a room.": "那里没有房间:请在房间内单击。",
+  "Those rooms have no outline to take.": "这些房间没有可取的轮廓。",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "不是封闭图形:请将分区轮廓绘制为封闭多段线、矩形或圆。",
+  "A plan region needs a name.": "平面分区需要名称。",
+  "Not a plan region.": "不是平面分区。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -14182,4 +14211,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Interface text size: (\d+) %$/, (m) => `界面文字大小：${m[1]} %`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} / ${m[2]} 已约束`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `平面分区不得重叠:此分区与„${m[1]}”重叠。同一位置的两个详细程度应由详图索引处理。`],
+  [/^Plan region (\d+)$/, (m) => `平面分区 ${m[1]}`],
 ];

@@ -191,4 +191,70 @@ public class PlanRegionTests
         Region(f, "plan:" + f.Storey, Rect(0, -1, 2, 1), cut: 2.0);
         Assert.Single(PlanRegions.Of(f.Model, "plan:" + f.Storey));
     }
+
+    // R2: the tools' engine side.
+
+    static string Draw(Fixture f, string view, JsonObject shape) =>
+        (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = view, ["shapes"] = new JsonArray(shape) })!["ids"]![0]!;
+
+    [Fact]
+    public void A_region_from_a_drafted_shape_takes_its_outline_its_arcs_kept_and_the_shape_stays_or_goes()
+    {
+        var f = F();
+        var plan = Plan(f);
+        var rect = Draw(f, plan, new JsonObject { ["type"] = "polyline", ["pts"] = Rect(0, 0, 4, 3), ["closed"] = true });
+        var id = (string)f.Run("drafting.planRegionFromShape", new JsonObject { ["viewId"] = plan, ["at"] = new JsonArray(1, 1), ["cutHeight"] = 2.0 })!["id"]!;
+        Assert.Equal(12, ArcOutline.AreaOf(f.Model.Get(id)!), 6);
+        Assert.Equal(2.0, f.Model.Get(id)!.Num("cutHeight"), 9);
+        Assert.NotNull(f.Model.Get(rect));
+        // A circle, removed in the same step: its region round, its area the circle's.
+        var circle = Draw(f, plan, new JsonObject { ["type"] = "circle", ["c"] = new JsonArray(10, 10), ["r"] = 2 });
+        var round = (string)f.Run("drafting.planRegionFromShape", new JsonObject { ["id"] = circle, ["remove"] = true })!["id"]!;
+        Assert.Null(f.Model.Get(circle));
+        Assert.Equal(Math.PI * 4, ArcOutline.AreaOf(f.Model.Get(round)!), 4);
+        f.Session.Undo();
+        Assert.NotNull(f.Model.Get(circle));
+        Assert.Null(f.Model.Get(round));
+        // A polyline with an arc side (a half circle bulging out of the bottom side of a 2 × 2 square).
+        var arched = Draw(f, plan, new JsonObject
+        {
+            ["type"] = "polyline", ["pts"] = Rect(20, 0, 22, 2), ["closed"] = true, ["bulges"] = new JsonArray(1, 0, 0, 0),
+        });
+        var arc = (string)f.Run("drafting.planRegionFromShape", new JsonObject { ["id"] = arched })!["id"]!;
+        Assert.Equal(4 + Math.PI / 2, ArcOutline.AreaOf(f.Model.Get(arc)!), 4);
+        // Over another region: refused, the shape left.
+        Assert.Throws<CommandException>(() => f.Run("drafting.planRegionFromShape", new JsonObject { ["id"] = rect, ["remove"] = true }));
+        Assert.NotNull(f.Model.Get(rect));
+    }
+
+    [Fact]
+    public void A_region_from_a_room_reaches_the_walls_outer_faces_by_default_or_their_centres_or_the_rooms_inside()
+    {
+        var f = F();
+        // A 4 × 4 m room inside walls on axes at 0 and 4, joined at the corners.
+        f.Wall(0, 0, 4, 0); f.Wall(4, 0, 4, 4); f.Wall(4, 4, 0, 4); f.Wall(0, 4, 0, 0);
+        var t = f.Bounds(f.Model.OfClass(IfcClass.Wall).First().Id) is var b ? Math.Min(b.Max.X - b.Min.X, b.Max.Y - b.Min.Y) : 0;
+        Assert.True(t > 0.05);
+        f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2, ["y"] = 2 });
+        double AreaFor(string face)
+        {
+            var plan = Plan(f);
+            var ids = f.Run("architecture.planRegionFromRooms", new JsonObject { ["viewId"] = plan, ["at"] = new JsonArray(new JsonArray(2, 2)), ["face"] = face, ["cutHeight"] = 2.0 })!["ids"]!.AsArray();
+            return ArcOutline.AreaOf(f.Model.Get((string)ids.Single()!)!);
+        }
+        // The walls' outer faces: the box round all of them; their centres halfway between it and the room's inside.
+        var boxes = f.Model.OfClass(IfcClass.Wall).Select(w => f.Bounds(w.Id)).ToList();
+        var outer = (boxes.Max(x => x.Max.X) - boxes.Min(x => x.Min.X)) * (boxes.Max(x => x.Max.Y) - boxes.Min(x => x.Min.Y));
+        var inside = AreaFor("inside");
+        Assert.Equal(outer, AreaFor("outside"), 3);
+        Assert.Equal((Math.Sqrt(inside) + Math.Sqrt(outer)) / 2, Math.Sqrt(AreaFor("centre")), 3);
+        Assert.True(inside < outer - 4 * t);
+        // The walls round it are cut at the region's height: its whole outline covers them.
+        var plan2 = Plan(f);
+        f.Run("architecture.planRegionFromRooms", new JsonObject { ["viewId"] = plan2, ["at"] = new JsonArray(new JsonArray(2, 2)) });
+        var region = PlanRegions.Of(f.Model, plan2).Single();
+        Assert.All(f.Model.OfClass(IfcClass.Wall), w => Assert.Contains(Drawing(f, plan2).Cuts, c => c.Element == w.Id));
+        Assert.Equal(outer, ArcOutline.AreaOf(region), 3);
+        Assert.Throws<CommandException>(() => f.Run("architecture.planRegionFromRooms", new JsonObject { ["viewId"] = plan2, ["at"] = new JsonArray(new JsonArray(20, 20)) }));
+    }
 }

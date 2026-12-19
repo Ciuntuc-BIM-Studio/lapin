@@ -19655,6 +19655,35 @@ export const TH: Record<string, string> = {
   "Line drawn (section, elevation)": "เส้นที่วาด (รูปตัด, รูปด้าน)",
   "Steepest piece made a beam (°)": "ช่วงที่ชันที่สุดที่จะเป็นคาน (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "คานหนึ่งตัวบนแต่ละช่วงตรงหรือส่วนโค้ง ในรูปตัดหรือรูปด้าน จะลาดเอียงระหว่างปลายทั้งสองของช่วง.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "ขอบเขตแปลน",
+  "Plan regions": "ขอบเขตแปลน",
+  "Plan region from shape": "ขอบเขตแปลนจากรูปร่าง",
+  "Plan region from room": "ขอบเขตแปลนจากห้อง",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "ส่วนหนึ่งของแปลนนี้ที่วาดด้วยช่วงมุมมองของตัวเอง (ชั้นลอย ระดับคร่อมชั้น ส่วนที่จมลงในที่ดินลาดเอียง)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "ส่วนหนึ่งของแปลนนี้ที่วาดด้วยช่วงมุมมองของตัวเอง (ชั้นลอย ระดับคร่อมชั้น ส่วนที่จมลงในที่ดินลาดเอียง): เส้นขอบของรูปร่างปิดที่วาดบนแปลน",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "ส่วนหนึ่งของแปลนนี้ที่วาดด้วยช่วงมุมมองของตัวเอง (ชั้นลอย ระดับคร่อมชั้น ส่วนที่จมลงในที่ดินลาดเอียง): เส้นขอบของห้อง ไปจนถึงผนังโดยรอบ",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "ขอบเขตแปลนวาดบนแปลน: เปิดแปลนพื้นหรือแปลนฝ้าเพดานสะท้อน.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "รูปร่างที่วาดจะถูกลบเมื่อขอบเขตรับเส้นขอบของมันไปแล้ว (ในขั้นตอนเดียวกัน)",
+  "Remove the shape": "นำรูปร่างออก",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "ขอบเขตแผ่ไปจากห้องไกลแค่ไหน: ผนังโดยรอบวาดที่ความสูงของขอบเขตด้วย หรือเฉพาะห้อง",
+  "to the walls' outer faces": "ถึงผิวด้านนอกของผนัง",
+  "to the walls' centres": "ถึงเส้นกึ่งกลางของผนัง",
+  "the room's inside": "ด้านในของห้อง",
+  "Drag: move the region": "ลาก: ย้ายขอบเขต",
+  "The region's own cut plane, over its plan's level": "ระนาบตัดของขอบเขตเอง เหนือระดับของแปลนมัน",
+  "Range back to the default": "คืนช่วงเป็นค่าเริ่มต้น",
+  "Print plan regions": "พิมพ์ขอบเขตแปลน",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "เส้นขอบของขอบเขตในแปลนนี้ (มุมมอง → ขอบเขตแปลน) พิมพ์บนแผ่นแบบ, PDF และ DXF; ปิดไว้จะแสดงบนหน้าจอเท่านั้น",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "ขอบเขตแปลนวาดบนแปลน (แปลนพื้นหรือแปลนฝ้าเพดานสะท้อน).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "ผังบริเวณมองเห็นแบบจำลองทั้งหมดจากด้านบน: ไม่มีช่วงมุมมองให้ขอบเขตเปลี่ยน.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "ไม่มีรูปร่างปิดรอบจุดนั้น: คลิกภายในโพลีไลน์ปิด สี่เหลี่ยมผืนผ้า หรือวงกลม.",
+  "There is no room there: click inside a room.": "ไม่มีห้องตรงนั้น: คลิกภายในห้อง.",
+  "Those rooms have no outline to take.": "ห้องเหล่านั้นไม่มีเส้นขอบให้รับ.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "ไม่ใช่รูปร่างปิด: วาดเส้นขอบของขอบเขตเป็นโพลีไลน์ปิด สี่เหลี่ยมผืนผ้า หรือวงกลม.",
+  "A plan region needs a name.": "ขอบเขตแปลนต้องมีชื่อ.",
+  "Not a plan region.": "ไม่ใช่ขอบเขตแปลน.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -20366,4 +20395,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Interface text size: (\d+) %$/, (m) => `ขนาดข้อความของอินเทอร์เฟซ: ${m[1]} %`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} จาก ${m[2]} ยึดไว้`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `ขอบเขตแปลนห้ามซ้อนทับกัน: อันนี้ซ้อนทับ „${m[1]}” ระดับรายละเอียดสองระดับในที่เดียวกันเป็นหน้าที่ของเส้นบอกรายละเอียด`],
+  [/^Plan region (\d+)$/, (m) => `ขอบเขตแปลน ${m[1]}`],
 ];

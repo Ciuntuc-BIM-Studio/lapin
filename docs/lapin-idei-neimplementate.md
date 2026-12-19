@@ -128,7 +128,7 @@
 
 ## 4. Desenare 2D (Drafting), Adnotări, Cote, Text & Planșe
 
-- **Plan Regions (R1–R5)** — doar propunerea (DP 1661, `plan-plan-regions.md`); nu există `addPlanRegion`. `[Forum #414, #253]` `[Amânate #38]`
+- **Plan Regions (R3–R5)** — R1 (motorul) și R2 (uneltele) gata pe `feat/b2-regions` (decizia 4000, `plan-plan-regions.md`); rămân R3 (cote, etichete, ștampile de încăpere și editarea prin desenul comun, verificate), R4 (ieșiri, șabloane de vedere), R5 (regiunea care urmează încăperea). `[Forum #414, #253]` `[Amânate #38]`
 - **Trace & Reference** — construit (16.12): comutator Trace (Alt+T), `view.setUnderlay` cu `viewId` pentru planuri, References B1–B2. **Rămân** referințe pentru secțiuni, elevații și detalii, bara contextuală (etapa 5), B3 și B4. `[Forum #436, #270]` `[Amânate #52]` `[plan-trace-reference.md]`
 - **Elevații pe direcție liberă** — trasate ca o secțiune, în orice unghi. Negăsit. `[App #319]`
 - **Crop poligonal pentru vederi**, cu tip de linie propriu — există crop poligonal pe viewport de planșă și pe detail callout. **Neconfirmat:** crop poligonal al unei vederi de plan sau secțiune cu tip de linie. `[Forum #402]`

@@ -86,6 +86,7 @@ import { THERMAL_CLASSES } from './thermal';
 import { cropGrips } from './ViewCrop';
 import { InsetSection, insetGrips, insetTool } from './insets';
 import { CalloutSection, calloutCircleTool, calloutGrips, calloutPolygonTool, calloutTool } from './callouts';
+import { PlanRegionSection, isPlanRegion, planRegionFromRoomTool, planRegionFromShapeTool, planRegionGrips, planRegionTool } from './planRegions';
 import { NEW_DRAFTING_VIEW_HINT, newDraftingView } from '../../shell/draftingViews';
 import { Storeys3DLooks } from './Storeys3D';
 import { setStoreys3d, showAllStoreys3d } from '../../viewport/storeys3dActions';
@@ -465,6 +466,8 @@ const core: LapinModule = {
         insetTool,
         // A detail of an area of the view, at a larger scale (forum topic 107): a view of its own, marked here with its number and sheet.
         splitTool('view.calloutTools', [calloutTool, calloutCircleTool, calloutPolygonTool]),
+        // A part of a plan with a view range of its own (forum topics 414 and 253, decision 1661): drawn, from a drafted shape, from a room.
+        splitTool('view.planRegionTools', [planRegionTool, planRegionFromShapeTool, planRegionFromRoomTool]),
         // A drawing space of its own, apart from every level, for details drawn by hand (forum topic 548, decision 3874).
         { id: 'view.drafting', label: 'Drafting view', icon: PencilRuler, tooltip: NEW_DRAFTING_VIEW_HINT, run: () => void newDraftingView(frontDiscipline()) },
       ] },
@@ -592,7 +595,7 @@ const core: LapinModule = {
   }],
   // An opening void's label is held by its opening (a roof window's by its roof) where a view draws the voids (decision 292).
   grips: {
-    LapinView: (n, v) => [...sectionGrips(n, v), ...sectionFarGrips(n), ...elevationFarGrips(n, v), ...cropGrips(n)], LapinInset: insetGrips, LapinCallout: (n, v) => calloutGrips(n, v), IfcOpeningElement: voidLabelGrips,
+    LapinView: (n, v) => [...sectionGrips(n, v), ...sectionFarGrips(n), ...elevationFarGrips(n, v), ...cropGrips(n)], LapinInset: insetGrips, LapinCallout: (n, v) => calloutGrips(n, v), IfcOpeningElement: voidLabelGrips, IfcAnnotation: planRegionGrips,
     // Where an element's hatch starts, dragged in a plan, an elevation or a section (stage 3 of the material graphics).
     ...Object.fromEntries([...HATCH_ORIGIN_TYPES].filter((c) => c !== 'IfcRoof').map((c) => [c, (n: NodeDto, v?: GripView) => hatchOriginGrips(n, v)])),
     IfcRoof: (n, v) => [...voidLabelGrips(n, v), ...hatchOriginGrips(n, v)],
@@ -629,6 +632,7 @@ const core: LapinModule = {
     { id: 'viewSettings', label: 'View settings', classes: ['LapinView'], component: ViewSettingsSection, fieldKeys: viewFields },
     { id: 'inset', label: 'Inset view', classes: ['LapinInset'], component: InsetSection, replacesFields: () => true },
     { id: 'callout', label: 'Detail callout', classes: ['LapinCallout'], component: CalloutSection, replacesFields: () => true },
+    { id: 'planRegion', label: 'Plan region', classes: ['IfcAnnotation'], shows: isPlanRegion, component: PlanRegionSection, replacesFields: () => true },
     // The symbol a section, an elevation, a grid axis, a level, a callout or a view is marked with (docs/plan-user-extensibility.md §3.3).
     { id: 'markerSymbol', label: 'Marker symbol', classes: ['LapinView', 'IfcGrid', 'IfcBuildingStorey', 'LapinInset', 'LapinCallout', 'IfcAnnotation'], shows: (n) => slotsFor(n).length > 0, component: MarkerSymbolSection },
   ],

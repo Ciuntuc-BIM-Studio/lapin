@@ -13532,6 +13532,35 @@ export const LO: Record<string, string> = {
   "Line drawn (section, elevation)": "ເສັ້ນທີ່ແຕ້ມ (ຮູບຕັດ, ຮູບດ້ານ)",
   "Steepest piece made a beam (°)": "ສ່ວນທີ່ຊັນທີ່ສຸດທີ່ກາຍເປັນຄານ (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "ຄານໜຶ່ງອັນໃນແຕ່ລະສ່ວນຊື່ ຫຼື ເສັ້ນໂຄ້ງ; ໃນຮູບຕັດ ຫຼື ຮູບດ້ານ, ອຽງລະຫວ່າງສອງປາຍຂອງສ່ວນນັ້ນ.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "ເຂດແຜນຜັງ",
+  "Plan regions": "ເຂດແຜນຜັງ",
+  "Plan region from shape": "ເຂດແຜນຜັງຈາກຮູບ",
+  "Plan region from room": "ເຂດແຜນຜັງຈາກຫ້ອງ",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "ສ່ວນໜຶ່ງຂອງແຜນຜັງນີ້ທີ່ແຕ້ມດ້ວຍໄລຍະມຸມມອງຂອງມັນເອງ (ຊັ້ນລອຍ, ລະດັບແຍກ, ສ່ວນທີ່ຈົມລົງໃນພື້ນທີ່ລາດຊັນ)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "ສ່ວນໜຶ່ງຂອງແຜນຜັງນີ້ທີ່ແຕ້ມດ້ວຍໄລຍະມຸມມອງຂອງມັນເອງ (ຊັ້ນລອຍ, ລະດັບແຍກ, ສ່ວນທີ່ຈົມລົງໃນພື້ນທີ່ລາດຊັນ): ເສັ້ນຂອບຂອງຮູບປິດທີ່ແຕ້ມໃນແຜນຜັງ",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "ສ່ວນໜຶ່ງຂອງແຜນຜັງນີ້ທີ່ແຕ້ມດ້ວຍໄລຍະມຸມມອງຂອງມັນເອງ (ຊັ້ນລອຍ, ລະດັບແຍກ, ສ່ວນທີ່ຈົມລົງໃນພື້ນທີ່ລາດຊັນ): ເສັ້ນຂອບຂອງຫ້ອງ, ຮອດຝາອ້ອມຂ້າງ",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "ເຂດແຜນຜັງແຕ້ມໃນແຜນຜັງ: ເປີດແຜນຜັງຊັ້ນ ຫຼື ແຜນຜັງເພດານສະທ້ອນ.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "ຮູບທີ່ແຕ້ມຈະຖືກລຶບເມື່ອເຂດໄດ້ເອົາເສັ້ນຂອບຂອງມັນແລ້ວ (ໃນຂັ້ນຕອນດຽວກັນ)",
+  "Remove the shape": "ເອົາຮູບອອກ",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "ເຂດໄປໄກຈາກຫ້ອງເທົ່າໃດ: ຝາອ້ອມຂ້າງແຕ້ມທີ່ຄວາມສູງຂອງເຂດນຳ, ຫຼື ສະເພາະຫ້ອງ",
+  "to the walls' outer faces": "ຮອດໜ້າດ້ານນອກຂອງຝາ",
+  "to the walls' centres": "ຮອດເສັ້ນແກນກາງຂອງຝາ",
+  "the room's inside": "ດ້ານໃນຂອງຫ້ອງ",
+  "Drag: move the region": "ລາກ: ຍ້າຍເຂດ",
+  "The region's own cut plane, over its plan's level": "ລະດັບຕັດຂອງເຂດເອງ, ເໜືອລະດັບຂອງແຜນຜັງມັນ",
+  "Range back to the default": "ໄລຍະກັບຄືນເປັນຄ່າເລີ່ມຕົ້ນ",
+  "Print plan regions": "ພິມເຂດແຜນຜັງ",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "ເສັ້ນຂອບຂອງເຂດໃນແຜນຜັງນີ້ (ມຸມມອງ → ເຂດແຜນຜັງ) ພິມໃນແຜ່ນແບບ, PDF ແລະ DXF; ປິດໄວ້, ຈະສະແດງຢູ່ໜ້າຈໍເທົ່ານັ້ນ",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "ເຂດແຜນຜັງແຕ້ມໃນແຜນຜັງ (ແຜນຜັງຊັ້ນ ຫຼື ແຜນຜັງເພດານສະທ້ອນ).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "ແຜນຜັງບໍລິເວນເຫັນທັງໂມເດວຈາກເທິງ: ມັນບໍ່ມີໄລຍະມຸມມອງໃຫ້ເຂດປ່ຽນ.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "ບໍ່ມີຮູບປິດອ້ອມຈຸດນັ້ນ: ກົດພາຍໃນເສັ້ນຫຼາຍຈຸດທີ່ປິດ, ຮູບສີ່ຫຼ່ຽມ ຫຼື ວົງມົນ.",
+  "There is no room there: click inside a room.": "ບໍ່ມີຫ້ອງຢູ່ບ່ອນນັ້ນ: ກົດພາຍໃນຫ້ອງ.",
+  "Those rooms have no outline to take.": "ຫ້ອງເຫຼົ່ານັ້ນບໍ່ມີເສັ້ນຂອບໃຫ້ເອົາ.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "ບໍ່ແມ່ນຮູບປິດ: ແຕ້ມເສັ້ນຂອບຂອງເຂດເປັນເສັ້ນຫຼາຍຈຸດທີ່ປິດ, ຮູບສີ່ຫຼ່ຽມ ຫຼື ວົງມົນ.",
+  "A plan region needs a name.": "ເຂດແຜນຜັງຕ້ອງມີຊື່.",
+  "Not a plan region.": "ບໍ່ແມ່ນເຂດແຜນຜັງ.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -14244,4 +14273,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Interface text size: (\d+) %$/, (m) => `ຂະໜາດຕົວອັກສອນຂອງສ່ວນຕິດຕໍ່: ${m[1]} %`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} ໃນ ${m[2]} ຖືກຍຶດ`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `ເຂດແຜນຜັງຕ້ອງບໍ່ຊ້ອນກັນ: ອັນນີ້ຊ້ອນກັບ „${m[1]}”. ລະດັບລາຍລະອຽດສອງລະດັບໃນບ່ອນດຽວກັນແມ່ນວຽກຂອງການອ້າງອີງລາຍລະອຽດ.`],
+  [/^Plan region (\d+)$/, (m) => `ເຂດແຜນຜັງ ${m[1]}`],
 ];
