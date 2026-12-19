@@ -25,6 +25,7 @@ import { bindingText } from '../app/commands';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
+import { explodeOffered, savePartOffered } from '../modules/studio/savePartModel';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -224,6 +225,22 @@ export function explodeRoofItems(): MenuItem[] {
   }];
 }
 
+/**
+ * Save as part… (Rhino's Block; decision 3805, stage U7) for a selection holding Studio solids, closed drafts or elements, and
+ * Explode part for one holding placed parts: each when the product has Studio's tool.
+ */
+export function savePartItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  const items: MenuItem[] = [];
+  const tool = (id: string) => allTools().find((t) => t.id === id);
+  const save = tool('studio.savePart');
+  if (save?.run && savePartOffered(selected, nodes)) items.push({ label: 'Save as part…', onSelect: () => save.run!() });
+  const explode = tool('studio.explodePart');
+  if (explode?.run && explodeOffered(selected, nodes)) items.push({ label: 'Explode part', onSelect: () => explode.run!() });
+  return items;
+}
+
 export function selectionItems(): MenuItem[] {
   const { selected } = useUi.getState();
   const storeys: MenuItem[] = copyable(selected, useSession.getState().nodes).length ? [
@@ -231,7 +248,7 @@ export function selectionItems(): MenuItem[] {
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
   const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
 }
 
 /**
