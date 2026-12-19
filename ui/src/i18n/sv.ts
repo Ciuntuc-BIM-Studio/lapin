@@ -19530,6 +19530,25 @@ export const SV: Record<string, string> = {
   "menu|Paste": "Klistra in",
   "Use the macOS menu bar for the menus": "Använd macOS menyrad för menyerna",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menyerna (Arkiv, Redigera, Visa…) finns i menyraden högst upp på skärmen och inte i fönstret, så arbetsytan får mer plats. Stäng av för att ha dem i fönstret, som i Windows och Linux.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Quad-redigerare…",
+  "Quad editor": "Quad-redigerare",
+  "All classes": "Alla klasser",
+  "Level 1": "Nivå 1",
+  "Level 2": "Nivå 2",
+  "Level 3": "Nivå 3",
+  "Add a command…": "Lägg till ett kommando…",
+  "Add a command": "Lägg till ett kommando",
+  "Reset this class": "Återställ den här klassen",
+  "Imported.": "Importerat.",
+  "That file is not a Quad settings file.": "Filen är inte en Quad-inställningsfil.",
+  "More…": "Mer…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad öppnas litet och blir bredare medan pekaren stannar eller hovrar över den",
+  "The Quad puts the commands I choose most first": "Quad lägger de kommandon jag väljer oftast först",
+  "Forget what the Quad learned": "Glöm vad Quad har lärt sig",
+  "The counts stay on this computer, per class of element.": "Räknarna stannar på den här datorn, per elementklass.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Vilka kommandon varje del av Quad visar för varje elementklass. Nivå 1 öppnas vid pekaren; nivå 2 och 3 kommer medan pekaren stannar eller hovrar (när Quad öppnas i nivåer). Dold tar bort ett kommando. Bara dina ändringar sparas; Återställ går tillbaka till det Quad visade förut.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Öppna Quad en gång på ett element i den här klassen för att lista dess kommandon här.",
 };
 
 /** Phrases with a number or a name in them. */

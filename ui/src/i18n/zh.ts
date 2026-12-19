@@ -13346,6 +13346,25 @@ export const ZH: Record<string, string> = {
   "menu|Paste": "粘贴",
   "Use the macOS menu bar for the menus": "使用 macOS 菜单栏显示菜单",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "菜单（文件、编辑、视图…）位于屏幕顶部的菜单栏中，而不在窗口内，这样工作区有更多空间。关闭后，菜单会像 Windows 和 Linux 那样显示在窗口内。",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Quad 编辑器…",
+  "Quad editor": "Quad 编辑器",
+  "All classes": "所有类别",
+  "Level 1": "级别 1",
+  "Level 2": "级别 2",
+  "Level 3": "级别 3",
+  "Add a command…": "添加命令…",
+  "Add a command": "添加命令",
+  "Reset this class": "重置此类别",
+  "Imported.": "已导入。",
+  "That file is not a Quad settings file.": "该文件不是 Quad 设置文件。",
+  "More…": "更多…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad 先小小地打开，指针停留或悬停时逐级展开",
+  "The Quad puts the commands I choose most first": "Quad 把我最常选的命令放在最前",
+  "Forget what the Quad learned": "忘记 Quad 学到的内容",
+  "The counts stay on this computer, per class of element.": "计数保存在此电脑上，按元素类别分开。",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Quad 的每个部分为每个元素类别显示哪些命令。级别 1 在指针旁打开；指针停留或悬停时出现级别 2 和 3（Quad 按级别打开时）。隐藏会移除命令。只保存你的更改；重置会恢复 Quad 之前显示的内容。",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "在此类别的元素上打开一次 Quad，其命令就会列在这里。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

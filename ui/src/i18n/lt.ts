@@ -19498,6 +19498,25 @@ export const LT: Record<string, string> = {
   "menu|Paste": "Įklijuoti",
   "Use the macOS menu bar for the menus": "Meniu naudoti „macOS“ meniu juostą",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniu (Failas, Redaguoti, Rodinys…) yra ekrano viršuje esančioje meniu juostoje, o ne lange, todėl darbo sričiai lieka daugiau vietos. Išjunkite, kad jie būtų lange, kaip „Windows“ ir „Linux“.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Quad redaktorius…",
+  "Quad editor": "Quad redaktorius",
+  "All classes": "Visos klasės",
+  "Level 1": "1 lygis",
+  "Level 2": "2 lygis",
+  "Level 3": "3 lygis",
+  "Add a command…": "Pridėti komandą…",
+  "Add a command": "Pridėti komandą",
+  "Reset this class": "Atstatyti šią klasę",
+  "Imported.": "Importuota.",
+  "That file is not a Quad settings file.": "Šis failas nėra Quad nustatymų failas.",
+  "More…": "Daugiau…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad atsidaro mažas ir plečiasi, kol žymeklis lieka arba užvedamas ant jo",
+  "The Quad puts the commands I choose most first": "Quad pirmiausia rodo komandas, kurias renkuosi dažniausiai",
+  "Forget what the Quad learned": "Pamiršti, ką Quad išmoko",
+  "The counts stay on this computer, per class of element.": "Skaitikliai lieka šiame kompiuteryje, pagal elemento klasę.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Kokias komandas kiekviena Quad dalis rodo kiekvienai elemento klasei. 1 lygis atsidaro prie žymeklio; 2 ir 3 lygiai atsiranda, kol žymeklis lieka arba užvedamas (kai Quad atsidaro lygiais). Paslėpta pašalina komandą. Išsaugomi tik jūsų pakeitimai; Atstatyti grąžina tai, ką Quad rodė anksčiau.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Vieną kartą atidarykite Quad ant šios klasės elemento, kad jo komandos atsirastų čia.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -19530,6 +19530,25 @@ export const TH: Record<string, string> = {
   "menu|Paste": "วาง",
   "Use the macOS menu bar for the menus": "ใช้แถบเมนูของ macOS สำหรับเมนู",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "เมนู (ไฟล์ แก้ไข มุมมอง…) อยู่ในแถบเมนูด้านบนของหน้าจอ ไม่ใช่ในหน้าต่าง ทำให้พื้นที่ทำงานกว้างขึ้น ปิดตัวเลือกนี้เพื่อให้เมนูอยู่ในหน้าต่าง เหมือนบน Windows และ Linux.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "ตัวแก้ไข Quad…",
+  "Quad editor": "ตัวแก้ไข Quad",
+  "All classes": "ทุกคลาส",
+  "Level 1": "ระดับ 1",
+  "Level 2": "ระดับ 2",
+  "Level 3": "ระดับ 3",
+  "Add a command…": "เพิ่มคำสั่ง…",
+  "Add a command": "เพิ่มคำสั่ง",
+  "Reset this class": "รีเซ็ตคลาสนี้",
+  "Imported.": "นำเข้าแล้ว.",
+  "That file is not a Quad settings file.": "ไฟล์นี้ไม่ใช่ไฟล์การตั้งค่า Quad.",
+  "More…": "เพิ่มเติม…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad เปิดขึ้นเล็ก ๆ แล้วขยายขณะที่ตัวชี้หยุดอยู่หรือวางทับ",
+  "The Quad puts the commands I choose most first": "Quad วางคำสั่งที่ฉันเลือกบ่อยที่สุดไว้ก่อน",
+  "Forget what the Quad learned": "ลืมสิ่งที่ Quad เรียนรู้",
+  "The counts stay on this computer, per class of element.": "ตัวนับอยู่ในคอมพิวเตอร์เครื่องนี้ แยกตามคลาสของชิ้นส่วน.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "คำสั่งที่แต่ละส่วนของ Quad แสดงสำหรับแต่ละคลาสของชิ้นส่วน ระดับ 1 เปิดใกล้ตัวชี้ ระดับ 2 และ 3 มาเมื่อตัวชี้หยุดอยู่หรือวางทับ (เมื่อ Quad เปิดเป็นระดับ) ซ่อนคือเอาคำสั่งออก เก็บเฉพาะการเปลี่ยนแปลงของคุณ รีเซ็ตกลับไปเป็นที่ Quad เคยแสดง.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "เปิด Quad หนึ่งครั้งบนชิ้นส่วนของคลาสนี้ เพื่อให้คำสั่งของมันแสดงที่นี่.",
 };
 
 /** Phrases with a number or a name in them. */

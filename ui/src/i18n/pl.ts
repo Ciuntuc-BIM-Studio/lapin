@@ -13353,6 +13353,25 @@ export const PL: Record<string, string> = {
   "menu|Paste": "Wklej",
   "Use the macOS menu bar for the menus": "Używaj paska menu macOS dla menu",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menu (Plik, Edycja, Widok…) znajdują się na pasku menu u góry ekranu, a nie w oknie, dzięki czemu obszar roboczy ma więcej miejsca. Wyłącz, aby były w oknie, jak w systemach Windows i Linux.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Edytor Quad…",
+  "Quad editor": "Edytor Quad",
+  "All classes": "Wszystkie klasy",
+  "Level 1": "Poziom 1",
+  "Level 2": "Poziom 2",
+  "Level 3": "Poziom 3",
+  "Add a command…": "Dodaj polecenie…",
+  "Add a command": "Dodaj polecenie",
+  "Reset this class": "Przywróć tę klasę",
+  "Imported.": "Zaimportowano.",
+  "That file is not a Quad settings file.": "Ten plik nie jest plikiem ustawień Quad.",
+  "More…": "Więcej…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad otwiera się mały i rozszerza, gdy wskaźnik zostaje lub go najeżdża",
+  "The Quad puts the commands I choose most first": "Quad stawia na początku polecenia, które wybieram najczęściej",
+  "Forget what the Quad learned": "Zapomnij, czego nauczył się Quad",
+  "The counts stay on this computer, per class of element.": "Liczniki zostają na tym komputerze, osobno dla klasy elementu.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Jakie polecenia pokazuje każda część Quad dla każdej klasy elementu. Poziom 1 otwiera się przy wskaźniku; poziomy 2 i 3 pojawiają się, gdy wskaźnik zostaje lub najeżdża panel (gdy Quad otwiera się poziomami). Ukryte usuwa polecenie. Zapisywane są tylko twoje zmiany; Przywróć wraca do tego, co Quad pokazywał wcześniej.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Otwórz Quad raz na elemencie tej klasy, aby jego polecenia pojawiły się tutaj.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

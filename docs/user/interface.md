@@ -478,6 +478,18 @@ Open it with <kbd>Shift</kbd> <kbd>F12</kbd> (changeable in **Keyboard shortcuts
 
 The right click is not changed: it opens the context menu as always. If you prefer the Quad there, tick **Preferences → Mouse and navigation → Quad → A right click on a selection opens the Quad** (off by default); the menu's entries then sit in the Quad's Edit part. With nothing selected the right click always opens the menu.
 
+### Levels, the Quad editor and learning
+
+![The Quad in its first level, then the Quad editor](shots/quad-editor.webp)
+
+By default the Quad shows everything at once, as above. Three settings in **Preferences → Mouse and navigation → Quad** change that, each off until you tick it:
+
+- **The Quad opens small and widens as the pointer stays or hovers.** It opens with the first level only: the element's properties and Move, Copy and Delete. If the pointer stays for about half a second, or you move over the panel, the second level comes (Rotate, Mirror, Scale, what a right click would also offer, and the Recent part); after about a second and a half, or a little longer of hovering, the third (the Selection part). **More…** at the bottom widens it by one level by hand. It never narrows again until it is closed.
+- **The Quad puts the commands I choose most first.** The Quad counts, for each class of element (walls, doors, windows…), how often you choose each command from it, and lists the most chosen first within each part. The counts stay on this computer. **Forget what the Quad learned** clears them.
+- **Quad editor…** opens the editor: pick a **Class** (or **All classes**) and give each command a **Level** (1, 2 or 3) or **Hidden**. **Add a command…** adds any command of the drawing vocabulary (Line, Trim, Offset…) to a class's Edit or Selection part at a level. A class lists the Quad's own commands and those its Quad has shown, so open the Quad once on an element of a class to see its other commands there. Only your changes are saved, on this computer; **Reset this class** and **Reset all** return to what the Quad showed before, and **Export…** and **Import…** move the settings as a file (`lapin-quad.json`) to another computer.
+
+Without the levels, hidden commands stay hidden and added commands appear in their part, so the editor works either way.
+
 ## Double-click to edit
 
 A double click on an element opens what it is edited in, in a plan, a section, an elevation or the 3D view alike:

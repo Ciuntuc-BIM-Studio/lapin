@@ -13353,6 +13353,25 @@ export const ES: Record<string, string> = {
   "menu|Paste": "Pegar",
   "Use the macOS menu bar for the menus": "Usar la barra de menús de macOS para los menús",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Los menús (Archivo, Edición, Vista…) están en la barra de menús de la parte superior de la pantalla y no en la ventana, lo que da más espacio al área de trabajo. Desactívalo para tenerlos en la ventana, como en Windows y Linux.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Editor del Quad…",
+  "Quad editor": "Editor del Quad",
+  "All classes": "Todas las clases",
+  "Level 1": "Nivel 1",
+  "Level 2": "Nivel 2",
+  "Level 3": "Nivel 3",
+  "Add a command…": "Añadir un comando…",
+  "Add a command": "Añadir un comando",
+  "Reset this class": "Restablecer esta clase",
+  "Imported.": "Importado.",
+  "That file is not a Quad settings file.": "Ese archivo no es un archivo de ajustes del Quad.",
+  "More…": "Más…",
+  "The Quad opens small and widens as the pointer stays or hovers": "El Quad se abre pequeño y se ensancha mientras el puntero se queda o pasa por encima",
+  "The Quad puts the commands I choose most first": "El Quad pone primero los comandos que más elijo",
+  "Forget what the Quad learned": "Olvidar lo que aprendió el Quad",
+  "The counts stay on this computer, per class of element.": "Los recuentos se quedan en este ordenador, por clase de elemento.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Qué comandos muestra cada parte del Quad para cada clase de elemento. El nivel 1 se abre junto al puntero; los niveles 2 y 3 llegan mientras el puntero se queda o pasa por encima (cuando el Quad se abre por niveles). Oculto quita un comando. Solo se guardan tus cambios; Restablecer vuelve a lo que el Quad mostraba antes.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Abre el Quad una vez en un elemento de esta clase para listar aquí los comandos que ofrece.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

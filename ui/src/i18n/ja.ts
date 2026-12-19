@@ -19863,6 +19863,25 @@ export const JA: Record<string, string> = {
   "menu|Paste": "貼り付け",
   "Use the macOS menu bar for the menus": "メニューに macOS のメニューバーを使う",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "メニュー（ファイル、編集、表示…）はウインドウ内ではなく画面上部のメニューバーに表示され、作業領域が広くなります。オフにすると、Windows や Linux のようにウインドウ内に表示されます。",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Quad エディター…",
+  "Quad editor": "Quad エディター",
+  "All classes": "すべてのクラス",
+  "Level 1": "レベル 1",
+  "Level 2": "レベル 2",
+  "Level 3": "レベル 3",
+  "Add a command…": "コマンドを追加…",
+  "Add a command": "コマンドを追加",
+  "Reset this class": "このクラスをリセット",
+  "Imported.": "インポートしました。",
+  "That file is not a Quad settings file.": "このファイルは Quad の設定ファイルではありません。",
+  "More…": "さらに…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad は小さく開き、ポインターが留まるか重なる間に広がる",
+  "The Quad puts the commands I choose most first": "Quad はよく選ぶコマンドを先頭にする",
+  "Forget what the Quad learned": "Quad が学習した内容を消去",
+  "The counts stay on this computer, per class of element.": "回数はこのコンピューターに、要素のクラスごとに保存されます。",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Quad の各部分が要素のクラスごとに表示するコマンド。レベル 1 はポインターの近くで開き、レベル 2 と 3 はポインターが留まるか重なる間に現れます（Quad をレベルで開く場合）。非表示はコマンドを外します。保存されるのは変更だけで、リセットは以前の Quad の表示に戻します。",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "このクラスの要素で Quad を一度開くと、そのコマンドがここに並びます。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

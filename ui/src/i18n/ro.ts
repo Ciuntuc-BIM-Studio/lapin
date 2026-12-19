@@ -13307,6 +13307,25 @@ export const RO: Record<string, string> = {
   "menu|Paste": "Lipește",
   "Use the macOS menu bar for the menus": "Folosește bara de meniuri macOS pentru meniuri",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniurile (Fișier, Editare, Vizualizare…) sunt în bara de meniuri din partea de sus a ecranului, nu în fereastră, ceea ce dă mai mult loc zonei de lucru. Oprește opțiunea ca să fie în fereastră, ca pe Windows și Linux.",
+  // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
+  "Quad editor…": "Editor Quad…",
+  "Quad editor": "Editor Quad",
+  "All classes": "Toate clasele",
+  "Level 1": "Nivelul 1",
+  "Level 2": "Nivelul 2",
+  "Level 3": "Nivelul 3",
+  "Add a command…": "Adaugă o comandă…",
+  "Add a command": "Adaugă o comandă",
+  "Reset this class": "Resetează această clasă",
+  "Imported.": "Importat.",
+  "That file is not a Quad settings file.": "Fișierul nu este un fișier de setări Quad.",
+  "More…": "Mai multe…",
+  "The Quad opens small and widens as the pointer stays or hovers": "Quad se deschide mic și se lărgește cât timp cursorul stă sau trece peste el",
+  "The Quad puts the commands I choose most first": "Quad pune primele comenzile pe care le aleg cel mai des",
+  "Forget what the Quad learned": "Uită ce a învățat Quad",
+  "The counts stay on this computer, per class of element.": "Numărătorile rămân pe acest calculator, pe clase de elemente.",
+  "Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.": "Ce comenzi arată fiecare parte din Quad, pentru fiecare clasă de elemente. Nivelul 1 e ce se deschide lângă cursor; nivelurile 2 și 3 vin cât timp cursorul stă sau trece peste panou (când Quad se deschide pe niveluri). Ascuns scoate o comandă. Se salvează doar schimbările tale; Resetează revine la ce arăta Quad înainte.",
+  "Open the Quad on an element of this class once to list the commands it offers here.": "Deschide Quad o dată pe un element din această clasă ca să apară aici comenzile pe care le oferă.",
 };
 
 /** Phrases with a number or a name in them. */

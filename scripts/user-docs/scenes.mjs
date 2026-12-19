@@ -14126,6 +14126,34 @@ export const scenes = [
       await t.page.keyboard.press('Escape');
       await t.wait(200);
       t.expect(await t.page.locator('[data-testid=quad]').count() === 0, 'Esc closes the Quad');
+      // Decision 3950: the Quad in levels (small first, wider as the pointer stays), the editor, and what the Quad learned.
+      await t.ui({ dialog: 'preferences' });
+      await t.page.waitForSelector('[data-testid=preferences]', { timeout: 10_000 });
+      await t.page.locator('[data-field=prefs-mouse]').click();
+      await t.page.locator('[data-field=prefs-quad-levels]').check();
+      await t.page.locator('[data-field=prefs-quad-learn]').check();
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: null });
+      await t.page.mouse.move(px + 6, py + 6, { steps: 2 });
+      await t.page.keyboard.press('Shift+F12');
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await t.page.locator('[data-testid=quad]').getAttribute('data-level') === '1', 'the Quad opens at its first level');
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Rotate', { exact: true }).count() === 0, 'the first level holds Move, Copy and Delete only');
+      await t.wait(1800);
+      t.expect(await t.page.locator('[data-testid=quad]').getAttribute('data-level') === '3', 'staying widens it to the third level');
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Rotate', { exact: true }).count() === 1, 'the second level adds Rotate');
+      await t.page.keyboard.press('Escape');
+      await t.ui({ dialog: 'quadEditor' });
+      await t.page.waitForSelector('[data-testid=quad-editor]', { timeout: 10_000 });
+      await t.page.locator('[data-field=quad-class]').selectOption('IfcWall');
+      await t.page.locator('[data-testid=quad-editor]').getByLabel('Scale', { exact: true }).selectOption('1');
+      await t.shot('quad-editor', { of: '[data-testid=quad-editor]', pad: 8 });
+      await t.ui({ dialog: null });
+      await t.page.mouse.move(px + 6, py + 6, { steps: 2 });
+      await t.page.keyboard.press('Shift+F12');
+      await t.page.waitForSelector('[data-testid=quad]', { timeout: 5_000 });
+      t.expect(await t.page.locator('[data-testid=quad]').getByText('Scale', { exact: true }).count() === 1, 'a command the editor put on level 1 is there at once');
+      await t.page.keyboard.press('Escape');
     },
   },
   {
