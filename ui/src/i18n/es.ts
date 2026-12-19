@@ -13397,13 +13397,6 @@ export const ES: Record<string, string> = {
   "Make driving (D)": "Hacer conductora (D)",
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Bajo la cubierta",
-  "Reference line": "Línea de referencia",
-  "Top": "Arriba",
-  "Centre": "Centro",
-  "Bottom": "Abajo",
-  "Start cut": "Corte inicial",
-  "End cut": "Corte final",
-  "square": "a escuadra",
   "Beam under a roof": "Viga bajo una cubierta",
   "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "La línea de la sección de la viga que dan sus alturas y clics: su cara superior, su centro o su cara inferior (una viga dibujada por su intradós en una sección).",
   "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Cada viga colocada va bajo la cubierta que tiene encima: sus dos caras superiores en la cara inferior de la cubierta en sus extremos, menos el desfase. Una vez, al colocarla: después no sigue a la cubierta.",

@@ -13351,13 +13351,6 @@ export const RO: Record<string, string> = {
   "Make driving (D)": "Fă conducătoare (D)",
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Sub acoperiș",
-  "Reference line": "Linie de referință",
-  "Top": "Sus",
-  "Centre": "Centru",
-  "Bottom": "Jos",
-  "Start cut": "Tăietura la început",
-  "End cut": "Tăietura la capăt",
-  "square": "în echer",
   "Beam under a roof": "Grindă sub acoperiș",
   "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Linia secțiunii grinzii pe care o dau înălțimile și clicurile ei: partea de sus, mijlocul sau partea de jos (o grindă desenată după intradosul ei într-o secțiune).",
   "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Fiecare grindă pusă trece sub acoperișul de deasupra ei: ambele părți de sus pe fața de dedesubt a acoperișului la capete, minus decalajul. O dată, la punere: după aceea nu urmează acoperișul.",

@@ -13392,13 +13392,6 @@ export const DA: Record<string, string> = {
   "Make driving (D)": "Gør styrende (D)",
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Under taget",
-  "Reference line": "Referencelinje",
-  "Top": "Top",
-  "Centre": "Midte",
-  "Bottom": "Bund",
-  "Start cut": "Startsnit",
-  "End cut": "Slutsnit",
-  "square": "vinkelret",
   "Beam under a roof": "Bjælke under et tag",
   "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Den linje i bjælkens tværsnit, som dens højder og klik angiver: toppen, midten eller bunden (en bjælke tegnet efter sin underside i et snit).",
   "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Hver bjælke, der placeres, lægges under taget over den: begge dens toppe på tagets underside ved enderne, minus forskydningen. Én gang, når den placeres: den følger ikke taget bagefter.",

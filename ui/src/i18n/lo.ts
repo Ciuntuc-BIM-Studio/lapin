@@ -13451,13 +13451,6 @@ export const LO: Record<string, string> = {
   "Make driving (D)": "ເຮັດໃຫ້ເປັນຕົວຂັບ (D)",
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "ຢູ່ລຸ່ມຫຼັງຄາ",
-  "Reference line": "ເສັ້ນອ້າງອີງ",
-  "Top": "ເທິງ",
-  "Centre": "ກາງ",
-  "Bottom": "ລຸ່ມ",
-  "Start cut": "ການຕັດຕົ້ນ",
-  "End cut": "ການຕັດທ້າຍ",
-  "square": "ຕັ້ງສາກກັບແກນ",
   "Beam under a roof": "ຄານຢູ່ລຸ່ມຫຼັງຄາ",
   "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "ເສັ້ນຂອງໜ້າຕັດຄານທີ່ຄວາມສູງ ແລະ ການຄລິກຂອງມັນບອກ: ດ້ານເທິງ, ກາງ ຫຼື ດ້ານລຸ່ມ (ຄານທີ່ແຕ້ມຕາມໜ້າລຸ່ມໃນຮູບຕັດ).",
   "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "ຄານແຕ່ລະອັນທີ່ວາງຈະໄປຢູ່ລຸ່ມຫຼັງຄາທີ່ຢູ່ເທິງມັນ: ດ້ານເທິງທັງສອງຢູ່ໜ້າລຸ່ມຂອງຫຼັງຄາທີ່ປາຍ, ລົບໄລຍະຫ່າງ. ເທື່ອດຽວ, ຕອນວາງ: ຫຼັງຈາກນັ້ນມັນບໍ່ຕາມຫຼັງຄາ.",

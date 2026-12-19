@@ -13355,13 +13355,6 @@ export const DE: Record<string, string> = {
   "Make driving (D)": "Treibend machen (D)",
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Unter dem Dach",
-  "Reference line": "Bezugslinie",
-  "Top": "Oben",
-  "Centre": "Mitte",
-  "Bottom": "Unten",
-  "Start cut": "Schnitt am Anfang",
-  "End cut": "Schnitt am Ende",
-  "square": "rechtwinklig",
   "Beam under a roof": "Träger unter einem Dach",
   "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Die Linie des Trägerquerschnitts, die seine Höhen und Klicks angeben: Oberkante, Mitte oder Unterkante (ein im Schnitt an seiner Unterseite gezeichneter Träger).",
   "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Jeder platzierte Träger kommt unter das Dach über ihm: beide Oberkanten an seinen Enden auf die Dachunterseite, abzüglich des Versatzes. Einmalig beim Platzieren: danach folgt er dem Dach nicht.",

@@ -13359,13 +13359,6 @@ export const FR: Record<string, string> = {
   "Make driving (D)": "Rendre pilotante (D)",
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "Sous la toiture",
-  "Reference line": "Ligne de référence",
-  "Top": "Haut",
-  "Centre": "Centre",
-  "Bottom": "Bas",
-  "Start cut": "Coupe de départ",
-  "End cut": "Coupe de fin",
-  "square": "d'équerre",
   "Beam under a roof": "Poutre sous une toiture",
   "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "La ligne de la section de la poutre que donnent ses hauteurs et ses clics : son dessus, son centre ou son dessous (une poutre dessinée par sa sous-face dans une coupe).",
   "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Chaque poutre placée va sous la toiture au-dessus d'elle : ses deux dessus sur la sous-face de la toiture à ses extrémités, moins le décalage. Une seule fois, au placement : elle ne suit pas la toiture ensuite.",

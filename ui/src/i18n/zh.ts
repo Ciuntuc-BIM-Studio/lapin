@@ -13390,13 +13390,6 @@ export const ZH: Record<string, string> = {
   "Make driving (D)": "设为驱动 (D)",
   // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
   "Under the roof": "屋顶下",
-  "Reference line": "参照线",
-  "Top": "顶部",
-  "Centre": "中心",
-  "Bottom": "底部",
-  "Start cut": "起点切口",
-  "End cut": "终点切口",
-  "square": "垂直于轴线",
   "Beam under a roof": "屋顶下的梁",
   "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "梁截面上由其高度和点击给出的线：顶面、中心或底面（在剖面中按梁底绘制的梁）。",
   "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "每根放置的梁都放到其上方屋顶之下：两端的顶面都贴到屋顶底面，再减去偏移。仅在放置时一次：之后不随屋顶变化。",

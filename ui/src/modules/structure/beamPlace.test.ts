@@ -60,7 +60,7 @@ describe('A beam\'s end height grips (slanted members S2)', () => {
     expect(b.at).toEqual({ x: 7, y: 4.5 });
     expect(a.view).toBe('sec');
     expect(a.constrain!({ x: 9, y: 3.4 }, false)).toEqual({ x: 1, y: 3.4 });
-    const s = a.step({ x: 1, y: 3.4 });
+    const s = a.step!({ x: 1, y: 3.4 });
     expect(s?.command).toBe('structure.setBeamEnds');
     expect((s?.args as { z1: number }).z1).toBeCloseTo(3.4, 9);
     expect(beamSectionGrips(beam, { frame: { ...frame, right: [0, 1, 0], dir: [1, 0, 0] }, view: 'x' })).toEqual([]);
