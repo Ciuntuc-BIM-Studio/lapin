@@ -19598,6 +19598,15 @@ export const EL: Record<string, string> = {
   "Line drawn (section, elevation)": "Σχεδιασμένη γραμμή (τομή, όψη)",
   "Steepest piece made a beam (°)": "Το πιο απότομο τμήμα που γίνεται δοκός (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Μια δοκός σε κάθε ευθύ τμήμα ή τόξο· σε τομή ή όψη, κεκλιμένη μεταξύ των δύο άκρων του τμήματος.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Κλίση προς",
+  "Base cut": "Κοπή στη βάση",
+  "Top cut": "Κοπή στην κορυφή",
+  "Towards": "Προς",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Πόσο γέρνει το υποστύλωμα από την κατακόρυφο, σε μοίρες (0 έως 60), από το σημείο της βάσης του: κενό για κατακόρυφο υποστύλωμα. Το ύψος του μένει κατακόρυφο, η διατομή του κάθετη στον άξονα.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Η διεύθυνση σε κάτοψη προς την οποία γέρνει το υποστύλωμα, σε μοίρες από τον άξονα x (0 ανατολή, 90 βορράς), όποια κι αν είναι η περιστροφή του.",
+  "Plumb pieces within (°, section, elevation)": "Κατακόρυφα τμήματα εντός (°, τομή, όψη)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Ένα υποστύλωμα όπου βρίσκεται κάθε κύκλος, περίγραμμα ή σημάδι· σε τομή ή όψη, κάθε απότομο τμήμα ένα υποστύλωμα που πατά στο κάτω άκρο του, γερμένο μαζί του.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

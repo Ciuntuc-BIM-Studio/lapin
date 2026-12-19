@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 const store = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k), clear: () => store.clear() };
-import { beamArgs, columnArgs, formatSlope, parseSlope, setBeamSlope, setBeamTopOffset, setBeamTopOffsetEnd, setColumnBaseOffset, slopeOfBeam, useBeamPrefs, useBeamSlope, useColumnPrefs } from './beamOptions';
+import { beamArgs, columnArgs, columnLeanArgs, formatSlope, parseLean, parseSlope, parseToward, setBeamSlope, setBeamTopOffset, setBeamTopOffsetEnd, setColumnBaseOffset, setColumnLean, setColumnLeanToward, slopeOfBeam, useBeamPrefs, useBeamSlope, useColumnLean, useColumnPrefs } from './beamOptions';
 
 describe('The Beam tool\'s top offset (report #185)', () => {
   beforeEach(() => { store.clear(); useBeamPrefs.setState({ topOffset: 0 }); });
@@ -78,5 +78,29 @@ describe('The Beam tool\'s End top and Slope (sloped beams, decision 3783)', () 
     expect(slopeOfBeam({ start: [0, 0], end: [6, 0], topOffset: 0, topOffsetEnd: 1.5 })).toBe(0.25);
     expect(slopeOfBeam({ start: [0, 0], end: [3, 4], topOffset: -0.2, topOffsetEnd: -1.2 })).toBeCloseTo(-0.2, 12);
     expect(slopeOfBeam({ start: [0, 0], end: [6, 0], topOffset: 0 })).toBe(0);
+  });
+});
+
+describe('The Column tool\'s lean (docs/plan-slanted-members.md S3)', () => {
+  beforeEach(() => { store.clear(); useColumnLean.setState({ lean: null, toward: 0 }); });
+  it('sends nothing for a plumb column and its lean with its direction once one is set, kept on this computer', () => {
+    expect(columnLeanArgs()).toEqual({});
+    setColumnLean(10);
+    setColumnLeanToward(90);
+    expect(columnLeanArgs()).toEqual({ lean: 10, leanToward: 90 });
+    expect(JSON.parse(localStorage.getItem('lapin.column.lean') ?? 'null')).toBe(10);
+    setColumnLean(null);
+    expect(columnLeanArgs()).toEqual({});
+  });
+  it('reads a lean of 0 to 60 degrees and any direction, kept from -180 to 180', () => {
+    expect(parseLean('10')).toBe(10);
+    expect(parseLean('7,5°')).toBe(7.5);
+    expect(parseLean('')).toBeNull();
+    expect(parseLean('0')).toBeNull();
+    expect(parseLean('61')).toBeUndefined();
+    expect(parseLean('-5')).toBeUndefined();
+    expect(parseToward('90°')).toBe(90);
+    expect(parseToward('270')).toBe(-90);
+    expect(parseToward('north')).toBeUndefined();
   });
 });

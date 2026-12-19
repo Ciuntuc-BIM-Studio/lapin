@@ -13432,6 +13432,15 @@ export const RO: Record<string, string> = {
   "Line drawn (section, elevation)": "Linia desenată (secțiune, fațadă)",
   "Steepest piece made a beam (°)": "Bucata cea mai abruptă făcută grindă (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "O grindă pe fiecare bucată dreaptă sau arc; într-o secțiune sau o fațadă, înclinată între cele două capete ale bucății.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Înclinat spre",
+  "Base cut": "Tăietura la bază",
+  "Top cut": "Tăietura la vârf",
+  "Towards": "Spre",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Cât de mult se înclină stâlpul față de verticală, în grade (0 până la 60), de la punctul bazei: gol pentru un stâlp vertical. Înălțimea lui rămâne verticală, secțiunea în echer cu axa.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Direcția în plan spre care se înclină stâlpul, în grade față de axa x (0 est, 90 nord), oricare i-ar fi rotirea.",
+  "Plumb pieces within (°, section, elevation)": "Bucăți verticale în limita a (°, secțiune, fațadă)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Un stâlp unde stă fiecare cerc, contur sau semn; într-o secțiune sau o fațadă, fiecare bucată abruptă un stâlp care stă pe capătul de jos, înclinat cu ea.",
 };
 
 /** Phrases with a number or a name in them. */

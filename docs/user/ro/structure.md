@@ -29,7 +29,7 @@ O grindă poate fi înclinată: dă-i capătului o față de sus a lui. Grinzile
 - **Stâlpi**: o grindă înclinată se oprește la fața unui stâlp pe care îl întâlnește la înălțimea ei de acolo, ca o grindă orizontală.
 - **Cantitățile** iau **lungimea reală** pe pantă: o grindă de 6 m în plan care urcă 1,5 m are 6,185 m, iar volumul ei e secțiunea înmulțită cu lungimea aceasta.
 - **IFC**: grinda e un IfcBeam cu axa în spațiu (o linie 3D prin cele două capete) și corpul profilului extrudat pe pantă și tăiat vertical la capete; fața de sus a capătului merge în setul `Lapin_Intent`, așa că Lapin o citește înapoi ca aceeași grindă înclinată.
-- Încă nu: o grindă **curbă** nu poate fi înclinată (rămâne orizontală la înălțimea începutului, iar Proprietățile spun de ce), iar variația de înălțime a unei grinzi metalice nu se construiește pe o grindă înclinată (capetele metalice și găurile da). Stâlpii înclinați și o grindă care urmează acoperișul când acesta se schimbă urmează.
+- Încă nu: o grindă **curbă** nu poate fi înclinată (rămâne orizontală la înălțimea începutului, iar Proprietățile spun de ce), iar variația de înălțime a unei grinzi metalice nu se construiește pe o grindă înclinată (capetele metalice și găurile da). O grindă care urmează acoperișul când acesta se schimbă urmează.
 
 ![Două grinzi înclinate care se întâlnesc la coamă între doi stâlpi](shots/structure-sloped-beam-3d.webp)
 
@@ -52,6 +52,28 @@ O grindă poate fi înclinată: dă-i capătului o față de sus a lui. Grinzile
 ![Linie de referință și Sub acoperiș în unealta Grindă](shots/structure-beam-tool-place.webp)
 
 ![Grinzi puse sub un acoperiș în 3D, una cu un capăt orizontal](shots/structure-beam-under-roof.webp)
+
+## Stâlpi înclinați
+
+Un stâlp se poate înclina: cei doi stâlpi ai unui cadru portal înclinați spre grinda înclinată de deasupra lor, un stâlp oblic sub o copertină.
+
+- **În bara uneltei Stâlp** (și în **Proprietățile uneltei**): **Înclinare** e cât se înclină stâlpul față de verticală, în grade (0 până la 60; gol pentru un stâlp vertical), iar **Spre** direcția în plan spre care se înclină, în grade față de axa x (0 est, 90 nord). Stâlpul se înclină din **punctul bazei**, punctul pe care dai clic: baza lui rămâne pe fundație.
+- **În Proprietăți** (selectează stâlpul: **Proprietăți → Model (3D) → Dimensiuni**): **Înclinare**, **Înclinat spre**, **Tăietura la bază** și **Tăietura la vârf**. Mai mulți stâlpi selectați se schimbă împreună. **Înclinat spre** e absolut: rotirea secțiunii cu **Rotire** nu îi mută înclinarea; rotirea sau oglindirea stâlpului în model îi rotește înclinarea odată cu el.
+- **Înălțimea lui rămâne verticală**: un stâlp de 3 m înclinat cu 10° merge tot de la nivelul lui la nivelul de deasupra; vârful lui stă la 3 · tg 10° = 0,529 m de punctul bazei, iar **lungimea lui reală** e 3 / cos 10° = 3,046 m.
+- **Secțiunea lui rămâne în echer cu axa**, rotită în jurul ei de rotirea lui, ca la un stâlp turnat înclinat.
+- **Capetele lui sunt orizontale** implicit (stă pe fundația izolată și sub placă); **Tăietura la bază** și **Tăietura la vârf** le pot face **în echer** cu axa. Un capăt **atașat** de o placă, un acoperiș sau o grindă îl urmează de-a lungul axei înclinate, ca la un stâlp vertical.
+- **Grinzile** se opresc la fața unui stâlp înclinat, la înălțimea lor, ca la un stâlp vertical.
+- **Dintr-un script sau de la un agent AI**: `structure.addColumn` primește `lean` și `leanToward`, sau punctul vârfului în plan `topX`, `topY` (calculate din înălțimea stâlpului), și `baseCut`, `topCut`.
+- **Convertește în…** pe o secțiune sau o fațadă (desenează liniile cu **Desen**, selectează-le, **Convertește în… → Stâlpi**): fiecare bucată dreaptă mai abruptă de 45° devine un stâlp care stă pe capătul de jos, înalt cât urcă bucata, înclinat spre capătul de sus; o bucată aflată la cel mult **Bucăți verticale în limita a** (1° implicit) de verticală rămâne verticală, iar o bucată mai culcată e lăsată cum e desenată (fă-o grindă).
+- **În plan** stâlpul e tăiat unde îl taie planul, iar simbolul lui arată o **săgeată de înclinare** de la punctul bazei spre vârf.
+- **Cantitățile** iau lungimea reală; volumul e secțiunea ori acea lungime. **IFC**: un IfcColumn a cărui axă merge în spațiu (o linie 3D de la bază la vârf) și al cărui corp e profilul extrudat de-a lungul axei și tăiat de planele capetelor; înclinarea lui merge în setul `Lapin_Intent`, așa că Lapin îl citește înapoi ca același stâlp înclinat.
+- Încă nu: un stâlp cu **capitel sau îngroșare de placă**, cu **straturi de finisaj** sau cu **capete metalice** rămâne vertical (înclinarea i se păstrează, iar Proprietățile spun de ce); analiza îi ia axa înclinată, iar armarea îi va urma axa într-o etapă următoare.
+
+![Un cadru portal: doi stâlpi înclinați pe fundații izolate și o grindă înclinată peste ei](shots/structure-portal-frame.webp)
+
+![Înclinarea, direcția și tăieturile capetelor unui stâlp înclinat în Proprietăți](shots/structure-leaning-column-properties.webp)
+
+![Înclinare și Spre în bara uneltei Stâlp](shots/structure-leaning-column-tool.webp)
 
 ## Ferme și cadre din linii
 

@@ -30,7 +30,10 @@ public sealed class StructureAnalytical : IAnalyticalElements
             var r = c.Num("rotation") * Math.PI / 180;
             // The section's depth (its outline's y) turned by the column's rotation.
             var depth = new Vec3(-Math.Sin(r), Math.Cos(r), 0);
-            into.Frames.Add(new AnalyticalFrame(c.Id, c.Name, c.Class, "column", AnalyticalKinds.Columns, [at.At(z), at.At(z + height)], depth,
+            // A leaning column (S3): its base and top on its tilted axis (its depth vector projected square to it by the solver).
+            var tilt = ColumnLean.Of(m, c);
+            List<Vec3> ends = tilt != null ? [tilt.AxisAt(z), tilt.AxisAt(z + height)] : [at.At(z), at.At(z + height)];
+            into.Frames.Add(new AnalyticalFrame(c.Id, c.Name, c.Class, "column", AnalyticalKinds.Columns, ends, depth,
                 SectionOf(m, c, section, "Column", taper), material, Spatial.StoreyOf(m, c.Id)?.Id, section.Depth, section.Width,
                 Note: taper != null ? TaperNote(section) : null));
         }

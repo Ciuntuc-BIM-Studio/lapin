@@ -154,6 +154,8 @@ public static class MemberAxes
                 var (section, _, height) = Columns.Spec(m, e);
                 if (!(height > 0) || Args.TryPoint(e.Attrs["at"]) is not { } at) return null;
                 var z = Level(m, e) + e.Num("baseOffset");
+                // A leaning column (slanted members S3): its tilted axis, from its base point (no taper on it yet).
+                if (ColumnLean.Of(m, e) is { } tilt) return new MemberAxis(tilt.AxisAt(z), tilt.AxisAt(z + height), section, e.Num("rotation"));
                 return new MemberAxis(at.At(z), at.At(z + height), section, e.Num("rotation")) { Taper = section.IsProfile ? Taper.On(e, section) : null };
             }
         }

@@ -2041,11 +2041,11 @@ public static partial class IfcExport
         /// <summary>A path element's axis, start to end, as IFC's Axis representation.</summary>
         string? AxisOf(Entity e, Frame fr)
         {
-            if (!s.Catalog.IsPath(e.Class) || Pt(e.Attrs["start"]) is not { } a || Pt(e.Attrs["end"]) is not { } b) return null;
-            // An axis in space (a sloped beam, decision 3782): a Curve3D through its points, storey-local.
+            // An axis in space (a sloped beam, decision 3782; a leaning column, S3): a Curve3D through its points, storey-local.
             foreach (var src in s.Catalog.All<IIfcAxes>())
                 if (src.AxisOf(m, e) is { Count: >= 2 } pts3)
                     return f.Add("IFCSHAPEREPRESENTATION", axis, S("Axis"), S("Curve3D"), L(new[] { f.Add("IFCPOLYLINE", L(pts3.Select(p => { var q = fr.Local(p); return f.Add("IFCCARTESIANPOINT", L(new[] { R(q.X), R(q.Y), R(q.Z) })); }).ToArray())) }));
+            if (!s.Catalog.IsPath(e.Class) || Pt(e.Attrs["start"]) is not { } a || Pt(e.Attrs["end"]) is not { } b) return null;
             // An arc as the polyline it is drawn with (steps of at most 5°).
             var c = PathCurve.Of(e);
             var pts = c.IsArc ? c.Line(0, c.Length, 0) : [a, b];

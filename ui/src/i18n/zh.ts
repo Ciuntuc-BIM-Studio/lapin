@@ -13471,6 +13471,15 @@ export const ZH: Record<string, string> = {
   "Line drawn (section, elevation)": "绘制的线（剖面、立面）",
   "Steepest piece made a beam (°)": "转为梁的最陡段（°）",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "每段直线或圆弧上放一根梁；在剖面或立面中，在该段两端之间倾斜。",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "倾斜方向",
+  "Base cut": "底部切割",
+  "Top cut": "顶部切割",
+  "Towards": "方向",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "柱子偏离竖直的角度（度，0 到 60），从其底点起：竖直柱留空。其高度保持竖直，截面垂直于轴线。",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "柱子在平面上倾斜的方向，从 x 轴起的角度（0 东，90 北），与其旋转无关。",
+  "Plumb pieces within (°, section, elevation)": "视为竖直的范围（°，剖面，立面）",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "在每个圆、轮廓或标记处放置柱子；在剖面或立面中，每段陡线成为一根立于其下端、随之倾斜的柱子。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

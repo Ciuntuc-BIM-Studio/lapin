@@ -13600,6 +13600,15 @@ export const PT_PT: Record<string, string> = {
   "Line drawn (section, elevation)": "Linha desenhada (corte, alçado)",
   "Steepest piece made a beam (°)": "Troço mais inclinado convertido em viga (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Uma viga em cada troço reto ou arco; num corte ou num alçado, inclinada entre as duas extremidades do troço.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Inclinado para",
+  "Base cut": "Corte na base",
+  "Top cut": "Corte no topo",
+  "Towards": "Para",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Quanto o pilar se inclina em relação à vertical, em graus (0 a 60), a partir do seu ponto de base: vazio para um pilar a prumo. A sua altura mantém-se vertical, a sua secção perpendicular ao eixo.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "A direção em planta para a qual o pilar se inclina, em graus a partir do eixo x (0 este, 90 norte), seja qual for a sua rotação.",
+  "Plumb pieces within (°, section, elevation)": "Troços a prumo dentro de (°, corte, alçado)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Um pilar onde estiver cada círculo, contorno ou marca; num corte ou num alçado, cada troço íngreme um pilar apoiado na sua extremidade inferior, inclinado com ele.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -19655,6 +19655,15 @@ export const SV: Record<string, string> = {
   "Line drawn (section, elevation)": "Ritad linje (sektion, fasad)",
   "Steepest piece made a beam (°)": "Brantaste stycket som blir en balk (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "En balk på varje rakt stycke eller båge; i en sektion eller fasad lutande mellan styckets två ändar.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Lutning mot",
+  "Base cut": "Snitt vid foten",
+  "Top cut": "Snitt vid toppen",
+  "Towards": "Mot",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Hur mycket pelaren lutar från lodrätt, i grader (0 till 60), från sin baspunkt: tomt för en lodrät pelare. Dess höjd förblir lodrät, dess tvärsnitt vinkelrätt mot axeln.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Riktningen i plan som pelaren lutar mot, i grader från x-axeln (0 öster, 90 norr), oavsett dess rotation.",
+  "Plumb pieces within (°, section, elevation)": "Lodräta bitar inom (°, sektion, fasad)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "En pelare där varje cirkel, kontur eller markering står; i en sektion eller fasad varje brant bit en pelare som står på sin nedre ände och lutar med den.",
 };
 
 /** Phrases with a number or a name in them. */

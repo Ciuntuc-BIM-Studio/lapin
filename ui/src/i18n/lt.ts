@@ -19623,6 +19623,15 @@ export const LT: Record<string, string> = {
   "Line drawn (section, elevation)": "Nubrėžta linija (pjūvis, fasadas)",
   "Steepest piece made a beam (°)": "Statiausia atkarpa, paverčiama sija (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Sija kiekvienoje tiesioje atkarpoje ar lanke; pjūvyje ar fasade – pasvirusi tarp dviejų atkarpos galų.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Pasvirimas link",
+  "Base cut": "Pjūvis apačioje",
+  "Top cut": "Pjūvis viršuje",
+  "Towards": "Link",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Kiek kolona pasvirusi nuo vertikalės, laipsniais (nuo 0 iki 60), nuo jos pagrindo taško: tuščia vertikaliai kolonai. Jos aukštis lieka vertikalus, skerspjūvis statmenas ašiai.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Kryptis plane, į kurią kolona pasvirusi, laipsniais nuo x ašies (0 rytai, 90 šiaurė), nepriklausomai nuo jos pasukimo.",
+  "Plumb pieces within (°, section, elevation)": "Vertikalios atkarpos iki (°, pjūvis, fasadas)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Kolona ten, kur yra kiekvienas apskritimas, kontūras ar žymė; pjūvyje ar fasade kiekviena stati atkarpa – kolona, stovinti ant savo apatinio galo ir pasvirusi kartu su ja.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

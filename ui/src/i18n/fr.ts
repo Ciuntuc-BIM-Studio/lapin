@@ -13440,6 +13440,15 @@ export const FR: Record<string, string> = {
   "Line drawn (section, elevation)": "Ligne dessinée (coupe, élévation)",
   "Steepest piece made a beam (°)": "Tronçon le plus raide converti en poutre (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Une poutre sur chaque tronçon droit ou arc ; dans une coupe ou une élévation, inclinée entre les deux extrémités du tronçon.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Inclinaison vers",
+  "Base cut": "Coupe en pied",
+  "Top cut": "Coupe en tête",
+  "Towards": "Vers",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "De combien le poteau s'incline par rapport à la verticale, en degrés (0 à 60), depuis son point de base : vide pour un poteau d'aplomb. Sa hauteur reste verticale, sa section perpendiculaire à son axe.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "La direction en plan vers laquelle le poteau s'incline, en degrés depuis l'axe x (0 est, 90 nord), quelle que soit sa rotation.",
+  "Plumb pieces within (°, section, elevation)": "Tronçons d'aplomb à moins de (°, coupe, façade)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Un poteau là où se trouve chaque cercle, contour ou repère ; dans une coupe ou une façade, chaque tronçon raide un poteau posé sur son extrémité basse, incliné avec lui.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

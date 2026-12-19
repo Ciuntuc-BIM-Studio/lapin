@@ -21,7 +21,10 @@ public sealed class StructureModule : ILapinModule
         r.Service<ITypeAssigner>(new TypeAssigner());
         r.Service<Lapin.Platform.Analysis.IAnalyticalElements>(new StructureAnalytical());
         FieldDescriptor priority = new("cutPriority", "Cut priority", "number", Min: 0, Max: 100);
-        r.Class(new(IfcClass.Column, "Column", [new("height", "Height (own)", "length", Min: 0.01), new("baseOffset", "Base offset", "length"), new("rotation", "Rotation", "angle"), priority], "#a8a8a8"));
+        r.Class(new(IfcClass.Column, "Column", [new("height", "Height (own)", "length", Min: 0.01), new("baseOffset", "Base offset", "length"), new("rotation", "Rotation", "angle"),
+            // A leaning column (decision 3779, S3): degrees from vertical towards a plan direction; its ends level (blank) or square to its axis.
+            new(ColumnLean.Key, "Lean", "angle", Min: 0, Max: ColumnLean.Max), new(ColumnLean.TowardKey, "Lean towards", "angle"),
+            new(ColumnLean.BaseCutKey, "Base cut", "choice", Choices: ColumnLean.Cuts), new(ColumnLean.TopCutKey, "Top cut", "choice", Choices: ColumnLean.Cuts), priority], "#a8a8a8"));
         r.Class(new(IfcClass.ColumnType, "Column type", [new("height", "Height", "length", Min: 0.01)], "#a8a8a8", Kind: "type"));
         // A sloped beam (decision 3778): its end's own top offset (blank: level) and the line of the section the heights give.
         r.Class(new(IfcClass.Beam, "Beam", [new("topOffset", "Top offset", "length"), new(Beams.TopEndKey, "Top offset (end)", "length"), new(Beams.InsertionKey, "Reference line", "choice", Choices: Beams.Insertions),
@@ -119,6 +122,26 @@ public sealed class StructureModule : ILapinModule
             var attrs = new JsonObject { ["at"] = Place.Json2(Place.P(a, "x", "y")), ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
             // The Column tool's Base offset (report #185), as Properties keeps it; 0 or none stores nothing, as before.
             if (Json.Number(a["baseOffset"]) is { } bo && bo != 0) attrs["baseOffset"] = bo;
+            // catalogue height: the column's own height (metres), in place of its type's or its storey's.
+            if (Json.Number(a["height"]) is { } own) attrs["height"] = own > 0.01 ? own : throw new CommandException("A column's height must be over 1 cm.");
+            // A leaning column (decision 3779, S3), stored as its angle and direction; or its top's plan point, worked out from its height.
+            // catalogue lean: degrees from vertical the column leans (0 to 60; 0 or none: plumb), from its base point.
+            // catalogue leanToward: the plan direction it leans to, degrees from +x (absolute: its rotation does not swing it).
+            // catalogue topX: the top's plan point x (metres), in place of lean and leanToward: the column leans from its base to there.
+            // catalogue topY: the top's plan point y (metres), with topX.
+            // catalogue baseCut: a leaning column's base: "level" (default) or "square" to its axis.
+            // catalogue topCut: its top: "level" (default) or "square".
+            var (lean, toward) = (Json.Number(a["lean"]) ?? 0, Json.Number(a["leanToward"]) ?? 0);
+            if (Json.Number(a["topX"]) is { } tx && Json.Number(a["topY"]) is { } ty)
+            {
+                var height = Json.Number(attrs["height"]) ?? type.NumOrNull("height") ?? storey.Num("height", 3);
+                (lean, toward) = ColumnLean.FromTop(Place.P(a, "x", "y"), new Vec2(tx, ty), height);
+            }
+            if (lean < 0 || lean > ColumnLean.Max + 1e-9) throw new CommandException($"A column leans 0 to {ColumnLean.Max}° from vertical.");
+            if (lean > 1e-9) { attrs[ColumnLean.Key] = lean; attrs[ColumnLean.TowardKey] = toward; }
+            foreach (var (k, key) in new[] { ("baseCut", ColumnLean.BaseCutKey), ("topCut", ColumnLean.TopCutKey) })
+                if ((string?)a[k] is { } cut && cut != "level")
+                    attrs[key] = cut == "square" ? cut : throw new CommandException("A column's end is cut level or square.");
             var c = new Entity(ctx.NewId(), IfcClass.Column, type.Name, attrs, "COLUMN");
             ctx.Add(c);
             Spatial.Contain(ctx, storey.Id, c.Id);

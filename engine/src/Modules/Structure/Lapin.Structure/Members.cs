@@ -49,7 +49,11 @@ public static class Columns
         var (section, _, height) = Spec(m, column);
         var z = Place.Elevation(m, column) + column.Num("baseOffset");
         var outline = withLayers && Layers(m, column) is { Count: > 0 } layers ? ColumnWraps.Shapes(section, layers).Outline : section.Outline();
-        return Prism.ExtrudeFootprint(Place.Placed(outline, Place.Point(column), column.Num("rotation")), z, height, "column");
+        var placed = Place.Placed(outline, Place.Point(column), column.Num("rotation"));
+        // A leaning column (S3) cuts with its tilted body as drawn: its own ends (level or square), never as attached.
+        if (ColumnLean.Of(m, column) is { } tilt)
+            return ColumnEnds.Body(ColumnEnds.Of(m, column, null), Polygon2.EnsureCcw(placed.ToList()), [], null, []) is { } own ? tilt.World(own) : null;
+        return Prism.ExtrudeFootprint(placed, z, height, "column");
     }
 
     /// <summary>The finish layers its type lays round it (decision 719); none for a column placed by an IFC or without a type.</summary>
@@ -60,6 +64,8 @@ public static class Columns
     {
         var (section, material, _) = Spec(m, column);
         var built = Built(m, column, services);
+        // A leaning column (docs/plan-slanted-members.md S3): built plumb, its ends as they are, and carried onto its tilted axis.
+        if (ColumnLean.Of(m, column) is { } tilt) return Leaning(column, m, services, built, tilt);
         // Its capital and drop panel (decision 1019): the shaft stops under them, the column's top where it was.
         var head = ColumnHeads.Of(m, column);
         if (built.Shaped) return Attached(column, m, services, built, head);
@@ -91,8 +97,33 @@ public static class Columns
         return Finish(column, m, services, section, material, solid, problems, head, top);
     }
 
+    /// <summary>
+    /// A leaning column (decision 3779, S3): the plumb column's body between its ends as built (level, square, or attached, all
+    /// worked out in its plumb space) carried by its tilt; cut by the cut order as any column. In plan its level cut at its
+    /// base and the lean arrow from its base point towards its top's.
+    /// </summary>
+    static ElementGeometry Leaning(Entity column, IModelView m, IServices? services, BuiltColumn built, ColumnTilt tilt)
+    {
+        var problems = new List<string>(built.Problems);
+        var fine = services?.Get<GeometryOptions>()?.Fine == true;
+        var (outer, holes) = ColumnEnds.Rings(column, built.Section, fine);
+        if (ColumnEnds.Body(built, outer, holes, services, problems) is not { } plumb)
+            return new ElementGeometry([], Diagnostics: [.. problems, "The column has no height."]);
+        var solid = tilt.World(plumb);
+        var own = new List<GeometryPart> { new(column.Name, Materials.ColorOf(m, built.Material), solid, built.Material, "body") };
+        var parts = CutPriorities.Apply(column, m, services, own, problems);
+        parts = LayerExtentCuts.Apply(column, m, services, parts, problems);
+        var footprint = tilt.CutAt(Place.Placed(built.Section.Outline(), Place.Point(column), column.Num("rotation")), built.Base);
+        var plan = new List<PlanItem> { new("cut", true, footprint) };
+        plan.AddRange(ColumnLean.Arrow(tilt, built.Base + built.Height - tilt.Z0));
+        var top = tilt.AxisAt(built.Base + built.Height).Xy;
+        return new ElementGeometry(parts, plan, [Place.Point(column), top], problems.Count > 0 ? problems : null) { FineShape = built.Section.HasRealShape };
+    }
+
     static ElementGeometry Finish(Entity column, IModelView m, IServices? services, Section section, string? material, Solid solid, List<string> problems, ColumnHead? head = null, double? top = null)
     {
+        // A lean stage 3 does not build (a capital, finish layers, steel ends): said, the column standing plumb.
+        if (ColumnLean.Refused(m, column) is { } refused) problems.Add(refused);
         var own = new List<GeometryPart> { new(column.Name, Materials.ColorOf(m, material), solid, material, "body") };
         var plan = new List<PlanItem>();
         if (head != null && top is { } t)
@@ -168,6 +199,8 @@ public static class Columns
         // Measured from the column as built (its attached ends), the one its geometry was just built from.
         var built = ColumnEnds.LastOf(m, column);
         var (section, height) = (built.Section, built.Height);
+        // A leaning column (decision 3781): its true length along the axis; its body holds area × that length, its ends level or square.
+        if (ColumnLean.Of(m, column) is { } tilt) height /= tilt.Cos;
         // The body the views draw has sharp corners: the real section holds RealRatio more (decision 418).
         var net = g.Parts.Where(p => !IsLayer(p.Key)).Sum(p => Measure.Volume(p.Solid)) * section.RealRatio;
         // A head (decision 1019): the shaft under it, the head's own volume worked out from its sizes.
@@ -312,7 +345,8 @@ public static class Beams
             // A project of many columns: only those near the axis are read (report #148: a beam read every column, so thousands of
             // beams built in a time growing with the square of the frame). Sorted by the place in their own attributes first, a
             // footprint reaching at most ColumnReach from its point. A few hundred are read whole, as before (NearReads.WholeUpTo).
-            foreach (var column in NearReads.Many(m, IfcClass.Column) ? NearReads.Candidates(m, IfcClass.Column, AxisBox(c, ColumnReach)).Where(x => c.Distance(Place.Point(x)) <= ColumnReach) : m.OfClass(IfcClass.Column))
+            // A leaning column (S3) reaches farther from its point by its lean's run, worked out from its attributes for it alone.
+            foreach (var column in NearReads.Many(m, IfcClass.Column) ? NearReads.Candidates(m, IfcClass.Column, AxisBox(c, ColumnReach)).Where(x => c.Distance(Place.Point(x)) <= ColumnReach + ColumnLean.Reach(m, x)) : m.OfClass(IfcClass.Column))
             {
                 // A reference (a stored body) has no place or section of a column's own: read as one, a default column at the origin.
                 if (StoredBodies.Has(column)) continue;
@@ -324,10 +358,20 @@ public static class Beams
                 var outline = section.Outline();
                 if (outline.Count < 3) continue;
                 var reach = outline.Max(p => p.Length);
+                var footprint = Place.Placed(outline, at, column.Num("rotation"));
+                // A leaning column (decision 3780, S3): its level cut at the beam's centre line where the beam meets it.
+                if (ColumnLean.Of(m, column) is { } tilt)
+                {
+                    var mid = slope == null ? (top + bottom) / 2 : slope.TopAt(at) - slope.VerticalDepth / 2;
+                    if (slope != null) mid = slope.TopAt(tilt.AxisAt(mid).Xy) - slope.VerticalDepth / 2;
+                    footprint = tilt.CutAt(footprint, mid);
+                    at = tilt.AxisAt(mid).Xy;
+                    reach /= tilt.Cos;
+                }
                 if (c.Distance(at) > reach + 1e-6) continue;
-                if (slope == null) { Inside(c, Place.Placed(outline, at, column.Num("rotation")), hits); continue; }
+                if (slope == null) { Inside(c, footprint, hits); continue; }
                 var mine = new List<(double In, double Out)>();
-                Inside(c, Place.Placed(outline, at, column.Num("rotation")), mine);
+                Inside(c, footprint, mine);
                 foreach (var (i0, i1) in mine)
                 {
                     var (t0, t1) = (slope.TopAt(c.PointAt(i0)), slope.TopAt(c.PointAt(i1)));
@@ -767,6 +811,8 @@ sealed class FrameIfcBodies : IIfcSweptBodies
     /// </summary>
     public IfcSweptBody? BodyOf(IModelView m, IServices? services, Entity e)
     {
+        // A leaning column (decision 3782, S3): its section swept along the tilted axis, clipped by its ends' planes.
+        if (e.Class == IfcClass.Column && ColumnLean.Of(m, e) is { } tilt) return services != null ? Leaning(m, services, e, tilt) : null;
         if (services != null && e.Class == IfcClass.Column && e.Attrs["at"] is not null && !StoredBodies.Has(e) && e.Attrs["steelEnds"] is not JsonObject && Columns.Layers(m, e).Count == 0 && ColumnHeads.Of(m, e) == null
             && Columns.Built(m, e, services) is { Shaped: true } built)
             return Clipped(m, services, e, built);
@@ -826,6 +872,44 @@ sealed class FrameIfcBodies : IIfcSweptBodies
         return new IfcSweptBody(section.Sweep(m, mid - axis * back, new Vec3(-u.Y, u.X, 0), axis, total, e.Bool("flipped")), clips, []);
     }
 
+    /// <summary>
+    /// A leaning column (decision 3782, S3): its type's section, square to the tilted axis, swept along it from a little under its
+    /// lowest point to a little over its highest, clipped by its two ends' planes (level, square or attached under one plane each).
+    /// Only when that is its body (nothing else cut it, no boolean end): the volume of what the views draw is the clipped sweep's.
+    /// </summary>
+    static IfcSweptBody? Leaning(IModelView m, IServices services, Entity e, ColumnTilt tilt)
+    {
+        var b = Columns.Built(m, e, services);
+        if (b.Top.Boolean || b.Bottom.Boolean || b.Top.Planes.Count > 1 || b.Bottom.Planes.Count > 1) return null;
+        var (outer, holes) = ColumnEnds.Rings(e, b.Section);
+        var problems = new List<string>();
+        if (ColumnEnds.Body(b, outer, holes, services, problems) is not { } plumb || Columns.Geometry(e, m, services) is not { Parts.Count: 1 } g) return null;
+        var own = tilt.World(plumb);
+        if (Math.Abs(Measure.Volume(own) - Measure.Volume(g.Parts[0].Solid)) > Math.Max(1e-9, Measure.Volume(own) * 1e-6)) return null;
+        var axis = tilt.Axis;
+        var origin = tilt.AxisAt(tilt.Z0);
+        var along = own.Vertices.Select(v => Vec3.Dot(v - origin, axis)).ToList();
+        var back = Math.Max(0, -along.Min()) + 1e-3;
+        var total = along.Max() + back + 1e-3;
+        IfcClip Clip(ColumnEnd x, bool top)
+        {
+            if (x.Planes.Count == 1) { var (p, n) = tilt.WorldPlane(x.Planes[0], top); return new IfcClip(p, n); }
+            return new IfcClip(tilt.AxisAt(x.Axis), top ? Vec3.UnitZ : -Vec3.UnitZ);
+        }
+        // The section's x at rotation 0 is the plumb column's world x tilted with the axis (its turn about K, the axis it leans about).
+        var r = e.Num("rotation") * Math.PI / 180;
+        var xDir = Tilted(tilt, new Vec3(Math.Cos(r), Math.Sin(r), 0));
+        return new IfcSweptBody(b.Section.Sweep(m, origin - axis * back, xDir, axis, total, false), [Clip(b.Top, true), Clip(b.Bottom, false)], []);
+    }
+
+    /// <summary>A vector of the plumb column turned with the axis (about the plan line square to the lean, by the lean): z goes to the axis.</summary>
+    public static Vec3 Tilted(ColumnTilt t, Vec3 v)
+    {
+        var k = new Vec3(t.K.X, t.K.Y, 0);
+        var (c, s) = (t.Cos, Math.Sin(t.Rad));
+        return v * c + Vec3.Cross(k, v) * s + k * (Vec3.Dot(k, v) * (1 - c));
+    }
+
     static IfcSweptBody? Clipped(IModelView m, IServices services, Entity e, BuiltColumn b)
     {
         if (b.Top.Boolean || b.Bottom.Boolean) return null;
@@ -857,5 +941,7 @@ sealed class FrameIfcBodies : IIfcSweptBodies
 /// <summary>A sloped beam's axis in IFC (decision 3782): a Curve3D through its two ends on its reference line.</summary>
 sealed class BeamIfcAxes : IIfcAxes
 {
-    public IReadOnlyList<Vec3>? AxisOf(IModelView m, Entity e) => e.Class == IfcClass.Beam && Beams.AxisInSpace(m, e) is var (a, b) ? [a, b] : null;
+    public IReadOnlyList<Vec3>? AxisOf(IModelView m, Entity e) => e.Class == IfcClass.Beam && Beams.AxisInSpace(m, e) is var (a, b) ? [a, b]
+        // A leaning column's axis (decision 3782, S3): from its base point to its top's on the tilted axis, as drawn.
+        : e.Class == IfcClass.Column && ColumnLean.Of(m, e) is { } t ? [t.AxisAt(t.Z0), t.AxisAt(t.Z0 + Columns.Spec(m, e).Height)] : null;
 }

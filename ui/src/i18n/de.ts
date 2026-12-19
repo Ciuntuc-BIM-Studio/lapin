@@ -13436,6 +13436,15 @@ export const DE: Record<string, string> = {
   "Line drawn (section, elevation)": "Gezeichnete Linie (Schnitt, Ansicht)",
   "Steepest piece made a beam (°)": "Steilstes Stück, das ein Träger wird (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Ein Träger auf jedem geraden Stück oder Bogen; in einem Schnitt oder einer Ansicht geneigt zwischen den beiden Enden des Stücks.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Neigung in Richtung",
+  "Base cut": "Schnitt am Fuß",
+  "Top cut": "Schnitt am Kopf",
+  "Towards": "Richtung",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Wie weit die Stütze aus der Senkrechten geneigt ist, in Grad (0 bis 60), ab ihrem Fußpunkt: leer für eine lotrechte Stütze. Ihre Höhe bleibt senkrecht, ihr Querschnitt rechtwinklig zur Achse.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Die Richtung im Grundriss, in die sich die Stütze neigt, in Grad von der x-Achse (0 Osten, 90 Norden), unabhängig von ihrer Drehung.",
+  "Plumb pieces within (°, section, elevation)": "Lotrechte Stücke innerhalb (°, Schnitt, Ansicht)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Eine Stütze, wo jeder Kreis, Umriss oder jede Markierung steht; in einem Schnitt oder einer Ansicht jedes steile Stück eine Stütze auf seinem unteren Ende, mit ihm geneigt.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

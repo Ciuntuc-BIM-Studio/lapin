@@ -19633,6 +19633,15 @@ export const RU: Record<string, string> = {
   "Line drawn (section, elevation)": "Нарисованная линия (разрез, фасад)",
   "Steepest piece made a beam (°)": "Самый крутой участок, становящийся балкой (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Балка на каждом прямом участке или дуге; в разрезе или на фасаде — наклонная между двумя концами участка.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Наклон в сторону",
+  "Base cut": "Срез у основания",
+  "Top cut": "Срез у верха",
+  "Towards": "В сторону",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Насколько колонна наклонена от вертикали, в градусах (от 0 до 60), от точки основания: пусто для вертикальной колонны. Её высота остаётся вертикальной, сечение перпендикулярно оси.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Направление в плане, в которое наклонена колонна, в градусах от оси x (0 восток, 90 север), независимо от её поворота.",
+  "Plumb pieces within (°, section, elevation)": "Вертикальные отрезки в пределах (°, разрез, фасад)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Колонна там, где стоит каждый круг, контур или метка; в разрезе или на фасаде каждый крутой отрезок — колонна, стоящая на своём нижнем конце и наклонённая вместе с ним.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
