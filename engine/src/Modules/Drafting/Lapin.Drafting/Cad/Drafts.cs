@@ -363,10 +363,12 @@ public static class Drafts
     /// <paramref name="mk"/>: its background and solid fills, its batts or its pattern's strokes, and what DXF writes it as (a HATCH on
     /// <paramref name="boundary"/>). Its pattern; null when the library has none of that name (drawn solid).
     /// </summary>
-    static HatchPattern? Lay(ViewContext c, ViewMark mk, JsonObject h, IReadOnlyList<IReadOnlyList<Vec2>> loops, List<PenPath> boundary, string layer, string color, IReadOnlyList<HatchPattern> patterns)
+    static HatchPattern? Lay(ViewContext c, ViewMark mk, JsonObject h, IReadOnlyList<IReadOnlyList<Vec2>> loops, List<PenPath> boundary, string layer, string color, IReadOnlyList<HatchPattern> patterns, bool greyed = false)
     {
         var pattern = HatchLibrary.Find((string?)h["pattern"] ?? "LINES45", patterns);
         var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
+        // On a Greyed layer the fill's own colour goes grey too (its stored colour kept).
+        if (greyed && bg != null) bg = color;
         if (bg != null && pattern is { Solid: false }) { mk.Fills.Add((loops, FillInk(h, bg))); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
         // A solid fill in its own colour when it has one (decision 1124: a fill chosen before drawing), else the outline's.
         if (pattern == null || pattern.Solid) { mk.Fills.Add((loops, FillInk(h, bg ?? color))); mk.Hatches.Add(PenHatch.Filled(boundary, loops)); }
@@ -441,8 +443,10 @@ public static class Drafts
             if (!layer.Shows || hidden.Contains(layer.Name)) continue;
             // The path of a solid swept along it that hides it (forum topic 381, decision 1177): shown only while the solid is selected.
             if (e.Attrs["pathHidden"] is JsonValue ph && ph.TryGetValue<bool>(out var phb) && phb) continue;
-            var color = layer.Greyed ? "#9ca3af" : (e.Str("color") ?? RoleColor(e.Str("role")) ?? (sketch != null && IsSketchLine(e) ? sketch : null) ?? layer.Color);
+            var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? (sketch != null && IsSketchLine(e) ? sketch : null) ?? layer.Color;
             var toned = false;
+            // A Greyed layer (LAYERVIS, in-app report #326): its shapes in the view's halftone, their fills and measurements too.
+            if (layer.Greyed) { color = vg.HalftoneColor; toned = true; }
             // A link's shapes: out when it is hidden, grey when it is halftone.
             if (e.Str(Links.Key) is { } linkId)
             {
@@ -457,7 +461,7 @@ public static class Drafts
             {
                 var loops = HatchLoops(c.Model, e);
                 if (loops.Count == 0) continue;
-                var pattern = Lay(c, mk, h, loops, PenHatch.Straight(loops), layer.Name, color, patterns);
+                var pattern = Lay(c, mk, h, loops, PenHatch.Straight(loops), layer.Name, color, patterns, layer.Greyed);
                 var bg = HexColor.IsColour((string?)h["background"]) ? ((string)h["background"]!).Trim() : null;
                 foreach (var l in loops) mk.Shapes.Add(new Polyline(l, true).ToJson().Also(j => j["hatch"] = true));
                 // A hatch is taken by its outline and by a click inside it: a solid one has no lines to click (report #122, decision 429).
@@ -484,7 +488,7 @@ public static class Drafts
             }
             else if (!construction && e.Attrs[InfillKey] is JsonObject infill && InfillLoops(shape) is { } inside)
             {
-                var pattern = Lay(c, mk, infill, inside, InfillBoundary(shape), layer.Name, color, patterns);
+                var pattern = Lay(c, mk, infill, inside, InfillBoundary(shape), layer.Name, color, patterns, layer.Greyed);
                 var bg = HexColor.IsColour((string?)infill["background"]) ? ((string)infill["background"]!).Trim() : null;
                 mk.Hit = (inside, pattern == null || pattern.Solid || bg != null);
             }
