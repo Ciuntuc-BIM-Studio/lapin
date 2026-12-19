@@ -183,9 +183,9 @@ function groundGrid(theme: keyof typeof GRID, z: number, step = 1, ucs: { x: num
 }
 
 /** A surface's meshes in its material (its own image, or its texture tinted by its colour, per face when they differ) added to `group`. */
-function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false) {
+function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false, uv?: Float32Array | null) {
   // A copy's geometries (decision 2407) are its mesh's, made once and shared by every copy (copies3d.ts); an element's own, its own.
-  const geometryFor = (key: string, make: () => THREE.BufferGeometry) => (shared ? sharedGeometry(positions, `${key}|${indices.length}|${grain ? Array.from(grain).join(',') : ''}`, make) : make());
+  const geometryFor = (key: string, make: () => THREE.BufferGeometry) => (shared ? sharedGeometry(positions, `${key}|${indices.length}|${grain ? Array.from(grain).join(',') : ''}${uv ? '|uv' : ''}`, make) : make());
   const nodes = useSession.getState().nodes;
   {
     if (positions.length) {
@@ -258,7 +258,7 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
           if (normals.length === positions.length) g.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
           else g.computeVertexNormals();
           g.setIndex(new THREE.BufferAttribute(new Uint32Array(indices.buffer, indices.byteOffset, indices.length), 1));
-          boxUvSized(g, own.width, own.height, lk.textureRotation, grain, up);
+          boxUvSized(g, own.width, own.height, lk.textureRotation, grain, up, uv);
           return g;
         });
         const mesh = new THREE.Mesh(g, withRelief(standardMaterial(0xffffff, imageTexture(own), lk), relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength));
@@ -283,8 +283,8 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
           else g.computeVertexNormals();
           g.setIndex(new THREE.BufferAttribute(idx, 1));
           // A board's grain, when set (decision 1573): the texture along it.
-          if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain);
-          else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain, up); }
+          if (kind) boxUv(g, kind, tileOf(mat), lk.textureRotation, grain, uv);
+          else if (relieved) { const [w, h] = sizeOf(mat); boxUvSized(g, w, h, lk.textureRotation, grain, up, uv); }
           return g;
         });
         const base = standardMaterial(kind ? 0xffffff : new THREE.Color(color), kind ? textureFor(kind, color) : null, lk);
@@ -336,8 +336,8 @@ function meshOf(item: RenderItem): THREE.Group {
   // A part's edges drawn by each of its copies (a model solid's: copyArrays) go to the GPU once.
   const edgeGeometries = new Map<Float32Array, THREE.BufferGeometry>();
   const edgesOf = (edges: Float32Array) => { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.BufferAttribute(edges, 3)); return e; };
-  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null, shared = !!copy) => {
-    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, shared);
+  const add = (into: THREE.Group, positions: Float32Array, normals: Float32Array, indices: Int32Array, edges: Float32Array, color: string, material?: string | null, grain?: number[] | null, sg?: THREE.BufferGeometry | null, shared = !!copy, uv?: Float32Array | null) => {
+    addSurface(into, item.nodeId, positions, normals, indices, color, material, grain, shared, uv);
     // A wholly transparent material's faces are not seen, nor their edges (GitHub issue #238).
     if (edges.length && edgesShown(material ? useSession.getState().nodes.get(material) : undefined)) {
       // A copy's edges are its mesh's, shared; those the seams trimmed (decision 2431) its own, freed with it.
@@ -375,7 +375,7 @@ function meshOf(item: RenderItem): THREE.Group {
     const sg = shared && soft ? sharedGeometry(soft, 'silhouettes', () => silhouetteGeometry(soft)!) : silhouetteGeometry(soft);
     // A reference draws its mesh's finest level alone: its copies are instanced by the merged drawing, which draws the finest only
     // (a bridge's 14,000 bars made 38,000 levels of objects the window never drew); one drawn as itself (lit, settling) is a few bars.
-    if (!d.lods?.length || src) { add(into, d.positions, d.normals, d.indices, d.edges, p.color, p.material, p.grain, sg, shared); continue; }
+    if (!d.lods?.length || src) { add(into, d.positions, d.normals, d.indices, d.edges, p.color, p.material, p.grain, sg, shared, d.uv); continue; }
     const levels = [d, ...d.lods.map((l) => copyArrays(l, d.edges))].map((m, k) => {
       const g = new THREE.Group();
       g.visible = k === 0;

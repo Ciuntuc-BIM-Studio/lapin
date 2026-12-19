@@ -131,6 +131,10 @@ export interface Prefs {
   dynamicInput: boolean;
   /** A right click on a selection opens the Quad (a panel of its properties and commands at the cursor) instead of the context menu (in-app idea #296); off: the context menu. */
   quadOnRightClick: boolean;
+  /** The Quad opens small near the pointer and widens as the pointer stays or hovers (decision 3950); off: every command at once, as before. */
+  quadHoverLevels: boolean;
+  /** The Quad orders its commands by how often each was chosen, per class (counts stay on this computer); off: the set's own order. */
+  quadLearn: boolean;
   /** Permanently show circle and arc centerpoints with snapping (forum topic 293); off shows them on hover/selection. */
   showArcCenters: boolean;
   /** How the snap markers and their callouts look (forum topic 403): text size, colour, bold, outline, marker size and line. */
@@ -158,6 +162,8 @@ export interface Prefs {
   nudgeStep: number;
   /** Subtle synthetic tactile sounds on snap, placement, undo and mission completion (docs/plan-ux-game-like.md, P9); off by default. */
   tactileSounds: boolean;
+  /** macOS desktop app only (decision 3945): the menus (File, Edit, …) are in the system's menu bar, not in the window; on by default there. */
+  nativeMenu: boolean;
   /**
    * The Flow extras (docs/plan-ux-game-like.md): on by default (the user's decision of 26.11.2026); the start screen's
    * Flow extras switch turns them all off or on, Preferences → Flow extras switches each, and the Flow preset turns them on.
@@ -259,6 +265,8 @@ export const DEFAULT_PREFS: Prefs = {
   toolCursor: 'crosshair',
   dynamicInput: true,
   quadOnRightClick: false,
+  quadHoverLevels: false,
+  quadLearn: false,
   showArcCenters: false,
   snapLook: DEFAULT_SNAP_LOOK,
   methodPalette: true,
@@ -271,6 +279,7 @@ export const DEFAULT_PREFS: Prefs = {
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
+  nativeMenu: true,
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
   keycapHints: true, ghostPreview: true, xrayPeek: true, scrubFields: true, roleCards: true, precisionTools: true, roleHotbars: false,
   flowChosen: false,
@@ -345,6 +354,8 @@ export function readPrefs(stored: unknown): Prefs {
     toolCursor: pick(o.toolCursor, ['crosshair', 'thin'] as const, d.toolCursor),
     dynamicInput: o.dynamicInput !== false,
     quadOnRightClick: o.quadOnRightClick === true,
+    quadHoverLevels: o.quadHoverLevels === true,
+    quadLearn: o.quadLearn === true,
     showArcCenters: o.showArcCenters === true,
     snapLook: readSnapLook(o.snapLook),
     methodPalette: o.methodPalette !== false,
@@ -357,6 +368,7 @@ export function readPrefs(stored: unknown): Prefs {
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
     tactileSounds: o.tactileSounds === true,
+    nativeMenu: o.nativeMenu !== false,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
     roleHotbars: o.roleHotbars === true,

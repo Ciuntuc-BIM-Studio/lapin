@@ -7,7 +7,7 @@ namespace Lapin.Platform;
 /// pages as standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/). The IFC export writes a standard set's value as its
 /// property's own type (an IfcInteger, an IfcPowerMeasure, an IfcPropertyEnumeratedValue for Status), Lapin's own sets and the
 /// user's as before. Where IFC 4's PSD-XML gives no type (Pset_StairCommon's and Pset_RampCommon's ThermalTransmittance and
-/// LoadBearing), the type every other Pset_…Common gives that property; the flow storage device's RadiativeFraction, ModuleCapacity,
+/// LoadBearing, Pset_RoofCommon's LoadBearing), the type every other Pset_…Common gives that property; the flow storage device's RadiativeFraction, ModuleCapacity,
 /// ModulesInParallel and ModulesInSeries have none in IFC 4 and stay IfcReal. The properties IFC 4 does not define that Lapin held
 /// (Pset_RoofCommon's ProjectedArea and TotalArea, IFC 2x3's; Pset_ChimneyCommon's AcousticRating) were removed from
 /// <see cref="StandardPsets.All"/> on 18.12.2026; a project's values in them move to Lapin_Parameters (<see cref="PsetNotIfc4Upgrade"/>).
@@ -27,7 +27,7 @@ public static class StandardPsetTypes
         ["Pset_WallCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus AcousticRating:IfcLabel FireRating:IfcLabel Combustible:IfcBoolean SurfaceSpreadOfFlame:IfcLabel ThermalTransmittance:IfcThermalTransmittanceMeasure IsExternal:IfcBoolean ExtendToStructure:IfcBoolean LoadBearing:IfcBoolean Compartmentation:IfcBoolean",
         ["Pset_CurtainWallCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus AcousticRating:IfcLabel FireRating:IfcLabel Combustible:IfcBoolean SurfaceSpreadOfFlame:IfcLabel ThermalTransmittance:IfcThermalTransmittanceMeasure IsExternal:IfcBoolean",
         ["Pset_SlabCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus AcousticRating:IfcLabel FireRating:IfcLabel Combustible:IfcBoolean SurfaceSpreadOfFlame:IfcLabel ThermalTransmittance:IfcThermalTransmittanceMeasure IsExternal:IfcBoolean LoadBearing:IfcBoolean PitchAngle:IfcPlaneAngleMeasure Compartmentation:IfcBoolean",
-        ["Pset_RoofCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus AcousticRating:IfcLabel FireRating:IfcLabel ThermalTransmittance:IfcThermalTransmittanceMeasure IsExternal:IfcBoolean",
+        ["Pset_RoofCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus AcousticRating:IfcLabel FireRating:IfcLabel ThermalTransmittance:IfcThermalTransmittanceMeasure IsExternal:IfcBoolean LoadBearing:IfcBoolean",
         ["Pset_ColumnCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus Slope:IfcPlaneAngleMeasure Roll:IfcPlaneAngleMeasure IsExternal:IfcBoolean ThermalTransmittance:IfcThermalTransmittanceMeasure LoadBearing:IfcBoolean FireRating:IfcLabel",
         ["Pset_BeamCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus Span:IfcPositiveLengthMeasure Slope:IfcPlaneAngleMeasure Roll:IfcPlaneAngleMeasure IsExternal:IfcBoolean ThermalTransmittance:IfcThermalTransmittanceMeasure LoadBearing:IfcBoolean FireRating:IfcLabel",
         ["Pset_MemberCommon"] = "Reference:IfcIdentifier Status:PEnum_ElementStatus Span:IfcPositiveLengthMeasure Slope:IfcPlaneAngleMeasure Roll:IfcPlaneAngleMeasure IsExternal:IfcBoolean ThermalTransmittance:IfcThermalTransmittanceMeasure LoadBearing:IfcBoolean FireRating:IfcLabel",

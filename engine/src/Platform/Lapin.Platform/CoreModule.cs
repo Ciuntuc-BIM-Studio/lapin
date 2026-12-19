@@ -81,6 +81,7 @@ public sealed class CoreModule : ILapinModule
         MarkRules.Register(r);
         // The R and U-value of layered walls, floors and roofs, worked out from their layers (issue #67, decision 717).
         Thermal.Register(r);
+        Condensation.Register(r);
         r.Service<IIfcElementSets>(new ThermalIfcSets());
         Images.Register(r);
         ProjectFonts.Register(r);
@@ -152,6 +153,7 @@ public sealed class CoreModule : ILapinModule
         Attachments.Register(r);
         OutlineSplits.Register(r);
         HatchOrigins.Register(r);
+        TextureMaps.Register(r);
         StructuralUsage.Register(r);
         Components.Register(r);
         // The wholes an element is a part of, for drill-down picking.
@@ -181,6 +183,7 @@ public sealed class CoreModule : ILapinModule
         CutOrder.Register(r);
         StoreyMove.Register(r);
         StoreyCopy.Register(r);
+        Clips.Register(r);
         Links.Register(r);
         // Send to renderer (docs/plan-render-bridge.md R2): the render links, the files Twinmotion and D5 reload.
         RenderLinks.Register(r);

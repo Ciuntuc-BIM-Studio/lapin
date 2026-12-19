@@ -28,6 +28,7 @@ import { openUndoMenu } from './undoHistory';
 import { deleteElements } from '../engine/dependents';
 import { previousSelection } from '../shell/selectionHistory';
 import { selectAll } from '../shell/selectAll';
+import { copySelection, pasteClip } from './clipboard';
 import { selectSimilarHere } from '../shell/selectionMenu';
 import { runFileAction } from '../shell/fileActions';
 import { installDirectInput } from '../viewport/sketch/directInput';
@@ -106,6 +107,11 @@ function appCommands(): CommandDef[] {
     // The last ten selections (forum topic 73): this takes the newest again, and the right-click menu lists them all.
     { id: 'app.previousSelection', label: 'Select the previous selection', category: general, defaults: ['Ctrl+Alt+Z'], run: previousSelection },
     { id: 'app.selectAll', label: 'Select all', category: general, defaults: ['Ctrl+A'], run: selectAll },
+    // Copy and paste of elements, between projects too (forum topic 435): the clip goes to the system clipboard as text (app/clipboard.ts).
+    // With nothing selected Ctrl+C is the browser's text copy (keys.ts); in a text field both keys are the field's.
+    { id: 'app.copy', label: 'Copy the selection', category: general, defaults: ['Ctrl+C'], run: () => void copySelection() },
+    { id: 'app.paste', label: 'Paste', category: general, defaults: ['Ctrl+V'], run: () => void pasteClip(false) },
+    { id: 'app.pasteInPlace', label: 'Paste in place', category: general, defaults: ['Ctrl+Shift+V'], run: () => void pasteClip(true) },
     // The selection's class and type in the view in front (forum topic 250); the right-click menu's Select similar in this view.
     { id: 'app.selectSimilar', label: 'Select similar in this view', category: general, defaults: ['Ctrl+Shift+A'], run: selectSimilarHere },
     // Smart eyedropper / Pick Block (docs/plan-ux-game-like.md, P5): activates the authoring tool with the selected element's exact type.
@@ -147,6 +153,7 @@ function appCommands(): CommandDef[] {
     { id: 'app.textSmaller', label: 'Interface text: smaller', category: general, defaults: ['Ctrl+-'], run: () => { smallerUiText(); } },
     { id: 'app.textReset', label: 'Interface text: back to 100 %', category: general, defaults: ['Ctrl+0'], run: () => { resetUiText(); } },
     { id: 'app.preferences', label: 'Preferences…', category: general, defaults: ['Ctrl+,'], run: dialog('preferences') },
+    { id: 'app.quadEditor', label: 'Quad editor…', category: general, defaults: [], run: dialog('quadEditor') },
     { id: 'app.quickTools', label: 'Quick tools…', category: general, defaults: [], run: dialog('quickTools') },
     { id: 'app.myTools', label: 'Customize My tools…', category: general, defaults: [], run: dialog('myTools') },
     // The workspaces (decision 243), each a command of its own: Commands… → "Workspace: MEP".

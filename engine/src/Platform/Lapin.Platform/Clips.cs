@@ -1,0 +1,520 @@
+using System.Text.Json.Nodes;
+using Lapin.Drawing;
+using Lapin.Geometry;
+using Lapin.Model;
+
+namespace Lapin.Platform;
+
+/// <summary>
+/// Copy and paste between projects (forum topic 435, docs/plan-copy-between-projects.md): the selection written as a clip, a
+/// JSON text the interface puts on the system clipboard (so it crosses windows and browser tabs), and pasted into any project.
+///
+/// <para>The clip is <c>{format: "lapin-clip", version: 1, lapin: {…header}, project, base: [x, y, z], storey: {name, elevation},
+/// storeys: [{ref, name, elevation, height}], entities: [item], relations: [{class, relating, related, attrs?}], types: [item],
+/// resources: [item], styles: {textStyles, dimStyles}, groups: [{name, members}], outside: [ref]}</c>. An item is a type pack's
+/// (<see cref="TypePacks"/>: <c>{ref, class, name, predefinedType?, attrs, material?}</c>), an entity's also with <c>storey</c>
+/// (the index of the storey it stood on), <c>view</c> (a drafted shape's: <c>{kind, storey?, scale?}</c>) and <c>known</c> (its
+/// class one the copying edition authors). The entities are the selection, what each hosts (openings, doors, windows), its
+/// parts, its own material usage, what its module names as going with it (a room's finishes: <see cref="IStoreyCopy.Riders"/>)
+/// and the tags and dimensions that name only copied elements; the types, layer sets, materials, profiles and the text and
+/// dimension styles they name come as resources. The spatial structure never goes in: each element keeps the name and level of
+/// its storey.</para>
+///
+/// <para>Pasted (one undo step): the resources first, by the type pack rules (a material of the same name is the project's, an
+/// identical type is reused, one that differs comes in as „Name (2)”; a text or dimension style the project has by name is its
+/// own), then the elements with new GlobalIds, every link among them remapped; a link to an element left behind goes. Each goes
+/// onto the storey of its storey's name when the project has one (another project) or onto the active storey (the same project,
+/// or none of that name), at the same height over it; a drafted shape onto that storey's plan, or onto the active view when it
+/// was drawn elsewhere. An element whose class this edition has no module for is left out, with what it hosts, and named.</para>
+/// </summary>
+public static class Clips
+{
+    public const string Format = "lapin-clip";
+
+    public static LibraryFile.Spec Spec => LibraryFile.Of(Format);
+
+    static readonly HashSet<string> Structure = [IfcClass.Project, IfcClass.Site, IfcClass.Building, IfcClass.BuildingStorey];
+
+    /// <summary>The attributes a drafted shape names a drafting style by: the style's list in the standards.</summary>
+    static readonly (string Key, string List)[] StyleKeys = [("textStyle", "textStyles"), ("dimStyle", "dimStyles")];
+
+    // ------------------------------------------------------------ copy
+
+    /// <summary>The selection <paramref name="ids"/> as a clip, with everything it needs; its base point given or its lowest corner.</summary>
+    public static JsonObject Copy(IQueryContext q, IReadOnlyList<string> ids, Vec3? basePoint = null)
+    {
+        var m = q.Model;
+        var (expanded, groupIds) = Groups.Expand(m, ids);
+        var picked = expanded.Distinct().Select(id => m.Get(id)).OfType<Entity>().ToList();
+        var list = new List<Entity>();
+        var inClip = new HashSet<string>();
+        var hooks = q.Services.All<IStoreyCopy>().ToList();
+        void Take(Entity e)
+        {
+            if (!inClip.Add(e.Id)) return;
+            list.Add(e);
+            // What it hosts (an opening, the door in it), its parts, its own material usage, what its module names as going with it.
+            foreach (var o in m.RelatedOf(e.Id, IfcClass.RelVoidsElement).ToList()) Take(o);
+            foreach (var o in m.RelatedOf(e.Id, IfcClass.RelFillsElement).ToList()) Take(o);
+            foreach (var o in m.RelatedOf(e.Id, IfcClass.RelAggregates).ToList()) Take(o);
+            if (m.RelatingOf(e.Id, IfcClass.RelAssociatesMaterial) is { Class: IfcClass.MaterialLayerSetUsage } usage) Take(usage);
+            foreach (var rider in hooks.SelectMany(h => h.Riders(m, e)).ToList()) Take(rider);
+        }
+        var chosen = picked.Select(e => e.Id).ToHashSet();
+        foreach (var e in picked)
+        {
+            if (Structure.Contains(e.Class) || e.Class is Views.Class or Groups.Class) continue;
+            if (e.Class == IfcClass.Annotation) { if (e.Str("viewId") != null) Take(e); continue; }
+            // A door or window goes with its wall, an opening with what it voids.
+            if ((StoreyMove.Host(m, e) ?? (e.Class == IfcClass.OpeningElement ? m.RelatingOf(e.Id, IfcClass.RelVoidsElement) : null)) is { } host)
+            {
+                if (!chosen.Contains(host.Id)) throw new CommandException($"„{e.Name}” is copied with „{host.Name}”: select that.");
+                continue;
+            }
+            Take(e);
+        }
+        if (list.Count == 0) throw new CommandException("Select what to copy.");
+        // The tags and dimensions that name only copied elements go with them.
+        foreach (var n in m.OfClass(IfcClass.Annotation).ToList())
+            if (!inClip.Contains(n.Id) && StoreyCopy.Follows(m, n, inClip)) Take(n);
+
+        // What they need: their types, materials, layer sets, profiles and whatever else their attributes name.
+        var resources = new List<Entity>();
+        var inResources = new HashSet<string>();
+        var queue = new Queue<Entity>();
+        bool IsResource(Entity x) => !inClip.Contains(x.Id) && !Structure.Contains(x.Class) && x.Class is not (IfcClass.Space or Views.Class or Groups.Class or IfcClass.Annotation or IfcClass.OpeningElement or IfcClass.MaterialLayerSetUsage)
+            && !x.Class.StartsWith("IfcRel", StringComparison.Ordinal) && m.RelatingOf(x.Id, IfcClass.RelContainedInSpatialStructure) is null
+            && m.RelatingOf(x.Id, IfcClass.RelDefinesByType) is null && q.Describe(x.Class)?.Kind != "element";
+        void Need(string id)
+        {
+            if (m.Get(id) is { } x && IsResource(x) && inResources.Add(id)) { resources.Add(x); queue.Enqueue(x); }
+        }
+        foreach (var e in list)
+        {
+            foreach (var rel in m.RelatedBy(e.Id).Where(r => r.Class is not (IfcClass.RelContainedInSpatialStructure or Groups.Rel))) Need(rel.Relating);
+            foreach (var r in TypePacks.References(m, e.Attrs)) Need(r);
+        }
+        while (queue.Count > 0)
+        {
+            var x = queue.Dequeue();
+            if (m.RelatingOf(x.Id, IfcClass.RelAssociatesMaterial) is { } assoc) Need(assoc.Id);
+            foreach (var r in TypePacks.References(m, x.Attrs)) Need(r);
+        }
+        var types = resources.Where(x => q.Describe(x.Class) is { Kind: "type" } || q.Describe(x.Class) is null && x.Class.EndsWith("Type", StringComparison.Ordinal)).ToList();
+        var typeIds = types.Select(t => t.Id).ToHashSet();
+
+        // The storeys they stand on (and any a link names), by name and level.
+        var storeys = new List<Entity>();
+        int StoreyIndex(Entity s) { var i = storeys.FindIndex(x => x.Id == s.Id); if (i < 0) { storeys.Add(s); i = storeys.Count - 1; } return i; }
+        var outside = new HashSet<string>();
+        var inAll = inClip.Concat(inResources).ToHashSet();
+        void Outside(JsonNode? n)
+        {
+            switch (n)
+            {
+                case JsonValue v when v.TryGetValue<string>(out var s) && s.Length > 8 && !inAll.Contains(s) && m.Get(s) is { } x:
+                    if (x.Class == IfcClass.BuildingStorey) StoreyIndex(x); else outside.Add(s);
+                    break;
+                case JsonArray a: foreach (var y in a) Outside(y); break;
+                case JsonObject o: foreach (var (_, y) in o) Outside(y); break;
+            }
+        }
+        var entities = new JsonArray();
+        foreach (var e in list)
+        {
+            var item = Item(e);
+            if (Spatial.StoreyOf(m, e.Id) is { } s) item["storey"] = StoreyIndex(s);
+            if (e.Class == IfcClass.Annotation && e.Str("viewId") is { } vid && Views.Find(m, vid) is { } view)
+            {
+                var vo = new JsonObject { ["kind"] = view.Str("kind") ?? "plan" };
+                if (StoreyCopy.PlanStorey(m, e) is { } ps && m.Get(ps) is { } planStorey) vo["storey"] = StoreyIndex(planStorey);
+                if (view.NumOrNull("scale") is { } sc) vo["scale"] = sc;
+                item["view"] = vo;
+            }
+            item["known"] = q.Describe(e.Class) != null;
+            Outside(e.Attrs);
+            entities.Add((JsonNode)item);
+        }
+
+        // The relationships among them (their storeys' apart: each says its own), a type's or a material's to the copied elements alone.
+        var relations = new JsonArray();
+        foreach (var rel in list.SelectMany(e => m.RelationsOf(e.Id)).DistinctBy(r => r.Id))
+        {
+            if (rel.Class is IfcClass.RelContainedInSpatialStructure or Groups.Rel || !inAll.Contains(rel.Relating)) continue;
+            if (rel.Class == Joins.Class && !rel.Related.All(inClip.Contains)) continue;
+            var related = rel.Related.Where(inClip.Contains).ToList();
+            if (related.Count == 0) continue;
+            var ro = new JsonObject { ["class"] = rel.Class, ["relating"] = rel.Relating, ["related"] = new JsonArray([.. related.Select(x => (JsonNode)x)]) };
+            if (rel.Attrs is { } ra) ro["attrs"] = ra.DeepClone();
+            relations.Add((JsonNode)ro);
+        }
+
+        // The text and dimension styles the drafted shapes (and those dimension styles) name.
+        var book = Standards.ToJson(DraftingResources.Book(m));
+        var styles = new JsonObject();
+        var wanted = StyleKeys.ToDictionary(k => k.List, _ => new HashSet<string>());
+        foreach (var e in list.Where(x => x.Class == IfcClass.Annotation))
+            foreach (var (key, listKey) in StyleKeys)
+                if (e.Str(key) is { Length: > 0 } sid) wanted[listKey].Add(sid);
+        foreach (var d in (book["dimStyles"] as JsonArray ?? []).OfType<JsonObject>().Where(d => wanted["dimStyles"].Contains((string?)d["id"] ?? "")))
+            if ((string?)d["textStyle"] is { Length: > 0 } ts) wanted["textStyles"].Add(ts);
+        foreach (var (_, listKey) in StyleKeys)
+        {
+            var found = (book[listKey] as JsonArray ?? []).OfType<JsonObject>().Where(s => wanted[listKey].Contains((string?)s["id"] ?? "")).Select(s => (JsonNode)s.DeepClone()).ToArray();
+            if (found.Length > 0) styles[listKey] = new JsonArray(found);
+        }
+
+        var groups = new JsonArray();
+        foreach (var g in groupIds)
+            if (m.Get(g) is { } group && Groups.MembersOf(m, g).Where(inClip.Contains).ToList() is { Count: > 0 } members)
+                groups.Add((JsonNode)new JsonObject { ["name"] = group.Name, ["members"] = new JsonArray([.. members.Select(x => (JsonNode)x)]) });
+
+        var (low, high) = Extent(q, list, storeys);
+        var at = basePoint ?? low;
+        var first = storeys.FirstOrDefault();
+        var o = new JsonObject
+        {
+            ["project"] = Spatial.Project(m)?.Id,
+            ["base"] = new JsonArray(R(at.X), R(at.Y), R(at.Z)),
+            // Where it lies in plan (its lowest corner to its highest), for the placing step's ghost.
+            ["extent"] = new JsonArray(R(low.X), R(low.Y), R(high.X), R(high.Y)),
+            ["storey"] = first is null ? null : new JsonObject { ["name"] = first.Name, ["elevation"] = first.Num("elevation") },
+            ["storeys"] = new JsonArray([.. storeys.Select((s, i) => (JsonNode)new JsonObject
+            {
+                ["ref"] = s.Id, ["name"] = s.Name, ["elevation"] = s.Num("elevation"), ["height"] = s.Num("height", 3),
+            })]),
+            ["entities"] = entities,
+            ["relations"] = relations,
+            ["types"] = new JsonArray([.. types.Select(t => (JsonNode)TypeItem(m, t, inResources))]),
+            ["resources"] = new JsonArray([.. resources.Where(x => !typeIds.Contains(x.Id)).Select(x => (JsonNode)Item(x))]),
+            ["styles"] = styles,
+            ["groups"] = groups,
+            ["outside"] = new JsonArray([.. outside.Select(x => (JsonNode)x)]),
+        };
+        return LibraryFile.Write(Spec, o, LibraryFile.SourceOf(m));
+    }
+
+    static double R(double v) => Math.Round(v, 6);
+
+    static JsonObject Item(Entity e)
+    {
+        var o = new JsonObject { ["ref"] = e.Id, ["class"] = e.Class, ["name"] = e.Name };
+        if (e.PredefinedType != null) o["predefinedType"] = e.PredefinedType;
+        o["attrs"] = e.CloneAttrs();
+        return o;
+    }
+
+    static JsonObject TypeItem(IModelView m, Entity t, IReadOnlySet<string> resources)
+    {
+        var o = Item(t);
+        if (m.RelatingOf(t.Id, IfcClass.RelAssociatesMaterial) is { } assoc && resources.Contains(assoc.Id)) o["material"] = assoc.Id;
+        return o;
+    }
+
+    /// <summary>
+    /// The clip's lowest and highest corners in plan, on its first storey's level: where its elements' bodies (else its drafted
+    /// shapes' points) begin and end.
+    /// </summary>
+    static (Vec3 Min, Vec2 Max) Extent(IQueryContext q, IReadOnlyList<Entity> list, IReadOnlyList<Entity> storeys)
+    {
+        double x = double.PositiveInfinity, y = double.PositiveInfinity, X = double.NegativeInfinity, Y = double.NegativeInfinity;
+        void Add(double px, double py, double qx, double qy) { x = Math.Min(x, px); y = Math.Min(y, py); X = Math.Max(X, qx); Y = Math.Max(Y, qy); }
+        foreach (var e in list)
+        {
+            if (e.Class == IfcClass.Annotation || q.Model.RelatingOf(e.Id, IfcClass.RelContainedInSpatialStructure) is null) continue;
+            if (q.Geometry(e.Id) is not { } g) continue;
+            foreach (var p in g.Parts)
+                if (p.Solid is { } solid && Measure.Bounds(solid) is { } b) Add(b.Min.X, b.Min.Y, b.Max.X, b.Max.Y);
+        }
+        if (double.IsInfinity(x))
+            foreach (var e in list.Where(e => e.Class == IfcClass.Annotation))
+                foreach (var key in new[] { "at", "start", "end", "a", "b" })
+                    if (Args.TryPoint(e.Attrs[key]) is { } p) Add(p.X, p.Y, p.X, p.Y);
+        if (double.IsInfinity(x)) (x, y, X, Y) = (0, 0, 0, 0);
+        return (new Vec3(x, y, storeys.FirstOrDefault()?.Num("elevation") ?? 0), new Vec2(X, Y));
+    }
+
+    // ------------------------------------------------------------ the clip read
+
+    public sealed record ClipItem(string Ref, string Class, string Name, string? PredefinedType, JsonObject Attrs, int? Storey, JsonObject? View, bool Known);
+    public sealed record ClipRelation(string Class, string Relating, IReadOnlyList<string> Related, JsonObject? Attrs);
+    public sealed record ClipStorey(string Ref, string Name, double Elevation, double Height);
+
+    public sealed record Clip(string? Project, Vec3 Base, IReadOnlyList<ClipStorey> Storeys, IReadOnlyList<ClipItem> Entities, IReadOnlyList<ClipRelation> Relations,
+        TypePacks.Pack Pack, JsonObject Styles, IReadOnlyList<(string Name, IReadOnlyList<string> Members)> Groups, IReadOnlySet<string> Outside);
+
+    /// <summary>Whether a text is a clip (what the system clipboard holds when Lapin copied elements): its JSON says so.</summary>
+    public static bool IsClip(string? text) => text?.TrimStart('﻿', ' ', '\n', '\r', '\t') is { } t && t.StartsWith('{') && LibraryFile.Detect(t)?.Format == Format;
+
+    /// <summary>A clip read and checked; a bad one refused whole, with a sentence.</summary>
+    public static Clip Read(string text)
+    {
+        var o = LibraryFile.Read(text, Spec).Root;
+        var refs = new HashSet<string>();
+        TypePacks.PackItem PackItemOf(JsonNode? n)
+        {
+            if (n is not JsonObject i || (string?)i["ref"] is not { Length: > 0 } r || (string?)i["class"] is not { Length: > 0 } cls
+                || (string?)i["name"] is not { } name || i["attrs"] is not JsonObject attrs)
+                throw new CommandException("Every item of a clip has a ref, a class, a name and its attrs.");
+            if (!refs.Add(r)) throw new CommandException($"The ref „{r}” is in the clip twice.");
+            return new TypePacks.PackItem(r, cls, name, (string?)i["predefinedType"], (JsonObject)attrs.DeepClone(), (string?)i["material"]);
+        }
+        var entities = (o["entities"] as JsonArray ?? []).Select(n =>
+        {
+            var p = PackItemOf(n);
+            if (Structure.Contains(p.Class) || p.Class.StartsWith("IfcRel", StringComparison.Ordinal)) throw new CommandException($"„{p.Name}” is a {p.Class}: a clip holds no spatial structure.");
+            var storey = Json.Number(n!["storey"]) is { } sv ? (int?)sv : null;
+            return new ClipItem(p.Ref, p.Class, p.Name, p.PredefinedType, p.Attrs, storey, n["view"]?.DeepClone() as JsonObject, n["known"] is not JsonValue kv || !kv.TryGetValue<bool>(out var k) || k);
+        }).ToList();
+        if (entities.Count == 0) throw new CommandException("The clip holds nothing to paste.");
+        var types = (o["types"] as JsonArray ?? []).Select(PackItemOf).ToList();
+        var resources = (o["resources"] as JsonArray ?? []).Select(PackItemOf).ToList();
+        if (types.Concat(resources).FirstOrDefault(x => Structure.Contains(x.Class) || x.Class == IfcClass.Space) is { } bad)
+            throw new CommandException($"„{bad.Name}” is a {bad.Class}: it cannot come as a resource.");
+        var storeys = (o["storeys"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(s => new ClipStorey((string?)s["ref"] ?? "", (string?)s["name"] ?? "", Json.Number(s["elevation"]) ?? 0, Json.Number(s["height"]) ?? 3)).ToList();
+        var relations = (o["relations"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(r => new ClipRelation((string?)r["class"] ?? "", (string?)r["relating"] ?? "", (r["related"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToList(), r["attrs"]?.DeepClone() as JsonObject))
+            .Where(r => r.Class.StartsWith("IfcRel", StringComparison.Ordinal) && r.Class != IfcClass.RelContainedInSpatialStructure && r.Relating.Length > 0 && r.Related.Count > 0).ToList();
+        var groups = (o["groups"] as JsonArray ?? []).OfType<JsonObject>()
+            .Select(g => ((string?)g["name"] ?? "Group", (IReadOnlyList<string>)(g["members"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToList())).ToList();
+        var b = o["base"] as JsonArray;
+        var at = new Vec3(Json.Number(b?[0]) ?? 0, Json.Number(b?.Count > 1 ? b[1] : null) ?? 0, Json.Number(b?.Count > 2 ? b[2] : null) ?? 0);
+        return new Clip((string?)o["project"], at, storeys, entities, relations, new TypePacks.Pack(null, types, resources),
+            o["styles"] as JsonObject ?? [], groups, (o["outside"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().ToHashSet());
+    }
+
+    // ------------------------------------------------------------ paste
+
+    /// <summary>
+    /// The clip pasted (one undo step): onto <paramref name="active"/> (or the storey of the same name, <paramref name="sameStoreys"/>),
+    /// drafted shapes from elsewhere onto <paramref name="activeView"/>, moved by <paramref name="by"/> from where they were.
+    /// </summary>
+    public static JsonObject Paste(ICommandContext ctx, Clip clip, Entity active, string? activeView, bool sameStoreys, Vec2 by)
+    {
+        var m = ctx.Model;
+        // What this edition has no module for is left out, with what it hosts and its parts.
+        var leftOut = clip.Entities.Where(e => e.Known && ctx.Describe(e.Class) == null).Select(e => e.Ref).ToHashSet();
+        var hostOf = new Dictionary<string, string>();
+        foreach (var r in clip.Relations.Where(r => r.Class is IfcClass.RelVoidsElement or IfcClass.RelFillsElement or IfcClass.RelAggregates))
+            foreach (var x in r.Related) hostOf.TryAdd(x, r.Relating);
+        bool HostLeft(string id) { for (var i = 0; i < 32 && hostOf.TryGetValue(id, out var h); i++, id = h) if (leftOut.Contains(h)) return true; return false; }
+        foreach (var e in clip.Entities) if (HostLeft(e.Ref)) leftOut.Add(e.Ref);
+        // What belongs to them alone (a wall's own layer usage) goes with them.
+        foreach (var e in clip.Entities.Where(e => !e.Known && !leftOut.Contains(e.Ref)))
+        {
+            var others = clip.Relations.Where(r => r.Relating == e.Ref || r.Related.Contains(e.Ref))
+                .SelectMany(r => r.Related.Append(r.Relating)).Where(x => x != e.Ref && clip.Entities.Any(c => c.Ref == x)).ToList();
+            if (others.Count > 0 && others.All(leftOut.Contains)) leftOut.Add(e.Ref);
+        }
+
+        // The storeys: of the same name, else the active one.
+        var targetStoreys = Spatial.Storeys(m).ToList();
+        Entity StoreyFor(int? index)
+        {
+            if (index is not { } i || i < 0 || i >= clip.Storeys.Count) return active;
+            if (sameStoreys && targetStoreys.FirstOrDefault(s => string.Equals(s.Name.Trim(), clip.Storeys[i].Name.Trim(), StringComparison.OrdinalIgnoreCase)) is { } same) return same;
+            return active;
+        }
+
+        // Drafted shapes: onto their storey's plan, or onto the active view.
+        string? ViewFor(ClipItem e)
+        {
+            var kind = (string?)e.View?["kind"] ?? "plan";
+            if (kind == "plan" && Json.Number(e.View?["storey"]) is { } si)
+            {
+                var s = StoreyFor((int)si);
+                if (activeView != null && Views.Find(m, activeView) is { } av && (av.Str("kind") ?? "plan") == "plan" && av.Str("storeyId") == s.Id) return activeView;
+                return "plan:" + s.Id;
+            }
+            return activeView != null && Views.Find(m, activeView) != null ? activeView : null;
+        }
+        foreach (var e in clip.Entities.Where(e => e.Class == IfcClass.Annotation && !leftOut.Contains(e.Ref)))
+            if (ViewFor(e) == null) leftOut.Add(e.Ref);
+        var placing = clip.Entities.Where(e => !leftOut.Contains(e.Ref)).ToList();
+        if (!placing.Any(e => e.Known))
+            throw new CommandException($"Nothing in the clip can be pasted here: {Names(clip, leftOut)} {(leftOut.Count == 1 ? "comes" : "come")} from a module this edition of Lapin does not have, or from a view it cannot find.");
+
+        // The resources by the type pack rules: types reused or made, materials matched by name.
+        var keptTypes = clip.Pack.Types.Where(t => ctx.Describe(t.Class) != null || !t.Class.EndsWith("Type", StringComparison.Ordinal)).ToList();
+        var roots = new HashSet<string>();
+        var known = clip.Pack.Types.Concat(clip.Pack.Resources).Select(x => x.Ref).ToHashSet();
+        foreach (var e in placing) CollectRefs(e.Attrs, known, roots);
+        foreach (var r in clip.Relations) if (known.Contains(r.Relating)) roots.Add(r.Relating);
+        var (typeOutcomes, map) = keptTypes.Count + clip.Pack.Resources.Count == 0 ? ([], new Dictionary<string, string>())
+            : TypePacks.Bring(ctx, clip.Pack with { Types = keptTypes }, roots);
+        var styleMap = Styles(ctx, clip.Styles);
+
+        // The elements, each with a new GlobalId; a storey named by a link is the target's of that name.
+        foreach (var e in placing) map[e.Ref] = ctx.NewId();
+        foreach (var (s, i) in clip.Storeys.Select((s, i) => (s, i)))
+            if (!map.ContainsKey(s.Ref)) map[s.Ref] = StoreyFor(i).Id;
+        // A link to what was left behind goes (unless this is the same project and it is still there: copied alone, it names what its original named).
+        var dropped = clip.Outside.Where(x => m.Get(x) is null).Concat(leftOut).ToHashSet();
+
+        var made = new List<string>();
+        var tops = new List<string>();
+        foreach (var e in placing)
+        {
+            var attrs = MapTree(e.Attrs, map, dropped) as JsonObject ?? [];
+            if (e.Class == IfcClass.Annotation)
+            {
+                attrs["viewId"] = ViewFor(e);
+                foreach (var (key, _) in StyleKeys)
+                    if ((string?)attrs[key] is { } sid && styleMap.TryGetValue(sid, out var to)) attrs[key] = to;
+            }
+            var id = map[e.Ref];
+            ctx.Add(new Entity(id, e.Class, e.Name, attrs, e.PredefinedType));
+            made.Add(id);
+            if (e.Storey is { } si)
+            {
+                var target = StoreyFor(si);
+                Spatial.Contain(ctx, target.Id, id);
+                if (si >= 0 && si < clip.Storeys.Count)
+                {
+                    // At the same height over its new storey: what keeps a height in the world (a datum, a Studio point) follows the level.
+                    var cs = clip.Storeys[si];
+                    var from = new Entity(cs.Ref, IfcClass.BuildingStorey, cs.Name, new JsonObject { ["elevation"] = cs.Elevation, ["height"] = cs.Height });
+                    if (StoreyMove.Rehomed(ctx, m.Get(id)!, from, target, "storey") is { } rehomed) ctx.Replace(m.Get(id)!.With(attrs: rehomed));
+                }
+            }
+            if (e.Class == IfcClass.Annotation || !hostOf.ContainsKey(e.Ref) && e.Storey != null) tops.Add(id);
+        }
+        // The relationships among them, and to their types and materials.
+        foreach (var r in clip.Relations)
+        {
+            if (!map.TryGetValue(r.Relating, out var relating) || m.Get(relating) is null) continue;
+            var related = r.Related.Where(x => map.ContainsKey(x) && !leftOut.Contains(x)).Select(x => map[x]).Where(x => m.Get(x) != null).ToList();
+            if (related.Count == 0 || r.Class == Joins.Class && related.Count != r.Related.Count) continue;
+            if (r.Attrs != null || r.Class == Joins.Class)
+                ctx.AddRelation(new Relation(ctx.NewId(), r.Class, relating, related, MapTree(r.Attrs, map, dropped) as JsonObject));
+            else ctx.RelateAll(r.Class, relating, related);
+        }
+        foreach (var (name, members) in clip.Groups)
+            if (members.Where(map.ContainsKey).Select(x => map[x]).Where(x => m.Get(x) != null).ToList() is { Count: > 0 } ids) Groups.Make(ctx, name, ids);
+
+        // Placed where the user put it.
+        if (by.Length > 1e-9 && tops.Count > 0)
+            ElementTransform.Run(ctx, new JsonObject { ["ids"] = new JsonArray([.. tops.Select(x => (JsonNode)x)]), ["op"] = "move", ["by"] = new JsonArray(by.X, by.Y) });
+
+        return new JsonObject
+        {
+            ["ids"] = new JsonArray([.. tops.Where(x => m.Get(x) != null).Select(x => (JsonNode)x)]),
+            ["made"] = made.Count(x => m.Get(x) != null),
+            ["types"] = new JsonArray([.. typeOutcomes.Select(t => (JsonNode)new JsonObject { ["name"] = t.Name, ["id"] = t.Id, ["status"] = t.Status })]),
+            ["leftOut"] = new JsonArray([.. clip.Entities.Where(e => e.Known && leftOut.Contains(e.Ref) && !HostLeftOnly(e.Ref)).Select(e => (JsonNode)new JsonObject { ["name"] = e.Name, ["class"] = e.Class })]),
+        };
+        bool HostLeftOnly(string id) => hostOf.TryGetValue(id, out var h) && leftOut.Contains(h);
+    }
+
+    static string Names(Clip clip, IReadOnlySet<string> refs) =>
+        string.Join(", ", clip.Entities.Where(e => e.Known && refs.Contains(e.Ref)).GroupBy(e => e.Class).Select(g => $"{g.Count()} {g.Key}"));
+
+    static void CollectRefs(JsonNode? n, IReadOnlySet<string> known, HashSet<string> into)
+    {
+        switch (n)
+        {
+            case JsonValue v when v.TryGetValue<string>(out var s) && known.Contains(s): into.Add(s); break;
+            case JsonArray a: foreach (var x in a) CollectRefs(x, known, into); break;
+            case JsonObject o: foreach (var (_, x) in o) CollectRefs(x, known, into); break;
+        }
+    }
+
+    /// <summary>A tree with every ref the map knows turned into the project's id, and those in <paramref name="dropped"/> taken out (a list's item, an object's key).</summary>
+    static JsonNode? MapTree(JsonNode? n, IReadOnlyDictionary<string, string> map, IReadOnlySet<string> dropped)
+    {
+        static bool Gone(JsonNode? x, IReadOnlySet<string> d) => x is JsonValue v && v.TryGetValue<string>(out var s) && d.Contains(s);
+        switch (n)
+        {
+            case JsonValue v when v.TryGetValue<string>(out var s) && map.TryGetValue(s, out var to): return JsonValue.Create(to);
+            case JsonArray a: return new JsonArray([.. a.Where(x => !Gone(x, dropped)).Select(x => MapTree(x, map, dropped))]);
+            case JsonObject o:
+                var r = new JsonObject();
+                foreach (var (k, x) in o) if (!Gone(x, dropped)) r[k] = MapTree(x, map, dropped);
+                return r;
+            default: return n?.DeepClone();
+        }
+    }
+
+    /// <summary>
+    /// The clip's text and dimension styles in the project's standards: one the project has by its id with the same name, or by
+    /// its name, is the project's; any other added (under a new id when its own is taken). The clip's ids → the project's.
+    /// </summary>
+    static Dictionary<string, string> Styles(ICommandContext ctx, JsonObject styles)
+    {
+        var map = new Dictionary<string, string>();
+        if (styles.Count == 0) return map;
+        var raw = Standards.ToJson(DraftingResources.Book(ctx.Model));
+        var changed = false;
+        foreach (var (_, listKey) in StyleKeys)
+        {
+            if (styles[listKey] is not JsonArray given) continue;
+            var list = raw[listKey] as JsonArray ?? [];
+            foreach (var s in given.OfType<JsonObject>())
+            {
+                if ((string?)s["id"] is not { Length: > 0 } id) continue;
+                var name = (string?)s["name"] ?? id;
+                var mine = list.OfType<JsonObject>().FirstOrDefault(x => (string?)x["id"] == id && string.Equals((string?)x["name"], name, StringComparison.OrdinalIgnoreCase))
+                    ?? list.OfType<JsonObject>().FirstOrDefault(x => string.Equals(((string?)x["name"])?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+                if (mine != null) { map[id] = (string)mine["id"]!; continue; }
+                var entry = (JsonObject)s.DeepClone();
+                var newId = list.OfType<JsonObject>().Any(x => (string?)x["id"] == id) ? $"{(listKey == "textStyles" ? "text" : "dim")}-{ctx.NewId()[..8]}" : id;
+                entry["id"] = newId;
+                if (listKey == "dimStyles" && (string?)entry["textStyle"] is { } ts && map.TryGetValue(ts, out var tsTo)) entry["textStyle"] = tsTo;
+                list.Add((JsonNode)entry);
+                map[id] = newId;
+                changed = true;
+            }
+            raw[listKey] = list;
+        }
+        if (changed) DraftingResources.Write(ctx, raw);
+        return map;
+    }
+
+    // ------------------------------------------------------------ commands
+
+    public static void Register(IModuleRegistry r)
+    {
+        // Copy (Ctrl+C, Edit → Copy): {ids, base?: [x, y, z?]} → {text (the clip, one JSON line), count, base, extent: [x0, y0, x1, y1]}. A read: nothing changes.
+        r.Query("clip.copy", (q, a) =>
+        {
+            var ids = Args.Ids(a);
+            Vec3? at = a["base"] is JsonArray { Count: >= 2 } b ? new Vec3(Json.Number(b[0]) ?? 0, Json.Number(b[1]) ?? 0, b.Count > 2 ? Json.Number(b[2]) ?? 0 : 0) : null;
+            var clip = Copy(q, ids, at);
+            var count = (clip["entities"] as JsonArray)?.Count ?? 0;
+            return new JsonObject { ["text"] = clip.ToJsonString(), ["count"] = count, ["base"] = clip["base"]?.DeepClone(), ["extent"] = clip["extent"]?.DeepClone() };
+        });
+
+        // {text} → {count, base, extent, sameProject, storeys: [name]}: what a clip holds, for the placing step; a text that is no clip refused.
+        r.Query("clip.read", (q, a) =>
+        {
+            var text = (string?)a["text"] ?? "";
+            var clip = Read(text);
+            return new JsonObject
+            {
+                ["count"] = clip.Entities.Count,
+                ["base"] = new JsonArray(clip.Base.X, clip.Base.Y, clip.Base.Z),
+                ["extent"] = JsonNode.Parse(text)?["extent"]?.DeepClone(),
+                ["sameProject"] = clip.Project != null && clip.Project == Spatial.Project(q.Model)?.Id,
+                ["storeys"] = new JsonArray([.. clip.Storeys.Select(s => (JsonNode)s.Name)]),
+            };
+        });
+
+        // Paste (Ctrl+V, Edit → Paste; Ctrl+Shift+V in place): {text, storeyId? (the active storey), viewId? (the active view), at?: [x, y]
+        // (where the clip's base goes; none: in place), by?: [dx, dy], storeys?: "same" | "active"} → {ids, made, types, leftOut: [{name, class}]}.
+        // Onto the storey of the same name by default when the clip comes from another project, onto the active one within the same project. One undo step.
+        r.Command("clip.paste", "Paste", (ctx, a) =>
+        {
+            var clip = Read((string?)a["text"] ?? throw new CommandException("Nothing to paste: copy elements first."));
+            var active = (string?)a["storeyId"] is { Length: > 0 } sid ? Spatial.Require(ctx.Model, sid, IfcClass.BuildingStorey)
+                : (string?)a["viewId"] is { } vid && Views.Find(ctx.Model, vid)?.Str("storeyId") is { } vs && ctx.Model.Get(vs) is { Class: IfcClass.BuildingStorey } vst ? vst
+                : Spatial.Storeys(ctx.Model).FirstOrDefault() ?? throw new CommandException("The project has no storey to paste onto.");
+            var mode = (string?)a["storeys"];
+            if (mode is not (null or "same" or "active")) throw new CommandException("Paste onto the storeys of the same name (same) or onto the active storey (active).");
+            var sameProject = clip.Project != null && clip.Project == Spatial.Project(ctx.Model)?.Id;
+            var same = mode == null ? !sameProject : mode == "same";
+            var by = Args.TryPoint(a["at"]) is { } at ? at - new Vec2(clip.Base.X, clip.Base.Y) : Args.TryPoint(a["by"]) ?? default;
+            return Paste(ctx, clip, active, (string?)a["viewId"], same, by);
+        });
+    }
+}

@@ -8,18 +8,31 @@ summary: Set each material's colour, hatches and joints, put your own image on i
 
 ![The Materials dialog](shots/materials-dialog.webp)
 
-## Appearance: how a material renders
+## 3D appearance: how a material renders
 
-The **Appearance** tab sets how the material looks in 3D and in the renderers you export to. The **2D graphics** tab sets its hatches, fills, lines and pens; see [Material graphics](material-graphics.md).
+The **3D appearance** tab sets how the material looks in 3D and in the renderers you export to. The **2D graphics** tab sets its hatches, fills, lines and pens; see [Material graphics](material-graphics.md).
 
 ![A material's appearance, with its live preview](shots/material-appearance.webp)
 
-- **Colour** and **Texture**: a drawn texture (brick, wood planks, tiles…) or your own image. The arrow beside the colour opens the swatches: recent colours, the project's palette and your own, with **Add the colours of the materials in use** (see [Colour swatches](interface.md#colour-swatches)). **W** and **H** set how large one tile lies on the model, in metres; **Rotation** turns it.
+- **Colour** and **Texture**: a drawn texture (brick, wood planks, tiles…) or your own image. The arrow beside the colour opens the swatches: recent colours, the project's palette and your own, with **Add the colours of the materials in use** (see [Colour swatches](interface.md#colour-swatches)). **W** and **H** set how large one tile lies on the model, in metres; **Rotation** turns it; **Texture projection** sets how it is laid on (see [Texture projection and alignment](#texture-projection-and-alignment)).
 - **Roughness**: 0 is a mirror, 1 is chalk. **Metalness**: 1 for bare metal (anodised aluminium, steel, chrome), 0 for anything painted or powder-coated, wood and stone.
 - **Transparency**: how much shows through. At 100 % the faces are not seen in the 3D, nor their edges (an air gap between two leaves of brick). **Glass (transmission)** and **IOR** (1.52 for glass) make glass refract in a renderer.
 - **Glows** gives off light, like a lamp's diffuser.
 
 The sphere shows the result at once. What you do not set comes from the name: a material called *glass* is clear, *steel* is metallic, *parquet* and *laminate* are wood planks. **Appearance from the name** takes your values off again.
+
+## Texture projection and alignment
+
+A texture is laid on the faces by a **projection**, the same in the 3D view and in every 3D export (GLB, glTF, USDZ, DAE, FBX, OBJ), so a render shows what the 3D view shows.
+
+- **Box mapping** (what every material had, and still the default): each face takes the texture from its nearest side: a floor from above, a wall from the front or the side.
+- **Planar**: one plane for the whole element. On a wall it runs along the wall's axis and up, whatever the wall's direction, so a wall at 45° shows its boards straight; its ends and top stretch.
+- **Cylindrical**: round a vertical axis, for round columns and curved walls (round the wall's own centre). The texture keeps its size in metres on both faces of a curved wall; the top and bottom are laid flat.
+- **Spherical**: round the element's middle, for domes and balls.
+
+Set a material's projection in Manage → **Materials** → **3D appearance** → **Texture projection**. A wall can lay each of its layers its own way: select the wall, and in its **Layers** click the brush beside a layer. There you set the layer's **Texture projection** (empty: the material's), its **Texture origin**, **along (u)** the wall from its start and **up (v)** from the layer's base, as the hatch origin is set in the 2D graphics, and its **Texture rotation**, added to the material's. The tiles or the cladding then start whole at that point, on every selected wall at once (one step to undo). The arrow beside the rotation brings back the material's.
+
+![A wall layer's texture: its projection, origin and rotation](shots/layer-texture.webp)
 
 ## From the library
 
@@ -101,7 +114,7 @@ Hatch colour, weight, line type, opacity and halftone, the background and second
 
 ## Texture sets
 
-The Appearance tab offers eight **texture sets**: photographed materials with their relief, from [ambientCG](https://ambientcg.com) (CC0, free for any use). They are red brick, concrete, plaster, a wood floor, white tiles, stone setts, brushed steel and fabric.
+The 3D appearance tab offers eight **texture sets**: photographed materials with their relief, from [ambientCG](https://ambientcg.com) (CC0, free for any use). They are red brick, concrete, plaster, a wood floor, white tiles, stone setts, brushed steel and fabric.
 
 Click a picture to lay that set on the material. In one step, and one undo, the material takes five maps:
 
@@ -113,7 +126,7 @@ Click a picture to lay that set on the material. In one step, and one undo, the 
 
 They lie at the set's real size: the brick is 2.4 × 1.2 m a tile, so the bricks come out the size of real bricks. **Roughness** below is set to 1, since it multiplies the roughness map.
 
-![Materials → Appearance: the texture sets, Red brick chosen](shots/texture-sets.webp)
+![Materials → 3D appearance: the texture sets, Red brick chosen](shots/texture-sets.webp)
 
 The set's pictures are copied into the project, a few hundred kilobytes each. The project then looks the same on another computer and in the browser, and the 3D exports and IFC carry them. Two materials with the same set share one copy. **Take the maps off** removes all five maps, and the material's colour and drawn texture show again.
 
@@ -134,7 +147,7 @@ The picture shows in the 3D view and is saved inside the project file. It also g
 
 Pictures larger than 2048 pixels are reduced to that size when you import them. The trash button removes the picture from the material.
 
-**On sheets and drawings.** Drawings, sheets and their PDF fill faces with flat colours, not with pictures. A material with a picture (its own or a texture set's) and no colour of its own is filled with the picture's **average colour**: a brick photo prints brick red, not grey, in a 3D view set to its materials' colours on a sheet, and in a cut whose fill is the material's colour. Lapin works out that colour when the picture comes in, and for the pictures already in a project the first time it opens in this version (one step in the undo list, *Image colours*). A colour you set in **Appearance** always comes first, so give the material one when the average is not the colour you want on paper.
+**On sheets and drawings.** Drawings, sheets and their PDF fill faces with flat colours, not with pictures. A material with a picture (its own or a texture set's) and no colour of its own is filled with the picture's **average colour**: a brick photo prints brick red, not grey, in a 3D view set to its materials' colours on a sheet, and in a cut whose fill is the material's colour. Lapin works out that colour when the picture comes in, and for the pictures already in a project the first time it opens in this version (one step in the undo list, *Image colours*). A colour you set in **3D appearance** always comes first, so give the material one when the average is not the colour you want on paper.
 
 ### Wood decors and the grain
 
