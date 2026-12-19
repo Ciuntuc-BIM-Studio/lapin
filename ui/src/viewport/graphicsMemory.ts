@@ -1,5 +1,5 @@
 /**
- * How many pixels the 3D view may fill (decision PLACEHOLDER-GL3DMEM). A webview keeps the view's buffers in the page's own process:
+ * How many pixels the 3D view may fill (decision 3977). A webview keeps the view's buffers in the page's own process:
  * the canvas with its samples, and in Medium, Realistic and Diagram the composer's targets (the scene with its samples, the occlusion's
  * normals and depth, the glow), all at the canvas's physical size. Measured in Safari's engine (the desktop app's), the Medium view
  * cost 259 bytes a pixel: a Retina window of 3,000 x 1,900 pixels held 1.7 GB, for a model of five elements.

@@ -458,7 +458,7 @@ export class Realism {
     composer.addPass(this.balance);
     composer.addPass(new OutputPass());
     // The scene is drawn (with its 4 samples) into one of the composer's two targets only: the other is written by full-screen passes,
-    // so it keeps no samples and no depth (a third of the composer's memory: decision PLACEHOLDER-GL3DMEM). See render().
+    // so it keeps no samples and no depth (a third of the composer's memory: decision 3977). See render().
     composer.renderTarget1.samples = 0;
     composer.renderTarget1.depthBuffer = false;
     this.composer = composer;
