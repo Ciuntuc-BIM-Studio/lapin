@@ -23,25 +23,36 @@ export interface ImageTo3DProvider {
   generateMesh: (imageBytes: Uint8Array) => Promise<{ stlBase64: string }>;
 }
 
-const _depth = new Map<string, DepthProvider>();
-const _img3d = new Map<string, ImageTo3DProvider>();
+/** A provider with the token of the registration that put it there: a later registration under the same id replaces it. */
+interface Held<P> { provider: P; token: symbol }
+const _depth = new Map<string, Held<DepthProvider>>();
+const _img3d = new Map<string, Held<ImageTo3DProvider>>();
+
+/**
+ * Register `provider` under its id; the callback returned removes this registration only, never a later one that took
+ * the same id (two extensions using one id, or one provider registered twice).
+ */
+function register<P extends { id: string }>(into: Map<string, Held<P>>, provider: P): () => void {
+  const id = provider.id;
+  const token = Symbol(id);
+  into.set(id, { provider, token });
+  return () => { if (into.get(id)?.token === token) into.delete(id); };
+}
 
 /** Register a photo-to-depth-map provider for Parts Editor Relief; returns an unregister callback. */
 export function addDepthProvider(provider: DepthProvider): () => void {
-  _depth.set(provider.id, provider);
-  return () => { _depth.delete(provider.id); };
+  return register(_depth, provider);
 }
 
 export function depthProviders(): DepthProvider[] {
-  return [..._depth.values()];
+  return [..._depth.values()].map((h) => h.provider);
 }
 
 /** Register an image-to-3D-mesh provider; returns an unregister callback. */
 export function addImageTo3DProvider(provider: ImageTo3DProvider): () => void {
-  _img3d.set(provider.id, provider);
-  return () => { _img3d.delete(provider.id); };
+  return register(_img3d, provider);
 }
 
 export function imageTo3DProviders(): ImageTo3DProvider[] {
-  return [..._img3d.values()];
+  return [..._img3d.values()].map((h) => h.provider);
 }

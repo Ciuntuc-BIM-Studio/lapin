@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { notify } from '../../app/store';
-import { execute, query, useSession } from '../../engine/session';
+import { engine, execute, useSession } from '../../engine/session';
 import { depthProviders } from '../../platform/sculpturalProviders';
 import type { PartTree } from './partTreeModel';
 
@@ -18,6 +18,20 @@ function parseVal(raw: string, fallback: number): number | string {
   if (s.startsWith('=')) return s;
   const n = Number(s);
   return Number.isFinite(n) ? n : fallback;
+}
+
+/** A number typed in a field: 0 stays 0 (a pin diameter of 0 means no pins); the fallback only for an empty or unreadable field. */
+export function parseNum(raw: string, fallback: number): number {
+  const s = raw.trim();
+  if (!s) return fallback;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+/** An engine query with its refusal kept (the session's `query` answers null and drops the message): `{ error }` when it fails. */
+async function ask<T>(name: string, args: Record<string, unknown>): Promise<{ value: T } | { error: string }> {
+  try { return { value: await engine.call<T>('doc.query', { name, args }) }; }
+  catch (e) { return { error: e instanceof Error ? e.message : String(e) }; }
 }
 
 function downloadBase64(base64: string, fileName: string, mime = 'application/octet-stream') {
@@ -57,9 +71,11 @@ function fileToBase64(file: File): Promise<string> {
 }
 
 async function runCmd(cmd: string, args: Record<string, unknown>, okMsg: string, onDone: () => void) {
-  await execute(cmd, args);
+  const result = await execute(cmd, args);
   const err = useSession.getState().error;
   if (err) { notify(err); return; }
+  // Null without an error: the same command still runs (execute said so), so this one did nothing yet.
+  if (result === null) return;
   notify(okMsg);
   onDone();
 }
@@ -229,9 +245,12 @@ function ReliefForm({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
       </div>
       {fileName && <div className="hint">{fileName}</div>}
       {providers.length > 0 && imageBase64 && (
-        <button type="button" className="btn small" disabled={busy} onClick={() => void runDepthProvider()}>
-          {busy ? 'Estimating depth…' : `Generate depth map (${providers[0].name})`}
-        </button>
+        <>
+          <button type="button" className="btn small" disabled={busy} onClick={() => void runDepthProvider()}>
+            {busy ? 'Estimating depth…' : `Generate depth map (${providers[0].name})`}
+          </button>
+          <div className="hint" data-testid="relief-provider-note">{`The photo is sent to ${providers[0].name}, an installed extension, which makes the depth map.`}</div>
+        </>
       )}
       <div className="row"><label>Mode</label>
         <select value={reliefMode} onChange={(e) => setReliefMode(e.target.value as 'planar' | 'cylinder')}>
@@ -251,7 +270,7 @@ function ReliefForm({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
         <input value={borderFade} onChange={(e) => setBorderFade(e.target.value)} style={{ width: 70 }} />
         <input value={smoothPasses} onChange={(e) => setSmoothPasses(e.target.value)} style={{ width: 50 }} />
       </div>
-      <label className="check"><input type="checkbox" checked={invert} onChange={(e) => setInvert(e.target.checked)} /> Invert (engrave inward)</label>
+      <label className="check"><input type="checkbox" checked={invert} onChange={(e) => setInvert(e.target.checked)} /> Invert heights</label>
       <div className="actions">
         <button type="button" className="btn small primary" onClick={submit}>Add relief</button>
         <button type="button" className="btn small" onClick={onDone}>Cancel</button>
@@ -273,7 +292,7 @@ function DeformForm({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
   const submit = () => void runCmd('studio.addPartDeform', {
     partId: tree.id, kind, axis: axisVec, bendDir,
     ...(kind === 'taper' ? { scaleX: parseVal(scaleX, 0.5), scaleY: parseVal(scaleY, 0.5) } : { angle: parseVal(angle, 45) }),
-  }, `Applied ${kind} deformer.`, onDone);
+  }, kind === 'bend' ? 'Bend applied.' : kind === 'twist' ? 'Twist applied.' : 'Taper applied.', onDone);
 
   return (
     <div className="part-sculpt-form" data-testid="part-form-deform">
@@ -358,7 +377,7 @@ function TraceForm({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
     if (!imageBase64) { notify('Choose a PNG image first.'); return; }
     void runCmd('studio.traceImageToSketch', {
       partId: tree.id, imageBase64, width: Number(width) || 0.3, height: Number(height) || 0.3,
-      threshold: Number(threshold) || 0.5, invert,
+      threshold: parseNum(threshold, 0.5), invert,
     }, 'Image traced into a new part sketch.', onDone);
   };
 
@@ -384,6 +403,8 @@ function TraceForm({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
 interface CncCheckRes {
   watertight: boolean; openEdges: number; triangles: number; undercutCount: number;
   tightCornerCount: number; thinFaceCount: number; wastePercent: number;
+  /** False (or `thinWallSkipped` true) when the solid was too big for the wall probes: the count is not a result then. */
+  thinWallChecked?: boolean; thinWallSkipped?: boolean;
   stockMin: [number, number, number]; stockMax: [number, number, number];
 }
 
@@ -401,35 +422,41 @@ function CncPanel({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
   const [sheetT, setSheetT] = useState('0.018');
 
   const runCheck = async () => {
-    const r = await query<CncCheckRes>('studio.cncCheck', {
-      partId: tree.id, toolDiameterMm: Number(toolDia) || 6, draftAngleDeg: Number(draftDeg) || 0.5, minWallMm: Number(minWall) || 2, origin,
+    const r = await ask<CncCheckRes>('studio.cncCheck', {
+      partId: tree.id, toolDiameterMm: parseNum(toolDia, 6), draftAngleDeg: parseNum(draftDeg, 0.5), minWallMm: parseNum(minWall, 2), origin,
     });
-    if (r) setCheck(r);
+    if ('error' in r || !r.value) { setCheck(null); notify('error' in r ? r.error : 'The CNC check found nothing to check.'); return; }
+    setCheck(r.value);
   };
 
   const runExport = async (format: 'stl' | '3mf' | 'heightmap') => {
-    const r = await query<{ fileName: string; base64: string; triangles: number; watertight: boolean }>('studio.exportCnc', {
+    const a = await ask<{ fileName: string; base64: string; triangles: number; watertight: boolean }>('studio.exportCnc', {
       partId: tree.id, format, origin,
     });
-    if (!r) { const e = useSession.getState().error; if (e) notify(e); return; }
+    if ('error' in a || !a.value) { notify('error' in a ? a.error : 'Nothing was exported.'); return; }
+    const r = a.value;
     downloadBase64(r.base64, r.fileName);
-    notify(`Exported ${r.fileName} (${r.triangles.toLocaleString()} tris, ${r.watertight ? 'watertight' : 'check edges'}).`);
+    notify(r.watertight ? `Exported ${r.fileName}: ${r.triangles} triangles, watertight.` : `Exported ${r.fileName}: ${r.triangles} triangles, with open edges: check them.`);
   };
 
   const runTile = async () => {
-    const r = await query<{ tileCount: number; tiles: { fileName: string; base64: string; pinCount: number }[] }>('studio.cncTile', {
-      partId: tree.id, bedX: Number(bedX) || 0.6, bedY: Number(bedY) || 0.6, bedZ: Number(bedZ) || 0.15, pinDiameter: Number(pinDia) || 0.008,
+    const a = await ask<{ tileCount: number; tiles: { fileName: string; base64: string; pinCount: number }[] }>('studio.cncTile', {
+      partId: tree.id, bedX: parseNum(bedX, 0.6), bedY: parseNum(bedY, 0.6), bedZ: parseNum(bedZ, 0.15), pinDiameter: parseNum(pinDia, 0.008),
     });
-    if (!r) { const e = useSession.getState().error; if (e) notify(e); return; }
+    if ('error' in a || !a.value) { notify('error' in a ? a.error : 'Nothing was exported.'); return; }
+    const r = a.value;
     for (const t of r.tiles) downloadBase64(t.base64, t.fileName);
-    notify(`Exported ${r.tileCount} CNC tile(s) with alignment pins.`);
+    // The pins the engine drilled, counted per tile: said as they are, never promised.
+    const pins = r.tiles.reduce((n, t) => n + (t.pinCount ?? 0), 0);
+    notify(pins > 0 ? `Exported ${r.tileCount} CNC tile(s), ${pins} alignment pin hole(s).` : `Exported ${r.tileCount} CNC tile(s), no alignment pins.`);
   };
 
   const runSlice = async () => {
-    const r = await query<{ layerCount: number; dxf: string }>('studio.cncSlice', {
-      partId: tree.id, sheetThickness: Number(sheetT) || 0.018, pinDiameter: Number(pinDia) || 0.006,
+    const a = await ask<{ layerCount: number; dxf: string }>('studio.cncSlice', {
+      partId: tree.id, sheetThickness: parseNum(sheetT, 0.018), pinDiameter: parseNum(pinDia, 0.006),
     });
-    if (!r) { const e = useSession.getState().error; if (e) notify(e); return; }
+    if ('error' in a || !a.value) { notify('error' in a ? a.error : 'Nothing was exported.'); return; }
+    const r = a.value;
     downloadText(r.dxf, `${tree.name || 'part'}_layers.dxf`, 'application/dxf');
     notify(`Exported ${r.layerCount} 2.5D CNC layers as DXF.`);
   };
@@ -454,9 +481,13 @@ function CncPanel({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
           <button type="button" className="btn small primary" onClick={() => void runCheck()}>Run 3-axis CNC check</button>
           {check && (
             <div className="hint" style={{ marginTop: 6 }}>
-              <div><strong>{check.watertight ? 'Watertight OK' : `Open edges: ${check.openEdges}`}</strong> · {check.triangles.toLocaleString()} tris</div>
-              <div>Undercuts (-Z): <strong>{check.undercutCount}</strong> · Tight corners: <strong>{check.tightCornerCount}</strong> · Thin walls: <strong>{check.thinFaceCount}</strong></div>
-              <div>Stock: {((check.stockMax[0] - check.stockMin[0]) * 1000).toFixed(1)} × {((check.stockMax[1] - check.stockMin[1]) * 1000).toFixed(1)} × {((check.stockMax[2] - check.stockMin[2]) * 1000).toFixed(1)} mm (waste {check.wastePercent}%)</div>
+              {/* One text per line, so each is translated whole (ui/src/i18n patterns). */}
+              <div><strong>{check.watertight ? 'Watertight' : `Open edges: ${check.openEdges}`}</strong></div>
+              <div>{`Triangles: ${check.triangles}`}</div>
+              <div>{`Undercuts (−Z): ${check.undercutCount}`}</div>
+              <div>{`Tight corners: ${check.tightCornerCount}`}</div>
+              <div>{check.thinWallChecked === false || check.thinWallSkipped ? 'Thin walls: not checked (too many triangles)' : `Thin walls: ${check.thinFaceCount}`}</div>
+              <div>{`Stock: ${((check.stockMax[0] - check.stockMin[0]) * 1000).toFixed(1)} × ${((check.stockMax[1] - check.stockMin[1]) * 1000).toFixed(1)} × ${((check.stockMax[2] - check.stockMin[2]) * 1000).toFixed(1)} mm (waste ${check.wastePercent} %)`}</div>
             </div>
           )}
         </>
@@ -500,7 +531,7 @@ function CncPanel({ tree, onDone }: { tree: PartTree; onDone: () => void }) {
       )}
 
       <div className="actions" style={{ marginTop: 6 }}>
-        <button type="button" className="btn small" onClick={onDone}>Close</button>
+        <button type="button" className="btn small" data-testid="part-form-close" onClick={onDone}>Close</button>
       </div>
     </div>
   );

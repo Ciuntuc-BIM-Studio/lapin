@@ -10,12 +10,14 @@ public static class GeometryFlow
     /// <summary>
     /// Map <paramref name="source"/> from a reference line [<paramref name="baseStart"/>, <paramref name="baseEnd"/>]
     /// onto <paramref name="targetCurve"/> using Bishop frames. When <paramref name="repeat"/> &gt; 1, tiles the solid along the curve.
+    /// Throws <see cref="InvalidOperationException"/> when the base line has no length, the guide has fewer than two distinct
+    /// points, or unstretched copies are longer together than the guide (they would pile up at its end).
     /// </summary>
     public static List<Solid> AlongCurve(Solid source, Vec3 baseStart, Vec3 baseEnd, IReadOnlyList<Vec3> targetCurve, bool stretch = true, int repeat = 1)
     {
         var baseVec = baseEnd - baseStart;
         var baseLen = baseVec.Length;
-        if (baseLen < 1e-6 || targetCurve.Count < 2) return [source];
+        if (baseLen < 1e-6) throw new InvalidOperationException("the flow's base line has no length (its start and end are the same point).");
 
         var w0 = baseVec * (1.0 / baseLen);
         var refUp = Math.Abs(w0.Z) < 0.9 ? Vec3.UnitZ : new Vec3(1, 0, 0);
@@ -24,12 +26,15 @@ public static class GeometryFlow
 
         var resampled = Braids.Resample(targetCurve, Math.Max(0.005, baseLen / 24.0), closed: false);
         var frames = Braids.BishopFrames(resampled, closed: false);
-        if (frames.Count < 2) return [source];
-        var totalLen = Math.Max(1e-6, frames[^1].ArcLength);
+        if (frames.Count < 2 || frames[^1].ArcLength < 1e-6) throw new InvalidOperationException("the flow's guide curve needs at least two distinct points.");
+        var totalLen = frames[^1].ArcLength;
+        var reps0 = Math.Clamp(repeat, 1, 64);
+        if (!stretch && reps0 * baseLen > totalLen * (1 + 1e-6) + 1e-6)
+            throw new InvalidOperationException($"{reps0} unstretched copies of {baseLen:0.###} m do not fit along the {totalLen:0.###} m guide: fewer copies, or stretch them.");
 
         var sub = Deform.Subdivide(source, Math.Max(Chords.Tolerance * 4, baseLen / 16.0));
         var tris = Measure.Triangles(sub).ToList();
-        var reps = Math.Clamp(repeat, 1, 64);
+        var reps = reps0;
         var result = new List<Solid>(reps);
 
         Braids.Frame SampleAt(double s)
@@ -45,9 +50,15 @@ public static class GeometryFlow
             var span = b.ArcLength - a.ArcLength;
             var t = span > 1e-12 ? Math.Clamp((s - a.ArcLength) / span, 0, 1) : 0;
             var pt = a.Point * (1 - t) + b.Point * t;
-            var tan = (a.Tangent * (1 - t) + b.Tangent * t).Normalized();
+            // Blended frames can cancel where the guide reverses: fall back to the nearer station's own frame.
+            var tan = a.Tangent * (1 - t) + b.Tangent * t;
+            var near = t < 0.5 ? a : b;
+            tan = tan.Length > 1e-9 ? tan.Normalized() : near.Tangent;
             var n = (a.Normal * (1 - t) + b.Normal * t);
-            n = (n - tan * Vec3.Dot(n, tan)).Normalized();
+            n -= tan * Vec3.Dot(n, tan);
+            if (n.Length < 1e-9) { n = near.Normal - tan * Vec3.Dot(near.Normal, tan); }
+            if (n.Length < 1e-9) n = Vec3.Cross(tan, Math.Abs(tan.Z) < 0.9 ? Vec3.UnitZ : new Vec3(1, 0, 0));
+            n = n.Normalized();
             var bin = Vec3.Cross(tan, n).Normalized();
             return new Braids.Frame(pt, tan, n, bin, s);
         }
@@ -75,6 +86,7 @@ public static class GeometryFlow
     /// <summary>
     /// Map <paramref name="source"/> from a planar reference rectangle (<paramref name="rectOrigin"/>, <paramref name="rectU"/>, <paramref name="rectV"/>)
     /// onto a parametric surface evaluator <paramref name="evalSurface"/>(u, v) -> (Point, Normal), for u, v in [0..1].
+    /// Throws <see cref="InvalidOperationException"/> for a degenerate rectangle or a height scale of nothing (the solid would be flat).
     /// </summary>
     public static List<Solid> AlongSurface(
         Solid source,
@@ -88,7 +100,9 @@ public static class GeometryFlow
     {
         var lenU = rectU.Length;
         var lenV = rectV.Length;
-        if (lenU < 1e-6 || lenV < 1e-6) return [source];
+        if (lenU < 1e-6 || lenV < 1e-6) throw new InvalidOperationException("the flow's reference rectangle has no area.");
+        if (!(Math.Abs(heightScale) > 1e-9) || !double.IsFinite(heightScale))
+            throw new InvalidOperationException("a height scale of nothing would flatten the solid: use a number other than 0.");
 
         var uDir = rectU * (1.0 / lenU);
         var vDir = rectV * (1.0 / lenV);

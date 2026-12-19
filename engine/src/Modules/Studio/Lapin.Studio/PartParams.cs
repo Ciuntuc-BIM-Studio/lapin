@@ -146,6 +146,9 @@ public static class PartParams
                 Cell(o, $"the path of {name}", path, "radius");
             }
             foreach (var p in (b["cage"]?["points"] as JsonArray ?? []).OfType<JsonArray>()) Cell(o, $"the cage of {name}", p);
+            // A sculptural body's own 3D path and carved-surface normal (PartSculptural.ReadPath3D / ReadVec3).
+            foreach (var p in (b["points3d"] as JsonArray ?? []).OfType<JsonArray>()) Cell(o, $"the path of {name}", p);
+            Cell(o, $"the surface normal of {name}", b["surfaceNormal"] as JsonArray);
             foreach (var s in (b["stretch"] as JsonArray ?? []).OfType<JsonObject>()) Cell(o, $"the size of {name}", s, "by");
             Cell(o, $"the offset of {name}", b["offset"] as JsonArray);
         }
@@ -155,6 +158,8 @@ public static class PartParams
             var step = $"step {++k} ({(string?)f["op"]})";
             foreach (var key in PartBodies.StepNumbers) Cell(o, step, f, key);
             foreach (var key in PartBodies.StepVectors) Cell(o, step, f[key] as JsonArray);
+            foreach (var key in PartBodies.StepPointLists)
+                foreach (var p in PartBodies.PointsOf(f[key])) Cell(o, step, p);
             Cell(o, $"the condition of {step}", f, "when");
         }
         foreach (var sk in PartSketches.SketchesOf(def).OfType<JsonObject>())
