@@ -474,6 +474,21 @@ public static class LayoutShapes
     /// A point well inside a region (rings: outlines and holes): the one farthest from its sides on a grid over it, the grid then
     /// made finer round the best twice; what a room is found in its walls from, clear of the walls' thickness.
     /// </summary>
+    /// <summary>How far a point is from the nearest side of a region (m), its arcs by their chords.</summary>
+    public static double Clearance(IReadOnlyList<ShapeRing> rings, Vec2 q)
+    {
+        var d = double.MaxValue;
+        foreach (var ring in rings.Select(r => r.Points().ToArray()))
+            for (var i = 0; i < ring.Length; i++)
+            {
+                var (a, b) = (ring[i], ring[(i + 1) % ring.Length]);
+                var ab = b - a;
+                var t = Math.Clamp(Vec2.Dot(q - a, ab) / Math.Max(1e-18, Vec2.Dot(ab, ab)), 0, 1);
+                d = Math.Min(d, (a + ab * t - q).Length);
+            }
+        return d;
+    }
+
     public static Vec2 WellInside(IReadOnlyList<ShapeRing> rings)
     {
         var pts = rings.Select(r => r.Points().ToArray()).ToList();

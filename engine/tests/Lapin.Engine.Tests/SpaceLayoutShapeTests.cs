@@ -213,5 +213,24 @@ public class SpaceLayoutShapeTests
         Assert.False((bool)adjust["ok"]!);
         Assert.Contains("poly", adjust["errors"]![0]!["message"]!.ToString());
     }
+
+    [Fact]
+    public void The_checks_read_a_shaped_storey_s_sides_leaning_and_curved_too()
+    {
+        // The bay's curved side faces east; the cut corner's leaning side south-west; the bedroom over the living room in part.
+        var p = Plan(Axes + "P + living: A..B, S..N\nP - poly A,S  A+1.5,S  A,S+1.5\nP + bed: poly B,1  arc B+1,2  B,3\n"
+            + "E + living: A..B, S..N\nE + bed: poly A,S  A+3,S  A,S+3\n"
+            + "need living facade S\nneed bed facade E\nneed living facade SW\nneed bed ~ living\nneed bed over living\nneed bed door living\n");
+        var checks = LayoutChecks.Of(p, 0, null);
+        LayoutCheck C(string need) => checks.Single(c => c.Need == need);
+        Assert.True(C("living facade S").Ok, C("living facade S").Why);
+        Assert.True(C("bed facade E").Ok, C("bed facade E").Why);
+        Assert.True(C("living facade SW").Ok, C("living facade SW").Why);
+        Assert.True(C("bed ~ living").Ok, C("bed ~ living").Why);
+        Assert.True(C("bed door living").Ok, C("bed door living").Why);
+        // The triangle on E is over the living room on P but for the corner cut away there.
+        Assert.True(C("bed over living").Ok, C("bed over living").Why);
+        Assert.Contains("3.38 m²", C("bed over living").Why);
+    }
 }
 
