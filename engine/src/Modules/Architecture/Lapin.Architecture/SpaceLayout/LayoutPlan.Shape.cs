@@ -20,8 +20,8 @@ public sealed partial class LayoutPlan
         Vec2? leading = null;
         foreach (var p in sh.Points)
         {
-            var x = Eval(p.X, 'x', whole.X1, whole.X2, true, sh.Line);
-            var y = Eval(p.Y, 'y', whole.Y1, whole.Y2, true, sh.Line);
+            var x = Eval(p.X, 'x', whole.X1, whole.X2, false, sh.Line);
+            var y = Eval(p.Y, 'y', whole.Y1, whole.Y2, false, sh.Line);
             if (x == null || y == null) return null;
             var v = new Vec2(Mm.M(x.Value), Mm.M(y.Value));
             // An arc's point bends the side from the corner before it to the next one (written first: the closing side).

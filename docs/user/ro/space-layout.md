@@ -89,7 +89,7 @@ P + tower:  poly C,1  arc C+2,2  C,3              un bovindou semicircular pe fa
 P - poly A,1  A+1.5,1  A,1+1.5                    un colț tăiat
 ```
 
-Colțurile sunt poziții ca oriunde altundeva (o axă, metri, `B+1.20`). Ariile încăperilor sunt exacte, și ale arcelor; laturile dintre încăperi își iau rolurile ca pe grilă (compartimentare, structural pe o axă, anvelopa spre exterior), iar liniile `edge` le schimbă. Construiește face pereți oblici și pereți curbi, planșee care urmează arcele și încăperile din ele. Un etaj cu blocuri poligonale se schimbă în text: gesturile desenului și Ajustează îl lasă cum este.
+Colțurile sunt poziții ca oriunde altundeva (o axă, metri, `B+1.20`), păstrate cum sunt scrise: un colț măsurat nu se aliniază la modul. Unde axele au ca nume numere, un număr dintr-o poziție este o axă (`2+3` este axa 2 plus axa 3), așa că scrieți metrii singuri (`12.04`) sau după o axă cu literă. Ariile încăperilor sunt exacte, și ale arcelor; laturile dintre încăperi își iau rolurile ca pe grilă (compartimentare, structural pe o axă, anvelopa spre exterior), iar liniile `edge` le schimbă. Construiește face pereți oblici și pereți curbi, planșee care urmează arcele și încăperile din ele. Un etaj cu blocuri poligonale se schimbă în text: gesturile desenului și Ajustează îl lasă cum este.
 
 Cuvintele pentru funcții din program sunt în engleză (Bedroom, Bath, Circulation…). Dă-le pe ale tale cu linii `function`, citite oriunde stă o funcție, un id sau un cuvânt din temă:
 

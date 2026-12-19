@@ -89,7 +89,7 @@ P + tower:  poly C,1  arc C+2,2  C,3              a half-round bay on the east f
 P - poly A,1  A+1.5,1  A,1+1.5                    a corner cut off
 ```
 
-Corners are positions as anywhere else (an axis, metres, `B+1.20`). The rooms' areas are exact, the arcs' too; the sides between rooms take their roles as on the grid (a partition, structural on an axis, the shell outside), and `edge` lines change them. Build makes slanted walls and curved walls, floors that follow the arcs and rooms in them. A storey with polygon blocks is changed in the text: the drawing's gestures and Adjust leave it.
+Corners are positions as anywhere else (an axis, metres, `B+1.20`), kept as written: a measured corner is not snapped to the module. Where the axes are named with numbers, a number in a position is an axis (`2+3` is axis 2 plus axis 3), so write metres alone (`12.04`) or after a lettered axis. The rooms' areas are exact, the arcs' too; the sides between rooms take their roles as on the grid (a partition, structural on an axis, the shell outside), and `edge` lines change them. Build makes slanted walls and curved walls, floors that follow the arcs and rooms in them. A storey with polygon blocks is changed in the text: the drawing's gestures and Adjust leave it.
 
 The programme's function words are English (Bedroom, Bath, Circulation…). Give your own with `function` lines, read wherever a function, an id or a brief's word is:
 

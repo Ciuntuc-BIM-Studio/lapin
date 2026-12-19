@@ -58,6 +58,14 @@ public class SpaceLayoutShapeTests
     }
 
     [Fact]
+    public void A_polygons_corners_are_kept_as_written_not_snapped_to_the_module()
+    {
+        // A measured corner 2 cm off an axis stays there; a block's sides (A..B) still snap to the module (10 cm).
+        var s = Plan(Axes + "P + living: A..B, S..N\nP - poly A,S  A+1.23,S  A,S+0.77\n").Storeys.Single();
+        Assert.Equal(24 - 1.23 * 0.77 / 2, Space(s, "living").Area, 9);
+    }
+
+    [Fact]
     public void A_cut_corner_leaves_a_leaning_shell_side_and_the_exact_area()
     {
         var s = Plan(Axes + "P + living: A..B, S..N\nP - poly A,S  A+1.5,S  A,S+1.5\n").Storeys.Single();
@@ -231,6 +239,21 @@ public class SpaceLayoutShapeTests
         // The triangle on E is over the living room on P but for the corner cut away there.
         Assert.True(C("bed over living").Ok, C("bed over living").Why);
         Assert.Contains("3.38 m²", C("bed over living").Why);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_layout_moved_by_its_frame_is_built_again_with_all_its_rooms(bool shaped)
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var text = "x: A=0, B=+4, C=+3, D=+4\ny: S=0, N=+5\nP + a: A..B, S..N\nP + b: B..C, S..N\nP + c: C..D, S..N\n"
+            + (shaped ? "P + d: poly B,N  arc B+1.5,N+1.2  C,N\n" : "");
+        var first = Build(f, text);
+        Assert.DoesNotContain(first["warnings"]!.AsArray(), w => w!.ToString().Contains("room here"));
+        var moved = Build(f, "frame: 60, 0, 30\n" + text);
+        Assert.DoesNotContain(moved["warnings"]!.AsArray(), w => w!.ToString().Contains("room here"));
+        Assert.Equal(shaped ? 4 : 3, f.Model.OfClass(IfcClass.Space).Count());
     }
 }
 
