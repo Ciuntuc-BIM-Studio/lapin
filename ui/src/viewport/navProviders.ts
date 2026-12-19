@@ -105,7 +105,10 @@ let current: AnyNavigator | null = null;
 function attachOne(entry: { p: NavigationProvider; detach: (() => void) | null }, view: AnyNavigator) {
   try {
     const d = entry.p.attach(view);
-    entry.detach = typeof d === 'function' ? d : null;
+    const cleanup = typeof d === 'function' ? d : null;
+    // Taken out (its remover called) while it attached: what it set up is undone now, as nothing will later.
+    if (providers.get(entry.p.id) !== entry) { entry.detach = cleanup; detachOne(entry); return; }
+    entry.detach = cleanup;
   } catch (e) {
     entry.detach = null;
     console.warn(`Navigation provider ${entry.p.id}: attach failed:`, e);
@@ -163,7 +166,7 @@ export function offerNavigator(view: AnyNavigator): () => void {
 export interface NavigationAction { id: string; label: string; group: string; icon?: ComponentType<{ size?: number | string; strokeWidth?: number | string }> }
 
 /**
- * The actions come from spaceNavButtons.ts, which tells them here when it loads (with the 3D view): the SDK reaches the
+ * The actions come from spaceNavButtons.ts, which tells them here when it loads (with the views): the SDK reaches the
  * command list only through this, never by importing it, as the extensions' loader runs before the module list is made
  * (bootOrder.test.ts).
  */
@@ -173,7 +176,7 @@ export function setNavigationActions(source: { list: () => NavigationAction[]; r
 /**
  * SDK 1.6: what a device's buttons can do, for a navigation provider to list in its driver (a 3D mouse's button panel): the 3D
  * mouse's view actions, then every command (the keyboard shortcuts' ids) by its category, labels in the interface's language.
- * Empty until the first 3D view has been shown.
+ * Empty until the first view has loaded.
  */
 export const navigationActions = (): NavigationAction[] => actionSource?.list() ?? [];
 
