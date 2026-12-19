@@ -457,6 +457,10 @@ export class Realism {
     this.balance.enabled = false;
     composer.addPass(this.balance);
     composer.addPass(new OutputPass());
+    // The scene is drawn (with its 4 samples) into one of the composer's two targets only: the other is written by full-screen passes,
+    // so it keeps no samples and no depth (a third of the composer's memory: decision PLACEHOLDER-GL3DMEM). See render().
+    composer.renderTarget1.samples = 0;
+    composer.renderTarget1.depthBuffer = false;
     this.composer = composer;
     this.applyGlow();
     this.resize(w, h);
@@ -503,6 +507,10 @@ export class Realism {
     const scene = this.scene, auto = scene.matrixWorldAutoUpdate;
     if (auto) scene.updateMatrixWorld();
     scene.matrixWorldAutoUpdate = false;
+    // The scene always goes into the target that has the samples (renderTarget2, the composer's first read buffer): the passes
+    // swap the two each frame, an odd number of times when the white balance is on, so they are put back before each.
+    this.composer.readBuffer = this.composer.renderTarget2;
+    this.composer.writeBuffer = this.composer.renderTarget1;
     try { this.composer.render(); } finally { scene.matrixWorldAutoUpdate = auto; }
   }
 
