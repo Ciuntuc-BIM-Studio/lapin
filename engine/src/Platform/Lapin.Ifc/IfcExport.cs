@@ -97,13 +97,22 @@ public sealed record IfcExportOptions(string Schema = "IFC4", string Detail = "g
 /// <summary>What IfcStairFlight says of itself: NumberOfRisers, NumberOfTreads, RiserHeight, TreadLength.</summary>
 public sealed record StairFlightNumbers(int? Risers, int? Treads, double? RiserHeight, double? TreadLength);
 
-public sealed record IfcExportResult(string Path, string Schema, int Elements, int Parts, int Storeys, IReadOnlyList<string> Notes)
+/// <summary>
+/// What an IFC export wrote. <paramref name="Notes"/> say what it did and left out; <paramref name="Warnings"/> are the few the person
+/// exporting must see before handing the file on (a restraint the file does not carry), a part of the notes.
+/// </summary>
+public sealed record IfcExportResult(string Path, string Schema, int Elements, int Parts, int Storeys, IReadOnlyList<string> Notes, IReadOnlyList<string>? Warnings = null)
 {
-    public JsonObject ToJson() => new()
+    public JsonObject ToJson()
     {
-        ["path"] = Path, ["schema"] = Schema, ["elements"] = Elements, ["parts"] = Parts, ["storeys"] = Storeys,
-        ["notes"] = new JsonArray(Notes.Select(n => (JsonNode)n).ToArray()),
-    };
+        var o = new JsonObject
+        {
+            ["path"] = Path, ["schema"] = Schema, ["elements"] = Elements, ["parts"] = Parts, ["storeys"] = Storeys,
+            ["notes"] = new JsonArray(Notes.Select(n => (JsonNode)n).ToArray()),
+        };
+        if (Warnings is { Count: > 0 }) o["warnings"] = new JsonArray(Warnings.Select(n => (JsonNode)n).ToArray());
+        return o;
+    }
 }
 
 /// <summary>
@@ -199,7 +208,7 @@ public static partial class IfcExport
         var w = new Writer(session, options ?? new IfcExportOptions()) { IfcName = name };
         w.Run();
         w.File.Write(output, name, w.O.Ifc43 ? "ViewDefinition [ReferenceView]" : "ViewDefinition [ReferenceView_V1.2]", w.O.SchemaName);
-        return new IfcExportResult(name, w.O.SchemaName, w.Elements, w.PartCount, w.StoreyCount, w.Notes);
+        return new IfcExportResult(name, w.O.SchemaName, w.Elements, w.PartCount, w.StoreyCount, w.Notes, w.Warnings);
     }
 
     /// <summary>
@@ -211,7 +220,7 @@ public static partial class IfcExport
         var w = new Writer(session, options ?? new IfcExportOptions()) { IfcName = name };
         w.Run();
         var bytes = w.File.ToArray(name, w.O.Ifc43 ? "ViewDefinition [ReferenceView]" : "ViewDefinition [ReferenceView_V1.2]", w.O.SchemaName);
-        return (bytes, new IfcExportResult(name, w.O.SchemaName, w.Elements, w.PartCount, w.StoreyCount, w.Notes));
+        return (bytes, new IfcExportResult(name, w.O.SchemaName, w.Elements, w.PartCount, w.StoreyCount, w.Notes, w.Warnings));
     }
 
     /// <summary>An IFC class and what the element is as one: its predefined type (empty: the class has none) and, user-defined, the object type that names it.</summary>
@@ -254,6 +263,8 @@ public static partial class IfcExport
         public string IfcName { get; init; } = "project.ifc";
         public int Elements, PartCount, StoreyCount;
         public readonly List<string> Notes = [];
+        /// <summary>The notes the person exporting must see (<see cref="IfcExportResult.Warnings"/>); each is in <see cref="Notes"/> too.</summary>
+        public readonly List<string> Warnings = [];
 
         readonly IModelView m = s.Model;
         /// <summary>What modules keep out of the file: their own groups and attribute keys (IIfcExportFilter).</summary>

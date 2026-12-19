@@ -294,12 +294,12 @@ public class NodeSupportTests
         var id = Place(f, (string)a["node"]!, "pinned");
         Place(f, (string)b["node"]!, "pinned");
         var before = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
-        foreach (var (key, value) in new (string, JsonNode?)[] { ("at", "0,0,0"), ("dofs", "free"), ("springs", new JsonArray(1, 2, 3, 4, 5, 6)) })
+        foreach (var (key, value) in new (string, JsonNode?)[] { ("at", "0,0,0"), ("appliedCondition", "free"), ("appliedCondition", new JsonObject { ["translational"] = new JsonArray(false, false, false), ["rotational"] = new JsonArray(false, false, false) }) })
         {
             var attrs = new JsonObject { [key] = value };
             Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = attrs }));
         }
-        Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["dofs"] = null } }));
+        Assert.Throws<CommandException>(() => f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["appliedCondition"] = null } }));
         var after = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == id);
         Assert.Equal(before["at"]!.ToJsonString(), after["at"]!.ToJsonString());
         Assert.Equal(before["dofs"]!.ToJsonString(), after["dofs"]!.ToJsonString());
@@ -511,9 +511,10 @@ public class NodeSupportTests
         var ifc = IfcExport.Write(f.Session, ms, "scoped.ifc", new IfcExportOptions("IFC4", Structural: true, Exclude: new HashSet<string> { hostId }));
         var text = Encoding.UTF8.GetString(ms.ToArray());
         Assert.DoesNotContain("IFCBOUNDARYNODECONDITION", text);
-        Assert.Contains("WARNING:", text);
-        Assert.Contains("outside this export", text);
+        // The warning is in the export's notes and warnings, never in the file's IfcStructuralAnalysisModel.
+        Assert.DoesNotContain("WARNING:", text);
         Assert.Contains(ifc.Notes, n => n.Contains("outside this export's scope", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(ifc.Warnings!, n => n.Contains("outside this export's scope", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -531,7 +532,7 @@ public class NodeSupportTests
     }
 
     [Fact]
-    public void Browser_IFC_export_reply_carries_placed_support_notes_and_the_structural_file_warning()
+    public void Browser_IFC_export_reply_carries_the_placed_support_warnings_and_not_every_note()
     {
         var (f, _, _, _) = SingleBeam();
         var a = NodeOf(f, 0, 0);
@@ -541,13 +542,102 @@ public class NodeSupportTests
         var frame = d.Handle("""{"id":1,"method":"project.exportIfc","params":{"binary":true,"structural":true}}""").Reply;
         var (header, buffers) = BinaryFrame.Decode(frame);
         var result = header.RootElement.GetProperty("result");
-        var notes = result.GetProperty("notes").EnumerateArray().Select(x => x.GetString()).OfType<string>().ToList();
-        Assert.Contains(notes, n => n.Contains("detached", StringComparison.OrdinalIgnoreCase));
+        var warnings = result.GetProperty("warnings").EnumerateArray().Select(x => x.GetString()).OfType<string>().ToList();
+        Assert.Contains(warnings, n => n.Contains("detached", StringComparison.OrdinalIgnoreCase));
+        // The notes about what the export did stay out of the reply a browser shows from.
+        Assert.False(result.TryGetProperty("notes", out _));
         var bytes = BinaryFrame.Bytes(result.GetProperty("data"), buffers);
         var text = Encoding.UTF8.GetString(bytes);
         var model = text.Split('\n').First(l => l.Contains("IFCSTRUCTURALANALYSISMODEL", StringComparison.Ordinal));
-        Assert.Contains("WARNING:", model);
-        Assert.Contains("detached", model, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("WARNING", model);
+    }
+
+    [Fact]
+    public void A_placed_support_is_an_IfcStructuralPointConnection_whose_applied_condition_is_its_IFC_boundary_condition()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var pinned = Place(f, (string)a["node"]!, "pinned");
+        var entity = f.Model.Get(pinned)!;
+        Assert.Equal("IfcStructuralPointConnection", entity.Class);
+        Assert.Equal("""{"translational":[true,true,true],"rotational":[false,false,false]}""", entity.Attrs["appliedCondition"]!.ToJsonString());
+        var b = NodeOf(f, 6, 0);
+        var sprung = (string)f.Run("analysis.placeSupport", new JsonObject
+        {
+            ["node"] = (string)b["node"]!,
+            ["dofs"] = new JsonArray("held", "held", "spring", "free", "spring", "free"),
+            ["springs"] = new JsonArray(null, null, 2000, null, 500, null),
+        })!["id"]!;
+        Assert.Equal("""{"translational":[true,true,2000],"rotational":[false,500,false]}""", f.Model.Get(sprung)!.Attrs["appliedCondition"]!.ToJsonString());
+        // Read back from the entity, not from a cache: the query reports the six states the condition says.
+        var read = Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).Single(x => (string?)x["id"] == sprung);
+        Assert.Equal(["held", "held", "spring", "free", "spring", "free"], read["dofs"]!.AsArray().Select(x => (string)x!).ToArray());
+        Assert.Equal(2000, (double)read["springs"]![2]!);
+        Assert.Equal(500, (double)read["springs"]![4]!);
+    }
+
+    [Fact]
+    public void A_placed_support_follows_its_host_moved_or_turned_in_plan_and_stays_when_the_host_is_copied()
+    {
+        var (f, _, beam, _) = SingleBeam();
+        var z = (double)NodeOf(f, 0, 0)["at"]![2]!;
+        var a = Place(f, (string)NodeOf(f, 0, 0)["node"]!, "pinned");
+        // Pinned at both ends: a roller at one would leave the beam free to turn about the vertical, a mechanism the run refuses.
+        var b = Place(f, (string)NodeOf(f, 6, 0)["node"]!, "pinned");
+        string At(double x, double y) => $"False:{x},{y},{z}";
+        string[] Details() => Supports(f)["supports"]!.AsArray().Select(x => x!.AsObject()).OrderBy(x => (string)x["name"]!, StringComparer.Ordinal)
+            .Select(x => $"{(bool)x["detached"]!}:{string.Join(',', x["at"]!.AsArray().Select(v => Math.Round((double)v!, 3)))}").ToArray();
+
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(beam), ["op"] = "move", ["by"] = new JsonArray(0, 2) });
+        Assert.Equal([At(0, 2), At(6, 2)], Details());
+        var moved = Run(f);
+        Assert.True((bool)moved["ok"]!, moved.ToJsonString());
+
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(beam), ["op"] = "rotate", ["center"] = new JsonArray(0, 2), ["angle"] = 90 });
+        Assert.Equal([At(0, 2), At(0, 8)], Details());
+        var turned = Run(f);
+        Assert.True((bool)turned["ok"]!, turned.ToJsonString());
+
+        // A copy carries no support: the originals stay on their beam, which stays where it is.
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(beam), ["op"] = "copy", ["by"] = new JsonArray(10, 0) });
+        Assert.Equal([At(0, 2), At(0, 8)], Details());
+
+        // Moved together, a support and its host move once, not twice.
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(beam, a, b), ["op"] = "move", ["by"] = new JsonArray(1, 0) });
+        Assert.Equal([At(1, 2), At(1, 8)], Details());
+    }
+
+    [Fact]
+    public void IFC_export_writes_a_spring_as_its_stiffness_in_SI_and_compression_only_in_Lapin_Intent()
+    {
+        var (f, _, _, _) = SingleBeam();
+        var a = NodeOf(f, 0, 0);
+        var b = NodeOf(f, 6, 0);
+        f.Run("analysis.placeSupport", new JsonObject
+        {
+            ["node"] = (string)a["node"]!,
+            ["dofs"] = new JsonArray("held", "held", "spring", "free", "spring", "free"),
+            ["springs"] = new JsonArray(null, null, 2000, null, 500, null),
+            ["compressionOnly"] = true,
+        });
+        Place(f, (string)b["node"]!, "pinned");
+        using var ms = new MemoryStream();
+        var ifc = IfcExport.Write(f.Session, ms, "springs.ifc", new IfcExportOptions("IFC4", Structural: true));
+        var lines = Encoding.UTF8.GetString(ms.ToArray()).Split('\n');
+        var conditions = lines.Where(l => l.Contains("IFCBOUNDARYNODECONDITION(", StringComparison.Ordinal)).ToList();
+        // kN/m and kN·m/rad as IFC's N/m and N·m/rad; the held and free degrees of freedom stay IfcBoolean.
+        var custom = Assert.Single(conditions, l => l.Contains("IFCLINEARSTIFFNESSMEASURE", StringComparison.Ordinal));
+        Assert.Contains("'custom',IFCBOOLEAN(.T.),IFCBOOLEAN(.T.),IFCLINEARSTIFFNESSMEASURE(2000000.),IFCBOOLEAN(.F.),IFCROTATIONALSTIFFNESSMEASURE(500000.),IFCBOOLEAN(.F.)", custom);
+        Assert.Contains(conditions, l => l.Contains("'pinned',IFCBOOLEAN(.T.),IFCBOOLEAN(.T.),IFCBOOLEAN(.T.),IFCBOOLEAN(.F.),IFCBOOLEAN(.F.),IFCBOOLEAN(.F.)", StringComparison.Ordinal));
+        // Compression only, which an IfcBoundaryNodeCondition cannot say, rides in the support's Lapin_Intent; the pinned one has none to write.
+        string IdOf(string line) => line[..line.IndexOf('=', StringComparison.Ordinal)];
+        bool Refers(string line, string id) => System.Text.RegularExpressions.Regex.IsMatch(line[(line.IndexOf('=', StringComparison.Ordinal) + 1)..], $"{id}(?![0-9])");
+        var flag = Assert.Single(lines, l => l.Contains("IFCPROPERTYSINGLEVALUE('compressionOnly'", StringComparison.Ordinal));
+        Assert.Contains("IFCBOOLEAN(.T.)", flag);
+        var intent = Assert.Single(lines, l => l.Contains("IFCPROPERTYSET(", StringComparison.Ordinal) && l.Contains("'Lapin_Intent'", StringComparison.Ordinal) && Refers(l, IdOf(flag)));
+        var connection = Assert.Single(lines, l => l.Contains("IFCSTRUCTURALPOINTCONNECTION(", StringComparison.Ordinal) && Refers(l, IdOf(custom)));
+        Assert.Contains(lines, l => l.Contains("IFCRELDEFINESBYPROPERTIES(", StringComparison.Ordinal) && Refers(l, IdOf(connection)) && Refers(l, IdOf(intent)));
+        Assert.Empty(ifc.Warnings ?? []);
     }
 
     [Fact]
@@ -590,9 +680,9 @@ public class NodeSupportTests
         {
             var ifc = IfcExport.Write(f.Session, ms, "conflicts.ifc", new IfcExportOptions("IFC4", Structural: true));
             Assert.Contains(ifc.Notes, n => n.Contains("in conflict", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(ifc.Warnings!, n => n.Contains("in conflict", StringComparison.OrdinalIgnoreCase));
             var model = Encoding.UTF8.GetString(ms.ToArray()).Split('\n').First(l => l.Contains("IFCSTRUCTURALANALYSISMODEL", StringComparison.Ordinal));
-            Assert.Contains("WARNING:", model);
-            Assert.Contains("in conflict", model, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("WARNING", model);
         }
 
         // Detaching one support is reported by both handoffs too: move it off the beam, beyond the node tolerance.
@@ -606,9 +696,9 @@ public class NodeSupportTests
         {
             var ifc = IfcExport.Write(f.Session, ms, "detached.ifc", new IfcExportOptions("IFC4", Structural: true));
             Assert.Contains(ifc.Notes, n => n.Contains("detached", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(ifc.Warnings!, n => n.Contains("detached", StringComparison.OrdinalIgnoreCase));
             var model = Encoding.UTF8.GetString(ms.ToArray()).Split('\n').First(l => l.Contains("IFCSTRUCTURALANALYSISMODEL", StringComparison.Ordinal));
-            Assert.Contains("WARNING:", model);
-            Assert.Contains("detached", model, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("WARNING", model);
         }
     }
 }

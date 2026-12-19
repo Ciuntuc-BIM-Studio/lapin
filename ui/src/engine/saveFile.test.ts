@@ -102,14 +102,23 @@ describe('saveFile', () => {
     expect(close).toHaveBeenCalled();
   });
 
-  it('shows the export notes in the browser byte-return path', async () => {
+  it('adds an export\'s warnings to its notice in the browser byte-return path', async () => {
     const write = vi.fn(); const close = vi.fn();
     const handle = { name: 'Hall.ifc', createWritable: () => Promise.resolve({ write, close }) };
     g.window = { showSaveFilePicker: () => Promise.resolve(handle) };
     const bytes = new TextEncoder().encode('ISO-10303-21;');
-    call.mockResolvedValueOnce({ name: 'project.ifc', data: bytes, notes: ['1 placed support is detached.'] });
+    call.mockResolvedValueOnce({ name: 'project.ifc', data: bytes, notes: ['3 floors\' plain bodies cover their edge beams.'], warnings: ['1 placed support is detached.'] });
     expect(await exportFile('project.exportIfc', { structural: true }, 'Hall.ifc', 'ifc')).toBe(true);
     expect(notify).toHaveBeenCalledWith('Exported Hall.ifc. 1 placed support is detached.');
+  });
+
+  it('shows no export notes in the notice, only warnings (a DXF\'s notes stay in the reply)', async () => {
+    const write = vi.fn(); const close = vi.fn();
+    const handle = { name: 'Plan.dxf', createWritable: () => Promise.resolve({ write, close }) };
+    g.window = { showSaveFilePicker: () => Promise.resolve(handle) };
+    call.mockResolvedValueOnce({ name: 'plan.dxf', data: new TextEncoder().encode('0\nSECTION'), notes: ['Layers merged.'] });
+    expect(await exportFile('project.exportDxf', {}, 'Plan.dxf', 'dxf')).toBe(true);
+    expect(notify).toHaveBeenCalledWith('Exported Plan.dxf.');
   });
 
   it('leaves no empty file when the export fails after the save picker made it, and says why until closed (report #156)', async () => {

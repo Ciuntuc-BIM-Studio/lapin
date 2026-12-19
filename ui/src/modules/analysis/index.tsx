@@ -110,7 +110,7 @@ const analysis: LapinModule = {
     { id: 'occupancy', label: 'Imposed load', classes: ['IfcSpace'], component: OccupancySection },
     { id: 'analysis', label: 'Analysis', classes: [...BAR_CLASSES], component: ReleasesSection },
     { id: 'analysisSupport', label: 'Analysis support', classes: [...SUPPORT_CLASSES], component: SupportSection },
-    { id: 'analysisNodeSupport', label: 'Node support', classes: ['LapinNodeSupport'], component: NodeSupportSection },
+    { id: 'analysisNodeSupport', label: 'Node support', classes: ['IfcStructuralPointConnection'], component: NodeSupportSection },
     { id: 'analysisChecks', label: 'Design checks', classes: [...BAR_CLASSES, ...DESIGN_CLASSES], component: ChecksProps },
   ],
 };

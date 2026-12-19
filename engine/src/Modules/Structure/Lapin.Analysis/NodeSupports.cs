@@ -18,7 +18,7 @@ public static class NodeSupports
     public const string Color = "#0b7285";
     public static readonly string[] Dofs = ["UX", "UY", "UZ", "RX", "RY", "RZ"];
     public static readonly string[] DofUnits = ["kN/m", "kN/m", "kN/m", "kN·m/rad", "kN·m/rad", "kN·m/rad"];
-    public const double MaxStiffness = SupportSettings.MaxStiffness;
+    public const double MaxStiffness = PlacedSupportSpec.MaxStiffness;
     const double Tolerance = AnalyticalModel.Tolerance;
 
     public static void Register(IModuleRegistry r)
@@ -29,10 +29,10 @@ public static class NodeSupports
             // which would leave the entity unreadable and silently drop the support from the analysis and exports.
             new("at", "Anchor", "text", ReadOnly: true),
             new("hostId", "Host element", "ref"),
-            new("dofs", "Degrees of freedom", "text", ReadOnly: true),
-            new("springs", "Springs", "text", ReadOnly: true),
+            new("appliedCondition", "Boundary condition", "text", ReadOnly: true),
         ], Color, Kind: "annotation"));
         r.Geometry(Class, Geometry);
+        r.Service<ITransformFollowers>(new Follow());
 
         // {node? | at?: [x, y, z], preset?: fixed | pinned | roller | rollerZ | custom, dofs?: 6 states, springs?: 6 numbers/null,
         // compressionOnly?: bool, name?}: a support placed on a resolved analysis node; one undo step.
@@ -97,6 +97,29 @@ public static class NodeSupports
 
         // The placed supports with what they resolved to, the derived supports (with their source) and all analysis nodes for picking.
         r.Query("supports", (q, _) => SupportsJson(q));
+    }
+
+    /// <summary>
+    /// A placed support goes with its host when element.transform moves, turns or mirrors that host in plan: its anchor takes the same
+    /// transformation, so it still meets the host's node. A copy leaves it with the original. A raise, a level moved or a host edited
+    /// by its grips is not followed: the support stays, and the analysis names it detached if it no longer meets a node of its host.
+    /// </summary>
+    sealed class Follow : ITransformFollowers
+    {
+        public object? Before(ICommandContext ctx, IReadOnlySet<string> moving, IReadOnlySet<string> selected) => null;
+
+        public void After(ICommandContext ctx, object? state, Placement2D t, Placement2D plan, IReadOnlySet<string> moving, IReadOnlySet<string> selected, IReadOnlyDictionary<string, string> copies)
+        {
+            if (copies.Count > 0) return;
+            foreach (var support in ctx.Model.OfClass(Class).ToList())
+            {
+                if (moving.Contains(support.Id) || support.Str("hostId") is not { } host || !moving.Contains(host) || Args.TryPoint3(support.Attrs["at"]) is not { } at) continue;
+                var to = plan.Point(at.Xy);
+                var attrs = support.CloneAttrs();
+                attrs["at"] = new JsonArray(R(to.X), R(to.Y), R(at.Z));
+                ctx.Replace(support.With(attrs: attrs));
+            }
+        }
     }
 
     static double R(double v) => Math.Round(v, 6);
@@ -165,8 +188,7 @@ public static class NodeSupports
 
     static void WriteSpec(JsonObject attrs, PlacedSupportSpec spec)
     {
-        attrs["dofs"] = new JsonArray(spec.States.Select(s => (JsonNode)s).ToArray());
-        attrs["springs"] = new JsonArray(spec.Springs.Select(x => (JsonNode?)(x is { } v ? JsonValue.Create(v) : null)).ToArray());
+        attrs["appliedCondition"] = spec.Condition();
         if (spec.CompressionOnly) attrs["compressionOnly"] = true; else attrs.Remove("compressionOnly");
     }
 

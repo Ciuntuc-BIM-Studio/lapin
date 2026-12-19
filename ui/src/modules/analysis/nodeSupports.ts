@@ -79,12 +79,16 @@ export interface DerivedSupportDto {
 export interface SupportNodeDto { node: string; at: number[]; storeyId: string | null; placed: string | null }
 export interface SupportsDto { supports: PlacedSupportDto[]; derived: DerivedSupportDto[]; nodes: SupportNodeDto[] }
 
-/** The placed support's state read straight from its entity's props, before analysis.supports answers. */
+/**
+ * The placed support's state read straight from its entity's props, before analysis.supports answers: the entity is an
+ * IfcStructuralPointConnection and its `appliedCondition` is IfcBoundaryNodeCondition's six values, `translational` and
+ * `rotational` (X, Y, Z), each true (held), false (free) or the spring's stiffness.
+ */
 export function ownSupport(props: Record<string, unknown>): { dofs: DofState[]; springs: (number | null)[]; compressionOnly: boolean } {
-  const raw = Array.isArray(props.dofs) ? props.dofs : [];
-  const dofs = DOF_NAMES.map((_, i) => raw[i] === 'free' || raw[i] === 'spring' ? raw[i] as DofState : 'held');
-  const rawS = Array.isArray(props.springs) ? props.springs : [];
-  const springs = dofs.map((s, i) => (s === 'spring' && typeof rawS[i] === 'number' && Number.isFinite(rawS[i]) ? rawS[i] as number : null));
+  const c = props.appliedCondition as { translational?: unknown; rotational?: unknown } | null | undefined;
+  const raw = [...(Array.isArray(c?.translational) ? c.translational : []), ...(Array.isArray(c?.rotational) ? c.rotational : [])];
+  const dofs = DOF_NAMES.map((_, i): DofState => raw[i] === false ? 'free' : typeof raw[i] === 'number' ? 'spring' : 'held');
+  const springs = dofs.map((s, i) => (s === 'spring' && Number.isFinite(raw[i]) ? raw[i] as number : null));
   return { dofs, springs, compressionOnly: props.compressionOnly === true };
 }
 

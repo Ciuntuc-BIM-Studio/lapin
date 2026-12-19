@@ -8,7 +8,8 @@ namespace Lapin.Platform.Analysis;
 /// A support placed on an analysis node: its six degrees of freedom in global axes, each held, free or a spring
 /// (kN/m, kN·m/rad), and whether it lifts (compression only). A placed support owns the node's six degrees of freedom; derived
 /// supports (a footing, a base, a pile, a slab or a wall) stay underneath for their ground springs, and the named physical
-/// support it overrides is said beside it.
+/// support it overrides is said beside it. It is stored as IFC keeps it: an <c>IfcStructuralPointConnection</c> whose
+/// <c>appliedCondition</c> is its <c>IfcBoundaryNodeCondition</c> (<see cref="Condition"/>).
 /// </summary>
 public sealed record PlacedSupportSpec(string[] States, double?[] Springs, bool CompressionOnly)
 {
@@ -46,6 +47,43 @@ public sealed record PlacedSupportSpec(string[] States, double?[] Springs, bool 
         };
     }
 
+    /// <summary>
+    /// The entity's <c>appliedCondition</c>, IfcBoundaryNodeCondition's six values as IFC gives them: <c>translational</c> (X, Y, Z) and
+    /// <c>rotational</c> (X, Y, Z), each <c>true</c> (held), <c>false</c> (free) or the spring's stiffness (kN/m, kN·m/rad; the IFC export
+    /// writes it in N/m and N·m/rad).
+    /// </summary>
+    public JsonObject Condition() => new()
+    {
+        ["translational"] = Triple(0),
+        ["rotational"] = Triple(3),
+    };
+
+    JsonArray Triple(int first) => new(Enumerable.Range(first, 3).Select(i => States[i] switch
+    {
+        "held" => JsonValue.Create(true),
+        "spring" when Springs[i] is { } k => JsonValue.Create(k),
+        _ => JsonValue.Create(false),
+    }).ToArray());
+
+    /// <summary>The six states an <c>appliedCondition</c> says; null when it is not one (not six values, a stiffness not above 0 and within the limit).</summary>
+    public static PlacedSupportSpec? FromCondition(JsonNode? condition, bool compressionOnly)
+    {
+        if (condition is not JsonObject c || c["translational"] is not JsonArray t || c["rotational"] is not JsonArray r || t.Count != 3 || r.Count != 3) return null;
+        var states = new string[6];
+        var springs = new double?[6];
+        for (var i = 0; i < 6; i++)
+        {
+            var v = i < 3 ? t[i] : r[i - 3];
+            if (v is JsonValue jv && jv.TryGetValue<bool>(out var held)) states[i] = held ? "held" : "free";
+            else if (Json.Number(v) is { } k && double.IsFinite(k) && k > 0 && k <= MaxStiffness) { states[i] = "spring"; springs[i] = k; }
+            else return null;
+        }
+        return new PlacedSupportSpec(states, springs, compressionOnly);
+    }
+
+    /// <summary>The largest stiffness a spring takes (kN/m, kN·m/rad), as a physical support's.</summary>
+    public const double MaxStiffness = 1e12;
+
     public JsonObject ToJson() => new()
     {
         ["dofs"] = new JsonArray(States.Select(s => (JsonNode)s).ToArray()),
@@ -54,10 +92,10 @@ public sealed record PlacedSupportSpec(string[] States, double?[] Springs, bool 
     };
 }
 
-/// <summary>A placed node support read from its entity (class <c>LapinNodeSupport</c>): its anchor, its optional host, its six states and where it resolved in the analytical model.</summary>
+/// <summary>A placed node support read from its entity (class <c>IfcStructuralPointConnection</c>): its anchor, its optional host, its six states and where it resolved in the analytical model.</summary>
 public sealed class PlacedSupport
 {
-    public const string Class = "LapinNodeSupport";
+    public const string Class = "IfcStructuralPointConnection";
     public const string DofNames = "UX, UY, UZ, RX, RY, RZ";
 
     public required string Id { get; init; }
@@ -79,19 +117,9 @@ public sealed class PlacedSupport
     {
         if (e.Class != Class) return null;
         if (Args.TryPoint3(e.Attrs["at"]) is not { } at) return null;
-        if (e.Attrs["dofs"] is not JsonArray da || da.Count != 6) return null;
-        var states = new string[6];
-        for (var i = 0; i < 6; i++)
-        {
-            if (da[i] is not JsonValue sv || !sv.TryGetValue<string>(out var s) || !PlacedSupportSpec.StateNames.Contains(s)) return null;
-            states[i] = s;
-        }
-        var springs = new double?[6];
-        if (e.Attrs["springs"] is JsonArray sa && sa.Count == 6)
-            for (var i = 0; i < 6; i++)
-                if (states[i] == "spring" && Json.Number(sa[i]) is { } k && double.IsFinite(k) && k >= 0 && k <= 1e12) springs[i] = k;
         var only = e.Attrs["compressionOnly"] is JsonValue cv && cv.TryGetValue<bool>(out var b) && b;
-        return new PlacedSupport { Id = e.Id, Name = e.Name, At = at, HostId = e.Str("hostId"), Spec = new PlacedSupportSpec(states, springs, only) };
+        if (PlacedSupportSpec.FromCondition(e.Attrs["appliedCondition"], only) is not { } spec) return null;
+        return new PlacedSupport { Id = e.Id, Name = e.Name, At = at, HostId = e.Str("hostId"), Spec = spec };
     }
 
     public static IEnumerable<PlacedSupport> All(IModelView m) => m.OfClass(Class).Select(Read).OfType<PlacedSupport>();

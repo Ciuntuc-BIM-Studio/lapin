@@ -68,17 +68,27 @@ public static partial class IfcExport
             var vertexOf = new Dictionary<ANode, string>();
             var connectionOf = new Dictionary<ANode, string>();
             string Bool(bool b) => Typed("IFCBOOLEAN", b ? True : False);
+            // A placed support's spring is the stiffness IFC gives that degree of freedom (N/m, N·m/rad; Lapin keeps kN/m, kN·m/rad); every other
+            // degree of freedom is held (true) or free (false). The compression-only choice has no place in IfcBoundaryNodeCondition: it rides in Lapin_Intent.
+            string Dof(ANode n, int i)
+            {
+                if (n.Placed is { } p && p.Spec.States[i] == "spring" && p.Spec.Springs[i] is { } k)
+                    return Typed(i < 3 ? "IFCLINEARSTIFFNESSMEASURE" : "IFCROTATIONALSTIFFNESSMEASURE", R(k * 1000));
+                return Bool(n.Restraints![i]);
+            }
             foreach (var n in am.Nodes)
             {
                 var v = f.Add("IFCVERTEXPOINT", P3(n.At));
                 vertexOf[n] = v;
-                var cond = n.Restraints is { Length: 6 } r
-                    ? f.Add("IFCBOUNDARYNODECONDITION", S(n.RestraintKind ?? "support"), Bool(r[0]), Bool(r[1]), Bool(r[2]), Bool(r[3]), Bool(r[4]), Bool(r[5]))
+                var cond = n.Restraints is { Length: 6 }
+                    ? f.Add("IFCBOUNDARYNODECONDITION", S(n.RestraintKind ?? "support"), Dof(n, 0), Dof(n, 1), Dof(n, 2), Dof(n, 3), Dof(n, 4), Dof(n, 5))
                     : Null;
                 var key = FormattableString.Invariant($"structural-node:{Math.Round(n.At.X * 1000)},{Math.Round(n.At.Y * 1000)},{Math.Round(n.At.Z * 1000)}");
                 var c = f.Add("IFCSTRUCTURALPOINTCONNECTION", Gid(project.Id, key), Null, S(n.Id), Null, Null, shared, Shape("Vertex", v), cond, Null);
                 connectionOf[n] = c;
                 items.Add(c);
+                if (n.Placed is { } placed && m.Get(placed.Id) is { } support)
+                    Define(c, IntentOf(support, Gid(project.Id, key + ":intent"), null, [("LapinId", placed.Id)], new HashSet<string> { "compressionOnly" }), Gid(project.Id, key + ":intent-rel"));
             }
             // One edge between two nodes, whoever bounds by it.
             var edges = new Dictionary<(ANode, ANode), string>();
@@ -282,16 +292,14 @@ public static partial class IfcExport
             var conflicted = am.PlacedSupports.Where(p => p.Conflict).ToList();
             var detached = am.PlacedSupports.Where(p => p.Detached).ToList();
             var outOfScope = am.PlacedSupports.Where(p => p.OutOfScope).ToList();
-            var supportIssues = new List<string>();
-            void SupportIssue(string message) { supportIssues.Add(message); Notes.Add($"Structural analysis view: {message}"); }
+            void SupportIssue(string message) { var note = $"Structural analysis view: {message}"; Notes.Add(note); Warnings.Add(note); }
             if (conflicted.Count > 0)
                 SupportIssue($"{conflicted.Count} placed support{(conflicted.Count == 1 ? " is" : "s are")} in conflict ({string.Join(", ", conflicted.Take(6).Select(p => $"„{p.Name}”"))}{(conflicted.Count > 6 ? "…" : "")}): two or more resolve to the same analysis node and none is applied; the export keeps the restraints underneath.");
             if (detached.Count > 0)
                 SupportIssue($"{detached.Count} placed support{(detached.Count == 1 ? " is" : "s are")} detached ({string.Join(", ", detached.Take(6).Select(p => $"„{p.Name}”"))}{(detached.Count > 6 ? "…" : "")}): could not be resolved to a retained analysis node within 1 cm in this export, so {(detached.Count == 1 ? "it is" : "they are")} not applied.");
             if (outOfScope.Count > 0)
                 SupportIssue($"{outOfScope.Count} placed support{(outOfScope.Count == 1 ? " is" : "s are")} outside this export's scope ({string.Join(", ", outOfScope.Take(6).Select(p => $"„{p.Name}”"))}{(outOfScope.Count > 6 ? "…" : "")}): left out with {(outOfScope.Count == 1 ? "its" : "their")} host, storey or kind.");
-            var analysisDescription = supportIssues.Count > 0 ? S("WARNING: " + string.Join(" ", supportIssues)) : Null;
-            var analysis = f.Add("IFCSTRUCTURALANALYSISMODEL", Gid(project.Id, "structural-analysis-model"), Null, S("Structural analysis model"), analysisDescription, Null,
+            var analysis = f.Add("IFCSTRUCTURALANALYSISMODEL", Gid(project.Id, "structural-analysis-model"), Null, S("Structural analysis model"), Null, Null,
                 E("LOADING_3D"), Null, groups.Count > 0 ? L(groups) : Null, Null, shared);
             if (items.Count > 0) f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "structural-items"), Null, Null, Null, L(items), Null, analysis);
             f.Add("IFCRELSERVICESBUILDINGS", Gid(project.Id, "structural-services"), Null, Null, Null, analysis, L(new[] { buildingRef }));

@@ -29,7 +29,7 @@ export function NodeSupportSection({ node }: { node: NodeDto }) {
   const own = ownSupport(node.props);
   // Edit the values on the entity itself: the diff updates node.props before analysis.supports requeries, so a
   // cached answer from the previous revision would otherwise restore the previous value on the next edit.
-  const hasOwn = Array.isArray(node.props.dofs);
+  const hasOwn = node.props.appliedCondition != null;
   const dofs = hasOwn ? own.dofs : placed?.dofs ?? own.dofs;
   const springs = hasOwn ? own.springs : placed?.springs ?? own.springs;
   const compressionOnly = hasOwn ? own.compressionOnly : placed?.compressionOnly ?? own.compressionOnly;

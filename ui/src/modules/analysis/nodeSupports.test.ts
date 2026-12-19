@@ -45,11 +45,15 @@ describe('node support presets fill the six degrees of freedom', () => {
     expect(parseStiffness('-3')).toBeUndefined();
   });
 
-  it('reads the placed support state from its entity attrs', () => {
-    const own = ownSupport({ dofs: ['held', 'held', 'held', 'free', 'free', 'free'], springs: [null, null, null, null, null, null], compressionOnly: true });
-    expect(own.dofs).toEqual(['held', 'held', 'held', 'free', 'free', 'free']);
-    expect(own.compressionOnly).toBe(true);
-    expect(kindOf(own.dofs, own.springs)).toBe('pinned');
+  it('reads the placed support state from its entity\'s IFC boundary condition (true held, false free, a number a spring)', () => {
+    const pinned = ownSupport({ appliedCondition: { translational: [true, true, true], rotational: [false, false, false] }, compressionOnly: true });
+    expect(pinned.dofs).toEqual(['held', 'held', 'held', 'free', 'free', 'free']);
+    expect(pinned.compressionOnly).toBe(true);
+    expect(kindOf(pinned.dofs, pinned.springs)).toBe('pinned');
+    const sprung = ownSupport({ appliedCondition: { translational: [false, false, 2000], rotational: [false, 500, false] } });
+    expect(sprung.dofs).toEqual(['free', 'free', 'spring', 'free', 'spring', 'free']);
+    expect(sprung.springs).toEqual([null, null, 2000, null, 500, null]);
+    expect(kindOf(sprung.dofs, sprung.springs)).toBe('custom');
   });
 });
 

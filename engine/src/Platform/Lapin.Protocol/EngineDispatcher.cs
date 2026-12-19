@@ -1430,7 +1430,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 // The file made once, of its size: a hall of 33 bays is 150 MB of IFC (report #156).
                 var (ifc, result) = IfcExport.Bytes(session, "project.ifc", options);
                 var delivered = Deliver(ifc, "project.ifc");
-                foreach (var (k, v) in result.ToJson()) delivered[k] = v?.DeepClone();
+                // What the person exporting must see before handing the file on, as the desktop's reply says it (a browser has no log to read the notes in).
+                if (result.ToJson()["warnings"] is { } warnings) delivered["warnings"] = warnings.DeepClone();
                 return (delivered, null);
             }
             case "project.exportSelection":
