@@ -677,7 +677,8 @@ public sealed class CoreModule : ILapinModule
         });
 
         // Align (Revit's; forum topics 109, 170, 171): {ids, reference: [a, b], line: [a, b], referenceId?, lock?, frame?}: the
-        // elements moved square to the reference until the line picked on them lies on it, by element.transform's move.
+        // elements moved square to the reference until the line picked on them lies on it, by element.transform's move. In 3D,
+        // {ids, referencePlane: {point, normal}, plane: {point, normal}, referenceId?, rotate?, lock?}: two faces (decision 4040).
         r.Command("element.align", "Align", (ctx, a) => ElementAlign.Run(ctx, a));
 
         // Copies in a row or round a centre (decision 448), or along a path, kept as an arrangement (decision 481, Arrays):
