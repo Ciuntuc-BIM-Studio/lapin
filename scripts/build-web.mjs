@@ -190,6 +190,8 @@ const BUDGET_MB = 27;
 // 29 on 07.12.2026, at the user's request (the same major release): 0.1.2830 stood at 27.1 MB with every lazy part.
 // 31 on 15.12.2026, on purpose: the same build stood at 29.6 MB (31,023,591 bytes) with every lazy part, over 29. The first load and the
 // total grew by the same 0.3 MB between d74e168 (28.7) and 9ceb75e (29.0), so no lazy part grew. 31 leaves 1.4.
-const BUDGET_ALL_MB = 31;
+// 35 on 19.12.2026, at the user's request: main stood at 31.1 MB with every lazy part (26.9 at the first load) after the
+// sculptural parts and CNC tools, the analysis PRs and the 3D mouse; CI's Web job failed on every pull request.
+const BUDGET_ALL_MB = 35;
 if (total.first > BUDGET_MB) { console.error(`build-web: the first load, ${total.first.toFixed(1)} MB, is over the ${BUDGET_MB} MB budget.`); process.exit(1); }
 if (total.all > BUDGET_ALL_MB) { console.error(`build-web: ${total.all.toFixed(1)} MB with the lazy parts is over the ${BUDGET_ALL_MB} MB budget.`); process.exit(1); }
