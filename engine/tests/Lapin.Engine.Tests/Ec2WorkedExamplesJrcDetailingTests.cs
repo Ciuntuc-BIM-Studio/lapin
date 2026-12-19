@@ -5,19 +5,22 @@ namespace Lapin.Engine.Tests;
 
 /// <summary>
 /// The detailing limits of EN 1992-1-1 section 9 against the JRC's worked example "Eurocode 2: design of concrete buildings",
-/// §4.2.2-4.2.4, printed pages 114-127 (GitHub #120): the minimum and maximum steel of the beams A2-B2-C2 and B1-B2-B3 (pages
-/// 114-115 and 118), of the slab AB12 (pages 121-122) and of the column B2 (pages 123-127, Table 4.2.11), and the minimum
-/// shear links 9.2.2(5) of the beams.
+/// §4.2.2-4.2.4, printed pages 114-127 (GitHub #120): the minimum steel of the beams A2-B2-C2 and B1-B2-B3 (pages 114-115 and
+/// 118), of the slab AB12 (pages 121-122) and of the column B2 (pages 123-127, Table 4.2.11), and the minimum shear links
+/// 9.2.2(5) of the beams.
 /// <para>
-/// What the engine does not check, and so what these tests leave out: the shift rule of 9.2.1.3(2) (al = 0.45 d cot θ = 400 mm
-/// on pages 114-115 and 118, al = d = 132 mm for the slab on page 122); the maximum link spacings of 9.2.2(6)-(8) (sl,max =
-/// st,max = 0.75 d = 266 mm, pages 114-115 and 118-119); the slab's smax,slabs = min(2h, 250 mm) of 9.3.1.1(3) (page 122); the
-/// column's bar diameter, link diameter and link spacing of 9.5.2-9.5.3, with the 0.6 reduction near slabs and at laps
-/// (pages 123-125 and Table 4.2.12, page 127); and, for a beam hogging over a support, As,min on the flange's width b_t
-/// (518 mm² and 282 mm² on pages 115 and 118): <see cref="ConcreteMembers"/> takes As,min on the web in both faces. The
-/// JRC's As,max for the T-beams (6520 mm² on page 115) is 0.04 of the whole T's area, which a member's web rectangle does not
-/// carry, and the 722 mm² on page 118 cannot be 0.04 Ac of any section 250 mm wide and 400 mm deep (that alone gives
-/// 4000 mm²), so neither is pinned. None of them is built here.
+/// What these tests leave out. The engine does not check the shift rule of 9.2.1.3(2) (al = 0.45 d cot θ = 400 mm on pages
+/// 114-115 and 118, al = d = 132 mm for the slab on page 122); the maximum link spacings of 9.2.2(6)-(8) (sl,max = st,max =
+/// 0.75 d = 266 mm, pages 114-115 and 118-119); the slab's smax,slabs = min(2h, 250 mm) of 9.3.1.1(3) (page 122); the column's
+/// bar diameter, link diameter and link spacing of 9.5.2-9.5.3, with the 0.6 reduction near slabs and at laps (pages 123-125
+/// and Table 4.2.12, page 127); and, for a beam hogging over a support, As,min on the flange's width b_t (518 mm² and 282 mm²
+/// on pages 115 and 118): <see cref="ConcreteMembers"/> takes As,min on the web in both faces. The JRC's As,max for the beams
+/// is not pinned: the 6520 mm² on page 115 cannot be reproduced from the page (0.04 of the 250 × 400 web is 4000 mm², of a T
+/// with the printed b_t = 1100 mm and the 180 mm slab 10 120 mm², and no flange width is printed that gives 6520), and the
+/// 722 mm² on page 118 cannot be 0.04 Ac of any section 250 mm wide and 400 mm deep (that alone gives 4000 mm²). Column B2's
+/// As,max = 0.04 Ac = 10 000 mm² (page 124) is the one fact the column B2 of §3.2.2.4 owns, in
+/// <c>Ec2WorkedExamplesJrcColumnB2Tests</c>, with the rule As,min1 = 0.10 NEd/fyd at its own axial force; it is not repeated
+/// here. None of these is built here.
 /// </para>
 /// </summary>
 public class Ec2WorkedExamplesJrcDetailingTests
@@ -31,7 +34,7 @@ public class Ec2WorkedExamplesJrcDetailingTests
     /// <summary>The slab's bars (§4.2.3.1, page 121): ϕ 12 mm in both layers, so d = 180 − 30 − 12 − 12/2 = 132 mm, the inner layer's depth.</summary>
     static readonly ConcreteValues C25Slab = new(25e6, Cover: 0.030, Bar: 0.012, Stirrup: 0.012);
 
-    /// <summary>The column's C30/37 (§4.2.4.1, page 124): fctm = 0.30·30^(2/3) = 2.90 N/mm².</summary>
+    /// <summary>The column's C30/37 (§4.2.4.1, page 124), B500 with the default 1.15 on the steel.</summary>
     static readonly ConcreteValues C30 = new(30e6);
 
     static ForceSet Set(double l, params Section[] sections) => new("uls/test", "test", sections, l);
@@ -64,14 +67,15 @@ public class Ec2WorkedExamplesJrcDetailingTests
     [Fact]
     public void Clause_9_2_1_1_1_a_lightly_loaded_JRC_beam_gets_its_As_min_in_both_faces()
     {
-        // 10 kN·m sagging on the 250 × 400 web: K = 10/(0.25·0.354²·25 000) = 0.01277, z ≈ 0.99 d and
-        // As = 10/(434 783·0.3507) = 0.66 cm², under the 118.04 mm² of the clause, which governs and is laid top and bottom
-        // (the beam does not know which face a later load case puts in tension). As,max = 0.04 Ac of the 250 × 400 rectangle.
+        // The JRC prints As,min per face of the section (118 mm² for positive moments, page 115) and says nothing of where a beam
+        // that carries almost no load lays it, so this pins Lapin's rule, not a figure of the report: As,min is laid top and
+        // bottom (the beam does not know which face a later load case puts in tension). 10 kN·m sagging on the 250 × 400 web:
+        // K = 10/(0.25·0.354²·25 000) = 0.01277, z ≈ 0.99 d and As = 10/(434 783·0.3507) = 0.66 cm², under the 118.04 mm² of the
+        // clause, which governs. The beam's As,max is left out, as the class comment says.
         Assert.Equal(0.354, 0.40 - C25.Edge, 9);
         var (checks, need) = ConcreteMembers.Check(Beam, [Set(7.0, new Section(0, 0, 0, 0, 0, 0, 0), new Section(3.5, 0, 0, 0, 0, 0, 10), new Section(7.0, 0, 0, 0, 0, 0, 0))]);
         var bending = Get(checks, "concrete.bending");
         Assert.Equal(1.1804, V(bending, "As,min"), 4);
-        Assert.Equal(40.0, V(bending, "As,max"), 6);
         Assert.Equal(1.1804, need.Bottom * 1e4, 4);
         Assert.Equal(1.1804, need.Top * 1e4, 4);
     }
@@ -106,40 +110,31 @@ public class Ec2WorkedExamplesJrcDetailingTests
     }
 
     [Fact]
-    public void Clause_9_5_2_column_B2_As_min_from_the_axial_force_JRC_Table_4_2_11()
+    public void Clause_9_5_2_column_B2_As_min1_from_the_axial_force_of_Table_2_3_4_and_4_2_11()
     {
         // Table 2.3.4 (page 35), the top of column B2, "min N": NEd = 5672.18 kN. As,min1 = 0.10 NEd/fyd = 0.10·5672.18/434.78 =
         // 1304.6 mm², the 1305 mm² printed in Table 4.2.11's first row (page 127); As,min2 = 0.002 Ac = 0.002·250 000 = 500 mm²
-        // is under it. As,max = 0.04 Ac = 10 000 mm² (page 124, "As,max = 10000 mm²").
+        // is under it. The row's other figures, As,rqd = 5581 and As,disp = 5892 mm², are the report's own design and not the
+        // engine's to reproduce here.
         var (checks, _) = ConcreteMembers.Check(ColumnB2, [Compression(5672.18)]);
         var column = Get(checks, "concrete.column");
         Assert.Equal(1304.6, V(column, "As,min") * 100, 1);
         Assert.Equal(1305, V(column, "As,min") * 100, 0);
-        Assert.Equal(10000, V(column, "As,max") * 100, 6);
     }
 
     [Theory]
-    // Table 4.2.11 (page 127): floor, As,rqd, As,min1, the larger of As,min1 and As,min2 = 500, and As,disp, in mm².
-    [InlineData("L-2/L-1", 5581, 1305, 1305, 5892)]
-    [InlineData("L-1/L0", 3551, 1177, 1177, 3768)]
-    [InlineData("L0/L1", 1082, 1012, 1012, 1232)]
-    [InlineData("L1/L2", 0, 838, 838, 904)]
-    [InlineData("L2/L3", 0, 670, 670, 904)]
-    [InlineData("L3/L4", 0, 504, 504, 628)]
-    [InlineData("L4/L5", 0, 344, 500, 628)]
-    [InlineData("L5/Roof", 0, 216, 500, 628)]
-    public void Clause_9_5_2_column_B2_limits_bracket_the_bars_the_JRC_disposes_on_each_floor(string floor, double asRqd, double asMin1, double asMin, double asDisp)
+    // Table 4.2.11 (page 127): the floors where the larger of As,min1 and As,min2 is 500 mm², with their As,min1 in mm².
+    [InlineData("L4/L5", 344)]
+    [InlineData("L5/Roof", 216)]
+    public void Clause_9_5_2_column_B2_As_min2_0_002_Ac_governs_where_0_10_NEd_over_fyd_falls_under_it(string floor, double asMin1)
     {
-        // The report prints no NEd for the other floors, so each is the one that gives its As,min1: NEd = As,min1·fyd/0.10 with
-        // fyd = 500/1.15 = 434.78 N/mm². The engine's As,min must then be the larger of that and 0.002 Ac = 500 mm² (the last two
-        // floors, where 0.10 NEd/fyd falls under it), and the bars the JRC disposes must lie between the larger of that and As,rqd
-        // and As,max = 0.04 Ac = 10 000 mm² (9.5.2(3)).
+        // The report prints no NEd for these floors, so each is the one that gives its As,min1: NEd = As,min1·fyd/0.10 with
+        // fyd = 500/1.15 = 434.78 N/mm², 1495.6 kN and 939.1 kN. 0.10 NEd/fyd is then under 0.002 Ac = 500 mm², which the
+        // engine must take, as the table does. The floors above them, where As,min1 governs, are the previous test's rule.
         var nEd = asMin1 * 1e-6 * C30.Fyd / 0.10;
         var (checks, _) = ConcreteMembers.Check(ColumnB2, [Compression(nEd)]);
         var column = Get(checks, "concrete.column");
-        var (min, max) = (V(column, "As,min") * 100, V(column, "As,max") * 100);
-        Assert.Equal(asMin, min, 0);
-        Assert.Equal(10000, max, 6);
-        Assert.True(asDisp >= Math.Max(asRqd, min) && asDisp <= max, $"{floor}: As,disp {asDisp} mm² outside [{Math.Max(asRqd, min):0}, {max:0}] mm²");
+        Assert.True(asMin1 < 500, $"{floor}: the construction needs As,min1 under 500 mm²");
+        Assert.Equal(500, V(column, "As,min") * 100, 6);
     }
 }
