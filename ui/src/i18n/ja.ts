@@ -19853,6 +19853,16 @@ export const JA: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "間柱は除外されます：EN ISO 13788 は要素を一次元として扱うため、検討は間柱の間の層を通ります。",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "EN ISO 13788 の Glaser 法は地盤に接する要素を対象としません。結果は参考です。",
   "No layer resists vapour: the check needs μ and thickness.": "水蒸気に抵抗する層がありません：検討には μ と厚さが必要です。",
+  // The macOS menu bar (decision 3945).
+  "Services": "サービス",
+  "Hide Lapin": "Lapinを隠す",
+  "Hide others": "ほかを隠す",
+  "Quit Lapin": "Lapinを終了",
+  "menu|Cut": "切り取り",
+  "menu|Copy": "コピー",
+  "menu|Paste": "貼り付け",
+  "Use the macOS menu bar for the menus": "メニューに macOS のメニューバーを使う",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "メニュー（ファイル、編集、表示…）はウインドウ内ではなく画面上部のメニューバーに表示され、作業領域が広くなります。オフにすると、Windows や Linux のようにウインドウ内に表示されます。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

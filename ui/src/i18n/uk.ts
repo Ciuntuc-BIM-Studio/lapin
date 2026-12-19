@@ -19498,6 +19498,16 @@ export const UK: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "Стійки не враховуються: перевірка йде крізь шари між ними, бо EN ISO 13788 розглядає елемент як одновимірний.",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "Метод Глазера за EN ISO 13788 не охоплює елементи, що контактують із ґрунтом; результат лише довідковий.",
   "No layer resists vapour: the check needs μ and thickness.": "Жоден шар не опирається парі: для перевірки потрібні μ і товщина.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Служби",
+  "Hide Lapin": "Сховати Lapin",
+  "Hide others": "Сховати інші",
+  "Quit Lapin": "Вийти з Lapin",
+  "menu|Cut": "Вирізати",
+  "menu|Copy": "Копіювати",
+  "menu|Paste": "Вставити",
+  "Use the macOS menu bar for the menus": "Використовувати рядок меню macOS для меню",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Меню (Файл, Правка, Вигляд…) містяться в рядку меню у верхній частині екрана, а не у вікні, тож робоча область має більше місця. Вимкніть, щоб вони були у вікні, як у Windows і Linux.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

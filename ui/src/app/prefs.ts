@@ -152,6 +152,8 @@ export interface Prefs {
   nudgeStep: number;
   /** Subtle synthetic tactile sounds on snap, placement, undo and mission completion (docs/plan-ux-game-like.md, P9); off by default. */
   tactileSounds: boolean;
+  /** macOS desktop app only (decision 3945): the menus (File, Edit, …) are in the system's menu bar, not in the window; on by default there. */
+  nativeMenu: boolean;
   /**
    * The Flow extras (docs/plan-ux-game-like.md): on by default (the user's decision of 26.11.2026); the start screen's
    * Flow extras switch turns them all off or on, Preferences → Flow extras switches each, and the Flow preset turns them on.
@@ -265,6 +267,7 @@ export const DEFAULT_PREFS: Prefs = {
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
+  nativeMenu: true,
   viewCube: true, selectionToolbar: true, healthRadar: true, microTips: true, quickWalkSplit: true,
   keycapHints: true, ghostPreview: true, xrayPeek: true, scrubFields: true, roleCards: true, precisionTools: true, roleHotbars: false,
   flowChosen: false,
@@ -350,6 +353,7 @@ export function readPrefs(stored: unknown): Prefs {
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
     tactileSounds: o.tactileSounds === true,
+    nativeMenu: o.nativeMenu !== false,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
     roleHotbars: o.roleHotbars === true,

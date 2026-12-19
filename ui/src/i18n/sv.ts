@@ -19520,6 +19520,16 @@ export const SV: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "Reglar utelämnas: kontrollen går genom skikten mellan dem, eftersom EN ISO 13788 räknar elementet endimensionellt.",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "Glasermetoden i EN ISO 13788 omfattar inte element mot mark; resultatet är endast vägledande.",
   "No layer resists vapour: the check needs μ and thickness.": "Inget skikt motstår ånga: kontrollen behöver μ och tjocklek.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Tjänster",
+  "Hide Lapin": "Göm Lapin",
+  "Hide others": "Göm övriga",
+  "Quit Lapin": "Avsluta Lapin",
+  "menu|Cut": "Klipp ut",
+  "menu|Copy": "Kopiera",
+  "menu|Paste": "Klistra in",
+  "Use the macOS menu bar for the menus": "Använd macOS menyrad för menyerna",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menyerna (Arkiv, Redigera, Visa…) finns i menyraden högst upp på skärmen och inte i fönstret, så arbetsytan får mer plats. Stäng av för att ha dem i fönstret, som i Windows och Linux.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -19488,6 +19488,16 @@ export const LT: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "Statramsčiai neįskaičiuoti: patikra eina per sluoksnius tarp jų, nes EN ISO 13788 elementą laiko vienmačiu.",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "EN ISO 13788 Glaser metodas netaikomas elementams prie grunto; rezultatas tik informacinis.",
   "No layer resists vapour: the check needs μ and thickness.": "Joks sluoksnis nesipriešina garams: patikrai reikia μ ir storio.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Paslaugos",
+  "Hide Lapin": "Slėpti „Lapin“",
+  "Hide others": "Slėpti kitas",
+  "Quit Lapin": "Išeiti iš „Lapin“",
+  "menu|Cut": "Iškirpti",
+  "menu|Copy": "Kopijuoti",
+  "menu|Paste": "Įklijuoti",
+  "Use the macOS menu bar for the menus": "Meniu naudoti „macOS“ meniu juostą",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniu (Failas, Redaguoti, Rodinys…) yra ekrano viršuje esančioje meniu juostoje, o ne lange, todėl darbo sričiai lieka daugiau vietos. Išjunkite, kad jie būtų lange, kaip „Windows“ ir „Linux“.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

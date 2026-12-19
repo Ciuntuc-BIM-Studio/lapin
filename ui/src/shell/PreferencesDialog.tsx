@@ -9,6 +9,7 @@
  * Python the Script panel runs, picked among those found on this computer (conda environments too), and the editor.
  */
 
+import { macDesktop } from './nativeMenuState';
 import { setKeymap, useKeymap } from '../app/shortcuts';
 import { useEffect, useState } from 'react';
 import { FolderPlus, Trash2, X } from 'lucide-react';
@@ -358,6 +359,8 @@ export function PreferencesDialog() {
               <h4 data-pref="interface">Interface</h4>
               <p className="row small"><button type="button" className="btn" data-field="prefs-interface-style" onClick={() => useUi.setState({ dialog: 'interfaceStyle' })}>Interface style…</button>
                 <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'interface' })}>Interface…</button></p>
+              {macDesktop() && <label data-pref="native-menu" className="row small"><input type="checkbox" data-field="prefs-native-menu" checked={p.nativeMenu} onChange={(e) => setPrefs({ nativeMenu: e.target.checked })} /> Use the macOS menu bar for the menus</label>}
+              {macDesktop() && <p className="muted small">The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.</p>}
               <label data-pref="open-props" className="row small"><input type="checkbox" data-field="prefs-open-props" checked={p.openPropsOnSelect} onChange={(e) => setPrefs({ openPropsOnSelect: e.target.checked })} /> Open Properties when something is selected or a tool starts</label>
               <p className="muted small">On by default. A folded Properties panel unfolds when you select an element or start a tool with settings, so you can change them before going on. Fold it again and it stays folded until the next selection.</p>
               <FlowExtras />

@@ -308,6 +308,10 @@ With the optional **Info bar layout** on, **View → Interface… → Layout** o
 
 ![Menus instead of the ribbon](shots/classic-menus-instead.webp)
 
+### The menus in the macOS menu bar
+
+On a Mac, the desktop app puts the menus in the menu bar at the top of the screen, as every Mac application does, and not in the window, so the window gives the work area the row they took (forum topic 573). The menu bar holds the **Lapin** menu (About Lapin, Preferences…, Services, Hide, Quit) and then the same menus as the Classic menus above: **File, Edit, View, Design, Document, Options, Window** and **Help**, made from the same commands, with their keys, greyed out when a command cannot be used now, ticked when it is a choice that is on, and in the language of the interface. The Edit menu ends with the system's **Cut**, **Copy** and **Paste** for the text fields; **Window** ends with **Minimize** and **Zoom**. The keys <kbd>⌘</kbd> <kbd>A</kbd>, <kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> and <kbd>Z</kbd> stay with the text field you are typing in, and a key that is a letter or an <kbd>⌥</kbd> chord is not shown in the menu bar but works as before. **Quit** asks about unsaved work, as closing the window does. To have the menus in the window again, as on Windows and Linux, untick **Preferences → Interface → Use the macOS menu bar for the menus**; it takes effect at once. Windows, Linux and the browser version always have their menus in the window.
+
 ## The ribbon at a side, and the floating toolbar
 
 **The ribbon at the left or right.** **View → Interface… → Ribbon position** puts the ribbon **At the top** (the default), **On the left** or **On the right**, for the workspace you are in (each workspace remembers its own). At a side the tabs become a strip of icons beside the view: hover one for its name, click it and its groups open as a flyout beside the strip; the flyout folds after a tool, on <kbd>Esc</kbd> or a click elsewhere. The top bar keeps the brand, the workspace, Commands… and the rest. It works in every mode, Flow and Comfortable included.

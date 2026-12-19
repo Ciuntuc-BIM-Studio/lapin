@@ -13304,6 +13304,16 @@ export const IT: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "I montanti sono esclusi: la verifica attraversa gli strati tra di essi, poiché EN ISO 13788 considera l’elemento monodimensionale.",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "Il metodo di Glaser della EN ISO 13788 non copre gli elementi contro terra; il risultato è solo indicativo.",
   "No layer resists vapour: the check needs μ and thickness.": "Nessuno strato resiste al vapore: la verifica richiede μ e spessore.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Servizi",
+  "Hide Lapin": "Nascondi Lapin",
+  "Hide others": "Nascondi altri",
+  "Quit Lapin": "Esci da Lapin",
+  "menu|Cut": "Taglia",
+  "menu|Copy": "Copia",
+  "menu|Paste": "Incolla",
+  "Use the macOS menu bar for the menus": "Usa la barra dei menu di macOS per i menu",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "I menu (File, Modifica, Vista…) sono nella barra dei menu in alto sullo schermo e non nella finestra, così l’area di lavoro ha più spazio. Disattivalo per averli nella finestra, come su Windows e Linux.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

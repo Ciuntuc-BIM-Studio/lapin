@@ -1,0 +1,108 @@
+/**
+ * Keeps the macOS menu bar as the interface's menus are now (forum topic 573, decision 3945): made again, a moment after the
+ * state it reads changes (the document, the views, the layout, the keys, the language, the preferences), and sent to the shell
+ * (`set_native_menu`, desktop/src-tauri/src/native_menu.rs) only when it differs from what the shell has. A click comes back as
+ * the event `native-menu` with an id, which runs what the last description made of that id. Nothing here runs outside the macOS
+ * desktop app, and with the preference off the shell's default menu is put back and the in-app menus show again.
+ */
+
+import { current, runCommand } from '../app/commands';
+import { useInterface } from '../app/interface';
+import { useLayoutStyle } from '../app/layoutStyle';
+import { useClassicMenus } from '../app/classicMenus';
+import { usePrefs } from '../app/prefs';
+import { resetPreferences, restartInSafeMode, restartNormally, useSafeMode } from '../app/safeMode';
+import { checkForUpdates } from '../app/updates';
+import { openOnboarding } from '../app/onboarding';
+import { useUi } from '../app/store';
+import { useKeymap } from '../app/shortcuts';
+import { useSession } from '../engine/session';
+import { isGuest, useShare } from '../engine/share';
+import { LANGUAGES, setLang, t, useLang } from '../i18n';
+import { ribbonTabs } from '../platform/modules';
+import { useExtraTools } from '../platform/extraTools';
+import { buildClassicMenus } from './classicMenuModel';
+import { builtLayoutParts } from './layoutBuilt';
+import { openForumTopic, openLink } from './support';
+import { useReplies } from './replies';
+import { confirmAction } from './prompts';
+import { RESET_QUESTION } from './SafeModeBand';
+import { askHelp, macDesktop, useNativeMenu } from './nativeMenuState';
+import { buildNativeMenu, type NativeDeps } from './nativeMenu';
+import { brand } from '../platform/brand';
+
+type Invoke = (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+
+/** The shell's side, as the menu bar is made from the interface's state now. */
+export function currentNativeMenu() {
+  const role = useShare.getState().welcome?.role;
+  const who = isGuest() ? (role === 'editor' ? 'editor' : 'viewer') : 'host';
+  const menus = buildClassicMenus(who, ribbonTabs(), builtLayoutParts());
+  const hasKey = useReplies.getState().settings !== null && !isGuest();
+  const deps: NativeDeps = {
+    appName: brand.name,
+    tr: t,
+    bindingOf: (id) => current().bindings[id]?.[0],
+    about: () => askHelp('about'),
+    preferences: () => runCommand('app.preferences'),
+    quit: () => { void import('@tauri-apps/api/window').then((m) => m.getCurrentWindow().close()); },
+    help: {
+      ask: () => askHelp('ask'), missions: () => openOnboarding('role'), guide: () => openLink('guide'), shortcuts: () => runCommand('app.shortcuts'),
+      report: () => askHelp('report'), messages: hasKey ? () => askHelp('messages') : undefined,
+      forum: () => openLink('forum'), forumTopic: () => openForumTopic(), community: () => openLink('community'), site: () => openLink('site'),
+      agent: () => askHelp('agent'), updates: () => { void checkForUpdates(true); },
+      languages: LANGUAGES, language: useLang.getState().lang, setLanguage: (id) => { void setLang(id as never); },
+      safeOn: useSafeMode.getState().on,
+      safeToggle: () => { void (useSafeMode.getState().on ? restartNormally() : restartInSafeMode()); },
+      resetPreferences: async () => { if (await confirmAction(RESET_QUESTION)) void resetPreferences(); },
+    },
+  };
+  return buildNativeMenu(menus, deps);
+}
+
+let started = false;
+
+/** Starts keeping the menu bar (the main window of the macOS desktop app only). */
+export function startNativeMenu(): void {
+  if (started || !macDesktop()) return;
+  started = true;
+  let runs = new Map<string, () => unknown>();
+  let sent: string | null = null; // the description the shell has ('' = none, its default menu)
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let invoke: Invoke | null = null;
+
+  const apply = async () => {
+    timer = null;
+    invoke ??= (await import('@tauri-apps/api/core')).invoke as Invoke;
+    try {
+      if (!usePrefs.getState().nativeMenu) {
+        if (sent !== null && sent !== '') await invoke('set_native_menu', { spec: null });
+        sent = '';
+        useNativeMenu.setState({ active: false });
+        return;
+      }
+      const built = currentNativeMenu();
+      const text = JSON.stringify(built.spec);
+      runs = built.runs;
+      if (text !== sent) { await invoke('set_native_menu', { spec: built.spec }); sent = text; }
+      useNativeMenu.setState({ active: true });
+    } catch (e) {
+      // The shell could not make the menu bar: the in-app menus stay.
+      console.warn('Native menu:', e);
+      useNativeMenu.setState({ active: false });
+    }
+  };
+  const later = () => { if (!timer) timer = setTimeout(() => void apply(), 150); };
+
+  for (const store of [useSession, useUi, usePrefs, useInterface, useLayoutStyle, useClassicMenus, useKeymap, useLang, useExtraTools, useReplies, useSafeMode, useShare]) {
+    (store as unknown as { subscribe: (f: () => void) => unknown }).subscribe(later);
+  }
+  void (async () => {
+    const { listen } = await import('@tauri-apps/api/event');
+    await listen<string>('native-menu', (e) => {
+      const run = runs.get(e.payload);
+      if (run) Promise.resolve().then(run).catch((err) => console.warn('Native menu item:', err));
+    });
+  })();
+  later();
+}

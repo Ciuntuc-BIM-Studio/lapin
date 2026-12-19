@@ -13297,6 +13297,16 @@ export const RO: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "Montanții sunt lăsați deoparte: verificarea trece prin straturile dintre ei, deoarece EN ISO 13788 tratează elementul unidimensional.",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "Metoda Glaser din EN ISO 13788 nu acoperă elementele în contact cu solul; rezultatul este doar informativ.",
   "No layer resists vapour: the check needs μ and thickness.": "Niciun strat nu opune rezistență vaporilor: verificarea are nevoie de μ și grosime.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Servicii",
+  "Hide Lapin": "Ascunde Lapin",
+  "Hide others": "Ascunde celelalte",
+  "Quit Lapin": "Închide Lapin",
+  "menu|Cut": "Taie",
+  "menu|Copy": "Copiază",
+  "menu|Paste": "Lipește",
+  "Use the macOS menu bar for the menus": "Folosește bara de meniuri macOS pentru meniuri",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniurile (Fișier, Editare, Vizualizare…) sunt în bara de meniuri din partea de sus a ecranului, nu în fereastră, ceea ce dă mai mult loc zonei de lucru. Oprește opțiunea ca să fie în fereastră, ca pe Windows și Linux.",
 };
 
 /** Phrases with a number or a name in them. */

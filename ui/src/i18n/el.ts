@@ -19463,6 +19463,16 @@ export const EL: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "Οι ορθοστάτες παραλείπονται: ο έλεγχος περνά από τις στρώσεις ανάμεσά τους, καθώς το EN ISO 13788 θεωρεί το στοιχείο μονοδιάστατο.",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "Η μέθοδος Glaser του EN ISO 13788 δεν καλύπτει στοιχεία σε επαφή με το έδαφος· το αποτέλεσμα είναι μόνο ενημερωτικό.",
   "No layer resists vapour: the check needs μ and thickness.": "Καμία στρώση δεν αντιστέκεται στους υδρατμούς: ο έλεγχος χρειάζεται μ και πάχος.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Υπηρεσίες",
+  "Hide Lapin": "Απόκρυψη του Lapin",
+  "Hide others": "Απόκρυψη των υπολοίπων",
+  "Quit Lapin": "Έξοδος από το Lapin",
+  "menu|Cut": "Αποκοπή",
+  "menu|Copy": "Αντιγραφή",
+  "menu|Paste": "Επικόλληση",
+  "Use the macOS menu bar for the menus": "Χρήση της γραμμής μενού του macOS για τα μενού",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Τα μενού (Αρχείο, Επεξεργασία, Προβολή…) βρίσκονται στη γραμμή μενού στο πάνω μέρος της οθόνης και όχι στο παράθυρο, ώστε ο χώρος εργασίας να έχει περισσότερο χώρο. Απενεργοποιήστε το για να βρίσκονται στο παράθυρο, όπως στα Windows και στο Linux.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

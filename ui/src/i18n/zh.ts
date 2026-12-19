@@ -13336,6 +13336,16 @@ export const ZH: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "龙骨不计入：校核穿过龙骨之间的各层，因为 EN ISO 13788 将构件视为一维。",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "EN ISO 13788 的 Glaser 方法不适用于与土壤接触的构件；结果仅供参考。",
   "No layer resists vapour: the check needs μ and thickness.": "没有层阻挡水蒸气：校核需要 μ 和厚度。",
+  // The macOS menu bar (decision 3945).
+  "Services": "服务",
+  "Hide Lapin": "隐藏 Lapin",
+  "Hide others": "隐藏其他",
+  "Quit Lapin": "退出 Lapin",
+  "menu|Cut": "剪切",
+  "menu|Copy": "拷贝",
+  "menu|Paste": "粘贴",
+  "Use the macOS menu bar for the menus": "使用 macOS 菜单栏显示菜单",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "菜单（文件、编辑、视图…）位于屏幕顶部的菜单栏中，而不在窗口内，这样工作区有更多空间。关闭后，菜单会像 Windows 和 Linux 那样显示在窗口内。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

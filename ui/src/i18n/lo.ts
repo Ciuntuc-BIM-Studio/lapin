@@ -13397,6 +13397,16 @@ export const LO: Record<string, string> = {
   "Studs are left out: the check runs through the layers between them, as EN ISO 13788 takes an element one-dimensional.": "ບໍ່ລວມເສົາໂຄງ: ການກວດສອບຜ່ານຊັ້ນລະຫວ່າງເສົາ ເພາະ EN ISO 13788 ຖືວ່າອົງປະກອບເປັນໜຶ່ງມິຕິ.",
   "EN ISO 13788's Glaser method does not cover elements against the ground; the result is for reading only.": "ວິທີ Glaser ຂອງ EN ISO 13788 ບໍ່ກວມເອົາອົງປະກອບທີ່ຕິດດິນ; ຜົນໃຊ້ອ້າງອີງເທົ່ານັ້ນ.",
   "No layer resists vapour: the check needs μ and thickness.": "ບໍ່ມີຊັ້ນໃດຕ້ານໄອນ້ຳ: ການກວດສອບຕ້ອງມີ μ ແລະ ຄວາມໜາ.",
+  // The macOS menu bar (decision 3945).
+  "Services": "ບໍລິການ",
+  "Hide Lapin": "ເຊື່ອງ Lapin",
+  "Hide others": "ເຊື່ອງອັນອື່ນ",
+  "Quit Lapin": "ອອກຈາກ Lapin",
+  "menu|Cut": "ຕັດ",
+  "menu|Copy": "ສຳເນົາ",
+  "menu|Paste": "ວາງ",
+  "Use the macOS menu bar for the menus": "ໃຊ້ແຖບເມນູຂອງ macOS ສຳລັບເມນູ",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "ເມນູ (ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ…) ຢູ່ໃນແຖບເມນູທາງເທິງຂອງໜ້າຈໍ ບໍ່ແມ່ນໃນປ່ອງຢ້ຽມ ເຊິ່ງເຮັດໃຫ້ພື້ນທີ່ເຮັດວຽກກວ້າງຂຶ້ນ. ປິດເພື່ອໃຫ້ຢູ່ໃນປ່ອງຢ້ຽມ ຄືກັບ Windows ແລະ Linux.",
 };
 
 /** Phrases with a number or a name in them. */
