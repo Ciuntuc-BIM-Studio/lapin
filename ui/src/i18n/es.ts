@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const ES: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "Apariencia 3D",
+  "Texture projection": "Proyección de la textura",
+  "Box mapping": "Proyección de caja",
+  "Planar": "Plana",
+  "Cylindrical": "Cilíndrica",
+  "Spherical": "Esférica",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Cómo se coloca la textura en las caras: Proyección de caja (cada cara desde su lado más cercano, como antes), Plana (un solo plano para todo el elemento), Cilíndrica (alrededor de un eje vertical: pilares, muros curvos) o Esférica. Igual en la vista 3D y en las exportaciones 3D",
+  "Texture mapping": "Mapeado de textura",
+  "Material's": "La del material",
+  "Texture origin, along (u)": "Origen de la textura, a lo largo (u)",
+  "Texture origin, up (v)": "Origen de la textura, hacia arriba (v)",
+  "Texture rotation": "Rotación de la textura",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "La textura de esta capa en este muro: su proyección, dónde empieza (a lo largo del muro desde su inicio, hacia arriba desde la base de la capa) y su giro, sumado al del material. Las baldosas y los revestimientos empiezan enteros en el origen",
+  "Back to the material's": "Volver a la del material",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Cabeza al inicio",
   "Head at the end": "Cabeza al final",

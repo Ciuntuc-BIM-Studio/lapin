@@ -1,6 +1,21 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "Aspect 3D",
+  "Texture projection": "Proiecția texturii",
+  "Box mapping": "Proiecție cutie",
+  "Planar": "Plană",
+  "Cylindrical": "Cilindrică",
+  "Spherical": "Sferică",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Cum se așază textura pe fețe: Proiecție cutie (fiecare față din latura cea mai apropiată, ca până acum), Plană (un singur plan pentru tot elementul), Cilindrică (în jurul unei axe verticale: stâlpi, pereți curbi) sau Sferică. La fel în vederea 3D și în exporturile 3D",
+  "Texture mapping": "Maparea texturii",
+  "Material's": "A materialului",
+  "Texture origin, along (u)": "Originea texturii, de-a lungul (u)",
+  "Texture origin, up (v)": "Originea texturii, în sus (v)",
+  "Texture rotation": "Rotirea texturii",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Textura acestui strat pe acest perete: proiecția ei, de unde începe (de-a lungul peretelui de la început, în sus de la baza stratului) și rotirea ei, adunată la cea a materialului. Plăcile și placajul încep întregi în origine",
+  "Back to the material's": "Înapoi la cea a materialului",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Capul la început",
   "Head at the end": "Capul la sfârșit",

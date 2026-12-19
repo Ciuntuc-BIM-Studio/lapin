@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "Apparence 3D",
+  "Texture projection": "Projection de la texture",
+  "Box mapping": "Projection boîte",
+  "Planar": "Plane",
+  "Cylindrical": "Cylindrique",
+  "Spherical": "Sphérique",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Comment la texture se pose sur les faces : Projection boîte (chaque face depuis son côté le plus proche, comme avant), Plane (un seul plan pour tout l'élément), Cylindrique (autour d'un axe vertical : poteaux, murs courbes) ou Sphérique. Pareil dans la vue 3D et dans les exports 3D",
+  "Texture mapping": "Placage de texture",
+  "Material's": "Celle du matériau",
+  "Texture origin, along (u)": "Origine de la texture, le long (u)",
+  "Texture origin, up (v)": "Origine de la texture, vers le haut (v)",
+  "Texture rotation": "Rotation de la texture",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "La texture de cette couche sur ce mur : sa projection, où elle commence (le long du mur depuis son début, vers le haut depuis la base de la couche) et sa rotation, ajoutée à celle du matériau. Les carreaux et les bardages commencent entiers à l'origine",
+  "Back to the material's": "Revenir à celle du matériau",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Tête au début",
   "Head at the end": "Tête à la fin",

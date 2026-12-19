@@ -12,6 +12,21 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "3D の外観",
+  "Texture projection": "テクスチャ投影",
+  "Box mapping": "ボックス投影",
+  "Planar": "平面",
+  "Cylindrical": "円筒",
+  "Spherical": "球面",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "テクスチャを面に貼る方法: ボックス投影 (各面を最も近い側から、従来どおり)、平面 (要素全体に 1 つの平面)、円筒 (鉛直軸の周り: 柱、曲面壁) または 球面。3D ビューと 3D 書き出しで同じ",
+  "Texture mapping": "テクスチャマッピング",
+  "Material's": "材料のもの",
+  "Texture origin, along (u)": "テクスチャ原点、沿って (u)",
+  "Texture origin, up (v)": "テクスチャ原点、上へ (v)",
+  "Texture rotation": "テクスチャの回転",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "この壁でのこの層のテクスチャ: 投影、開始位置 (壁の始点から壁に沿って、層の下端から上へ) と回転 (材料の回転に加算)。タイルや外装材は原点で欠けずに始まります",
+  "Back to the material's": "材料の設定に戻す",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "始点に断面ヘッド",
   "Head at the end": "終点に断面ヘッド",

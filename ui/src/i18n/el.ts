@@ -1,6 +1,21 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "Εμφάνιση 3D",
+  "Texture projection": "Προβολή υφής",
+  "Box mapping": "Προβολή κουτιού",
+  "Planar": "Επίπεδη",
+  "Cylindrical": "Κυλινδρική",
+  "Spherical": "Σφαιρική",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Πώς τοποθετείται η υφή στις όψεις: Προβολή κουτιού (κάθε όψη από την πλησιέστερη πλευρά της, όπως πριν), Επίπεδη (ένα επίπεδο για όλο το στοιχείο), Κυλινδρική (γύρω από κατακόρυφο άξονα: υποστυλώματα, καμπύλοι τοίχοι) ή Σφαιρική. Το ίδιο στην προβολή 3D και στις εξαγωγές 3D",
+  "Texture mapping": "Απεικόνιση υφής",
+  "Material's": "Του υλικού",
+  "Texture origin, along (u)": "Αρχή υφής, κατά μήκος (u)",
+  "Texture origin, up (v)": "Αρχή υφής, προς τα πάνω (v)",
+  "Texture rotation": "Περιστροφή υφής",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Η υφή αυτής της στρώσης σε αυτόν τον τοίχο: η προβολή της, πού αρχίζει (κατά μήκος του τοίχου από την αρχή του, προς τα πάνω από τη βάση της στρώσης) και η περιστροφή της, που προστίθεται σε αυτή του υλικού. Τα πλακίδια και οι επενδύσεις αρχίζουν ολόκληρα στην αρχή",
+  "Back to the material's": "Πίσω σε αυτή του υλικού",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Κεφαλή στην αρχή",
   "Head at the end": "Κεφαλή στο τέλος",

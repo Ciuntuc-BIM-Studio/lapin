@@ -11,6 +11,21 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "3D išvaizda",
+  "Texture projection": "Tekstūros projekcija",
+  "Box mapping": "Dėžės projekcija",
+  "Planar": "Plokštuminė",
+  "Cylindrical": "Cilindrinė",
+  "Spherical": "Sferinė",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Kaip tekstūra dedama ant paviršių: Dėžės projekcija (kiekvienas paviršius iš artimiausios pusės, kaip anksčiau), Plokštuminė (viena plokštuma visam elementui), Cilindrinė (aplink vertikalią ašį: kolonos, lenktos sienos) arba Sferinė. Taip pat 3D vaizde ir 3D eksportuose",
+  "Texture mapping": "Tekstūros išdėstymas",
+  "Material's": "Medžiagos",
+  "Texture origin, along (u)": "Tekstūros pradžia, išilgai (u)",
+  "Texture origin, up (v)": "Tekstūros pradžia, aukštyn (v)",
+  "Texture rotation": "Tekstūros pasukimas",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Šio sluoksnio tekstūra šioje sienoje: jos projekcija, kur ji prasideda (išilgai sienos nuo jos pradžios, aukštyn nuo sluoksnio apačios) ir jos pasukimas, pridedamas prie medžiagos. Plytelės ir apdaila prasideda sveikos pradžios taške",
+  "Back to the material's": "Grįžti prie medžiagos",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Galvutė pradžioje",
   "Head at the end": "Galvutė pabaigoje",
