@@ -13681,9 +13681,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const DE_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `„${m[1]}“ und „${m[2]}“ liegen in zwei Varianten eines Satzes: sie treffen nie aufeinander.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `„${m[1]}“ liegt in „${m[2]}“, das in einer Entwurfsvariante liegt: es bleibt mit seiner Wand in dieser Variante.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `„${m[1]}“ hat Elemente in anderen Varianten als der Hauptvariante: löschen Sie diese Varianten zuerst.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}“ und „${m[2]}“ liegen in zwei Varianten eines Satzes: sie treffen nie aufeinander.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}“ liegt in „${m[2]}“, das in einer Entwurfsvariante liegt: es bleibt mit seiner Wand in dieser Variante.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}“ hat Elemente in anderen Varianten als der Hauptvariante: löschen Sie diese Varianten zuerst.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Sein Typ „${m[1]}“ bestimmt seine Klasse: am Typ ändern`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Wieder so geschrieben, wie es selbst ist (${m[1]})`],

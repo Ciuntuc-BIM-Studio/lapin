@@ -20229,9 +20229,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `「${m[1]}」と「${m[2]}」は同じセットの二つのオプションにあります。両者は出会いません。`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `「${m[1]}」は「${m[2]}」の中にあり、「${m[2]}」はデザインオプションにあります。壁と共にそのオプションに残ります。`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `「${m[1]}」にはプライマリ以外のオプションに要素があります。先にそれらのオプションを削除してください。`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `「${m[1]}」と「${m[2]}」は同じセットの二つのオプションにあります。両者は出会いません。`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `「${m[1]}」は「${m[2]}」の中にあり、「${m[2]}」はデザインオプションにあります。壁と共にそのオプションに残ります。`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `「${m[1]}」にはプライマリ以外のオプションに要素があります。先にそれらのオプションを削除してください。`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `タイプ「${m[1]}」がクラスを決めます：タイプで変更してください`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `本来の姿で再び書き出し（${m[1]}）`],

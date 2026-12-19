@@ -13775,9 +13775,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const LO_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `„${m[1]}” ແລະ „${m[2]}” ຢູ່ໃນສອງທາງເລືອກຂອງຊຸດດຽວກັນ: ບໍ່ເຄີຍພົບກັນ.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `„${m[1]}” ຢູ່ໃນ „${m[2]}” ເຊິ່ງຢູ່ໃນທາງເລືອກການອອກແບບ: ມັນຍັງຢູ່ໃນທາງເລືອກນັ້ນພ້ອມກັບກຳແພງຂອງມັນ.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `„${m[1]}” ມີອົງປະກອບຢູ່ໃນທາງເລືອກອື່ນທີ່ບໍ່ແມ່ນທາງເລືອກຫຼັກ: ລຶບທາງເລືອກເຫຼົ່ານັ້ນກ່ອນ.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” ແລະ „${m[2]}” ຢູ່ໃນສອງທາງເລືອກຂອງຊຸດດຽວກັນ: ບໍ່ເຄີຍພົບກັນ.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” ຢູ່ໃນ „${m[2]}” ເຊິ່ງຢູ່ໃນທາງເລືອກການອອກແບບ: ມັນຍັງຢູ່ໃນທາງເລືອກນັ້ນພ້ອມກັບກຳແພງຂອງມັນ.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” ມີອົງປະກອບຢູ່ໃນທາງເລືອກອື່ນທີ່ບໍ່ແມ່ນທາງເລືອກຫຼັກ: ລຶບທາງເລືອກເຫຼົ່ານັ້ນກ່ອນ.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `ປະເພດ „${m[1]}” ຂອງມັນກຳນົດຄລາສ: ປ່ຽນມັນຢູ່ປະເພດ`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `ຂຽນຄືນຕາມທີ່ມັນເປັນເອງ (${m[1]})`],

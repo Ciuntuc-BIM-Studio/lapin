@@ -19883,9 +19883,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const RU_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `«${m[1]}» и «${m[2]}» находятся в двух вариантах одного набора: они никогда не встречаются.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `«${m[1]}» находится в «${m[2]}», который входит в вариант проекта: он остаётся в этом варианте вместе со своей стеной.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `У «${m[1]}» есть элементы в вариантах, кроме главного: сначала удалите эти варианты.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `«${m[1]}» и «${m[2]}» находятся в двух вариантах одного набора: они никогда не встречаются.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `«${m[1]}» находится в «${m[2]}», который входит в вариант проекта: он остаётся в этом варианте вместе со своей стеной.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `У «${m[1]}» есть элементы в вариантах, кроме главного: сначала удалите эти варианты.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Его тип «${m[1]}» задаёт класс: измените его в типе`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Снова записан таким, какой он есть сам (${m[1]})`],

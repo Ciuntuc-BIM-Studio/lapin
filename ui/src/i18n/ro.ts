@@ -13675,9 +13675,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `„${m[1]}” și „${m[2]}” sunt în două variante ale aceluiași set: nu se întâlnesc niciodată.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `„${m[1]}” este în „${m[2]}”, care este într-o variantă de proiectare: rămâne în acea variantă împreună cu peretele lui.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `„${m[1]}” are elemente în alte variante decât cea principală: șterge mai întâi acele variante.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” și „${m[2]}” sunt în două variante ale aceluiași set: nu se întâlnesc niciodată.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” este în „${m[2]}”, care este într-o variantă de proiectare: rămâne în acea variantă împreună cu peretele lui.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” are elemente în alte variante decât cea principală: șterge mai întâi acele variante.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Tipul lui „${m[1]}” îi dă clasa: schimb-o pe tip`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Scris din nou cum e el însuși (${m[1]})`],

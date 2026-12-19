@@ -19885,9 +19885,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const UK_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `«${m[1]}» і «${m[2]}» перебувають у двох варіантах одного набору: вони ніколи не зустрічаються.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `«${m[1]}» перебуває в «${m[2]}», який входить у варіант проєкту: він залишається в цьому варіанті разом зі своєю стіною.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `«${m[1]}» має елементи у варіантах, крім головного: спершу видаліть ці варіанти.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `«${m[1]}» і «${m[2]}» перебувають у двох варіантах одного набору: вони ніколи не зустрічаються.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `«${m[1]}» перебуває в «${m[2]}», який входить у варіант проєкту: він залишається в цьому варіанті разом зі своєю стіною.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `«${m[1]}» має елементи у варіантах, крім головного: спершу видаліть ці варіанти.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Його тип «${m[1]}» задає клас: змініть його в типі`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Знову записаний таким, яким він є сам (${m[1]})`],

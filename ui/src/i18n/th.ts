@@ -19898,9 +19898,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `„${m[1]}” และ „${m[2]}” อยู่ในสองทางเลือกของชุดเดียวกัน: ไม่มีวันพบกัน`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `„${m[1]}” อยู่ใน „${m[2]}” ซึ่งอยู่ในทางเลือกการออกแบบ: จึงอยู่ในทางเลือกนั้นพร้อมกับผนังของมัน`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `„${m[1]}” มีองค์ประกอบในทางเลือกอื่นที่ไม่ใช่ทางเลือกหลัก: ลบทางเลือกเหล่านั้นก่อน`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” และ „${m[2]}” อยู่ในสองทางเลือกของชุดเดียวกัน: ไม่มีวันพบกัน`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” อยู่ใน „${m[2]}” ซึ่งอยู่ในทางเลือกการออกแบบ: จึงอยู่ในทางเลือกนั้นพร้อมกับผนังของมัน`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” มีองค์ประกอบในทางเลือกอื่นที่ไม่ใช่ทางเลือกหลัก: ลบทางเลือกเหล่านั้นก่อน`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `ชนิด „${m[1]}” ของมันกำหนดคลาส: เปลี่ยนที่ชนิด`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `เขียนใหม่ตามที่มันเป็นเอง (${m[1]})`],

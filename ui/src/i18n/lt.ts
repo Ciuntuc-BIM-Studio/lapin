@@ -19858,9 +19858,9 @@ const LT5D_TAILS: Record<string, string> = {
 
 export const LT_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `„${m[1]}“ ir „${m[2]}“ yra dviejuose to paties rinkinio variantuose: jie niekada nesusitinka.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `„${m[1]}“ yra „${m[2]}“, kuris yra projektavimo variante: jis lieka tame variante su savo siena.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `„${m[1]}“ turi elementų ne pagrindiniuose variantuose: pirmiausia ištrinkite tuos variantus.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}“ ir „${m[2]}“ yra dviejuose to paties rinkinio variantuose: jie niekada nesusitinka.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}“ yra „${m[2]}“, kuris yra projektavimo variante: jis lieka tame variante su savo siena.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}“ turi elementų ne pagrindiniuose variantuose: pirmiausia ištrinkite tuos variantus.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Jo tipas „${m[1]}“ nustato klasę: pakeiskite ją tipe`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Vėl rašomas toks, koks yra pats (${m[1]})`],

@@ -19996,9 +19996,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `„${m[1]}” ו„${m[2]}” נמצאים בשתי אפשרויות של אותה ערכה: הם לעולם לא נפגשים.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `„${m[1]}” נמצא ב„${m[2]}”, שנמצא באפשרות תכנון: הוא נשאר באותה אפשרות עם הקיר שלו.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `ל„${m[1]}” יש אלמנטים באפשרויות שאינן הראשית: מחק קודם את האפשרויות האלה.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” ו„${m[2]}” נמצאים בשתי אפשרויות של אותה ערכה: הם לעולם לא נפגשים.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” נמצא ב„${m[2]}”, שנמצא באפשרות תכנון: הוא נשאר באותה אפשרות עם הקיר שלו.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `ל„${m[1]}” יש אלמנטים באפשרויות שאינן הראשית: מחק קודם את האפשרויות האלה.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `הסוג „${m[1]}” שלו קובע את המחלקה: שנו אותה בסוג`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `נכתב שוב כפי שהוא עצמו (${m[1]})`],

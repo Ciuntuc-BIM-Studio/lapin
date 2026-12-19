@@ -13713,9 +13713,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const ZH_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `“${m[1]}”和“${m[2]}”位于同一选项集的两个选项中：它们永远不会相遇。`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `“${m[1]}”位于“${m[2]}”中，而后者在某个设计选项里：它连同其墙体一起留在该选项中。`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `“${m[1]}”在主选项以外的选项中有元素：请先删除这些选项。`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `“${m[1]}”和“${m[2]}”位于同一选项集的两个选项中：它们永远不会相遇。`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `“${m[1]}”位于“${m[2]}”中，而后者在某个设计选项里：它连同其墙体一起留在该选项中。`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `“${m[1]}”在主选项以外的选项中有元素：请先删除这些选项。`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `其类型“${m[1]}”决定其类：请在类型上更改`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `重新按其自身写出（${m[1]}）`],

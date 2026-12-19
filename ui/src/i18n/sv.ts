@@ -19898,9 +19898,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `”${m[1]}” och ”${m[2]}” finns i två alternativ i samma uppsättning: de möts aldrig.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `”${m[1]}” finns i ”${m[2]}”, som ingår i ett designalternativ: det stannar i det alternativet med sin vägg.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `”${m[1]}” har element i andra alternativ än det primära: ta först bort de alternativen.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `”${m[1]}” och ”${m[2]}” finns i två alternativ i samma uppsättning: de möts aldrig.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `”${m[1]}” finns i ”${m[2]}”, som ingår i ett designalternativ: det stannar i det alternativet med sin vägg.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `”${m[1]}” har element i andra alternativ än det primära: ta först bort de alternativen.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Dess typ ”${m[1]}” anger klassen: ändra den på typen`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Skrivs igen som det är i sig (${m[1]})`],

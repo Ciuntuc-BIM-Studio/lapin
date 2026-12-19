@@ -13728,9 +13728,9 @@ const S5D_TAILS: Record<string, string> = {
 };
 export const PL_PATTERNS: Language['patterns'] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `„${m[1]}” i „${m[2]}” są w dwóch opcjach jednego zestawu: nigdy się nie spotykają.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `„${m[1]}” jest w „${m[2]}”, które jest w opcji projektowej: zostaje w tej opcji razem ze swoją ścianą.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `„${m[1]}” ma elementy w opcjach innych niż główna: najpierw usuń te opcje.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `„${m[1]}” i „${m[2]}” są w dwóch opcjach jednego zestawu: nigdy się nie spotykają.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `„${m[1]}” jest w „${m[2]}”, które jest w opcji projektowej: zostaje w tej opcji razem ze swoją ścianą.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `„${m[1]}” ma elementy w opcjach innych niż główna: najpierw usuń te opcje.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Jego typ „${m[1]}” określa klasę: zmień ją w typie`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Znowu zapisany tak, jak jest sam (${m[1]})`],

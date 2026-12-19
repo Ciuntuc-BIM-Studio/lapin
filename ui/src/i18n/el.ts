@@ -19839,9 +19839,9 @@ const S5D_TAILS_EL: Record<string, string> = {
 
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // Design options (decisions 4020–4029).
-  [/^„(.+)”\ and\ „(.+)”\ are\ in\ two\ options\ of\ one\ set:\ they\ never\ meet\.$/, (m) => `Το «${m[1]}» και το «${m[2]}» βρίσκονται σε δύο επιλογές του ίδιου συνόλου: δεν συναντιούνται ποτέ.`],
-  [/^„(.+)”\ is\ in\ „(.+)”,\ which\ is\ in\ a\ design\ option:\ it\ stays\ in\ that\ option\ with\ its\ wall\.$/, (m) => `Το «${m[1]}» βρίσκεται στο «${m[2]}», που ανήκει σε επιλογή σχεδιασμού: παραμένει σε αυτή την επιλογή μαζί με τον τοίχο του.`],
-  [/^„(.+)”\ has\ elements\ in\ options\ other\ than\ its\ primary:\ delete\ those\ options\ first\.$/, (m) => `Το «${m[1]}» έχει στοιχεία σε επιλογές εκτός της κύριας: διαγράψτε πρώτα αυτές τις επιλογές.`],
+  [/^„(.+)” and „(.+)” are in two options of one set: they never meet\.$/, (m) => `Το «${m[1]}» και το «${m[2]}» βρίσκονται σε δύο επιλογές του ίδιου συνόλου: δεν συναντιούνται ποτέ.`],
+  [/^„(.+)” is in „(.+)”, which is in a design option: it stays in that option with its wall\.$/, (m) => `Το «${m[1]}» βρίσκεται στο «${m[2]}», που ανήκει σε επιλογή σχεδιασμού: παραμένει σε αυτή την επιλογή μαζί με τον τοίχο του.`],
+  [/^„(.+)” has elements in options other than its primary: delete those options first\.$/, (m) => `Το «${m[1]}» έχει στοιχεία σε επιλογές εκτός της κύριας: διαγράψτε πρώτα αυτές τις επιλογές.`],
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Ο τύπος του «${m[1]}» ορίζει την κλάση του: αλλάξτε την στον τύπο`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Γράφεται ξανά όπως είναι από μόνο του (${m[1]})`],
