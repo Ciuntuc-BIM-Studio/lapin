@@ -10178,6 +10178,11 @@ export const scenes = [
       t.expect(qa && qa.userLoads === 1, `one area load in Q-A (${qa?.userLoads})`);
       await t.keys('Escape', 'Escape');
       await t.shot('loads-plan', { of: '[data-testid=plan]', pad: 0 });
+      // A point load can be moving: its other positions typed as offsets in the bar (a case without zones).
+      await t.tool('analysis.pointLoad');
+      await t.page.locator('[data-testid=load-case]').selectOption('');
+      await t.until(async () => (await t.page.locator('[data-testid=load-moving]').count()) === 1, 'the Point load tool offers a moving load\'s positions');
+      await t.keys('Escape', 'Escape');
       // A room's imposed-load category: from its function unless set; the bedroom's chosen.
       await select(t, rooms[1].id);
       await t.wait(500);
@@ -12816,7 +12821,7 @@ export const scenes = [
       // View → Display quality (decision 203): the project's, Balanced chosen until it is changed.
       await t.tool('view.displayQuality');
       // Its Precision went to Display precision, the project's (T3 step 4b, decision 2633): a note and a button in its place.
-      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 3, 'a rendering, the resolution and the effects while moving chosen');
+      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 4, 'a rendering, the resolution, the effects while moving and the memory chosen');
       t.expect(await t.page.locator('[data-testid=precision-moved]').count() === 1, 'Precision said to be the project\'s, with a button to it');
       // Resolution while moving (decision 1229): Automatic until it is changed, kept on this computer.
       t.expect(await t.page.locator('[data-testid=dynamic-resolution] input[type=radio]').first().isChecked(), 'the resolution while moving Automatic');

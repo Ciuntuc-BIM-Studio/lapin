@@ -48,6 +48,7 @@ import { glassThrough, reflections, standardMaterial } from './materialLook';
 import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
 import { setSilhouetteColour, silhouetteGeometry, SILHOUETTES } from './silhouettes';
 import { useDiagramSettings } from './diagramProject';
+import { memoryRatio, useGraphicsMemory } from './graphicsMemory';
 import { detailedVegetation, nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { skySettingsOf } from './skyScene';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
@@ -757,7 +758,7 @@ function textMesh(t: DrawingText, scale: number | undefined, f: ViewFrameDto, co
 
 const gridsOf = (nodes: Map<string, NodeDto>) => [...nodes.values()].filter((n) => n.type === 'IfcGrid');
 
-function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') => void }) {
+function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'restored') => void; antialias: boolean }) {
   const host = useRef<HTMLDivElement>(null);
   /** The 3D view this viewport shows now (a saved view's id, else "3d"), for the memory that outlives the viewport (viewState3d.ts). */
   const keyRef = useRef('3d');
@@ -883,7 +884,7 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     // integrated chip a webview is often given by default could barely turn the view.
     // Made and checked here (glContext.ts), on a canvas of its own and again by every setup (StrictMode runs a setup twice: each needs a
     // fresh renderer, the passes and probes it makes hold its state); released in the cleanup. Viewport3D answers a failure or a loss.
-    const madeRenderer = createUsableRenderer(() => new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }));
+    const madeRenderer = createUsableRenderer(() => new THREE.WebGLRenderer({ antialias, powerPreference: 'high-performance' }));
     if (!madeRenderer.ok) { onGl('failed'); return; }
     const renderer = madeRenderer.renderer;
     const onLost = (e: Event) => { e.preventDefault(); onGl('lost'); };
@@ -1938,10 +1939,12 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     let stillOwed = false;
     let bakedLast = false;
     let appliedScale = 1;
+    // The screen's density, lowered on a large window to what the graphics memory budget buys (graphicsMemory.ts), before the moving scale.
+    const fullRatio = () => memoryRatio(window.devicePixelRatio, el.clientWidth, el.clientHeight, realism.profile, useGraphicsMemory.getState().mode);
     const applyScale = (scale: number) => {
       if (scale === appliedScale) return;
       appliedScale = scale;
-      const ratio = window.devicePixelRatio * scale;
+      const ratio = fullRatio() * scale;
       renderer.setPixelRatio(ratio);
       realism.resize(el.clientWidth, el.clientHeight);
       clouds.setPixelRatio(ratio);
@@ -2089,6 +2092,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       const { clientWidth: w, clientHeight: h } = el;
       // Another size: the moving step found again for it.
       dyn.reset();
+      const ratio = fullRatio() * appliedScale;
+      if (renderer.getPixelRatio() !== ratio) { renderer.setPixelRatio(ratio); clouds.setPixelRatio(ratio); }
       renderer.setSize(w, h);
       realism.resize(w, h);
       persp.aspect = w / Math.max(h, 1);
@@ -2101,12 +2106,14 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     resize();
+    // A profile (its buffers cost more or less a pixel) or the memory setting changed: the ratio found again.
+    const refit = () => { if (renderer.getPixelRatio() !== fullRatio() * appliedScale) resize(); };
+    const unfit = useRenderProfile.subscribe(refit);
+    const unmemory = useGraphicsMemory.subscribe(refit);
     // The window moved to a screen of another density (a Retina display and a 1× one): drawn at that one's, not blurred or oversampled.
     let dpr: MediaQueryList | null = null;
     const onDensity = () => {
       appliedScale = 1;
-      renderer.setPixelRatio(window.devicePixelRatio);
-      clouds.setPixelRatio(window.devicePixelRatio);
       resize();
       watchDensity();
     };
@@ -2849,6 +2856,8 @@ function Viewport3DView({ onGl }: { onGl: (ev: 'failed' | 'lost' | 'restored') =
       unsunlight();
       unskyscene();
       unprofile();
+      unfit();
+      unmemory();
       unlook();
       unlive();
       unlights();
@@ -3691,7 +3700,10 @@ export function Viewport3D() {
     else if (ev === 'lost') { setState('restoring'); clearTimeout(timer.current); timer.current = setTimeout(rebuild, RESTORE_WAIT_MS); }
     else rebuild();
   }, []);
-  if (state === 'running') return <Viewport3DView key={attempt} onGl={onGl} />;
+  // The canvas's own samples (a third to two thirds of the view's memory, measured in WebKit) only the Drawing view draws on: the other
+  // displays go through the composer, whose target has its own, so their canvas has none; a context's samples are set when it is made.
+  const antialias = useRenderProfile((st) => st.profile === 'drawing');
+  if (state === 'running') return <Viewport3DView key={`${attempt}-${antialias}`} antialias={antialias} onGl={onGl} />;
   return (
     <div className="viewport gl-message" data-testid="view3d-gl-message" role="status"
       style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, textAlign: 'center', padding: 24 }}>

@@ -215,6 +215,65 @@ public sealed class ScriptOutputsTests : IDisposable
     }
 
     [Fact]
+    public void A_type_the_cell_made_is_replaced_with_its_layer_set_and_keeps_its_id()
+    {
+        // The cell's own record names the type and its layer set: it must not count as a use that keeps them.
+        var f = New();
+        string Run()
+        {
+            string type = "";
+            RunCell(f, Outputs("types"), () =>
+            {
+                var mat = (string)f.Run("material.create", new JsonObject { ["name"] = "Brick" })!["id"]!;
+                type = (string)f.Run("architecture.createWallType", new JsonObject
+                {
+                    ["name"] = "HS wall", ["layers"] = new JsonArray(new JsonObject { ["material"] = mat, ["thickness"] = 0.4, ["core"] = true }),
+                })!["id"]!;
+                f.Run("architecture.addWall", new JsonObject { ["storeyId"] = f.Storey, ["typeId"] = type, ["x1"] = 0, ["y1"] = 0, ["x2"] = 5, ["y2"] = 0 });
+            });
+            return type;
+        }
+        var first = Run();
+        var counts = f.Model.AnyOrder.GroupBy(e => e.Class).ToDictionary(g => g.Key, g => g.Count());
+        var second = Run();
+        Assert.Equal(first, second);
+        Assert.Equal(counts, f.Model.AnyOrder.GroupBy(e => e.Class).ToDictionary(g => g.Key, g => g.Count()));
+    }
+
+    [Fact]
+    public void An_element_given_another_class_later_in_the_run_takes_back_its_own_id()
+    {
+        // Studio solids are made proxies, then classed: pairing by the class they ended as gave the next run's first proxy
+        // the id of the first solid that stayed a proxy (a Hagia Sophia notebook's arches and tympana swapped ids).
+        var f = new Fixture(new ArchitectureModule(), new Lapin.Drafting.DraftingModule(), new Lapin.Studio.StudioModule(), new ScriptingModule());
+        f.Run("storey.create", []);
+        var plan = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+        string Box(double x, string name)
+        {
+            var shape = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(new JsonArray(x, 0), new JsonArray(x + 1, 0), new JsonArray(x + 1, 1), new JsonArray(x, 1)), ["closed"] = true };
+            var profile = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = shape })!["ids"]![0]!;
+            return (string)f.Run("studio.extrude", new JsonObject { ["profileId"] = profile, ["depth"] = 1, ["name"] = name })!["id"]!;
+        }
+        Dictionary<string, string> Run()
+        {
+            var ids = new Dictionary<string, string>();
+            RunCell(f, Outputs("solids"), () =>
+            {
+                foreach (var (x, name) in new[] { (0.0, "arch"), (2.0, "tympanum"), (4.0, "pier") }) ids[name] = Box(x, name);
+                f.Run("studio.setClass", new JsonObject { ["id"] = ids["arch"], ["class"] = "IfcMember" });
+            });
+            return ids;
+        }
+        var first = Run();
+        Assert.Equal("IfcMember", f.Model.Get(first["arch"])!.Class);
+        Assert.NotEqual("IfcMember", f.Model.Get(first["tympanum"])!.Class);
+        var second = Run();
+        Assert.Equal(first, second);
+        Assert.Equal("arch", f.Model.Get(first["arch"])!.Name);
+        Assert.Equal("tympanum", f.Model.Get(first["tympanum"])!.Name);
+    }
+
+    [Fact]
     public void A_failed_run_rolls_back_and_leaves_the_last_runs_result_and_record()
     {
         var f = New();

@@ -153,8 +153,24 @@ export const areaLoadArgs = (storeyId: string, points: Pt[], value: number, case
   ({ storeyId, points: points.map((p) => [p.x, p.y]), value, ...withCase(caseId), ...(zone ? { zone } : {}) });
 export const lineLoadArgs = (storeyId: string, a: Pt, b: Pt, value: number, caseId: string | null, zone?: string | null) =>
   ({ storeyId, a: [a.x, a.y], b: [b.x, b.y], value, ...withCase(caseId), ...(zone ? { zone } : {}) });
-export const pointLoadArgs = (storeyId: string, at: Pt, value: number, caseId: string | null, zone?: string | null) =>
-  ({ storeyId, at: [at.x, at.y], value, ...withCase(caseId), ...(zone ? { zone } : {}) });
+export const pointLoadArgs = (storeyId: string, at: Pt, value: number, caseId: string | null, zone?: string | null, also?: Pt[]) =>
+  ({
+    storeyId, at: [at.x, at.y], value, ...withCase(caseId), ...(zone ? { zone } : {}),
+    // A moving load: tried where it is clicked and at each offset from there.
+    ...(also && also.length > 0 ? { moving: true, positions: [[at.x, at.y], ...also.map((o) => [at.x + o.x, at.y + o.y])] } : {}),
+  });
+
+/** A moving load's other positions typed as offsets from the clicked point (m): "dx, dy; dx, dy". [] when empty, null when one does not read. */
+export function parseOffsets(text: string): Pt[] | null {
+  const parts = text.split(';').map((p) => p.trim()).filter(Boolean);
+  const o: Pt[] = [];
+  for (const p of parts) {
+    const xy = p.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (xy.length !== 2 || !xy.every(Number.isFinite)) return null;
+    o.push({ x: xy[0], y: xy[1] });
+  }
+  return o;
+}
 
 /** The psi factors typed (three fields): null when all are empty (the table's default), undefined when one does not read. */
 export function psiFrom(t0: string, t1: string, t2: string): Psi | null | undefined {

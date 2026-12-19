@@ -110,7 +110,9 @@ public static class Combinations
         {
             var missing = u.Factors.Where(f => !byId.ContainsKey(f.CaseId)).Select(f => f.CaseId).ToList();
             var factors = u.Factors.Where(f => byId.ContainsKey(f.CaseId)).SelectMany(f => At(report, byId[f.CaseId], R(f.Factor))).ToList();
-            o.Add(new Combination(u.Key, u.Kind, u.Name, factors) { Source = "user", Id = u.Id, Enabled = !settings.Disabled.Contains(u.Key), Missing = missing });
+            // A case with a moving load: one combination per position (the positions are alternatives, never summed).
+            foreach (var (key, picked, at) in Positions(report, u.Key, factors))
+                o.Add(new Combination(key, u.Kind, picked.Length == 0 ? u.Name : $"{u.Name} ({picked})", at) { Source = "user", Id = u.Id, Enabled = !settings.Disabled.Contains(key), Missing = missing });
             if (missing.Count > 0)
                 notes.Add($"„{u.Name}” names {(missing.Count == 1 ? "a load case that is" : $"{missing.Count} load cases that are")} gone: left out of the results until its factors are set again.");
             else if (u.Kind == UserCombinations.Seismic)
@@ -140,11 +142,20 @@ public static class Combinations
             else used.Add(c);
         }
         var g = used.Where(c => c.Permanent).ToList();
-        var q = used.Where(c => c.Variable).ToList();
+        var variable = used.Where(c => c.Variable).ToList();
         foreach (var c in used.Where(c => !c.Permanent && !c.Variable))
             notes.Add($"„{c.Code}” is an accidental action: the accidental combination is not made yet.");
-        foreach (var c in q.Where(c => c.OwnPsi == null && Categories.TableOf(c.Category) == null))
+        foreach (var c in variable.Where(c => c.OwnPsi == null && Categories.TableOf(c.Category) == null))
             notes.Add($"„{c.Code}” has no category: its ψ are category A's (0.7, 0.5, 0.3).");
+        // A variable case with a moving point load: one sub-case per listed position, the positions one action's alternatives
+        // (a snow or wind case's positions join its own action's alternatives).
+        var q = new List<LoadCase>();
+        foreach (var c in variable)
+        {
+            var positions = report.MovingPositions(c);
+            if (positions.Count == 0) { q.Add(c); continue; }
+            for (var i = 0; i < positions.Count; i++) q.Add(PositionCase(c, i));
+        }
 
         // The variable actions: each case its own, but the derived snow's arrangements (undrifted, drifted) are one action and
         // the derived wind's directions another: a combination takes one case of each (EN 1990 6.4.3.2, one leading action
@@ -261,8 +272,11 @@ public static class Combinations
                 ? ZonesAllOn(c, zones, "the rules' listed combinations")
                 : $"„{c.Code}” is pattern-loaded over its zones {string.Join(", ", zones)} where it leads an ultimate combination ({how}): {count} combination{(count == 1 ? "" : "s")}. Elsewhere all its zones are loaded (accompanying, 6.10a, serviceability).");
         }
-        if (multi.Count > 0)
+        // The snow and wind notes stay as they were (the golden files read them); a moving point load's positions add their own.
+        if (multi.Any(c => c.Exclusive == LoadCases.Snow || c.Exclusive == LoadCases.Wind))
             notes.Add($"The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them ({o.Count} combinations).");
+        if (used.Any(c => report.MovingPositions(c).Count > 0))
+            notes.Add($"A moving point load's positions are alternatives: each combination takes one of them ({o.Count} combinations).");
 
         var own = settings.OwnGammaGSup != null || settings.OwnGammaGInf != null || settings.OwnGammaQ != null || settings.OwnPsi.Count > 0;
         // A permanent case that is earth or water pressure: the set's own γ for it, or a word that the set gives it none and γG applies.
@@ -376,7 +390,37 @@ public static class Combinations
         notes.Add("Indicative: ASCE/SEI 7-22 §2.3.1's basic combinations (LRFD): D the permanent cases, Lr the roofs' (category H), S the snow, W the wind, L the other variable ones; L at 1.0 in (3) and (4), its exception's 0.5 the engineer's to write; rain and the seismic combinations (6, 7) not made.");
         foreach (var c in report.Cases.Where(c => ZonesOf(report, c).Count > 0 && !report.Empty(c)))
             notes.Add(ZonesAllOn(c, ZonesOf(report, c), "ASCE 7's combinations"));
+        // A case with a moving load: each combination once per position.
+        o = o.SelectMany(c => Positions(report, c.Key, c.Factors.ToList()).Select(x => x.Key == c.Key ? c : Make(x.Key, c.Kind, x.Factors))).ToList();
+        if (report.Cases.Any(c => report.MovingPositions(c).Count > 0))
+            notes.Add($"A moving point load's positions are alternatives: each combination takes one of them ({o.Count} combinations).");
         return (o, notes);
+    }
+
+    /// <summary>A moving load's position as a load case for a combination: its id the solver's (caseId:@n), its code naming it.</summary>
+    static LoadCase PositionCase(LoadCase c, int i) => c with
+    {
+        Id = SubCases.OfPosition(c.Id, i), Code = SubCases.Of(c.Code, SubCases.Position(i)), Name = $"{c.Name} ({SubCases.Position(i)})",
+        ExclusiveOverride = c.Exclusive ?? "moving:" + c.Id,
+    };
+
+    /// <summary>
+    /// A combination's factors once per choice of the positions of the moving loads among its cases (each case's factor moved
+    /// to that position's sub-case), its key then followed by +caseId:@n for each; the factors as they are when none moves.
+    /// </summary>
+    static IEnumerable<(string Key, string Picked, List<Factor> Factors)> Positions(LoadsReport report, string key, List<Factor> factors)
+    {
+        var moving = factors.Select(f => f.Case).Where(c => report.MovingPositions(c).Count > 0).DistinctBy(c => c.Id).ToList();
+        if (moving.Count == 0) { yield return (key, "", factors); yield break; }
+        IEnumerable<List<LoadCase>> picks = [[]];
+        foreach (var c in moving)
+            picks = picks.SelectMany(x => Enumerable.Range(0, report.MovingPositions(c).Count).Select(i => new List<LoadCase>(x) { PositionCase(c, i) })).ToList();
+        foreach (var pick in picks)
+        {
+            var by = pick.ToDictionary(p => SubCases.Parent(p.Id));
+            yield return (key + string.Concat(pick.Select(p => "+" + p.Id)), string.Join(", ", pick.Select(p => p.Code)),
+                factors.Select(f => by.TryGetValue(f.Case.Id, out var p) ? f with { Case = p } : f).ToList());
+        }
     }
 
     /// <summary>The note of a zoned case that a set of combinations loads whole.</summary>
@@ -399,7 +443,25 @@ public static class Combinations
         return o;
     }
 
-    /// <summary>The combination for the IFC structural view: its factors on the cases and sub-cases as the export writes them (a zone's sub-case is a load case of its own there).</summary>
-    public static StructuralCombinationData ToData(Combination c) =>
-        new(c.Key, c.Kind, c.Name, c.Factors.Select(f => (f.Case.Id, f.Value)).ToList());
+    /// <summary>
+    /// The combination for the IFC structural view: its factors on the cases and sub-cases as the export writes them (a zone's
+    /// sub-case is a load case of its own there).
+    /// A moving load's position sub-case is its case's other loads and the moving load at that position: written as the case's
+    /// factor and the position's (the export's position load case holds the moving load alone).
+    /// </summary>
+    public static StructuralCombinationData ToData(Combination c)
+    {
+        var factors = new List<(string, double)>();
+        void Put(string id, double v)
+        {
+            var i = factors.FindIndex(x => x.Item1 == id);
+            if (i >= 0) factors[i] = (id, factors[i].Item2 + v); else factors.Add((id, v));
+        }
+        foreach (var f in c.Factors)
+        {
+            if (SubCases.IsPosition(f.Case.Id)) Put(SubCases.Parent(f.Case.Id), f.Value);
+            Put(f.Case.Id, f.Value);
+        }
+        return new(c.Key, c.Kind, c.Name, factors);
+    }
 }

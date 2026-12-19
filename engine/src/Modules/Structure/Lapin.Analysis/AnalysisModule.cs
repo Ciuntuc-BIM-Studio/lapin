@@ -543,7 +543,11 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         foreach (var l in rep.UserLoads.Where(l => l.CaseId != null && known.Contains(l.CaseId)))
         {
             var z = UserLoads.Level(m, l.Entity) + l.Z;
-            o.Add(new StructuralActionData(l.Entity.Id, l.Entity.Name, l.CaseId!, l.ActionKind, l.Points.Select(p => p.At(z)).ToList(), l.Dir, l.Value, null, false));
+            o.Add(new StructuralActionData(l.Entity.Id, l.Entity.Name, l.CaseId!, l.ActionKind, l.Points.Select(p => p.At(z)).ToList(), l.Dir, l.Value, null, false)
+            {
+                Moving = l.Moving,
+                Positions = l.Moving ? l.Positions.Select(p => p.At(z)).ToList() : [],
+            });
         }
         foreach (var d in rep.Derived.Where(d => d.CaseId != null && d.Shape != "none"))
         {
@@ -577,11 +581,26 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             if (!c.Variable) continue;
             foreach (var z in rep.Zones(c))
                 cases.Add(new StructuralLoadCaseData(SubCases.Of(c.Id, z), SubCases.Of(c.Code, z), $"{c.Name} ({z})", c.ActionType, c.ActionSource, false));
+            for (var i = 0; i < rep.MovingPositions(c).Count; i++)
+                cases.Add(new StructuralLoadCaseData(SubCases.OfPosition(c.Id, i), SubCases.Of(c.Code, SubCases.Position(i)), $"{c.Name} ({SubCases.Position(i)})", c.ActionType, c.ActionSource, false));
         }
         var zoned = rep.Cases.Where(c => c.Variable && rep.Zones(c).Count > 0).Select(c => c.Id).ToHashSet();
         foreach (var l in rep.UserLoads.Where(l => l.Zone != null && l.CaseId != null && zoned.Contains(l.CaseId)))
             zoneOf[l.Entity.Id] = SubCases.Of(l.CaseId!, l.Zone!);
-        var actions = Actions(query.Model, rep).Select(a => !a.Derived && zoneOf.TryGetValue(a.Id, out var sub) ? a with { CaseId = sub } : a).ToList();
+        var actions = new List<StructuralActionData>();
+        foreach (var a in Actions(query.Model, rep))
+        {
+            if (!a.Derived && zoneOf.TryGetValue(a.Id, out var sub)) { actions.Add(a with { CaseId = sub }); continue; }
+            // A moving point load (in a variable case): one action per listed position, each in its position's load case (the
+            // case itself keeps its other loads; a position's combination takes both), its id naming the position.
+            if (a.Moving && a.Positions.Count > 0 && rep.Cases.FirstOrDefault(c => c.Id == a.CaseId) is { Variable: true })
+            {
+                for (var i = 0; i < a.Positions.Count; i++)
+                    actions.Add(a with { Id = SubCases.Of(a.Id, SubCases.Position(i)), CaseId = SubCases.OfPosition(a.CaseId, i), Points = [a.Positions[i]] });
+                continue;
+            }
+            actions.Add(a);
+        }
         return new StructuralLoadsData(cases, actions, Combinations.Static(combinations).Select(Combinations.ToData).ToList());
     }
 
