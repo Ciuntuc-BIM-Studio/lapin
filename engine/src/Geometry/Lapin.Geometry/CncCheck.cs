@@ -26,7 +26,8 @@ public sealed record CncCheckResult(
     double PartVolumeMm3,
     double StockVolumeMm3,
     double WastePercent,
-    int ThinFaceCount
+    int ThinFaceCount,
+    bool ThinWallChecked = true
 );
 
 /// <summary>
@@ -43,9 +44,8 @@ public static class CncCheck
         var margin = Math.Max(0, opts.StockMarginMm) * 1e-3;
         var stockMin = new Vec3(bounds.Min.X - margin, bounds.Min.Y - margin, bounds.Min.Z);
         var stockMax = new Vec3(bounds.Max.X + margin, bounds.Max.Y + margin, bounds.Max.Z + margin);
-        var originPt = opts.Origin == "centre"
-            ? new Vec3(0.5 * (stockMin.X + stockMax.X), 0.5 * (stockMin.Y + stockMax.Y), stockMin.Z)
-            : stockMin;
+        // The same origin as the STL / 3MF writers put at (0,0,0), so G54 matches the exported file.
+        var originPt = OriginPoint(bounds, opts.Origin);
 
         var undercutIndices = new List<int>();
         var undercutVerts = new List<Vec3>();
@@ -59,6 +59,8 @@ public static class CncCheck
         var minZ = bounds.Min.Z;
         var minWallM = Math.Max(0, opts.MinWallMm) * 1e-3;
         var toolRadiusM = Math.Max(0, opts.ToolDiameterMm) * 0.5e-3;
+        // False when a solid was too large for the wall probe: the count then says nothing about thin walls.
+        var thinChecked = true;
 
         foreach (var solid in solids)
         {
@@ -92,7 +94,8 @@ public static class CncCheck
 
             foreach (var ((u, v), cnt) in edgeCount)
             {
-                if (!edgeCount.TryGetValue((v, u), out var opp) || opp != cnt) openEdges++;
+                // Manifold: exactly one triangle on each side of the edge (a duplicated shell has two).
+                if (cnt != 1 || !edgeCount.TryGetValue((v, u), out var opp) || opp != 1) openEdges++;
                 if (u < v && edgeNormals.TryGetValue((u, v), out var n1) && edgeNormals.TryGetValue((v, u), out var n2))
                 {
                     // Concave dihedral check: edge vector e = v - u; if (n1 x n2) · e < 0, the edge is concave.
@@ -127,7 +130,8 @@ public static class CncCheck
             }
 
             // 3. Thin-wall probe (sample face centres along inward normal -n)
-            if (minWallM > 1e-6 && tris.Count > 0 && tris.Count <= 20_000)
+            if (minWallM > 1e-6 && tris.Count > 20_000) thinChecked = false;
+            else if (minWallM > 1e-6 && tris.Count > 0)
             {
                 for (var i = 0; i < tris.Count; i++)
                 {
@@ -166,8 +170,25 @@ public static class CncCheck
             PartVolumeMm3: Math.Round(partVolMm3, 1),
             StockVolumeMm3: Math.Round(stockVolMm3, 1),
             WastePercent: Math.Round(wastePct, 1),
-            ThinFaceCount: thinFaces
+            ThinFaceCount: thinFaces,
+            ThinWallChecked: thinChecked
         );
+    }
+
+    /// <summary>
+    /// The CNC origin (G54) in model coordinates for the solids' bounds: <c>"corner"</c> is the bounding box minimum,
+    /// <c>"centre"</c> the X/Y centre at the minimum Z. The STL and 3MF writers translate this point to (0,0,0).
+    /// </summary>
+    public static Vec3 OriginPoint((Vec3 Min, Vec3 Max) bounds, string origin) => origin == "centre"
+        ? new Vec3(0.5 * (bounds.Min.X + bounds.Max.X), 0.5 * (bounds.Min.Y + bounds.Max.Y), bounds.Min.Z)
+        : bounds.Min;
+
+    /// <summary>The translation that puts <see cref="OriginPoint"/> at (0,0,0); zero for <c>"keep"</c> or no geometry.</summary>
+    public static Vec3 OriginShift(IEnumerable<Solid> solids, string origin)
+    {
+        if (origin is not ("corner" or "centre") || Measure.Bounds(solids) is not { } b) return Vec3.Zero;
+        var p = OriginPoint(b, origin);
+        return new Vec3(-p.X, -p.Y, -p.Z);
     }
 
     static bool RayTriangle(Vec3 o, Vec3 d, Vec3 a, Vec3 b, Vec3 c, out double t)

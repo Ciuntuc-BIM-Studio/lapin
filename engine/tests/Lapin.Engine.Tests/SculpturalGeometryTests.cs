@@ -98,8 +98,8 @@ public class SculpturalGeometryTests
         };
         var relieved = Carve.AddDogbones(lShape, toolRadius: 0.003, style: "dogbone");
         Assert.True(relieved.Count > lShape.Count);
-        // Area must increase slightly because of the dogbone relief cutout
-        Assert.True(Math.Abs(Polygon2.SignedArea(relieved)) > Math.Abs(Polygon2.SignedArea(lShape)));
+        // The relief is taken from the part (material inside the outline), so its area goes down a little.
+        Assert.True(Math.Abs(Polygon2.SignedArea(relieved)) < Math.Abs(Polygon2.SignedArea(lShape)));
     }
 
     // --- S5: Relief & PNG 16-bit ---
@@ -180,7 +180,8 @@ public class SculpturalGeometryTests
         Assert.All(layers, l => Assert.NotEmpty(l.Loops));
 
         var dxf = CncSplit.WriteLayersDxf(layers);
-        Assert.Contains("LWPOLYLINE", dxf);
+        Assert.Contains("POLYLINE", dxf);
+        Assert.DoesNotContain("LWPOLYLINE", dxf);
         Assert.Contains("LAYER_01_CUT", dxf);
         Assert.Contains("LAYER_01_PINS", dxf);
     }

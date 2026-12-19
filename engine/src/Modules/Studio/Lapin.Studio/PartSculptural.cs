@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Drafting.Cad;
 using Lapin.Geometry;
 using Lapin.Mesh;
 using Lapin.Model;
@@ -26,6 +27,35 @@ public static class PartSculptural
     public const string ReliefOp = "relief";
 
     public static bool IsSculpturalOp(JsonObject b) => (string?)b["op"] is BraidOp or CarveOp or ReliefOp;
+
+    static readonly string[] Patterns = ["rope", "flatBraid", "weave"];
+    static readonly string[] Profiles = ["circle", "ellipse", "rect"];
+    static readonly string[] Cutters = ["vBit", "ballNose", "flat", "gouge"];
+    static readonly string[] ReliefModes = ["planar", "cylinder"];
+
+    /// <summary>A braid's, carve's or relief's own fields checked (Parts.Check builds the part with its defaults afterwards).</summary>
+    internal static void Check(JsonObject b, string name)
+    {
+        void OneOf(string key, string[] allowed)
+        {
+            if (b[key] is null) return;
+            if ((string?)b[key] is not { } v || !allowed.Contains(v, StringComparer.OrdinalIgnoreCase))
+                throw new CommandException($"{name}'s {key} is {string.Join(", ", allowed)}.");
+        }
+        if (b["points3d"] is { } p3 && (p3 is not JsonArray arr || arr.Count < 2 || arr.Any(q => q is not JsonArray { Count: 3 })))
+            throw new CommandException($"{name}'s path (points3d) has two points at least, each [x, y, z].");
+        if (b["surfaceNormal"] is { } sn && sn is not JsonArray { Count: 3 })
+            throw new CommandException($"{name}'s surface normal is [x, y, z].");
+        switch ((string?)b["op"])
+        {
+            case BraidOp: OneOf("pattern", Patterns); OneOf("profile", Profiles); OneOf("hand", ["Z", "S"]); break;
+            case CarveOp: OneOf("cutter", Cutters); break;
+            case ReliefOp:
+                OneOf("reliefMode", ReliefModes);
+                if (b["imageBase64"] is { } img && (string?)img is null) throw new CommandException($"{name}'s image is a PNG as base64 text.");
+                break;
+        }
+    }
 
     // ------------------------------------------------------------ Build bodies (S3, S4, S5)
 
@@ -56,7 +86,9 @@ public static class PartSculptural
                 var merge = b["mergeStrands"] == null || Flag(b["mergeStrands"]);
                 if (merge && strands.Count > 1 && booleans != null && booleans.Union(strands, name) is { } merged)
                     return [new(name, material, merged, null)];
-                return [.. strands.Select((s, idx) => new PartBodies.Item(strands.Count == 1 ? name : $"{name} {idx + 1}", material, s, null))];
+                // Unmerged strands keep their own names for the views, and the definition's name as their group, so a step
+                // or an operation naming the braid reaches every strand.
+                return [.. strands.Select((s, idx) => new PartBodies.Item(strands.Count == 1 ? name : $"{name} {idx + 1}", material, s, null) { Group = name })];
             }
             case CarveOp:
             {
@@ -212,6 +244,8 @@ public static class PartSculptural
             ["stockVolumeMm3"] = res.StockVolumeMm3,
             ["wastePercent"] = res.WastePercent,
             ["thinFaceCount"] = res.ThinFaceCount,
+            // False when the part was too dense for the wall probe: then the count above says nothing.
+            ["thinWallChecked"] = res.ThinWallChecked,
         };
     }
 
@@ -233,8 +267,9 @@ public static class PartSculptural
         }
         else if (format == "heightmap")
         {
-            var reliefBody = (def["bodies"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(b => (string?)b["op"] == ReliefOp);
-            var grid = reliefBody != null ? ReadReliefGrid(reliefBody) : SampleTopHeightmap(own.Select(i => i.Solid).ToList(), 128);
+            // Always the part as built (its relief inverted, smoothed or faded, then cut and deformed), never a source image.
+            var res = Math.Clamp((int)Math.Round(Json.Number(a["resolution"]) ?? 256), 16, 1024);
+            var grid = SampleTopHeightmap(own.Select(i => i.Solid).ToList(), res);
             bytes = Relief.WritePng16(grid);
             ext = "png";
         }
@@ -255,27 +290,37 @@ public static class PartSculptural
         };
     }
 
+    /// <summary>The top of the solids seen from above as a grid of heights 0..1 (row 0 at the minimum Y), each triangle
+    /// rasterised over the grid cells its box covers, so the cost follows the triangles and the cells they touch.</summary>
     static double[,] SampleTopHeightmap(List<Solid> solids, int res)
     {
         var bounds = Measure.Bounds(solids) ?? (Vec3.Zero, new Vec3(0.1, 0.1, 0.1));
         var (min, max) = bounds;
+        var spanX = Math.Max(1e-9, max.X - min.X);
+        var spanY = Math.Max(1e-9, max.Y - min.Y);
         var spanZ = Math.Max(1e-6, max.Z - min.Z);
-        var grid = new double[res, res];
-        var tris = solids.SelectMany(s => Measure.Triangles(s).Select(t => (s.Vertices[t.A], s.Vertices[t.B], s.Vertices[t.C]))).ToList();
-        for (var j = 0; j < res; j++)
-        {
-            var y = min.Y + (max.Y - min.Y) * j / (res - 1);
-            for (var i = 0; i < res; i++)
+        var top = new double[res, res];
+        for (var j = 0; j < res; j++) for (var i = 0; i < res; i++) top[j, i] = min.Z;
+        foreach (var s in solids)
+            foreach (var (ia, ib, ic) in Measure.Triangles(s))
             {
-                var x = min.X + (max.X - min.X) * i / (res - 1);
-                var bestZ = min.Z;
-                foreach (var (a, b, c) in tris)
+                var a = s.Vertices[ia]; var b = s.Vertices[ib]; var c = s.Vertices[ic];
+                var i0 = Math.Max(0, (int)Math.Floor((Math.Min(a.X, Math.Min(b.X, c.X)) - min.X) / spanX * (res - 1)));
+                var i1 = Math.Min(res - 1, (int)Math.Ceiling((Math.Max(a.X, Math.Max(b.X, c.X)) - min.X) / spanX * (res - 1)));
+                var j0 = Math.Max(0, (int)Math.Floor((Math.Min(a.Y, Math.Min(b.Y, c.Y)) - min.Y) / spanY * (res - 1)));
+                var j1 = Math.Min(res - 1, (int)Math.Ceiling((Math.Max(a.Y, Math.Max(b.Y, c.Y)) - min.Y) / spanY * (res - 1)));
+                for (var j = j0; j <= j1; j++)
                 {
-                    if (BaryZ(x, y, a, b, c, out var z) && z > bestZ) bestZ = z;
+                    var y = min.Y + spanY * j / (res - 1);
+                    for (var i = i0; i <= i1; i++)
+                    {
+                        var x = min.X + spanX * i / (res - 1);
+                        if (BaryZ(x, y, a, b, c, out var z) && z > top[j, i]) top[j, i] = z;
+                    }
                 }
-                grid[j, i] = Math.Clamp((bestZ - min.Z) / spanZ, 0, 1);
             }
-        }
+        var grid = new double[res, res];
+        for (var j = 0; j < res; j++) for (var i = 0; i < res; i++) grid[j, i] = Math.Clamp((top[j, i] - min.Z) / spanZ, 0, 1);
         return grid;
     }
 
@@ -298,7 +343,8 @@ public static class PartSculptural
         var booleans = q.Services.Get<ISolidBooleans>() ?? throw new CommandException("CNC tiling requires the boolean library (manifold).");
         if (own.Count == 0) throw new CommandException("The part has no solid body to tile.");
 
-        var combined = own.Count == 1 ? own[0].Solid : (booleans.Union(own.Select(i => i.Solid).ToList()) ?? own[0].Solid);
+        var combined = own.Count == 1 ? own[0].Solid
+            : booleans.Union(own.Select(i => i.Solid).ToList()) ?? throw new CommandException("The part's bodies could not be joined into one solid to tile; nothing was exported.");
         var opts = new CncTileOptions(
             BedX: Json.Number(a["bedX"]) ?? 0.6,
             BedY: Json.Number(a["bedY"]) ?? 0.6,
@@ -307,9 +353,14 @@ public static class PartSculptural
             PinDepth: Json.Number(a["pinDepth"]) ?? 0.015,
             PinsPerSeam: (int)Math.Round(Json.Number(a["pinsPerSeam"]) ?? 2));
 
-        var tiles = CncSplit.Tile(combined, opts,
-            (s, box) => booleans.Intersection(s, box),
-            (s, holes) => booleans.Difference(s, holes));
+        List<CncTile> tiles;
+        try
+        {
+            tiles = CncSplit.Tile(combined, opts,
+                (s, box) => booleans.Intersection(s, box),
+                (s, holes) => booleans.Difference(s, holes));
+        }
+        catch (InvalidOperationException ex) { throw new CommandException(ex.Message); }
 
         var format = ((string?)a["format"] ?? "stl").Trim().ToLowerInvariant();
         var arr = new JsonArray();
@@ -334,14 +385,22 @@ public static class PartSculptural
     {
         var (_, _, own) = BuildOwn(q.Model, q.Services, (string?)a["partId"]);
         if (own.Count == 0) throw new CommandException("The part has no solid body to slice.");
-        var booleans = q.Services.Get<ISolidBooleans>();
-        var combined = own.Count == 1 ? own[0].Solid : (booleans?.Union(own.Select(i => i.Solid).ToList()) ?? own[0].Solid);
+        // Several bodies are sliced as one solid, so the sheets hold every body: that needs the union, never the first body alone.
+        Solid combined;
+        if (own.Count == 1) combined = own[0].Solid;
+        else
+        {
+            var booleans = q.Services.Get<ISolidBooleans>() ?? throw new CommandException("Slicing a part of several bodies requires the boolean library (manifold).");
+            combined = booleans.Union(own.Select(i => i.Solid).ToList()) ?? throw new CommandException("The part's bodies could not be joined into one solid to slice; nothing was exported.");
+        }
 
         var thickness = Math.Max(0.001, Json.Number(a["sheetThickness"]) ?? 0.018);
         var pinDia = Math.Max(0, Json.Number(a["pinDiameter"]) ?? 0.006);
         var gapMm = Math.Max(0, Json.Number(a["gapMm"]) ?? 20.0);
 
-        var layers = CncSplit.SliceLayers(combined, thickness, pinDia);
+        List<CncLayer> layers;
+        try { layers = CncSplit.SliceLayers(combined, thickness, pinDia); }
+        catch (InvalidOperationException ex) { throw new CommandException(ex.Message); }
         var dxf = CncSplit.WriteLayersDxf(layers, gapMm, pinDia * 1000.0);
 
         var arr = new JsonArray();
@@ -385,10 +444,18 @@ public static class PartSculptural
         var step = new JsonObject { ["op"] = op };
         foreach (var (k, v) in a)
         {
-            if (k is "partId" or "op" || v == null) continue;
+            if (k is "partId" or "op" or "body" || v == null) continue;
             step[k] = v.DeepClone();
         }
+        // The form names the body it works on as `body`; a step reads it as `on` (PartBodies.Step), checked as a body of the part.
+        if ((string?)a["body"] is { Length: > 0 } body && step["on"] == null) step["on"] = body;
         steps.Add((JsonNode)step);
+        // A step that does nothing on the part as it is now (a degenerate base line, copies that do not fit, a failed union)
+        // is refused here rather than stored as a step that silently leaves the body as it was.
+        var k1 = steps.Count;
+        var trial = PartBodies.Build(def, Parts.Values(def, null));
+        if (trial.Problems.FirstOrDefault(p => p.StartsWith($"Step {k1} (", StringComparison.Ordinal)) is { } problem)
+            throw new CommandException(problem);
         PartSketches.Commit(ctx, type, def);
         return new JsonObject { ["index"] = steps.Count - 1 };
     }
@@ -398,8 +465,12 @@ public static class PartSculptural
         var (type, def) = PartSketches.PartOf(ctx.Model, (string?)a["partId"]);
         var b64 = (string?)a["imageBase64"] ?? throw new CommandException("Provide imageBase64 (PNG) to trace.");
         var comma = b64.IndexOf(',');
-        var bytes = Convert.FromBase64String(comma >= 0 ? b64[(comma + 1)..] : b64);
-        var (heights, _, _) = Relief.ReadPngHeightmap(bytes);
+        byte[] bytes;
+        try { bytes = Convert.FromBase64String(comma >= 0 ? b64[(comma + 1)..] : b64); }
+        catch (FormatException) { throw new CommandException("The image is not valid base64."); }
+        double[,] heights;
+        try { (heights, _, _) = Relief.ReadPngHeightmap(bytes); }
+        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { throw new CommandException(ex.Message); }
 
         var width = Math.Max(0.005, Json.Number(a["width"]) ?? 0.3);
         var height = Math.Max(0.005, Json.Number(a["height"]) ?? 0.3);
@@ -416,15 +487,11 @@ public static class PartSculptural
         var sIdx = 0;
         foreach (var loop in loops)
         {
-            var pts = new JsonArray();
-            foreach (var p in loop) pts.Add((JsonNode)new JsonArray(Math.Round(p.X, 5), Math.Round(p.Y, 5)));
-            shapes.Add((JsonNode)new JsonObject
-            {
-                ["id"] = $"s{++sIdx}",
-                ["kind"] = "polyline",
-                ["points"] = pts,
-                ["closed"] = true,
-            });
+            // The sketch shape schema (Shape.From): type "polyline", pts, closed; then the shape's id.
+            var shape = new JsonObject { ["id"] = $"s{++sIdx}" };
+            var rounded = loop.Select(p => new Vec2(Math.Round(p.X, 5), Math.Round(p.Y, 5))).ToList();
+            foreach (var (k, v) in new Polyline(rounded, closed: true).ToJson()) shape[k] = v?.DeepClone();
+            shapes.Add((JsonNode)shape);
         }
         sketches.Add((JsonNode)new JsonObject
         {

@@ -165,6 +165,15 @@ Each stage is self-contained, ships with xUnit engine tests (`Lapin.Engine.Tests
 
 ---
 
+## 3b. Rules fixed by the review of PR 270
+
+- **Flow along a surface as a step**: `{op: "flow", target: "surface", targetGrid: [[[x, y, z], …], …], rectOrigin, rectU, rectV, uRepeat, vRepeat, heightScale}`; the grid (at least 2 × 2, rows of equal length) is interpolated row by row and skinned. A flow that would do nothing (a base line of no length, a guide of one point, unstretched copies longer than the guide, a height scale of 0, copies that cannot be joined) is refused by `studio.addPartFlow`, not stored.
+- **Deform** reads the form's `body` as the step's `on`; Scale X / Y of a taper go along world X / Y. A braid's unmerged strands answer to the braid's name.
+- **Weave**: the two hands take opposite radial waves at least a profile apart, so crossings pass over and under; an odd strand count is made even.
+- **Carving**: a V-bit stays within its diameter (straight sides past it); ball-nose and gouge arcs and the profile of a braid follow `Chords`. Dogbones and T-bones are the tool's circle through the corner, spliced where it meets the two edges, on the outline (into the part) and on every cutout (into the material round it); a corner whose edges are too short keeps its square.
+- **CNC**: the check's origin is the point the STL / 3MF put at (0, 0, 0); watertight means one triangle on each side of every edge; a part too dense for the wall probe says `thinWallChecked: false`. Tile pins are kept only where their whole hole lies in material on both sides of the seam, and every tile's holes are checked drilled; a sheet's pins lie wholly in material; slicing refuses more than 2000 sheets; the DXF is R12 (POLYLINE / VERTEX / SEQEND). The heightmap export samples the part as built. STL and 3MF exports of a survey-origin scene add the survey coordinates back.
+- **Images**: PNGs over 8 megapixels, interlaced or with incomplete image data are refused before anything large is allocated; the tracer chains contours through an index of segment ends.
+
 ## 4. Branch & PR workflow
 
 1. Create branch `feat/parts-sculptural` from `main` (`git checkout -b feat/parts-sculptural`).

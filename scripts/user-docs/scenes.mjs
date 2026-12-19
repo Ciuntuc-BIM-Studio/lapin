@@ -24958,7 +24958,17 @@ export const scenes = [
       const table = page.locator('[data-testid=part-params]');
       await table.waitFor({ timeout: 10_000 });
       await t.until(async () => (await table.locator('[data-part-param-row]').count()) === 6, 'Parameters lists the six parameters');
-      t.expect((await page.locator('[data-testid=parts-editor-bar] [data-part-tool]').count()) === 17, 'the bar has seventeen tools (the four panel tools and Panel grain last)');
+      const editorBar = page.locator('[data-testid=parts-editor-bar]');
+      for (const id of ['sketch', 'extrude', 'sweep', 'free', 'panelVertical']) t.expect((await editorBar.locator(`[data-part-tool=${id}]`).count()) === 1, `the bar has its ${id} tool`);
+      // The sculptural & CNC group, last (docs/plan-parts-sculptural.md): Braid, Carve, Relief, Deform, Flow, Trace and CNC.
+      const sculpt = ['braid', 'carve', 'relief', 'deform', 'flow', 'trace', 'cnc'];
+      for (const id of sculpt) t.expect((await editorBar.locator(`[data-part-tool=${id}]`).count()) === 1, `the bar has its ${id} tool`);
+      t.expect((await editorBar.locator('[data-part-tool]').count()) === 17 + sculpt.length, 'the bar has the seventeen tools and the seven sculptural ones');
+      // CNC opens its panel with the 3-axis check, and Close puts it away.
+      await editorBar.locator('[data-part-tool=cnc]').click();
+      await page.locator('[data-testid=part-form-cnc]').waitFor({ timeout: 10_000 });
+      await page.locator('[data-testid=part-form-cnc] [data-testid=part-form-close]').click();
+      await t.until(async () => (await page.locator('[data-testid=part-form-cnc]').count()) === 0, 'Close puts the CNC panel away');
       // The picture shows the part alone, framed: the rest of the model hidden with Show model, then shown again.
       await page.locator('[data-field=part-show-model]').click();
       await t.wait(600);

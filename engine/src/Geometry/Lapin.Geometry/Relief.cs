@@ -9,7 +9,7 @@ public sealed record ReliefOptions(
     double Height = 0.3,             // metres
     double BaseThickness = 0.015,    // metres (solid backing behind the relief)
     double MaxDepth = 0.012,         // metres (relief amplitude)
-    bool Invert = false,             // true: engrave dark/high inward; false: emboss white/high outward
+    bool Invert = false,             // true: swap high and low samples (dark becomes high); the relief still rises from its base
     int SmoothPasses = 0,            // Laplacian smoothing passes (0..10)
     double BorderFade = 0.0,         // metres of smooth cosine fade to 0 at edges
     string Mode = "planar",          // "planar" | "cylinder"
@@ -169,6 +169,7 @@ public static class Relief
     {
         // Closed cylindrical relief wrapped 360° around Z axis (outer displaced surface + top/bottom caps to centre)
         var ringN = nx;
+        if (ringN < 3) throw new InvalidOperationException("A cylindrical relief needs a heightmap at least 3 pixels wide (it goes round).");
         var verts = new List<Vec3>(ringN * ny + 2);
         for (var j = 0; j < ny; j++)
         {
@@ -258,13 +259,20 @@ public static class Relief
         return outMs.ToArray();
     }
 
-    /// <summary>Decode an 8-bit or 16-bit PNG (Grayscale, Grayscale+Alpha, RGB, RGBA) into a normalized [0..1] height grid.</summary>
-    public static (double[,] Heights, int Width, int Height) ReadPngHeightmap(byte[] png)
+    /// <summary>The most pixels a heightmap or traced image may have (8 megapixels: a 64 MB height grid), checked before anything is allocated.</summary>
+    public const long MaxPngPixels = 8L * 1024 * 1024;
+
+    /// <summary>
+    /// Decode an 8-bit or 16-bit non-interlaced PNG (Grayscale, Grayscale+Alpha, RGB, RGBA) into a normalized [0..1] height grid.
+    /// Refuses (<see cref="InvalidOperationException"/>) an interlaced file, one larger than <paramref name="maxPixels"/>, and
+    /// one whose image data ends before its last scanline.
+    /// </summary>
+    public static (double[,] Heights, int Width, int Height) ReadPngHeightmap(byte[] png, long maxPixels = MaxPngPixels)
     {
         if (png.Length < 33 || !png.AsSpan(0, 8).SequenceEqual(PngSig))
             throw new InvalidOperationException("Not a valid PNG file.");
 
-        int w = 0, h = 0, bitDepth = 0, colorType = 0;
+        int w = 0, h = 0, bitDepth = 0, colorType = 0, interlace = 0;
         using var idatMs = new MemoryStream();
         var off = 8;
         while (off + 12 <= png.Length)
@@ -280,6 +288,7 @@ public static class Relief
                 h = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(dataOff + 4, 4));
                 bitDepth = png[dataOff + 8];
                 colorType = png[dataOff + 9];
+                interlace = png[dataOff + 12];
             }
             else if (type.SequenceEqual("IDAT"u8))
             {
@@ -293,12 +302,19 @@ public static class Relief
         if (w <= 0 || h <= 0 || (bitDepth != 8 && bitDepth != 16))
             throw new InvalidOperationException($"Unsupported PNG format (size {w}x{h}, depth {bitDepth}, colorType {colorType}).");
 
+        if (interlace != 0)
+            throw new InvalidOperationException("Interlaced (Adam7) PNG files are not supported: save the image without interlacing.");
+        if ((long)w * h > maxPixels)
+            throw new InvalidOperationException($"The image is {w} × {h} pixels; at most {maxPixels / (1024 * 1024)} megapixels are read: make it smaller.");
+
         var channels = colorType switch { 0 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new InvalidOperationException($"Unsupported PNG color type {colorType} (use grayscale, RGB or RGBA).") };
         var bpp = channels * (bitDepth / 8);
-        var stride = w * bpp;
+        var stride = checked(w * bpp);
+        var rawLength = checked((long)h * (1 + stride));
+        if (rawLength > int.MaxValue) throw new InvalidOperationException("The image is too large to read.");
 
         idatMs.Position = 0;
-        var raw = new byte[h * (1 + stride)];
+        var raw = new byte[rawLength];
         using (var z = new ZLibStream(idatMs, CompressionMode.Decompress))
         {
             var readTotal = 0;
@@ -308,6 +324,8 @@ public static class Relief
                 if (r == 0) break;
                 readTotal += r;
             }
+            if (readTotal < raw.Length)
+                throw new InvalidOperationException($"The PNG's image data ends early ({readTotal} of {raw.Length} bytes): the file is incomplete.");
         }
 
         // Unfilter scanlines

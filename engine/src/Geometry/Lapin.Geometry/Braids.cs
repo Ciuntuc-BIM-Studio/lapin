@@ -122,7 +122,9 @@ public static class Braids
         {
             return [new(-rx, -ry), new(rx, -ry), new(rx, ry), new(-rx, ry)];
         }
-        var sides = Math.Clamp((int)Math.Ceiling(Math.PI / Math.Acos(Math.Clamp(1 - Chords.Tolerance / Math.Max(rx, ry), -1, 1))), 8, 24);
+        // The one rule for every curve (Chords): an ellipse takes the step its major circle would.
+        var ellipse = opts.Profile.Equals("ellipse", StringComparison.OrdinalIgnoreCase);
+        var sides = ellipse ? Chords.Ellipse(rx, ry, 2 * Math.PI, 3) : Chords.Circle(rx);
         var ring = new List<Vec2>(sides);
         for (var i = 0; i < sides; i++)
         {
@@ -186,6 +188,9 @@ public static class Braids
     {
         var opts = options ?? new BraidOptions();
         var n = Math.Clamp(opts.Strands, 2, 12);
+        var pattern = opts.Pattern.Trim().ToLowerInvariant();
+        // A weave pairs S and Z strands, so it needs an even count: an odd one would leave crossings without an over/under.
+        if (pattern == "weave" && n % 2 == 1) n++;
         var pitch = Math.Max(0.005, opts.Pitch);
         var amp = Math.Max(0.001, opts.Amplitude);
         var hand = opts.Hand.Equals("S", StringComparison.OrdinalIgnoreCase) ? -1.0 : 1.0;
@@ -197,7 +202,12 @@ public static class Braids
 
         var profile = ProfileRing(opts);
         var result = new List<Solid>(n);
-        var pattern = opts.Pattern.Trim().ToLowerInvariant();
+        // Weave: the S and Z families get opposite radial waves, half a profile apart and more, so at every crossing one
+        // strand passes over the other (alternating along each strand) instead of the two tubes running into each other.
+        var clearance = 0.55 * Math.Max(Math.Max(0.0005, opts.ProfileWidth), Math.Max(0.0005, opts.ProfileHeight));
+        if (opts.CustomProfile is { Count: >= 3 } cp)
+            clearance = 0.55 * 2 * cp.Max(q => Math.Max(Math.Abs(q.X), Math.Abs(q.Y)));
+        var weaveR = Math.Max(amp, 1.6 * clearance);
 
         for (var k = 0; k < n; k++)
         {
@@ -217,10 +227,11 @@ public static class Braids
                 else if (pattern == "weave")
                 {
                     // Tubular basket weave: alternating S/Z helices with radial over/under modulation
-                    var dir = (k % 2 == 0) ? hand : -hand;
-                    var ang = dir * 2 * Math.PI * f.ArcLength / pitch + phase;
-                    var wave = 1.0 + 0.22 * Math.Sin(n * ang);
-                    var r = amp * wave;
+                    var family = (k % 2 == 0) ? 1.0 : -1.0;
+                    var t = 2 * Math.PI * f.ArcLength / pitch;
+                    var ang = family * hand * t + phase;
+                    // Opposite strands cross where t = π·m/n, m odd; sin(n·t/2) is ±1 there, alternating with m.
+                    var r = weaveR + family * clearance * Math.Sin(0.5 * n * t);
                     offset = f.Normal * (r * Math.Cos(ang)) + f.Binormal * (r * Math.Sin(ang));
                 }
                 else

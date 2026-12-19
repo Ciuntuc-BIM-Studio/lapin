@@ -77,7 +77,8 @@ public static class CncSplit
         const double pad = 0.005;
 
         // Precompute alignment pin cylinders on every internal cut plane so adjacent tiles get exact matching holes.
-        var pins = new List<(Vec3 Centre, Solid Hole)>();
+        // Each candidate pin: its centre on a seam plane, the axis square to the plane, and its hole (both sides of the seam).
+        var pins = new List<(Vec3 Centre, int Axis, Solid Hole)>();
         var pinR = Math.Max(0, opts.PinDiameter * 0.5);
         var pinD = Math.Max(0, opts.PinDepth);
         var pinN = Math.Clamp(opts.PinsPerSeam, 0, 8);
@@ -96,7 +97,7 @@ public static class CncSplit
                     {
                         var y = y0 + dy * (k + 1) / (pinN + 1);
                         var c = new Vec3(x, y, zMid);
-                        pins.Add((c, CylinderAlong(c, new Vec3(1, 0, 0), pinR, pinD)));
+                        pins.Add((c, 0, CylinderAlong(c, new Vec3(1, 0, 0), pinR, pinD)));
                     }
                 }
             }
@@ -112,7 +113,7 @@ public static class CncSplit
                     {
                         var x = x0 + dx * (k + 1) / (pinN + 1);
                         var c = new Vec3(x, y, zMid);
-                        pins.Add((c, CylinderAlong(c, new Vec3(0, 1, 0), pinR, pinD)));
+                        pins.Add((c, 1, CylinderAlong(c, new Vec3(0, 1, 0), pinR, pinD)));
                     }
                 }
             }
@@ -128,12 +129,21 @@ public static class CncSplit
                     {
                         var x = x0 + dx * (k + 1) / (pinN + 1);
                         var c = new Vec3(x, yMid, z);
-                        pins.Add((c, CylinderAlong(c, Vec3.UnitZ, pinR, pinD)));
+                        pins.Add((c, 2, CylinderAlong(c, Vec3.UnitZ, pinR, pinD)));
                     }
                 }
             }
         }
 
+        // A pin is kept only where its whole hole lies in the part's material on both sides of the seam (not in an opening,
+        // not past the outline): the hole cylinder meets the solid in all of its volume.
+        pins = [.. pins.Where(p =>
+        {
+            var full = Measure.Volume(p.Hole);
+            return full > 1e-15 && intersect(solid, p.Hole) is { } inMaterial && Measure.Volume(inMaterial) >= full * 0.995;
+        })];
+
+        static double Along(Vec3 v, int axis) => axis == 0 ? v.X : axis == 1 ? v.Y : v.Z;
         var tiles = new List<CncTile>();
         for (var iz = 0; iz < nz; iz++)
         for (var iy = 0; iy < ny; iy++)
@@ -152,37 +162,57 @@ public static class CncSplit
             var piece = intersect(solid, cell);
             if (piece == null || Measure.Volume(piece) < 1e-9) continue;
 
-            // Subtract nearby alignment pin cylinders
+            // The pins on this tile's own faces: the seam plane is one of its faces and the centre lies within that face.
             var localPins = new List<Vec3>();
             var pinSolids = new List<Solid>();
-            foreach (var (c, h) in pins)
+            double expected = 0;
+            foreach (var (c, axis, h) in pins)
             {
-                if (c.X >= bMin.X - pinD && c.X <= bMax.X + pinD &&
-                    c.Y >= bMin.Y - pinD && c.Y <= bMax.Y + pinD &&
-                    c.Z >= bMin.Z - pinD && c.Z <= bMax.Z + pinD)
-                {
-                    localPins.Add(c);
-                    pinSolids.Add(h);
-                }
+                var onFace = Math.Abs(Along(c, axis) - Along(bMin, axis)) < 1e-9 || Math.Abs(Along(c, axis) - Along(bMax, axis)) < 1e-9;
+                var within = true;
+                for (var ax = 0; ax < 3 && within; ax++)
+                    if (ax != axis) within = Along(c, ax) >= Along(bMin, ax) - 1e-9 && Along(c, ax) <= Along(bMax, ax) + 1e-9;
+                if (!onFace || !within) continue;
+                // What of the hole falls in this tile's piece (half of it, or all when the tile is thinner than the pin is deep).
+                var share = intersect(piece, h) is { } mine ? Measure.Volume(mine) : 0;
+                if (share < 1e-15) continue;
+                localPins.Add(c);
+                pinSolids.Add(h);
+                expected += share;
             }
-            if (pinSolids.Count > 0 && difference(piece, pinSolids) is { } drilled)
+            if (pinSolids.Count > 0)
+            {
+                // Nothing left means the pins took the whole tile: say so rather than send the undrilled piece.
+                var drilled = difference(piece, pinSolids)
+                    ?? throw new InvalidOperationException($"The alignment pins remove all of tile {ix + 1}, {iy + 1}, {iz + 1}: make them smaller or shallower.");
+                var removed = Measure.Volume(piece) - Measure.Volume(drilled);
+                if (removed < expected * 0.95)
+                    throw new InvalidOperationException($"The alignment holes of tile {ix + 1}, {iy + 1}, {iz + 1} could not all be drilled: try other pin settings.");
                 piece = drilled;
+            }
 
             tiles.Add(new CncTile($"Tile_{ix + 1}_{iy + 1}_{iz + 1}", ix, iy, iz, piece, localPins));
         }
         return tiles;
     }
 
+    /// <summary>The most sheets one slicing makes; a part needing more is refused (never cut short).</summary>
+    public const int MaxLayers = 2000;
+
     /// <summary>
     /// Slice <paramref name="solid"/> horizontally into 2.5D CNC sheet layers of <paramref name="sheetThickness"/> (metres).
     /// Extracts closed 2D polylines at each layer's mid-plane by intersecting triangles with z = const and chaining segments.
+    /// Throws <see cref="InvalidOperationException"/> when the part needs more than <see cref="MaxLayers"/> sheets.
     /// </summary>
     public static List<CncLayer> SliceLayers(Solid solid, double sheetThickness, double pinDiameter = 0.006)
     {
         var bounds = Measure.Bounds(solid);
         if (bounds == null || sheetThickness <= 1e-4) return [];
         var (min, max) = bounds.Value;
-        var count = Math.Clamp((int)Math.Ceiling((max.Z - min.Z) / sheetThickness), 1, 200);
+        var needed = Math.Max(1, (long)Math.Ceiling((max.Z - min.Z) / sheetThickness - 1e-9));
+        if (needed > MaxLayers)
+            throw new InvalidOperationException($"Slicing at {sheetThickness * 1000:0.###} mm needs {needed} sheets; at most {MaxLayers} are made: use thicker sheets.");
+        var count = (int)needed;
 
         var tris = Measure.Triangles(solid).ToList();
         var verts = solid.Vertices;
@@ -215,18 +245,34 @@ public static class CncSplit
             var loops = ChainSegments(segs, 1e-4);
             if (loops.Count == 0) continue;
 
-            // Place 2 alignment pin points inside the largest loop's bounding box centre band
+            // Two alignment pins, each circle wholly in the sheet's material: inside the outline, outside every hole, clear of
+            // every contour by its radius. Candidates run across the largest loop's box; one is taken from each half.
             var pins = new List<Vec2>();
             if (pinDiameter > 1e-4)
             {
+                var pr = pinDiameter * 0.5;
                 var main = loops.OrderByDescending(l => Math.Abs(Polygon2.SignedArea(l))).First();
                 var minX = main.Min(q => q.X); var maxX = main.Max(q => q.X);
                 var minY = main.Min(q => q.Y); var maxY = main.Max(q => q.Y);
-                var cy = 0.5 * (minY + maxY);
                 if (maxX - minX > pinDiameter * 4)
                 {
-                    pins.Add(new Vec2(minX + 0.3 * (maxX - minX), cy));
-                    pins.Add(new Vec2(minX + 0.7 * (maxX - minX), cy));
+                    double[] ys = [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9];
+                    double[] left = [0.3, 0.2, 0.4, 0.1, 0.45];
+                    Vec2? Find(Func<double, double> xAt)
+                    {
+                        foreach (var fy in ys)
+                            foreach (var fx in left)
+                            {
+                                var c = new Vec2(xAt(fx), minY + fy * (maxY - minY));
+                                if (InMaterial(loops, c, pr)) return c;
+                            }
+                        return null;
+                    }
+                    if (Find(fx => minX + fx * (maxX - minX)) is { } a && Find(fx => maxX - fx * (maxX - minX)) is { } b && (a - b).Length > pinDiameter * 2)
+                    {
+                        pins.Add(a);
+                        pins.Add(b);
+                    }
                 }
             }
             layers.Add(new CncLayer(idx + 1, z, sheetThickness, loops, pins));
@@ -234,7 +280,7 @@ public static class CncSplit
         return layers;
     }
 
-    /// <summary>Export sliced 2.5D CNC layers laid out side by side as a clean R12-compatible DXF (millimetres).</summary>
+    /// <summary>Export sliced 2.5D CNC layers laid out side by side as a clean R12 DXF (POLYLINE / VERTEX / SEQEND and CIRCLE entities, millimetres).</summary>
     public static string WriteLayersDxf(IReadOnlyList<CncLayer> layers, double gapMm = 20.0, double pinDiameterMm = 6.0)
     {
         var sb = new StringBuilder();
@@ -256,15 +302,18 @@ public static class CncSplit
 
             foreach (var loop in layer.Loops)
             {
-                Pair(0, "LWPOLYLINE");
-                Pair(8, $"LAYER_{layer.Index:D2}_CUT");
-                Pair(90, loop.Length.ToString(CultureInfo.InvariantCulture));
+                // R12: POLYLINE, its VERTEXes, SEQEND (LWPOLYLINE is R14 and later).
+                var lay = $"LAYER_{layer.Index:D2}_CUT";
+                Pair(0, "POLYLINE"); Pair(8, lay); Pair(66, "1"); Pair(10, "0"); Pair(20, "0"); Pair(30, "0");
                 Pair(70, "1"); // closed
                 foreach (var p in loop)
                 {
+                    Pair(0, "VERTEX"); Pair(8, lay);
                     Pair(10, F(p.X * 1000.0 + shiftX));
                     Pair(20, F(p.Y * 1000.0 + shiftY));
+                    Pair(30, "0");
                 }
+                Pair(0, "SEQEND"); Pair(8, lay);
             }
             foreach (var pin in layer.PinPoints)
             {
@@ -272,6 +321,7 @@ public static class CncSplit
                 Pair(8, $"LAYER_{layer.Index:D2}_PINS");
                 Pair(10, F(pin.X * 1000.0 + shiftX));
                 Pair(20, F(pin.Y * 1000.0 + shiftY));
+                Pair(30, "0");
                 Pair(40, F(pinR));
             }
             cursorX += (maxX - minX) + gapMm;
@@ -280,30 +330,81 @@ public static class CncSplit
         return sb.ToString();
     }
 
+    /// <summary>Whether a circle of radius <paramref name="r"/> about <paramref name="c"/> lies wholly in a sheet's material:
+    /// its centre inside an odd number of the loops (the outline, not a hole) and every loop's edges at least r away.</summary>
+    internal static bool InMaterial(IReadOnlyList<Vec2[]> loops, Vec2 c, double r)
+    {
+        var inside = false;
+        foreach (var loop in loops)
+        {
+            var n = loop.Length;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                var a = loop[j]; var b = loop[i];
+                if ((b.Y > c.Y) != (a.Y > c.Y) && c.X < (a.X - b.X) * (c.Y - b.Y) / (a.Y - b.Y) + b.X) inside = !inside;
+                var ab = b - a;
+                var len2 = Vec2.Dot(ab, ab);
+                var t = len2 > 1e-24 ? Math.Clamp(Vec2.Dot(c - a, ab) / len2, 0, 1) : 0;
+                var d = c - (a + ab * t);
+                if (Vec2.Dot(d, d) < r * r) return false;
+            }
+        }
+        return inside;
+    }
+
+    /// <summary>
+    /// Segments joined end to end into closed loops (ends within <paramref name="tol"/> meet). Every end is indexed in a grid of
+    /// cells <paramref name="tol"/> wide, so each step looks only at the ends in the 3 × 3 cells about the tail: a traced image of
+    /// thousands of islands chains in time proportional to its segments. Among the ends that meet, the earliest segment is taken.
+    /// </summary>
     internal static List<Vec2[]> ChainSegments(List<(Vec2 A, Vec2 B)> segs, double tol)
     {
         var used = new bool[segs.Count];
         var loops = new List<Vec2[]>();
         var tol2 = tol * tol;
+        var cell = Math.Max(tol, 1e-12);
+        (long, long) Key(Vec2 p) => ((long)Math.Floor(p.X / cell), (long)Math.Floor(p.Y / cell));
+        var index = new Dictionary<(long, long), List<int>>();
+        void Put(Vec2 p, int code)
+        {
+            var k = Key(p);
+            if (!index.TryGetValue(k, out var l)) index[k] = l = [];
+            l.Add(code);
+        }
+        // code = 2·segment + (0 for its A end, 1 for its B end)
+        for (var i = 0; i < segs.Count; i++) { Put(segs[i].A, 2 * i); Put(segs[i].B, 2 * i + 1); }
+
+        int Next(Vec2 tail)
+        {
+            var (kx, ky) = Key(tail);
+            var best = -1;
+            for (var ox = -1; ox <= 1; ox++)
+                for (var oy = -1; oy <= 1; oy++)
+                {
+                    if (!index.TryGetValue((kx + ox, ky + oy), out var l)) continue;
+                    foreach (var code in l)
+                    {
+                        var j = code >> 1;
+                        if (used[j]) continue;
+                        var end = (code & 1) == 0 ? segs[j].A : segs[j].B;
+                        if (Vec2.Dot(end - tail, end - tail) > tol2) continue;
+                        // The earliest segment, and its A end before its B end, as a scan in order would take.
+                        if (best < 0 || code < best) best = code;
+                    }
+                }
+            return best;
+        }
 
         for (var i = 0; i < segs.Count; i++)
         {
             if (used[i]) continue;
             used[i] = true;
             var chain = new List<Vec2> { segs[i].A, segs[i].B };
-
-            var grew = true;
-            while (grew)
+            while (Next(chain[^1]) is var code and >= 0)
             {
-                grew = false;
-                var tail = chain[^1];
-                for (var j = 0; j < segs.Count; j++)
-                {
-                    if (used[j]) continue;
-                    var (a, b) = segs[j];
-                    if (Vec2.Dot(a - tail, a - tail) <= tol2) { used[j] = true; chain.Add(b); grew = true; break; }
-                    if (Vec2.Dot(b - tail, b - tail) <= tol2) { used[j] = true; chain.Add(a); grew = true; break; }
-                }
+                var j = code >> 1;
+                used[j] = true;
+                chain.Add((code & 1) == 0 ? segs[j].B : segs[j].A);
             }
             if (chain.Count >= 4 && Vec2.Dot(chain[0] - chain[^1], chain[0] - chain[^1]) <= tol2 * 4)
             {
