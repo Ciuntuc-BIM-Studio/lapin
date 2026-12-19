@@ -13567,7 +13567,11 @@ export const scenes = [
       await t.keys('Escape');
       await t.ui({ tool: null, selection: region.id, selected: [region.id] });
       await t.until(async () => (await t.page.locator('[data-testid=plan-region-section]').count()) > 0, 'Properties shows the region\'s range');
-      const cut = t.page.locator('[data-testid=plan-region-cut]');
+      // Its range is the region's view data: under 2D / View.
+      const tab = await t.page.locator('[data-testid=plan-region-section]').first().evaluate((e) => e.closest('[data-props-tab]')?.getAttribute('data-props-tab') ?? 'model');
+      t.expect(tab === 'view', `the region's range is under 2D / View (${tab})`);
+      await t.page.locator('[data-testid=props-tab-view]').click();
+      const cut = t.page.locator('[data-field=plan-region-cut]');
       await cut.fill('2000');
       await cut.press('Enter');
       await t.until(async () => Math.abs(((await t.nodes()).find((n) => n.id === region.id)?.props.cutHeight ?? 0) - 2) < 1e-9, 'the region is cut at 2 m');
@@ -13576,6 +13580,7 @@ export const scenes = [
       const d = await t.call('doc.query', { name: 'view.drawing', args: { id: `plan:${s}` } });
       t.expect(d.marks.some((m) => m.id === region.id), 'the region\'s outline is drawn on the plan');
       t.expect(mezzanine.every((id) => d.marks.some((m) => m.id === id)), 'the mezzanine\'s walls are drawn in the region');
+      await t.page.locator('[data-testid=props-tab-model]').click();
       await t.wait(800);
       await t.shot('plan-region', { of: '[data-testid=plan]', pad: 0 });
     },
