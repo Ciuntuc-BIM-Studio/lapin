@@ -5,7 +5,7 @@ namespace Lapin.Engine.Tests;
 
 /// <summary>
 /// The Unsaved work list streams each journal and reads only what it shows (memory probe, 19.12.2026: two journals of
-/// 170 and 38 MB read whole into JSON trees held the engine at ~2 GB for a 29 KB project). Decision PLACEHOLDER-RECLIST.
+/// 170 and 38 MB read whole into JSON trees held the engine at ~2 GB for a 29 KB project). Decision 3959.
 /// </summary>
 public class RecoveryListTests
 {
