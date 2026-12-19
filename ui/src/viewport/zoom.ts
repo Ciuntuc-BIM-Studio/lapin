@@ -104,7 +104,7 @@ export function lockedView(on: boolean, key: string, optOut: readonly string[]):
   if (!on || optOut.includes(key) || !lockSource || lockSource.key === key) return null;
   return { ...lockSource.view };
 }
-export const resetLockSource = (): void => { lockSource = null; lockListeners.clear(); };
+export const resetLockSource = (): void => { lockSource = null; };
 
 const history = new Map<string, unknown[]>();
 /** The view before a zoom, kept for ZP (ten deep). */
