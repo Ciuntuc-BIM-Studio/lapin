@@ -98,6 +98,14 @@ The user's answer: wanted now, as **a dedicated object**, not a flag on a room. 
 - its own configurator (stage 5): kind, covered or open (a loggia under the floor above, a terrace on top), its floor build-up with a slope to a drain, railing or parapet on its open sides (from the segment roles), and whether the slab under it is the building's (a loggia) or its own (a porch on the ground);
 - counted apart in areas (not in the heated floor area), as norms ask.
 
+### 1.12 Turned, slanted and curved layouts (4088–4090)
+
+Built 19.12.2026 for houses not square to the project (an old town house with a round tower and cut corners), and for everyone, not only through the extensions.
+
+- **Frame (4088).** `frame: x, y[, angle]` or `frame: ucs` places the grid: the layout is worked out in its own square coordinates, and only the build and the plan overlay turn it. Walls, floors, rooms, openings, the stair and the terraces are placed by the frame; façades and true north are counted in the grid (`NorthInGrid`). A layout drawn from a shell takes the shell's place and refuses a frame.
+- **Polygon blocks (4089).** `P + id: poly x,y  x,y  arc x,y  x,y …` and `P - poly …`: a space as a polygon with straight and arc sides (`arc` before a point bends the side from the corner before to the next through it). A storey with one is worked out as polygons (`LayoutShapes`: region booleans with the sides kept exact by their lines and circles), each space with its rings and exact area, its boundaries with the grid's role rules (partition, structural on an axis, shell outside, `edge` lines over them), the walls chained by role and carrier (an arc run at most a half turn), the silhouette and the comparison with the storey below as polygons. It is built through the raw path (`rules.raw`, decision 3754): slanted walls, arc walls (`arc` rise), floors with `arcs` whose sides are moved to the walls' faces (`ShiftArcs`), rooms found from a point well inside, terraces. `readLayout` returns its segments and runs with `rise`, each space's `rings`, and `shaped`; the plan tool fills and draws them, and leaves the storey to the text; Adjust refuses it (its corners are the user's).
+- **Words (4090).** `function soverom = Bedroom`: a layout's own words for functions, kinds and outdoor kinds, read on programme lines, in ids named on a storey, in briefs and in requirements, and written back. Lapin's engine keeps only English words; the user's language is the layout's.
+
 ## 2. The notebook
 
 ```

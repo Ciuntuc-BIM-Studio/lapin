@@ -77,6 +77,30 @@ Change the layout and **Build** again: the house is rebuilt and its elements kee
 
 The shares, heights and build-ups the build uses are indicative: check them against your own norm. From a notebook the build takes rules (wall types and thicknesses, which room gets which door or window, the entrance's side, the stair's shape, the terrace's parapet and fall, the roof's pitch and overhang): see [Python scripts](python.md#space-layout-cells).
 
+## Turned, slanted and curved
+
+A house need not stand square to the project. A `frame:` line places the layout's grid: `frame: 60, 0, 23.5` puts its origin at x = 60 m, y = 0 and turns it 23.5° anticlockwise; `frame: ucs` follows the project's user coordinate system. The plan tool draws it turned, and Build places every wall, floor, room, door and window and the stair by it. Façades (`need living facade S`) and windows asked on a side are still counted from true north.
+
+A room need not be a rectangle either. A **polygon block** lists its corners, and `arc` before a point bends the side through it:
+
+```
+P + living: poly A,1  C,1  C,3  A+2,3  A,1+2      a cut corner
+P + tower:  poly C,1  arc C+2,2  C,3              a half-round bay on the east façade
+P - poly A,1  A+1.5,1  A,1+1.5                    a corner cut off
+```
+
+Corners are positions as anywhere else (an axis, metres, `B+1.20`). The rooms' areas are exact, the arcs' too; the sides between rooms take their roles as on the grid (a partition, structural on an axis, the shell outside), and `edge` lines change them. Build makes slanted walls and curved walls, floors that follow the arcs and rooms in them. A storey with polygon blocks is changed in the text: the drawing's gestures and Adjust leave it.
+
+The programme's function words are English (Bedroom, Bath, Circulation…). Give your own with `function` lines, read wherever a function, an id or a brief's word is:
+
+```
+function soverom = Bedroom
+function bad = Bath
+function trapp = stair
+sov1 = room soverom 12
+brief E: 2 soverom, bad, trapp
+```
+
 ## In a notebook: from a brief to a house
 
 The example notebook `python/examples/house_p1e.py` goes the whole way for a ground floor, one floor and a roof (P+1E):

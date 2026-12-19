@@ -19199,6 +19199,7 @@ export const LT: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "plotai tarp linijų (grynasis atsiranda su sienų storiais)",
   "Terraces proposed below:": "Siūlomos terasos apačioje:",
   "Cantilevers over the storey below:": "Konsolės virš apatinio aukšto:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Daugiakampiai blokai (poly) šiame aukšte: keiskite juos tekste; brėžinio veiksmai ir Adjust jų nekeičia.",
   "The layout has errors: fix its text first.": "Išdėstyme yra klaidų: pirmiausia pataisykite tekstą.",
   "There is no such storey.": "Tokio aukšto nėra.",
   "Draw the cut across a room.": "Nubrėžkite pjūvį per patalpą.",

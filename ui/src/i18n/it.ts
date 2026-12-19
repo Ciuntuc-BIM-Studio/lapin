@@ -13015,6 +13015,7 @@ export const IT: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "superfici tra le linee (la netta arriva con gli spessori dei muri)",
   "Terraces proposed below:": "Terrazze proposte sotto:",
   "Cantilevers over the storey below:": "Sbalzi sopra il piano sottostante:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Blocchi poligonali (poly) su questo piano: modificali nel testo; i gesti del disegno e Adjust li lasciano come sono.",
   "The layout has errors: fix its text first.": "La distribuzione ha errori: correggi prima il testo.",
   "There is no such storey.": "Questo piano non esiste.",
   "Draw the cut across a room.": "Traccia il taglio attraverso un locale.",

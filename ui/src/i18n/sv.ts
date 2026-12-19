@@ -19231,6 +19231,7 @@ export const SV: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "ytor mellan linjerna (nettoytan kommer med väggarnas tjocklekar)",
   "Terraces proposed below:": "Föreslagna terrasser nedanför:",
   "Cantilevers over the storey below:": "Utkragningar över våningen nedanför:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Polygonblock (poly) på den här våningen: ändra dem i texten; ritningens grepp och Adjust lämnar dem orörda.",
   "The layout has errors: fix its text first.": "Rumsplaneringen har fel: rätta först dess text.",
   "There is no such storey.": "Den våningen finns inte.",
   "Draw the cut across a room.": "Rita snittet tvärs över ett rum.",

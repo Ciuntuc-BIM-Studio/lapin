@@ -13008,6 +13008,7 @@ export const RO: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "arii între linii (aria netă vine cu grosimile pereților)",
   "Terraces proposed below:": "Terase propuse dedesubt:",
   "Cantilevers over the storey below:": "Console peste etajul de dedesubt:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Blocuri poligonale (poly) pe acest etaj: schimbați-le în text; gesturile desenului și Adjust le lasă cum sunt.",
   "The layout has errors: fix its text first.": "Compartimentarea are erori: corectează întâi textul.",
   "There is no such storey.": "Nu există acest etaj.",
   "Draw the cut across a room.": "Desenează tăietura peste o încăpere.",

@@ -77,6 +77,30 @@ Schimbi compartimentarea și **Construiești** din nou: casa se reface, iar elem
 
 Proporțiile, înălțimile și alcătuirile folosite sunt orientative: verifică-le după normativul tău. Dintr-un notebook, construirea primește reguli (tipurile și grosimile pereților, ce ușă sau fereastră primește fiecare încăpere, latura intrării, forma scării, parapetul și panta terasei, panta și streașina acoperișului): vezi [Scripturi Python](python.md#celule-de-compartimentare).
 
+## Rotit, oblic și curb
+
+O casă nu trebuie să stea drept pe axele proiectului. O linie `frame:` așază grila planului: `frame: 60, 0, 23.5` îi pune originea la x = 60 m, y = 0 și o rotește cu 23,5° în sens trigonometric; `frame: ucs` urmează sistemul de coordonate al utilizatorului din proiect. Unealta de plan o desenează rotită, iar Construiește așază după ea fiecare perete, planșeu, încăpere, ușă și fereastră și scara. Fațadele (`need living facade S`) și ferestrele cerute pe o latură se socotesc tot față de nordul real.
+
+Nici o încăpere nu trebuie să fie dreptunghi. Un **bloc poligonal** își înșiră colțurile, iar `arc` înaintea unui punct curbează latura prin el:
+
+```
+P + living: poly A,1  C,1  C,3  A+2,3  A,1+2      un colț teșit
+P + tower:  poly C,1  arc C+2,2  C,3              un bovindou semicircular pe fațada de est
+P - poly A,1  A+1.5,1  A,1+1.5                    un colț tăiat
+```
+
+Colțurile sunt poziții ca oriunde altundeva (o axă, metri, `B+1.20`). Ariile încăperilor sunt exacte, și ale arcelor; laturile dintre încăperi își iau rolurile ca pe grilă (compartimentare, structural pe o axă, anvelopa spre exterior), iar liniile `edge` le schimbă. Construiește face pereți oblici și pereți curbi, planșee care urmează arcele și încăperile din ele. Un etaj cu blocuri poligonale se schimbă în text: gesturile desenului și Ajustează îl lasă cum este.
+
+Cuvintele pentru funcții din program sunt în engleză (Bedroom, Bath, Circulation…). Dă-le pe ale tale cu linii `function`, citite oriunde stă o funcție, un id sau un cuvânt din temă:
+
+```
+function dormitor = Bedroom
+function baie = Bath
+function scara = stair
+dorm1 = room dormitor 12
+brief E: 2 dormitor, baie, scara
+```
+
 ## Într-un notebook: de la temă la casă
 
 Notebook-ul de exemplu `python/examples/house_p1e.py` merge tot drumul pentru un parter, un etaj și acoperiș (P+1E):

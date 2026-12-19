@@ -19209,6 +19209,7 @@ export const RU: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "площади между линиями (чистая появится с толщинами стен)",
   "Terraces proposed below:": "Предлагаемые террасы ниже:",
   "Cantilevers over the storey below:": "Консоли над нижним этажом:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "Многоугольные блоки (poly) на этом этаже: меняйте их в тексте; жесты чертежа и Adjust их не трогают.",
   "The layout has errors: fix its text first.": "В планировке есть ошибки: сначала исправьте её текст.",
   "There is no such storey.": "Такого этажа нет.",
   "Draw the cut across a room.": "Проведите разрез поперёк помещения.",

@@ -19329,6 +19329,7 @@ export const HE: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "שטחים בין הקווים (הנטו מגיע עם עוביי הקירות)",
   "Terraces proposed below:": "מרפסות מוצעות מתחת:",
   "Cantilevers over the storey below:": "זיזים מעל הקומה שמתחת:",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "בלוקים מצולעים (poly) בקומה זו: שנו אותם בטקסט; מחוות השרטוט ו-Adjust משאירים אותם כפי שהם.",
   "The layout has errors: fix its text first.": "בתכנון יש שגיאות: תקנו קודם את הטקסט שלו.",
   "There is no such storey.": "אין קומה כזו.",
   "Draw the cut across a room.": "שרטטו את החיתוך לרוחב חדר.",

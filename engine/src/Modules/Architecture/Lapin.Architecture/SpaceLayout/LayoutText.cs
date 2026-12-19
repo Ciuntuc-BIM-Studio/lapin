@@ -12,6 +12,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// y: 1=0, 2=+3.60, 3=+4.20          the axes across y (horizontal lines)
 /// module: 0.10                       what positions in metres snap to (10 cm by default)
 /// frame: 60, 0, 23.5               where the grid lies in the project: origin x, y and angle (degrees), or frame: ucs
+/// function soverom = Bedroom       a word of the user's language for a function (or stair, terrace…), read wherever a function or an id is
 /// living  = room Living 28 "Living room"   the programme: id = kind (room, stair, outdoor) function, target net m², name
 /// bed1    = room Bedroom 13 width=2.70 ratio=1.8 locked   what Adjust holds a space to (decision 3588)
 /// stair   = stair
@@ -39,6 +40,8 @@ public static class LayoutText
     static readonly Regex ModuleLine = new(@"^module\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex TitleLine = new(@"^title\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex FrameLine = new(@"^frame\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex FunctionLine = new(@"^function\s+(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex FunctionAlias = new(@"^([\p{L}_][\p{L}\p{N}_-]*)\s*=\s*([\p{L}_][\p{L}\p{N}_-]*)$");
     static readonly Regex ShellLine = new(@"^shell\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ProgrammeLine = new(@"^([\p{L}_][\p{L}\p{N}_-]*)\s*=\s*(.*)$");
     const string StoreyName = @"(""[^""]+""|[\p{L}\p{N}_.]+)";
@@ -89,9 +92,24 @@ public static class LayoutText
         }
         void Err(int line, int col, string m) => diags.Add(new(line, col, m, true));
 
+        // The layout's own words (function soverom = Bedroom) first: a word means its function on every line, before or after it.
+        var words = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (line, no) in Statements(text ?? "", []))
+        {
+            var fm = FunctionLine.Match(line);
+            if (!fm.Success) continue;
+            var am = FunctionAlias.Match(fm.Groups[1].Value.Trim());
+            if (!am.Success) { Err(no, 1, "function gives a word its meaning: function soverom = Bedroom (one word = a function, or stair, terrace…)."); continue; }
+            var (word, means) = (am.Groups[1].Value, am.Groups[2].Value);
+            if (words.TryGetValue(word, out var was) && !was.Equals(means, StringComparison.OrdinalIgnoreCase)) { Err(no, 1, $"„{word}” is given two meanings: {was} and {means}."); continue; }
+            if (words.ContainsKey(means) || word.Equals(means, StringComparison.OrdinalIgnoreCase)) { Err(no, 1, $"function {word} = {means}: a word means a function Lapin knows, not another word of the layout."); continue; }
+            words[word] = means;
+        }
+
         foreach (var (line, no) in Statements(text ?? "", diags))
         {
             Match m;
+            if (FunctionLine.IsMatch(line)) continue;
             if ((m = TitleLine.Match(line)).Success) { title = Unquote(m.Groups[1].Value.Trim()); continue; }
             if ((m = FrameLine.Match(line)).Success)
             {
@@ -137,7 +155,7 @@ public static class LayoutText
                     continue;
                 }
                 if (brief.Any(b => b.Storey == name)) { Err(no, 1, $"The brief for {name} is given twice: one brief line per storey."); continue; }
-                if (ParseBrief(name, m.Groups[2].Value, no, diags) is { } b) brief.Add(b);
+                if (ParseBrief(name, m.Groups[2].Value, no, diags, words) is { } b) brief.Add(b);
                 continue;
             }
             if ((m = AxisLine.Match(line)).Success)
@@ -176,7 +194,7 @@ public static class LayoutText
             {
                 var id = m.Groups[1].Value;
                 if (programme.Any(p => p.Id == id)) { Err(no, 1, $"The space „{id}” is in the programme twice."); continue; }
-                if (ParseEntry(id, m.Groups[2].Value, no, diags) is { } entry) programme.Add(entry);
+                if (ParseEntry(id, m.Groups[2].Value, no, diags, words) is { } entry) programme.Add(entry);
                 continue;
             }
             if ((m = TreeLine.Match(line)).Success)
@@ -212,7 +230,7 @@ public static class LayoutText
             foreach (var (id, line) in Named(s.Tree, s.Ops))
                 if (known.Add(id))
                 {
-                    var guess = Guess(id, line);
+                    var guess = Guess(id, line, words);
                     programme.Add(guess);
                     diags.Add(new(line, 1, $"„{id}” is not in the programme: taken as {(guess.Kind == SpaceKinds.Room ? $"a room{(guess.Function is { Length: > 0 } f ? $" ({f})" : "")}" : guess.Kind == SpaceKinds.Stair ? "the stair" : $"an outdoor space ({guess.Function})")}.", false));
                 }
@@ -222,10 +240,10 @@ public static class LayoutText
         {
             foreach (var s in storeys.Where(s => s.Tree != null || s.Ops.Any(o => o is BlockOp or ClearOp or ShapeOp)))
                 Err(s.Line, 1, $"With shell: {shell}, the shell's knives cut the storeys: give its cells to spaces with assign {s.Name} space: cells, not a tree or blocks.");
-            foreach (var a in assigns) if (known.Add(a.Space)) programme.Add(Guess(a.Space, a.Line));
+            foreach (var a in assigns) if (known.Add(a.Space)) programme.Add(Guess(a.Space, a.Line, words));
         }
         return new Layout(title, axesX, axesY, module, programme,
-            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof, Shell = shell, Assigns = assigns, Frame = frame };
+            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof, Shell = shell, Assigns = assigns, Frame = frame, Words = words };
     }
 
     /// <summary>
@@ -258,7 +276,7 @@ public static class LayoutText
     /// A storey's brief after <c>brief P:</c>: items split at commas, each <c>[count] word [area]</c> (<c>2 bedroom 13</c>,
     /// <c>bedroom x2</c>, <c>living 28</c>, <c>stair</c>); the word read as an id is (<see cref="Guess"/>), plurals too.
     /// </summary>
-    public static LayoutBrief? ParseBrief(string storey, string text, int line, List<LayoutDiagnostic> diags)
+    public static LayoutBrief? ParseBrief(string storey, string text, int line, List<LayoutDiagnostic> diags, IReadOnlyDictionary<string, string>? words = null)
     {
         var items = new List<BriefItem>();
         foreach (var raw in SplitTop(text, ','))
@@ -271,7 +289,7 @@ public static class LayoutText
             if (count < 1) { Fail(diags, line, 1, $"„{t}”: a count is 1 or more."); return null; }
             double? area = m.Groups[4].Success ? double.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture) : null;
             if (area is <= 0) { Fail(diags, line, 1, $"„{t}”: a target area is more than 0 m²."); return null; }
-            var (kind, function) = BriefWord(m.Groups[2].Value);
+            var (kind, function) = BriefWord(m.Groups[2].Value, words);
             if (kind == SpaceKinds.Room && function == null)
             {
                 function = char.ToUpperInvariant(m.Groups[2].Value[0]) + m.Groups[2].Value[1..].ToLowerInvariant();
@@ -284,8 +302,9 @@ public static class LayoutText
     }
 
     /// <summary>A brief's word as a kind and function: as an id is read, singular or plural; <c>outdoor</c> any outdoor space, <c>circulation</c> a hall.</summary>
-    public static (string Kind, string? Function) BriefWord(string word)
+    public static (string Kind, string? Function) BriefWord(string word, IReadOnlyDictionary<string, string>? words = null)
     {
+        if (Means(word, words) is { } means) return Known(means);
         var w = word.ToLowerInvariant();
         if (w is "outdoor" or "outdoors") return (SpaceKinds.Outdoor, null);
         if (w is "circulation") return (SpaceKinds.Room, "Circulation");
@@ -296,6 +315,28 @@ public static class LayoutText
             if (IndicativeFunctions.FirstOrDefault(f => f.Equals(form, StringComparison.OrdinalIgnoreCase)) is { } f) return (SpaceKinds.Room, f);
         }
         return (SpaceKinds.Room, null);
+    }
+
+    /// <summary>What a word of the layout's own means (<c>function soverom = Bedroom</c>), or null.</summary>
+    static string? Means(string word, IReadOnlyDictionary<string, string>? words) => words != null && words.TryGetValue(word, out var m) ? m : null;
+
+    /// <summary>A word a <c>function</c> line gives as it is written on a programme line: a kind or outdoor kind in lower case, a usual function as Lapin writes it, any other as given.</summary>
+    static string Canonical(string means)
+    {
+        var l = means.ToLowerInvariant();
+        if (SpaceKinds.All.Contains(l) || SpaceKinds.OutdoorKinds.Contains(l)) return l;
+        return IndicativeFunctions.FirstOrDefault(f => f.Equals(means, StringComparison.OrdinalIgnoreCase)) ?? means;
+    }
+
+    /// <summary>The kind and function a <c>function</c> line's meaning stands for: the usual words (stair, terrace, bedroom, hall…), else a room of that function.</summary>
+    static (string Kind, string? Function) Known(string means)
+    {
+        var l = means.ToLowerInvariant();
+        if (l is "outdoor" or "outdoors") return (SpaceKinds.Outdoor, null);
+        if (SpaceKinds.OutdoorKinds.Contains(l)) return (SpaceKinds.Outdoor, l);
+        var g = Guess(l, 0);
+        if (g.Kind != SpaceKinds.Room || g.Function != null) return (g.Kind, g.Kind == SpaceKinds.Stair ? null : g.Function);
+        return (SpaceKinds.Room, Canonical(means));
     }
 
     static readonly string[] IndicativeFunctions = ["Living", "Kitchen", "Dining", "Bedroom", "Bath", "WC", "Circulation", "Storage", "Office", "Technical", "Garage"];
@@ -446,14 +487,14 @@ public static class LayoutText
         return o;
     }
 
-    static LayoutSpace? ParseEntry(string id, string rest, int line, List<LayoutDiagnostic> diags)
+    static LayoutSpace? ParseEntry(string id, string rest, int line, List<LayoutDiagnostic> diags, IReadOnlyDictionary<string, string>? aliases = null)
     {
         var words = new List<string>();
         string? name = null;
         foreach (Match w in Regex.Matches(rest, @"""([^""]*)""|(\S+)"))
         {
             if (w.Groups[1].Success) { name = w.Groups[1].Value.Trim(); continue; }
-            words.Add(w.Groups[2].Value);
+            words.Add(Means(w.Groups[2].Value, aliases) is { } means ? Canonical(means) : w.Groups[2].Value);
         }
         var kind = SpaceKinds.Room;
         if (words.Count > 0 && SpaceKinds.All.Contains(words[0].ToLowerInvariant())) { kind = words[0].ToLowerInvariant(); words.RemoveAt(0); }
@@ -497,9 +538,15 @@ public static class LayoutText
     }
 
     /// <summary>A space named only by its id: its kind and function from the usual words (living, bed2, wc, hall, terrace).</summary>
-    public static LayoutSpace Guess(string id, int line)
+    public static LayoutSpace Guess(string id, int line, IReadOnlyDictionary<string, string>? words = null)
     {
-        var w = Regex.Replace(id.ToLowerInvariant(), @"[\d_-]+$", "");
+        var stem = Regex.Replace(id, @"[\d_-]+$", "");
+        if (Means(stem, words) is { } means)
+        {
+            var (kind, function) = Known(means);
+            return new LayoutSpace(id, kind, function, null, null, line, Declared: false);
+        }
+        var w = stem.ToLowerInvariant();
         (string Kind, string? Function) g = w switch
         {
             "living" or "lounge" or "livingroom" => (SpaceKinds.Room, "Living"),
@@ -732,12 +779,18 @@ public static class LayoutText
     // ─── Writing ─────────────────────────────────────────────────────────
 
     /// <summary>The layout as text, written the one way (spaces, order and numbers as <see cref="Parse"/> reads them back to the same layout).</summary>
+    static void WriteWords(StringBuilder sb, Layout l)
+    {
+        foreach (var (word, means) in l.Words) sb.Append("function ").Append(word).Append(" = ").Append(means).Append('\n');
+    }
+
     public static string Write(Layout l)
     {
         var sb = new StringBuilder();
         if (l.Title != null) sb.Append("title: ").Append(l.Title).Append('\n');
         if (l.Frame != null) sb.Append("frame: ").Append(FrameText(l.Frame)).Append('\n');
         if (l.Shell != null) sb.Append("shell: ").Append(l.Shell).Append('\n');
+        WriteWords(sb, l);
         if (l.AxesX.Count > 0) sb.Append("x: ").Append(string.Join(", ", l.AxesX.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.AxesY.Count > 0) sb.Append("y: ").Append(string.Join(", ", l.AxesY.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.Module != DefaultModule) sb.Append("module: ").Append(Mm.Text(l.Module)).Append('\n');
@@ -811,6 +864,7 @@ public static class LayoutText
         var sb = new StringBuilder();
         if (l.Title != null) sb.Append("title: ").Append(l.Title).Append('\n');
         if (l.Frame != null) sb.Append("frame: ").Append(FrameText(l.Frame)).Append('\n');
+        WriteWords(sb, l);
         if (l.AxesX.Count > 0) sb.Append("x: ").Append(string.Join(", ", l.AxesX.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.AxesY.Count > 0) sb.Append("y: ").Append(string.Join(", ", l.AxesY.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.Module != DefaultModule) sb.Append("module: ").Append(Mm.Text(l.Module)).Append('\n');

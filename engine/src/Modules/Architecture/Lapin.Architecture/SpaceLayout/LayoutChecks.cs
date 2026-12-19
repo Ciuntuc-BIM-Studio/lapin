@@ -70,7 +70,7 @@ public static class LayoutChecks
     {
         if (name == LayoutText.Outside) return [-1];
         for (var k = 0; k < l.Programme.Count; k++) if (l.Programme[k].Id == name) return [k];
-        var function = LayoutText.Guess(name, 0) is { Kind: SpaceKinds.Room, Function: { } f } ? f : name;
+        var function = LayoutText.Guess(name, 0, l.Words) is { Kind: SpaceKinds.Room, Function: { } f } ? f : name;
         var o = new List<int>();
         for (var k = 0; k < l.Programme.Count; k++)
         {
@@ -480,7 +480,7 @@ public static class LayoutChecks
                     {
                         // A space on the storey named for the item but given another function (shower = room WC): said, with the line that mends it.
                         var named = found.Count < i.Count && i.Kind == SpaceKinds.Room
-                            ? s.Spaces.Where(sp => !Matches(i, sp.Space) && sp.Space.Kind == SpaceKinds.Room && LayoutText.Guess(sp.Space.Id, 0).Function is { } g
+                            ? s.Spaces.Where(sp => !Matches(i, sp.Space) && sp.Space.Kind == SpaceKinds.Room && LayoutText.Guess(sp.Space.Id, 0, plan.Layout.Words).Function is { } g
                                 && string.Equals(g, i.Function, StringComparison.OrdinalIgnoreCase)).ToList()
                             : [];
                         var mend = named.Count > 0 ? $"; {string.Join(", ", named.Select(sp => $"{sp.Space.Id} is a {sp.Space.Function ?? "room with no function"} (write {sp.Space.Id} = room {i.Function})"))}" : "";

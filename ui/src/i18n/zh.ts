@@ -13047,6 +13047,7 @@ export const ZH: Record<string, string> = {
   "areas between the lines (net comes with the walls' thicknesses)": "线间面积（净面积随墙厚得出）",
   "Terraces proposed below:": "下方建议的露台：",
   "Cantilevers over the storey below:": "悬挑于下一层之上：",
+  "Polygon blocks (poly) on this storey: change them in the text; the drawing's gestures and Adjust leave them.": "此楼层有多边形块（poly）：请在文本中修改；图纸手势和 Adjust 不会改动它们。",
   "The layout has errors: fix its text first.": "布局有错误：请先修正其文本。",
   "There is no such storey.": "没有这个楼层。",
   "Draw the cut across a room.": "请在房间上画出分割线。",
