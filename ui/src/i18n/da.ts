@@ -13463,6 +13463,16 @@ export const DA: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "En understøtning, der ville trække, løfter fra knuden, fri der: hver kombination løses igen uden den",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En forudindstilling skriver de seks fjedre: Fast sletter overskrivningerne, Leddet frigør drejningerne, Rulle Z holder kun UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Under taget",
+  "Beam under a roof": "Bjælke under et tag",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Den linje i bjælkens tværsnit, som dens højder og klik angiver: toppen, midten eller bunden (en bjælke tegnet efter sin underside i et snit).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Hver bjælke, der placeres, lægges under taget over den: begge dens toppe på tagets underside ved enderne, minus forskydningen. Én gang, når den placeres: den følger ikke taget bagefter.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Bjælkens start: træk op eller ned, dens højde (bjælken skråner)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Bjælkens ende: træk op eller ned, dens højde (bjælken skråner)",
+  "Line drawn (section, elevation)": "Tegnet linje (snit, facade)",
+  "Steepest piece made a beam (°)": "Stejleste stykke, der bliver en bjælke (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "En bjælke på hvert lige stykke eller hver bue; i et snit eller en facade skrånende mellem stykkets to ender.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

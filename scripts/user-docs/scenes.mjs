@@ -9840,6 +9840,62 @@ export const scenes = [
     },
   },
   {
+    // Slanted members S2 (decision 3783): a portal's two raking beams drawn on a section with the Beam tool's command (its two clicks
+    // there are the ends in the model), the bar's Reference line and Under the roof, a selected beam's end height grips in the section.
+    id: 'structure-beam-in-section',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      await t.ui({ keyPlan: false });
+      const s = await t.storey();
+      for (const x of [0, 8]) await t.cmd('structure.addColumn', { storeyId: s, x, y: 0 });
+      const section = await t.cmd('view.create', { kind: 'section', start: [-1, -2], end: [9, -2], name: 'Section A' });
+      // The section's x runs from its start (x = −1 in the model), its y is the height: the ridge at x = 4, 1.5 m over the columns' tops.
+      const left = (await t.cmd('structure.addBeam', { viewId: section.id, storeyId: s, a: [1, 3], b: [5, 4.5] })).id;
+      await t.cmd('structure.addBeam', { viewId: section.id, storeyId: s, a: [5, 4.5], b: [9, 3] });
+      const beams = (await t.nodes()).filter((n) => n.type === 'IfcBeam');
+      t.expect(beams.length === 2, 'two beams drawn on the section');
+      const l = beams.find((b) => b.id === left);
+      t.expect(Math.abs((l?.props.start?.[0] ?? 9) - 0) < 1e-6 && Math.abs((l?.props.end?.[0] ?? 0) - 4) < 1e-6, `the left beam runs from x 0 to 4 (${l?.props.start} → ${l?.props.end})`);
+      t.expect(Math.abs((l?.props.topOffsetEnd ?? 0) - 1.5) < 1e-6, `its end 1.5 m over its start (${l?.props.topOffsetEnd})`);
+      await t.ui({ view: 'drawing', drawingViewId: section.id, selection: null, selected: [] });
+      await t.wait(2000);
+      await t.fit();
+      // The left beam selected: its end height grips in the section.
+      await select(t, left);
+      await t.wait(1200);
+      await t.shot('structure-beam-in-section', { of: '[data-testid=drawing]', pad: 0 });
+      // The Beam tool's bar: Reference line and Under the roof.
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('structure.beam');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-testid=beam-insertion]').count() === 1, 'the Beam tool offers a Reference line');
+      t.expect(await t.page.locator('[data-testid=beam-under-roof]').count() === 1, 'the Beam tool offers Under the roof');
+      await t.shot('structure-beam-tool-place', { of: '[data-testid=command-line]', pad: 0 });
+      await t.page.keyboard.press('Escape');
+      await t.ui({ keyPlan: true });
+    },
+  },
+  {
+    // Slanted members S2: beams placed under a roof (addBeam's Under the roof, structure.beamToPlanes), one resting level on its bearing.
+    id: 'structure-beam-under-roof',
+    touches: ['structure', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      await t.cmd('architecture.addRoof', { storeyId: s, points: [[0, 0], [10, 0], [10, 6], [0, 6]] });
+      // Three raking beams from the eave up towards the ridge, under the roof's underside; the middle one's foot cut level.
+      for (const x of [3, 5, 7]) await t.cmd('structure.addBeam', { storeyId: s, x1: x, y1: 0.6, x2: x, y2: 2.6, under: 'roof', ...(x === 5 ? { startCut: 'level' } : {}) });
+      const beams = (await t.nodes()).filter((n) => n.type === 'IfcBeam');
+      t.expect(beams.length === 3 && beams.every((b) => typeof b.props.topOffsetEnd === 'number' && b.props.topOffsetEnd > b.props.topOffset), 'three beams rising under the roof');
+      t.expect(beams.some((b) => b.props.startCut === 'level'), 'one with a level start');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -1.9, pitch: 0.35, distance: 9, target: { x: 5, y: 1.8, z: 3.6 } }, false));
+      await t.wait(1500);
+      await t.shot('structure-beam-under-roof', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     id: 'structure',
     async run(t) {
       await t.fresh();

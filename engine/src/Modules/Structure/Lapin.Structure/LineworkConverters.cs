@@ -53,9 +53,40 @@ public static class LineworkConverters
         return [new(command, args, $"{what} at ({Math.Round(at.X, 3)}, {Math.Round(at.Y, 3)}) on {storey.Name}")];
     }
 
-    public static readonly LineworkConverter Beams = new("beams", "Beams", "structure", "any", Plan,
-        [new("typeId", "Beam type", "type", TypeClass: IfcClass.BeamType), new("topOffset", "Top below the level above", "length", JsonValue.Create(0.0))],
-        (q, v, s, o) => Along(q, v, s, o, "structure.addBeam", "A beam"), "A beam on each straight piece or arc.");
+    /// <summary>
+    /// A section's, an elevation's or a reference plane's linework as beams (decision 3783, S2): each straight piece a beam whose
+    /// reference line runs between its two ends in the model (sloped when they differ in height), on the storey holding its lower
+    /// end; a piece standing upright (steeper than the option allows) is left as drawn, said why.
+    /// </summary>
+    static IReadOnlyList<TableStep> AlongInView(IQueryContext q, Entity view, LineworkShape s, JsonObject o)
+    {
+        if (s.Kind == "circle" || s.Curved) throw new CommandException("A beam drawn in a section or an elevation is straight: the curve is not converted (draw it in plan).");
+        var steps = new List<TableStep>();
+        var steepest = LineworkConversion.Num(o, "steepest") ?? 60;
+        foreach (var (a, b) in s.Pieces())
+        {
+            if ((b - a).Length < 1e-3) continue;
+            var plane = Views.PlaneNow(q, view, (a.X + b.X) / 2) ?? throw new CommandException("The view lies on no plane.");
+            var (p, r) = (plane.World(a), plane.World(b));
+            var run = (r.Xy - p.Xy).Length;
+            if (run < 1e-3 || Math.Atan2(Math.Abs(r.Z - p.Z), run) * 180 / Math.PI > steepest + 1e-9)
+                throw new CommandException($"A piece steeper than {steepest}° is not a beam (a leaning column, a later stage): it is left as drawn.");
+            var storey = BeamPlacing.StoreyFor(q.Model, p.Z, r.Z, null);
+            var args = new JsonObject { ["storeyId"] = storey.Id, ["x1"] = p.X, ["y1"] = p.Y, ["x2"] = r.X, ["y2"] = r.Y, ["z1"] = Math.Round(p.Z, 9), ["z2"] = Math.Round(r.Z, 9) };
+            if ((string?)o["typeId"] is { Length: > 0 } t) args["typeId"] = t;
+            if ((string?)o["insertion"] is { Length: > 0 } ins && ins != "top") args["insertion"] = ins;
+            steps.Add(new("structure.addBeam", args, $"A beam {Math.Round(run, 3)} m in plan, {Math.Round(p.Z, 3)} → {Math.Round(r.Z, 3)} m, on {storey.Name}"));
+        }
+        if (steps.Count == 0) throw new CommandException("It has no length.");
+        return steps;
+    }
+
+    public static readonly LineworkConverter Beams = new("beams", "Beams", "structure", "any", ["plan", "section", "elevation", "plane"],
+        [new("typeId", "Beam type", "type", TypeClass: IfcClass.BeamType), new("topOffset", "Top below the level above", "length", JsonValue.Create(0.0)),
+         new("insertion", "Line drawn (section, elevation)", "choice", JsonValue.Create("top"), Lapin.Structure.Beams.Insertions, ChoiceLabels: ["Top", "Centre", "Bottom"]),
+         new("steepest", "Steepest piece made a beam (°)", "number", JsonValue.Create(60.0))],
+        (q, v, s, o) => v.Str("kind") is "section" or "elevation" or "plane" ? AlongInView(q, v, s, o) : Along(q, v, s, o, "structure.addBeam", "A beam"),
+        "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.");
 
     public static readonly LineworkConverter Strips = new("stripFootings", "Strip foundations", "structure", "any", Plan,
         [new("typeId", "Strip foundation type", "type", TypeClass: IfcClass.FootingType)],

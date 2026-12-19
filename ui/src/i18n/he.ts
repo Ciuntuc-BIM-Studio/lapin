@@ -19745,6 +19745,16 @@ export const HE: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "תמיכה שהייתה נמשכת מתרוממת מהצומת, חופשית שם: כל קומבינציה נפתרת מחדש בלעדיה",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "הגדרה מראש כותבת את ששת הקפצים: קבוע מנקה את ההחלפות, מפרק משחרר את הסיבובים, גלגלת Z נעילה רק UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "מתחת לגג",
+  "Beam under a roof": "קורה מתחת לגג",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "הקו בחתך הקורה שגבהיה ולחיצותיה נותנים: החלק העליון, המרכז או התחתון (קורה המשורטטת לפי תחתיתה בחתך).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "כל קורה שממוקמת עוברת מתחת לגג שמעליה: שני החלקים העליונים שלה על תחתית הגג בקצותיה, פחות ההיסט. פעם אחת, בעת המיקום: אחר כך היא אינה עוקבת אחרי הגג.",
+  "Beam start: drag up or down, its height (the beam slopes)": "תחילת הקורה: גררו למעלה או למטה, גובהה (הקורה נוטה)",
+  "Beam end: drag up or down, its height (the beam slopes)": "סוף הקורה: גררו למעלה או למטה, גובהה (הקורה נוטה)",
+  "Line drawn (section, elevation)": "קו משורטט (חתך, חזית)",
+  "Steepest piece made a beam (°)": "הקטע התלול ביותר שהופך לקורה (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "קורה על כל קטע ישר או קשת; בחתך או בחזית, משופעת בין שני קצות הקטע.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

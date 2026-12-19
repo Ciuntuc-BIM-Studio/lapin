@@ -29,13 +29,29 @@ A beam may slope: give its end a top of its own. Raking concrete beams under a r
 - **Columns**: a sloped beam stops at the face of a column it meets at its own height there, as a level beam does.
 - **Quantities** take the **true length** along the slope: a beam 6 m long in plan rising 1.5 m is 6.185 m long, and its volume is its section times that length.
 - **IFC**: the beam is an IfcBeam whose axis runs in space (a 3D line through its two ends) and whose body is its profile swept along the slope and cut plumb at its ends; its end top travels in its `Lapin_Intent` set, so Lapin reads it back as the same sloped beam.
-- Not yet: a **curved** beam cannot slope (it stays level at its start's height, and Properties says why), and a steel beam's end cuts, taper and holes are not built on a sloped beam. Placing beams in sections and elevations, under a roof, and leaning columns come next.
+- Not yet: a **curved** beam cannot slope (it stays level at its start's height, and Properties says why), and a steel beam's taper is not built on a sloped beam (its steel ends and holes are). Leaning columns, and a beam that follows its roof when the roof changes, come next.
 
 ![Two raking beams meeting at a ridge between two columns](shots/structure-sloped-beam-3d.webp)
 
 ![A sloped beam's Slope in Properties](shots/structure-sloped-beam-properties.webp)
 
 ![The Beam tool's End top and Slope](shots/structure-sloped-beam-tool.webp)
+
+### Beams in sections, elevations and 3D
+
+- **On a section, an elevation or a reference plane** the **Beam** tool draws where you click: its two clicks are the beam's ends in the model, at their heights, so a portal's beam or an attic's raking beam is drawn as it is seen. The beam goes on the level holding its lower end (a top on a level belongs to the level under it). **Reference line** in the tool's bar says which line of the beam your clicks give: its **Top**, its **Centre** or its **Bottom** (draw it along its soffit, say, under a sloped ceiling). Snap to what the view shows: a column's top, another beam's end, a roof's underside.
+- **In the 3D view** an end you snap to something off the level (a column's top corner, a beam's end, a roof's corner) takes that height; an end clicked on the level takes the bar's **Top offset** or **End top**, as in a plan.
+- **Under the roof**: tick it in the tool's bar and each beam you place goes under the roof over it: both its tops on the roof's underside at its ends (the lowest across its width, so no edge pokes through), less the offset typed beside it. For beams already drawn, the engine's `structure.beamToPlanes` does the same for a selection, under the roof over them or under a roof, slab or beam you name, in one undo step. It is done once: if the roof changes later, the beam stays where it is.
+- **Drag the ends' heights**: select a straight beam and drag the grip at either end up or down, in 3D or in a section or an elevation that sees it along; each drag is one undo step.
+- **End cuts**: in **Properties**, **Start cut** and **End cut** say how a sloped beam's free end is cut: **plumb** (blank, the usual: a vertical face), **square** to the beam, or **level** (a horizontal face, the beam lying on a bearing at that height, or under a level slab at its top). The cut passes through the end's point on the reference line. A joined end keeps the join's cut, and an end stopping at a column's face stops there; a level end on a slope so shallow it would run more than half the beam past its point is cut plumb, and Properties says why. Quantities follow: the length is the beam's centre line between its two end faces, so the volume is still its section times its length.
+- **Convert to…** on a section or an elevation (draw the lines with **Draft**, select them, **Convert to… → Beams**): each straight piece becomes a beam between its two ends, sloped when they differ in height; **Line drawn** says which line of the beam the lines are, and a piece steeper than **Steepest piece made a beam** (60° by default) is left as drawn.
+- **Steel beams**: a sloped beam of a steel profile takes its steel ends (cut, extension, cope) and holes along its slope.
+
+![A portal's two raking beams drawn on a section, one selected with its end height grips](shots/structure-beam-in-section.webp)
+
+![The Beam tool's Reference line and Under the roof](shots/structure-beam-tool-place.webp)
+
+![Beams placed under a roof in 3D, one with a level end](shots/structure-beam-under-roof.webp)
 
 ## Trusses and frames from lines
 

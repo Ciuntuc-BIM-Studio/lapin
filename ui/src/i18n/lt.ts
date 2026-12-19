@@ -19613,6 +19613,16 @@ export const LT: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Atrama, kuri temptų, pakyla nuo mazgo, ten laisva: kiekvienas derinys sprendžiamas iš naujo be jos",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Numatytasis įrašo šešias spyruokles: Įtvirtinta išvalo pakeitimus, Šarnyrinė atleidžia posūkius, Ritinėlis Z laiko tik UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Po stogu",
+  "Beam under a roof": "Sija po stogu",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Sijos skerspjūvio linija, kurią nurodo jos aukščiai ir spragtelėjimai: viršus, centras ar apačia (sija, pjūvyje nubraižyta pagal jos apatinį paviršių).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Kiekviena padėta sija dedama po virš jos esančiu stogu: abu jos viršai galuose ties stogo apatiniu paviršiumi, atėmus poslinkį. Vieną kartą, dedant: vėliau ji stogo neseka.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Sijos pradžia: tempkite aukštyn ar žemyn, jos aukštis (sija pasvyra)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Sijos pabaiga: tempkite aukštyn ar žemyn, jos aukštis (sija pasvyra)",
+  "Line drawn (section, elevation)": "Nubrėžta linija (pjūvis, fasadas)",
+  "Steepest piece made a beam (°)": "Statiausia atkarpa, paverčiama sija (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Sija kiekvienoje tiesioje atkarpoje ar lanke; pjūvyje ar fasade – pasvirusi tarp dviejų atkarpos galų.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

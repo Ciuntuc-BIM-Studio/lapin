@@ -19623,6 +19623,16 @@ export const UK: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Опора, яка б розтягувалася, відривається від вузла й вільна там: кожне сполучення розв'язується знову без неї",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Передустановка записує шість пружин: Жорстка очищає заміни, Шарнірна звільняє повороти, Котик Z утримує лише UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Під дахом",
+  "Beam under a roof": "Балка під дахом",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Лінія перерізу балки, яку задають її висоти й клацання: верх, центр або низ (балка, накреслена в розрізі за нижньою гранню).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Кожна розміщена балка стає під дах над нею: обидва її верхи на кінцях — на нижню поверхню даху, мінус зміщення. Один раз, під час розміщення: потім вона за дахом не стежить.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Початок балки: тягніть угору чи вниз, його висота (балка нахиляється)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Кінець балки: тягніть угору чи вниз, його висота (балка нахиляється)",
+  "Line drawn (section, elevation)": "Накреслена лінія (розріз, фасад)",
+  "Steepest piece made a beam (°)": "Найкрутіша ділянка, що стає балкою (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Балка на кожній прямій ділянці чи дузі; у розрізі чи на фасаді — похила між двома кінцями ділянки.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

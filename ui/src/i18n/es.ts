@@ -13468,6 +13468,16 @@ export const ES: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Un apoyo que tiraría se levanta del nodo, libre allí: cada combinación se resuelve de nuevo sin él",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Un preajuste escribe los seis muelles: Empotrado borra las sustituciones, Articulado libera los giros, Rodillo Z deja fijada solo UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Bajo la cubierta",
+  "Beam under a roof": "Viga bajo una cubierta",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "La línea de la sección de la viga que dan sus alturas y clics: su cara superior, su centro o su cara inferior (una viga dibujada por su intradós en una sección).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Cada viga colocada va bajo la cubierta que tiene encima: sus dos caras superiores en la cara inferior de la cubierta en sus extremos, menos el desfase. Una vez, al colocarla: después no sigue a la cubierta.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Inicio de la viga: arrastre arriba o abajo, su altura (la viga se inclina)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Final de la viga: arrastre arriba o abajo, su altura (la viga se inclina)",
+  "Line drawn (section, elevation)": "Línea dibujada (sección, alzado)",
+  "Steepest piece made a beam (°)": "Tramo más inclinado que se convierte en viga (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Una viga en cada tramo recto o arco; en una sección o un alzado, inclinada entre los dos extremos del tramo.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

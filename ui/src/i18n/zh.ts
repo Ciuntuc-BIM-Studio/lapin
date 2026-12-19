@@ -13461,6 +13461,16 @@ export const ZH: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "会受拉的支座将从节点抬起并在此自由：每个组合都会在不含它的情况下重新求解",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "预设会写入六个弹簧：固定清除替代，铰接释放转动，滚动 Z 仅约束 UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "屋顶下",
+  "Beam under a roof": "屋顶下的梁",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "梁截面上由其高度和点击给出的线：顶面、中心或底面（在剖面中按梁底绘制的梁）。",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "每根放置的梁都放到其上方屋顶之下：两端的顶面都贴到屋顶底面，再减去偏移。仅在放置时一次：之后不随屋顶变化。",
+  "Beam start: drag up or down, its height (the beam slopes)": "梁起点：上下拖动以改变其高度（梁会倾斜）",
+  "Beam end: drag up or down, its height (the beam slopes)": "梁终点：上下拖动以改变其高度（梁会倾斜）",
+  "Line drawn (section, elevation)": "绘制的线（剖面、立面）",
+  "Steepest piece made a beam (°)": "转为梁的最陡段（°）",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "每段直线或圆弧上放一根梁；在剖面或立面中，在该段两端之间倾斜。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

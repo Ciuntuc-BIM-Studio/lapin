@@ -13522,6 +13522,16 @@ export const LO: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "ທີ່ຮັບທີ່ຈະດຶງຈະຍົກຂຶ້ນຈາກຈຸດຕໍ່, ອິດຢູ່ນັ້ນ: ແຕ່ລະການປະສົມຖືກແກ້ໃໝ່ໂດຍບໍ່ມີມັນ",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ຄ່າກຳນົດຂຽນສະປຣິງຫົກອັນ: ຍຶດແນ່ນລຶບການທົດແທນ, ບານພັບປົດການໝູນ, ລູກກິ້ງ Z ຍຶດພຽງ UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "ຢູ່ລຸ່ມຫຼັງຄາ",
+  "Beam under a roof": "ຄານຢູ່ລຸ່ມຫຼັງຄາ",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "ເສັ້ນຂອງໜ້າຕັດຄານທີ່ຄວາມສູງ ແລະ ການຄລິກຂອງມັນບອກ: ດ້ານເທິງ, ກາງ ຫຼື ດ້ານລຸ່ມ (ຄານທີ່ແຕ້ມຕາມໜ້າລຸ່ມໃນຮູບຕັດ).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "ຄານແຕ່ລະອັນທີ່ວາງຈະໄປຢູ່ລຸ່ມຫຼັງຄາທີ່ຢູ່ເທິງມັນ: ດ້ານເທິງທັງສອງຢູ່ໜ້າລຸ່ມຂອງຫຼັງຄາທີ່ປາຍ, ລົບໄລຍະຫ່າງ. ເທື່ອດຽວ, ຕອນວາງ: ຫຼັງຈາກນັ້ນມັນບໍ່ຕາມຫຼັງຄາ.",
+  "Beam start: drag up or down, its height (the beam slopes)": "ຕົ້ນຄານ: ລາກຂຶ້ນ ຫຼື ລົງ, ຄວາມສູງຂອງມັນ (ຄານອຽງ)",
+  "Beam end: drag up or down, its height (the beam slopes)": "ທ້າຍຄານ: ລາກຂຶ້ນ ຫຼື ລົງ, ຄວາມສູງຂອງມັນ (ຄານອຽງ)",
+  "Line drawn (section, elevation)": "ເສັ້ນທີ່ແຕ້ມ (ຮູບຕັດ, ຮູບດ້ານ)",
+  "Steepest piece made a beam (°)": "ສ່ວນທີ່ຊັນທີ່ສຸດທີ່ກາຍເປັນຄານ (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "ຄານໜຶ່ງອັນໃນແຕ່ລະສ່ວນຊື່ ຫຼື ເສັ້ນໂຄ້ງ; ໃນຮູບຕັດ ຫຼື ຮູບດ້ານ, ອຽງລະຫວ່າງສອງປາຍຂອງສ່ວນນັ້ນ.",
 };
 
 /** Phrases with a number or a name in them. */

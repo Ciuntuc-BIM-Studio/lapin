@@ -13590,6 +13590,16 @@ export const PT_PT: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "Um apoio que puxaria levanta do nó, livre ali: cada combinação é resolvida de novo sem ele",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Uma predefinição escreve as seis molas: Encastrado limpa as substituições, Articulado liberta as rotações, Rolo Z mantém só UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Sob a cobertura",
+  "Beam under a roof": "Viga sob uma cobertura",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "A linha da secção da viga dada pelas suas alturas e cliques: o topo, o centro ou a base (uma viga desenhada pela face inferior num corte).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Cada viga colocada fica sob a cobertura por cima dela: os dois topos na face inferior da cobertura nas extremidades, menos o desvio. Uma vez, ao colocar: depois não acompanha a cobertura.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Início da viga: arraste para cima ou para baixo, a sua altura (a viga fica inclinada)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Fim da viga: arraste para cima ou para baixo, a sua altura (a viga fica inclinada)",
+  "Line drawn (section, elevation)": "Linha desenhada (corte, alçado)",
+  "Steepest piece made a beam (°)": "Troço mais inclinado convertido em viga (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Uma viga em cada troço reto ou arco; num corte ou num alçado, inclinada entre as duas extremidades do troço.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

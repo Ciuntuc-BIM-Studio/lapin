@@ -19645,6 +19645,16 @@ export const TH: Record<string, string> = {
   "A support that would pull lifts off the node, free there: each combination is solved again without it": "ที่รองรับที่จะดึงจะยกออกจากโหนด อิสระตรงนั้น: แต่ละชุดค่าผสมถูกแก้ใหม่โดยไม่มีมัน",
   "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ค่าที่ตั้งไว้เขียนสปริงทั้งหก: ยึดแน่นล้างการแทนที่ บานพับปล่อยการหมุน ลูกกลิ้ง Z ยึดเพียง UZ",
 
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "ใต้หลังคา",
+  "Beam under a roof": "คานใต้หลังคา",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "เส้นของหน้าตัดคานที่ความสูงและการคลิกกำหนด: ด้านบน กึ่งกลาง หรือด้านล่าง (คานที่วาดตามท้องคานในรูปตัด).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "คานแต่ละตัวที่วางจะอยู่ใต้หลังคาที่อยู่เหนือมัน: ด้านบนทั้งสองปลายชิดใต้หลังคา หักด้วยระยะเยื้อง ครั้งเดียวขณะวาง: หลังจากนั้นจะไม่ตามหลังคา.",
+  "Beam start: drag up or down, its height (the beam slopes)": "จุดเริ่มคาน: ลากขึ้นหรือลงเพื่อปรับความสูง (คานจะลาดเอียง)",
+  "Beam end: drag up or down, its height (the beam slopes)": "จุดปลายคาน: ลากขึ้นหรือลงเพื่อปรับความสูง (คานจะลาดเอียง)",
+  "Line drawn (section, elevation)": "เส้นที่วาด (รูปตัด, รูปด้าน)",
+  "Steepest piece made a beam (°)": "ช่วงที่ชันที่สุดที่จะเป็นคาน (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "คานหนึ่งตัวบนแต่ละช่วงตรงหรือส่วนโค้ง ในรูปตัดหรือรูปด้าน จะลาดเอียงระหว่างปลายทั้งสองของช่วง.",
 };
 
 /** Phrases with a number or a name in them. */
