@@ -19425,6 +19425,16 @@ export const LT: Record<string, string> = {
   "Only what the bodies share is left.": "Lieka tik tai, kas kūnams bendra.",
   "Click on a face of an element, near the edge.": "Spustelėkite elemento paviršių prie briaunos.",
   "There is no edge there.": "Ten nėra briaunos.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Paslaugos",
+  "Hide Lapin": "Slėpti „Lapin“",
+  "Hide others": "Slėpti kitas",
+  "Quit Lapin": "Išeiti iš „Lapin“",
+  "menu|Cut": "Iškirpti",
+  "menu|Copy": "Kopijuoti",
+  "menu|Paste": "Įklijuoti",
+  "Use the macOS menu bar for the menus": "Meniu naudoti „macOS“ meniu juostą",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniu (Failas, Redaguoti, Rodinys…) yra ekrano viršuje esančioje meniu juostoje, o ne lange, todėl darbo sričiai lieka daugiau vietos. Išjunkite, kad jie būtų lange, kaip „Windows“ ir „Linux“.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

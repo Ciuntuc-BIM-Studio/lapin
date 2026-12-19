@@ -19435,6 +19435,16 @@ export const RU: Record<string, string> = {
   "Only what the bodies share is left.": "Остаётся только то, что у тел общее.",
   "Click on a face of an element, near the edge.": "Щёлкните грань элемента рядом с ребром.",
   "There is no edge there.": "Там нет ребра.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Службы",
+  "Hide Lapin": "Скрыть Lapin",
+  "Hide others": "Скрыть остальные",
+  "Quit Lapin": "Завершить Lapin",
+  "menu|Cut": "Вырезать",
+  "menu|Copy": "Копировать",
+  "menu|Paste": "Вставить",
+  "Use the macOS menu bar for the menus": "Использовать строку меню macOS для меню",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Меню (Файл, Правка, Вид…) находятся в строке меню в верхней части экрана, а не в окне, поэтому у рабочей области больше места. Отключите, чтобы они были в окне, как в Windows и Linux.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

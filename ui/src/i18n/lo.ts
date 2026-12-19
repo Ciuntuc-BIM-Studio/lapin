@@ -13334,6 +13334,16 @@ export const LO: Record<string, string> = {
   "Only what the bodies share is left.": "ເຫຼືອແຕ່ສ່ວນທີ່ໂຕທຶບມີຮ່ວມກັນ.",
   "Click on a face of an element, near the edge.": "ຄລິກໜ້າຂອງອົງປະກອບ, ໃກ້ຂອບ.",
   "There is no edge there.": "ບໍ່ມີຂອບຢູ່ບ່ອນນັ້ນ.",
+  // The macOS menu bar (decision 3945).
+  "Services": "ບໍລິການ",
+  "Hide Lapin": "ເຊື່ອງ Lapin",
+  "Hide others": "ເຊື່ອງອັນອື່ນ",
+  "Quit Lapin": "ອອກຈາກ Lapin",
+  "menu|Cut": "ຕັດ",
+  "menu|Copy": "ສຳເນົາ",
+  "menu|Paste": "ວາງ",
+  "Use the macOS menu bar for the menus": "ໃຊ້ແຖບເມນູຂອງ macOS ສຳລັບເມນູ",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "ເມນູ (ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ…) ຢູ່ໃນແຖບເມນູທາງເທິງຂອງໜ້າຈໍ ບໍ່ແມ່ນໃນປ່ອງຢ້ຽມ ເຊິ່ງເຮັດໃຫ້ພື້ນທີ່ເຮັດວຽກກວ້າງຂຶ້ນ. ປິດເພື່ອໃຫ້ຢູ່ໃນປ່ອງຢ້ຽມ ຄືກັບ Windows ແລະ Linux.",
 };
 
 /** Phrases with a number or a name in them. */

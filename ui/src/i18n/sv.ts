@@ -19457,6 +19457,16 @@ export const SV: Record<string, string> = {
   "Only what the bodies share is left.": "Bara det kropparna har gemensamt finns kvar.",
   "Click on a face of an element, near the edge.": "Klicka på en yta av ett element, nära kanten.",
   "There is no edge there.": "Där finns ingen kant.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Tjänster",
+  "Hide Lapin": "Göm Lapin",
+  "Hide others": "Göm övriga",
+  "Quit Lapin": "Avsluta Lapin",
+  "menu|Cut": "Klipp ut",
+  "menu|Copy": "Kopiera",
+  "menu|Paste": "Klistra in",
+  "Use the macOS menu bar for the menus": "Använd macOS menyrad för menyerna",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menyerna (Arkiv, Redigera, Visa…) finns i menyraden högst upp på skärmen och inte i fönstret, så arbetsytan får mer plats. Stäng av för att ha dem i fönstret, som i Windows och Linux.",
 };
 
 /** Phrases with a number or a name in them. */

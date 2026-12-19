@@ -13275,6 +13275,16 @@ export const DA: Record<string, string> = {
   "Only what the bodies share is left.": "Kun det, legemerne har til fælles, er tilbage.",
   "Click on a face of an element, near the edge.": "Klik på en flade af et element, nær kanten.",
   "There is no edge there.": "Der er ingen kant der.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Tjenester",
+  "Hide Lapin": "Skjul Lapin",
+  "Hide others": "Skjul andre",
+  "Quit Lapin": "Afslut Lapin",
+  "menu|Cut": "Klip",
+  "menu|Copy": "Kopiér",
+  "menu|Paste": "Sæt ind",
+  "Use the macOS menu bar for the menus": "Brug macOS-menulinjen til menuerne",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menuerne (Filer, Redigér, Vis…) er i menulinjen øverst på skærmen og ikke i vinduet, så arbejdsområdet får mere plads. Slå det fra for at have dem i vinduet, som på Windows og Linux.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

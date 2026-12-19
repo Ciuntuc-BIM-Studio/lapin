@@ -19457,6 +19457,16 @@ export const TH: Record<string, string> = {
   "Only what the bodies share is left.": "เหลือเพียงส่วนที่ตัวทึบมีร่วมกัน.",
   "Click on a face of an element, near the edge.": "คลิกที่หน้าของชิ้นงาน ใกล้ขอบ.",
   "There is no edge there.": "ไม่มีขอบตรงนั้น.",
+  // The macOS menu bar (decision 3945).
+  "Services": "บริการ",
+  "Hide Lapin": "ซ่อน Lapin",
+  "Hide others": "ซ่อนอื่นๆ",
+  "Quit Lapin": "ออกจาก Lapin",
+  "menu|Cut": "ตัด",
+  "menu|Copy": "คัดลอก",
+  "menu|Paste": "วาง",
+  "Use the macOS menu bar for the menus": "ใช้แถบเมนูของ macOS สำหรับเมนู",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "เมนู (ไฟล์ แก้ไข มุมมอง…) อยู่ในแถบเมนูด้านบนของหน้าจอ ไม่ใช่ในหน้าต่าง ทำให้พื้นที่ทำงานกว้างขึ้น ปิดตัวเลือกนี้เพื่อให้เมนูอยู่ในหน้าต่าง เหมือนบน Windows และ Linux.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -13238,6 +13238,16 @@ export const DE: Record<string, string> = {
   "Only what the bodies share is left.": "Nur das, was die Körper gemeinsam haben, bleibt.",
   "Click on a face of an element, near the edge.": "Klicken Sie auf eine Fläche eines Elements, nahe der Kante.",
   "There is no edge there.": "Dort ist keine Kante.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Dienste",
+  "Hide Lapin": "Lapin ausblenden",
+  "Hide others": "Andere ausblenden",
+  "Quit Lapin": "Lapin beenden",
+  "menu|Cut": "Ausschneiden",
+  "menu|Copy": "Kopieren",
+  "menu|Paste": "Einsetzen",
+  "Use the macOS menu bar for the menus": "Menüleiste von macOS für die Menüs verwenden",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Die Menüs (Datei, Bearbeiten, Ansicht …) befinden sich in der Menüleiste am oberen Bildschirmrand und nicht im Fenster; so bleibt mehr Platz für den Arbeitsbereich. Ausschalten, um sie wie unter Windows und Linux im Fenster zu haben.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -19557,6 +19557,16 @@ export const HE: Record<string, string> = {
   "Only what the bodies share is left.": "נשאר רק מה שמשותף לגופים.",
   "Click on a face of an element, near the edge.": "לחץ על פאה של רכיב, ליד המקצוע.",
   "There is no edge there.": "אין שם מקצוע.",
+  // The macOS menu bar (decision 3945).
+  "Services": "שירותים",
+  "Hide Lapin": "הסתר את Lapin",
+  "Hide others": "הסתר אחרים",
+  "Quit Lapin": "צא מ-Lapin",
+  "menu|Cut": "גזור",
+  "menu|Copy": "העתק",
+  "menu|Paste": "הדבק",
+  "Use the macOS menu bar for the menus": "השתמש בשורת התפריטים של macOS עבור התפריטים",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "התפריטים (קובץ, עריכה, תצוגה…) נמצאים בשורת התפריטים בראש המסך ולא בחלון, כך שלאזור העבודה יש יותר מקום. כבו זאת כדי שיהיו בחלון, כמו ב-Windows וב-Linux.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

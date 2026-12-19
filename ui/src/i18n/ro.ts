@@ -13234,6 +13234,16 @@ export const RO: Record<string, string> = {
   "Only what the bodies share is left.": "Rămâne doar ce au corpurile în comun.",
   "Click on a face of an element, near the edge.": "Dă clic pe o față a unui element, lângă muchie.",
   "There is no edge there.": "Acolo nu e nicio muchie.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Servicii",
+  "Hide Lapin": "Ascunde Lapin",
+  "Hide others": "Ascunde celelalte",
+  "Quit Lapin": "Închide Lapin",
+  "menu|Cut": "Taie",
+  "menu|Copy": "Copiază",
+  "menu|Paste": "Lipește",
+  "Use the macOS menu bar for the menus": "Folosește bara de meniuri macOS pentru meniuri",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniurile (Fișier, Editare, Vizualizare…) sunt în bara de meniuri din partea de sus a ecranului, nu în fereastră, ceea ce dă mai mult loc zonei de lucru. Oprește opțiunea ca să fie în fereastră, ca pe Windows și Linux.",
 };
 
 /** Phrases with a number or a name in them. */

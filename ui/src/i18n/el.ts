@@ -19400,6 +19400,16 @@ export const EL: Record<string, string> = {
   "Only what the bodies share is left.": "Μένει μόνο ό,τι έχουν κοινό τα σώματα.",
   "Click on a face of an element, near the edge.": "Κάντε κλικ σε μια όψη ενός στοιχείου, κοντά στην ακμή.",
   "There is no edge there.": "Δεν υπάρχει ακμή εκεί.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Υπηρεσίες",
+  "Hide Lapin": "Απόκρυψη του Lapin",
+  "Hide others": "Απόκρυψη των υπολοίπων",
+  "Quit Lapin": "Έξοδος από το Lapin",
+  "menu|Cut": "Αποκοπή",
+  "menu|Copy": "Αντιγραφή",
+  "menu|Paste": "Επικόλληση",
+  "Use the macOS menu bar for the menus": "Χρήση της γραμμής μενού του macOS για τα μενού",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Τα μενού (Αρχείο, Επεξεργασία, Προβολή…) βρίσκονται στη γραμμή μενού στο πάνω μέρος της οθόνης και όχι στο παράθυρο, ώστε ο χώρος εργασίας να έχει περισσότερο χώρο. Απενεργοποιήστε το για να βρίσκονται στο παράθυρο, όπως στα Windows και στο Linux.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

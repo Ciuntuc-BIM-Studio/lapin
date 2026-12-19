@@ -13280,6 +13280,16 @@ export const PL: Record<string, string> = {
   "Only what the bodies share is left.": "Zostaje tylko to, co bryły mają wspólne.",
   "Click on a face of an element, near the edge.": "Kliknij ścianę elementu, blisko krawędzi.",
   "There is no edge there.": "Nie ma tam krawędzi.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Usługi",
+  "Hide Lapin": "Ukryj Lapin",
+  "Hide others": "Ukryj pozostałe",
+  "Quit Lapin": "Zakończ Lapin",
+  "menu|Cut": "Wytnij",
+  "menu|Copy": "Kopiuj",
+  "menu|Paste": "Wklej",
+  "Use the macOS menu bar for the menus": "Używaj paska menu macOS dla menu",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menu (Plik, Edycja, Widok…) znajdują się na pasku menu u góry ekranu, a nie w oknie, dzięki czemu obszar roboczy ma więcej miejsca. Wyłącz, aby były w oknie, jak w systemach Windows i Linux.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

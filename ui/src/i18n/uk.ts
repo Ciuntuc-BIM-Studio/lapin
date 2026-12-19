@@ -19435,6 +19435,16 @@ export const UK: Record<string, string> = {
   "Only what the bodies share is left.": "Лишається тільки те, що в тіл спільне.",
   "Click on a face of an element, near the edge.": "Клацніть грань елемента біля ребра.",
   "There is no edge there.": "Там немає ребра.",
+  // The macOS menu bar (decision 3945).
+  "Services": "Служби",
+  "Hide Lapin": "Сховати Lapin",
+  "Hide others": "Сховати інші",
+  "Quit Lapin": "Вийти з Lapin",
+  "menu|Cut": "Вирізати",
+  "menu|Copy": "Копіювати",
+  "menu|Paste": "Вставити",
+  "Use the macOS menu bar for the menus": "Використовувати рядок меню macOS для меню",
+  "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Меню (Файл, Правка, Вигляд…) містяться в рядку меню у верхній частині екрана, а не у вікні, тож робоча область має більше місця. Вимкніть, щоб вони були у вікні, як у Windows і Linux.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
