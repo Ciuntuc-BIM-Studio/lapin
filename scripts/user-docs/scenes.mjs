@@ -25732,6 +25732,64 @@ export const scenes = [
     },
   },
   {
+    // Save as part and Explode part (docs/plan-unified-modelling.md §4.6, stage U7): a bracket modelled in place (a plate, an upright, a
+    // cylinder subtracted from the plate, a hole drafted on a plane of its own) is selected, SAVEPART asks its origin (Enter: the lowest
+    // corner) and the dialog its name; one placed part stands where they were; EXPLODEPART gives the solids back.
+    id: 'save-as-part',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page } = t;
+      // The view's own Fit button (Enter on an idle command line would repeat the last command).
+      // The notice and the command line's history are said in English here (the scene runs in English, the picture is taken in the language): cleared before a picture.
+      const quiet = () => page.evaluate(async () => { (await import('/src/viewport/cad/session.ts')).useCad.setState({ history: [] }); (await import('/src/app/store.ts')).useUi.setState({ notice: null }); });
+      const fit3d = async () => { await page.locator('[data-testid=view-fit]').first().evaluate((el) => el.click()); await t.wait(600); };
+      await t.fresh();
+      const storey = await t.storey();
+      const plane = (await t.cmd('view.create', { kind: 'plane', points: [[0, 0, 0], [1, 0, 0], [0, 1, 0]] })).id;
+      const rect = (x0, y0, x1, y1) => ({ type: 'polyline', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], closed: true });
+      const draw = async (view, shape, role) => (await t.cmd('drafting.draw', { viewId: view, shape, ...(role ? { role } : {}) })).ids[0];
+      const plate = (await t.cmd('studio.extrude', { profileId: await draw(plane, rect(0, 0, 1.2, 0.8)), depth: 0.1 })).id;
+      const upright = (await t.cmd('studio.extrude', { profileId: await draw(plane, rect(0, 0, 0.15, 0.8)), depth: 0.7, offset: 0.1 })).id;
+      const bore = (await t.cmd('studio.primitive', { shape: 'cylinder', at: [0.9, 0.4, -0.05], radius: 0.07, height: 0.2, storeyId: storey })).id;
+      await t.cmd('studio.boolean', { target: plate, tools: [bore], op: 'subtract' });
+      // A 0.2 × 0.2 hole drafted on a plane of its own: it will be a cut of the part.
+      const hole = await draw((await t.cmd('view.create', { kind: 'plane', points: [[0, 0, 0], [1, 0, 0], [0, 1, 0]] })).id, rect(0.4, 0.3, 0.6, 0.5), 'hole');
+      const ids = [plate, upright, bore, hole];
+      await t.ui({ view: '3d', keyPlan: false, refPlanes: false, selected: ids, selection: hole });
+      await t.wait(1500);
+      await fit3d();
+      await t.button('Studio', { exact: true });
+      await t.wait(400);
+      // Save as part, from its ribbon button (a split button: Part from sketch and Add to part under its arrow), asks the origin.
+      await t.tool('studio.savePart');
+      await t.wait(600);
+      await t.keys('Enter');
+      const dlg = page.locator('[data-dialog=save-part]');
+      await dlg.waitFor({ timeout: 10_000 });
+      await t.until(async () => (await dlg.locator('[data-item]').count()) >= 4, 'the dialog lists what is selected');
+      t.expect(await dlg.locator('[data-item][data-as=cut]').count() >= 1 && await dlg.locator('[data-item][data-as=body]').count() >= 2, 'the plate and upright become bodies, the bore and the hole cuts');
+      await dlg.locator('[data-field=sp-name]').fill('Bracket');
+      await t.wait(300);
+      await t.shot('save-as-part-dialog', { of: '[data-dialog=save-part]', pad: 0 });
+      await dlg.locator('[data-field=sp-go]').click();
+      await t.until(async () => (await t.nodes()).some((n) => n.props.operation === 'part'), 'one placed part stands in the model');
+      const placed = (await t.nodes()).filter((n) => n.props.operation === 'part');
+      t.expect(placed.length === 1 && placed[0].id === plate, `one placed part, with the plate's GlobalId (found ${placed.map((n) => n.id).join(', ')})`);
+      t.expect((await t.nodes()).every((n) => n.id === plate || ![upright, bore, hole].includes(n.id)), 'the other originals are gone');
+      await t.wait(1500);
+      await fit3d();
+      await quiet();
+      await t.shot('save-as-part-3d', { of: '[data-testid=view3d]', pad: 0 });
+      // The way back: Explode part gives the solids again.
+      await t.tool('studio.explodePart');
+      await t.until(async () => !(await t.nodes()).some((n) => n.props.operation === 'part') && (await t.nodes()).filter((n) => typeof n.props.operation === 'string' && n.props.operation !== 'part').length >= 3, 'the part is plain solids again');
+      await t.wait(1500);
+      await fit3d();
+      await quiet();
+      await t.shot('save-as-part-exploded', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // Sketch constraints (docs/plan-studio-parametric.md §4, stage C3): a rectangle drawn a little crooked on a plan and extruded,
     // made square with Horizontal and Vertical, held with Fix, sized with two dimensions; the glyphs, the colours and the chip say
     // how free it is, and a dimension changed in place moves the solid.

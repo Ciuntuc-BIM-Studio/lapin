@@ -315,6 +315,40 @@ O piesă poate ține **elemente native**: pereți, planșee, mobilier, echipamen
 
 **Limite.** Îmbinările cu pereți din afara piesei nu se păstrează când piesa se reconstruiește. Nu se pot adăuga un element venit dintr-un fișier, un solid Studio, o deschidere dintr-un perete (alege peretele, care o aduce) sau o piesă plasată.
 
+## Salvează ca piesă și explodează piesa
+
+Nu trebuie să începi în editorul de piese. Modelezi pe loc, cu solide, schițe și elemente, apoi **salvezi ce ai făcut ca piesă**: o consolă desenată dintr-o placă, un montant și o gaură devine o singură piesă plasată, pe care o poți plasa din nou, o schimbi prin parametri și o treci în extrase.
+
+1. Selectează ce alcătuiește piesa: solide Studio (cu boolenele vii care le taie), schițe închise și elemente native.
+2. Apasă **Studio → Piese → Salvează ca piesă**, alege **Salvează ca piesă…** din meniul clic-dreapta sau scrie **SAVEPART** (cuvântul Rhino: **Block**).
+3. Lapin cere **originea** piesei: dă clic pe un punct sau apasă <kbd>Enter</kbd> pentru colțul cel mai de jos al selecției, la cota nivelului ei. Axele piesei sunt cele ale modelului.
+4. Dialogul **Salvează ca piesă** cere **numele** și **clasa IFC** (cea a primului solid) și enumeră tot ce e selectat, cu ce devine fiecare. **Păstrează originalele** le lasă unde sunt și așază piesa peste ele. Apasă **Salvează ca piesă**.
+
+![Dialogul Salvează ca piesă: numele Bracket, clasa lui și o placă, un montant, o tăietură și o gaură enumerate cu ce devine fiecare](shots/save-as-part-dialog.webp)
+
+O singură piesă plasată stă acolo unde era selecția și rămâne selectată. Tot pasul este **un singur pas de anulare**.
+
+![Consola ca piesă plasată: un singur obiect în model, selectat](shots/save-as-part-3d.webp)
+
+**Ce devine ce.**
+
+- Un **solid Studio** devine un **corp** al piesei. Operația lui (extrudare, revoluție, sweep, loft), opțiunile și pașii (racordări, coji) vin cu el, iar schița lui se copiază în piesă împreună cu constrângerile; un paralelipiped, un cilindru și celelalte primitive devin schița extrudată sau rotită care sunt. O **booleană vie** devine **Join**, **Cut** sau **Intersect** al piesei, asupra corpului pe care acționa.
+- O **schiță închisă** cu rolul **Hole** (gaură) devine un corp care taie. Orice altă schiță închisă devine un corp împins pe 0,5 m.
+- Un **element nativ** (un perete, o placă, o piesă de mobilier) devine **membru** al piesei, ca la Adaugă la piesă; o ușă sau o fereastră vine cu peretele ei. Cotele și textele rămân pe dinafară.
+- Un solid fără schiță de citit înapoi (o plasă, un SubD) se păstrează ca **corp fix**: forma lui e exactă, dar nu e condusă de parametri. Lapin le numește la sfârșit.
+
+**GlobalId.** Dacă se convertește un singur solid, piesa plasată ia **GlobalId-ul lui**, deci rămâne același obiect pentru extrase și IFC. Membrii și-l păstrează pe al lor. Celelalte solide dispar, ca formele unite prin Add. Cu **Păstrează originalele**, piesa primește unul nou.
+
+**Refuzat, cu numele elementului.** O piesă plasată (deschide-o în editorul de piese), un element de pe alt nivel decât restul, o booleană cu ceva neselectat, o schiță deschisă, o ușă fără peretele ei: Lapin spune care și nu schimbă nimic.
+
+**Piesă din schiță** și **Adaugă la piesă** rămân, pentru obișnuință și scripturi: pe panglică stau sub săgeata lui **Salvează ca piesă**, iar **Piesă din schiță** e în continuare și în fila Desen.
+
+### Explodează piesa
+
+**Studio → Piese → Explodează piesa** (sau **EXPLODEPART**, cuvântul Rhino **ExplodeBlock**, sau <kbd>EXPLODE</kbd> când sunt selectate doar piese plasate) dă piesa înapoi ca lucruri obișnuite: corpurile ei devin **solide Studio**, cu schițele pe planurile de referință unde le avea piesa, iar membrii ei devin elemente obișnuite. Piesa rămâne în proiect (**Studio → Piese…**), gata de plasat din nou. Este **un singur pas de anulare**.
+
+![Piesa explodată: placa, montantul, tăietura și gaura sunt din nou solide, fiecare selectat](shots/save-as-part-exploded.webp)
+
 ## Mai departe
 
 Pagina Studio spune cum modelezi solide, iar pagina Familii cum funcționează managerul de piese, plasarea și Fă piesă din schiță. Schițele dintr-o piesă se țin cu **constrângeri** și cote: vezi [Constrângerile schiței](sketch-constraints.md).
