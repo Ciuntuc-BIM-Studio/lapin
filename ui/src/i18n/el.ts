@@ -19481,6 +19481,7 @@ export const EL: Record<string, string> = {
   "menu|Copy": "Αντιγραφή",
   "menu|Paste": "Επικόλληση",
   "Use the macOS menu bar for the menus": "Χρήση της γραμμής μενού του macOS για τα μενού",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Η γραμμή μενού του macOS δεν μπόρεσε να ρυθμιστεί· τα μενού του Lapin παραμένουν στο παράθυρο. Μπορείτε να προσπαθήσετε ξανά στις Προτιμήσεις.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Τα μενού (Αρχείο, Επεξεργασία, Προβολή…) βρίσκονται στη γραμμή μενού στο πάνω μέρος της οθόνης και όχι στο παράθυρο, ώστε ο χώρος εργασίας να έχει περισσότερο χώρο. Απενεργοποιήστε το για να βρίσκονται στο παράθυρο, όπως στα Windows και στο Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Επεξεργαστής Quad…",

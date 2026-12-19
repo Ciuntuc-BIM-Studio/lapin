@@ -19538,6 +19538,7 @@ export const SV: Record<string, string> = {
   "menu|Copy": "Kopiera",
   "menu|Paste": "Klistra in",
   "Use the macOS menu bar for the menus": "Använd macOS menyrad för menyerna",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "macOS-menyraden kunde inte ställas in; Lapins menyer stannar i fönstret. Du kan försöka igen i Inställningar.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Menyerna (Arkiv, Redigera, Visa…) finns i menyraden högst upp på skärmen och inte i fönstret, så arbetsytan får mer plats. Stäng av för att ha dem i fönstret, som i Windows och Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Quad-redigerare…",
