@@ -6,8 +6,8 @@ using Xunit;
 
 namespace Lapin.Engine.Tests;
 
-/// <summary>Tests for Cluster C9: Real 3D instancing in glTF/USD/COLLADA (Amânate #42) + Blender LiveSync (Forum #319).</summary>
-public sealed class ClusterC9Tests
+/// <summary>Repeated shapes as one mesh in glTF, USD and COLLADA (docs/plan-instancing.md), only when asked; Blender LiveSync (forum topic 319).</summary>
+public sealed class MeshInstancingTests
 {
     static MeshScene RepeatedBoxScene(int count)
     {
@@ -39,7 +39,7 @@ public sealed class ClusterC9Tests
         elements.Add(new MeshElement("slab-0", "IfcSlab", "SlabType", "Unique Slab", [uniquePart], []));
 
         var group = new MeshGroup("storey-0", "IfcBuildingStorey", "Ground", 0, elements);
-        return new MeshScene("TestProject", "Building", [group], [mat], (0, 0, 0), []);
+        return new MeshScene("TestProject", "Building", [group], [mat], (0, 0, 0), []) { Instanced = true };
     }
 
     [Fact]
@@ -60,6 +60,39 @@ public sealed class ClusterC9Tests
         var translated = nodes.Count(n => n!["translation"] is JsonArray);
         // 4 of the 5 columns have non-zero X translation (0, 3, 6, 9, 12).
         Assert.Equal(4, translated);
+        // Each where it was: its node moved by its corner (glTF is Y up: x stays x), and its identity on it.
+        for (var i = 1; i < 5; i++)
+        {
+            var node = nodes.Single(n => (string?)n!["extras"]?["globalId"] == $"col-{i}")!;
+            Assert.Equal(i * 3.0, (double)node["translation"]![0]!, 4);
+            Assert.Equal(0, (int)node["mesh"]!);
+        }
+    }
+
+    [Fact]
+    public void Without_asking_every_element_keeps_its_own_mesh_as_before()
+    {
+        var scene = RepeatedBoxScene(5) with { Instanced = false };
+        Assert.Empty(MeshInstancing.Analyze(scene).Prototypes);
+        var doc = JsonNode.Parse(Encoding.UTF8.GetString(GltfWriter.Gltf(scene)))!.AsObject();
+        Assert.Equal(6, doc["meshes"]!.AsArray().Count);
+        Assert.DoesNotContain("_Prototypes", Encoding.UTF8.GetString(UsdWriter.Usda(scene)));
+        // The export's option, off unless asked.
+        Assert.False(MeshExportOptions.From(new JsonObject()).Instances);
+        Assert.True(MeshExportOptions.From(new JsonObject { ["instances"] = true }).Instances);
+    }
+
+    [Fact]
+    public void Shapes_alike_but_not_the_same_stay_apart()
+    {
+        var scene = RepeatedBoxScene(2);
+        // The second column a millimetre wider: two meshes.
+        var g = scene.Groups[0];
+        var p = g.Elements[1].Parts[0];
+        var wider = (float[])p.Positions.Clone();
+        wider[3] += 0.001f; wider[6] += 0.001f;
+        g.Elements[1] = g.Elements[1] with { Parts = [p with { Positions = wider }] };
+        Assert.Empty(MeshInstancing.Analyze(scene).Prototypes);
     }
 
     [Fact]

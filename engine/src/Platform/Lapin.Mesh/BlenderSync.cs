@@ -17,7 +17,7 @@ public static class BlenderSync
     {
         if (string.IsNullOrWhiteSpace(folder)) throw new CommandException("Blender LiveSync needs a target folder path.");
         Directory.CreateDirectory(folder);
-        var opts = (options ?? new MeshExportOptions("glb")) with { Format = "glb" };
+        var opts = (options ?? new MeshExportOptions("glb")) with { Format = "glb", Instances = true };
         var (bytes, result) = MeshExport.Write(session, opts);
 
         var glbPath = Path.Combine(folder, GlbFile);
