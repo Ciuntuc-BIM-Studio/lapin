@@ -627,7 +627,7 @@ describe('the macOS menu bar\'s words (decision 3945)', () => {
   it('are in every language, Cut, Copy and Paste with the menu meaning', () => {
     expect(translate('Hide others', 'ro')).toBe('Ascunde celelalte');
     for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
-      for (const phrase of ['Services', 'Hide Lapin', 'Hide others', 'Quit Lapin', 'Use the macOS menu bar for the menus', 'Zoom'])
+      for (const phrase of ['Services', 'Hide Lapin', 'Hide others', 'Quit Lapin', 'Use the macOS menu bar for the menus', "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.", 'Zoom'])
         expect(translate(phrase, l), `${l}: ${phrase}`).not.toBeNull();
     for (const l of ['da', 'de', 'el', 'es', 'fr', 'he', 'it', 'ja', 'lo', 'lt', 'pl', 'pt', 'pt-PT', 'ro', 'ru', 'sv', 'th', 'uk', 'zh'] as const)
       for (const word of ['Cut', 'Copy', 'Paste']) expect(translate(word, l, 'menu'), `${l}: ${word}`).not.toBeNull();
