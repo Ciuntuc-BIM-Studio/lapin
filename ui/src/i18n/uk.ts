@@ -18,6 +18,16 @@ export const UK: Record<string, string> = {
   "Texture rotation": "Поворот текстури",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Текстура цього шару на цій стіні: її проєкція, де вона починається (уздовж стіни від її початку, угору від низу шару) і її поворот, що додається до повороту матеріалу. Плитка й облицювання починаються цілими в початку",
   "Back to the material's": "Повернути як у матеріалу",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Копіювати виділене",
+  "Paste": "Вставити",
+  "Paste in place": "Вставити на місце",
+  "Copied: Ctrl+V pastes it here or in another project.": "Скопійовано: Ctrl+V вставляє тут або в іншому проєкті.",
+  "Copied for this window: the system clipboard could not be written.": "Скопійовано для цього вікна: не вдалося записати в системний буфер обміну.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Нічого вставляти: виберіть елементи й спершу натисніть Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Пропущено: у цій редакції Lapin немає модуля для",
+  "Insertion point (Enter: where it was)": "Точка вставлення (Enter: де було)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Вставлення: клацніть, куди йде базова точка · Enter вставляє туди, де було · Esc скасовує",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Голівка на початку",
   "Head at the end": "Голівка в кінці",

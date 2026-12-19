@@ -183,6 +183,7 @@ public sealed class CoreModule : ILapinModule
         CutOrder.Register(r);
         StoreyMove.Register(r);
         StoreyCopy.Register(r);
+        Clips.Register(r);
         Links.Register(r);
         // Send to renderer (docs/plan-render-bridge.md R2): the render links, the files Twinmotion and D5 reload.
         RenderLinks.Register(r);

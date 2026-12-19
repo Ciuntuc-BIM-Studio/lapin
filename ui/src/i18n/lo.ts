@@ -18,6 +18,16 @@ export const LO: Record<string, string> = {
   "Texture rotation": "ການໝຸນລາຍພື້ນຜິວ",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "ລາຍພື້ນຜິວຂອງຊັ້ນນີ້ເທິງຝານີ້: ການສາຍ, ບ່ອນເລີ່ມ (ຕາມຝາຈາກຈຸດເລີ່ມ, ຂຶ້ນຈາກຖານຂອງຊັ້ນ) ແລະ ການໝຸນ ທີ່ບວກເຂົ້າກັບຂອງວັດສະດຸ. ກະເບື້ອງ ແລະ ແຜ່ນປົກເລີ່ມເຕັມແຜ່ນທີ່ຈຸດເລີ່ມ",
   "Back to the material's": "ກັບໄປໃຊ້ຂອງວັດສະດຸ",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "ສຳເນົາສິ່ງທີ່ເລືອກ",
+  "Paste": "ວາງ",
+  "Paste in place": "ວາງໃນບ່ອນເດີມ",
+  "Copied: Ctrl+V pastes it here or in another project.": "ສຳເນົາແລ້ວ: Ctrl+V ວາງມັນຢູ່ນີ້ ຫຼື ໃນໂຄງການອື່ນ.",
+  "Copied for this window: the system clipboard could not be written.": "ສຳເນົາສຳລັບໜ້າຕ່າງນີ້: ບໍ່ສາມາດຂຽນໃສ່ຄລິບບອດຂອງລະບົບໄດ້.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "ບໍ່ມີຫຍັງຈະວາງ: ເລືອກອົງປະກອບ ແລະ ກົດ Ctrl+C ກ່ອນ.",
+  "Left out: this edition of Lapin has no module for": "ຖືກປະໄວ້: ລຸ້ນ Lapin ນີ້ບໍ່ມີໂມດູນສຳລັບ",
+  "Insertion point (Enter: where it was)": "ຈຸດແຊກ (Enter: ບ່ອນທີ່ມັນເຄີຍຢູ່)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "ວາງ: ຄລິກບ່ອນທີ່ຈຸດຖານຈະໄປ · Enter ວາງມັນບ່ອນທີ່ມັນເຄີຍຢູ່ · Esc ຍົກເລີກ",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "ຫົວຢູ່ຈຸດເລີ່ມ",
   "Head at the end": "ຫົວຢູ່ຈຸດປາຍ",

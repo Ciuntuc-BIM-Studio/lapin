@@ -27,6 +27,16 @@ export const JA: Record<string, string> = {
   "Texture rotation": "テクスチャの回転",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "この壁でのこの層のテクスチャ: 投影、開始位置 (壁の始点から壁に沿って、層の下端から上へ) と回転 (材料の回転に加算)。タイルや外装材は原点で欠けずに始まります",
   "Back to the material's": "材料の設定に戻す",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "選択をコピー",
+  "Paste": "貼り付け",
+  "Paste in place": "同じ位置に貼り付け",
+  "Copied: Ctrl+V pastes it here or in another project.": "コピーしました: Ctrl+V でここか別のプロジェクトに貼り付けます。",
+  "Copied for this window: the system clipboard could not be written.": "このウィンドウ用にコピーしました: システムのクリップボードに書き込めませんでした。",
+  "Nothing to paste: select elements and press Ctrl+C first.": "貼り付けるものがありません: 要素を選択して先に Ctrl+C を押してください。",
+  "Left out: this edition of Lapin has no module for": "除外: この Lapin エディションにはモジュールがありません:",
+  "Insertion point (Enter: where it was)": "挿入点 (Enter: 元の位置)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "貼り付け: 基点を置く場所をクリック · Enter で元の位置に貼り付け · Esc で取り消し",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "始点に断面ヘッド",
   "Head at the end": "終点に断面ヘッド",

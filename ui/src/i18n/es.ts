@@ -18,6 +18,16 @@ export const ES: Record<string, string> = {
   "Texture rotation": "Rotación de la textura",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "La textura de esta capa en este muro: su proyección, dónde empieza (a lo largo del muro desde su inicio, hacia arriba desde la base de la capa) y su giro, sumado al del material. Las baldosas y los revestimientos empiezan enteros en el origen",
   "Back to the material's": "Volver a la del material",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Copiar la selección",
+  "Paste": "Pegar",
+  "Paste in place": "Pegar en el sitio",
+  "Copied: Ctrl+V pastes it here or in another project.": "Copiado: Ctrl+V lo pega aquí o en otro proyecto.",
+  "Copied for this window: the system clipboard could not be written.": "Copiado para esta ventana: no se pudo escribir en el portapapeles del sistema.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Nada que pegar: selecciona elementos y pulsa antes Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Omitido: esta edición de Lapin no tiene módulo para",
+  "Insertion point (Enter: where it was)": "Punto de inserción (Enter: donde estaba)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Pegar: haz clic donde va el punto base · Enter lo pega donde estaba · Esc cancela",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Cabeza al inicio",
   "Head at the end": "Cabeza al final",

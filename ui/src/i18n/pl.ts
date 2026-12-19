@@ -18,6 +18,16 @@ export const PL: Record<string, string> = {
   "Texture rotation": "Obrót tekstury",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Tekstura tej warstwy na tej ścianie: jej projekcja, gdzie się zaczyna (wzdłuż ściany od jej początku, w górę od spodu warstwy) i jej obrót, dodany do obrotu materiału. Płytki i okładziny zaczynają się w całości w punkcie początkowym",
   "Back to the material's": "Powrót do ustawień materiału",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Kopiuj zaznaczenie",
+  "Paste": "Wklej",
+  "Paste in place": "Wklej w miejscu",
+  "Copied: Ctrl+V pastes it here or in another project.": "Skopiowano: Ctrl+V wkleja to tutaj lub w innym projekcie.",
+  "Copied for this window: the system clipboard could not be written.": "Skopiowano dla tego okna: nie udało się zapisać schowka systemowego.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Nie ma czego wkleić: zaznacz elementy i najpierw naciśnij Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Pominięto: ta edycja Lapin nie ma modułu dla",
+  "Insertion point (Enter: where it was)": "Punkt wstawienia (Enter: tam, gdzie było)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Wklej: kliknij, gdzie ma trafić punkt bazowy · Enter wkleja tam, gdzie było · Esc anuluje",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Grot na początku",
   "Head at the end": "Grot na końcu",

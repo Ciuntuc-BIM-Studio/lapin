@@ -18,6 +18,16 @@ export const DA: Record<string, string> = {
   "Texture rotation": "Teksturens drejning",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Dette lags tekstur på denne væg: dens projektion, hvor den begynder (langs væggen fra dens start, op fra lagets underkant) og dens drejning, lagt til materialets. Fliser og beklædning begynder hele ved begyndelsespunktet",
   "Back to the material's": "Tilbage til materialets",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Kopiér markeringen",
+  "Paste": "Indsæt",
+  "Paste in place": "Indsæt på stedet",
+  "Copied: Ctrl+V pastes it here or in another project.": "Kopieret: Ctrl+V indsætter det her eller i et andet projekt.",
+  "Copied for this window: the system clipboard could not be written.": "Kopieret til dette vindue: systemets udklipsholder kunne ikke skrives.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Intet at indsætte: markér elementer og tryk først Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Udeladt: denne udgave af Lapin har intet modul til",
+  "Insertion point (Enter: where it was)": "Indsætningspunkt (Enter: hvor det var)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Indsæt: klik hvor basispunktet skal være · Enter indsætter det hvor det var · Esc annullerer",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Hoved ved starten",
   "Head at the end": "Hoved ved slutningen",

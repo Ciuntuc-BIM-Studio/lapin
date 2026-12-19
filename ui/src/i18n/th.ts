@@ -16,6 +16,16 @@ export const TH: Record<string, string> = {
   "Texture rotation": "การหมุนพื้นผิว",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "พื้นผิวของชั้นนี้บนผนังนี้: การฉาย จุดที่เริ่ม (ตามผนังจากจุดเริ่มต้น ขึ้นจากฐานของชั้น) และการหมุน ซึ่งบวกกับของวัสดุ กระเบื้องและวัสดุกรุเริ่มเต็มแผ่นที่จุดเริ่ม",
   "Back to the material's": "กลับไปใช้ของวัสดุ",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "คัดลอกสิ่งที่เลือก",
+  "Paste": "วาง",
+  "Paste in place": "วางที่ตำแหน่งเดิม",
+  "Copied: Ctrl+V pastes it here or in another project.": "คัดลอกแล้ว: Ctrl+V วางที่นี่หรือในโครงการอื่น.",
+  "Copied for this window: the system clipboard could not be written.": "คัดลอกสำหรับหน้าต่างนี้: ไม่สามารถเขียนคลิปบอร์ดของระบบได้.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "ไม่มีอะไรให้วาง: เลือกองค์ประกอบแล้วกด Ctrl+C ก่อน.",
+  "Left out: this edition of Lapin has no module for": "ถูกละไว้: Lapin รุ่นนี้ไม่มีโมดูลสำหรับ",
+  "Insertion point (Enter: where it was)": "จุดแทรก (Enter: ที่ตำแหน่งเดิม)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "วาง: คลิกตำแหน่งของจุดฐาน · Enter วางที่ตำแหน่งเดิม · Esc ยกเลิก",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "หัวที่จุดเริ่ม",
   "Head at the end": "หัวที่จุดปลาย",

@@ -399,11 +399,11 @@ A palette can also be filled from a file: a colour book (`.acb`, AutoCAD's or Ad
 
 ![The Edit menu](shots/menu-edit.webp)
 
-- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
+- **Edit**: Undo and Redo (with the name of the step), Undo history… and Redo history…, Copy the selection (<kbd>Ctrl</kbd>+<kbd>C</kbd>), Paste (<kbd>Ctrl</kbd>+<kbd>V</kbd>) and Paste in place (<kbd>Ctrl</kbd>+<kbd>⇧</kbd>+<kbd>V</kbd>), Select all, Select similar in this view, Select the previous selection, Quick select, Find by GlobalId, Find in project browser, Delete, the command line's Prompt history (<kbd>F2</kbd>) and Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>).
 - **Project**: Project information, Project settings…, Levels, Location, Drafting standards, Materials, Profiles, Links, Versions, Phases (where your edition has them), Check and Save as template…
 - **Tools**: Commands… (<kbd>Ctrl</kbd>+<kbd>K</kbd>), the Script and Graphs panels (where your edition has them), Customize My tools, Quick tools, Extensions…, Interface… and Keyboard shortcuts….
 
-Each entry shows the keys it has now, including the ones you changed. Open a menu with the mouse, or focus its name and press <kbd>↓</kbd>; <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between entries, <kbd>Enter</kbd> runs one and <kbd>Esc</kbd> closes the menu. An entry your edition does not have is left out. In a shared session a guest sees only what selects, finds and (for an editor) undoes or deletes; the Project and Tools menus are the host's. **Keyboard shortcuts…** is also in the **?** menu.
+Each entry shows the keys it has now, including the ones you changed. Open a menu with the mouse, or focus its name and press <kbd>↓</kbd>; <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move between entries, <kbd>Enter</kbd> runs one and <kbd>Esc</kbd> closes the menu. An entry your edition does not have is left out. In a shared session a guest sees only what selects, copies, finds and (for an editor) pastes, undoes or deletes; the Project and Tools menus are the host's. **Keyboard shortcuts…** is also in the **?** menu.
 
 ## Project settings
 

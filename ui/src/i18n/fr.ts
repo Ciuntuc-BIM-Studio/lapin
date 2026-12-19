@@ -18,6 +18,16 @@ export const FR: Record<string, string> = {
   "Texture rotation": "Rotation de la texture",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "La texture de cette couche sur ce mur : sa projection, où elle commence (le long du mur depuis son début, vers le haut depuis la base de la couche) et sa rotation, ajoutée à celle du matériau. Les carreaux et les bardages commencent entiers à l'origine",
   "Back to the material's": "Revenir à celle du matériau",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Copier la sélection",
+  "Paste": "Coller",
+  "Paste in place": "Coller sur place",
+  "Copied: Ctrl+V pastes it here or in another project.": "Copié : Ctrl+V le colle ici ou dans un autre projet.",
+  "Copied for this window: the system clipboard could not be written.": "Copié pour cette fenêtre : le presse-papiers du système n’a pas pu être écrit.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Rien à coller : sélectionnez des éléments et appuyez d’abord sur Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Laissé de côté : cette édition de Lapin n’a pas de module pour",
+  "Insertion point (Enter: where it was)": "Point d’insertion (Entrée : là où il était)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Coller : cliquez où va le point de base · Entrée le colle là où il était · Échap annule",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Tête au début",
   "Head at the end": "Tête à la fin",

@@ -16,6 +16,16 @@ export const EL: Record<string, string> = {
   "Texture rotation": "Περιστροφή υφής",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Η υφή αυτής της στρώσης σε αυτόν τον τοίχο: η προβολή της, πού αρχίζει (κατά μήκος του τοίχου από την αρχή του, προς τα πάνω από τη βάση της στρώσης) και η περιστροφή της, που προστίθεται σε αυτή του υλικού. Τα πλακίδια και οι επενδύσεις αρχίζουν ολόκληρα στην αρχή",
   "Back to the material's": "Πίσω σε αυτή του υλικού",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "Αντιγραφή επιλογής",
+  "Paste": "Επικόλληση",
+  "Paste in place": "Επικόλληση στη θέση",
+  "Copied: Ctrl+V pastes it here or in another project.": "Αντιγράφηκε: το Ctrl+V το επικολλά εδώ ή σε άλλο έργο.",
+  "Copied for this window: the system clipboard could not be written.": "Αντιγράφηκε για αυτό το παράθυρο: το πρόχειρο του συστήματος δεν μπόρεσε να γραφτεί.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "Τίποτα για επικόλληση: επιλέξτε στοιχεία και πατήστε πρώτα Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "Παραλείφθηκαν: αυτή η έκδοση του Lapin δεν έχει άρθρωμα για",
+  "Insertion point (Enter: where it was)": "Σημείο εισαγωγής (Enter: όπου ήταν)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "Επικόλληση: κάντε κλικ όπου πάει το σημείο βάσης · το Enter το επικολλά όπου ήταν · Esc ακύρωση",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Κεφαλή στην αρχή",
   "Head at the end": "Κεφαλή στο τέλος",

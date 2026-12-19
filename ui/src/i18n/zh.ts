@@ -18,6 +18,16 @@ export const ZH: Record<string, string> = {
   "Texture rotation": "纹理旋转",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "此墙上此层的纹理：其投影、起点（沿墙从起点起，从该层底部向上）及其旋转（叠加在材料的旋转上）。面砖和饰面在原点处从整块开始",
   "Back to the material's": "恢复为材料的设置",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "复制所选",
+  "Paste": "粘贴",
+  "Paste in place": "原位粘贴",
+  "Copied: Ctrl+V pastes it here or in another project.": "已复制：Ctrl+V 将其粘贴到此处或其他项目中。",
+  "Copied for this window: the system clipboard could not be written.": "已为此窗口复制：无法写入系统剪贴板。",
+  "Nothing to paste: select elements and press Ctrl+C first.": "没有可粘贴的内容：请先选择元素并按 Ctrl+C。",
+  "Left out: this edition of Lapin has no module for": "已省略：此 Lapin 版本没有对应模块：",
+  "Insertion point (Enter: where it was)": "插入点（Enter：原位置）",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "粘贴：单击基点所在位置 · Enter 粘贴到原位置 · Esc 取消",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "起点处剖面头",
   "Head at the end": "终点处剖面头",

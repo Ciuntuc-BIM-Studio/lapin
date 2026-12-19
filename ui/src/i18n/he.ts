@@ -32,6 +32,16 @@ export const HE: Record<string, string> = {
   "Texture rotation": "סיבוב המרקם",
   "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "המרקם של שכבה זו בקיר זה: ההטלה שלו, היכן הוא מתחיל (לאורך הקיר מתחילתו, למעלה מבסיס השכבה) והסיבוב שלו, שמתווסף לזה של החומר. אריחים וחיפויים מתחילים שלמים בראשית",
   "Back to the material's": "חזרה לזו של החומר",
+  // Copy and paste between projects (forum topic 435).
+  "Copy the selection": "העתק את הבחירה",
+  "Paste": "הדבק",
+  "Paste in place": "הדבק במקום",
+  "Copied: Ctrl+V pastes it here or in another project.": "הועתק: Ctrl+V מדביק אותו כאן או בפרויקט אחר.",
+  "Copied for this window: the system clipboard could not be written.": "הועתק לחלון זה: לא ניתן היה לכתוב ללוח של המערכת.",
+  "Nothing to paste: select elements and press Ctrl+C first.": "אין מה להדביק: בחר רכיבים ולחץ קודם Ctrl+C.",
+  "Left out: this edition of Lapin has no module for": "הושמטו: למהדורה זו של Lapin אין מודול עבור",
+  "Insertion point (Enter: where it was)": "נקודת הכנסה (Enter: היכן שהיה)",
+  "Paste: click where the base point goes · Enter pastes it where it was · Esc cancels": "הדבקה: לחץ היכן שנקודת הבסיס הולכת · Enter מדביק אותו היכן שהיה · Esc מבטל",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "ראש בהתחלה",
   "Head at the end": "ראש בסוף",
