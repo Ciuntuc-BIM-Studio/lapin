@@ -12,7 +12,6 @@ namespace Lapin.Platform;
 /// </summary>
 public static class WorkPlanes
 {
-    public const string Fill3dClass = "LapinFill3D";
     static Vec3? V(JsonNode? n) => n is JsonArray { Count: >= 3 } v && Json.Number(v[0]) is { } x && Json.Number(v[1]) is { } y && Json.Number(v[2]) is { } z ? new Vec3(x, y, z) : null;
 
     static JsonObject PlaneJson(JsonObject attrs)
@@ -82,53 +81,6 @@ public static class WorkPlanes
                 ["removed"] = new JsonArray([.. removed.Select(id => (JsonNode)id)]),
                 ["kept"] = new JsonArray([.. kept.Select(id => (JsonNode)id)]),
             };
-        });
-
-        // 2D fills / hatches placed on a 3D plane (docs/plan-direct-3d-modelling.md, Amânate #57).
-        r.Command("fill3d.add", "Add 3D fill", (ctx, a) =>
-        {
-            var origin = V(a["origin"]) ?? Vec3.Zero;
-            var normal = (V(a["normal"]) ?? Vec3.UnitZ).Normalized();
-            if (a["outline"] is not JsonArray arr || arr.Count < 3)
-                throw new CommandException("fill3d.add needs an outline with at least 3 2D points.");
-            var attrs = new JsonObject
-            {
-                ["origin"] = new JsonArray(origin.X, origin.Y, origin.Z),
-                ["normal"] = new JsonArray(normal.X, normal.Y, normal.Z),
-                ["outline"] = arr.DeepClone(),
-                ["pattern"] = (string?)a["pattern"] ?? "solid",
-                ["color"] = (string?)a["color"] ?? "#4a90d9",
-            };
-            if (V(a["uAxis"]) is { } u) attrs["uAxis"] = new JsonArray(u.X, u.Y, u.Z);
-            var entity = new Entity(ctx.NewId(), Fill3dClass, (string?)a["name"] ?? "3D Fill", attrs);
-            ctx.Add(entity);
-            return new JsonObject { ["id"] = entity.Id };
-        });
-
-        // 3D Helix array preview (Amânate #56): computes 3D positions & yaw angles along a helix.
-        r.Query("array.helixPreview", (_, a) =>
-        {
-            var center = V(a["center"]) ?? Vec3.Zero;
-            var radius = Json.Number(a["radius"]) ?? 1.0;
-            var pitch = Json.Number(a["pitch"]) ?? 1.0;
-            var turns = Json.Number(a["turns"]) ?? 1.0;
-            var count = Math.Clamp((int)(Json.Number(a["count"]) ?? 12), 2, 1000);
-            if (!(radius > 0)) throw new CommandException("Helix radius must be positive.");
-            var pts = new JsonArray();
-            for (var i = 0; i < count; i++)
-            {
-                var t = (double)i / (count - 1);
-                var angle = t * turns * 2.0 * Math.PI;
-                var x = center.X + radius * Math.Cos(angle);
-                var y = center.Y + radius * Math.Sin(angle);
-                var z = center.Z + t * turns * pitch;
-                pts.Add((JsonNode)new JsonObject
-                {
-                    ["point"] = new JsonArray(Math.Round(x, 6), Math.Round(y, 6), Math.Round(z, 6)),
-                    ["angleDeg"] = Math.Round(angle * 180.0 / Math.PI, 4),
-                });
-            }
-            return new JsonObject { ["poses"] = pts };
         });
     }
 }

@@ -40,7 +40,6 @@ public sealed class StructureModule : ILapinModule
 
         r.Service<IStoreyLevels>(new Levels());
         r.Service<IElementFaces>(new StructureFaces());
-        DesignChecksStage2.Register(r);
         r.Service<IElementParts>(new StructureParts());
         r.Service<IIfcSweptBodies>(new FootingIfcBodies());
         r.Service<IIfcSweptBodies>(new FrameIfcBodies());
