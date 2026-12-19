@@ -13287,6 +13287,11 @@ export const ZH: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "引线在所指点处如何结束；留空：按其文字样式（管理 → 绘图标准 → 文字）",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "着色", "Shaded with edges": "带边着色", "Wireframe": "线框", "The 3D view is back to shaded.": "3D 视图已恢复为着色。", "The 3D view is back to wireframe.": "3D 视图已恢复为线框。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "显示：视觉样式、X 光、雾、显示质量、天空和景观、太阳",
+  "Whole case": "整个工况",
+  "All arrangements": "全部布置",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "当该工况为承载能力极限状态组合的主导作用时：EN 1992-1-1 5.1.3 的布置（全部、隔区和相邻分区）或全部布置",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "荷载所在工况组中的分区；整个工况：不按分区加载",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "分区加载工况的分区，用逗号分隔，例如 L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "其元素写出时所用的 IFC 类（其类型为 …Type）；元素在 Lapin 中保留其角色",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "写出时所用的 IFC 类；在 Lapin 中保留其角色、端口和 GlobalId",
@@ -13406,6 +13411,30 @@ export const ZH: Record<string, string> = {
   "Drag free drops: {0}": "自由拖动会去掉：{0}",
   "Make driven (D)": "设为从动 (D)",
   "Make driving (D)": "设为驱动 (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "预设",
+  "Node": "节点",
+  "support|Supports": "支座",
+  "support|Fixed": "固定",
+  "support|Pinned": "铰接",
+  "Roller (Z)": "滚动 (Z)",
+  "Held": "约束",
+  "Free": "自由",
+  "Spring": "弹簧",
+  "Overrides": "替代",
+  "DOF": "自由度",
+  "Stiffness": "刚度",
+  "Node support": "节点支座",
+  "Remove support": "删除支座",
+  "Show the placed and derived supports on the views": "在视图中显示已放置和派生的支座",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "已脱离：锚点 1 cm 内没有分析节点；分析无法运行。请将其移到节点上或删除。",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "冲突：另一个已放置的支座解析到同一节点；分析无法运行。请删除或移动其中一个。",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "柱脚随其连接方式：此处的固定或铰接只改变其弹簧；要固定铰接柱脚请放置节点支座。",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "已放置的支座拥有节点在全局坐标下的六个自由度；派生的地基弹簧（Winkler、桩）保留在其下方。仅供参考：由工程师确定。",
+  "Pick an analysis node to place the support on.": "选择一个分析节点来放置支座。",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "会受拉的支座将从节点抬起并在此自由：每个组合都会在不含它的情况下重新求解",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "预设会写入六个弹簧：固定清除替代，铰接释放转动，滚动 Z 仅约束 UZ",
+
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -13774,6 +13803,8 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} 种材料没有密度，未计入楼板饰面和隔墙：${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} 个类别为 ${m[2]} 的房间不在任何工况中：analysis.addMissingCases 会创建 Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `“${m[1]}”没有任何内容：未计入组合.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `“${m[1]}”在作为承载能力极限状态组合的主导作用时按分区 ${m[2]} 布置（${m[3] === 'every arrangement' ? '全部布置' : 'EN 1992-1-1 5.1.3：全部分区、隔区、每两个相邻分区'}）：${m[4]} ${m[4] === '1' ? '个组合' : '个组合'}。其他情况下其所有分区均加载（伴随作用、6.10a、正常使用）。`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `“${m[1]}”有分区（${m[2]}）：${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 的组合' : '规则所列的组合'}对其全部加载；分区布置仅用于 EN 1990 自身的组合。`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `“${m[1]}”是偶然作用：尚未生成偶然组合.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `“${m[1]}”没有类别：其 ψ 取 A 类的值（0.7, 0.5, 0.3）.`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `雪的布置方式和风的方向是互斥的：每个组合取其中之一（${m[1]} 个组合）.`],
@@ -14112,4 +14143,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `已删除的参照平面：${m[1]}。`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `界面文字大小：${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} / ${m[2]} 已约束`],
 ];

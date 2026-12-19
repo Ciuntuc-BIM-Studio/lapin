@@ -20,6 +20,18 @@ A case has a **Code**, a **Name**, a **Type** (Permanent, Variable or Accidental
 
 **Add missing cases** makes one imposed-load case for each category the rooms use that has none.
 
+### Pattern loading: zones
+
+A variable action on a continuous beam or slab gives its largest span moments when some spans are loaded and others not. To have Lapin try those arrangements, give the case **Zones** in its row: the zones' names separated by commas, in the order of the spans (for example `L, C, R`; letters, digits, `_` or `-`, eight at most).
+
+![The zones of Q-A and their arrangements in the Cases tab](shots/loads-zones.webp)
+
+Then, while a load tool is on, the bar offers a **Zone** beside the case: choose the span the load lies in, or **Whole case** for a load that is always on.
+
+Where the case leads an ultimate combination, Lapin makes one combination for each arrangement, as EN 1992-1-1 5.1.3 recommends: all zones loaded (it keeps the case's own combination, so switching it off still means the fully loaded one), alternate zones loaded, and each two adjacent zones loaded; the permanent actions stay at γG on every span. With three zones that is five combinations. Choose **All arrangements** beside the zones for every one of them (7 for three zones, 255 for eight): each is solved again under second order or with compression-only supports, so the run grows with them. The notes say which arrangements were made and how many.
+
+Everywhere else the case loads **all its zones**: as an accompanying action, in 6.10a, in the characteristic, frequent and quasi-permanent combinations, in a combination of your own, in the rules' listed combinations and in ASCE 7's. A zone with no load is left out. In the IFC file each zone is a load case of its own (its code `Q-A:L`), so each arrangement's combination names the zones it loads.
+
 ## Placing loads
 
 - **Area load**: click the corners, then press <kbd>Enter</kbd>.

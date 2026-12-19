@@ -725,17 +725,23 @@ public sealed class DesignRun
         var cases = Run.Solution!.Cases;
         foreach (var (key, name, terms) in Run.CharacteristicTerms())
         {
-            var inst = new double[21];
-            var fin = new double[21];
+            // The local components (v, w) summed over the combination's cases and sub-cases, the magnitude taken once at the end.
+            var (iv, iw, fv, fw) = (new double[21], new double[21], new double[21], new double[21]);
             foreach (var (ci, k) in terms)
             {
+                if (Math.Abs(k) < 1e-12) continue; // a zone left unloaded creeps under nothing
                 var id = cases[ci].Id;
-                var lc = Run.Report.Cases.First(c => c.Id == id);
+                var lc = Run.Report.Cases.First(c => c.Id == SubCases.Parent(id));
                 var phi = lc.Permanent ? 1 : lc.Psi.Psi2;
-                var wc = w[id];
-                for (var i = 0; i < 21; i++) { inst[i] += k * wc[i]; fin[i] += k * wc[i] + kdef * phi * wc[i]; }
+                var (cv, cw) = w[id];
+                for (var i = 0; i < 21; i++)
+                {
+                    iv[i] += k * cv[i]; iw[i] += k * cw[i];
+                    fv[i] += (k + kdef * phi) * cv[i]; fw[i] += (k + kdef * phi) * cw[i];
+                }
             }
-            o.Add((key, name, inst, fin));
+            static double Signed(double v, double w) => Math.Sqrt(v * v + w * w) * (Math.Abs(w) >= Math.Abs(v) ? Math.Sign(w) : Math.Sign(v));
+            o.Add((key, name, Enumerable.Range(0, 21).Select(i => Signed(iv[i], iw[i])).ToArray(), Enumerable.Range(0, 21).Select(i => Signed(fv[i], fw[i])).ToArray()));
         }
         return o;
     }

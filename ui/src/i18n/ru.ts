@@ -19449,6 +19449,11 @@ export const RU: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Как выноска заканчивается в точке, на которую указывает; пусто: как задаёт его текстовый стиль (Управление → Стандарты оформления → Текст)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Тонированный", "Shaded with edges": "Тонированный с рёбрами", "Wireframe": "Каркас", "The 3D view is back to shaded.": "3D-вид снова тонированный.", "The 3D view is back to wireframe.": "3D-вид снова каркасный.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Отображение: визуальный стиль, рентген, туман, качество отображения, небо и ландшафт, солнце",
+  "Whole case": "Всё загружение",
+  "All arrangements": "Все схемы",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Где случай ведущий в сочетании по несущей способности: схемы EN 1992-1-1 5.1.3 (все, через одну и соседние зоны) или все схемы",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Зона группы загружения, в которой лежит нагрузка; всё загружение: без зонной нагрузки",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Зоны загружения с зонной нагрузкой, через запятую, напр. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "Класс IFC, в котором записываются его элементы (их тип — как …Type); элемент сохраняет свою роль в Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "Класс IFC, в котором он записывается; он сохраняет роль, порты и GlobalId в Lapin",
@@ -19568,6 +19573,30 @@ export const RU: Record<string, string> = {
   "Drag free drops: {0}": "Свободное перетаскивание снимает: {0}",
   "Make driven (D)": "Сделать управляемым (D)",
   "Make driving (D)": "Сделать управляющим (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Предустановка",
+  "Node": "Узел",
+  "support|Supports": "Опоры",
+  "support|Fixed": "Жёсткая",
+  "support|Pinned": "Шарнирная",
+  "Roller (Z)": "Каток (Z)",
+  "Held": "Зафиксировано",
+  "Free": "Свободно",
+  "Spring": "Пружина",
+  "Overrides": "Заменяет",
+  "DOF": "СС",
+  "Stiffness": "Жёсткость",
+  "Node support": "Узловая опора",
+  "Remove support": "Удалить опору",
+  "Show the placed and derived supports on the views": "Показывать размещённые и производные опоры в видах",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Отсоединена: ни один узел расчёта не находится в пределах 1 см от её привязки; расчёт не запускается. Перенесите её на узел или удалите.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Конфликт: другая размещённая опора попадает на тот же узел; расчёт не запускается. Удалите или переместите одну из них.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "База колонны следует своему примыканию: Жёсткая или Шарнирная здесь меняет только её пружины; разместите узловую опору, чтобы зафиксировать шарнирную базу.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Размещённая опора владеет шестью степенями свободы узла в глобальных осях; производные грунтовые пружины (Винклер, сваи) остаются под ней. Ориентировочно: задаёт инженер.",
+  "Pick an analysis node to place the support on.": "Выберите узел расчёта для размещения опоры.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Опора, которая бы растягивалась, отрывается от узла и свободна там: каждое сочетание решается заново без неё",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Предустановка записывает шесть пружин: Жёсткая очищает замены, Шарнирная освобождает повороты, Каток Z удерживает только UZ",
+
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -19944,6 +19973,8 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `Материалов без плотности: ${m[1]}, они исключены из отделки перекрытий и перегородок: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `Помещения категории ${m[2]} (${m[1]}) не входят ни в один случай: analysis.addMissingCases создаёт Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” ничего не содержит: исключён из сочетаний.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” загружается по зонам (${m[2]}) там, где оно ведущее в сочетании по предельному состоянию несущей способности (${m[3] === 'every arrangement' ? 'все схемы' : 'EN 1992-1-1 5.1.3: все зоны, зоны через одну, по две соседние зоны'}): ${m[4]} ${m[4] === '1' ? 'сочетание' : 'сочетаний'}. В остальных случаях загружены все его зоны (сопутствующее, 6.10a, эксплуатационные).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `У „${m[1]}” есть зоны (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'сочетания ASCE 7' : 'сочетания из списка правил'} загружают их все; загружение по зонам делается только для собственных сочетаний EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” является аварийным воздействием: аварийное сочетание пока не создаётся.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `У „${m[1]}” нет категории: его ψ принимаются как у категории A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Схемы снега и направления ветра являются альтернативами: каждое сочетание берёт одну из них (сочетаний: ${m[1]}).`],
@@ -20279,4 +20310,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Удалено опорных плоскостей: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Размер текста интерфейса: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} из ${m[2]} зафиксировано`],
 ];

@@ -19569,6 +19569,11 @@ export const HE: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "איך קו ההפניה מסתיים בנקודה שהוא מראה; ריק: כפי שסגנון הטקסט שלו אומר (ניהול ← תקני שרטוט ← טקסט)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "מוצלל", "Shaded with edges": "מוצלל עם קצוות", "Wireframe": "שלד תיל", "The 3D view is back to shaded.": "תצוגת התלת־ממד חזרה למוצלל.", "The 3D view is back to wireframe.": "תצוגת התלת־ממד חזרה לשלד תיל.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "תצוגה: סגנון חזותי, צילום רנטגן, ערפל, איכות תצוגה, שמיים ונוף, השמש",
+  "Whole case": "המקרה כולו",
+  "All arrangements": "כל הסידורים",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "כשהמקרה מוביל צירוף גבולי סופי: הסידורים של EN 1992-1-1 5.1.3 (כולם, לסירוגין וסמוכים) או כל הסידורים",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "האזור בקבוצת המקרה שבו נמצא העומס; המקרה כולו: ללא עומס לפי אזורים",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "האזורים של מקרה עם עומס לפי אזורים, מופרדים בפסיקים, למשל L, C, R",
   // The earth band a terrain's cut is drawn with in sections (decision 3882).
   "Earth drawn in sections (0: all)": "אדמה המשורטטת בחתכים (0: כולה)",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
@@ -19690,6 +19695,30 @@ export const HE: Record<string, string> = {
   "Drag free drops: {0}": "גרירה חופשית מסירה: {0}",
   "Make driven (D)": "הפוך למונעת (D)",
   "Make driving (D)": "הפוך למניעה (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "הגדרה מראש",
+  "Node": "צומת",
+  "support|Supports": "תמיכות",
+  "support|Fixed": "קבוע",
+  "support|Pinned": "מפרק",
+  "Roller (Z)": "גלגלת (Z)",
+  "Held": "נעול",
+  "Free": "חופשי",
+  "Spring": "קפיץ",
+  "Overrides": "מחליף",
+  "DOF": "דרגות חופש",
+  "Stiffness": "קשיחות",
+  "Node support": "תמיכת צומת",
+  "Remove support": "הסר תמיכה",
+  "Show the placed and derived supports on the views": "הצג תמיכות מונחות ונגזרות בתצוגות",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "מנותק: אף צומת ניתוח אינו במרחק 1 ס״מ מהעוגן שלו; הניתוח אינו פועל. העבר אותה לצומת או מחק אותה.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "קונפליקט: מנח אחר שהוצב נפתר לאותו צומת; הניתוח אינו פועל. מחק או העבר אחד מהם.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "בסיס עמוד הולך לפי החיבור שלו: קבוע או מפרק כאן משנה רק את הקפצים; הנח תמיכת צומת כדי לקבע בסיס מפרק.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "תמיכה מונחת מחזיקה בשש דרגות החופש של הצומת בצירים הגלובליים; קפצי הקרקע הנגזרים (Winkler, כלונסאות) נשארים מתחתיה. אינדיקטיבי: הערכים של המהנדס.",
+  "Pick an analysis node to place the support on.": "בחר צומת ניתוח להנחת התמיכה.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "תמיכה שהייתה נמשכת מתרוממת מהצומת, חופשית שם: כל קומבינציה נפתרת מחדש בלעדיה",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "הגדרה מראש כותבת את ששת הקפצים: קבוע מנקה את ההחלפות, מפרק משחרר את הסיבובים, גלגלת Z נעילה רק UZ",
+
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20057,6 +20086,8 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `ל-${m[1]} חומרים אין צפיפות, ולכן הם לא נלקחו בחשבון בגמרי הרצפות ובמחיצות: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} חדרים מקטגוריה ${m[2]} אינם נכללים באף מקרה: analysis.addMissingCases יוצר את Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” ריק: לא נכלל בצירופים.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” מועמס לפי אזורים (${m[2]}) כשהוא הפעולה המובילה בצירוף גבולי סופי (${m[3] === 'every arrangement' ? 'כל הסידורים' : 'EN 1992-1-1 5.1.3: כל האזורים, אזורים לסירוגין, כל שני אזורים סמוכים'}): ${m[4]} ${m[4] === '1' ? 'צירוף' : 'צירופים'}. בשאר המקומות כל האזורים שלו מועמסים (נלווה, 6.10a, שימוש).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `ל„${m[1]}” יש אזורים (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'צירופי ASCE 7' : 'הצירופים שברשימת הכללים'} מעמיסים את כולם; העמסה לפי אזורים נעשית רק בצירופים של EN 1990 עצמו.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” היא פעולה מקרית: הצירוף המקרי טרם נוצר.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `ל-„${m[1]}” אין קטגוריה: ערכי ψ שלו הם של קטגוריה A‏ (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `סידורי השלג וכיווני הרוח הם חלופות: כל צירוף לוקח אחת מהן (${m[1]} צירופים).`],
@@ -20394,4 +20425,6 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `מישורי ייחוס שהוסרו: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `גודל טקסט הממשק: ${m[1]}%`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} מתוך ${m[2]} נעולים`],
 ];

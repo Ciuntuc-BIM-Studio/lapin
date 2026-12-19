@@ -19471,6 +19471,11 @@ export const SV: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Hur hänvisningslinjen slutar vid punkten den visar; tom: som dess textstil säger (Hantera → Ritningsstandarder → Text)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skuggad", "Shaded with edges": "Skuggad med kanter", "Wireframe": "Trådmodell", "The 3D view is back to shaded.": "3D-vyn är tillbaka till skuggad.", "The 3D view is back to wireframe.": "3D-vyn är tillbaka till trådmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuell stil, röntgen, dimma, visningskvalitet, himmel och landskap, solen",
+  "Whole case": "Hela fallet",
+  "All arrangements": "Alla uppställningar",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Där lastfallet är huvudlast i en brottkombination: uppställningarna i EN 1992-1-1 5.1.3 (alla, varannan och intilliggande zoner) eller alla uppställningar",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zonen i fallets grupp där lasten ligger; hela fallet: ingen zonlast",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "Zonerna i ett fall med zonlast, åtskilda med kommatecken, t.ex. L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "IFC-klassen som dess element skrivs som (deras typ som …Type); elementet behåller sin roll i Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "IFC-klassen det skrivs som; det behåller sin roll, sina portar och sitt GlobalId i Lapin",
@@ -19590,6 +19595,30 @@ export const SV: Record<string, string> = {
   "Drag free drops: {0}": "Fri dragning tar bort: {0}",
   "Make driven (D)": "Gör styrd (D)",
   "Make driving (D)": "Gör styrande (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Förinställning",
+  "Node": "Knut",
+  "support|Supports": "Stöd",
+  "support|Fixed": "Fast",
+  "support|Pinned": "Ledad",
+  "Roller (Z)": "Rulle (Z)",
+  "Held": "Hållen",
+  "Free": "Fri",
+  "Spring": "Fjäder",
+  "Overrides": "Ersätter",
+  "DOF": "FF",
+  "Stiffness": "Styvhet",
+  "Node support": "Knutstöd",
+  "Remove support": "Ta bort stöd",
+  "Show the placed and derived supports on the views": "Visa placerade och härledda stöd i vyerna",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Lös: ingen analysknut ligger inom 1 cm från dess ankare; analysen kör inte. Flytta den till en knut eller ta bort den.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: ett annat placerat stöd hamnar på samma knut; analysen kör inte. Ta bort eller flytta ett av dem.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "En pelarfot följer sin anslutning: Fast eller Ledad ändrar här bara dess fjädrar; placera ett knutstöd för att låsa en ledad fot.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Ett placerat stöd äger knutens sex frihetsgrader i globala axlar; härledda markfjädrar (Winkler, pålar) finns kvar under det. Vägledande: ingenjörens egna.",
+  "Pick an analysis node to place the support on.": "Välj en analysknut att placera stödet på.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Ett stöd som skulle dra lyfts från knuten, fritt där: varje kombination löses igen utan det",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "En förinställning skriver de sex fjädrarna: Fast rensar ersättningarna, Ledad frigör rotationerna, Rulle Z håller bara UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -19959,6 +19988,8 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} material saknar densitet, utelämnade ur golvens ytskikt och mellanväggarna: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} rum av kategori ${m[2]} ingår inte i något fall: analysis.addMissingCases skapar Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” innehåller ingenting: utelämnat ur kombinationerna.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” belastas zonvis (${m[2]}) där den är huvudlast i en brottkombination (${m[3] === 'every arrangement' ? 'alla uppställningar' : 'EN 1992-1-1 5.1.3: alla zoner, varannan zon, två intilliggande zoner åt gången'}): ${m[4]} ${m[4] === '1' ? 'kombination' : 'kombinationer'}. I övrigt belastas alla dess zoner (samverkande, 6.10a, bruksgräns).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” har zoner (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7:s kombinationer' : 'reglernas listade kombinationer'} belastar dem alla; zonvis belastning görs bara för EN 1990:s egna kombinationer.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” är en olyckslast: olyckskombinationen skapas inte ännu.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” saknar kategori: dess ψ är kategori A:s (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Snölastens uppställningar och vindens riktningar är alternativ: varje kombination tar ett av dem (${m[1]} kombinationer).`],
@@ -20296,4 +20327,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Referensplan borttagna: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Textstorlek i gränssnittet: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} av ${m[2]} hållna`],
 ];
