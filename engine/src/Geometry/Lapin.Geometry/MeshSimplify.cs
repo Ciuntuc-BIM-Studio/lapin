@@ -573,7 +573,7 @@ public static class MeshSimplify
     /// The original triangles in a grid of cells, for the distance from a point to the nearest. The cells are sized to the
     /// surface, not only to its box: a long thin part (a pipe run's insulation round its bends) put hundreds of triangles into
     /// each of the few cells it crossed, and every point measured looked at all of them (a detour's run took 1 s to build,
-    /// decision PLACEHOLDER-DETOURPERF). Each triangle's box is kept, so one farther than the nearest found is passed over.
+    /// decision 3956). Each triangle's box is kept, so one farther than the nearest found is passed over.
     /// The distance found is the same whatever the cells: only how many triangles are looked at changes.
     /// </summary>
     /// <summary>The distance from a point to triangle t of <paramref name="f"/> over the points <paramref name="pts"/> (the tests read it).</summary>

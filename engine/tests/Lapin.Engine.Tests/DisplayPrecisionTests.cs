@@ -201,7 +201,7 @@ public class DisplayPrecisionTests
     }
 
     /// <summary>
-    /// The measure of how far a coarser copy strays looks at the few triangles near each point (decision PLACEHOLDER-DETOURPERF): a
+    /// The measure of how far a coarser copy strays looks at the few triangles near each point (decision 3956): a
     /// pipe run's insulation, long and thin with crowded bends, put hundreds of triangles into each of the few cells of the measure's
     /// grid it crossed (cells sized by the box alone), every one of them measured for every point, and a detour's run took a second to
     /// build. The distance found is the nearest one, as when every triangle is measured.
