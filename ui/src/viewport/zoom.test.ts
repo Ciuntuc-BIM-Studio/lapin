@@ -129,7 +129,7 @@ describe('cropCorners', () => {
   });
 });
 
-import { lockedView, noteLockSource, resetLockSource } from './zoom';
+import { lockedView, noteLockSource, resetLockSource, subscribeLockSource } from './zoom';
 describe('lock view between plans (forum topic 561)', () => {
   const v = { cx: 12, cy: 7, scale: 80 };
   it('opens the next plan where the last one was, only when the switch is on', () => {
@@ -146,5 +146,18 @@ describe('lock view between plans (forum topic 561)', () => {
     expect(lockedView(true, 'plan:d', ['plan:d'])).toBeNull();
     noteLockSource('plan:d', { cx: 1, cy: 1, scale: 900 }, ['plan:d']);
     expect(lockedView(true, 'plan:b', ['plan:d'])).toEqual(v);
+  });
+  it('tells the plans open beside it (Split View) each new view once, not a repeat of the same one', () => {
+    resetLockSource();
+    const seen: { key: string; view: { cx: number; cy: number; scale: number } }[] = [];
+    const off = subscribeLockSource((src) => seen.push(src));
+    noteLockSource('plan:a', v, []);
+    noteLockSource('plan:a', { ...v }, []);
+    noteLockSource('plan:a', { ...v, cx: 13 }, []);
+    noteLockSource('plan:d', { cx: 1, cy: 1, scale: 900 }, ['plan:d']);
+    expect(seen.map((s) => [s.key, s.view.cx])).toEqual([['plan:a', 12], ['plan:a', 13]]);
+    off();
+    noteLockSource('plan:b', v, []);
+    expect(seen).toHaveLength(2);
   });
 });

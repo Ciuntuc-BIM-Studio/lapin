@@ -165,3 +165,69 @@ export function ColumnOffsetOption() {
     </label>
   );
 }
+
+// ─── A leaning column (docs/plan-slanted-members.md S3, decision 3779) ───
+
+const LEAN_KEY = 'lapin.column.lean';
+const TOWARD_KEY = 'lapin.column.leanToward';
+
+/**
+ * The Column tool's lean: degrees from vertical (null or 0: plumb) and the plan direction it leans to, degrees from +x
+ * (absolute, so the column's rotation does not swing it). Kept on this computer like the base offset.
+ */
+export const useColumnLean = create<{ lean: number | null; toward: number }>(() => ({ lean: readNullable(LEAN_KEY), toward: readNullable(TOWARD_KEY) ?? 0 }));
+
+/** A lean as typed (degrees, 0 to 60; blank or 0 is plumb): null when it is not one. */
+export function parseLean(text: string): number | null | undefined {
+  const t = text.trim().replace(',', '.').replace(/\s*(°|deg)$/, '');
+  if (!t) return null;
+  const n = Number(t);
+  if (!Number.isFinite(n) || n < 0 || n > 60) return undefined;
+  return n === 0 ? null : n;
+}
+
+/** A direction as typed (degrees, any; kept from −180 to 180): undefined when it is not one. */
+export function parseToward(text: string): number | undefined {
+  const t = text.trim().replace(',', '.').replace(/\s*(°|deg)$/, '');
+  const n = Number(t || '0');
+  if (!Number.isFinite(n)) return undefined;
+  const a = ((n % 360) + 540) % 360 - 180;
+  return Math.round(a * 1e6) / 1e6;
+}
+
+export function setColumnLean(lean: number | null): void {
+  keep(LEAN_KEY, lean);
+  useColumnLean.setState({ lean });
+}
+
+export function setColumnLeanToward(toward: number): void {
+  keep(TOWARD_KEY, toward);
+  useColumnLean.setState({ toward });
+}
+
+/** What addColumn is asked for its lean: lean and leanToward when it leans, nothing for a plumb column. */
+export const columnLeanArgs = (): Record<string, unknown> => {
+  const { lean, toward } = useColumnLean.getState();
+  return lean ? { lean, leanToward: toward } : {};
+};
+
+/** The Lean and Towards fields in the Column tool's bar. */
+export function ColumnLeanOption() {
+  const { lean, toward } = useColumnLean();
+  return (
+    <>
+      <label className={`cad-layer${lean ? ' on' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+        title="How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.">
+        <span>Lean</span>
+        <Cell value={lean ? `${lean}°` : ''} placeholder="plumb" style={{ width: 60 }} testId="column-lean"
+          onCommit={(t) => { const v = parseLean(t); if (v === undefined) return false; setColumnLean(v); }} />
+      </label>
+      <label className={`cad-layer${lean ? ' on' : ''}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+        title="The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.">
+        <span>Towards</span>
+        <Cell value={`${toward}°`} style={{ width: 60 }} testId="column-lean-toward"
+          onCommit={(t) => { const v = parseToward(t); if (v === undefined) return false; setColumnLeanToward(v); }} />
+      </label>
+    </>
+  );
+}

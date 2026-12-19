@@ -2104,6 +2104,7 @@ sealed class CommandContext(IEdit edit, ModuleCatalog catalog, IQueryContext que
     public ClassDescriptor? Describe(string ifcClass) => catalog.Class(ifcClass);
     public IDeliveries? Deliveries => query.Deliveries;
     public Cde.References.IReferenceFiles? ReferenceFiles => query.ReferenceFiles;
+    public IReadOnlyList<Change<Entity>> CommandChanges => edit.EntityChanges;
 
     void EnsureEditable(Entity e)
     {

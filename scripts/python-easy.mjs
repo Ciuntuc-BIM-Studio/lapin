@@ -40,7 +40,7 @@ const SPEC = [
     doc: 'A slab over the polygon `points`; `t` its thickness (a slab type of that thickness is found or made).' },
   { name: 'column', command: 'structure.addColumn', geometry: 'point', typeClass: 'IfcColumnType', storey: true,
     extra: [{ py: 'h', virtual: 'columnHeight', also: ['height'] }], alias: { base: 'baseOffset' },
-    doc: 'A column at `at` ((x, y)), `h` high.' },
+    doc: 'A column at `at` ((x, y)), `h` high; `lean` its degrees from vertical towards `lean_toward` (a leaning column).' },
   { name: 'beam', command: 'structure.addBeam', geometry: 'segment', typeClass: 'IfcBeamType', storey: true,
     extra: [], alias: { top: 'topOffset', top_end: 'topOffsetEnd' },
     doc: 'A beam from `start` to `end` ((x, y)); `top_end` its end\'s top offset (a sloped beam), `insertion` the line the heights give (top, center, bottom).' },

@@ -51,7 +51,7 @@ export const DIALOG_SCOPE: Record<string, Scope> = {
   draftLayers: 'project', objectStyles: 'project', location: 'project', cutOrder: 'project', classLayers: 'project', viewStyles: 'project',
   materials: 'project', materialStandards: 'project', materialGraphicsSets: 'project', markRules: 'project', thermalSettings: 'project',
   profiles: 'project', profileLibraries: 'project', projectInfo: 'project', rules: 'project', classifications: 'project', projectFolder: 'project',
-  links: 'project', versions: 'project', phases: 'project', 'planning.calendar': 'project', displayPrecision: 'project', sunDefaults: 'project',
+  links: 'project', versions: 'project', phases: 'project', designOptions: 'project', 'planning.calendar': 'project', displayPrecision: 'project', sunDefaults: 'project',
   // One dialog, two places (T3 step 4b): the 3D view's and the project's, or the 3D view's and this computer's.
   sun: 'view3d', render: 'render',
 };

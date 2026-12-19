@@ -627,7 +627,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             double[]? arcs = null;
             if (a["points"] == null && a["x1"] == null && Json.Number(a["x"]) != null)
             {
-                var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, Args.Point(a, "x", "y"));
+                var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, Args.Point(a, "x", "y"), DesignOptions.Active(ctx.Model));
                 // A curved wall's face as a true arc, not its chords (issue #189, decision 1134).
                 (pts, arcs) = RoomBounds.WithArcs(ctx.Model, ctx.Services, region?.Outer ?? throw new CommandException(problem ?? "No walls close round that point: draw the floor's outline."));
             }
@@ -678,7 +678,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Query("outlineInside", (q, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(q.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var (region, problem) = RoomBounds.At(q.Model, q.Services, storeyId, Args.Point(a, "x", "y"));
+            var (region, problem) = RoomBounds.At(q.Model, q.Services, storeyId, Args.Point(a, "x", "y"), DesignOptions.Active(q.Model));
             if (region == null) throw new CommandException(problem ?? "No walls close round that point.");
             // A curved wall's face as a true arc (issue #189, decision 1134): {points, arcs?}.
             var (corners, rises) = RoomBounds.WithArcs(q.Model, q.Services, region.Outer);

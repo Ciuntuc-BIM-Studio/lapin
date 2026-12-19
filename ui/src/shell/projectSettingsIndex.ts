@@ -42,6 +42,7 @@ export const PROJECT_INDEX: ProjectEntry[] = [
   { group: 'Project', tool: 'manage.documents', keywords: 'written documents reports templates' },
   { group: 'Project', tool: 'manage.references', keywords: 'certificates permits studies consultants cde' },
   { group: 'Project', tool: 'phases.manage', keywords: 'existing demolished new construction' },
+  { group: 'Project', tool: 'options.manage', keywords: 'design options alternatives scheme variant primary option set' },
   // The day and hour a 3D view shows when it chose none; each 3D view keeps its own sun (View → Sun and shadows; decisions 2630-2631).
   { group: 'Project', tool: 'manage.sunDefaults', keywords: 'sun shadows date day time hour place 3d view' },
   // Out of View → Display quality, whose rendering, resolution and effects are this computer's (decision 2633).

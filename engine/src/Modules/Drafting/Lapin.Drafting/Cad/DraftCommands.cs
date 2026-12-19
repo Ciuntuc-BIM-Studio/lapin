@@ -604,7 +604,13 @@ public static class DraftCommands
             var e = Drafts.Require(ctx.Model, (string?)a["id"]);
             var s = Drafts.ShapeOf(e) ?? throw new CommandException("Only lines, polylines, circles and arcs trim.");
             var view = View(ctx, e.Str("viewId"));
-            var pieces = Ops.Trim(s, Drafts.Boundaries(ctx, view, e.Id), P(a["at"], "pick")) ?? throw new CommandException("Nothing crosses it there.");
+            var deleteIfNoCrossing = a["deleteIfNoCrossing"] is JsonValue dv && dv.TryGetValue<bool>(out var d) && d;
+            var pieces = Ops.Trim(s, Drafts.Boundaries(ctx, view, e.Id), P(a["at"], "pick"));
+            if (pieces == null)
+            {
+                if (deleteIfNoCrossing) { ctx.Remove(e.Id); return new JsonObject { ["ids"] = new JsonArray(), ["deleted"] = true }; }
+                throw new CommandException("Nothing crosses it there.");
+            }
             if (pieces.Count == 0) { ctx.Remove(e.Id); return new JsonObject { ["ids"] = new JsonArray() }; }
             Drafts.Set(ctx, e, pieces[0]);
             var ids = new JsonArray(e.Id);
@@ -816,7 +822,7 @@ public static class DraftCommands
             var i = layers.FindIndex(l => l.Name == name);
             var cur = i >= 0 ? layers[i] : new CadLayer(name);
             var json = cur.ToJson();
-            foreach (var k in new[] { "color", "weight", "lineType", "visible", "locked", "group" }) if (a[k] != null) json[k] = a[k]!.DeepClone();
+            foreach (var k in new[] { "color", "weight", "lineType", "visible", "locked", "greyed", "group" }) if (a[k] != null) json[k] = a[k]!.DeepClone();
             var newName = ((string?)a["newName"])?.Trim();
             if (newName is { Length: > 0 } && newName != name)
             {

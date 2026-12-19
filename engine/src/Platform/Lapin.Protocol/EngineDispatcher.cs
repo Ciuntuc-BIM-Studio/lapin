@@ -1546,6 +1546,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return (delivered, null);
             }
             case "project.exportMesh": return ExportMesh(p, Deliver);
+            case "project.blenderSync": return BlenderSyncExport(p);
             // IDS 1.0 (docs/ids.md): the project's .ids files added, read, run over the model, the results, remarks and the report (EngineDispatcher.Ids.cs).
             case "ids.add" or "ids.read" or "ids.run" or "ids.results" or "ids.makeRemarks" or "ids.report": return IdsCall(method, p, Deliver);
             // Lapin for the browser (decision 482): the project as one .html, a viewer and the package; what its dialog shows first.

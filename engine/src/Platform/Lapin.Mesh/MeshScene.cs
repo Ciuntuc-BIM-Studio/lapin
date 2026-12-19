@@ -44,6 +44,12 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
     /// </summary>
     public RealisticLook.Frame? Realistic { get; init; }
 
+    /// <summary>
+    /// Whether elements of the same shape share one mesh, each a node moved to its place (glTF, USD, COLLADA; docs/plan-instancing.md,
+    /// <see cref="MeshInstancing"/>). Off by default: every element its own mesh, as before.
+    /// </summary>
+    public bool Instances { get; init; }
+
     /// <summary>Whether the format carries the realistic plants (instanced nodes): glTF's.</summary>
     public bool CarriesPlants => Format is "glb" or "gltf";
 
@@ -69,7 +75,11 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
             (p["ids"] as JsonArray)?.Select(x => x is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : null).OfType<string>().Distinct().ToList(),
             // The lights and the saved views' cameras go unless asked not to; the sun only when asked (R1).
             Flag(p, "lights", true), Flag(p, "cameras", true), Flag(p, "sun", false),
-            (string?)p["sunDate"] is { Length: > 0 } sd ? sd : null, Json.Number(p["sunHour"]) is { } sh && double.IsFinite(sh) ? sh : null);
+            (string?)p["sunDate"] is { Length: > 0 } sd ? sd : null, Json.Number(p["sunHour"]) is { } sh && double.IsFinite(sh) ? sh : null)
+        {
+            // Repeated shapes as one mesh with a node each (glTF, USD, COLLADA): only when asked, the files as before otherwise.
+            Instances = Flag(p, "instances", false),
+        };
     }
 
     static bool Flag(JsonObject p, string key, bool fallback) => p[key] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : fallback;
@@ -181,6 +191,9 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     /// <summary>The point clouds taken along when the export asks (decision 396): a sample of each, in the export's coordinates.</summary>
     public List<MeshCloud> Clouds { get; init; } = [];
 
+    /// <summary>Whether the writers share one mesh among elements of the same shape (<see cref="MeshExportOptions.Instances"/>).</summary>
+    public bool Instanced { get; init; }
+
     /// <summary>The elements with a body (an assembly counts its parts, not itself).</summary>
     public int ElementCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Count(e => e.Parts.Count > 0 || e.Plants is { Count: > 0 }));
     public int TriangleCount => Groups.Sum(g => g.Elements.SelectMany(e => e.Flatten()).Sum(e => e.Parts.Sum(p => p.Indices.Length / 3)
@@ -228,6 +241,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         if (o.Hidden != null) hidden.UnionWith(o.Hidden);
         var planes = MeshClip.Unit(o.Planes ?? []);
         var filters = q.Services.All<IViewElementFilter>();
+        var options = DesignOptions.Any(m);
         var reader = q;
         IReadOnlyList<IViewPartFilter> partFilters = view == null ? [] : q.Services.All<IViewPartFilter>();
         // The layers a 3D view shows (its style's, or its own), the parts it leaves out left out here too.
@@ -298,6 +312,8 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
             if (Links.Of(m, e) is { } link && !Links.Visible(link)) continue;
             // Rooms are volumes of air: a model without a view's graphics leaves them out, as the 3D view does.
             if (view == null && e.Class == IfcClass.Space) continue;
+            // The whole model is the design as it stands: of each set of design options, the primary (docs/plan-design-options.md).
+            if (view == null && options && !DesignOptions.InPrimary(m, e)) continue;
             if (view != null)
             {
                 if (vg!.Hides(e)) continue;

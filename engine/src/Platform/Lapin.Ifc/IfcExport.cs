@@ -401,7 +401,10 @@ public static partial class IfcExport
         }
 
         /// <summary>Whether the element is left out: by the kinds, storeys and hidden given, or outside the selection exported (decision 1212).</summary>
-        bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false || OnStoreyLeftOut(id);
+        bool LeftOut(string id) => o.Exclude?.Contains(id) == true || o.Selection?.Contains(id) == false || OnStoreyLeftOut(id) || SkippedByModule(id);
+
+        /// <summary>What a module keeps out of the file (<see cref="IIfcExportFilter.SkipsElement"/>: a design option not its set's primary).</summary>
+        bool SkippedByModule(string id) => filters.Count > 0 && m.Get(id) is { } e && filters.Any(x => x.SkipsElement(m, e));
 
         /// <summary>The storeys not chosen (<see cref="IfcExportOptions.Storeys"/>, issue #196): not written.</summary>
         readonly HashSet<string> storeysLeftOut = [];
@@ -2041,11 +2044,11 @@ public static partial class IfcExport
         /// <summary>A path element's axis, start to end, as IFC's Axis representation.</summary>
         string? AxisOf(Entity e, Frame fr)
         {
-            if (!s.Catalog.IsPath(e.Class) || Pt(e.Attrs["start"]) is not { } a || Pt(e.Attrs["end"]) is not { } b) return null;
-            // An axis in space (a sloped beam, decision 3782): a Curve3D through its points, storey-local.
+            // An axis in space (a sloped beam, decision 3782; a leaning column, S3): a Curve3D through its points, storey-local.
             foreach (var src in s.Catalog.All<IIfcAxes>())
                 if (src.AxisOf(m, e) is { Count: >= 2 } pts3)
                     return f.Add("IFCSHAPEREPRESENTATION", axis, S("Axis"), S("Curve3D"), L(new[] { f.Add("IFCPOLYLINE", L(pts3.Select(p => { var q = fr.Local(p); return f.Add("IFCCARTESIANPOINT", L(new[] { R(q.X), R(q.Y), R(q.Z) })); }).ToArray())) }));
+            if (!s.Catalog.IsPath(e.Class) || Pt(e.Attrs["start"]) is not { } a || Pt(e.Attrs["end"]) is not { } b) return null;
             // An arc as the polyline it is drawn with (steps of at most 5°).
             var c = PathCurve.Of(e);
             var pts = c.IsArc ? c.Line(0, c.Length, 0) : [a, b];

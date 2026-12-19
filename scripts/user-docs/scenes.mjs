@@ -9942,6 +9942,53 @@ export const scenes = [
     },
   },
   {
+    // Slanted members S3 (decision 3779, forum topic 544, euch's picture): a portal frame of two columns leaning in towards a
+    // ridged beam over them, on pad footings.
+    id: 'structure-portal-frame',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const tan = Math.tan((8 * Math.PI) / 180);
+      const left = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, lean: 8, leanToward: 0 })).id;
+      const right = (await t.cmd('structure.addColumn', { storeyId: s, x: 8, y: 0, lean: 8, leanToward: 180 })).id;
+      await t.cmd('structure.padsUnderColumns', { ids: [left, right] });
+      // The two raking halves from the columns' tops (3 · tan 8° in from their base points) up to a ridge 1.2 m higher.
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 3 * tan, y1: 0, x2: 4, y2: 0, topOffsetEnd: 1.2 });
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 4, y1: 0, x2: 8 - 3 * tan, y2: 0, topOffset: 1.2, topOffsetEnd: 0 });
+      const cols = (await t.nodes()).filter((n) => n.type === 'IfcColumn');
+      t.expect(cols.length === 2 && cols.every((c) => c.props.lean === 8), 'two columns leaning 8°');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -1.75, pitch: -0.1, distance: 15, target: { x: 4, y: 0, z: 1.8 } }, false));
+      await t.wait(1500);
+      await t.shot('structure-portal-frame', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
+    // Slanted members S3: a leaning column's Lean, Lean towards and end cuts in Properties, and the Column tool's Lean and Towards.
+    id: 'structure-leaning-column',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const id = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, lean: 10, leanToward: 90, topCut: 'square' })).id;
+      await select(t, id);
+      await t.until(async () => (await t.page.locator('aside.props dt[title=lean]').count()) === 1, 'a column shows its Lean in Properties (the class\'s fields, FieldRow)');
+      t.expect(await t.page.locator('aside.props dt[title=leanToward]').count() === 1, 'and its Lean towards');
+      t.expect(await t.page.locator('aside.props dt[title=topCut]').count() === 1, 'and its Top cut');
+      const row = t.page.locator('aside.props dt[title=lean]');
+      await row.scrollIntoViewIfNeeded();
+      await t.shot('structure-leaning-column-properties', { of: 'aside.props', pad: 0 });
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('structure.column');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-field=column-lean]').count() >= 1, 'the Column tool offers a Lean');
+      t.expect(await t.page.locator('[data-field=column-lean-toward]').count() >= 1, 'and Towards');
+      await t.shot('structure-leaning-column-tool', { of: '[data-testid=command-line]', pad: 0 });
+      await t.page.keyboard.press('Escape');
+    },
+  },
+  {
     id: 'structure',
     async run(t) {
       await t.fresh();
@@ -27478,6 +27525,69 @@ export const scenes = [
       await t.fit();
       await clickAt(2, 6);
       t.expect((await sel())[0] === ceil, `a click inside the ceiling selects it (${(await sel())[0]})`);
+    },
+  },
+  {
+    // Design options (docs/plan-design-options.md O1–O3, forum topic 422; decisions 4020–4029): two kitchen layouts of one set,
+    // each drawn while its option is edited (the status bar's chip says which), Manage → Design options… listing them with the
+    // primary, the plan on Automatic showing the primary, a plan set to the other in its Properties, and Move to option… on the
+    // right-click menu of a selection.
+    id: 'design-options',
+    touches: ['core', 'architecture', 'options'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const set = await t.cmd('options.createSet', { name: 'Kitchen layout', options: ['Island', 'Galley'] });
+      const [island, galley] = set.options;
+      t.expect(island && galley, 'a set of two options');
+      // Option Island edited: its wall and its room go into it.
+      await t.cmd('options.setActive', { optionId: island });
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-testid=options-chip]').count() === 1, 'the status bar shows the option being edited');
+      const wallA = (await t.cmd('architecture.addWall', { storeyId: storey, x1: 4, y1: 4, x2: 7, y2: 4 })).id;
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 5.5, y: 6, name: 'Kitchen' });
+      await t.cmd('options.setActive', { optionId: galley });
+      const wallB = (await t.cmd('architecture.addWall', { storeyId: storey, x1: 4.5, y1: 0, x2: 4.5, y2: 8 })).id;
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 5.7, y: 4, name: 'Galley kitchen' });
+      await t.cmd('options.setActive', { optionId: null });
+      await t.wait(600);
+      const node = async (id) => (await t.nodes()).find((n) => n.id === id);
+      t.expect((await node(wallA)).props.optionId === island && (await node(wallB)).props.optionId === galley, 'each wall went into the option edited');
+      // Manage → Design options…: the set, its options, the primary.
+      await t.ui({ dialog: 'designOptions' });
+      await t.wait(800);
+      const dialog = t.page.locator('[data-testid=options-dialog]');
+      t.expect(await dialog.locator('tr[data-option]').count() === 2, 'the dialog lists the two options');
+      await t.shot('design-options-dialog', { of: '[data-testid=options-dialog]' });
+      await t.ui({ dialog: null });
+      // A plan on Automatic shows the primary (Island); one set to Galley shows Galley.
+      const planA = (await t.cmd('view.create', { kind: 'plan', storeyId: storey, name: 'Kitchen: Island' })).id;
+      const planB = (await t.cmd('view.create', { kind: 'plan', storeyId: storey, name: 'Kitchen: Galley' })).id;
+      await t.ui({ view: 'plan', planViewId: planA, keyPlan: false, selection: null, selected: [] });
+      await t.wait(1200);
+      await t.fit();
+      await t.page.mouse.move(4, 4);
+      await t.wait(300);
+      await t.shot('design-options-plan-a');
+      await t.ui({ view: 'plan', planViewId: planB, keyPlan: false, selection: planB, selected: [planB] });
+      await t.wait(900);
+      await propsTab(t, 'view');
+      const table = t.page.locator('aside.props [data-testid=view-design-options] select').first();
+      t.expect(await table.count() === 1, 'the plan\'s Properties show its Design options table');
+      await table.selectOption(galley);
+      await t.wait(900);
+      t.expect((await node(planB)).props.designOptions?.[set.id] === galley, 'the plan shows Galley');
+      await propsGroupShot(t, 'design-options-view', 'viewDesignOptions');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(400);
+      await t.fit();
+      await t.page.mouse.move(4, 4);
+      await t.wait(300);
+      await t.shot('design-options-plan-b');
+      // Move to option… on the right-click menu of a selection.
+      await t.ui({ selection: wallA, selected: [wallA] });
+      const items = await t.page.evaluate(async () => (await import('/src/shell/selectionMenu.ts')).designOptionItems().map((i) => i.label));
+      t.expect(items.includes('Move to option…') && items.includes('Move to main model'), `the right-click menu offers Move to option… (${items.join(', ')})`);
     },
   },
 ];

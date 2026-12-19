@@ -8,7 +8,7 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { query, useSession } from '../../engine/session';
 
-export interface DraftLayer { name: string; color: string; weight: number; lineType: string; visible: boolean; locked: boolean; group?: string }
+export interface DraftLayer { name: string; color: string; weight: number; lineType: string; visible: boolean; locked: boolean; group?: string; /** Drawn in the view's halftone (LAYERVIS Greyed). */ greyed?: boolean }
 
 /** A layer combination (forum topic 488, decision 3130): a named state of the layers' On and Lock. */
 export interface LayerCombo { name: string; layers: Record<string, { visible: boolean; locked: boolean }> }

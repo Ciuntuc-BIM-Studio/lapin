@@ -172,7 +172,9 @@ console.log(`▸ ${product.name} for the browser → build/${id}/${webName}: ${t
 // 0.3 MB in a few hours that day (25.2 at b3154a91d), so a 1 MB step would not have lasted to a merge. CI had 24.7 at d74e168
 // on 14.12 and failed on 29.0 with every lazy part at 9ceb75e: a day of features (calculation notebooks, installs from a file,
 // dimension chains, space layout, the rebar display, plant providers) in the engine's code. 27 leaves 1.5.
-const BUDGET_MB = 27;
+// 30 on 19.12.2026, at the user's request ("as much as needed"): main stood at 27.0 MB at the first load and the ideation
+// board (PR #278) took it over; 30 leaves room while features move to lazy modules.
+const BUDGET_MB = 30;
 // 22.5 since the CDE web W4 (publishing screens, their strings in every language): the W3 build stood at 22.0.
 // 23 since the CDE stack met main (24.11.2026): main alone stood at 22.0, the CDE stack adds 0.9 (pdf.js 0.46, the
 // CDE screens and their strings), together 22.9.

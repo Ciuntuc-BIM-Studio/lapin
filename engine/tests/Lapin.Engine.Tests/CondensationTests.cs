@@ -171,4 +171,62 @@ public sealed class CondensationTests
         Assert.ThrowsAny<Exception>(() => f.Run("thermal.setSettings", new JsonObject { ["condensation"] = new JsonObject { ["rhI"] = 120 } }));
         Assert.ThrowsAny<Exception>(() => f.Run("thermal.setCondensation", new JsonObject { ["ids"] = new JsonArray(type), ["conditions"] = new JsonObject { ["thetaX"] = 1 } }));
     }
+
+    // ─── the monthly method (stage 2)
+
+    static JsonArray Year(Func<int, (double ThetaE, double RhE)> month) =>
+        new([.. Enumerable.Range(0, 12).Select(i => (JsonNode)new JsonObject { ["thetaE"] = month(i).ThetaE, ["rhE"] = month(i).RhE })]);
+
+    /// <summary>
+    /// The wall insulated inside, cold only in November and December (−10 °C 80 %, the stage-1 rate g_c = 7.59389·10⁻⁷ kg/(m²·s)), the other months
+    /// at 20 °C 70 % outside (θ 20 °C throughout, p_sat 2336.95 Pa, p_i 1168.48, p_e 1635.87). The cycle starts in November: 30 d → 1968.34 g/m²,
+    /// December 31 d → 4002.28 g/m². In January the wet wool/brick interface (s′ 0.205 of 2.905 m) is held at p_sat: g = δ0 ((1635.87 − 2336.95)/2.7
+    /// − (2336.95 − 1168.48)/0.205) = −1.19191·10⁻⁶ kg/(m²·s), 31 d → −3192.41 g/m², 809.88 left; February dries it (28 d could take 2883.5).
+    /// </summary>
+    [Fact]
+    public void The_monthly_method_accumulates_in_winter_and_dries_out_at_the_hand_computed_rates()
+    {
+        var (f, type) = Inside();
+        var months = Year(i => i >= 10 ? (-10, 80) : (20, 70));
+        var r = (JsonObject)f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type, ["months"] = months })!;
+        Assert.True(r["condenses"]!.GetValue<bool>());
+        Assert.Equal(11, r["startMonth"]!.GetValue<int>());
+        var m = r["months"]!.AsArray();
+        Assert.Equal(12, m.Count);
+        Assert.Equal(1968.34, m[10]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(4002.28, m[11]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(-1.19191e-6, m[0]!["rate"]!.GetValue<double>(), 10);
+        Assert.Equal(-3192.41, m[0]!["change"]!.GetValue<double>(), 1);
+        Assert.Equal(809.88, m[0]!["amount"]!.GetValue<double>(), 1);
+        Assert.Equal(0, m[1]!["amount"]!.GetValue<double>());
+        Assert.Equal(-809.88, m[1]!["change"]!.GetValue<double>(), 1);
+        // The condensate lies at the wool/brick interface only (position 2).
+        Assert.Equal(809.88, m[0]!["perInterface"]![2]!.GetValue<double>(), 1);
+        Assert.Equal(4002.28, r["maxAmount"]!.GetValue<double>(), 1);
+        Assert.Equal(12, r["maxMonth"]!.GetValue<int>());
+        Assert.True(r["driesOut"]!.GetValue<bool>());
+        // The inside of every month is the element's design condition's (20 °C 50 %), the outside the month's.
+        Assert.Equal(50, m[3]!["conditions"]!["rhI"]!.GetValue<double>());
+        Assert.Equal(70, m[3]!["conditions"]!["rhE"]!.GetValue<double>());
+    }
+
+    [Fact]
+    public void The_monthly_method_says_when_a_year_never_condenses_or_never_dries()
+    {
+        var (f, type) = Inside();
+        var e = f.Model.Get(type)!;
+        var dry = Condensation.Monthly(f.Model, e, Condensation.MonthsOf(f.Model, e, Year(_ => (20, 70))))!;
+        Assert.False(dry.Condenses);
+        Assert.Null(dry.StartMonth);
+        Assert.Equal(0, dry.MaxAmount);
+        Assert.True(dry.DriesOut);
+        // Cold all year: twelve months at g_c, 365 d × 86400 s × 7.59389·10⁻⁷ = 23.9481 kg/m², never dry.
+        var wet = Condensation.Monthly(f.Model, e, Condensation.MonthsOf(f.Model, e, Year(_ => (-10, 80))))!;
+        Assert.Equal(1, wet.StartMonth);
+        Assert.Equal(23.9481, wet.MaxAmount, 3);
+        Assert.False(wet.DriesOut);
+        // Twelve months, each with its outside.
+        Assert.ThrowsAny<Exception>(() => f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type, ["months"] = new JsonArray(new JsonObject { ["thetaE"] = 0, ["rhE"] = 80 }) }));
+        Assert.ThrowsAny<Exception>(() => f.Session.Query("thermal.condensationMonthly", new JsonObject { ["id"] = type, ["months"] = Year(_ => (0, 120)) }));
+    }
 }

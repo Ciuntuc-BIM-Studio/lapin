@@ -50,6 +50,7 @@ public static class MeshExport
                 ? $"There is nothing to export: none of the elements asked for is shown, and the model has no {string.Join(", ", unknown.Take(10))}{(unknown.Count > 10 ? $" (and {unknown.Count - 10} more)" : "")}."
                 : o.Ids != null ? "There is nothing to export: none of the elements asked for is shown." : "There is nothing to export: no element is shown.");
         if (shape != null) scene = shape(scene);
+        if (o.Instances) scene = scene with { Instanced = true };
         var bytes = o.Format switch
         {
             "glb" => GltfWriter.Glb(scene),

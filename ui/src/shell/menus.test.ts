@@ -8,7 +8,7 @@ const ids = Object.keys(MENUS) as MenuId[];
 const entries = ids.flatMap((m) => MENUS[m].groups.flat());
 
 /** Entries that only some editions have (a module the default product may not carry); the others must exist everywhere. */
-const OPTIONAL = new Set(['scripting.panel', 'graphs.panel', 'phases.manage']);
+const OPTIONAL = new Set(['scripting.panel', 'graphs.panel', 'phases.manage', 'options.manage']);
 
 describe('the Edit, Project and Tools menus', () => {
   it('name only commands, tools and File actions that exist, so a renamed one fails here', async () => {

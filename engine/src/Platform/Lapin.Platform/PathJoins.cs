@@ -449,6 +449,9 @@ public static class Joins
     {
         if (a.Id == b.Id) throw new CommandException("An element cannot be joined to itself.");
         if (a.Class != b.Class) throw new CommandException($"A {a.Class} joins only a {a.Class}.");
+        // Two options of one set never meet (docs/plan-design-options.md): only one of them is ever built.
+        if (!DesignOptions.Coexist(edit.Model, DesignOptions.OptionOf(edit, a), DesignOptions.OptionOf(edit, b)))
+            throw new CommandException($"„{a.Name}” and „{b.Name}” are in two options of one set: they never meet.");
         var existing = Between(edit.Model, a.Id, b.Id);
         char? through = stop ? 'a' : existing != null && Stops(existing) ? existing.Relating == a.Id ? 'a' : 'b' : null;
         priority ??= existing == null ? null : existing.Relating == a.Id ? 'a' : 'b';
@@ -521,7 +524,9 @@ public static class Joins
         var m = edit.Model;
         if (PathCurve.Of(e).IsArc || paths.FrameOf(e, m) is not { } fe) return null;
         var at = end == 0 ? Start(e) : End(e);
-        foreach (var wall in walls.Where(w => w.Id != e.Id && w.Class == e.Class && !PathCurve.Of(w).IsArc && Between(m, w.Id, e.Id) == null).OrderBy(w => DistanceTo(w, at)))
+        var option = DesignOptions.Any(m) ? DesignOptions.OptionOf(edit, e) : null;
+        foreach (var wall in walls.Where(w => w.Id != e.Id && w.Class == e.Class && !PathCurve.Of(w).IsArc && Between(m, w.Id, e.Id) == null
+            && (option == null || DesignOptions.Coexist(m, option, DesignOptions.OptionOf(edit, w)))).OrderBy(w => DistanceTo(w, at)))
         {
             if (paths.FrameOf(wall, m) is not { } fw || JoinWall.Apart(fw, fe)) continue;
             if (StopTrial(m, paths, wall, e, end) == null) continue;
@@ -578,9 +583,13 @@ public static class Joins
         // One above the other (a wall set on another by its base offset, on the same storey and axis): they do not meet.
         var own = paths.FrameOf(e, m);
         bool Level(Entity o) => own == null || paths.FrameOf(o, m) is not { } fo || !JoinWall.Apart(own, fo);
+        // Two options of one set never meet (docs/plan-design-options.md); one made in this command is in the active option.
+        var options = DesignOptions.Any(m);
+        var option = options ? DesignOptions.OptionOf(edit, e) : null;
+        bool Meets(Entity o) => !options || DesignOptions.Coexist(m, option, DesignOptions.OptionOf(edit, o));
         var others = (storey == null ? m.OfClass(e.Class) : m.RelatedOf(storey.Id, IfcClass.RelContainedInSpatialStructure))
             .Where(o => o.Class == e.Class && o.Id != id && skip?.Contains(o.Id) != true && o.Attrs["start"] is JsonArray && o.Attrs["end"] is JsonArray
-                && Near(o) && Between(m, id, o.Id) == null && Materials.Joins(m, o) && Level(o)).ToList();
+                && Near(o) && Between(m, id, o.Id) == null && Materials.Joins(m, o) && Level(o) && Meets(o)).ToList();
         foreach (var end in new[] { 0, 1 })
         {
             e = m.Get(id)!;
