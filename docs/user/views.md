@@ -484,6 +484,20 @@ Each change is one undo step. A level's default plan becomes its plan view when 
 
 ![Crop view in View settings](shots/view-crop-settings.webp)
 
+## Plan regions
+
+A mezzanine 1.5 m up, a split level, a part of the storey sunk into a sloping site: one cut height does not fit the whole plan. A **plan region** is a part of a plan drawn with a view range of its own, as Revit's Plan Region, on floor plans and reflected ceiling plans.
+
+- **Draw one.** **View → Plan region** (or type **PR**), then draw its outline as the bar says: a **Polygon** (its corners, its edges arcs with Space), a **Rectangle**, a **Rotated rectangle** or a **Circle**; or take one with a click: **Inside walls**, **From drawn shape**, **From room**.
+- **From a drafted shape.** **Plan region from shape** (in the same button's list): click inside a closed polyline, rectangle or circle drafted on the plan; the region takes its outline, its arcs kept. Tick **Remove the shape** in the bar to delete the shape in the same step.
+- **From a room.** **Plan region from room**: click inside a room. By default the region reaches **to the walls' outer faces**, so the walls round the room are drawn at the region's height too; the bar offers **to the walls' centres** and **the room's inside**.
+- **Its range.** Select the region (click its dashed outline): in its properties set its **Cut height** and its **Top**, **Bottom** and **View depth**, each on this level, the level above or below, or unlimited, with an offset, as in the plan's View range; what is wrong with them (Top under the cut, say) is shown under them. A new region starts with the plan's range and the cut height you give it.
+- **Its outline.** Drag its corners and edges' middles, or its middle to move it; a curved edge bends. Regions of one plan may touch but never overlap: Lapin refuses one drawn or moved over another (two levels of detail in one spot are a callout's job).
+
+The plan is drawn as before with the regions cut out of it, and each region drawn by its own range inside its outline, as one drawing: a wall across the outline is cut on each side by that side's range, and the outline itself draws no line on the model. The outline is dashed on the screen and not printed; tick **Print plan regions** in the plan's View settings to print it on its sheets, PDF and DXF. Visibility / Graphics hides the outlines with **Plan regions**. Each region, and each change to it, is one undo step; delete one as anything else. A site plan has no range, so no regions.
+
+![A plan with a mezzanine drawn by its own plan region, cut at 2 m](shots/plan-region.webp)
+
 ## Inset views
 
 A detail often needs another view beside it at its own scale: a wall's section next to the plan, a node at 1:5 in a section at 1:50, a stair's plan in its section. **View → Inset view** (or type **IV**) draws any other view inside the one you are in, live: click where it goes, then choose the view in the list (every plan, section, elevation and reference plane's view, and each level's own plan). It is drawn there round your click, at the shown view's own scale, so it is the size it has on its own sheet, in a thin frame with its name and scale under it.

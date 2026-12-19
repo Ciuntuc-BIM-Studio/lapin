@@ -6330,6 +6330,8 @@ export const SV: Record<string, string> = {
   "Align": "Justera",
   "Turn the box the way the selected element runs (a wall's axis)": "Vrid rutan åt det håll det markerade elementet löper (en väggs axel)",
   "Multiple alignment": "Flerfaldig justering",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "klicka på referensytan, sedan en yta på elementet som ska flyttas · Esc avbryter", "Pick a flat face: Align takes its plane.": "Välj en plan yta: Justera tar dess plan.", "Now a face of the element to move: it comes square onto the reference face.": "Nu en yta på elementet som ska flyttas: det kommer vinkelrätt mot referensytan.", "Pick a face of another element: the reference stays where it is.": "Välj en yta på ett annat element: referensen stannar där den är.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Inte parallell med referensen: Justera vrider bara ett element kring lodlinjen, så välj en parallell yta eller två lodräta.", "Align one element after another to the same reference face, until Esc": "Justera ett element efter ett annat mot samma referensyta, tills Esc",
   "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Justera ett element efter ett annat mot samma referens, tills Enter eller Esc (eller håll Ctrl vid valet)",
   "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Behåll det som är justerat mot en rutnätsaxel eller ett referensplan kopplat till den: det följer med när axeln eller planet flyttas (och är fastlåst)",
   "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Justera: klicka på referenslinjen (en väggs sida eller axel, en rutnätsaxel, ett referensplan, en kant, en ritad linje) · Esc avbryter",
@@ -19765,6 +19767,35 @@ export const SV: Record<string, string> = {
   "Line drawn (section, elevation)": "Ritad linje (sektion, fasad)",
   "Steepest piece made a beam (°)": "Brantaste stycket som blir en balk (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "En balk på varje rakt stycke eller båge; i en sektion eller fasad lutande mellan styckets två ändar.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Planområde",
+  "Plan regions": "Planområden",
+  "Plan region from shape": "Planområde från form",
+  "Plan region from room": "Planområde från rum",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "En del av den här planen ritad med ett eget vyintervall (en mezzanin, ett förskjutet plan, en del nedsänkt i en sluttande tomt)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "En del av den här planen ritad med ett eget vyintervall (en mezzanin, ett förskjutet plan, en del nedsänkt i en sluttande tomt): konturen av en sluten form ritad på planen",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "En del av den här planen ritad med ett eget vyintervall (en mezzanin, ett förskjutet plan, en del nedsänkt i en sluttande tomt): ett rums kontur, ut till väggarna runt det",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Ett planområde ritas på en plan: öppna en planritning eller en spegelvänd takplan.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Den ritade formen tas bort när området har tagit dess kontur (i samma steg)",
+  "Remove the shape": "Ta bort formen",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Hur långt området når från rummet: väggarna runt om ritade även på områdets höjd, eller bara rummet",
+  "to the walls' outer faces": "till väggarnas ytterytor",
+  "to the walls' centres": "till väggarnas mittlinjer",
+  "the room's inside": "rummets insida",
+  "Drag: move the region": "Dra: flytta området",
+  "The region's own cut plane, over its plan's level": "Områdets egna snittplan, över dess plans nivå",
+  "Range back to the default": "Intervallet tillbaka till standard",
+  "Print plan regions": "Skriv ut planområden",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Konturerna av den här planens områden (Vy → Planområde) utskrivna på dess ritningsblad, i PDF och DXF; avstängt visas de bara på skärmen",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Ett planområde ritas på en plan (en planritning eller en spegelvänd takplan).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "En situationsplan ser hela modellen uppifrån: den har inget vyintervall som ett område kan ändra.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Det finns ingen sluten form runt den punkten: klicka inuti en sluten polylinje, en rektangel eller en cirkel.",
+  "There is no room there: click inside a room.": "Det finns inget rum där: klicka inuti ett rum.",
+  "Those rooms have no outline to take.": "De rummen har ingen kontur att ta.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Inte en sluten form: rita områdets kontur som en sluten polylinje, en rektangel eller en cirkel.",
+  "A plan region needs a name.": "Ett planområde behöver ett namn.",
+  "Not a plan region.": "Inte ett planområde.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -20491,4 +20522,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Ämne: ${m[1]} × ${m[2]} × ${m[3]} mm (spill ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} av ${m[2]} hållna`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Planområden får inte överlappa: det här överlappar „${m[1]}”. Två detaljnivåer på samma plats är en detaljutroparens uppgift.`],
+  [/^Plan region (\d+)$/, (m) => `Planområde ${m[1]}`],
 ];

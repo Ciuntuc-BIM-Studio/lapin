@@ -6325,6 +6325,8 @@ export const HE: Record<string, string> = {
   "Align": "יישר",
   "Turn the box the way the selected element runs (a wall's axis)": "סובב את התיבה בכיוון הרכיב הנבחר (ציר של קיר)",
   "Multiple alignment": "יישור מרובה",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "לחצו על פאת הייחוס, ואז על פאה של הרכיב שזז · Esc מבטל", "Pick a flat face: Align takes its plane.": "בחרו פאה שטוחה: יישור לוקח את המישור שלה.", "Now a face of the element to move: it comes square onto the reference face.": "עכשיו פאה של הרכיב שזז: הוא מגיע בניצב אל פאת הייחוס.", "Pick a face of another element: the reference stays where it is.": "בחרו פאה של רכיב אחר: הייחוס נשאר במקומו.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "לא מקבילה לייחוס: יישור מסובב רכיב רק סביב האנך, אז בחרו פאה מקבילה או שתי פאות אנכיות.", "Align one element after another to the same reference face, until Esc": "יישור רכיב אחר רכיב לאותה פאת ייחוס, עד Esc",
   "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "יישר רכיב אחר רכיב לאותו ייחוס, עד Enter או Esc (או החזק Ctrl בעת הבחירה)",
   "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "שמור על מה שמיושר לציר ברשת או למישור ייחוס המקושר אליו: הוא עוקב כשהציר או המישור זז (ומוצמד)",
   "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "יישור: לחץ על קו הייחוס (פנים או ציר של קיר, ציר ברשת, מישור ייחוס, קצה, קו משורטט) · Esc מבטל",
@@ -19865,6 +19867,35 @@ export const HE: Record<string, string> = {
   "Line drawn (section, elevation)": "קו משורטט (חתך, חזית)",
   "Steepest piece made a beam (°)": "הקטע התלול ביותר שהופך לקורה (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "קורה על כל קטע ישר או קשת; בחתך או בחזית, משופעת בין שני קצות הקטע.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "אזור תוכנית",
+  "Plan regions": "אזורי תוכנית",
+  "Plan region from shape": "אזור תוכנית מצורה",
+  "Plan region from room": "אזור תוכנית מחדר",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "חלק מתוכנית זו המשורטט עם טווח תצוגה משלו (גלריה, מפלס מפוצל, חלק שקוע בשטח משופע)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "חלק מתוכנית זו המשורטט עם טווח תצוגה משלו (גלריה, מפלס מפוצל, חלק שקוע בשטח משופע): קו המתאר של צורה סגורה ששורטטה בתוכנית",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "חלק מתוכנית זו המשורטט עם טווח תצוגה משלו (גלריה, מפלס מפוצל, חלק שקוע בשטח משופע): קו המתאר של חדר, עד הקירות שסביבו",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "אזור תוכנית משורטט בתוכנית: פתח תוכנית קומה או תוכנית תקרה משוקפת.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "הצורה המשורטטת נמחקת לאחר שהאזור לקח את קו המתאר שלה (באותו שלב)",
+  "Remove the shape": "הסר את הצורה",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "כמה רחוק האזור מגיע מהחדר: הקירות שסביבו משורטטים גם בגובה האזור, או רק החדר",
+  "to the walls' outer faces": "עד הפאות החיצוניות של הקירות",
+  "to the walls' centres": "עד צירי הקירות",
+  "the room's inside": "פנים החדר",
+  "Drag: move the region": "גרור: הזז את האזור",
+  "The region's own cut plane, over its plan's level": "מישור החיתוך של האזור עצמו, מעל מפלס התוכנית שלו",
+  "Range back to the default": "החזר את הטווח לברירת המחדל",
+  "Print plan regions": "הדפס אזורי תוכנית",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "קווי המתאר של אזורי התוכנית הזו (תצוגה → אזור תוכנית) מודפסים בגיליונות שלה, ב-PDF וב-DXF; כבוי, הם מוצגים רק על המסך",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "אזור תוכנית משורטט בתוכנית (תוכנית קומה או תוכנית תקרה משוקפת).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "תוכנית פיתוח רואה את כל המודל מלמעלה: אין לה טווח תצוגה שאזור יכול לשנות.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "אין צורה סגורה סביב הנקודה הזו: לחץ בתוך פוליליין סגור, מלבן או עיגול.",
+  "There is no room there: click inside a room.": "אין שם חדר: לחץ בתוך חדר.",
+  "Those rooms have no outline to take.": "לחדרים האלה אין קו מתאר לקחת.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "זו לא צורה סגורה: שרטט את קו המתאר של האזור כפוליליין סגור, מלבן או עיגול.",
+  "A plan region needs a name.": "אזור תוכנית זקוק לשם.",
+  "Not a plan region.": "זה לא אזור תוכנית.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20589,4 +20620,7 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `חומר גלם: ${m[1]} × ${m[2]} × ${m[3]} mm (פחת ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} מתוך ${m[2]} נעולים`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `אזורי תוכנית אינם יכולים לחפוף: זה חופף את „${m[1]}”. שתי רמות פירוט באותו מקום הן עבודתה של הפניית פרט.`],
+  [/^Plan region (\d+)$/, (m) => `אזור תוכנית ${m[1]}`],
 ];

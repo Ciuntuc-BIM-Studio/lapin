@@ -14249,6 +14249,8 @@ export const EL: Record<string, string> = {
   'a step that follows the zoom': 'ένα βήμα που ακολουθεί το ζουμ',
   'Select elements in a plan, section, elevation, drawing or the 3D view and press an arrow key; Shift moves them ten times as far. The step is the zoom\'s (about four pixels) or the one chosen here. In a plan with a UCS set, and in 3D, the arrows follow the UCS\'s axes.': 'Επιλέξτε στοιχεία σε κάτοψη, τομή, όψη, σχέδιο ή στην προβολή 3D και πατήστε ένα πλήκτρο βέλους. Το Shift τα μετακινεί δεκαπλάσια απόσταση. Το βήμα είναι αυτό του ζουμ (περίπου τέσσερα pixel) ή αυτό που επιλέγεται εδώ. Σε κάτοψη με ορισμένο UCS, και σε 3D, τα βέλη ακολουθούν τους άξονες του UCS.',
   'Multiple alignment': 'Πολλαπλή στοίχιση',
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "κάντε κλικ στην όψη αναφοράς, μετά σε μια όψη του στοιχείου που μετακινείται · Esc ακυρώνει", "Pick a flat face: Align takes its plane.": "Επιλέξτε μια επίπεδη όψη: η Στοίχιση παίρνει το επίπεδό της.", "Now a face of the element to move: it comes square onto the reference face.": "Τώρα μια όψη του στοιχείου που μετακινείται: έρχεται κάθετα πάνω στην όψη αναφοράς.", "Pick a face of another element: the reference stays where it is.": "Επιλέξτε μια όψη άλλου στοιχείου: η αναφορά μένει εκεί που είναι.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Όχι παράλληλη με την αναφορά: η Στοίχιση περιστρέφει ένα στοιχείο μόνο γύρω από την κατακόρυφο, οπότε επιλέξτε μια παράλληλη όψη ή δύο κατακόρυφες.", "Align one element after another to the same reference face, until Esc": "Στοίχιση ενός στοιχείου μετά το άλλο στην ίδια όψη αναφοράς, μέχρι το Esc",
   'Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)': 'Στοιχίζει ένα στοιχείο μετά το άλλο στην ίδια αναφορά, μέχρι το Enter ή το Esc (ή κρατήστε πατημένο το Ctrl κατά την επιλογή)',
   'Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)': 'Διατήρηση της σύνδεσης ό,τι στοιχίζεται σε άξονα πλέγματος ή επίπεδο αναφοράς: το ακολουθεί όταν ο άξονας ή το επίπεδο μετακινείται (και καρφώνεται)',
   'Align: click the reference line (a wall\'s face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels': 'Στοίχιση: κάντε κλικ στη γραμμή αναφοράς (όψη ή άξονας τοίχου, άξονας πλέγματος, επίπεδο αναφοράς, ακμή, σχεδιασμένη γραμμή) · Το Esc ακυρώνει',
@@ -19708,6 +19710,35 @@ export const EL: Record<string, string> = {
   "Line drawn (section, elevation)": "Σχεδιασμένη γραμμή (τομή, όψη)",
   "Steepest piece made a beam (°)": "Το πιο απότομο τμήμα που γίνεται δοκός (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Μια δοκός σε κάθε ευθύ τμήμα ή τόξο· σε τομή ή όψη, κεκλιμένη μεταξύ των δύο άκρων του τμήματος.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Περιοχή κάτοψης",
+  "Plan regions": "Περιοχές κάτοψης",
+  "Plan region from shape": "Περιοχή κάτοψης από σχήμα",
+  "Plan region from room": "Περιοχή κάτοψης από χώρο",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Ένα τμήμα αυτής της κάτοψης σχεδιασμένο με δικό του εύρος όψης (ένα ημιώροφο, ένα διαφορετικό επίπεδο, ένα τμήμα βυθισμένο σε επικλινές οικόπεδο)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Ένα τμήμα αυτής της κάτοψης σχεδιασμένο με δικό του εύρος όψης (ένα ημιώροφο, ένα διαφορετικό επίπεδο, ένα τμήμα βυθισμένο σε επικλινές οικόπεδο): το περίγραμμα ενός κλειστού σχήματος σχεδιασμένου στην κάτοψη",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Ένα τμήμα αυτής της κάτοψης σχεδιασμένο με δικό του εύρος όψης (ένα ημιώροφο, ένα διαφορετικό επίπεδο, ένα τμήμα βυθισμένο σε επικλινές οικόπεδο): το περίγραμμα ενός χώρου, μέχρι τους γύρω τοίχους",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Μια περιοχή κάτοψης σχεδιάζεται σε μια κάτοψη: άνοιξε μια κάτοψη ορόφου ή μια ανεστραμμένη κάτοψη οροφής.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Το σχεδιασμένο σχήμα διαγράφεται όταν η περιοχή πάρει το περίγραμμά του (στο ίδιο βήμα)",
+  "Remove the shape": "Αφαίρεση του σχήματος",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Πόσο μακριά φτάνει η περιοχή από τον χώρο: οι γύρω τοίχοι σχεδιασμένοι και στο ύψος της περιοχής, ή μόνο ο χώρος",
+  "to the walls' outer faces": "μέχρι τις εξωτερικές επιφάνειες των τοίχων",
+  "to the walls' centres": "μέχρι τους άξονες των τοίχων",
+  "the room's inside": "το εσωτερικό του χώρου",
+  "Drag: move the region": "Σύρσιμο: μετακίνηση της περιοχής",
+  "The region's own cut plane, over its plan's level": "Το δικό της επίπεδο τομής της περιοχής, πάνω από το επίπεδο της κάτοψής της",
+  "Range back to the default": "Το εύρος πίσω στο προεπιλεγμένο",
+  "Print plan regions": "Εκτύπωση περιοχών κάτοψης",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Τα περιγράμματα των περιοχών αυτής της κάτοψης (Προβολή → Περιοχή κάτοψης) τυπώνονται στα φύλλα σχεδίου, στο PDF και στο DXF· απενεργοποιημένο, εμφανίζονται μόνο στην οθόνη",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Μια περιοχή κάτοψης σχεδιάζεται σε μια κάτοψη (μια κάτοψη ορόφου ή μια ανεστραμμένη κάτοψη οροφής).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Ένα τοπογραφικό διάγραμμα βλέπει όλο το μοντέλο από ψηλά: δεν έχει εύρος όψης που μπορεί να αλλάξει μια περιοχή.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Δεν υπάρχει κλειστό σχήμα γύρω από εκείνο το σημείο: κάνε κλικ μέσα σε μια κλειστή πολυγραμμή, ένα ορθογώνιο ή έναν κύκλο.",
+  "There is no room there: click inside a room.": "Δεν υπάρχει χώρος εκεί: κάνε κλικ μέσα σε έναν χώρο.",
+  "Those rooms have no outline to take.": "Αυτοί οι χώροι δεν έχουν περίγραμμα να πάρουν.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Δεν είναι κλειστό σχήμα: σχεδίασε το περίγραμμα της περιοχής ως κλειστή πολυγραμμή, ορθογώνιο ή κύκλο.",
+  "A plan region needs a name.": "Μια περιοχή κάτοψης χρειάζεται όνομα.",
+  "Not a plan region.": "Δεν είναι περιοχή κάτοψης.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -20402,4 +20433,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Πρώτη ύλη: ${m[1]} × ${m[2]} × ${m[3]} mm (απώλεια ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} από ${m[2]} δεσμευμένα`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Οι περιοχές κάτοψης δεν επιτρέπεται να επικαλύπτονται: αυτή επικαλύπτει την „${m[1]}”. Δύο επίπεδα λεπτομέρειας στο ίδιο σημείο είναι δουλειά μιας παραπομπής λεπτομέρειας.`],
+  [/^Plan region (\d+)$/, (m) => `Περιοχή κάτοψης ${m[1]}`],
 ];

@@ -1008,7 +1008,41 @@ public static class Views
         else drawing = Generator.Draw(parts, spec, symbols, Key, silhouettes);
         if (spec.Kind == "plan" && (fills.Count > 0 || texts.Count > 0)) drawing = drawing with { Fills = fills, Texts = texts };
         if (spec.Kind == "plan" && outlines.Count > 0) drawing = drawing with { Outlines = outlines };
+        // A plan's regions (decision 1661): each part of it drawn with its own range, merged into the one drawing.
+        if (spec.Kind == "plan" && laid == null && SitePlans.Of(view) == null && PlanRegions.Of(q.Model, view.Id) is { Count: > 0 } regions)
+            drawing = WithRegions(q, view, drawing, regions, Key);
         return (drawing, spec, null, drawn, laid);
+    }
+
+    /// <summary>
+    /// A plan with regions (docs/plan-plan-regions.md): its drawing with the regions' outlines cut out, and each region drawn as the
+    /// plan with its range, of what lies within the region's box, cut to its outline; one drawing, which the annotations, picking
+    /// and snaps read as any plan's. A region whose range cannot be drawn leaves its part of the plan empty.
+    /// </summary>
+    static ViewDrawing WithRegions(IQueryContext q, Entity view, ViewDrawing drawing, List<Entity> regions, Func<DrawPart, string?> key)
+    {
+        var loops = regions.Select(r => (Region: r, Loop: PlanRegions.Loop(r))).Where(x => x.Loop.Length >= 3).ToList();
+        if (loops.Count == 0) return drawing;
+        var pieces = new List<ViewDrawing>(loops.Count + 1) { PlanRegions.Clip(drawing, [.. loops.Select(x => x.Loop)], inside: false) };
+        foreach (var (region, loop) in loops)
+        {
+            var seen = PlanRegions.AsView(view, region);
+            var outlines = new List<DLine>();
+            var (parts, symbols, fills, texts) = Gather(q, seen, null, outlines);
+            if (Spec(q.Model, seen, parts, q.Services).Spec is not { } spec) continue;
+            // Only what lies over the region's box: a plan sees straight down (or up), so nothing beside it hides anything in it.
+            var box = PlanRegions.Box(loop);
+            bool Near(IEnumerable<Vec2> pts) => pts.Any() && PlanRegions.Overlaps(PlanRegions.Box(pts), box);
+            parts = [.. parts.Where(p => Measure.Bounds(p.Solid) is { } b && PlanRegions.Overlaps((new Vec2(b.Min.X, b.Min.Y), new Vec2(b.Max.X, b.Max.Y)), box))];
+            symbols = [.. symbols.Where(s => Near(s.Points3 is { } p3 ? p3.Select(p => new Vec2(p.X, p.Y)) : s.Points))];
+            var d = Generator.Draw(parts, spec, symbols, key);
+            fills = [.. fills.Where(f => Near(f.Loops.SelectMany(l => l)))];
+            texts = [.. texts.Where(t => Near([t.At]))];
+            if (fills.Count > 0 || texts.Count > 0) d = d with { Fills = fills, Texts = texts };
+            if (outlines.Count > 0) d = d with { Outlines = outlines };
+            pieces.Add(PlanRegions.Clip(d, [loop], inside: true));
+        }
+        return PlanRegions.Join(pieces);
     }
 
     /// <summary>A sheet's paper: a plan's frame at 0, y up, cutting nothing.</summary>
@@ -1306,6 +1340,8 @@ public static class Views
             if (!print) marks.AddRange(RefPlaneMarks(ctx));
             // The view's named boundaries (decision 236), on the screen only.
             if (!print) marks.AddRange(ViewBoundaries.Marks(ctx));
+            // A plan's regions' outlines (decision 1661): on the screen, on paper when the plan prints them.
+            marks.AddRange(PlanRegions.Marks(ctx));
             foreach (var source in q.Services.All<IViewAnnotations>())
                 try { marks.AddRange(source.Marks(ctx)); }
                 catch (CommandException) { }
@@ -2091,6 +2127,8 @@ public static class Views
             new("spin", "Spin (°)", "number", Min: -360, Max: 360),
             // How large the 3D view draws a reference plane (empty: as large as the model, 2 m at least).
             new("width", "Drawn width (3D)", "length", Min: 0), new("height", "Drawn height (3D)", "length", Min: 0),
+            // A plan's regions' outlines printed on its sheets, PDF and DXF (decision 1661; off: on the screen only).
+            new(PlanRegions.PrintKey, "Print plan regions", "bool"),
         ], "#555555", Kind: "view"));
 
         r.Command("view.create", "New view", (ctx, a) =>
@@ -2220,6 +2258,7 @@ public static class Views
         ShopDrawings.Register(r);
         ViewBoundaries.Register(r);
         ViewCrops.Register(r);
+        PlanRegions.Register(r);
         SectionBoxViews.Register(r);
         ViewHiding.Register(r);
         // References kept apart from the views, shown under or over the plans that choose them (forum topic 270).

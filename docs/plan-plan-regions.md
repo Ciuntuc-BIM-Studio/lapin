@@ -1,6 +1,6 @@
 # Plan regions: a part of a plan with its own view range: plan
 
-Asked on the forum, topic 414 (Rychlas, 07.12.2026, a repost of an earlier request that had not been answered; Andras seconded it). Revit's Plan Region, made better: convert a drafted shape, draw it from a room, draw the annotations inside properly, and edit the elements through it. For buildings whose parts sit at different floor heights, split levels and sloped sites. Decision 1661. This is a plan; nothing in `engine/` or `ui/` was changed for it. File references are to `main` at e86c0f5af.
+Asked on the forum, topic 414 (Rychlas, 07.12.2026, a repost of an earlier request that had not been answered; Andras seconded it). Revit's Plan Region, made better: convert a drafted shape, draw it from a room, draw the annotations inside properly, and edit the elements through it. For buildings whose parts sit at different floor heights, split levels and sloped sites. Decision 1661. **Status (19.12.2026, decision 4000): R1 and R2 built** (`PlanRegions.cs`, `PlanRegionRooms.cs`, `PlanRegionShapes.cs`, `ui/src/modules/core/planRegions.tsx`); R3–R5 proposed. File references in §1 are to `main` at e86c0f5af.
 
 ## 1. What exists (verified)
 

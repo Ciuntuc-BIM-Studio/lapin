@@ -82,7 +82,9 @@ export type Gesture =
    */
   | { kind: 'face'; /** IFC classes it can be used on; '*': any element. */ types: string[]; query?: string;
     /** In 3D, completes with the click's ray (`ToolInput.ray`) even where no element is hit: a tool that finds what it picks itself (a part's driving body, drawn as a ghost: decision 3182). */
-    ray?: boolean };
+    ray?: boolean;
+    /** What the HUD says the tool asks for, after its label (Align in 3D: the reference face, then the face to move). */
+    hint?: string };
 
 /** Where a face pick landed: the point (model x, y, z; in plan x, y only) and, in 3D, the normal of the triangle hit. */
 export interface FaceHit { point: number[]; normal?: number[] }

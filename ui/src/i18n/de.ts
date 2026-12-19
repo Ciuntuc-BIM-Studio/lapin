@@ -5123,6 +5123,8 @@ export const DE: Record<string, string> = {
   'Hatches': 'Schraffuren', 'Close the cut with the section\'s drawing (its cut fills and hatches, as sheets print it) instead of the materials': 'Den Schnitt mit der Schnittdarstellung schließen (ihre Schnittfüllungen und Schraffuren, wie Pläne sie drucken) statt mit den Materialien',
   'Section box': 'Schnittbereich', 'Align': 'Ausrichten', 'Turn the box the way the selected element runs (a wall\'s axis)': 'Den Bereich in Richtung des ausgewählten Elements drehen (die Achse einer Wand)',
   "Multiple alignment": "Mehrfach ausrichten", "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Ein Element nach dem anderen an derselben Referenz ausrichten, bis Enter oder Esc (oder Strg beim Wählen halten)", "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Was an einer Rasterachse oder Referenzebene ausgerichtet ist, bleibt mit ihr verknüpft: es folgt, wenn sich die Achse oder Ebene bewegt (und ist fixiert)", "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Ausrichten: die Referenzlinie anklicken (Fläche oder Achse einer Wand, eine Rasterachse, eine Referenzebene, eine Kante, eine gezeichnete Linie) · Esc bricht ab", "Align: click the line on the element to move (it turns parallel to the reference if it is not) · Ctrl: several · Esc cancels": "Ausrichten: die Linie am zu verschiebenden Element anklicken (sie dreht sich parallel zur Referenz, wenn sie es nicht ist) · Strg: mehrere · Esc bricht ab", "Align: click the next element's line, parallel to the reference · Enter or Esc finishes": "Ausrichten: die Linie des nächsten Elements anklicken, parallel zur Referenz · Enter oder Esc beendet",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "die Referenzfläche anklicken, dann eine Fläche des zu verschiebenden Elements · Esc bricht ab", "Pick a flat face: Align takes its plane.": "Wähle eine ebene Fläche: Ausrichten nimmt ihre Ebene.", "Now a face of the element to move: it comes square onto the reference face.": "Jetzt eine Fläche des zu verschiebenden Elements: es kommt rechtwinklig auf die Referenzfläche.", "Pick a face of another element: the reference stays where it is.": "Wähle eine Fläche eines anderen Elements: die Referenz bleibt, wo sie ist.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Nicht parallel zur Referenz: Ausrichten dreht ein Element nur um die Senkrechte, wähle also eine parallele Fläche oder zwei senkrechte.", "Align one element after another to the same reference face, until Esc": "Ein Element nach dem anderen an derselben Referenzfläche ausrichten, bis Esc",
   'Draw the box\'s cuts as a sheet does (each material\'s cut fill and hatch) instead of the materials': 'Die Schnitte des Bereichs wie auf einem Plan zeichnen (Schnittfüllung und Schraffur jedes Materials) statt mit den Materialien',
   'Select a wall, a beam or another element to turn the box the way it runs.': 'Wählen Sie eine Wand, einen Träger oder ein anderes Element, um den Bereich in dessen Richtung zu drehen.', 'Cut at plan': 'Am Grundriss schneiden', 'Drag a face\'s arrow to move it': 'Ziehen Sie den Pfeil einer Fläche, um sie zu verschieben',
   'The box round the whole model': 'Der Bereich um das ganze Modell', 'The box\'s top at the active storey\'s plan cut': 'Die Oberseite des Bereichs am Grundrissschnitt des aktiven Geschosses', 'Section box off': 'Schnittbereich aus',
@@ -13546,6 +13548,35 @@ export const DE: Record<string, string> = {
   "Line drawn (section, elevation)": "Gezeichnete Linie (Schnitt, Ansicht)",
   "Steepest piece made a beam (°)": "Steilstes Stück, das ein Träger wird (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Ein Träger auf jedem geraden Stück oder Bogen; in einem Schnitt oder einer Ansicht geneigt zwischen den beiden Enden des Stücks.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Grundrissbereich",
+  "Plan regions": "Grundrissbereiche",
+  "Plan region from shape": "Grundrissbereich aus Form",
+  "Plan region from room": "Grundrissbereich aus Raum",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Ein Teil dieses Grundrisses, gezeichnet mit eigenem Ansichtsbereich (ein Zwischengeschoss, ein Split-Level, ein in ein Hanggrundstück eingesenkter Teil)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Ein Teil dieses Grundrisses, gezeichnet mit eigenem Ansichtsbereich (ein Zwischengeschoss, ein Split-Level, ein in ein Hanggrundstück eingesenkter Teil): der Umriss einer geschlossenen, im Grundriss gezeichneten Form",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Ein Teil dieses Grundrisses, gezeichnet mit eigenem Ansichtsbereich (ein Zwischengeschoss, ein Split-Level, ein in ein Hanggrundstück eingesenkter Teil): der Umriss eines Raums, bis zu den Wänden ringsum",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Ein Grundrissbereich wird in einem Grundriss gezeichnet: einen Geschossgrundriss oder einen gespiegelten Deckenplan öffnen.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Die gezeichnete Form wird gelöscht, sobald der Bereich ihren Umriss übernommen hat (im selben Schritt)",
+  "Remove the shape": "Form entfernen",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Wie weit der Bereich vom Raum reicht: die Wände ringsum auch in der Höhe des Bereichs gezeichnet, oder nur der Raum",
+  "to the walls' outer faces": "bis zu den Außenflächen der Wände",
+  "to the walls' centres": "bis zu den Wandachsen",
+  "the room's inside": "das Rauminnere",
+  "Drag: move the region": "Ziehen: den Bereich verschieben",
+  "The region's own cut plane, over its plan's level": "Die eigene Schnittebene des Bereichs, über der Ebene seines Grundrisses",
+  "Range back to the default": "Ansichtsbereich zurück auf den Standard",
+  "Print plan regions": "Grundrissbereiche drucken",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Die Umrisse der Bereiche dieses Grundrisses (Ansicht → Grundrissbereich) auf seinen Plänen, im PDF und DXF gedruckt; aus, erscheinen sie nur auf dem Bildschirm",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Ein Grundrissbereich wird in einem Grundriss gezeichnet (ein Geschossgrundriss oder ein gespiegelter Deckenplan).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Ein Lageplan sieht das ganze Modell von oben: er hat keinen Ansichtsbereich, den ein Bereich ändern könnte.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Um diesen Punkt gibt es keine geschlossene Form: in eine geschlossene Polylinie, ein Rechteck oder einen Kreis klicken.",
+  "There is no room there: click inside a room.": "Dort ist kein Raum: in einen Raum klicken.",
+  "Those rooms have no outline to take.": "Diese Räume haben keinen Umriss, den man übernehmen könnte.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Keine geschlossene Form: den Umriss des Bereichs als geschlossene Polylinie, Rechteck oder Kreis zeichnen.",
+  "A plan region needs a name.": "Ein Grundrissbereich braucht einen Namen.",
+  "Not a plan region.": "Kein Grundrissbereich.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14275,4 +14306,7 @@ export const DE_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Rohteil: ${m[1]} × ${m[2]} × ${m[3]} mm (Verschnitt ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} von ${m[2]} gehalten`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Grundrissbereiche dürfen sich nicht überlappen: dieser überlappt „${m[1]}”. Zwei Detailstufen an einer Stelle sind Sache eines Detailverweises.`],
+  [/^Plan region (\d+)$/, (m) => `Grundrissbereich ${m[1]}`],
 ];

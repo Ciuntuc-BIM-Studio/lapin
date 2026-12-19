@@ -5117,6 +5117,8 @@ export const RO: Record<string, string> = {
   'Hatches': 'Hașuri', "Close the cut with the section's drawing (its cut fills and hatches, as sheets print it) instead of the materials": 'Închide tăietura cu desenul secțiunii (umpluturile și hașurile de secțiune, cum le tipărește planșa) în locul materialelor',
   'Section box': 'Cutie de secțiune', 'Align': 'Aliniază', "Turn the box the way the selected element runs (a wall's axis)": 'Rotește cutia pe direcția elementului selectat (axa unui perete)',
   "Multiple alignment": "Aliniere multiplă", "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Aliniază un element după altul la aceeași referință, până la Enter sau Esc (sau ține Ctrl apăsat la clic)", "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Ce e aliniat la o axă sau la un plan de referință rămâne legat de el: îl urmează când axa sau planul se mută (și e fixat)", "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Aliniază: clic pe linia de referință (fața sau axa unui perete, o axă, un plan de referință, o muchie, o linie desenată) · Esc renunță", "Align: click the line on the element to move (it turns parallel to the reference if it is not) · Ctrl: several · Esc cancels": "Aliniază: clic pe linia elementului de mutat (se rotește paralel cu referința dacă nu e) · Ctrl: mai multe · Esc renunță", "Align: click the next element's line, parallel to the reference · Enter or Esc finishes": "Aliniază: clic pe linia elementului următor, paralelă cu referința · Enter sau Esc termină",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "clic pe fața de referință, apoi pe o față a elementului de mutat · Esc renunță", "Pick a flat face: Align takes its plane.": "Alege o față plană: Aliniază îi ia planul.", "Now a face of the element to move: it comes square onto the reference face.": "Acum o față a elementului de mutat: vine drept pe fața de referință.", "Pick a face of another element: the reference stays where it is.": "Alege o față a altui element: referința rămâne pe loc.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Nu e paralelă cu referința: Aliniază rotește un element doar în jurul verticalei, deci alege o față paralelă sau două fețe verticale.", "Align one element after another to the same reference face, until Esc": "Aliniază un element după altul la aceeași față de referință, până la Esc",
   "Draw the box's cuts as a sheet does (each material's cut fill and hatch) instead of the materials": 'Desenează tăieturile cutiei ca pe planșă (umplutura și hașura de secțiune a fiecărui material) în locul materialelor',
   'Select a wall, a beam or another element to turn the box the way it runs.': 'Selectează un perete, o grindă sau alt element ca să rotești cutia pe direcția lui.', 'Cut at plan': 'Taie la plan', "Drag a face's arrow to move it": 'Trage de săgeata unei fețe ca s-o muți',
   'The box round the whole model': 'Cutia în jurul întregului model', "The box's top at the active storey's plan cut": 'Capacul cutiei la tăietura planului nivelului activ', 'Section box off': 'Oprește cutia de secțiune',
@@ -13542,6 +13544,35 @@ export const RO: Record<string, string> = {
   "Line drawn (section, elevation)": "Linia desenată (secțiune, fațadă)",
   "Steepest piece made a beam (°)": "Bucata cea mai abruptă făcută grindă (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "O grindă pe fiecare bucată dreaptă sau arc; într-o secțiune sau o fațadă, înclinată între cele două capete ale bucății.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Regiune de plan",
+  "Plan regions": "Regiuni de plan",
+  "Plan region from shape": "Regiune de plan din formă",
+  "Plan region from room": "Regiune de plan din încăpere",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "O parte a acestui plan desenată cu un interval de vizualizare propriu (un mezanin, un nivel decalat, o parte îngropată într-un teren în pantă)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "O parte a acestui plan desenată cu un interval de vizualizare propriu (un mezanin, un nivel decalat, o parte îngropată într-un teren în pantă): conturul unei forme închise desenate pe plan",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "O parte a acestui plan desenată cu un interval de vizualizare propriu (un mezanin, un nivel decalat, o parte îngropată într-un teren în pantă): conturul unei încăperi, până la pereții din jur",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "O regiune de plan se desenează pe un plan: deschide un plan de nivel sau un plan de tavan reflectat.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Forma desenată e ștearsă după ce regiunea i-a luat conturul (în același pas)",
+  "Remove the shape": "Șterge forma",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Cât de departe ajunge regiunea de la încăpere: și pereții din jur desenați la înălțimea regiunii, sau doar încăperea",
+  "to the walls' outer faces": "până la fețele exterioare ale pereților",
+  "to the walls' centres": "până la axele pereților",
+  "the room's inside": "interiorul încăperii",
+  "Drag: move the region": "Trage: mută regiunea",
+  "The region's own cut plane, over its plan's level": "Planul de secționare propriu al regiunii, peste nivelul planului ei",
+  "Range back to the default": "Intervalul înapoi la cel implicit",
+  "Print plan regions": "Tipărește regiunile de plan",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Contururile regiunilor acestui plan (Vedere → Regiune de plan) tipărite pe planșele lui, în PDF și DXF; debifat, apar doar pe ecran",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "O regiune de plan se desenează pe un plan (un plan de nivel sau un plan de tavan reflectat).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Un plan de situație vede tot modelul de sus: nu are un interval de vizualizare pe care o regiune să-l schimbe.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Nu e nicio formă închisă în jurul acelui punct: dă clic în interiorul unei polilinii închise, al unui dreptunghi sau al unui cerc.",
+  "There is no room there: click inside a room.": "Nu e nicio încăpere acolo: dă clic în interiorul unei încăperi.",
+  "Those rooms have no outline to take.": "Acele încăperi nu au un contur de luat.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Nu e o formă închisă: desenează conturul regiunii ca polilinie închisă, dreptunghi sau cerc.",
+  "A plan region needs a name.": "O regiune de plan are nevoie de un nume.",
+  "Not a plan region.": "Nu e o regiune de plan.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -14269,4 +14300,7 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Semifabricat: ${m[1]} × ${m[2]} × ${m[3]} mm (pierdere ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} din ${m[2]} ținute`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Regiunile de plan nu se pot suprapune: aceasta se suprapune cu „${m[1]}”. Două niveluri de detaliu în același loc sunt treaba unei chemări de detaliu.`],
+  [/^Plan region (\d+)$/, (m) => `Regiune de plan ${m[1]}`],
 ];

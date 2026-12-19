@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
+using Lapin.Civil;
 using Lapin.Drafting;
 using Lapin.Model;
 using Lapin.Platform;
@@ -14,7 +15,7 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class AlignTests
 {
-    static Fixture F() => new(new ArchitectureModule(), new StructureModule(), new DraftingModule());
+    static Fixture F() => new(new ArchitectureModule(), new StructureModule(), new DraftingModule(), new CivilModule());
     static JsonArray J(double x, double y) => new(x, y);
     static JsonArray L(double x1, double y1, double x2, double y2) => new(J(x1, y1), J(x2, y2));
     static Lapin.Geometry.Vec2 P(Fixture f, string id, string key) => Args.PointOf(f.Model.Get(id)!.Attrs[key]);
@@ -193,5 +194,96 @@ public class AlignTests
         f.Run("element.pin", new JsonObject { ["ids"] = new JsonArray(b), ["pinned"] = true });
         Assert.Throws<CommandException>(() => Align(f, b, L(0, 0, 0, 4), L(3, 0, 3, 4)));
         Assert.Equal(3, P(f, b, "start").X, 9);
+    }
+
+    // The plane form (forum topic 421, item 4; decision 4040): two faces picked in 3D.
+    static JsonObject Pl(double x, double y, double z, double nx, double ny, double nz) =>
+        new() { ["point"] = new JsonArray(x, y, z), ["normal"] = new JsonArray(nx, ny, nz) };
+
+    static JsonNode? AlignFaces(Fixture f, string id, JsonObject reference, JsonObject plane, bool rotate = false, string? referenceId = null)
+    {
+        var a = new JsonObject { ["ids"] = new JsonArray(id), ["referencePlane"] = reference, ["plane"] = plane };
+        if (rotate) a["rotate"] = true;
+        if (referenceId != null) a["referenceId"] = referenceId;
+        return f.Run("element.align", a);
+    }
+
+    static List<Lapin.Geometry.Vec2> Points(Fixture f, string id, string key) => Args.StoredPoints(f.Model.Get(id)!.Attrs[key]);
+
+    [Fact]
+    public void In_3D_a_hardscapes_edge_face_aligned_onto_a_walls_face_moves_it_in_plan_in_one_undo_step()
+    {
+        var f = F();
+        var w = f.Wall(0, -1, 0, 6);
+        var h = (string)f.Run("civil.addHardscape", new JsonObject { ["points"] = new JsonArray(J(5, 0), J(8, 0), J(8, 3), J(5, 3)) })!["id"]!;
+        // The hardscape's west edge face (x = 5, facing −x) onto the wall's east face (x = 0.15, facing +x): either sense aligns.
+        var r = AlignFaces(f, h, Pl(0.15, 2, 1.2, 1, 0, 0), Pl(5, 1.5, 0.05, -1, 0, 0), referenceId: w)!;
+        Assert.Equal(-4.85, (double)r["by"]![0]!, 9);
+        Assert.Equal(0, (double)r["by"]![2]!, 9);
+        var pts = Points(f, h, "contour");
+        Assert.Equal(0.15, pts.Min(p => p.X), 9);
+        Assert.Equal(3.15, pts.Max(p => p.X), 9);
+        Assert.Equal(0, pts.Min(p => p.Y), 9);
+        f.Session.Undo();
+        Assert.Equal(5, Points(f, h, "contour").Min(p => p.X), 9);
+    }
+
+    [Fact]
+    public void In_3D_a_slabs_top_aligned_onto_another_slabs_top_moves_it_up_in_one_undo_step()
+    {
+        var f = F();
+        var a = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = new JsonArray(J(0, 0), J(4, 0), J(4, 4), J(0, 4)) })!["id"]!;
+        var b = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = new JsonArray(J(5, 0), J(9, 0), J(9, 4), J(5, 4)), ["offset"] = -0.5 })!["id"]!;
+        var before = Points(f, b, "contour");
+        Assert.Equal(4, before.Count);
+        var topA = Slabs.Top(f.Model, f.Model.Get(a)!);
+        var topB = Slabs.Top(f.Model, f.Model.Get(b)!);
+        Assert.Equal(-0.5, topB - topA, 9);
+        var r = AlignFaces(f, b, Pl(2, 2, topA, 0, 0, 1), Pl(7, 2, topB, 0, 0, 1), referenceId: a)!;
+        Assert.Equal(0.5, (double)r["by"]![2]!, 9);
+        Assert.Equal(topA, Slabs.Top(f.Model, f.Model.Get(b)!), 9);
+        // Up only: the outline stays where it was in plan.
+        Assert.Equal(before, Points(f, b, "contour"));
+        f.Session.Undo();
+        Assert.Equal(topB, Slabs.Top(f.Model, f.Model.Get(b)!), 9);
+    }
+
+    [Fact]
+    public void In_3D_faces_not_parallel_are_refused_then_with_rotate_an_upright_one_turns_about_the_point_picked()
+    {
+        var f = F();
+        var w = f.Wall(2, 2, 4, 4);   // 45°: its face facing (−1, 1)/√2 through (3, 3)
+        var s = Math.Sqrt(0.5);
+        var ex = Assert.Throws<CommandException>(() => AlignFaces(f, w, Pl(0, 0, 0.5, 0, 1, 0), Pl(3, 3, 1, -s, s, 0)));
+        Assert.Contains("not parallel", ex.Message);
+        Assert.Equal(2, P(f, w, "start").X, 9);
+        var r = AlignFaces(f, w, Pl(0, 0, 0.5, 0, 1, 0), Pl(3, 3, 1, -s, s, 0), rotate: true)!;
+        Assert.Equal(-45, (double)r["turned"]!, 9);
+        var (a, e) = (P(f, w, "start"), P(f, w, "end"));
+        Assert.Equal(3 - Math.Sqrt(2), a.X, 9);
+        Assert.Equal(3 + Math.Sqrt(2), e.X, 9);
+        Assert.Equal(0, a.Y, 9);
+        Assert.Equal(0, e.Y, 9);
+        // One undo step for the turn and the move.
+        f.Session.Undo();
+        Assert.Equal(2, P(f, w, "start").X, 9);
+        Assert.Equal(4, P(f, w, "end").Y, 9);
+    }
+
+    [Fact]
+    public void In_3D_a_turn_out_of_the_upright_and_a_move_up_without_a_height_are_refused()
+    {
+        var f = F();
+        var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = new JsonArray(J(0, 0), J(4, 0), J(4, 4), J(0, 4)) })!["id"]!;
+        var w = f.Wall(6, 0, 6, 4);
+        // The slab's top onto the wall's side: it would tip over.
+        var ex = Assert.Throws<CommandException>(() => AlignFaces(f, slab, Pl(6.15, 2, 1, 1, 0, 0), Pl(2, 2, 0, 0, 0, 1), rotate: true));
+        Assert.Contains("tip over", ex.Message);
+        // A drafted line has no height of its own: moved up, it would not meet the face.
+        var plan = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey })!["id"]!;
+        var line = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = new JsonObject { ["type"] = "line", ["a"] = J(0, 2), ["b"] = J(3, 2) } })!["ids"]![0]!;
+        Assert.Throws<CommandException>(() => AlignFaces(f, line, Pl(0, 0, 2, 0, 0, 1), Pl(1, 2, 0, 0, 0, 1)));
+        Assert.Equal(2, (double)f.Model.Get(line)!.Attrs["shape"]!["a"]![1]!, 9);
+        Assert.Equal(6, P(f, w, "start").X, 9);
     }
 }

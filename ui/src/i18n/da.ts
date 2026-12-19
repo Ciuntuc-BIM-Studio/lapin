@@ -5123,6 +5123,8 @@ export const DA: Record<string, string> = {
   'Hatches': 'Skraveringer', 'Close the cut with the section\'s drawing (its cut fills and hatches, as sheets print it) instead of the materials': 'Luk snittet med snittets tegning (dets snitudfyldninger og skraveringer, som tegningsark udskriver det) i stedet for materialerne',
   'Section box': 'Snitboks', 'Align': 'Justér', 'Turn the box the way the selected element runs (a wall\'s axis)': 'Drej boksen, som det valgte element forløber (en vægs akse)',
   "Multiple alignment": "Flere justeringer", "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Justér det ene element efter det andet til samme reference, indtil Enter eller Esc (eller hold Ctrl ved valget)", "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Hold det, der er justeret til en gitterakse eller et referenceplan, knyttet til den: det følger med, når aksen eller planet flyttes (og er fastgjort)", "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Justér: klik på referencelinjen (en vægs flade eller akse, en gitterakse, et referenceplan, en kant, en tegnet linje) · Esc annullerer", "Align: click the line on the element to move (it turns parallel to the reference if it is not) · Ctrl: several · Esc cancels": "Justér: klik på linjen på elementet, der skal flyttes (den drejes parallel med referencen, hvis den ikke er det) · Ctrl: flere · Esc annullerer", "Align: click the next element's line, parallel to the reference · Enter or Esc finishes": "Justér: klik på det næste elements linje, parallel med referencen · Enter eller Esc afslutter",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "klik på referencefladen, derefter en flade på elementet der skal flyttes · Esc annullerer", "Pick a flat face: Align takes its plane.": "Vælg en plan flade: Juster tager dens plan.", "Now a face of the element to move: it comes square onto the reference face.": "Nu en flade på elementet der skal flyttes: det kommer vinkelret ind på referencefladen.", "Pick a face of another element: the reference stays where it is.": "Vælg en flade på et andet element: referencen bliver hvor den er.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Ikke parallel med referencen: Juster drejer kun et element om lodret, så vælg en parallel flade eller to lodrette.", "Align one element after another to the same reference face, until Esc": "Juster det ene element efter det andet til samme referenceflade, indtil Esc",
   'Draw the box\'s cuts as a sheet does (each material\'s cut fill and hatch) instead of the materials': 'Tegn boksens snit, som et tegningsark gør (hvert materiales snitudfyldning og skravering) i stedet for materialerne',
   'Select a wall, a beam or another element to turn the box the way it runs.': 'Vælg en væg, en bjælke eller et andet element for at dreje boksen, som det forløber.', 'Cut at plan': 'Snit ved plan', 'Drag a face\'s arrow to move it': 'Træk i en flades pil for at flytte den',
   'The box round the whole model': 'Boksen om hele modellen', 'The box\'s top at the active storey\'s plan cut': 'Boksens top ved den aktive etages plansnit', 'Section box off': 'Snitboks fra',
@@ -13583,6 +13585,35 @@ export const DA: Record<string, string> = {
   "Line drawn (section, elevation)": "Tegnet linje (snit, facade)",
   "Steepest piece made a beam (°)": "Stejleste stykke, der bliver en bjælke (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "En bjælke på hvert lige stykke eller hver bue; i et snit eller en facade skrånende mellem stykkets to ender.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Planområde",
+  "Plan regions": "Planområder",
+  "Plan region from shape": "Planområde fra form",
+  "Plan region from room": "Planområde fra rum",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "En del af denne plan tegnet med sit eget visningsområde (en mezzanin, et forskudt niveau, en del sænket ned i et skrånende terræn)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "En del af denne plan tegnet med sit eget visningsområde (en mezzanin, et forskudt niveau, en del sænket ned i et skrånende terræn): omridset af en lukket form tegnet på planen",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "En del af denne plan tegnet med sit eget visningsområde (en mezzanin, et forskudt niveau, en del sænket ned i et skrånende terræn): et rums omrids, ud til væggene omkring det",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Et planområde tegnes på en plan: åbn en plantegning eller en spejlet loftsplan.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Den tegnede form slettes, når området har taget dens omrids (i samme trin)",
+  "Remove the shape": "Fjern formen",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Hvor langt området når fra rummet: væggene omkring det tegnet i områdets højde også, eller kun rummet",
+  "to the walls' outer faces": "til væggenes yderflader",
+  "to the walls' centres": "til væggenes midte",
+  "the room's inside": "rummets inderside",
+  "Drag: move the region": "Træk: flyt området",
+  "The region's own cut plane, over its plan's level": "Områdets eget snitplan, over planens niveau",
+  "Range back to the default": "Visningsområdet tilbage til standard",
+  "Print plan regions": "Udskriv planområder",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Omridsene af denne plans områder (Vis → Planområde) udskrevet på dens tegningsark, PDF og DXF; slået fra vises de kun på skærmen",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Et planområde tegnes på en plan (en plantegning eller en spejlet loftsplan).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "En situationsplan ser hele modellen ovenfra: den har intet visningsområde, som et område kan ændre.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Der er ingen lukket form omkring det punkt: klik inde i en lukket polylinje, et rektangel eller en cirkel.",
+  "There is no room there: click inside a room.": "Der er intet rum der: klik inde i et rum.",
+  "Those rooms have no outline to take.": "Disse rum har intet omrids at tage.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Ikke en lukket form: tegn områdets omrids som en lukket polylinje, et rektangel eller en cirkel.",
+  "A plan region needs a name.": "Et planområde skal have et navn.",
+  "Not a plan region.": "Ikke et planområde.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14312,4 +14343,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Emne: ${m[1]} × ${m[2]} × ${m[3]} mm (spild ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} af ${m[2]} holdt`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Planområder må ikke overlappe: dette overlapper „${m[1]}”. To detaljeringsniveauer samme sted er en detaljehenvisnings opgave.`],
+  [/^Plan region (\d+)$/, (m) => `Planområde ${m[1]}`],
 ];

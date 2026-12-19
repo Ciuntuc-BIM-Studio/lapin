@@ -5121,6 +5121,8 @@ export const PL: Record<string, string> = {
   'Hatches': 'Kreskowania', 'Close the cut with the section\'s drawing (its cut fills and hatches, as sheets print it) instead of the materials': 'Zamknij cięcie rysunkiem przekroju (jego wypełnieniami i kreskowaniami cięcia, tak jak drukują go arkusze) zamiast materiałów',
   'Section box': 'Skrzynka przekroju', 'Align': 'Wyrównaj', 'Turn the box the way the selected element runs (a wall\'s axis)': 'Obróć skrzynkę zgodnie z kierunkiem zaznaczonego elementu (oś ściany)',
   "Multiple alignment": "Wyrównanie wielokrotne", "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Wyrównuj jeden element po drugim do tego samego odniesienia, aż do Enter lub Esc (lub przytrzymaj Ctrl przy wskazaniu)", "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Zachowaj to, co wyrównano do osi siatki lub płaszczyzny odniesienia, powiązane z nią: podąża za nią, gdy oś lub płaszczyzna się przesuwa (i jest przypięte)", "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Wyrównaj: kliknij linię odniesienia (lico lub oś ściany, oś siatki, płaszczyznę odniesienia, krawędź, narysowaną linię) · Esc anuluje", "Align: click the line on the element to move (it turns parallel to the reference if it is not) · Ctrl: several · Esc cancels": "Wyrównaj: kliknij linię na elemencie do przesunięcia (obróci się równolegle do odniesienia, jeśli nie jest) · Ctrl: kilka · Esc anuluje", "Align: click the next element's line, parallel to the reference · Enter or Esc finishes": "Wyrównaj: kliknij linię następnego elementu, równoległą do odniesienia · Enter lub Esc kończy",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "kliknij ścianę odniesienia, potem ścianę elementu do przesunięcia · Esc anuluje", "Pick a flat face: Align takes its plane.": "Wybierz płaską ścianę: Wyrównaj bierze jej płaszczyznę.", "Now a face of the element to move: it comes square onto the reference face.": "Teraz ściana elementu do przesunięcia: element dosuwa się prostopadle do ściany odniesienia.", "Pick a face of another element: the reference stays where it is.": "Wybierz ścianę innego elementu: odniesienie zostaje na miejscu.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Nie jest równoległa do odniesienia: Wyrównaj obraca element tylko wokół pionu, więc wybierz ścianę równoległą albo dwie pionowe.", "Align one element after another to the same reference face, until Esc": "Wyrównuj element po elemencie do tej samej ściany odniesienia, aż do Esc",
   'Draw the box\'s cuts as a sheet does (each material\'s cut fill and hatch) instead of the materials': 'Rysuj cięcia skrzynki tak jak arkusz (wypełnienie i kreskowanie cięcia każdego materiału) zamiast materiałów',
   'Select a wall, a beam or another element to turn the box the way it runs.': 'Zaznacz ścianę, belkę lub inny element, aby obrócić skrzynkę zgodnie z jego kierunkiem.', 'Cut at plan': 'Przetnij na rzucie', 'Drag a face\'s arrow to move it': 'Przeciągnij strzałkę lica, aby je przesunąć',
   'The box round the whole model': 'Skrzynka wokół całego modelu', 'The box\'s top at the active storey\'s plan cut': 'Góra skrzynki na wysokości cięcia rzutu aktywnej kondygnacji', 'Section box off': 'Wyłącz skrzynkę przekroju',
@@ -13588,6 +13590,35 @@ export const PL: Record<string, string> = {
   "Line drawn (section, elevation)": "Narysowana linia (przekrój, elewacja)",
   "Steepest piece made a beam (°)": "Najbardziej stromy odcinek zamieniany na belkę (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Belka na każdym prostym odcinku lub łuku; w przekroju lub elewacji pochylona między dwoma końcami odcinka.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Region rzutu",
+  "Plan regions": "Regiony rzutu",
+  "Plan region from shape": "Region rzutu z kształtu",
+  "Plan region from room": "Region rzutu z pomieszczenia",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Część tego rzutu rysowana z własnym zakresem widoku (antresola, poziom przesunięty, część zagłębiona w pochyły teren)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Część tego rzutu rysowana z własnym zakresem widoku (antresola, poziom przesunięty, część zagłębiona w pochyły teren): obrys zamkniętego kształtu narysowanego na rzucie",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Część tego rzutu rysowana z własnym zakresem widoku (antresola, poziom przesunięty, część zagłębiona w pochyły teren): obrys pomieszczenia, do otaczających go ścian",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Region rzutu rysuje się na rzucie: otwórz rzut kondygnacji lub odbity rzut sufitu.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Narysowany kształt jest usuwany, gdy region przejmie jego obrys (w tym samym kroku)",
+  "Remove the shape": "Usuń kształt",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Jak daleko region sięga od pomieszczenia: otaczające ściany rysowane też na wysokości regionu, czy tylko pomieszczenie",
+  "to the walls' outer faces": "do zewnętrznych powierzchni ścian",
+  "to the walls' centres": "do osi ścian",
+  "the room's inside": "wnętrze pomieszczenia",
+  "Drag: move the region": "Przeciągnij: przesuń region",
+  "The region's own cut plane, over its plan's level": "Własna płaszczyzna cięcia regionu, nad poziomem jego rzutu",
+  "Range back to the default": "Zakres z powrotem do domyślnego",
+  "Print plan regions": "Drukuj regiony rzutu",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Obrysy regionów tego rzutu (Widok → Region rzutu) drukowane na jego arkuszach, w PDF i DXF; wyłączone, widać je tylko na ekranie",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Region rzutu rysuje się na rzucie (rzucie kondygnacji lub odbitym rzucie sufitu).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Plan zagospodarowania widzi cały model z góry: nie ma zakresu widoku, który region mógłby zmienić.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Wokół tego punktu nie ma zamkniętego kształtu: kliknij wewnątrz zamkniętej polilinii, prostokąta lub okręgu.",
+  "There is no room there: click inside a room.": "Nie ma tam pomieszczenia: kliknij wewnątrz pomieszczenia.",
+  "Those rooms have no outline to take.": "Te pomieszczenia nie mają obrysu do przejęcia.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "To nie jest zamknięty kształt: narysuj obrys regionu jako zamkniętą polilinię, prostokąt lub okrąg.",
+  "A plan region needs a name.": "Region rzutu potrzebuje nazwy.",
+  "Not a plan region.": "To nie jest region rzutu.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -14322,4 +14353,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Półfabrykat: ${m[1]} × ${m[2]} × ${m[3]} mm (odpad ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} z ${m[2]} utrzymanych`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Regiony rzutu nie mogą się nakładać: ten nakłada się na „${m[1]}”. Dwa poziomy szczegółowości w jednym miejscu to zadanie odnośnika szczegółu.`],
+  [/^Plan region (\d+)$/, (m) => `Region rzutu ${m[1]}`],
 ];

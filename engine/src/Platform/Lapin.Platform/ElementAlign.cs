@@ -36,6 +36,7 @@ public static class ElementAlign
     /// </summary>
     public static JsonObject Run(ICommandContext ctx, JsonObject a)
     {
+        if (a["referencePlane"] != null || a["plane"] != null) return RunPlanes(ctx, a);
         var ids = Args.Ids(a).ToList();
         if (ids.Count == 0) throw new CommandException("Pick the element to align.");
         var (ra, rb) = Line(a["reference"], "reference");
@@ -87,6 +88,66 @@ public static class ElementAlign
             o["locked"] = target.DeepClone();
         }
         return o;
+    }
+
+    /// <summary>
+    /// The plane form (forum topic 421, item 4; decision 4040): {ids, referencePlane: {point: [x, y, z], normal: [x, y, z]},
+    /// plane: {point, normal}, referenceId?, rotate?, lock?}: two faces picked in 3D. Two upright faces are the plan's lines they
+    /// stand on (the face's foot, along it), aligned as above: the element moves in plan, turned first with <c>rotate</c> about
+    /// the point picked, locked to a grid axis or a reference plane with <c>lock</c>. Any other two faces (a slab's top, a roof's
+    /// slope) must be parallel within <see cref="AngleTolerance"/>: the element moves along the reference's normal by the distance
+    /// between them, its height by element.transform's <c>up</c> (what has no height of its own refuses a move up or down); a
+    /// face out of the upright is never turned, so an element standing on a storey does not tip over. Returns {ids, by: [dx, dy, dz], turned?, locked?}.
+    /// </summary>
+    static JsonObject RunPlanes(ICommandContext ctx, JsonObject a)
+    {
+        var (rp, rn) = Plane(a["referencePlane"], "reference face");
+        var (lp, ln) = Plane(a["plane"], "face to align");
+        var sinTol = Math.Sin(AngleTolerance);
+        bool Upright(Vec3 n) => Math.Abs(n.Z) <= sinTol;
+        var rotate = a["rotate"] is JsonValue rv && rv.TryGetValue<bool>(out var rot) && rot;
+        if (Upright(rn) && Upright(ln))
+        {
+            // The plan's lines the two faces stand on: through the point picked, along the face.
+            JsonArray LineOf(Vec3 p, Vec3 n) { var d = new Vec2(-n.Y, n.X).Normalized(); return new JsonArray(new JsonArray(p.X, p.Y), new JsonArray(p.X + d.X, p.Y + d.Y)); }
+            var lines = new JsonObject
+            {
+                ["ids"] = a["ids"]?.DeepClone(), ["reference"] = LineOf(rp, rn), ["line"] = LineOf(lp, ln), ["pivot"] = new JsonArray(lp.X, lp.Y),
+            };
+            foreach (var k in new[] { "referenceId", "lock", "rotate" }) if (a[k] != null) lines[k] = a[k]!.DeepClone();
+            var o = Run(ctx, lines);
+            if (o["by"] is JsonArray b) b.Add((JsonNode)0.0);
+            return o;
+        }
+        var ids = Args.Ids(a).ToList();
+        if (ids.Count == 0) throw new CommandException("Pick the element to align.");
+        var referenceId = (string?)a["referenceId"];
+        if (referenceId != null && ids.Contains(referenceId)) throw new CommandException("Pick a face of another element: the reference stays where it is.");
+        if (Vec3.Cross(rn, ln).Length > sinTol)
+            throw new CommandException(rotate
+                ? "Align turns an element only about the vertical, so it does not tip over: pick a face parallel to the reference (or two upright faces)."
+                : "The faces are not parallel: Align moves an element square to the reference, so pick a face parallel to it.");
+        if (a["lock"] is JsonValue lv && lv.TryGetValue<bool>(out var lk) && lk)
+            throw new CommandException("Only a grid axis or a reference plane keeps an alignment locked: align without the lock.");
+        var by = rn * Vec3.Dot(rp - lp, rn);
+        EndReach.CheckMove(by.Length, ids.Count == 1 && ctx.Model.Get(ids[0]) is { } one ? one.Name : $"{ids.Count} elements");
+        var res = new JsonObject { ["ids"] = new JsonArray([.. ids.Select(x => (JsonNode)x)]), ["by"] = new JsonArray(by.X, by.Y, by.Z) };
+        if (by.Length <= 1e-9) return res;
+        var move = new JsonObject { ["ids"] = new JsonArray([.. ids.Select(x => (JsonNode)x)]), ["op"] = "move", ["by"] = new JsonArray(by.X, by.Y), ["up"] = by.Z };
+        var t = ElementTransform.Run(ctx, move);
+        // A move up or down the element cannot take (a drafted shape, what has no height of its own) leaves the faces apart: refused, nothing moves.
+        if (Math.Abs(by.Z) > 1e-9 && t.Kept.Count > 0)
+            throw new CommandException($"{(ctx.Model.Get(t.Kept[0]) is { } k ? k.Name : "It")} has no height of its own to move up or down: align it by an upright face.");
+        ElementTransform.JoinWhatMeets(ctx, t);
+        return res;
+    }
+
+    static (Vec3, Vec3) Plane(JsonNode? n, string what)
+    {
+        if (n is not JsonObject o || Args.TryPoint3(o["point"]) is not { } p || Args.TryPoint3(o["normal"]) is not { } q)
+            throw new CommandException($"Give the {what} as a point and a normal.");
+        if (q.Length < 1e-9) throw new CommandException($"The {what} needs a normal that is not zero.");
+        return (p, q.Normalized());
     }
 
     /// <summary>What an element aligned to this reference locks to: a grid's axis (grid#tag) or a reference plane; none for anything else.</summary>

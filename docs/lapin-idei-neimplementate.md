@@ -73,7 +73,7 @@
 ## 2. Modelare 3D, Studio, Gizmo & Flux de lucru (BIM + Freeform)
 
 - **Strat unic de modelare (Unified Modelling)** — U1–U7 construite (DP 3813, 3822, 3880, 3901, 3917, 3955, 3982; **U7 făcut în sesiunea din 19.12.2026**: Save as part / Explode part, `studio.partFromSelection`, `studio.explodePart`, corpuri fixe din triunghiuri). **Rămân** U8, resturile U6 din §16 al planului (Make driving pe segmente de șir, curățarea EQ la ștergerea șirului, Roles pe bara comună, Alt pe forme întregi, `make_driving` în Python) și resturile U7 din §17 (axele piesei din planul de lucru activ, câmp de adâncime în dialog, cota numită `W = …` făcută parametru, explodarea unei piese oglindite doar în solide-corp, sweep/loft păstrate ca rețetă, `part.from_selection` în Python). `[Forum #548, #506]` `[Amânate #50]`
-- **Align to faces în 3D** — `element.align` cu plane, unealtă 3D, blocare pe față numită. Doar planificat (DP 1802, `plan-modelling-workflow-421.md` §4). `[Forum #421]` `[Amânate #17]`
+- **Align to faces în 3D — A3** — A1–A2 construite (DP 4040–4041: `element.align` cu plane, unealta 3D pornită de AL în vederea 3D). **Rămâne** A3, blocarea pe o față numită (`plan-modelling-workflow-421.md` §4). `[Forum #421]` `[Amânate #17]`
 - **Planuri de lucru: blocare plan vertical cu ← / →**. Lăsat la „stage P” (DP 1082), neatins de U2/U3. `[Forum #362]` `[Amânate #20]`
 - **Manipulator Universal (Gizmo 3D extins)** — construit: mutare, rotație pe verticală, scalare și rotație pe solide Studio, World/Local/Plane (DP 3726). **Rămân** inelele-sfert de cerc, `Mirror`, rotație/scalare liberă pentru elemente native. `[Forum #570, #541]` `[App #322]`
 - **Modelare directă 3D + BIM hibrid** — construit: push/pull, regiuni, selecție de față (DP 3220–3222), clasificare și conversie (DP 1193, 1400–1402). **Rămân** fill-urile în 3D (DP 3223) și editarea liberă după conversia în element BIM (doar parțială). `[Forum #569]` `[App #232, #297, #324]`
@@ -128,7 +128,7 @@
 
 ## 4. Desenare 2D (Drafting), Adnotări, Cote, Text & Planșe
 
-- **Plan Regions (R1–R5)** — doar propunerea (DP 1661, `plan-plan-regions.md`); nu există `addPlanRegion`. `[Forum #414, #253]` `[Amânate #38]`
+- **Plan Regions (R3–R5)** — R1 (motorul) și R2 (uneltele) gata pe `feat/b2-regions` (decizia 4000, `plan-plan-regions.md`); rămân R3 (cote, etichete, ștampile de încăpere și editarea prin desenul comun, verificate), R4 (ieșiri, șabloane de vedere), R5 (regiunea care urmează încăperea). `[Forum #414, #253]` `[Amânate #38]`
 - **Trace & Reference** — construit (16.12): comutator Trace (Alt+T), `view.setUnderlay` cu `viewId` pentru planuri, References B1–B2. **Rămân** referințe pentru secțiuni, elevații și detalii, bara contextuală (etapa 5), B3 și B4. `[Forum #436, #270]` `[Amânate #52]` `[plan-trace-reference.md]`
 - **Elevații pe direcție liberă** — trasate ca o secțiune, în orice unghi. Negăsit. `[App #319]`
 - **Crop poligonal pentru vederi**, cu tip de linie propriu — există crop poligonal pe viewport de planșă și pe detail callout. **Neconfirmat:** crop poligonal al unei vederi de plan sau secțiune cu tip de linie. `[Forum #402]`
@@ -231,7 +231,7 @@
 
 ## 12. Documentație, Limbi & Altele
 
-- **Ghidul de utilizare în celelalte limbi** — interfața e făcută în suedeză (DP 860), greacă (DP 846), japoneză (DP 3400) și portugheza europeană (DP 2810). Ghidul e tradus în `da`, `de`, `es`, `fr`, `it`, `pl`, `pt`, `lo` cu 42 de pagini fiecare (`lo` 38), față de 69 în engleză și română; **suedeza și greaca nu au ghid deloc**. Rămân cele 27 de pagini lipsă pe limbă. `[Forum #261, #209]` `[Amânate #9]`
+- **Ghidul de utilizare în celelalte limbi** — **DONE (`feat/guide-translations`)**: toate cele 69 pagini traduse complet în `da`, `de`, `es`, `fr`, `it`, `pl`, `pt`, `lo`, `sv` și `el`, iar `lo`, `sv`, `el` au fost adăugate în `scripts/user-docs/languages.mjs`. `[Forum #261, #209]` `[Amânate #9]`
 - **Atașare mai multor fișiere / capturi la un raport in-app** (`Report an issue`). Negăsit. `[App #317]`
 
 ---
@@ -241,6 +241,6 @@
 | Categorie | Ce a rămas |
 |---|---|
 | **Quick wins (ore – 1 zi)** | • `MCP batch` într-un singur Undo: motorul îl are, lipsește expunerea în `lapin_execute` și documentația (`App #356`)<br>• Mai multe capturi per raport in-app (`App #317`)<br>*Gata din lista veche:* Back to sheet, Project Browser sticky, `POL`, Edit symbol la dublu-click, Open-port marks pe sistemul curent. Secțiunile pliabile (`App #293`) sunt făcute doar în dialogul Furniture types. |
-| **Cele mai cerute de utilizatori** | • **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D** și **Unified Modelling U8** (`Forum #421, #548`; U7 gata)<br>• **Elemente înclinate S3–S8** (`Forum #544`; S2 gata)<br>• **Quad pe planșe și desene** (`App #296`) |
+| **Cele mai cerute de utilizatori** | • **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D A3** (A1–A2 gata) și **Unified Modelling U8** (`Forum #421, #548`; U7 gata)<br>• **Elemente înclinate S3–S8** (`Forum #544`; S2 gata)<br>• **Quad pe planșe și desene** (`App #296`) |
 | **Luate în sesiunea 17–19.12.2026** (forum 528, 538, 544, 548; GitHub; rapoarte) | **Făcute:** Unified Modelling U1–U7 (DP 3813, 3822, 3880, 3901, 3917, 3955, 3982), grinzi înclinate S1 (DP 3809–3810) și S2 (DP 3980–3981), From pentru comenzi (DP 3887), Convert to → Wall opening pe fațade (topicul 528), meniul macOS care se anunță când nu poate fi instalat (DP 3958). **În lucru:** mouse 3D S1 prin PR #269. Bug-urile din aceeași sesiune (GitHub #233, #236, #237, #238, #241–#244, #256, #257, #263; rapoarte #342, #344, #349, #351, #352) nu sunt în această listă (bug-urile pure sunt excluse). |
 | **Făcute la 19.12.2026 (lotul 1)** | Copy/Paste între proiecte (DP 3940), Meniu nativ macOS (DP 3945; de încercat pe Mac), Quad: editor, hover și învățare (DP 3950), Mapare de texturi 3D (DP 3935), Glaser etapa 1 (DP 3930) |

@@ -6339,6 +6339,8 @@ export const LT: Record<string, string> = {
   "Align": "Lygiuoti",
   "Turn the box the way the selected element runs (a wall's axis)": "Pasukti dėžę pagal pasirinkto elemento kryptį (sienos ašį)",
   "Multiple alignment": "Daugkartinis lygiavimas",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "spustelėkite atskaitos paviršių, tada perkeliamo elemento paviršių · Esc atšaukia", "Pick a flat face: Align takes its plane.": "Pasirinkite plokščią paviršių: Lygiuoti ima jo plokštumą.", "Now a face of the element to move: it comes square onto the reference face.": "Dabar perkeliamo elemento paviršius: elementas atsistos statmenai ant atskaitos paviršiaus.", "Pick a face of another element: the reference stays where it is.": "Pasirinkite kito elemento paviršių: atskaita lieka, kur yra.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Ne lygiagretus atskaitai: Lygiuoti suka elementą tik apie vertikalę, tad pasirinkite lygiagretų paviršių arba du vertikalius.", "Align one element after another to the same reference face, until Esc": "Lygiuoti elementą po elemento prie to paties atskaitos paviršiaus, iki Esc",
   "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Lygiuoti elementus vieną po kito prie tos pačios atskaitos, kol Enter ar Esc (arba laikykite Ctrl renkantis)",
   "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Išlaikyti prie tinklo ašies ar atskaitos plokštumos sulygiuotą elementą susietą su ja: jis seka, kai ašis ar plokštuma juda (ir yra prisegtas)",
   "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Lygiuoti: spustelėkite atskaitos liniją (sienos paviršių ar ašį, tinklo ašį, atskaitos plokštumą, kraštą, nubraižytą liniją) · Esc atšaukia",
@@ -19733,6 +19735,35 @@ export const LT: Record<string, string> = {
   "Line drawn (section, elevation)": "Nubrėžta linija (pjūvis, fasadas)",
   "Steepest piece made a beam (°)": "Statiausia atkarpa, paverčiama sija (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Sija kiekvienoje tiesioje atkarpoje ar lanke; pjūvyje ar fasade – pasvirusi tarp dviejų atkarpos galų.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Plano sritis",
+  "Plan regions": "Plano sritys",
+  "Plan region from shape": "Plano sritis iš formos",
+  "Plan region from room": "Plano sritis iš patalpos",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Šio plano dalis, nubraižyta su savo vaizdo diapazonu (tarpaukštis, skirtingo lygio dalis, į nuolaidų sklypą įgilinta dalis)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Šio plano dalis, nubraižyta su savo vaizdo diapazonu (tarpaukštis, skirtingo lygio dalis, į nuolaidų sklypą įgilinta dalis): uždaros, plane nubraižytos formos kontūras",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Šio plano dalis, nubraižyta su savo vaizdo diapazonu (tarpaukštis, skirtingo lygio dalis, į nuolaidų sklypą įgilinta dalis): patalpos kontūras iki aplink esančių sienų",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Plano sritis braižoma plane: atverkite aukšto planą arba atspindėtą lubų planą.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Nubraižyta forma ištrinama, kai sritis perima jos kontūrą (tame pačiame žingsnyje)",
+  "Remove the shape": "Pašalinti formą",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Kiek toli sritis siekia nuo patalpos: aplink esančios sienos braižomos ir srities aukštyje, ar tik patalpa",
+  "to the walls' outer faces": "iki sienų išorinių paviršių",
+  "to the walls' centres": "iki sienų ašių",
+  "the room's inside": "patalpos vidus",
+  "Drag: move the region": "Vilkti: perkelti sritį",
+  "The region's own cut plane, over its plan's level": "Paties srities pjūvio plokštuma, virš jos plano lygio",
+  "Range back to the default": "Diapazonas atgal į numatytąjį",
+  "Print plan regions": "Spausdinti plano sritis",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Šio plano sričių kontūrai (Vaizdas → Plano sritis) spausdinami jo lapuose, PDF ir DXF; išjungus, jie rodomi tik ekrane",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Plano sritis braižoma plane (aukšto plane arba atspindėtame lubų plane).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Sklypo planas mato visą modelį iš viršaus: jis neturi vaizdo diapazono, kurį sritis galėtų pakeisti.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Aplink tą tašką nėra uždaros formos: spustelėkite uždaros laužtinės linijos, stačiakampio ar apskritimo viduje.",
+  "There is no room there: click inside a room.": "Ten nėra patalpos: spustelėkite patalpos viduje.",
+  "Those rooms have no outline to take.": "Tos patalpos neturi kontūro, kurį būtų galima perimti.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Ne uždara forma: nubraižykite srities kontūrą kaip uždarą laužtinę liniją, stačiakampį ar apskritimą.",
+  "A plan region needs a name.": "Plano sričiai reikia pavadinimo.",
+  "Not a plan region.": "Tai ne plano sritis.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -20407,4 +20438,7 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Ruošinys: ${m[1]} × ${m[2]} × ${m[3]} mm (atliekos ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} iš ${m[2]} laikoma`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Plano sritys negali persidengti: ši persidengia su „${m[1]}”. Du detalumo lygiai toje pačioje vietoje yra detalės nuorodos darbas.`],
+  [/^Plan region (\d+)$/, (m) => `Plano sritis ${m[1]}`],
 ];

@@ -195,10 +195,10 @@ public static partial class AreaPlans
     static IReadOnlyList<string>? WallIds(Entity area) => area.Attrs["walls"] is JsonArray w && w.Count > 0 ? w.Select(x => (string?)x).OfType<string>().ToList() : null;
 
     /// <summary>The bounding elements an area from walls is found between: walls and curtain walls.</summary>
-    static readonly string[] Bounding = [IfcClass.Wall, "IfcCurtainWall"];
+    internal static readonly string[] Bounding = [IfcClass.Wall, "IfcCurtainWall"];
 
     /// <summary>An element's outline in plan at the rooms' plane: its module's own, its joined footprint, else its envelope's section.</summary>
-    static IReadOnlyList<Vec2>? Footprint(Entity e, IModelView m, IServices services, double z)
+    internal static IReadOnlyList<Vec2>? Footprint(Entity e, IModelView m, IServices services, double z)
     {
         if (services.All<IRoomBoundary>().FirstOrDefault(o => o.Covers(e.Class))?.Footprint(e, m) is { Count: >= 3 } own) return own;
         if (services.Get<IPathElements>() is { } paths && RoomBounds.JoinedFootprint(e, m, paths) is { } joined) return joined;

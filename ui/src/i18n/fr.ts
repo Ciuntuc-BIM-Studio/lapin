@@ -5123,6 +5123,8 @@ export const FR: Record<string, string> = {
   'Hatches': 'Hachures', 'Close the cut with the section\'s drawing (its cut fills and hatches, as sheets print it) instead of the materials': 'Fermer la coupe avec le dessin de la coupe (ses remplissages et hachures de coupe, comme les feuilles l’impriment) au lieu des matériaux',
   'Section box': 'Zone de coupe', 'Align': 'Aligner', 'Turn the box the way the selected element runs (a wall\'s axis)': 'Orienter la zone selon la direction de l’élément sélectionné (l’axe d’un mur)',
   "Multiple alignment": "Alignement multiple", "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Aligner un élément après l’autre sur la même référence, jusqu’à Entrée ou Échap (ou maintenir Ctrl en cliquant)", "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Garder ce qui est aligné sur un axe de quadrillage ou un plan de référence lié à celui-ci : il suit quand l’axe ou le plan bouge (et il est épinglé)", "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Aligner : cliquer la ligne de référence (la face ou l’axe d’un mur, un axe de quadrillage, un plan de référence, une arête, une ligne dessinée) · Échap annule", "Align: click the line on the element to move (it turns parallel to the reference if it is not) · Ctrl: several · Esc cancels": "Aligner : cliquer la ligne de l’élément à déplacer (elle pivote parallèle à la référence si elle ne l’est pas) · Ctrl : plusieurs · Échap annule", "Align: click the next element's line, parallel to the reference · Enter or Esc finishes": "Aligner : cliquer la ligne de l’élément suivant, parallèle à la référence · Entrée ou Échap termine",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "cliquez la face de référence, puis une face de l'élément à déplacer · Échap annule", "Pick a flat face: Align takes its plane.": "Choisissez une face plane : Aligner prend son plan.", "Now a face of the element to move: it comes square onto the reference face.": "Maintenant une face de l'élément à déplacer : il vient d'équerre sur la face de référence.", "Pick a face of another element: the reference stays where it is.": "Choisissez une face d'un autre élément : la référence reste où elle est.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Pas parallèle à la référence : Aligner ne tourne un élément qu'autour de la verticale, choisissez donc une face parallèle ou deux faces verticales.", "Align one element after another to the same reference face, until Esc": "Aligner un élément après l'autre sur la même face de référence, jusqu'à Échap",
   'Draw the box\'s cuts as a sheet does (each material\'s cut fill and hatch) instead of the materials': 'Dessiner les coupes de la zone comme le fait une feuille (le remplissage et la hachure de coupe de chaque matériau) au lieu des matériaux',
   'Select a wall, a beam or another element to turn the box the way it runs.': 'Sélectionnez un mur, une poutre ou un autre élément pour orienter la zone selon sa direction.', 'Cut at plan': 'Couper au plan', 'Drag a face\'s arrow to move it': 'Faites glisser la flèche d’une face pour la déplacer',
   'The box round the whole model': 'La zone autour de tout le modèle', 'The box\'s top at the active storey\'s plan cut': 'Le haut de la zone au plan de coupe du niveau actif', 'Section box off': 'Désactiver la zone de coupe',
@@ -13550,6 +13552,35 @@ export const FR: Record<string, string> = {
   "Line drawn (section, elevation)": "Ligne dessinée (coupe, élévation)",
   "Steepest piece made a beam (°)": "Tronçon le plus raide converti en poutre (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Une poutre sur chaque tronçon droit ou arc ; dans une coupe ou une élévation, inclinée entre les deux extrémités du tronçon.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Zone de plan",
+  "Plan regions": "Zones de plan",
+  "Plan region from shape": "Zone de plan d’une forme",
+  "Plan region from room": "Zone de plan d’une pièce",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Une partie de ce plan dessinée avec sa propre plage de vue (une mezzanine, un demi-niveau, une partie enterrée dans un terrain en pente)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Une partie de ce plan dessinée avec sa propre plage de vue (une mezzanine, un demi-niveau, une partie enterrée dans un terrain en pente) : le contour d’une forme fermée dessinée sur le plan",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Une partie de ce plan dessinée avec sa propre plage de vue (une mezzanine, un demi-niveau, une partie enterrée dans un terrain en pente) : le contour d’une pièce, jusqu’aux murs qui l’entourent",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Une zone de plan se dessine sur un plan : ouvrez un plan d’étage ou un plan de plafond réfléchi.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "La forme dessinée est supprimée une fois que la zone a pris son contour (dans la même étape)",
+  "Remove the shape": "Retirer la forme",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Jusqu’où la zone s’étend depuis la pièce : les murs qui l’entourent dessinés aussi à la hauteur de la zone, ou seulement la pièce",
+  "to the walls' outer faces": "jusqu’aux faces extérieures des murs",
+  "to the walls' centres": "jusqu’aux axes des murs",
+  "the room's inside": "l’intérieur de la pièce",
+  "Drag: move the region": "Glisser : déplacer la zone",
+  "The region's own cut plane, over its plan's level": "Le plan de coupe propre à la zone, au-dessus du niveau de son plan",
+  "Range back to the default": "Plage de retour à la valeur par défaut",
+  "Print plan regions": "Imprimer les zones de plan",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Les contours des zones de ce plan (Vue → Zone de plan) imprimés sur ses feuilles, en PDF et DXF ; désactivé, ils ne s’affichent qu’à l’écran",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Une zone de plan se dessine sur un plan (un plan d’étage ou un plan de plafond réfléchi).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Un plan de masse voit tout le modèle d’en haut : il n’a pas de plage de vue qu’une zone puisse changer.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Il n’y a pas de forme fermée autour de ce point : cliquez à l’intérieur d’une polyligne fermée, d’un rectangle ou d’un cercle.",
+  "There is no room there: click inside a room.": "Il n’y a pas de pièce à cet endroit : cliquez à l’intérieur d’une pièce.",
+  "Those rooms have no outline to take.": "Ces pièces n’ont pas de contour à prendre.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Ce n’est pas une forme fermée : dessinez le contour de la zone comme une polyligne fermée, un rectangle ou un cercle.",
+  "A plan region needs a name.": "Une zone de plan a besoin d’un nom.",
+  "Not a plan region.": "Ce n’est pas une zone de plan.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -14279,4 +14310,7 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Brut : ${m[1]} × ${m[2]} × ${m[3]} mm (perte ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} sur ${m[2]} bloqués`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Les zones de plan ne doivent pas se chevaucher : celle-ci chevauche „${m[1]}”. Deux niveaux de détail au même endroit, c’est le travail d’un rappel de détail.`],
+  [/^Plan region (\d+)$/, (m) => `Zone de plan ${m[1]}`],
 ];

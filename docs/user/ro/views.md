@@ -482,6 +482,20 @@ Fiecare schimbare e un singur pas de anulare. Planul implicit al unui nivel devi
 
 ![Decupează vederea în Setările vederii](shots/view-crop-settings.webp)
 
+## Regiuni de plan
+
+Un mezanin la 1,5 m, un nivel decalat, o parte a etajului îngropată într-un teren în pantă: o singură înălțime de secționare nu se potrivește întregului plan. O **regiune de plan** este o parte a unui plan desenată cu un interval de vizualizare propriu, ca Plan Region din Revit, pe planuri de nivel și pe planuri de tavan reflectat.
+
+- **Desenează una.** **Vedere → Regiune de plan** (sau tastează **PR**), apoi desenează-i conturul cum spune bara: un **Poligon** (colțurile lui, laturile arce cu Space), un **Dreptunghi**, un **Dreptunghi rotit** sau un **Cerc**; sau ia-l dintr-un clic: **În interiorul pereților**, **Din forma desenată**, **Din încăpere**.
+- **Dintr-o formă desenată.** **Regiune de plan din formă** (în lista aceluiași buton): dă clic în interiorul unei polilinii închise, al unui dreptunghi sau al unui cerc desenat pe plan; regiunea îi ia conturul, cu arcele păstrate. Bifează **Șterge forma** în bară ca forma să fie ștearsă în același pas.
+- **Dintr-o încăpere.** **Regiune de plan din încăpere**: dă clic în interiorul unei încăperi. Implicit regiunea ajunge **până la fețele exterioare ale pereților**, așa că pereții din jurul încăperii se desenează și ei la înălțimea regiunii; bara oferă și **până la axele pereților** și **interiorul încăperii**.
+- **Intervalul ei.** Selectează regiunea (clic pe conturul ei punctat): în proprietăți îi setezi **Înălțimea de secționare** și **Sus**, **Jos** și **Adâncimea de vizualizare**, fiecare pe acest nivel, pe nivelul de deasupra sau de dedesubt, ori nelimitat, cu un decalaj, ca în Intervalul de vizualizare al planului; ce nu e în regulă (Sus sub secționare, de exemplu) apare sub ele. O regiune nouă pornește cu intervalul planului și cu înălțimea de secționare pe care i-o dai.
+- **Conturul ei.** Trage-i colțurile și mijloacele laturilor, sau mijlocul ca s-o muți; o latură curbă se îndoaie. Regiunile unui plan se pot atinge, dar nu se pot suprapune: Lapin refuză una desenată sau mutată peste alta (două niveluri de detaliu în același loc sunt treaba unei chemări de detaliu).
+
+Planul se desenează ca înainte, cu regiunile decupate din el, iar fiecare regiune se desenează după intervalul ei în interiorul conturului, ca un singur desen: un perete care traversează conturul e secționat de fiecare parte după intervalul acelei părți, iar conturul în sine nu desenează nicio linie pe model. Conturul e punctat pe ecran și nu se tipărește; bifează **Tipărește regiunile de plan** în Setările vederii ca să apară pe planșe, în PDF și DXF. Vizibilitate / Grafică ascunde contururile cu **Regiuni de plan**. Fiecare regiune și fiecare schimbare a ei este un pas de anulare; o ștergi ca pe orice altceva. Un plan de situație nu are interval, deci nici regiuni.
+
+![Un plan cu un mezanin desenat prin propria regiune de plan, secționat la 2 m](shots/plan-region.webp)
+
 ## Vederi inserate
 
 Un detaliu are adesea nevoie de altă vedere lângă el, la scara ei: secțiunea unui perete lângă plan, un nod la 1:5 într-o secțiune la 1:50, planul unei scări în secțiunea ei. **Vedere → Vedere inserată** (sau tastezi **IV**) desenează orice altă vedere în cea în care ești, vie: apeși unde vine, apoi alegi vederea din listă (orice plan, secțiune, fațadă și vedere a unui plan de referință, și planul propriu al fiecărui nivel). Se desenează acolo, în jurul punctului apăsat, la scara proprie a vederii arătate, deci la mărimea pe care o are pe planșa ei, într-un chenar subțire cu numele și scara ei dedesubt.

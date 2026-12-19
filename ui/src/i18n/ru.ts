@@ -6295,6 +6295,8 @@ export const RU: Record<string, string> = {
   "Align": "Выровнять",
   "Turn the box the way the selected element runs (a wall's axis)": "Повернуть рамку по направлению выбранного элемента (ось стены)",
   "Multiple alignment": "Множественное выравнивание",
+  // Align in 3D, two faces (forum topic 421, decision 4041).
+  "click the reference face, then a face of the element to move · Esc cancels": "щёлкните опорную грань, затем грань перемещаемого элемента · Esc отменяет", "Pick a flat face: Align takes its plane.": "Выберите плоскую грань: Выровнять берёт её плоскость.", "Now a face of the element to move: it comes square onto the reference face.": "Теперь грань перемещаемого элемента: он встанет перпендикулярно к опорной грани.", "Pick a face of another element: the reference stays where it is.": "Выберите грань другого элемента: опора остаётся на месте.", "Not parallel to the reference: Align turns an element only about the vertical, so pick a parallel face or two upright ones.": "Не параллельна опоре: Выровнять поворачивает элемент только вокруг вертикали, поэтому выберите параллельную грань или две вертикальные.", "Align one element after another to the same reference face, until Esc": "Выравнивать элементы один за другим по той же опорной грани, до Esc",
   "Align one element after another to the same reference, until Enter or Esc (or hold Ctrl on the pick)": "Выравнивать элементы один за другим по одной и той же опорной линии до Enter или Esc (или удерживайте Ctrl при выборе)",
   "Keep what is aligned to a grid axis or a reference plane linked to it: it follows when the axis or plane moves (and is pinned)": "Сохранять связь выровненного с осью сетки или связанной с ней опорной плоскостью: оно следует за осью или плоскостью при её смещении (и закреплено)",
   "Align: click the reference line (a wall's face or axis, a grid axis, a reference plane, an edge, a drafted line) · Esc cancels": "Выравнивание: нажмите опорную линию (грань или ось стены, ось сетки, опорную плоскость, ребро, начерченную линию) · Esc — отмена",
@@ -19743,6 +19745,35 @@ export const RU: Record<string, string> = {
   "Line drawn (section, elevation)": "Нарисованная линия (разрез, фасад)",
   "Steepest piece made a beam (°)": "Самый крутой участок, становящийся балкой (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Балка на каждом прямом участке или дуге; в разрезе или на фасаде — наклонная между двумя концами участка.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Область плана",
+  "Plan regions": "Области плана",
+  "Plan region from shape": "Область плана из фигуры",
+  "Plan region from room": "Область плана из помещения",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Часть этого плана, нарисованная с собственным диапазоном вида (антресоль, смещённый уровень, часть, заглублённая в наклонный участок)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Часть этого плана, нарисованная с собственным диапазоном вида (антресоль, смещённый уровень, часть, заглублённая в наклонный участок): контур замкнутой фигуры, нарисованной на плане",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Часть этого плана, нарисованная с собственным диапазоном вида (антресоль, смещённый уровень, часть, заглублённая в наклонный участок): контур помещения до окружающих его стен",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Область плана рисуется на плане: откройте план этажа или план потолка.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Нарисованная фигура удаляется, когда область взяла её контур (в том же шаге)",
+  "Remove the shape": "Удалить фигуру",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Как далеко область выходит от помещения: окружающие стены тоже рисуются на высоте области или только помещение",
+  "to the walls' outer faces": "до наружных граней стен",
+  "to the walls' centres": "до осей стен",
+  "the room's inside": "внутренняя часть помещения",
+  "Drag: move the region": "Перетащить: переместить область",
+  "The region's own cut plane, over its plan's level": "Собственная секущая плоскость области, над уровнем её плана",
+  "Range back to the default": "Диапазон обратно к значению по умолчанию",
+  "Print plan regions": "Печатать области плана",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Контуры областей этого плана (Вид → Область плана) печатаются на его листах, в PDF и DXF; если выключено, они видны только на экране",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Область плана рисуется на плане (плане этажа или плане потолка).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Ситуационный план видит всю модель сверху: у него нет диапазона вида, который область могла бы изменить.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Вокруг этой точки нет замкнутой фигуры: щёлкните внутри замкнутой полилинии, прямоугольника или круга.",
+  "There is no room there: click inside a room.": "Там нет помещения: щёлкните внутри помещения.",
+  "Those rooms have no outline to take.": "У этих помещений нет контура, который можно взять.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Это не замкнутая фигура: нарисуйте контур области как замкнутую полилинию, прямоугольник или круг.",
+  "A plan region needs a name.": "Области плана нужно имя.",
+  "Not a plan region.": "Это не область плана.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -20474,4 +20505,7 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Заготовка: ${m[1]} × ${m[2]} × ${m[3]} мм (отход ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} из ${m[2]} зафиксировано`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Области плана не должны пересекаться: эта пересекается с „${m[1]}”. Два уровня детализации в одном месте — дело выноски узла.`],
+  [/^Plan region (\d+)$/, (m) => `Область плана ${m[1]}`],
 ];
