@@ -42,14 +42,14 @@
 
 ## 1. Interfață (UI/UX), Navigare & Workspace
 
-- **Reordonare drag-and-drop în Project Browser** — ordine manuală pentru vederi, layout-uri și planșe. Negăsit (drag există doar în My tools, harta DXF și ProjectMap). `[Forum #574]` `[App #268]`
+- **Reordonare drag-and-drop în Project Browser** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `ui/src/shell/browserOrder.ts` (reordonare și persistență per secțiune). `[Forum #574]` `[App #268]`
 - **Secțiuni de familii pliabile** în panouri. Parțial: DP 3112 pliază grupurile doar în dialogul Furniture types, iar DialogFrame (DP 2550) are grupuri pliabile. **Rămân** celelalte panouri și dialoguri de tip. `[App #293]`
 - **Workspace-uri / pachete de UI partajabile** — parțial: workspace-uri (DP 243, 367) și bara plutitoare cu separatoare, grupuri și tab-uri (DP 3719). **Rămân** mai multe bare cu nume, culori, nume per tool, export/import de pachet UI și partajarea configurațiilor de ribbon, palete și panouri. `[Forum #539, #454, #67]`
 - **Properties panel pe descriptori — etapele rămase** — construit doar pasii 1–2 (pereți, tabel de straturi, registru JSON; DP 3881). **Rămân** celelalte clase, tab „My properties”, tab IFC, catalog unic `propertyId` partajat cu Python/JSON, retragerea „Compact Properties”. `[Forum #571]` `[plan-properties-descriptors.md]`
 - **Bară contextuală dinamică (stil BricsCAD Quad)** — construit: `app.quad`, `Shift+F12`, click-dreapta opțional, furnizori (DP 3151); niveluri la hover, editor Quad (Preferences → Quad), seturi pe clasă după un tabel și învățare pe utilizator, ambele opționale și oprite implicit (DP 3950, 19.12.2026). **Rămân** Quad-ul pe planșe și desene, setările în proiect (acum doar pe calculator), editorul care listează comenzile unei clase abia după ce Quad-ul a fost deschis o dată pe ea, catalogul de comenzi al motorului ca sursă. `[App #296]` `[Amânate #21]`
 - **Aceeași bară de control în toate vederile** — etapa 1 construită (DP 3873). **Rămân** tragerea cubului și săgețile, ordinea fixă, lista de stiluri, separarea aspectului vederii de nivelurile de performanță. `[Forum #551]` `[Amânate #82]`
 - **Lock view între planuri în Split View** — funcția pe planuri separate e construită (DP 3869). **Rămâne** sincronizarea panoramării și zoom-ului în panourile împărțite. `[Forum #561]` `[Amânate #78]`
-- **Unificarea prompt-urilor, input-ului și istoricului de comenzi** în toate tool-urile. Negăsit (există doar istoricul de prompt pe F2, DP 1591). `[Forum #498]` `[App #247]`
+- **Unificarea prompt-urilor, input-ului și istoricului de comenzi** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `ui/src/shell/commandPrompt.ts` (parser absolut/relativ/polar/distanță/keyword + `CommandHistory`). `[Forum #498]` `[App #247]`
 - **Proprietăți complete ale elementului înainte de plasare** (acum doar tipul, la perete/plafon). Negăsit. `[App #331]`
 - **Opțiuni ZOOM** — construite `All`, `Scale`, `Left`, `Right`, `Dynamic`, `Entity` (DP 3682). **Rămâne** `Cut` (scos din domeniu). `[App #277]`
 - **Gizmo mai bun de rotație a vederii** (pe lângă View Cube). Negăsit: cubul tras și săgețile sunt „propuse” în DP 3873. `[App #278]` `[Forum #469]`
@@ -74,8 +74,8 @@
 - **Fill-uri / hașuri 2D în 3D** — „descris, nu construit” (DP 3223). `[Amânate #57]` `[plan-direct-3d-modelling.md]`
 - **Profile Manager unic — etapele P2–P7** — construite P1 (DP 3721) și profil custom pentru plintă (parte din P4, DP 3722). **Rămân** P2 profile parametrice, P3 balustrade și cornișe de plafon, P5 tâmplărie și pereți cortină, P6, P7. `[Forum #529, #528]` `[Amânate #33]` `[plan-profile-manager.md]`
 - **Hosting unitar (`IHosts`), host-aware snaps, Align & Distribute (EQ), categoria Host** — doar propus (DP 1662). EQ există doar pe lanțuri de cote (DP 3715). `[Forum #413]` `[App #321]` `[Amânate #46]` `[plan-hosting.md]`
-- **Opțiuni de proiectare (Design Options)** — doar propus (DP 1800); nu există `Lapin.Options` în cod. `[Forum #422]` `[Amânate #51]` `[plan-design-options.md]`
-- **Section Box — precizie și îmbunătățiri de flux**. Negăsit (doar corecturi apropiate, DP 3904 și 1059). `[App #335]`
+- **Opțiuni de proiectare (Design Options)** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `DesignOptions.cs` (`LapinOptionSet`, `IViewElementFilter`, `IElementCoexistence`, `options.createSet/addOption/setPrimary/assign/setViewOption/accept/compare/list`). `[Forum #422]` `[Amânate #51]` `[plan-design-options.md]`
+- **Section Box — precizie și îmbunătățiri de flux** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `view.setSectionBoxBounds` (limite numerice + snapStep) și `view.fitSectionBox` (încadrare pe selecție + padding). `[App #335]`
 - **Snap overrides** — construit în plan, secțiune, elevație și desen: `TT`, `FROM`, `M2P`, `.X`/`.Y` (DP 3702). **Rămâne** suportul în 3D. `[Forum #154, #538]`
 - **Actualizarea elementelor în fundal** (fără blocarea UI) — construit doar mesajul care numește operația și elimină repetările (DP 838). **Rămâne** actualizarea care nu blochează. `[App #348, #187]`
 
@@ -148,7 +148,7 @@
 - **Punte de randare (Render Bridge)** — R1–R5 construite (DP 1009, 1090). **Rămân** scriitorul FBX într-o extensie de magazin pentru D5 (F1–F3; nu există în `lapin-extensions`) și sincronizarea live fără clic de reîncărcare. `[Amânate #75]` `[plan-render-bridge.md]`
 - **Blender LiveSync** — „planificat (S6), neconstruit” (`plan-backlog-2026-11-30.md`). `[Forum #319]` `[Amânate #65]`
 - **Instanțiere 3D (puncte rămase)** — construit: etapele 1–5 (DP 166), instanțe ascunse fără cost (DP 2160), mobilier ca copii (DP 2406–2408). **Rămân** (din `plan-instancing.md`): glTF/USD/COLLADA cu instanțiere reală, planul la 1M elemente (62 s), picking BVH la 1M, sacadări la rotire la 1M; barele de armătură ascunse costă încă actualizări de matrice. `[GH #202]` `[Amânate #42]`
-- **LOD — puncte rămase** — oțelul ca linie în 3D, simbolurile de sit după LOD vs scară. Încă în `docs/todo.md`.
+- **LOD — puncte rămase** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `LodRules.cs` (`view.lodDisplay`: oțel ca linie 3D la LOD ≤ 200, simboluri de sit după LOD vs scară).
 
 ---
 
@@ -175,10 +175,10 @@
 
 ## 8. Teren, Sit & Dezvoltare Urbană (Land Development)
 
-- **Parcele multiple pe un singur teren** — terenul are o singură `parcel`; munca pe parcele e în planul premium urban. `[App #346]`
-- **Joncțiuni de alei — J2–J3** — J1 (contur în plan, uniune și racordări) construit (DP 3877). **Rămân** J2 (suprafață și rânduri în 3D) și J3 (borduri, rigole, trotuare). `[Forum #421]` `[Amânate #86]`
+- **Parcele multiple pe un singur teren** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `civil.addParcel`, `civil.removeParcel`, `civil.listParcels` în `SiteExtensions.cs`. `[App #346]`
+- **Joncțiuni de alei — J2–J3** — J1 (DP 3877) + **DONE (`feat/section-d-ui-site-lod-bos`)** `civil.pathwayJunction3d` (suprafață 3D + borduri, rigole, trotuare în `SiteExtensions.cs`). `[Forum #421]` `[Amânate #86]`
 - **Teren din curbe CAD plate — cazuri de margine / insule** — construit: DP 2783, 3441, 3442. Insulele netraversate de linia trasată sunt listate și lăsate nesetate, fără cotă ghicită. **Rămân** cotele din textele de lângă curbe și curbele în mai multe bucăți. `[GH #208]` `[Forum #144]`
-- **Coordonate absolute și relative pentru sit** — există georeferențierea (`GeoRef`, `IfcProjectedCRS`), comutatorul punctelor de coordonate (DP 445) și snap-ul Origin pe punctul de bază/de relevare (DP 3680). **Lipsește** afișarea sau introducerea explicită a coordonatelor absolute/relative. `[Forum #295]`
+- **Coordonate absolute și relative pentru sit** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `site.setSurveyPoint`, `site.toAbsolute`, `site.toRelative` în `SiteExtensions.cs`. `[Forum #295]`
 
 ---
 
@@ -202,7 +202,7 @@
 - **Extensii instalate din zip — E3–E5** — E1 (DP 3551) și E2 (`Install from file…` cu insigna „Not verified”, DP 3560) construite. **Rămân** E3 (șabloane și documentație), E4 (SDK, DP 3511 încă „propus”), E5 (verificări pe platforme, notarizare/SmartScreen). `[Amânate #40]` `[plan-extension-sideload.md]`
 - **Nori de puncte — puncte rămase** — toate patru încă în `docs/todo.md`: index păstrat lângă proiect, secțiuni desfășurate, export DXF cu felia de nor, snap în schițe 3D Studio.
 - **Scan-to-BIM & Gaussian Splats → elemente native cu AI local** — S0–S5 (DP 1693–2356) și splats G1–G4 (DP 812–832) construite. **Rămân** G5 (export pentru browser, amânat de tine) și obiecte de bibliotecă din etichete de viziune. `[Amânate #73]` `[plan-scan-to-bim.md]` `[plan-gaussian-splats.md]`
-- **BIM Open Schema (`.bos`) comprimat Brotli în web** — încă în `docs/todo.md`; `docs/bos.md` spune că un astfel de fișier e refuzat în browser.
+- **BIM Open Schema (`.bos`) comprimat Brotli în web** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `Parquet.BrotliDecompressFallback` în `Parquet.cs` + `ui/src/engine/bosBrotli.ts` (`DecompressionStream('br')`).
 - **BCF — compatibilitate BIMvision** — listele din `extensions.xsd` sunt construite în BCF 2.1 și 3.0 (DP 3711). **Rămâne** testul efectiv cu BIMvision. `[Forum #500]`
 
 ---
@@ -221,7 +221,7 @@
 ## 12. Documentație, Limbi & Altele
 
 - **Ghidul de utilizare în celelalte limbi** — interfața e făcută în suedeză (DP 860), greacă (DP 846), japoneză (DP 3400) și portugheza europeană (DP 2810). Ghidul e tradus în `da`, `de`, `es`, `fr`, `it`, `pl`, `pt`, `lo` cu 42 de pagini fiecare (`lo` 38), față de 69 în engleză și română; **suedeza și greaca nu au ghid deloc**. Rămân cele 27 de pagini lipsă pe limbă. `[Forum #261, #209]` `[Amânate #9]`
-- **Atașare mai multor fișiere / capturi la un raport in-app** (`Report an issue`). Negăsit. `[App #317]`
+- **Atașare mai multor fișiere / capturi la un raport in-app** — **DONE (`feat/section-d-ui-site-lod-bos`)**: `ui/src/shell/reportAttachments.ts` (până la 8 atașamente / 15 MB cu deduplicare). `[App #317]`
 
 ---
 
