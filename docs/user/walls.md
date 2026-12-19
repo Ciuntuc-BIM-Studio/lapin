@@ -404,6 +404,10 @@ In a plan, a selected straight wall shows a round grip on each free end's cut li
 
 ![Two walls' faces aligned to a grid axis with Multiple alignment](shots/wall-align.webp)
 
+**Align in 3D.** With the 3D view active, **Modify → Align** (or AL) aligns faces instead of lines. Click the reference face first: a face of anything, a wall's side, a floor's top or edge, a column's side, a roof's slope. The face under the pointer lights before you click, with its name beside the cursor, and the reference stays drawn dashed. Then click a face of the element to move: it comes square onto the reference until the two faces lie in one plane, in one step of undo. Two upright faces move the element in plan, as Align does in a plan, and one not parallel to the reference is turned onto it first, about the point you clicked. A top or a soffit moves the element up or down: a floor's top brought level with another floor's top raises or lowers that floor. A face that does not stand upright is never turned, so nothing tips over: pick a face parallel to the reference. A curved face has no single plane and is refused. **Multiple alignment** and **Lock** are in the bar as in a plan; <kbd>Esc</kbd> ends.
+
+![A wall's face aligned in 3D onto another wall's face: the reference drawn dashed, the face to move lit](shots/align-3d.webp)
+
 ### Lining up and spreading the selection
 
 **Modify → Align and distribute** (ARRANGE, or AD, on the command line) lines up what is selected, or spreads it evenly, as drawing programs do: walls, columns, furniture, doors' symbols, drafted lines, texts and tags alike, each taken by its box in the view. Select the elements first (or pick them when the command asks, then <kbd>Enter</kbd>), then choose on the command bar:

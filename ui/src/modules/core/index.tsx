@@ -24,6 +24,8 @@ import { corePlaceSources } from './placeSources';
 import { registerCommand, startCommand } from '../../viewport/cad/session';
 // ALIGN (Modify → Align, Revit's; forum topics 109, 170, 171).
 import '../../viewport/cad/align';
+// ALIGN in the 3D view: two faces (forum topic 421, decision 4041).
+import { Align3DReference, align3dTool } from '../../viewport/cad/align3d';
 import '../../viewport/cad/arrange';
 // LAYERVIS (Draft → Layers, in-app idea #326).
 import '../../viewport/cad/layerVisibility';
@@ -352,7 +354,7 @@ const core: LapinModule = {
   // The modify tools have no tab of their own: the modelling tabs include them (Architecture, Structure).
   // The old Clash check… button, when Clash detection is the one window.
   // Calibrate scale (G2 of docs/plan-gaussian-splats.md): started from a cloud's row or the 3D view's menu, not from the ribbon.
-  legacyTools: [manageTempDimensionsAlias, manageDisplayPrecision, manageSunDefaults, ...movedToProjectSettings, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
+  legacyTools: [align3dTool, manageTempDimensionsAlias, manageDisplayPrecision, manageSunDefaults, ...movedToProjectSettings, ...railDropdowns, ...(hasModule('clash') ? [openingsCheck] : []), calibrateTool],
   sharedGroups: {
     // The corners of walls, beams and strip footings (S13): the tab's own Joins group (a wall's Join, the new-corner style) goes with it.
     joins: { label: 'Joins', tools: [joinTool('Mitre', 'core.mitre', Slash, { style: 'mitre' }), joinTool('Butt', 'core.butt', CornerDownRight, { style: 'butt' }), joinTool('Swap', 'core.swap', ArrowLeftRight, { swap: true })] },
@@ -607,7 +609,7 @@ const core: LapinModule = {
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],
   // A level move under review (forum topic 404): where the reshaped elements would stand.
-  overlays3d: [ImpactReview3D],
+  overlays3d: [ImpactReview3D, Align3DReference],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
     // A linked DXF selected in a plan (in-app report #274): its placement, display, layers and file.
