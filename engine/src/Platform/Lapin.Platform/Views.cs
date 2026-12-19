@@ -2616,41 +2616,6 @@ public static class Views
             return new JsonObject { ["id"] = entity.Id, ["look"] = attrs["look"]!.DeepClone() };
         });
 
-        // Frozen views (in-app report #338): freeze/unfreeze a view so it stays at its captured revision until explicitly refreshed.
-        r.Command("view.setFrozen", "Freeze view", (ctx, a) =>
-        {
-            var id = (string?)a["id"] ?? throw new CommandException("view.setFrozen needs id.");
-            var v = Find(ctx.Model, id) ?? throw new CommandException("There is no such view.");
-            var frozen = a["frozen"] is JsonValue jv && jv.TryGetValue<bool>(out var b) ? b : throw new CommandException("Say frozen: true or false.");
-            var savedId = OwnView(ctx, v, attrs =>
-            {
-                if (frozen)
-                {
-                    attrs["frozen"] = true;
-                    attrs["frozenRevision"] = ctx.Model.Revision;
-                    attrs["frozenAt"] = DateTimeOffset.UtcNow.ToString("O");
-                }
-                else
-                {
-                    attrs.Remove("frozen");
-                    attrs.Remove("frozenRevision");
-                    attrs.Remove("frozenAt");
-                }
-            });
-            return new JsonObject { ["id"] = savedId, ["frozen"] = frozen, ["revision"] = ctx.Model.Revision };
-        });
-
-        r.Command("view.refreshFrozen", "Refresh frozen view", (ctx, a) =>
-        {
-            var id = (string?)a["id"] ?? throw new CommandException("view.refreshFrozen needs id.");
-            var v = ctx.Model.Get(id) is { Class: Class } x ? x : throw new CommandException("There is no such saved view.");
-            var attrs = v.CloneAttrs();
-            attrs["frozenRevision"] = ctx.Model.Revision;
-            attrs["frozenAt"] = DateTimeOffset.UtcNow.ToString("O");
-            ctx.Replace(v.With(attrs: attrs));
-            return new JsonObject { ["id"] = v.Id, ["revision"] = ctx.Model.Revision };
-        });
-
         // A view's graphics: a category's line colour, weight, fill, cut hatch, lines by role, or hidden; an element's lines by role.
         // The project's object styles: one role of a category ({pen, color, pattern}; null clears it), and its defaults for hidden lines by kind.
         // The project's pen table: one pen's width at one of the table's scales; reset: ISO again.

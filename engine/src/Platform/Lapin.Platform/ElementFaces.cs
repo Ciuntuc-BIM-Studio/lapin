@@ -77,57 +77,9 @@ public static class ElementFaces
     static Vec3? Vec(JsonNode? n) =>
         n is JsonArray { Count: >= 2 } v && Json.Number(v[0]) is { } x && Json.Number(v[1]) is { } y ? new Vec3(x, y, v.Count > 2 ? Json.Number(v[2]) ?? 0 : 0) : null;
 
-    /// <summary>An element's named faces, from whichever module declares its class; falls back to solid faces for roofs, stairs, and Studio solids (docs/plan-face-finishes.md §4).</summary>
-    public static IReadOnlyList<ElementFace> Of(IServices services, Entity e, IModelView m)
-    {
-        if (services.All<IElementFaces>().FirstOrDefault(f => f.Covers(e.Class)) is { } provider)
-            return provider.FacesOf(e, m, services);
-        if (e.Class != IfcClass.Annotation && !e.Class.StartsWith("LapinFinish", StringComparison.Ordinal) &&
-            services.Get<IGeometryProducers>()?.Geometry(e.Class) is { } produce)
-        {
-            var geo = produce(e, m, services);
-            if (geo?.Parts is { Count: > 0 } parts)
-                return FromSolids(parts.Select(p => p.Solid));
-        }
-        return [];
-    }
-
-    /// <summary>Extracts stable planar <see cref="ElementFace"/> entries from B-rep solids (used for roofs, stairs, and Studio solids).</summary>
-    public static List<ElementFace> FromSolids(IEnumerable<Solid> solids, string prefix = "Face")
-    {
-        var result = new List<ElementFace>();
-        var idx = 0;
-        foreach (var s in solids)
-        {
-            if (s.Vertices.Length < 3 || s.Faces.Length == 0) continue;
-            foreach (var f in s.Faces)
-            {
-                if (f.Outer.Length < 3) continue;
-                var outer = new Vec3[f.Outer.Length];
-                for (var i = 0; i < f.Outer.Length; i++) outer[i] = s.Vertices[f.Outer[i]];
-                var rawN = VecMath.NewellNormal(outer);
-                var len = rawN.Length;
-                if (len < 1e-8) continue;
-                var n = rawN * (1.0 / len);
-                IReadOnlyList<IReadOnlyList<Vec3>>? holes = null;
-                if (f.Holes.Length > 0)
-                {
-                    var hs = new List<IReadOnlyList<Vec3>>(f.Holes.Length);
-                    foreach (var h in f.Holes)
-                    {
-                        if (h.Length < 3) continue;
-                        var ring = new Vec3[h.Length];
-                        for (var i = 0; i < h.Length; i++) ring[i] = s.Vertices[h[i]];
-                        hs.Add(ring);
-                    }
-                    if (hs.Count > 0) holes = hs;
-                }
-                result.Add(new ElementFace($"{prefix}[{idx}]", $"{prefix} {idx + 1}", outer, n, holes));
-                idx++;
-            }
-        }
-        return result;
-    }
+    /// <summary>An element's named faces, from whichever module declares its class; none when no module does.</summary>
+    public static IReadOnlyList<ElementFace> Of(IServices services, Entity e, IModelView m) =>
+        services.All<IElementFaces>().FirstOrDefault(f => f.Covers(e.Class))?.FacesOf(e, m, services) ?? [];
 
     public static ElementFace? Find(IServices services, Entity e, IModelView m, string role) =>
         Of(services, e, m).FirstOrDefault(f => f.Role == role);

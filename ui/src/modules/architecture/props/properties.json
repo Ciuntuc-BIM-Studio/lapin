@@ -27,10 +27,6 @@
     "thicknessEnd":   { "label": "Thickness at end", "kind": "length", "unit": "mm", "step": 5, "resetTo": "default" },
     "taperFace":      { "label": "Face that stays plumb", "kind": "choice", "resetTo": "type" },
     "taperLayer":     { "label": "Layer that tapers", "kind": "choice", "resetTo": "type" },
-    "width":          { "label": "Width", "kind": "length", "unit": "mm", "step": 50, "field": "width" },
-    "sillHeight":     { "label": "Sill height", "kind": "length", "unit": "mm", "step": 50, "field": "sillHeight" },
-    "pitch":          { "label": "Pitch", "kind": "angle", "unit": "deg", "step": 1, "field": "pitch" },
-    "overhang":       { "label": "Overhang", "kind": "length", "unit": "mm", "step": 50, "field": "overhang" },
     "assemblyData":   { "label": "Assembly data", "kind": "dialog", "opens": "wallData", "help": "U-value, Rw, fire rating, vapour control: the wall's own over its type's.", "ifc": "Pset_WallCommon" }
   }
 }

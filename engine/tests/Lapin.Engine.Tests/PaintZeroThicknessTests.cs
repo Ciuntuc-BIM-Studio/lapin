@@ -6,8 +6,8 @@ using Xunit;
 
 namespace Lapin.Engine.Tests;
 
-/// <summary>Tests for Cluster C1: 0-thickness paint-only face finishes + generic Paint face support for roofs, stairs, and Studio solids.</summary>
-public sealed class ClusterC1Tests
+/// <summary>A paint with no thickness (docs/plan-face-finishes.md, item 5): a 0.5 mm skin to see, 0 mm and 0 m³ in the quantities.</summary>
+public sealed class PaintZeroThicknessTests
 {
     [Fact]
     public void PaintOnlyZeroThickness_BuildsVisualSkinWithZeroVolume()
@@ -35,20 +35,5 @@ public sealed class ClusterC1Tests
         Assert.Equal(0.0, measures[0].Thickness);
         Assert.Equal(0.0, measures[0].Volume);
         Assert.True(measures[0].Net > 10.0); // ~12 m² wall face
-    }
-
-    [Fact]
-    public void GenericElementFaces_ExtractsPlanarFacesFromAnySolid()
-    {
-        var f = new Fixture();
-        var wallId = f.Wall(0, 0, 2, 0, height: 2.0);
-        var solids = f.Session.Geometry(wallId)!.Parts.Select(p => p.Solid);
-        var faces = ElementFaces.FromSolids(solids);
-        Assert.True(faces.Count >= 6);
-        Assert.All(faces, face =>
-        {
-            Assert.False(face.IsEdge);
-            Assert.True(face.Size > 0);
-        });
     }
 }
