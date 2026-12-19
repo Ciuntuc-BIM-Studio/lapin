@@ -74,6 +74,7 @@ import { LiveBar, LiveBox } from './LiveBox';
 import { InPlaceText } from './inPlaceText/InPlaceText';
 import { liveBegin, liveCommit, liveCursor, liveEnd, livePoint, liveTaken, useLive } from './liveInput';
 import { actualScale, boundsOf, framing, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelGesture, wheelZoom, type View2, type ZoomHost } from './zoom';
+import { useFlatNavigator } from './useViewNavigator';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
 import { ViewZoom } from './ViewZoom';
@@ -207,6 +208,12 @@ export function DrawingView() {
     previous: () => { const p = popHistory<View>(key); if (!p) return false; setView(p); return true; },
   };
   useZoomHost(active, host);
+  // A navigation provider's device (useViewNavigator.ts, SDK 1.6) pans and zooms the drawing, not as steps of the zoom history.
+  useFlatNavigator(active, ref, {
+    get: () => (view && size.w > 0 && size.h > 0 ? { cx: view.cx, cy: view.cy, scale: view.scale, w: size.w, h: size.h } : null),
+    set: (nv) => { const scale = clampScale(nv.scale); setView({ cx: nv.cx, cy: nv.cy, scale }); return { cx: nv.cx, cy: nv.cy, scale }; },
+    bounds: () => drawing?.bounds ?? null,
+  });
   const middleTwice = useRef(middleDouble());
   const wheelBurst = useRef(0);
   const wheelMode = useRef(wheelGesture());
