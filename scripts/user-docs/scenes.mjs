@@ -27527,6 +27527,69 @@ export const scenes = [
       t.expect((await sel())[0] === ceil, `a click inside the ceiling selects it (${(await sel())[0]})`);
     },
   },
+  {
+    // Design options (docs/plan-design-options.md O1–O3, forum topic 422; decisions 4020–4029): two kitchen layouts of one set,
+    // each drawn while its option is edited (the status bar's chip says which), Manage → Design options… listing them with the
+    // primary, the plan on Automatic showing the primary, a plan set to the other in its Properties, and Move to option… on the
+    // right-click menu of a selection.
+    id: 'design-options',
+    touches: ['core', 'architecture', 'options'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const set = await t.cmd('options.createSet', { name: 'Kitchen layout', options: ['Island', 'Galley'] });
+      const [island, galley] = set.options;
+      t.expect(island && galley, 'a set of two options');
+      // Option Island edited: its wall and its room go into it.
+      await t.cmd('options.setActive', { optionId: island });
+      await t.wait(500);
+      t.expect(await t.page.locator('[data-testid=options-chip]').count() === 1, 'the status bar shows the option being edited');
+      const wallA = (await t.cmd('architecture.addWall', { storeyId: storey, x1: 4, y1: 4, x2: 7, y2: 4 })).id;
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 5.5, y: 6, name: 'Kitchen' });
+      await t.cmd('options.setActive', { optionId: galley });
+      const wallB = (await t.cmd('architecture.addWall', { storeyId: storey, x1: 4.5, y1: 0, x2: 4.5, y2: 8 })).id;
+      await t.cmd('architecture.addRoom', { storeyId: storey, x: 5.7, y: 4, name: 'Galley kitchen' });
+      await t.cmd('options.setActive', { optionId: null });
+      await t.wait(600);
+      const node = async (id) => (await t.nodes()).find((n) => n.id === id);
+      t.expect((await node(wallA)).props.optionId === island && (await node(wallB)).props.optionId === galley, 'each wall went into the option edited');
+      // Manage → Design options…: the set, its options, the primary.
+      await t.ui({ dialog: 'designOptions' });
+      await t.wait(800);
+      const dialog = t.page.locator('[data-testid=options-dialog]');
+      t.expect(await dialog.locator('tr[data-option]').count() === 2, 'the dialog lists the two options');
+      await t.shot('design-options-dialog', { of: '[data-testid=options-dialog]' });
+      await t.ui({ dialog: null });
+      // A plan on Automatic shows the primary (Island); one set to Galley shows Galley.
+      const planA = (await t.cmd('view.create', { kind: 'plan', storeyId: storey, name: 'Kitchen: Island' })).id;
+      const planB = (await t.cmd('view.create', { kind: 'plan', storeyId: storey, name: 'Kitchen: Galley' })).id;
+      await t.ui({ view: 'plan', planViewId: planA, keyPlan: false, selection: null, selected: [] });
+      await t.wait(1200);
+      await t.fit();
+      await t.page.mouse.move(4, 4);
+      await t.wait(300);
+      await t.shot('design-options-plan-a');
+      await t.ui({ view: 'plan', planViewId: planB, keyPlan: false, selection: planB, selected: [planB] });
+      await t.wait(900);
+      await propsTab(t, 'view');
+      const table = t.page.locator('aside.props [data-testid=view-design-options] select').first();
+      t.expect(await table.count() === 1, 'the plan\'s Properties show its Design options table');
+      await table.selectOption(galley);
+      await t.wait(900);
+      t.expect((await node(planB)).props.designOptions?.[set.id] === galley, 'the plan shows Galley');
+      await propsGroupShot(t, 'design-options-view', 'viewDesignOptions');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(400);
+      await t.fit();
+      await t.page.mouse.move(4, 4);
+      await t.wait(300);
+      await t.shot('design-options-plan-b');
+      // Move to option… on the right-click menu of a selection.
+      await t.ui({ selection: wallA, selected: [wallA] });
+      const items = await t.page.evaluate(async () => (await import('/src/shell/selectionMenu.ts')).designOptionItems().map((i) => i.label));
+      t.expect(items.includes('Move to option…') && items.includes('Move to main model'), `the right-click menu offers Move to option… (${items.join(', ')})`);
+    },
+  },
 ];
 
 /** A one-page PDF whose page shows the lines given, in Helvetica, one under the other (text a reader can extract). */

@@ -1,0 +1,1 @@
+{ "id": "options", "name": "Design options", "assembly": "Lapin.Options.dll", "requires": ["core"], "api": 1 }

@@ -259,10 +259,14 @@ public static class LayerExtents
         int? mine = null;
         var mineRead = false;
         var cutters = new List<Solid>();
+        // A design option's element cuts only its own option's (docs/plan-design-options.md), as the cut order's cutters do.
+        var options = DesignOptions.Any(m);
+        var targetOption = options ? DesignOptions.OptionOf(m, target) : null;
         foreach (var cls in Classes)
             foreach (var id in LayerExtentReads.Holders(m, cls))
             {
                 if (id == target.Id) continue;
+                if (options && m.Get(id) is { } holder && DesignOptions.OptionOf(m, holder) is { } theirs && theirs != targetOption) continue;
                 // Its place in plan from its attributes, before anything is built: most holders are far.
                 if (m.Get(id) is not { } e || Effective(e, m).Where(x => x.Cuts && x.Offset > 1e-9).ToList() is not { Count: > 0 } cutting || PlanBox(e, m) is not { } pb) continue;
                 if (pb.X0 > tb.Max.X || pb.X1 < tb.Min.X || pb.Y0 > tb.Max.Y || pb.Y1 < tb.Min.Y) continue;
