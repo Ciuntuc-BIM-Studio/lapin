@@ -13411,6 +13411,7 @@ export const LO: Record<string, string> = {
   "menu|Copy": "ສຳເນົາ",
   "menu|Paste": "ວາງ",
   "Use the macOS menu bar for the menus": "ໃຊ້ແຖບເມນູຂອງ macOS ສຳລັບເມນູ",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "ບໍ່ສາມາດຕັ້ງຄ່າແຖບເມນູ macOS ໄດ້; ເມນູຂອງ Lapin ຍັງຢູ່ໃນໜ້າຕ່າງ. ທ່ານສາມາດລອງໃໝ່ໄດ້ໃນການຕັ້ງຄ່າ.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "ເມນູ (ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ…) ຢູ່ໃນແຖບເມນູທາງເທິງຂອງໜ້າຈໍ ບໍ່ແມ່ນໃນປ່ອງຢ້ຽມ ເຊິ່ງເຮັດໃຫ້ພື້ນທີ່ເຮັດວຽກກວ້າງຂຶ້ນ. ປິດເພື່ອໃຫ້ຢູ່ໃນປ່ອງຢ້ຽມ ຄືກັບ Windows ແລະ Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "ຕົວແກ້ໄຂ Quad…",

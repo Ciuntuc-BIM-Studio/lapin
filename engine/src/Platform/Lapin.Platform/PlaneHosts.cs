@@ -45,7 +45,7 @@ public static class PlaneHosts
     /// <summary>The element a plane is hosted by, if any.</summary>
     public static string? HostOf(Entity plane) => (string?)(plane.Attrs[HostKey] as JsonObject)?["id"];
 
-    static JsonArray J(Vec3 v) => [Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9)];
+    static JsonArray J(Vec3 v) => new(Math.Round(v.X, 9), Math.Round(v.Y, 9), Math.Round(v.Z, 9));
     static Vec3? V(JsonNode? n) => n is JsonArray { Count: >= 3 } a && Json.Number(a[0]) is { } x && Json.Number(a[1]) is { } y && Json.Number(a[2]) is { } z ? new Vec3(x, y, z) : null;
 
     /// <summary>A face's own frame: its first corner, an x level along it (along its first side on a level face), its normal.</summary>
@@ -56,7 +56,7 @@ public static class PlaneHosts
         public JsonArray ToJson()
         {
             static double R(double v) => Math.Round(v, 9);
-            return [R(O.X), R(O.Y), R(O.Z), R(X.X), R(X.Y), R(X.Z), R(N.X), R(N.Y), R(N.Z)];
+            return new JsonArray(R(O.X), R(O.Y), R(O.Z), R(X.X), R(X.Y), R(X.Z), R(N.X), R(N.Y), R(N.Z));
         }
 
         public static Frame? From(JsonNode? n)
