@@ -1028,6 +1028,7 @@ public static class Parts
         PartEditor.Register(r);
         PartSubD.Register(r);
         PartPanels.Register(r);
+        PartSculptural.Register(r);
         // The parameter table (P1).
         PartParams.Register(r);
     }
