@@ -231,7 +231,7 @@
 
 ## 12. Documentație, Limbi & Altele
 
-- **Ghidul de utilizare în celelalte limbi** — interfața e făcută în suedeză (DP 860), greacă (DP 846), japoneză (DP 3400) și portugheza europeană (DP 2810). Ghidul e tradus în `da`, `de`, `es`, `fr`, `it`, `pl`, `pt`, `lo` cu 42 de pagini fiecare (`lo` 38), față de 69 în engleză și română; **suedeza și greaca nu au ghid deloc**. Rămân cele 27 de pagini lipsă pe limbă. `[Forum #261, #209]` `[Amânate #9]`
+- **Ghidul de utilizare în celelalte limbi** — **DONE (`feat/guide-translations`)**: toate cele 69 pagini traduse complet în `da`, `de`, `es`, `fr`, `it`, `pl`, `pt`, `lo`, `sv` și `el`, iar `lo`, `sv`, `el` au fost adăugate în `scripts/user-docs/languages.mjs`. `[Forum #261, #209]` `[Amânate #9]`
 - **Atașare mai multor fișiere / capturi la un raport in-app** (`Report an issue`). Negăsit. `[App #317]`
 
 ---
