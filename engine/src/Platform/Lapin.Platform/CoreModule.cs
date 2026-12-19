@@ -81,6 +81,7 @@ public sealed class CoreModule : ILapinModule
         MarkRules.Register(r);
         // The R and U-value of layered walls, floors and roofs, worked out from their layers (issue #67, decision 717).
         Thermal.Register(r);
+        Condensation.Register(r);
         r.Service<IIfcElementSets>(new ThermalIfcSets());
         Images.Register(r);
         ProjectFonts.Register(r);
