@@ -17873,6 +17873,8 @@ export const TH: Record<string, string> = {
   "The whole sketch": "ทั้งสเก็ตช์",
   "Horizontal axis of the sketch": "แกนนอนของสเก็ตช์",
   "Vertical axis of the sketch": "แกนตั้งของสเก็ตช์",
+  "As set in the part's definition": "ตามที่กำหนดไว้ในคำนิยามของชิ้นส่วน",
+  "Profiles drawn in the definition are kept as they are.": "โปรไฟล์ที่วาดไว้ในคำนิยามจะคงไว้ตามเดิม.",
   "Through, after the first sketch": "ผ่าน หลังสเก็ตช์แรก",
   "Draw another sketch to loft through.": "วาดสเก็ตช์อีกอันให้ลอฟต์ผ่าน.",
   "Holes from inner outlines": "รูจากเส้นขอบด้านใน",

@@ -11659,6 +11659,8 @@ export const FR: Record<string, string> = {
   "The whole sketch": "Toute l’esquisse",
   "Horizontal axis of the sketch": "Axe horizontal de l’esquisse",
   "Vertical axis of the sketch": "Axe vertical de l’esquisse",
+  "As set in the part's definition": "Tel que défini dans la définition de la pièce",
+  "Profiles drawn in the definition are kept as they are.": "Les profils dessinés dans la définition sont conservés tels quels.",
   "Through, after the first sketch": "À travers, après la première esquisse",
   "Draw another sketch to loft through.": "Dessinez une autre esquisse par laquelle passe le lissage.",
   "Holes from inner outlines": "Trous issus des contours intérieurs",
