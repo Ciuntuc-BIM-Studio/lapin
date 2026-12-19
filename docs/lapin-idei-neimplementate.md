@@ -47,6 +47,10 @@
 | Notebook Python partea 2 (etapele 1–8) `[Amânate #63]` | DP 3500–3507, 3513 |
 | Copy / Paste între proiecte, S1–S3 `[Amânate #16]` `[Forum #435]` | DP 3940 (`clip.copy` / `clip.paste`, Ctrl+C / V / Shift+V; rămân: geometria reală pe cursor pentru un clip din altă fereastră, grupurile ca componente) |
 | Meniu nativ macOS `[Forum #573]` | DP 3945 (construit și testat prin `cargo check` și teste; **neîncercat într-o fereastră reală**, vezi mai jos); DP 3958: dacă bara nu se poate instala, preferința se oprește și utilizatorul e anunțat (ideea din PR #268, închis în favoarea lui 3945, sesiunea din 19.12.2026) |
+| MCP batch într-un singur Undo `[App #356]` | DP PLACEHOLDER-PR271, PR #271 (`lapin_execute {steps, label}` → `edit.batch`) |
+| Lock view între planuri, live în Split View `[Forum #561]` `[Amânate #78]` | DP 3869 și DP PLACEHOLDER-PR271, PR #271 (`subscribeLockSource`) |
+| Trim care șterge ce nu intersectează nimic `[Forum #279]` | DP PLACEHOLDER-PR271, PR #271 (`deleteIfNoCrossing`, pornit implicit, `E` îl oprește) |
+| Catalog de întrerupătoare și corpuri de iluminat `[Forum #563]` `[App #341]` | DP PLACEHOLDER-PR271, PR #271 (cap-scară, cruce, buton, spot LED, șină, panou LED, siguranță, proiector; fără senzor de mișcare, care ar fi IfcSensor) |
 | Puncte de referință pe stâlpi structurali `[App #347]` | `structure/columnAnchor.ts` (ancora de inserție, 9 puncte; raportul în sine nu l-am putut lega) |
 
 ---
@@ -59,13 +63,12 @@
 - **Properties panel pe descriptori — etapele rămase** — construit doar pasii 1–2 (pereți, tabel de straturi, registru JSON; DP 3881). **Rămân** celelalte clase, tab „My properties”, tab IFC, catalog unic `propertyId` partajat cu Python/JSON, retragerea „Compact Properties”. `[Forum #571]` `[plan-properties-descriptors.md]`
 - **Bară contextuală dinamică (stil BricsCAD Quad)** — construit: `app.quad`, `Shift+F12`, click-dreapta opțional, furnizori (DP 3151); niveluri la hover, editor Quad (Preferences → Quad), seturi pe clasă după un tabel și învățare pe utilizator, ambele opționale și oprite implicit (DP 3950, 19.12.2026). **Rămân** Quad-ul pe planșe și desene, setările în proiect (acum doar pe calculator), editorul care listează comenzile unei clase abia după ce Quad-ul a fost deschis o dată pe ea, catalogul de comenzi al motorului ca sursă. `[App #296]` `[Amânate #21]`
 - **Aceeași bară de control în toate vederile** — etapa 1 construită (DP 3873). **Rămân** tragerea cubului și săgețile, ordinea fixă, lista de stiluri, separarea aspectului vederii de nivelurile de performanță. `[Forum #551]` `[Amânate #82]`
-- **Lock view între planuri în Split View** — funcția pe planuri separate e construită (DP 3869). **Rămâne** sincronizarea panoramării și zoom-ului în panourile împărțite. `[Forum #561]` `[Amânate #78]`
 - **Unificarea prompt-urilor, input-ului și istoricului de comenzi** în toate tool-urile. Negăsit (există doar istoricul de prompt pe F2, DP 1591). `[Forum #498]` `[App #247]`
 - **Proprietăți complete ale elementului înainte de plasare** (acum doar tipul, la perete/plafon). Negăsit. `[App #331]`
 - **Opțiuni ZOOM** — construite `All`, `Scale`, `Left`, `Right`, `Dynamic`, `Entity` (DP 3682). **Rămâne** `Cut` (scos din domeniu). `[App #277]`
 - **Gizmo mai bun de rotație a vederii** (pe lângă View Cube). Negăsit: cubul tras și săgețile sunt „propuse” în DP 3873. `[App #278]` `[Forum #469]`
 - **Group Manager extins** — construit: afișare per vedere, tab Groups, linked DXF în aceeași listă (DP 3725). **Rămân** grupurile imbricate (ierarhie) și underlays. `[App #269]`
-- **Layer Visibility Tool interactiv** — construit `LAYERVIS` cu hover și Invisible/Locked/Visible (DP 3717); butoane de layer în bara de stare (DP 2530). **Rămân** starea `Greyed` și straturile Xref/blocuri. `[App #326, #343, #350]`
+- **Layer Visibility Tool interactiv** — construit `LAYERVIS` cu hover și Invisible/Locked/Visible (DP 3717); butoane de layer în bara de stare (DP 2530). `Greyed` construit (DP PLACEHOLDER-PR271, PR #271: semiton, blocat, coloană în Draft → Layers). **Rămân** straturile Xref/blocuri. `[App #326, #343, #350]`
 - **Suport 3D Mouse (SpaceMouse)** — doar S0 (notă în ghid, DP 870). S1 WebHID și hook-urile de navigare din SDK 1.6 vin prin **PR #269 (MariusFal)**: **construit**: PR #269 de MariusFal, îmbinat la 19.12.2026 (decizii 3990–3992). Merge doar unde există WebHID (Chromium: ediția web, probabil Windows); nu în aplicația desktop pe macOS și Linux. `[Forum #520, #261]` `[Amânate #14]`
 
 ---
@@ -117,7 +120,7 @@
 ### Plafoane, Acoperișuri, Scări, Ascensoare & Anvelopă
 - **Plan de șarpantă și plan de pod** — construit: planul de acoperiș cu etichete de pantă (DP 1100, 1186–1189, 3867), subcategorii V/G (DP 3601), tăiere de acoperiș (DP 1155). **Rămân** planul de șarpantă cu etichete și cote (etapa 2, „propusă”), planul de pod tăiat sub cotă, jgheabul în jurul tăierii și pereții-obraz. `[Amânate #27, #28]` `[plan-roof-drawings.md]` `[plan-roof-cutout.md]`
 - **Export IFC acoperiș: tip și parametri pe fiecare `IfcSlab (ROOF)` de pantă** — împărțirea pe pante și `IfcRoofType` pe `IfcRoof` sunt făcute (DP 889). Punctul rămâne deschis în DP 2865. `[GH #139]`
-- **Scări** — construit: trepte balansate (DP 390), scară rotundă cu stâlp opțional și intrados neted (DP 3706), rampa de la etajul inferior continuu/întrerupt/halftone (DP 3714). **Rămân** regulile flexibile per scară. `[App #281, #323]` `[Forum #501]`
+- **Scări** — construit: trepte balansate (DP 390), scară rotundă cu stâlp opțional și intrados neted (DP 3706), rampa de la etajul inferior continuu/întrerupt/halftone (DP 3714). Regulile proprii ale unei scări peste ale tipului construite în motor (DP PLACEHOLDER-PR271, PR #271: `architecture.updateStair {rules}`). **Rămâne** câmpul lor în Proprietăți. `[App #281, #323]` `[Forum #501]`
 - **Ascensoare: actualizări de configurare/funcționalitate**. Negăsit, formulare vagă. `[App #337]`
 - **Anvelopă (Shell) — etapele rămase** — construit mult din etapele 3–7 (DP 3743–3747, 3754–3756, 3770, 3785, 3811–3815, 3840–3848; cuțite cu referințe, cote temporare, Lock: DP 3848, 3878). **Rămân** celulele din aranjament planar (DP 3831), solverul de constrângeri (DP 3828, 3830), cuțite poligonale/oblice cu schițatorul (DP 3826, 3834) și S3–S7 din `plan-shell-engine.md`, amânate în DP 3848. `[Amânate #53]`
 - **Clădiri din pământ — S2+** și **berm de pământ + arce rotunde de uși (B1–B5)** — doar S1 (DP 1225) și B0 (DP 1234). `[Amânate #61, #62]` `[plan-earth-buildings.md]` `[plan-earth-berm.md]`
@@ -139,7 +142,7 @@
 - **Cote temporare la joncțiuni** — construit: rânduri întrerupte la pereții care se întâlnesc, cu lacăt (DP 3713, 3865, 3876). **Rămân** întreruperea pe fața dinspre cameră în unghi ascuțit și decizia privind cota permanentă strict read-only. `[Forum #509]` `[Amânate #85, #87]`
 - **Text bogat (Rich Text)** — T1–T4 construite (DP 2357–2362: runs, paragrafe, liste, simboluri, ștergere formatare). **Rămân** T5 (același editor în etichete, tabele, title blocks), T6 (text asociat, DP 2589), coloane, chenar per latură, fracții stivuite, tab stops, grip de rotație. `[GH #95]` `[Forum #148]` `[Amânate #32]` `[plan-rich-text.md]`
 - **Fonturi SHX (single-stroke)** — etapa 4 din `plan-fonts.md` e „propusă”; nu există cititor SHX (doar `LinFile.cs`). `[Amânate #31]`
-- **Connect / Trim / Extend** — construit `CONNECT` cu Combine (DP 3716); Trim și Extend cu cuvântul Boundary existau. **Rămân** Trim care șterge elementul ce nu intersectează nimic și Extend extins. `[App #320]` `[Forum #279, #235]`
+- **Connect / Trim / Extend** — construit `CONNECT` cu Combine (DP 3716); Trim și Extend cu cuvântul Boundary existau. Trim care șterge ce nu intersectează nimic construit (DP PLACEHOLDER-PR271, PR #271). **Rămâne** Extend extins. `[App #320]` `[Forum #279, #235]`
 - **Desenare curbe extinsă** pentru toate elementele bazate pe linii — există metode cu arc pentru pereți, grinzi, fundații continue și linii de separare a încăperilor, iar `IPolylinePieces` acoperă balustrade, MEP, alei și drumuri (DP 634). Nu am verificat toate elementele. `[Forum #293]`
 - **Simboluri** — construit: Edit symbol prin dublu-click / click-dreapta (DP 3110, 3695), constrângeri 2D în foaia simbolului (DP 1374), tabele care se desenează în simboluri (history 656–659). **Rămân** controalele neprintabile clicabile (`plan-backlog-general.md` §11). `[App #291]` `[Forum #145]`
 - **Visibility / Graphics extins** — construit: tab-uri pentru categorii de adnotări și importate (DP 393), tab pentru nori de puncte (DP 396). **Rămân** (din `docs/todo.md`) culoare și hașură pe subcategorie, grosime de linie pe filtre, override în linkuri Custom, link ca underlay, halftone pentru imagini trasate, DXF 3D după categorii. `[Amânate #68]`
@@ -179,8 +182,7 @@
 
 - **Tubulaturi și țevi la dimensiune reală în plan (double-line)** cu fitinguri și simboluri ISO 4067 — „rămân de făcut” (spus în DP 3710). `[App #283]`
 - **Marcaje de porturi deschise** — construit: se afișează doar pentru sistemul editat, cu un comutator global (DP 3692). **Rămâne** comutatorul per vedere (ar cere o proprietate de vedere în motor). `[App #285]`
-- **Dimensiune și offset pentru literele de circuit/întrerupător** — există `legLetter` (DP 1504), dar fără setare de mărime sau offset. `[App #267]`
-- **Catalog gata de folosit pentru dispozitive/familii MEP** — există biblioteca parametrică de obiecte sanitare în modulul `furniture`, noduri MEP custom din Parts Editor (DP 2324–2326) și doze de montaj (DP 3255). **Lipsește** un set gata de întrerupătoare și corpuri de iluminat. `[Forum #563]` `[App #341]`
+- **Dimensiune și offset pentru literele de circuit/întrerupător** — construite în motor (DP PLACEHOLDER-PR271, PR #271: `mep.legLetterStyle`, mm pe hârtie). **Rămâne** câmpul lor în Proprietăți. `[App #267]`
 
 ---
 
@@ -220,7 +222,6 @@
 
 ## 11. Scripting (Python), MCP, AI Local & Colaborare
 
-- **MCP: execuție batch într-un singur pas de Undo** — motorul are `edit.batch` (un singur Undo, în `catalogue.json`), iar Python îl expune ca `lapin.batch`. **Rămâne** expunerea în `lapin_execute` și în `docs/mcp.md`; nu am testat dacă `lapin_execute` acceptă `edit.batch`. Dry run (`dryRun`, `doc.preview`) e construit. `[App #356]`
 - **MCP bridge pentru modele locale mici — S6** — S0–S5 construite (DP 2743); S6 (embeddings) e „făcut în parte”, oprit implicit (`--embed`). `[Amânate #43]` `[plan-mcp-small-models.md]`
 - **Model AI local (Devstral + LoRA/MLX)** — „nimic construit” (`plan-local-model.md`, DP 3749). `[Amânate #74]`
 - **Multiplayer & motor în browser — etapele rămase** — motorul în browser, etapele 1–4 construite (se livrează în build-ul web); multiplayer are o primă formă (DP 153) și un releu LAN (DP 1115). Nu am stabilit exact ce etape rămân. `[Amânate #77]` `[plan-multiplayer.md]` `[plan-browser-engine.md]`
@@ -240,8 +241,9 @@
 
 | Categorie | Ce a rămas |
 |---|---|
-| **Quick wins (ore – 1 zi)** | • `MCP batch` într-un singur Undo: motorul îl are, lipsește expunerea în `lapin_execute` și documentația (`App #356`)<br>• Mai multe capturi per raport in-app (`App #317`)<br>*Gata din lista veche:* Back to sheet, Project Browser sticky, `POL`, Edit symbol la dublu-click, Open-port marks pe sistemul curent. Secțiunile pliabile (`App #293`) sunt făcute doar în dialogul Furniture types. |
+| **Quick wins (ore – 1 zi)** | • Mai multe capturi per raport in-app (`App #317`)<br>*Gata din lista veche:* Back to sheet, Project Browser sticky, `POL`, Edit symbol la dublu-click, Open-port marks pe sistemul curent. Secțiunile pliabile (`App #293`) sunt făcute doar în dialogul Furniture types. |
 | **Cele mai cerute de utilizatori** | • **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D A3** (A1–A2 gata) și **Unified Modelling U8** (`Forum #421, #548`; U7 gata)<br>• **Elemente înclinate S3–S8** (`Forum #544`; S2 gata)<br>• **Quad pe planșe și desene** (`App #296`) |
 | **Cele mai cerute de utilizatori** | • **Plan Regions** (`Forum #414, #253`)<br>• **Design Options** (`Forum #422`)<br>• **Align to faces 3D** și **Unified Modelling U8** (`Forum #421, #548`; U7 gata)<br>• **Elemente înclinate S4–S8** (`Forum #544`; S3 gata)<br>• **Quad pe planșe și desene** (`App #296`) |
 | **Luate în sesiunea 17–19.12.2026** (forum 528, 538, 544, 548; GitHub; rapoarte) | **Făcute:** Unified Modelling U1–U7 (DP 3813, 3822, 3880, 3901, 3917, 3955, 3982), grinzi înclinate S1 (DP 3809–3810) și S2 (DP 3980–3981), From pentru comenzi (DP 3887), Convert to → Wall opening pe fațade (topicul 528), meniul macOS care se anunță când nu poate fi instalat (DP 3958). **În lucru:** mouse 3D S1 prin PR #269. Bug-urile din aceeași sesiune (GitHub #233, #236, #237, #238, #241–#244, #256, #257, #263; rapoarte #342, #344, #349, #351, #352) nu sunt în această listă (bug-urile pure sunt excluse). |
 | **Făcute la 19.12.2026 (lotul 1)** | Copy/Paste între proiecte (DP 3940), Meniu nativ macOS (DP 3945; de încercat pe Mac), Quad: editor, hover și învățare (DP 3950), Mapare de texturi 3D (DP 3935), Glaser etapa 1 (DP 3930) |
+| **Grupa B, PR #271 (19.12.2026)** | **Făcute:** MCP batch (`App #356`), Lock view live în Split View (`Forum #561`), LAYERVIS Greyed (`App #326`), Trim care șterge ce nu e intersectat (`Forum #279`), litera circuitului: mărime și poziție în motor (`App #267`), întrerupătoare și corpuri de iluminat noi (`Forum #563`, `App #341`), regulile proprii ale unei scări în motor (`App #281`); DP PLACEHOLDER-PR271. **Scoase la revizie, rămân deschise:** comutatorul de siluete S2 și marcajele de porturi deschise per vedere (câmpuri de stil fără efect), grupurile imbricate (`App #269`: un atribut `parentId` fără efect, în timp ce grupurile nu se imbrică; în IFC ar fi un grup atribuit unui grup), senzorul de mișcare (ar fi IfcSensor). |
