@@ -39,7 +39,7 @@ The engine listens only on 127.0.0.1.
 | `lapin_neighbors`, `lapin_path`, `lapin_pick` | What an element is tied to; how two elements are tied; elements found from words ("the door on the first floor"). |
 | `lapin_info` | The product, its modules, every command with the arguments it reads, the queries, and the classes with their fields. Call it first. The arguments come from the command catalogue (below), so they never drift; keys read further than it looks are not listed, and the command's error names them. |
 | `lapin_model` | The entities (id, class, name, storey, attributes), optionally only some classes. |
-| `lapin_execute` | One command, for example `architecture.addWall {x1, y1, x2, y2}`. Lengths are in metres. With `dryRun: true` the engine tries it on a copy and says what it would create, change or remove (`doc.preview`, decision 1792); nothing changes. |
+| `lapin_execute` | One command, for example `architecture.addWall {x1, y1, x2, y2}`, or several commands together as **one undo step** via `steps: [{command, args?}, …]` (with an optional `label`, forwarded to `edit.batch`). Lengths are in metres. With `dryRun: true` the engine tries it on a copy and says what it would create, change or remove (`doc.preview`, decision 1792); nothing changes. |
 | `lapin_query` | A question that changes nothing, for example `view.drawing`, `schedule.csv`, `civil.elevationAt`, or `core.dependents {id}`: what is built from an element and what it is built from (docs/dependencies.md), to know what an edit changes before making it. |
 | `lapin_quantities` | An element's quantity sets. |
 | `lapin_documents` | The project's written documents and the templates a new one starts from, in one call. |

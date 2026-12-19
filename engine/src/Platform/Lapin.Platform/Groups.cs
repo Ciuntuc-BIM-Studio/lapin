@@ -160,5 +160,36 @@ public static class Groups
             DropEmpty(ctx, left);
             return null;
         });
+
+        // Group hierarchy (in-app idea #269): nest a group under a parent group (null clears parent).
+        r.Command("group.setParent", "Group hierarchy", (ctx, a) =>
+        {
+            var group = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Class } g ? g : throw new CommandException("There is no such group.");
+            var parentId = (string?)a["parentId"] is { Length: > 0 } pid ? pid : null;
+            if (parentId != null)
+            {
+                if (parentId == group.Id) throw new CommandException("A group cannot be its own parent.");
+                if (ctx.Model.Get(parentId) is not { Class: Class }) throw new CommandException("The parent is not a group.");
+                // Walk up ancestors to prevent cycles
+                var cur = parentId;
+                var seen = new HashSet<string> { group.Id };
+                while (cur != null)
+                {
+                    if (!seen.Add(cur)) throw new CommandException("That would create a cycle in the group hierarchy.");
+                    cur = ctx.Model.Get(cur)?.Str("parentId");
+                }
+            }
+            var attrs = group.CloneAttrs();
+            if (parentId == null) attrs.Remove("parentId"); else attrs["parentId"] = parentId;
+            ctx.Replace(group.With(attrs: attrs));
+            return new JsonObject { ["id"] = group.Id, ["parentId"] = parentId };
+        });
     }
+
+    /// <summary>The parent group's id, or null for a top-level group (in-app idea #269).</summary>
+    public static string? ParentOf(IModelView m, string groupId) => m.Get(groupId)?.Str("parentId");
+
+    /// <summary>Direct child groups of <paramref name="parentId"/>.</summary>
+    public static IEnumerable<Entity> ChildrenOf(IModelView m, string parentId) =>
+        m.OfClass(Class).Where(g => g.Str("parentId") == parentId);
 }
