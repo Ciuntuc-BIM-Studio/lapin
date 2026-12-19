@@ -25,7 +25,7 @@ import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
 import { BeamToolProperties, ColumnToolProperties } from './toolProps';
-import { BeamOffsetOption, BeamSlopeOption, ColumnOffsetOption, beamArgs, columnArgs } from './beamOptions';
+import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption, beamArgs, columnArgs, columnLeanArgs } from './beamOptions';
 import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePilePrefs } from './pileOptions';
 import { underFootingsArgs, underFootingsIds } from './piles';
 import { ask, numberField } from '../../shell/AskBox';
@@ -42,8 +42,9 @@ const column: ToolDef = {
   anchor: 'box',
   properties: ColumnToolProperties,
   gesture: { kind: 'point', ghost: columnGhost },
-  options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
-  complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column'), ...columnArgs() }); },
+  options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><ColumnLeanOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
+  // The bar's Lean and Towards (docs/plan-slanted-members.md S3): the column leans from its base point.
+  complete: async ({ points: [c] }, ctx) => { const p = columnInsertion(c); await ctx.execute('structure.addColumn', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...typeArg('column'), ...columnArgs(), ...columnLeanArgs() }); },
 };
 const beam: ToolDef = chainTool({
   id: 'structure.beam', label: 'Beam', icon: BeamIcon, shortcut: 'BM', properties: BeamToolProperties, more: () => <><TypeOption kind="beam" /><BeamOffsetOption /><BeamSlopeOption /><BeamPlaceOption /><DimRefChoice /></>,

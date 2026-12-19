@@ -8,7 +8,7 @@ Decisions 3778–3784 (17.12.2026). Forum topic 544 "Slanted columns, beams":
   and slanted and horizontal concrete beams underneath. Modern attics have concrete slanted frames and timber rafters for
   increased rigidity and fire protection."
 
-The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2 built (decisions 3980–3981, 19.12.2026, §10); S3–S8 proposed.**
+The user asked for a plan only. **Status: S1 built (decisions 3809–3810, 17.12.2026); Ionuț approved the proposed answers to §9 on 17.12.2026; S2 built (decisions 3980–3981, 19.12.2026, §10); S3 built (decisions 4080–4081, 19.12.2026, §11); S4–S8 proposed.**
 
 ## 1. The capability
 
@@ -362,3 +362,23 @@ Models (CLAUDE.md): every engine stage on Opus; UI, guide, scenes and translatio
   takes no cuts.
 - Tests: `SlopedBeamPlacingTests` (10), `SlopedBeamTests` (one changed: steel ends now built on a slope), `beamPlace.test.ts` (6).
 
+## 11. S3 as built (decisions 4080–4081, 19.12.2026)
+
+- **Data**: `lean` (degrees, 0–60; absent or 0 plumb, the column exactly as before), `leanToward` (degrees from +x, absolute), `baseCut`, `topCut`
+  (`level` absent, `square`). `structure.addColumn` takes them, or `topX`/`topY` converted from the column's height, and now `height` (its
+  own). §9 q4 and q5 as proposed: an angle and a direction, pivoting at the base.
+- **Body** (`ColumnLean.cs`, `ColumnTilt`): the plumb column (today's prism over its placed section, its ends level, square or attached)
+  carried by one affine map, a stretch of 1 / cos θ along the lean about the base point and a shear of tan θ per metre of height. Level
+  planes stay level and planes stay planes, so every end is exact; a square end is one plane in plumb space; attached targets' triangles are
+  read in plumb space (`ColumnEnds`, the attachment preview's outline mapped back). Volume = area × true length.
+- **Readers**: the envelope it cuts with; a beam's span meets its level cut at the beam's centre line (the near-reads filter widened for that
+  column by its own run, `ColumnLean.Reach`); faces; quantities by true length; the analytical frame's two ends on the tilted axis; IFC
+  Curve3D axis (`IIfcAxes` now asked for non-path classes too) and the profile swept along the axis, clipped by its end planes; rotate and
+  mirror turn `leanToward`. Plan: its level cut at its base and a lean arrow (plan items; drawings cut the body as it is).
+- **Interface**: the Column tool's bar and Tool Properties, **Lean** and **Towards**; Properties shows **Lean**, **Lean towards**, **Base cut**,
+  **Top cut** (the class's fields); Convert to… → Columns on sections, elevations and reference planes (each piece steeper than 45° a column
+  on its lower end, as tall as its rise; **Plumb pieces within**, 1°).
+- **Refused** (plumb, with a Problem): a capital or drop panel, finish layers, steel ends (S8).
+- Not done in S3: the tool's second click or shift-click for the top point (the command takes `topX`/`topY`); a tilted ghost while placing;
+  rebar along the axis (S4); the analysis checked on a portal frame (S5); import (S6).
+- Tests: `LeaningColumnTests` (11).

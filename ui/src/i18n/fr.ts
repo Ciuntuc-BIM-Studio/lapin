@@ -13547,6 +13547,15 @@ export const FR: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Ce n’est pas une forme fermée : dessinez le contour de la zone comme une polyligne fermée, un rectangle ou un cercle.",
   "A plan region needs a name.": "Une zone de plan a besoin d’un nom.",
   "Not a plan region.": "Ce n’est pas une zone de plan.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Inclinaison vers",
+  "Base cut": "Coupe en pied",
+  "Top cut": "Coupe en tête",
+  "Towards": "Vers",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "De combien le poteau s'incline par rapport à la verticale, en degrés (0 à 60), depuis son point de base : vide pour un poteau d'aplomb. Sa hauteur reste verticale, sa section perpendiculaire à son axe.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "La direction en plan vers laquelle le poteau s'incline, en degrés depuis l'axe x (0 est, 90 nord), quelle que soit sa rotation.",
+  "Plumb pieces within (°, section, elevation)": "Tronçons d'aplomb à moins de (°, coupe, façade)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Un poteau là où se trouve chaque cercle, contour ou repère ; dans une coupe ou une façade, chaque tronçon raide un poteau posé sur son extrémité basse, incliné avec lui.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

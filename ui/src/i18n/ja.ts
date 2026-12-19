@@ -20095,6 +20095,15 @@ export const JA: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "閉じた図形ではありません:リージョンの外形を閉じたポリライン、長方形、または円で描いてください。",
   "A plan region needs a name.": "プランリージョンには名前が必要です。",
   "Not a plan region.": "プランリージョンではありません。",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "傾斜方向",
+  "Base cut": "脚部の切断",
+  "Top cut": "頭部の切断",
+  "Towards": "方向",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "柱が鉛直から傾く角度（度、0～60）、基点から：鉛直の柱は空欄。高さは鉛直のまま、断面は軸に直角。",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "柱が傾く平面上の方向、x軸からの角度（0 東、90 北）、回転にかかわらず。",
+  "Plumb pieces within (°, section, elevation)": "鉛直とみなす範囲（°、断面図、立面図）",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "円・輪郭・印のある位置に柱を置く。断面図や立面図では、急な線分ごとに下端に立ち、その線分に沿って傾く柱を置く。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

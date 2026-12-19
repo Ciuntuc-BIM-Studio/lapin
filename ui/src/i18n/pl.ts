@@ -13585,6 +13585,15 @@ export const PL: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "To nie jest zamknięty kształt: narysuj obrys regionu jako zamkniętą polilinię, prostokąt lub okrąg.",
   "A plan region needs a name.": "Region rzutu potrzebuje nazwy.",
   "Not a plan region.": "To nie jest region rzutu.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Pochylenie w kierunku",
+  "Base cut": "Cięcie u podstawy",
+  "Top cut": "Cięcie u góry",
+  "Towards": "W kierunku",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Jak bardzo słup jest pochylony od pionu, w stopniach (od 0 do 60), od punktu podstawy: puste dla słupa pionowego. Jego wysokość pozostaje pionowa, przekrój prostopadły do osi.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Kierunek w rzucie, w którym słup się pochyla, w stopniach od osi x (0 wschód, 90 północ), niezależnie od jego obrotu.",
+  "Plumb pieces within (°, section, elevation)": "Odcinki pionowe w granicach (°, przekrój, elewacja)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Słup tam, gdzie stoi każdy okrąg, obrys lub znak; w przekroju lub elewacji każdy stromy odcinek to słup stojący na dolnym końcu, pochylony wraz z nim.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

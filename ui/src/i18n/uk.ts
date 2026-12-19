@@ -19740,6 +19740,15 @@ export const UK: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Це не замкнена фігура: накресліть контур області як замкнену полілінію, прямокутник або коло.",
   "A plan region needs a name.": "Області плану потрібна назва.",
   "Not a plan region.": "Це не область плану.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Нахил у бік",
+  "Base cut": "Зріз біля основи",
+  "Top cut": "Зріз біля верху",
+  "Towards": "У бік",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Наскільки колона нахилена від вертикалі, у градусах (від 0 до 60), від точки основи: порожньо для вертикальної колони. Її висота лишається вертикальною, переріз перпендикулярним до осі.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Напрямок у плані, у який нахилена колона, у градусах від осі x (0 схід, 90 північ), незалежно від її повороту.",
+  "Plumb pieces within (°, section, elevation)": "Вертикальні відрізки в межах (°, розріз, фасад)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Колона там, де стоїть кожне коло, контур чи позначка; у розрізі чи на фасаді кожен крутий відрізок — колона, що стоїть на своєму нижньому кінці й нахилена разом із ним.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

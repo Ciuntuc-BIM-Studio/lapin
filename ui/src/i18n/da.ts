@@ -13580,6 +13580,15 @@ export const DA: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Ikke en lukket form: tegn områdets omrids som en lukket polylinje, et rektangel eller en cirkel.",
   "A plan region needs a name.": "Et planområde skal have et navn.",
   "Not a plan region.": "Ikke et planområde.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Hældning mod",
+  "Base cut": "Snit ved foden",
+  "Top cut": "Snit ved toppen",
+  "Towards": "Mod",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Hvor meget søjlen hælder fra lodret, i grader (0 til 60), fra sit fodpunkt: tom for en lodret søjle. Dens højde forbliver lodret, dens tværsnit vinkelret på aksen.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Retningen i plan, som søjlen hælder mod, i grader fra x-aksen (0 øst, 90 nord), uanset dens rotation.",
+  "Plumb pieces within (°, section, elevation)": "Lodrette stykker inden for (°, snit, facade)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "En søjle hvor hver cirkel, omrids eller markering står; i et snit eller en facade hvert stejlt stykke en søjle, der står på sin nederste ende og hælder med det.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

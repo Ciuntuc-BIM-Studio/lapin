@@ -13585,6 +13585,15 @@ export const ES: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "No es una forma cerrada: dibuja el contorno de la región como polilínea cerrada, rectángulo o círculo.",
   "A plan region needs a name.": "Una región de planta necesita un nombre.",
   "Not a plan region.": "No es una región de planta.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Inclinado hacia",
+  "Base cut": "Corte en la base",
+  "Top cut": "Corte en la cabeza",
+  "Towards": "Hacia",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Cuánto se inclina el pilar respecto a la vertical, en grados (0 a 60), desde su punto de base: vacío para un pilar a plomo. Su altura sigue siendo vertical, su sección perpendicular a su eje.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "La dirección en planta hacia la que se inclina el pilar, en grados desde el eje x (0 este, 90 norte), sea cual sea su rotación.",
+  "Plumb pieces within (°, section, elevation)": "Tramos a plomo dentro de (°, sección, alzado)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Un pilar donde está cada círculo, contorno o marca; en una sección o un alzado, cada tramo empinado un pilar apoyado en su extremo inferior, inclinado con él.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

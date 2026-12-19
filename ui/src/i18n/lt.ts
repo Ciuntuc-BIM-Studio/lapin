@@ -19730,6 +19730,15 @@ export const LT: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Ne uždara forma: nubraižykite srities kontūrą kaip uždarą laužtinę liniją, stačiakampį ar apskritimą.",
   "A plan region needs a name.": "Plano sričiai reikia pavadinimo.",
   "Not a plan region.": "Tai ne plano sritis.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "Pasvirimas link",
+  "Base cut": "Pjūvis apačioje",
+  "Top cut": "Pjūvis viršuje",
+  "Towards": "Link",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "Kiek kolona pasvirusi nuo vertikalės, laipsniais (nuo 0 iki 60), nuo jos pagrindo taško: tuščia vertikaliai kolonai. Jos aukštis lieka vertikalus, skerspjūvis statmenas ašiai.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "Kryptis plane, į kurią kolona pasvirusi, laipsniais nuo x ašies (0 rytai, 90 šiaurė), nepriklausomai nuo jos pasukimo.",
+  "Plumb pieces within (°, section, elevation)": "Vertikalios atkarpos iki (°, pjūvis, fasadas)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "Kolona ten, kur yra kiekvienas apskritimas, kontūras ar žymė; pjūvyje ar fasade kiekviena stati atkarpa – kolona, stovinti ant savo apatinio galo ir pasvirusi kartu su ja.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

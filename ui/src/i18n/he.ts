@@ -19862,6 +19862,15 @@ export const HE: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "זו לא צורה סגורה: שרטט את קו המתאר של האזור כפוליליין סגור, מלבן או עיגול.",
   "A plan region needs a name.": "אזור תוכנית זקוק לשם.",
   "Not a plan region.": "זה לא אזור תוכנית.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "נטייה לכיוון",
+  "Base cut": "חיתוך בבסיס",
+  "Top cut": "חיתוך בראש",
+  "Towards": "לכיוון",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "כמה העמוד נוטה מהאנך, במעלות (0 עד 60), מנקודת הבסיס שלו: ריק לעמוד אנכי. גובהו נשאר אנכי, החתך שלו ניצב לציר.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "הכיוון בתוכנית שאליו העמוד נוטה, במעלות מציר x (0 מזרח, 90 צפון), בלי קשר לסיבובו.",
+  "Plumb pieces within (°, section, elevation)": "קטעים אנכיים בטווח (°, חתך, חזית)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "עמוד במקום שבו עומד כל עיגול, קו מתאר או סימון; בחתך או בחזית, כל קטע תלול הוא עמוד העומד על קצהו התחתון ונוטה איתו.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

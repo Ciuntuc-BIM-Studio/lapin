@@ -13639,6 +13639,15 @@ export const LO: Record<string, string> = {
   "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "ບໍ່ແມ່ນຮູບປິດ: ແຕ້ມເສັ້ນຂອບຂອງເຂດເປັນເສັ້ນຫຼາຍຈຸດທີ່ປິດ, ຮູບສີ່ຫຼ່ຽມ ຫຼື ວົງມົນ.",
   "A plan region needs a name.": "ເຂດແຜນຜັງຕ້ອງມີຊື່.",
   "Not a plan region.": "ບໍ່ແມ່ນເຂດແຜນຜັງ.",
+  // Leaning columns (docs/plan-slanted-members.md S3, decision 3779).
+  "Lean towards": "ອຽງໄປທາງ",
+  "Base cut": "ການຕັດຢູ່ຖານ",
+  "Top cut": "ການຕັດຢູ່ຍອດ",
+  "Towards": "ໄປທາງ",
+  "How far the column leans from vertical, in degrees (0 to 60), from its base point: blank for a plumb column. Its height stays vertical, its section square to its axis.": "ເສົາອຽງຈາກແນວຕັ້ງເທົ່າໃດ ເປັນອົງສາ (0 ຫາ 60) ຈາກຈຸດຖານ: ປ່ອຍວ່າງສຳລັບເສົາຕັ້ງຊື່. ຄວາມສູງຍັງເປັນແນວຕັ້ງ, ໜ້າຕັດຕັ້ງສາກກັບແກນ.",
+  "The direction in plan the column leans to, in degrees from the x axis (0 east, 90 north), whatever its rotation.": "ທິດທາງໃນແຜນຜັງທີ່ເສົາອຽງໄປ ເປັນອົງສາຈາກແກນ x (0 ຕາເວັນອອກ, 90 ເໜືອ) ບໍ່ວ່າຈະໝູນແນວໃດ.",
+  "Plumb pieces within (°, section, elevation)": "ຊິ້ນທີ່ຖືວ່າຕັ້ງຊື່ພາຍໃນ (°, ຮູບຕັດ, ຮູບດ້ານ)",
+  "A column where each circle, outline or mark stands; in a section or an elevation, each steep piece a column standing on its lower end, leaning with it.": "ເສົາຢູ່ບ່ອນຂອງແຕ່ລະວົງມົນ, ເສັ້ນຂອບ ຫຼື ເຄື່ອງໝາຍ; ໃນຮູບຕັດ ຫຼື ຮູບດ້ານ ແຕ່ລະຊິ້ນທີ່ຊັນເປັນເສົາທີ່ຕັ້ງຢູ່ປາຍລຸ່ມ ແລະ ອຽງຕາມຊິ້ນນັ້ນ.",
 };
 
 /** Phrases with a number or a name in them. */

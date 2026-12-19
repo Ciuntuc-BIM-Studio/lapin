@@ -198,6 +198,8 @@ public static class Placement
             }
         // The attribute is in degrees; the transformation works in radians.
         if (a["rotation"] != null && e.Class != IfcClass.Annotation) a["rotation"] = t.Angle((Json.Number(a["rotation"]) ?? 0) * Math.PI / 180) * 180 / Math.PI;
+        // A leaning column's direction in plan (docs/plan-slanted-members.md S3) turns and mirrors as its rotation does.
+        if (a["leanToward"] != null) a["leanToward"] = t.Angle((Json.Number(a["leanToward"]) ?? 0) * Math.PI / 180) * 180 / Math.PI;
         if (a["contour"] is JsonArray c)
         {
             var pts = c.OfType<JsonArray>().Select(p => t.Point(Args.PointOf(p))).ToList();

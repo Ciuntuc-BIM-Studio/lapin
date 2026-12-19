@@ -9942,6 +9942,53 @@ export const scenes = [
     },
   },
   {
+    // Slanted members S3 (decision 3779, forum topic 544, euch's picture): a portal frame of two columns leaning in towards a
+    // ridged beam over them, on pad footings.
+    id: 'structure-portal-frame',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const tan = Math.tan((8 * Math.PI) / 180);
+      const left = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, lean: 8, leanToward: 0 })).id;
+      const right = (await t.cmd('structure.addColumn', { storeyId: s, x: 8, y: 0, lean: 8, leanToward: 180 })).id;
+      await t.cmd('structure.padsUnderColumns', { ids: [left, right] });
+      // The two raking halves from the columns' tops (3 · tan 8° in from their base points) up to a ridge 1.2 m higher.
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 3 * tan, y1: 0, x2: 4, y2: 0, topOffsetEnd: 1.2 });
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 4, y1: 0, x2: 8 - 3 * tan, y2: 0, topOffset: 1.2, topOffsetEnd: 0 });
+      const cols = (await t.nodes()).filter((n) => n.type === 'IfcColumn');
+      t.expect(cols.length === 2 && cols.every((c) => c.props.lean === 8), 'two columns leaning 8°');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -1.75, pitch: -0.1, distance: 15, target: { x: 4, y: 0, z: 1.8 } }, false));
+      await t.wait(1500);
+      await t.shot('structure-portal-frame', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
+    // Slanted members S3: a leaning column's Lean, Lean towards and end cuts in Properties, and the Column tool's Lean and Towards.
+    id: 'structure-leaning-column',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const id = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, lean: 10, leanToward: 90, topCut: 'square' })).id;
+      await select(t, id);
+      await t.until(async () => (await t.page.locator('aside.props dt[title=lean]').count()) === 1, 'a column shows its Lean in Properties (the class\'s fields, FieldRow)');
+      t.expect(await t.page.locator('aside.props dt[title=leanToward]').count() === 1, 'and its Lean towards');
+      t.expect(await t.page.locator('aside.props dt[title=topCut]').count() === 1, 'and its Top cut');
+      const row = t.page.locator('aside.props dt[title=lean]');
+      await row.scrollIntoViewIfNeeded();
+      await t.shot('structure-leaning-column-properties', { of: 'aside.props', pad: 0 });
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('structure.column');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-field=column-lean]').count() >= 1, 'the Column tool offers a Lean');
+      t.expect(await t.page.locator('[data-field=column-lean-toward]').count() >= 1, 'and Towards');
+      await t.shot('structure-leaning-column-tool', { of: '[data-testid=command-line]', pad: 0 });
+      await t.page.keyboard.press('Escape');
+    },
+  },
+  {
     id: 'structure',
     async run(t) {
       await t.fresh();
