@@ -12765,7 +12765,7 @@ export const scenes = [
       // View → Display quality (decision 203): the project's, Balanced chosen until it is changed.
       await t.tool('view.displayQuality');
       // Its Precision went to Display precision, the project's (T3 step 4b, decision 2633): a note and a button in its place.
-      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 3, 'a rendering, the resolution and the effects while moving chosen');
+      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 4, 'a rendering, the resolution, the effects while moving and the memory chosen');
       t.expect(await t.page.locator('[data-testid=precision-moved]').count() === 1, 'Precision said to be the project\'s, with a button to it');
       // Resolution while moving (decision 1229): Automatic until it is changed, kept on this computer.
       t.expect(await t.page.locator('[data-testid=dynamic-resolution] input[type=radio]').first().isChecked(), 'the resolution while moving Automatic');

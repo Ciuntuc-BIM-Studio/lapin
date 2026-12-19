@@ -8590,6 +8590,7 @@ export const JA: Record<string, string> = {
   "Always the full resolution, even while the camera moves.": "カメラ移動中も常に完全な解像度。",
   "Kept on this computer. A still view, pictures, renders and exports are always drawn at the full resolution.": "このコンピュータに保存されます。静止ビュー、画像、レンダリング、書き出しは常に完全な解像度で描画されます。",
   "Effects while moving": "移動中のエフェクト",
+  "Memory on large windows": "大きなウィンドウでのメモリ", "On a very large window the view is drawn at a little less than the screen’s density, so that its graphics memory stays about 1 GB; on a window of up to 2000 × 1200 it is drawn at the full density.": "非常に大きなウィンドウでは、グラフィックメモリが約 1 GB にとどまるよう、画面の密度よりやや低い密度でビューを描画します。2000 × 1200 までのウィンドウでは全密度で描画します。", "Always the screen’s full density, whatever the window’s size and the memory it takes.": "ウィンドウのサイズや使用メモリにかかわらず、常に画面の全密度で描画します。", "Full density": "全密度", "Kept on this computer. Sheets, renders and exports are never drawn at a lower density.": "このコンピューターに保存されます。シート、レンダリング、書き出しは決して低い密度で描画されません。",
   "While the camera moves, the shade in corners and the glow are left out and, when a large model’s frames take long to make, far small elements are drawn as at Fast; all of it again as soon as the camera stops.": "カメラ移動中はコーナーの陰影とグローを省き、大規模モデルのフレーム生成に時間がかかる場合は遠方の小さな要素を高速と同様に描画します。カメラが止まるとすべて元に戻ります。",
   "Every effect drawn while the camera moves too.": "カメラ移動中もすべてのエフェクトを描画します。",
   "Kept on this computer. A still view is always drawn with every effect: the same picture either way.": "このコンピュータに保存されます。静止ビューは常にすべてのエフェクトで描画されるため、どちらでも同じ画像になります。",
