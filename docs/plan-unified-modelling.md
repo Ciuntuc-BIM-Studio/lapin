@@ -17,7 +17,7 @@ Decisions 3800–3808 (17.12.2026). Forum topic 548 "Draft + Solids + Part = pow
   iterating. Rhino lets you dissociate from a reference plane and move freely. He wants a hybrid: parametric work planes and
   constraints, with elements dissociated on the fly.
 
-The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3901); U5 built 18.12.2026 (decisions 3803, 3917); U6 built 19.12.2026 (decisions 3804, 3955); U7 built 19.12.2026 (decisions 3805, 3977); U8 not built.**
+The user asked for a plan only. **Status: approved 17.12.2026 (Ionuț accepted every proposed answer of §10); U1 built 17.12.2026 (decisions 3800, 3813); U2 built 17.12.2026 (decisions 3801, 3822, 3823); U3 built 18.12.2026 (decisions 3800, 3880); U4 built 18.12.2026 (decisions 3802, 3901); U5 built 18.12.2026 (decisions 3803, 3917); U6 built 19.12.2026 (decisions 3804, 3955); U7 built 19.12.2026 (decisions 3805, 3980); U8 not built.**
 
 ## 1. The capability
 
@@ -464,7 +464,7 @@ Interface only; no engine change.
 - **No upgrade**: every new field is optional, plain Draft and Studio's and parts' sketches solve as before (the sketch, part and dimension suites pass unchanged).
 - **Left:** a string of three points or more made driving segment by segment, EQ's constraints left behind when the string is deleted (they stay the sketch's), the Roles picker on the shared bar in the user's words (the command line's role list is there already), Drag free for whole-shape moves (only point grips take Alt), Python's `sketch.make_driving`.
 
-## 17. U7 as built (19.12.2026, decision 3977)
+## 17. U7 as built (19.12.2026, decision 3980)
 
 - **Save as part** (`Lapin.Studio/StudioModule.SavePart.cs`): `studio.partFromSelection {ids, name?, ifcClass?, origin?: [x, y] | [x, y, z], rotation?, keep?, depth?}`, one undo step. Each Studio solid becomes a body in the order its booleans need (a target before its tools).
   - An extrusion or a revolution (not an Up to) has its profile, its holes and its axis copied into a sketch of the part (shapes `p1`, `p2`…) on the part plane its own lies on: `xy`, `xz` or `yz`, with the offset along it. A sketch on a sloping plane, or upright across the part's axes, has no such plane.

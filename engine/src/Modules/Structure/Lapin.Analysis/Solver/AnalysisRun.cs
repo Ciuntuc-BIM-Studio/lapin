@@ -144,6 +144,15 @@ public sealed partial class AnalysisRun
             // A zoned case's sub-cases (caseId:zone) summed for its row: the case holds its whole-case loads, each zone its own.
             var mcs = Problem.Cases.Where(x => SubCases.Parent(x.Loads.Id) == c.Id).ToList();
             var rs = Solution?.Cases.Where(x => SubCases.Parent(x.Id) == c.Id).ToList() ?? [];
+            var unmapped = mcs.Sum(m => m.Unmapped);
+            // A moving load's positions are alternatives, each the whole case: the row shows the first, its unmapped the worst.
+            if (mcs.Any(m => SubCases.IsPosition(m.Loads.Id)))
+            {
+                unmapped = mcs.Max(m => m.Unmapped);
+                var first = SubCases.OfPosition(c.Id, 0);
+                mcs = mcs.Where(m => m.Loads.Id == first).ToList();
+                rs = rs.Where(r => r.Id == first).ToList();
+            }
             var sumLoads = rs.Count > 0
                 ? rs.Aggregate(Vec3.Zero, (a, r) => a + r.SumLoads)
                 : mcs.Aggregate(Vec3.Zero, (a, m) => a + m.Loads.Sum);
@@ -156,7 +165,7 @@ public sealed partial class AnalysisRun
                 ["sumReactions"] = rs.Count > 0 ? V3(sumReactions) : null,
                 ["balance"] = rs.Count > 0 ? rs.Max(r => r.Balance) : null,
                 ["balanced"] = rs.Count > 0 ? rs.All(r => r.Balance <= Balanced) : null,
-                ["unmapped"] = R(mcs.Sum(m => m.Unmapped)),
+                ["unmapped"] = R(unmapped),
                 ["toGround"] = toGround.Length > 1e-9 ? V3(toGround) : null,
             });
         }
@@ -272,6 +281,10 @@ public sealed partial class AnalysisRun
             for (var i = 0; i < cases.Count; i++)
                 if (SubCases.Parent(cases[i].Id) == c.Id) terms.Add((i, 1.0));
             if (terms.Count == 0) terms.Add((CaseIndex(c.Id), 1.0));
+            // A case with a moving load: its positions are alternatives (each the whole case, the load at one position), so the
+            // case is the envelope of them, never their sum.
+            if (terms.Any(t => SubCases.IsPosition(cases[t.Item1].Id)))
+                return new Selection("envelope", c.Id, c.Code, terms.Select(t => (cases[t.Item1].Id, $"{c.Code} {SubCases.Part(cases[t.Item1].Id)}", new List<(int, double)> { t })).ToList());
             return new Selection("case", c.Id, c.Code, [(c.Id, c.Code, terms)]);
         }
         if (comboArg is { } key)

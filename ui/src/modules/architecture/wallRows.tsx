@@ -94,11 +94,11 @@ function TypeRow({ node, name, d }: PropRowProps) {
 /** The type's layers as a strip (right face → left face) and, under it, the list as the Wall section had it. */
 function BuildUpRow({ node, name, d }: PropRowProps) {
   const { model, layers, usage, total } = useWall(node);
+  // The layer whose texture in 3D is open (GitHub #266, decision 3935), by its key; before the early return, as hooks must be.
+  const [textureOf, setTextureOf] = useState<string | null>(null);
   if (layers.length === 0) return null;
   // Layers are listed from the face right of the drawn direction; a flipped wall lays them from the left one.
   const shown = usage?.negative ? [...layers].reverse() : layers;
-  // The layer whose texture in 3D is open (GitHub #266, decision 3935), by its key.
-  const [textureOf, setTextureOf] = useState<string | null>(null);
   return (
     <>
       <PropRow d={d} name={name}>

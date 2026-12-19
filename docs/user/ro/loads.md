@@ -40,6 +40,8 @@ Acolo unde cazul conduce o combinație la starea limită ultimă, Lapin face câ
 
 Cât timp o unealtă e pornită, bara liniei de comandă oferă **valoarea** încărcării și **cazul de încărcare** în care intră (implicit **Încărcare utilă (Q-A)**). Încărcarea intră pe nivelul activ.
 
+**O încărcare mobilă.** O încărcare punctuală care poate sta în mai multe locuri (roata unui vehicul, un palan, o mașină grea) e încercată în fiecare dintre ele. Cu **Încărcare punctuală**, scrie celelalte poziții în **Mobilă, și la** ca deplasări în metri față de punctul pe care dai clic: perechi `dx, dy` separate prin `;` (de exemplu `3, 0; 6, 0` o încearcă unde dai clic, la 3 m și la 6 m mai departe pe x). Lasă câmpul gol pentru o încărcare fixă. Un caz are cel mult o încărcare mobilă, cel mult 24 de poziții, și nu are zone. Pozițiile sunt alternative, niciodată adunate: acolo unde cazul conduce o combinație, fiecare poziție e o combinație separată (`uls/…:@1`, `:@2`, …), ca acțiune însoțitoare fiecare combinație ia o poziție, o combinație a ta sau una ASCE 7 se face o dată pentru fiecare poziție, iar rezultatele cazului sunt înfășurătoarea pozițiilor lui. În fișierul IFC fiecare poziție e un caz de încărcare separat, iar încărcarea e marcată ca mobilă, cu toate pozițiile ei.
+
 ![O încărcare pe suprafață de 2,5 kN/m² desenată în living](shots/loads-plan.webp)
 
 ## Ce calculează Lapin pentru tine

@@ -15,6 +15,7 @@ import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
 import { exportPerfLog } from '../../viewport/perfExport';
 import { setPerfStatus, usePerfStatus } from '../../viewport/perfStats';
+import { setGraphicsMemoryMode, useGraphicsMemory, type GraphicsMemoryMode } from '../../viewport/graphicsMemory';
 import { setDynResMode, setMovingFxMode, useDynRes, useMovingFx, type DynResMode, type MovingFxMode } from '../../viewport/dynamicResolution';
 import type { SunShadows } from '../../viewport/sunCascades';
 
@@ -62,6 +63,11 @@ const EFFECTS: { id: MovingFxMode; label: string; note: string }[] = [
   { id: 'off', label: 'Off', note: 'Every effect drawn while the camera moves too.' },
 ];
 
+const MEMORY: { id: GraphicsMemoryMode; label: string; note: string }[] = [
+  { id: 'auto', label: 'Automatic', note: 'On a very large window the view is drawn at a little less than the screen’s density, so that its graphics memory stays about 1 GB; on a window of up to 2000 × 1200 it is drawn at the full density.' },
+  { id: 'full', label: 'Full density', note: 'Always the screen’s full density, whatever the window’s size and the memory it takes.' },
+];
+
 export function DisplayQualityDialog() {
   const quality = useSession((s) => displayQualityOf(s.nodes));
   const profile = useRenderProfile((s) => s.profile);
@@ -70,6 +76,7 @@ export function DisplayQualityDialog() {
   const variant = useDiagram((st) => st.variant);
   const moving = useDynRes((st) => st.mode);
   const effects = useMovingFx((st) => st.mode);
+  const memory = useGraphicsMemory((st) => st.mode);
   const perfOn = usePerfStatus((st) => st.on);
   const version = useSession((st) => st.info?.engineVersion) ?? '';
   const close = () => useUi.setState({ dialog: null });
@@ -164,6 +171,16 @@ export function DisplayQualityDialog() {
             ))}
           </div>
           <p className="muted small">Kept on this computer. A still view is always drawn with every effect: the same picture either way.</p>
+          <h4 className="eyebrow" style={{ marginTop: 12 }}>Memory on large windows</h4>
+          <div role="radiogroup" aria-label="Memory on large windows" data-testid="graphics-memory">
+            {MEMORY.map((c) => (
+              <label key={c.id} className="quality-choice">
+                <input type="radio" name="graphics-memory" checked={memory === c.id} onChange={() => setGraphicsMemoryMode(c.id)} />
+                <span><strong>{c.label}</strong><span className="muted small">{c.note}</span></span>
+              </label>
+            ))}
+          </div>
+          <p className="muted small">Kept on this computer. Sheets, renders and exports are never drawn at a lower density.</p>
           <h4 className="eyebrow" style={{ marginTop: 12 }}>Performance status</h4>
           <label className="quality-choice">
             <input type="checkbox" checked={perfOn} onChange={(e) => setPerfStatus(e.target.checked)} data-testid="perf-status-toggle" />

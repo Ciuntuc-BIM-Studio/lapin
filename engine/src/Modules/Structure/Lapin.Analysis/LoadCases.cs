@@ -16,7 +16,9 @@ public sealed record LoadCase(string Id, string Code, string Name, string Action
     /// <summary>A zoned case's arrangements where it leads: <see cref="LoadCases.PatternsAdjacent"/> (EN 1992-1-1 5.1.3, the default) or <see cref="LoadCases.PatternsAll"/> (every subset).</summary>
     public string ZonePatterns { get; init; } = LoadCases.PatternsAdjacent;
     /// <summary>The cases whose loads are alternatives of one action (the arrangements of the snow, the directions of the wind): a combination takes one of them.</summary>
-    public string? Exclusive => Takes(LoadCases.Snow) ? LoadCases.Snow : Takes(LoadCases.Wind) ? LoadCases.Wind : null;
+    public string? Exclusive => ExclusiveOverride ?? (Takes(LoadCases.Snow) ? LoadCases.Snow : Takes(LoadCases.Wind) ? LoadCases.Wind : null);
+    /// <summary>A moving point load's sub-case: the case's id before ":position-", so its positions are one action's alternatives.</summary>
+    public string? ExclusiveOverride { get; init; }
     public bool Permanent => ActionType == LoadCases.Permanent;
     public bool Variable => ActionType == LoadCases.Variable;
     public bool Wind => ActionSource == "WIND_W" || Category == Categories.Wind;
@@ -41,8 +43,14 @@ public static class SubCases
     public const char Separator = ':';
     /// <summary>The sub-case of a case for one part (a zone's name, a position's <see cref="Position"/>).</summary>
     public static string Of(string caseId, string part) => caseId + Separator + part;
-    /// <summary>A moving load's position part: @1, @2, … (no zone name holds @).</summary>
-    public static string Position(int index) => "@" + (index + 1);
+    /// <summary>What starts a moving load's position part (no zone name holds it).</summary>
+    public const char PositionMark = '@';
+    /// <summary>A moving load's position part: @1, @2, … for the listed positions in order.</summary>
+    public static string Position(int index) => PositionMark + (index + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>A moving load position's sub-case id.</summary>
+    public static string OfPosition(string caseId, int index) => Of(caseId, Position(index));
+    /// <summary>Whether a solver case id is a moving load's position.</summary>
+    public static bool IsPosition(string id) => Part(id) is { Length: > 0 } p && p[0] == PositionMark;
     /// <summary>The case a solver case id names: a sub-case's own case, else the id itself.</summary>
     public static string Parent(string id)
     {
@@ -326,6 +334,8 @@ public static class LoadCases
             else throw new CommandException("A case's zone patterns are „en1992” (EN 1992-1-1 5.1.3: all, alternate and adjacent zones) or „all” (every arrangement).");
         }
         if (zoneGroup.Count == 0) attrs.Remove("zonePatterns");
+        if (zoneGroup.Count > 0 && UserLoads.All(m).Any(l => l.CaseId == was?.Id && l.Moving))
+            throw new CommandException("This case holds a moving point load: its positions are the case's arrangements, so it takes no zones.");
         // A load's zone names one of its case's zones: changing or clearing the group may not strand a load's zone.
         foreach (var l in UserLoads.All(m).Where(l => l.CaseId == was?.Id && l.Zone != null && !zoneGroup.Contains(l.Zone)))
             throw new CommandException($"The load „{l.Entity.Name}” is in the zone „{l.Zone}”, which is not in the case's zone group.");
