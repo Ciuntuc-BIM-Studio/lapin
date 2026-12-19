@@ -19,7 +19,7 @@ export const PROPS_TABS: readonly { id: PropsTab; label: string }[] = [
 ];
 
 const VIEW_SECTIONS = new Set([
-  'viewSettings', 'storeyLevels', 'titleBlock', 'inset', 'callout', 'markerSymbol',
+  'viewSettings', 'storeyLevels', 'titleBlock', 'inset', 'callout', 'planRegion', 'markerSymbol',
   'elementGraphics', 'hatchOrigin', 'sectionLine', 'detail', 'annotation', 'dimension', 'tag',
 ]);
 

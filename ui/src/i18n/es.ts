@@ -13556,6 +13556,35 @@ export const ES: Record<string, string> = {
   "Line drawn (section, elevation)": "Línea dibujada (sección, alzado)",
   "Steepest piece made a beam (°)": "Tramo más inclinado que se convierte en viga (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Una viga en cada tramo recto o arco; en una sección o un alzado, inclinada entre los dos extremos del tramo.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Región de planta",
+  "Plan regions": "Regiones de planta",
+  "Plan region from shape": "Región de planta desde forma",
+  "Plan region from room": "Región de planta desde habitación",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Una parte de esta planta dibujada con un rango de vista propio (un altillo, un nivel desfasado, una parte hundida en un terreno inclinado)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Una parte de esta planta dibujada con un rango de vista propio (un altillo, un nivel desfasado, una parte hundida en un terreno inclinado): el contorno de una forma cerrada dibujada en la planta",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Una parte de esta planta dibujada con un rango de vista propio (un altillo, un nivel desfasado, una parte hundida en un terreno inclinado): el contorno de una habitación, hasta los muros que la rodean",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Una región de planta se dibuja en una planta: abre una planta de nivel o una planta de techo reflejado.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "La forma dibujada se elimina cuando la región ha tomado su contorno (en el mismo paso)",
+  "Remove the shape": "Quitar la forma",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Hasta dónde llega la región desde la habitación: los muros que la rodean dibujados también a la altura de la región, o solo la habitación",
+  "to the walls' outer faces": "hasta las caras exteriores de los muros",
+  "to the walls' centres": "hasta los ejes de los muros",
+  "the room's inside": "el interior de la habitación",
+  "Drag: move the region": "Arrastrar: mover la región",
+  "The region's own cut plane, over its plan's level": "El plano de corte propio de la región, sobre el nivel de su planta",
+  "Range back to the default": "Rango de vuelta al predeterminado",
+  "Print plan regions": "Imprimir regiones de planta",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Los contornos de las regiones de esta planta (Vista → Región de planta) impresos en sus láminas, PDF y DXF; desactivado, solo se ven en pantalla",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Una región de planta se dibuja en una planta (una planta de nivel o una planta de techo reflejado).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Un plano de situación ve todo el modelo desde arriba: no tiene un rango de vista que una región pueda cambiar.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "No hay ninguna forma cerrada alrededor de ese punto: haz clic dentro de una polilínea cerrada, un rectángulo o un círculo.",
+  "There is no room there: click inside a room.": "No hay ninguna habitación ahí: haz clic dentro de una habitación.",
+  "Those rooms have no outline to take.": "Esas habitaciones no tienen un contorno que tomar.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "No es una forma cerrada: dibuja el contorno de la región como polilínea cerrada, rectángulo o círculo.",
+  "A plan region needs a name.": "Una región de planta necesita un nombre.",
+  "Not a plan region.": "No es una región de planta.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14285,4 +14314,7 @@ export const ES_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Material en bruto: ${m[1]} × ${m[2]} × ${m[3]} mm (desperdicio ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} de ${m[2]} fijados`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Las regiones de planta no pueden solaparse: esta se solapa con „${m[1]}”. Dos niveles de detalle en un mismo sitio son trabajo de una llamada de detalle.`],
+  [/^Plan region (\d+)$/, (m) => `Región de planta ${m[1]}`],
 ];

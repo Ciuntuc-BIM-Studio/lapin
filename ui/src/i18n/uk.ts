@@ -19711,6 +19711,35 @@ export const UK: Record<string, string> = {
   "Line drawn (section, elevation)": "Накреслена лінія (розріз, фасад)",
   "Steepest piece made a beam (°)": "Найкрутіша ділянка, що стає балкою (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Балка на кожній прямій ділянці чи дузі; у розрізі чи на фасаді — похила між двома кінцями ділянки.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Область плану",
+  "Plan regions": "Області плану",
+  "Plan region from shape": "Область плану з фігури",
+  "Plan region from room": "Область плану з приміщення",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "Частина цього плану, накреслена з власним діапазоном вигляду (антресоль, зсунутий рівень, частина, заглиблена в похилу ділянку)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "Частина цього плану, накреслена з власним діапазоном вигляду (антресоль, зсунутий рівень, частина, заглиблена в похилу ділянку): контур замкненої фігури, накресленої на плані",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "Частина цього плану, накреслена з власним діапазоном вигляду (антресоль, зсунутий рівень, частина, заглиблена в похилу ділянку): контур приміщення до навколишніх стін",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Область плану креслиться на плані: відкрийте план поверху або план стелі.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Накреслена фігура видаляється, коли область узяла її контур (в тому самому кроці)",
+  "Remove the shape": "Видалити фігуру",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Як далеко область сягає від приміщення: навколишні стіни теж накреслені на висоті області, чи лише приміщення",
+  "to the walls' outer faces": "до зовнішніх граней стін",
+  "to the walls' centres": "до осей стін",
+  "the room's inside": "внутрішня частина приміщення",
+  "Drag: move the region": "Перетягнути: перемістити область",
+  "The region's own cut plane, over its plan's level": "Власна січна площина області, над рівнем її плану",
+  "Range back to the default": "Діапазон назад до типового",
+  "Print plan regions": "Друкувати області плану",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Контури областей цього плану (Вигляд → Область плану) друкуються на його аркушах, у PDF і DXF; якщо вимкнено, вони видимі лише на екрані",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Область плану креслиться на плані (плані поверху або плані стелі).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "Ситуаційний план бачить усю модель згори: у нього немає діапазону вигляду, який область могла б змінити.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Навколо цієї точки немає замкненої фігури: клацніть усередині замкненої полілінії, прямокутника або кола.",
+  "There is no room there: click inside a room.": "Там немає приміщення: клацніть усередині приміщення.",
+  "Those rooms have no outline to take.": "Ці приміщення не мають контуру, який можна взяти.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Це не замкнена фігура: накресліть контур області як замкнену полілінію, прямокутник або коло.",
+  "A plan region needs a name.": "Області плану потрібна назва.",
+  "Not a plan region.": "Це не область плану.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -20444,4 +20473,7 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Заготовка: ${m[1]} × ${m[2]} × ${m[3]} мм (відхід ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} з ${m[2]} зафіксовано`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Області плану не повинні перетинатися: ця перетинається з „${m[1]}”. Два рівні деталізації в одному місці — справа виноски вузла.`],
+  [/^Plan region (\d+)$/, (m) => `Область плану ${m[1]}`],
 ];

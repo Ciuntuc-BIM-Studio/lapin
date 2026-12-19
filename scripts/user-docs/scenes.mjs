@@ -13586,6 +13586,52 @@ export const scenes = [
     },
   },
   {
+    // Forum topics 414 and 253 (decision 1661): View → Plan region (PR) drawn round a mezzanine, its cut height set to 2 m in
+    // Properties; the mezzanine's walls (1.5 to 2.5 m) cut inside the region, the rest of the plan at its own 1.2 m.
+    id: 'views-plan-region',
+    touches: ['core', 'architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      for (const [x1, y1, x2, y2] of [[0, 0, 10, 0], [10, 0, 10, 6], [10, 6, 0, 6], [0, 6, 0, 0], [6, 0, 6, 6]]) await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2 });
+      // The mezzanine's walls, over the plan's cut.
+      const mezzanine = [];
+      for (const [x1, y1, x2, y2] of [[7, 2, 9.5, 2], [7, 2, 7, 5.5]]) mezzanine.push((await t.cmd('architecture.addWall', { storeyId: s, x1, y1, x2, y2, baseOffset: 1.5, height: 1.0, join: false })).id);
+      await t.ui({ view: 'plan', keyPlan: false, planDrawing: true, selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      await t.tool('view.planRegion');
+      await t.page.locator('[data-testid=command-line] [data-testid=outline-shape] [data-shape=rectangle]').click();
+      for (const [px, py] of [[6.4, 0.4], [9.6, 5.6]]) {
+        const [x, y] = await t.planPoint(px, py);
+        await t.page.mouse.click(x, y);
+        await t.wait(300);
+      }
+      await t.until(async () => (await t.nodes()).some((n) => n.props.predefinedType === 'PLANREGION'), 'the plan region is made');
+      const region = (await t.nodes()).find((n) => n.props.predefinedType === 'PLANREGION');
+      await t.page.locator('[data-testid=command-line] [data-testid=outline-shape] [data-shape=polygon]').click();
+      await t.keys('Escape');
+      await t.ui({ tool: null, selection: region.id, selected: [region.id] });
+      await t.until(async () => (await t.page.locator('[data-testid=plan-region-section]').count()) > 0, 'Properties shows the region\'s range');
+      // Its range is the region's view data: under 2D / View.
+      const tab = await t.page.locator('[data-testid=plan-region-section]').first().evaluate((e) => e.closest('[data-props-tab]')?.getAttribute('data-props-tab') ?? 'model');
+      t.expect(tab === 'view', `the region's range is under 2D / View (${tab})`);
+      await t.page.locator('[data-testid=props-tab-view]').click();
+      const cut = t.page.locator('[data-field=plan-region-cut]');
+      await cut.fill('2000');
+      await cut.press('Enter');
+      await t.until(async () => Math.abs(((await t.nodes()).find((n) => n.id === region.id)?.props.cutHeight ?? 0) - 2) < 1e-9, 'the region is cut at 2 m');
+      const info = await t.call('doc.query', { name: 'view.planRegion', args: { id: region.id } });
+      t.expect(Math.abs(info.resolved.cut - 2) < 1e-9 && info.problems.length === 0, 'the region\'s range resolves at 2 m with no problem');
+      const d = await t.call('doc.query', { name: 'view.drawing', args: { id: `plan:${s}` } });
+      t.expect(d.marks.some((m) => m.id === region.id), 'the region\'s outline is drawn on the plan');
+      t.expect(mezzanine.every((id) => d.marks.some((m) => m.id === id)), 'the mezzanine\'s walls are drawn in the region');
+      await t.page.locator('[data-testid=props-tab-model]').click();
+      await t.wait(800);
+      await t.shot('plan-region', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // Forum topic 73: Quick select by type in the whole project, the count found shown before selecting.
     id: 'interface-quick-select',
     touches: ['core', 'architecture'],

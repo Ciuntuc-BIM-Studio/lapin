@@ -20066,6 +20066,35 @@ export const JA: Record<string, string> = {
   "Line drawn (section, elevation)": "描いた線（断面、立面）",
   "Steepest piece made a beam (°)": "梁にする最も急な部分（°）",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "直線部分や円弧ごとに梁を1本。断面図や立面図では、その部分の両端の間で傾斜します。",
+
+  // Plan regions (decision 1661).
+  "Plan region": "プランリージョン",
+  "Plan regions": "プランリージョン",
+  "Plan region from shape": "図形からプランリージョン",
+  "Plan region from room": "部屋からプランリージョン",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "この平面図の一部を、独自のビュー範囲で描画します(中二階、スキップフロア、傾斜地に埋まった部分など)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "この平面図の一部を、独自のビュー範囲で描画します(中二階、スキップフロア、傾斜地に埋まった部分など):平面図上に描いた閉じた図形の外形",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "この平面図の一部を、独自のビュー範囲で描画します(中二階、スキップフロア、傾斜地に埋まった部分など):部屋の外形、周囲の壁まで",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "プランリージョンは平面図上に描きます。階の平面図または反転天井伏図を開いてください。",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "リージョンが外形を取り込むと、描いた図形は削除されます(同じ操作内)",
+  "Remove the shape": "図形を削除",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "リージョンが部屋からどこまで届くか:周囲の壁もリージョンの高さで描画するか、部屋のみか",
+  "to the walls' outer faces": "壁の外面まで",
+  "to the walls' centres": "壁の中心線まで",
+  "the room's inside": "部屋の内側",
+  "Drag: move the region": "ドラッグ:リージョンを移動",
+  "The region's own cut plane, over its plan's level": "リージョン独自の切断面(その平面図のレベルを基準)",
+  "Range back to the default": "範囲を既定に戻す",
+  "Print plan regions": "プランリージョンを印刷",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "この平面図のリージョンの外形(表示 → プランリージョン)をシート、PDF、DXFに印刷します。オフの場合は画面にのみ表示されます",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "プランリージョンは平面図上に描きます(階の平面図または反転天井伏図)。",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "配置図はモデル全体を真上から見ます。リージョンが変更できるビュー範囲はありません。",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "その点の周りに閉じた図形がありません:閉じたポリライン、長方形、または円の内側をクリックしてください。",
+  "There is no room there: click inside a room.": "そこに部屋がありません:部屋の内側をクリックしてください。",
+  "Those rooms have no outline to take.": "それらの部屋には取り込める外形がありません。",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "閉じた図形ではありません:リージョンの外形を閉じたポリライン、長方形、または円で描いてください。",
+  "A plan region needs a name.": "プランリージョンには名前が必要です。",
+  "Not a plan region.": "プランリージョンではありません。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -20790,4 +20819,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `素材：${m[1]} × ${m[2]} × ${m[3]} mm（ロス ${m[4]} %）`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[2]} のうち ${m[1]} 拘束`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `プランリージョン同士は重なってはいけません:これは„${m[1]}”と重なっています。同じ場所に2つの詳細度を持たせるのは、詳細コールアウトの役目です。`],
+  [/^Plan region (\d+)$/, (m) => `プランリージョン ${m[1]}`],
 ];

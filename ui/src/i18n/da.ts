@@ -13551,6 +13551,35 @@ export const DA: Record<string, string> = {
   "Line drawn (section, elevation)": "Tegnet linje (snit, facade)",
   "Steepest piece made a beam (°)": "Stejleste stykke, der bliver en bjælke (°)",
   "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "En bjælke på hvert lige stykke eller hver bue; i et snit eller en facade skrånende mellem stykkets to ender.",
+
+  // Plan regions (decision 1661).
+  "Plan region": "Planområde",
+  "Plan regions": "Planområder",
+  "Plan region from shape": "Planområde fra form",
+  "Plan region from room": "Planområde fra rum",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site)": "En del af denne plan tegnet med sit eget visningsområde (en mezzanin, et forskudt niveau, en del sænket ned i et skrånende terræn)",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): the outline of a closed shape drafted on the plan": "En del af denne plan tegnet med sit eget visningsområde (en mezzanin, et forskudt niveau, en del sænket ned i et skrånende terræn): omridset af en lukket form tegnet på planen",
+  "A part of this plan drawn with a view range of its own (a mezzanine, a split level, a part sunk into a sloped site): a room's outline, to the walls round it": "En del af denne plan tegnet med sit eget visningsområde (en mezzanin, et forskudt niveau, en del sænket ned i et skrånende terræn): et rums omrids, ud til væggene omkring det",
+  "A plan region is drawn on a plan: open a floor plan or a reflected ceiling plan.": "Et planområde tegnes på en plan: åbn en plantegning eller en spejlet loftsplan.",
+  "The drafted shape is deleted once the region has taken its outline (in the same step)": "Den tegnede form slettes, når området har taget dens omrids (i samme trin)",
+  "Remove the shape": "Fjern formen",
+  "How far the region reaches from the room: the walls round it drawn at the region's height too, or only the room": "Hvor langt området når fra rummet: væggene omkring det tegnet i områdets højde også, eller kun rummet",
+  "to the walls' outer faces": "til væggenes yderflader",
+  "to the walls' centres": "til væggenes midte",
+  "the room's inside": "rummets inderside",
+  "Drag: move the region": "Træk: flyt området",
+  "The region's own cut plane, over its plan's level": "Områdets eget snitplan, over planens niveau",
+  "Range back to the default": "Visningsområdet tilbage til standard",
+  "Print plan regions": "Udskriv planområder",
+  "The outlines of this plan's regions (View → Plan region) printed on its sheets, PDF and DXF; off, they show on the screen only": "Omridsene af denne plans områder (Vis → Planområde) udskrevet på dens tegningsark, PDF og DXF; slået fra vises de kun på skærmen",
+  "A plan region is drawn on a plan (a floor plan or a reflected ceiling plan).": "Et planområde tegnes på en plan (en plantegning eller en spejlet loftsplan).",
+  "A site plan sees the whole model from above: it has no view range for a region to change.": "En situationsplan ser hele modellen ovenfra: den har intet visningsområde, som et område kan ændre.",
+  "There is no closed shape round that point: click inside a closed polyline, a rectangle or a circle.": "Der er ingen lukket form omkring det punkt: klik inde i en lukket polylinje, et rektangel eller en cirkel.",
+  "There is no room there: click inside a room.": "Der er intet rum der: klik inde i et rum.",
+  "Those rooms have no outline to take.": "Disse rum har intet omrids at tage.",
+  "Not a closed shape: draw the region's outline as a closed polyline, a rectangle or a circle.": "Ikke en lukket form: tegn områdets omrids som en lukket polylinje, et rektangel eller en cirkel.",
+  "A plan region needs a name.": "Et planområde skal have et navn.",
+  "Not a plan region.": "Ikke et planområde.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -14280,4 +14309,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^Stock: ([\d.]+) × ([\d.]+) × ([\d.]+) mm \(waste ([\d.]+) %\)$/, (m) => `Emne: ${m[1]} × ${m[2]} × ${m[3]} mm (spild ${m[4]} %)`],
   // Node supports: how many of the six degrees of freedom are held.
   [/^(\d+) of (\d+) held$/, (m) => `${m[1]} af ${m[2]} holdt`],
+  // Plan regions (decision 1661).
+  [/^Plan regions may not overlap: this one overlaps „(.+)”\. Two levels of detail in one spot are a callout's job\.$/, (m) => `Planområder må ikke overlappe: dette overlapper „${m[1]}”. To detaljeringsniveauer samme sted er en detaljehenvisnings opgave.`],
+  [/^Plan region (\d+)$/, (m) => `Planområde ${m[1]}`],
 ];
