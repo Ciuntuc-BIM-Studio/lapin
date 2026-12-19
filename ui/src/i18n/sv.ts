@@ -19473,6 +19473,10 @@ export const SV: Record<string, string> = {
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skuggad", "Shaded with edges": "Skuggad med kanter", "Wireframe": "Trådmodell", "The 3D view is back to shaded.": "3D-vyn är tillbaka till skuggad.", "The 3D view is back to wireframe.": "3D-vyn är tillbaka till trådmodell.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuell stil, röntgen, dimma, visningskvalitet, himmel och landskap, solen",
   "Whole case": "Hela fallet",
+  "Moving, also at": "Rörlig, även vid",
+  "A moving load: the other positions it is tried at, as offsets in metres from the point you click (dx, dy each, separated by ;). Empty: a fixed load": "En rörlig last: de andra lägen den prövas i, som förskjutningar i meter från punkten du klickar (dx, dy vardera, åtskilda av ;). Tomt: en fast last",
+  "Type the moving load's other positions as dx, dy pairs separated by ;, or leave them empty.": "Skriv den rörliga lastens andra lägen som dx, dy-par åtskilda av ;, eller lämna tomt.",
+  "Moving load positions": "Den rörliga lastens lägen",
   "All arrangements": "Alla uppställningar",
   "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Där lastfallet är huvudlast i en brottkombination: uppställningarna i EN 1992-1-1 5.1.3 (alla, varannan och intilliggande zoner) eller alla uppställningar",
   "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zonen i fallets grupp där lasten ligger; hela fallet: ingen zonlast",
@@ -19989,6 +19993,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} material saknar densitet, utelämnade ur golvens ytskikt och mellanväggarna: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} rum av kategori ${m[2]} ingår inte i något fall: analysis.addMissingCases skapar Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” innehåller ingenting: utelämnat ur kombinationerna.`],
+  [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `En rörlig punktlasts lägen är alternativ: varje kombination tar ett av dem (${m[1]} kombinationer).`],
   [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” belastas zonvis (${m[2]}) där den är huvudlast i en brottkombination (${m[3] === 'every arrangement' ? 'alla uppställningar' : 'EN 1992-1-1 5.1.3: alla zoner, varannan zon, två intilliggande zoner åt gången'}): ${m[4]} ${m[4] === '1' ? 'kombination' : 'kombinationer'}. I övrigt belastas alla dess zoner (samverkande, 6.10a, bruksgräns).`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” har zoner (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7:s kombinationer' : 'reglernas listade kombinationer'} belastar dem alla; zonvis belastning görs bara för EN 1990:s egna kombinationer.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” är en olyckslast: olyckskombinationen skapas inte ännu.`],

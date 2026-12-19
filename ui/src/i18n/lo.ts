@@ -13350,6 +13350,10 @@ export const LO: Record<string, string> = {
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "ມີເງົາ", "Shaded with edges": "ມີເງົາພ້ອມຂອບ", "Wireframe": "ໂຄງຮ່າງເສັ້ນ", "The 3D view is back to shaded.": "ມຸມມອງ 3D ກັບເປັນແບບມີເງົາ.", "The 3D view is back to wireframe.": "ມຸມມອງ 3D ກັບເປັນແບບໂຄງຮ່າງເສັ້ນ.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "ການສະແດງ: ຮູບແບບພາບ, ເອັກສເຣ, ໝອກ, ຄຸນນະພາບການສະແດງ, ທ້ອງຟ້າ ແລະ ພູມສັນຖານ, ແສງຕາເວັນ",
   "Whole case": "ກໍລະນີທັງໝົດ",
+  "Moving, also at": "ເຄື່ອນທີ່, ຢູ່ທີ່ອື່ນນຳ",
+  "A moving load: the other positions it is tried at, as offsets in metres from the point you click (dx, dy each, separated by ;). Empty: a fixed load": "ໂຫຼດເຄື່ອນທີ່: ຕຳແໜ່ງອື່ນທີ່ທົດລອງ, ເປັນໄລຍະຫ່າງເປັນແມັດຈາກຈຸດທີ່ຄລິກ (dx, dy ແຕ່ລະອັນ, ແຍກດ້ວຍ ;). ຫວ່າງ: ໂຫຼດຄົງທີ່",
+  "Type the moving load's other positions as dx, dy pairs separated by ;, or leave them empty.": "ພິມຕຳແໜ່ງອື່ນຂອງໂຫຼດເຄື່ອນທີ່ເປັນຄູ່ dx, dy ແຍກດ້ວຍ ; ຫຼື ປະໃຫ້ຫວ່າງ.",
+  "Moving load positions": "ຕຳແໜ່ງຂອງໂຫຼດເຄື່ອນທີ່",
   "All arrangements": "ທຸກການຈັດວາງ",
   "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "ບ່ອນທີ່ກໍລະນີນຳການປະສົມ ULS: ການຈັດວາງຂອງ EN 1992-1-1 5.1.3 (ທັງໝົດ, ສະລັບ ແລະ ຕິດກັນ) ຫຼື ທຸກການຈັດວາງ",
   "The zone of the case's group the load lies in; whole case: not pattern-loaded": "ເຂດຂອງກຸ່ມກໍລະນີທີ່ບັນຈຸແຮງ; ກໍລະນີທັງໝົດ: ບໍ່ແບ່ງຕາມເຂດ",
@@ -13866,6 +13870,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} ວັດສະດຸບໍ່ມີຄວາມໜາແໜ້ນ, ຖືກຍົກເວັ້ນຈາກງານຕົກແຕ່ງຂອງພື້ນ ແລະ ຝາກັ້ນ: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} ຫ້ອງປະເພດ ${m[2]} ບໍ່ຢູ່ໃນກໍລະນີໃດ: analysis.addMissingCases ສ້າງ Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `“${m[1]}” ບໍ່ມີຫຍັງ: ຖືກຍົກເວັ້ນຈາກການປະສົມ.`],
+  [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `ຕຳແໜ່ງຂອງໂຫຼດຈຸດເຄື່ອນທີ່ເປັນທາງເລືອກ: ແຕ່ລະການປະສົມເອົາອັນໜຶ່ງ (${m[1]} ການປະສົມ).`],
   [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `“${m[1]}” ຖືກໂຫຼດເປັນເຂດ (${m[2]}) ບ່ອນທີ່ມັນນຳໃນການປະສົມ ULS (${m[3] === 'every arrangement' ? 'ທຸກການຈັດວາງ' : 'EN 1992-1-1 5.1.3: ທຸກເຂດ, ເຂດສະລັບ, ສອງເຂດຕິດກັນ'}): ${m[4]} ${m[4] === '1' ? 'ການປະສົມ' : 'ການປະສົມ'}. ບ່ອນອື່ນທຸກເຂດຂອງມັນຖືກໂຫຼດ (ປະກອບ, 6.10a, SLS).`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `“${m[1]}” ມີເຂດ (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ການປະສົມຂອງ ASCE 7' : 'ການປະສົມທີ່ລະບຽບລະບຸໄວ້'} ໂຫຼດທັງໝົດ; ການໂຫຼດເປັນເຂດເຮັດສະເພາະການປະສົມຂອງ EN 1990 ເທົ່ານັ້ນ.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `“${m[1]}” ເປັນແຮງກະທຳສຸກເສີນ: ການປະສົມສຸກເສີນຍັງບໍ່ໄດ້ເຮັດ.`],

@@ -13289,6 +13289,10 @@ export const ZH: Record<string, string> = {
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "着色", "Shaded with edges": "带边着色", "Wireframe": "线框", "The 3D view is back to shaded.": "3D 视图已恢复为着色。", "The 3D view is back to wireframe.": "3D 视图已恢复为线框。", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "显示：视觉样式、X 光、雾、显示质量、天空和景观、太阳",
   "Whole case": "整个工况",
+  "Moving, also at": "移动荷载，另在",
+  "A moving load: the other positions it is tried at, as offsets in metres from the point you click (dx, dy each, separated by ;). Empty: a fixed load": "移动荷载：其他试算位置，以相对点击点的偏移（米）表示（每个为 dx, dy，用 ; 分隔）。留空：固定荷载",
+  "Type the moving load's other positions as dx, dy pairs separated by ;, or leave them empty.": "请以用 ; 分隔的 dx, dy 对输入移动荷载的其他位置，或留空。",
+  "Moving load positions": "移动荷载位置",
   "All arrangements": "全部布置",
   "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "当该工况为承载能力极限状态组合的主导作用时：EN 1992-1-1 5.1.3 的布置（全部、隔区和相邻分区）或全部布置",
   "The zone of the case's group the load lies in; whole case: not pattern-loaded": "荷载所在工况组中的分区；整个工况：不按分区加载",
@@ -13804,6 +13808,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} 种材料没有密度，未计入楼板饰面和隔墙：${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} 个类别为 ${m[2]} 的房间不在任何工况中：analysis.addMissingCases 会创建 Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `“${m[1]}”没有任何内容：未计入组合.`],
+  [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `移动集中荷载的各位置互为备选：每个组合取其中一个（${m[1]} 个组合）。`],
   [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `“${m[1]}”在作为承载能力极限状态组合的主导作用时按分区 ${m[2]} 布置（${m[3] === 'every arrangement' ? '全部布置' : 'EN 1992-1-1 5.1.3：全部分区、隔区、每两个相邻分区'}）：${m[4]} ${m[4] === '1' ? '个组合' : '个组合'}。其他情况下其所有分区均加载（伴随作用、6.10a、正常使用）。`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `“${m[1]}”有分区（${m[2]}）：${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 的组合' : '规则所列的组合'}对其全部加载；分区布置仅用于 EN 1990 自身的组合。`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `“${m[1]}”是偶然作用：尚未生成偶然组合.`],

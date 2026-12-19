@@ -19441,6 +19441,10 @@ export const LT: Record<string, string> = {
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Šešėliuotas", "Shaded with edges": "Šešėliuotas su briaunomis", "Wireframe": "Karkasas", "The 3D view is back to shaded.": "3D vaizdas grįžo į šešėliuotą.", "The 3D view is back to wireframe.": "3D vaizdas grįžo į karkasą.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Rodymas: vaizdo stilius, rentgenas, rūkas, rodymo kokybė, dangus ir kraštovaizdis, saulė",
   "Whole case": "Visas atvejis",
+  "Moving, also at": "Judanti, dar ties",
+  "A moving load: the other positions it is tried at, as offsets in metres from the point you click (dx, dy each, separated by ;). Empty: a fixed load": "Judanti apkrova: kitos padėtys, kuriose ji tikrinama, kaip poslinkiai metrais nuo spustelėto taško (kiekviena dx, dy, atskirtos ;). Tuščia: nekintama apkrova",
+  "Type the moving load's other positions as dx, dy pairs separated by ;, or leave them empty.": "Įrašyk kitas judančios apkrovos padėtis kaip dx, dy poras, atskirtas ;, arba palik tuščia.",
+  "Moving load positions": "Judančios apkrovos padėtys",
   "All arrangements": "Visi išdėstymai",
   "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Kur atvejis yra pagrindinis ribinio būvio derinyje: EN 1992-1-1 5.1.3 išdėstymai (visos, kas antra ir gretimos zonos) arba visi išdėstymai",
   "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Atvejo grupės zona, kurioje yra apkrova; visas atvejis: be zoninės apkrovos",
@@ -19929,6 +19933,7 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `Medžiagų be tankio: ${m[1]}; neįtrauktos į perdangų apdailą ir pertvaras: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `Kategorijos ${m[2]} patalpų, nesančių jokiame atvejyje: ${m[1]}; analysis.addMissingCases sukuria Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}“ nieko neturi: neįtraukiamas į derinius.`],
+  [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Judančios sutelktosios apkrovos padėtys yra alternatyvos: kiekvienas derinys ima vieną iš jų (${m[1]} deriniai).`],
   [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}“ apkraunamas zonomis (${m[2]}), kur jis yra pagrindinis ribinio būvio derinio poveikis (${m[3] === 'every arrangement' ? 'visi išdėstymai' : 'EN 1992-1-1 5.1.3: visos zonos, kas antra zona, po dvi gretimas zonas'}): ${m[4]} ${m[4] === '1' ? 'derinys' : 'deriniai'}. Kitur apkraunamos visos jo zonos (lydintis, 6.10a, tinkamumo būvis).`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}“ turi zonas (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7 deriniai' : 'taisyklių išvardyti deriniai'} apkrauna jas visas; apkrovimas zonomis daromas tik EN 1990 deriniams.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}“ yra avarinis poveikis: avarinis derinys kol kas nesudaromas.`],

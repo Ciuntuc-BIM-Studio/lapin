@@ -3,16 +3,17 @@
 import { create } from 'zustand';
 import { useSession } from '../../engine/session';
 import { t } from '../../i18n';
+import { parseOffsets, type Pt } from './loads';
 
 const KEY = 'lapin.analysis.load';
 type Kind = 'area' | 'line' | 'point';
-interface Prefs { values: Record<Kind, string>; caseId: string | null; zone: string | null }
-const DEFAULT: Prefs = { values: { area: '2', line: '5', point: '10' }, caseId: null, zone: null };
+interface Prefs { values: Record<Kind, string>; caseId: string | null; zone: string | null; also: string }
+const DEFAULT: Prefs = { values: { area: '2', line: '5', point: '10' }, caseId: null, zone: null, also: '' };
 
 function read(): Prefs {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Prefs> | null;
-    if (v && typeof v === 'object') return { values: { ...DEFAULT.values, ...(v.values ?? {}) }, caseId: typeof v.caseId === 'string' ? v.caseId : null, zone: typeof v.zone === 'string' ? v.zone : null };
+    if (v && typeof v === 'object') return { values: { ...DEFAULT.values, ...(v.values ?? {}) }, caseId: typeof v.caseId === 'string' ? v.caseId : null, zone: typeof v.zone === 'string' ? v.zone : null, also: typeof v.also === 'string' ? v.also : '' };
   } catch { /* the default */ }
   return DEFAULT;
 }
@@ -55,16 +56,28 @@ export function LoadOption({ kind }: { kind: Kind }) {
           {zones.map((z) => <option key={z} value={z}>{z}</option>)}
         </select>
       )}
+      {kind === 'point' && zones.length === 0 && (
+        <>
+          <span className="muted small">Moving, also at</span>
+          <input aria-label="Moving load positions" data-testid="load-moving" style={{ width: 110 }} placeholder="dx, dy; dx, dy"
+            className={parseOffsets(prefs.also) == null ? 'invalid' : undefined}
+            title="A moving load: the other positions it is tried at, as offsets in metres from the point you click (dx, dy each, separated by ;). Empty: a fixed load"
+            value={prefs.also} onChange={(e) => set({ ...prefs, also: e.target.value })} />
+        </>
+      )}
     </span>
   );
 }
 
 /** The value typed, the case and the zone chosen, or null (with a message) when the value does not read. */
-export function currentLoad(kind: Kind): { value: number | null; caseId: string | null; zone: string | null } {
-  const { values, caseId, zone } = useLoadPrefs.getState();
+export function currentLoad(kind: Kind): { value: number | null; caseId: string | null; zone: string | null; also: Pt[] | null } {
+  const { values, caseId, zone, also } = useLoadPrefs.getState();
   const n = Number(values[kind].trim().replace(',', '.'));
   const cases = [...useSession.getState().nodes.values()];
   const caseNode = caseId ? cases.find((c) => c.id === caseId) : undefined;
   const zones = (Array.isArray(caseNode?.props.zoneGroup) ? caseNode.props.zoneGroup.filter((z): z is string => typeof z === 'string') : []);
-  return { value: Number.isFinite(n) && n > 0 ? n : null, caseId: caseNode ? caseId : null, zone: zone && zones.includes(zone) ? zone : null };
+  const z = zone && zones.includes(zone) ? zone : null;
+  // A moving load's other positions, for a point load in a case without zones; null when they do not read.
+  const offsets = kind === 'point' && zones.length === 0 ? parseOffsets(also ?? '') : [];
+  return { value: Number.isFinite(n) && n > 0 ? n : null, caseId: caseNode ? caseId : null, zone: z, also: offsets };
 }

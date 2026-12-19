@@ -13291,6 +13291,10 @@ export const DA: Record<string, string> = {
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Skygget", "Shaded with edges": "Skygget med kanter", "Wireframe": "Trådmodel", "The 3D view is back to shaded.": "3D-visningen er tilbage til skygget.", "The 3D view is back to wireframe.": "3D-visningen er tilbage til trådmodel.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visning: visuel stil, røntgen, tåge, visningskvalitet, himmel og landskab, solen",
   "Whole case": "Hele tilfældet",
+  "Moving, also at": "Flytbar, også ved",
+  "A moving load: the other positions it is tried at, as offsets in metres from the point you click (dx, dy each, separated by ;). Empty: a fixed load": "En flytbar last: de andre positioner den prøves i, som forskydninger i meter fra punktet du klikker (dx, dy hver, adskilt af ;). Tom: en fast last",
+  "Type the moving load's other positions as dx, dy pairs separated by ;, or leave them empty.": "Skriv den flytbare lasts andre positioner som dx, dy-par adskilt af ;, eller lad dem være tomme.",
+  "Moving load positions": "Den flytbare lasts positioner",
   "All arrangements": "Alle opstillinger",
   "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Hvor lasttilfældet er dominerende i en brudkombination: EN 1992-1-1 5.1.3's opstillinger (alle, hver anden og nabozoner) eller alle opstillinger",
   "The zone of the case's group the load lies in; whole case: not pattern-loaded": "Zonen i tilfældets gruppe, hvor lasten ligger; hele tilfældet: ingen zonelast",
@@ -13809,6 +13813,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} materialer uden densitet, udeladt af dækkenes overflader og skillevæggene: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} rum i kategori ${m[2]} er ikke i noget tilfælde: analysis.addMissingCases laver Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `»${m[1]}« rummer intet: udeladt af kombinationerne.`],
+  [/^A moving point load's positions are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `En flytbar punktlasts positioner er alternativer: hver kombination tager én af dem (${m[1]} kombinationer).`],
   [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `»${m[1]}« belastes zonevis over zonerne ${m[2]}, hvor den er dominerende i en brudkombination (${m[3] === 'every arrangement' ? 'alle opstillinger' : 'EN 1992-1-1 5.1.3: alle zoner, hver anden zone, to nabozoner ad gangen'}): ${m[4]} ${m[4] === '1' ? 'kombination' : 'kombinationer'}. Ellers er alle dens zoner belastet (ledsagende, 6.10a, anvendelse).`],
   [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `»${m[1]}« har zoner (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'ASCE 7\'s kombinationer' : 'reglernes listede kombinationer'} belaster dem alle; zonevis belastning laves kun for EN 1990's egne kombinationer.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `»${m[1]}« er en ulykkespåvirkning: ulykkeskombinationen laves endnu ikke.`],

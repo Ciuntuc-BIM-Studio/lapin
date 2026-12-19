@@ -10122,6 +10122,11 @@ export const scenes = [
       t.expect(qa && qa.userLoads === 1, `one area load in Q-A (${qa?.userLoads})`);
       await t.keys('Escape', 'Escape');
       await t.shot('loads-plan', { of: '[data-testid=plan]', pad: 0 });
+      // A point load can be moving: its other positions typed as offsets in the bar (a case without zones).
+      await t.tool('analysis.pointLoad');
+      await t.page.locator('[data-testid=load-case]').selectOption('');
+      await t.until(async () => (await t.page.locator('[data-testid=load-moving]').count()) === 1, 'the Point load tool offers a moving load\'s positions');
+      await t.keys('Escape', 'Escape');
       // A room's imposed-load category: from its function unless set; the bedroom's chosen.
       await select(t, rooms[1].id);
       await t.wait(500);

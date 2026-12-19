@@ -67,6 +67,13 @@ public sealed class LoadsReport
     public bool WholeCase(LoadCase c) =>
         UserLoads.Any(l => l.CaseId == c.Id && l.Zone == null) || Derived.Any(d => d.CaseId == c.Id);
 
+    /// <summary>The moving point loads of a case, each with its listed positions.</summary>
+    public IReadOnlyList<UserLoad> MovingPointLoads(LoadCase c) =>
+        UserLoads.Where(l => l.CaseId == c.Id && l.Kind == Lapin.Analysis.UserLoads.Point && l.Moving && l.Positions.Count > 0).ToList();
+
+    /// <summary>The listed positions of a case's moving point load (one per case at most); empty when it has none, or when the case is not variable.</summary>
+    public IReadOnlyList<Vec2> MovingPositions(LoadCase c) => c.Variable && MovingPointLoads(c) is [var l, ..] ? l.Positions : [];
+
     static string N(double v) => Math.Round(v, 3).ToString("0.###", CultureInfo.InvariantCulture);
 
     public static LoadsReport Compute(IQueryContext q, AnalyticalOptions? options = null)
