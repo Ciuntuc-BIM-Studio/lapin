@@ -9,6 +9,19 @@
 
 ---
 
+## În lucru acum: nu le lua
+
+> [!WARNING]
+> Lista e folosită de mai mulți agenți în paralel (Claude Code, Antigravity). Înainte să iei un punct, citește tabelul de mai jos pe `origin/main`; când iei unul, adaugă-l aici într-un commit separat împins pe main, înainte de a începe lucrul, iar când e gata, scoate-l de aici și mută-l în secțiunea A sau la punctul lui.
+
+| Punct | Cine lucrează | De când | Ramură / PR |
+|---|---|---|---|
+| Unified Modelling **U7**: Save selection as part / Explode part (`studio.partFromSelection`, `studio.explodePart`) `[Forum #548]` | Claude Code (sesiunea lui Ionuț) | 19.12.2026 | `feat/unified-modelling-u7` |
+| Stâlpi și grinzi înclinate **S2**: plasare în vederi, snap pe acoperiș și stâlpi, `structure.beamToPlanes`, grip-uri, tăieturi de capăt `[Forum #544]` | Claude Code (sesiunea lui Ionuț) | 19.12.2026 | `feat/slanted-members-s2` |
+| Suport 3D Mouse **S1** (WebHID) și hook-urile de navigare din SDK 1.6 `[Forum #520]` | Claude Code: îmbinarea PR-ului lui MariusFal | 19.12.2026 | PR #269 |
+
+---
+
 ## A. Implementate până la capăt (scoase din listă)
 
 | Idee | Unde e construită |
@@ -55,7 +68,7 @@
 - **Gizmo mai bun de rotație a vederii** (pe lângă View Cube). Negăsit: cubul tras și săgețile sunt „propuse” în DP 3873. `[App #278]` `[Forum #469]`
 - **Group Manager extins** — construit: afișare per vedere, tab Groups, linked DXF în aceeași listă (DP 3725). **Rămân** grupurile imbricate (ierarhie) și underlays. `[App #269]`
 - **Layer Visibility Tool interactiv** — construit `LAYERVIS` cu hover și Invisible/Locked/Visible (DP 3717); butoane de layer în bara de stare (DP 2530). **Rămân** starea `Greyed` și straturile Xref/blocuri. `[App #326, #343, #350]`
-- **Suport 3D Mouse (SpaceMouse)** — doar S0 (notă în ghid, DP 870). S1 WebHID și hook-urile de navigare din SDK 1.6 vin prin **PR #269 (MariusFal)**: **luat în sesiunea din 19.12.2026**, reparat (decizii renumerotate 3959–3961, adus la zi cu main) și îmbinat după CI. Merge doar unde există WebHID (Chromium: ediția web, probabil Windows); nu în aplicația desktop pe macOS și Linux. `[Forum #520, #261]` `[Amânate #14]`
+- **Suport 3D Mouse (SpaceMouse)** — doar S0 (notă în ghid, DP 870). S1 WebHID și hook-urile de navigare din SDK 1.6 vin prin **PR #269 (MariusFal)**: **în lucru** (vezi „În lucru acum”): reparat (decizii renumerotate 3959–3961, adus la zi cu main), se îmbină după CI. Merge doar unde există WebHID (Chromium: ediția web, probabil Windows); nu în aplicația desktop pe macOS și Linux. `[Forum #520, #261]` `[Amânate #14]`
 
 ---
 
