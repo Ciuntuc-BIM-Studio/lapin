@@ -164,12 +164,15 @@ public static partial class LayoutBuild
             _floorType = slabType;
             var storeys = Storeys();
             _storeys = storeys;
+            // Shaped storeys (polygon blocks) are built as storeys given as they are (rules.raw), by Raw below.
+            ShapedStoreys(storeys);
             var rooms = new JsonObject();
             var areas = new JsonArray();
             StoreyPlan? below = null;
             for (var si = 0; si < plan.Storeys.Count; si++)
             {
                 var s = plan.Storeys[si];
+                if (s.Shape != null) { below = s; continue; }
                 var storey = ctx.Model.Get(storeys[s.Name])!;
                 var height = storey.Num("height", 3);
                 var built = new List<(Run Run, string Id)>();
@@ -387,10 +390,13 @@ public static partial class LayoutBuild
         /// A railing on a railing run (round a double height, between two spaces): in the rules' look (<c>rules.railing</c>: its style,
         /// height and sizes, decision 3812), else as the tool makes one.
         /// </summary>
-        JsonObject? Railing(string storeyId, Vec2 p1, Vec2 p2)
+        JsonObject? Railing(string storeyId, Vec2 p1, Vec2 p2) => Railing(storeyId, [p1, p2]);
+
+        /// <summary>A railing along a polyline (an arc's chords, by the one rule).</summary>
+        JsonObject? Railing(string storeyId, IReadOnlyList<Vec2> pts)
         {
             var look = rules["railing"] as JsonObject;
-            var args = new JsonObject { ["storeyId"] = storeyId, ["points"] = new JsonArray(new JsonArray(p1.X, p1.Y), new JsonArray(p2.X, p2.Y)) };
+            var args = new JsonObject { ["storeyId"] = storeyId, ["points"] = new JsonArray([.. pts.Select(p => (JsonNode)new JsonArray(p.X, p.Y))]) };
             if ((string?)look?["style"] is { } style) args["style"] = style;
             if (Json.Number(look?["height"]) is { } h) args["height"] = h;
             var made = Cmd("architecture.addRailing", args);
@@ -411,6 +417,9 @@ public static partial class LayoutBuild
         double NetOf(Entity room, Rooms.Outline o) => Rooms.MeasuresOf(room, o, ctx.Model).NetArea;
         static JsonArray Points(IEnumerable<Vec2> pts) => new([.. pts.Select(p => (JsonNode)new JsonArray(Math.Round(p.X, 6), Math.Round(p.Y, 6)))]);
         static JsonObject Divider(string storeyId, Vec2 a, Vec2 b) => new() { ["storeyId"] = storeyId, ["kind"] = "line", ["points"] = new JsonArray(new JsonArray(a.X, a.Y), new JsonArray(b.X, b.Y)) };
+        /// <summary>A room separation line along a polyline (an arc's chords).</summary>
+        static JsonObject Divider(string storeyId, IReadOnlyList<Vec2> pts) => pts.Count == 2 ? Divider(storeyId, pts[0], pts[1])
+            : new() { ["storeyId"] = storeyId, ["kind"] = "polyline", ["points"] = new JsonArray([.. pts.Select(p => (JsonNode)new JsonArray(p.X, p.Y))]) };
 
         /// <summary>A room placed by a point in its walls; drawn on its outline (inside the walls' faces) when its walls do not close round it.</summary>
         string Room(string storeyId, SpacePlan sp, string key, List<(Run Run, string Id)> built, string storeyName)

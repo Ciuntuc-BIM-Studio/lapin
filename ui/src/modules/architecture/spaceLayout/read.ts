@@ -10,8 +10,11 @@ export interface LayoutDiagnostic { line: number; col: number; message: string }
 export interface LayoutSpace {
   id: string; kind: 'room' | 'stair' | 'outdoor'; function: string; name: string; target?: number | null; area: number;
   rects: [number, number, number, number][]; outline: XY[][]; seed: XY; connected: boolean;
+  /** A shaped storey's space (poly blocks): its rings, corners with the rise of each side after (0: straight). */
+  rings?: { points: XY[]; rises: number[]; hole: boolean }[];
 }
-export interface LayoutSegment { a: XY; b: XY; low: string; high: string; role: string; override: boolean }
+/** A boundary between two spaces; an arc's rise (its sagitta, positive bulging left of a → b) on a shaped storey. */
+export interface LayoutSegment { a: XY; b: XY; low: string; high: string; role: string; override: boolean; rise?: number }
 export interface LayoutStorey {
   name: string;
   bounds?: [number, number, number, number] | null;
@@ -19,7 +22,9 @@ export interface LayoutStorey {
   outdoorArea: number;
   spaces: LayoutSpace[];
   segments: LayoutSegment[];
-  runs: { a: XY; b: XY; role: string; key: string; length: number }[];
+  runs: { a: XY; b: XY; role: string; key: string; length: number; rise?: number }[];
+  /** Polygon blocks on it (poly): its spaces are drawn from their outlines, not cells; the grid's gestures leave it. */
+  shaped?: boolean;
   silhouette: { loops: { points: XY[]; hole: boolean; area: number }[]; area: number; tees: XY[] };
   below?: { storey: string; terraces: { points: XY[]; area: number; outdoor: string[] }[]; cantilevers: { points: XY[]; area: number }[] };
 }
@@ -126,4 +131,26 @@ export function layoutPicture(read: LayoutRead, storey: number): LayoutPicture |
       ...read.axes.y.map((a) => ({ name: a.name, x1: x0 - pad * 0.6, y1: -a.at, x2: x1 + pad * 0.6, y2: -a.at, at: 'y' as const })),
     ],
   };
+}
+
+/** Points along a side from a to b (m), an arc when rise (its sagitta, positive bulging left) is not 0: a and b included. */
+export function sidePoints(a: { x: number; y: number }, b: { x: number; y: number }, rise = 0, n = 24): { x: number; y: number }[] {
+  if (!rise) return [a, b];
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const c = Math.hypot(dx, dy);
+  if (c < 1e-9) return [a, b];
+  const s = Math.abs(rise);
+  const r = (c * c / 4 + s * s) / (2 * s);
+  const [lx, ly] = [-dy / c, dx / c];
+  const apex = { x: (a.x + b.x) / 2 + lx * rise, y: (a.y + b.y) / 2 + ly * rise };
+  const centre = { x: apex.x - lx * Math.sign(rise) * r, y: apex.y - ly * Math.sign(rise) * r };
+  const sweep = 4 * Math.atan(s / (c / 2));
+  const a0 = Math.atan2(a.y - centre.y, a.x - centre.x);
+  const step = -Math.sign(rise) * sweep;
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const t = a0 + (step * i) / n;
+    out.push(i === 0 ? a : i === n ? b : { x: centre.x + r * Math.cos(t), y: centre.y + r * Math.sin(t) });
+  }
+  return out;
 }

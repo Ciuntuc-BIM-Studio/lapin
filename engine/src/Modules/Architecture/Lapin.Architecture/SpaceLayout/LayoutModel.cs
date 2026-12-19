@@ -113,6 +113,19 @@ public abstract record StoreyOp(int Line);
 public sealed record BlockOp(string Space, Range2 Range, int Line) : StoreyOp(Line);
 /// <summary><c>P - C..D, 2..3</c>: the rectangle's cells left empty.</summary>
 public sealed record ClearOp(Range2 Range, int Line) : StoreyOp(Line);
+
+/// <summary>
+/// A point of a polygon block: a corner at <paramref name="X"/>, <paramref name="Y"/>, or (<paramref name="Arc"/>) a point an arc
+/// passes through on its way from the corner before it to the corner after it (the first corner after the last).
+/// </summary>
+public sealed record ShapePoint(Pos X, Pos Y, bool Arc);
+
+/// <summary>
+/// <c>P + tower: poly C,2  D,2  arc D+1.5,3.5  D,5  C,5</c>: a polygon given to a space (taken from whoever had it), its sides
+/// straight or arcs; with no space (<c>P - poly …</c>) left empty: a cut corner, a leaning side, a round tower, a curved wall. A
+/// storey with one is worked out as polygons (<see cref="StoreyPlan.Shape"/>), its areas exact, its walls on the polygons' sides.
+/// </summary>
+public sealed record ShapeOp(string? Space, IReadOnlyList<ShapePoint> Points, int Line) : StoreyOp(Line);
 /// <summary><c>P edge living|kitchen: open</c>: every piece between two spaces (or a space and <c>outside</c>) given a role.</summary>
 public sealed record EdgeBetweenOp(string A, string B, string Role, int Line) : StoreyOp(Line);
 /// <summary><c>P edge x=A 1..2: glazed</c>: the pieces on a line, between two positions along it, given a role.</summary>

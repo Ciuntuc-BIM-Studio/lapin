@@ -168,7 +168,8 @@ public static class LayoutText
             if ((m = BlockLine.Match(line)).Success)
             {
                 var si = StoreyIndex(Unquote(m.Groups[1].Value), no);
-                if (ParseRange(m.Groups[3].Value, no, diags) is { } r) storeys[si].Ops.Add(new BlockOp(m.Groups[2].Value, r, no));
+                if (IsShape(m.Groups[3].Value)) { if (ParseShape(m.Groups[3].Value, no, diags) is { } pts) storeys[si].Ops.Add(new ShapeOp(m.Groups[2].Value, pts, no)); }
+                else if (ParseRange(m.Groups[3].Value, no, diags) is { } r) storeys[si].Ops.Add(new BlockOp(m.Groups[2].Value, r, no));
                 continue;
             }
             if ((m = ProgrammeLine.Match(line)).Success)
@@ -198,7 +199,8 @@ public static class LayoutText
             if ((m = ClearLine.Match(line)).Success)
             {
                 var si = StoreyIndex(Unquote(m.Groups[1].Value), no);
-                if (ParseRange(m.Groups[2].Value, no, diags) is { } r) storeys[si].Ops.Add(new ClearOp(r, no));
+                if (IsShape(m.Groups[2].Value)) { if (ParseShape(m.Groups[2].Value, no, diags) is { } pts) storeys[si].Ops.Add(new ShapeOp(null, pts, no)); }
+                else if (ParseRange(m.Groups[2].Value, no, diags) is { } r) storeys[si].Ops.Add(new ClearOp(r, no));
                 continue;
             }
             Err(no, 1, $"Not understood: „{Short(line)}”. A line is an axis line (x: …, y: …), module: …, a programme entry (id = room …), a requirement (need a ~ b), the brief (brief P: living, kitchen, stair), or a storey's tree, block (P + id: …), clearing (P - …) or edge (P edge a|b: role).");
@@ -218,7 +220,7 @@ public static class LayoutText
         if (shell != null && frame != null) Err(frame.Line, 1, $"With shell: {shell}, the layout lies where the shell does: no frame: line.");
         if (shell != null)
         {
-            foreach (var s in storeys.Where(s => s.Tree != null || s.Ops.Any(o => o is BlockOp or ClearOp)))
+            foreach (var s in storeys.Where(s => s.Tree != null || s.Ops.Any(o => o is BlockOp or ClearOp or ShapeOp)))
                 Err(s.Line, 1, $"With shell: {shell}, the shell's knives cut the storeys: give its cells to spaces with assign {s.Name} space: cells, not a tree or blocks.");
             foreach (var a in assigns) if (known.Add(a.Space)) programme.Add(Guess(a.Space, a.Line));
         }
@@ -524,6 +526,7 @@ public static class LayoutText
         foreach (var op in ops)
         {
             if (op is BlockOp b) yield return (b.Space, b.Line);
+            if (op is ShapeOp { Space: { } shapeSpace } so) yield return (shapeSpace, so.Line);
             if (op is EdgeBetweenOp e)
             {
                 if (e.A != Outside) yield return (e.A, e.Line);
@@ -560,6 +563,43 @@ public static class LayoutText
         Fail(diags, line, 1, $"An edge is a|b (two spaces, or a space and outside) or a line x=A 1..2, not „{what}”.");
         return null;
     }
+
+    static bool IsShape(string text) => Regex.IsMatch(text, @"^\s*poly\b", RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// A polygon block's points after <c>poly</c>: corners <c>x,y</c> apart by spaces, each coordinate a position (<c>B+1.5,2</c>);
+    /// <c>arc x,y</c> a point the side from the corner before to the corner after passes through, bent into an arc.
+    /// </summary>
+    static List<ShapePoint>? ParseShape(string text, int line, List<LayoutDiagnostic> diags)
+    {
+        var body = Regex.Replace(text.Trim(), @"^poly\b", "", RegexOptions.IgnoreCase).Trim();
+        var tokens = Regex.Split(body, @"\s+").Where(t => t.Length > 0).ToList();
+        var pts = new List<ShapePoint>();
+        var arc = false;
+        foreach (var tk in tokens)
+        {
+            if (tk.Equals("arc", StringComparison.OrdinalIgnoreCase))
+            {
+                if (arc) { Fail(diags, line, 1, "Two arc words in a row: arc is followed by the point the arc passes through."); return null; }
+                arc = true;
+                continue;
+            }
+            var xy = tk.Split(',');
+            if (xy.Length != 2 || xy[0].Length == 0 || xy[1].Length == 0) { Fail(diags, line, 1, $"A polygon's point is x,y with no space (B+1.5,2), not „{tk}”."); return null; }
+            var (x, y) = (ParsePos(xy[0], line, diags), ParsePos(xy[1], line, diags));
+            if (x == null || y == null) return null;
+            if (arc && pts.Count > 0 && pts[^1].Arc) { Fail(diags, line, 1, "An arc runs between two corners: two arc points cannot follow each other."); return null; }
+            pts.Add(new ShapePoint(x, y, arc));
+            arc = false;
+        }
+        if (arc) { Fail(diags, line, 1, "arc at the end needs the point the arc passes through."); return null; }
+        if (pts.Count > 1 && pts[0].Arc && pts[^1].Arc) { Fail(diags, line, 1, "An arc runs between two corners: two arc points cannot follow each other."); return null; }
+        if (pts.Count(p => !p.Arc) < (pts.Any(p => p.Arc) ? 2 : 3)) { Fail(diags, line, 1, "A polygon has three corners or more (two, with an arc between them)."); return null; }
+        return pts;
+    }
+
+    /// <summary>A polygon block's points as the text writes them, after <c>poly</c>.</summary>
+    public static string ShapeText(IEnumerable<ShapePoint> pts) => string.Join("  ", pts.Select(p => (p.Arc ? "arc " : "") + $"{p.X},{p.Y}"));
 
     static Range2? ParseRange(string text, int line, List<LayoutDiagnostic> diags)
     {
@@ -731,6 +771,8 @@ public static class LayoutText
             {
                 BlockOp b => $"{name} + {b.Space}: {Range(b.Range)}",
                 ClearOp c => $"{name} - {Range(c.Range)}",
+                ShapeOp { Space: { } sp } sh => $"{name} + {sp}: poly {ShapeText(sh.Points)}",
+                ShapeOp sh => $"{name} - poly {ShapeText(sh.Points)}",
                 EdgeBetweenOp e => $"{name} edge {e.A}|{e.B}: {e.Role}",
                 EdgeLineOp e => $"{name} edge {e.Dir}={e.At} {e.From}..{e.To}: {e.Role}",
                 _ => "",
@@ -782,6 +824,8 @@ public static class LayoutText
         foreach (var s in plan.Storeys)
         {
             if (sb.Length > 0) sb.Append('\n');
+            // A shaped storey (poly blocks) is written as given: its polygons are not cells.
+            if (s.Shape != null) { WriteStorey(sb, s.Source, s.Source.Tree, s.Source.Ops); continue; }
             var blocks = new List<StoreyOp>();
             foreach (var sp in s.Spaces)
                 foreach (var (x1, y1, x2, y2) in sp.Rects)

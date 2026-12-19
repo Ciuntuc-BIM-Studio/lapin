@@ -67,12 +67,15 @@ public sealed class StoreyPlan
     public required IReadOnlyList<Run> Runs { get; init; }
     public required Silhouette Silhouette { get; init; }
     public StoreyComparison? Comparison { get; set; }
+    /// <summary>The storey worked out as polygons (it has a polygon block, <see cref="ShapeOp"/>); null on the grid.</summary>
+    public StoreyShape? Shape { get; init; }
     public double RoomArea => Spaces.Where(s => SpaceKinds.Inside(s.Space.Kind)).Sum(s => s.Area);
     public double OutdoorArea => Spaces.Where(s => !SpaceKinds.Inside(s.Space.Kind)).Sum(s => s.Area);
 
     /// <summary>The owner of the cell holding a point (mm), -1 outside the grid.</summary>
     public int OwnerAt(double x, double y)
     {
+        if (Shape != null) return Shape.OwnerAt(new Lapin.Geometry.Vec2(x / 1000.0, y / 1000.0));
         var i = Find(Xs, x);
         var j = Find(Ys, y);
         return i < 0 || j < 0 ? -1 : Owner[i, j];
@@ -94,7 +97,7 @@ public sealed class StoreyPlan
 /// the silhouette → shell, on an axis → structural, else → partition; overridden by the edge statements), joined into runs,
 /// the silhouette, and each storey compared with the one below. Pure: no model.
 /// </summary>
-public sealed class LayoutPlan
+public sealed partial class LayoutPlan
 {
     public Layout Layout { get; }
     public IReadOnlyDictionary<string, double> Inputs { get; }
@@ -254,15 +257,21 @@ public sealed class LayoutPlan
         if (s.Tree != null) Cut(s.Tree, region!.Value, paint, index);
         var whole = region ?? (0, 0, 0, 0);
         var lines = new List<(char Dir, long At, long From, long To, string Role, int Line)>();
+        // Every paint in order, as rings (a storey with a polygon block is worked out from these, LayoutPlan.Shape).
+        var shaped = s.Ops.Any(o => o is ShapeOp);
+        var seq = shaped ? paint.Select(p => (p.Owner, ShapeRing.Rect(Mm.M(p.X1), Mm.M(p.Y1), Mm.M(p.X2), Mm.M(p.Y2)))).ToList() : [];
         foreach (var op in s.Ops)
         {
             switch (op)
             {
                 case BlockOp b:
-                    if (Rect(b.Range, whole, b.Line) is { } br) paint.Add((index[b.Space], br.X1, br.Y1, br.X2, br.Y2));
+                    if (Rect(b.Range, whole, b.Line) is { } br) { paint.Add((index[b.Space], br.X1, br.Y1, br.X2, br.Y2)); if (shaped) seq.Add((index[b.Space], ShapeRing.Rect(Mm.M(br.X1), Mm.M(br.Y1), Mm.M(br.X2), Mm.M(br.Y2)))); }
                     break;
                 case ClearOp c:
-                    if (Rect(c.Range, whole, c.Line) is { } cr) paint.Add((-1, cr.X1, cr.Y1, cr.X2, cr.Y2));
+                    if (Rect(c.Range, whole, c.Line) is { } cr) { paint.Add((-1, cr.X1, cr.Y1, cr.X2, cr.Y2)); if (shaped) seq.Add((-1, ShapeRing.Rect(Mm.M(cr.X1), Mm.M(cr.Y1), Mm.M(cr.X2), Mm.M(cr.Y2)))); }
+                    break;
+                case ShapeOp sh:
+                    if (ShapeOf(sh, whole) is { } ring) seq.Add((sh.Space == null ? -1 : index[sh.Space], ring));
                     break;
                 case EdgeLineOp e:
                     var perp = e.Dir == 'x' ? 'y' : 'x';
@@ -279,6 +288,7 @@ public sealed class LayoutPlan
             }
         }
         if (_diags.Count(d => d.Error) > errors) return null;
+        if (shaped) return Shaped(s, seq, lines);
         if (paint.Count == 0)
         {
             Warn(s.Line, $"The storey {s.Name} has no spaces.");
@@ -590,6 +600,7 @@ public sealed class LayoutPlan
 
     StoreyComparison Compare(StoreyPlan below, StoreyPlan above)
     {
+        if (below.Shape != null || above.Shape != null) return CompareShaped(below, above);
         var X = below.Xs.Concat(above.Xs).Distinct().OrderBy(x => x).ToArray();
         var Y = below.Ys.Concat(above.Ys).Distinct().OrderBy(y => y).ToArray();
         bool InOf(StoreyPlan s, int i, int j) => IsInside(s.OwnerAt((X[i] + X[i + 1]) / 2.0, (Y[j] + Y[j + 1]) / 2.0));
