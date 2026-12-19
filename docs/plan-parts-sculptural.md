@@ -1,6 +1,6 @@
 # Parts Editor: Sculptural Modelling & CNC-Ready Output
 
-Status: **Proposed mini-spec** (19.12.2026). Target branch: `feat/parts-sculptural`, delivered stage by stage from simplest to most complex, then opened as a PR.
+Status: **Implemented on `feat/parts-sculptural` (S1–S8)** (19.12.2026). Delivered stage by stage from simplest to most complex.
 
 Goal: extend Lapin's **Parts editor** (`Studio → Parts…`) so users can model complex, sculptural, ornamental objects — braids/weaves, carved/fluted details, bas-reliefs, ornaments wrapped onto curved architecture, and forms derived from reference images — while keeping them **parametric, watertight, and CNC-ready**.
 
