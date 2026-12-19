@@ -14,7 +14,7 @@ namespace Lapin.Studio;
 /// </summary>
 public static class PartBodies
 {
-    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp];
+    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartMesh.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp];
     /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
     internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius"];
     /// <summary>
@@ -161,6 +161,8 @@ public static class PartBodies
         var material = (string?)b["material"];
         var own = Parts.Offset(b["offset"], values, name);
         if (PartSubD.Is(b)) return [new(name, material, PartSubD.Build(b, values, name), null)];
+        // A fixed body (decision 3805, stage U7): its triangles as kept, moved by its own offset.
+        if (PartMesh.Is(b)) return [new(name, material, own.Length < 1e-12 ? PartMesh.Build(b, name) : SolidBuilder.Translate(PartMesh.Build(b, name), own), null)];
         if (PartSculptural.IsSculpturalOp(b)) return PartSculptural.BuildBody(def, b, values, name, _booleans);
         double Number(string key, double none = 0) => b[key] == null ? none : Parts.Eval(b[key], values, $"{name}'s {key}");
         var (outlines, plane, off, sketch) = Source(def, b, values, name);

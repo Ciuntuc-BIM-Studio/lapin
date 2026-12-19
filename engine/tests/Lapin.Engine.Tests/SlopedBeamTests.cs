@@ -286,7 +286,7 @@ public sealed class SlopedBeamTests : IDisposable
     }
 
     [Fact]
-    public void A_sloped_steel_profile_beam_runs_along_its_slope_and_its_steel_ends_wait_with_a_problem()
+    public void A_sloped_steel_profile_beam_runs_along_its_slope_and_takes_its_steel_ends_on_it()
     {
         var f = F();
         var ipe = (string)f.Run("structure.createBeamType", new JsonObject { ["section"] = "IPE 300" })!["id"]!;
@@ -301,12 +301,12 @@ public sealed class SlopedBeamTests : IDisposable
         var ax = MemberAxes.Of(f.Model, E(f, id))!;
         Assert.Equal(new Vec3(0, 0, Ref), ax.Start);
         Assert.Equal(new Vec3(6, 0, Ref + 1.5), ax.End);
-        // Steel ends on a sloped beam are not built yet: the body stays the sloped one, a problem says so.
+        // Steel ends on a sloped beam (S2, decision 3783): read on its slope, the body the steel module's, 100 mm longer at the start.
         f.Run("steel.setEnds", new JsonObject { ["ids"] = new JsonArray(id), ["start"] = new JsonObject { ["cut"] = "square", ["extension"] = 0.1 } });
         Assert.NotNull(E(f, id).Attrs[SteelEnd.Key]);
         var g = f.Session.Geometry(id)!;
-        Assert.Contains(g.Diagnostics!, d => d.Contains("steel ends, taper and holes are not built yet"));
-        Assert.Equal(area * trueLength, Volume(f, id), 9);
+        Assert.DoesNotContain(g.Diagnostics ?? [], d => d.Contains("steel ends"));
+        Assert.Equal(area * (trueLength + 0.1), Volume(f, id), 6);
     }
 
     [Fact]

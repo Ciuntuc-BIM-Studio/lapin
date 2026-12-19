@@ -201,6 +201,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         RegisterFollowMe(r);
         RegisterPaths3D(r);
         RegisterEdgePaths(r);
+        // Save as part and Explode part (decision 3805, stage U7).
+        RegisterSavePart(r);
         // 3D to BIM (decision 1193): free solids classed by their shape and made native where they fit.
         RegisterBimify(r);
 
