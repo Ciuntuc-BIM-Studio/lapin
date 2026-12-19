@@ -13353,6 +13353,23 @@ export const DE: Record<string, string> = {
   "Drag free drops: {0}": "Frei ziehen entfernt: {0}",
   "Make driven (D)": "Getrieben machen (D)",
   "Make driving (D)": "Treibend machen (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Unter dem Dach",
+  "Reference line": "Bezugslinie",
+  "Top": "Oben",
+  "Centre": "Mitte",
+  "Bottom": "Unten",
+  "Start cut": "Schnitt am Anfang",
+  "End cut": "Schnitt am Ende",
+  "square": "rechtwinklig",
+  "Beam under a roof": "Träger unter einem Dach",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Die Linie des Trägerquerschnitts, die seine Höhen und Klicks angeben: Oberkante, Mitte oder Unterkante (ein im Schnitt an seiner Unterseite gezeichneter Träger).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Jeder platzierte Träger kommt unter das Dach über ihm: beide Oberkanten an seinen Enden auf die Dachunterseite, abzüglich des Versatzes. Einmalig beim Platzieren: danach folgt er dem Dach nicht.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Trägeranfang: nach oben oder unten ziehen, seine Höhe (der Träger wird geneigt)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Trägerende: nach oben oder unten ziehen, seine Höhe (der Träger wird geneigt)",
+  "Line drawn (section, elevation)": "Gezeichnete Linie (Schnitt, Ansicht)",
+  "Steepest piece made a beam (°)": "Steilstes Stück, das ein Träger wird (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Ein Träger auf jedem geraden Stück oder Bogen; in einem Schnitt oder einer Ansicht geneigt zwischen den beiden Enden des Stücks.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

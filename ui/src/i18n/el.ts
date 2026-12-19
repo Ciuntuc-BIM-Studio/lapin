@@ -19515,6 +19515,25 @@ export const EL: Record<string, string> = {
   "Drag free drops: {0}": "Η ελεύθερη μετακίνηση αφαιρεί: {0}",
   "Make driven (D)": "Κάνε οδηγούμενη (D)",
   "Make driving (D)": "Κάνε οδηγό (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Κάτω από τη στέγη",
+  "Reference line": "Γραμμή αναφοράς",
+  "Top": "Πάνω",
+  "Centre": "Κέντρο",
+  "Bottom": "Κάτω",
+  "Start cut": "Κοπή αρχής",
+  "End cut": "Κοπή τέλους",
+  "square": "κάθετα στον άξονα",
+  "plumb": "κατακόρυφα",
+  "level": "οριζόντια",
+  "Beam under a roof": "Δοκός κάτω από στέγη",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Η γραμμή της διατομής της δοκού που δίνουν τα ύψη και τα κλικ της: η πάνω πλευρά, το κέντρο ή η κάτω πλευρά (μια δοκός σχεδιασμένη από την κάτω επιφάνειά της σε τομή).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Κάθε δοκός που τοποθετείται μπαίνει κάτω από τη στέγη από πάνω της: και οι δύο πάνω πλευρές της στην κάτω επιφάνεια της στέγης στα άκρα της, μείον τη μετατόπιση. Μία φορά, κατά την τοποθέτηση: δεν ακολουθεί τη στέγη μετά.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Αρχή δοκού: σύρετε πάνω ή κάτω, το ύψος της (η δοκός γέρνει)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Τέλος δοκού: σύρετε πάνω ή κάτω, το ύψος της (η δοκός γέρνει)",
+  "Line drawn (section, elevation)": "Σχεδιασμένη γραμμή (τομή, όψη)",
+  "Steepest piece made a beam (°)": "Το πιο απότομο τμήμα που γίνεται δοκός (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Μια δοκός σε κάθε ευθύ τμήμα ή τόξο· σε τομή ή όψη, κεκλιμένη μεταξύ των δύο άκρων του τμήματος.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

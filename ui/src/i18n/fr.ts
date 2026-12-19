@@ -13357,6 +13357,23 @@ export const FR: Record<string, string> = {
   "Drag free drops: {0}": "Glisser librement retire : {0}",
   "Make driven (D)": "Rendre pilotée (D)",
   "Make driving (D)": "Rendre pilotante (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Sous la toiture",
+  "Reference line": "Ligne de référence",
+  "Top": "Haut",
+  "Centre": "Centre",
+  "Bottom": "Bas",
+  "Start cut": "Coupe de départ",
+  "End cut": "Coupe de fin",
+  "square": "d'équerre",
+  "Beam under a roof": "Poutre sous une toiture",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "La ligne de la section de la poutre que donnent ses hauteurs et ses clics : son dessus, son centre ou son dessous (une poutre dessinée par sa sous-face dans une coupe).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Chaque poutre placée va sous la toiture au-dessus d'elle : ses deux dessus sur la sous-face de la toiture à ses extrémités, moins le décalage. Une seule fois, au placement : elle ne suit pas la toiture ensuite.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Début de la poutre : faites glisser vers le haut ou le bas, sa hauteur (la poutre s'incline)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Fin de la poutre : faites glisser vers le haut ou le bas, sa hauteur (la poutre s'incline)",
+  "Line drawn (section, elevation)": "Ligne dessinée (coupe, élévation)",
+  "Steepest piece made a beam (°)": "Tronçon le plus raide converti en poutre (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Une poutre sur chaque tronçon droit ou arc ; dans une coupe ou une élévation, inclinée entre les deux extrémités du tronçon.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

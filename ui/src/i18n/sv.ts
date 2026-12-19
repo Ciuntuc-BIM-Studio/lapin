@@ -19572,6 +19572,16 @@ export const SV: Record<string, string> = {
   "Drag free drops: {0}": "Fri dragning tar bort: {0}",
   "Make driven (D)": "Gör styrd (D)",
   "Make driving (D)": "Gör styrande (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Under taket",
+  "Beam under a roof": "Balk under ett tak",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Den linje i balkens tvärsnitt som dess höjder och klick anger: överkanten, mitten eller underkanten (en balk ritad efter sin undersida i en sektion).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Varje balk som placeras hamnar under taket ovanför den: båda dess överkanter mot takets undersida vid ändarna, minus förskjutningen. En gång, vid placeringen: den följer inte taket efteråt.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Balkens start: dra upp eller ner, dess höjd (balken lutar)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Balkens slut: dra upp eller ner, dess höjd (balken lutar)",
+  "Line drawn (section, elevation)": "Ritad linje (sektion, fasad)",
+  "Steepest piece made a beam (°)": "Brantaste stycket som blir en balk (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "En balk på varje rakt stycke eller båge; i en sektion eller fasad lutande mellan styckets två ändar.",
 };
 
 /** Phrases with a number or a name in them. */

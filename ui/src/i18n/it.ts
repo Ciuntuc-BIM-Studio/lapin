@@ -13356,6 +13356,23 @@ export const IT: Record<string, string> = {
   "Drag free drops: {0}": "Trascina libero toglie: {0}",
   "Make driven (D)": "Rendi guidata (D)",
   "Make driving (D)": "Rendi guidante (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Sotto il tetto",
+  "Reference line": "Linea di riferimento",
+  "Top": "Sopra",
+  "Centre": "Centro",
+  "Bottom": "Sotto",
+  "Start cut": "Taglio iniziale",
+  "End cut": "Taglio finale",
+  "square": "a squadra",
+  "Beam under a roof": "Trave sotto un tetto",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "La linea della sezione della trave data dalle sue quote e dai clic: l'estradosso, il centro o l'intradosso (una trave disegnata dal suo intradosso in una sezione).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Ogni trave posata va sotto il tetto sopra di essa: i suoi due estradossi sull'intradosso del tetto alle estremità, meno lo scostamento. Una sola volta, alla posa: poi non segue il tetto.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Inizio della trave: trascina in su o in giù, la sua quota (la trave si inclina)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Fine della trave: trascina in su o in giù, la sua quota (la trave si inclina)",
+  "Line drawn (section, elevation)": "Linea disegnata (sezione, prospetto)",
+  "Steepest piece made a beam (°)": "Tratto più ripido trasformato in trave (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Una trave su ogni tratto rettilineo o arco; in una sezione o un prospetto, inclinata tra le due estremità del tratto.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

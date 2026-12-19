@@ -19550,6 +19550,16 @@ export const RU: Record<string, string> = {
   "Drag free drops: {0}": "Свободное перетаскивание снимает: {0}",
   "Make driven (D)": "Сделать управляемым (D)",
   "Make driving (D)": "Сделать управляющим (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Под крышей",
+  "Beam under a roof": "Балка под крышей",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Линия сечения балки, которую задают её высоты и щелчки: верх, центр или низ (балка, нарисованная в разрезе по нижней грани).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Каждая размещённая балка ставится под крышу над ней: оба её верха на концах — на нижнюю поверхность крыши, за вычетом смещения. Один раз, при размещении: потом она за крышей не следует.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Начало балки: тяните вверх или вниз, его высота (балка наклоняется)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Конец балки: тяните вверх или вниз, его высота (балка наклоняется)",
+  "Line drawn (section, elevation)": "Нарисованная линия (разрез, фасад)",
+  "Steepest piece made a beam (°)": "Самый крутой участок, становящийся балкой (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Балка на каждом прямом участке или дуге; в разрезе или на фасаде — наклонная между двумя концами участка.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

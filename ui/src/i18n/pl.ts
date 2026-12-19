@@ -13395,6 +13395,23 @@ export const PL: Record<string, string> = {
   "Drag free drops: {0}": "Swobodne przeciąganie usuwa: {0}",
   "Make driven (D)": "Ustaw jako sterowany (D)",
   "Make driving (D)": "Ustaw jako sterujący (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "Pod dachem",
+  "Reference line": "Linia odniesienia",
+  "Top": "Góra",
+  "Centre": "Środek",
+  "Bottom": "Dół",
+  "Start cut": "Cięcie początku",
+  "End cut": "Cięcie końca",
+  "square": "prostopadle do osi",
+  "Beam under a roof": "Belka pod dachem",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "Linia przekroju belki, którą wyznaczają jej wysokości i kliknięcia: góra, środek lub dół (belka rysowana w przekroju po spodzie).",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "Każda wstawiona belka trafia pod dach nad nią: oba jej wierzchy na spodzie dachu na końcach, minus odsunięcie. Jednorazowo, przy wstawianiu: potem nie podąża za dachem.",
+  "Beam start: drag up or down, its height (the beam slopes)": "Początek belki: przeciągnij w górę lub w dół, jego wysokość (belka się pochyla)",
+  "Beam end: drag up or down, its height (the beam slopes)": "Koniec belki: przeciągnij w górę lub w dół, jego wysokość (belka się pochyla)",
+  "Line drawn (section, elevation)": "Narysowana linia (przekrój, elewacja)",
+  "Steepest piece made a beam (°)": "Najbardziej stromy odcinek zamieniany na belkę (°)",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "Belka na każdym prostym odcinku lub łuku; w przekroju lub elewacji pochylona między dwoma końcami odcinka.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

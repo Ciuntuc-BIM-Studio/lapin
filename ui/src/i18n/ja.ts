@@ -19905,6 +19905,16 @@ export const JA: Record<string, string> = {
   "Drag free drops: {0}": "自由ドラッグで外す：{0}",
   "Make driven (D)": "従属にする (D)",
   "Make driving (D)": "駆動にする (D)",
+  // Sloped beams placed in views, end cuts (docs/plan-slanted-members.md S2, decision 3783).
+  "Under the roof": "屋根の下",
+  "Beam under a roof": "屋根の下の梁",
+  "The line of the beam's section its heights and clicks give: its top, its centre or its bottom (a beam drawn by its soffit in a section).": "高さとクリックが示す梁断面の線：上端、中心、下端（断面図で下面をなぞって描く梁）。",
+  "Each beam placed goes under the roof over it: both its tops on the roof's underside at its ends, less the offset. Once, as it is placed: it does not follow the roof afterwards.": "配置した各梁を上にある屋根の下に置きます：両端で両方の上端を屋根の下面に合わせ、オフセット分下げます。配置時に一度だけ：その後は屋根に追従しません。",
+  "Beam start: drag up or down, its height (the beam slopes)": "梁の始端：上下にドラッグして高さを変更（梁が傾斜します）",
+  "Beam end: drag up or down, its height (the beam slopes)": "梁の終端：上下にドラッグして高さを変更（梁が傾斜します）",
+  "Line drawn (section, elevation)": "描いた線（断面、立面）",
+  "Steepest piece made a beam (°)": "梁にする最も急な部分（°）",
+  "A beam on each straight piece or arc; in a section or an elevation, sloped between the piece's two ends.": "直線部分や円弧ごとに梁を1本。断面図や立面図では、その部分の両端の間で傾斜します。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
