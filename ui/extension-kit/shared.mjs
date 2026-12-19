@@ -31,8 +31,10 @@ export const SDK_EXPORTS = [
   // 1.5
   'addPlantProvider', 'plantProfile', 'setPlantProfile',
   'plantWorker', 'clearPlantCache', 'plantProviderStats', 'addPlantCatalogue',
-  // 1.6
+  // 1.6 (navigation hooks)
   'addNavigationProvider', 'claimNavigation', 'navigationActions', 'runNavigationAction',
+  // 1.6 (sculptural parts AI hooks)
+  'addDepthProvider', 'depthProviders', 'addImageTo3DProvider', 'imageTo3DProviders',
 ];
 
 const PREFIX = '\0lapin-shared:';

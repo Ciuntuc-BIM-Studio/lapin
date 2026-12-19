@@ -308,6 +308,23 @@ export const LT: Record<string, string> = {
   "Menus instead of the ribbon": "Meniu vietoj juostos",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Paslepia juostos skirtukus ir įrankius: kiekvienas įrankis yra meniu. Langas → Meniu vietoj juostos grąžina juostą.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Failas, Taisa, Rodinys, Projektavimas, Dokumentacija… kaip meniu virš juostelės.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Briaunota plokštė (vienkryptė)",
+  "Rib axis spacing (m)": "Briaunų ašių atstumas (m)",
+  "Rib width (m)": "Briaunos plotis (m)",
+  "Flange thickness (m)": "Lentynos storis (m)",
+  "Rib angle (°)": "Briaunų kryptis (°)",
+  "Rib span (m)": "Briaunų tarpatramis (m)",
+  "Cross ribs' clear spacing (m)": "Skersinių briaunų šviesusis atstumas (m)",
+  "Blocks between the ribs": "Blokai tarp briaunų",
+  "Permanent blocks": "Nuolatiniai blokai",
+  "No permanent blocks": "Be nuolatinių blokų",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Žingsnis, plotis ir lentyna kartu paverčia perdangą vienkrypte briaunota plokšte, tikrinama kaip jos briaunos: plotis turi būti mažesnis už žingsnį, lentyna – plonesnė už plokštės storį, o briaunos turi eiti išilgai x arba y (0°, 90° arba 180°). Sijų ir blokelių perdanga pati pateikia šias reikšmes; čia įvesta reikšmė turi pirmenybę. Tuščia: perdangos tipo, kitaip vientisa plokštė. Skersinių briaunų šviesusis atstumas nebūtinas: jei tuščias, ši sąlyga netikrinama.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Tuščias briaunų tarpatramis: visas kontūro ilgis briaunų kryptimi. Tuščia tarpatramio schema: laisvai atremta, K = 1,0 (7.4N lentelė).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Plokštė nurodo kai kurias savo briaunų reikšmes, bet ne visas tris (žingsnį, plotį ir lentyną), todėl tikrinama kaip vientisa plokštė (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Plokštė nuožulni (stogo perdanga): jos lukšto ašys seka nuolydį, o ne plano x ir y, todėl briaunų jėgos, tarpatramiai ir armatūra skaitomi tik horizontalioms plokštėms, o ji tikrinama kaip vientisa plokštė.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Vienkryptė briaunota perdanga (EN 1992-1-1 5.3.1(6)): jos svoris ir standumas analizėje yra vientisos plokštės su visu jos storiu, todėl jos momentai metrui skaitomi išilgai briaunų ir imami vienai briaunai; briaunų plyšių plotis (7.3.4), jų šlytis tarp sienelės ir lentynos (6.2.4) ir vientisos zonos ties atramomis čia netikrinami, kaip ir kolonų pramušimas (6.4).",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Sijų ir blokelių perdangos sijos projektuojamos kaip paprastos gelžbetoninės briaunos: tai netinka išankstinio įtempimo sijoms (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Aukštis ir storis yra profilio: u iš sienos paviršiaus, v aukštyn nuo grindų, įterpimo taškas paviršiuje prie grindų. Pakeitus profilį (Tvarkyti → Profiliai), pasikeičia visos šio tipo grindjuostės.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19575,6 +19592,30 @@ export const LT: Record<string, string> = {
   "Drag free drops: {0}": "Laisvas tempimas pašalina: {0}",
   "Make driven (D)": "Padaryti valdomu (D)",
   "Make driving (D)": "Padaryti valdančiuoju (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Numatytasis",
+  "Node": "Mazgas",
+  "support|Supports": "Atramos",
+  "support|Fixed": "Įtvirtinta",
+  "support|Pinned": "Šarnyrinė",
+  "Roller (Z)": "Ritinėlis (Z)",
+  "Held": "Laikoma",
+  "Free": "Laisva",
+  "Spring": "Spyruoklė",
+  "Overrides": "Pakeičia",
+  "DOF": "LL",
+  "Stiffness": "Standumas",
+  "Node support": "Mazgo atrama",
+  "Remove support": "Pašalinti atramą",
+  "Show the placed and derived supports on the views": "Rodyti įdėtas ir išvestines atramas vaizduose",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Atjungta: nė vienas analizės mazgas nėra per 1 cm nuo jos tvirtinimo; analizė nevykdoma. Perkelkite ją į mazgą arba pašalinkite.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konfliktas: kita patalpinta atrama patenka į tą patį mazgą; analizė nevykdoma. Pašalinkite arba perkelkite vieną iš jų.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Kolona prie pagrindo seka jos sujungimą: Įtvirtinta ar Šarnyrinė čia keičia tik jos spyruokles; įdėkite mazgo atramą, kad užfiksuotumėte šarnyrinį pagrindą.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Įdėta atrama valdo šešis mazgo laisvės laipsnius pasaulinėse ašyse; išvestinės grunto spyruoklės (Winkler, poliai) lieka po ja. Orientacinis: nurodo inžinierius.",
+  "Pick an analysis node to place the support on.": "Pasirinkite analizės mazgą atramai įdėti.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Atrama, kuri temptų, pakyla nuo mazgo, ten laisva: kiekvienas derinys sprendžiamas iš naujo be jos",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Numatytasis įrašo šešias spyruokles: Įtvirtinta išvalo pakeitimus, Šarnyrinė atleidžia posūkius, Ritinėlis Z laiko tik UZ",
+
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -19605,6 +19646,9 @@ export const LT_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Jo tipas „${m[1]}“ nustato klasę: pakeiskite ją tipe`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Vėl rašomas toks, koks yra pats (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Plokštės briaunos nesudaro pjūvio (plotis ${m[1]} mm turi būti mažesnis už žingsnį ${m[2]} mm, o lentyna ${m[3]} mm – už visą storį ${m[4]} mm), todėl tikrinama kaip vientisa plokštė.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Plokštė per plona briaunų armatūrai: ${m[1]} mm storio plokštės strypai yra ${m[2]} mm nuo paviršiaus (apsauginis sluoksnis, apkaba ir pusė strypo), todėl briauna neturi svirties tarp jų (6.1), ir tikrinama kaip vientisa plokštė.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Plokštės briaunos eina ${m[1]}° kampu, o jos armatūra pateikiama išilgai x ir išilgai y: kaip briaunos tikrinamos tik briaunos išilgai x arba y (0°, 90° arba 180°), todėl tikrinama kaip vientisa plokštė.`],
   [/^Node (.+) found\.$/, (m) => `Rastas Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Rastas Node ${m[1]}, reikia 22 ar naujesnės versijos.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -20226,4 +20270,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Pašalinta atskaitos plokštumų: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Sąsajos teksto dydis: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} iš ${m[2]} laikoma`],
 ];

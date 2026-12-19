@@ -300,6 +300,23 @@ export const LO: Record<string, string> = {
   "Menus instead of the ribbon": "ເມນູແທນແຖບເຄື່ອງມື",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "ເຊື່ອງແທັບແລະເຄື່ອງມືຂອງແຖບເຄື່ອງມື: ທຸກເຄື່ອງມືຢູ່ໃນເມນູ. ປ່ອງຢ້ຽມ → ເມນູແທນແຖບເຄື່ອງມື ນຳແຖບເຄື່ອງມືກັບຄືນມາ.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ໄຟລ໌, ແກ້ໄຂ, ມຸມມອງ, ອອກແບບ, ເອກະສານ… ເປັນເມນູເທິງຣິບບອນ.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "ພື້ນຊີ່ໂຄງ (ທິດທາງດຽວ)",
+  "Rib axis spacing (m)": "ໄລຍະຫ່າງລະຫວ່າງແກນຊີ່ໂຄງ (m)",
+  "Rib width (m)": "ຄວາມກວ້າງຊີ່ໂຄງ (m)",
+  "Flange thickness (m)": "ຄວາມໜາປີກ (m)",
+  "Rib angle (°)": "ມຸມຂອງຊີ່ໂຄງ (°)",
+  "Rib span (m)": "ຊ່ວງຂອງຊີ່ໂຄງ (m)",
+  "Cross ribs' clear spacing (m)": "ໄລຍະຫ່າງສຸດທິຂອງຊີ່ໂຄງຂວາງ (m)",
+  "Blocks between the ribs": "ບລັອກລະຫວ່າງຊີ່ໂຄງ",
+  "Permanent blocks": "ບລັອກຖາວອນ",
+  "No permanent blocks": "ບໍ່ມີບລັອກຖາວອນ",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "ໄລຍະຫ່າງ, ຄວາມກວ້າງ ແລະ ປີກລວມກັນເຮັດໃຫ້ເປັນພື້ນຊີ່ໂຄງທິດທາງດຽວ, ກວດສອບແບບຊີ່ໂຄງ: ຄວາມກວ້າງຕ້ອງນ້ອຍກວ່າໄລຍະຫ່າງ ແລະ ປີກຕ້ອງບາງກວ່າຄວາມໜາຂອງພື້ນ, ແລະ ຊີ່ໂຄງຕ້ອງໄປຕາມແກນ x ຫຼື ແກນ y (0°, 90° ຫຼື 180°). ພື້ນຄານ ແລະ ບລັອກໃຫ້ຄ່າເຫຼົ່ານີ້ເອງ; ຄ່າທີ່ໃສ່ບ່ອນນີ້ມີລຳດັບກ່ອນ. ຫວ່າງ: ໃຊ້ຂອງປະເພດພື້ນ, ຖ້າບໍ່ດັ່ງນັ້ນເປັນພື້ນຕັນ. ໄລຍະຫ່າງສຸດທິຂອງຊີ່ໂຄງຂວາງເປັນທາງເລືອກ: ຖ້າຫວ່າງ, ເງື່ອນໄຂນັ້ນຈະບໍ່ຖືກກວດສອບ.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "ຊ່ວງຂອງຊີ່ໂຄງຫວ່າງ: ຄວາມຍາວທັງໝົດຂອງເສັ້ນຂອບຕາມທິດຊີ່ໂຄງ. ລະບົບຊ່ວງຫວ່າງ: ວາງຕາມງ່າຍ, K = 1.0 (ຕາຕະລາງ 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "ພື້ນລະບຸຄ່າຂອງຊີ່ໂຄງບາງຢ່າງ ແຕ່ບໍ່ຄົບທັງສາມຢ່າງ (ໄລຍະຫ່າງ, ຄວາມກວ້າງ ແລະ ປີກ), ດັ່ງນັ້ນຈຶ່ງກວດສອບເປັນພື້ນຕັນ (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "ພື້ນລາດຢ່າງ (ພື້ນຂອງຫຼັງຄາ): ແກນຂອງເປືອກຂອງມັນຕາມຄວາມລາດ ບໍ່ແມ່ນ x ແລະ y ຂອງແປນ, ດັ່ງນັ້ນແຮງ, ໄລຍະຊ່ວງ ແລະ ເຫຼັກເສີມຂອງຊີ່ໂຄງຈຶ່ງອ່ານສຳລັບພື້ນລະດັບເທົ່ານັ້ນ ແລະ ກວດສອບເປັນພື້ນຕັນ.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "ພື້ນຊີ່ໂຄງທິດທາງດຽວ (EN 1992-1-1 5.3.1(6)): ນ້ຳໜັກ ແລະ ຄວາມແຂງໃນການວິເຄາະແມ່ນຂອງພື້ນຕັນທີ່ມີຄວາມໜາທັງໝົດ, ດັ່ງນັ້ນໂມເມັນຕໍ່ແມັດຈຶ່ງອ່ານຕາມຊີ່ໂຄງ ແລະ ຄິດຕໍ່ຊີ່ໂຄງໜຶ່ງ; ຄວາມກວ້າງຮອຍແຕກ (7.3.4) ຂອງຊີ່ໂຄງ, ແຮງເລື່ອນລະຫວ່າງເອວ ແລະ ປີກ (6.2.4) ແລະ ເຂດຕັນຢູ່ຕຳແໜ່ງຮອງຮັບບໍ່ໄດ້ກວດສອບຢູ່ບ່ອນນີ້, ທັງການເຈາະທະລຸ (6.4) ຂອງເສົາກໍ່ບໍ່ໄດ້ກວດ.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "ຄານຂອງພື້ນຄານ ແລະ ບລັອກຖືກອອກແບບເປັນຊີ່ໂຄງຄອນກຣີດເສີມເຫຼັກທຳມະດາ: ບໍ່ເໝາະກັບຄານອັດແຮງ (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "ຄວາມສູງ ແລະ ຄວາມໜາແມ່ນຂອງໂປຣໄຟລ໌: u ອອກຈາກໜ້າຝາ, v ຂຶ້ນຈາກພື້ນ, ຈຸດແຊກຢູ່ເທິງໜ້າຝາທີ່ລະດັບພື້ນ. ການປ່ຽນໂປຣໄຟລ໌ (ຈັດການ → ໂປຣໄຟລ໌) ຈະປ່ຽນບົວພື້ນທັງໝົດຂອງປະເພດນີ້.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13484,6 +13501,30 @@ export const LO: Record<string, string> = {
   "Drag free drops: {0}": "ການລາກອິດສະຫຼະຕັດອອກ: {0}",
   "Make driven (D)": "ເຮັດໃຫ້ເປັນຕົວຕາມ (D)",
   "Make driving (D)": "ເຮັດໃຫ້ເປັນຕົວຂັບ (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "ຄ່າກຳນົດ",
+  "Node": "ຈຸດຕໍ່",
+  "support|Supports": "ທີ່ຮັບ",
+  "support|Fixed": "ຍຶດແນ່ນ",
+  "support|Pinned": "ບານພັບ",
+  "Roller (Z)": "ລູກກິ້ງ (Z)",
+  "Held": "ຍຶດໄວ້",
+  "Free": "ອິດ",
+  "Spring": "ສະປຣິງ",
+  "Overrides": "ທົດແທນ",
+  "DOF": "DOF",
+  "Stiffness": "ຄວາມແຂງ",
+  "Node support": "ທີ່ຮັບຈຸດຕໍ່",
+  "Remove support": "ລຶບທີ່ຮັບ",
+  "Show the placed and derived supports on the views": "ສະແດງທີ່ຮັບທີ່ວາງ ແລະ ທີ່ມາຈາກແບບໃນແຕ່ລະມຸມມອງ",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "ຫຼຸດອອກ: ບໍ່ມີຈຸດຕໍ່ການວິເຄາະຢູ່ໃນ 1 cm ຈາກຈຸດຍຶດ; ການວິເຄາະຈະບໍ່ດຳເນີນ. ຍ້າຍໄປໃສ່ຈຸດຕໍ່ ຫຼື ລຶບມັນ.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "ຂັດແຍ້ງ: ຈຸດຮັບອີກອັນໜຶ່ງຢູ່ຈຸດຕໍ່ດຽວກັນ; ການວິເຄາະຈະບໍ່ດຳເນີນ. ລຶບ ຫຼື ຍ້າຍອັນໃດອັນໜຶ່ງ.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "ຖານເສົາປະຕິບັດຕາມການເຊື່ອມຂອງມັນ: ຍຶດແນ່ນ ຫຼື ບານພັບ ຢູ່ນີ້ປ່ຽນພຽງສະປຣິງ; ວາງທີ່ຮັບຈຸດຕໍ່ເພື່ອຍຶດຖານບານພັບ.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "ທີ່ຮັບທີ່ວາງໄວ້ເປັນເຈົ້າຂອງຫົກອົງສາອິດສະຫຼະຂອງຈຸດຕໍ່ໃນແກນຮ່ວມ; ສະປຣິງດິນທີ່ມາຈາກແບບ (Winkler, ເສົາເຂັມ) ຍັງຢູ່ຂ້າງລຸ່ມ. ບົ່ງບອກ: ວິສະວະກອນເປັນຜູ້ໃຫ້.",
+  "Pick an analysis node to place the support on.": "ເລືອກຈຸດຕໍ່ການວິເຄາະເພື່ອວາງທີ່ຮັບ.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "ທີ່ຮັບທີ່ຈະດຶງຈະຍົກຂຶ້ນຈາກຈຸດຕໍ່, ອິດຢູ່ນັ້ນ: ແຕ່ລະການປະສົມຖືກແກ້ໃໝ່ໂດຍບໍ່ມີມັນ",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "ຄ່າກຳນົດຂຽນສະປຣິງຫົກອັນ: ຍຶດແນ່ນລຶບການທົດແທນ, ບານພັບປົດການໝູນ, ລູກກິ້ງ Z ຍຶດພຽງ UZ",
+
 };
 
 /** Phrases with a number or a name in them. */
@@ -13522,6 +13563,9 @@ export const LO_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `ປະເພດ „${m[1]}” ຂອງມັນກຳນົດຄລາສ: ປ່ຽນມັນຢູ່ປະເພດ`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `ຂຽນຄືນຕາມທີ່ມັນເປັນເອງ (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `ຊີ່ໂຄງຂອງພື້ນບໍ່ປະກອບເປັນຫນ້າຕັດ (ຄວາມກວ້າງ ${m[1]} mm ຕ້ອງນ້ອຍກວ່າໄລຍະຫ່າງ ${m[2]} mm ແລະ ປີກ ${m[3]} mm ຕ້ອງນ້ອຍກວ່າຄວາມໜາທັງໝົດ ${m[4]} mm), ດັ່ງນັ້ນຈຶ່ງກວດສອບເປັນພື້ນຕັນ.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `ພື້ນບາງເກີນໄປສຳລັບເຫຼັກຂອງຊີ່ໂຄງ: ເຫຼັກຂອງພື້ນໜາ ${m[1]} mm ຢູ່ຫ່າງຈາກຜິວ ${m[2]} mm (ຊັ້ນຫຸ້ມ, ເຫຼັກປອກ ແລະ ເຄິ່ງໜຶ່ງຂອງເຫຼັກເສັ້ນ), ດັ່ງນັ້ນຊີ່ໂຄງຈຶ່ງບໍ່ມີແຂນຄານລະຫວ່າງກັນ (6.1), ແລະ ກວດສອບເປັນພື້ນຕັນ.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `ຊີ່ໂຄງຂອງພື້ນໄປທາງ ${m[1]}° ແລະ ເຫຼັກຂອງມັນລາຍງານຕາມແກນ x ແລະ ແກນ y: ມີພຽງຊີ່ໂຄງຕາມແກນ x ຫຼື ແກນ y (0°, 90° ຫຼື 180°) ທີ່ກວດສອບເປັນຊີ່ໂຄງ, ດັ່ງນັ້ນຈຶ່ງກວດສອບເປັນພື້ນຕັນ.`],
   [/^Node (.+) found\.$/, (m) => `ພົບ Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `ພົບ Node ${m[1]}, ຕ້ອງການເວີຊັນ 22 ຫຼືໃໝ່ກວ່າ.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -14188,4 +14232,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `ລະນາບອ້າງອີງທີ່ລຶບແລ້ວ: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `ຂະໜາດຕົວອັກສອນຂອງສ່ວນຕິດຕໍ່: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} ໃນ ${m[2]} ຖືກຍຶດ`],
 ];

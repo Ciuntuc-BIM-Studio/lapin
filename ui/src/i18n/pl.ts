@@ -300,6 +300,23 @@ export const PL: Record<string, string> = {
   "Menus instead of the ribbon": "Menu zamiast wstążki",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Ukrywa karty i narzędzia wstążki: każde narzędzie jest w menu. Okno → Menu zamiast wstążki przywraca wstążkę.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Plik, Edycja, Widok, Projekt, Dokumentacja… jako menu nad wstążką.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Strop żebrowy (jednokierunkowy)",
+  "Rib axis spacing (m)": "Rozstaw osiowy żeber (m)",
+  "Rib width (m)": "Szerokość żebra (m)",
+  "Flange thickness (m)": "Grubość płyty (m)",
+  "Rib angle (°)": "Kąt żeber (°)",
+  "Rib span (m)": "Rozpiętość żeber (m)",
+  "Cross ribs' clear spacing (m)": "Światło między żebrami poprzecznymi (m)",
+  "Blocks between the ribs": "Pustaki między żebrami",
+  "Permanent blocks": "Pustaki stałe",
+  "No permanent blocks": "Bez pustaków stałych",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Rozstaw, szerokość i płyta razem czynią z tego strop żebrowy jednokierunkowy, sprawdzany jak jego żebra: szerokość musi być mniejsza od rozstawu, a płyta cieńsza niż strop, a żebra muszą biec wzdłuż x lub y (0°, 90° lub 180°). Strop belkowo-pustakowy podaje je sam; wartość tutaj ma pierwszeństwo. Puste: wartości typu stropu, w przeciwnym razie płyta pełna. Światło między żebrami poprzecznymi jest opcjonalne: gdy puste, ten warunek nie jest weryfikowany.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Rozpiętość żeber pusta: cała rozpiętość obrysu wzdłuż żeber. Schemat przęsła pusty: swobodnie podparta, K = 1,0 (Tabela 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Strop podaje część wartości swoich żeber, ale nie wszystkie trzy (rozstaw, szerokość i płytę), więc jest sprawdzany jako płyta pełna (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Strop jest pochylony (płyta dachu): osie jego powłoki biegną wzdłuż spadku, a nie wzdłuż x i y rzutu, więc siły, rozpiętości i zbrojenie żeber odczytuje się tylko dla stropów poziomych, a strop jest sprawdzany jako płyta pełna.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Strop żebrowy jednokierunkowy (EN 1992-1-1 5.3.1(6)): jego ciężar i sztywność w analizie są takie jak płyty pełnej o jego całkowitej grubości, więc jego momenty na metr są odczytywane wzdłuż żeber i przypisywane jednemu żebru; szerokość rys (7.3.4) żeber, ich ścinanie między środnikiem a półką (6.2.4) i strefy pełne przy podporach nie są tu sprawdzane, podobnie jak przebicie (6.4) jego słupów.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Belki stropu belkowo-pustakowego są wymiarowane jak zwykłe żebra żelbetowe: nie nadaje się to do belek sprężonych (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Wysokość i grubość są takie jak profilu: u na zewnątrz od lica ściany, v w górę od podłogi, punkt wstawienia na licu przy podłodze. Zmiana profilu (Zarządzaj → Profile) zmienia wszystkie listwy przypodłogowe tego typu.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13430,6 +13447,30 @@ export const PL: Record<string, string> = {
   "Drag free drops: {0}": "Swobodne przeciąganie usuwa: {0}",
   "Make driven (D)": "Ustaw jako sterowany (D)",
   "Make driving (D)": "Ustaw jako sterujący (D)",
+  // Node supports placed on analysis nodes (support objects on the analysis model).
+  "support|Preset": "Ustawienie",
+  "Node": "Węzeł",
+  "support|Supports": "Podpory",
+  "support|Fixed": "Utwierdzony",
+  "support|Pinned": "Przegubowy",
+  "Roller (Z)": "Rolka (Z)",
+  "Held": "Zablokowany",
+  "Free": "Swobodny",
+  "Spring": "Sprężyna",
+  "Overrides": "Zastępuje",
+  "DOF": "SS",
+  "Stiffness": "Sztywność",
+  "Node support": "Podpora węzłowa",
+  "Remove support": "Usuń podporę",
+  "Show the placed and derived supports on the views": "Pokaż podpory umieszczone i pochodne w widokach",
+  "Detached: no analysis node is within 1 cm of its anchor; the analysis refuses to run. Move it onto a node or delete it.": "Odłączona: żaden węzeł analizy nie leży w odległości 1 cm od jej kotwy; analiza odmawia uruchomienia. Przenieś ją na węzeł albo usuń.",
+  "Conflict: another placed support resolves to the same node; the analysis refuses to run. Delete or move one of them.": "Konflikt: inne umieszczone podparcie trafia na ten sam węzeł; analiza odmawia uruchomienia. Usuń lub przenieś jedno z nich.",
+  "A column base follows its connection: Fixed or Pinned here only changes its springs; place a node support to fix a pinned base.": "Podstawa słupa wynika z jego połączenia: Utwierdzony lub Przegubowy zmienia tu tylko sprężyny; umieść podporę węzłową, by utwierdzić przegubową podstawę.",
+  "A placed support owns the node's six degrees of freedom in global axes; derived ground springs (Winkler, piles) stay under it. Indicative: the engineer's own to give.": "Umieszczona podpora przejmuje sześć stopni swobody węzła w osiach globalnych; pochodne sprężyny gruntu (Winkler, pale) pozostają pod nią. Poglądowo: wartości podaje inżynier.",
+  "Pick an analysis node to place the support on.": "Wybierz węzeł analizy, na którym umieścić podporę.",
+  "A support that would pull lifts off the node, free there: each combination is solved again without it": "Podpora, która by ciągnęła, podnosi się z węzła, swobodna tam: każde zestawienie jest liczone ponownie bez niej",
+  "A preset writes the six springs: Fixed clears the overrides, Pinned frees the turns, Roller Z leaves only UZ held": "Ustawienie zapisuje sześć sprężyn: Utwierdzony czyści zastąpienia, Przegubowy uwalnia obroty, Rolka Z trzyma tylko UZ",
+
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -13475,6 +13516,9 @@ export const PL_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Jego typ „${m[1]}” określa klasę: zmień ją w typie`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Znowu zapisany tak, jak jest sam (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Żebra stropu nie tworzą przekroju (szerokość ${m[1]} mm musi być mniejsza od rozstawu ${m[2]} mm, a płyta ${m[3]} mm od całkowitej grubości ${m[4]} mm), więc jest sprawdzany jako płyta pełna.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Strop jest zbyt cienki na zbrojenie swoich żeber: pręty stropu o grubości ${m[1]} mm leżą ${m[2]} mm od powierzchni (otulina, strzemię i pół pręta), więc żebro nie ma ramienia sił wewnętrznych między nimi (6.1), i jest sprawdzany jako płyta pełna.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Żebra stropu biegną pod kątem ${m[1]}°, a jego zbrojenie jest podawane wzdłuż x i wzdłuż y: jako żebra sprawdzane są tylko żebra wzdłuż x lub y (0°, 90° lub 180°), więc jest sprawdzany jako płyta pełna.`],
   [/^Node (.+) found\.$/, (m) => `Znaleziono Node ${m[1]}.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Znaleziono Node ${m[1]}, wymagany jest 22 lub nowszy.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
@@ -14141,4 +14185,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^Reference planes removed: (\d+)\.$/, (m) => `Usunięte płaszczyzny odniesienia: ${m[1]}.`],
   // Interface text size.
   [/^Interface text size: (\d+) %$/, (m) => `Rozmiar tekstu interfejsu: ${m[1]} %`],
+  // Node supports: how many of the six degrees of freedom are held.
+  [/^(\d+) of (\d+) held$/, (m) => `${m[1]} z ${m[2]} utrzymanych`],
 ];

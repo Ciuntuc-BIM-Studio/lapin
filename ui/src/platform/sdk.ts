@@ -65,6 +65,7 @@ import { addPlantProvider, plantProfile, plantProviderStats, setPlantProfile } f
 import { plantWorker } from '../viewport/plantWorker';
 import { clearPlantCache } from '../viewport/plantCache';
 import { addPlantCatalogue } from '../viewport/plantCatalogues';
+import { addDepthProvider, depthProviders, addImageTo3DProvider, imageTo3DProviders } from './sculpturalProviders';
 import { TypePreview } from '../modules/core/TypePreview';
 import { addNavigationProvider, claimNavigation, navigationActions, runNavigationAction } from '../viewport/navProviders';
 
@@ -173,8 +174,10 @@ export const sdk = {
   // 1.5
   addPlantProvider, plantProfile, setPlantProfile,
   plantWorker, clearPlantCache, plantProviderStats, addPlantCatalogue,
-  // 1.6
+  // 1.6 (navigation hooks)
   addNavigationProvider, claimNavigation, navigationActions, runNavigationAction,
+  // 1.6 (sculptural parts AI hooks)
+  addDepthProvider, depthProviders, addImageTo3DProvider, imageTo3DProviders,
 };
 
 export type LapinSdk = typeof sdk;

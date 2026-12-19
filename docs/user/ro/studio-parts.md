@@ -315,6 +315,17 @@ O piesă poate ține **elemente native**: pereți, planșee, mobilier, echipamen
 
 **Limite.** Îmbinările cu pereți din afara piesei nu se păstrează când piesa se reconstruiește. Nu se pot adăuga un element venit dintr-un fișier, un solid Studio, o deschidere dintr-un perete (alege peretele, care o aduce) sau o piesă plasată.
 
+## Modelare sculpturală și ieșire CNC
+
+**Editorul de piese** include grupul de unelte **Sculptural & CNC** pentru piese ornamentale și pregătite pentru frezare CNC:
+
+- **Braid (Împletitură)**: generează funii răsucite, împletituri plate sau țesături tubulare cu `N` fire de-a lungul oricărei curbe 3D sau schițe, cu pas, amplitudine, profil și sens (S/Z) comandate prin formule.
+- **Carve (Crestare)**: mătură un profil de freză (V-bit, ball-nose, freză dreaptă sau daltă/gouge) cu adâncime variabilă (*ramp-in / ramp-out*) pentru caneluri și ornamente, plus degajări *dogbone / T-bone* pentru colțuri interioare 2.5D.
+- **Relief (Basorelief)**: transformă orice imagine PNG heightmap (8-bit sau 16-bit) într-un basorelief plan sau cilindric etanș (*watertight*), cu estompare pe margini și netezire. Dacă este instalată o extensie de estimare a adâncimii (`@lapin/sdk` `addDepthProvider`), butonul **Generate depth map** generează harta de adâncime local dintr-o fotografie.
+- **Deform** (`Bend`, `Twist`, `Taper`) și **Flow** (`Flow along curve`): deformează sau înfășoară orice corp sculptural pe o curbă păstrând etanșeitatea.
+- **Trace**: extrage contururi închise dintr-o imagine PNG de referință direct într-o schiță editabilă a piesei.
+- **CNC**: verifică subtăierile pe 3 axe (`-Z`), colțurile interioare prea strânse față de diametrul frezei, pereții subțiri și pierderea de material; exportă **STL binar**, **3MF** (milimetri, Z-up, origine `G54`) și **heightmap PNG 16-bit**; împarte piesele mari în **plăci pe dimensiunea mesei CNC cu găuri de dibluri** sau le **feliază** în straturi 2.5D exportate ca **DXF**.
+
 ## Mai departe
 
 Pagina Studio spune cum modelezi solide, iar pagina Familii cum funcționează managerul de piese, plasarea și Fă piesă din schiță. Schițele dintr-o piesă se țin cu **constrângeri** și cote: vezi [Constrângerile schiței](sketch-constraints.md).

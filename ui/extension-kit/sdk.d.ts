@@ -69,7 +69,7 @@ declare module '@lapin/sdk' {
   export type PlantCatalogue = import('../src/viewport/plantCatalogues').PlantCatalogue;
   export type CatalogueSpecies = import('../src/viewport/plantCatalogues').CatalogueSpecies;
   export type CatalogueQuery = import('../src/viewport/plantCatalogues').CatalogueQuery;
-  // 1.6
+  // 1.6 (navigation hooks)
   export const addNavigationProvider: Sdk['addNavigationProvider'];
   export const claimNavigation: Sdk['claimNavigation'];
   export const navigationActions: Sdk['navigationActions'];
@@ -84,6 +84,14 @@ declare module '@lapin/sdk' {
   export type NavigationAction = import('../src/viewport/navProviders').NavigationAction;
   export type Vec3 = import('../src/viewport/navProviders').Vec3;
   export type Box6 = import('../src/viewport/navProviders').Box6;
+  // 1.6 (sculptural parts AI hooks)
+  export const addDepthProvider: Sdk['addDepthProvider'];
+  export const depthProviders: Sdk['depthProviders'];
+  export const addImageTo3DProvider: Sdk['addImageTo3DProvider'];
+  export const imageTo3DProviders: Sdk['imageTo3DProviders'];
+  export type DepthProvider = import('../src/platform/sculpturalProviders').DepthProvider;
+  export type DepthEstimateResult = import('../src/platform/sculpturalProviders').DepthEstimateResult;
+  export type ImageTo3DProvider = import('../src/platform/sculpturalProviders').ImageTo3DProvider;
   const sdk: Sdk;
   export default sdk;
 }

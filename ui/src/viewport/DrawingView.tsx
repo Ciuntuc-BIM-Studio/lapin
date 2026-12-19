@@ -56,7 +56,7 @@ import { canvasCursorClass, selectingGesture } from './toolCursor';
 import { takeCompound } from './cad/snapCompound';
 import type { Shape } from './cad/shapes';
 import { carryBegin, carryBy, carryEnd, carrying, useTrace } from './moveTrace';
-import { clearLiveRise, inModel, setLiveRise, viewFrameAt } from './viewFrame';
+import { clearLiveRise, inModel, setLiveRise, toolFrameAt, viewFrameAt } from './viewFrame';
 import { markIds, markOwner, markSelected } from './planPick';
 import { inScope } from '../platform/scope';
 import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
@@ -80,7 +80,7 @@ import { KeyPlan } from './KeyPlan';
 import { ViewZoom } from './ViewZoom';
 import { elementViewTurn, turnableElementView, turnItems } from './elementViewTurn';
 import { isPaperView, openSheetOf, sheetOfPaper } from './paperView';
-import { insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
+import { insetFrameOf, insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
 
 type View = View2;
@@ -266,8 +266,19 @@ export function DrawingView() {
     pieceRun.current = undefined;
     // Drawn on an inset view: it goes on the source view, in its own coordinates, and shows here through the inset.
     const inset = insetUnder(points);
-    if (inset && !PLACES_INSETS.has(tool.id)) await completeTool(tool, { points: points.map(inset.map), entity, typed }, inset.source);
-    else await completeTool(tool, { points, entity, typed });
+    if (inset && !PLACES_INSETS.has(tool.id)) {
+      const source = points.map(inset.map);
+      const sourceFrame = insetFrameOf(inset, source[source.length - 1] ?? null);
+      const frame = sourceFrame ? { ...sourceFrame, ...(sourceFrame.clip ? { clip: sourceFrame.clip } : {}) } : undefined;
+      await completeTool(tool, { points: source, entity, typed, ...(frame ? { frame } : {}) }, inset.source, inset.kind === 'plan' ? inset.storeyId : undefined);
+    } else {
+      const at = points[points.length - 1] ?? null;
+      const sourceFrame = toolFrameAt(drawing, at);
+      const viewFrame = sourceFrame
+        ? { ...sourceFrame, ...(drawing?.depth != null ? { depth: drawing.depth } : {}), ...(drawing?.clip ? { clip: sourceFrame.clip ?? drawing.clip } : {}) }
+        : drawing?.frame ? { ...drawing.frame, ...(drawing.depth != null ? { depth: drawing.depth } : {}) } : undefined;
+      await completeTool(tool, { points, entity, typed, ...(viewFrame ? { frame: viewFrame } : {}) });
+    }
     if (piece) trail.current = trailPush(trail.current, { ...piece, prev: null, seq: editSequence() });
     if (tool.gesture?.kind === 'twoPoints' && tool.gesture.repeat) setPts([points[points.length - 1]]);
     else setPts([]);
@@ -743,7 +754,7 @@ export function DrawingView() {
         {editor.render}
         <Crosshair at={hover ? toScreen(hover.point) : null} width={size.w} height={size.h} />
         <DrawingOverlays toScreen={toScreen} toWorld={toWorld} scale={v.scale} view={{ id: id ?? null }}
-          drawing={drawing ? { kind: drawing.kind, frame: drawing.frame, developed: (drawing.frames?.length ?? 0) > 0, marks: drawing.marks } : null} />
+          drawing={drawing ? { kind: drawing.kind, frame: drawing.frame, depth: drawing.depth, clip: drawing.clip, frames: drawing.frames, developed: (drawing.frames?.length ?? 0) > 0, marks: drawing.marks } : null} />
         {(cadStep || editor.dragging || dragTrace || (tool?.gesture && hover)) && <CadOverlay aimed={hover} toScreen={toScreen} />}
         <MarqueeShape viewId={id} toScreen={toScreen} toWorld={toWorld} inRegion={viewInRegion} />
       </svg>
