@@ -342,7 +342,11 @@ public static partial class LayoutBuild
             };
         }
 
-        static Vec2 V(Pt p) => new(Mm.M(p.X), Mm.M(p.Y));
+        /// <summary>Where the layout's grid lies in the project (<c>frame:</c>): every point the build makes is placed by it.</summary>
+        readonly LayoutFrames.Placed _frame = LayoutFrames.Resolve(plan.Layout.Frame, ctx.Model);
+
+        /// <summary>A point of the layout (mm, in its grid) in the project's plan (m).</summary>
+        Vec2 V(Pt p) => _frame.Place(Mm.M(p.X), Mm.M(p.Y));
 
         /// <summary>
         /// A shell run in front of a double height (a shell's void, <c>rules.voids</c>, or a space of the function Void) split where it is, when the rules
@@ -464,11 +468,19 @@ public static partial class LayoutBuild
             for (var i = 0; i < n; i++)
             {
                 var (p, q) = (shifted[(i + n - 1) % n], shifted[i]);
-                // Consecutive edges of a layout's loop are square to each other: the corner takes x from the upright one, y from the other.
-                var prevVertical = Math.Abs(p.A.X - p.B.X) < 1e-9;
-                o.Add(prevVertical ? new Vec2(p.A.X, q.A.Y) : new Vec2(q.A.X, p.A.Y));
+                // The corner where the two moved edges' lines meet (square in the grid, at any angle in the plan once turned).
+                o.Add(Meet(p.A, p.B, q.A, q.B) ?? q.A);
             }
             return o;
+        }
+
+        /// <summary>Where the lines through a â†’ b and c â†’ d meet; null when they run side by side.</summary>
+        internal static Vec2? Meet(Vec2 a, Vec2 b, Vec2 c, Vec2 d)
+        {
+            var (r, s) = (b - a, d - c);
+            var den = Vec2.Cross(r, s);
+            if (Math.Abs(den) < 1e-12 * Math.Max(1, r.Length * s.Length)) return null;
+            return a + r * (Vec2.Cross(c - a, s) / den);
         }
 
         /// <summary>The wall built on the line of a loop's edge that covers most of it; null when none (an open or glazed side).</summary>

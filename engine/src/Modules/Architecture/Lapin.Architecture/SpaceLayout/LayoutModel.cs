@@ -33,6 +33,25 @@ public sealed record Layout(
     public string? Shell { get; init; }
     /// <summary>The shell's cells given to spaces (<c>assign P living: B.1, B.2</c>), with a <c>shell:</c> line only.</summary>
     public IReadOnlyList<LayoutAssign> Assigns { get; init; } = [];
+    /// <summary>Where the layout's grid lies in the project (<c>frame: 60, 0, 23.5</c> or <c>frame: ucs</c>); null: on the project's own x and y.</summary>
+    public LayoutFrame? Frame { get; init; }
+}
+
+/// <summary>
+/// Where a layout's grid lies in the project's plan: its origin (the layout's 0,0) at <paramref name="X"/>, <paramref name="Y"/> (m)
+/// and its x axis turned <paramref name="Angle"/> degrees anticlockwise from the project's; with <paramref name="Ucs"/> the
+/// project's user coordinate system (its origin and angle, read each time), so a layout follows a turned site. The layout's text,
+/// cells and checks stay in its own square grid; the build, the drawing over the plan and the façades turn it.
+/// </summary>
+public sealed record LayoutFrame(bool Ucs, double X, double Y, double Angle, int Line)
+{
+    /// <summary>A point of the layout (m) in the project's plan, for a frame resolved to its origin and angle.</summary>
+    public static (double X, double Y) Place(double x, double y, (double X, double Y, double Angle) f)
+    {
+        var a = f.Angle * Math.PI / 180;
+        var (c, s) = (Math.Cos(a), Math.Sin(a));
+        return (f.X + x * c - y * s, f.Y + x * s + y * c);
+    }
 }
 
 /// <summary>A shell's cells given to a space on a storey (its name in the project, or L1, L2… from the shell's lowest storey).</summary>

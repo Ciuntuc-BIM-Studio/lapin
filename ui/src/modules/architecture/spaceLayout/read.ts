@@ -37,6 +37,28 @@ export interface LayoutRead {
   title?: string | null;
   /** The brief, summarised (`brief P: …` lines): what each storey is asked to hold, and the roof asked for. */
   brief?: LayoutBrief;
+  /** Where the layout's grid lies in the project (`frame:`): its origin (m) and angle (degrees anticlockwise); absent on the project's own axes. */
+  frame?: LayoutFrame | null;
+}
+
+/** A layout's frame as the engine resolved it (`ucs`: read from the project's UCS). */
+export interface LayoutFrame { x: number; y: number; angle: number; ucs: boolean }
+
+/** A layout point (its grid, m) in the project's plan. */
+export function placeInPlan(f: LayoutFrame | null | undefined, p: { x: number; y: number }): { x: number; y: number } {
+  if (!f) return p;
+  const a = (f.angle * Math.PI) / 180;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  return { x: f.x + p.x * c - p.y * s, y: f.y + p.x * s + p.y * c };
+}
+
+/** A point of the project's plan in the layout's grid (m). */
+export function placeInGrid(f: LayoutFrame | null | undefined, p: { x: number; y: number }): { x: number; y: number } {
+  if (!f) return p;
+  const a = (-f.angle * Math.PI) / 180;
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  const [dx, dy] = [p.x - f.x, p.y - f.y];
+  return { x: dx * c - dy * s, y: dx * s + dy * c };
 }
 
 /** One item of a storey's brief: so many spaces of a function, each about `area` m² net when given. */

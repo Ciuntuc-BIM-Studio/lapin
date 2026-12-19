@@ -27,7 +27,10 @@ public static class SpaceLayouts
             catch (CommandException ex) { return Failed(ex.Message); }
             var plan = c != null ? LayoutPlan.Of(c.Text, Inputs(c.Inputs)) : LayoutPlan.Of((string?)a["text"] ?? "", Inputs(a["inputs"]));
             var north = Json.Number(a["north"]) ?? Location.Base(q.Model).NorthAngle ?? 0;
-            var o = ToJson(plan, LayoutChecks.Of(plan, north, Walls(a["walls"])));
+            // A layout turned in the project (frame:): its checks see true north in its own grid; the drawing places it.
+            var placed = c == null ? LayoutFrames.Resolve(plan.Layout.Frame, q.Model) : LayoutFrames.Placed.Identity;
+            var o = ToJson(plan, LayoutChecks.Of(plan, LayoutFrames.NorthInGrid(north, placed), Walls(a["walls"])));
+            if (c == null && LayoutFrames.ToJson(plan.Layout.Frame, placed) is { } frame) o["frame"] = frame;
             if (c != null) o["shell"] = new JsonObject { ["id"] = c.Shell.Id, ["name"] = c.Shell.Name, ["storeys"] = c.Storeys.DeepClone(), ["text"] = c.Text };
             return o;
         });
@@ -60,6 +63,7 @@ public static class SpaceLayouts
                 return Failed($"A layout drawn from a shell is adjusted on the shell's knives: lapin.shell.get(\"{shellName}\").adjust(), or Adjust in the shell's edit mode.");
             var o = AdjustOptions.From(a["options"] as JsonObject, a["rules"] as JsonObject, q.Model);
             o.North = Json.Number(a["north"]) ?? Json.Number((a["options"] as JsonObject)?["north"]) ?? Location.Base(q.Model).NorthAngle ?? 0;
+            o.North = LayoutFrames.NorthInGrid(o.North, LayoutFrames.Resolve(LayoutText.Parse((string?)a["text"] ?? "").Frame, q.Model));
             return LayoutAdjust.Run((string?)a["text"] ?? "", Inputs(a["inputs"]), o).ToJson();
         });
 

@@ -11,6 +11,7 @@ namespace Lapin.Architecture.SpaceLayout;
 /// x: A=0, B=+4.20, C=+3.60          the axes across x (vertical lines), each from 0 or after the one before (+)
 /// y: 1=0, 2=+3.60, 3=+4.20          the axes across y (horizontal lines)
 /// module: 0.10                       what positions in metres snap to (10 cm by default)
+/// frame: 60, 0, 23.5               where the grid lies in the project: origin x, y and angle (degrees), or frame: ucs
 /// living  = room Living 28 "Living room"   the programme: id = kind (room, stair, outdoor) function, target net m², name
 /// bed1    = room Bedroom 13 width=2.70 ratio=1.8 locked   what Adjust holds a space to (decision 3588)
 /// stair   = stair
@@ -37,6 +38,7 @@ public static class LayoutText
     static readonly Regex AxisLine = new(@"^(x|y)\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ModuleLine = new(@"^module\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex TitleLine = new(@"^title\s*:\s*(.*)$", RegexOptions.IgnoreCase);
+    static readonly Regex FrameLine = new(@"^frame\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ShellLine = new(@"^shell\s*:\s*(.*)$", RegexOptions.IgnoreCase);
     static readonly Regex ProgrammeLine = new(@"^([\p{L}_][\p{L}\p{N}_-]*)\s*=\s*(.*)$");
     const string StoreyName = @"(""[^""]+""|[\p{L}\p{N}_.]+)";
@@ -67,6 +69,7 @@ public static class LayoutText
     {
         var diags = new List<LayoutDiagnostic>();
         string? title = null;
+        LayoutFrame? frame = null;
         var axesX = new List<LayoutAxis>();
         var axesY = new List<LayoutAxis>();
         var module = DefaultModule;
@@ -90,6 +93,12 @@ public static class LayoutText
         {
             Match m;
             if ((m = TitleLine.Match(line)).Success) { title = Unquote(m.Groups[1].Value.Trim()); continue; }
+            if ((m = FrameLine.Match(line)).Success)
+            {
+                if (frame != null) { Err(no, 1, "One frame: line per layout."); continue; }
+                frame = ParseFrame(m.Groups[1].Value.Trim(), no, diags);
+                continue;
+            }
             if ((m = ShellLine.Match(line)).Success)
             {
                 var name = Unquote(m.Groups[1].Value.Trim());
@@ -206,6 +215,7 @@ public static class LayoutText
                     diags.Add(new(line, 1, $"„{id}” is not in the programme: taken as {(guess.Kind == SpaceKinds.Room ? $"a room{(guess.Function is { Length: > 0 } f ? $" ({f})" : "")}" : guess.Kind == SpaceKinds.Stair ? "the stair" : $"an outdoor space ({guess.Function})")}.", false));
                 }
         if (shell == null) foreach (var a in assigns) Err(a.Line, 1, "assign lines give a shell's cells: the layout needs a shell: line first.");
+        if (shell != null && frame != null) Err(frame.Line, 1, $"With shell: {shell}, the layout lies where the shell does: no frame: line.");
         if (shell != null)
         {
             foreach (var s in storeys.Where(s => s.Tree != null || s.Ops.Any(o => o is BlockOp or ClearOp)))
@@ -213,8 +223,34 @@ public static class LayoutText
             foreach (var a in assigns) if (known.Add(a.Space)) programme.Add(Guess(a.Space, a.Line));
         }
         return new Layout(title, axesX, axesY, module, programme,
-            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof, Shell = shell, Assigns = assigns };
+            storeys.Select(s => new StoreyLayout(s.Name, s.Region, s.Tree, s.Ops, s.Line)).ToList(), diags) { Needs = needs, Brief = brief, BriefRoof = briefRoof, Shell = shell, Assigns = assigns, Frame = frame };
     }
+
+    /// <summary>
+    /// A <c>frame:</c> line's value: <c>ucs</c> (the project's user coordinate system), or the origin and the angle,
+    /// <c>60, 0, 23.5</c> (x, y in metres; degrees anticlockwise from the project's x, 0 when left out).
+    /// </summary>
+    static LayoutFrame? ParseFrame(string v, int no, List<LayoutDiagnostic> diags)
+    {
+        if (v.Equals("ucs", StringComparison.OrdinalIgnoreCase)) return new LayoutFrame(true, 0, 0, 0, no);
+        var parts = v.Split(',', StringSplitOptions.TrimEntries);
+        var nums = new List<double>();
+        foreach (var p in parts)
+        {
+            var t = p.TrimEnd('°').Replace("deg", "", StringComparison.OrdinalIgnoreCase).Trim();
+            if (!double.TryParse(StripUnit(t), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) || !double.IsFinite(n)) { nums.Clear(); break; }
+            nums.Add(n);
+        }
+        if (nums.Count is < 2 or > 3)
+        {
+            Fail(diags, no, 1, $"frame: is the project's UCS (frame: ucs) or the grid's origin and angle (frame: 60, 0, 23.5: x, y in metres, degrees anticlockwise), not „{v}”.");
+            return null;
+        }
+        return new LayoutFrame(false, nums[0], nums[1], nums.Count > 2 ? nums[2] : 0, no);
+    }
+
+    /// <summary>A frame as the text writes it.</summary>
+    public static string FrameText(LayoutFrame f) => f.Ucs ? "ucs" : Math.Abs(f.Angle) < 1e-12 ? $"{Num(f.X)}, {Num(f.Y)}" : $"{Num(f.X)}, {Num(f.Y)}, {Num(f.Angle)}";
 
     /// <summary>
     /// A storey's brief after <c>brief P:</c>: items split at commas, each <c>[count] word [area]</c> (<c>2 bedroom 13</c>,
@@ -660,6 +696,7 @@ public static class LayoutText
     {
         var sb = new StringBuilder();
         if (l.Title != null) sb.Append("title: ").Append(l.Title).Append('\n');
+        if (l.Frame != null) sb.Append("frame: ").Append(FrameText(l.Frame)).Append('\n');
         if (l.Shell != null) sb.Append("shell: ").Append(l.Shell).Append('\n');
         if (l.AxesX.Count > 0) sb.Append("x: ").Append(string.Join(", ", l.AxesX.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.AxesY.Count > 0) sb.Append("y: ").Append(string.Join(", ", l.AxesY.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
@@ -731,6 +768,7 @@ public static class LayoutText
     {
         var sb = new StringBuilder();
         if (l.Title != null) sb.Append("title: ").Append(l.Title).Append('\n');
+        if (l.Frame != null) sb.Append("frame: ").Append(FrameText(l.Frame)).Append('\n');
         if (l.AxesX.Count > 0) sb.Append("x: ").Append(string.Join(", ", l.AxesX.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.AxesY.Count > 0) sb.Append("y: ").Append(string.Join(", ", l.AxesY.Select(a => $"{a.Name}={a.Expr}"))).Append('\n');
         if (l.Module != DefaultModule) sb.Append("module: ").Append(Mm.Text(l.Module)).Append('\n');

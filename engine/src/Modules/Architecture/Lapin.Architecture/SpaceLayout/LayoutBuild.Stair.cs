@@ -31,7 +31,8 @@ public static partial class LayoutBuild
             foreach (var sp in s.Spaces.Where(x => x.Space.Kind == SpaceKinds.Stair && HasSpace(nextLabel, x.Space.Id)))
             {
                 var outline = sp.Outline.First(l => !l.Hole);
-                StairIn($"{s.Name}|stair|{sp.Space.Id}", s.Name, sp.Space.Id, storey, top, Shift(outline, built, slabOut: false), outline.Points.Count == 4);
+                // Worked out in the layout's own grid (a turned layout's block is still a rectangle on its axes), placed by its frame.
+                StairIn($"{s.Name}|stair|{sp.Space.Id}", s.Name, sp.Space.Id, storey, top, [.. Shift(outline, built, slabOut: false).Select(_frame.Local)], outline.Points.Count == 4, inGrid: true);
             }
         }
 
@@ -41,7 +42,8 @@ public static partial class LayoutBuild
         /// storey's cell: a leaning side, a diagonal knife) takes the stair where it fits in the shape itself (<see cref="FitIn"/>),
         /// turned along one of its sides, rather than in its bounding box; a stair that fits nowhere in it is made as it is and said.
         /// </summary>
-        void StairIn(string key, string storeyName, string spaceId, Entity storey, Entity top, List<Vec2> pts, bool rectangle)
+        /// <para>With <paramref name="inGrid"/> the block is given in the layout's grid (<see cref="LayoutFrames.Placed.Local"/>): the stair is worked out there and placed by the frame.</para>
+        void StairIn(string key, string storeyName, string spaceId, Entity storey, Entity top, List<Vec2> pts, bool rectangle, bool inGrid = false)
         {
             var cfg = rules["stair"];
             if (cfg is JsonValue v && v.TryGetValue<bool>(out var on) && !on) return;
@@ -79,9 +81,10 @@ public static partial class LayoutBuild
                 var asked = Json.Number(o?["width"]);
                 // Where the block is entered on its storey and left on the one above (its open sides, or a door a need puts in
                 // a wall of it, toward a hall first): the stair turned so it starts at the one and arrives at the other.
-                var below = AccessAt(storeyName, spaceId);
+                Access? InGrid(Access? x) => x == null || !inGrid ? x : x with { Sides = [.. x.Sides.Select(p => (_frame.Local(p.A), _frame.Local(p.B)))] };
+                var below = InGrid(AccessAt(storeyName, spaceId));
                 var upLabel = Beside(storeyName, +1);
-                var above = AccessAt(upLabel, spaceId);
+                var above = InGrid(AccessAt(upLabel, spaceId));
                 var aware = below != null || above != null;
                 var mid = shaped ? Polygon2.Centroid(pts) : new Vec2((x0 + x1) / 2, (y0 + y1) / 2);
                 var (wantStart, wantArrive) = (below != null ? 2 : 0, above != null ? 2 : 0);
@@ -177,12 +180,14 @@ public static partial class LayoutBuild
                         _warnings.Add($"The stair „{spaceId}” on {storeyName} does not have its first step toward {below.Toward}: no turning of it that does fits in its block" +
                             (above != null && chosen.Arrive > 0 ? $" with its arrival onto {above.Toward} on {upLabel}, which comes first." : $" ({bw:0.00} × {bh:0.00} m inside its walls)."));
                 }
+                // In the plan: placed and turned by the layout's frame when worked out in its grid.
+                var (placedAt, rotation) = inGrid && !_frame.IsIdentity ? (_frame.Place(chosen.At.X, chosen.At.Y), Turned(chosen.Rot + _frame.Angle)) : (chosen.At, chosen.Rot);
                 var id = Make(key, IfcClass.Stair, () =>
                 {
                     var made = Cmd("architecture.addStair", new JsonObject
                     {
-                        ["storeyId"] = storey.Id, ["typeId"] = chosen.Type.Id, ["x"] = Math.Round(chosen.At.X, 6), ["y"] = Math.Round(chosen.At.Y, 6),
-                        ["rotation"] = chosen.Rot, ["turn"] = chosen.Left ? "left" : "right", ["width"] = Math.Round(chosen.Width, 4), ["topStoreyId"] = top.Id,
+                        ["storeyId"] = storey.Id, ["typeId"] = chosen.Type.Id, ["x"] = Math.Round(placedAt.X, 6), ["y"] = Math.Round(placedAt.Y, 6),
+                        ["rotation"] = rotation, ["turn"] = chosen.Left ? "left" : "right", ["width"] = Math.Round(chosen.Width, 4), ["topStoreyId"] = top.Id,
                     });
                     // The block's void in the floor above is the stair's opening: it asks for none of its own.
                     Cmd("architecture.updateStair", new JsonObject { ["id"] = (string)made!["id"]!, ["noOpening"] = true });
@@ -193,7 +198,7 @@ public static partial class LayoutBuild
                 {
                     ["storey"] = storeyName, ["space"] = spaceId, ["id"] = id, ["type"] = chosen.Type.Name, ["width"] = Math.Round(chosen.Width, 3),
                     ["fits"] = fit != null, ["footprint"] = new JsonArray(Math.Round(chosen.Dx, 3), Math.Round(chosen.Dy, 3)), ["block"] = new JsonArray(Math.Round(bw, 3), Math.Round(bh, 3)),
-                    ["rotation"] = chosen.Rot, ["turn"] = chosen.Left ? "left" : "right",
+                    ["rotation"] = rotation, ["turn"] = chosen.Left ? "left" : "right",
                     ["start"] = below == null ? null : AccessWord(chosen.Start), ["arrival"] = above == null ? null : AccessWord(chosen.Arrive),
                 });
             }
@@ -236,6 +241,9 @@ public static partial class LayoutBuild
 
         /// <summary>The sides a stair block is reached by on a storey, and the spaces they lead to (named in what is said).</summary>
         sealed record Access(List<(Vec2 A, Vec2 B)> Sides, string Toward);
+
+        /// <summary>An angle in degrees brought into [0, 360), rounded as the stair tool keeps it.</summary>
+        static double Turned(double deg) => Math.Round(((deg % 360) + 360) % 360, 9);
 
         static string AccessWord(int score) => score switch { 2 => "ahead", 1 => "beside", _ => "none" };
 
