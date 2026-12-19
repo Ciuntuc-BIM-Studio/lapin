@@ -1037,6 +1037,14 @@ public sealed partial class Session
             _store.Relations.Select(Dto).ToList(), [], meshes, []);
     }
 
+    /// <summary>
+    /// The model's entities and relationships as a snapshot gives them, without building anything (<c>doc.nodes</c>): what a script
+    /// reads the model by (lapinbim's <c>lapin.model</c>), which before asked for a whole snapshot, every element built again and
+    /// its render made, each time the model had changed (docs/plan-boolean-cache.md).
+    /// </summary>
+    public Diff Nodes() =>
+        new(_version, true, _store.Entities.Select(Dto).ToList(), [], [], [], [], [], State(), _store.Relations.Select(Dto).ToList(), [], [], []);
+
     /// <summary>A diff in parts of at most <paramref name="max"/> nodes, render items and relationships each and <see cref="PartBytes"/> of meshes and render.</summary>
     public IReadOnlyList<Diff> Parts(Diff d, int max) => Parts(d, max, PartBytes);
 
@@ -1577,16 +1585,57 @@ public sealed partial class Session
             if (part.Mesh != null || part.FaceCount > SeamedUpTo) continue;
             var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
             if (key == null || part.Bounds() is not { } pbox) continue;
-            var onward = new List<Seams.Plane>();
+            var onward = new List<Solid>();
             foreach (var (nb, ncls) in near)
                 foreach (var q in nb.Geometry!.Parts)
-                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(SeamPlanes(q.Solid));
-            if (onward.Count == 0) continue;
+                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.Add(q.Solid);
+            if (SeamEdges(part.Solid, onward) is not { } seamed) continue;
             trimmed ??= [.. parts];
-            trimmed[i] = parts[i] with { Edges = Seams.Flat(Seams.Edges(part.Solid, onward)) };
+            trimmed[i] = parts[i] with { Edges = seamed };
         }
         return trimmed == null ? item : item with { Parts = trimmed };
     }
+
+    /// <summary>
+    /// A part's edges as the seams with <paramref name="onward"/> (the neighbours' solids whose faces it may go on into, in order)
+    /// leave them, flat as the render carries them; null when they bring no face (nothing to trim). Kept with the part's solid (docs/plan-boolean-cache.md): a part emitted again
+    /// beside the same solids (a neighbour built anew is a new solid) takes the edges worked out before, which are the same, as
+    /// <see cref="Seams.Edges"/> reads nothing but the solids. Each solid is known by a number of its own, so what is kept holds
+    /// no neighbour alive.
+    /// </summary>
+    float[]? SeamEdges(Solid part, List<Solid> onward)
+    {
+        if (onward.Count == 0) return null;
+        // Small parts among few faces (a tower's thousands of walls) are worked out each time: keeping them costs more than that.
+        long faces = 0;
+        foreach (var q in onward) faces += q.Faces.Length;
+        var keep = SeamMemoOn && faces * part.Faces.Length >= SeamMemoFrom;
+        long[]? ids = null;
+        if (keep)
+        {
+            ids = new long[onward.Count];
+            for (var i = 0; i < ids.Length; i++) ids[i] = SolidIds.Of(onward[i]);
+            if (_seamMemo.TryGetValue(part, out var memo) && memo.Onward.AsSpan().SequenceEqual(ids)) { Interlocked.Increment(ref _seamHits); return memo.Edges; }
+        }
+        var planes = new List<Seams.Plane>();
+        foreach (var q in onward) planes.AddRange(SeamPlanes(q));
+        var edges = planes.Count == 0 ? null : Seams.Flat(Seams.Edges(part, planes));
+        if (ids != null) _seamMemo.AddOrUpdate(part, new SeamMemo(ids, edges));
+        return edges;
+    }
+
+    /// <summary>The seams kept with the parts' solids; off for a run with <c>LAPIN_NOCACHE=seams</c>, or by a test.</summary>
+    public static bool SeamMemoOn = !CacheSwitch.Off("seams");
+
+    /// <summary>The part's faces times its neighbours' from which its seams are kept (below: worked out again, in microseconds).</summary>
+    const long SeamMemoFrom = 50_000;
+
+    sealed record SeamMemo(long[] Onward, float[]? Edges);
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<Solid, SeamMemo> _seamMemo = new();
+    long _seamHits;
+
+    /// <summary>How many parts' seams were taken from what was worked out before (a test counts them).</summary>
+    public long SeamHits => Interlocked.Read(ref _seamHits);
 
     /// <summary>A solid's faces ready for the seams, kept (or marked used, for the planes let go when the tuning says so).</summary>
     List<Seams.Plane> SeamPlanes(Solid s) { if (!_tuning.KeepSeamPlanes) _planesUsed[s] = 0; return _planes.GetOrAdd(s, Seams.Planes); }
@@ -1613,15 +1662,14 @@ public sealed partial class Session
             if (part.Mesh != null || part.FaceCount > SeamedUpTo) continue;
             var key = Views.SeamKeyOf(_store, part.Material, cls, keys);
             if (key == null || part.Bounds() is not { } pbox) continue;
-            var onward = new List<Seams.Plane>();
+            var onward = new List<Solid>();
             foreach (var (nb, ncls) in near)
                 foreach (var q in nb.Geometry!.Parts)
-                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.AddRange(SeamPlanes(q.Solid));
-            if (onward.Count == 0) continue;
-            var kept = Seams.Edges(part.Solid, onward);
-            if (kept.Count == Seams.Edges(part.Solid, []).Count) continue;
+                    if (q.Mesh == null && q.FaceCount <= SeamedUpTo && Views.SeamKeyOf(_store, q.Material, ncls, keys) == key && q.Bounds() is { } qbox && Overlaps(pbox, qbox)) onward.Add(q.Solid);
+            if (SeamEdges(part.Solid, onward) is not { } kept) continue;
+            if (kept.Length == Seams.Edges(part.Solid, []).Count * 6) continue;
             // Its edges as the seams leave them, in the copy's own frame: the placement's inverse (a turn and a move) applied to each point.
-            (edges ??= new float[]?[g.Parts.Count])[i] = Unplaced(Seams.Flat(kept), inst.Matrix);
+            (edges ??= new float[]?[g.Parts.Count])[i] = Unplaced(kept, inst.Matrix);
         }
         return edges == null ? item : item with { Instance = inst with { Edges = edges } };
     }

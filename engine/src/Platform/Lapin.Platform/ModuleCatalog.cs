@@ -351,23 +351,59 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         }
         return cache.Lists.GetOrAdd((cls, whole), _ => new Lazy<Candidates>(() =>
         {
+            // The list of the revision before (docs/plan-boolean-cache.md): a candidate whose entity is the same object and whose
+            // reads are all as they were is the same candidate, its envelope (a Studio solid's whole build) not made again.
+            var before = !Lapin.Geometry.CacheSwitch.Off("cand") && CacheCutters && _lastCandidates.TryGetValue((cls, whole), out var last) && ReferenceEquals(last.Store, store) ? last.ById : null;
             var all = new List<Candidate>();
+            var byId = new Dictionary<string, (Candidate C, (ulong, ulong) Stamp)>();
             foreach (var e in store.OfClass(cls))
             {
                 if (!whole && !e.Attrs.ContainsKey("cutPriority") && !e.Attrs.ContainsKey("exportAs")) continue;
                 // A reference (a stored body: an imported or received column) has none of the attributes its class's envelope is
                 // built from: read as its class, it would cut as a default one standing at the origin of its storey.
                 if (StoredBodies.Has(e)) continue;
+                if (before != null && before.TryGetValue(e.Id, out var was) && ReferenceEquals(was.C.Entity, e) && StampOf(store, was.C.Reads) == was.Stamp)
+                {
+                    Interlocked.Increment(ref _candidatesKept);
+                    all.Add(was.C);
+                    byId[e.Id] = was;
+                    continue;
+                }
                 // What each one read, for the targets it may cut to note (only those it is near).
                 var rec = new TrackingView(store);
                 rec.Get(e.Id);
                 var priority = PriorityOf(e, rec);
                 var joins = priority == null || Materials.Joins(rec, e);
                 var solid = priority != null && joins ? envelope(e, rec) : null;
-                all.Add(new Candidate(e, priority, solid, solid != null ? Measure.Bounds(solid) : null, rec.Read, joins));
+                var c = new Candidate(e, priority, solid, solid != null ? Measure.Bounds(solid) : null, rec.Read, joins);
+                all.Add(c);
+                if (StampOf(store, c.Reads) is { } stamp) byId[e.Id] = (c, stamp);
             }
+            _lastCandidates[(cls, whole)] = new LastCandidates(store, byId);
             return new Candidates(all);
         })).Value;
+    }
+
+    sealed record LastCandidates(ModelStore Store, Dictionary<string, (Candidate C, (ulong, ulong) Stamp)> ById);
+    readonly System.Collections.Concurrent.ConcurrentDictionary<(string, bool), LastCandidates> _lastCandidates = new();
+    long _candidatesKept;
+
+    /// <summary>How many cutters' envelopes were taken from the revision before rather than made again (a test counts them).</summary>
+    public long CandidatesKept => Interlocked.Read(ref _candidatesKept);
+
+    /// <summary>A number that is the same exactly when every key of <paramref name="reads"/> stands as it did (null: one cannot be told).</summary>
+    static (ulong, ulong)? StampOf(ModelStore store, HashSet<string> reads)
+    {
+        ulong a = (ulong)reads.Count, b = 0;
+        foreach (var key in reads)
+        {
+            if (store.ReadStamp(key) is not { } v) return null;
+            var h = 14695981039346656037UL;
+            foreach (var ch in key) h = (h ^ ch) * 1099511628211UL;
+            a += ModelStore.Mix(v.A * 0x9E3779B97F4A7C15UL ^ h);
+            b += ModelStore.Mix2(v.B + h * 0xC2B2AE3D27D4EB4FUL);
+        }
+        return (a, b);
     }
 
     /// <summary>The cutters' list is let go once the builds that used it are done: it holds a solid for each possible cutter.</summary>

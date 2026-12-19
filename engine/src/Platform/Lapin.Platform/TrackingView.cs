@@ -56,3 +56,13 @@ sealed class TrackingView(IModelView inner) : IModelView
     public int Order(string id) => inner.Order(id);
     public long Revision => inner.Revision;
 }
+
+/// <summary>What a module's build notes it read, beyond the entities it asks for (a key of its own).</summary>
+public static class BuildReads
+{
+    /// <summary>
+    /// A key no stamp tells (it has a ':' the store does not know): a build that read it is never taken again later, by the
+    /// session's earlier builds nor by the cutters kept from one revision to the next (docs/plan-boolean-cache.md).
+    /// </summary>
+    public static void Untold(IModelView m, string key) { if (m is TrackingView tv) tv.Read.Add(key); }
+}

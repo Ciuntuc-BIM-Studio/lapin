@@ -23,6 +23,9 @@ public sealed partial class StudioModule
 
     const double Past = 1e-3;
 
+    /// <summary>Read by a build made without the boolean library at hand: no stamp tells it, so nothing keeps it (<see cref="Made"/>).</summary>
+    internal const string NoBooleansKey = "studio:no-booleans";
+
     public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services) => Build(e, m, services, raw: false);
 
     /// <summary>
@@ -63,6 +66,9 @@ public sealed partial class StudioModule
         if (Parts.IsInstance(e)) return PartGeometry(e, m, services, raw);
         if (services?.Get<ISolidBooleans>() is { } b) _booleans = b;
         var booleans = services?.Get<ISolidBooleans>() ?? _booleans;
+        // Its steps without the booleans (an envelope asked for before any build with services): a key no stamp tells, so what is
+        // made of it is never taken again at a later revision (docs/plan-boolean-cache.md) — the next one makes it with them.
+        if (booleans == null && e.Attrs["features"] is JsonArray { Count: > 0 }) BuildReads.Untold(m, NoBooleansKey);
         var (solid, sketchPlan, problem) = Base(e, m, services, null);
         if (solid == null) return new ElementGeometry([], Diagnostics: [problem ?? "The solid could not be built from its sketch."]);
         var problems = new List<string>();

@@ -118,7 +118,7 @@ lapin.model.find("IfcWallType", "Brick 250")   # the first entity of a class wit
 len(lapin.model), list(lapin.model)
 ```
 
-The entities are read from `doc.snapshot` (JSON) once and kept until the engine sends a diff; then the next read asks again. An `Element` has `id` (its GlobalId), `type` (its IFC class), `name`, `storey` (the storey's id), `module`, `parent` and `attrs`; its attributes read by name too (`wall.height`, `wall.type_id`), and an assignment changes one through `element.update` (`wall.height = 3`: one undo step, or part of the batch or step it is in; the engine refuses a field the class lacks or keeps read-only). It is what the model was when read (an assignment updates its own copy); `refresh()` reads it again, `fields` names its class's fields.
+The entities are read from `doc.nodes` (the entities and relationships as `doc.snapshot` gives them, with nothing built: a snapshot builds every element again; docs/plan-boolean-cache.md; an engine without it is read by `doc.snapshot`) once and kept until the engine sends a diff; then the next read asks again. An `Element` has `id` (its GlobalId), `type` (its IFC class), `name`, `storey` (the storey's id), `module`, `parent` and `attrs`; its attributes read by name too (`wall.height`, `wall.type_id`), and an assignment changes one through `element.update` (`wall.height = 3`: one undo step, or part of the batch or step it is in; the engine refuses a field the class lacks or keeps read-only). It is what the model was when read (an assignment updates its own copy); `refresh()` reads it again, `fields` names its class's fields.
 
 | On an element | What it does |
 |---|---|
