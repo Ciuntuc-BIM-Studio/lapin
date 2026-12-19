@@ -209,6 +209,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IStoreyLevels>(new Levels());
         r.Service<IStoreyCopy>(new StoreyCopies());
         r.Service<IElementFaces>(new ArchitectureFaces());
+        CurtainPatterns.Register(r);
+        ShellCells.Register(r);
         r.Service<IElementParts>(new ArchitectureParts());
         r.Service<IElementPlacement>(new Roofs.RoofPlacement());
         r.Service<IElementPlacement>(new WallPlacement());

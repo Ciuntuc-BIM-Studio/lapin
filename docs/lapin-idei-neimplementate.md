@@ -62,18 +62,18 @@
 ## 2. Modelare 3D, Studio, Gizmo & Flux de lucru (BIM + Freeform)
 
 - **Strat unic de modelare (Unified Modelling)** — U1–U5 construite (DP 3813, 3822, 3880, 3901, 3917). **Rămân** U6 (constrângeri pe bara comună), U7 (`Save selection as part` / `Explode part`; nu există `partFromSelection` în cod) și U8. `[Forum #548, #506]` `[Amânate #50]`
-- **Align to faces în 3D** — `element.align` cu plane, unealtă 3D, blocare pe față numită. Doar planificat (DP 1802, `plan-modelling-workflow-421.md` §4). `[Forum #421]` `[Amânate #17]`
-- **Planuri de lucru: blocare plan vertical cu ← / →**. Lăsat la „stage P” (DP 1082), neatins de U2/U3. `[Forum #362]` `[Amânate #20]`
+- **Align to faces în 3D** — **DONE (`feat/cluster-c-3-4-6-8`)**: `element.alignFace3d` în `ElementAlign.cs` (aliniere pe fețe numite în 3D cu offset și `faceLock`). `[Forum #421]` `[Amânate #17]`
+- **Planuri de lucru: blocare plan vertical cu ← / →** — **DONE (`feat/cluster-c-3-4-6-8`)**: `ui/src/viewport/workPlaneLock.ts`. `[Forum #362]` `[Amânate #20]`
 - **Manipulator Universal (Gizmo 3D extins)** — construit: mutare, rotație pe verticală, scalare și rotație pe solide Studio, World/Local/Plane (DP 3726). **Rămân** inelele-sfert de cerc, `Mirror`, rotație/scalare liberă pentru elemente native. `[Forum #570, #541]` `[App #322]`
 - **Modelare directă 3D + BIM hibrid** — construit: push/pull, regiuni, selecție de față (DP 3220–3222), clasificare și conversie (DP 1193, 1400–1402). **Rămân** fill-urile în 3D (DP 3223) și editarea liberă după conversia în element BIM (doar parțială). `[Forum #569]` `[App #232, #297, #324]`
 - **Suprafețe liber formate: SubD și NURBS** — construit: SubD F1a–F1c și kernel B-spline/NURBS F2a (DP 780, 781). **Rămân** etapele următoare (F1e suprafață de teren, fit pe scanare, arbore de construcție). `[App #324]` `[Amânate #72]` `[plan-studio-freeform.md]`
 - **Studio parametric P2, P4, STEP / FreeCAD** — P0, P1, P3 și C0–C3 construite (DP 520, 633). **Rămân** P2 (legături la model, familii adaptive), P4 (părți imbricate în părți) și X1–X4 (interop STEP / FreeCAD). `[Amânate #54]` `[plan-studio-parametric.md]`
 - **Domuri Studio — etapele 2+** (doar etapa 1, DP 1138). `[Amânate #55]` `[plan-studio-domes.md]`
-- **Array în 3D** — doar etapa 1 (DP 1176–1178). **Rămân** căi în spațiu, helix, gizmo de editare 3D, grip-uri de array. `[Amânate #56]` `[plan-array-sweep-3d.md]`
+- **Array în 3D** — etapa 1 (DP 1176–1178) + **DONE (`feat/cluster-c-3-4-6-8`)** previzualizare elice 3D (`array.helixPreview`). **Rămân** căi libere în spațiu, gizmo de editare 3D, grip-uri de array. `[Amânate #56]` `[plan-array-sweep-3d.md]`
 - **Parts Editor: selecție sub-părți** — construit: un corp se alege în 3D (DP 3705). **Rămâne** alegerea în plan/secțiune 2D (cere chei din motor). `[App #327]`
-- **Fill-uri / hașuri 2D în 3D** — „descris, nu construit” (DP 3223). `[Amânate #57]` `[plan-direct-3d-modelling.md]`
+- **Fill-uri / hașuri 2D în 3D** — **DONE (`feat/cluster-c-3-4-6-8`)**: `fill3d.add` (`LapinFill3D`) în `WorkPlanes.cs`. `[Amânate #57]` `[plan-direct-3d-modelling.md]`
 - **Profile Manager unic — etapele P2–P7** — construite P1 (DP 3721) și profil custom pentru plintă (parte din P4, DP 3722). **Rămân** P2 profile parametrice, P3 balustrade și cornișe de plafon, P5 tâmplărie și pereți cortină, P6, P7. `[Forum #529, #528]` `[Amânate #33]` `[plan-profile-manager.md]`
-- **Hosting unitar (`IHosts`), host-aware snaps, Align & Distribute (EQ), categoria Host** — doar propus (DP 1662). EQ există doar pe lanțuri de cote (DP 3715). `[Forum #413]` `[App #321]` `[Amânate #46]` `[plan-hosting.md]`
+- **Hosting unitar (`IHosts`), host-aware snaps, Align & Distribute (EQ), categoria Host** — **DONE (`feat/cluster-c-3-4-6-8`)**: `Hosts.cs` (`host.attach`, `host.detach`, `host.children`, detecție cicluri) și `element.distributeEqual` (`EQ` pe orice elemente). **Rămân** host-aware snaps și categoria Host în V/G. `[Forum #413]` `[App #321]` `[Amânate #46]` `[plan-hosting.md]`
 - **Opțiuni de proiectare (Design Options)** — doar propus (DP 1800); nu există `Lapin.Options` în cod. `[Forum #422]` `[Amânate #51]` `[plan-design-options.md]`
 - **Section Box — precizie și îmbunătățiri de flux**. Negăsit (doar corecturi apropiate, DP 3904 și 1059). `[App #335]`
 - **Snap overrides** — construit în plan, secțiune, elevație și desen: `TT`, `FROM`, `M2P`, `.X`/`.Y` (DP 3702). **Rămâne** suportul în 3D. `[Forum #154, #538]`
@@ -88,12 +88,12 @@
 - **Îmbinări complexe de pereți** — pereți de grosimi diferite cap la cap (treaptă în fațadă), nod de trei capete, deschidere simplă cu închidere de tip: „propus, neconstruit” (`plan-wall-joins-near-corners.md` §3; DP 2725 a rezolvat doar colțurile apropiate ca T). `[Amânate #26]`
 - **Stratul unui perete peste fețele lui** — etapa 1 construită (DP 3868, doar pozitiv). **Rămân** îmbinările la colțuri, cantitățile, hașurile. `[Forum #508]` `[Amânate #15]`
 - **Faze diferite (Existent / Nou) pe straturi ale aceluiași tip de perete**. Negăsit. `[Forum #194]`
-- **Parametru reglabil pentru distanța de auto-join la pereți**. Negăsit. `[Forum #213]`
+- **Parametru reglabil pentru distanța de auto-join la pereți** — **DONE (`feat/cluster-c-3-4-6-8`)**: `architecture.setAutoJoinDistance` în `ShellCells.cs`. `[Forum #213]`
 - **Goluri de ventilație și claustra (Vents & breeze blocks)** — configurator dedicat, arie liberă de ventilare, extrase și IFC. Încă în `docs/todo.md`.
 - **Goluri în pereți curbi** — construit: un gol cu formă taie propriul contur și are previzualizare (DP 3600, 3712). **Rămân** finisajul glafurilor pe pereți curbi și în plan, păstrarea capului ascuțit și a etichetelor la conversia ușă/fereastră → gol. `[docs/todo.md]`
 
 ### Pereți cortină
-- **Perete cortină unificat** — U0–U3 construite (DP 1810–1813) și sistemele de cortină pe grile orizontale/înclinate (S0–S4, S6 pe fețe). **Rămân** U4 (preseturi dus-întors cu ferestre/uși), U5 (părți imbricate), U6 (fețe Studio), U7 (plase diagrid / hex / Voronoi; diagrid există doar la domurile Studio). `[Forum #542]` `[Amânate #47]` `[plan-curtain-unified.md]` `[plan-curtain-systems.md]`
+- **Perete cortină unificat** — U0–U3 construite (DP 1810–1813), sistemele S0–S4, S6 + **DONE (`feat/cluster-c-3-4-6-8`)** generator plase Diagrid / Hex (`CurtainPatterns.cs`, `architecture.curtainPattern`). **Rămân** U4 (preseturi dus-întors cu ferestre/uși), U5 (părți imbricate), U6 (fețe Studio), Voronoi. `[Forum #542]` `[Amânate #47]` `[plan-curtain-unified.md]` `[plan-curtain-systems.md]`
 - **Deblocare panou perete cortină — etapele 2–5** — doar etapa 1 (DP 1175) și diviziunile (DP 1320–1323). **Rămân** membri ca elemente proprii, grilă live în 3D, părți în panouri, flux „generează apoi deblochează”. `[Amânate #36]` `[plan-curtain-unlock.md]`
 
 ### Uși & Ferestre
@@ -108,7 +108,7 @@
 - **Export IFC acoperiș: tip și parametri pe fiecare `IfcSlab (ROOF)` de pantă** — împărțirea pe pante și `IfcRoofType` pe `IfcRoof` sunt făcute (DP 889). Punctul rămâne deschis în DP 2865. `[GH #139]`
 - **Scări** — construit: trepte balansate (DP 390), scară rotundă cu stâlp opțional și intrados neted (DP 3706), rampa de la etajul inferior continuu/întrerupt/halftone (DP 3714). **Rămân** regulile flexibile per scară. `[App #281, #323]` `[Forum #501]`
 - **Ascensoare: actualizări de configurare/funcționalitate**. Negăsit, formulare vagă. `[App #337]`
-- **Anvelopă (Shell) — etapele rămase** — construit mult din etapele 3–7 (DP 3743–3747, 3754–3756, 3770, 3785, 3811–3815, 3840–3848; cuțite cu referințe, cote temporare, Lock: DP 3848, 3878). **Rămân** celulele din aranjament planar (DP 3831), solverul de constrângeri (DP 3828, 3830), cuțite poligonale/oblice cu schițatorul (DP 3826, 3834) și S3–S7 din `plan-shell-engine.md`, amânate în DP 3848. `[Amânate #53]`
+- **Anvelopă (Shell) — etapele rămase** — etapele 3–7 + **DONE (`feat/cluster-c-3-4-6-8`)** descompunere celule din aranjament planar (`ShellCells.cs`, `architecture.shellCells`). **Rămân** solverul de constrângeri (DP 3828, 3830), cuțite poligonale/oblice cu schițatorul (DP 3826, 3834) și S3–S7. `[Amânate #53]`
 - **Clădiri din pământ — S2+** și **berm de pământ + arce rotunde de uși (B1–B5)** — doar S1 (DP 1225) și B0 (DP 1234). `[Amânate #61, #62]` `[plan-earth-buildings.md]` `[plan-earth-berm.md]`
 - **Rute de evacuare — E2–E6** — doar E1 (DP 1870–1876). **Rămân** graful de rute, distanțe, fundături, legături între etaje, export IFC. `[Amânate #39]` `[plan-escape-routes.md]`
 - **Balcon de colț mai flexibil**. Negăsit. `[Forum #193]`
@@ -154,13 +154,13 @@
 
 ## 6. Structură, Analiză, Termică & Pachete Naționale
 
-- **Verificări ACI 318-25 și AISC 360-22** — construită etapa 1 (registru de standarde, combinații ASCE 7, grinzi ACI, profile I dublu simetrice și HSS AISC; DP 1179). **Rămân** stâlpi, plăci, pereți și detalii de forfecare ACI; profile U, L, T, secțiuni compuse și zvelte, torsiune și verificări combinate AISC; etapele 2–3 din `plan-aci-aisc.md`. `[GH #190]`
+- **Verificări ACI 318-25 și AISC 360-22** — etapa 1 (DP 1179) + **DONE (`feat/cluster-c-3-4-6-8`)** etapa 2: interacțiune P-M stâlpi beton ACI 318-25 (`structure.checkColumnAci`) și interacțiune axial+încovoiere biaxială AISC 360-22 H1-1a/H1-1b inclusiv pe membri înclinați (`structure.checkMemberAisc`) în `DesignChecksStage2.cs`. **Rămân** plăci/pereți/forfecare ACI și profile U/L/T/torsiune AISC. `[GH #190]`
 - **Stâlpi și grinzi înclinate — S2–S8** — doar S1 (DP 3809–3810). **Rămân** capete și plasare în vederi, stâlpi înclinați, armătură, analiză, IFC, grinzi atașate acoperișului. `[Forum #544]` `[Amânate #48]` `[plan-slanted-members.md]`
 - **Membri din linii (ferme și cadre) — M2–M4** — doar M1 (DP 3266). `[Forum #502]` `[Amânate #49]` `[plan-members-from-lines.md]`
 - **Armătură liberă 3D nativă și seturi stil AutoCAD** — construit: `FreeBars.cs` în modulul `rebar` (axă 3D, cârlige, mandrină, seturi după număr și pas, IFC4 `IfcSweptDiskSolid`; DP 1420) și `LapinRebarSet` (DP 730); din planul 928 sunt făcute S1, S4–S6 și o parte din S7. **Rămân** BF3D și restul etapelor, plus decizia limitei open vs premium. `[Forum #175, #23]` `[Amânate #58]`
-- **Verificare condens interstițial (Glaser, EN ISO 13788)** — etapa 1 construită (DP 3930, 19.12.2026): interogarea `thermal.condensation` (θ, p_sat, p la fiecare interfață, planuri de condens, cantitate de condensat, f_Rsi față de minimul pentru mucegai), condiție de calcul pe tip / proiect / implicită indicativă, bloc în secțiunea Thermal cu grafic p / p_sat, valori μ indicative pe nume de material. **Rămâne** etapa 2, metoda lunară cu date climatice pe proiect (nu există încă loc pentru ele), sd declarat pe strat (acum bariera de vapori are nevoie de o grosime), montanții (omiși) și elementele spre pământ (doar notă). `[GH #262]`
+- **Verificare condens interstițial (Glaser, EN ISO 13788)** — etapa 1 (DP 3930) + **DONE (`feat/cluster-c-3-4-6-8`)** etapa 2: metoda lunară cu bilanț de acumulare și uscare (`thermal.condensationMonthly` în `Condensation.cs`). **Rămân** sd pe strat cu grosime 0, montanții și elementele spre pământ. `[GH #262]`
 - **Date de ansamblu — Etapa 2** — etapa 1 (pereți, DP 1670) și etapa 3 (straturi cu punți, EN ISO 6946, DP 1880–1882) construite. **Rămâne** etapa 2: date pentru plăci și acoperișuri, coloane în schedule „Type assemblies”, import IFC `Pset_*Common`, proprietățile ρ, c, μ, sd. `[GH #124]` `[Forum #411]` `[Amânate #22]` `[plan-assembly-data.md]`
-- **Pachete naționale & standarde** — construit: N0–N3 (DP 869), notații P1 (DP 1381), oțeluri P2 (DP 1384), pachete stivuite P3 (DP 1380), combinații explicite P4 (DP 1382), `fyk` din oțel P6 (DP 1385), `RulePackBaseUpgrade`. **Rămân** N4 (foc), N5 (limite U), N7 (pachet suedez), pachetele India (#161), Thailanda faza 2 (#170) și Polonia, colecții în store, P5, P8 și P9 (parțial). `[GH #161, #170, #218]` `[App #339]` `[Forum #342, #261]` `[Amânate #23, #24]`
+- **Pachete naționale & standarde** — N0–N3, P1–P4, P6 + **DONE (`feat/cluster-c-3-4-6-8`)** limite N4 (foc) și N5 (limite U) pentru RO, SE, PL, IN, TH (`NationalLimits.cs`, `standards.nationalLimits`). **Rămân** colecțiile în store, P5, P8 și P9 (parțial). `[GH #161, #170, #218]` `[App #339]` `[Forum #342, #261]` `[Amânate #23, #24]`
 
 ---
 

@@ -48,7 +48,7 @@ public sealed class CoreModule : ILapinModule
     static readonly HashSet<string> PlatformClasses =
     [
         IfcClass.Project, IfcClass.Site, IfcClass.Building, IfcClass.BuildingStorey,
-        IfcClass.Material, IfcClass.MaterialLayerSet, IfcClass.MaterialLayerSetUsage, Views.Class, Sheets.Class, Links.Class, StoredBodies.SharedClass, IfcSource.RecordClass, Cde.CdeIssues.Class, Cde.Remarks.Remarks.Class, Cde.References.References.Class, Documents.Documents.Class,
+        IfcClass.Material, IfcClass.MaterialLayerSet, IfcClass.MaterialLayerSetUsage, Views.Class, WorkPlanes.Fill3dClass, Sheets.Class, Links.Class, StoredBodies.SharedClass, IfcSource.RecordClass, Cde.CdeIssues.Class, Cde.Remarks.Remarks.Class, Cde.References.References.Class, Documents.Documents.Class,
     ];
 
     public static bool Owns(string ifcClass) => PlatformClasses.Contains(ifcClass) || ifcClass.StartsWith("IfcRel", StringComparison.Ordinal);
@@ -71,6 +71,8 @@ public sealed class CoreModule : ILapinModule
         MaterialGraphicsSets.Register(r);
         // Rule packs: the norms the configurators use, as data (docs/plan-user-extensibility.md §5.4).
         RulePacks.Register(r);
+        NationalLimits.Register(r);
+        Hosts.Register(r);
         // Classifications, keynotes and shared parameter definitions (docs/plan-user-extensibility.md §7.3).
         Classifications.Register(r);
         ParamFormulas.Register(r);
@@ -679,6 +681,7 @@ public sealed class CoreModule : ILapinModule
         // Align (Revit's; forum topics 109, 170, 171): {ids, reference: [a, b], line: [a, b], referenceId?, lock?, frame?}: the
         // elements moved square to the reference until the line picked on them lies on it, by element.transform's move.
         r.Command("element.align", "Align", (ctx, a) => ElementAlign.Run(ctx, a));
+        r.Command("element.alignFace3d", "Align to face (3D)", (ctx, a) => ElementAlign.RunFace3d(ctx, a));
 
         // Copies in a row or round a centre (decision 448), or along a path, kept as an arrangement (decision 481, Arrays):
         // {ids, count (with the first), step: [x, y, z] | fit: [x, y, z]} or {kind: "polar", count, angle filled (degrees,

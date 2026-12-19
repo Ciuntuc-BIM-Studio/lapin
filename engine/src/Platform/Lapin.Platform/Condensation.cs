@@ -298,6 +298,64 @@ public static class Condensation
             return Of(q.Model, e)?.ToJson();
         });
 
+        // Stage 2 monthly Glaser balance (EN ISO 13788, issue #262): evaluates a 12-month climate sequence,
+        // tracking cumulative condensate (g/m²) across winter accumulation and summer drying months.
+        r.Query("thermal.condensationMonthly", (q, a) =>
+        {
+            var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("Which element?");
+            if (Thermal.Of(q.Model, e) == null) throw new CommandException($"„{e.Name}” has no layers to work out.");
+            var months = a["months"] as JsonArray;
+            if (months == null || months.Count == 0)
+                throw new CommandException("thermal.condensationMonthly needs months: [{thetaI, rhI, thetaE, rhE, days?}, ...].");
+
+            var results = new JsonArray();
+            var accumulatedG = 0.0;
+            var maxAccumulatedG = 0.0;
+            for (var i = 0; i < months.Count; i++)
+            {
+                if (months[i] is not JsonObject mObj) continue;
+                var ti = Json.Number(mObj["thetaI"]) ?? 20.0;
+                var rhi = Json.Number(mObj["rhI"]) ?? 50.0;
+                var te = Json.Number(mObj["thetaE"]) ?? 0.0;
+                var rhe = Json.Number(mObj["rhE"]) ?? 80.0;
+                var days = Json.Number(mObj["days"]) ?? 30.0;
+
+                // Evaluate single-month condensation rate using cloned entity with temporary conditions.
+                var attrs = e.CloneAttrs();
+                attrs[Key] = new JsonObject { ["thetaI"] = ti, ["rhI"] = rhi, ["thetaE"] = te, ["rhE"] = rhe, ["rsiSurface"] = 0.25 };
+                var probe = e.With(attrs: attrs);
+                var res = Of(q.Model, probe);
+                var rateKgPerS = res?.Rate ?? 0.0;
+                var monthG = rateKgPerS * days * 86400.0 * 1000.0; // kg/(m²·s) -> g/m²
+                // If no condensation this month and previous condensate exists, allow drying proportional to vapour pressure deficit.
+                if (monthG <= 0 && accumulatedG > 0 && res != null)
+                {
+                    var dryPotentialG = Math.Max(0, (res.PI - res.PE) * 1e-4 * days);
+                    accumulatedG = Math.Max(0, accumulatedG - dryPotentialG);
+                }
+                else
+                {
+                    accumulatedG += monthG;
+                }
+                if (accumulatedG > maxAccumulatedG) maxAccumulatedG = accumulatedG;
+                results.Add((JsonNode)new JsonObject
+                {
+                    ["month"] = i + 1,
+                    ["condenses"] = res?.Condenses ?? false,
+                    ["monthGramsPerM2"] = Math.Round(monthG, 2),
+                    ["accumulatedGramsPerM2"] = Math.Round(accumulatedG, 2),
+                    ["mouldRisk"] = res?.MouldRisk ?? false,
+                });
+            }
+            return new JsonObject
+            {
+                ["id"] = e.Id,
+                ["months"] = results,
+                ["maxAccumulatedGramsPerM2"] = Math.Round(maxAccumulatedG, 2),
+                ["driesCompletely"] = accumulatedG < 1e-3,
+            };
+        });
+
         // {ids, conditions: {thetaI?, rhI?, thetaE?, rhE?, rsiSurface?} | null}: an element's or a type's own design condition (null: the project's).
         r.Command("thermal.setCondensation", "Condensation conditions", (ctx, a) =>
         {
