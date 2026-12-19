@@ -213,33 +213,7 @@ public static class NotebookResults
 
     static (ulong, ulong) Of(Relation r) => _relationHashes.GetValue(r, x => new(HashOf($"{x.Id}\0{x.Class}\0{x.Relating}\0{string.Join('\u0001', x.Related)}\0{Canonical(x.Attrs)}"))).Value;
 
-    /// <summary>JSON with each object's keys in order and numbers in one spelling: the same for the same content, whatever order a load gave the keys.</summary>
-    static string Canonical(JsonNode? n)
-    {
-        var b = new StringBuilder();
-        void Write(JsonNode? x)
-        {
-            switch (x)
-            {
-                case null: b.Append("null"); break;
-                case JsonObject o:
-                    b.Append('{');
-                    foreach (var (k, v) in o.OrderBy(p => p.Key, StringComparer.Ordinal)) { b.Append(JsonValue.Create(k).ToJsonString()).Append(':'); Write(v); b.Append(','); }
-                    b.Append('}');
-                    break;
-                case JsonArray a:
-                    b.Append('[');
-                    foreach (var v in a) { Write(v); b.Append(','); }
-                    b.Append(']');
-                    break;
-                default:
-                    b.Append(Json.Number(x) is { } d && x.GetValueKind() == System.Text.Json.JsonValueKind.Number ? d.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : x.ToJsonString());
-                    break;
-            }
-        }
-        Write(n);
-        return b.ToString();
-    }
+    static string Canonical(JsonNode? n) => CanonicalJson.Text(n);
 
     /// <summary>
     /// The model as a short text that changes exactly when its content does (every entity's and relationship's id, class,
