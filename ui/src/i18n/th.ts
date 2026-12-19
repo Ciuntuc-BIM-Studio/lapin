@@ -19432,6 +19432,18 @@ export const TH: Record<string, string> = {
   "Visible": "มองเห็นได้",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "คลิกเพื่อซ่อนทั้งเลเยอร์ของวัตถุ (แสดงอีกครั้งได้ในเมนูเลเยอร์บนแถบสถานะ)",
   "A click locks the object's whole layer: it stays shown": "คลิกเพื่อล็อกทั้งเลเยอร์ของวัตถุ: ยังคงแสดงอยู่",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "จาง",
+  "A click greys and locks the object's whole layer (halftone display)": "คลิกเพื่อทำให้เลเยอร์ทั้งหมดของวัตถุจางลงและล็อก (แสดงแบบฮาล์ฟโทน)",
+  "Drawn in halftone (LAYERVIS Greyed)": "วาดแบบฮาล์ฟโทน (LAYERVIS จาง)",
+  "Intermediate switch": "สวิตช์ทางกลาง",
+  "Push-button switch": "สวิตช์กดปุ่ม",
+  "LED spotlight": "สปอตไลต์ LED",
+  "Track light": "ไฟราง",
+  "LED ceiling panel 600×600": "แผงไฟเพดาน LED 600×600",
+  "Emergency exit light": "ไฟฉุกเฉินทางออก",
+  "Outdoor floodlight": "ไฟสปอตไลต์ภายนอก",
+  "Leg letter": "ตัวอักษรวงจร",
   "A click shows and unlocks the object's whole layer": "คลิกเพื่อแสดงและปลดล็อกทั้งเลเยอร์ของวัตถุ",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "วาดอิสระ",

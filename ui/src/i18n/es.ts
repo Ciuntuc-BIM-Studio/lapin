@@ -13255,6 +13255,18 @@ export const ES: Record<string, string> = {
   "Visible": "Visible",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic oculta toda la capa del objeto (vuelve a mostrarla en el menú Capas de la barra de estado)",
   "A click locks the object's whole layer: it stays shown": "Un clic bloquea toda la capa del objeto: sigue visible",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Atenuada",
+  "A click greys and locks the object's whole layer (halftone display)": "Un clic atenúa y bloquea toda la capa del objeto (visualización en medio tono)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Dibujada en medio tono (LAYERVIS Atenuada)",
+  "Intermediate switch": "Interruptor de cruce",
+  "Push-button switch": "Pulsador",
+  "LED spotlight": "Foco LED",
+  "Track light": "Foco de carril",
+  "LED ceiling panel 600×600": "Panel LED de techo 600×600",
+  "Emergency exit light": "Luminaria de emergencia (salida)",
+  "Outdoor floodlight": "Proyector exterior",
+  "Leg letter": "Letra del circuito",
   "A click shows and unlocks the object's whole layer": "Un clic muestra y desbloquea toda la capa del objeto",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "Mano alzada",

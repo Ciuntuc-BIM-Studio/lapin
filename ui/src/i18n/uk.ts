@@ -19410,6 +19410,18 @@ export const UK: Record<string, string> = {
   "Visible": "Видимий",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Клацання ховає весь шар об'єкта (показати знову можна у спливному меню шарів у рядку стану)",
   "A click locks the object's whole layer: it stays shown": "Клацання блокує весь шар об'єкта: він залишається видимим",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Приглушений",
+  "A click greys and locks the object's whole layer (halftone display)": "Клацання приглушує та блокує весь шар об'єкта (напівтонове відображення)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Намальовано напівтоном (LAYERVIS Приглушений)",
+  "Intermediate switch": "Перехресний вимикач",
+  "Push-button switch": "Кнопковий вимикач",
+  "LED spotlight": "Світлодіодний спот",
+  "Track light": "Трековий світильник",
+  "LED ceiling panel 600×600": "Світлодіодна стельова панель 600×600",
+  "Emergency exit light": "Аварійний світильник (вихід)",
+  "Outdoor floodlight": "Зовнішній прожектор",
+  "Leg letter": "Літера групи",
   "A click shows and unlocks the object's whole layer": "Клацання показує й розблоковує весь шар об'єкта",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "Від руки",

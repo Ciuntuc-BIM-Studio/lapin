@@ -19410,6 +19410,18 @@ export const RU: Record<string, string> = {
   "Visible": "Видимый",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Щелчок скрывает весь слой объекта (показать снова можно во всплывающем меню слоёв в строке состояния)",
   "A click locks the object's whole layer: it stays shown": "Щелчок блокирует весь слой объекта: он остаётся видимым",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Приглушённый",
+  "A click greys and locks the object's whole layer (halftone display)": "Щелчок приглушает и блокирует весь слой объекта (полутоновое отображение)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Нарисовано полутоном (LAYERVIS Приглушённый)",
+  "Intermediate switch": "Перекрёстный выключатель",
+  "Push-button switch": "Кнопочный выключатель",
+  "LED spotlight": "Светодиодный спот",
+  "Track light": "Трековый светильник",
+  "LED ceiling panel 600×600": "Светодиодная потолочная панель 600×600",
+  "Emergency exit light": "Аварийный светильник (выход)",
+  "Outdoor floodlight": "Наружный прожектор",
+  "Leg letter": "Буква группы",
   "A click shows and unlocks the object's whole layer": "Щелчок показывает и разблокирует весь слой объекта",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "От руки",

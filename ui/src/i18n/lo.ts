@@ -13309,6 +13309,18 @@ export const LO: Record<string, string> = {
   "Visible": "ເບິ່ງເຫັນ",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "ການກົດຈະເຊື່ອງທັງຊັ້ນຂອງວັດຖຸ (ສະແດງຄືນໄດ້ໃນເມນູຊັ້ນຢູ່ແຖບສະຖານະ)",
   "A click locks the object's whole layer: it stays shown": "ການກົດຈະລັອກທັງຊັ້ນຂອງວັດຖຸ: ຍັງສະແດງຢູ່",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "ຈາງ",
+  "A click greys and locks the object's whole layer (halftone display)": "ການຄລິກເຮັດໃຫ້ຊັ້ນທັງໝົດຂອງວັດຖຸຈາງ ແລະ ລັອກ (ສະແດງແບບເຄິ່ງສີ)",
+  "Drawn in halftone (LAYERVIS Greyed)": "ແຕ້ມແບບເຄິ່ງສີ (LAYERVIS ຈາງ)",
+  "Intermediate switch": "ສະວິດກາງ",
+  "Push-button switch": "ປຸ່ມກົດ",
+  "LED spotlight": "ໄຟສະປອດ LED",
+  "Track light": "ໄຟລາງ",
+  "LED ceiling panel 600×600": "ແຜງໄຟເພດານ LED 600×600",
+  "Emergency exit light": "ໄຟສຸກເສີນ (ທາງອອກ)",
+  "Outdoor floodlight": "ໄຟສ່ອງນອກອາຄານ",
+  "Leg letter": "ຕົວອັກສອນວົງຈອນ",
   "A click shows and unlocks the object's whole layer": "ການກົດຈະສະແດງ ແລະ ປົດລັອກທັງຊັ້ນຂອງວັດຖຸ",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "ຂີດດ້ວຍມື",

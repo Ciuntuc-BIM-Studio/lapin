@@ -19400,6 +19400,18 @@ export const LT: Record<string, string> = {
   "Visible": "Matomas",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Spustelėjus paslepiamas visas objekto sluoksnis (vėl parodykite būsenos juostos sluoksnių meniu)",
   "A click locks the object's whole layer: it stays shown": "Spustelėjus užrakinamas visas objekto sluoksnis: jis lieka matomas",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Pritemdytas",
+  "A click greys and locks the object's whole layer (halftone display)": "Spustelėjimas pritemdo ir užrakina visą objekto sluoksnį (rodymas pustoniu)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Nubraižyta pustoniu (LAYERVIS Pritemdytas)",
+  "Intermediate switch": "Kryžminis jungiklis",
+  "Push-button switch": "Mygtukinis jungiklis",
+  "LED spotlight": "LED prožektorius",
+  "Track light": "Bėginis šviestuvas",
+  "LED ceiling panel 600×600": "LED lubų panelė 600×600",
+  "Emergency exit light": "Avarinio išėjimo šviestuvas",
+  "Outdoor floodlight": "Lauko prožektorius",
+  "Leg letter": "Grandinės raidė",
   "A click shows and unlocks the object's whole layer": "Spustelėjus parodomas ir atrakinamas visas objekto sluoksnis",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "Laisva ranka",

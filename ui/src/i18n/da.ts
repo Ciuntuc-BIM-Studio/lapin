@@ -13250,6 +13250,18 @@ export const DA: Record<string, string> = {
   "Visible": "Synlig",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Et klik skjuler objektets hele lag (vis det igen i statuslinjens lagmenu)",
   "A click locks the object's whole layer: it stays shown": "Et klik låser objektets hele lag: det forbliver synligt",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Nedtonet",
+  "A click greys and locks the object's whole layer (halftone display)": "Et klik nedtoner og låser objektets hele lag (halvtonevisning)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Tegnet i halvtone (LAYERVIS Nedtonet)",
+  "Intermediate switch": "Krydsafbryder",
+  "Push-button switch": "Trykknap",
+  "LED spotlight": "LED-spot",
+  "Track light": "Skinnespot",
+  "LED ceiling panel 600×600": "LED-loftpanel 600×600",
+  "Emergency exit light": "Nødudgangsarmatur",
+  "Outdoor floodlight": "Udendørs projektør",
+  "Leg letter": "Grenbogstav",
   "A click shows and unlocks the object's whole layer": "Et klik viser og låser hele objektets lag op",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "Frihånd",

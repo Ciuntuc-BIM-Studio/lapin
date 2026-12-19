@@ -19765,6 +19765,18 @@ export const JA: Record<string, string> = {
   "Visible": "表示",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "クリックするとオブジェクトのレイヤー全体を非表示にします(再表示はステータスバーのレイヤーポップアップから)",
   "A click locks the object's whole layer: it stays shown": "クリックするとオブジェクトのレイヤー全体をロックします。表示されたままです",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "グレー表示",
+  "A click greys and locks the object's whole layer (halftone display)": "クリックでオブジェクトの画層全体をグレー表示にしてロックします（ハーフトーン表示）",
+  "Drawn in halftone (LAYERVIS Greyed)": "ハーフトーンで描画（LAYERVIS グレー表示）",
+  "Intermediate switch": "中間スイッチ",
+  "Push-button switch": "押しボタンスイッチ",
+  "LED spotlight": "LEDスポットライト",
+  "Track light": "ライティングレール照明",
+  "LED ceiling panel 600×600": "LED天井パネル 600×600",
+  "Emergency exit light": "非常口誘導灯",
+  "Outdoor floodlight": "屋外投光器",
+  "Leg letter": "回路記号",
   "A click shows and unlocks the object's whole layer": "クリックするとオブジェクトのレイヤー全体を表示してロック解除します",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "フリーハンド",

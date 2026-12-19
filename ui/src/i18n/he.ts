@@ -19530,6 +19530,18 @@ export const HE: Record<string, string> = {
   "Visible": "גלוי",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "לחיצה מסתירה את כל השכבה של האובייקט (להצגה מחדש: חלון השכבות בשורת המצב)",
   "A click locks the object's whole layer: it stays shown": "לחיצה נועלת את כל השכבה של האובייקט: היא נשארת גלויה",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "מעומעם",
+  "A click greys and locks the object's whole layer (halftone display)": "לחיצה מעמעמת ונועלת את כל השכבה של האובייקט (תצוגה בחצי גוון)",
+  "Drawn in halftone (LAYERVIS Greyed)": "משורטט בחצי גוון (LAYERVIS מעומעם)",
+  "Intermediate switch": "מפסק צלב",
+  "Push-button switch": "לחצן",
+  "LED spotlight": "ספוט LED",
+  "Track light": "גוף תאורה למסילה",
+  "LED ceiling panel 600×600": "פאנל תקרה LED ‏600×600",
+  "Emergency exit light": "גוף תאורת חירום (יציאה)",
+  "Outdoor floodlight": "זרקור חוץ",
+  "Leg letter": "אות המעגל",
   "A click shows and unlocks the object's whole layer": "לחיצה מציגה ומשחררת את כל השכבה של האובייקט",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "יד חופשית",

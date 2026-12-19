@@ -13217,6 +13217,18 @@ export const FR: Record<string, string> = {
   "Visible": "Visible",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic masque tout le calque de l'objet (réaffichez-le dans le menu Calques de la barre d'état)",
   "A click locks the object's whole layer: it stays shown": "Un clic verrouille tout le calque de l'objet : il reste affiché",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Estompé",
+  "A click greys and locks the object's whole layer (halftone display)": "Un clic estompe et verrouille tout le calque de l'objet (affichage en demi-teinte)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Dessiné en demi-teinte (LAYERVIS Estompé)",
+  "Intermediate switch": "Permutateur",
+  "Push-button switch": "Bouton-poussoir",
+  "LED spotlight": "Spot LED",
+  "Track light": "Spot sur rail",
+  "LED ceiling panel 600×600": "Dalle LED de plafond 600×600",
+  "Emergency exit light": "Bloc de secours (sortie)",
+  "Outdoor floodlight": "Projecteur extérieur",
+  "Leg letter": "Lettre du circuit",
   "A click shows and unlocks the object's whole layer": "Un clic affiche et déverrouille tout le calque de l'objet",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "Main levée",

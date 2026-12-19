@@ -13209,6 +13209,18 @@ export const RO: Record<string, string> = {
   "Visible": "Vizibil",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Un clic ascunde tot layerul obiectului (arată-l din nou în meniul Layere din bara de stare)",
   "A click locks the object's whole layer: it stays shown": "Un clic blochează tot layerul obiectului: rămâne vizibil",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Estompat",
+  "A click greys and locks the object's whole layer (halftone display)": "Un clic estompează și blochează tot layerul obiectului (afișare în semiton)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Desenat în semiton (LAYERVIS Estompat)",
+  "Intermediate switch": "Comutator cruce",
+  "Push-button switch": "Buton (cu revenire)",
+  "LED spotlight": "Spot LED",
+  "Track light": "Corp pe șină",
+  "LED ceiling panel 600×600": "Panou LED de tavan 600×600",
+  "Emergency exit light": "Corp de iluminat de siguranță (ieșire)",
+  "Outdoor floodlight": "Proiector exterior",
+  "Leg letter": "Litera circuitului",
   "A click shows and unlocks the object's whole layer": "Un clic arată și deblochează tot layerul obiectului",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "Mână liberă",

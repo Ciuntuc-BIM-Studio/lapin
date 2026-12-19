@@ -13248,6 +13248,18 @@ export const ZH: Record<string, string> = {
   "Visible": "可见",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "点击会隐藏该对象的整个图层(可在状态栏的图层弹出菜单中重新显示)",
   "A click locks the object's whole layer: it stays shown": "点击会锁定该对象的整个图层:它仍然显示",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "灰显",
+  "A click greys and locks the object's whole layer (halftone display)": "单击使对象所在整个图层灰显并锁定（半色调显示）",
+  "Drawn in halftone (LAYERVIS Greyed)": "以半色调绘制（LAYERVIS 灰显）",
+  "Intermediate switch": "中间开关",
+  "Push-button switch": "按钮开关",
+  "LED spotlight": "LED射灯",
+  "Track light": "轨道灯",
+  "LED ceiling panel 600×600": "LED吸顶面板 600×600",
+  "Emergency exit light": "应急出口灯",
+  "Outdoor floodlight": "户外投光灯",
+  "Leg letter": "回路字母",
   "A click shows and unlocks the object's whole layer": "点击会显示并解锁该对象的整个图层",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "手绘",

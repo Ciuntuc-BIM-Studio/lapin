@@ -19375,6 +19375,18 @@ export const EL: Record<string, string> = {
   "Visible": "Ορατό",
   "A click hides the object's whole layer (show it again in the status bar's Layers pop-up)": "Ένα κλικ κρύβει ολόκληρο το επίπεδο του αντικειμένου (εμφανίστε το ξανά από το αναδυόμενο μενού επιπέδων της γραμμής κατάστασης)",
   "A click locks the object's whole layer: it stays shown": "Ένα κλικ κλειδώνει ολόκληρο το επίπεδο του αντικειμένου: παραμένει ορατό",
+  // LAYERVIS Greyed, more device kinds, the leg letter (PR #271).
+  "Greyed": "Αχνό",
+  "A click greys and locks the object's whole layer (halftone display)": "Ένα κλικ κάνει αχνό και κλειδώνει όλο το επίπεδο του αντικειμένου (εμφάνιση σε ημιτόνο)",
+  "Drawn in halftone (LAYERVIS Greyed)": "Σχεδιασμένο σε ημιτόνο (LAYERVIS Αχνό)",
+  "Intermediate switch": "Διακόπτης αλλέ-ρετούρ ενδιάμεσος",
+  "Push-button switch": "Μπουτόν",
+  "LED spotlight": "Σποτ LED",
+  "Track light": "Φωτιστικό ράγας",
+  "LED ceiling panel 600×600": "Πάνελ οροφής LED 600×600",
+  "Emergency exit light": "Φωτιστικό ασφαλείας εξόδου",
+  "Outdoor floodlight": "Εξωτερικός προβολέας",
+  "Leg letter": "Γράμμα κυκλώματος",
   "A click shows and unlocks the object's whole layer": "Ένα κλικ εμφανίζει και ξεκλειδώνει ολόκληρο το επίπεδο του αντικειμένου",
   // Freehand (in-app idea #311, decision 3718)
   "Freehand": "Ελεύθερο χέρι",
