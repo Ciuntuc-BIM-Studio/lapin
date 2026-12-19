@@ -127,3 +127,43 @@ cutter (as the list itself did during a build). On this model the engine's resid
   script's step, building once at the commit would need the diffs the script reads in between to wait.
 - A batch step cannot name an earlier step's result (secondary in the request; not done).
 - The geometry's dependence on GlobalIds' order above.
+
+## Stage 2: the exedrae (decision 3993, 19.12.2026)
+
+The Hagia Sophia notebook's stage 2 (`feat/example-hagia-sophia`, 320 render items, 382,000 triangles) put arched cutters arrayed
+round revolved arcades, conches with windows and voids opening the semi-domes, each host with its cutters in one group: the
+exedrae cell took 55–65 % of a 67–203 s run. Sampled (thread time, the cell alone): **31 % was `Solids.Revolve` → `Loft` →
+`SolidFromMesh.Build`**, the same revolved bodies made again from the same profiles at every build of the solid and of its
+envelope for a neighbour's cut (another 14 % reached it through `ModuleCatalog.CandidatesOf`); then `Flush.Move` (7 %, 19 % once
+the revolutions were kept) and the seams' planes of the curved neighbours (`Seams.CurvedFaces`, 10 %).
+
+Done, no output changed:
+
+- **Revolutions kept by their numbers** (`MadeMemo`, `Solids.Made`, 64 MB): the profile, holes, axis, angle and steps hashed bit
+  for bit; the function reads nothing else, so the same numbers are the same body.
+- **Tools made proud kept** (`Flush.Moved`, 32 MB): by the content of the tool and the host (`SolidHash`) and the numbers; a tool
+  that does not move comes back itself, as before. Pairs under 4,096 face pairs are done again (quicker than a lookup).
+- **A solid's chords of a curve kept by its content** (`Seams.CurvedFaces`, 16 MB of face indices): the neighbours' planes are
+  let go after each diff, and finding their chords was the dearer half of making them again.
+- All three off with `LAPIN_NOCACHE=made`.
+
+Measured on the stage-2 notebook (Release, seeded `LAPIN_SEED_IDS=7`, load 90–240 on 10 cores, before and after taken
+alternately):
+
+| cell | before (two runs) | after (two runs) |
+|---|---|---|
+| exedrae, build | 87 / 48 s | 17 / 11 s |
+| exedrae, run again | 76 / 31 s | 8.8 / 7.7 s |
+| colonnades, build | 21 / 6.1 s | 1.7 / 2.1 s |
+| semi-domes, run again | 10 / 2.4 s | 0.8 / 0.9 s |
+| whole build | 140 / 80 s | 35 / 28 s |
+| whole run again | 114 / 46 s | 14 / 12 s |
+| open in the same engine, snapshot after | 3.8 / 1.1 s, 2.2 / 0.6 s | 0.7 / 0.2 s, 0.65 / 0.15 s |
+
+The render of all 320 items is the same before and after (hashes of positions, normals, indices, edges, joints, plan), after
+the build and the run again and after a save and open. (Both engines' render after an open differs from their render after the
+build in 96 items, the doors and windows drawn as copies: that is older than this and the same before and after.)
+
+`pnpm perf:guard` passes (engine open 12.9 s at a load of 75–95; a first run at a load of 115–145 gave 30.7 s, over the 20 s
+budget, where the old engine took 20–32 s too). Opening the stress tower alternately with the old engine: 54–60 s of CPU after,
+60 s before.

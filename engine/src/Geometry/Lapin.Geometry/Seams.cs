@@ -89,6 +89,40 @@ public static class Seams
     /// <summary>The faces of <paramref name="s"/> that are chords of a curve: those along a seam between a curve's chords.</summary>
     static HashSet<int> CurvedFaces(Solid s)
     {
+        if (!MadeMemo.On || s.Faces.Length < 256) return CurvedFacesOnce(s);
+        // The chords of a curve a solid has are its content's (decision 3993): the planes of a neighbour are made again for
+        // every diff that looks at it (they are let go after each), and finding its chords was the dearer half.
+        var key = SolidHash.Of(s);
+        lock (CurvedKept)
+        {
+            if (CurvedKept.TryGetValue(key, out var node)) { CurvedOrder.Remove(node); CurvedOrder.AddFirst(node); return [.. node.Value.Faces]; }
+        }
+        var faces = CurvedFacesOnce(s);
+        lock (CurvedKept)
+        {
+            if (!CurvedKept.ContainsKey(key))
+            {
+                CurvedKept[key] = CurvedOrder.AddFirst((key, [.. faces]));
+                CurvedInts += faces.Count + 8;
+                while (CurvedInts > CurvedMaxInts && CurvedOrder.Last is { } last)
+                {
+                    CurvedOrder.RemoveLast();
+                    CurvedKept.Remove(last.Value.Key);
+                    CurvedInts -= last.Value.Faces.Length + 8;
+                }
+            }
+        }
+        return faces;
+    }
+
+    static readonly Dictionary<(ulong, ulong), LinkedListNode<((ulong, ulong) Key, int[] Faces)>> CurvedKept = [];
+    static readonly LinkedList<((ulong, ulong) Key, int[] Faces)> CurvedOrder = new();
+    static long CurvedInts;
+    /// <summary>The face indices kept, at most (4 bytes each: 16 MB).</summary>
+    const long CurvedMaxInts = 4L << 20;
+
+    static HashSet<int> CurvedFacesOnce(Solid s)
+    {
         var faces = new HashSet<int>();
         if (s.Faces.Length < 4) return faces;
         var topo = Topology.Build(s);

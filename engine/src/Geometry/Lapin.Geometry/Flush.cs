@@ -30,7 +30,27 @@ public static class Flush
     /// <summary>The host's faces found by their normals (the same result); off only for the tests that compare with the plain loop.</summary>
     public static bool Indexed = !CacheSwitch.Off("flush");
 
+    /// <summary>
+    /// The tools moved before, by the content of the tool and the host and the numbers (decision 3993): a cutter is made
+    /// proud of each part it cuts at every build of that part, and the same bodies give the same tool (32 MB).
+    /// </summary>
+    public static readonly MadeMemo Moved = new(32L << 20);
+
     static Solid Move(Solid t, Solid host, bool same, double by, double tol)
+    {
+        if (t.Faces.Length == 0 || host.Faces.Length == 0) return t;
+        // Small pairs are quicker done again than looked up.
+        if ((long)t.Faces.Length * host.Faces.Length < 4096) return MoveOnce(t, host, same, by, tol);
+        var h = new MadeMemo.Hasher(same ? 2 : 3);
+        var (ta, tb) = SolidHash.Of(t);
+        var (ha, hb) = SolidHash.Of(host);
+        h.Add(ta); h.Add(tb); h.Add(ha); h.Add(hb); h.Add(by); h.Add(tol);
+        var moved = Moved.Get(h, () => MoveOnce(t, host, same, by, tol))!;
+        // Nothing moved: the tool itself, as before (a caller may tell by reference).
+        return SolidHash.Of(moved) == (ta, tb) ? t : moved;
+    }
+
+    static Solid MoveOnce(Solid t, Solid host, bool same, double by, double tol)
     {
         if (t.Faces.Length == 0 || host.Faces.Length == 0) return t;
         var n = t.Faces.Select(f => f.Normal.Normalized()).ToArray();
