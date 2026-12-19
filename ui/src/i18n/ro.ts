@@ -13340,6 +13340,7 @@ export const RO: Record<string, string> = {
   "menu|Copy": "Copiază",
   "menu|Paste": "Lipește",
   "Use the macOS menu bar for the menus": "Folosește bara de meniuri macOS pentru meniuri",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Bara de meniuri macOS nu a putut fi configurată; meniurile Lapin rămân în fereastră. Poți încerca din nou în Preferințe.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Meniurile (Fișier, Editare, Vizualizare…) sunt în bara de meniuri din partea de sus a ecranului, nu în fereastră, ceea ce dă mai mult loc zonei de lucru. Oprește opțiunea ca să fie în fereastră, ca pe Windows și Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Editor Quad…",

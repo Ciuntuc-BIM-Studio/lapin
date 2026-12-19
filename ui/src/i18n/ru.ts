@@ -19541,6 +19541,7 @@ export const RU: Record<string, string> = {
   "menu|Copy": "Копировать",
   "menu|Paste": "Вставить",
   "Use the macOS menu bar for the menus": "Использовать строку меню macOS для меню",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Не удалось настроить строку меню macOS; меню Lapin остаются в окне. Можно повторить попытку в настройках.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Меню (Файл, Правка, Вид…) находятся в строке меню в верхней части экрана, а не в окне, поэтому у рабочей области больше места. Отключите, чтобы они были в окне, как в Windows и Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Редактор Quad…",

@@ -13379,6 +13379,7 @@ export const ZH: Record<string, string> = {
   "menu|Copy": "拷贝",
   "menu|Paste": "粘贴",
   "Use the macOS menu bar for the menus": "使用 macOS 菜单栏显示菜单",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "无法设置 macOS 菜单栏；Lapin 的菜单保留在窗口中。你可以在偏好设置中再试一次。",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "菜单（文件、编辑、视图…）位于屏幕顶部的菜单栏中，而不在窗口内，这样工作区有更多空间。关闭后，菜单会像 Windows 和 Linux 那样显示在窗口内。",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "Quad 编辑器…",

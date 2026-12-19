@@ -13510,6 +13510,7 @@ export const PT_PT: Record<string, string> = {
   "menu|Copy": "Copiar",
   "menu|Paste": "Colar",
   "Use the macOS menu bar for the menus": "Utilizar a barra de menus do macOS para os menus",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "Não foi possível configurar a barra de menus do macOS; os menus do Lapin ficam na janela. Pode tentar de novo em Preferências.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "Os menus (Ficheiro, Editar, Ver…) estão na barra de menus no topo do ecrã, e não na janela, dando mais espaço à área de trabalho. Desative para os ter na janela, como no Windows e no Linux.",
   "Quad editor…": "Editor do Quad…",
   "Quad editor": "Editor do Quad",

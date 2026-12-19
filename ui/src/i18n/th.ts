@@ -19563,6 +19563,7 @@ export const TH: Record<string, string> = {
   "menu|Copy": "คัดลอก",
   "menu|Paste": "วาง",
   "Use the macOS menu bar for the menus": "ใช้แถบเมนูของ macOS สำหรับเมนู",
+  "The macOS menu bar could not be set up; Lapin's menus stay in the window. You can try again in Preferences.": "ไม่สามารถตั้งค่าแถบเมนูของ macOS ได้ เมนูของ Lapin จะยังอยู่ในหน้าต่าง คุณลองอีกครั้งได้ในการตั้งค่า.",
   "The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.": "เมนู (ไฟล์ แก้ไข มุมมอง…) อยู่ในแถบเมนูด้านบนของหน้าจอ ไม่ใช่ในหน้าต่าง ทำให้พื้นที่ทำงานกว้างขึ้น ปิดตัวเลือกนี้เพื่อให้เมนูอยู่ในหน้าต่าง เหมือนบน Windows และ Linux.",
   // The Quad editor, hover levels and learning (in-app idea #296, decision 3950).
   "Quad editor…": "ตัวแก้ไข Quad…",
