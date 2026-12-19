@@ -275,6 +275,23 @@ export const JA: Record<string, string> = {
   "Menus instead of the ribbon": "リボンの代わりにメニュー",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "リボンのタブとツールを隠します。すべてのツールはメニューにあります。ウィンドウ → リボンの代わりにメニュー でリボンが戻ります。",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "ファイル、編集、表示、デザイン、ドキュメント…をリボンの上のメニューとして表示します。",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "リブ付きスラブ（一方向）",
+  "Rib axis spacing (m)": "リブの中心間隔 (m)",
+  "Rib width (m)": "リブ幅 (m)",
+  "Flange thickness (m)": "フランジ厚 (m)",
+  "Rib angle (°)": "リブの角度 (°)",
+  "Rib span (m)": "リブのスパン (m)",
+  "Cross ribs' clear spacing (m)": "横リブの内法間隔 (m)",
+  "Blocks between the ribs": "リブ間のブロック",
+  "Permanent blocks": "残置ブロック",
+  "No permanent blocks": "残置ブロックなし",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "間隔・幅・フランジ厚がそろうと、一方向リブ付きスラブとして扱い、リブとして検討します。幅は間隔より小さく、フランジ厚はスラブ厚より小さく、リブはx方向またはy方向（0°、90°、180°）に走っている必要があります。梁・ブロック床は自らこれらを与え、ここに入れた値が優先されます。空欄：床タイプの値、なければ中実スラブ。横リブの内法間隔は任意で、空欄ならその条件は検証されません。",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "リブのスパンが空の場合: リブに沿った外形線の全長。スパン形式が空の場合: 単純支持、K = 1.0（表7.4N）。",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "スラブはリブの値の一部しか示しておらず、間隔・幅・フランジ厚の3つがそろっていないため、中実スラブとして検討します (analysis.setDesign: ribSpacing, ribWidth, ribFlange)。",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "スラブは傾斜しています（屋根のスラブ）。シェルの軸は平面のxとyではなく勾配に沿うため、リブの断面力・スパン・鉄筋は水平なスラブにだけ読み取り、中実スラブとして検討します。",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "一方向リブ付きスラブ (EN 1992-1-1 5.3.1(6))：解析での重量と剛性は全厚の中実スラブのものなので、1 m当たりの曲げモーメントはリブに沿って読み取り、リブ1本分として扱います。リブのひび割れ幅 (7.3.4)、ウェブとフランジの間のせん断 (6.2.4)、支持部の中実部分はここでは検討せず、柱の押抜き (6.4) も検討しません。",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "梁・ブロック床の梁は通常の鉄筋コンクリートのリブとして設計されます。プレストレスト梁（EN 15037）には適しません。",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "高さと厚さはプロファイルのものです：uは壁面から外へ、vは床から上へ、挿入点は床位置の壁面上。プロファイルを変更すると（管理 → プロファイル）、このタイプの幅木がすべて変わります。",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -19942,6 +19959,9 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `タイプ「${m[1]}」がクラスを決めます：タイプで変更してください`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `本来の姿で再び書き出し（${m[1]}）`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `スラブのリブは断面を成していません（幅 ${m[1]} mm は間隔 ${m[2]} mm より、フランジ厚 ${m[3]} mm は全厚 ${m[4]} mm より小さい必要があります）。そのため中実スラブとして検討します。`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `スラブはリブの鉄筋に対して薄すぎます：厚さ ${m[1]} mm のスラブの鉄筋は面から ${m[2]} mm（かぶり、スターラップ、鉄筋の半分）の位置にあり、リブにはそれらの間の応力中心間距離がありません (6.1)。そのため中実スラブとして検討します。`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `スラブのリブは ${m[1]}° の向きで、鉄筋はx方向とy方向で示されます：x方向またはy方向（0°、90°、180°）のリブだけをリブとして検討するため、中実スラブとして検討します。`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} が見つかりました。`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} が見つかりましたが、22 以降が必要です。`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).

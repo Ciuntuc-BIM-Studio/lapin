@@ -7,6 +7,17 @@ import { loadAllLanguages, translate, type Lang } from '../../i18n';
 
 await loadAllLanguages();
 
+/** A one-way ribbed slab's notes (Lapin.Analysis/Design: DesignRun.RibsOf and the surface's notes), one of each as the engine writes it. */
+export const RIB_NOTES = [
+  'The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).',
+  'The slab\'s ribs do not make a section (the width 600 mm must be under the spacing 500 mm and the flange 50 mm under the overall depth 200 mm), so it is checked as a solid slab.',
+  'The slab is too shallow for its ribs\' bars: the 200 mm slab\'s bars lie 106 mm from a face (cover, stirrup and half a bar), so a rib has no lever arm between them (6.1), and it is checked as a solid slab.',
+  'The slab slopes (a roof\'s deck): its shell\'s axes follow the slope, not the plan\'s x and y, so its ribs\' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.',
+  'The slab\'s ribs run at 30° and its bars are reported along x and along y: only ribs along x or along y (0°, 90° or 180°) are checked as ribs, so it is checked as a solid slab.',
+  'A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab\'s of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.',
+  'A beam-and-block floor\'s joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).',
+];
+
 /** One of each note as the engine writes it (Lapin.Analysis: DerivedLoads, Combinations, ClimateLoads, LoadMapping, AnalysisRun). */
 export const ENGINE_NOTES = [
   '3 members have no density or section, their self weight left out: Beam 1, Beam 2, Beam 3.',
@@ -209,6 +220,7 @@ export const ENGINE_NOTES = [
   'A mechanism once 1 member went slack: nothing holds node N3 (ux).',
   'One-way members slack in 1 combination: Brace 1.',
   'Supports lifted in 1 combination: 1 node.',
+  ...RIB_NOTES,
 ];
 
 /** The cases' default names (Lapin.Analysis: LoadCases, Climate). */
@@ -217,6 +229,38 @@ export const CASE_NAMES = ['Self weight', 'Finishes and partitions', 'Imposed, c
 
 const LANGS: Lang[] = ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'lo', 'zh'];
 
+/** The numbers and axis signs (+X, -Y) a note carries. A translation may move them about but must keep every one. */
+const TOKENS = /[+-][XY]\b|\d+(?:\.\d+)?(?:e-?\d+)?/g;
+
+/**
+ * The tokens of the English note that its translation has fewer of. Counted as whole tokens: "500" is not a "50", so a translation that
+ * drops a flange of 50 mm beside a spacing of 500 mm is caught.
+ */
+export function missingTokens(source: string, out: string): string[] {
+  const have = new Map<string, number>();
+  for (const x of out.match(TOKENS) ?? []) have.set(x, (have.get(x) ?? 0) + 1);
+  const missing: string[] = [];
+  for (const x of source.match(TOKENS) ?? []) {
+    const left = have.get(x) ?? 0;
+    if (left > 0) have.set(x, left - 1); else missing.push(x);
+  }
+  return missing;
+}
+
+describe('missingTokens', () => {
+  it('finds a number a translation dropped even where a longer one holds it as a substring', () => {
+    expect(missingTokens('The flange 50 mm and the spacing 500 mm.', 'Der Abstand 500 mm.')).toEqual(['50']);
+  });
+  it('finds a number said fewer times, and lets the order and the words change', () => {
+    expect(missingTokens('Beam 1 of 3 and Beam 1 of 3.', 'Grinda 3 din 1 și 3 din 1.')).toEqual([]);
+    expect(missingTokens('Beam 1 of 3 and Beam 1 of 3.', 'Grinda 1 din 3 și 3.')).toEqual(['1']);
+  });
+  it('reads a decimal and an axis sign as one token each', () => {
+    expect(missingTokens('Wind towards +X, 12.35 kN.', 'Vânt spre +X, 12.35 kN.')).toEqual([]);
+    expect(missingTokens('Wind towards +X, 12.35 kN.', 'Vânt, 12 kN.')).toEqual(['+X', '12.35']);
+  });
+});
+
 describe('the analysis\' notes and cases in every language', () => {
   for (const lang of LANGS) {
     it(`are in ${lang}, keeping their numbers and codes`, () => {
@@ -224,7 +268,20 @@ describe('the analysis\' notes and cases in every language', () => {
         const out = translate(s, lang);
         expect(out, `${lang}: ${s}`).not.toBeNull();
         // A word may read the same (German Wind): it is still there.
-        for (const x of s.match(/[+-][XY]\b|\d+(?:\.\d+)?(?:e-?\d+)?/g) ?? []) expect(out, `${lang}: ${s} → ${out}`).toContain(x);
+        expect(missingTokens(s, out!), `${lang}: ${s} → ${out}`).toEqual([]);
+      }
+    });
+  }
+
+  // The pattern of each note has to read the engine's numbers back out in every language the interface has, not the ten above only.
+  const ALL_LANGS: Lang[] = ['ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt', 'pt-PT', 'lo', 'zh', 'el', 'sv', 'th', 'ru', 'uk', 'lt', 'ja', 'he'];
+  for (const lang of ALL_LANGS) {
+    it(`has the ribbed slab's notes in ${lang}, with the engine's numbers in them`, () => {
+      for (const s of RIB_NOTES) {
+        const out = translate(s, lang);
+        expect(out, `${lang}: ${s}`).not.toBeNull();
+        expect(out, `${lang}: ${s}`).not.toBe(s);
+        expect(missingTokens(s, out!), `${lang}: ${s} → ${out}`).toEqual([]);
       }
     });
   }

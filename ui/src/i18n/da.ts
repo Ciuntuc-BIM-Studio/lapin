@@ -266,6 +266,23 @@ export const DA: Record<string, string> = {
   "Menus instead of the ribbon": "Menuer i stedet for båndet",
   "Hides the ribbon's tabs and tools: every tool is in the menus. Window → Menus instead of the ribbon brings the ribbon back.": "Skjuler båndets faner og værktøjer: hvert værktøj findes i menuerne. Vindue → Menuer i stedet for båndet bringer båndet tilbage.",
   "File, Edit, View, Design, Document… as menus over the ribbon.": "Filer, Rediger, Vis, Design, Dokumentation… som menuer over båndet.",
+  // A one-way ribbed slab's ribs in its design properties (issue #120, docs/plan-fem.md §12.3).
+  "Ribbed slab (one-way)": "Ribbedæk (envejs)",
+  "Rib axis spacing (m)": "Ribbernes akseafstand (m)",
+  "Rib width (m)": "Ribbebredde (m)",
+  "Flange thickness (m)": "Flangetykkelse (m)",
+  "Rib angle (°)": "Ribbernes vinkel (°)",
+  "Rib span (m)": "Ribbernes spænd (m)",
+  "Cross ribs' clear spacing (m)": "Fri afstand mellem tværribberne (m)",
+  "Blocks between the ribs": "Blokke mellem ribberne",
+  "Permanent blocks": "Permanente blokke",
+  "No permanent blocks": "Ingen permanente blokke",
+  "Spacing, width and flange together make this a one-way ribbed floor, checked as its ribs are: the width must be under the spacing and the flange under the slab's depth, and the ribs must run along x or along y (0°, 90° or 180°). A beam-and-block floor gives them itself; a value here wins. Empty: the floor type's, else a solid slab. The cross ribs' clear spacing is optional: empty, that condition is not verified.": "Afstand, bredde og flange sammen gør dette til et envejs ribbedæk, der kontrolleres som sine ribber: bredden skal være under afstanden og flangen under pladens tykkelse, og ribberne skal løbe langs x eller langs y (0°, 90° eller 180°). Et dæk af bjælker og blokke giver dem selv; en værdi her gælder først. Tom: dæktypens, ellers en massiv plade. Tværribbernes frie afstand er valgfri: er den tom, kontrolleres den betingelse ikke.",
+  "Empty rib span: the outline's whole extent along the ribs. Empty span system: simply supported, K = 1.0 (Table 7.4N).": "Tomt ribbespænd: konturens hele udstrækning langs ribberne. Tomt spændviddesystem: simpelt understøttet, K = 1,0 (tabel 7.4N).",
+  "The slab states some of its ribs but not all three of spacing, width and flange, so it is checked as a solid slab (analysis.setDesign: ribSpacing, ribWidth, ribFlange).": "Pladen angiver nogle af sine ribber, men ikke alle tre af afstand, bredde og flange, så den kontrolleres som en massiv plade (analysis.setDesign: ribSpacing, ribWidth, ribFlange).",
+  "The slab slopes (a roof's deck): its shell's axes follow the slope, not the plan's x and y, so its ribs' forces, spans and bars are read for level slabs only, and it is checked as a solid slab.": "Pladen hælder (et tagdæk): dens skalakser følger hældningen, ikke planens x og y, så ribbernes kræfter, spændvidder og armering læses kun for vandrette plader, og den kontrolleres som en massiv plade.",
+  "A one-way ribbed floor (EN 1992-1-1 5.3.1(6)): its weight and stiffness in the analysis are the solid slab's of its overall depth, so its moments a metre are read along the ribs and taken a rib; the crack width (7.3.4) of the ribs, their shear between web and flange (6.2.4) and the solid zones at the supports are not checked here, nor the punching (6.4) of its columns.": "Et envejs ribbedæk (EN 1992-1-1 5.3.1(6)): dets vægt og stivhed i analysen er den massive plades med dens samlede tykkelse, så dets momenter pr. meter læses langs ribberne og regnes pr. ribbe; ribbernes revnevidde (7.3.4), deres forskydning mellem krop og flange (6.2.4) og de massive zoner ved understøtningerne kontrolleres ikke her, heller ikke gennemlokning (6.4) ved dets søjler.",
+  "A beam-and-block floor's joists are designed as plain reinforced-concrete ribs: this does not suit prestressed joists (EN 15037).": "Bjælkerne i et dæk af bjælker og blokke dimensioneres som almindelige armerede betonribber: det egner sig ikke til spændte bjælker (EN 15037).",
   // A skirting type's custom profile (docs/plan-profile-manager.md, P4).
   "Its height and thickness are the profile's: u out of the wall's face, v up from the floor, the insertion point on the face at the floor. Changing the profile (Manage → Profiles) changes every skirting of the type.": "Højden og tykkelsen er profilens: u ud fra væggens flade, v op fra gulvet, indsætningspunktet på fladen ved gulvet. Ændres profilen (Administrer → Profiler), ændres alle typens fodlister.",
   // The profile manager (docs/plan-profile-manager.md, P1).
@@ -13431,6 +13448,9 @@ export const DA_PATTERNS: Language['patterns'] = [
   // The IFC class of MEP elements (forum topic 451, Mike's point 1).
   [/^Its type „(.+)” says its class: change it on the type$/, (m) => `Dets type „${m[1]}“ bestemmer klassen: skift den på typen`],
   [/^Written as it is by itself again \((.+)\)$/, (m) => `Skrevet igen, som det selv er (${m[1]})`],
+  [/^The slab's ribs do not make a section \(the width (\d+(?:\.\d+)?) mm must be under the spacing (\d+(?:\.\d+)?) mm and the flange (\d+(?:\.\d+)?) mm under the overall depth (\d+(?:\.\d+)?) mm\), so it is checked as a solid slab\.$/, (m) => `Pladens ribber danner ikke et tværsnit (bredden ${m[1]} mm skal være under afstanden ${m[2]} mm og flangen ${m[3]} mm under den samlede tykkelse ${m[4]} mm), så den kontrolleres som en massiv plade.`],
+  [/^The slab is too shallow for its ribs' bars: the (\d+(?:\.\d+)?) mm slab's bars lie (\d+(?:\.\d+)?) mm from a face \(cover, stirrup and half a bar\), so a rib has no lever arm between them \(6\.1\), and it is checked as a solid slab\.$/, (m) => `Pladen er for tynd til ribbernes armering: den ${m[1]} mm tykke plades stænger ligger ${m[2]} mm fra en flade (dæklag, bøjle og en halv stang), så en ribbe har ingen indre momentarm mellem dem (6.1), og den kontrolleres som en massiv plade.`],
+  [/^The slab's ribs run at (\d+(?:\.\d+)?)° and its bars are reported along x and along y: only ribs along x or along y \(0°, 90° or 180°\) are checked as ribs, so it is checked as a solid slab\.$/, (m) => `Pladens ribber løber i ${m[1]}°, og dens armering angives langs x og langs y: kun ribber langs x eller langs y (0°, 90° eller 180°) kontrolleres som ribber, så den kontrolleres som en massiv plade.`],
   [/^Node (.+) found\.$/, (m) => `Node ${m[1]} fundet.`],
   [/^Node (.+) found, 22 or newer needed\.$/, (m) => `Node ${m[1]} fundet, 22 eller nyere kræves.`],
   // Scan to BIM: a wall (or an element's sides) scanned from one side only (decision 1695).
