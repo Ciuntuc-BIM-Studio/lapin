@@ -28,6 +28,22 @@ New fields of `studio.addPartBody` / `updatePartBody`, each a number or a formul
 | sweep | `path` | `{sketch, shape?, more?: [sketch ids]}`: carried on through other sketches' lines where they meet; or `{points: [[x, y, z]…], radius? or smooth?: true}`, points in the part's space |
 | loft | `smooth` | true: a smooth surface through three profiles or more |
 | any | `offset` | `[x, y, z]` |
+| revolve | `axis` | also `{at: [u, v], dir: [u, v]}` on its sketch (or `axisAt` and `axisDir`): a point and a direction, numbers or formulas; one without the other is refused, saying which is missing (PR 279, decision 4086) |
+| loft | `profiles` | an entry may be an outline written in the definition, `{points: [[u, v]…], plane?, offset?: [x, y, z]}` (three corners at least), besides a sketch's id |
+
+Written in the part's definition (`studio.createPart`, `updatePart`, the exported text), not taken by `addPartBody` (PR 279, decision 4086):
+
+| Body | Field | |
+| --- | --- | --- |
+| any | `rotate` | `[x, y, z]` degrees, turned about x, then y, then z |
+| any | `scale` | a factor or `[x, y, z]`; scaled first, then turned. A negative scale mirrors, the body made right again |
+| any | `origin` | `[x, y, z]` what it scales and turns about; its `offset` when not given |
+| any | `steps` | the part's steps (array, mirror, move, deform…) done on this body alone, before it is joined or cut; checked as the part's are when the part is defined |
+| any | `smooth` | true: drawn smooth in the views. A loft's `smooth` keeps its own meaning (its surface), and a loft is not marked by it |
+
+Every number of these is a formula site: a parameter they use is renamed with them and cannot be removed while used. A body's corners
+(what a step's anchors pick) move with its scale and turn; its own steps act after, as the part's steps do. The body form keeps an
+axis or inline profiles written in the definition as they are ("As set in the part's definition").
 
 ## 3. Free-form bodies
 

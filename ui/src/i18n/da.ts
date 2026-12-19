@@ -11692,6 +11692,8 @@ export const DA: Record<string, string> = {
   "The whole sketch": "Hele skitsen",
   "Horizontal axis of the sketch": "Skitsens vandrette akse",
   "Vertical axis of the sketch": "Skitsens lodrette akse",
+  "As set in the part's definition": "Som angivet i delens definition",
+  "Profiles drawn in the definition are kept as they are.": "Profiler tegnet i definitionen bevares, som de er.",
   "Through, after the first sketch": "Igennem, efter den første skitse",
   "Draw another sketch to loft through.": "Tegn endnu en skitse, som overgangsformen går igennem.",
   "Holes from inner outlines": "Huller fra indre konturer",

@@ -11751,6 +11751,8 @@ export const LO: Record<string, string> = {
   "The whole sketch": "ຮ່າງທັງໝົດ",
   "Horizontal axis of the sketch": "ແກນນອນຂອງຮ່າງ",
   "Vertical axis of the sketch": "ແກນຕັ້ງຂອງຮ່າງ",
+  "As set in the part's definition": "ຕາມທີ່ກຳນົດໄວ້ໃນຄຳນິຍາມຂອງຊິ້ນສ່ວນ",
+  "Profiles drawn in the definition are kept as they are.": "ໂປຣໄຟລ໌ທີ່ແຕ້ມໄວ້ໃນຄຳນິຍາມຈະຖືກຮັກສາໄວ້ຄືເກົ່າ.",
   "Through, after the first sketch": "ຜ່ານ, ຫຼັງຮ່າງທຳອິດ",
   "Draw another sketch to loft through.": "ແຕ້ມຮ່າງອີກອັນໜຶ່ງເພື່ອໃຫ້ລອຟທ໌ຜ່ານ.",
   "Holes from inner outlines": "ຮູຈາກເສັ້ນຂອບດ້ານໃນ",

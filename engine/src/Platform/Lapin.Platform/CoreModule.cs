@@ -1193,8 +1193,7 @@ public sealed record SpatialSeed(SpatialSeed.Part Project, SpatialSeed.Part Site
 public static class Materials
 {
     public static Entity? Find(IModelView m, string name) =>
-        (m.Get(name) is { Class: IfcClass.Material } byId ? byId : null)
-        ?? m.OfClass(IfcClass.Material).FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+        m.OfClass(IfcClass.Material).FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The material named <paramref name="name"/>, made when the project has none.</summary>
     public static Entity Ensure(IEdit edit, string name, string? color = null)

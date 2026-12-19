@@ -11690,6 +11690,8 @@ export const ZH: Record<string, string> = {
   "The whole sketch": "整个草图",
   "Horizontal axis of the sketch": "草图的水平轴",
   "Vertical axis of the sketch": "草图的垂直轴",
+  "As set in the part's definition": "按零件定义中的设置",
+  "Profiles drawn in the definition are kept as they are.": "定义中绘制的轮廓保持不变。",
   "Through, after the first sketch": "穿过，在第一个草图之后",
   "Draw another sketch to loft through.": "再绘制一个草图以供放样穿过。",
   "Holes from inner outlines": "来自内轮廓的孔",

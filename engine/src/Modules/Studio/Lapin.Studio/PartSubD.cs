@@ -35,11 +35,9 @@ internal static class PartSubD
 
     static double At(Vec3 p, int axis) => axis == 0 ? p.X : axis == 1 ? p.Y : p.Z;
 
-    /// <summary>The cage for some values: explicit {points, faces, creases} or a starter primitive ("sphere", "torus", "tube").</summary>
+    /// <summary>The cage for some values.</summary>
     internal static SubDCage Cage(JsonObject b, IReadOnlyDictionary<string, double> values, string name)
     {
-        if ((string?)b["primitive"] is { Length: > 0 } prim)
-            return PrimitiveCage(prim, b, values, name);
         var cage = b["cage"] as JsonObject;
         var cells = (cage?["points"] as JsonArray ?? []).OfType<JsonArray>().ToList();
         if (cells.Count == 0 || cells.Any(c => c.Count != 3)) throw new CommandException($"{name} has no cage.");
@@ -90,125 +88,6 @@ internal static class PartSubD
         var solid = r.Solid ?? throw new CommandException($"{name}: {r.Problem ?? "its cage could not be subdivided."}");
         var off = Parts.Offset(b["offset"], values, name);
         return off == Vec3.Zero ? solid : SolidBuilder.Transform(solid, p => p + off);
-    }
-
-    static SubDCage PrimitiveCage(string prim, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
-    {
-        double Num(string key, double fallback) => b[key] == null ? fallback : Parts.Eval(b[key], values, $"{name}'s {key}");
-        Vec3 Center() => b["center"] is JsonArray ca && ca.Count == 3
-            ? new Vec3(Parts.Eval(ca[0], values, $"{name}'s center"), Parts.Eval(ca[1], values, $"{name}'s center"), Parts.Eval(ca[2], values, $"{name}'s center"))
-            : default;
-
-        switch (prim.ToLowerInvariant())
-        {
-            case "sphere":
-            {
-                var c = Center();
-                var r = Num("radius", 0.5);
-                var rx = Num("rx", r); var ry = Num("ry", r); var rz = Num("rz", r);
-                var pts = new JsonArray(
-                    new JsonArray(c.X - rx, c.Y - ry, c.Z - rz), new JsonArray(c.X + rx, c.Y - ry, c.Z - rz),
-                    new JsonArray(c.X + rx, c.Y + ry, c.Z - rz), new JsonArray(c.X - rx, c.Y + ry, c.Z - rz),
-                    new JsonArray(c.X - rx, c.Y - ry, c.Z + rz), new JsonArray(c.X + rx, c.Y - ry, c.Z + rz),
-                    new JsonArray(c.X + rx, c.Y + ry, c.Z + rz), new JsonArray(c.X - rx, c.Y + ry, c.Z + rz));
-                var faces = new JsonArray(
-                    new JsonArray(0, 3, 2, 1), new JsonArray(4, 5, 6, 7),
-                    new JsonArray(0, 1, 5, 4), new JsonArray(2, 3, 7, 6),
-                    new JsonArray(1, 2, 6, 5), new JsonArray(3, 0, 4, 7));
-                return StudioModule.CageOf(new JsonObject { ["points"] = pts, ["faces"] = faces })
-                    ?? throw new CommandException($"{name}'s sphere cage failed.");
-            }
-            case "torus":
-            {
-                var c = Center();
-                var R = Math.Max(0.01, Num("majorRadius", 1.0));
-                var r = Math.Max(0.005, Num("minorRadius", 0.25));
-                var segs = Math.Clamp((int)Math.Round(Num("segments", 12)), 4, 48);
-                var sides = Math.Clamp((int)Math.Round(Num("sides", 4)), 4, 16);
-                var pts = new JsonArray();
-                var faces = new JsonArray();
-                for (var i = 0; i < segs; i++)
-                {
-                    var u = 2 * Math.PI * i / segs;
-                    var (cu, su) = (Math.Cos(u), Math.Sin(u));
-                    for (var j = 0; j < sides; j++)
-                    {
-                        var v = 2 * Math.PI * j / sides;
-                        var rad = R + r * Math.Cos(v);
-                        pts.Add((JsonNode)new JsonArray(c.X + rad * cu, c.Y + rad * su, c.Z + r * Math.Sin(v)));
-                    }
-                }
-                for (var i = 0; i < segs; i++)
-                {
-                    var ni = (i + 1) % segs;
-                    for (var j = 0; j < sides; j++)
-                    {
-                        var nj = (j + 1) % sides;
-                        faces.Add((JsonNode)new JsonArray(i * sides + j, ni * sides + j, ni * sides + nj, i * sides + nj));
-                    }
-                }
-                return StudioModule.CageOf(new JsonObject { ["points"] = pts, ["faces"] = faces })
-                    ?? throw new CommandException($"{name}'s torus cage failed.");
-            }
-            case "tube":
-            {
-                var raw = (b["pathPoints"] as JsonArray ?? []).OfType<JsonArray>().Where(p => p.Count == 3)
-                    .Select(p => new Vec3(Parts.Eval(p[0], values, $"{name}'s pathPoints"), Parts.Eval(p[1], values, $"{name}'s pathPoints"), Parts.Eval(p[2], values, $"{name}'s pathPoints"))).ToList();
-                if (raw.Count < 2) throw new CommandException($"{name}: a SubD tube needs at least two pathPoints.");
-                var sides = Math.Clamp((int)Math.Round(Num("sides", 4)), 4, 16);
-                var defR = Math.Max(0.005, Num("radius", 0.25));
-                var radii = (b["radii"] as JsonArray)?.Select(x => Math.Max(0.005, Parts.Eval(x, values, $"{name}'s radii"))).ToList();
-                var pts = new JsonArray();
-                var faces = new JsonArray();
-                Vec3 prevU = default;
-                for (var i = 0; i < raw.Count; i++)
-                {
-                    var t = i == 0 ? raw[1] - raw[0] : i == raw.Count - 1 ? raw[^1] - raw[^2] : raw[i + 1] - raw[i - 1];
-                    if (t.Length < 1e-9) t = Vec3.UnitZ; else t = t.Normalized();
-                    Vec3 u;
-                    if (i == 0)
-                    {
-                        var refV = Math.Abs(Vec3.Dot(t, Vec3.UnitZ)) < 0.9 ? Vec3.UnitZ : new Vec3(1, 0, 0);
-                        u = Vec3.Cross(refV, t).Normalized();
-                    }
-                    else
-                    {
-                        u = prevU - t * Vec3.Dot(prevU, t);
-                        if (u.Length < 1e-6) { var refV = Math.Abs(Vec3.Dot(t, Vec3.UnitZ)) < 0.9 ? Vec3.UnitZ : new Vec3(1, 0, 0); u = Vec3.Cross(refV, t); }
-                        u = u.Normalized();
-                    }
-                    prevU = u;
-                    var v = Vec3.Cross(t, u).Normalized();
-                    var rad = radii != null && radii.Count > 0 ? radii[Math.Min(i, radii.Count - 1)] : defR;
-                    for (var j = 0; j < sides; j++)
-                    {
-                        var a = 2 * Math.PI * j / sides;
-                        var p = raw[i] + (u * Math.Cos(a) + v * Math.Sin(a)) * rad;
-                        pts.Add((JsonNode)new JsonArray(p.X, p.Y, p.Z));
-                    }
-                }
-                // Bottom cap (reversed so normal points along -t)
-                var bot = new JsonArray();
-                for (var j = sides - 1; j >= 0; j--) bot.Add((JsonNode)j);
-                faces.Add((JsonNode)bot);
-                // Side quads
-                for (var i = 0; i < raw.Count - 1; i++)
-                    for (var j = 0; j < sides; j++)
-                    {
-                        var nj = (j + 1) % sides;
-                        faces.Add((JsonNode)new JsonArray(i * sides + j, i * sides + nj, (i + 1) * sides + nj, (i + 1) * sides + j));
-                    }
-                // Top cap
-                var top = new JsonArray();
-                var baseIdx = (raw.Count - 1) * sides;
-                for (var j = 0; j < sides; j++) top.Add((JsonNode)(baseIdx + j));
-                faces.Add((JsonNode)top);
-                return StudioModule.CageOf(new JsonObject { ["points"] = pts, ["faces"] = faces })
-                    ?? throw new CommandException($"{name}'s tube cage failed.");
-            }
-            default:
-                throw new CommandException($"{name}: unknown SubD primitive „{prim}” (sphere, torus or tube).");
-        }
     }
 
     internal static void Check(JsonObject b, string name)

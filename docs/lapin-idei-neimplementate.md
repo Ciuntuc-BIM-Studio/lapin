@@ -55,7 +55,7 @@
 
 ---
 
-## B. Încercate în PR-urile #271–#276 și neintrate (19.12.2026)
+## B. Încercate în PR-urile #271–#279 și neintrate (19.12.2026)
 
 > [!IMPORTANT]
 > PR-urile #271, #274, #275 și #276 au fost verificate și unite pe main pe 19.12.2026 (decizii 4082–4085). Ce e mai jos **nu** a intrat: codul lor fie dubla ce era deja pe main, fie salva date pe care nu le citea nimic, fie mergea împotriva planului funcției. Punctele rămân deschise în secțiunile de mai jos; aici e de ce n-au intrat și ce trebuie pentru a le face cum trebuie. Înainte să reiei unul: citește planul numit, caută pe main dacă există deja ceva și leagă funcția de motor, de interfață, de IFC și de desene până la capăt.
@@ -89,6 +89,8 @@
 | Intersecții de alei J2–J3 | #276 | Doar sume de lungimi și arii, fără corp 3D | `docs/plan-modelling-workflow-421.md`: aleea secundară oprită, borduri și rigole, terenul tăiat |
 | Reguli LOD (oțel ca linie, simboluri de sit) | #276 | `view.lodDisplay` dădea etichete nefolosite, în afara `VisibilityGraphics` | Prin rezolvatorul unic `VisibilityGraphics` |
 | BOS cu Brotli în versiunea web | #276 | Hook-ul nu era setat niciodată și era sincron, iar `DecompressionStream` e asincron | Citire asincronă sau un decodor Brotli al lui Lapin după RFC 7932; are nevoie de workload-ul wasm-tools |
+| Primitive SubD în piese (`primitive: sphere \| torus \| tube`) | #279 | Mărimea dată era a cuștii, nu a suprafeței netezite (o „sferă” de rază 0,5 ieșea mai mică); cușca nu era salvată, deci `subdEdit` și `addPartSubD` nu o puteau edita; „sfera” era de fapt un cub netezit | Mărimea dată să fie a suprafeței netede; cușca generată salvată în corp și editabilă prin `addPartSubD` / `subdEdit`; o sferă adevărată (cușcă de sferă, nu cub) |
+| `taperToApex` (extrudare cu înclinare până la vârf) | #279 | Când laturile se întâlneau, inelul era micșorat la 0,5 % în jurul mijlocului, la adâncimea dată, nu la vârful real | Să se închidă într-un vârf sau o coamă adevărată (pentru un dreptunghi), la înălțimea pe care o dă unghiul, cu volumul piramidei |
 | Ordinea în Project Browser, promptul de comandă, atașamente la rapoarte | #276 | Importate doar de testele lor; ordinea era în localStorage, nu în proiect; serverul de rapoarte primește o captură de max. 4 MB | Ordinea salvată în proiect; atașamente multiple după ce serverul de rapoarte își mărește limita |
 
 ---

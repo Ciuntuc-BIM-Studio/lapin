@@ -11651,6 +11651,8 @@ export const RO: Record<string, string> = {
   "The whole sketch": "Toată schița",
   "Horizontal axis of the sketch": "Axa orizontală a schiței",
   "Vertical axis of the sketch": "Axa verticală a schiței",
+  "As set in the part's definition": "Așa cum e în definiția piesei",
+  "Profiles drawn in the definition are kept as they are.": "Profilele desenate în definiție rămân cum sunt.",
   "Through, after the first sketch": "Prin, după prima schiță",
   "Draw another sketch to loft through.": "Desenează încă o schiță prin care să treacă loft-ul.",
   "Holes from inner outlines": "Găuri din contururile interioare",

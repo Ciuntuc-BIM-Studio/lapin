@@ -11697,6 +11697,8 @@ export const ES: Record<string, string> = {
   "The whole sketch": "Todo el boceto",
   "Horizontal axis of the sketch": "Eje horizontal del boceto",
   "Vertical axis of the sketch": "Eje vertical del boceto",
+  "As set in the part's definition": "Como se fija en la definición de la pieza",
+  "Profiles drawn in the definition are kept as they are.": "Los perfiles dibujados en la definición se conservan tal cual.",
   "Through, after the first sketch": "A través de, tras el primer boceto",
   "Draw another sketch to loft through.": "Dibuja otro boceto por el que pasar el solevado.",
   "Holes from inner outlines": "Huecos de los contornos interiores",

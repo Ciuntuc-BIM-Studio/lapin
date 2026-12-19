@@ -102,6 +102,7 @@ public static class PartBodies
             var name = Parts.BodyName(b, ++i);
             if (b["when"] is { } when && Parts.Eval(when, values, $"{name}'s condition") == 0) continue;
             List<Item> pieces;
+            var firstCorner = r.Corners.Count;
             // A panel whose driving face is gone is passed over and told, the rest of the part still built (the fallback of forum topic 491).
             if (PartPanels.Is(b))
                 try { pieces = PartPanels.Pieces(def, b, values, name, r.Corners); }
@@ -109,7 +110,7 @@ public static class PartBodies
             else pieces = Pieces(def, b, values, name, r.Corners);
             if (pieces.Count > 0)
             {
-                ApplyBodyModifiers(pieces, b, values, name, r);
+                ApplyBodyModifiers(pieces, b, values, name, r, firstCorner);
                 Combine(r, b, name, pieces);
             }
         }
@@ -291,10 +292,7 @@ public static class PartBodies
                             IReadOnlyList<Vec2> r = ring;
                             if (Math.Abs(by) > 1e-12)
                             {
-                                var inset = Solids.Inset(ring, by);
-                                if (inset == null && by > 0 && !hole && Flag(b["taperToApex"]))
-                                    inset = [.. ring.Select(p => new Vec2(mid.X + (p.X - mid.X) * 0.005, mid.Y + (p.Y - mid.Y) * 0.005))];
-                                r = inset ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
+                                r = Solids.Inset(ring, by) ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
                                 if (Polygon2.SignedArea(ring) < 0) r = [.. r.Reverse()];
                             }
                             var a = twist * Math.PI / 180 * (s - start) / depth;
@@ -379,18 +377,23 @@ public static class PartBodies
     static (Vec2 At, Vec2 Dir) Axis(JsonObject? sketch, JsonObject b, IReadOnlyDictionary<string, double> values, string name)
     {
         Vec2 V2(JsonArray a, string what) => new(Parts.Eval(a[0], values, what), Parts.Eval(a[1], values, what));
-        if (b["axis"] is JsonObject ao && ao["at"] is JsonArray aat && ao["dir"] is JsonArray adir && aat.Count >= 2 && adir.Count >= 2)
+        if (b["axis"] is JsonObject ao)
         {
+            if (ao["at"] is not JsonArray { Count: 2 } aat) throw new CommandException($"{name}'s axis needs its point: {{at: [u, v], dir: [u, v]}}.");
+            if (ao["dir"] is not JsonArray { Count: 2 } adir) throw new CommandException($"{name}'s axis needs its direction: {{at: [u, v], dir: [u, v]}}.");
             var d = V2(adir, $"{name}'s axis");
             if (d.Length < 1e-9) throw new CommandException($"{name}'s axis has zero length.");
             return (V2(aat, $"{name}'s axis"), d.Normalized());
         }
-        if (b["axisAt"] is JsonArray atArr && b["axisDir"] is JsonArray dirArr && atArr.Count >= 2 && dirArr.Count >= 2)
+        if (b["axisAt"] != null || b["axisDir"] != null)
         {
+            if (b["axisAt"] is not JsonArray { Count: 2 } atArr) throw new CommandException($"{name}'s axisAt is the axis's point, [u, v].");
+            if (b["axisDir"] is not JsonArray { Count: 2 } dirArr) throw new CommandException($"{name}'s axisDir is the axis's direction, [u, v].");
             var d = V2(dirArr, $"{name}'s axis");
             if (d.Length < 1e-9) throw new CommandException($"{name}'s axis has zero length.");
             return (V2(atArr, $"{name}'s axis"), d.Normalized());
         }
+        if (b["axis"] is not (null or JsonValue)) throw new CommandException($"{name}'s axis is u, v, a line of its sketch or {{at: [u, v], dir: [u, v]}}.");
         var axis = (string?)b["axis"] ?? "v";
         if (axis == "u") return (default, new Vec2(1, 0));
         if (axis == "v") return (default, new Vec2(0, 1));
@@ -400,8 +403,17 @@ public static class PartBodies
     }
 
     /// <summary>Per-body 3D transform (rotate, scale), smooth marking, and inline steps (array, mirror, deform…) applied before Combine.</summary>
-    static void ApplyBodyModifiers(List<Item> pieces, JsonObject b, IReadOnlyDictionary<string, double> values, string name, Result r)
+    /// <remarks>
+    /// The body's corners (what steps pick by anchor) move with its scale and rotation. Its own steps act after, as the part's steps do:
+    /// a corner stays where the body put it before them.
+    /// </remarks>
+    static void ApplyBodyModifiers(List<Item> pieces, JsonObject b, IReadOnlyDictionary<string, double> values, string name, Result r, int firstCorner)
     {
+        void Move(Func<Vec3, Vec3> map)
+        {
+            foreach (var p in pieces) p.Solid = SolidBuilder.Transform(p.Solid, map);
+            for (var c = firstCorner; c < r.Corners.Count; c++) r.Corners[c] = r.Corners[c] with { At = map(r.Corners[c].At) };
+        }
         var own = Parts.Offset(b["offset"], values, name);
         var origin = b["origin"] is JsonArray oa && oa.Count == 3
             ? new Vec3(Parts.Eval(oa[0], values, $"{name}'s origin"), Parts.Eval(oa[1], values, $"{name}'s origin"), Parts.Eval(oa[2], values, $"{name}'s origin"))
@@ -418,8 +430,7 @@ public static class PartBodies
             }
             else sx = sy = sz = Parts.Eval(scNode, values, $"{name}'s scale");
             if (Math.Abs(sx) > 1e-9 && Math.Abs(sy) > 1e-9 && Math.Abs(sz) > 1e-9 && (sx != 1 || sy != 1 || sz != 1))
-                foreach (var p in pieces)
-                    p.Solid = SolidBuilder.Transform(p.Solid, v => new Vec3(origin.X + (v.X - origin.X) * sx, origin.Y + (v.Y - origin.Y) * sy, origin.Z + (v.Z - origin.Z) * sz));
+                Move(v => new Vec3(origin.X + (v.X - origin.X) * sx, origin.Y + (v.Y - origin.Y) * sy, origin.Z + (v.Z - origin.Z) * sz));
         }
 
         if (b["rotate"] is JsonArray ra && ra.Count == 3)
@@ -441,7 +452,7 @@ public static class PartBodies
                     var x3 = x2 * cz - y2 * sz; var y3 = x2 * sz + y2 * cz; var z3 = z2;
                     return new Vec3(origin.X + x3, origin.Y + y3, origin.Z + z3);
                 }
-                foreach (var p in pieces) p.Solid = SolidBuilder.Transform(p.Solid, Rot);
+                Move(Rot);
             }
         }
 
@@ -462,7 +473,9 @@ public static class PartBodies
             }
         }
 
-        if (Flag(b["smooth"]))
+        // A body that asks to be drawn smooth. A loft's smooth already says how it passes through its profiles (it shapes the
+        // surface, not how it is shaded), so a loft saved before stays drawn as it was.
+        if (Flag(b["smooth"]) && (string?)b["op"] != "loft")
             foreach (var p in pieces) p.Solid = SmoothBodies.Mark(p.Solid);
     }
 
