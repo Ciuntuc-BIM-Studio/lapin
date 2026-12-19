@@ -31,8 +31,9 @@ public static class StandardPsets
             ("ThermalTransmittance", N), ("IsExternal", B), ("LoadBearing", B), ("PitchAngle", G), ("Compartmentation", B))),
         // IFC 4's Pset_RoofCommon has no ProjectedArea or TotalArea (IFC 2x3's): a roof's areas are its Qto_RoofBaseQuantities
         // (GrossArea, NetArea, ProjectedArea), which Lapin computes; a value a project held in them moves to Lapin_Parameters
-        // (PsetNotIfc4Upgrade). Checked against IFC4 ADD2 TC1 (psd/Pset_RoofCommon.xml, qto/Qto_RoofBaseQuantities.xml) on 18.12.2026.
-        new("Pset_RoofCommon", ["IfcRoof"], P(("Reference", T), ("Status", T), ("AcousticRating", T), ("FireRating", T), ("ThermalTransmittance", N), ("IsExternal", B))),
+        // (PsetNotIfc4Upgrade). Checked against IFC4 ADD2 TC1 (psd/Pset_RoofCommon.xml, qto/Qto_RoofBaseQuantities.xml) on 18.12.2026;
+        // LoadBearing (IFC 4's, its DataType empty in the PSD-XML: IfcBoolean, as every other Pset_…Common) added on 19.12.2026.
+        new("Pset_RoofCommon", ["IfcRoof"], P(("Reference", T), ("Status", T), ("AcousticRating", T), ("FireRating", T), ("ThermalTransmittance", N), ("IsExternal", B), ("LoadBearing", B))),
         new("Pset_ColumnCommon", ["IfcColumn"], P(("Reference", T), ("Status", T), ("Slope", G), ("Roll", G), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
         new("Pset_BeamCommon", ["IfcBeam"], P(("Reference", T), ("Status", T), ("Span", L), ("Slope", G), ("Roll", G), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
         new("Pset_MemberCommon", ["IfcMember"], P(("Reference", T), ("Status", T), ("Span", L), ("Slope", G), ("Roll", G), ("IsExternal", B), ("ThermalTransmittance", N), ("LoadBearing", B), ("FireRating", T))),
