@@ -36,6 +36,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { engineEnv } from './engine-env.mjs';
 import { resolveProduct } from './product.mjs';
 import { buildTower } from './stress-tower.mjs';
 
@@ -94,7 +95,7 @@ const config = process.env.LAPIN_ENGINE_CONFIG ?? 'Debug';
 // PERF_ENGINE_ROOT: another checkout's engine (its build) under this one's interface: which side a change is on.
 const engineRoot = process.env.PERF_ENGINE_ROOT ?? root;
 const engine = spawn('dotnet', [join(engineRoot, `engine/src/Host/Lapin.Host/bin/${config}/net10.0/Lapin.Host.dll`), '--product', manifest, '--modules-dir', join(engineRoot, 'engine/artifacts/modules'),
-  '--user-dir', join(temp, 'user'), '--port', String(enginePort), '--parent-pid', String(process.pid)]);
+  '--user-dir', join(temp, 'user'), '--port', String(enginePort), '--parent-pid', String(process.pid)], { env: engineEnv() });
 children.push(engine);
 engine.stderr.on('data', (d) => { if (process.env.PERF_ENGINE_LOG) process.stderr.write(d); });
 const ui = spawn('pnpm', ['--filter', 'ui', 'exec', 'vite', '--port', String(uiPort), '--strictPort'], {
