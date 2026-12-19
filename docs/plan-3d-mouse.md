@@ -85,7 +85,7 @@ Option C stays out of the repo, as the user answered (5). What the repo gains is
 - `claimNavigation(id, on)`: while a provider has the device, Lapin's own WebHID reading leaves the motion and the buttons to it, so nothing moves twice.
 - `navigationActions()` / `runNavigationAction(id)`: the view actions above and every command, with their labels in the interface's language, groups and ribbon icons, for the device's buttons.
 - Tests: `navProviders.test.ts`.
-- The desktop app's content security policy (`desktop/src-tauri/tauri.conf.json` `connect-src`) blocks a driver an extension reaches on a local address; a general answer (an extension declaring the local addresses it needs, approved at install) is proposed in decision 3919 and not built.
+- The desktop app's content security policy (`desktop/src-tauri/tauri.conf.json` `connect-src`) blocked a driver an extension reaches on a local HTTPS address; `connect-src` now takes `https:` beside `wss:` (decision 3920). A narrower answer, an extension declaring the local addresses it needs and the user approving them at install, can replace it later.
 
 ## S0, done (26.11.2026)
 
