@@ -55,6 +55,44 @@
 
 ---
 
+## B. Încercate în PR-urile #271–#276 și neintrate (19.12.2026)
+
+> [!IMPORTANT]
+> PR-urile #271, #274, #275 și #276 au fost verificate și unite pe main pe 19.12.2026 (decizii 4082–4085). Ce e mai jos **nu** a intrat: codul lor fie dubla ce era deja pe main, fie salva date pe care nu le citea nimic, fie mergea împotriva planului funcției. Punctele rămân deschise în secțiunile de mai jos; aici e de ce n-au intrat și ce trebuie pentru a le face cum trebuie. Înainte să reiei unul: citește planul numit, caută pe main dacă există deja ceva și leagă funcția de motor, de interfață, de IFC și de desene până la capăt.
+
+| Idee | PR | De ce n-a intrat | Cum trebuie făcută |
+|---|---|---|---|
+| Grupuri imbricate (ierarhie) | #271 | `group.setParent` salva un `parentId` pe care nimic nu-l folosea (selecție, mutare, export), rămânea agățat când părintele era șters; `docs/groups.md` spune că grupurile nu se imbrică | Grup inclus în grup ca în IFC (IfcRelAssignsToGroup), cu selecție, mutare, degrupare și export împreună; întâi decizia utilizatorului |
+| Linii de siluetă S2 și porturi MEP deschise pe vedere | #271 | `silhouetteLines` / `silhouetteWeight` / `mepOpenPorts` în stilurile de vedere: nimic nu desena după ele, `view.setStyle` arunca la o grosime numerică | `docs/plan-silhouette-lines.md` S2 (`silhouettes`, cu rol de linie și strat DXF); marcajele de capete deschise prin același stil |
+| Senzor de mișcare | #271 | Era un întrerupător (`IfcSwitchingDevice`) desenat ca spot | Rol de senzor `IfcSensor` MOVEMENTSENSOR care poate comanda luminile |
+| Câmpuri în Properties pentru literele circuitelor și regulile proprii ale scării | #271 | Construite doar în motor (`mep.legLetterStyle`, `architecture.updateStair {rules}`), fără interfață | Rânduri în Properties; regula scării să spună când o regulă proprie nu mai poate fi citită |
+| Scope boxes (axe și niveluri limitate la o cutie) | #274 | `scopeBoxId` nu era citit de nimic; axele stau în IfcGrid, nu sunt entități; lipseau offseturile pe laturi | `docs/plan-modelling-workflow-421.md` §5b |
+| Vederi înghețate | #274 | Flagul era salvat, dar vederea urma tot modelul | O vedere care își păstrează desenul la o revizie, cu „Actualizează” |
+| Picking BVH | #274 | Nelegat de nimic; picking-ul după cutii ar schimba ce se alege | Doar ca accelerare a picking-ului pe piesele reale, cu teste că alege același lucru |
+| Vopsea pe o față oarecare | #274 | Fețele erau numite după indexul din B-rep, deci finisajul sărea pe altă față după o editare; schimba ElementParts, PlaneHosts și cofrajele pentru toate clasele | `docs/plan-face-finishes.md` §4: fiecare modul își numește fețele |
+| Descriptorii Properties pentru placă, ușă, acoperiș | #274 | Layouturile n-aveau rânduri proprii: tipul, grosimea, lățimea, panta ar fi dispărut din panou | `docs/plan-properties-descriptors.md` pasul 4, cu rânduri reale, câte o clasă |
+| Pre-plasare și pachete de workspace | #274 | `prePlacement.ts`, `workspacePack.ts` nelegate de nimic | De reluat de la cerință |
+| Butoane pentru Blender LiveSync, elevații libere, presetări de planșă | #274 | Intrate doar în motor (Python/MCP) | O intrare „Trimite în Blender”, o unealtă de elevație desenată în plan, salvare/aplicare pe planșă |
+| Aliniere de fețe 3D, blocare plan de lucru, distanța de îmbinare, AISC H1 | #275 | Existau deja pe main (`element.align` 4040, `arrowLock3`, `joinCapture` 1076, `AiscDesign` 1179) | Nimic de făcut; A3 (blocare pe o față numită) rămâne în §2 |
+| Umpluturi 3D (`LapinFill3D`) | #275 | Entități pe care nimic nu le desena, exporta sau punea pe planșe | Decizia 3223 |
+| Previzualizare helix pentru matrice | #275 | Interogare pe care n-o apela nimic | Legată de matricele existente |
+| Găzduire unitară (host.attach) și EQ | #275 | `hostId` salvat, dar nimic nu urma gazda, nu se elibera la ștergere, nu ieșea în IFC; EQ dubla Align and distribute (1270) și muta doar în plan | `docs/plan-hosting.md` H1/H2: cheia `host` și serviciul `IHosts` cu urmăritori |
+| Modele de perete cortină (hexagon etc.) | #275 | Interogare nefolosită; panourile hexagonale ieșeau tăiate strâmb la margini | `docs/plan-curtain-unified.md` U7: generatorul în `Lapin.Geometry`, comun cu domurile, cu piese reale de cortină |
+| Celule Shell | #275 | Nefolosite de Shell | Decizia 3831: `Shell/ShellArrangement.cs`, cu id-urile păstrate |
+| Stâlpi ACI, etapa 2 | #275 | Interacțiune P–M în linie dreaptă, în afara calculului de dimensionare | `docs/plan-aci-aisc.md` etapa 2: compatibilitatea deformațiilor, biaxial, zvelteță, etrieri |
+| Limite naționale (U, foc) RO, SE, PL, IN, TH | #275 | Valori scrise în cod, fără surse, nemarcate orientativ, needitabile, nefolosite de vreo verificare (RO perete U 0,56 e valoarea veche din C107) | `docs/plan-national-packs.md` N4/N5: secțiuni de pachet de reguli cu valori introduse de utilizator |
+| Interfață pentru Glaser lunar | #275 | Metoda e în motor (`thermal.condensationMonthly`, 4083), fără loc pentru clima lunară | Clima lunară în Thermal settings și un bloc lunar în secțiunea Thermal; pagină în ghid |
+| Variante de design: comparare și acceptare | #276 | Modulul `options` are deja O1–O3 (4020–4023); PR-ul adăuga un al doilea `DesignOptions.cs`, care nu compila | `docs/plan-design-options.md` O4 și O6: versiune salvată înainte de acceptare, ștergere prin `element.delete`, dialogul, ghidul |
+| Section box cu limite tastate | #276 | „Fit to selection” exista deja; cutia PR-ului nu era forma pe care o citește vederea 3D | Un formular în interfață care scrie prin `view.setSectionBox` |
+| Mai multe parcele | #276 | Lista `parcels[]` nu era citită de nimic; pe main parcela ține de teren | De reluat după `docs/site-plans.md`, `docs/spec-site.md` |
+| Coordonate absolute și relative ale sitului | #276 | Un al doilea punct de survey lângă `project.location`, care putea să nu coincidă; `project.geo` convertește deja | Nimic de făcut decât dacă apare o cerință nouă |
+| Intersecții de alei J2–J3 | #276 | Doar sume de lungimi și arii, fără corp 3D | `docs/plan-modelling-workflow-421.md`: aleea secundară oprită, borduri și rigole, terenul tăiat |
+| Reguli LOD (oțel ca linie, simboluri de sit) | #276 | `view.lodDisplay` dădea etichete nefolosite, în afara `VisibilityGraphics` | Prin rezolvatorul unic `VisibilityGraphics` |
+| BOS cu Brotli în versiunea web | #276 | Hook-ul nu era setat niciodată și era sincron, iar `DecompressionStream` e asincron | Citire asincronă sau un decodor Brotli al lui Lapin după RFC 7932; are nevoie de workload-ul wasm-tools |
+| Ordinea în Project Browser, promptul de comandă, atașamente la rapoarte | #276 | Importate doar de testele lor; ordinea era în localStorage, nu în proiect; serverul de rapoarte primește o captură de max. 4 MB | Ordinea salvată în proiect; atașamente multiple după ce serverul de rapoarte își mărește limita |
+
+---
+
 ## 1. Interfață (UI/UX), Navigare & Workspace
 
 - **Reordonare drag-and-drop în Project Browser** — ordine manuală pentru vederi, layout-uri și planșe. Negăsit (drag există doar în My tools, harta DXF și ProjectMap). `[Forum #574]` `[App #268]`
