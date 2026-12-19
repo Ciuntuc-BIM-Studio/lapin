@@ -44,6 +44,12 @@ public static class Parquet
     public const int Uncompressed = 0, Snappy = 1, Gzip = 2, Brotli = 4;
 
     /// <summary>
+    /// Optional fallback decompressor for Brotli Parquet pages on platforms where <see cref="BrotliStream"/> throws
+    /// <see cref="PlatformNotSupportedException"/> (such as browser WASM, where JS <c>DecompressionStream</c> can decode Brotli; docs/todo.md).
+    /// </summary>
+    public static Func<byte[], int, byte[]>? BrotliDecompressFallback { get; set; }
+
+    /// <summary>
     /// The file's columns. Every count and length the file states is held to the bytes it has (audit 22.11.2026, G19: a
     /// 200-byte file asked for 8 GB): a value stored in its own bytes is refused when they are not there; one a run-length or
     /// a dictionary expands is held to <see cref="ValuesPerByte"/> per byte of the file. A damaged file throws
@@ -371,7 +377,11 @@ public static class Parquet
                     using var br = new BrotliStream(new MemoryStream(raw.ToArray()), CompressionMode.Decompress);
                     return BoundedRead.Exactly(br, size, "a Brotli page");
                 }
-                catch (PlatformNotSupportedException) { throw new InvalidDataException("its pages are Brotli-compressed, which this build of Lapin cannot read (the desktop app can)"); }
+                catch (PlatformNotSupportedException)
+                {
+                    if (BrotliDecompressFallback is { } fallback) return fallback(raw.ToArray(), size);
+                    throw new InvalidDataException("its pages are Brotli-compressed, which this build of Lapin cannot read (the desktop app can)");
+                }
                 catch (Exception ex) when (ex is IOException or InvalidOperationException and not ObjectDisposedException) { throw new InvalidDataException("a Brotli page is damaged"); }
             }
             default:
