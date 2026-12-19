@@ -273,6 +273,17 @@ public static class StairsModule
                 if (a.ContainsKey(k)) { if (Json.Number(a[k]) is { } v) attrs[k] = v; else attrs.Remove(k); }
             // The railing's sides for this stair alone (null: the type's).
             if (a.ContainsKey("railingSides")) { if ((string?)a["railingSides"] is { } rs && StairSpec.Sides.Contains(rs)) attrs["railingSides"] = rs; else attrs.Remove("railingSides"); }
+            // Per-stair flexible calculation rules (in-app idea #281; null clears back to the stair type's rules).
+            if (a.ContainsKey("rules"))
+            {
+                if (a["rules"] is JsonObject ro && ro.Count > 0)
+                {
+                    var baseRules = (ctx.Model.RelatingOf(stair.Id, IfcClass.RelDefinesByType) is { } st ? StairSpec.From(st.Attrs["spec"])?.Rules : null) ?? StairRules.Residential;
+                    StairRuleSection.Read(baseRules.Set, ro, baseRules); // validate bounds
+                    attrs["rules"] = ro.DeepClone();
+                }
+                else attrs.Remove("rules");
+            }
             // A rise of its own changed (and no base offset with it): the top stays where it was, at the porch or the door, and the foot moves;
             // climbing from its storey's level, the foot stays.
             if (a.ContainsKey("rise") && !a.ContainsKey("baseOffset") && !fromLevel && riseBefore is { } before && Json.Number(a["rise"]) is { } after && after > 0)

@@ -26,8 +26,14 @@ public sealed record StairPlacement(Vec2 At, Vec2 Dir, bool TurnLeft, double Z0)
 /// </summary>
 public static class StairBuilder
 {
-    public static StairSpec SpecOf(IModelView m, Entity stair) =>
-        (m.RelatingOf(stair.Id, IfcClass.RelDefinesByType) is { } type ? StairSpec.From(type.Attrs["spec"]) : null) ?? StairSpec.Default();
+    public static StairSpec SpecOf(IModelView m, Entity stair)
+    {
+        var spec = (m.RelatingOf(stair.Id, IfcClass.RelDefinesByType) is { } type ? StairSpec.From(type.Attrs["spec"]) : null) ?? StairSpec.Default();
+        // Per-stair flexible calculation rules (in-app idea #281): an instance's own rules override its type's.
+        if (stair.Attrs["rules"] is JsonObject ro && ro.Count > 0)
+            spec = spec with { Rules = StairRuleSection.Read(spec.Rules.Set, ro, spec.Rules) };
+        return spec;
+    }
 
     public static StairInputs InputsOf(Entity e)
     {

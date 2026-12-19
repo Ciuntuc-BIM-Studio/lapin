@@ -41,8 +41,9 @@ describe('the layer of a drafted object', () => {
   });
   it('each mode sets the layer\'s flags', () => {
     expect(layerPatch('invisible')).toEqual({ visible: false });
-    expect(layerPatch('locked')).toEqual({ visible: true, locked: true });
-    expect(layerPatch('visible')).toEqual({ visible: true, locked: false });
+    expect(layerPatch('greyed')).toEqual({ visible: true, locked: true, greyed: true });
+    expect(layerPatch('locked')).toEqual({ visible: true, locked: true, greyed: false });
+    expect(layerPatch('visible')).toEqual({ visible: true, locked: false, greyed: false });
   });
 });
 
@@ -66,14 +67,17 @@ describe('LAYERVIS', () => {
     expect(engine.execute).toHaveBeenLastCalledWith('drafting.setLayer', { name: 'Walls', visible: false });
   });
 
-  it('L and V change what a click does; the mode is remembered', async () => {
+  it('G, L and V change what a click does; the mode is remembered', async () => {
     await startCommand('LAYERVIS');
+    await submit('G');
+    under = 'a'; await feedPoint(P(1, 1));
+    expect(engine.execute).toHaveBeenLastCalledWith('drafting.setLayer', { name: 'Trees', visible: true, locked: true, greyed: true });
     await submit('L');
     under = 'a'; await feedPoint(P(1, 1));
-    expect(engine.execute).toHaveBeenLastCalledWith('drafting.setLayer', { name: 'Trees', visible: true, locked: true });
+    expect(engine.execute).toHaveBeenLastCalledWith('drafting.setLayer', { name: 'Trees', visible: true, locked: true, greyed: false });
     await submit('V');
     under = 'a'; await feedPoint(P(1, 1));
-    expect(engine.execute).toHaveBeenLastCalledWith('drafting.setLayer', { name: 'Trees', visible: true, locked: false });
+    expect(engine.execute).toHaveBeenLastCalledWith('drafting.setLayer', { name: 'Trees', visible: true, locked: false, greyed: false });
     expect(useLayerVis.getState().mode).toBe('visible');
   });
 

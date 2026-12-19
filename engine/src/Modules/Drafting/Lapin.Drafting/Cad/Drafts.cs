@@ -13,7 +13,7 @@ namespace Lapin.Drafting.Cad;
 /// group it is in (<see cref="Group"/>), which shows and locks its layers together (<see cref="Shows"/>, <see cref="Held"/>).
 /// One list, the project's <c>draftLayers</c> (<see cref="DraftLayers"/>, decision 714), whichever way it was made.
 /// </summary>
-public sealed record CadLayer(string Name, string Color = "#18181b", double Weight = 0.25, string LineType = "continuous", bool Visible = true, bool Locked = false, string? Group = null)
+public sealed record CadLayer(string Name, string Color = "#18181b", double Weight = 0.25, string LineType = "continuous", bool Visible = true, bool Locked = false, string? Group = null, bool Greyed = false)
 {
     /// <summary>Its group hidden (read from the standards; never written with the layer).</summary>
     public bool GroupHidden { get; init; }
@@ -36,6 +36,7 @@ public sealed record CadLayer(string Name, string Color = "#18181b", double Weig
     {
         var o = new JsonObject { ["name"] = Name, ["color"] = Color, ["weight"] = Weight, ["lineType"] = LineType, ["visible"] = Visible, ["locked"] = Locked };
         if (Group != null) o["group"] = Group;
+        if (Greyed) o["greyed"] = true;
         return o;
     }
 
@@ -46,7 +47,7 @@ public sealed record CadLayer(string Name, string Color = "#18181b", double Weig
         // Lapin's line types, or one of the project's own by its name (an unknown one draws continuous).
         var lt = (string?)o["lineType"] is { Length: > 0 and <= 64 } l ? l : "continuous";
         var group = o["group"] is JsonValue gv && gv.TryGetValue<string>(out var g) && g.Length > 0 ? g : null;
-        return new CadLayer(name, (string?)o["color"] ?? "#18181b", Math.Clamp(Json.Number(o["weight"]) ?? 0.25, 0.05, 2), lt, B(o["visible"], true), B(o["locked"], false), group);
+        return new CadLayer(name, (string?)o["color"] ?? "#18181b", Math.Clamp(Json.Number(o["weight"]) ?? 0.25, 0.05, 2), lt, B(o["visible"], true), B(o["locked"], false), group, B(o["greyed"], false));
     }
 }
 
@@ -440,7 +441,7 @@ public static class Drafts
             if (!layer.Shows || hidden.Contains(layer.Name)) continue;
             // The path of a solid swept along it that hides it (forum topic 381, decision 1177): shown only while the solid is selected.
             if (e.Attrs["pathHidden"] is JsonValue ph && ph.TryGetValue<bool>(out var phb) && phb) continue;
-            var color = e.Str("color") ?? RoleColor(e.Str("role")) ?? (sketch != null && IsSketchLine(e) ? sketch : null) ?? layer.Color;
+            var color = layer.Greyed ? "#9ca3af" : (e.Str("color") ?? RoleColor(e.Str("role")) ?? (sketch != null && IsSketchLine(e) ? sketch : null) ?? layer.Color);
             var toned = false;
             // A link's shapes: out when it is hidden, grey when it is halftone.
             if (e.Str(Links.Key) is { } linkId)
