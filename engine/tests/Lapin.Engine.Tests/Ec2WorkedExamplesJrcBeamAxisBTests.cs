@@ -10,7 +10,8 @@ namespace Lapin.Engine.Tests;
 /// MEd = 177.2 kN·m on the effective flange (the book finds A_sl = 1108 mm², 4 ϕ20 = 1256 mm²); at the internal support B-2
 /// MEd = -266 kN·m on the web, K = 0.45 > K_bal = 0.295, so compression bars A_sc = 605 mm² and tension bars A_st =
 /// 1899 mm² (eqs. 3.46-3.47), 10 ϕ16 = 2010 mm². Where Lapin and the book differ, the test says why: a rounding of the
-/// book's (the chart's z = 0.98 d, K printed as 0.45), or its effective width, which leaves out the 0.2 l0 limit of 5.3.2.1.
+/// book's (the chart's z = 0.98 d, K printed as 0.45), or its effective width, which leaves out the 0.2 l0 limit of 5.3.2.1
+/// (eq. 5.7a).
 /// What no check here covers: the member check takes d' as the edge distance of its bars (25 mm here, the book's 30 mm),
 /// and none of Lapin's checks picks bars or spreads the support's over the book's 2035 mm.
 /// </summary>
@@ -18,7 +19,8 @@ public class Ec2WorkedExamplesJrcBeamAxisBTests
 {
     /// <summary>
     /// The JRC's C25/30 with the edge distance of its bars set to 25 mm (cover 9 mm + stirrup 8 mm + half of 16 mm), so that
-    /// d = 400 − 25 = 375 mm as on page 87.
+    /// d = 400 − 25 = 375 mm as on page 87. The 9 mm is no cover the book gives: it only reaches that edge distance, and the
+    /// tests here read bending alone, where the cover has no other part.
     /// </summary>
     static readonly ConcreteValues C25 = new ConcreteValues(25e6) with { Cover = 0.009 };
 
@@ -40,7 +42,8 @@ public class Ec2WorkedExamplesJrcBeamAxisBTests
     {
         // JRC §3.2.3.1, printed pages 87-88: mid-span l0 = 0.85 l1 = 5100 mm, b_i = 3562.5 mm: 0.2 b_i + 0.1 l0 = 712.5 + 510 =
         // 1222.5 mm a side, so the book's b_eff = 2·1222.5 + 250 = 2695 mm. EN 1992-1-1 5.3.2.1(3) limits each side to 0.2 l0 =
-        // 1020 mm as well (eq. 5.7b), which the book does not apply: Lapin's b_eff = 2·1020 + 250 = 2290 mm.
+        // 1020 mm as well (eq. 5.7a; 5.7b, b_eff,i ≤ b_i, does not bind here), which the book does not apply: Lapin's
+        // b_eff = 2·1020 + 250 = 2290 mm.
         Assert.Equal(1.02, ConcreteDesign.FlangeSide(BiSide, 0.85 * Span), 9);
         Assert.Equal(2.29, ConcreteDesign.EffectiveFlange(BiSide, BiSide, Bw, 0.85 * Span), 9);
         // The support region, l0 = 0.15 (l1 + l2) = 1800 mm: the book's 0.2·3562 + 0.1·1800 = 892 mm a side and b_eff = 2035 mm
@@ -93,7 +96,7 @@ public class Ec2WorkedExamplesJrcBeamAxisBTests
     }
 
     [Fact]
-    public void Clause_6_1_doubly_reinforced_hogging_at_the_JRC_beam_axis_B_support_with_the_books_K_of_0_45()
+    public void Clause_6_1_doubly_reinforced_hogging_at_the_JRC_beam_axis_B_support_with_a_moment_back_solved_to_the_books_rounded_K_of_0_45()
     {
         // JRC §3.2.3.1, printed page 88, eqs. 3.46-3.47: the support section is on the web, b = 250 mm, d = 375 mm, d' = 30 mm.
         // K_bal = 0.8 ξ (1 − 0.4 ξ) at ξ = 0.45 is 0.2952 (the book prints 0.295, Lapin's K' on fck is 0.2952/1.5 = 0.1968) and the
@@ -102,9 +105,10 @@ public class Ec2WorkedExamplesJrcBeamAxisBTests
         Assert.Equal(0.2952, 1.5 * C25.KPrime, 9);
         Assert.Equal(0.3075, C25.LeverArm(C25.KPrime, D), 9);
 
-        // The book's K is printed as 0.45 (page 88). The moment that gives that K exactly is 0.45·250·375²·16.667 = 263.67 kN·m
-        // (K = 0.3 on fck), and Lapin's equations then give the book's numbers: A_sc = (0.45 − 0.2952)·16.667·250·375²/
-        // (434.78·345) = 604.7 mm² (the book: 605) and A_st = 0.2952·16.667·250·375²/(434.78·307.5) + 604.7 = 1898.4 mm² (1899).
+        // The book's K is printed as 0.45 (page 88), rounded. 263.67 kN·m is no moment of the book's: it is back-solved so that K
+        // is exactly that, 0.45·250·375²·16.667 = 263.67 kN·m (K = 0.3 on fck). Lapin's equations then give the book's numbers:
+        // A_sc = (0.45 − 0.2952)·16.667·250·375²/(434.78·345) = 604.7 mm² (the book: 605) and
+        // A_st = 0.2952·16.667·250·375²/(434.78·307.5) + 604.7 = 1898.4 mm² (1899).
         var (ast, asc, k, z) = ConcreteDesign.Bending(263.671875, Bw, D, DPrime, C25);
         Assert.Equal(0.3, k, 9);
         Assert.Equal(0.3075, z, 9);
