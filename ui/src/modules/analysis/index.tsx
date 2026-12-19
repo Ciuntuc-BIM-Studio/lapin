@@ -41,11 +41,11 @@ const AreaOption = () => <LoadOption kind="area" />;
 const LineOption = () => <LoadOption kind="line" />;
 const PointOption = () => <LoadOption kind="point" />;
 
-/** The value typed in the bar and the case chosen; a message and null when the value does not read. */
+/** The value typed in the bar, the case and the zone chosen; a message and null when the value does not read. */
 function chosen(kind: 'area' | 'line' | 'point') {
   const l = currentLoad(kind);
   if (l.value == null) { notify('Type the load\'s value (more than 0) in the bar first.'); return null; }
-  return { value: l.value, caseId: l.caseId };
+  return { value: l.value, caseId: l.caseId, zone: l.zone };
 }
 
 const cases: ToolDef = { id: 'analysis.cases', label: 'Load cases…', icon: ListChecks, run: () => useUi.setState({ dialog: 'analysisLoads' }) };
@@ -55,17 +55,17 @@ const runTool: ToolDef = { id: 'analysis.run', label: 'Run analysis', icon: Play
 const area: ToolDef = {
   id: 'analysis.areaLoad', label: 'Area load', icon: ArrowDownToLine, options: AreaOption,
   gesture: { kind: 'polygon' },
-  complete: async ({ points }, ctx) => { const c = chosen('area'); if (c) await ctx.execute('analysis.addAreaLoad', areaLoadArgs(ctx.storeyId, points, c.value, c.caseId)); },
+  complete: async ({ points }, ctx) => { const c = chosen('area'); if (c) await ctx.execute('analysis.addAreaLoad', areaLoadArgs(ctx.storeyId, points, c.value, c.caseId, c.zone)); },
 };
 const line: ToolDef = {
   id: 'analysis.lineLoad', label: 'Line load', icon: Weight, options: LineOption,
   gesture: { kind: 'twoPoints', repeat: true },
-  complete: async ({ points: [a, b] }, ctx) => { const c = chosen('line'); if (c) await ctx.execute('analysis.addLineLoad', lineLoadArgs(ctx.storeyId, a, b, c.value, c.caseId)); },
+  complete: async ({ points: [a, b] }, ctx) => { const c = chosen('line'); if (c) await ctx.execute('analysis.addLineLoad', lineLoadArgs(ctx.storeyId, a, b, c.value, c.caseId, c.zone)); },
 };
 const point: ToolDef = {
   id: 'analysis.pointLoad', label: 'Point load', icon: ArrowDown, options: PointOption,
   gesture: { kind: 'point' },
-  complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId)); },
+  complete: async ({ points: [p] }, ctx) => { const c = chosen('point'); if (c) await ctx.execute('analysis.addPointLoad', pointLoadArgs(ctx.storeyId, p, c.value, c.caseId, c.zone)); },
 };
 const support: ToolDef = {
   id: 'analysis.support', label: 'Support', icon: Anchor, options: SupportOption,
@@ -78,11 +78,11 @@ const support: ToolDef = {
   },
 };
 
-/** Create similar on a load: its tool with its value and case (the value as the bar shows it). */
+/** Create similar on a load: its tool with its value, case and zone (the value as the bar shows it). */
 const likeLoad = (kind: 'area' | 'line' | 'point', tool: ToolDef) => (n: NodeDto) => {
   const p = useLoadPrefs.getState();
   const value = typeof n.props.value === 'number' ? String(Math.abs(n.props.value)) : p.values[kind];
-  useLoadPrefs.setState({ values: { ...p.values, [kind]: value }, caseId: typeof n.props.caseId === 'string' ? n.props.caseId : p.caseId });
+  useLoadPrefs.setState({ values: { ...p.values, [kind]: value }, caseId: typeof n.props.caseId === 'string' ? n.props.caseId : p.caseId, zone: typeof n.props.zone === 'string' ? n.props.zone : null });
   activate(tool);
 };
 

@@ -91,7 +91,7 @@ public sealed partial class AnalysisRun
         if (sol?.Refused is { } refused) notes.Add(refused);
         foreach (var c in sp.Cases)
         {
-            var code = rep.Cases.First(x => x.Id == c.Loads.Id).Code;
+            var code = rep.Cases.First(x => x.Id == SubCases.Parent(c.Loads.Id)).Code;
             if (c.Unmapped > 1e-6)
                 notes.Add($"„{code}”: {R(c.Unmapped, 3)} kN of {c.UnmappedLoads} load{(c.UnmappedLoads == 1 ? "" : "s")} find nothing under them (no bar, slab or wall within reach) and are left out: {string.Join(", ", c.UnmappedSources.Take(6).Select(id => q.Model.Get(id)?.Name ?? id))}{(c.UnmappedSources.Count > 6 ? "…" : "")}.");
             if (c.RoofsExpected > 1e-9 && Math.Abs(c.RoofsPlaced - c.RoofsExpected) > 0.01 * c.RoofsExpected)
@@ -107,7 +107,7 @@ public sealed partial class AnalysisRun
             notes.Add("Area loads on a framed roof: each rafter (or truss top chord; purlins where there are none) takes the load over its tributary width, half way to its neighbours (an edge one to the roof's edge); snow per horizontal projection (q·w·cos α along a sloping bar), other loads per true area.");
         if (sol is { Ok: true })
             foreach (var r in sol.Cases.Where(r => r.Balance > Balanced))
-                notes.Add($"„{rep.Cases.First(x => x.Id == r.Id).Code}”: the reactions do not balance the loads (off by {r.Balance:0.###e+0} of them).");
+                notes.Add($"„{rep.Cases.First(x => x.Id == SubCases.Parent(r.Id)).Code}”: the reactions do not balance the loads (off by {r.Balance:0.###e+0} of them).");
         // S5 (§14.1): each static combination on its own when the analysis is nonlinear.
         var nonlinear = sol is { Ok: true } && CallsForNonlinear(sp) ? SolveNonlinear(sp, sol, combos, notes, q.Cancellation) : [];
         notes.AddRange(comboNotes);
@@ -141,17 +141,23 @@ public sealed partial class AnalysisRun
         var cases = new JsonArray();
         foreach (var c in Report.Cases)
         {
-            var mc = Problem.Cases.FirstOrDefault(x => x.Loads.Id == c.Id);
-            var r = Solution?.Cases.FirstOrDefault(x => x.Id == c.Id);
+            // A zoned case's sub-cases (caseId:zone) summed for its row: the case holds its whole-case loads, each zone its own.
+            var mcs = Problem.Cases.Where(x => SubCases.Parent(x.Loads.Id) == c.Id).ToList();
+            var rs = Solution?.Cases.Where(x => SubCases.Parent(x.Id) == c.Id).ToList() ?? [];
+            var sumLoads = rs.Count > 0
+                ? rs.Aggregate(Vec3.Zero, (a, r) => a + r.SumLoads)
+                : mcs.Aggregate(Vec3.Zero, (a, m) => a + m.Loads.Sum);
+            var sumReactions = rs.Count > 0 ? rs.Aggregate(Vec3.Zero, (a, r) => a + r.SumReactions) : Vec3.Zero;
+            var toGround = mcs.Aggregate(Vec3.Zero, (a, m) => a + m.ToGround);
             cases.Add((JsonNode)new JsonObject
             {
                 ["id"] = c.Id, ["code"] = c.Code,
-                ["sumLoads"] = V3(r?.SumLoads ?? mc?.Loads.Sum ?? default),
-                ["sumReactions"] = r != null ? V3(r.SumReactions) : null,
-                ["balance"] = r != null ? r.Balance : null,
-                ["balanced"] = r != null ? r.Balance <= Balanced : null,
-                ["unmapped"] = R(mc?.Unmapped ?? 0),
-                ["toGround"] = mc is { ToGround.Length: > 1e-9 } ? V3(mc.ToGround) : null,
+                ["sumLoads"] = V3(sumLoads),
+                ["sumReactions"] = rs.Count > 0 ? V3(sumReactions) : null,
+                ["balance"] = rs.Count > 0 ? rs.Max(r => r.Balance) : null,
+                ["balanced"] = rs.Count > 0 ? rs.All(r => r.Balance <= Balanced) : null,
+                ["unmapped"] = R(mcs.Sum(m => m.Unmapped)),
+                ["toGround"] = toGround.Length > 1e-9 ? V3(toGround) : null,
             });
         }
         o["cases"] = cases;
@@ -261,7 +267,12 @@ public sealed partial class AnalysisRun
         if (caseArg is { } cid)
         {
             var c = Report.Cases.FirstOrDefault(x => x.Id == cid) ?? Report.Cases.FirstOrDefault(x => x.Code == cid) ?? throw new CommandException($"There is no load case „{cid}”.");
-            return new Selection("case", c.Id, c.Code, [(c.Id, c.Code, [(CaseIndex(c.Id), 1.0)])]);
+            // A zoned case is its sub-cases summed (its whole-case load and each zone's), else its one solve.
+            var terms = new List<(int, double)>();
+            for (var i = 0; i < cases.Count; i++)
+                if (SubCases.Parent(cases[i].Id) == c.Id) terms.Add((i, 1.0));
+            if (terms.Count == 0) terms.Add((CaseIndex(c.Id), 1.0));
+            return new Selection("case", c.Id, c.Code, [(c.Id, c.Code, terms)]);
         }
         if (comboArg is { } key)
         {

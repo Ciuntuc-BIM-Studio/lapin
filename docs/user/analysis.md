@@ -34,6 +34,7 @@ Choose **Run analysis**. The **Analysis results** dialog opens:
 
 - The summary: the bars, shell elements, nodes and unknowns of the calculation and how long it took.
 - For each case, the **sum of its loads** against the **sum of the reactions**, and whether they **balance** (a tick) or not (a cross: do not rely on those results). Unmapped loads are listed in kN.
+- A case with **zones** (pattern loading, see [Loads](loads.md)) is solved once for its whole-case loads and once for each zone; its row sums them, and the case you pick in the results is all its zones loaded. Each arrangement is a combination of its own in the ultimate envelope.
 - What was **left out** of the analysis, and why.
 - The **largest and smallest** forces, moments, the largest displacement and deflection (with its ratio to the span, L/300) of the case, combination or envelope you pick; below them, the largest and smallest values on the **slabs and walls**, and where.
 - **Shells**: which slabs and walls are analysed as shells (**Slabs and walls**, **Slabs only**, **Walls only**, or **None**: the slabs by the 45° rule and the walls as supports), and the **Mesh** size in metres. A smaller mesh is more exact and slower; a narrow piece always gets at least four elements across it. A change is one undo step; **Run again** takes it.

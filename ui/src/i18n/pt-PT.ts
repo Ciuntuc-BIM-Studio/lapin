@@ -13337,6 +13337,11 @@ export const PT_PT: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "Símbolo de extremidade da linha de chamada no ponto indicado. Em branco: conforme o estilo de texto (Gerir → Normas de desenho → Texto).",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "Sombreado", "Shaded with edges": "Sombreado com arestas", "Wireframe": "Modelo de arame", "The 3D view is back to shaded.": "A vista 3D regressou ao modo sombreado.", "The 3D view is back to wireframe.": "A vista 3D regressou ao modo de modelo de arame.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "Visualização: estilo visual, raios X, nevoeiro, qualidade de visualização, céu, paisagem e sol",
+  "Whole case": "Caso inteiro",
+  "All arrangements": "Todas as disposições",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "Onde o caso é a ação de base de uma combinação ELU: as disposições da EN 1992-1-1 5.1.3 (todas, alternadas e adjacentes) ou todas as disposições",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "A zona do grupo do caso em que está a carga; caso inteiro: sem carga por zonas",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "As zonas de um caso com carga por zonas, separadas por vírgulas, ex. L, C, R",
   // Additional reference catalogue phrases and trimmed lookup aliases.
   "Truss from lines": "Asna a partir de linhas",
   "Replace frame lines": "Substituir linhas da estrutura",
@@ -13925,6 +13930,8 @@ export const PT_PT_PATTERNS: Language['patterns'] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `Materiais sem massa volúmica excluídos do cálculo dos acabamentos das lajes e das divisórias (${m[1]}): ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `Compartimentos sem caso de carga: ${m[1]}. Categoria: ${m[2]}. O comando analysis.addMissingCases cria Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `O caso «${m[1]}» está vazio e foi excluído das combinações.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `“${m[1]}” é carregado por zonas (${m[2]}) onde é a ação de base de uma combinação ELU (${m[3] === 'every arrangement' ? 'todas as disposições' : 'EN 1992-1-1 5.1.3: todas as zonas, zonas alternadas, cada duas zonas adjacentes'}): ${m[4]} ${m[4] === '1' ? 'combinação' : 'combinações'}. No resto todas as suas zonas estão carregadas (acompanhante, 6.10a, ELS).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `“${m[1]}” tem zonas (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'as combinações da ASCE 7' : 'as combinações listadas das regras'} carregam-nas todas; o carregamento por zonas só é feito nas combinações próprias da EN 1990.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `«${m[1]}» é uma acção acidental. A combinação acidental ainda não é gerada.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `«${m[1]}» não tem categoria definida. Aplicam-se os coeficientes ψ da categoria A (0,7, 0,5 e 0,3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `Cada combinação considera apenas uma das distribuições de neve e uma das direcções do vento. Número de combinações: ${m[1]}.`],

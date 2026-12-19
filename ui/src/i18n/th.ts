@@ -19471,6 +19471,11 @@ export const TH: Record<string, string> = {
   "How the leader ends at the point it shows; empty: as its text style says (Manage → Drafting standards → Text)": "เส้นชี้จบอย่างไรที่จุดที่มันชี้; ว่าง: ตามที่สไตล์ข้อความของมันกำหนด (จัดการ → มาตรฐานการเขียนแบบ → ข้อความ)",
   // On-view controls, one layout in every view (forum topic 551).
   "Shaded": "แรเงา", "Shaded with edges": "แรเงาพร้อมขอบ", "Wireframe": "โครงลวด", "The 3D view is back to shaded.": "มุมมอง 3D กลับเป็นแบบแรเงาแล้ว.", "The 3D view is back to wireframe.": "มุมมอง 3D กลับเป็นแบบโครงลวดแล้ว.", "Display: visual style, X-ray, fog, display quality, sky and landscape, the sun": "การแสดงผล: รูปแบบภาพ, เอกซเรย์, หมอก, คุณภาพการแสดงผล, ท้องฟ้าและทิวทัศน์, ดวงอาทิตย์",
+  "Whole case": "ทั้งกรณี",
+  "All arrangements": "ทุกรูปแบบการจัด",
+  "Where the case leads an ultimate combination: EN 1992-1-1 5.1.3's arrangements (all, alternate and adjacent zones), or every arrangement": "เมื่อกรณีเป็นน้ำหนักบรรทุกหลักของการรวมสภาวะขีดสุด: รูปแบบการจัดของ EN 1992-1-1 5.1.3 (ทั้งหมด, เว้นโซน และติดกัน) หรือทุกรูปแบบการจัด",
+  "The zone of the case's group the load lies in; whole case: not pattern-loaded": "โซนของกลุ่มกรณีที่โหลดอยู่; ทั้งกรณี: ไม่แยกตามโซน",
+  "The zones of a pattern-loaded case, comma-separated, e.g. L, C, R": "โซนของกรณีที่แยกโหลดตามโซน คั่นด้วยจุลภาค เช่น L, C, R",
   // The IFC class of MEP elements and renaming parameters and sets (forum topic 451, Mike's point 1).
   "The IFC class its elements are written as (their type as its …Type); the element keeps its role in Lapin": "คลาส IFC ที่องค์ประกอบของมันถูกเขียนเป็น (ชนิดของพวกมันเป็น …Type) องค์ประกอบยังคงบทบาทของมันใน Lapin",
   "The IFC class it is written as; it keeps its role, ports and GlobalId in Lapin": "คลาส IFC ที่มันถูกเขียนเป็น ยังคงบทบาท พอร์ต และ GlobalId ใน Lapin",
@@ -19983,6 +19988,8 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^(\d+) materials? (?:has|have) no density, left out of the floors' finishes and the partitions: (.+)\.$/, (m) => `${m[1]} วัสดุไม่มีความหนาแน่น จึงไม่นับรวมในงานผิวพื้นและผนังกั้นห้อง: ${m[2]}.`],
   [/^(\d+) rooms? of category (\S+) (?:is|are) in no case: analysis\.addMissingCases makes Q-(\S+)\.$/, (m) => `${m[1]} ห้องในประเภท ${m[2]} ไม่อยู่ในกรณีใดเลย: analysis.addMissingCases จะสร้าง Q-${m[3]}.`],
   [/^„(.+)” holds nothing: left out of the combinations\.$/, (m) => `„${m[1]}” ไม่มีรายการใด: จึงไม่นับรวมในการรวมน้ำหนักบรรทุก.`],
+  [/^„(.+)” is pattern-loaded over its zones (.+) where it leads an ultimate combination \((EN 1992-1-1 5\.1\.3: all zones, alternate zones, each two adjacent zones|every arrangement)\): (\d+) combinations?\. Elsewhere all its zones are loaded \(accompanying, 6\.10a, serviceability\)\.$/, (m) => `„${m[1]}” ถูกจัดน้ำหนักบรรทุกตามโซน (${m[2]}) เมื่อเป็นน้ำหนักบรรทุกหลักของการรวมสภาวะขีดสุด (${m[3] === 'every arrangement' ? 'ทุกรูปแบบการจัด' : 'EN 1992-1-1 5.1.3: ทุกโซน, โซนเว้นโซน, ครั้งละสองโซนติดกัน'}): ${m[4]} ${m[4] === '1' ? 'การรวม' : 'การรวม'} ส่วนอื่นทุกโซนรับน้ำหนักบรรทุก (ร่วม, 6.10a, สภาวะใช้งาน).`],
+  [/^„(.+)” has zones \((.+)\): (the rules' listed combinations|ASCE 7's combinations) load all of them; pattern loading is made for EN 1990's own combinations only\.$/, (m) => `„${m[1]}” มีโซน (${m[2]}): ${m[3] === 'ASCE 7\'s combinations' ? 'การรวมของ ASCE 7' : 'การรวมที่ระบุในกฎ'} รับน้ำหนักบรรทุกทุกโซน; การจัดน้ำหนักบรรทุกตามโซนทำเฉพาะการรวมของ EN 1990 เท่านั้น.`],
   [/^„(.+)” is an accidental action: the accidental combination is not made yet\.$/, (m) => `„${m[1]}” เป็นการกระทำแบบอุบัติเหตุ: ยังไม่สร้างการรวมน้ำหนักบรรทุกแบบอุบัติเหตุ.`],
   [/^„(.+)” has no category: its ψ are category A's \(0\.7, 0\.5, 0\.3\)\.$/, (m) => `„${m[1]}” ไม่มีประเภท: ใช้ค่า ψ ของประเภท A (0.7, 0.5, 0.3).`],
   [/^The arrangements of the snow and the directions of the wind are alternatives: each combination takes one of them \((\d+) combinations\)\.$/, (m) => `รูปแบบการวางน้ำหนักหิมะและทิศทางลมเป็นทางเลือก: แต่ละการรวมน้ำหนักบรรทุกใช้หนึ่งในนั้น (${m[1]} การรวม).`],

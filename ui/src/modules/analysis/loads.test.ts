@@ -24,6 +24,9 @@ describe('structural load helpers', () => {
     expect(areaLoadArgs('s', [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }], 2, null)).toEqual({ storeyId: 's', points: [[0, 0], [1, 0], [1, 1]], value: 2 });
     expect(lineLoadArgs('s', { x: 0, y: 0 }, { x: 3, y: 0 }, 5, 'c')).toEqual({ storeyId: 's', a: [0, 0], b: [3, 0], value: 5, caseId: 'c' });
     expect(pointLoadArgs('s', { x: 1, y: 2 }, 10, null)).toEqual({ storeyId: 's', at: [1, 2], value: 10 });
+    // A zone rides along only when one is chosen.
+    expect(areaLoadArgs('s', [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }], 2, 'c', 'L')).toEqual({ storeyId: 's', points: [[0, 0], [1, 0], [1, 1]], value: 2, caseId: 'c', zone: 'L' });
+    expect(lineLoadArgs('s', { x: 0, y: 0 }, { x: 3, y: 0 }, 5, 'c', null)).toEqual({ storeyId: 's', a: [0, 0], b: [3, 0], value: 5, caseId: 'c' });
   });
   it('reads psi factors', () => {
     expect(psiFrom('', '', '')).toBeNull();
