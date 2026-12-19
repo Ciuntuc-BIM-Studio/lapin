@@ -28,10 +28,10 @@ New fields of `studio.addPartBody` / `updatePartBody`, each a number or a formul
 | sweep | `path` | `{sketch, shape?, more?: [sketch ids]}`: carried on through other sketches' lines where they meet; or `{points: [[x, y, z]…], radius? or smooth?: true}`, points in the part's space |
 | loft | `smooth` | true: a smooth surface through three profiles or more |
 | any | `offset` | `[x, y, z]` |
-| revolve | `axis` | also `{at: [u, v], dir: [u, v]}` on its sketch (or `axisAt` and `axisDir`): a point and a direction, numbers or formulas; one without the other is refused, saying which is missing (PR 279, decision 4086) |
+| revolve | `axis` | also `{at: [u, v], dir: [u, v]}` on its sketch (or `axisAt` and `axisDir`): a point and a direction, numbers or formulas; one without the other is refused, saying which is missing (PR 279, decision 4087) |
 | loft | `profiles` | an entry may be an outline written in the definition, `{points: [[u, v]…], plane?, offset?: [x, y, z]}` (three corners at least), besides a sketch's id |
 
-Written in the part's definition (`studio.createPart`, `updatePart`, the exported text), not taken by `addPartBody` (PR 279, decision 4086):
+Written in the part's definition (`studio.createPart`, `updatePart`, the exported text), not taken by `addPartBody` (PR 279, decision 4087):
 
 | Body | Field | |
 | --- | --- | --- |
