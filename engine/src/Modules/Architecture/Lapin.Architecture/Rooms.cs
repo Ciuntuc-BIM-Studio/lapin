@@ -294,10 +294,15 @@ public static class Rooms
 
     /// <summary>The room already standing at a point of a storey (as the views have it), if any.</summary>
     /// <summary>A room of another option of the same set does not count (docs/plan-design-options.md): the two are never built together.</summary>
-    static Entity? RoomAt(ICommandContext ctx, string storeyId, Vec2 p, string? except = null, string? option = null) =>
-        ctx.Model.OfClass(Class).FirstOrDefault(r => r.Id != except && Spatial.StoreyOf(ctx.Model, r.Id)?.Id == storeyId
+    static Entity? RoomAt(ICommandContext ctx, string storeyId, Vec2 p, string? except = null, string? option = null)
+    {
+        // A room this command made or changed is read from what it holds now: the session's geometry is built when the command
+        // ends, so a room given an old id again (a space layout built anew, its rooms elsewhere) would still stand where it was.
+        var touched = ctx.CommandChanges.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        return ctx.Model.OfClass(Class).FirstOrDefault(r => r.Id != except && Spatial.StoreyOf(ctx.Model, r.Id)?.Id == storeyId
             && DesignOptions.Coexist(ctx.Model, option, DesignOptions.OptionOf(ctx.Model, r))
-            && (OfGeometry(ctx.Query.Geometry(r.Id)) ?? Stored(r)) is { } o && o.Holds(p));
+            && ((touched.Contains(r.Id) ? null : OfGeometry(ctx.Query.Geometry(r.Id))) ?? Stored(r)) is { } o && o.Holds(p));
+    }
 
     /// <summary>
     /// The region round a point of a storey, refused with the reason when there is none or a room has it already. Seen from the

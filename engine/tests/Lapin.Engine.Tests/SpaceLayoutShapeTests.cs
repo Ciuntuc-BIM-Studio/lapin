@@ -255,5 +255,19 @@ public class SpaceLayoutShapeTests
         Assert.DoesNotContain(moved["warnings"]!.AsArray(), w => w!.ToString().Contains("room here"));
         Assert.Equal(shaped ? 4 : 3, f.Model.OfClass(IfcClass.Space).Count());
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Rooms_that_trade_places_are_built_again_without_meeting_their_old_selves(bool shaped)
+    {
+        // Each room keeps its id, so the one placed first must not be found where it stood in the last build.
+        var f = new Fixture(new ArchitectureModule());
+        var axes = "x: A=0, B=+4, C=+4\ny: S=0, N=+5\n" + (shaped ? "P + t: poly A,N  arc A+2,N+1.2  B,N\n" : "");
+        Build(f, axes + "P + a: A..B, S..N\nP + b: B..C, S..N\n");
+        var again = Build(f, axes + "P + a: B..C, S..N\nP + b: A..B, S..N\n");
+        Assert.DoesNotContain(again["warnings"]!.AsArray(), w => w!.ToString().Contains("room here"));
+        Assert.Equal(shaped ? 3 : 2, f.Model.OfClass(IfcClass.Space).Count(r => r.Attrs["contour"] is JsonArray { Count: >= 3 }));
+    }
 }
 

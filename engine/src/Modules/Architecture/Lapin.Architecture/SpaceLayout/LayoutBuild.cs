@@ -61,6 +61,7 @@ public static partial class LayoutBuild
         public string Author => inner.Author;
         public IReadOnlyList<Change<Entity>> EntityChanges => inner.EntityChanges;
         public IReadOnlyList<Change<Relation>> RelationChanges => inner.RelationChanges;
+        public IReadOnlyList<Change<Entity>> CommandChanges => inner.CommandChanges;
         public string NewId()
         {
             if (_reserved is { } r && inner.Model.Get(r) == null) { _reserved = null; return r; }
