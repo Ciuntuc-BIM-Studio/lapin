@@ -10093,11 +10093,24 @@ export const scenes = [
       await t.until(async () => (await dialog.locator('tbody tr').count()) >= 5, 'the standard cases are listed');
       await t.wait(400);
       await t.shot('loads-cases', { of: '.dialog', pad: 0 });
+      // Pattern loading (EN 1992-1-1 5.1.3): Q-A's zones typed in its row, kept on leaving the field; the arrangements' picker beside them.
+      const before = await t.call('doc.query', { name: 'analysis.loads', args: {} });
+      const qaAt = before.cases.findIndex((c) => c.code === 'Q-A');
+      t.expect(qaAt >= 0, 'Q-A is among the standard cases');
+      const zonesField = dialog.locator('[data-testid=case-zones]').nth(qaAt);
+      await zonesField.fill('L, R');
+      await zonesField.press('Tab');
+      await t.until(async () => ((await t.call('doc.query', { name: 'analysis.loads', args: {} })).cases.find((c) => c.code === 'Q-A')?.zoneGroup ?? []).join(',') === 'L,R', 'Q-A takes the zones L and R');
+      t.expect(await dialog.locator('[data-testid=case-zone-patterns]').count() === 1, 'the zones offer their arrangements');
+      await t.wait(400);
+      await t.shot('loads-zones', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
-      // The Area load tool: a click at each corner of the room, Enter to finish; the value and the case in the command line's bar.
+      // The Area load tool: a click at each corner of the room, Enter to finish; the value, the case and (Q-A being zoned) its zone in the command line's bar.
       await t.tool('analysis.areaLoad');
       t.expect(await t.page.locator('[data-testid=load-value]').count() === 1, 'the Area load tool offers its value');
       await t.page.locator('[data-testid=load-value]').fill('2.5');
+      await t.page.locator('[data-testid=load-case]').selectOption(before.cases[qaAt].id);
+      await t.until(async () => (await t.page.locator('[data-testid=load-zone]').count()) === 1, 'a zoned case offers its zone in the bar');
       await t.ui({ keyPlan: false });
       await t.fit();
       await t.wait(400);
@@ -10109,6 +10122,11 @@ export const scenes = [
       t.expect(qa && qa.userLoads === 1, `one area load in Q-A (${qa?.userLoads})`);
       await t.keys('Escape', 'Escape');
       await t.shot('loads-plan', { of: '[data-testid=plan]', pad: 0 });
+      // A point load can be moving: its other positions typed as offsets in the bar (a case without zones).
+      await t.tool('analysis.pointLoad');
+      await t.page.locator('[data-testid=load-case]').selectOption('');
+      await t.until(async () => (await t.page.locator('[data-testid=load-moving]').count()) === 1, 'the Point load tool offers a moving load\'s positions');
+      await t.keys('Escape', 'Escape');
       // A room's imposed-load category: from its function unless set; the bedroom's chosen.
       await select(t, rooms[1].id);
       await t.wait(500);
@@ -12747,7 +12765,7 @@ export const scenes = [
       // View → Display quality (decision 203): the project's, Balanced chosen until it is changed.
       await t.tool('view.displayQuality');
       // Its Precision went to Display precision, the project's (T3 step 4b, decision 2633): a note and a button in its place.
-      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 3, 'a rendering, the resolution and the effects while moving chosen');
+      t.expect(await t.page.locator('.dialog input[type=radio]:checked').count() === 4, 'a rendering, the resolution, the effects while moving and the memory chosen');
       t.expect(await t.page.locator('[data-testid=precision-moved]').count() === 1, 'Precision said to be the project\'s, with a button to it');
       // Resolution while moving (decision 1229): Automatic until it is changed, kept on this computer.
       t.expect(await t.page.locator('[data-testid=dynamic-resolution] input[type=radio]').first().isChecked(), 'the resolution while moving Automatic');

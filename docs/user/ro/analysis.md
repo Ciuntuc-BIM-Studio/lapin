@@ -32,6 +32,7 @@ Alege **Rulează calculul**. Se deschide dialogul **Rezultatele calculului**:
 
 - Rezumatul: barele, elementele de placă, nodurile și necunoscutele calculului și cât a durat.
 - Pentru fiecare caz, **suma încărcărilor** față de **suma reacțiunilor** și dacă se **echilibrează** (bifă) sau nu (cruce: nu te baza pe acele rezultate). Încărcările nelegate sunt date în kN.
+- Un caz cu **zone** (încărcare pe zone, vezi [Încărcări](loads.md)) se rezolvă o dată pentru încărcările întregului caz și câte o dată pentru fiecare zonă; rândul lui le însumează, iar cazul ales în rezultate are toate zonele încărcate. Fiecare așezare e o combinație separată în înfășurătoarea ultimă.
 - Ce a fost **lăsat în afara** calculului și de ce.
 - Valorile **cele mai mari și cele mai mici** ale eforturilor și momentelor, deplasarea și săgeata maximă (cu raportul față de deschidere, L/300) ale cazului, combinației sau înfășurătorii alese; sub ele, valorile cele mai mari și cele mai mici pe **plăci și pereți**, și unde sunt.
 - **Elemente de placă**: ce plăci și pereți sunt calculate ca plăci (**Plăci și pereți**, **Doar plăcile**, **Doar pereții** sau **Niciunul**: plăcile după regula de 45° și pereții ca reazeme) și dimensiunea **Plasei** în metri. O plasă mai mică este mai exactă și mai lentă; o piesă îngustă primește mereu cel puțin patru elemente pe lățime. O schimbare este un singur pas de anulare; **Rulează din nou** o preia.

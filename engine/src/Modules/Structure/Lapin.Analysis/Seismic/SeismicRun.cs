@@ -93,10 +93,14 @@ public sealed class SeismicRun
 
         // The gravity loads of the seismic combination: G + ψ2,i Q (P100-1/2013 §3.3 / CR 0-2012; EN 1998-1 3.2.4 with φ = 1).
         var terms = new List<string>();
+        var named = new HashSet<string>();
         var rep = Static.Report;
         for (var ci = 0; ci < Static.Solution!.Cases.Count; ci++)
         {
-            var c = rep.Cases.FirstOrDefault(x => x.Id == Static.Solution.Cases[ci].Id);
+            var sid = Static.Solution.Cases[ci].Id;
+            // A moving load's positions are one action's alternatives: its ψ2 mass counts once, at the first listed position.
+            if (SubCases.Part(sid) is { } part && part.StartsWith(SubCases.PositionMark) && part != SubCases.Position(0)) continue;
+            var c = rep.Cases.FirstOrDefault(x => x.Id == SubCases.Parent(sid));
             if (c == null || rep.Empty(c)) continue;
             double f;
             if (c.Permanent) f = 1;
@@ -106,7 +110,8 @@ public sealed class SeismicRun
             else f = c.Psi.Psi2;
             if (f <= 0) continue;
             Gravity.Add((ci, f));
-            terms.Add(Math.Abs(f - 1) < 1e-9 ? c.Code : $"{f:0.##} {c.Code}");
+            if (named.Add(c.Id))
+                terms.Add(Math.Abs(f - 1) < 1e-9 ? c.Code : $"{f:0.##} {c.Code}");
         }
         GravityName = string.Join(" + ", terms);
 
