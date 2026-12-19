@@ -17,6 +17,21 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "מראה תלת־ממדי",
+  "Texture projection": "הטלת מרקם",
+  "Box mapping": "הטלת תיבה",
+  "Planar": "מישורית",
+  "Cylindrical": "גלילית",
+  "Spherical": "כדורית",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "איך המרקם מונח על הפאות: הטלת תיבה (כל פאה מהצד הקרוב אליה, כמו קודם), מישורית (מישור אחד לכל הרכיב), גלילית (סביב ציר אנכי: עמודים, קירות מעוגלים) או כדורית. אותו הדבר בתצוגת התלת־ממד ובייצואי התלת־ממד",
+  "Texture mapping": "מיפוי מרקם",
+  "Material's": "של החומר",
+  "Texture origin, along (u)": "ראשית המרקם, לאורך (u)",
+  "Texture origin, up (v)": "ראשית המרקם, למעלה (v)",
+  "Texture rotation": "סיבוב המרקם",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "המרקם של שכבה זו בקיר זה: ההטלה שלו, היכן הוא מתחיל (לאורך הקיר מתחילתו, למעלה מבסיס השכבה) והסיבוב שלו, שמתווסף לזה של החומר. אריחים וחיפויים מתחילים שלמים בראשית",
+  "Back to the material's": "חזרה לזו של החומר",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "ראש בהתחלה",
   "Head at the end": "ראש בסוף",

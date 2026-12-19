@@ -55,6 +55,12 @@ export interface RenderPart {
    * the 3D view draws it from the mesh's geometry placed, one geometry for every copy.
    */
   of?: PartRef | null;
+  /**
+   * Its texture coordinates in metres (u v a vertex), when its mapping is not the box: a material's flat, cylinder or sphere
+   * projection, an element's or a wall layer's own origin or rotation (GitHub #265, #266, decision 3935). Worked out by the
+   * engine as the mesh exports work them out; a texture's size divides them (textures.ts boxUvSized). None: the box, laid here.
+   */
+  uv?: Float32Array | null;
 }
 
 /** A part drawn as a part of a shared mesh (`SharedMesh`) placed by 12 numbers, as `RenderInstance.matrix`'s (decision 3472). */

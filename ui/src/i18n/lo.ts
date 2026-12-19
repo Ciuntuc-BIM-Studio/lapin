@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "ລັກສະນະ 3D",
+  "Texture projection": "ການສາຍລາຍພື້ນຜິວ",
+  "Box mapping": "ການສາຍແບບກ່ອງ",
+  "Planar": "ແບບພື້ນຮາບ",
+  "Cylindrical": "ແບບທໍ່ກົມ",
+  "Spherical": "ແບບໝາກບານ",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "ວິທີວາງລາຍພື້ນຜິວເທິງໜ້າ: ການສາຍແບບກ່ອງ (ແຕ່ລະໜ້າຈາກດ້ານທີ່ໃກ້ທີ່ສຸດ, ຄືເກົ່າ), ແບບພື້ນຮາບ (ພື້ນຮາບດຽວສຳລັບອົງປະກອບທັງໝົດ), ແບບທໍ່ກົມ (ອ້ອມແກນຕັ້ງ: ເສົາ, ຝາໂຄ້ງ) ຫຼື ແບບໝາກບານ. ຄືກັນໃນມຸມມອງ 3D ແລະ ໃນການສົ່ງອອກ 3D",
+  "Texture mapping": "ການວາງລາຍພື້ນຜິວ",
+  "Material's": "ຂອງວັດສະດຸ",
+  "Texture origin, along (u)": "ຈຸດເລີ່ມລາຍພື້ນຜິວ, ຕາມຍາວ (u)",
+  "Texture origin, up (v)": "ຈຸດເລີ່ມລາຍພື້ນຜິວ, ຂຶ້ນເທິງ (v)",
+  "Texture rotation": "ການໝຸນລາຍພື້ນຜິວ",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "ລາຍພື້ນຜິວຂອງຊັ້ນນີ້ເທິງຝານີ້: ການສາຍ, ບ່ອນເລີ່ມ (ຕາມຝາຈາກຈຸດເລີ່ມ, ຂຶ້ນຈາກຖານຂອງຊັ້ນ) ແລະ ການໝຸນ ທີ່ບວກເຂົ້າກັບຂອງວັດສະດຸ. ກະເບື້ອງ ແລະ ແຜ່ນປົກເລີ່ມເຕັມແຜ່ນທີ່ຈຸດເລີ່ມ",
+  "Back to the material's": "ກັບໄປໃຊ້ຂອງວັດສະດຸ",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "ຫົວຢູ່ຈຸດເລີ່ມ",
   "Head at the end": "ຫົວຢູ່ຈຸດປາຍ",

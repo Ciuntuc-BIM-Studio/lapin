@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "Wygląd 3D",
+  "Texture projection": "Projekcja tekstury",
+  "Box mapping": "Projekcja pudełkowa",
+  "Planar": "Płaska",
+  "Cylindrical": "Walcowa",
+  "Spherical": "Sferyczna",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Jak tekstura kładzie się na ściany bryły: Projekcja pudełkowa (każda ściana od najbliższej strony, jak dotąd), Płaska (jedna płaszczyzna dla całego elementu), Walcowa (wokół pionowej osi: słupy, ściany łukowe) lub Sferyczna. Tak samo w widoku 3D i w eksportach 3D",
+  "Texture mapping": "Mapowanie tekstury",
+  "Material's": "Materiału",
+  "Texture origin, along (u)": "Początek tekstury, wzdłuż (u)",
+  "Texture origin, up (v)": "Początek tekstury, w górę (v)",
+  "Texture rotation": "Obrót tekstury",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Tekstura tej warstwy na tej ścianie: jej projekcja, gdzie się zaczyna (wzdłuż ściany od jej początku, w górę od spodu warstwy) i jej obrót, dodany do obrotu materiału. Płytki i okładziny zaczynają się w całości w punkcie początkowym",
+  "Back to the material's": "Powrót do ustawień materiału",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Grot na początku",
   "Head at the end": "Grot na końcu",

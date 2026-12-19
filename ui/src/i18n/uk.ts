@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "3D-вигляд",
+  "Texture projection": "Проєкція текстури",
+  "Box mapping": "Коробчаста проєкція",
+  "Planar": "Пласка",
+  "Cylindrical": "Циліндрична",
+  "Spherical": "Сферична",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Як текстура лягає на грані: Коробчаста проєкція (кожна грань зі своєї найближчої сторони, як раніше), Пласка (одна площина на весь елемент), Циліндрична (навколо вертикальної осі: колони, криволінійні стіни) або Сферична. Так само в 3D-вигляді та в 3D-експорті",
+  "Texture mapping": "Накладання текстури",
+  "Material's": "Матеріалу",
+  "Texture origin, along (u)": "Початок текстури, уздовж (u)",
+  "Texture origin, up (v)": "Початок текстури, угору (v)",
+  "Texture rotation": "Поворот текстури",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Текстура цього шару на цій стіні: її проєкція, де вона починається (уздовж стіни від її початку, угору від низу шару) і її поворот, що додається до повороту матеріалу. Плитка й облицювання починаються цілими в початку",
+  "Back to the material's": "Повернути як у матеріалу",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Голівка на початку",
   "Head at the end": "Голівка в кінці",

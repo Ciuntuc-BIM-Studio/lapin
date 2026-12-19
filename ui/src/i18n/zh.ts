@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "三维外观",
+  "Texture projection": "纹理投影",
+  "Box mapping": "盒式投影",
+  "Planar": "平面",
+  "Cylindrical": "圆柱",
+  "Spherical": "球面",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "纹理如何铺在面上：盒式投影（每个面从最近的一侧，与以前相同）、平面（整个构件一个平面）、圆柱（绕竖直轴：柱、弧形墙）或 球面。在三维视图和三维导出中相同",
+  "Texture mapping": "纹理映射",
+  "Material's": "材料的",
+  "Texture origin, along (u)": "纹理原点，沿向 (u)",
+  "Texture origin, up (v)": "纹理原点，向上 (v)",
+  "Texture rotation": "纹理旋转",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "此墙上此层的纹理：其投影、起点（沿墙从起点起，从该层底部向上）及其旋转（叠加在材料的旋转上）。面砖和饰面在原点处从整块开始",
+  "Back to the material's": "恢复为材料的设置",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "起点处剖面头",
   "Head at the end": "终点处剖面头",

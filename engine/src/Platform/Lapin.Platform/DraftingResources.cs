@@ -307,6 +307,12 @@ public static class DraftingResources
                 case "vertical": attrs[ImageGrainKey] = "vertical"; break;
                 default: throw new CommandException("The grain in a material's image runs horizontal or vertical.");
             }
+        // How its texture is laid on (GitHub #265, decision 3935): flat, cylinder or sphere; "box" or null back to the box, which stores nothing.
+        if (a.ContainsKey(TextureMaps.ProjectionKey))
+        {
+            var p = a[TextureMaps.ProjectionKey] == null ? "box" : TextureMaps.CheckProjection((string?)a[TextureMaps.ProjectionKey]);
+            if (p == "box") attrs.Remove(TextureMaps.ProjectionKey); else attrs[TextureMaps.ProjectionKey] = p;
+        }
         if (a.ContainsKey("category")) { if ((string?)a["category"] is { Length: > 0 } cat) attrs["category"] = cat; else attrs.Remove("category"); }
         // What it draws as by the project's standard, whatever its name's language (DrawsAs): a kind, or null back to its name.
         if (a.ContainsKey(DrawsAs.Key))

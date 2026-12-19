@@ -26340,6 +26340,40 @@ export const scenes = [
     },
   },
   {
+    // Texture mapping (GitHub #265, #266, #245; decision 3935): a material's Texture projection in Materials → 3D appearance, and a
+    // wall layer's own projection, origin and rotation from the brush beside the layer in the wall's properties.
+    id: 'layer-texture',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Clad 250', layers: [
+        { material: 'Timber cladding', thickness: 0.02 }, { material: 'Brick', thickness: 0.23, core: true },
+      ] })).id;
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, typeId: type })).id;
+      await t.cmd('element.setTextureMap', { ids: [wall], part: 'layer:0', projection: 'flat', origin: [0.6, 0.3], rotation: 90 });
+      await t.wait(800);
+      await select(t, wall);
+      await t.wait(1000);
+      const brush = t.page.locator('aside.props [data-action=layer-texture][data-layer="layer:0"]');
+      t.expect(await brush.count() === 1, 'each wall layer has its texture button');
+      await brush.click();
+      await t.wait(400);
+      const fields = t.page.locator('[data-testid=layer-texture]');
+      t.expect(await fields.count() === 1, 'the layer\'s texture fields open');
+      t.expect(await fields.locator('[data-field=layer-texture-projection]').inputValue() === 'flat', 'the layer keeps its own projection');
+      await fields.scrollIntoViewIfNeeded();
+      await t.shot('layer-texture', { of: '[data-testid=layer-texture]', pad: 10 });
+      // The material's projection, in Materials → 3D appearance.
+      await t.tool('manage.materials');
+      const dialog = t.page.locator('.dialog');
+      await t.until(async () => await dialog.locator('[data-material="Timber cladding"]').count() > 0, 'Materials lists the cladding');
+      await dialog.locator('[data-material="Timber cladding"]').first().click();
+      await t.until(async () => await dialog.locator('[data-field=material-projection]').count() > 0, 'Materials → 3D appearance offers the texture projection');
+      await dialog.locator('button[title="Close"]').first().click();
+    },
+  },
+  {
     // Where a view reads the material graphics (stages 2-5): the hatch origin in the panel and its grip, the view's minimum hatch
     // spacing, Small-scale cut and Material graphics set, the same in View styles, subcategory graphics and a filter's hatch in
     // Visibility/Graphics.

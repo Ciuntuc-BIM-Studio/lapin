@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const PT_PT: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "Aspeto 3D",
+  "Texture projection": "Projecção da textura",
+  "Box mapping": "Projecção em caixa",
+  "Planar": "Planar",
+  "Cylindrical": "Cilíndrica",
+  "Spherical": "Esférica",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Como a textura é aplicada nas faces: Projecção em caixa (cada face a partir do lado mais próximo, como antes), Planar (um só plano para todo o elemento), Cilíndrica (em torno de um eixo vertical: pilares, paredes curvas) ou Esférica. Igual na vista 3D e nas exportações 3D",
+  "Texture mapping": "Mapeamento de textura",
+  "Material's": "Do material",
+  "Texture origin, along (u)": "Origem da textura, ao longo (u)",
+  "Texture origin, up (v)": "Origem da textura, para cima (v)",
+  "Texture rotation": "Rotação da textura",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "A textura desta camada nesta parede: a sua projecção, onde começa (ao longo da parede a partir do início, para cima a partir da base da camada) e a sua rotação, somada à do material. Os revestimentos e os ladrilhos começam inteiros na origem",
+  "Back to the material's": "Voltar à do material",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Cabeça no início",
   "Head at the end": "Cabeça no fim",

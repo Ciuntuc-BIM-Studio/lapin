@@ -327,7 +327,7 @@ Peisajul e departe: rămâne pe loc când te plimbi în jurul modelului, ca deal
 
 ![Cer și peisaj în Soare și umbre](shots/sky-dialog.webp)
 
-Un material cu un **set de texturi** sau cu hărți proprii (Gestionare → **Materiale** → Aspect, vezi [Seturi de texturi](materials.md#seturi-de-texturi)) își arată relieful, părțile lucioase și mate și umbra din rosturi în vederile Mediu și Realist. Un soare jos de-a lungul unui zid le arată cel mai bine: rosturile intră în umbră, iar cărămizile prind lumina. Același zid, întâi cu textura de cărămidă pe care Lapin o desenează singur, apoi cu setul **Cărămidă roșie**:
+Un material cu un **set de texturi** sau cu hărți proprii (Gestionare → **Materiale** → Aspect 3D, vezi [Seturi de texturi](materials.md#seturi-de-texturi)) își arată relieful, părțile lucioase și mate și umbra din rosturi în vederile Mediu și Realist. Un soare jos de-a lungul unui zid le arată cel mai bine: rosturile intră în umbră, iar cărămizile prind lumina. Același zid, întâi cu textura de cărămidă pe care Lapin o desenează singur, apoi cu setul **Cărămidă roșie**:
 
 ![Un zid de cărămidă sub un soare jos de seară, cu textura de cărămidă desenată de Lapin](shots/texture-wall-before.webp)
 
@@ -337,7 +337,7 @@ Vederea realistă își ia câteva cifre (umbra din colțuri, calitatea umbrelor
 
 ### Lumini și noaptea
 
-În vederile Mediu și Realist corpurile de iluminat luminează modelul: o **lumină** MEP (vezi [MEP](mep.md#noduri)), o lampă din biblioteca de mobilier după ce îi dai date de lumină, și tot ce e făcut dintr-un material care **Luminează** (Gestionare → **Materiale** → Aspect, lângă **Strălucește**). Selectează unul și secțiunea lui **Corp de iluminat** din proprietăți spune ce lumină dă:
+În vederile Mediu și Realist corpurile de iluminat luminează modelul: o **lumină** MEP (vezi [MEP](mep.md#noduri)), o lampă din biblioteca de mobilier după ce îi dai date de lumină, și tot ce e făcut dintr-un material care **Luminează** (Gestionare → **Materiale** → Aspect 3D, lângă **Strălucește**). Selectează unul și secțiunea lui **Corp de iluminat** din proprietăți spune ce lumină dă:
 
 - **Fel**: un **punct** care luminează în toate direcțiile (un bec gol), un **spot** cu **Unghiul fasciculului** (lumină plină înăuntru) și **Unghiul câmpului** (nicio lumină dincolo), sau un **panou** care luminează din fața lui, de mărimea lui sau a corpului.
 - **Flux luminos** în lumeni, cum îl dă producătorul, și **Temp. de culoare** în kelvini (2700 K o lampă caldă, 4000 K neutru, 6500 K lumina zilei); cercul arată culoarea.
@@ -370,7 +370,7 @@ Vedere → **Calitate afișare** are și **Strălucire** (un halou moale în jur
 
 ### Reflexii
 
-În vederile Mediu și Realist o pardoseală lucioasă, un blat lustruit sau un metal reflectă camera în care se află: ferestrele ei acolo unde sunt ferestrele, mobilierul, petele de soare, lămpile noaptea. Lucios înseamnă un material cu **Rugozitate** sub 0,3 sau cu **Metalicitate** peste 0,3 (Gestionare → **Materiale** → Aspect); cu un set de texturi rugozitatea înmulțește harta setului, deci un parchet de stejar lăcuit e setul de stejar cu rugozitatea în jur de 0,15. Sticla își păstrează aspectul. Un proiect cu toate materialele mate arată ca întotdeauna.
+În vederile Mediu și Realist o pardoseală lucioasă, un blat lustruit sau un metal reflectă camera în care se află: ferestrele ei acolo unde sunt ferestrele, mobilierul, petele de soare, lămpile noaptea. Lucios înseamnă un material cu **Rugozitate** sub 0,3 sau cu **Metalicitate** peste 0,3 (Gestionare → **Materiale** → Aspect 3D); cu un set de texturi rugozitatea înmulțește harta setului, deci un parchet de stejar lăcuit e setul de stejar cu rugozitatea în jur de 0,15. Sticla își păstrează aspectul. Un proiect cu toate materialele mate arată ca întotdeauna.
 
 Reflexia vine din [camerele](rooms.md) proiectului: fiecare cameră în care e ceva lucios primește o *sondă*, camera văzută de la 1,70 m deasupra pardoselii, iar o cameră mai lungă de 12 m câte una la 8 m. Reflexiile sunt potrivite pe cutia camerei, deci o fereastră se reflectă în pardoseala din fața ei, nu undeva în cer, și trec peste un perete sau un gol de ușă în cele ale camerei vecine pe vreun metru. O față lucioasă din afara oricărei camere (o terasă, un model fără camere) reflectă un studio moale, ca înainte. Sondele se fac din modelul așa cum e, nu se salvează: la câteva cadre după ce deschizi vederea, schimbi modelul, muți soarele sau aprinzi o lumină, reflexiile se desenează din nou, întâi camera cea mai apropiată; până atunci rămân cele vechi.
 

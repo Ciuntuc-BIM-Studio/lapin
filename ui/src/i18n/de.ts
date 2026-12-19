@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "3D-Darstellung",
+  "Texture projection": "Texturprojektion",
+  "Box mapping": "Quaderprojektion",
+  "Planar": "Planar",
+  "Cylindrical": "Zylindrisch",
+  "Spherical": "Kugelförmig",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Wie die Textur auf die Flächen gelegt wird: Quaderprojektion (jede Fläche von ihrer nächsten Seite, wie bisher), Planar (eine Ebene für das ganze Element), Zylindrisch (um eine senkrechte Achse: Stützen, gekrümmte Wände) oder Kugelförmig. Gleich in der 3D-Ansicht und in den 3D-Exporten",
+  "Texture mapping": "Texturzuordnung",
+  "Material's": "Vom Material",
+  "Texture origin, along (u)": "Texturursprung, entlang (u)",
+  "Texture origin, up (v)": "Texturursprung, nach oben (v)",
+  "Texture rotation": "Texturdrehung",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Die Textur dieser Schicht an dieser Wand: ihre Projektion, wo sie beginnt (entlang der Wand ab ihrem Anfang, nach oben ab der Unterkante der Schicht) und ihre Drehung, zu der des Materials addiert. Fliesen und Verkleidungen beginnen ganz am Ursprung",
+  "Back to the material's": "Zurück zu der des Materials",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Kopf am Anfang",
   "Head at the end": "Kopf am Ende",

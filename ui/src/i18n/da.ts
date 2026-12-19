@@ -3,6 +3,21 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Texture mapping: projections, a wall layer's origin and rotation (GitHub #265, #266, #245; decision 3935).
+  "3D appearance": "3D-udseende",
+  "Texture projection": "Teksturprojektion",
+  "Box mapping": "Kasseprojektion",
+  "Planar": "Plan",
+  "Cylindrical": "Cylindrisk",
+  "Spherical": "Sfærisk",
+  "How the texture is laid on the faces: Box mapping (each face from its nearest side, as before), Planar (one plane for the whole element), Cylindrical (round a vertical axis: columns, curved walls) or Spherical. The same in the 3D view and in the 3D exports": "Hvordan teksturen lægges på fladerne: Kasseprojektion (hver flade fra sin nærmeste side, som før), Plan (ét plan for hele elementet), Cylindrisk (omkring en lodret akse: søjler, buede vægge) eller Sfærisk. Det samme i 3D-visningen og i 3D-eksporterne",
+  "Texture mapping": "Teksturkortlægning",
+  "Material's": "Materialets",
+  "Texture origin, along (u)": "Teksturens begyndelsespunkt, langs (u)",
+  "Texture origin, up (v)": "Teksturens begyndelsespunkt, op (v)",
+  "Texture rotation": "Teksturens drejning",
+  "This layer's texture on this wall: its projection, where it starts (along the wall from its start, up from the layer's base) and its turn, added to the material's. Tiles and cladding start whole at the origin": "Dette lags tekstur på denne væg: dens projektion, hvor den begynder (langs væggen fra dens start, op fra lagets underkant) og dens drejning, lagt til materialets. Fliser og beklædning begynder hele ved begyndelsespunktet",
+  "Back to the material's": "Tilbage til materialets",
   // A section's heads per end, its cut line whole, at its ends or none (forum topic 565).
   "Head at the start": "Hoved ved starten",
   "Head at the end": "Hoved ved slutningen",
