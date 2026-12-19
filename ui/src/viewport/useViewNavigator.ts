@@ -9,7 +9,7 @@
 import { useEffect, useRef } from 'react';
 import { offerNavigator, type FlatNavigator, type FlatView, type ViewNavigator } from './navProviders';
 // The actions a device's buttons can do are told to navProviders.ts when this loads: in place before any view is offered.
-import './spaceNavButtons';
+import { startSpaceNav } from './spaceNavButtons';
 
 /** What a 2D view lends: its frame now and how to set it, what it draws, its units. */
 export interface FlatSource {
@@ -33,6 +33,8 @@ export function useFlatNavigator(active: boolean, element: { current: HTMLElemen
   // The frame drawn now, unless a move since has not been drawn yet.
   const live = useRef<FlatView | null>(null);
   live.current = source.get();
+  // The 3D mouse's buttons work from the first view on, whichever it is (once for the app).
+  useEffect(() => { startSpaceNav(); }, []);
   useEffect(() => {
     const el = element.current;
     if (!active || !el) return;
@@ -71,6 +73,7 @@ export function useFlatNavigator(active: boolean, element: { current: HTMLElemen
 
 /** The 3D view's offer: its navigator is made once with the scene (Viewport3D.tsx) and kept in `nav`. */
 export function useNavigator3d(active: boolean, nav: { current: ViewNavigator | null }, ready: unknown): void {
+  useEffect(() => { startSpaceNav(); }, []);
   useEffect(() => {
     if (!active || !nav.current) return;
     return offerNavigator(nav.current);
