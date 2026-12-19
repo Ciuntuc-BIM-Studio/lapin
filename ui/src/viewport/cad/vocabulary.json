@@ -645,8 +645,7 @@
    "command": "DRIVING",
    "label": "Make driving",
    "autocad": [
-    "DRIVING",
-    "MAKEDRIVING"
+    "DRIVING"
    ],
    "rhino": [],
    "where": "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards (a Draft dimension on drafted points)",
@@ -662,8 +661,7 @@
    "command": "DRIVEN",
    "label": "Make driven",
    "autocad": [
-    "DRIVEN",
-    "MAKEDRIVEN"
+    "DRIVEN"
    ],
    "rhino": [],
    "where": "every view's drafts, a face sketch in 3D, a part's sketch, the sketch boards",

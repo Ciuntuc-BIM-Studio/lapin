@@ -91,12 +91,12 @@ function drivingStep(driving: boolean): Step {
   };
 }
 
-registerCommand({ names: ['DRIVING', 'MAKEDRIVING'], label: 'Make driving', start: () => {
+registerCommand({ names: ['DRIVING'], label: 'Make driving', start: () => {
   const dims = selectedSketchDimensions().filter((d) => !d.driving);
   if (dims.length) { for (const d of dims) void makeDriving(d.id); return null; }
   return drivingStep(true);
 } });
-registerCommand({ names: ['DRIVEN', 'MAKEDRIVEN'], label: 'Make driven', start: () => {
+registerCommand({ names: ['DRIVEN'], label: 'Make driven', start: () => {
   const dims = selectedSketchDimensions().filter((d) => d.driving);
   if (dims.length) { for (const d of dims) void makeDriven(d.id); return null; }
   return drivingStep(false);
