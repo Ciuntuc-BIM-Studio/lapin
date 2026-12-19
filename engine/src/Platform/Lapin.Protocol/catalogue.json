@@ -1785,6 +1785,7 @@
     {"name":"tables.targets","module":"core","args":[]},
     {"name":"tables.template","module":"core","args":[{"name":"target","type":"str"}]},
     {"name":"thermal.condensation","module":"core","args":[{"name":"id","type":"str"}]},
+    {"name":"thermal.condensationMonthly","module":"core","args":[{"name":"id","type":"str"},{"name":"months"}]},
     {"name":"thermal.of","module":"core","args":[{"name":"id","type":"str"}]},
     {"name":"thermal.settings","module":"core","args":[]},
     {"name":"titleBlock.export","module":"core","args":[{"name":"id","type":"str"}]},
