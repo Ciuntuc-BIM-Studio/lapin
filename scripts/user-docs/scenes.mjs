@@ -9927,10 +9927,10 @@ export const scenes = [
       const s = await t.storey();
       const id = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, lean: 10, leanToward: 90, topCut: 'square' })).id;
       await select(t, id);
-      await t.until(async () => (await t.page.locator('aside.props [data-testid=prop-lean]').count()) === 1, 'a column shows its Lean in Properties');
-      t.expect(await t.page.locator('aside.props [data-testid=prop-leanToward]').count() === 1, 'and its Lean towards');
-      t.expect(await t.page.locator('aside.props [data-testid=prop-topCut]').count() === 1, 'and its Top cut');
-      const row = t.page.locator('aside.props [data-testid=prop-lean]');
+      await t.until(async () => (await t.page.locator('aside.props dt[title=lean]').count()) === 1, 'a column shows its Lean in Properties (the class\'s fields, FieldRow)');
+      t.expect(await t.page.locator('aside.props dt[title=leanToward]').count() === 1, 'and its Lean towards');
+      t.expect(await t.page.locator('aside.props dt[title=topCut]').count() === 1, 'and its Top cut');
+      const row = t.page.locator('aside.props dt[title=lean]');
       await row.scrollIntoViewIfNeeded();
       await t.shot('structure-leaning-column-properties', { of: 'aside.props', pad: 0 });
       await t.ui({ selection: null, selected: [] });
