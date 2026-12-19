@@ -150,6 +150,10 @@ import { createUsableRenderer, mayRebuild, release, RESTORE_WAIT_MS, type GlStat
 import { plantsOf, type PlantingPlants } from './vegetation';
 import { clampWheel, middleDouble, useZoomHost, wheelZoom } from './zoom';
 import { orbitAbout, orbitAngles, orbitPivot, orbitSpeedAt, orthoZoomShift, zoomAbout, type Rig } from './navigate3d';
+import { motionOf, resumeSpaceNav, spaceNavBusy, still, useSpaceNav } from './spaceNav';
+import { startSpaceButtons } from './spaceNavButtons';
+import { navigationClaimed, type Box6, type Vec3 as NavVec3, type ViewNavigator } from './navProviders';
+import { useNavigator3d } from './useViewNavigator';
 
 const CLEAR = { paper: 0xf3efe7, graphite: 0x1c1b19, classic: 0xffffff, contrast: 0xffffff } as const;
 /** How often the instances' copies are chosen again while the camera moves (ms). */
@@ -766,6 +770,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   /** The camera in use (perspective or orthographic), for the grips drawn over the scene. */
   const camRef = useRef<THREE.Camera | null>(null);
+  /** The view's navigator for the navigation providers (navProviders.ts), made with the scene; offered while the pane is active. */
+  const nav3d = useRef<ViewNavigator | null>(null);
+  const [navMade, setNavMade] = useState(0);
   // Frames are drawn on demand: when the camera moves, the view resizes or the scene changes.
   const invalidate = useRef<() => void>(() => undefined);
   /** The project's display quality (lod.ts), read by every frame's choice of copies. */
@@ -2365,6 +2372,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       return p;
     };
     const onNavWheel = (e: WheelEvent) => {
+      // A 3D mouse moving (spaceNav.ts): its driver's emulated wheel would zoom a second time.
+      if (e.target === renderer.domElement && !e.ctrlKey && spaceNavBusy()) { e.preventDefault(); e.stopPropagation(); return; }
       if (e.target !== renderer.domElement || !controls.enabled || !controls.enableZoom || !zoomsToCursor(currentNavStyle(), useDisplay.getState().zoomToCursor)) return;
       e.preventDefault();
       e.stopPropagation();
@@ -2442,6 +2451,127 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     window.addEventListener('pointermove', onNavMove, true);
     window.addEventListener('pointerup', onNavUp, true);
     window.addEventListener('pointercancel', onNavUp, true);
+    // A 3D mouse (spaceNav.ts, docs/plan-3d-mouse.md S1): each frame while its cap is off centre, an orbit about the point
+    // under the cursor (the selection's middle when Orbit around selection is on and something is selected, else the
+    // view's target), a zoom to the same point and a pan across the view. The point is taken when the cap leaves the centre.
+    const space: { loop: number; last: number; pivot: THREE.Vector3 | null } = { loop: 0, last: 0, pivot: null };
+    const spacePivot = (): THREE.Vector3 => {
+      const box = useDisplay.getState().orbitSelection ? api.boxOf?.(useUi.getState().selected) ?? null : null;
+      let hit: THREE.Vector3 | null = null;
+      if (!box && pointer) { ray.setFromCamera(ndc({ clientX: pointer.x, clientY: pointer.y }), cam); hit = pickAt()?.point.clone() ?? null; }
+      const p = orbitPivot(box, hit);
+      return p ? new THREE.Vector3(p.x, p.y, p.z) : controls.target.clone();
+    };
+    const spaceStep = (now: number) => {
+      space.loop = 0;
+      const st = useSpaceNav.getState();
+      const dt = space.last ? Math.min(0.05, (now - space.last) / 1000) : 1 / 60;
+      space.last = now;
+      const m = motionOf(st.axes, dt, st.settings);
+      // A navigation provider that has the device (navProviders.ts) moves the view itself: nothing here then.
+      if (still(m) || walk || !controls.enabled || navigationClaimed()) { space.pivot = null; space.last = 0; return; }
+      cancelAnimationFrame(flight);
+      space.pivot ??= spacePivot();
+      let rig = rigNow();
+      if (m.dAzimuth || m.dPolar) rig = orbitAbout(rig, space.pivot, m.dAzimuth, m.dPolar);
+      if (m.panX || m.panY) {
+        cam.updateMatrixWorld();
+        const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+        const up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+        const d = distanceTo(controls.target);
+        const shift = right.multiplyScalar(m.panX * d).add(up.multiplyScalar(m.panY * d));
+        rig = { position: new THREE.Vector3(rig.position.x, rig.position.y, rig.position.z).add(shift), target: new THREE.Vector3(rig.target.x, rig.target.y, rig.target.z).add(shift) };
+        space.pivot.add(shift);
+      }
+      if (m.zoom !== 1) {
+        if (cam === orthoCam) {
+          const next = Math.max(1e-3, Math.min(1e4, orthoCam.zoom * m.zoom));
+          rig = orthoZoomShift(rig, space.pivot, cam.getWorldDirection(new THREE.Vector3()), orthoCam.zoom, next);
+          orthoCam.zoom = next;
+          orthoCam.updateProjectionMatrix();
+        } else rig = zoomAbout(rig, space.pivot, m.zoom);
+      }
+      setRig(rig);
+      space.loop = requestAnimationFrame(spaceStep);
+    };
+    const unSpace = useSpaceNav.subscribe((st) => {
+      if (!space.loop && st.axes.some((v) => v !== 0)) space.loop = requestAnimationFrame(spaceStep);
+    });
+    // The buttons (spaceNavButtons.ts) are followed for the whole app, from the first 3D view on.
+    startSpaceButtons();
+    void resumeSpaceNav();
+    // Navigation providers (navProviders.ts, SDK 1.6): an extension's device given the camera as plain numbers. A matrix
+    // set keeps the orbit's target at the same distance ahead, so the mouse's orbit and the provider's moves agree.
+    const v3 = (v: THREE.Vector3): NavVec3 => [v.x, v.y, v.z];
+    const box6 = (b: { min: { x: number; y: number; z: number }; max: { x: number; y: number; z: number } } | null): Box6 | null =>
+      (b ? [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z] : null);
+    const viewNav: ViewNavigator = {
+      kind: '3d',
+      element: renderer.domElement,
+      view: () => {
+        cam.updateMatrixWorld();
+        const tanH = Math.tan((persp.fov * Math.PI) / 360), n = persp.near, z = Math.max(1e-6, orthoCam.zoom);
+        return {
+          matrix: cam.matrixWorld.toArray(),
+          perspective: cam === persp,
+          fov: (persp.fov * Math.PI) / 180,
+          aspect: persp.aspect,
+          frustum: [-n * tanH * persp.aspect, n * tanH * persp.aspect, -n * tanH, n * tanH, n, persp.far],
+          extents: [orthoCam.left / z, orthoCam.bottom / z, -orthoCam.far, orthoCam.right / z, orthoCam.top / z, -orthoCam.near],
+          target: v3(controls.target),
+        };
+      },
+      setView: (c) => {
+        if (walk || !controls.enabled) return;
+        cancelAnimationFrame(flight);
+        let changed = false;
+        if (c.fov !== undefined && Number.isFinite(c.fov) && cam === persp) {
+          persp.fov = Math.max(5, Math.min(120, (c.fov * 180) / Math.PI));
+          persp.updateProjectionMatrix();
+          changed = true;
+        }
+        if (c.extents && cam === orthoCam) {
+          const half = (c.extents[4] - c.extents[1]) / 2;
+          if (half > 0 && Number.isFinite(half)) { orthoCam.zoom = Math.max(1e-3, Math.min(1e4, orthoCam.top / half)); orthoCam.updateProjectionMatrix(); changed = true; }
+        }
+        if (c.matrix && c.matrix.length === 16 && c.matrix.every(Number.isFinite)) {
+          const m = new THREE.Matrix4().fromArray(c.matrix);
+          const at = new THREE.Vector3().setFromMatrixPosition(m);
+          const ahead = new THREE.Vector3().setFromMatrixColumn(m, 2).negate();
+          if (ahead.lengthSq() > 1e-12) {
+            const d = Math.max(0.05, cam.position.distanceTo(controls.target));
+            setRig({ position: at, target: at.clone().addScaledVector(ahead.normalize(), d) });
+            return;
+          }
+        }
+        if (changed) { controls.dispatchEvent({ type: 'change' }); invalidate.current(); }
+      },
+      modelBox: () => {
+        const box = new THREE.Box3();
+        for (const { object } of live.values()) if (object.visible) box.expandByObject(object);
+        layer.expand(box, useLooks.getState().looks);
+        return box.isEmpty() ? null : [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z];
+      },
+      selectionBox: () => box6(api.boxOf?.(useUi.getState().selected) ?? null),
+      hit: (origin, direction, selectionOnly = false) => {
+        const dir = new THREE.Vector3(...direction);
+        if (dir.lengthSq() < 1e-12) return null;
+        ray.set(new THREE.Vector3(...origin), dir.normalize());
+        ray.camera = cam;
+        const selected = selectionOnly ? new Set(useUi.getState().selected) : null;
+        const h = pickAt(selected ? (x) => selected.has(nodeOfHit(x) ?? '') : undefined);
+        return h ? v3(h.point) : null;
+      },
+      pointer: () => {
+        if (!pointer) return null;
+        cam.updateMatrixWorld();
+        const at = ndc({ clientX: pointer.x, clientY: pointer.y });
+        return v3(new THREE.Vector3(at.x, at.y, -1).unproject(cam));
+      },
+      pivot: () => v3(spacePivot()),
+    };
+    nav3d.current = viewNav;
+    setNavMade((n) => n + 1);
     // Walking (walk.ts): the orbit controls off, the perspective camera at the eye, turned by a drag, moved by keys and the wheel;
     // a body (walkPhysics.ts) against the shown elements' triangles, built on the walk's first step and again when the model changes;
     // clipped by the planes the renderer cuts by (the storeys' cut, a section, the section box) and closed by their caps, so what is
@@ -2904,6 +3034,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       renderer.domElement.removeEventListener('contextmenu', onMenu);
       renderer.domElement.removeEventListener('dblclick', onDouble);
       el.removeEventListener('wheel', onNavWheel, { capture: true });
+      unSpace();
+      nav3d.current = null;
+      cancelAnimationFrame(space.loop);
       el.removeEventListener('pointerdown', onNavDown, true);
       el.removeEventListener('pointerdown', onStyleDown, true);
       el.removeEventListener('pointerdown', onSpeedDown, true);
@@ -3505,6 +3638,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   // What this 3D view hides (decision 498): hidden by a look (Visibility / Graphics, Hide / Isolate, a phase, a storey or a link
   // put away) or wholly cut away; Properties says so of an element selected from a list. Set again whenever what it shows changes.
   const paneActive = usePaneActive();
+  useNavigator3d(paneActive, nav3d, navMade);
   const paneKey = useRef(`3d:${Math.random().toString(36).slice(2)}`).current;
   // The zoom commands and keys in 3D too (report 207): ZE and the Fit button frame the model, ZS and Shift+Z the selection,
   // + and − go nearer or farther about the target, ZP the camera before; a window or the paper size have no meaning here.
